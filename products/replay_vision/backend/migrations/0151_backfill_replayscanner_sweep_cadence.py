@@ -1,9 +1,25 @@
+from datetime import UTC, datetime, timedelta
+
 from django.db import migrations, transaction
 from django.utils import timezone
 
-from products.replay_vision.backend.temporal.read_meter_types import current_sweep_throttle_factor
-
 _BATCH_SIZE = 500
+_SWEEP_BUDGET_BYTES = 200 * 1024**3
+_MAX_THROTTLE_FACTOR = 12
+
+
+def _sweep_throttle_factor(buckets: dict | None, now: datetime) -> int:
+    # Freeze the original 24-hour budget and bucket interpretation in migration history.
+    cutoff = now - timedelta(hours=24)
+    read_bytes = 0
+    for timestamp, size in (buckets or {}).items():
+        try:
+            hour = datetime.fromisoformat(timestamp)
+            if (hour if hour.tzinfo is not None else hour.replace(tzinfo=UTC)) >= cutoff:
+                read_bytes += int(size)
+        except (TypeError, ValueError):
+            continue
+    return max(1, min(-(-read_bytes // _SWEEP_BUDGET_BYTES), _MAX_THROTTLE_FACTOR))
 
 
 def backfill_sweep_cadence(apps, schema_editor):
@@ -31,9 +47,10 @@ def backfill_sweep_cadence(apps, schema_editor):
             # Without it every existing scanner reads as never having found anything and drops to the slowest sweep at once.
             found_at = scanner.last_found_candidates_at or now
             # Until the hourly read meter runs, a scanner over its read budget would otherwise sweep at the busy cadence.
-            factor = current_sweep_throttle_factor(
-                scanner.fast_read_bytes_by_hour, scanner.sweep_read_bytes_by_hour, None, now
-            )
+            buckets = scanner.fast_read_bytes_by_hour
+            if buckets is None:
+                buckets = scanner.sweep_read_bytes_by_hour
+            factor = _sweep_throttle_factor(buckets, now)
             if (found_at, factor) != (scanner.last_found_candidates_at, scanner.sweep_throttle_factor):
                 scanner.last_found_candidates_at, scanner.sweep_throttle_factor = found_at, factor
                 changed.append(scanner)

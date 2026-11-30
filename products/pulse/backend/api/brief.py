@@ -345,10 +345,17 @@ class ProductBriefViewSet(TeamAndOrgViewSetMixin, viewsets.ReadOnlyModelViewSet)
             201: ProductBriefSerializer,
             409: OpenApiResponse(description="A generation for this brief is already in progress"),
             500: OpenApiResponse(description="Dispatch to the generation workflow failed; the brief is marked failed"),
+            501: OpenApiResponse(description="Brief generation is not available on this instance"),
         },
     )
     @action(methods=["POST"], detail=False, url_path="generate")
     def generate(self, request: Request, **kwargs) -> Response:
+        if not settings.EE_AVAILABLE:
+            return Response(
+                {"detail": "Brief generation is not available on this instance."},
+                status=status.HTTP_501_NOT_IMPLEMENTED,
+            )
+
         if not self.team.organization.is_ai_data_processing_approved:
             # `code` is a cross-boundary contract with pulseLogic's AI_CONSENT_ERROR_CODE.
             raise ValidationError(

@@ -7,8 +7,10 @@ from uuid import uuid4
 
 import pytest
 import time_machine
+from unittest import skipIf
 from unittest.mock import AsyncMock, MagicMock, patch
 
+from django.conf import settings
 from django.core.cache import cache
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
@@ -1837,6 +1839,25 @@ class TestSubscriptionTemporal(APILicensedTest):
         response = self.client.post(f"/api/projects/{self.team.id}/subscriptions/{sub_id}/test-delivery/")
         assert response.status_code == status.HTTP_409_CONFLICT
         assert "Re-enable" in response.json()["detail"]
+
+    @skipIf(settings.EE_AVAILABLE, "AI report delivery needs the enterprise planner")
+    def test_deliver_ai_subscription_without_planner_returns_400(self):
+        # A row left behind by an instance that lost the enterprise package: test-delivery refuses
+        # it like a write would, instead of starting a workflow nothing can run.
+        mock_client = MagicMock()
+        mock_client.start_workflow = AsyncMock()
+        self.mock_sync.return_value = mock_client
+
+        response = self._create_subscription(invite_message=None)
+        sub_id = response.json()["id"]
+        Subscription.objects.filter(id=sub_id).update(
+            resource_type=Subscription.ResourceType.AI_PROMPT, prompt="Summarize this week"
+        )
+        cache.clear()
+
+        response = self.client.post(f"/api/projects/{self.team.id}/subscriptions/{sub_id}/test-delivery/")
+        assert response.status_code == status.HTTP_400_BAD_REQUEST, response.json()
+        mock_client.start_workflow.assert_not_awaited()
 
     def test_deliver_temporal_error_returns_500(self):
         mock_client = MagicMock()

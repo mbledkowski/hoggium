@@ -1,7 +1,7 @@
 from dataclasses import replace
 from datetime import date
 from decimal import Decimal
-from typing import cast
+from typing import TYPE_CHECKING
 
 from django.conf import settings
 from django.core.cache import cache
@@ -17,9 +17,17 @@ from posthog.models import Organization, Team
 
 from products.signals.backend.trial.limits import STANDARD_TRIAL_LIMITS, TrialLimits
 
-from ee.billing.billing_manager import BillingManager
-from ee.billing.billing_types import CustomerInfo, CustomerProduct
-from ee.billing.quota_limiting import QuotaLimitingCaches, QuotaResource, is_team_limited
+if TYPE_CHECKING:
+    from ee.billing.billing_types import CustomerInfo, CustomerProduct
+
+if settings.EE_AVAILABLE:
+    import ee.billing.quota_limiting as quota_limiting
+    import ee.billing.billing_manager as billing_manager
+else:
+    # A build without `ee` has no billing service: neither a paid continuation nor a trial allowance can be
+    # confirmed there, so the status stays unavailable and the gates that read it refuse new work.
+    billing_manager = None
+    quota_limiting = None
 
 logger = structlog.get_logger(__name__)
 
@@ -49,7 +57,7 @@ class TrialBilling:
         self.organization = organization
 
     @staticmethod
-    def _has_zero_allowance(product: CustomerProduct) -> bool:
+    def _has_zero_allowance(product: "CustomerProduct") -> bool:
         if product.get("free_allocation") != 0:
             return False
         if product.get("subscribed") is not True:
@@ -64,7 +72,7 @@ class TrialBilling:
         return unit_price.is_finite() and flat_price.is_finite() and (unit_price > 0 or flat_price > 0)
 
     @staticmethod
-    def _trial_limits(customer: CustomerInfo) -> TrialLimits | None:
+    def _trial_limits(customer: "CustomerInfo") -> TrialLimits | None:
         features = {
             feature["key"]: feature.get("limit") for feature in customer.get("available_product_features") or []
         }
@@ -80,11 +88,10 @@ class TrialBilling:
     def status(self) -> TrialBillingStatus:
         if self.organization.is_active is not True:
             return TrialBillingStatus(ready=False, continuation=TrialContinuation.UNAVAILABLE)
-        customer = cast(
-            CustomerInfo,
-            BillingManager(get_cached_instance_license()).get_billing_read_only(
-                self.organization, query_params={"include_forecasting": "false"}, timeout=(3, 5)
-            ),
+        if billing_manager is None:
+            return TrialBillingStatus(ready=False, continuation=TrialContinuation.UNAVAILABLE)
+        customer: CustomerInfo = billing_manager.BillingManager(get_cached_instance_license()).get_billing_read_only(
+            self.organization, query_params={"include_forecasting": "false"}, timeout=(3, 5)
         )
         summaries = customer.get("usage_summary")
         spend_summary = summaries.get("signals_spend_credits") if summaries else None
@@ -150,9 +157,16 @@ def trial_billing_status(team: Team, *, use_cache: bool = False) -> TrialBilling
                 status = TrialBillingStatus(ready=False, continuation=TrialContinuation.UNAVAILABLE)
             cache.set(cache_key, status, timeout=30)
         # Admission shares remote Billing status, but always checks the current team quota.
-        if status.paid_authorized and is_team_limited(
-            team.api_token, QuotaResource.SIGNALS_SPEND_CREDITS, QuotaLimitingCaches.QUOTA_LIMITER_CACHE_KEY
-        ):
+        # A paid continuation needs the limiter: no limiter (a build without `ee`) leaves the team limited.
+        limited = status.paid_authorized and (
+            quota_limiting is None
+            or quota_limiting.is_team_limited(
+                team.api_token,
+                quota_limiting.QuotaResource.SIGNALS_SPEND_CREDITS,
+                quota_limiting.QuotaLimitingCaches.QUOTA_LIMITER_CACHE_KEY,
+            )
+        )
+        if limited:
             return replace(status, continuation=TrialContinuation.LIMIT)
         return status
     except Exception:

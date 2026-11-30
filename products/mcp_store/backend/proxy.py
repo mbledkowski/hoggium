@@ -10,13 +10,11 @@ from django.utils import timezone
 import httpx
 import structlog
 
-from posthog.api.streaming import sse_streaming_response
+from posthog.api.streaming import SyncIterableToAsync, sse_streaming_response
 from posthog.security.pinned_httpx import pinned_client
 from posthog.security.pinned_requests import SSRFBlockedError
 from posthog.security.url_validation import is_url_allowed
 from posthog.settings import SERVER_GATEWAY_INTERFACE
-
-from ee.hogai.utils.asgi import SyncIterableToAsync
 
 from .borrowed_credential import BORROWED_POSTHOG_CREDENTIAL_DETAIL, BorrowedCredentialRefused, is_posthog_connection
 from .models import MCPAuditEvent, MCPGatewayServer, MCPServerInstallation, MCPServerInstallationTool

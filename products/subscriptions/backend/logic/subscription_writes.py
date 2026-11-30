@@ -70,12 +70,10 @@ from products.subscriptions.backend.logic.teams_subscriptions import (
 )
 from products.subscriptions.backend.models.subscription import Subscription, attribute_subscription_saves
 from products.subscriptions.backend.models.subscription_context import SubscriptionContext, context_ref
-from products.subscriptions.backend.temporal.ai_subscription.spec_generator import (
+from products.subscriptions.backend.temporal.ai_subscription.spec_validation import (
     PROMPT_MAX_LENGTH as AI_PROMPT_MAX_LENGTH,
     sanitize_prompt,
 )
-
-from ee.billing.quota_limiting import QuotaLimitingCaches, QuotaResource, is_team_limited
 
 from .subscription_reads import context_rows, subscription_record
 from .summary_quota import invalidate_summary_quota_cache, validate_summary_enabled_org_limit
@@ -105,7 +103,22 @@ def _capture_post_write_failure(exc: Exception) -> None:
         pass
 
 
+AI_SUBSCRIPTIONS_UNAVAILABLE_MESSAGE = "AI subscriptions are not available on this instance."
+
+
+def _require_ai_report_planner(resource_type: str) -> None:
+    """Refuse a write that would deliver an AI report where the planner is not installed.
+
+    The planner is enterprise code (`ee.hogai`). Where it is missing, a delivery would only start a
+    workflow that cannot run, so an AI subscription can then be changed only in ways that leave it off.
+    """
+    if resource_type == Subscription.ResourceType.AI_PROMPT and not settings.EE_AVAILABLE:
+        raise SubscriptionRequestInvalidError(AI_SUBSCRIPTIONS_UNAVAILABLE_MESSAGE)
+
+
 def _ai_create_gate_reason(organization: Organization, distinct_id: str) -> Optional[str]:
+    if not settings.EE_AVAILABLE:
+        return AI_SUBSCRIPTIONS_UNAVAILABLE_MESSAGE
     if not settings.DEBUG and not is_cloud():
         return "AI subscriptions are only available in PostHog Cloud."
     if not organization.is_ai_data_processing_approved:
@@ -238,7 +251,7 @@ class _SubscriptionWrite:
             raise SubscriptionRequestInvalidError(
                 {"target_type": ["AI subscriptions only support email, slack, or teams delivery."]}
             )
-        # Gates fire on create only; existing AI subs stay editable.
+        # Gates fire on create only; existing AI subs stay editable where the planner is installed.
         if existing is None:
             gate_reason = _ai_create_gate_reason(self.organization, self._caller_distinct_id())
             if gate_reason is not None:
@@ -338,6 +351,9 @@ class _SubscriptionWrite:
                 )
         except ValueError as exc:
             raise SubscriptionRequestInvalidError(str(exc))
+        # Where no planner is installed, an AI subscription stays editable only in ways that leave it off.
+        if existing is not None and not turning_off:
+            _require_ai_report_planner(resource_type)
         # The prompt merge below folds the stored config into `attrs`, so keep what the caller
         # actually sent. A stored option that the request never names must not reject the
         # request, because that leaves the row impossible to edit.
@@ -554,6 +570,10 @@ class _SubscriptionWrite:
         # — otherwise PATCHing `deleted=False` on a grandfathered row would
         # bypass the cap entirely.
         if self._is_becoming_active_summary(attrs):
+            if not settings.EE_AVAILABLE:
+                raise SubscriptionRequestInvalidError(
+                    {"summary_enabled": ["AI summaries are not available on this instance."]}
+                )
             self._validate_summary_credit_budget()
             validate_summary_enabled_org_limit(
                 self.organization,
@@ -604,9 +624,11 @@ class _SubscriptionWrite:
     def _validate_summary_credit_budget(self) -> None:
         # Refuse to turn a summary on while the org is over its AI credit budget,
         # mirroring the chat assistant's gate (ee/api/conversation.py).
+        from ee.billing.quota_limiting import QuotaLimitingCaches, QuotaResource, is_team_limited  # noqa: PLC0415
+
         if is_team_limited(self.team.api_token, QuotaResource.AI_CREDITS, QuotaLimitingCaches.QUOTA_LIMITER_CACHE_KEY):
             raise SubscriptionQuotaExceededError(
-                "Your organization reached its AI credit usage limit. "
+                "Your organization reached your AI credit usage limit. "
                 "Increase the limits in Billing settings, or ask an org admin to do so."
             )
 
@@ -1162,6 +1184,7 @@ def take_subscription_ownership(
 
 def start_test_delivery(*, team_id: int, subscription_id: int) -> ManualDeliveryResult:
     subscription = Subscription.objects.get(pk=subscription_id, team_id=team_id)
+    _require_ai_report_planner(subscription.resource_type)
     temporal = sync_connect()
     workflow_id = f"test-delivery-subscription-{subscription.id}"
     try:

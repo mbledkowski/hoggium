@@ -7,6 +7,7 @@ from typing import Any
 from urllib.parse import quote
 from uuid import uuid4
 
+import pytest
 from unittest.mock import Mock, patch
 
 from django.conf import settings
@@ -525,16 +526,13 @@ class TestSelection(SimpleTestCase):
             return parse_system_one_response({"model": "test", "answers": answers}, questions)
 
         self.model.decide.side_effect = decide
-        with (
-            patch("products.context_layer.backend.selection.posthoganalytics.capture") as capture,
-            patch("products.context_layer.backend.selection.is_privacy_mode_enabled") as privacy_mode,
-        ):
+        with patch("products.context_layer.backend.selection.posthoganalytics.capture") as capture:
             result = self.selector.prepare(time.monotonic() + 60)
-        privacy_mode.assert_not_called()
         self.assertEqual(result.context, "")
         self.assertEqual(result.mode, "treatment")
         self.assertEqual(result.reason, reason)
         properties = capture.call_args.kwargs["properties"]
+        self.assertIsNone(properties["privacy_mode"])
         self.assertEqual((properties["reason"], properties["error_type"]), (reason, error_type))
         self.assertEqual(properties["over_budget"], reason == "timeout")
         self.assertIsNotNone(properties["gate_ms"])
@@ -578,6 +576,7 @@ class TestSelection(SimpleTestCase):
         self.assertEqual(context.count("</posthog_reference_context>"), 1)
         self.assertIn("\\u003c", context)
 
+    @pytest.mark.skipif(not settings.EE_AVAILABLE, reason="Enterprise privacy configuration required")
     @parameterized.expand([(False,), (True,)])
     def test_outcome_event_carries_no_customer_names(self, privacy_mode: bool) -> None:
         self.selector.mode = "shadow"
@@ -587,7 +586,7 @@ class TestSelection(SimpleTestCase):
             (Candidate(id=metric_id, kind="metric", title="Secret metric", text="t", reference="r"), 0.9),
         ]
         with (
-            patch("products.context_layer.backend.selection.is_privacy_mode_enabled", return_value=privacy_mode),
+            patch("ee.hogai.utils.feature_flags.is_privacy_mode_enabled", return_value=privacy_mode),
             patch("products.context_layer.backend.selection.posthoganalytics.capture") as capture,
         ):
             self.selector.gate_probability = 0.8
@@ -598,6 +597,26 @@ class TestSelection(SimpleTestCase):
         serialized = json.dumps(properties)
         self.assertNotIn("Secret", serialized)
         self.assertEqual(metric_id in serialized, not privacy_mode)
+
+    def test_outcome_event_withholds_references_without_the_enterprise_build(self) -> None:
+        # The organization's privacy mode cannot be read without `ee`, so no candidate reference may leave.
+        self.selector.mode = "shadow"
+        metric_id = str(uuid4())
+        scored = [
+            (Candidate(id="Secret skill", kind="skill", title="Secret skill", text="t", reference="r"), 0.2),
+            (Candidate(id=metric_id, kind="metric", title="Secret metric", text="t", reference="r"), 0.9),
+        ]
+        with (
+            override_settings(EE_AVAILABLE=False),
+            patch("products.context_layer.backend.selection.posthoganalytics.capture") as capture,
+        ):
+            self.selector.gate_probability = 0.8
+            self.selector.capture_outcome("selected", scored)
+        properties = capture.call_args.kwargs["properties"]
+        self.assertIs(properties["privacy_mode"], True)
+        serialized = json.dumps(properties)
+        self.assertNotIn("Secret", serialized)
+        self.assertNotIn(metric_id, serialized)
 
 
 class TestSelectionPermissions(SimpleTestCase):

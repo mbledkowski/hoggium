@@ -269,11 +269,14 @@ if DEBUG:
     # rebase_migration command
     INSTALLED_APPS.append("django_linear_migrations")
 
-# Append Enterprise Edition as an app if available
+# Install the app that owns the `ee` label. The proprietary Enterprise Edition app owns it when
+# available; otherwise the FOSS app does, so the shared access-control models registered under the
+# historical `ee` label (products/access_control/backend/models) have an installed app and their
+# FOSS migration history (products/access_control/backend/ee_label/migrations).
 try:
     from ee.apps import EnterpriseConfig  # noqa: F401
 except ImportError:
-    pass
+    INSTALLED_APPS.append("products.access_control.backend.ee_label.apps.EeLabelConfig")
 else:
     INSTALLED_APPS.append("ee.apps.EnterpriseConfig")
 

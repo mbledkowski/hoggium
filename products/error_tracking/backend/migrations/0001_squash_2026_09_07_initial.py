@@ -5,6 +5,7 @@ from decimal import Decimal
 import django.core.validators
 import django.db.models.deletion
 import django.contrib.postgres.fields
+from django.apps import apps
 from django.conf import settings
 from django.db import migrations, models
 
@@ -47,7 +48,9 @@ class Migration(migrations.Migration):
 
     dependencies = [
         ("cohorts", "0009_cohort_backfill_per_kind_uniqueness"),
-        ("ee", "0059_scimprovisioneduser_unique_config"),
+        ("ee", "0059_scimprovisioneduser_unique_config")
+        if apps.is_installed("ee")
+        else ("ee", "0001_squash_2026_11_02_initial"),
         ("posthog", "1340_drop_userproductlist_reason_columns"),
     ]
 

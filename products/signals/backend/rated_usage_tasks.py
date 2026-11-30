@@ -1,11 +1,14 @@
 from datetime import UTC, date, datetime, time, timedelta
 from itertools import batched
+from typing import TYPE_CHECKING
 from uuid import UUID
 
+from django.conf import settings
 from django.db.models import Q
 from django.db.models.functions import TruncDate
 from django.utils import timezone
 
+import structlog
 from celery import shared_task
 
 from posthog.celery_queues import CeleryQueue
@@ -17,8 +20,16 @@ from products.signals.backend.rated_usage_models import SignalRatedUsage
 from products.signals.backend.trial.models import SignalTrialGrant
 from products.signals.backend.trial.rated_usage import FrozenGrantAllocation, report_trial_grant, snapshot_rated_usage
 
-from ee.billing.billing_manager import BillingManager
-from ee.billing.billing_types import RatedUsageItem
+if TYPE_CHECKING:
+    from ee.billing.billing_types import RatedUsageItem
+
+if settings.EE_AVAILABLE:
+    import ee.billing.billing_manager as billing_manager
+else:
+    # A build without `ee` has no billing service to deliver rated usage to.
+    billing_manager = None
+
+logger = structlog.get_logger(__name__)
 
 
 def _report_day(organization_id: UUID, day: date) -> None:
@@ -27,15 +38,19 @@ def _report_day(organization_id: UUID, day: date) -> None:
     organization = Organization.objects.filter(id=organization_id).first()
     if organization is None:
         return
-    snapshot_rated_usage(organization_id, day)
     # Snapshot the customer and amount before POST so retries survive project moves.
+    snapshot_rated_usage(organization_id, day)
+    if billing_manager is None:
+        # The snapshot stays unreported, so a later enqueue on a build with billing delivers it.
+        logger.info("signals_rated_usage_undeliverable", organization_id=str(organization_id), day=day.isoformat())
+        return
     deliveries = (
         SignalRatedUsage.objects.unscoped()
         .filter(organization_id=organization_id, day=day, reported_at__isnull=True)
         .order_by("team_id")
         .values("team_id", "cents", "grants")
     )
-    manager = BillingManager(None)
+    manager = billing_manager.BillingManager(None)
     opened_pools: set[tuple[str, int, str]] = set()
     for batch in batched(deliveries.iterator(chunk_size=1000), 1000, strict=False):
         items: list[RatedUsageItem] = []
@@ -108,6 +123,9 @@ def enqueue_signals_rated_usage(day: str | None = None) -> None:
     end = datetime.combine(date.fromisoformat(day) + timedelta(days=1) if day else timezone.now().date(), time.min, UTC)
     if end > timezone.now():
         raise ValueError("Rated usage requires a closed UTC day")
+    if billing_manager is None:
+        # No delivery can reach billing, so the replay jobs are not scheduled.
+        return
     for team_id, grant_id in (
         SignalTrialGrant.objects.unscoped()
         .filter(billing_reported_at__isnull=True, organization_id__in=Organization.objects.values("id"))

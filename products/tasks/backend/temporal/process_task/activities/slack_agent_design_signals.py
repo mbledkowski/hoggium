@@ -24,8 +24,6 @@ from products.tasks.backend.logic.stream.redis_stream import (
 )
 from products.tasks.backend.models import TaskRun as TaskRunModel
 
-from ee.hogai.sandbox import is_background_turn_complete, is_turn_complete, turn_complete_trace_id
-
 # Reuse the ACP event helpers, signal dispatcher, and SSE reconnect tuning from relay_sandbox_events
 # so the two relays derive/emit signals and drive their SSE transport from identical logic.
 from .relay_sandbox_events import (
@@ -67,6 +65,14 @@ class SlackAgentDesignSignalEmitter:
         turn_active: bool = False,
         awaiting_turn: bool = True,
     ) -> None:
+        # ee.hogai.sandbox owns the turn-event contract. Resolved per emitter rather than at module
+        # level so this module loads without the enterprise package; only workers with it register
+        # the relay (see temporal/__init__.py).
+        from ee.hogai.sandbox import is_background_turn_complete, is_turn_complete, turn_complete_trace_id
+
+        self._is_turn_complete = is_turn_complete
+        self._is_background_turn_complete = is_background_turn_complete
+        self._turn_complete_trace_id = turn_complete_trace_id
         self._slack_thread_context = slack_thread_context or {}
         # Seeded on a resumed activity attempt so a retry landing mid-turn doesn't re-open the turn.
         self._turn_active = turn_active
@@ -101,13 +107,13 @@ class SlackAgentDesignSignalEmitter:
                 self._turn_message_id = None
             return []
 
-        if is_turn_complete(event_data) or is_background_turn_complete(event_data):
+        if self._is_turn_complete(event_data) or self._is_background_turn_complete(event_data):
             if self._turn_active:
                 self._turn_active = False
                 # The trace id rides the signal because this event is the only place it
                 # appears: the reply the relay posts closes the turn, and the thumbs under
                 # it report against that turn.
-                return [("turn_completed", turn_complete_trace_id(event_data))]
+                return [("turn_completed", self._turn_complete_trace_id(event_data))]
             return []
 
         signals: list[tuple[str, Any]] = []

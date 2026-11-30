@@ -10,6 +10,7 @@ from itertools import batched
 from typing import TYPE_CHECKING, Literal, NoReturn, cast
 from uuid import UUID
 
+from django.conf import settings
 from django.db import IntegrityError, transaction
 from django.db.models import F, Q
 from django.utils import timezone
@@ -46,8 +47,6 @@ from products.ai_observability.backend.offline_evaluation_types import (
     UploadSubmission,
 )
 from products.ai_observability.backend.score_validation import validate_score_value
-
-from ee.billing.quota_limiting import QuotaLimitingCaches, QuotaResource, is_team_limited
 
 if TYPE_CHECKING:
     from django.db.models import QuerySet
@@ -437,6 +436,15 @@ class OfflineResultBuilder:
         return row
 
 
+def _offline_ingestion_over_quota(team_id: int) -> bool:
+    if not settings.EE_AVAILABLE:
+        return False
+    from ee.billing.quota_limiting import QuotaLimitingCaches, QuotaResource, is_team_limited  # noqa: PLC0415
+
+    api_token = Team.objects.values_list("api_token", flat=True).get(id=team_id)
+    return is_team_limited(api_token, QuotaResource.LLM_EVENTS, QuotaLimitingCaches.QUOTA_LIMITER_CACHE_KEY)
+
+
 class OfflineEvaluationIngestionService(_OfflineEvaluationService):
     def __init__(
         self,
@@ -631,13 +639,11 @@ class OfflineEvaluationIngestionService(_OfflineEvaluationService):
         new_item_submissions = [item for item in submission.items if item.id not in items]
         if (new_item_submissions or new_results) and experiment.status != OfflineExperiment.Status.UPLOADING:
             raise OfflineEvaluationConflict("experiment_closed", "This experiment is closed to new items and results.")
-        if any(not result.calculate for _, result in new_results):
-            api_token = Team.objects.values_list("api_token", flat=True).get(id=self.team_id)
-            if is_team_limited(api_token, QuotaResource.LLM_EVENTS, QuotaLimitingCaches.QUOTA_LIMITER_CACHE_KEY):
-                raise QuotaLimitExceeded(
-                    "Your organization reached its AI observability usage limit. Increase the limit in Billing settings, "
-                    "or ask an org admin to do so."
-                )
+        if any(not result.calculate for _, result in new_results) and _offline_ingestion_over_quota(self.team_id):
+            raise QuotaLimitExceeded(
+                "Your organization reached its AI observability usage limit. Increase the limit in Billing settings, "
+                "or ask an org admin to do so."
+            )
         errors: dict[str, str] = {}
         try:
             dataset_versions = self._dataset_versions(experiment, new_item_submissions)

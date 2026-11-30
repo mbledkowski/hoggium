@@ -33,12 +33,14 @@ from products.tasks.backend.logic.services.code_usage_gate import CodeUsageStatu
 from products.tasks.backend.logic.services.workflow_dispatch import (
     RestartSnapshot,
     WorkflowDispatchOptions,
+    WorkflowDispatchUnavailable,
     build_create_payload,
     build_restart_payload,
     claim_dispatches,
     create_dispatch,
     dispatch_exceeded_max_age,
     dispatch_task_processing_workflow,
+    enqueue_or_start_workflow,
     mark_dead,
     materialize_due_scheduled_task_runs,
     parse_create_payload,
@@ -142,6 +144,54 @@ class TestWorkflowDispatchPayload(SimpleTestCase):
         payload = build_restart_payload(42, snapshot)
 
         self.assertEqual(parse_restart_payload(payload), (42, snapshot))
+
+
+_REGISTRATION_FLAG = "products.tasks.backend.logic.services.workflow_dispatch.TASK_PROCESSING_WORKFLOW_REGISTERED"
+
+
+class TestUnhostedWorkflowBoundary(SimpleTestCase):
+    """An edition without the enterprise package registers no ProcessTaskWorkflow, and dispatches none."""
+
+    def test_registration_and_dispatch_gate_agree_with_the_edition(self) -> None:
+        from products.tasks.backend.logic.services.workflow_dispatch import (  # noqa: PLC0415
+            TASK_PROCESSING_WORKFLOW_REGISTERED,
+        )
+        from products.tasks.backend.temporal import (  # noqa: PLC0415
+            ACTIVITIES,
+            SANDBOX_TURN_ACTIVITIES,
+            SANDBOX_TURN_WORKFLOWS,
+            WORKFLOWS,
+        )
+
+        for workflow in SANDBOX_TURN_WORKFLOWS:
+            self.assertEqual(workflow in WORKFLOWS, settings.EE_AVAILABLE, workflow)
+        for activity in SANDBOX_TURN_ACTIVITIES:
+            self.assertEqual(activity in ACTIVITIES, settings.EE_AVAILABLE, activity)
+        self.assertEqual(TASK_PROCESSING_WORKFLOW_REGISTERED, settings.EE_AVAILABLE)
+        self.assertEqual(len(WORKFLOWS), len(set(WORKFLOWS)))
+        self.assertEqual(len(ACTIVITIES), len(set(ACTIVITIES)))
+
+    def test_unhosted_edition_refuses_the_outbox_row(self) -> None:
+        with patch(_REGISTRATION_FLAG, False):
+            with self.assertRaises(WorkflowDispatchUnavailable):
+                create_dispatch(cast(TaskRun, Mock()), TaskWorkflowDispatch.Kind.CREATE, {"version": 1}, "workflow-id")
+
+    def test_unhosted_edition_refuses_the_immediate_start(self) -> None:
+        start_workflow = Mock()
+        with patch(_REGISTRATION_FLAG, False):
+            with self.assertRaises(WorkflowDispatchUnavailable):
+                enqueue_or_start_workflow(
+                    cast(TaskRun, Mock()),
+                    options=WorkflowDispatchOptions(workflow_id_prefix="prefixed"),
+                    start_workflow=start_workflow,
+                )
+
+        start_workflow.assert_not_called()
+
+    def test_unhosted_edition_leaves_due_scheduled_runs_dormant(self) -> None:
+        # SimpleTestCase rejects database access, so this also proves the sweep issues no query.
+        with patch(_REGISTRATION_FLAG, False):
+            self.assertEqual(materialize_due_scheduled_task_runs(500), 0)
 
 
 class TestWorkflowDispatchPersistence(TestCase):

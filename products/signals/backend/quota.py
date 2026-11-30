@@ -8,6 +8,8 @@ from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 from uuid import UUID
 
+from django.conf import settings
+
 import structlog
 import posthoganalytics
 from temporalio import activity
@@ -19,12 +21,19 @@ from posthog.temporal.common.metrics import get_metric_meter
 
 from products.signals.backend.trial.funding import TrialFunding
 
-from ee.billing.quota_limiting import QuotaLimitingCaches, QuotaResource, is_team_limited, self_driving_quota_resource
-
 if TYPE_CHECKING:
     from posthog.models import Team
 
     from products.signals.backend.trial.billing import TrialBillingStatus
+
+    from ee.billing.quota_limiting import QuotaResource
+
+if settings.EE_AVAILABLE:
+    import ee.billing.quota_limiting as quota_limiting
+else:
+    # A build without `ee` has no billing service. Nothing there can be billed, so the gates refuse paid
+    # work instead of letting it through with no limit.
+    quota_limiting = None
 
 logger = structlog.get_logger(__name__)
 
@@ -47,15 +56,20 @@ def record_quota_check_failed_open() -> None:
     ).add(1)
 
 
-def is_team_signals_quota_limited(team_api_token: str, resource: QuotaResource) -> bool:
+def is_team_signals_quota_limited(team_api_token: str, resource: "QuotaResource") -> bool:
     """Whether a team is currently over its Signals credits quota.
 
     Fails open on a quota-limiter read error so an infra blip lets work through rather than stalling.
     Records `signals_quota_check_failed_open_total` so the bypass is alertable.
     Synchronous (Redis read); wrap in `sync_to_async` when calling from async code.
     """
+    if quota_limiting is None:
+        # Without a quota limiter no read can clear the team, so it counts as over its quota.
+        return True
     try:
-        return is_team_limited(team_api_token, resource, QuotaLimitingCaches.QUOTA_LIMITER_CACHE_KEY)
+        return quota_limiting.is_team_limited(
+            team_api_token, resource, quota_limiting.QuotaLimitingCaches.QUOTA_LIMITER_CACHE_KEY
+        )
     except Exception:
         logger.warning("signals_quota_check_failed_open", exc_info=True)
         record_quota_check_failed_open()
@@ -175,7 +189,17 @@ def _self_driving_admission(
             paid_authorized=paid_authorized,
             reason=reason,
         )
-    limited = is_team_signals_quota_limited(team.api_token, self_driving_quota_resource(team.organization))
+    if quota_limiting is None:
+        # Paid work needs the billing service. Without it the work is refused, whatever the enforcement
+        # flag says: the flag is the dark launch of a limit, not a licence to run unbilled work.
+        return SelfDrivingAdmission(
+            team=team,
+            gate=SelfDrivingQuotaGate(limited=True, enforced=True),
+            parent=TrialFunding(funding="existing"),
+        )
+    limited = is_team_signals_quota_limited(
+        team.api_token, quota_limiting.self_driving_quota_resource(team.organization)
+    )
     return SelfDrivingAdmission(
         team=team,
         gate=SelfDrivingQuotaGate(limited=limited, enforced=limited and self_driving_quota_enforcement_enabled(team)),
@@ -197,7 +221,9 @@ def self_driving_quota_gate(
 
 def self_driving_limit_name(team: "Team") -> str:
     """Use the same cutover for customer-facing limit units and enforcement."""
-    if self_driving_quota_resource(team.organization) == QuotaResource.SIGNALS_SPEND_CREDITS:
+    # Without `ee` no org made the billing cutover, so the limit is the pull request one.
+    resource = quota_limiting.self_driving_quota_resource(team.organization) if quota_limiting is not None else None
+    if resource is not None and resource == quota_limiting.QuotaResource.SIGNALS_SPEND_CREDITS:
         return "spending limit"
     return "pull request limit"
 
@@ -236,7 +262,10 @@ def notify_scout_quota_paused(team: "Team") -> None:
     must never fail the gate that called it. Requires `team.organization` to be loaded.
     """
     try:
-        resource = self_driving_quota_resource(team.organization)
+        if quota_limiting is None:
+            # No billing service means no team reaches a billing quota, so there is no episode to notify.
+            return
+        resource = quota_limiting.self_driving_quota_resource(team.organization)
         usage = (team.organization.usage or {}).get(resource.value) or {}
         limit_name = self_driving_limit_name(team)
         quota_limited_until = usage.get("quota_limited_until") or 0

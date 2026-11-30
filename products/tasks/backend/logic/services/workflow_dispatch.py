@@ -28,9 +28,24 @@ from products.tasks.backend.metrics import (
 from products.tasks.backend.models import Task, TaskRun, TaskWorkflowDispatch, execute_after_commit
 from products.tasks.backend.task_done import wake_refusal
 from products.tasks.backend.task_run_sync import sync_task_statuses_on_commit
-from products.tasks.backend.temporal.process_task.workflow import PendingFollowup
+from products.tasks.backend.temporal import WORKFLOWS
+from products.tasks.backend.temporal.process_task.workflow import PendingFollowup, ProcessTaskWorkflow
 
 DISPATCH_PAYLOAD_VERSION = 1
+
+# Every path here starts ProcessTaskWorkflow: the outbox rows, the scheduled materializer and the
+# immediate start. An edition that does not register it (see temporal/__init__.py) has no worker to
+# pick the run up, so a dispatch there would only park the run in QUEUED behind a workflow that never
+# starts. Such an edition refuses the dispatch instead: nothing is written, and a caller inside a
+# transaction (task creation) rolls back with it.
+TASK_PROCESSING_WORKFLOW_REGISTERED = ProcessTaskWorkflow in WORKFLOWS
+
+
+class WorkflowDispatchUnavailable(Exception):
+    """No worker of this edition hosts ProcessTaskWorkflow, so nothing was dispatched."""
+
+    def __init__(self) -> None:
+        super().__init__("Cloud task runs are not available on this instance")
 
 
 @frozen
@@ -96,7 +111,13 @@ def parse_restart_payload(payload: dict[str, Any]) -> tuple[int | None, RestartS
     return payload.get("user_id"), RestartSnapshot(**payload["snapshot"])
 
 
+def _require_task_processing_workflow() -> None:
+    if not TASK_PROCESSING_WORKFLOW_REGISTERED:
+        raise WorkflowDispatchUnavailable()
+
+
 def create_dispatch(task_run: TaskRun, kind: str, payload: dict[str, Any], workflow_id: str) -> TaskWorkflowDispatch:
+    _require_task_processing_workflow()
     if not transaction.get_connection().in_atomic_block:
         raise RuntimeError("Workflow dispatch creation requires an atomic transaction")
     defaults = {
@@ -207,7 +228,9 @@ def _prepare_scheduled_dispatch(
 
 
 def materialize_due_scheduled_task_runs(batch_size: int) -> int:
-    if batch_size <= 0:
+    # Due runs stay NOT_STARTED in an edition without the workflow rather than queueing behind a worker
+    # that does not exist; one that hosts the workflow materializes them on its next sweep.
+    if batch_size <= 0 or not TASK_PROCESSING_WORKFLOW_REGISTERED:
         return 0
 
     now = django_timezone.now()
@@ -528,6 +551,9 @@ def enqueue_or_start_workflow(
     options: WorkflowDispatchOptions,
     start_workflow: Callable[..., None] | None = None,
 ) -> None:
+    # Ahead of the workflow-id state write below, so a refusal leaves the run untouched.
+    _require_task_processing_workflow()
+
     if start_workflow is None:
         from products.tasks.backend.temporal.client import execute_task_processing_workflow
 

@@ -1,6 +1,7 @@
 from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 
+import pytest
 from posthog.test.base import APIBaseTest
 from unittest.mock import patch
 
@@ -12,6 +13,7 @@ from rest_framework.response import Response
 
 from posthog.models.organization import OrganizationMembership
 from posthog.models.team import Team
+from posthog.settings import EE_AVAILABLE
 
 from products.dashboards.backend.models.dashboard import Dashboard
 from products.dashboards.backend.models.dashboard_tile import DashboardTile
@@ -159,7 +161,8 @@ class TestDataWarehouseAPI(APIBaseTest):
         )
         self.assertEqual(response["Cache-Control"], "max-age=10")
 
-    @patch("products.data_warehouse.backend.presentation.views.data_warehouse.BillingManager")
+    @pytest.mark.skipif(not EE_AVAILABLE, reason="Enterprise billing service required")
+    @patch("ee.billing.billing_manager.BillingManager")
     @patch("products.data_warehouse.backend.presentation.views.data_warehouse.get_cached_instance_license")
     def test_total_rows_counts_only_this_teams_billable_rows(self, mock_license, mock_billing_manager):
         endpoint = f"/api/projects/{self.team.id}/data_warehouse/total_rows_stats"
@@ -213,7 +216,8 @@ class TestDataWarehouseAPI(APIBaseTest):
         self.assertNotIn("tracked_billing_rows", data)
         self.assertNotIn("pending_billing_rows", data)
 
-    @patch("products.data_warehouse.backend.presentation.views.data_warehouse.BillingManager")
+    @pytest.mark.skipif(not EE_AVAILABLE, reason="Enterprise billing service required")
+    @patch("ee.billing.billing_manager.BillingManager")
     @patch("products.data_warehouse.backend.presentation.views.data_warehouse.get_cached_instance_license")
     def test_billing_exception_returns_500(self, mock_license, mock_billing_manager):
         endpoint = f"/api/projects/{self.team.id}/data_warehouse/total_rows_stats"
@@ -224,6 +228,26 @@ class TestDataWarehouseAPI(APIBaseTest):
 
         self.assertEqual(response.status_code, 500)
         self.assertEqual(data["error"], "An error occurred retrieving billing information")
+
+    def test_total_rows_stats_reports_billing_unavailable_without_enterprise(self):
+        # Without `ee` there is no billing service to ask: no license is read, PostHog Cloud is never called, and
+        # the response reports billing as unavailable.
+        with (
+            patch("products.data_warehouse.backend.presentation.views.data_warehouse.EE_AVAILABLE", False),
+            patch(
+                "products.data_warehouse.backend.presentation.views.data_warehouse.get_cached_instance_license"
+            ) as instance_license,
+        ):
+            response = self.client.get(f"/api/projects/{self.team.id}/data_warehouse/total_rows_stats")
+        instance_license.assert_not_called()
+        data = response.json()
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(data["billing_available"])
+        self.assertIsNone(data["billing_period_start"])
+        self.assertIsNone(data["billing_period_end"])
+        self.assertEqual(data["total_rows"], 0)
+        self.assertEqual(data["materialized_rows_in_billing_period"], 0)
+        self.assertEqual(data["breakdown_of_rows_by_source"], {})
 
     def test_job_stats_default_7_days(self):
         """Test job_stats endpoint with default 7-day period"""

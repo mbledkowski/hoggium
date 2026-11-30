@@ -48,14 +48,6 @@ from products.tasks.backend.models import TaskRun
 from products.tasks.backend.redis import run_uses_dedicated_stream
 from products.tasks.backend.turn_completed import dispatch_turn_completed
 
-from ee.hogai.sandbox import (
-    PI_RUNTIME_ERROR_MESSAGE,
-    is_idle_resume_turn_complete,
-    is_turn_complete,
-    pi_turn_error,
-    turn_completed_successfully,
-)
-
 logger = structlog.get_logger(__name__)
 
 TASK_RUN_EVENT_INGEST_ROUTE = re.compile(
@@ -610,6 +602,17 @@ async def _heartbeat_workflow_if_needed(redis_stream: TaskRunRedisStream, run_id
         # reaches the user until they answer it.
         await sync_to_async(_notify_awaiting_input, thread_sensitive=True)(run_id, permission_request["request_id"])
 
+    # ee.hogai.sandbox owns the turn-event contract this handler interprets. Imported here, not at
+    # module level, so the stream facade loads without the enterprise package: core's ASGI and WSGI
+    # apps and the SSE view import it in every edition. Only a sandbox that the enterprise
+    # ProcessTaskWorkflow started holds a token that gets a request past authorization.
+    from ee.hogai.sandbox import (  # noqa: PLC0415
+        is_idle_resume_turn_complete,
+        is_turn_complete,
+        pi_turn_error,
+        turn_completed_successfully,
+    )
+
     if is_turn_complete(event):
         await redis_stream.set_agent_active(False)
         if pi_turn_error(event):
@@ -715,6 +718,9 @@ async def _dispatch_turn_failed(run_id: str) -> None:
 def _dispatch_turn_failed_sync(run_id: str) -> None:
     if not settings.TEST:
         close_old_connections()
+
+    # The runtime-error message belongs to the same enterprise turn contract as the predicates above.
+    from ee.hogai.sandbox import PI_RUNTIME_ERROR_MESSAGE  # noqa: PLC0415
 
     signal_workflow_completion(run_id, "failed", PI_RUNTIME_ERROR_MESSAGE, "pi_runtime_error")
 

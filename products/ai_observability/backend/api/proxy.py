@@ -29,7 +29,7 @@ from rest_framework.response import Response
 
 from posthog.api.mixins import ValidatedRequest, validated_request
 from posthog.api.monitoring import monitor
-from posthog.api.streaming import sse_streaming_response
+from posthog.api.streaming import SyncIterableToAsync, sse_streaming_response
 from posthog.auth import SessionAuthentication
 from posthog.event_usage import groups, report_user_action
 from posthog.llm.system_one import (
@@ -86,8 +86,6 @@ from products.ai_observability.backend.models.provider_keys import (
     LLMProviderKey,
     llm_completion_provider_choices,
 )
-
-from ee.hogai.utils.asgi import SyncIterableToAsync
 
 logger = structlog.get_logger(__name__)
 

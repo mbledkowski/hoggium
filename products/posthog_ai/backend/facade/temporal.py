@@ -2,19 +2,26 @@
 
 Only core's Temporal loaders read ``TEMPORAL``."""
 
+from django.conf import settings
+
 from posthog.temporal.common.registration import QueueBinding, TemporalRegistration
 
-from products.posthog_ai.backend.temporal.backfill import (
-    ACTIVITIES as CONVERSATION_BACKFILL_ACTIVITIES,
-    WORKFLOWS as CONVERSATION_BACKFILL_WORKFLOWS,
-)
+# The conversation backfill mirrors LangGraph conversations, which only exist under EE: the activities
+# read the ee/hogai feature flags, so a non-EE install hosts none of these workflows.
+if settings.EE_AVAILABLE:
+    from products.posthog_ai.backend.temporal.backfill import (  # noqa: PLC0415
+        ACTIVITIES as CONVERSATION_BACKFILL_ACTIVITIES,
+        WORKFLOWS as CONVERSATION_BACKFILL_WORKFLOWS,
+    )
 
-TEMPORAL = TemporalRegistration(
-    queues=(
-        QueueBinding(
-            queue_setting="GENERAL_PURPOSE_TASK_QUEUE",
-            workflows=tuple(CONVERSATION_BACKFILL_WORKFLOWS),
-            activities=tuple(CONVERSATION_BACKFILL_ACTIVITIES),
+    TEMPORAL = TemporalRegistration(
+        queues=(
+            QueueBinding(
+                queue_setting="GENERAL_PURPOSE_TASK_QUEUE",
+                workflows=tuple(CONVERSATION_BACKFILL_WORKFLOWS),
+                activities=tuple(CONVERSATION_BACKFILL_ACTIVITIES),
+            ),
         ),
-    ),
-)
+    )
+else:
+    TEMPORAL = TemporalRegistration()

@@ -43,6 +43,7 @@ from posthog.api.search import (
 from posthog.clickhouse.query_tagging import get_query_tags, query_tags
 from posthog.hogql_queries.utils.parallel import run_in_parallel_threads
 from posthog.llm.semantic_enrichment import get_team_business_context
+from posthog.llm.untrusted_data import as_untrusted_data
 from posthog.models.team import Team
 from posthog.models.user import User
 from posthog.scopes.catalog import APIScopeObject
@@ -73,8 +74,13 @@ from products.replay_vision.backend.scanner_config import scanner_config_error
 from products.replay_vision.backend.scanner_query import NarrowingRefusal, combines_with_and, narrow_chosen_query
 from products.replay_vision.backend.tags import slugify_tag
 
-from ee.hogai.utils.feature_flags import is_core_memory_disabled
-from ee.hogai.utils.untrusted import as_untrusted_data
+if settings.EE_AVAILABLE:
+    from ee.hogai.utils.feature_flags import is_core_memory_disabled
+else:
+
+    def is_core_memory_disabled(_team: Team, _user: User) -> bool:
+        return True
+
 
 logger = structlog.get_logger(__name__)
 

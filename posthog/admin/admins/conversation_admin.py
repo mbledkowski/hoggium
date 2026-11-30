@@ -6,6 +6,7 @@ from django.urls import reverse
 from django.utils.html import format_html
 
 from posthog.admin.console.conversation_checkpoints_tool import TOOL_KEY
+from posthog.settings import EE_AVAILABLE
 
 from products.posthog_ai.backend.models.assistant import Conversation
 
@@ -47,14 +48,20 @@ class ConversationAdmin(admin.ModelAdmin):
             total=Count("id"), namespaces=Count("checkpoint_ns", distinct=True)
         )
         blobs = conversation.blobs.aggregate(count=Count("id"), total_bytes=Sum(Length("blob")))
-        compact_url = reverse("admin_console_tool_operation", kwargs={"tool_key": TOOL_KEY, "operation_key": "compact"})
-        return format_html(
-            '{} checkpoints across {} namespace(s), {} blobs ({}) &nbsp;<a href="{}?conversation={}">'
-            "Compact checkpoints: now in PostHog Admin &#8599;</a>",
+        counts = format_html(
+            "{} checkpoints across {} namespace(s), {} blobs ({})",
             checkpoints["total"],
             checkpoints["namespaces"],
             blobs["count"] or 0,
             filesizeformat(blobs["total_bytes"] or 0),
+        )
+        if not EE_AVAILABLE:
+            # Compaction is enterprise-only, so the console tool it links to is not registered on this instance.
+            return counts
+        compact_url = reverse("admin_console_tool_operation", kwargs={"tool_key": TOOL_KEY, "operation_key": "compact"})
+        return format_html(
+            '{} &nbsp;<a href="{}?conversation={}">Compact checkpoints: now in PostHog Admin &#8599;</a>',
+            counts,
             compact_url,
             conversation.pk,
         )

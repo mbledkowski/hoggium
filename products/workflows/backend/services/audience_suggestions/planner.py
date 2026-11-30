@@ -2,12 +2,11 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
+from posthog.llm.untrusted_data import as_untrusted_data
 from posthog.models import Team, User
 
 from products.workflows.backend.facade.contracts import AudienceKind
 from products.workflows.backend.services.data_suggestions.llm import invoke_structured
-
-from ee.hogai.utils.untrusted import as_untrusted_data
 
 IDEAS_MODEL = "claude-haiku-5-5"
 WindowDays = Literal[7, 14, 30]

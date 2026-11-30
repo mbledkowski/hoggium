@@ -6,11 +6,15 @@ version. The receivers must connect at django.setup() — background writes (cel
 migrate) invalidate too, not just API mutations — so this lives in its own import-light
 module wired from PostHogConfig.ready(), not in the API module whose import the lazy router
 no longer triggers at setup.
+
+Sources whose model is absent from this build (EE-only models) are resolved through the app
+registry rather than imported, so the module loads with or without that code present.
 """
 
 from collections.abc import Callable
 from typing import Any
 
+from django.apps import apps
 from django.db import transaction
 from django.db.models import Model
 from django.db.models.signals import post_delete, post_save
@@ -22,8 +26,6 @@ from posthog.models.team import Team
 
 from products.access_control.backend.models.access_control import AccessControl
 from products.access_control.backend.models.role import RoleMembership
-
-from ee.models.explicit_team_membership import ExplicitTeamMembership
 
 ORG_SERIALIZER_CACHE_TTL_SECONDS = 60 * 60
 ORG_SERIALIZER_VERSION_TTL_SECONDS = 7 * 24 * 60 * 60
@@ -78,9 +80,17 @@ _INVALIDATION_SOURCES: list[tuple[type[Model], Callable[[Any], str | None]]] = [
     (Project, _instance_org_id),
     (OrganizationMembership, _instance_org_id),
     (AccessControl, _access_control_to_org_id),
-    (ExplicitTeamMembership, _team_id_to_org_id),
     (RoleMembership, _role_id_to_org_id),
 ]
+
+
+def _enterprise_invalidation_sources() -> list[tuple[type[Model], Callable[[Any], str | None]]]:
+    """Sources whose model only exists when the EE app is installed and still defines it."""
+    try:
+        explicit_team_membership = apps.get_model("ee", "ExplicitTeamMembership")
+    except LookupError:
+        return []
+    return [(explicit_team_membership, _team_id_to_org_id)]
 
 
 def _connect_invalidation(model: type[Model], get_org_id: Callable[[Any], str | None]) -> None:
@@ -95,5 +105,5 @@ def _connect_invalidation(model: type[Model], get_org_id: Callable[[Any], str | 
     post_delete.connect(receiver_fn, sender=model, weak=False)
 
 
-for _model, _resolver in _INVALIDATION_SOURCES:
+for _model, _resolver in [*_INVALIDATION_SOURCES, *_enterprise_invalidation_sources()]:
     _connect_invalidation(_model, _resolver)

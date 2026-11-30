@@ -143,9 +143,7 @@ from ee.billing.quota_limiting import (
 )
 
 BUCKET_NAME = "test-pipeline"
-IS_TEAM_LIMITED = (
-    "products.warehouse_sources.backend.temporal.data_imports.workflow_activities.check_billing_limits.is_team_limited"
-)
+IS_TEAM_LIMITED = "ee.billing.quota_limiting.is_team_limited"
 SESSION = aioboto3.Session()
 create_test_client = functools.partial(SESSION.client, endpoint_url=settings.OBJECT_STORAGE_ENDPOINT)
 

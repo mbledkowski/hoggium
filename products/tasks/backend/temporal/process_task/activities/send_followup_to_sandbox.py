@@ -63,8 +63,6 @@ from products.tasks.backend.temporal.process_task.utils import (
     upgrade_run_to_user_authorship,
 )
 
-from ee.hogai.sandbox import STOP_REASON_END_TURN, TURN_COMPLETE_METHOD
-
 logger = structlog.get_logger(__name__)
 
 
@@ -979,6 +977,10 @@ def _refresh_sandbox_github(
 
 
 def _get_stop_reason(result_data: dict[str, Any] | None) -> str:
+    # ee.hogai.sandbox owns the stop-reason marker. Deferred like _write_turn_complete so this module
+    # loads without the enterprise package.
+    from ee.hogai.sandbox import STOP_REASON_END_TURN
+
     if not isinstance(result_data, dict):
         return STOP_REASON_END_TURN
 
@@ -992,12 +994,23 @@ def _get_stop_reason(result_data: dict[str, Any] | None) -> str:
 
 def _write_turn_complete(
     run_id: str,
-    stop_reason: str = STOP_REASON_END_TURN,
+    stop_reason: str | None = None,
     use_dedicated: bool = False,
     presence_gated: bool = False,
     origin_product: str | None = None,
 ) -> None:
-    """Write a synthetic turn_complete event to the Redis stream."""
+    """Write a synthetic turn_complete event to the Redis stream.
+
+    ``stop_reason`` defaults to the end-of-turn reason.
+    """
+    # ee.hogai.sandbox owns the turn-event markers. Imported here, not at module level, so this module
+    # loads without the enterprise package; only workers with it register the activity (see
+    # temporal/__init__.py).
+    from ee.hogai.sandbox import STOP_REASON_END_TURN, TURN_COMPLETE_METHOD
+
+    if stop_reason is None:
+        stop_reason = STOP_REASON_END_TURN
+
     event = {
         "type": "notification",
         "notification": {

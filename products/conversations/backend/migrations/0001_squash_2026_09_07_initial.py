@@ -4,6 +4,7 @@ import uuid
 
 import django.utils.timezone
 import django.db.models.deletion
+from django.apps import apps
 from django.conf import settings
 from django.db import migrations, models
 
@@ -80,7 +81,9 @@ class Migration(migrations.Migration):
     initial = True
 
     dependencies = [
-        ("ee", "0059_scimprovisioneduser_unique_config"),
+        ("ee", "0059_scimprovisioneduser_unique_config")
+        if apps.is_installed("ee")
+        else ("ee", "0001_squash_2026_11_02_initial"),
         ("posthog", "1340_drop_userproductlist_reason_columns"),
     ]
 

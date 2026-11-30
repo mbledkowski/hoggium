@@ -17,14 +17,13 @@ from posthog.llm.system_one import (
     NoulAnswer,
     NoulQuestion,
     Question,
+    SystemOneNotConfigured,
     SystemOneRequestFailed,
 )
 from posthog.llm.system_one_client import GATEWAY_MAX_QUESTIONS, SystemOneClient, build_system_one_client
 from posthog.models.team import Team
 
 from products.ai_observability.backend.logic.consent import consented_team_ids
-
-from ee.hogai.utils.feature_flags import is_privacy_mode_enabled
 
 from . import catalog
 from .config import AI_PRODUCT
@@ -62,6 +61,10 @@ def build_client(team: Team, trigger: str) -> SystemOneClient:
     Calls carry trace text and evaluation definitions, so an organization in privacy mode keeps them out of the
     gateway's analytics.
     """
+    if not settings.EE_AVAILABLE:
+        raise SystemOneNotConfigured("Evaluation suggestions require the enterprise privacy configuration.")
+    from ee.hogai.utils.feature_flags import is_privacy_mode_enabled  # noqa: PLC0415
+
     return build_system_one_client(
         model=settings.HOGQL_PROMPT_JEV_MODEL,
         ai_product=AI_PRODUCT,

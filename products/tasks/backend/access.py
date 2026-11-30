@@ -24,16 +24,11 @@ from products.tasks.backend.metrics import (
     observe_desktop_access_flag_unresolved,
 )
 
-from ee.billing.billing_manager import (
-    BillingManager,
-    FundingStatusUnavailable,
-    OrganizationFundingStatus,
-    PrepaidCreditState,
-)
-
 if TYPE_CHECKING:
     from posthog.models.organization import Organization
     from posthog.models.team.team import Team
+
+    from ee.billing.billing_manager import OrganizationFundingStatus
 
 logger = structlog.get_logger(__name__)
 
@@ -65,7 +60,9 @@ class DesktopAccessDecision(StrEnum):
         return None
 
 
-def _get_funding_status(user: User, organization: "Organization") -> OrganizationFundingStatus:
+def _get_funding_status(user: User, organization: "Organization") -> "OrganizationFundingStatus":
+    from ee.billing.billing_manager import BillingManager, FundingStatusUnavailable  # noqa: PLC0415
+
     try:
         return BillingManager(get_cached_instance_license(), user).get_funding_status(organization)
     except FundingStatusUnavailable as error:
@@ -133,6 +130,8 @@ def _override_enabled(user: User, organization: "Organization") -> bool:
 
 
 def _funding_decision(user: User, organization: "Organization") -> DesktopAccessDecision:
+    from ee.billing.billing_manager import PrepaidCreditState  # noqa: PLC0415
+
     funding_status = _get_funding_status(user, organization)
     if funding_status.startup_program_label is not None:
         return DesktopAccessDecision.STARTUP_PLAN
@@ -166,6 +165,9 @@ def get_desktop_access_decision(
     flag is evaluated on every call."""
     if not user or not user.is_authenticated or not user.distinct_id:
         raise DesktopAccessResolutionError("Authentication is required to evaluate Desktop access")
+
+    if not settings.EE_AVAILABLE:
+        raise DesktopAccessResolutionError("Desktop is not available on this instance")
 
     if settings.DEBUG:
         observe_desktop_access_decision(outcome="override")
@@ -275,6 +277,9 @@ def get_posthog_ai_access_decision(user: User, organization: "Organization") -> 
     if not user or not user.is_authenticated or not user.distinct_id:
         return PostHogAIAccessDecision.UNRESOLVED
 
+    if not settings.EE_AVAILABLE:
+        return PostHogAIAccessDecision.BETA_OFF
+
     decision = _decide_posthog_ai_access(user, organization)
     # A fresh decision replaces the page-render copy, so a denied caller's next page shows classic PostHog AI.
     _remember_page_render_decision(user, organization, decision)
@@ -343,6 +348,9 @@ def _remember_page_render_decision(user: User, organization: "Organization", dec
 def get_cached_posthog_ai_access_decision(user: User, organization: "Organization") -> PostHogAIAccessDecision:
     """For page renders, so a load does not wait on remote flag lookups. Enforcement points call the uncached
     decision, which also refreshes this copy. An unresolved decision is never cached."""
+    if not settings.EE_AVAILABLE:
+        return PostHogAIAccessDecision.BETA_OFF
+
     cache_key, _timeout = _page_render_cache_key_and_timeout(user, organization)
     try:
         cached = cache.get(cache_key)
@@ -355,7 +363,7 @@ def get_cached_posthog_ai_access_decision(user: User, organization: "Organizatio
 
 
 def has_loops_access(user: User, team: "Team | None" = None) -> bool:
-    if not user.distinct_id:
+    if not settings.EE_AVAILABLE or not user.distinct_id:
         return False
 
     organization = team.organization if team is not None else getattr(user, "organization", None)

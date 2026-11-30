@@ -45,9 +45,7 @@ class TestCheckBillingLimitsActivity:
         assert result is False
 
     @patch("tenacity.nap.time.sleep")
-    @patch(
-        "products.warehouse_sources.backend.temporal.data_imports.workflow_activities.check_billing_limits.is_team_limited"
-    )
+    @patch("ee.billing.quota_limiting.is_team_limited")
     def test_quota_redis_outage_fails_with_posthog_side_message(self, mock_is_team_limited, _mock_sleep) -> None:
         team = _team()
         source = ExternalDataSource.objects.create(
@@ -67,9 +65,7 @@ class TestCheckBillingLimitsActivity:
 
 class TestTeamIsRowsSyncedLimitedRetry:
     @patch("tenacity.nap.time.sleep")
-    @patch(
-        "products.warehouse_sources.backend.temporal.data_imports.workflow_activities.check_billing_limits.is_team_limited"
-    )
+    @patch("ee.billing.quota_limiting.is_team_limited")
     def test_recovers_from_a_multi_attempt_redis_connect_blip(self, mock_is_team_limited, _mock_sleep) -> None:
         # The job-creation activity gives this check a single Temporal attempt, so a Redis blip
         # that outlasts the retry budget here fails the whole sync run instead of just this check.
@@ -87,9 +83,7 @@ class TestTeamIsRowsSyncedLimitedRetry:
         assert mock_is_team_limited.call_count == 5
 
     @patch("tenacity.nap.time.sleep")
-    @patch(
-        "products.warehouse_sources.backend.temporal.data_imports.workflow_activities.check_billing_limits.is_team_limited"
-    )
+    @patch("ee.billing.quota_limiting.is_team_limited")
     def test_reraises_after_the_retry_budget_is_exhausted(self, mock_is_team_limited, _mock_sleep) -> None:
         mock_is_team_limited.side_effect = redis.exceptions.TimeoutError("Timeout connecting to server")
 

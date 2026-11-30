@@ -29,7 +29,7 @@ from products.subscriptions.backend.facade.contracts import (
 )
 from products.subscriptions.backend.models.subscription import Subscription, SubscriptionDelivery
 from products.subscriptions.backend.models.subscription_context import SubscriptionContext
-from products.subscriptions.backend.temporal.ai_subscription.spec_generator import get_ai_query_plan_status
+from products.subscriptions.backend.temporal.ai_subscription.spec_validation import get_ai_query_plan_status
 
 from .visibility import viewable_deliveries, viewable_subscriptions
 

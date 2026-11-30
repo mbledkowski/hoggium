@@ -1,5 +1,7 @@
 """Trace summarization workflows and activities for batch processing."""
 
+from django.conf import settings
+
 from posthog.temporal.ai_observability.trace_summarization.constants import (
     COORDINATOR_WORKFLOW_NAME,
     DEFAULT_BATCH_SIZE,
@@ -9,21 +11,13 @@ from posthog.temporal.ai_observability.trace_summarization.constants import (
     EVENT_NAME_TRACE_SUMMARY,
     WORKFLOW_NAME,
 )
-from posthog.temporal.ai_observability.trace_summarization.coordinator import (
-    BatchTraceSummarizationCoordinatorInputs,
-    BatchTraceSummarizationCoordinatorWorkflow,
-)
 from posthog.temporal.ai_observability.trace_summarization.fetch_and_format import fetch_and_format_activity
 from posthog.temporal.ai_observability.trace_summarization.models import BatchSummarizationInputs, SampledItem
 from posthog.temporal.ai_observability.trace_summarization.sampling import sample_items_in_window_activity
-from posthog.temporal.ai_observability.trace_summarization.schedule import create_batch_trace_summarization_schedule
-from posthog.temporal.ai_observability.trace_summarization.summarize_and_save import summarize_and_save_activity
-from posthog.temporal.ai_observability.trace_summarization.workflow import BatchTraceSummarizationWorkflow
 
 __all__ = [
     # Activities
     "fetch_and_format_activity",
-    "summarize_and_save_activity",
     "sample_items_in_window_activity",
     # Constants
     "COORDINATOR_WORKFLOW_NAME",
@@ -35,11 +29,27 @@ __all__ = [
     "WORKFLOW_NAME",
     # Models
     "BatchSummarizationInputs",
-    "BatchTraceSummarizationCoordinatorInputs",
     "SampledItem",
-    # Workflows
-    "BatchTraceSummarizationWorkflow",
-    "BatchTraceSummarizationCoordinatorWorkflow",
-    # Schedule
-    "create_batch_trace_summarization_schedule",
 ]
+
+# summarize_and_save embeds through ee.hogai.llm_traces_summaries, and the batch workflow, its coordinator
+# and the schedule that starts it all import it, so they only import with the enterprise package.
+if settings.EE_AVAILABLE:
+    from posthog.temporal.ai_observability.trace_summarization.coordinator import (
+        BatchTraceSummarizationCoordinatorInputs,
+        BatchTraceSummarizationCoordinatorWorkflow,
+    )
+    from posthog.temporal.ai_observability.trace_summarization.schedule import create_batch_trace_summarization_schedule
+    from posthog.temporal.ai_observability.trace_summarization.summarize_and_save import summarize_and_save_activity
+    from posthog.temporal.ai_observability.trace_summarization.workflow import BatchTraceSummarizationWorkflow
+
+    __all__ += [
+        "summarize_and_save_activity",
+        # Models
+        "BatchTraceSummarizationCoordinatorInputs",
+        # Workflows
+        "BatchTraceSummarizationWorkflow",
+        "BatchTraceSummarizationCoordinatorWorkflow",
+        # Schedule
+        "create_batch_trace_summarization_schedule",
+    ]

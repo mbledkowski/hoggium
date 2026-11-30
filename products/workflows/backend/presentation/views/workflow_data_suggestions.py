@@ -327,8 +327,12 @@ class WorkflowDataSuggestionsViewSet(TeamAndOrgViewSetMixin, viewsets.ViewSet):
         """Build and save draft email workflows for events the team picked, such as the events it was about to send
         to an email tool. Free for the customer. Needs the feature flag and AI data processing approved for the organization."""
         user = self._user_with_feature(request, DESTINATION_SUGGESTION_FLAG_KEY)
-        if not event_workflows_available(team=self.team):
+        if self.team.organization.is_ai_data_processing_approved is not True:
             raise PermissionDenied("Building workflows needs AI data processing to be approved for the organization.")
+        # Consent is given, so privacy mode is what stops it. A build without the enterprise app treats every
+        # organization as in privacy mode, because it cannot read the setting.
+        if not event_workflows_available(team=self.team):
+            raise PermissionDenied("Building workflows is not available for this organization.")
         payload = EventWorkflowsBuildRequestSerializer(data=request.data)
         payload.is_valid(raise_exception=True)
         built = start_event_workflows(

@@ -36,9 +36,8 @@ from products.workflows.backend.services.audience_suggestions.audience import (
 from products.workflows.backend.services.audience_suggestions.planner import AudienceIdea, suggest_audiences
 from products.workflows.backend.services.data_suggestions.builder import clean_copy
 from products.workflows.backend.services.data_suggestions.event_volume import weekly_counts
+from products.workflows.backend.services.data_suggestions.llm import is_privacy_mode_enabled
 from products.workflows.backend.services.data_suggestions.ranking import MIN_WEEKLY_COUNT, guess_stage
-
-from ee.hogai.utils.feature_flags import is_privacy_mode_enabled
 
 logger = structlog.get_logger(__name__)
 

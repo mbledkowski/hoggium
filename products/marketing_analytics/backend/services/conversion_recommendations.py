@@ -28,8 +28,6 @@ from products.event_definitions.backend.models.property_definition import Proper
 from products.marketing_analytics.backend.models.conversion_setup import ConversionRecommendationRun
 from products.marketing_analytics.backend.services.event_suggestions import DEFAULT_EXCLUDED_EVENTS
 
-from ee.hogai.utils.feature_flags import is_privacy_mode_enabled
-
 logger = structlog.get_logger(__name__)
 
 RUN_DEADLINE = timedelta(minutes=5)
@@ -171,6 +169,11 @@ class ConversionRecommendationService:
 
     def require_generation_access(self) -> None:
         self.require_access()
+        if not EE_AVAILABLE:
+            # Generation sends catalog metadata to the AI gateway under the organization's privacy mode, which only
+            # the enterprise build can read. Without it the mode is unknown, so generation is refused here rather
+            # than sent without the privacy-mode header.
+            raise PermissionError("AI conversion setup is not available on this instance.")
         organization = self.team.organization
         organization.refresh_from_db(fields=["is_ai_data_processing_approved"])
         if not organization.is_ai_data_processing_approved:
@@ -425,6 +428,8 @@ class ConversionRecommendationService:
         from posthog.llm.gateway_client import (
             build_anthropic_client,  # noqa: PLC0415 — loads the provider client only for generation
         )
+
+        from ee.hogai.utils.feature_flags import is_privacy_mode_enabled  # noqa: PLC0415
 
         with build_anthropic_client(
             ai_product="marketing_analytics",

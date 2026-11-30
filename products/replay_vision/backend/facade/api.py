@@ -6,6 +6,7 @@ from uuid import UUID
 from django.db.models import Case, When
 from django.utils import timezone
 
+from posthog.llm.untrusted_data import as_untrusted_data
 from posthog.models.organization import OrganizationMembership
 from posthog.models.team.team import Team as TeamModel
 from posthog.models.user import User
@@ -27,8 +28,6 @@ from products.replay_vision.backend.scanner_access import (
     recording_viewer_access,
 )
 from products.replay_vision.backend.session_limits import MAX_SESSION_ID_LENGTH
-
-from ee.hogai.utils.untrusted import as_untrusted_data
 
 if TYPE_CHECKING:
     from posthog.models.team.team import Team

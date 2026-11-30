@@ -5,6 +5,8 @@ import asyncio
 from datetime import datetime
 from typing import TYPE_CHECKING, Any
 
+from django.conf import settings
+
 import temporalio.activity
 from asgiref.sync import sync_to_async
 from prometheus_client import Counter
@@ -34,7 +36,8 @@ from products.subscriptions.backend.temporal.types import (
     SnapshotInsightsResult,
 )
 
-from ee.billing.quota_limiting import is_team_over_ai_credit_budget
+if settings.EE_AVAILABLE:
+    from ee.billing.quota_limiting import is_team_over_ai_credit_budget  # noqa: PLC0415
 
 if TYPE_CHECKING:
     from posthog.models.team.team import Team
@@ -464,6 +467,15 @@ async def _run_snapshot_subscription_insights(inputs: SnapshotInsightsInputs) ->
     if not subscription.summary_enabled:
         await LOGGER.ainfo(
             "snapshot_subscription_insights.skipped_summary_disabled",
+            subscription_id=inputs.subscription_id,
+        )
+        return SnapshotInsightsResult()
+
+    if not settings.EE_AVAILABLE:
+        # The summary is a paid LLM feature gated by the enterprise credit budget, which this
+        # instance has neither. Deliver the subscription without it.
+        await LOGGER.ainfo(
+            "snapshot_subscription_insights.skipped_ai_unavailable",
             subscription_id=inputs.subscription_id,
         )
         return SnapshotInsightsResult()

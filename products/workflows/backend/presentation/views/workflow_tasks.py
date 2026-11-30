@@ -24,6 +24,7 @@ from products.tasks.backend.facade.workflow_tasks import (
     WorkflowTaskRateLimits,
     WorkflowTaskSlackContext,
     WorkflowTaskTeamRateCapped,
+    WorkflowTaskUnavailable,
     WorkflowTaskUsageLimited,
     build_output_schema,
     create_workflow_task,
@@ -224,6 +225,10 @@ class WorkflowTaskViewSet(viewsets.GenericViewSet):
                 response=WorkflowTaskRejectedSerializer,
                 description="The workflow no longer exists or has no usable owner",
             ),
+            501: OpenApiResponse(
+                response=WorkflowTaskRejectedSerializer,
+                description="The agent runtime is not available on this instance",
+            ),
         },
         summary="Create an AI task from a workflow",
     )
@@ -316,6 +321,8 @@ class WorkflowTaskViewSet(viewsets.GenericViewSet):
                 "The event was skipped. Task creation resumes automatically within 24 hours."
             )
             return _rejected(detail, status.HTTP_409_CONFLICT)
+        except WorkflowTaskUnavailable:
+            return _rejected("Workflow AI tasks are not available on this instance.", status.HTTP_501_NOT_IMPLEMENTED)
         except WorkflowTaskUsageLimited:
             logger.info(
                 "workflow_task_create_usage_limited",

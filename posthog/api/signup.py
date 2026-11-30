@@ -91,7 +91,6 @@ from products.authorization.backend.facade.enums import (
     ResourceType,
 )
 from products.demo.backend.facade.api import HedgeboxMatrix, MatrixManager
-from products.growth.backend.temporal.signup_enrichment.trigger import start_signup_enrichment_workflow
 from products.security.backend.facade.api import (
     REFUSAL_CODE as SECURITY_REFUSAL_CODE,
     access_refused as security_access_refused,
@@ -483,16 +482,20 @@ class SignupSerializer(serializers.Serializer):
             ),
         )
 
-        # Fire-and-forget real-time enrichment for onboarding routing. Fully guarded and
-        # never raises, so it cannot block or fail signup.
-        start_signup_enrichment_workflow(
-            organization_id=str(self._organization.id),
-            distinct_id=user.distinct_id,
-            email=user.email,
-            role_at_organization=role_at_organization,
-            # Trusted-proxy-validated: a spoofed X-Forwarded-For must not pick the scored country.
-            ip_address=get_trusted_client_ip(request),
-        )
+        # The cloud enrichment workflow needs the enterprise provider integration.
+        if settings.EE_AVAILABLE:
+            from products.growth.backend.temporal.signup_enrichment.trigger import (  # noqa: PLC0415
+                start_signup_enrichment_workflow,
+            )
+
+            start_signup_enrichment_workflow(
+                organization_id=str(self._organization.id),
+                distinct_id=user.distinct_id,
+                email=user.email,
+                role_at_organization=role_at_organization,
+                # Trusted-proxy-validated: a spoofed X-Forwarded-For must not pick the scored country.
+                ip_address=get_trusted_client_ip(request),
+            )
 
         if not (self.is_social_signup and self.context["social_backend"] in IDP_SSO_BACKENDS):
             inbox_lookup = InboxProviderLookup.start(user.email)

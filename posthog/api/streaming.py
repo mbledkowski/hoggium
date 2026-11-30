@@ -1,10 +1,12 @@
 import time
+import queue
 import random
 import asyncio
 import threading
 from collections import deque
 from collections.abc import AsyncGenerator, AsyncIterable, AsyncIterator, Generator, Iterable, Iterator
 from http import HTTPStatus
+from typing import Any
 
 from django.conf import settings
 from django.db import connections
@@ -242,24 +244,152 @@ class _ReservedAsyncStream:
     synchronously; it cannot unwind a started async generator, but a started
     generator already releases in its ``finally`` (the ASGI handler cancels it
     on disconnect, the event loop finalizer closes it if abandoned), so only
-    the never-started case needs covering here.
+    the never-started case needs covering here. For that case it also closes
+    the underlying source when the source supports it.
     """
 
-    def __init__(self, aiterator: AsyncGenerator[bytes | str], reservation: _StreamSlotReservation) -> None:
+    def __init__(
+        self, aiterator: AsyncGenerator[bytes | str], reservation: _StreamSlotReservation, source: object
+    ) -> None:
         self._aiterator = aiterator
         self._reservation = reservation
+        self._source = source
 
     def __aiter__(self) -> AsyncIterator[bytes | str]:
         return self._aiterator
 
     def close(self) -> None:
         self._reservation.release()
+        # Sources that hold resources but never started (a never-consumed
+        # response) can still be released synchronously when they know how.
+        close_source = getattr(self._source, "close", None)
+        if close_source is not None:
+            close_source()
 
 
 def _instrument_stream(stream: StreamContent, endpoint: str, reservation: _StreamSlotReservation) -> StreamContent:
     if isinstance(stream, AsyncIterable):
-        return _ReservedAsyncStream(_instrumented_aiter(stream, endpoint, reservation), reservation)
+        return _ReservedAsyncStream(_instrumented_aiter(stream, endpoint, reservation), reservation, stream)
     return _ReservedSyncStream(_instrumented_iter(stream, endpoint, reservation), reservation)
+
+
+# --- Sync -> async stream adapter -------------------------------------------------
+#
+# Chunk kinds on the producer -> consumer queue.
+_CHUNK, _END, _ERROR = "chunk", "end", "error"
+# How often a parked producer re-checks whether the consumer is still there.
+_PRODUCER_POLL_SECONDS = 0.1
+
+
+def _wake(loop: asyncio.AbstractEventLoop, woke: asyncio.Event) -> None:
+    try:
+        loop.call_soon_threadsafe(woke.set)
+    except RuntimeError:
+        # The event loop is closed: the process is shutting down and nothing is left to wake.
+        pass
+
+
+class SyncIterableToAsync:
+    """Adapt a sync iterator into an async iterable without blocking the event loop.
+
+    Under ASGI, Django would pull a sync ``streaming_content`` through a
+    thread-pool ``sync_to_async`` — a *different* executor thread per chunk.
+    Producers that are thread-bound (an httpx response and its client, a
+    generator whose ``finally`` must run where its resources were opened)
+    cannot survive that, so this adapter owns one dedicated producer thread for
+    the whole lifetime of the iterator instead.
+
+    Contract:
+
+    * The source is only ever touched from the producer thread (started lazily
+      on first pull), so its ``finally`` runs there too.
+    * A bounded queue gives backpressure: the producer never runs more than
+      ``max_queue_size`` chunks ahead of the consumer.
+    * When the consumer goes away (``aclose()``, task cancellation), the
+      producer is signalled to stop and close the source as soon as it regains
+      control — after its current ``next()`` returns or its queue offer times
+      out. A source blocked inside ``next()`` keeps its own I/O timeout; the
+      thread is a daemon so it can never keep the process alive.
+    """
+
+    __slots__ = ("_iterator", "_max_queue_size", "_started")
+
+    def __init__(self, iterable: Iterable[bytes | str], *, max_queue_size: int = 1) -> None:
+        if max_queue_size < 1:
+            raise ValueError("max_queue_size must be at least 1")
+        self._iterator = iter(iterable)
+        self._max_queue_size = max_queue_size
+        self._started = False
+
+    def __aiter__(self) -> AsyncIterator[bytes | str]:
+        return self._iterate()
+
+    def close(self) -> None:
+        """Close a source whose producer never started (response never consumed).
+
+        No-op once the first pull has handed the source to the producer thread,
+        which owns its shutdown from then on; a generator cannot be closed from
+        under the thread executing it.
+        """
+        if not self._started:
+            self._close_source()
+
+    def _close_source(self) -> None:
+        close = getattr(self._iterator, "close", None)
+        if close is not None:
+            close()
+
+    async def _iterate(self) -> AsyncGenerator[bytes | str]:
+        loop = asyncio.get_running_loop()
+        chunks: queue.Queue[tuple[str, Any]] = queue.Queue(maxsize=self._max_queue_size)
+        stop = threading.Event()
+        woke = asyncio.Event()
+        source = self._iterator
+
+        def offer(item: tuple[str, Any]) -> bool:
+            """Enqueue unless the consumer is gone; never block on a dead consumer."""
+            while not stop.is_set():
+                try:
+                    chunks.put(item, timeout=_PRODUCER_POLL_SECONDS)
+                except queue.Full:
+                    continue
+                _wake(loop, woke)
+                return True
+            return False
+
+        def produce() -> None:
+            try:
+                for chunk in source:
+                    if not offer((_CHUNK, chunk)):
+                        return
+                offer((_END, None))
+            except BaseException as error:
+                offer((_ERROR, error))
+            finally:
+                try:
+                    self._close_source()
+                finally:
+                    _wake(loop, woke)
+
+        producer = threading.Thread(target=produce, name="sync-to-async-stream", daemon=True)
+        producer.start()
+        self._started = True
+        try:
+            while True:
+                while chunks.empty():
+                    await woke.wait()
+                    woke.clear()
+                try:
+                    kind, value = chunks.get_nowait()
+                except queue.Empty:
+                    continue
+                if kind == _END:
+                    return
+                if kind == _ERROR:
+                    raise value
+                yield value
+        finally:
+            stop.set()
 
 
 def _release_request_connections() -> None:
@@ -307,6 +437,20 @@ def streaming_response(
         content_type=content_type,
         headers=headers or {},
     )
+
+
+def sync_stream(stream: AsyncGenerator[bytes | str]) -> Generator[bytes | str]:
+    """Pull an async body incrementally when the server consumes it over WSGI."""
+    with asyncio.Runner() as runner:
+        try:
+            while True:
+                try:
+                    chunk = runner.run(anext(stream))
+                except StopAsyncIteration:
+                    return
+                yield chunk
+        finally:
+            runner.run(stream.aclose())
 
 
 def sse_streaming_response(

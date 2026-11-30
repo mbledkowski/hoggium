@@ -61,7 +61,7 @@ class TestTrialAPI(APIBaseTest):
                 "products.signals.backend.trial.billing.TrialBilling.status",
                 return_value=TrialBillingStatus(ready=True, continuation=continuation),
             ),
-            patch("products.signals.backend.trial.billing.is_team_limited", return_value=False),
+            patch("ee.billing.quota_limiting.is_team_limited", return_value=False),
         ):
             response = self.client.get(self.url)
         assert response.status_code == 200, response.content
@@ -418,7 +418,7 @@ class TestTrialAPI(APIBaseTest):
         with (
             patch("products.signals.backend.trial.billing.get_cached_instance_license", return_value=Mock()),
             patch(
-                "products.signals.backend.trial.billing.BillingManager.get_billing_read_only",
+                "ee.billing.billing_manager.BillingManager.get_billing_read_only",
                 return_value=customer,
             ),
         ):

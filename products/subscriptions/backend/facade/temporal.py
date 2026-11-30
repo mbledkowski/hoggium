@@ -2,9 +2,9 @@
 activities and schedule.
 
 Kept apart from ``facade/api.py`` so ``temporalio`` stays off the light data-surface import path.
+AI-only workflows and activities are added by ``temporal/__init__.py`` only where the enterprise
+package exists; the schedule and the standard delivery pipeline are registered in every edition.
 """
-
-from django.conf import settings
 
 from posthog.temporal.common.registration import QueueBinding, TemporalRegistration
 
@@ -23,5 +23,5 @@ TEMPORAL = TemporalRegistration(
             queue_setting="ANALYTICS_PLATFORM_TASK_QUEUE", workflows=tuple(WORKFLOWS), activities=tuple(ACTIVITIES)
         ),
     ),
-    schedules=(create_schedule_all_subscriptions_schedule,) if settings.EE_AVAILABLE else (),
+    schedules=(create_schedule_all_subscriptions_schedule,),
 )

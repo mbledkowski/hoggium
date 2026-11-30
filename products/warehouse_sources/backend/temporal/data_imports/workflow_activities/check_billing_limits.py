@@ -11,6 +11,7 @@ from temporalio import activity
 from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_exponential_jitter
 
 from posthog.models.team.team import Team
+from posthog.settings import EE_AVAILABLE
 from posthog.settings.base_variables import TEST
 from posthog.temporal.common.errors import NonReportableError
 from posthog.temporal.common.logger import get_logger
@@ -22,8 +23,6 @@ from products.warehouse_sources.backend.temporal.data_imports.util import with_i
 from products.warehouse_sources.backend.temporal.data_imports.workflow_activities.import_data_sync import (
     POSTHOG_DATABASE_UNAVAILABLE_MESSAGE,
 )
-
-from ee.billing.quota_limiting import QuotaLimitingCaches, QuotaResource, is_team_limited
 
 LOGGER = get_logger(__name__)
 
@@ -53,6 +52,11 @@ class CheckBillingLimitsActivityInputs:
     reraise=True,
 )
 def _team_is_rows_synced_limited(api_token: str) -> bool:
+    if not EE_AVAILABLE:
+        return False
+
+    from ee.billing.quota_limiting import QuotaLimitingCaches, QuotaResource, is_team_limited  # noqa: PLC0415
+
     return is_team_limited(api_token, QuotaResource.ROWS_SYNCED, QuotaLimitingCaches.QUOTA_LIMITER_CACHE_KEY)
 
 

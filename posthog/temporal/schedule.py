@@ -23,27 +23,14 @@ from temporalio.client import (
 from posthog.cloud_utils import is_cloud
 from posthog.scheduling.jitter import deterministic_offset
 from posthog.slo.types import SloArea, SloConfig, SloOperation
-from posthog.temporal.ai.checkpoint_compaction.schedule import (
-    create_checkpoint_compaction_schedule,
-    should_register_checkpoint_compaction_schedule,
-)
 from posthog.temporal.ai_observability.eval_reports.schedule import (
     create_count_trigger_schedule,
     create_eval_reports_schedule,
-)
-from posthog.temporal.ai_observability.evaluation_clustering.schedule import (
-    create_evaluation_clustering_schedule,
-    create_evaluation_sampler_schedule,
 )
 from posthog.temporal.ai_observability.trace_clustering import constants as trace_clustering_constants
 from posthog.temporal.ai_observability.trace_clustering.schedule import (
     create_generation_clustering_coordinator_schedule,
     create_trace_clustering_coordinator_schedule,
-)
-from posthog.temporal.ai_observability.trace_summarization import constants as trace_summarization_constants
-from posthog.temporal.ai_observability.trace_summarization.schedule import (
-    create_batch_generation_summarization_schedule,
-    create_batch_trace_summarization_schedule,
 )
 from posthog.temporal.alerts.schedule import (
     create_cleanup_alert_checks_schedule,
@@ -59,10 +46,6 @@ from posthog.temporal.ingestion_acceptance_test.schedule import create_ingestion
 from posthog.temporal.logs_alerting.schedule import create_logs_alert_check_schedule
 from posthog.temporal.mcp_analytics.intent_clustering.schedule import create_intent_clustering_coordinator_schedule
 from posthog.temporal.quota_limiting.run_quota_limiting import RunQuotaLimitingInputs
-from posthog.temporal.salesforce_enrichment.conversations_slack_workflow import ConversationsSlackEnrichmentInputs
-from posthog.temporal.salesforce_enrichment.stripe_workflow import StripeEnrichmentInputs
-from posthog.temporal.salesforce_enrichment.usage_workflow import UsageEnrichmentInputs
-from posthog.temporal.salesforce_enrichment.workflow import SalesforceEnrichmentInputs
 from posthog.temporal.session_replay.delete_recordings.types import PurgeDeletedMetadataInput
 from posthog.temporal.session_replay.enforce_max_replay_retention.types import EnforceMaxReplayRetentionInput
 from posthog.temporal.session_replay.replay_count_metrics.types import ReplayCountMetricsInput
@@ -80,7 +63,31 @@ from products.product_analytics.backend.facade.temporal import UpgradeQueriesWor
 from products.web_analytics.backend.temporal.digest_notification.types import WADigestNotificationInput
 from products.web_analytics.backend.temporal.weekly_digest.types import WAWeeklyDigestInput
 
-from ee.billing.salesforce_enrichment.constants import DEFAULT_CHUNK_SIZE
+# Salesforce enrichment runs on ee.billing and conversation checkpoint compaction on ee.hogai, so
+# their schedules can only be built with the enterprise package (see the registration below).
+if settings.EE_AVAILABLE:
+    from posthog.temporal.ai.checkpoint_compaction.schedule import (
+        create_checkpoint_compaction_schedule,
+        should_register_checkpoint_compaction_schedule,
+    )
+
+    # Trace summarization and evaluation clustering embed through ee.hogai.llm_traces_summaries, so
+    # their schedules can only be built with the enterprise package (see the registration below).
+    from posthog.temporal.ai_observability.evaluation_clustering.schedule import (
+        create_evaluation_clustering_schedule,
+        create_evaluation_sampler_schedule,
+    )
+    from posthog.temporal.ai_observability.trace_summarization import constants as trace_summarization_constants
+    from posthog.temporal.ai_observability.trace_summarization.schedule import (
+        create_batch_generation_summarization_schedule,
+        create_batch_trace_summarization_schedule,
+    )
+    from posthog.temporal.salesforce_enrichment.conversations_slack_workflow import ConversationsSlackEnrichmentInputs
+    from posthog.temporal.salesforce_enrichment.stripe_workflow import StripeEnrichmentInputs
+    from posthog.temporal.salesforce_enrichment.usage_workflow import UsageEnrichmentInputs
+    from posthog.temporal.salesforce_enrichment.workflow import SalesforceEnrichmentInputs
+
+    from ee.billing.salesforce_enrichment.constants import DEFAULT_CHUNK_SIZE
 
 logger = structlog.get_logger(__name__)
 
@@ -636,12 +643,15 @@ async def cleanup_non_cloud_ai_observability_schedules(client: Client):
     if settings.DEBUG or is_cloud():
         return
     schedule_ids = [
-        trace_summarization_constants.COORDINATOR_SCHEDULE_ID,
-        trace_summarization_constants.GENERATION_COORDINATOR_SCHEDULE_ID,
         trace_clustering_constants.COORDINATOR_SCHEDULE_ID,
         trace_clustering_constants.GENERATION_COORDINATOR_SCHEDULE_ID,
         EVAL_SUGGESTIONS_SCHEDULE_ID,
     ]
+    if settings.EE_AVAILABLE:
+        schedule_ids += [
+            trace_summarization_constants.COORDINATOR_SCHEDULE_ID,
+            trace_summarization_constants.GENERATION_COORDINATOR_SCHEDULE_ID,
+        ]
     for schedule_id in schedule_ids:
         if await a_schedule_exists(client, schedule_id):
             await a_delete_schedule(client, schedule_id)
@@ -877,8 +887,6 @@ schedules = [
     create_intent_clustering_coordinator_schedule,
     create_eval_reports_schedule,
     create_count_trigger_schedule,
-    create_evaluation_sampler_schedule,
-    create_evaluation_clustering_schedule,
     create_ducklake_compaction_schedule,
     create_purge_deleted_recording_metadata_schedule,
     cleanup_cohort_calculation_schedules,
@@ -901,10 +909,16 @@ schedules = [
 # guard every run, so gate registration on the condition the guard itself uses. Eval suggestions run as
 # a cloud experiment behind a feature flag, so they register under the same condition.
 if settings.DEBUG or is_cloud():
-    schedules.append(create_batch_trace_summarization_schedule)
-    schedules.append(create_batch_generation_summarization_schedule)
     schedules.append(create_trace_clustering_coordinator_schedule)
     schedules.append(create_generation_clustering_coordinator_schedule)
+
+# Trace summarization and evaluation clustering need the enterprise package (see the imports above).
+if settings.EE_AVAILABLE:
+    schedules.append(create_evaluation_sampler_schedule)
+    schedules.append(create_evaluation_clustering_schedule)
+    if settings.DEBUG or is_cloud():
+        schedules.append(create_batch_trace_summarization_schedule)
+        schedules.append(create_batch_generation_summarization_schedule)
 
 if settings.CLOUD_DEPLOYMENT:
     schedules.append(create_run_usage_reports_schedule)

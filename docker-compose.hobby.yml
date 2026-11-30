@@ -148,10 +148,7 @@ services:
             CELERY_MAX_TASKS_PER_CHILD: ${CELERY_MAX_TASKS_PER_CHILD:-1000}
             SITE_URL: https://$DOMAIN
             SECRET_KEY: $POSTHOG_SECRET
-            # The documented telemetry opt-out. web already receives it; beat and the
-            # Celery tasks run here, so without it the opt-out never reaches them.
-            # Same default as web, so web and both workers make the same capture decision.
-            OPT_OUT_CAPTURE: ${OPT_OUT_CAPTURE:-false}
+            OPT_OUT_CAPTURE: 'true'
             OBJECT_STORAGE_ACCESS_KEY_ID: ${OBJECT_STORAGE_ACCESS_KEY_ID:?}
             OBJECT_STORAGE_SECRET_ACCESS_KEY: ${OBJECT_STORAGE_SECRET_ACCESS_KEY:?}
             OBJECT_STORAGE_ENDPOINT: http://objectstorage:19000
@@ -253,7 +250,7 @@ services:
             OTEL_SERVICE_NAME: 'posthog'
             OTEL_EXPORTER_OTLP_ENDPOINT: ''
             OTEL_SDK_DISABLED: 'true'
-            OPT_OUT_CAPTURE: ${OPT_OUT_CAPTURE:-false}
+            OPT_OUT_CAPTURE: 'true'
             # Blank sends no CSP reports. Point it at this instance's own /report/ endpoint to
             # collect them yourself.
             CSP_REPORT_ENDPOINT: ${CSP_REPORT_ENDPOINT:-}
@@ -637,6 +634,7 @@ services:
         environment:
             SITE_URL: https://$DOMAIN
             SECRET_KEY: $POSTHOG_SECRET
+            OPT_OUT_CAPTURE: 'true'
             SKIP_ASYNC_MIGRATIONS_SETUP: 0
             # Replaces the dev object storage keys that .env.services sets.
             OBJECT_STORAGE_ACCESS_KEY_ID: ${OBJECT_STORAGE_ACCESS_KEY_ID:?}
@@ -685,10 +683,7 @@ services:
         environment:
             SITE_URL: https://$DOMAIN
             SECRET_KEY: $POSTHOG_SECRET
-            # The documented telemetry opt-out. web already receives it; the Temporal
-            # activities run Django code here, so without it the opt-out never reaches them.
-            # Same default as web, so web and both workers make the same capture decision.
-            OPT_OUT_CAPTURE: ${OPT_OUT_CAPTURE:-false}
+            OPT_OUT_CAPTURE: 'true'
             BROWSERLESS_CDP_URL: 'ws://browserless:3000'
             BROWSERLESS_TOKEN: ${BROWSERLESS_SECRET:-$POSTHOG_SECRET}
             HEATMAP_BROWSERLESS_URL: 'http://browserless:3000'

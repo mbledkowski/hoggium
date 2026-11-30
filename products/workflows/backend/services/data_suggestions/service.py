@@ -45,6 +45,7 @@ from products.workflows.backend.services.data_suggestions.builder import (
     missing_inputs,
 )
 from products.workflows.backend.services.data_suggestions.event_volume import mobile_share, weekly_counts
+from products.workflows.backend.services.data_suggestions.llm import is_privacy_mode_enabled
 from products.workflows.backend.services.data_suggestions.planner import (
     MAX_PLANNED_STEPS,
     Channel,
@@ -77,8 +78,6 @@ from products.workflows.backend.services.data_suggestions.stages import (
     classify_event_stages,
 )
 from products.workflows.backend.services.hog_flow_templates import get_function_template_schema, list_step_templates
-
-from ee.hogai.utils.feature_flags import is_privacy_mode_enabled
 
 logger = structlog.get_logger(__name__)
 

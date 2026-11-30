@@ -15,6 +15,7 @@ import typing
 import datetime as dt
 
 from posthog.models.team.team import Team
+from posthog.settings import EE_AVAILABLE
 
 from products.warehouse_sources.backend.models.external_data_job import ExternalDataJob
 from products.warehouse_sources.backend.models.external_data_schema import ExternalDataSchema
@@ -22,8 +23,6 @@ from products.warehouse_sources.backend.models.external_data_source import Exter
 from products.warehouse_sources.backend.temporal.data_imports.cdc.broken import clear_broken_markers, mark_cdc_broken
 from products.warehouse_sources.backend.temporal.data_imports.cdc.buffer import BUFFER_FILE_RETENTION
 from products.warehouse_sources.backend.temporal.data_imports.cdc.naming import CDC_EXTRACTION_WORKFLOW_ID_PREFIX
-
-from ee.billing.quota_limiting import QuotaLimitingCaches, QuotaResource, is_team_limited
 
 if typing.TYPE_CHECKING:
     from products.warehouse_sources.backend.temporal.data_imports.cdc.adapters import CDCSourceAdapter
@@ -78,6 +77,12 @@ def blocked_past_buffer_retention(source: ExternalDataSource, now: dt.datetime) 
 
 
 def _team_over_limit(source: ExternalDataSource) -> bool:
+    if not EE_AVAILABLE:
+        # The limiter is enterprise-only: without it no team is over the limit.
+        return False
+
+    from ee.billing.quota_limiting import QuotaLimitingCaches, QuotaResource, is_team_limited
+
     team = Team.objects.only("api_token").get(id=source.team_id)
     return is_team_limited(team.api_token, QuotaResource.ROWS_SYNCED, QuotaLimitingCaches.QUOTA_LIMITER_CACHE_KEY)
 

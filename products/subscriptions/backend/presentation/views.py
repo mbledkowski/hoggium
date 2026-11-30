@@ -1,7 +1,7 @@
 import uuid
 import dataclasses
 from collections.abc import Callable, Sequence
-from typing import Any, ClassVar, Optional, cast
+from typing import Any, ClassVar, Optional, TypeVar, cast
 
 from django.http import Http404
 
@@ -626,7 +626,10 @@ def _parse_int_list_param(value: str, param: str) -> list[int]:
     return ids
 
 
-def _raise_for_refusal(call: Callable[[], contracts.SubscriptionRecord]) -> contracts.SubscriptionRecord:
+_T = TypeVar("_T")
+
+
+def _raise_for_refusal(call: Callable[[], _T]) -> _T:
     """Run a subscription write, and answer each refusal the way a serializer's validate() would."""
     try:
         return call()
@@ -1147,7 +1150,10 @@ class SubscriptionViewSet(TeamAndOrgViewSetMixin, ForbidDestroyModel, viewsets.G
                 status=status.HTTP_409_CONFLICT,
             )
 
-        result = api.start_test_delivery(team_id=self.team_id, subscription_id=subscription.id)
+        # A refusal here (an AI subscription where no planner is installed) answers like a write would.
+        result = _raise_for_refusal(
+            lambda: api.start_test_delivery(team_id=self.team_id, subscription_id=subscription.id)
+        )
         if result.outcome == contracts.ManualDeliveryOutcome.ALREADY_RUNNING:
             return Response(
                 {"detail": "Delivery already in progress"},

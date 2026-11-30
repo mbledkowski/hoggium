@@ -23,7 +23,7 @@ from rest_framework.request import Request
 from rest_framework.viewsets import GenericViewSet
 
 from posthog.api.routing import TeamAndOrgViewSetMixin
-from posthog.api.streaming import sse_streaming_response
+from posthog.api.streaming import SyncIterableToAsync, sse_streaming_response
 from posthog.auth import SessionAuthentication
 from posthog.exceptions import QuotaLimitExceeded
 from posthog.llm.gateway_client import ai_gateway_headers, resolve_ai_gateway_config
@@ -31,10 +31,6 @@ from posthog.models.user import User
 from posthog.ph_client import feature_enabled_or_false
 from posthog.rate_limit import AIBurstRateThrottle, AISustainedRateThrottle
 from posthog.renderers import SafeJSONRenderer, ServerSentEventRenderer
-
-from ee.billing.quota_limiting import QuotaLimitingCaches, QuotaResource, is_team_limited
-from ee.hogai.utils.asgi import SyncIterableToAsync
-from ee.hogai.utils.feature_flags import is_privacy_mode_enabled
 
 logger = structlog.get_logger(__name__)
 
@@ -121,6 +117,12 @@ class TerminalAIViewSet(TeamAndOrgViewSetMixin, GenericViewSet):
     def create(self, request: Request, **kwargs: object) -> HttpResponse | StreamingHttpResponse:
         if not isinstance(request.successful_authenticator, SessionAuthentication):
             raise PermissionDenied("Sign in to use PostHog AI in the terminal.")
+        if not settings.EE_AVAILABLE:
+            raise TerminalAIUnavailable()
+
+        from ee.billing.quota_limiting import QuotaLimitingCaches, QuotaResource, is_team_limited  # noqa: PLC0415
+        from ee.hogai.utils.feature_flags import is_privacy_mode_enabled  # noqa: PLC0415
+
         if self.team.organization.is_ai_data_processing_approved is not True:
             raise PermissionDenied(
                 "Enable AI data processing in organization settings to use PostHog AI in the terminal."

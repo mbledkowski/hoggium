@@ -93,9 +93,10 @@ RUN NODE_OPTIONS="--max-old-space-size=16384" bin/turbo --filter=@posthog/nodejs
 # Record the Django and sqlx migrations this build reads, so the deploy-time schema check can wait for them
 # (nodejs/src/schema-check). Bind mounts give the generator the migration files without adding the
 # Python and Rust trees to any layer, and BuildKit reruns this step when any mounted file changes.
+# The generator lists optional roots through existsSync, but a bind mount of an absent directory fails
+# the build, so ee/ is not mounted: this is the FOSS-only source, which has no ee/ tree.
 ARG COMMIT_HASH
 RUN --mount=type=bind,source=posthog,target=/schema-src/posthog \
-    --mount=type=bind,source=ee,target=/schema-src/ee \
     --mount=type=bind,source=products,target=/schema-src/products \
     --mount=type=bind,source=nodejs/src,target=/schema-src/nodejs/src \
     --mount=type=bind,source=rust/persons_migrations,target=/schema-src/rust/persons_migrations \

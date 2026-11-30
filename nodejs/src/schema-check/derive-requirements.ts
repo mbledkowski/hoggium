@@ -3,7 +3,8 @@ import path from 'path'
 
 import { DjangoRequirement, Requirement, SQLX_DATABASES, SqlxDatabase, SqlxRequirement } from './manifest'
 
-// Top-level trees that hold Django apps. Dockerfile.node bind-mounts the same trees into the generator step.
+// Top-level trees that hold Django apps. Dockerfile.node bind-mounts the trees the source has into the generator
+// step; a root that is absent (ee in the FOSS-only source) yields no files.
 export const DJANGO_SOURCE_ROOTS = ['posthog', 'ee', 'products']
 
 // ClickHouse migrations are not Django apps and do not write to django_migrations in Postgres.

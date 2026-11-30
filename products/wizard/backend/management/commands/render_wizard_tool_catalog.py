@@ -16,6 +16,9 @@ from products.wizard.backend.tool_catalog.catalog import CATALOG_JSON, write_cat
 
 class Command(BaseCommand):
     help = "Render the wizard tool catalog from the warehouse source declarations to a JSON file."
+    # An image build step that writes a file. ``write_catalog`` imports every warehouse source itself and fails
+    # on the first broken one, so the system checks (URLconf included) would only add startup time.
+    requires_system_checks: list[str] = []
 
     def add_arguments(self, parser: ArgumentParser) -> None:
         parser.add_argument("--output", type=Path, default=CATALOG_JSON, help="Where to write the catalog.")

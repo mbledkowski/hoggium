@@ -5,6 +5,8 @@ Wiring that core registers and dispatches on, as objects: the worker registers
 ``WORKFLOWS``/``ACTIVITIES`` and the workflow class, the common worker reads the histogram
 metric config, and callers trigger a run via ``execute_task_processing_workflow``. Isolated
 from ``facade/api.py`` so ``temporalio`` never lands on the light data-surface import path.
+Without the enterprise sandbox contract, the queue omits the task-processing and Slack agent
+workflows and their sandbox turn activities (see ``temporal/__init__.py``).
 """
 
 from posthog.temporal.common.registration import HistogramSpec, QueueBinding, TemporalRegistration

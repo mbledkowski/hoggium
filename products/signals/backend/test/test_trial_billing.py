@@ -72,9 +72,7 @@ class TestTrialBilling(SimpleTestCase):
                 "products.signals.backend.trial.billing.TrialBilling.status",
                 return_value=TrialBillingStatus(ready=True, continuation=TrialContinuation.PAID),
             ) as billing,
-            patch(
-                "products.signals.backend.trial.billing.is_team_limited", side_effect=[False, True, False, False, False]
-            ),
+            patch("ee.billing.quota_limiting.is_team_limited", side_effect=[False, True, False, False, False]),
         ):
             assert paid_trial_continuation_authorized(team)
             assert not paid_trial_continuation_authorized(other_team)
@@ -110,9 +108,9 @@ class TestTrialBilling(SimpleTestCase):
         }
         with (
             patch("products.signals.backend.trial.billing.get_cached_instance_license", return_value=Mock()),
-            patch("products.signals.backend.trial.billing.BillingManager.get_billing_read_only", return_value=billing),
+            patch("ee.billing.billing_manager.BillingManager.get_billing_read_only", return_value=billing),
             patch(
-                "products.signals.backend.trial.billing.is_team_limited",
+                "ee.billing.quota_limiting.is_team_limited",
                 side_effect=lambda _api_token, resource, _cache_key: resource == limited_resource,
             ),
         ):
@@ -170,7 +168,7 @@ class TestTrialBilling(SimpleTestCase):
         }
         with (
             patch("products.signals.backend.trial.billing.get_cached_instance_license", return_value=Mock()),
-            patch("products.signals.backend.trial.billing.BillingManager.get_billing_read_only", return_value=billing),
+            patch("ee.billing.billing_manager.BillingManager.get_billing_read_only", return_value=billing),
         ):
             assert TrialBilling(organization).status() == TrialBillingStatus(ready=ready, continuation=continuation)
 
@@ -206,7 +204,7 @@ class TestTrialBilling(SimpleTestCase):
         with (
             patch("products.signals.backend.trial.billing.get_cached_instance_license", return_value=Mock()),
             patch(
-                "products.signals.backend.trial.billing.BillingManager.get_billing_read_only",
+                "ee.billing.billing_manager.BillingManager.get_billing_read_only",
                 return_value={
                     "usage_summary": {
                         "signals_spend_credits": {"billing_start_date": timezone.now().date().isoformat()}
@@ -233,7 +231,7 @@ class TestTrialBilling(SimpleTestCase):
     def test_missing_billing_status_does_not_authorize_work(self, billing: dict[str, object]) -> None:
         with (
             patch("products.signals.backend.trial.billing.get_cached_instance_license", return_value=Mock()),
-            patch("products.signals.backend.trial.billing.BillingManager.get_billing_read_only", return_value=billing),
+            patch("ee.billing.billing_manager.BillingManager.get_billing_read_only", return_value=billing),
         ):
             status = TrialBilling(Organization(name="Trial billing test")).status()
         assert not status.ready

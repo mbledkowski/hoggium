@@ -13,8 +13,10 @@ from posthog.test.base import (
     flush_persons_and_events,
     snapshot_clickhouse_queries,
 )
+from unittest import skipUnless
 from unittest.mock import ANY, MagicMock, patch
 
+from django.conf import settings
 from django.test import SimpleTestCase, override_settings
 
 from nanoid import generate
@@ -8165,6 +8167,7 @@ class TestSurveySummarizeDispatchesToHeadline(APIBaseTest):
             questions=[{"id": "q1", "type": "open", "question": "Why?"}],
         )
 
+    @skipUnless(settings.EE_AVAILABLE, "Survey headline generation uses the enterprise backend")
     @patch("products.surveys.backend.api.survey.generate_survey_headline")
     def test_summarize_with_no_question_delegates_to_headline(self, mock_headline):
         mock_headline.return_value = {"headline": "Users love it", "responses_sampled": 12, "has_more": False}

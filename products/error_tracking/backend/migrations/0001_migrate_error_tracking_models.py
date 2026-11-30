@@ -4,6 +4,7 @@ from typing import Any
 
 import django.db.models.deletion
 import django.contrib.postgres.fields
+from django.apps import apps
 from django.conf import settings
 from django.db import migrations, models
 
@@ -16,8 +17,9 @@ class Migration(migrations.Migration):
     dependencies = [
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
         ("posthog", "0879_migrate_error_tracking_models"),
-        ("ee", "0028_alter_conversation_type"),
     ]
+    if apps.is_installed("ee"):
+        dependencies.append(("ee", "0028_alter_conversation_type"))
 
     database_operations: list[Any] = [
         # No database operations - table already exists with this name

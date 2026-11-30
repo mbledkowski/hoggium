@@ -45,7 +45,10 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry,sharing=locked \
     sccache --show-stats
 
 COPY . .
-RUN --mount=type=secret,id=SCCACHE_WEBDAV_ENDPOINT,required=false \
+# The Compose build supplies the top-level proto/ as a named context. It is
+# outside the Rust workspace, so a plain COPY from rust/ cannot reach it.
+RUN --mount=type=bind,from=posthog_proto,target=/app/proto \
+    --mount=type=secret,id=SCCACHE_WEBDAV_ENDPOINT,required=false \
     --mount=type=secret,id=SCCACHE_WEBDAV_TOKEN,required=false \
     --mount=type=cache,target=/usr/local/cargo/registry,sharing=locked \
     --mount=type=cache,target=/usr/local/cargo/git,sharing=locked \

@@ -85,7 +85,8 @@ class TestCompositeIngestion(TestCase):
             items=[self.item], results=[self.request, self.source_result] if same_batch else [self.request]
         )
         with patch(
-            "products.ai_observability.backend.offline_evaluation_service.is_team_limited", return_value=not same_batch
+            "products.ai_observability.backend.offline_evaluation_service._offline_ingestion_over_quota",
+            return_value=not same_batch,
         ):
             self.ingestion.upload(self.experiment.id, submission)
         derived = self.result()
@@ -252,8 +253,11 @@ class TestCompositeIngestion(TestCase):
             for result in (replace(self.request, item_id=item.id), replace(self.source_result, item_id=item.id))
         ]
         with (
-            self.assertNumQueries(13),
-            patch("products.ai_observability.backend.offline_evaluation_service.is_team_limited", return_value=False),
+            self.assertNumQueries(12),
+            patch(
+                "products.ai_observability.backend.offline_evaluation_service._offline_ingestion_over_quota",
+                return_value=False,
+            ),
         ):
             self.ingestion.upload(self.experiment.id, UploadSubmission(items=items, results=results))
         self.assertEqual(OfflineEvaluationResult.objects.for_team(self.team.id).count(), 500)

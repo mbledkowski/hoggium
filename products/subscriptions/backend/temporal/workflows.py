@@ -6,6 +6,8 @@ from collections.abc import Callable, Coroutine
 from enum import StrEnum
 from typing import Any
 
+from django.conf import settings
+
 import temporalio.common
 import temporalio.workflow
 from temporalio.exceptions import ActivityError, ApplicationError, WorkflowAlreadyStartedError
@@ -47,7 +49,6 @@ from products.subscriptions.backend.temporal.activities import (
     update_delivery_record,
     validate_subscription_for_delivery,
 )
-from products.subscriptions.backend.temporal.ai_subscription.activities import generate_ai_subscription_report
 from products.subscriptions.backend.temporal.retry_policy import (
     SUBSCRIPTION_DELIVER_ATTEMPT_TIMEOUT,
     SUBSCRIPTION_DELIVER_RETRY_POLICY,
@@ -73,6 +74,14 @@ from products.subscriptions.backend.temporal.types import (
     TrackedSubscriptionInputs,
     UpdateDeliveryRecordInputs,
 )
+
+# The AI report pipeline runs on ee.hogai, so its workflow and activity are registered only with the
+# enterprise package. Standard insight/dashboard deliveries never need it.
+AI_REPORTS_AVAILABLE = settings.EE_AVAILABLE
+if AI_REPORTS_AVAILABLE:
+    from products.subscriptions.backend.temporal.ai_subscription.activities import (  # noqa: PLC0415
+        generate_ai_subscription_report,
+    )
 
 
 class SubscriptionFailureStage(StrEnum):
@@ -240,6 +249,14 @@ class ScheduleAllSubscriptionsWorkflow(PostHogWorkflow):
                     },
                 ),
             )
+            if sub.resource_type == AI_PROMPT_RESOURCE_TYPE and not AI_REPORTS_AVAILABLE:
+                # A row left behind by an instance that lost the enterprise package: nothing can
+                # deliver it, and starting its child would only fail the schedule run.
+                temporalio.workflow.logger.info(
+                    "process_subscription.ai_report_unavailable",
+                    extra={"subscription_id": sub.subscription_id},
+                )
+                continue
             # AI-prompt subs run a dedicated workflow; distinct child-ID prefixes keep the
             # overlapping-duplicate guarantee per type.
             workflow: Callable[..., Coroutine[Any, Any, None]]
@@ -891,6 +908,8 @@ class HandleSubscriptionValueChangeWorkflow(PostHogWorkflow):
         )
         # Route AI-prompt subs (test delivery / target change) to the AI workflow, same
         # as the scheduler fan-out.
+        if inputs.resource_type == AI_PROMPT_RESOURCE_TYPE and not AI_REPORTS_AVAILABLE:
+            raise ApplicationError("AI subscriptions are not available on this instance.", non_retryable=True)
         child_workflow: Callable[..., Coroutine[Any, Any, None]]
         if inputs.resource_type == AI_PROMPT_RESOURCE_TYPE:
             child_workflow = ProcessAISubscriptionWorkflow.run

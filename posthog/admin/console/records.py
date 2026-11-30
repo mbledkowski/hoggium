@@ -12,6 +12,7 @@ from posthog.models.organization import Organization
 from posthog.models.project import Project
 from posthog.models.team.team import Team
 from posthog.models.user import User
+from posthog.settings.ee import EE_AVAILABLE
 
 # Support tools link to staff pages with `?ticket=<ticket url>`, and Log in as user prefills its reason from it.
 SUPPORT_TICKET_PARAM = "ticket"
@@ -175,7 +176,7 @@ class UserRecord(RecordType):
         assert isinstance(obj, User)
         links = []
         # The most used staff action on a user, so it sits in the header and not in a panel further down.
-        if Impersonation.refusal(obj) is None:
+        if EE_AVAILABLE and Impersonation.refusal(obj) is None:
             links.append(
                 RecordLink(
                     label="Log in as user",

@@ -57,7 +57,6 @@ from products.subscriptions.backend.temporal.ai_subscription.schemas import (
     StepChart,
 )
 from products.subscriptions.backend.temporal.ai_subscription.spec_generator import (
-    AI_QUERY_PLAN_VERSION,
     COMPARE_DATE_RANGE_PLACEHOLDER,
     COMPARE_WINDOW_START_PLACEHOLDER,
     DEFAULT_PLANNER_MODEL,
@@ -68,14 +67,17 @@ from products.subscriptions.backend.temporal.ai_subscription.spec_generator impo
     WINDOW_PLACEHOLDERS,
     WINDOW_START_PLACEHOLDER,
     ReportWindow,
-    StoredPlanInvalidError,
     ai_subscription_llm_trace,
     ai_subscription_llm_tracing,
     build_enriched_prompt,
     build_frozen_prompt,
+    window_token_problems,
+)
+from products.subscriptions.backend.temporal.ai_subscription.spec_validation import (
+    AI_QUERY_PLAN_VERSION,
+    StoredPlanInvalidError,
     get_ai_query_plan_status,
     resolve_ai_query_plan_status,
-    window_token_problems,
 )
 from products.subscriptions.backend.temporal.types import QueryErrorDetails, safe_query_error_details
 

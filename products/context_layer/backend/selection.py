@@ -29,8 +29,6 @@ from posthog.models.user import User
 from products.tasks.backend.facade.api import is_current_task_run_actor
 from products.tasks.backend.models import Task, TaskRun
 
-from ee.hogai.utils.feature_flags import is_privacy_mode_enabled
-
 if TYPE_CHECKING:
     from posthog.llm.system_one_client import SystemOneClient
 
@@ -509,7 +507,17 @@ class ContextSelector:
         scored = scored or []
         # The gateway drops System One inputs and answers from its events, so this is the only record of decisions.
         # The event goes to PostHog's own analytics, so it carries no customer-written names.
-        privacy_mode = is_privacy_mode_enabled(self.run.team) if scored else None
+        privacy_mode: bool | None
+        if not scored:
+            privacy_mode = None
+        elif not settings.EE_AVAILABLE:
+            # Without the enterprise build the organization's privacy mode cannot be read, so the event withholds
+            # candidate references as it does in privacy mode.
+            privacy_mode = True
+        else:
+            from ee.hogai.utils.feature_flags import is_privacy_mode_enabled  # noqa: PLC0415
+
+            privacy_mode = is_privacy_mode_enabled(self.run.team)
         candidates: list[dict[str, object]] = []
         for candidate, score in sorted(scored, key=lambda pair: -pair[1]):
             entry: dict[str, object] = {"kind": candidate.kind, "score": round(score, 4)}

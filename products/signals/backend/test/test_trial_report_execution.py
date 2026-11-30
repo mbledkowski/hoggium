@@ -259,7 +259,7 @@ class TestTrialReportExecution(NonAtomicBaseTest):
         )
         prepare_report_pass(team=self.team, report_id=str(report.id), operation_key="quota-pass")
         self.flag_mock.side_effect = lambda key, *args, **kwargs: enabled if key == "self-driving-ubp" else True
-        with patch("products.signals.backend.quota.is_team_limited", return_value=True):
+        with patch("ee.billing.quota_limiting.is_team_limited", return_value=True):
             paused = async_to_sync(check_report_quota_gate_activity)(
                 CheckReportQuotaGateInput(team_id=self.team.id, report_id=str(report.id), stage="summary_entry")
             )

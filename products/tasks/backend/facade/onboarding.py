@@ -43,8 +43,6 @@ from products.tasks.backend.models import Task, TaskClientProvenance
 from products.tasks.backend.task_profiles import USER
 from products.tasks.backend.task_sources import idempotency_key_q
 
-from ee.billing.salesforce_enrichment.constants import PERSONAL_EMAIL_DOMAINS
-
 logger = structlog.get_logger(__name__)
 
 ONBOARDING_SESSION_TITLE = "Getting set up"
@@ -77,6 +75,10 @@ def _started_session_id(team_id: int, user_id: int) -> UUID | None:
 
 
 def company_domain_from(email: str) -> str | None:
+    if not settings.EE_AVAILABLE:
+        return None
+    from ee.billing.salesforce_enrichment.constants import PERSONAL_EMAIL_DOMAINS  # noqa: PLC0415
+
     domain = email_domain(email.strip().lower())
     if not domain or domain in PERSONAL_EMAIL_DOMAINS:
         return None
@@ -195,6 +197,9 @@ def start_onboarding_session(
     model: str | None = None,
 ) -> UUID | None:
     """Create the session a new user lands in. ``None`` when no session was started."""
+    if not settings.EE_AVAILABLE:
+        return None
+
     if not force and not _session_enabled(team, user):
         logger.info("onboarding_session_skipped", team_id=team.id, reason="flag_disabled")
         return None

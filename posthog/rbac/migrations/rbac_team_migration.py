@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import transaction
 
 import structlog
@@ -6,8 +7,6 @@ from posthog.exceptions_capture import capture_exception
 from posthog.models.organization import Organization, OrganizationMembership
 
 from products.access_control.backend.models.access_control import AccessControl
-
-from ee.models.explicit_team_membership import ExplicitTeamMembership
 
 logger = structlog.get_logger(__name__)
 
@@ -26,6 +25,10 @@ def rbac_team_access_control_migration(organization_id: int):
                     # Skip if access control is already disabled
                     if not team.access_control:
                         continue
+                    if not settings.EE_AVAILABLE:
+                        raise RuntimeError("Legacy explicit team memberships require the enterprise backend")
+
+                    from ee.models.explicit_team_membership import ExplicitTeamMembership  # noqa: PLC0415
 
                     # Create access control for the team
                     AccessControl.objects.create(
@@ -35,7 +38,6 @@ def rbac_team_access_control_migration(organization_id: int):
                         resource_id=team.id,
                     )
 
-                    # Get all members for the project
                     team_memberships = ExplicitTeamMembership.objects.filter(
                         team_id=team.id,
                         # Make sure the user is active
@@ -79,8 +81,6 @@ def rbac_team_access_control_migration(organization_id: int):
                             )
                             raise
 
-                    # Disable access control for the team (so we know it's been migrated)
-                    team.access_control = False
                     team.save()
                     # Delete any left over explicit team memberships
                     ExplicitTeamMembership.objects.filter(team_id=team.id).delete()

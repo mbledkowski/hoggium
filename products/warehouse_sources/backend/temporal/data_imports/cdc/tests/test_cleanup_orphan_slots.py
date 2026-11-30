@@ -17,6 +17,7 @@ pytestmark = pytest.mark.django_db
 
 _ACTIVITIES = "products.warehouse_sources.backend.temporal.data_imports.cdc.activities"
 _BILLING_EXPIRY = "products.warehouse_sources.backend.temporal.data_imports.cdc.billing_expiry"
+_IS_TEAM_LIMITED = "ee.billing.quota_limiting.is_team_limited"
 
 
 def _create_source(team, *, deleted=False, job_inputs=None):
@@ -393,7 +394,7 @@ def test_a_source_blocked_by_billing_past_buffer_retention_is_marked_broken(team
     schema = _billing_blocked_schema(team, source, blocked_for=dt.timedelta(days=15))
     adapter = _mock_adapter()
 
-    with patch(f"{_BILLING_EXPIRY}.is_team_limited", return_value=True):
+    with patch(_IS_TEAM_LIMITED, return_value=True):
         _, _, mock_pause = _run(adapter)
 
     assert adapter.drop_stream.called is dropped
@@ -425,7 +426,7 @@ def test_a_source_is_left_running_unless_billing_blocks_it_past_buffer_retention
         )
     adapter = _mock_adapter()
 
-    with patch(f"{_BILLING_EXPIRY}.is_team_limited", return_value=team_limited):
+    with patch(_IS_TEAM_LIMITED, return_value=team_limited):
         _run(adapter)
 
     adapter.drop_stream.assert_not_called()
@@ -440,7 +441,7 @@ def test_a_slot_that_survives_the_drop_keeps_billing_capture_running(team):
     schema = _billing_blocked_schema(team, source, blocked_for=dt.timedelta(days=15))
     adapter = _mock_adapter(slot_survives_drop=True, lag_bytes=5000 * 1024 * 1024)
 
-    with patch(f"{_BILLING_EXPIRY}.is_team_limited", return_value=True):
+    with patch(_IS_TEAM_LIMITED, return_value=True):
         _, _, mock_pause = _run(adapter)
 
     adapter.drop_stream.assert_called()
@@ -470,7 +471,7 @@ def test_a_job_that_is_not_the_tables_own_sync_does_not_defer_the_billing_stop(t
         )
     adapter = _mock_adapter()
 
-    with patch(f"{_BILLING_EXPIRY}.is_team_limited", return_value=True):
+    with patch(_IS_TEAM_LIMITED, return_value=True):
         _run(adapter)
 
     adapter.drop_stream.assert_called_once()
@@ -491,9 +492,9 @@ def test_a_kept_slot_is_no_longer_broken_once_the_team_is_under_the_limit(team, 
     source = _create_source(team, job_inputs=job_inputs)
     schema = _billing_blocked_schema(team, source, blocked_for=dt.timedelta(days=15))
 
-    with patch(f"{_BILLING_EXPIRY}.is_team_limited", return_value=True):
+    with patch(_IS_TEAM_LIMITED, return_value=True):
         _run(_mock_adapter())
-    with patch(f"{_BILLING_EXPIRY}.is_team_limited", return_value=limited_after):
+    with patch(_IS_TEAM_LIMITED, return_value=limited_after):
         _run(_mock_adapter())
 
     schema.refresh_from_db()

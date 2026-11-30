@@ -28,16 +28,13 @@ from products.subscriptions.backend.temporal.ai_subscription.schemas import (
     RelevantEvents,
 )
 from products.subscriptions.backend.temporal.ai_subscription.spec_generator import (
-    AI_QUERY_PLAN_VERSION,
     MAX_PINNED_EVENTS,
     MAX_QUERY_PLAN_STEPS,
-    PROMPT_MAX_LENGTH,
     RELEVANT_EVENTS_LIMIT,
     WINDOW_PLACEHOLDERS,
     GeneratedQueryPlan,
     PlanGenerationError,
     ReportWindow,
-    StoredPlanInvalidError,
     _event_property_names,
     _extract_quoted_event_tokens,
     _group_type_labels,
@@ -52,11 +49,16 @@ from products.subscriptions.backend.temporal.ai_subscription.spec_generator impo
     check_plan_coverage,
     compute_report_window,
     generate_query_plan,
+    step_reads_table,
+    window_token_problems,
+)
+from products.subscriptions.backend.temporal.ai_subscription.spec_validation import (
+    AI_QUERY_PLAN_VERSION,
+    PROMPT_MAX_LENGTH,
+    StoredPlanInvalidError,
     get_ai_query_plan_status,
     sanitize_prompt,
-    step_reads_table,
     validate_stored_query_plan,
-    window_token_problems,
 )
 
 _SG = "products.subscriptions.backend.temporal.ai_subscription.spec_generator"

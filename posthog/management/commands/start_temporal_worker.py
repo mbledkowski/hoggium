@@ -20,6 +20,8 @@ with workflow.unsafe.imports_passed_through():
     from django.core.management.base import BaseCommand, CommandError
     from django.db import Error as DjangoDatabaseError
 
+    from posthog.settings import EE_AVAILABLE
+
 from posthog.hogql import parser as hogql_parser
 
 from posthog.clickhouse.query_tagging import tag_queries
@@ -42,10 +44,6 @@ from posthog.temporal.backfill_group_type_created_at import (
 from posthog.temporal.backfill_materialized_property import (
     ACTIVITIES as BACKFILL_MATERIALIZED_PROPERTY_ACTIVITIES,
     BackfillMaterializedPropertiesBatchWorkflow,
-)
-from posthog.temporal.billing_active_sync import (
-    ACTIVITIES as BILLING_ACTIVE_SYNC_ACTIVITIES,
-    WORKFLOWS as BILLING_ACTIVE_SYNC_WORKFLOWS,
 )
 from posthog.temporal.cimd_provisioning_review import (
     CIMD_PROVISIONING_REVIEW_ACTIVITIES,
@@ -104,14 +102,6 @@ from posthog.temporal.proxy_service import (
     ACTIVITIES as PROXY_SERVICE_ACTIVITIES,
     WORKFLOWS as PROXY_SERVICE_WORKFLOWS,
 )
-from posthog.temporal.quota_limiting import (
-    ACTIVITIES as QUOTA_LIMITING_ACTIVITIES,
-    WORKFLOWS as QUOTA_LIMITING_WORKFLOWS,
-)
-from posthog.temporal.salesforce_enrichment import (
-    ACTIVITIES as SALESFORCE_ENRICHMENT_ACTIVITIES,
-    WORKFLOWS as SALESFORCE_ENRICHMENT_WORKFLOWS,
-)
 from posthog.temporal.session_replay.count_playlist_items import (
     COUNT_PLAYLIST_ITEMS_ACTIVITIES,
     COUNT_PLAYLIST_ITEMS_WORKFLOWS,
@@ -154,6 +144,27 @@ from products.warehouse_sources.backend.facade.temporal import (
     load_all_sources,
     load_sources_in_use,
 )
+
+# Billing, quota limiting and Salesforce enrichment run on ee.billing. Without the enterprise
+BILLING_ACTIVE_SYNC_ACTIVITIES: list[typing.Any] = []
+BILLING_ACTIVE_SYNC_WORKFLOWS: list[typing.Any] = []
+QUOTA_LIMITING_ACTIVITIES: list[typing.Any] = []
+QUOTA_LIMITING_WORKFLOWS: list[typing.Any] = []
+SALESFORCE_ENRICHMENT_ACTIVITIES: list[typing.Any] = []
+SALESFORCE_ENRICHMENT_WORKFLOWS: list[typing.Any] = []
+if EE_AVAILABLE:
+    from posthog.temporal.billing_active_sync import (
+        ACTIVITIES as BILLING_ACTIVE_SYNC_ACTIVITIES,
+        WORKFLOWS as BILLING_ACTIVE_SYNC_WORKFLOWS,
+    )
+    from posthog.temporal.quota_limiting import (
+        ACTIVITIES as QUOTA_LIMITING_ACTIVITIES,
+        WORKFLOWS as QUOTA_LIMITING_WORKFLOWS,
+    )
+    from posthog.temporal.salesforce_enrichment import (
+        ACTIVITIES as SALESFORCE_ENRICHMENT_ACTIVITIES,
+        WORKFLOWS as SALESFORCE_ENRICHMENT_WORKFLOWS,
+    )
 
 # When adding modules to a queue, also add their paths to that fleet's filter: the
 # check_temporal_worker_changes step of .github/workflows/container-images-cd.yml, or

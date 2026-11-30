@@ -33,8 +33,8 @@ from products.subscriptions.backend.models.subscription import (
     SubscriptionDelivery,
     unsubscribe_using_token,
 )
-from products.subscriptions.backend.temporal.ai_subscription import spec_generator
-from products.subscriptions.backend.temporal.ai_subscription.spec_generator import (
+from products.subscriptions.backend.temporal.ai_subscription import spec_validation
+from products.subscriptions.backend.temporal.ai_subscription.spec_validation import (
     PROMPT_MAX_LENGTH as AI_PROMPT_MAX_LENGTH,
 )
 from products.subscriptions.backend.temporal.types import (
@@ -130,12 +130,12 @@ def validate_re_enable(target_type: str | None, integration_id: int | None) -> s
 
 def sanitize_prompt(raw: str | None) -> str:
     """Clean an AI report prompt. Raises contracts.PromptRejectedError when the prompt is unusable."""
-    return spec_generator.sanitize_prompt(raw)
+    return spec_validation.sanitize_prompt(raw)
 
 
 def ai_query_plan_status(ai_query_plan: object | None) -> str:
     """The status value of a stored AI query plan: frozen, not frozen, or outdated by a planner change."""
-    return spec_generator.get_ai_query_plan_status(ai_query_plan).value
+    return spec_validation.get_ai_query_plan_status(ai_query_plan).value
 
 
 def render_shared_insight_image(sharing_configuration: SharingConfiguration) -> contracts.SharedInsightImage | None:

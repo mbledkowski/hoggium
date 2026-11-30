@@ -68,16 +68,6 @@ from products.tasks.backend.temporal.process_task.utils import (
 )
 from products.tasks.backend.turn_completed import dispatch_turn_completed
 
-from ee.hogai.sandbox import (
-    PI_RUNTIME_ERROR_MESSAGE,
-    is_background_turn_complete,
-    is_idle_resume_turn_complete,
-    is_turn_complete,
-    pi_turn_error,
-    turn_complete_trace_id,
-    turn_completed_successfully,
-)
-
 logger = structlog.get_logger(__name__)
 
 HEARTBEAT_INTERVAL_SECONDS = 30
@@ -510,6 +500,19 @@ async def _relay_loop(
     finalize_stream_on_exit: bool = True,
 ) -> bool:
     """Connect to sandbox SSE and relay events to Redis. Reconnects on transient failures."""
+    # ee.hogai.sandbox owns the turn-event contract this relay interprets. Imported here, not at module
+    # level, so this module loads without the enterprise package; only workers with it register the
+    # relay (see temporal/__init__.py).
+    from ee.hogai.sandbox import (
+        PI_RUNTIME_ERROR_MESSAGE,
+        is_background_turn_complete,
+        is_idle_resume_turn_complete,
+        is_turn_complete,
+        pi_turn_error,
+        turn_complete_trace_id,
+        turn_completed_successfully,
+    )
+
     reconnect_count = 0
 
     # Get a workflow handle so we can signal the workflow's heartbeat handler,

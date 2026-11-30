@@ -187,6 +187,10 @@ def get_managed_app_paths(base_dir: Path) -> dict[str, Path]:
         "rbac": base_dir / "posthog" / "rbac" / "migrations",
     }
 
+    foss_ee = base_dir / "products" / "access_control" / "backend" / "ee_label" / "migrations"
+    if not apps["ee"].is_dir() and foss_ee.is_dir():
+        apps["ee"] = foss_ee
+
     # Add product apps using the shared discovery function
     for product_name in discover_product_apps(base_dir):
         apps[product_name] = base_dir / "products" / product_name / "backend" / "migrations"

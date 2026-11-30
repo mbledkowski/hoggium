@@ -2,6 +2,7 @@ import json
 from datetime import timedelta
 from types import SimpleNamespace
 
+import pytest
 import time_machine
 from posthog.test.base import APIBaseTest
 from unittest.mock import MagicMock, patch
@@ -17,6 +18,7 @@ from posthog.models import PersonalAPIKey, Team
 from posthog.models.organization import OrganizationMembership
 from posthog.models.team.extensions import get_or_create_team_extension
 from posthog.models.team.team_marketing_analytics_config import TeamMarketingAnalyticsConfig
+from posthog.settings import EE_AVAILABLE
 
 from products.actions.backend.facade.testing import create_action
 from products.event_definitions.backend.models.event_definition import EventDefinition
@@ -25,13 +27,12 @@ from products.event_definitions.backend.models.property_definition import Proper
 from products.marketing_analytics.backend.models.conversion_setup import ConversionRecommendationRun
 from products.marketing_analytics.backend.services.conversion_recommendations import ConversionRecommendationService
 
-from ee.models.event_definition import EnterpriseEventDefinition
-
 QUEUE = (
     "products.marketing_analytics.backend.tasks.conversion_recommendations.generate_conversion_recommendations.delay"
 )
 
 
+@pytest.mark.skipif(not EE_AVAILABLE, reason="AI conversion setup needs the enterprise privacy configuration")
 @time_machine.travel("2026-10-01T12:00:00Z", tick=False)
 class TestConversionRecommendations(APIBaseTest):
     def setUp(self) -> None:
@@ -56,7 +57,7 @@ class TestConversionRecommendations(APIBaseTest):
         self.worker_flags.start()
         self.addCleanup(self.worker_flags.stop)
         privacy_mode = patch(
-            "products.marketing_analytics.backend.services.conversion_recommendations.is_privacy_mode_enabled",
+            "ee.hogai.utils.feature_flags.is_privacy_mode_enabled",
             return_value=False,
         )
         privacy_mode.start()
@@ -436,6 +437,8 @@ class TestConversionRecommendations(APIBaseTest):
 
     @parameterized.expand([("valid", False), ("unknown", True)])
     def test_catalog_shortlist_uses_only_visible_bounded_metadata(self, _name: str, unknown: bool) -> None:
+        from ee.models.event_definition import EnterpriseEventDefinition  # noqa: PLC0415 — enterprise-only metadata
+
         now = timezone.now()
         run = ConversionRecommendationRun.objects.for_team(self.team.pk).create(
             team_id=self.team.pk,
@@ -497,7 +500,7 @@ class TestConversionRecommendations(APIBaseTest):
                 "products.marketing_analytics.backend.services.conversion_recommendations.MAX_CATALOG_CHARACTERS", 1600
             ),
             patch(
-                "products.marketing_analytics.backend.services.conversion_recommendations.is_privacy_mode_enabled",
+                "ee.hogai.utils.feature_flags.is_privacy_mode_enabled",
                 return_value=True,
             ),
             patch(
@@ -532,3 +535,52 @@ class TestConversionRecommendations(APIBaseTest):
             self.assertEqual(candidates[0]["numeric_properties"], ["price"])
             self.assertEqual(candidates[0]["property_names"], ["price"])
             self.assertIsNone(candidates[0]["count"])
+
+
+class TestConversionRecommendationsWithoutEnterprise(APIBaseTest):
+    """A build without `ee` cannot read the organization's privacy mode, so generation is refused before it starts."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.organization_membership.level = OrganizationMembership.Level.ADMIN
+        self.organization_membership.save()
+        self.base = f"/api/projects/{self.team.pk}/marketing_analytics/conversion_recommendations"
+        flags = patch(
+            "products.marketing_analytics.backend.api.feature_enabled_or_false",
+            side_effect=lambda flag, *_args, **_kwargs: (
+                flag in ("marketing-analytics-setup", "marketing-analytics-conversion-setup-ai")
+            ),
+        )
+        flags.start()
+        self.addCleanup(flags.stop)
+        without_enterprise = patch(
+            "products.marketing_analytics.backend.services.conversion_recommendations.EE_AVAILABLE", False
+        )
+        without_enterprise.start()
+        self.addCleanup(without_enterprise.stop)
+
+    def test_generation_is_reported_unavailable_and_no_run_starts(self) -> None:
+        state = self.client.get(self.base).json()
+        self.assertFalse(state["can_generate"])
+        self.assertEqual(state["generation_disabled_reason"], "AI conversion setup is not available on this instance.")
+        with patch(QUEUE) as enqueue, self.captureOnCommitCallbacks(execute=True):
+            response = self.client.post(self.base + "/start", {"refresh": False})
+        self.assertEqual(response.status_code, 403, response.content)
+        self.assertEqual(response.json()["detail"], "AI conversion setup is not available on this instance.")
+        enqueue.assert_not_called()
+        self.assertFalse(ConversionRecommendationRun.objects.for_team(self.team.pk).exists())
+
+    def test_a_pending_run_fails_without_calling_the_model(self) -> None:
+        now = timezone.now()
+        run = ConversionRecommendationRun.objects.for_team(self.team.pk).create(
+            team_id=self.team.pk,
+            requested_by=self.user,
+            lookback_days=30,
+            date_from=now - timedelta(days=30),
+            date_to=now,
+        )
+        with patch("posthog.llm.gateway_client.build_anthropic_client") as build_client:
+            ConversionRecommendationService(self.team, self.user).execute(str(run.id))
+        build_client.assert_not_called()
+        run.refresh_from_db()
+        self.assertEqual(run.status, ConversionRecommendationRun.Status.FAILED)

@@ -5,6 +5,7 @@ import datetime as dt
 import dataclasses
 from datetime import datetime
 
+from django.conf import settings
 from django.db.models import Q
 from django.utils import timezone as tz
 
@@ -42,7 +43,6 @@ from products.subscriptions.backend.logic.subscription_utils import (
 from products.subscriptions.backend.logic.teams_subscriptions import build_teams_subscription_card
 from products.subscriptions.backend.models.subscription import Subscription, SubscriptionDelivery
 from products.subscriptions.backend.models.subscription_context import SubscriptionContext
-from products.subscriptions.backend.temporal.ai_subscription.activities import _deliver_ai_subscription
 from products.subscriptions.backend.temporal.delivery_common import (
     auto_disable_and_return,
     deliver_email,
@@ -494,6 +494,12 @@ async def _deliver_subscription(inputs: DeliverSubscriptionInputs) -> DeliverSub
     )
 
     if subscription.resource_type == Subscription.ResourceType.AI_PROMPT:
+        if not settings.EE_AVAILABLE:
+            raise ApplicationError("AI subscriptions are not available on this instance.", non_retryable=True)
+        from products.subscriptions.backend.temporal.ai_subscription.activities import (  # noqa: PLC0415
+            _deliver_ai_subscription,
+        )
+
         return await _deliver_ai_subscription(subscription, inputs, recipient_results)
 
     return await _deliver_insight_dashboard_subscription(

@@ -4,8 +4,11 @@ from itertools import groupby
 from typing import TypedDict
 from uuid import UUID
 
+from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
+
+import structlog
 
 from posthog.models import Organization
 
@@ -13,7 +16,13 @@ from products.signals.backend.rated_usage_models import SignalRatedUsage
 from products.signals.backend.trial.models import SignalTrialGrant
 from products.signals.backend.usage import daily_spend
 
-from ee.billing.billing_manager import BillingManager
+if settings.EE_AVAILABLE:
+    import ee.billing.billing_manager as billing_manager
+else:
+    # A build without `ee` has no billing service to report a grant pool or a rated delivery to.
+    billing_manager = None
+
+logger = structlog.get_logger(__name__)
 
 
 class FrozenGrantAllocation(TypedDict):
@@ -39,10 +48,14 @@ def report_trial_grant(team_id: int, grant_id: UUID) -> None:
     )
     if grant is None:
         return
+    if billing_manager is None:
+        # The grant stays unreported, so the next enqueue on a build with billing reports it.
+        logger.info("signals_trial_grant_pool_unreported", team_id=team_id, grant_id=str(grant_id))
+        return
     organization = Organization.objects.filter(id=grant.organization_id).first()
     if organization is None:
         return
-    BillingManager(None).open_external_credit_pool(
+    billing_manager.BillingManager(None).open_external_credit_pool(
         organization,
         grant_id=trial_pool_id(grant),
         cents=trial_pool_cents(grant),

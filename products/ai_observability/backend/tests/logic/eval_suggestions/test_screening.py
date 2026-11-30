@@ -103,11 +103,12 @@ def test_dedupe_stops_at_the_run_deadline() -> None:
     assert dedupe(client, [SimpleNamespace(definition_text="Fails refusals")], {}, deadline=0.0) == {}  # type: ignore[arg-type, list-item]
 
 
+@pytest.mark.skipif(not screening.settings.EE_AVAILABLE, reason="Enterprise privacy configuration required")
 @pytest.mark.parametrize("privacy", [True, False])
 def test_the_screening_client_follows_the_organization_privacy_mode(privacy: bool) -> None:
     team = MagicMock(pk=1)
     with (
-        patch.object(screening, "is_privacy_mode_enabled", return_value=privacy),
+        patch("ee.hogai.utils.feature_flags.is_privacy_mode_enabled", return_value=privacy),
         patch.object(screening, "build_system_one_client") as build,
     ):
         screening.build_client(team, "manual")

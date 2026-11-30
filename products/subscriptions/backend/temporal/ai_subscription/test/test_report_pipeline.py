@@ -48,10 +48,12 @@ from products.subscriptions.backend.temporal.ai_subscription.schemas import (
     StepChart,
 )
 from products.subscriptions.backend.temporal.ai_subscription.spec_generator import (
-    AI_QUERY_PLAN_VERSION,
     ReportWindow,
-    StoredPlanInvalidError,
     ai_subscription_llm_tracing,
+)
+from products.subscriptions.backend.temporal.ai_subscription.spec_validation import (
+    AI_QUERY_PLAN_VERSION,
+    StoredPlanInvalidError,
 )
 from products.subscriptions.backend.temporal.types import safe_error_message, safe_query_error_details
 
@@ -60,7 +62,6 @@ from ee.hogai.llm import MaxCallbackHandler
 from ee.hogai.tool_errors import MaxToolRetryableError
 
 _RP = "products.subscriptions.backend.temporal.ai_subscription.report_pipeline"
-_SG = "products.subscriptions.backend.temporal.ai_subscription.spec_generator"
 _SG = "products.subscriptions.backend.temporal.ai_subscription.spec_generator"
 # slo_operation emits through posthoganalytics.capture; patch that boundary to inspect the SLO events.
 _SLO_CAPTURE = "posthog.slo.events.posthoganalytics.capture"

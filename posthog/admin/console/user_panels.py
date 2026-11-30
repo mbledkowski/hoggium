@@ -37,9 +37,8 @@ from posthog.models.organization import OrganizationMembership
 from posthog.models.user import User
 from posthog.models.webauthn_credential import WebauthnCredential
 from posthog.session.activity import revoke_other_sessions
+from posthog.settings.ee import EE_AVAILABLE
 from posthog.tasks.email import send_password_reset, send_two_factor_reset_email
-
-from ee.admin.loginas_views import start_impersonation
 
 # Every relation is counted with its own capped query, so this bounds how much of a table the
 # preview reads. The exact figure past the cap doesn't change the operator's decision.
@@ -284,6 +283,9 @@ class LogInAsUserForm(forms.Form):
 
 def log_in_as_user(request: HttpRequest, obj: Model, form: forms.Form | None) -> HttpResponse:
     assert isinstance(obj, User) and form is not None
+    # Imported here because only the operation below reaches this handler, and it is offered only with ee/ installed.
+    from ee.admin.loginas_views import start_impersonation  # noqa: PLC0415
+
     # The same function the Django admin route `loginas-user-login` runs, so CAN_LOGIN_AS, the required reason, the
     # session flags and the impersonation_started event apply here unchanged. django-loginas reads the reason from
     # the POST body, where this form's `reason` field puts it.
@@ -308,7 +310,8 @@ class UserImpersonationPanel(Panel):
 
     def operations(self, obj: Model) -> list[Operation]:
         assert isinstance(obj, User)
-        if Impersonation.refusal(obj) is not None:
+        # Without ee/ there is no impersonation implementation, so the operation is never offered and cannot be reached.
+        if not EE_AVAILABLE or Impersonation.refusal(obj) is not None:
             return []
         return [
             Operation(

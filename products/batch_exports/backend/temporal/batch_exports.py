@@ -18,6 +18,7 @@ from posthog.kafka_client.routing import async_producer_scope
 from posthog.kafka_client.topics import KAFKA_APP_METRICS2, KAFKA_CDP_INTERNAL_EVENTS
 from posthog.models.team.team import Team
 from posthog.models.utils import UUIDT
+from posthog.settings import EE_AVAILABLE
 from posthog.settings.base_variables import TEST
 from posthog.sync import database_sync_to_async
 from posthog.tasks.email import get_members_to_notify_for_pipeline_error, send_batch_export_run_failure
@@ -62,8 +63,6 @@ from products.notifications.backend.facade.api import (
     create_notification,
 )
 from products.notifications.backend.facade.enums import NotificationOnlyResourceType
-
-from ee.billing.quota_limiting import QuotaLimitingCaches, QuotaResource, list_limited_team_attributes
 
 LOGGER = get_write_only_logger(__name__)
 EXTERNAL_LOGGER = get_logger("EXTERNAL")
@@ -611,6 +610,13 @@ async def check_is_over_limit(team_id: int) -> bool:
 
     If so, the batch export should not run.
     """
+    if not EE_AVAILABLE:
+        # The limiter is enterprise-only. Without it no team is over the limit, so there is nothing
+        # to look up and the team's token is not needed.
+        return False
+
+    from ee.billing.quota_limiting import QuotaLimitingCaches, QuotaResource, list_limited_team_attributes
+
     team: Team = await Team.objects.aget(id=team_id)
 
     # The ROWS_EXPORTED resource stores a team attribute for each team that has

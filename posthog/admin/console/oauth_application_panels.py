@@ -25,6 +25,7 @@ from posthog.models.oauth_provisioning_review import (
     PartnerProvisioningStatus,
     ProvisioningReviewStatus,
 )
+from posthog.settings.ee import EE_AVAILABLE
 
 GROWTH = Owner(name="Growth", crest="growth")
 OAUTH_APPLICATIONS_TOOL_KEY = "oauth-applications"
@@ -383,6 +384,9 @@ class OAuthApplicationProvisioningPanel(Panel):
 
     def operations(self, obj: Model) -> list[Operation]:
         assert isinstance(obj, OAuthApplication)
+        if not EE_AVAILABLE:
+            return []
+
         config = obj.provisioning
         operations = []
         review = getattr(obj, "provisioning_review", None)

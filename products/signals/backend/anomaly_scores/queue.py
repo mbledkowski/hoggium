@@ -30,6 +30,7 @@ from collections.abc import Callable, Collection, Mapping
 from enum import StrEnum
 from typing import Any, cast
 
+from django.conf import settings
 from django.core.cache import cache
 from django.db.models import Count, F, Min, Window
 from django.db.models.functions import RowNumber
@@ -83,7 +84,11 @@ from products.signals.backend.contracts import ALERT_SCOPE_SOURCE
 from products.signals.backend.models import AnomalyScoringDueInsight, SignalSourceConfig, SignalTeamConfig
 from products.subscriptions.backend.facade.api import insight_ids_with_active_subscriptions
 
-from ee.billing.quota_limiting import QuotaLimitingCaches, QuotaResource, list_limited_team_attributes
+if settings.EE_AVAILABLE:
+    import ee.billing.quota_limiting as quota_limiting
+else:
+    # A build without `ee` has no event quotas, so no project is left out of scoring for one.
+    quota_limiting = None
 
 logger = structlog.get_logger(__name__)
 
@@ -344,7 +349,13 @@ def eligible_teams(config: AnomalyScoringConfig) -> list[Team]:
     if not enrolled:
         return []
     # Capture drops every event of a project over its event quota, so scoring it wastes the query.
-    limited = set(list_limited_team_attributes(QuotaResource.EVENTS, QuotaLimitingCaches.QUOTA_LIMITER_CACHE_KEY))
+    limited: set[str] = set()
+    if quota_limiting is not None:
+        limited = set(
+            quota_limiting.list_limited_team_attributes(
+                quota_limiting.QuotaResource.EVENTS, quota_limiting.QuotaLimitingCaches.QUOTA_LIMITER_CACHE_KEY
+            )
+        )
     return [team for team in Team.objects.filter(id__in=enrolled) if team.api_token not in limited]
 
 

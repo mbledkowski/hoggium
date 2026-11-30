@@ -9,7 +9,7 @@ from collections.abc import Collection
 from datetime import UTC, datetime
 
 from products.subscriptions.backend.models.subscription import Subscription, SubscriptionDelivery
-from products.subscriptions.backend.temporal.ai_subscription.spec_generator import (
+from products.subscriptions.backend.temporal.ai_subscription.spec_validation import (
     AI_QUERY_PLAN_VERSION as AI_QUERY_PLAN_VERSION,
 )
 

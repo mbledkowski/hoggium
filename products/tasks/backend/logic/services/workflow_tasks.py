@@ -16,6 +16,7 @@ from django.utils import timezone as django_timezone
 
 import structlog
 
+from posthog import settings
 from posthog.dataclasses import frozen
 from posthog.integrations import IntegrationManager, IntegrationRecord
 from posthog.models import User
@@ -53,8 +54,6 @@ from products.tasks.backend.models import Channel, Task, TaskRun
 from products.tasks.backend.task_profiles import WORKFLOW
 from products.tasks.backend.task_sources import idempotency_key_q, source_q
 from products.tasks.backend.temporal.constants import WORKFLOW_RUN_IDLE_TIMEOUT_SECONDS
-
-from ee.billing.quota_limiting import QuotaResource, is_team_over_credit_budget
 
 logger = structlog.get_logger(__name__)
 
@@ -159,6 +158,10 @@ class WorkflowTaskAICreditsExhausted(Exception):
     pass
 
 
+class WorkflowTaskUnavailable(Exception):
+    pass
+
+
 def create_workflow_task(
     *,
     team: Team,
@@ -218,6 +221,9 @@ def create_workflow_task(
     if replay is not None:
         observe_workflow_task_create(reason="replayed")
         return replay
+
+    if not settings.EE_AVAILABLE:
+        raise WorkflowTaskUnavailable()
 
     workflow_rate_cap = (
         rate_limits.per_workflow
@@ -442,7 +448,9 @@ def create_workflow_task(
 
 
 def _team_out_of_ai_credits(team: Team) -> bool:
-    """False (fail open) when the bucket can't be read, so a Redis error never blocks every fire."""
+    from ee.billing.quota_limiting import QuotaResource, is_team_over_credit_budget  # noqa: PLC0415
+
+    # False (fail open) when the bucket can't be read, so a Redis error never blocks every fire.
     try:
         return is_team_over_credit_budget(team.api_token, QuotaResource.AI_CREDITS)
     except Exception:

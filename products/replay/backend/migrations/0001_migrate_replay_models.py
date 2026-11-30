@@ -3,6 +3,7 @@
 import django.db.models.deletion
 import django.contrib.postgres.fields
 import django.contrib.postgres.indexes
+from django.apps import apps
 from django.conf import settings
 from django.db import migrations, models
 
@@ -15,8 +16,9 @@ class Migration(migrations.Migration):
     dependencies = [
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
         ("posthog", "1213_filesystemfolderinstructions"),
-        ("ee", "0049_migrate_posthog_ai_models"),
     ]
+    if apps.is_installed("ee"):
+        dependencies.append(("ee", "0049_migrate_posthog_ai_models"))
 
     operations = [
         migrations.SeparateDatabaseAndState(

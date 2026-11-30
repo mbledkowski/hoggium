@@ -1,3 +1,4 @@
+from django.apps import apps
 from django.db import migrations
 
 # PostHog Review took the `code_review` identifier namespace. This migration only expands: every
@@ -191,7 +192,9 @@ class Migration(migrations.Migration):
     atomic = False
 
     dependencies = [
-        ("ee", "0070_squash_2026_11_02_schema_addons"),
+        ("ee", "0070_squash_2026_11_02_schema_addons")
+        if apps.is_installed("ee")
+        else ("ee", "0072_validate_role_organization_access_level"),
         ("posthog", "1439_drop_retired_recording_relevance_filters"),
     ]
 

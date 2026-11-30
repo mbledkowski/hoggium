@@ -80,7 +80,6 @@ from products.slack_app.backend.views import (
 )
 from products.streamlit_apps.backend.presentation.bridge_views import StreamlitBridgeView
 from products.surveys.backend.api.survey import public_survey_page
-from products.tasks.backend.facade.agent_proxy import agent_proxy_callback
 from products.tasks.backend.presentation.views.agent_egress import AgentEgressRegistrationView
 from products.tasks.backend.presentation.views.artifact_preview import task_artifact_preview
 from products.tasks.backend.presentation.views.gateway_generation_requests import gateway_generation_request
@@ -101,6 +100,9 @@ from .views import (
     robots_txt,
     stats,
 )
+
+if settings.EE_AVAILABLE:
+    from products.tasks.backend.facade.agent_proxy import agent_proxy_callback
 
 # One view for both paths, so the provider is built once per process rather than once per route.
 github_app_webhook = build_webhook_view(build_github_provider("posthog"))
@@ -262,10 +264,10 @@ urlpatterns = [
         "api/public_source_configs",
         PublicSourceConfigViewSet.as_view({"get": "list"}),
     ),
-    # Internal agent-proxy side-effect callback (auth: sandbox event ingest JWT)
-    path(
-        "internal/tasks/runs/<str:run_id>/agent-proxy-callback/",
-        csrf_exempt(agent_proxy_callback),
+    *(
+        [path("internal/tasks/runs/<str:run_id>/agent-proxy-callback/", csrf_exempt(agent_proxy_callback))]
+        if settings.EE_AVAILABLE
+        else []
     ),
     path(
         "internal/teams/<int:team_id>/task_runs/<str:run_id>/generation_requests/<str:request_id>/",

@@ -17,13 +17,12 @@ from prometheus_client import REGISTRY
 
 from posthog.api import streaming
 from posthog.api.streaming import (
+    SyncIterableToAsync,
     _instrument_stream,
     _try_reserve_stream_slot,
     sse_streaming_response,
     streaming_response,
 )
-
-from ee.hogai.utils.asgi import SyncIterableToAsync
 
 
 def _gen() -> Iterator[bytes]:
@@ -184,6 +183,147 @@ class TestStreamingResponse:
         assert response.headers["Content-Type"] == "audio/mpeg"
         assert "X-Accel-Buffering" not in response.headers
         assert response.status_code == HTTPStatus.OK
+
+
+def test_wsgi_stream_closes_async_generator_on_disconnect() -> None:
+    closed = False
+
+    async def source() -> AsyncGenerator[bytes]:
+        nonlocal closed
+        try:
+            yield b"first"
+            raise AssertionError("the WSGI client did not request another chunk")
+        finally:
+            closed = True
+
+    body = streaming.sync_stream(source())
+    assert next(body) == b"first"
+    body.close()
+    assert closed
+
+
+class TestSyncIterableToAsync:
+    def _wait(self, event: threading.Event) -> None:
+        assert event.wait(5), "timed out waiting for the producer thread"
+
+    async def test_yields_chunks_from_one_dedicated_thread(self) -> None:
+        loop_thread = threading.get_ident()
+        source_threads: set[int] = set()
+
+        def source() -> Iterator[bytes | str]:
+            for chunk in (b"a", "b", b"c"):
+                source_threads.add(threading.get_ident())
+                yield chunk
+
+        assert [chunk async for chunk in SyncIterableToAsync(source())] == [b"a", "b", b"c"]
+        assert len(source_threads) == 1
+        assert loop_thread not in source_threads
+
+    async def test_source_exception_reaches_the_consumer_after_cleanup_ran(self) -> None:
+        cleaned = threading.Event()
+
+        def source() -> Iterator[bytes]:
+            try:
+                yield b"a"
+                raise RuntimeError("stream died")
+            finally:
+                cleaned.set()
+
+        stream = aiter(SyncIterableToAsync(source()))
+        assert await anext(stream) == b"a"
+        with pytest.raises(RuntimeError, match="stream died"):
+            await anext(stream)
+        self._wait(cleaned)
+
+    async def test_queue_bounds_how_far_the_producer_runs_ahead(self) -> None:
+        produced = 0
+
+        def source() -> Iterator[bytes]:
+            nonlocal produced
+            while True:
+                produced += 1
+                yield b"x"
+
+        stream = aiter(SyncIterableToAsync(source(), max_queue_size=1))
+        for _ in range(3):
+            await anext(stream)
+        # 3 consumed, at most 1 queued and 1 in flight; a consumer that stops
+        # reading must stop the producer within that bound, not drain it.
+        await asyncio.sleep(0.3)
+        assert produced <= 5
+        await stream.aclose()
+
+    async def test_aclose_stops_the_producer_and_closes_the_source(self) -> None:
+        read_started = threading.Event()
+        release_read = threading.Event()
+        closed = threading.Event()
+
+        def source() -> Iterator[bytes]:
+            try:
+                while True:
+                    read_started.set()
+                    assert release_read.wait(5)
+                    yield b": ping\n\n"
+            finally:
+                closed.set()
+
+        stream = aiter(SyncIterableToAsync(source()))
+        assert await anext(stream) == b": ping\n\n"
+        self._wait(read_started)
+        await stream.aclose()
+        assert not closed.is_set()  # blocked inside the source; cannot be interrupted from outside
+        release_read.set()
+        self._wait(closed)
+
+    async def test_aclose_while_parked_on_a_full_queue_stops_the_producer(self) -> None:
+        closed = threading.Event()
+
+        def source() -> Iterator[bytes]:
+            try:
+                for _ in range(4):
+                    yield b"x"
+            finally:
+                closed.set()
+
+        stream = aiter(SyncIterableToAsync(source(), max_queue_size=1))
+        assert await anext(stream) == b"x"
+        await asyncio.sleep(0.3)  # producer fills the queue and parks on its offer
+        await stream.aclose()
+        self._wait(closed)
+        assert closed.is_set()
+
+    def test_close_before_first_pull_closes_the_source(self) -> None:
+        closed = threading.Event()
+
+        def source() -> Iterator[bytes]:
+            try:
+                yield b"x"
+            finally:
+                closed.set()
+
+        adapter = SyncIterableToAsync(source())
+        adapter.close()
+        assert closed.is_set()
+
+    def test_closing_a_never_consumed_response_closes_the_source(self) -> None:
+        closed = threading.Event()
+
+        def source() -> Iterator[bytes]:
+            try:
+                yield b"x"
+            finally:
+                closed.set()
+
+        response = sse_streaming_response(SyncIterableToAsync(source()), endpoint="test_adapter_unconsumed")
+        assert isinstance(response, StreamingHttpResponse)
+        assert not closed.is_set()
+        response.close()
+        assert closed.is_set()
+        assert _open_connections("test_adapter_unconsumed") == 0.0
+
+    def test_rejects_a_non_positive_queue(self) -> None:
+        with pytest.raises(ValueError):
+            SyncIterableToAsync(_gen(), max_queue_size=0)
 
 
 class TestSSEAsyncCancellation:

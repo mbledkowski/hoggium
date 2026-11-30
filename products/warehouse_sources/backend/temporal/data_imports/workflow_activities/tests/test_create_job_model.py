@@ -726,7 +726,7 @@ class TestCreateJobActivityPrepareRunOutputs:
         ExternalDataSource.objects.filter(id=schema.source_id).update(created_at=timezone.now() - dt.timedelta(days=30))
 
         with patch(
-            "products.warehouse_sources.backend.temporal.data_imports.workflow_activities.check_billing_limits.is_team_limited",
+            "ee.billing.quota_limiting.is_team_limited",
             side_effect=[team_limited] if isinstance(team_limited, bool) else team_limited,
         ):
             result = create_external_data_job_model_activity(

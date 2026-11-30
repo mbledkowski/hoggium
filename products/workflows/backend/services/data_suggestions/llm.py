@@ -2,6 +2,8 @@ import uuid
 from collections.abc import Mapping, Sequence
 from typing import Any, Literal, TypeVar
 
+from django.conf import settings
+
 import anthropic
 import structlog
 from langchain_core.callbacks import BaseCallbackHandler
@@ -11,8 +13,19 @@ from pydantic import BaseModel, ValidationError
 from posthog.exceptions_capture import capture_exception
 from posthog.models import Team, User
 
-from ee.hogai.llm import MaxCallbackHandler, MaxChatAnthropic
-from ee.hogai.utils.feature_flags import is_privacy_mode_enabled
+if settings.EE_AVAILABLE:
+    from ee.hogai.llm import MaxCallbackHandler, MaxChatAnthropic  # noqa: PLC0415 — ee/ is absent on a free install
+    from ee.hogai.utils.feature_flags import is_privacy_mode_enabled  # noqa: PLC0415
+else:
+    # Without the enterprise gateway and privacy configuration, do not send prompts.
+    MaxCallbackHandler = None
+    MaxChatAnthropic = None
+
+    def is_privacy_mode_enabled(_team: Team) -> bool:
+        # Only the enterprise app can read the setting. Unknown counts as on, so model-written cards stay hidden
+        # rather than be shown to an organization that may have refused them.
+        return True
+
 
 logger = structlog.get_logger(__name__)
 
@@ -36,11 +49,16 @@ def invoke_structured(
     allowed_values: Mapping[str, Sequence[str]] | None = None,
     analytics_client: Any = None,
 ) -> Schema | None:
-    """One Claude call that answers in `schema`, or None when the call fails or the answer does not fit.
+    """One Claude call that answers in `schema`, or None when this build has no model client, the call fails or
+    the answer does not fit.
 
     The generation goes to LLM analytics through `analytics_client`, failed calls included, so a bad rollout
     shows up there with the model's input and output.
     """
+    if MaxChatAnthropic is None:
+        # A build without the enterprise app has no model to ask, so it answers before any prompt is sent.
+        logger.info("workflows.data_suggestions.llm_unavailable", team_id=team.id, feature=feature)
+        return None
     properties = {"ai_product": "workflows", "ai_feature": feature, "team_id": team.id}
     callbacks: list[BaseCallbackHandler] = []
     if analytics_client is not None:

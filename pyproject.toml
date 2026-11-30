@@ -479,6 +479,7 @@ combine-as-imports = true
 force-wrap-aliases = true
 length-sort-straight = true
 split-on-trailing-comma = false
+known-first-party = ["ee"] # Keep import groups stable when this optional tree is absent.
 section-order = [
     "future",
     "standard-library",

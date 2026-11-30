@@ -1,5 +1,7 @@
 from typing import TYPE_CHECKING
 
+from django.conf import settings
+
 from .agent_egress import AgentEgressProbeWorkflow
 from .bake_dev_stack_image.activation import ActivateDevStackImageWorkflow, activate_dev_stack_image
 from .bake_dev_stack_image.activities import bake_and_publish_dev_stack_image
@@ -91,6 +93,22 @@ WORKFLOWS = [
     ActivateDevStackImageWorkflow,
 ]
 
+# ProcessTaskWorkflow schedules the sandbox event relays and the follow-up delivery, and starts
+# SlackAgentDesignRelayWorkflow as its per-turn child on this queue. Those activities read the agent's
+# ACP turn-event contract from ee.hogai.sandbox and fail on their first call without it. Their modules
+# load either way, which is what ProcessTaskWorkflow needs to name them, so the gate is on
+# registration: without the enterprise package no worker hosts the two workflows or the four
+# activities, while the FOSS worker still reads this module for its queue binding and histogram specs.
+SANDBOX_TURN_WORKFLOWS: frozenset[type] = frozenset({ProcessTaskWorkflow, SlackAgentDesignRelayWorkflow})
+SANDBOX_TURN_ACTIVITIES: frozenset[ActivityDefinition] = frozenset(
+    {
+        relay_agent_design_signals,
+        relay_sandbox_events,
+        relay_sandbox_events_deferred_completion,
+        send_followup_to_sandbox,
+    }
+)
+
 ACTIVITIES: list[ActivityDefinition] = [
     await_agent_egress_git,
     prepare_agent_egress,
@@ -160,3 +178,7 @@ ACTIVITIES: list[ActivityDefinition] = [
     bake_and_publish_dev_stack_image,
     activate_dev_stack_image,
 ]
+
+if not settings.EE_AVAILABLE:
+    WORKFLOWS = [workflow for workflow in WORKFLOWS if workflow not in SANDBOX_TURN_WORKFLOWS]
+    ACTIVITIES = [activity for activity in ACTIVITIES if activity not in SANDBOX_TURN_ACTIVITIES]

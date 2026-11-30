@@ -30,8 +30,6 @@ from products.demo.backend.facade.api import (
     seed_dev_dashboard_templates,
 )
 
-from ee.clickhouse.materialized_columns.analyze import materialize_properties_task
-
 logging.getLogger("kafka").setLevel(logging.ERROR)  # Hide kafka-python's logspam
 
 # Deterministic project token for the locally seeded demo team, so SDKs/tools can target it without
@@ -212,7 +210,7 @@ class Command(BaseCommand):
             except exceptions.ValidationError as e:
                 print(f"Error: {e}")
 
-            if not options.get("skip_materialization"):
+            if settings.EE_AVAILABLE and not options.get("skip_materialization"):
                 print("Materializing common columns...")
                 self.materialize_common_columns(options["days_past"])
             else:
@@ -318,6 +316,8 @@ class Command(BaseCommand):
         print("\n".join(summary_lines))
 
     def materialize_common_columns(self, backfill_days: int) -> None:
+        from ee.clickhouse.materialized_columns.analyze import materialize_properties_task  # noqa: PLC0415
+
         event_properties = {
             *PERSON_PROPERTIES_ADAPTED_FROM_EVENT,
             "$prev_pageview_pathname",
