@@ -143,7 +143,7 @@ jobs:
 
             - name: Create or update comment
               if: ${{ github.event_name == 'pull_request' }}
-              uses: peter-evans/create-or-update-comment@23ff15729ef2fc348714a3bb66d2f655ca9066f2 # v3
+              uses: peter-evans/create-or-update-comment@e8674b075228eee787fea43ef493e45ece1004c9 # v5.0.0
               with:
                   comment-id: ${{ steps.fc.outputs.comment-id }}
                   issue-number: ${{ github.event.number }}
