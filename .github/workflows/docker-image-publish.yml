@@ -27,7 +27,7 @@ jobs:
                     - dockerfile: Dockerfile.node
                       suffix: '-node'
         env:
-            IMAGE: ghcr.io/${{ github.repository }}${{ matrix.suffix }}:${{ github.sha }}
+            IMAGE: ghcr.io/${{ github.repository }}${{ matrix.suffix }}
             DOCKERFILE: ${{ matrix.dockerfile }}
         steps:
             - name: Checkout (LFS)
@@ -44,14 +44,31 @@ jobs:
             - name: Build and push ${{ matrix.dockerfile }}
               shell: bash
               run: |
-                  image="${IMAGE,,}"
+                  image_repo="${IMAGE,,}"
+                  commit_date=$(TZ=UTC git show -s --no-show-signature --format=%cd --date=format-local:%Y%m%d "$GITHUB_SHA")
+                  release_tag="1.0.0-build${commit_date}"
                   docker buildx build \
                       --platform linux/amd64 \
                       --file "$DOCKERFILE" \
                       --push \
-                      --tag "$image" \
+                      --tag "$image_repo:$GITHUB_SHA" \
+                      --tag "$image_repo:$release_tag" \
                       --build-arg "COMMIT_HASH=$GITHUB_SHA" \
                       --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
                       .
-                  printf '### Published image\n\n- %s (%s, linux/amd64)\n' \
-                      "$image" "$DOCKERFILE" >> "$GITHUB_STEP_SUMMARY"
+                  printf '### Published image (%s, linux/amd64)\n\n- %s\n- %s\n' \
+                      "$DOCKERFILE" "$image_repo:$GITHUB_SHA" "$image_repo:$release_tag" >> "$GITHUB_STEP_SUMMARY"
+
+            - name: Promote latest
+              env:
+                  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+              shell: bash
+              run: |
+                  image_repo="${IMAGE,,}"
+                  main_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
+                  if [[ "$main_sha" != "$GITHUB_SHA" ]]; then
+                      printf '\nSkipped latest: this build is no longer the main tip.\n' >> "$GITHUB_STEP_SUMMARY"
+                      exit 0
+                  fi
+                  docker buildx imagetools create --prefer-index=false --tag "$image_repo:latest" "$image_repo:$GITHUB_SHA"
+                  printf -- '- %s\n' "$image_repo:latest" >> "$GITHUB_STEP_SUMMARY"
