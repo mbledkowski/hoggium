@@ -27,7 +27,7 @@ LOCAL_ACTION_USE = re.compile(r"""uses:\s*['"]?\./\.(?:github|depot)/actions/([A
 def mirror_names(root: Path) -> set[str]:
     # Every mirror directory counts, so a `uses:` path the pattern misses cannot hide a drifted mirror.
     used = {name for path in (root / ".depot").rglob("*.y*ml") for name in LOCAL_ACTION_USE.findall(path.read_text())}
-    return used | {path.name for path in (root / ".depot/actions").iterdir() if path.is_dir()}
+    return used | {path.name for path in (root / ".depot/actions").glob("*") if path.is_dir()}
 
 
 def _tracked_action_texts(root: Path) -> dict[str, str]:

@@ -1,0 +1,127 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+    cat <<'EOF'
+Fetch upstream/master and stage changes since the last imported snapshot on a
+clean local main. Use --base for the first sync; later syncs read the latest
+Upstream-Snapshot trailer from main's first-parent history. Upstream changes
+under .github/workflows, .github/actions, .depot and to
+.github/dependabot.yml (.yaml) are dropped so fork automation is never
+modified, deleted or re-activated. This command never commits or pushes.
+EOF
+}
+
+fail() {
+    printf 'sync-upstream: %s\n' "$*" >&2
+    exit 1
+}
+
+explicit_base=
+case $# in
+    0) ;;
+    1)
+        if [[ $1 == --help || $1 == -h ]]; then
+            usage
+            exit 0
+        fi
+        usage >&2
+        exit 2
+        ;;
+    2)
+        if [[ $1 != --base || ! $2 =~ ^[0-9a-fA-F]{4,64}$ ]]; then
+            usage >&2
+            exit 2
+        fi
+        explicit_base=$2
+        ;;
+    *) usage >&2; exit 2 ;;
+esac
+
+root=$(git rev-parse --show-toplevel) || fail 'Run this from the fork checkout.'
+cd "$root"
+branch=$(git symbolic-ref --quiet HEAD) || fail 'Switch to local main first.'
+[[ $branch == refs/heads/main ]] || fail 'Switch to local main first.'
+for state in MERGE_HEAD CHERRY_PICK_HEAD REVERT_HEAD rebase-merge rebase-apply sequencer; do
+    state_path=$(git rev-parse --git-path "$state")
+    [[ ! -e $state_path ]] || fail 'Finish or abort the in-progress Git operation first.'
+done
+status=$(git status --porcelain --untracked-files=normal)
+[[ -z $status ]] || fail 'The index and working tree must be clean.'
+
+base=$explicit_base
+if [[ -z $base ]]; then
+    base=$(git log --first-parent -1 --no-show-signature --grep='^Upstream-Snapshot:' \
+        --format='%(trailers:key=Upstream-Snapshot,valueonly,unfold)')
+    [[ $base =~ ^([0-9a-f]{40}|[0-9a-f]{64})$ ]] ||
+        fail 'No valid Upstream-Snapshot trailer found. Pass --base <last-imported-upstream-sha>.'
+fi
+base=$(git rev-parse --verify --quiet --end-of-options "${base}^{commit}") ||
+    fail 'The baseline commit is not available locally. Fetch that exact commit or pass the correct --base.'
+
+upstream=refs/remotes/upstream/master
+git fetch --no-tags --no-recurse-submodules upstream "+refs/heads/master:$upstream"
+tip=$(git rev-parse --verify "${upstream}^{commit}")
+if [[ $base == "$tip" ]]; then
+    printf 'Already synced to %s.\n' "$tip"
+    exit 0
+fi
+
+if ! git lfs version >/dev/null ||
+    ! { git config --get filter.lfs.process || git config --get filter.lfs.clean; } | grep -q '[^[:space:]]'; then
+    fail 'Git LFS filters are not installed. Run git lfs install first.'
+fi
+
+# Fork-owned automation that upstream changes must never modify, delete or re-activate.
+protected_paths=(.github/workflows .github/actions .depot .github/dependabot.yml .github/dependabot.yaml)
+snapshot_tree="${tip}^{tree}"
+automation_changes=$(git diff --name-only --no-renames "$base" "$tip" -- "${protected_paths[@]}")
+if [[ -n $automation_changes ]]; then
+    # Restore the baseline's automation only in the synthetic snapshot, not main's index.
+    snapshot_tree=$(
+        index_dir=$(mktemp -d) || exit 1
+        trap 'rm -rf -- "$index_dir"' EXIT
+        export GIT_INDEX_FILE="$index_dir/index"
+        git read-tree "$tip" &&
+            git reset --no-refresh -q "$base" -- "${protected_paths[@]}" &&
+            git write-tree
+    ) || fail 'Could not preserve fork automation in the upstream snapshot.'
+    printf '%s\n' 'Ignored upstream changes to fork automation (.github/workflows, .github/actions, .depot, Dependabot).' >&2
+fi
+
+# Give Git a three-way base without attaching upstream history to main.
+snapshot=$(git commit-tree --no-gpg-sign "$snapshot_tree" -p "$base" -m 'Import upstream snapshot')
+conflicts=false
+if git -c rerere.enabled=false cherry-pick --no-commit -Xrenormalize "$snapshot"; then
+    :
+else
+    unmerged=$(git ls-files --unmerged)
+    [[ -n $unmerged ]] || fail 'Could not apply the upstream snapshot; inspect git status.'
+    conflicts=true
+fi
+
+# A conflicted attributes file is not a reliable source of clean-filter rules.
+attributes_conflicts=$(git ls-files --unmerged -- .gitattributes ':(glob)**/.gitattributes')
+if [[ -n $attributes_conflicts ]]; then
+    printf '%s\n' 'Resolve and stage the .gitattributes conflicts first, then renormalize the changed files with git add --renormalize -- <paths>.' >&2
+else
+    git diff --cached --name-only --no-renames --diff-filter=AMT -z | {
+        mapfile -d '' -t paths
+        if ((${#paths[@]})); then
+            printf '%s\0' "${paths[@]}" |
+                git --literal-pathspecs -c filter.lfs.required=true add --renormalize --pathspec-from-file=- --pathspec-file-nul
+        fi
+    } || fail 'Could not normalize the staged changes. Inspect git status before committing.'
+fi
+
+if $conflicts; then
+    printf '%s\n' 'Resolve and stage the conflicts, then review and commit with this trailer:'
+elif git diff --cached --quiet; then
+    printf '%s\n' 'No file changes to stage. Make an empty commit with this trailer to advance the baseline:'
+else
+    printf '%s\n' 'Review the staged changes, then commit with this trailer:'
+fi
+printf '\nUpstream-Snapshot: %s\n' "$tip"
+if $conflicts; then
+    exit 1
+fi

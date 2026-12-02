@@ -1,0 +1,57 @@
+name: Build Docker images
+
+on:
+    push:
+        branches: [main]
+    workflow_dispatch:
+
+concurrency:
+    group: docker-image-publish-${{ github.ref }}
+    cancel-in-progress: false
+
+jobs:
+    build-and-push:
+        name: Build and push ${{ matrix.suffix || 'app' }}
+        if: github.ref == 'refs/heads/main'
+        runs-on: ubuntu-24.04
+        timeout-minutes: 60
+        permissions:
+            contents: read
+            packages: write
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    - dockerfile: Dockerfile
+                      suffix: ''
+                    - dockerfile: Dockerfile.node
+                      suffix: '-node'
+        env:
+            IMAGE: ghcr.io/${{ github.repository }}${{ matrix.suffix }}:${{ github.sha }}
+            DOCKERFILE: ${{ matrix.dockerfile }}
+        steps:
+            - name: Checkout (LFS)
+              uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+              with:
+                  lfs: true
+                  persist-credentials: false
+
+            - name: Log in to GHCR
+              env:
+                  GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+              run: printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+
+            - name: Build and push ${{ matrix.dockerfile }}
+              shell: bash
+              run: |
+                  image="${IMAGE,,}"
+                  docker buildx build \
+                      --platform linux/amd64 \
+                      --file "$DOCKERFILE" \
+                      --push \
+                      --tag "$image" \
+                      --build-arg "COMMIT_HASH=$GITHUB_SHA" \
+                      --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+                      .
+                  printf '### Published image\n\n- %s (%s, linux/amd64)\n' \
+                      "$image" "$DOCKERFILE" >> "$GITHUB_STEP_SUMMARY"

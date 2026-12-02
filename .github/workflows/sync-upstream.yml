@@ -1,0 +1,95 @@
+name: Sync PostHog FOSS upstream
+
+on:
+    workflow_dispatch:
+    schedule:
+        - cron: '17 6 * * *'
+
+permissions:
+    contents: write
+
+# Never run two syncs over the same upstream state; queue instead of cancelling.
+concurrency:
+    group: sync-upstream
+    cancel-in-progress: false
+
+defaults:
+    run:
+        shell: bash
+
+jobs:
+    sync:
+        if: github.ref == 'refs/heads/main'
+        runs-on: ubuntu-24.04
+        timeout-minutes: 60
+        steps:
+            - name: Checkout fork main
+              uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+              with:
+                  ref: main
+                  lfs: true
+
+            - name: Configure Git and deepen main history
+              run: |
+                  set -euo pipefail
+                  git config user.name 'github-actions[bot]'
+                  git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+                  git config remote.upstream.url https://github.com/PostHog/posthog-foss.git
+
+                  # The baseline lookup walks main's first-parent history for the newest
+                  # Upstream-Snapshot trailer, which a single-depth checkout cannot see.
+                  # Only that history is needed: limiting the unshallow to refs/heads/main
+                  # and passing --no-tags avoids downloading every branch and tag.
+                  git fetch --no-tags --unshallow origin '+refs/heads/main:refs/remotes/origin/main'
+                  git merge --ff-only refs/remotes/origin/main
+
+            - name: Sync and publish a review branch
+              env:
+                  # Upstream pointers may not exist on origin yet. Fetch them from upstream after staging.
+                  GIT_LFS_SKIP_SMUDGE: '1'
+              run: |
+                  set -euo pipefail
+
+                  base=$(git log --first-parent -1 --no-show-signature --grep='^Upstream-Snapshot:' \
+                      --format='%(trailers:key=Upstream-Snapshot,valueonly,unfold)')
+                  # The last upstream snapshot imported by hand, before the trailer convention.
+                  base=${base:-3ab5cd97747a566080a9da2fa6f856e55b8a2e25}
+                  if [[ ! $base =~ ^[0-9a-f]{40}$ ]]; then
+                      echo '::error::Invalid Upstream-Snapshot trailer on main.'
+                      exit 1
+                  fi
+
+                  # Fetch both snapshot trees without downloading their upstream history.
+                  git fetch --depth=1 --no-tags --no-recurse-submodules upstream \
+                      '+refs/heads/master:refs/remotes/upstream/master' "$base"
+                  # A conflict exits nonzero and leaves main on GitHub untouched.
+                  bin/sync-upstream --base "$base"
+                  tip=$(git rev-parse --verify refs/remotes/upstream/master)
+                  if [[ $tip == "$base" ]]; then
+                      echo "Already synced to $tip." >> "$GITHUB_STEP_SUMMARY"
+                      exit 0
+                  fi
+
+                  if ! git diff --cached --quiet -- .lfsconfig; then
+                      echo '::error::Refusing to publish an upstream .lfsconfig change. Review and sync it by hand.'
+                      exit 1
+                  fi
+
+                  branch="sync/posthog-foss-$tip"
+                  status=0
+                  git ls-remote --exit-code origin "refs/heads/$branch" > /dev/null || status=$?
+                  case $status in
+                      0) echo "Branch $branch already exists; not republishing." ;;
+                      2)
+                          # The push hook uploads upstream pointers and locally converted binaries to origin.
+                          git lfs fetch upstream "$tip"
+                          git commit --allow-empty \
+                              -m "Sync upstream PostHog FOSS at ${tip:0:11}" \
+                              -m "Upstream-Snapshot: $tip"
+                          git push --no-follow-tags origin "HEAD:refs/heads/$branch"
+                          ;;
+                      *) exit "$status" ;;
+                  esac
+
+                  echo "[Review upstream snapshot]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$branch)" \
+                      >> "$GITHUB_STEP_SUMMARY"
