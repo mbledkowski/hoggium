@@ -84,7 +84,7 @@ func InstallDocker() error {
 		{"chmod", "a+r", "/etc/apt/keyrings/docker.gpg"},
 		{"sh", "-c", "echo 'deb [arch=amd64 signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu jammy stable' > /etc/apt/sources.list.d/docker.list"},
 		{"apt", "update"},
-		{"apt", "install", "-y", "docker-ce"},
+		{"apt", "install", "-y", "docker-ce", "docker-buildx-plugin"},
 	}
 
 	for i, cmdArgs := range commands {
@@ -105,6 +105,27 @@ func InstallDocker() error {
 	return nil
 }
 
+func IsBuildxInstalled() bool {
+	return exec.Command("docker", "buildx", "version").Run() == nil
+}
+
+func EnsureBuildx() error {
+	if IsBuildxInstalled() {
+		return nil
+	}
+	logger := GetLogger()
+	logger.WriteString("Docker Buildx plugin is missing. Installing docker-buildx-plugin...\n")
+	if err := RequireRoot("install docker-buildx-plugin"); err != nil {
+		return fmt.Errorf("docker buildx plugin is required for source builds: %w", err)
+	}
+	if err := AptUpdate(); err == nil {
+		_ = exec.Command("apt-get", "install", "-y", "--no-install-recommends", "docker-buildx-plugin").Run()
+	}
+	if !IsBuildxInstalled() {
+		return fmt.Errorf("docker buildx plugin is required to build Hoggium images from source; install docker-buildx-plugin and retry")
+	}
+	return nil
+}
 func InstallDockerCompose() error {
 	if err := RequireRoot("install Docker Compose"); err != nil {
 		return err
@@ -127,29 +148,73 @@ func GetDockerComposeCommand() (string, []string) {
 	return "docker", []string{"compose"}
 }
 
+func ComposeFileArgs() []string {
+	files := EffectiveComposeFiles()
+	args := make([]string, 0, len(files)*2)
+	for _, file := range files {
+		args = append(args, "-f", file)
+	}
+	return args
+}
+
+func composeFileArgsExisting() []string {
+	files := EffectiveComposeFiles()
+	args := make([]string, 0, len(files)*2)
+	for i, file := range files {
+		if i == 0 || FileExists(file) {
+			args = append(args, "-f", file)
+		}
+	}
+	return args
+}
+
+func buildComposeArgs(baseArgs, fileArgs []string, tail ...string) []string {
+	fullArgs := make([]string, 0, len(baseArgs)+len(fileArgs)+len(tail))
+	fullArgs = append(fullArgs, baseArgs...)
+	fullArgs = append(fullArgs, fileArgs...)
+	fullArgs = append(fullArgs, tail...)
+	return fullArgs
+}
+
 func DockerComposeStop() error {
 	cmd, args := GetDockerComposeCommand()
-	fullArgs := append(args, "-f", "docker-compose.yml", "stop")
+	fullArgs := buildComposeArgs(args, composeFileArgsExisting(), "stop")
 
-	_, err := RunCommand(cmd, fullArgs...)
+	_, err := runCmd(cmd, fullArgs...)
 	return err
 }
 
 func DockerComposeDown() error {
 	cmd, args := GetDockerComposeCommand()
-	fullArgs := append(args, "-f", "docker-compose.yml", "down")
-	_, err := RunCommand(cmd, fullArgs...)
+	fullArgs := buildComposeArgs(args, composeFileArgsExisting(), "down")
+	_, err := runCmd(cmd, fullArgs...)
 	return err
 }
 
+// DockerComposePull fetches the service images that are not built from the checkout (including
+// mirrored Django/Node images when mirror overrides clear their `build:` sections). Buildable
+// services are skipped so local image tags are never looked up on a registry.
 func DockerComposePull() error {
-	GetLogger().WriteString("Pulling Docker images (this may take a while)...\n")
+	GetLogger().WriteString("Pulling service Docker images (this may take a while)...\n")
 
 	cmd, args := GetDockerComposeCommand()
-	fullArgs := append(args, "-f", "docker-compose.yml", "pull")
-	_, err := RunCommand(cmd, fullArgs...)
+	fullArgs := buildComposeArgs(args, ComposeFileArgs(), "pull", "--ignore-buildable")
+	_, err := runCmd(cmd, fullArgs...)
 	if err == nil {
-		GetLogger().WriteString("All images pulled successfully\n")
+		GetLogger().WriteString("Service images pulled successfully\n")
+	}
+	return err
+}
+
+func DockerComposeBuild() error {
+	logger := GetLogger()
+	logger.WriteString("Building application images from source (this may take a while on the first run)...\n")
+
+	cmd, args := GetDockerComposeCommand()
+	fullArgs := buildComposeArgs(args, ComposeFileArgs(), "build")
+	_, err := runCmd(cmd, fullArgs...)
+	if err == nil {
+		logger.WriteString("Application images built successfully\n")
 	}
 	return err
 }
@@ -159,12 +224,12 @@ func DockerComposeUpWithRetry(maxAttempts int) error {
 	logger.WriteString("Starting PostHog containers...\n")
 
 	cmd, args := GetDockerComposeCommand()
-	fullArgs := append(args, "-f", "docker-compose.yml", "up", "-d", "--no-build", "--pull", "always", "--remove-orphans")
+	fullArgs := buildComposeArgs(args, ComposeFileArgs(), "up", "-d", "--remove-orphans")
 
 	var lastErr error
 	for attempt := 1; attempt <= maxAttempts; attempt++ {
 		logger.WriteString(fmt.Sprintf("Starting stack (attempt %d/%d)...\n", attempt, maxAttempts))
-		_, err := RunCommand(cmd, fullArgs...)
+		_, err := runCmd(cmd, fullArgs...)
 		if err == nil {
 			logger.WriteString("Stack started successfully\n")
 			return nil
@@ -182,8 +247,8 @@ func DockerComposeUpWithRetry(maxAttempts int) error {
 
 func DockerComposeUpDB() error {
 	cmd, args := GetDockerComposeCommand()
-	fullArgs := append(args, "-f", "docker-compose.yml", "up", "-d", "db")
-	_, err := RunCommand(cmd, fullArgs...)
+	fullArgs := buildComposeArgs(args, composeFileArgsExisting(), "up", "-d", "db")
+	_, err := runCmd(cmd, fullArgs...)
 	return err
 }
 

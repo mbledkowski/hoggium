@@ -11,9 +11,10 @@ import (
 )
 
 type config struct {
-	ciMode  bool
-	version string
-	domain  string
+	ciMode          bool
+	version         string
+	versionExplicit bool
+	domain          string
 }
 
 func parseArgs() config {
@@ -22,10 +23,18 @@ func parseArgs() config {
 	domain := flag.String("domain", "", "Domain where PostHog will be accessible")
 	flag.Parse()
 
+	versionExplicit := false
+	flag.Visit(func(f *flag.Flag) {
+		if f.Name == "version" {
+			versionExplicit = true
+		}
+	})
+
 	return config{
-		ciMode:  *ciFlag || isCIEnvironment(),
-		version: *version,
-		domain:  *domain,
+		ciMode:          *ciFlag || isCIEnvironment(),
+		version:         *version,
+		versionExplicit: versionExplicit,
+		domain:          *domain,
 	}
 }
 
@@ -49,8 +58,9 @@ func runCI(cfg config) error {
 	}
 
 	return ci.Run(ci.Config{
-		Version: cfg.version,
-		Domain:  domain,
+		Version:         cfg.version,
+		VersionExplicit: cfg.versionExplicit,
+		Domain:          domain,
 	})
 }
 

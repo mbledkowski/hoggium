@@ -19,8 +19,8 @@ hogli devbox:doctor              # read-only health check: tailnet access, reach
 hogli devbox:exec -- bash -lc 'gh auth status'   # run one command on the box and get its exit code
 ```
 
-Project tools such as `pnpm` and `pytest` are on `PATH` only inside PostHog's flox environment.
-Add `--flox` to run the command in `~/posthog` inside it, for example `hogli devbox:exec --flox -- pnpm --filter=@posthog/frontend typescript:check`.
+Project tools such as `pnpm` and `pytest` are on `PATH` only inside PostHog's development environment. The command runs inside it through mise.
+Add `--env` to run the command in `~/posthog` inside it, for example `hogli devbox:exec --env -- pnpm --filter=@posthog/frontend typescript:check`.
 
 `devbox:doctor` is the first thing to run when a devbox command misbehaves. It names the likely cause, most often the wrong tailnet, instead of failing cryptically.
 
@@ -74,7 +74,7 @@ Mirror your local PostHog checkout to a devbox with `hogli devbox:sync`. Local i
 hogli devbox:start                                   # ensure the box is running
 hogli devbox:sync                                    # create the mirror (idempotent)
 # edit files locally — changes propagate within seconds
-hogli devbox:exec --flox -- pnpm --filter=@posthog/frontend typescript:check
+hogli devbox:exec --env -- pnpm --filter=@posthog/frontend typescript:check
 hogli devbox:sync --status                           # check sync state
 hogli devbox:sync --terminate                        # tear down when done
 ```
@@ -274,7 +274,7 @@ hogli devbox:trunk:status    # the Trunk account the box uses
 hogli devbox:trunk:logout    # delete the login from the box
 ```
 
-The Trunk CLI comes from PostHog's flox environment in `~/posthog`. If login can't find it, run `hogli devbox:exec --flox -- true` once to set up the environment.
+The Trunk CLI comes from PostHog's development environment in `~/posthog`. If login can't find it, run `hogli devbox:exec --env -- true` once to set up the environment.
 The Trunk login also stays on the box's disk, and people you share the box with could use it to put PRs in the merge queue as you. `devbox:share` offers to log out first, like it does for `gh`.
 
 ## Auth model

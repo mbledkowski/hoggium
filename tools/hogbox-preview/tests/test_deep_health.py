@@ -151,16 +151,9 @@ class OverrideTemporalParityTest(unittest.TestCase):
         self.assertIn("OBJECT_STORAGE_ENDPOINT=http://objectstorage:19000", flags_block)
         self.assertEqual(override.count(f"FLAGS_REDIS_URL={PostHogPreviewStack.FLAGS_REDIS_URL}"), 4)
 
-    def test_worker_pins_the_image(self):
-        # dev-full's worker carries `build: .` — an unpinned image turns
-        # `up --no-build` into the 20-min build.
-        self.assertIn(
-            "    image: ghcr.io/posthog/posthog:abc123", self._override(image="ghcr.io/posthog/posthog:abc123")
-        )
-
     def test_worker_mounts_the_prs_backend_source(self):
         # Without these the worker materializes views against stale :master.
-        override = self._override()
+        override = self._override(image=PostHogPreviewStack.IMAGE)
         worker_block = override.split("  temporal-django-worker:", 1)[1]
         for src, dst in PostHogPreviewStack.MOUNTS:
             self.assertIn(f"- ./{src}:{dst}", worker_block)
@@ -180,14 +173,28 @@ class OverrideTemporalParityTest(unittest.TestCase):
         self.assertIn("temporal", PostHogPreviewStack.DEPS)
         self.assertNotIn("temporal-django-worker", PostHogPreviewStack.DEPS)
 
+    def test_worker_pins_the_image(self):
+        override = self._override(image="ghcr.io/posthog/posthog:abc123")
+        worker_block = override.split("  temporal-django-worker:", 1)[1]
+        self.assertIn("    image: ghcr.io/posthog/posthog:abc123", worker_block)
+
+    def test_source_override_pins_no_published_app_images(self):
+        override = self._override()
+        self.assertNotIn("image: ghcr.io/posthog", override)
+        self.assertIn("\n".join(PostHogPreviewStack.NODE_BUILD), override)
+        self.assertIn("\n".join(PostHogPreviewStack.SQLX_BUILD), override)
+        for service in ("web", "worker", "temporal-django-worker", "plugins", "personhog-router"):
+            block = re.split(r"\n  \S", override.split(f"  {service}:", 1)[1], maxsplit=1)[0]
+            self.assertNotIn("    image:", block, service)
+
     def test_up_web_recreates_the_worker_too(self):
-        # You can't add a bind mount to a running container, so the golden's warm
-        # worker has to be recreated from the override or it keeps running
-        # :master. Still --no-build (the override pins its image).
+        backend = _RecordingBackend()
+        PostHogPreviewStack(backend, image=PostHogPreviewStack.IMAGE).up_web()
+        self.assertIn("up -d --no-build web temporal-django-worker", backend.long_runs[-1])
         backend = _RecordingBackend()
         PostHogPreviewStack(backend).up_web()
-        script = backend.long_runs[-1]
-        self.assertIn("up -d --no-build web temporal-django-worker", script)
+        services = backend.long_runs[-1].partition(" up -d --build ")[2].split()
+        self.assertTrue({"web", "temporal-django-worker", "worker"}.issubset(services), services)
 
     def test_migrate_registers_search_attributes_tolerantly(self):
         # Fresh temporal namespaces lack PostHogDagId & co. and /materialize/
@@ -268,7 +275,7 @@ class TemplateSyncTest(unittest.TestCase):
         methods = (
             "start_runtime",
             "write_override",
-            "pull_image",
+            "build_app",
             "up_deps",
             "migrate",
             "start_cdp_service",
@@ -295,10 +302,10 @@ class TemplateSyncTest(unittest.TestCase):
 
     def test_cdp_service_uses_the_published_image_configuration(self):
         backend = _RecordingBackend()
-        stack = PostHogPreviewStack(backend)
+        stack = PostHogPreviewStack(backend, image=PostHogPreviewStack.IMAGE)
         stack.write_override()
         override = backend.files[f"{stack.repo_dir}/{stack.OVERRIDE}"]
-        plugins_block = override.split("  plugins:", 1)[1].split("  personhog-replica:", 1)[0]
+        plugins_block = override.split("  plugins:", 1)[1].split("  cyclotron-node-migrate:", 1)[0]
 
         self.assertIn(f"image: {stack.CDP_IMAGE}", plugins_block)
         self.assertIn("volumes: !override []", plugins_block)
@@ -307,15 +314,19 @@ class TemplateSyncTest(unittest.TestCase):
         self.assertIn("CDP_VALKEY_HOST=valkey", plugins_block)
         self.assertIn("ENCRYPTION_SALT_KEYS=00beef0000beef0000beef0000beef00", plugins_block)
         self.assertIn("PERSONHOG_ADDR=personhog-router:50052", plugins_block)
+        self.assertIn(f"image: {stack.SQLX_MIGRATE_IMAGE}", override)
+        self.assertIn("ghcr.io/posthog/posthog/personhog-router:master", override)
 
     def test_starts_cdp_service_and_waits_until_ready(self):
-        backend = _RecordingBackend()
-        stack = PostHogPreviewStack(backend)
-        stack.start_cdp_service()
+        for image, build_flag in ((PostHogPreviewStack.IMAGE, "--no-build"), (None, "--build")):
+            with self.subTest(image=image):
+                backend = _RecordingBackend()
+                stack = PostHogPreviewStack(backend, image=image)
+                stack.start_cdp_service()
 
-        script = backend.long_runs[-1]
-        self.assertIn("up -d --no-build plugins", script)
-        self.assertIn("http://localhost:6738/_ready", script)
+                script = backend.long_runs[-1]
+                self.assertIn(f"up -d {build_flag} plugins", script)
+                self.assertIn("http://localhost:6738/_ready", script)
 
     def test_syncs_hog_function_templates(self):
         backend = _RecordingBackend()

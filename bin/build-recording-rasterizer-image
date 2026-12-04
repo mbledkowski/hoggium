@@ -11,6 +11,9 @@ ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 IMAGE_NAME="recording-rasterizer:local"
 DOCKERFILE="$ROOT_DIR/Dockerfile.recording-rasterizer"
+IMAGE_COMPOSE_FILE="$ROOT_DIR/docker-compose.images.yml"
+BASE_COMPOSE_FILE="$ROOT_DIR/docker-compose.base.yml"
+TOOLCHAIN_DOCKERFILE="$ROOT_DIR/tools/rust-node-container/Dockerfile"
 HASH_FILE="$ROOT_DIR/.posthog/.generated/rasterizer-image.hash"
 
 # Build for the host: chrome-headless-shell ships an arm64 build, and an emulated amd64 Chromium is
@@ -32,12 +35,21 @@ pnpm --filter=@posthog/nodejs build
 
 # --- Step 2: Build Docker image if needed ---
 
-# Hash the Dockerfile and key dependency files to detect when a rebuild is needed.
-# Source code changes are picked up via volume mounts, so we only need to rebuild
-# when the image structure (deps, base image, system packages) changes.
+# The image builds on the Rust + Node toolchain from the tools/rust-node-container submodule, which
+# a fresh clone leaves empty until it is initialized.
+if [ ! -f "$TOOLCHAIN_DOCKERFILE" ]; then
+    git submodule update --init -- tools/rust-node-container
+fi
+
+# Hash the image definition (Dockerfile, Compose files, toolchain Dockerfile) and the key dependency
+# files to detect when a rebuild is needed. Source code changes are picked up via volume mounts, so
+# we only need to rebuild when the image structure (deps, base image, system packages) changes.
 # The platform is part of the hash so a cached image from another architecture is rebuilt.
 current_hash=$( { cat \
     "$DOCKERFILE" \
+    "$IMAGE_COMPOSE_FILE" \
+    "$BASE_COMPOSE_FILE" \
+    "$TOOLCHAIN_DOCKERFILE" \
     "$ROOT_DIR/pnpm-lock.yaml" \
     "$ROOT_DIR/nodejs/package.json" \
     "$ROOT_DIR/common/replay-headless/package.json" \
@@ -55,11 +67,9 @@ fi
 
 if [ "$current_hash" != "$previous_hash" ]; then
     echo "Docker image outdated or missing, rebuilding..."
-    docker build \
-        --platform "$PLATFORM" \
-        -f "$DOCKERFILE" \
-        -t "$IMAGE_NAME" \
-        "$ROOT_DIR"
+    DOCKER_DEFAULT_PLATFORM="$PLATFORM" \
+        POSTHOG_RASTERIZER_IMAGE="$IMAGE_NAME" \
+        docker compose -f "$IMAGE_COMPOSE_FILE" build rasterizer
 
     mkdir -p "$(dirname "$HASH_FILE")"
     echo "$current_hash" > "$HASH_FILE"

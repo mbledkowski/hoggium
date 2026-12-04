@@ -64,11 +64,14 @@ else
   )
 fi
 
-# Same pin as bin/hclexp; override for a single run via $HCLEXP_IMAGE.
-HCLEXP_IMAGE="${HCLEXP_IMAGE:-$(cat "$HCL/bin/image.txt")}"
+# The image is resolved like bin/hclexp does (bin/hclexp-lib.sh), lazily below so
+# a native binary never builds it. Override it for a single run via $HCLEXP_IMAGE.
+HERE="$PWD/$HCL/bin"
+# shellcheck source=bin/hclexp-lib.sh
+source "$HERE/hclexp-lib.sh"
 
 # hclexp that can reach ClickHouse on the host's published ports. Prefer a native
-# binary (bin/install-hclexp puts one on $PATH); otherwise a container sharing the
+# binary (HCLEXP_BIN, or one installed by bin/install-hclexp); otherwise a container sharing the
 # host network namespace so localhost resolves to the published compose ports
 # (works on Linux CI; on macOS install the binary or set HCLEXP_BIN).
 run_hclexp() {
@@ -81,7 +84,8 @@ run_hclexp() {
     return
   fi
   local tmp="${TMPDIR:-/tmp}"; tmp="${tmp%/}"
-  docker run --rm --network host -v "$PWD:/work" -v "$tmp:$tmp" -w /work "$HCLEXP_IMAGE" "$@"
+  hclexp_ensure_image || return
+  docker run --rm --network host "${HCLEXP_PULL_ARGS[@]}" -v "$PWD:/work" -v "$tmp:$tmp" -w /work "$HCLEXP_RESOLVED_IMAGE" "$@"
 }
 
 # Record the hclexp build that produced this dump (informational provenance; not

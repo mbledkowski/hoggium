@@ -232,10 +232,10 @@ On the box, wrap the command that needs them in `devbox-secrets run -- <command>
 ### Run and read results
 
 `hogli devbox:exec` runs one command over SSH.
-`--flox` runs it in `~/posthog` inside the flox environment, which the harness needs:
+`--env` runs it in `~/posthog` inside the mise environment, which the harness needs:
 
 ```bash
-hogli devbox:exec -n evals-a --flox -- bash -c \
+hogli devbox:exec -n evals-a --env -- bash -c \
     "devbox-secrets run -- hogli evals '<suite-selector>' --provider modal --no-tui"
 ```
 

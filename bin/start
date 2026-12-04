@@ -318,6 +318,33 @@ else
         CONFIG_TO_USE="$REPOSITORY_ROOT/bin/mprocs.yaml"
     fi
 
+    if [[ "${POSTHOG_SANDBOX:-}" != "1" ]] && {
+        [[ "$CONFIG_TO_USE" != "$GENERATED_CONFIG" ]] || awk '
+            /^  docker-compose:$/ { enabled = 1; next }
+            enabled && /^(  )?[^ ]/ { exit }
+            enabled && /^    autostart: false$/ { enabled = 0; exit }
+            END { exit !enabled }
+        ' "$GENERATED_CONFIG"
+    }; then
+        # Buildx can run directly even when Compose rejects its plugin metadata.
+        if ! buildx_status=$(docker info --format '{{range .ClientInfo.Plugins}}{{if eq .Name "buildx"}}{{if .Err}}{{.Path}}: {{.Err}}{{else}}ok{{end}}{{end}}{{end}}'); then
+            echo 'Cannot check Docker Buildx. Make sure Docker is installed and running, and check `docker context show`.' >&2
+            exit 1
+        fi
+        case "$buildx_status" in
+            ok) ;;
+            "")
+                echo 'Docker Buildx is missing. Install the Buildx plugin for your Docker distribution and retry.' >&2
+                exit 1
+                ;;
+            *)
+                printf 'Docker Buildx could not load: %s\n' "$buildx_status" >&2
+                echo 'If the reported plugin path is a stale symlink, move it aside so Docker can find the system plugin.' >&2
+                exit 1
+                ;;
+        esac
+    fi
+
     if [[ "$DETACHED" == "1" ]]; then
         # Close fd 9 before spawning the detached child. Go's exec.Command
         # inherits every open fd by default, and fd 9 holds this script's

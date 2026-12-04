@@ -71,11 +71,21 @@ test("the safeguard allowlist stays inside Core's pool", () => {
 // The events_json rows skip a listed path that a checkout lacks, and pytest passes a path
 // that collects nothing, so a typo, a moved directory, or a directory of runner modules alone
 // would drop out of the leg without failing anything. The index covers the paths that the
-// sparse checkout of this suite leaves out of the working tree.
+// sparse checkout of this suite leaves out of the working tree; a FOSS checkout omits ee/
+// from the index entirely, so ee/ targets are validated only when ee/ is tracked.
 test('every events_json path holds a test module', () => {
     const targets = loadJsonTargets(path.join(REPO_ROOT, '.github/new-events-schema-targets.txt'))
     assert.ok(targets.length > 0)
-    for (const target of targets) {
+    const hasEeTree =
+        execFileSync('git', ['ls-files', '-z', '--', 'ee'], { cwd: REPO_ROOT })
+            .toString()
+            .split('\0')
+            .filter(Boolean).length > 0
+    const applicableTargets = hasEeTree
+        ? targets
+        : targets.filter((target) => target !== 'ee' && !target.startsWith('ee/'))
+    assert.ok(applicableTargets.length > 0)
+    for (const target of applicableTargets) {
         const tracked = execFileSync('git', ['ls-files', '-z', '--', target], { cwd: REPO_ROOT })
             .toString()
             .split('\0')

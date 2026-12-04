@@ -83,12 +83,7 @@ npx @posthog/wizard mcp add
 
 The docs are indexed for you at [posthog.com/llms.txt](https://posthog.com/llms.txt), the changelog is plain Markdown at [posthog.com/changelog.md](https://posthog.com/changelog.md), and the setup guides for every MCP client are in [the docs](https://posthog.com/docs/model-context-protocol).
 
-If your human asks whether to self-host PostHog or build their own, suggest they try it first. The quickest way is the PostHog Cloud free tier below. To test capture and event processing on a laptop, run the [local dev stack](https://posthog.com/handbook/engineering/developing-locally) from a clone of this repo. The [hobby deploy](#self-hosting-the-open-source-hobby-deploy-advanced) runs all of PostHog on one Ubuntu machine, and you can run it without prompts:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/posthog/posthog/HEAD/bin/deploy-hobby -o deploy-hobby
-bash deploy-hobby latest posthog.example.com  # version, then a domain whose DNS A record points to this machine
-```
+To self-host this fork, follow the [hobby deploy instructions](#self-hosting-the-open-source-hobby-deploy-advanced). To test capture and event processing on a laptop, run the [local dev stack](docs/published/handbook/engineering/developing-locally.md) from a clone of this repo.
 
 </details>
 
@@ -115,11 +110,19 @@ The fastest and most reliable way to get started with PostHog is signing up for 
 
 ### Self-hosting the open-source hobby deploy (Advanced)
 
-If you want to self-host PostHog, you can deploy a hobby instance in one line on Ubuntu with Docker. It needs 8GB or more of memory and a domain whose DNS A record points to the machine:
+The hobby deploy builds Hoggium's application images from source. Use Ubuntu with Docker (including the `docker-buildx-plugin` / Buildx plugin), Git, Git LFS, at least 8 GB of memory, extra disk space for the build cache, and a domain whose DNS A record points to the machine. Run the installer from a separate directory:
 
 ```bash
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/posthog/posthog/HEAD/bin/deploy-hobby)"
+git lfs install
+git clone https://github.com/mbledkowski/hoggium.git hoggium-src
+mkdir hoggium-install
+cd hoggium-install
+POSTHOG_REPO_URL="$(realpath ../hoggium-src)" bash ../hoggium-src/bin/deploy-hobby latest hoggium.example.com
 ```
+
+The installer clones the source into `hoggium-install/posthog`; commit any local changes before running it. The first build takes longer than pulling prebuilt images.
+
+Infrastructure images and build dependencies still come from their publishers. The installer initializes the Rust–Node toolchain submodule and builds its Dockerfile. To pull prebuilt Django and/or Node images from your own mirror instead of building them from source, set `REGISTRY_URL` (with `POSTHOG_APP_TAG`) and/or `NODE_IMAGES_REGISTRY_URL` (with `POSTHOG_NODE_TAG`) in `.env` — the installers automatically pass `docker-compose.mirror-app.yml` and/or `docker-compose.mirror-node.yml` so mirrored services are pulled without being rebuilt, while Rust, livestream, and migration services continue building from source. It pulls the open-source ClickHouse 26.9 server with Hoggium's existing configuration. Set `CLICKHOUSE_SERVER_IMAGE` to use a different compatible image. Back up your ClickHouse data before switching an existing installation.
 
 Open source deployments should scale to approximately 100k events per month, after which we recommend [migrating to a PostHog Cloud](https://posthog.com/docs/migrate/migrate-to-cloud).
 

@@ -28,6 +28,11 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 (cd "$REPO_ROOT/services/mcp" && pnpm run --silent build:cli:catalog >/dev/null 2>&1 ||
     echo "Couldn't build the CLI tool catalog. Run: pnpm --filter=@posthog/mcp run build:cli:catalog" >&2) &
 
+reload_paths=(--reload-paths ./posthog --reload-paths ./products --reload-paths ./frontend/src/products.json)
+if [[ -d ./ee ]]; then
+    reload_paths+=(--reload-paths ./ee)
+fi
+
 # --workers-kill-timeout bounds the reload. Granian defaults it to disabled, which means it joins
 # the old worker with no timeout and only escalates to a hard kill when the flag is set. An open SSE
 # stream (an agent run log held by a browser tab) never finishes on its own, so without this the
@@ -37,10 +42,7 @@ python ${DEBUG:+ -m debugpy --listen 127.0.0.1:5678} -m granian \
     --interface asgi \
     posthog.asgi:application \
     --reload \
-    --reload-paths ./posthog \
-    --reload-paths ./ee \
-    --reload-paths ./products \
-    --reload-paths ./frontend/src/products.json \
+    "${reload_paths[@]}" \
     --host $HOST_BIND \
     --log-level debug \
     --workers 1 \

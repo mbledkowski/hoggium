@@ -130,36 +130,31 @@ Both `tui/` and `ci/` consume the same `core.GetChecks()` and `core.GetInstallSt
 2. **Version** - Select PostHog version (latest recommended)
 3. **Domain** - Enter domain for TLS certificate (skipped if already in `.env`)
 4. **Checks** - Verify system requirements
-5. **Install** - Clone repo, generate config, pull images, start Docker stack
+5. **Install** - Clone the source, generate config, pull infrastructure images, build application images, and start the stack
 6. **Complete** - Success message with URL or troubleshooting tips
 
 ## Compose files and overrides
 
-Compose loads overrides differently for each install script. This does not make custom service settings a supported configuration.
+Compose loads overrides consistently once configured by an installer. This does not make custom service settings a supported configuration.
 
-- The installer runs `stop`, `down`, `pull`, and `up` with `-f docker-compose.yml`.
-  Its migration check and database commands run without `-f`.
-- `bin/deploy-hobby` runs `stop` and `up` with `-f docker-compose.yml`.
-- The legacy `bin/upgrade-hobby` script runs `docker-compose` without `-f`.
-  Commands without `-f` load `docker-compose.override.yml` automatically if it exists.
-- All three scripts replace `docker-compose.yml` and `docker-compose.base.yml` on each run.
+- All three installers (`hobby-installer`, `bin/deploy-hobby`, and `bin/upgrade-hobby`) replace `docker-compose.yml`, `docker-compose.base.yml`, `docker-compose.mirror-app.yml`, and `docker-compose.mirror-node.yml` on each run.
   Edits to these files do not persist. Keep local changes in a separate override file.
+- When `REGISTRY_URL` and/or `NODE_IMAGES_REGISTRY_URL` point to a prebuilt image mirror (anything other than `hoggium-local/app` or `hoggium-local/node`), the installers persist `COMPOSE_FILE` in `.env` with the active `docker-compose.mirror-*.yml` override file(s) so standalone `docker-compose` commands (such as `stop`, `start`, `up -d`, `pull --ignore-buildable`, and `build`) keep honoring the mirror overlays without rebuilding or overwriting mirrored tags.
+- Any custom files already listed in `.env`'s `COMPOSE_FILE` (or an existing `docker-compose.override.yml` when enabling mirror overlays) are preserved at the end of `COMPOSE_FILE`.
 
-Commands with `-f docker-compose.yml` ignore that override file unless you add it explicitly.
-
-To apply an override file, give it as a second `-f`:
+To apply an override file alongside the generated files, add it to `COMPOSE_FILE` in `.env` (or pass it with `-f` after the active compose files):
 
 ```bash
 docker-compose -f docker-compose.yml -f docker-compose.override.yml up -d
 ```
 
-To see the configuration the installer uses, run:
+To see the effective configuration the install uses (including any persisted `COMPOSE_FILE` overlays from `.env`), run:
 
 ```bash
-docker-compose -f docker-compose.yml config
+docker-compose config
 ```
 
-Add `-f docker-compose.override.yml` to the same command to see the merged result.
+Add `-f docker-compose.override.yml` when testing an override file that is not listed in `COMPOSE_FILE`.
 
 ## Production deployment
 

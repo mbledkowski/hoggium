@@ -8,7 +8,31 @@ import (
 	"strings"
 )
 
-const posthogRepoURL = "https://github.com/PostHog/posthog.git"
+func posthogRepoURL() string {
+	if url := os.Getenv("POSTHOG_REPO_URL"); url != "" {
+		return url
+	}
+	return "https://github.com/mbledkowski/hoggium.git"
+}
+
+func checkInstalledOrigin(origin, repoURL string) error {
+	if origin == "" || origin == repoURL {
+		return nil
+	}
+	if !regexp.MustCompile(`(?i)^[^#]*github\.com[:/]posthog/posthog(\.git)?/?$`).MatchString(origin) {
+		return nil
+	}
+	return fmt.Errorf("the installed source checkout tracks PostHog/posthog, whose compose files pull prebuilt images instead of building them.\n" +
+		"This installer cannot change it in place. Replace only the checkout, leaving .env and the Docker volumes alone:\n" +
+		"  mv posthog posthog.old && git clone --filter=blob:none https://github.com/mbledkowski/hoggium.git posthog\n" +
+		"Then run the installer again")
+}
+
+func PullGitLFS() error {
+	GetLogger().WriteString("Downloading Git LFS files for the source build...\n")
+	_, err := runCmdDir("posthog", "git", "lfs", "pull")
+	return err
+}
 
 // Function variables for testability - tests swap these to mock command execution
 var (
@@ -25,7 +49,7 @@ func ClonePostHog() error {
 	}
 
 	logger.WriteString("Cloning PostHog repository...\n")
-	_, err := runCmd("git", "clone", "--filter=blob:none", posthogRepoURL)
+	_, err := runCmd("git", "clone", "--filter=blob:none", posthogRepoURL(), "posthog")
 	if err == nil {
 		logger.WriteString("Repository cloned successfully\n")
 	}
@@ -37,6 +61,13 @@ func UpdatePostHog() error {
 
 	if !DirExists("posthog") {
 		return ClonePostHog()
+	}
+
+	// The checkout keeps its origin: another repository may not carry its branch, and POSTHOG_REPO_URL
+	// only names the source to clone. One that still tracks PostHog cannot build the compose files.
+	current, _ := runCmdDir("posthog", "git", "remote", "get-url", "origin")
+	if err := checkInstalledOrigin(strings.TrimSpace(current), os.Getenv("POSTHOG_REPO_URL")); err != nil {
+		return err
 	}
 
 	logger.WriteString("Fetching latest changes...\n")
@@ -67,17 +98,25 @@ func CheckoutVersion(version string) error {
 		return fmt.Errorf("posthog directory not found")
 	}
 
+	var err error
 	switch version {
 	case "latest":
 		logger.Debug("Checking out latest (HEAD of current branch)")
-		return checkoutLatest()
+		err = checkoutLatest()
 	case "latest-release":
 		logger.Debug("Checking out latest release tag")
-		return checkoutLatestRelease()
+		err = checkoutLatestRelease()
 	default:
 		logger.Debug("Checking out specific version: %s", version)
-		return checkoutSpecific(version)
+		err = checkoutSpecific(version)
 	}
+	if err != nil {
+		return err
+	}
+
+	logger.WriteString("Checking out submodules for the source build...\n")
+	_, err = runCmdDir("posthog", "git", "submodule", "update", "--init", "--recursive")
+	return err
 }
 
 func checkoutLatest() error {
@@ -145,6 +184,8 @@ func CopyComposeFiles() error {
 	logger.Debug("CopyComposeFiles")
 
 	_ = os.Remove("docker-compose.yml") // Ignore error if file doesn't exist
+	_ = os.Remove("docker-compose.mirror-app.yml")
+	_ = os.Remove("docker-compose.mirror-node.yml")
 
 	if err := copyFile("posthog/docker-compose.base.yml", "docker-compose.base.yml"); err != nil {
 		logger.Debug("Failed to copy docker-compose.base.yml: %v", err)
@@ -157,9 +198,25 @@ func CopyComposeFiles() error {
 		return err
 	}
 
+	if err := copyFile("posthog/docker-compose.hobby.mirror-app.yml", "docker-compose.mirror-app.yml"); err != nil {
+		logger.Debug("Failed to copy docker-compose.hobby.mirror-app.yml: %v", err)
+		return err
+	}
+
+	if err := copyFile("posthog/docker-compose.hobby.mirror-node.yml", "docker-compose.mirror-node.yml"); err != nil {
+		logger.Debug("Failed to copy docker-compose.hobby.mirror-node.yml: %v", err)
+		return err
+	}
+
 	// Copy as-is — Docker Compose reads REGISTRY_URL, POSTHOG_APP_TAG, and
 	// POSTHOG_NODE_TAG from .env at runtime, so no substitution needed here.
-	return copyFile("posthog/docker-compose.hobby.yml", "docker-compose.yml")
+	if err := copyFile("posthog/docker-compose.hobby.yml", "docker-compose.yml"); err != nil {
+		return err
+	}
+	if FileExists(".env") {
+		return SyncComposeFileEnv()
+	}
+	return nil
 }
 
 func copyFile(src, dst string) error {
@@ -217,12 +274,22 @@ loop()
 func SetupGit() error {
 	logger := GetLogger()
 
-	if _, err := exec.LookPath("git"); err == nil {
-		logger.Debug("git already installed")
-		return nil
+	_, gitErr := exec.LookPath("git")
+	_, lfsErr := exec.LookPath("git-lfs")
+	if gitErr != nil || lfsErr != nil {
+		if err := RequireRoot("install git and git-lfs"); err != nil {
+			return err
+		}
+		logger.Debug("Installing git and git-lfs")
+		if err := AptUpdate(); err != nil {
+			return err
+		}
+		// The source build copies Git LFS assets from the checkout.
+		if err := exec.Command("apt", "install", "-y", "git", "git-lfs").Run(); err != nil {
+			return err
+		}
 	}
 
-	logger.Debug("Installing git")
-	cmd := exec.Command("apt", "install", "-y", "git")
-	return cmd.Run()
+	// Installs the LFS filters for the user that clones; they need no repository.
+	return exec.Command("git", "lfs", "install").Run()
 }

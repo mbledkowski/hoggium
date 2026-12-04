@@ -5,14 +5,15 @@ import pytest
 import time_machine
 from unittest.mock import patch
 
+from django.conf import settings
+
 from products.signals.backend.quota import (
     SelfDrivingQuotaGate,
     is_team_signals_quota_limited,
     notify_scout_quota_paused,
+    quota_limiting,
     self_driving_quota_gate,
 )
-
-from ee.billing.quota_limiting import QuotaResource
 
 if TYPE_CHECKING:
     from posthog.models import Team
@@ -33,6 +34,24 @@ def _team() -> "Team":
     )
 
 
+def _quota_seam(resource_value: str):
+    """Patch products.signals.backend.quota.quota_limiting at the seam the code reads.
+
+    Builds without `ee` leave that global None, which early-returns the notification
+    path. Stub it so the community code under test runs; builds with `ee` keep the
+    real module and its billing cutover behavior.
+    """
+    if quota_limiting is not None:
+        return patch("products.signals.backend.quota.quota_limiting", quota_limiting)
+    return patch(
+        "products.signals.backend.quota.quota_limiting",
+        SimpleNamespace(
+            self_driving_quota_resource=lambda organization: SimpleNamespace(value=resource_value),
+            QuotaResource=SimpleNamespace(SIGNALS_SPEND_CREDITS=object()),
+        ),
+    )
+
+
 @pytest.mark.parametrize(
     ("limited", "expected"),
     [
@@ -40,25 +59,31 @@ def _team() -> "Team":
         (False, False),
     ],
 )
+@pytest.mark.skipif(not settings.EE_AVAILABLE, reason="Enterprise billing service required")
 def test_reflects_quota_limiter(limited, expected):
-    with patch("ee.billing.quota_limiting.is_team_limited", return_value=limited) as mock_limited:
-        assert is_team_signals_quota_limited("phc_token", QuotaResource.SIGNALS_CREDITS) is expected
+    assert quota_limiting is not None
+    with patch.object(quota_limiting, "is_team_limited", return_value=limited) as mock_limited:
+        assert is_team_signals_quota_limited("phc_token", quota_limiting.QuotaResource.SIGNALS_CREDITS) is expected
     # Always queries the signals_credits resource for the given token.
     args = mock_limited.call_args.args
     assert args[0] == "phc_token"
     assert args[1].value == "signals_credits"
 
 
+@pytest.mark.skipif(not settings.EE_AVAILABLE, reason="Enterprise billing service required")
 def test_fails_open_on_error():
-    with patch("ee.billing.quota_limiting.is_team_limited", side_effect=RuntimeError("redis down")):
-        assert is_team_signals_quota_limited("phc_token", QuotaResource.SIGNALS_CREDITS) is False
+    assert quota_limiting is not None
+    with patch.object(quota_limiting, "is_team_limited", side_effect=RuntimeError("redis down")):
+        assert is_team_signals_quota_limited("phc_token", quota_limiting.QuotaResource.SIGNALS_CREDITS) is False
 
 
+@pytest.mark.skipif(not settings.EE_AVAILABLE, reason="Enterprise billing service required")
 def test_fail_open_metric_noops_outside_activity():
+    assert quota_limiting is not None
     # The fail-open counter only records inside a Temporal activity; outside one it must not raise.
-    with patch("ee.billing.quota_limiting.is_team_limited", side_effect=RuntimeError("redis down")):
+    with patch.object(quota_limiting, "is_team_limited", side_effect=RuntimeError("redis down")):
         with patch("products.signals.backend.quota.get_metric_meter") as mock_meter:
-            assert is_team_signals_quota_limited("phc_token", QuotaResource.SIGNALS_CREDITS) is False
+            assert is_team_signals_quota_limited("phc_token", quota_limiting.QuotaResource.SIGNALS_CREDITS) is False
             mock_meter.assert_not_called()
 
 
@@ -71,10 +96,12 @@ def test_fail_open_metric_noops_outside_activity():
         (True, False, False),
     ],
 )
+@pytest.mark.skipif(not settings.EE_AVAILABLE, reason="Enterprise billing service required")
 def test_self_driving_quota_gate_enforces_only_when_limited_and_flag_on(limited, flag_on, expected_enforced):
+    assert quota_limiting is not None
     with (
         patch("products.signals.backend.trial.policy.TrialPolicy.admission_grant", return_value=None),
-        patch("ee.billing.quota_limiting.is_team_limited", return_value=limited),
+        patch.object(quota_limiting, "is_team_limited", return_value=limited),
         patch("products.signals.backend.quota.posthoganalytics.feature_enabled", return_value=flag_on) as flag_mock,
     ):
         assert self_driving_quota_gate(_team()) == SelfDrivingQuotaGate(limited=limited, enforced=expected_enforced)
@@ -83,11 +110,13 @@ def test_self_driving_quota_gate_enforces_only_when_limited_and_flag_on(limited,
         flag_mock.assert_not_called()
 
 
+@pytest.mark.skipif(not settings.EE_AVAILABLE, reason="Enterprise billing service required")
 def test_self_driving_quota_gate_fails_open_on_flag_error():
+    assert quota_limiting is not None
     # A flag-service outage must not start blocking pipelines: limited stays visible, enforcement off.
     with (
         patch("products.signals.backend.trial.policy.TrialPolicy.admission_grant", return_value=None),
-        patch("ee.billing.quota_limiting.is_team_limited", return_value=True),
+        patch.object(quota_limiting, "is_team_limited", return_value=True),
         patch(
             "products.signals.backend.quota.posthoganalytics.feature_enabled",
             side_effect=RuntimeError("flags down"),
@@ -133,6 +162,7 @@ def test_scout_quota_notification_is_idempotent_per_limiting_episode(first_usage
     )
     with (
         patch("products.notifications.backend.facade.api.create_notification", return_value=None) as create,
+        _quota_seam("signals_credits"),
     ):
         usage["signals_credits"] = first_usage
         notify_scout_quota_paused(team)
@@ -147,7 +177,17 @@ def test_scout_quota_notification_is_idempotent_per_limiting_episode(first_usage
 @time_machine.travel("2026-06-15T12:00:00Z", tick=False)
 @pytest.mark.parametrize(
     "cutover,limit_name",
-    [(None, "pull request limit"), ("2026-06-16", "pull request limit"), ("2026-06-15", "spending limit")],
+    [
+        (None, "pull request limit"),
+        ("2026-06-16", "pull request limit"),
+        pytest.param(
+            "2026-06-15",
+            "spending limit",
+            marks=pytest.mark.skipif(
+                not settings.EE_AVAILABLE, reason="billing cutover mapping lives in ee.billing.quota_limiting"
+            ),
+        ),
+    ],
 )
 def test_limit_messages_follow_the_billing_cutover(cutover, limit_name):
     from posthog.exceptions import QuotaLimitExceeded
@@ -165,6 +205,7 @@ def test_limit_messages_follow_the_billing_cutover(cutover, limit_name):
             return_value=SelfDrivingQuotaGate(True, True),
         ),
         patch("products.signals.backend.quota.capture_signal_report_quota_paused"),
+        _quota_seam("signals_scout_credits"),
         patch("products.notifications.backend.facade.api.create_notification") as notification,
     ):
         with pytest.raises(QuotaLimitExceeded, match=limit_name):

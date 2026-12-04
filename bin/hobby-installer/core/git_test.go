@@ -177,7 +177,7 @@ func TestUpdatePostHog(t *testing.T) {
 		defer func() { _ = os.Chdir(origDir) }()
 
 		mock := newMockRunner()
-		mock.on(":git clone --filter=blob:none https://github.com/PostHog/posthog.git", "", fmt.Errorf("clone failed"))
+		mock.on(":git clone --filter=blob:none https://github.com/mbledkowski/hoggium.git posthog", "", fmt.Errorf("clone failed"))
 		cleanupMock := setupMock(t, mock)
 		defer cleanupMock()
 
@@ -185,7 +185,7 @@ func TestUpdatePostHog(t *testing.T) {
 		if err == nil {
 			t.Fatal("expected clone error")
 		}
-		mock.assertCalled(t, ":git clone --filter=blob:none https://github.com/PostHog/posthog.git")
+		mock.assertCalled(t, ":git clone --filter=blob:none https://github.com/mbledkowski/hoggium.git posthog")
 		mock.assertNotCalled(t, "posthog:git fetch --prune")
 	})
 }
@@ -205,6 +205,37 @@ func TestCheckoutVersion(t *testing.T) {
 			t.Fatalf("expected no error, got: %v", err)
 		}
 		mock.assertCalled(t, fmt.Sprintf("posthog:git checkout %s", sha))
+		mock.assertCalled(t, "posthog:git submodule update --init --recursive")
+	})
+
+	t.Run("submodule failure returns error", func(t *testing.T) {
+		cleanupDir := setupPosthogDir(t)
+		defer cleanupDir()
+
+		mock := newMockRunner()
+		mock.on("posthog:git submodule update --init --recursive", "", fmt.Errorf("fetch failed"))
+		cleanupMock := setupMock(t, mock)
+		defer cleanupMock()
+
+		if err := CheckoutVersion("latest-release"); err == nil {
+			t.Fatal("expected submodule error")
+		}
+	})
+
+	t.Run("checkout failure skips submodules", func(t *testing.T) {
+		cleanupDir := setupPosthogDir(t)
+		defer cleanupDir()
+
+		mock := newMockRunner()
+		sha := "abc123def456abc123def456abc123def456abc1"
+		mock.on("posthog:git checkout "+sha, "", fmt.Errorf("checkout failed"))
+		cleanupMock := setupMock(t, mock)
+		defer cleanupMock()
+
+		if err := CheckoutVersion(sha); err == nil {
+			t.Fatal("expected checkout error")
+		}
+		mock.assertNotCalled(t, "posthog:git submodule update --init --recursive")
 	})
 
 	t.Run("latest resets to origin branch", func(t *testing.T) {

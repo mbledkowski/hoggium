@@ -116,14 +116,6 @@ if EE_AVAILABLE:
         messages.success(request, f"Removed the {resource.value} limit for '{obj.name}'.")
         return None
 
-    def sync_members_to_billing(request: HttpRequest, obj: Model, form: forms.Form | None) -> HttpResponse | None:
-        from posthog.tasks.sync_billing import sync_members_to_billing as sync_task  # noqa: PLC0415
-
-        assert isinstance(obj, Organization)
-        sync_task.delay(obj.id)
-        messages.success(request, f"Queued a member sync to billing for '{obj.name}'.")
-        return None
-
     @console.register_panel
     class BillingPanel(Panel):
         record = "organization"
@@ -172,15 +164,9 @@ if EE_AVAILABLE:
                     description="Lets the product's data in again for every project in the organization.",
                     form_class=UnlimitProductForm,
                 ),
-                Operation(
-                    key="sync-members",
-                    label="Sync members to billing",
-                    handler=sync_members_to_billing,
-                    description="Sends the current member list to the billing service.",
-                ),
             ]
 
-    for old in ("limit-product", "unlimit-product", "sync-to-billing"):
+    for old in ("limit-product", "unlimit-product"):
         console.register_moved_action(
             old_path=f"admin/posthog/organization/<uuid:pk>/{old}/", record="organization", target="#panel-billing"
         )

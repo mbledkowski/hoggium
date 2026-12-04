@@ -35,15 +35,20 @@ FALLBACK_SIZE = "g-8vcpu-32gb"
 HOBBY_MEMORY_BUDGET_MIB = 10000
 # A total below this means the measurement failed, because no working install is this small.
 HOBBY_MEMORY_FLOOR_MIB = 2000
+HOBBY_REPO_URL = shlex.quote(os.environ.get("POSTHOG_REPO_URL") or "https://github.com/mbledkowski/hoggium.git")
 
-# The oldest, in days, that the Node image of a fresh Hobby install may be. CI builds that image
-# from master many times a day, and an install asks for a moving tag to get the current build. An
-# image older than this means the tag no longer moves, for example because CI stopped publishing
-# to that registry, so every install runs old Node services beside a current web service.
-# Only this image is checked. Other PostHog images are rebuilt when their own code changes, and a
-# quiet service can be older than any limit without a fault.
-HOBBY_NODE_IMAGE_MAX_AGE_DAYS = 14
-HOBBY_NODE_IMAGE_NAME = "posthog-node"
+
+def _installer_go_version() -> str:
+    """The Go release the installer is compiled with: the one its go.mod requires."""
+    go_mod = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hobby-installer", "go.mod")
+    with open(go_mod, encoding="utf-8") as handle:
+        match = re.search(r"^go (\S+)$", handle.read(), re.MULTILINE)
+    if not match:
+        raise RuntimeError(f"No go directive in {go_mod}")
+    return match.group(1)
+
+
+HOBBY_INSTALLER_GO_VERSION = _installer_go_version()
 
 # check_container_health sees only containers that docker ps lists, so it misses a service that never started.
 HOBBY_REQUIRED_SERVICES = (
@@ -147,107 +152,21 @@ class HobbyTester:
         else:
             self.user_data = None
 
-    def _get_wait_for_image_script(self):
-        """Return bash script to wait for docker image on DockerHub with fallback to build.
-        Returns a single-line bash command suitable for YAML runcmd.
-        """
-        # Use semicolons to chain commands on a single line
-        # Simplified: just check if the commit SHA appears in the response (avoiding complex quote escaping)
-        return (
-            "WAIT_TIMEOUT=1200; "
-            "WAIT_INTERVAL=30; "
-            "END_TIME=$(($(date +%s) + WAIT_TIMEOUT)); "
-            "IMAGE_FOUND=false; "
-            "while [ $(date +%s) -lt $END_TIME ]; do "
-            "  MINS_LEFT=$(( (END_TIME - $(date +%s)) / 60 )); "
-            '  if curl -s "https://hub.docker.com/v2/repositories/posthog/posthog/tags/$CURRENT_COMMIT" | grep -q "$CURRENT_COMMIT"; then '
-            '    echo "$LOG_PREFIX Docker image found on DockerHub"; '
-            "    IMAGE_FOUND=true; "
-            "    break; "
-            "  fi; "
-            '  echo "$LOG_PREFIX Image not yet available, checking again in 30s... ($MINS_LEFT mins remaining)"; '
-            "  sleep $WAIT_INTERVAL; "
-            "done; "
-            'if [ "$IMAGE_FOUND" = false ]; then '
-            '  echo "$LOG_PREFIX Image not found after 20 mins, building locally..."; '
-            "  cd posthog; "
-            "  docker build -t posthog/posthog:$CURRENT_COMMIT .; "
-            "  cd ..; "
-            "fi"
-        )
-
-    @staticmethod
-    def _node_image_exists_command(tag):
-        """Return a shell command that succeeds when GHCR has a posthog-node image with this tag.
-
-        It uses curl, not `docker manifest inspect`, because a fresh droplet runs it before the
-        installer installs Docker. A missing docker command would look the same as a missing tag.
-        """
-        repository = f"posthog/{HOBBY_NODE_IMAGE_NAME}"
-        # The fresh install puts this command in a YAML list inside double quotes, where a backslash
-        # must start one of YAML's own escapes. So the command contains no backslash, and it reads
-        # the token with cut: the fourth field of {"token":"..."} split on double quotes.
-        accept = ",".join(
-            [
-                "application/vnd.oci.image.index.v1+json",
-                "application/vnd.docker.distribution.manifest.list.v2+json",
-                "application/vnd.oci.image.manifest.v1+json",
-                "application/vnd.docker.distribution.manifest.v2+json",
-            ]
-        )
-        token = f"""$(curl -sf 'https://ghcr.io/token?scope=repository:{repository}:pull' | cut -d'"' -f4)"""
-        return (
-            f'curl -sf -o /dev/null -H "Accept:{accept}" -H "Authorization:Bearer {token}" '
-            f"https://ghcr.io/v2/{repository}/manifests/{tag}"
-        )
-
-    def _get_node_image_fallback_script(self):
-        """Return bash script to resolve the posthog-node image tag.
-
-        ci-nodejs-container.yml tags images as pr-<number> for PRs, and builds one only when the
-        PR changes the Node code. Checks GHCR for that tag; if found, exports POSTHOG_NODE_TAG
-        so the hobby-installer writes it to .env and docker-compose uses the branch image.
-        Otherwise falls back to 'latest', the newest master build. check_node_image_age fails
-        the smoke test when that fallback is an old image.
-        """
-        if self.pr_number and self.pr_number != "unknown":
-            tag = f"pr-{self.pr_number}"
-        else:
-            tag = "$CURRENT_COMMIT"
-        return (
-            f"if {self._node_image_exists_command(tag)}; then "
-            f"echo posthog-node image found on GHCR with tag {tag}; "
-            f"export POSTHOG_NODE_TAG={tag}; "
-            "else "
-            "echo posthog-node image not found, using latest; "
-            "export POSTHOG_NODE_TAG=latest; "
-            "fi"
-        )
-
     def _get_installer_commands(self):
-        """Return cloud-init commands to obtain the hobby-installer binary.
+        """Return cloud-init commands to compile the hobby-installer from the fetched commit.
 
-        If INSTALLER_CHANGED is set (Go code was modified in this PR), build
-        from the checked-out source so the e2e test validates the new code.
-        Otherwise download the latest release to keep provisioning fast.
+        A release binary would install from whatever it was built from, so the smoke test
+        compiles the installer of the revision under test.
         """
-        installer_changed = os.environ.get("INSTALLER_CHANGED", "false").lower() == "true"
-
-        if installer_changed:
-            return [
-                'echo "$LOG_PREFIX Building hobby installer from source (installer code changed)..."',
-                "curl -fsSL https://go.dev/dl/go1.24.0.linux-$(dpkg --print-architecture).tar.gz | tar -C /usr/local -xzf -",
-                "export PATH=$PATH:/usr/local/go/bin",
-                "export GOPATH=/tmp/go",
-                "export GOCACHE=/tmp/go-cache",
-                "cd posthog/bin/hobby-installer && go build -o /tmp/hobby-installer . && cd ../../..",
-                "cp /tmp/hobby-installer hobby-installer",
-                "chmod +x hobby-installer",
-            ]
-
         return [
-            'echo "$LOG_PREFIX Downloading hobby installer from GitHub releases..."',
-            "curl -L https://github.com/PostHog/posthog/releases/download/hobby-latest/hobby-installer -o hobby-installer",
+            'echo "$LOG_PREFIX Building hobby installer from source..."',
+            f"curl -fsSL https://go.dev/dl/go{HOBBY_INSTALLER_GO_VERSION}.linux-$(dpkg --print-architecture).tar.gz "
+            "| tar -C /usr/local -xzf -",
+            "export PATH=/usr/local/go/bin:$PATH",
+            "export GOPATH=/tmp/go",
+            "export GOCACHE=/tmp/go-cache",
+            "cd posthog/bin/hobby-installer && go build -o /tmp/hobby-installer . && cd ../../..",
+            "cp /tmp/hobby-installer hobby-installer",
             "chmod +x hobby-installer",
         ]
 
@@ -282,20 +201,24 @@ runcmd:
             "cd hobby",
             'echo "$LOG_PREFIX Setting up needrestart config"',
             "sed -i \"s/#\\$nrconf{restart} = 'i';/\\$nrconf{restart} = 'a';/g\" /etc/needrestart/needrestart.conf",
+            'echo "$LOG_PREFIX Installing Git LFS (frontend assets are LFS-tracked)"',
+            "apt-get update && apt-get install -y git-lfs && git lfs install",
             'echo "$LOG_PREFIX Cloning PostHog repository (shallow)"',
             "git init posthog",
             "cd posthog",
-            "git remote add origin https://github.com/PostHog/posthog.git",
+            f"git remote add origin {HOBBY_REPO_URL}",
             f'echo "$LOG_PREFIX Fetching commit: {safe_sha}"',
             f"git fetch --depth 1 origin {safe_sha}",
             f'echo "$LOG_PREFIX Checking out commit: {safe_sha}"',
             "git checkout FETCH_HEAD",
+            # The compose files build from a pinned submodule (the installer inits it on later checkouts).
+            "git submodule update --init --recursive",
             "CURRENT_COMMIT=$(git rev-parse HEAD)",
+            "git lfs pull",
             'echo "$LOG_PREFIX Current commit: $CURRENT_COMMIT"',
             "cd ..",
-            'echo "$LOG_PREFIX Waiting for docker image to be available on DockerHub..."',
-            self._get_wait_for_image_script(),
-            self._get_node_image_fallback_script(),
+            'echo "$LOG_PREFIX Node image will be built from the checkout"',
+            "export POSTHOG_NODE_TAG=local",
             *self._get_installer_commands(),
             *tls_commands,
             'echo "$LOG_PREFIX Starting hobby installer (CI mode)"',
@@ -1069,42 +992,6 @@ runcmd:
             )
         return True, f"Containers use {total_mib:.0f} MiB of the {budget_mib} MiB budget"
 
-    def check_node_image_age(self, max_age_days=HOBBY_NODE_IMAGE_MAX_AGE_DAYS):
-        output = self.run_command_on_droplet(
-            "for image in $(docker ps --format '{{.Image}}' | sort -u); do "
-            'echo "$image $(docker image inspect --format \'{{.Created}}\' "$image" 2>/dev/null)"; done',
-            timeout=120,
-        )
-        if not output:
-            return False, "Could not read the image list from the droplet"
-
-        now = datetime.datetime.now(datetime.UTC)
-        ages: dict[str, int] = {}
-        for line in output.strip().splitlines():
-            fields = line.split()
-            if len(fields) != 2:
-                continue
-            image, created = fields
-            if image.rsplit(":", 1)[0].rsplit("/", 1)[-1] != HOBBY_NODE_IMAGE_NAME:
-                continue
-            # Docker prints nanoseconds, which datetime does not parse, so only the seconds are read.
-            ages[image] = (now - datetime.datetime.fromisoformat(created[:19] + "+00:00")).days
-            print(f"  {ages[image]:4d} days  {image}", flush=True)
-
-        if not ages:
-            return (
-                False,
-                f"No running container uses a {HOBBY_NODE_IMAGE_NAME} image, so the image list is not a real reading",
-            )
-        stale = [f"{image} ({age} days)" for image, age in ages.items() if age > max_age_days]
-        if stale:
-            return False, (
-                f"The Node image of this install is more than {max_age_days} days old: {', '.join(stale)}. "
-                "CI builds it from master many times a day, so a tag that old is no longer published. "
-                "Publish the image to that registry again, or point docker-compose.hobby.yml at the registry that has it."
-            )
-        return True, f"The Node image is at most {max_age_days} days old"
-
     @staticmethod
     def find_existing_droplet_for_pr(token, pr_number):
         """Find an existing droplet for a PR by tag"""
@@ -1133,49 +1020,41 @@ runcmd:
 
         print(f"🔄 Updating existing deployment to SHA: {new_sha}")
 
-        # Update repo checkout so compose files and other configs are current
         print("📦 Updating repo checkout...")
-        update_repo_cmd = f"cd /hobby/posthog && git fetch origin {new_sha} && git checkout {new_sha}"
+        safe_sha = shlex.quote(new_sha)
+        update_repo_cmd = (
+            f"cd /hobby/posthog && git remote set-url origin {HOBBY_REPO_URL} && "
+            f"git fetch origin {safe_sha} && git checkout {safe_sha} && git submodule update --init --recursive && git lfs pull"
+        )
         result = self.run_ssh_command(update_repo_cmd, timeout=120)
         if result["exit_code"] != 0:
             raise RuntimeError(f"Failed to update repo checkout: {result['stderr']}")
         print("✅ Repo checkout updated")
 
-        # Update .env file with new image tag
         update_env_cmd = (
-            f"cd /hobby && sed -i 's/^POSTHOG_APP_TAG=.*/POSTHOG_APP_TAG={new_sha}/' .env && grep POSTHOG_APP_TAG .env"
+            "cd /hobby && "
+            f"sed -i 's/^POSTHOG_APP_TAG=.*/POSTHOG_APP_TAG={safe_sha}/' .env && "
+            "sed -i 's#^REGISTRY_URL=posthog/posthog$#REGISTRY_URL=hoggium-local/app#' .env && "
+            "grep -E '^(POSTHOG_APP_TAG|REGISTRY_URL)=' .env"
         )
         result = self.run_ssh_command(update_env_cmd, timeout=30)
         if result["exit_code"] != 0:
             raise RuntimeError(f"Failed to update .env: {result['stderr']}")
         print(f"✅ Updated POSTHOG_APP_TAG to {new_sha}")
 
-        # Resolve node image tag: ci-nodejs-container.yml tags as pr-<number> for PRs
-        pr_tag = f"pr-{self.pr_number}" if self.pr_number and self.pr_number != "unknown" else None
-        candidate_tag = pr_tag or new_sha
-        print(f"🔍 Checking if node image exists with tag: {candidate_tag}...")
-        check_node_cmd = self._node_image_exists_command(candidate_tag)
-        result = self.run_ssh_command(check_node_cmd, timeout=30)
-        if result["exit_code"] == 0:
-            node_tag = candidate_tag
-            print(f"✅ Node image found, using tag: {candidate_tag}")
-        else:
-            node_tag = "latest"
-            print(f"ℹ️ Node image not found for {candidate_tag}, falling back to tag: latest")
-
-        # Update or add POSTHOG_NODE_TAG in .env
+        print("📝 Setting POSTHOG_NODE_TAG to local in .env...")
         update_node_tag_cmd = (
-            f"cd /hobby && "
-            f"if grep -q '^POSTHOG_NODE_TAG=' .env; then "
-            f"  sed -i 's/^POSTHOG_NODE_TAG=.*/POSTHOG_NODE_TAG={node_tag}/' .env; "
-            f"else "
-            f"  echo 'POSTHOG_NODE_TAG={node_tag}' >> .env; "
-            f"fi && grep POSTHOG_NODE_TAG .env"
+            "cd /hobby && "
+            "if grep -q '^POSTHOG_NODE_TAG=' .env; then "
+            "  sed -i 's/^POSTHOG_NODE_TAG=.*/POSTHOG_NODE_TAG=local/' .env; "
+            "else "
+            "  echo 'POSTHOG_NODE_TAG=local' >> .env; "
+            "fi && grep POSTHOG_NODE_TAG .env"
         )
         result = self.run_ssh_command(update_node_tag_cmd, timeout=30)
         if result["exit_code"] != 0:
             raise RuntimeError(f"Failed to update POSTHOG_NODE_TAG: {result['stderr']}")
-        print(f"✅ Updated POSTHOG_NODE_TAG to {node_tag}")
+        print("✅ Updated POSTHOG_NODE_TAG to local")
 
         # Render docker-compose.yml again from the checkout, the way bin/upgrade-hobby does. A reused
         # preview otherwise keeps the services and image paths of the commit it was installed from.
@@ -1191,37 +1070,28 @@ runcmd:
             raise RuntimeError(f"Failed to render docker-compose.yml: {result['stderr']}")
         print("✅ docker-compose.yml rendered")
 
-        # Update the baked-in image tags in docker-compose.yml.
-        # The hobby-installer substitutes $POSTHOG_APP_TAG and $POSTHOG_NODE_TAG literally
-        # into docker-compose.yml at install time, so updating .env alone has no effect on
-        # which image docker-compose pull/up uses.
-        print("📝 Updating baked-in image tags in docker-compose.yml...")
-        update_compose_cmd = (
-            f"cd /hobby && "
-            f"sed -i 's|posthog/posthog:[a-f0-9]\\{{40\\}}|posthog/posthog:{new_sha}|g' docker-compose.yml && "
-            f"sed -i 's|\\(posthog-node}}\\{{0,1\\}}\\):[^[:space:]]*|\\1:{node_tag}|g' docker-compose.yml"
-        )
-        result = self.run_ssh_command(update_compose_cmd, timeout=30)
-        if result["exit_code"] != 0:
-            raise RuntimeError(f"Failed to update docker-compose.yml: {result['stderr']}")
-        print("✅ Updated docker-compose.yml image tags")
-
-        # Sync docker-compose.base.yml from repo checkout so proxy config stays current
-        print("📝 Syncing docker-compose.base.yml from repo...")
-        sync_base_cmd = "cp /hobby/posthog/docker-compose.base.yml /hobby/docker-compose.base.yml"
+        # Compose resolves the shared environment file relative to the install directory.
+        sync_base_cmd = "cd /hobby && cp posthog/docker-compose.base.yml posthog/.env.services ."
         result = self.run_ssh_command(sync_base_cmd, timeout=30)
         if result["exit_code"] != 0:
-            print(f"⚠️ Failed to sync docker-compose.base.yml: {result['stderr']}")
-        else:
-            print("✅ docker-compose.base.yml synced")
+            raise RuntimeError(f"Failed to sync Compose dependencies: {result['stderr']}")
 
         # Pull new images with retry logic
         print("🐋 Pulling new Docker images...")
-        pull_cmd = 'cd /hobby && for attempt in 1 2 3; do echo "Pull attempt $attempt/3"; docker-compose pull && break || { echo "Pull failed, waiting 30s..."; sleep 30; }; done'
+        pull_cmd = (
+            'cd /hobby && for attempt in 1 2 3; do echo "Pull attempt $attempt/3"; '
+            "docker-compose pull --ignore-buildable && exit 0; sleep 30; done; exit 1"
+        )
         result = self.run_ssh_command(pull_cmd, timeout=800)
         if result["exit_code"] != 0:
             raise RuntimeError(f"Failed to pull images after 3 attempts: {result['stderr']}")
         print("✅ Images pulled successfully")
+
+        print("🔨 Building application images from the checkout...")
+        result = self.run_ssh_command("cd /hobby && docker-compose build", timeout=3600)
+        if result["exit_code"] != 0:
+            raise RuntimeError(f"Failed to build application images: {result['stderr']}")
+        print("✅ Application images built")
 
         # Restart services with new images
         print("🔄 Restarting services...")
@@ -1323,7 +1193,7 @@ runcmd:
             return (False, [], [])
 
     def wait_for_cloud_init(
-        self, timeout_minutes: int = 35, retry_interval: int = 15
+        self, timeout_minutes: int = 90, retry_interval: int = 15
     ) -> tuple[bool, dict, datetime.datetime | None]:
         """Poll until cloud-init finishes or the stack starts.
 
@@ -1571,7 +1441,7 @@ runcmd:
 
     def test_deployment_with_details(
         self,
-        cloud_init_timeout=35,
+        cloud_init_timeout=90,
         health_timeout=60,
         retry_interval=15,
         stability_period=300,
@@ -2231,15 +2101,6 @@ def main():
 
         ht = HobbyTester(droplet_id=droplet_id)
         success, message = ht.check_memory_budget()
-        print(f"{'✅' if success else '❌'} {message}", flush=True)
-        exit(0 if success else 1)
-
-    if command == "check-node-image-age":
-        print("Checking the age of the Node image", flush=True)
-        droplet_id = os.environ.get("HOBBY_DROPLET_ID")
-
-        ht = HobbyTester(droplet_id=droplet_id)
-        success, message = ht.check_node_image_age()
         print(f"{'✅' if success else '❌'} {message}", flush=True)
         exit(0 if success else 1)
 

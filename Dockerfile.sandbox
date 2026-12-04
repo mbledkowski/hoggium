@@ -4,6 +4,13 @@
 # packages, toolchains) go first so they stay cached. COPY statements that
 # reference repo files go last since they invalidate on every change.
 
+FROM --platform=$BUILDPLATFORM golang:1.26.10-bookworm AS phrocs-build
+WORKDIR /src
+COPY tools/phrocs/ ./
+ARG TARGETOS
+ARG TARGETARCH
+RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -o /out/phrocs .
+
 FROM python:3.14.10-slim-trixie@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
 
 SHELL ["/bin/bash", "-e", "-o", "pipefail", "-c"]
@@ -70,14 +77,14 @@ RUN ARCH=$(dpkg --print-architecture) && \
     | tar xJ -C /usr/local --strip-components=1 --no-same-owner
 RUN npm install -g corepack@0.36.0 && corepack enable
 
-# --- Rarely changes: prebuilt binaries ---
+# --- Rarely changes: binaries ---
 COPY --from=ghcr.io/astral-sh/uv:0.13.10 /uv /uvx /usr/local/bin/
-COPY --from=ghcr.io/posthog/clickhouse-posthog:26.9.5.2-posthog-c73aad4ad67d /usr/bin/clickhouse /usr/local/bin/clickhouse
+# Client only: the dev stack's ClickHouse *server* still comes from docker-compose.base.yml.
+# Official image's binary is at /usr/bin/clickhouse.
+COPY --from=clickhouse/clickhouse-server:26.9.5.2 /usr/bin/clickhouse /usr/local/bin/clickhouse
 RUN ln -s clickhouse /usr/local/bin/clickhouse-client
 
-RUN ARCH=$(dpkg --print-architecture) && \
-    curl -fsSL "https://github.com/PostHog/posthog/releases/download/phrocs-1.0.2/phrocs-linux-${ARCH}" \
-    -o /usr/local/bin/phrocs && chmod +x /usr/local/bin/phrocs
+COPY --from=phrocs-build /out/phrocs /usr/local/bin/phrocs
 
 RUN ARCH=$(dpkg --print-architecture) && \
     curl -fsSL "https://github.com/redpanda-data/redpanda/releases/download/v25.1.9/rpk-linux-${ARCH}.zip" \

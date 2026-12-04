@@ -7,7 +7,8 @@ from uuid import uuid4
 
 import pytest
 import time_machine
-from unittest import skipIf
+from posthog.test.base import APIBaseTest
+from unittest import skipIf, skipUnless
 from unittest.mock import AsyncMock, MagicMock, patch
 
 from django.conf import settings
@@ -66,8 +67,6 @@ from products.subscriptions.backend.models.subscription import (
 from products.subscriptions.backend.models.subscription_context import SubscriptionContext
 from products.subscriptions.backend.tests.subscriptions_test_factory import create_subscription
 
-from ee.api.test.base import APILicensedTest
-
 WAREHOUSE_ACCESS_CONTROL_FLAG = "posthog.hogql.database.database._evaluate_warehouse_access_control_flag"
 VALID_TEAMS_WEBHOOK_URL = "https://prod-25.westeurope.logic.azure.com:443/workflows/abc/triggers/manual/paths/invoke"
 GALLERY_FILES_WRITE_ERROR = (
@@ -87,7 +86,7 @@ VALID_AI_QUERY_PLAN = {
 }
 
 
-class TestSubscriptionTemporal(APILicensedTest):
+class TestSubscriptionTemporal(APIBaseTest):
     subscription: Subscription = None  # type: ignore
     dashboard: Dashboard = None  # type: ignore
     insight: Insight = None  # type: ignore
@@ -95,6 +94,10 @@ class TestSubscriptionTemporal(APILicensedTest):
     @classmethod
     def setUpTestData(cls):
         super().setUpTestData()
+        cls.organization.available_product_features = [
+            {"key": AvailableFeature.SUBSCRIPTIONS, "name": AvailableFeature.SUBSCRIPTIONS}
+        ]
+        cls.organization.save(update_fields=["available_product_features"])
 
         cls.dashboard = Dashboard.objects.create(team=cls.team, name="example dashboard", created_by=cls.user)
         cls.insight = Insight.objects.create(
@@ -2485,7 +2488,7 @@ class TestSubscriptionTemporal(APILicensedTest):
                 temporal_mock.return_value.start_workflow.assert_not_called()
 
 
-class TestSubscriptionFreeTierLimit(APILicensedTest):
+class TestSubscriptionFreeTierLimit(APIBaseTest):
     # creation is blocked for free orgs at/over their limit;
     # edits and deletes are always allowed; paid orgs are never blocked.
     insight: Insight = None  # type: ignore
@@ -2493,6 +2496,10 @@ class TestSubscriptionFreeTierLimit(APILicensedTest):
     @classmethod
     def setUpTestData(cls):
         super().setUpTestData()
+        cls.organization.available_product_features = [
+            {"key": AvailableFeature.SUBSCRIPTIONS, "name": AvailableFeature.SUBSCRIPTIONS}
+        ]
+        cls.organization.save(update_fields=["available_product_features"])
         cls.insight = Insight.objects.create(
             filters={"events": [{"id": "$pageview"}]},
             team=cls.team,
@@ -2655,9 +2662,6 @@ class TestSubscriptionFreeTierLimit(APILicensedTest):
         assert response.json()["deleted"] is False
 
     def test_paid_org_can_create_beyond_free_tier_limit(self):
-        # licensed org (enterprise, no numeric cap) can create 7+ subscriptions.
-        # APILicensedTest provides an enterprise license with AvailableFeature.SUBSCRIPTIONS,
-        # no numeric limit — so check_subscription_limit returns None.
         for i in range(7):
             response = self.client.post(
                 f"/api/projects/{self.team.id}/subscriptions/",
@@ -2668,13 +2672,17 @@ class TestSubscriptionFreeTierLimit(APILicensedTest):
             )
 
 
-class TestSubscriptionDeliveryAPI(APILicensedTest):
+class TestSubscriptionDeliveryAPI(APIBaseTest):
     subscription: Subscription = None  # type: ignore
     insight: Insight = None  # type: ignore
 
     @classmethod
     def setUpTestData(cls):
         super().setUpTestData()
+        cls.organization.available_product_features = [
+            {"key": AvailableFeature.SUBSCRIPTIONS, "name": AvailableFeature.SUBSCRIPTIONS}
+        ]
+        cls.organization.save(update_fields=["available_product_features"])
         cls.insight = Insight.objects.create(
             query=default_pageview_query(),
             team=cls.team,
@@ -3252,7 +3260,7 @@ class TestSubscriptionDeliveryAPI(APILicensedTest):
         assert response.status_code == status.HTTP_404_NOT_FOUND, response.json()
 
 
-class TestSubscriptionFreeTierAccess(APILicensedTest):
+class TestSubscriptionFreeTierAccess(APIBaseTest):
     # free-tier orgs can retrieve subscriptions and read deliveries without a premium gate.
     insight: Insight = None  # type: ignore
     subscription: Subscription = None  # type: ignore
@@ -3265,6 +3273,10 @@ class TestSubscriptionFreeTierAccess(APILicensedTest):
             team=cls.team,
             created_by=cls.user,
         )
+        cls.organization.available_product_features = [
+            {"key": AvailableFeature.SUBSCRIPTIONS, "name": AvailableFeature.SUBSCRIPTIONS}
+        ]
+        cls.organization.save(update_fields=["available_product_features"])
         cls.subscription = Subscription.objects.create(
             team=cls.team,
             insight=cls.insight,
@@ -3308,7 +3320,15 @@ class TestSubscriptionFreeTierAccess(APILicensedTest):
 @patch("products.subscriptions.backend.logic.subscription_writes.sync_connect")
 @patch("products.subscriptions.backend.logic.subscription_writes.posthoganalytics.feature_enabled", return_value=True)
 @patch("products.subscriptions.backend.logic.subscription_writes.is_cloud", return_value=True)
-class TestAISubscriptionAPI(APILicensedTest):
+@skipUnless(settings.EE_AVAILABLE, "AI subscriptions need the enterprise planner")
+class TestAISubscriptionAPI(APIBaseTest):
+    def setUp(self):
+        super().setUp()
+        self.organization.available_product_features = [
+            {"key": AvailableFeature.SUBSCRIPTIONS, "name": AvailableFeature.SUBSCRIPTIONS}
+        ]
+        self.organization.save(update_fields=["available_product_features"])
+
     def _enable_ai(self):
         self.organization.is_ai_data_processing_approved = True
         self.organization.save(update_fields=["is_ai_data_processing_approved"])
@@ -4575,7 +4595,8 @@ class TestAISubscriptionAPI(APILicensedTest):
         assert response.json()["detail"] == expected_detail
 
 
-class TestSubscriptionObjectAccessControl(APILicensedTest):
+@skipUnless(settings.EE_AVAILABLE, "Subscription object access controls need the enterprise rules")
+class TestSubscriptionObjectAccessControl(APIBaseTest):
     def setUp(self):
         super().setUp()
         self._sync_connect_patcher = patch("products.subscriptions.backend.logic.subscription_writes.sync_connect")

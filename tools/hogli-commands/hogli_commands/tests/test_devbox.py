@@ -1763,14 +1763,21 @@ class TestDevboxWorktreeCommand:
         box_repo = box_home / "posthog"
         (box_repo / "bin").mkdir(parents=True)
         hogli_stub = box_repo / "bin" / "hogli"
-        hogli_stub.write_text('#!/bin/sh\necho "$@ (flox: ${FLOX_ENV:-off})" >> "$HOME/hogli-calls"\n')
+        hogli_stub.write_text('#!/bin/sh\necho "$@ (mise: ${MISE_ON:-off})" >> "$HOME/hogli-calls"\n')
         hogli_stub.chmod(0o755)
-        flox_stub = box_home / "tools" / "flox"
-        flox_stub.parent.mkdir()
-        flox_stub.write_text(
-            '#!/bin/sh\n[ "$1" = activate ] && [ "$2" = -- ] || exit 2\nshift 2\nFLOX_ENV=on exec "$@"\n'
-        )
-        flox_stub.chmod(0o755)
+        box_tools = box_home / "tools"
+        box_tools.mkdir()
+        (box_tools / "mkdir").symlink_to("/bin/mkdir")
+        (box_tools / "touch").symlink_to("/bin/touch")
+        box_path = str(box_tools)
+        local_bin = box_home / ".local" / "bin"
+        local_bin.mkdir(parents=True)
+        mise_stub = local_bin / "mise"
+        mise_stub.write_text("#!/bin/sh\nexit 127\n")
+        mise_stub.chmod(0o755)
+        dev_exec = box_repo / "bin" / "dev-exec"
+        dev_exec.write_text('#!/bin/sh\ncommand -v mise >/dev/null 2>&1 || exit 127\nMISE_ON=on exec "$@"\n')
+        dev_exec.chmod(0o755)
         if marker_on_box:
             (box_home / ".config" / "hogli").mkdir(parents=True)
             (box_home / ".config" / "hogli" / "start-app").touch()
@@ -1800,10 +1807,10 @@ class TestDevboxWorktreeCommand:
                 shell, login_flag, script = shlex.split(argv[-1])
                 assert (shell, login_flag) == ("bash", "-lc")
                 return real_run(
-                    ["bash", "--noprofile", "--norc", "-c", script],
+                    ["/bin/bash", "--noprofile", "--norc", "-c", script],
                     capture_output=True,
                     text=True,
-                    env={"HOME": str(box_home), "PATH": f"{flox_stub.parent}:{os.environ['PATH']}"},
+                    env={"HOME": str(box_home), "PATH": box_path},
                 )
             return subprocess.CompletedProcess(argv, 1, "", "")
 
@@ -1815,7 +1822,7 @@ class TestDevboxWorktreeCommand:
         assert output_has in result.output
         assert hogland_calls == expected_hogland
         events = box_events.read_text() if box_events.exists() else ""
-        assert events == ("sync flushed\nup -d -y (flox: on)\n" if app_started else "")
+        assert events == ("sync flushed\nup -d -y (mise: on)\n" if app_started else "")
 
 
 class TestWorkspaceRegion:
@@ -4142,7 +4149,7 @@ class TestStartExistingWorkspace:
                 [],
                 [
                     "Missing GitHub CLI login. Run `hogli devbox:gh:login`.",
-                    "Run `hogli devbox:exec --flox -- true, then hogli devbox:trunk:login`.",
+                    "Run `hogli devbox:exec --env -- true, then hogli devbox:trunk:login`.",
                     "Missing Dotfiles. Run `hogli devbox:dotfiles`.",
                 ],
                 ["Claude Code login"],
@@ -5371,15 +5378,19 @@ class TestSshReplace:
 
 
 class TestDevboxExec:
+    def test_help_lists_the_env_flag(self) -> None:
+        result = runner.invoke(cli, ["devbox:exec", "--help"])
+
+        assert result.exit_code == 0, result.output
+        assert "--env" in result.output
+
     @pytest.mark.parametrize(
         "flags, remote_command",
         [
             ([], "pnpm exec jest 'a b.test.ts'"),
-            (
-                ["--flox"],
-                f"cd {coder.REMOTE_REPO_PATH} && exec flox activate -- pnpm exec jest 'a b.test.ts'",
-            ),
+            (["--env"], coder.remote_env_command(["pnpm", "exec", "jest", "a b.test.ts"])),
         ],
+        ids=["plain", "env"],
     )
     def test_runs_command_on_the_box(
         self, monkeypatch: pytest.MonkeyPatch, flags: list[str], remote_command: str
@@ -5394,6 +5405,139 @@ class TestDevboxExec:
 
         assert result.exit_code == 0, result.output
         assert captured == [["ssh", "coder.devbox-foo", remote_command]]
+
+    @pytest.mark.parametrize("dev_exec_on_box", [True, False], ids=["dev-exec", "no-dev-exec"])
+    def test_env_runs_through_dev_exec_and_never_without_it(self, tmp_path: Path, dev_exec_on_box: bool) -> None:
+        home = tmp_path / "box"
+        repo = home / "posthog"
+        (repo / "bin").mkdir(parents=True)
+        local_bin = home / ".local" / "bin"
+        local_bin.mkdir(parents=True)
+        mise = local_bin / "mise"
+        mise.write_text("#!/bin/sh\nexit 127\n")
+        mise.chmod(0o755)
+        if dev_exec_on_box:
+            dev_exec = repo / "bin" / "dev-exec"
+            dev_exec.write_text('#!/bin/sh\ncommand -v mise >/dev/null 2>&1 || exit 127\necho "mise: $*"\n')
+            dev_exec.chmod(0o755)
+
+        script = coder.remote_env_command(["echo", "it's ok"]).replace(coder.REMOTE_REPO_PATH, str(repo))
+        result = subprocess.run(
+            ["/bin/bash", "--noprofile", "--norc", "-c", script],
+            capture_output=True,
+            text=True,
+            env={"HOME": str(home), "PATH": "/nonexistent"},
+        )
+
+        if dev_exec_on_box:
+            assert (result.returncode, result.stdout) == (0, "mise: echo it's ok\n")
+        else:
+            assert result.returncode == 127
+            assert result.stdout == ""
+
+
+class TestRemoteTrunk:
+    @pytest.mark.parametrize(
+        "mise_trunk, stored_login, expected",
+        [
+            (True, False, (0, "trunk whoami --no-progress\n")),
+            (False, False, (devbox_cli.TRUNK_MISSING_EXIT, "")),
+            (False, True, (devbox_cli.TRUNK_LOGIN_WITHOUT_CLI_EXIT, "")),
+        ],
+        ids=["mise", "missing", "stored_login_without_the_cli"],
+    )
+    def test_finds_trunk_without_activating(
+        self, tmp_path: Path, mise_trunk: bool, stored_login: bool, expected: tuple[int, str]
+    ) -> None:
+        home = tmp_path / "box"
+        repo = home / "posthog"
+        repo.mkdir(parents=True)
+        local_bin = home / ".local" / "bin"
+        local_bin.mkdir(parents=True)
+        (local_bin / "grep").symlink_to("/usr/bin/grep")
+        if stored_login:
+            trunk_cache = home / ".cache" / "trunk"
+            trunk_cache.mkdir(parents=True)
+            (trunk_cache / "user.yaml").write_text("trunk_user: jane\n")
+        mise_trunk_bin = tmp_path / "trunk"
+        mise_trunk_bin.write_text('#!/bin/sh\necho "trunk $*"\n')
+        mise_trunk_bin.chmod(0o755)
+        mise = local_bin / "mise"
+        mise.write_text(
+            '#!/bin/sh\n[ "$1" = which ] && [ "$2" = trunk ] && [ -n "$MISE_TRUNK" ] && { echo "$MISE_TRUNK"; exit 0; }\n'
+            "exit 1\n"
+        )
+        mise.chmod(0o755)
+
+        bash, flag, script = devbox_cli.remote_trunk("whoami", "--no-progress")
+        assert (bash, flag) == ("bash", "-c")
+        script = script.replace(devbox_cli.REMOTE_REPO_PATH, str(repo))
+        result = subprocess.run(
+            ["/bin/bash", "--noprofile", "--norc", "-c", script],
+            capture_output=True,
+            text=True,
+            env={"HOME": str(home), "PATH": "/nonexistent", "MISE_TRUNK": str(mise_trunk_bin) if mise_trunk else ""},
+        )
+
+        assert (result.returncode, result.stdout) == expected
+
+
+class TestDevboxCleanupDisk:
+    def test_runs_doctor_under_mise_without_installing_or_loading_dotenv(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        home = tmp_path / "box"
+        repo = home / "posthog"
+        (repo / "bin").mkdir(parents=True)
+        local_bin = home / ".local" / "bin"
+        local_bin.mkdir(parents=True)
+        calls = shlex.quote(str(home / "mise-calls"))
+        mise = local_bin / "mise"
+        mise.write_text(
+            f"""#!/bin/sh
+printf '%s|%s|%s\\n' "$MISE_EXEC_AUTO_INSTALL" "$POSTHOG_SKIP_DOTENV" "$PWD" >> {calls}
+printf '%s\\n' "$@" >> {calls}
+[ "$1" = exec ] && [ "$2" = -- ] && shift 2 && exec "$@"
+"""
+        )
+        mise.chmod(0o755)
+        hogli = repo / "bin" / "hogli"
+        hogli.write_text('#!/bin/sh\necho "hogli: $*"\n')
+        hogli.chmod(0o755)
+        captured: list[list[str]] = []
+        monkeypatch.setattr(devbox_cli, "ensure_runtime_ready", lambda: None)
+        monkeypatch.setattr(devbox_cli, "resolve_workspace_name", lambda ws, **kw: ("devbox-foo", []))
+        monkeypatch.setattr(devbox_cli, "_get_workspace_or_fail", lambda name, workspaces: None)
+        monkeypatch.setattr(devbox_cli, "coder_ssh_alias_configured", lambda name: True)
+        monkeypatch.setattr(coder.os, "execvp", lambda file, args: captured.append(args))
+        monkeypatch.delenv("CODER_WORKSPACE_NAME", raising=False)
+
+        result = runner.invoke(cli, ["devbox:cleanup:disk", "--dry-run", "--area", "docker"])
+
+        assert result.exit_code == 0, result.output
+        [[ssh, tty_flag, alias, remote_command]] = captured
+        assert (ssh, tty_flag, alias) == ("ssh", "-t", "coder.devbox-foo")
+        shell, flag, payload = shlex.split(remote_command)
+        assert (shell, flag) == ("bash", "-lc")
+        script = payload.replace(coder.REMOTE_REPO_PATH, str(repo))
+        ran = subprocess.run(
+            ["/bin/bash", "--noprofile", "--norc", "-c", script],
+            capture_output=True,
+            text=True,
+            env={"HOME": str(home), "PATH": "/nonexistent"},
+        )
+
+        assert (ran.returncode, ran.stdout) == (0, "hogli: doctor:disk --dry-run --area docker\n"), ran.stderr
+        assert (home / "mise-calls").read_text().splitlines() == [
+            f"0|1|{repo}",
+            "exec",
+            "--",
+            "./bin/hogli",
+            "doctor:disk",
+            "--dry-run",
+            "--area",
+            "docker",
+        ]
 
 
 class TestDevboxClaudeCommands:
@@ -6183,11 +6327,6 @@ class TestEnsureUserMutagenConfig:
         assert "pnpm-lock.yaml" not in contents
         assert "uv.lock" not in contents
         assert "Cargo.lock" not in contents
-        # The worktree `.git` *file* must be ignored (`vcs: true` only catches the
-        # `.git/` directory). The flox venv lives under `.flox/cache`, so only
-        # flox's machine-local subdirs are ignored -- NOT all of `.flox` (that
-        # would drop the tracked `.flox/env` definition) and NOT the
-        # hand-maintained `common/hogql_parser` C++ sources.
         assert "'.git'" in contents
         assert "'.flox/cache'" in contents
         assert "\n                - '.flox'\n" not in contents

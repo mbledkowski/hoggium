@@ -41,6 +41,6 @@ esac
 main="$(posthog_main_repo "$(pwd)")"
 [ -n "$main" ] && [ -x "$main/bin/hogli" ] || exit 0
 
-(unset PYTHONPATH && posthog_worktree_borrow main-only && HOGLI_MANIFEST="$main/hogli.yaml" "$main/bin/hogli" "$@") ||
+(unset PYTHONPATH && posthog_worktree_borrow && HOGLI_MANIFEST="$main/hogli.yaml" "$main/bin/hogli" "$@") ||
     echo "devbox-worktree-hook: \`hogli $*\` failed. Run it by hand to see why." >&2
 exit 0

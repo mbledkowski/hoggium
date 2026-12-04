@@ -17,8 +17,10 @@ declared once in the manifest — there is no object→roles side-table.
 
 ```text
 hcl/
-  bin/hclexp               # wrapper: $HCLEXP_BIN, `hclexp` on $PATH, or the pinned container image
-  bin/image.txt            # the pinned chschema image tag — the one place to bump
+  bin/hclexp               # wrapper: $HCLEXP_BIN, $HCLEXP_IMAGE, or the locally built pinned image
+  bin/hclexp-lib.sh        # resolves that image: built once from bin/source.txt, then cached by Docker
+  bin/source.txt           # the pinned PostHog/chschema commit (full sha) — the one place to bump
+  bin/image.txt            # the tag that build gets locally: hoggium-local/chschema:local (never pulled)
   bin/install-hclexp       # extract the pinned binary onto $PATH (what CI does)
   manifest.hcl             # composition manifest, consumed by hclexp itself  ← placement
                            #   role "<role>" { env "<env>" { layers = [...] } }  -> a node's layer stack
@@ -115,7 +117,7 @@ Schema changes to those tables belong in `roles/data/shared/`, never re-declared
 ## Making a change (edit HCL → migration)
 
 Run from the repo root. All the scripts below call `hclexp` through `bin/hclexp`,
-which runs the pinned container image — **no install needed, just have Docker running**:
+which runs the pinned image — **no install needed, just have Docker running and `git` on PATH**:
 
 ```bash
 HCL=posthog/clickhouse/hcl
@@ -126,10 +128,25 @@ docker run --rm -v "$PWD:/work" -v "${TMPDIR:-/tmp}:${TMPDIR:-/tmp}" -w /work \
   "$(cat $HCL/bin/image.txt)" -help
 ```
 
-The image tag is pinned in `bin/image.txt` — the one place to bump when upgrading hclexp.
-The wrapper resolves `$HCLEXP_BIN` → `hclexp` on `$PATH` → that image, so a native binary always
-wins: run `bash $HCL/bin/install-hclexp` to extract one from the pinned image (what CI does), or
-build it yourself with `go build -o hclexp ./cmd/hclexp` in `../../../../python-clickhouse-schema`.
+**The image is built locally, not pulled.** `bin/source.txt` pins the full public `PostHog/chschema`
+commit (`9d9192f8eb832d42dfb391c88e11643849030d53`), whose `Dockerfile` builds the static `hclexp`.
+On the first run — and whenever the pin changes — the wrapper builds it once with BuildKit from the
+commit URL, tagging it `bin/image.txt` and labelling it with the source revision:
+
+```bash
+docker build --label org.opencontainers.image.revision=<sha> \
+  --build-arg VERSION=sha-<short>+local --build-arg COMMIT=<sha> --build-arg BUILD_TIME=<utc> \
+  -t "$(cat $HCL/bin/image.txt)" "https://github.com/PostHog/chschema.git#<sha>"
+```
+
+Every later run only checks that label, so it is a cached local image and no `hclexp` call checks
+out or builds anything. Nothing pulls `ghcr.io`; the published image is reachable only through an
+explicit override. To bump hclexp, edit `bin/source.txt` (the single source of truth) and regenerate.
+The wrapper resolves `$HCLEXP_BIN` → explicit `$HCLEXP_IMAGE` (used verbatim; `docker run` may pull
+it, which is your call) → that local image, so a native binary always wins: run
+`bash $HCL/bin/install-hclexp` to extract one from the pinned image (built first if needed; what CI
+does) and export `HCLEXP_BIN=<install dir>/hclexp`, or build it yourself with
+`go build -o hclexp ./cmd/hclexp` in `../../../../python-clickhouse-schema`.
 
 **Pass `-ignore-column-order` to every `hclexp diff` and `hclexp plan`.**
 `check.sh`, `check-live.sh`, `diff.sh` and `check-cloud.sh` all do.

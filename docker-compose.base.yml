@@ -2,7 +2,28 @@
 # docker-compose base file used for local development, hobby deploys, and other compose use cases.
 #
 
+# Shared local build definitions. Rust services build from rust/ and need the top-level
+# proto/ directory as a named context (outside the Rust workspace; see rust/Dockerfile).
+x-rust-build: &rust-build
+    context: rust/
+    additional_contexts:
+        posthog_proto: ./proto
+
+x-node-build: &node-build
+    context: .
+    dockerfile: Dockerfile.node
+    additional_contexts:
+        rust_node_toolchain: service:rust-node-toolchain
+
 services:
+    rust-node-toolchain:
+        # Node builds need this image, but the stack never runs it.
+        scale: 0
+        build:
+            context: ./tools/rust-node-container
+            args:
+                DEBIAN_SUITE: bookworm
+
     proxy:
         image: caddy
         entrypoint: sh
@@ -194,7 +215,7 @@ services:
             retries: 10
 
     clickhouse:
-        image: ${CLICKHOUSE_SERVER_IMAGE:-ghcr.io/posthog/clickhouse-posthog:26.9.5.2-posthog-c73aad4ad67d}
+        image: '${CLICKHOUSE_SERVER_IMAGE:-clickhouse/clickhouse-server:26.9.44.6@sha256:f3bd6d7812d50c908c2a7052d24d3248e16f89ffb37038b650f96850165ea1a5}'
         restart: on-failure
         environment:
             CLICKHOUSE_SKIP_USER_SETUP: 1
@@ -378,9 +399,8 @@ services:
         restart: on-failure
 
     capture:
-        image: ghcr.io/posthog/posthog/capture:master
         build:
-            context: rust/
+            <<: *rust-build
             args:
                 BIN: capture
         restart: on-failure
@@ -397,9 +417,8 @@ services:
             RUST_LOG: 'info,rdkafka=warn'
 
     replay-capture:
-        image: ghcr.io/posthog/posthog/capture:master
         build:
-            context: rust/
+            <<: *rust-build
             args:
                 BIN: capture
         restart: on-failure
@@ -413,9 +432,8 @@ services:
             CAPTURE_MODE: recordings
 
     capture-ai:
-        image: ghcr.io/posthog/posthog/capture:master
         build:
-            context: rust/
+            <<: *rust-build
             args:
                 BIN: capture
         restart: on-failure
@@ -436,9 +454,8 @@ services:
             RUST_LOG: 'info,rdkafka=warn'
 
     capture-logs:
-        image: ghcr.io/posthog/posthog/capture-logs:master
         build:
-            context: rust/
+            <<: *rust-build
             args:
                 BIN: capture-logs
         restart: on-failure
@@ -456,9 +473,8 @@ services:
             - default
 
     property-defs-rs:
-        image: ghcr.io/posthog/posthog/property-defs-rs:master
         build:
-            context: rust/
+            <<: *rust-build
             args:
                 BIN: property-defs-rs
         restart: on-failure
@@ -470,9 +486,8 @@ services:
             FILTER_MODE: 'opt-out'
 
     feature-flags:
-        image: ghcr.io/posthog/posthog/feature-flags:master
         build:
-            context: rust/
+            <<: *rust-build
             args:
                 BIN: feature-flags
         restart: on-failure
@@ -507,9 +522,8 @@ services:
             COOKIELESS_REDIS_PORT: 6379
 
     usage-ingestion:
-        image: ghcr.io/posthog/posthog/usage-ingestion:master
         build:
-            context: rust/
+            <<: *rust-build
             args:
                 BIN: usage-ingestion
         restart: on-failure
@@ -525,9 +539,8 @@ services:
             RUST_LOG: 'info'
 
     personhog-replica:
-        image: ghcr.io/posthog/posthog/personhog-replica:master
         build:
-            context: rust/
+            <<: *rust-build
             args:
                 BIN: personhog-replica
         restart: on-failure
@@ -538,9 +551,8 @@ services:
             METRICS_PORT: '9100'
 
     personhog-router:
-        image: ghcr.io/posthog/posthog/personhog-router:master
         build:
-            context: rust/
+            <<: *rust-build
             args:
                 BIN: personhog-router
         restart: on-failure
@@ -555,9 +567,8 @@ services:
         # The same router binary in leader mode: person writes and strong
         # reads go to leader pods via etcd partition routing; the rest goes
         # to the replica.
-        image: ghcr.io/posthog/posthog/personhog-router:master
         build:
-            context: rust/
+            <<: *rust-build
             args:
                 BIN: personhog-router
         restart: on-failure
@@ -572,9 +583,8 @@ services:
             METRICS_PORT: '9104'
 
     personhog-leader:
-        image: ghcr.io/posthog/posthog/personhog-leader:master
         build:
-            context: rust/
+            <<: *rust-build
             args:
                 BIN: personhog-leader
         restart: on-failure
@@ -597,9 +607,8 @@ services:
             METRICS_PORT: '9102'
 
     personhog-writer:
-        image: ghcr.io/posthog/posthog/personhog-writer:master
         build:
-            context: rust/
+            <<: *rust-build
             args:
                 BIN: personhog-writer
         restart: on-failure
@@ -616,9 +625,8 @@ services:
             METRICS_PORT: '9103'
 
     personhog-identity:
-        image: ghcr.io/posthog/posthog/personhog-identity:master
         build:
-            context: rust/
+            <<: *rust-build
             args:
                 BIN: personhog-identity
         restart: on-failure
@@ -632,9 +640,8 @@ services:
             METRICS_PORT: '9108'
 
     hypercache-server:
-        image: ghcr.io/posthog/posthog/hypercache-server:master
         build:
-            context: rust/
+            <<: *rust-build
             args:
                 BIN: hypercache-server
         restart: on-failure
@@ -650,6 +657,7 @@ services:
             RUST_LOG: 'info'
 
     plugins:
+        build: *node-build
         command: node nodejs/dist/index.js
         restart: on-failure
         environment:
@@ -664,6 +672,7 @@ services:
             CLICKHOUSE_VERIFY: 'false'
 
     ingestion-general:
+        build: *node-build
         command: node nodejs/dist/index.js
         restart: on-failure
         environment:
@@ -693,6 +702,7 @@ services:
             AI_BLOB_OFFLOAD_TEAMS: '*'
 
     ingestion-sessionreplay:
+        build: *node-build
         command: node nodejs/dist/index.js
         restart: on-failure
         environment:
@@ -702,6 +712,7 @@ services:
             REDIS_URL: 'redis://redis7:6379/'
 
     recording-api:
+        build: *node-build
         command: node nodejs/dist/index.js
         restart: on-failure
         environment:
@@ -716,6 +727,7 @@ services:
             SESSION_RECORDING_API_REDIS_PORT: 6379
 
     ingestion-error-tracking:
+        build: *node-build
         command: node nodejs/dist/index.js
         restart: on-failure
         environment:
@@ -727,6 +739,7 @@ services:
             ENCRYPTION_SALT_KEYS: '00beef0000beef0000beef0000beef00'
 
     ingestion-logs:
+        build: *node-build
         command: node nodejs/dist/index.js
         restart: on-failure
         environment:
@@ -742,6 +755,7 @@ services:
             ENCRYPTION_SALT_KEYS: '00beef0000beef0000beef0000beef00'
 
     ingestion-traces:
+        build: *node-build
         command: node nodejs/dist/index.js
         restart: on-failure
         environment:
@@ -753,7 +767,8 @@ services:
             TRACES_REDIS_TLS: 'false'
 
     livestream:
-        image: 'ghcr.io/posthog/posthog/livestream:master'
+        build:
+            context: livestream/
         restart: on-failure
         depends_on:
             kafka:
@@ -978,8 +993,14 @@ services:
         command: ['server', '-s3', '-s3.port=8333', '-dir=/data', '-volume.max=1000']
 
     duckgres:
-        # DuckLake 0.4 + DuckDB 1.5.1, multi-arch (posthog/duckgres@5cfca88)
-        image: ghcr.io/posthog/duckgres:5cfca88a52f366765fcdb122056e7ad3f038ec4f
+        # DuckLake 0.4 + DuckDB 1.5.1, built locally from PostHog/duckgres at the pinned
+        # commit, with the args its release workflow passes.
+        build:
+            context: https://github.com/PostHog/duckgres.git#5cfca88a52f366765fcdb122056e7ad3f038ec4f
+            args:
+                VERSION: build-5cfca88a52f366765fcdb122056e7ad3f038ec4f
+                COMMIT: 5cfca88a52f366765fcdb122056e7ad3f038ec4f
+                BUILD_TAGS: kubernetes
         restart: on-failure
         volumes:
             - ./devenv/duckgres.yaml:/app/config.yaml:ro

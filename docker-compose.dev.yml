@@ -14,6 +14,13 @@
 #
 
 services:
+    rust-node-toolchain:
+        extends:
+            file: docker-compose.base.yml
+            service: rust-node-toolchain
+        profiles:
+            - ingestion
+
     proxy:
         extends:
             file: docker-compose.base.yml
@@ -128,7 +135,7 @@ services:
                     }
 
                     handle @flags {
-                        reverse_proxy feature-flags:3001
+                        reverse_proxy feature-flags:${FEATURE_FLAGS_PORT:-3001}
                     }
 
                     handle @surveys {
@@ -156,7 +163,6 @@ services:
         extends:
             file: docker-compose.base.yml
             service: capture
-        image: ghcr.io/posthog/posthog/capture:${POSTHOG_CAPTURE_TAG:-master}
         restart: on-failure
         ports:
             - '3307:3000'
@@ -178,7 +184,6 @@ services:
         extends:
             file: docker-compose.base.yml
             service: capture-ai
-        image: ghcr.io/posthog/posthog/capture:${POSTHOG_CAPTURE_TAG:-master}
         restart: on-failure
         ports:
             - '3309:3000'
@@ -200,7 +205,6 @@ services:
         extends:
             file: docker-compose.base.yml
             service: plugins
-        image: ghcr.io/posthog/posthog-node:${POSTHOG_NODE_TAG:-master}
         ports:
             - '6738:6738'
         environment:
@@ -249,7 +253,6 @@ services:
         extends:
             file: docker-compose.base.yml
             service: ingestion-general
-        image: ghcr.io/posthog/posthog-node:${POSTHOG_NODE_TAG:-master}
         ports:
             - '6739:6738'
         environment:
@@ -285,7 +288,6 @@ services:
         extends:
             file: docker-compose.base.yml
             service: ingestion-sessionreplay
-        image: ghcr.io/posthog/posthog-node:${POSTHOG_NODE_TAG:-master}
         ports:
             - '6740:6738'
         environment:
@@ -311,7 +313,6 @@ services:
         extends:
             file: docker-compose.base.yml
             service: recording-api
-        image: ghcr.io/posthog/posthog-node:${POSTHOG_NODE_TAG:-master}
         ports:
             - '6741:6738'
         environment:
@@ -343,7 +344,6 @@ services:
         extends:
             file: docker-compose.base.yml
             service: ingestion-error-tracking
-        image: ghcr.io/posthog/posthog-node:${POSTHOG_NODE_TAG:-master}
         ports:
             - '6742:6738'
         environment:
@@ -372,7 +372,6 @@ services:
         extends:
             file: docker-compose.base.yml
             service: ingestion-logs
-        image: ghcr.io/posthog/posthog-node:${POSTHOG_NODE_TAG:-master}
         ports:
             - '6743:6738'
         environment:
@@ -397,7 +396,6 @@ services:
         extends:
             file: docker-compose.base.yml
             service: ingestion-traces
-        image: ghcr.io/posthog/posthog-node:${POSTHOG_NODE_TAG:-master}
         ports:
             - '6744:6738'
         environment:
@@ -599,11 +597,11 @@ services:
                 TIMEOUT=60
                 ELAPSED=0
                 until rpk topic list --brokers kafka:9092 2>/dev/null; do
-                    echo "Waiting for Kafka broker... (elapsed: ${ELAPSED}s)"
+                    echo "Waiting for Kafka broker... (elapsed: $${ELAPSED}s)"
                     sleep 2
-                    ELAPSED=$((ELAPSED + 2))
-                    if [ $ELAPSED -ge $TIMEOUT ]; then
-                        echo "Timeout waiting for Kafka broker after ${TIMEOUT}s"
+                    ELAPSED=$$((ELAPSED + 2))
+                    if [ $$ELAPSED -ge $$TIMEOUT ]; then
+                        echo "Timeout waiting for Kafka broker after $${TIMEOUT}s"
                         exit 1
                     fi
                 done
@@ -622,6 +620,34 @@ services:
                         exit 1
                     fi
                 done
+                # The PersonHog changelog topic is not in topics.txt (that list is the
+                # ClickHouse Kafka tables checked against schema.py). Its partition count
+                # must equal the one in personhog-etcd-init's seed, or the leader refuses
+                # to start.
+                if rpk topic create personhog_updates --brokers kafka:9092 -p 4 -r 1 2>&1; then
+                    echo "Topic personhog_updates created"
+                elif echo "$$EXISTING" | grep -qx personhog_updates; then
+                    echo "Topic personhog_updates already exists"
+                else
+                    echo "Failed to create topic personhog_updates"
+                    exit 1
+                fi
+                # The PersonHog leader keys personhog_updates by person and needs `compact`
+                # to keep the latest state per person (Hobby's compaction config; dev runs
+                # no changelog relay, so no relay DLQ or retire_groups). Set it after the
+                # create loop so fresh and pre-existing topics both get it, then verify:
+                # this topic is required for personhog-leader to start (services that read
+                # it wait for kafka-init), so init fails hard — not warns — when the config
+                # or the partition count is wrong. A wrong topic would otherwise only
+                # surface as a personhog-leader crash loop at boot.
+                rpk topic alter-config personhog_updates --set cleanup.policy=compact,delete --brokers kafka:9092 \
+                    || { echo "Failed to set cleanup.policy on personhog_updates"; exit 1; }
+                SUMMARY=$$(rpk topic describe personhog_updates --brokers kafka:9092 2>&1) \
+                    || { echo "Failed to describe personhog_updates"; exit 1; }
+                echo "$$SUMMARY" | grep -Eq '^PARTITIONS[[:space:]]+4$$' \
+                    || { echo "personhog_updates must have exactly 4 partitions"; exit 1; }
+                echo "$$SUMMARY" | grep -Eq '^cleanup\.policy[[:space:]]+compact' \
+                    || { echo "personhog_updates must have compaction (cleanup.policy)"; exit 1; }
         volumes:
             - ./docker/kafka/topics.txt:/topics.txt:ro
         depends_on:
@@ -727,6 +753,8 @@ services:
                 condition: service_started
             personhog-etcd-init:
                 condition: service_completed_successfully
+            kafka-init:
+                condition: service_completed_successfully
         profiles:
             - ingestion
 
@@ -744,6 +772,8 @@ services:
             kafka:
                 condition: service_started
             personhog-etcd-init:
+                condition: service_completed_successfully
+            kafka-init:
                 condition: service_completed_successfully
         profiles:
             - ingestion

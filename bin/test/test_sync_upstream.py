@@ -2,10 +2,10 @@ import os
 import shutil
 import hashlib
 import tempfile
-import unittest
 import subprocess
 from pathlib import Path
 
+import unittest
 
 SCRIPT = Path(__file__).resolve().parents[1] / "sync-upstream"
 BINARY = "fixture [1].bin"
@@ -120,16 +120,18 @@ class TestSyncUpstream(unittest.TestCase):
         fork_dependabot = Path(".github/dependabot.yml")
         fork_action = Path(".github/actions/fork-action/action.yml")
         fork_depot_workflow = Path(".depot/workflows/fork.yml")
+        fork_workflow_plan_readme = Path("tools/workflow-plan/README.md")
         fork_files = (
             (fork_workflow, "name: fork\n"),
             (fork_dependabot, "version: 2\n"),
             (fork_action, "name: fork-action\n"),
             (fork_depot_workflow, "name: fork-depot\n"),
+            (fork_workflow_plan_readme, "# fork workflow-plan\n"),
         )
         for path, text in fork_files:
             (self.fork / path).parent.mkdir(parents=True, exist_ok=True)
             (self.fork / path).write_text(text)
-        self.git(self.fork, "add", ".github", ".depot")
+        self.git(self.fork, "add", ".github", ".depot", "tools/workflow-plan")
         self.git(self.fork, "commit", "-m", "fork automation")
 
         # (path, content at automation_base, content at tip; None = absent)
@@ -139,7 +141,11 @@ class TestSyncUpstream(unittest.TestCase):
             (workflows / "added.yml", None, "name: sneaky\n"),
             (Path(".github/dependabot.yml"), "version: 2\n", "version: upstream\n"),
             (Path(".github/dependabot.yaml"), None, "version: 2\n"),
-            (Path(".github/actions/paths-filter/src/filter.ts"), "export const before = 1\n", "export const after = 1\n"),
+            (
+                Path(".github/actions/paths-filter/src/filter.ts"),
+                "export const before = 1\n",
+                "export const after = 1\n",
+            ),
             (Path(".github/actions/deleted/action.yml"), "name: doomed\n", None),
             (Path(".github/actions/added/action.yml"), None, "name: sneaky\n"),
             (Path(".depot/workflows/ci-backend.yml"), "name: before\n", "name: after\n"),
@@ -147,12 +153,16 @@ class TestSyncUpstream(unittest.TestCase):
             (Path(".depot/actions/pnpm-install/action.yml"), "name: before\n", "name: after\n"),
             (Path(".depot/mirror-deltas/setup-pnpm.diff"), "-- before\n", None),
             (Path(".depot/mirror-deltas/added.diff"), None, "-- sneaky\n"),
+            (Path("tools/workflow-plan/README.md"), "# upstream before\n", "# upstream after\n"),
+            (Path("tools/workflow-plan/tests/workflows.test.ts"), "test('before')\n", "test('after')\n"),
+            (Path("tools/workflow-plan/tests/backend-diff.test.ts"), "test('doomed')\n", None),
+            (Path("tools/workflow-plan/tests/added.test.ts"), None, "test('sneaky')\n"),
         )
         for path, before, _ in upstream_files:
             if before is not None:
                 (self.upstream / path).parent.mkdir(parents=True, exist_ok=True)
                 (self.upstream / path).write_text(before)
-        self.git(self.upstream, "add", ".github", ".depot")
+        self.git(self.upstream, "add", ".github", ".depot", "tools/workflow-plan")
         self.git(self.upstream, "commit", "-m", "upstream automation")
         automation_base = self.git(self.upstream, "rev-parse", "HEAD")
         self.git(self.fork, "fetch", "upstream")
@@ -168,9 +178,14 @@ class TestSyncUpstream(unittest.TestCase):
         result = self.sync("--base", automation_base)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("Ignored upstream changes to fork automation", result.stderr)
-        # Nothing in either automation tree is staged, restored or deleted.
-        self.assertEqual(self.git(self.fork, "diff", "--cached", "--name-only", "--", ".github", ".depot"), "")
-        self.assertEqual(self.git(self.fork, "diff", "--name-only", "--", ".github", ".depot"), "")
+        self.assertEqual(
+            self.git(self.fork, "diff", "--cached", "--name-only", "--", ".github", ".depot", "tools/workflow-plan"),
+            "",
+        )
+        self.assertEqual(
+            self.git(self.fork, "diff", "--name-only", "--", ".github", ".depot", "tools/workflow-plan"),
+            "",
+        )
         for path, _, _ in upstream_files:
             if path in dict(fork_files):
                 continue
@@ -183,3 +198,37 @@ class TestSyncUpstream(unittest.TestCase):
         self.assertEqual(self.git(self.fork, "show", ":shared.txt"), "upstream update")
         self.assert_staged_pointer()
         self.assertIn(f"Upstream-Snapshot: {tip}", result.stdout)
+
+        self.git(self.fork, "commit", "-m", "initial sync", "-m", f"Upstream-Snapshot: {tip}")
+        (self.fork / "shared.txt").write_text("fork conflict change\n")
+        self.git(self.fork, "commit", "-am", "fork shared change")
+
+        (self.upstream / "tools/workflow-plan/tests/workflows.test.ts").write_text("test('later')\n")
+        self.git(self.upstream, "rm", "-q", "tools/workflow-plan/tests/added.test.ts")
+        (self.upstream / "tools/workflow-plan/tests/second-added.test.ts").write_text("test('second')\n")
+        legit = self.upstream / "tools/workflow-plan-other/legit.txt"
+        legit.parent.mkdir(parents=True, exist_ok=True)
+        legit.write_text("import me\n")
+        (self.upstream / "shared.txt").write_text("upstream conflict change\n")
+        self.git(self.upstream, "add", "-A")
+        self.git(self.upstream, "commit", "-m", "subsequent upstream update")
+        tip2 = self.git(self.upstream, "rev-parse", "HEAD")
+
+        result2 = self.sync()
+        self.assertEqual(result2.returncode, 1, result2.stdout + result2.stderr)
+        self.assertIn("Ignored upstream changes to fork automation", result2.stderr)
+        self.assertEqual(self.git(self.fork, "diff", "--name-only", "--diff-filter=U"), "shared.txt")
+        self.assertEqual(self.git(self.fork, "show", ":tools/workflow-plan-other/legit.txt"), "import me")
+        self.assertEqual(
+            self.git(self.fork, "diff", "--cached", "--name-only", "--", ".github", ".depot", "tools/workflow-plan"),
+            "",
+        )
+        for excluded in (
+            Path("tools/workflow-plan/tests/workflows.test.ts"),
+            Path("tools/workflow-plan/tests/added.test.ts"),
+            Path("tools/workflow-plan/tests/second-added.test.ts"),
+        ):
+            self.assertEqual(self.git(self.fork, "ls-files", "--", str(excluded)), "", str(excluded))
+            self.assertFalse((self.fork / excluded).exists(), str(excluded))
+        self.assertEqual(self.git(self.fork, "show", f":{fork_workflow_plan_readme}"), "# fork workflow-plan")
+        self.assertIn(f"Upstream-Snapshot: {tip2}", result2.stdout)

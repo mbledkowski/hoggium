@@ -29,6 +29,24 @@ print(url)  # https://pen-….boxes.hogland.dev.posthog.dev/  (stable across reb
 
 ## How it actually works
 
+By default every PostHog application image is **built from the checkout**: `web`,
+the Celery `worker`, the temporal worker, the Node services (CDP `plugins`,
+`ingestion-*`) and the Rust services (personhog, `feature-flags`, `capture`,
+property-defs) through the `build:` definitions in `docker-compose.dev-full.yml`
+/ `docker-compose.base.yml`, plus the sqlx migrator and `ingestion-metrics`
+from the override. A cold repo needs no PostHog-published app image; only the
+infrastructure images (postgres, clickhouse, redis, kafka, temporal, …) are
+pulled. `build_app` builds all of them first, and every `up` then passes
+`--build` (a cache hit) instead of `--no-build`, which would fail on a missing
+image.
+
+Pass `--image ghcr.io/posthog/posthog:<tag>` to opt into the published-image
+recipe instead: it pulls that image (plus the matching Node, sqlx-migrate and
+personhog images), mounts the PR's backend over it and uses `--no-build`
+throughout. The steps below describe that path; the source path differs only
+in that the PR's code is baked in rather than mounted, and the image's own
+staticfiles/GeoLite2 are copied out of the built web image.
+
 1. **Restore a warm golden** (`alias:posthog-preview-golden`) — a Firecracker
    snapshot of PostHog already running on the `ghcr.io/posthog/posthog:master`
    image, pg + ClickHouse migrated, demo-data seeded. A warm restore resumes a
@@ -121,11 +139,14 @@ Pure stdlib + the SDK; run with `uv run` or plain `python`. Subcommands mirror
 ```bash
 cd tools/hogbox-preview
 
-# one-shot: provision (pen + box) + bring PostHog up, print the URL. The CI flow
-# omits --frontend-dist and swaps the frontend in afterwards (below) so the FE
-# build runs in parallel; the flag stays for a single-shot local build.
+# one-shot: provision (pen + box) + bring PostHog up, print the URL. Builds every
+# app image from the checkout; add --image <published ref> to run PostHog's
+# published image with the PR backend mounted instead. The CI flow omits
+# --frontend-dist and swaps the frontend in afterwards (below) so the FE build
+# runs in parallel; the flag stays for a single-shot local build.
 python -m hogbox_preview --host "$HOG_HOST" --name "preview-pr-$PR" up \
-  --branch "pull/$PR/head" [--frontend-dist /path/to/frontend-dist.tgz] [--no-seed]
+  --branch "pull/$PR/head" [--image <published ref>] \
+  [--frontend-dist /path/to/frontend-dist.tgz] [--no-seed]
 
 # deferred frontend swap onto the already-up box (what CI runs once the parallel
 # build-frontend job finishes): resolves the live box by pen name, no restore.

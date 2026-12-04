@@ -9,7 +9,7 @@ from posthog.temporal.common.registration import QueueBinding, TemporalRegistrat
 # Signup enrichment runs through the Harmonic provider, which imports ee/billing, so a non-EE install
 # hosts none of these workflows or schedules.
 if settings.EE_AVAILABLE:
-    from products.growth.backend.temporal import (  # noqa: PLC0415 — imports ee/, which a non-EE install does not ship
+    from products.growth.backend.temporal.signup_enrichment import (  # noqa: PLC0415
         ACTIVITIES as GROWTH_ACTIVITIES,
         WORKFLOWS as GROWTH_WORKFLOWS,
     )

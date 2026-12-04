@@ -2068,6 +2068,9 @@ _PREFLIGHT_PORTS: tuple[tuple[int, str], ...] = (
     (6399, "redis-cluster"),
     (19000, "objectstorage"),
     (19001, "objectstorage-master"),
+    # The host feature-flags unit's listen port (FEATURE_FLAGS_PORT). Its bind failure
+    # crashes the unit rather than `docker compose up`, but the clash is just as fatal.
+    (int(os.getenv("FEATURE_FLAGS_PORT", "3001")), "feature-flags"),
 )
 
 _COMPOSE_NAME_RE = re.compile(r"[^a-zA-Z0-9_.-]")

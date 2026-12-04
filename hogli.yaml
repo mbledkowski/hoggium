@@ -1395,3 +1395,7 @@ environment:
         bin_script: dev-exec
         description: 'TODO: add description for dev-exec'
         hidden: true
+    sync:upstream:
+        bin_script: sync-upstream
+        description: 'TODO: add description for sync-upstream'
+        hidden: true

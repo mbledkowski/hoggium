@@ -169,6 +169,19 @@ func main() {
 	os.Exit(runInteractive(pa.configPath, pa.debug))
 }
 
+func detachedRunning() bool {
+	f, err := os.OpenFile(pidLockFilePath(), os.O_CREATE|os.O_RDWR, 0o600)
+	if err != nil {
+		return false
+	}
+	defer func() { _ = f.Close() }()
+	if err := syscall.Flock(int(f.Fd()), syscall.LOCK_EX|syscall.LOCK_NB); err != nil {
+		return true
+	}
+	_ = syscall.Flock(int(f.Fd()), syscall.LOCK_UN)
+	return false
+}
+
 // runInteractive is the original TUI entry point — kept byte-for-byte
 // compatible with pre-subcommand phrocs.
 func runInteractive(configPath string, debug bool) int {
@@ -181,6 +194,22 @@ func runInteractive(configPath string, debug bool) int {
 		}
 		logger = log.New(f, "", log.LstdFlags|log.Lmicroseconds)
 		logger.Println("debug logging started")
+	}
+
+	wd, err := os.Getwd()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "phrocs: getwd: %v\n", err)
+		return 1
+	}
+	// A detached phrocs (`hogli up -d`) or another TUI already owns this
+	// workspace. ipc.Listen unlinks the live socket, so a second manager would
+	// silently take over IPC while both start the same units and fight over
+	// their ports. Refuse before any process starts.
+	socketPath := ipc.SocketPathFor(wd)
+	if ipc.Live(socketPath) || detachedRunning() {
+		fmt.Fprintf(os.Stderr, "phrocs: the dev stack is already running in this workspace\n"+
+			"Run 'phrocs attach' to watch it, or 'hogli down' to stop it.\n")
+		return 1
 	}
 
 	resolved, err := config.ResolveConfigPath(configPath)
@@ -231,13 +260,6 @@ func runInteractive(configPath string, debug bool) int {
 	// would be stuck in p.Send() and p.Run() would never be reached.
 	mgr.SetSend(p.Send)
 	go mgr.StartAll()
-
-	wd, err := os.Getwd()
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "phrocs: getwd: %v\n", err)
-		return 1
-	}
-	socketPath := ipc.SocketPathFor(wd)
 
 	ln, err := ipc.Listen(socketPath)
 	if err != nil {

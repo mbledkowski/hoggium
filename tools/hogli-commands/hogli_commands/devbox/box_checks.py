@@ -71,7 +71,7 @@ BOX_CHECKS: tuple[BoxCheck, ...] = (
         probe=shlex.join(remote_trunk("whoami", "--no-progress")),
         fix="hogli devbox:trunk:login{target}",
         other_fixes={
-            TRUNK_MISSING_EXIT: "hogli devbox:exec{target} --flox -- true, then hogli devbox:trunk:login{target}",
+            TRUNK_MISSING_EXIT: "hogli devbox:exec{target} --env -- true, then hogli devbox:trunk:login{target}",
         },
     ),
     BoxCheck(

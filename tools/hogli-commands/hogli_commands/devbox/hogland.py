@@ -12,7 +12,7 @@ from typing import Any
 
 import click
 
-from .coder import _LABEL_RE, _fail
+from .coder import _LABEL_RE, _fail, remote_env_snippet
 
 REMOTE_REPO_PATH = "/home/hog/posthog"
 NAME_PREFIX = "wt-"
@@ -162,7 +162,7 @@ def save_start_app(name: str, enable: bool | None) -> bool:
 
 
 def start_app(name: str) -> bool:
-    script = f"cd {REMOTE_REPO_PATH} && flox activate -- ./bin/hogli up -d -y"
+    script = f"cd {REMOTE_REPO_PATH} || exit; {remote_env_snippet(['./bin/hogli', 'up', '-d', '-y'])}"
     return _run_on_box(name, script, "start the app") is not None
 
 

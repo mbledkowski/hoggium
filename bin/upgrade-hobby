@@ -26,11 +26,107 @@ if [ -f posthog/posthog/version.py ] && [[ ! "${SKIP_ASYNC_MIGRATIONS_GUARD:-}" 
     exit 1
 fi
 
-if [ "$REGISTRY_URL" == "" ]
-then
-export REGISTRY_URL="posthog/posthog"
-fi
+CALLER_POSTHOG_APP_TAG="${POSTHOG_APP_TAG:-}"
+CALLER_POSTHOG_NODE_TAG="${POSTHOG_NODE_TAG:-}"
 
+run_as_root() {
+    if [ "$(id -u)" -eq 0 ]; then
+        "$@"
+    else
+        sudo "$@"
+    fi
+}
+
+persist_env_value() {
+    local key="$1"
+    local value="$2"
+    if grep -qE "^${key}=" .env; then
+        sed -i -E "s|^${key}=.*\$|${key}=${value}|" .env
+    else
+        printf '\n%s=%s\n' "$key" "$value" >> .env
+    fi
+}
+
+remove_env_key() {
+    local key="$1"
+    if grep -qE "^${key}=" .env; then
+        sed -i -E "/^${key}=/d" .env
+    fi
+}
+
+migrate_legacy_registries() {
+    local app_reg node_reg
+    app_reg="$(read_env_value REGISTRY_URL)"
+    case "$(printf '%s' "$app_reg" | tr '[:upper:]' '[:lower:]')" in
+        posthog/posthog|docker.io/posthog/posthog|ghcr.io/posthog/posthog)
+            persist_env_value REGISTRY_URL "hoggium-local/app"
+            ;;
+    esac
+    node_reg="$(read_env_value NODE_IMAGES_REGISTRY_URL)"
+    case "$(printf '%s' "$node_reg" | tr '[:upper:]' '[:lower:]')" in
+        ghcr.io/posthog/posthog-node)
+            persist_env_value NODE_IMAGES_REGISTRY_URL "hoggium-local/node"
+            ;;
+    esac
+}
+
+sync_compose_file_env() {
+    local app_mirrored="$1"
+    local node_mirrored="$2"
+    local sep existing_compose_file entry seen_list
+    local -a extras=()
+    local -a files=(docker-compose.yml)
+
+    sep="$(read_env_value COMPOSE_PATH_SEPARATOR)"
+    sep="${sep:-:}"
+    existing_compose_file="$(read_env_value COMPOSE_FILE)"
+    seen_list=""
+
+    if [ -n "$existing_compose_file" ]; then
+        local IFS="$sep"
+        local -a raw_parts=()
+        read -r -a raw_parts <<< "$existing_compose_file" || true
+        for entry in "${raw_parts[@]}"; do
+            entry="${entry#"${entry%%[![:space:]]*}"}"
+            entry="${entry%"${entry##*[![:space:]]}"}"
+            case "$entry" in
+                ""|docker-compose.yml|docker-compose.mirror-app.yml|docker-compose.mirror-node.yml)
+                    continue
+                    ;;
+            esac
+            case "${sep}${seen_list}${sep}" in
+                *"${sep}${entry}${sep}"*) continue ;;
+            esac
+            seen_list="${seen_list}${seen_list:+$sep}${entry}"
+            extras+=("$entry")
+        done
+    elif { [ "$app_mirrored" -eq 1 ] || [ "$node_mirrored" -eq 1 ]; } && [ -f docker-compose.override.yml ]; then
+        extras+=(docker-compose.override.yml)
+    fi
+
+    if [ "$app_mirrored" -eq 1 ]; then
+        files+=(docker-compose.mirror-app.yml)
+    fi
+    if [ "$node_mirrored" -eq 1 ]; then
+        files+=(docker-compose.mirror-node.yml)
+    fi
+    if [ "${#extras[@]}" -gt 0 ]; then
+        files+=("${extras[@]}")
+    fi
+
+    COMPOSE_FILE_ARGS=()
+    local joined=""
+    for entry in "${files[@]}"; do
+        COMPOSE_FILE_ARGS+=(-f "$entry")
+        joined="${joined}${joined:+$sep}${entry}"
+    done
+
+    if [ "${#files[@]}" -gt 1 ]; then
+        persist_env_value COMPOSE_FILE "$joined"
+    else
+        remove_env_key COMPOSE_FILE
+    fi
+}
 echo "Checking for named postgres and clickhouse volumes to avoid data loss when upgrading from < 1.39"
 if docker volume ls | grep -Pzoq 'clickhouse-data\n(.|\n)*postgres-data\n'
 then
@@ -68,8 +164,8 @@ else
     fi
 fi
 
-# Upgrading pulls a full set of new images, which needs significant free disk.
-# A nearly full disk fails the pull or leaves containers crashing mid-upgrade,
+# Upgrading pulls the service images and builds the application images from source, which needs
+# significant free disk. A nearly full disk fails the build or leaves containers crashing mid-upgrade,
 # so check up front and offer to prune old images before anything is changed.
 # This runs after the data-loss volume check above so the user has acknowledged
 # that warning before `docker system prune` removes any stopped containers.
@@ -81,7 +177,7 @@ DISK_USE=$(disk_use_pct)
 if [ -n "$DISK_USE" ] && [ "$DISK_USE" -ge 80 ]; then
     echo ""
     echo "⚠️  The disk holding Docker data ($DOCKER_ROOT_DIR) is ${DISK_USE}% full."
-    echo "The upgrade pulls a full set of new images and may fail or leave the stack broken without enough free space."
+    echo "The upgrade pulls service images, builds the application images and may fail or leave the stack broken without enough free space."
     read -r -p "Remove unused Docker images and build cache now? (docker system prune -a --force) [y/N] " response
     if [[ "$response" =~ ^([yY][eE][sS]|[yY])+$ ]]; then
         docker system prune -a --force
@@ -126,7 +222,7 @@ awk '
 # Compose fills the proxy Caddyfile from .env, not from the service environment.
 # Installs from before July 2025 have no CADDY_HOST, so Caddy serves http://localhost:8000 instead of DOMAIN.
 read_env_value() {
-    grep "^$1=" .env | tail -n 1 | cut -d '=' -f2- | sed -e 's/^["'\'']//' -e 's/["'\'']$//'
+    { grep "^$1=" .env 2>/dev/null || true; } | tail -n 1 | cut -d '=' -f2- | sed -e 's/^["'\'']//' -e 's/["'\'']$//'
 }
 if [[ -f ".env" ]] && [ -z "$(read_env_value CADDY_HOST)" ]; then
     ENV_DOMAIN=$(read_env_value DOMAIN)
@@ -341,7 +437,6 @@ if ! grep -q "OBJECT_STORAGE_MINIO_REMOVED" .env; then
   source .env
 fi
 
-export POSTHOG_APP_TAG="${POSTHOG_APP_TAG:-latest}"
 
 # Check if current compose file uses postgres:12-alpine (needs migration before upgrade)
 if grep -qE 'postgres:12-alpine|postgres:12' posthog/docker-compose.hobby.yml 2>/dev/null; then
@@ -434,9 +529,87 @@ if grep -qE 'postgres:12-alpine|postgres:12' posthog/docker-compose.hobby.yml 2>
     fi
 fi
 
+# POSTHOG_REPO_URL names the source to clone (automation may point it at its own checkout). It does not
+# redirect an existing checkout: its origin is kept, because another repository may not carry its branch.
+POSTHOG_REPO_URL="${POSTHOG_REPO_URL:-https://github.com/mbledkowski/hoggium.git}"
 cd posthog
+installed_origin="$(git remote get-url origin)"
+if [[ "${POSTHOG_REPO_URL:-}" != "$installed_origin" && "$installed_origin" =~ ^[^#]*github\.com[:/][Pp]ost[Hh]og/posthog(\.git)?/?$ ]]
+then
+    echo "This install's source checkout tracks PostHog/posthog, whose compose files pull prebuilt images"
+    echo "instead of building them. This upgrade cannot change it in place, so nothing was stopped."
+    echo "Replace only the checkout, leaving .env and the Docker volumes alone:"
+    echo "  mv posthog posthog.old && git clone --filter=blob:none https://github.com/mbledkowski/hoggium.git posthog"
+    echo "Then run the upgrade again."
+    exit 1
+fi
 git pull --prune
+# The compose files build from a pinned submodule; a commit without the declaration has none.
+git submodule update --init --recursive
+# The source build copies Git LFS assets from the checkout; a clone made before the source build has pointers.
+if ! command -v git-lfs >/dev/null 2>&1; then
+    run_as_root env DEBIAN_FRONTEND=noninteractive apt-get update
+    run_as_root env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends git-lfs
+fi
+git lfs install && git lfs pull
 cd ../
+
+# Migrate known legacy upstream PostHog registries to local source-build image names,
+# while leaving intentional mirrors (including this fork's own GHCR packages) untouched.
+migrate_legacy_registries
+
+EFFECTIVE_REGISTRY_URL="$(read_env_value REGISTRY_URL)"
+EFFECTIVE_NODE_REGISTRY_URL="$(read_env_value NODE_IMAGES_REGISTRY_URL)"
+export REGISTRY_URL="${EFFECTIVE_REGISTRY_URL:-hoggium-local/app}"
+if [ -n "$EFFECTIVE_NODE_REGISTRY_URL" ]; then
+    export NODE_IMAGES_REGISTRY_URL="$EFFECTIVE_NODE_REGISTRY_URL"
+else
+    unset NODE_IMAGES_REGISTRY_URL
+fi
+
+APP_MIRRORED=0
+if [ "$REGISTRY_URL" != "hoggium-local/app" ]; then
+    APP_MIRRORED=1
+fi
+NODE_MIRRORED=0
+if [ -n "$EFFECTIVE_NODE_REGISTRY_URL" ] && [ "$EFFECTIVE_NODE_REGISTRY_URL" != "hoggium-local/node" ]; then
+    NODE_MIRRORED=1
+fi
+
+# Respect explicit caller tag overrides (persisting them to .env), transition the source `:local`
+# default to `latest` when switching to a mirror, and preserve explicitly pinned tags.
+EXISTING_APP_TAG="$(read_env_value POSTHOG_APP_TAG)"
+if [ -n "$CALLER_POSTHOG_APP_TAG" ]; then
+    POSTHOG_APP_TAG="$CALLER_POSTHOG_APP_TAG"
+    persist_env_value POSTHOG_APP_TAG "$POSTHOG_APP_TAG"
+elif [ -z "$EXISTING_APP_TAG" ] || { [ "$APP_MIRRORED" -eq 1 ] && [ "$EXISTING_APP_TAG" = "local" ]; }; then
+    if [ "$APP_MIRRORED" -eq 1 ]; then
+        POSTHOG_APP_TAG="latest"
+    else
+        POSTHOG_APP_TAG="local"
+    fi
+    persist_env_value POSTHOG_APP_TAG "$POSTHOG_APP_TAG"
+else
+    POSTHOG_APP_TAG="$EXISTING_APP_TAG"
+fi
+export POSTHOG_APP_TAG
+
+EXISTING_NODE_TAG="$(read_env_value POSTHOG_NODE_TAG)"
+if [ -n "$CALLER_POSTHOG_NODE_TAG" ]; then
+    POSTHOG_NODE_TAG="$CALLER_POSTHOG_NODE_TAG"
+    persist_env_value POSTHOG_NODE_TAG "$POSTHOG_NODE_TAG"
+    export POSTHOG_NODE_TAG
+elif [ "$NODE_MIRRORED" -eq 1 ]; then
+    if [ -z "$EXISTING_NODE_TAG" ] || [ "$EXISTING_NODE_TAG" = "local" ]; then
+        POSTHOG_NODE_TAG="latest"
+        persist_env_value POSTHOG_NODE_TAG "$POSTHOG_NODE_TAG"
+    else
+        POSTHOG_NODE_TAG="$EXISTING_NODE_TAG"
+    fi
+    export POSTHOG_NODE_TAG
+else
+    unset POSTHOG_NODE_TAG
+fi
 
 # Redis containers consolidated: redis (6.2) removed, only redis7 (7.2) remains
 if docker volume ls -q | grep -q '^redis-data$'; then
@@ -447,35 +620,57 @@ if docker volume ls -q | grep -q '^redis-data$'; then
 fi
 
 # Download GeoLite2-City.mmdb if it doesn't exist
-echo "Downloading GeoIP database file"
-apt-get update && 
-apt-get install -y --no-install-recommends curl ca-certificates brotli && 
-mkdir -p ./share && 
-if [ ! -f ./share/GeoLite2-City.mmdb ]; then 
-    curl -L 'https://mmdbcdn.posthog.net/' --http1.1 | brotli --decompress --output=./share/GeoLite2-City.mmdb && 
-    echo '{\"date\": \"'$(date +%Y-%m-%d)'\"}' > ./share/GeoLite2-City.json && 
-    chmod 644 ./share/GeoLite2-City.mmdb &&
+mkdir -p ./share
+if [ ! -f ./share/GeoLite2-City.mmdb ]; then
+    echo "Downloading GeoIP database file"
+    if ! command -v curl >/dev/null 2>&1 || ! command -v brotli >/dev/null 2>&1; then
+        run_as_root env DEBIAN_FRONTEND=noninteractive apt-get update
+        run_as_root env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends curl ca-certificates brotli
+    fi
+    curl -L 'https://mmdbcdn.posthog.net/' --http1.1 | brotli --decompress --output=./share/GeoLite2-City.mmdb
+    echo '{"date": "'"$(date +%Y-%m-%d)"'"}' > ./share/GeoLite2-City.json
+    chmod 644 ./share/GeoLite2-City.mmdb
     chmod 644 ./share/GeoLite2-City.json
 fi
 
 # Upgrade Docker Compose to version 2.33.1
 echo "Setting up Docker Compose"
-sudo rm /usr/local/bin/docker-compose
-sudo curl -L "https://github.com/docker/compose/releases/download/v2.33.1/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose || true
-sudo chmod +x /usr/local/bin/docker-compose
+run_as_root rm -f /usr/local/bin/docker-compose
+run_as_root curl -L "https://github.com/docker/compose/releases/download/v2.33.1/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose || true
+run_as_root chmod +x /usr/local/bin/docker-compose
 
-rm -f docker-compose.yml
+# Source builds rely on BuildKit (cache mounts and additional_contexts), which requires docker-buildx-plugin.
+# Verify while the old stack is still running so a missing plugin never leaves the install down.
+if ! docker buildx version >/dev/null 2>&1; then
+    echo "Docker Buildx plugin is missing. Installing docker-buildx-plugin..."
+    (run_as_root env DEBIAN_FRONTEND=noninteractive apt-get update && \
+        run_as_root env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends docker-buildx-plugin) || true
+fi
+if ! docker buildx version >/dev/null 2>&1; then
+    echo "Docker Buildx plugin is required to build Hoggium images from source."
+    echo "Install docker-buildx-plugin (https://docs.docker.com/go/buildx/) and run this upgrade again."
+    exit 1
+fi
+
+rm -f docker-compose.yml docker-compose.mirror-app.yml docker-compose.mirror-node.yml
 cp posthog/docker-compose.base.yml docker-compose.base.yml
 cp posthog/docker-compose.hobby.yml docker-compose.yml.tmpl
+cp posthog/docker-compose.hobby.mirror-app.yml docker-compose.mirror-app.yml
+cp posthog/docker-compose.hobby.mirror-node.yml docker-compose.mirror-node.yml
 cp posthog/.env.services .env.services
 bash posthog/bin/helpers/render-hobby-compose.sh < docker-compose.yml.tmpl > docker-compose.yml
 rm docker-compose.yml.tmpl
 
-docker-compose pull
+sync_compose_file_env "$APP_MIRRORED" "$NODE_MIRRORED"
+
+# Service images (and mirrored Django/Node images when mirror override files clear their `build:`
+# sections) come from their registries. Non-mirrored application images are built from ./posthog here,
+# while the old stack still runs, so the build time does not add to the downtime.
+docker-compose "${COMPOSE_FILE_ARGS[@]}" pull --ignore-buildable
+docker-compose "${COMPOSE_FILE_ARGS[@]}" build
 
 echo "Stopping the stack!"
-docker-compose stop
-
+docker-compose "${COMPOSE_FILE_ARGS[@]}" stop
 # rewrite entrypoint
 # TODO: this is duplicated from bin/deploy-hobby. We should refactor this into a
 # single script.
@@ -504,7 +699,7 @@ read -r -p "Do you want to restart the PostHog stack now ? (docker-compose up) [
 if [[ "$response" =~ ^([yY][eE][sS]|[yY])+$ ]]
 then
     echo "OK, Restarting the stack!"
-    sudo -E docker-compose up -d --remove-orphans
+    sudo -E docker-compose "${COMPOSE_FILE_ARGS[@]}" up -d --remove-orphans
 else
     echo "OK, we are leaving the stack OFFLINE. Run 'sudo -E docker-compose up -d --remove-orphans' when you are ready to start it."
     exit

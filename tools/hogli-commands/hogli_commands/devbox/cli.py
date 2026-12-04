@@ -1969,13 +1969,15 @@ _ANSI_ESCAPE = re.compile(r"\x1b\[[0-9;]*m")
 
 
 def remote_trunk(*args: str) -> list[str]:
-    # trunk is on PATH only inside PostHog's flox environment. flox puts the binary under .flox/run
-    # the first time it activates the environment, so the box can call it there without activating.
-    # Without the binary, a login that trunk stored before still sits in its user file, so that case
-    # gets its own exit code and a caller can't take it for "logged out".
+    # trunk is on PATH only inside PostHog's project environment. `mise which` locates the binary without
+    # activating, and installs nothing on a box that lacks the tool. Without the binary, a login that trunk
+    # stored before still sits in its user file, so that case gets its own exit code and a caller can't take
+    # it for "logged out".
     script = (
-        f"cd {REMOTE_REPO_PATH} && "
-        f'for trunk in .flox/run/*/bin/trunk; do if [ -x "$trunk" ]; then exec "$trunk" {shlex.join(args)}; fi; done; '
+        'PATH="$HOME/.local/bin:$PATH"; '
+        f"cd {REMOTE_REPO_PATH} || exit; "
+        f'trunk=$(mise which trunk 2>/dev/null) && [ -n "$trunk" ] && [ -x "$trunk" ] '
+        f'&& exec "$trunk" {shlex.join(args)}; '
         f"grep -qs '^trunk_user:' ~/.cache/trunk/user.yaml && exit {TRUNK_LOGIN_WITHOUT_CLI_EXIT}; "
         f"exit {TRUNK_MISSING_EXIT}"
     )
@@ -2433,27 +2435,28 @@ def devbox_ssh(workspace: str | None) -> None:
 )
 @click.option("--name", "-n", "workspace_name", default=None, help="Workspace label or @user[/label] target")
 @click.option(
-    "--flox",
+    "--env",
+    "in_env",
     is_flag=True,
-    help="Run COMMAND in ~/posthog inside PostHog's flox environment, where pnpm, pytest and the venv are on PATH",
+    help="Run COMMAND in ~/posthog inside PostHog's dev environment, where pnpm, pytest and the venv are on PATH",
 )
 @click.argument("command", nargs=-1, type=click.UNPROCESSED, required=True)
-def devbox_remote_exec(workspace_name: str | None, flox: bool, command: tuple[str, ...]) -> None:
+def devbox_remote_exec(workspace_name: str | None, in_env: bool, command: tuple[str, ...]) -> None:
     """Run COMMAND in the devbox over SSH and propagate its exit code.
 
     Unlike `devbox:ssh`, this runs a single command instead of opening an
     interactive shell, so agents and scripts can drive a devbox remotely:
 
         hogli devbox:exec -- gh auth status
-        hogli devbox:exec --flox -- pnpm --filter=@posthog/frontend typescript:check
-        hogli devbox:exec -n api --flox -- bash -c 'git status && pytest posthog/api/test/test_user.py'
+        hogli devbox:exec --env -- pnpm --filter=@posthog/frontend typescript:check
+        hogli devbox:exec -n api --env -- bash -c 'git status && pytest posthog/api/test/test_user.py'
 
     Use `--` to separate hogli's flags from the command's own flags.
     """
     ensure_runtime_ready()
     name, _ = resolve_workspace_name(workspace_name)
     _ensure_ssh_alias(name)
-    exec_replace(name, list(command), in_flox=flox)
+    exec_replace(name, list(command), in_env=in_env)
 
 
 @click.command(name="devbox:claude:login", help="Log in to Claude Code on your devbox")
@@ -2887,10 +2890,12 @@ def devbox_cleanup_disk(workspace: str | None, dry_run: bool, yes: bool, area: t
         _fail(
             "SSH access for devboxes isn't configured. Run `hogli devbox:setup` (it runs `coder config-ssh`), then retry."
         )
-    # Put the flox tools on PATH without `flox activate`: its hook writes files and fails on a full disk,
-    # and it trims flox logs even on a dry run. `hogli` is not on the devbox PATH, so run the checkout's copy.
-    # doctor:disk prompts, so it needs a terminal.
-    remote_command = 'cd ~/posthog && for bin in .flox/run/*/bin; do PATH="$PWD/$bin:$PATH"; done && ' + shlex.join(
-        ["./bin/hogli", *doctor_args]
+    # `hogli` is not on the devbox PATH, so run the checkout's copy under `mise exec`, not `bin/dev-exec`:
+    # the activation hook writes files and fails on a full disk, and a cleanup must neither install tools
+    # nor load .env. doctor:disk prompts, so it needs a terminal.
+    command = shlex.join(["./bin/hogli", *doctor_args])
+    remote_command = (
+        f'PATH="$HOME/.local/bin:$PATH"; cd {REMOTE_REPO_PATH} || exit; '
+        f"MISE_EXEC_AUTO_INSTALL=0 POSTHOG_SKIP_DOTENV=1 exec mise exec -- {command}"
     )
     exec_replace(name, ["bash", "-lc", remote_command], tty=True)

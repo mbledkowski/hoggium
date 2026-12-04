@@ -2,9 +2,12 @@ import json
 import uuid
 from contextlib import ExitStack
 
+from posthog.test.base import APIBaseTest
+from unittest import skipUnless
 from unittest.mock import MagicMock, patch
 
 from django.apps import apps
+from django.conf import settings
 from django.contrib.contenttypes.models import ContentType
 from django.db import connection, connections
 from django.test.utils import CaptureQueriesContext
@@ -42,10 +45,9 @@ from products.notebooks.backend.models import Notebook
 from products.product_analytics.backend.facade.models import Insight
 from products.warehouse_sources.backend.models import DataWarehouseTable, ExternalDataSource
 
-from ee.api.test.base import APILicensedTest
 
-
-class BaseAccessControlTest(APILicensedTest):
+@skipUnless(settings.EE_AVAILABLE, "Access-control enforcement is enterprise-only")
+class BaseAccessControlTest(APIBaseTest):
     def setUp(self):
         super().setUp()
         self._set_access_control_available(True)

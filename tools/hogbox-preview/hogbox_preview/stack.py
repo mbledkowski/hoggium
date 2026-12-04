@@ -6,24 +6,32 @@ health. It talks to the box only through ``backend.exec`` / ``write_file`` /
 ``run_long`` / ``wait_http_ok`` — it never knows or cares whether the box is a
 hogbox or a droplet. Swapping the layer changes the backend, not this file.
 
-Recipe (mount-over-image — the default, ~minutes per PR):
-  - Run the ready-made published image (``ghcr.io/posthog/posthog:master``) and
-    bind-mount the PR's backend source (``posthog``/``ee``/``products``) over the
-    image's ``/code``. The image is the prod Dockerfile: it runs from
-    ``WORKDIR /code`` via ``./bin/docker-server`` with the frontend baked at
-    ``/code/frontend/dist``. Mounting the source swaps the BACKEND code live — no
-    per-PR build. (Frontend stays at the image's version; frontend hot-mount is a
-    later iteration.) DEBUG=0 is required: the prod image lacks DEBUG-only apps.
+Recipe:
+Source build (the default): nothing here pulls a PostHog-built application
+image. ``web``, ``worker``, ``temporal-django-worker``, the Node services (CDP,
+ingestion-*), the Rust services (personhog, feature-flags, capture) and the
+sqlx migrator all build from the checkout through the compose ``build:``
+definitions in docker-compose.dev-full.yml / docker-compose.base.yml.
+Infrastructure images, including ClickHouse, are pulled. ``build_app`` builds
+the application images up front; later ``up --build`` calls use the build cache.
+
+Published-image opt-in: pass ``image="<ref>"`` to run PostHog's published
+``ghcr.io/posthog/posthog:<tag>`` image instead and bind-mount the PR's
+backend source (``posthog``/``ee``/``products``) over the image's ``/code``.
+The image is the prod Dockerfile: it runs from ``WORKDIR /code`` via
+``./bin/docker-server`` with the frontend baked at ``/code/frontend/dist``.
+Mounting the source swaps the BACKEND code live — no per-PR build. (Frontend
+stays at the image's version unless a dist is swapped in.) DEBUG=0 is required:
+the prod image lacks DEBUG-only apps. The Node services, the sqlx migrator and
+personhog then run published images too (same tag).
   - DB coherence: the restored golden's DB was migrated + seeded against the same
     image tag, so a restore only needs the PR's *delta* migrations on top
     (``migrate`` + ``migrate_clickhouse``). Reseeding is skipped — the golden is
     already seeded (CI passes ``--no-seed``).
-  - ``build`` ESCAPE HATCH: pass ``image=None`` to build ``web`` from the
-    checkout instead (``build: .`` — cold ~20 min; used when baking a golden, or
-    to pin nothing). ``reset_db`` wipes pg+clickhouse so they migrate fresh
-    against the built code. ``compose run`` has no ``--no-build`` flag (that's
-    ``up``-only); what prevents a build is the image being present, so always
-    pull/pin the image before any ``run``.
+  - ``reset_db`` wipes pg+clickhouse so they migrate fresh against the built
+    code. ``compose run`` has no ``--no-build`` flag (that's ``up``-only); what
+    prevents a build is the image being present, so on the published path
+    always pull/pin the image before any ``run``.
 """
 
 from __future__ import annotations
@@ -204,11 +212,18 @@ _DEMO_PASSWORD = "12345678"
 
 
 class PostHogPreviewStack:
-    # Default: run the ready-made published image and mount PR source over it.
-    # Pass image=None to fall back to the build-from-checkout escape hatch.
     IMAGE = "ghcr.io/posthog/posthog:master"
     CDP_IMAGE = "ghcr.io/posthog/posthog-node:master"
     SQLX_MIGRATE_IMAGE = "ghcr.io/posthog/posthog/sqlx-migrate:master"
+    BUILD_TIMEOUT = 5400
+    NODE_BUILD = [
+        "    build:",
+        "      context: .",
+        "      dockerfile: Dockerfile.node",
+        "      additional_contexts:",
+        "        rust_node_toolchain: service:rust-node-toolchain",
+    ]
+    SQLX_BUILD = ["    build:", "      context: rust/", "      dockerfile: Dockerfile.sqlx-migrate"]
     CYCLOTRON_NODE_DATABASE_URL = "postgres://posthog:posthog@db:5432/cyclotron_node"
     STATIC_PROXY_IMAGE = "caddy:2-alpine"
     STATIC_PROXY_CADDYFILE = "preview-static.Caddyfile"
@@ -222,7 +237,6 @@ class PostHogPreviewStack:
     REPO_DIR = "/home/hog/posthog"
     COMPOSE = "docker-compose.dev-full.yml"
     OVERRIDE = "docker-compose.preview.yml"
-    # Dependency services (published images, pulled by `up`).
     # personhog-replica/router are defined in the OVERRIDE (not dev-full.yml) —
     # compose merges both files, so starting them here works. They must be in
     # this list: nothing else starts them (up_web brings up only `web`, no
@@ -248,12 +262,30 @@ class PostHogPreviewStack:
         "personhog-router",
         "temporal",
     ]
-    # App services built from the checkout (build escape hatch only). They share
-    # a build context, so the second one is a pure cache hit — but compose tags a
-    # build-without-image service as <project>-<service>, i.e. per service. So
-    # both must be listed or `up --no-build temporal-django-worker` finds no
-    # image on the build path.
-    BUILD_SERVICES = ["web", "temporal-django-worker"]
+    # App services built from the checkout. web, worker and
+    # temporal-django-worker share a build context, so the later ones are pure
+    # cache hits — but compose tags a build-without-image service as
+    # <project>-<service>, i.e. per service, so each must be built by name.
+    # The Rust (personhog, feature-flags, capture, property-defs-rs,
+    # capture-logs) and Node (plugins, ingestion-*) services build from the
+    # same checkout through the compose files' own `build:` definitions.
+    BUILD_SERVICES = [
+        "web",
+        "worker",
+        "temporal-django-worker",
+        "plugins",
+        "ingestion-general",
+        "ingestion-logs",
+        "ingestion-traces",
+        "ingestion-metrics",
+        "cyclotron-node-migrate",
+        "personhog-replica",
+        "personhog-router",
+        "capture",
+        "feature-flags",
+        "property-defs-rs",
+        "capture-logs",
+    ]
     # PR backend source bind-mounted over the image's /code (backend hot-mount).
     # The frontend stays baked in the image; mounting these swaps backend live.
     # The personhog gRPC stubs are installed into the image's site-packages, not copied under
@@ -288,9 +320,7 @@ class PostHogPreviewStack:
         self.secret_key = secrets.token_hex(32)
         self.oidc_private_key = ""  # see _ensure_oidc_private_key
         self.branch = branch
-        # Default (None) -> the ready-made image; "" -> build-from-checkout escape
-        # hatch; any tag -> run that published image.
-        self.image = self.IMAGE if image is None else image
+        self.image = image or None
         # Bind-mount PR source over the image's /code (only meaningful with a
         # pinned image — the build path bakes the code in, so no mount needed).
         self.mount = mount
@@ -316,11 +346,14 @@ class PostHogPreviewStack:
         self._ensure_oidc_private_key()
         self.write_override()
         if self.image:
-            self.pull_image()  # escape hatch: run a published image, skip build
+            self.pull_image()
         else:
-            self.build_app()  # native path: build the checkout (PR code)
+            self.build_app()
         if self.reset_db:
             self.reset_database()
+        # feature-flags reads GeoLite2 from the host ./share (base mounts it), so
+        # the file must exist before any service starts; statics ride along.
+        self.export_image_files(static=not self.frontend_dist_tar)
         # Prepare the database and service-backed templates BEFORE web serves:
         # web is not restarted to pick up a PR's delta migrations, so all setup
         # must finish before it boots.
@@ -344,12 +377,10 @@ class PostHogPreviewStack:
         except Exception as e:  # noqa: BLE001
             sys.stderr.write(f"[hogbox-preview] flag cache warm skipped (preview still usable): {e}\n")
         if self.frontend_dist_tar:
-            # Serve the PR's frontend (else it's the golden's :master SPA). Must
-            # run before up_web so the fresh web container reads the new index
+            # Serve the PR's frontend (else it's the image's SPA). Must run
+            # before up_web so the fresh web container reads the new index
             # template + collected statics.
             self.swap_frontend()
-        if self.image:
-            self.export_image_files(static=not self.frontend_dist_tar)
         self.up_web()
         self.wait_for_health()
         self.deep_health()
@@ -452,11 +483,13 @@ class PostHogPreviewStack:
         # golden's setup script built it.)
         timing.stage(f"in-box PR checkout ({branch})")
         safe = f"git -c safe.directory={self.repo_dir}"
-        self.backend.run_long(
-            f"cd {self.repo_dir} && {safe} fetch --depth 1 origin {branch} && {safe} checkout --force FETCH_HEAD",
-            name="checkout",
-            timeout=600,
-        )
+        checkout = f"cd {self.repo_dir} && {safe} fetch --depth 1 origin {branch} && {safe} checkout --force FETCH_HEAD"
+        if not self.image:
+            # The source build bakes the checkout, and frontend assets are
+            # LFS-tracked (.gitattributes): a bare checkout leaves pointer files
+            # and the build ships broken media. Same step bin/hobby-ci.py runs.
+            checkout += f" && {safe} lfs pull"
+        self.backend.run_long(checkout, name="checkout", timeout=900)
 
     def write_override(self) -> None:
         # This override MUST stay in sync with hogland's
@@ -490,19 +523,21 @@ class PostHogPreviewStack:
         if self.image:
             lines.append(f"    image: {self.image}")
         lines.append("    ports: !reset []")
+        mounts: list[tuple[str, str]] = []
         if self.image and self.mount:
             # Bind-mount PR backend source over the image's /code — no rebuild.
             # Compose concatenates volume lists across files, so dev-full's
             # .:/app/posthog stays and these are appended.
+            mounts += self.MOUNTS
+        if self.frontend_dist_tar:
+            # Serve the PR's frontend too: its built dist (the SPA index
+            # template) + the statics collectstatic writes into staticfiles/.
+            # Both are mounted so swap_frontend's `run` container and the
+            # serving web container share them — static is served by
+            # WhiteNoise from staticfiles/, NOT frontend/dist, hence both.
+            mounts += [("frontend/dist", "/code/frontend/dist"), ("staticfiles", "/code/staticfiles")]
+        if mounts:
             lines.append("    volumes:")
-            mounts = list(self.MOUNTS)
-            if self.frontend_dist_tar:
-                # Serve the PR's frontend too: its built dist (the SPA index
-                # template) + the statics collectstatic writes into staticfiles/.
-                # Both are mounted so swap_frontend's `run` container and the
-                # serving web container share them — static is served by
-                # WhiteNoise from staticfiles/, NOT frontend/dist, hence both.
-                mounts += [("frontend/dist", "/code/frontend/dist"), ("staticfiles", "/code/staticfiles")]
             lines += [f"      - ./{src}:{dst}" for src, dst in mounts]
         lines += [
             "    environment:",
@@ -569,11 +604,14 @@ class PostHogPreviewStack:
             "    depends_on:",
             "      - web",
         ]
+        lines += ["  plugins:"]
+        if self.image:
+            lines += [
+                f"    image: {self.CDP_IMAGE}",
+                # The checkout mount from dev-full masks the compiled code in the published image.
+                "    volumes: !override []",
+            ]
         lines += [
-            "  plugins:",
-            f"    image: {self.CDP_IMAGE}",
-            # The checkout mount from dev-full masks the compiled code in the published image.
-            "    volumes: !override []",
             "    environment:",
             f"      - CYCLOTRON_NODE_DATABASE_URL={self.CYCLOTRON_NODE_DATABASE_URL}",
             "      - CDP_REDIS_HOST=redis7",
@@ -584,7 +622,9 @@ class PostHogPreviewStack:
             "      - PERSONHOG_ENABLED=true",
             *_OTEL_ENV,
             "  cyclotron-node-migrate:",
-            f"    image: {self.SQLX_MIGRATE_IMAGE}",
+        ]
+        lines += [f"    image: {self.SQLX_MIGRATE_IMAGE}"] if self.image else self.SQLX_BUILD
+        lines += [
             "    profiles:",
             "      - migrate",
             "    command: cyclotron-node",
@@ -602,20 +642,24 @@ class PostHogPreviewStack:
         # golden's warm containers keep running regardless, but a cold/reset
         # path that `up`s the full project would lose them if they weren't here.
         # Tag matches the bake: the part of self.image after the last ':'.
-        personhog_tag = self.image.rsplit(":", 1)[-1] if self.image else "master"
+        personhog_tag = self.image.rsplit(":", 1)[-1] if self.image else ""
+        personhog_image = (
+            [f"    image: ghcr.io/posthog/posthog/personhog-replica:{personhog_tag}"] if self.image else []
+        )
+        router_image = [f"    image: ghcr.io/posthog/posthog/personhog-router:{personhog_tag}"] if self.image else []
         lines += [
             "  personhog-replica:",
             "    extends:",
             "      file: docker-compose.base.yml",
             "      service: personhog-replica",
-            f"    image: ghcr.io/posthog/posthog/personhog-replica:{personhog_tag}",
+            *personhog_image,
             "    environment:",
             "      PRIMARY_DATABASE_URL: postgres://posthog:posthog@db:5432/posthog",
             "  personhog-router:",
             "    extends:",
             "      file: docker-compose.base.yml",
             "      service: personhog-router",
-            f"    image: ghcr.io/posthog/posthog/personhog-router:{personhog_tag}",
+            *router_image,
         ]
         # Temporal — what lets a preview actually RUN data-warehouse materialized
         # views instead of just rendering the UI for them. Unlike personhog,
@@ -760,7 +804,7 @@ class PostHogPreviewStack:
             "    extends:",
             "      file: docker-compose.base.yml",
             "      service: ingestion-general",
-            f"    image: {self.CDP_IMAGE}",
+            *([f"    image: {self.CDP_IMAGE}"] if self.image else []),
             "    environment:",
             "      - PERSONHOG_ADDR=personhog-router:50052",
             "      - PERSONHOG_ENABLED=true",
@@ -787,7 +831,7 @@ class PostHogPreviewStack:
             "    extends:",
             "      file: docker-compose.base.yml",
             "      service: ingestion-logs",
-            f"    image: {self.CDP_IMAGE}",
+            *([f"    image: {self.CDP_IMAGE}"] if self.image else []),
             "    environment:",
             "      - LOGS_REDIS_TLS=false",
             *node_consumer,
@@ -795,12 +839,13 @@ class PostHogPreviewStack:
             "    extends:",
             "      file: docker-compose.base.yml",
             "      service: ingestion-traces",
-            f"    image: {self.CDP_IMAGE}",
+            *([f"    image: {self.CDP_IMAGE}"] if self.image else []),
             "    environment:",
             "      - TRACES_REDIS_TLS=false",
             *node_consumer,
             "  ingestion-metrics:",
-            f"    image: {self.CDP_IMAGE}",
+            # Not defined in base/dev-full, so the source path needs its own build.
+            *([f"    image: {self.CDP_IMAGE}"] if self.image else self.NODE_BUILD),
             "    command: node nodejs/dist/index.js",
             "    restart: on-failure",
             "    environment:",
@@ -842,14 +887,19 @@ class PostHogPreviewStack:
         self.backend.write_file(f"{self.repo_dir}/{self.OTEL_COLLECTOR_CONFIG}", config)
 
     def build_app(self) -> None:
-        # `build: .` from the checkout — bakes the PR's code (front + back) into
-        # the image. Cold this is ~15-25 min; on a restored golden the Docker
-        # layer + turbo cache make it incremental.
         services = " ".join(self.BUILD_SERVICES)
-        self.backend.run_long(self._compose(f"build {services}"), name="build", timeout=2700)
+        # --profile migrate: cyclotron-node-migrate sits behind a profile.
+        toolchain_dir = f"{self.repo_dir}/tools/rust-node-container"
+        self.backend.run_long(
+            f"git -C {self.repo_dir} -c safe.directory={self.repo_dir} -c safe.directory={toolchain_dir}"
+            " submodule update --init --recursive"
+            f" && {self._compose(f'--profile migrate build {services}')}",
+            name="build",
+            timeout=self.BUILD_TIMEOUT,
+        )
 
     def pull_image(self, *, attempts: int = 3) -> None:
-        # The default path: fetch the ready-made images. Fast/no-op if a golden
+        # The published-image path: fetch the ready-made images. Fast/no-op if a golden
         # already baked them in; otherwise pulls. ghcr pulls flake (TLS
         # handshake timeouts mid-layer); retry because docker resumes from
         # pulled layers, so a retry is cheap.
@@ -889,7 +939,8 @@ class PostHogPreviewStack:
         timing.stage("start dependency services")
         services = " ".join(self.DEPS)
         script = (
-            f"cd {self.repo_dir} && docker compose -f {self.COMPOSE} -f {self.OVERRIDE} up -d --no-build {services} && "
+            f"cd {self.repo_dir} && docker compose -f {self.COMPOSE} -f {self.OVERRIDE} "
+            f"up -d {self._up_build_flag()} {services} && "
             "healthy=0; for _ in $(seq 1 60); do "
             f"docker compose -f {self.COMPOSE} -f {self.OVERRIDE} ps --format '{{{{.Service}}}} {{{{.Status}}}}' "
             "| grep '^db ' | grep -q healthy && { healthy=1; break; }; sleep 4; done; "
@@ -898,8 +949,6 @@ class PostHogPreviewStack:
         self.backend.run_long(script, name="up-deps", timeout=900)
 
     def up_web(self) -> None:
-        # --no-build reuses the pulled image; the override mounts PR source over its /code.
-        #
         # The temporal worker comes up here, alongside web and for the same
         # reason: you can't add a bind mount to a running container, so the
         # golden's warm worker has to be recreated from the override or it keeps
@@ -924,7 +973,7 @@ class PostHogPreviewStack:
                 *self.TELEMETRY_SERVICES,
             ]
         )
-        self.backend.run_long(self._compose(f"up -d --no-build {services}"), name="up-web", timeout=1800)
+        self.backend.run_long(self._compose(f"up -d {self._up_build_flag()} {services}"), name="up-web", timeout=1800)
 
     def migrate(self) -> None:
         # PostHog needs both: Postgres (schema) and ClickHouse (events DB +
@@ -987,7 +1036,7 @@ class PostHogPreviewStack:
         timing.stage("start CDP service")
         ready_probe = self._compose("exec -T plugins curl -fsS http://localhost:6738/_ready")
         script = (
-            f"set -e; {self._compose('up -d --no-build plugins')}; "
+            f"set -e; {self._compose(f'up -d {self._up_build_flag()} plugins')}; "
             "ready=0; for _ in $(seq 1 60); do "
             f"{ready_probe} >/dev/null 2>&1 && {{ ready=1; break; }}; sleep 4; done; "
             '[ "$ready" = 1 ] || { echo "CDP service never became ready" >&2; exit 1; }'
@@ -1063,18 +1112,25 @@ class PostHogPreviewStack:
         timing.stage("frontend swap done (collectstatic done)")
 
     def export_image_files(self, *, static: bool) -> None:
-        assert self.image is not None
         timing.stage("export image files for the static proxy and feature-flags")
+        if self.image:
+            create = f"cid=$(docker create {self.image})"
+        else:
+            compose = f"docker compose -f {self.COMPOSE} -f {self.OVERRIDE}"
+            create = f"{compose} create --no-deps --no-build web >/dev/null && cid=$({compose} ps -aq web)"
         copies = ['docker cp "$cid":/code/share/GeoLite2-City.mmdb ./share/GeoLite2-City.mmdb']
         if static:
             copies.insert(0, 'rm -rf staticfiles && docker cp "$cid":/code/staticfiles ./staticfiles')
         self.backend.run_long(
-            f"cd {self.repo_dir} && mkdir -p share && cid=$(docker create {self.image}) && "
+            f"cd {self.repo_dir} && mkdir -p share && {create} && "
             f"{{ {' && '.join(copies)}; }}; status=$?; "
             'docker rm "$cid" >/dev/null; exit $status',
             name="export-image-files",
             timeout=600,
         )
+
+    def _up_build_flag(self) -> str:
+        return "--no-build" if self.image else "--build"
 
     def wait_for_health(self) -> None:
         # up_services already brought web up cleanly — just wait for it to serve.

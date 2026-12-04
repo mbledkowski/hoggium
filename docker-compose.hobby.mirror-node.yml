@@ -1,0 +1,26 @@
+# Applied automatically alongside docker-compose.yml when NODE_IMAGES_REGISTRY_URL
+# points to a prebuilt image mirror (anything other than hoggium-local/node). Clears
+# `build:` on Node services so `docker-compose pull --ignore-buildable` pulls the
+# mirror image and `docker-compose build` never rebuilds or overwrites the mirrored tag.
+services:
+    plugins:
+        build: !reset null
+        pull_policy: ${HOBBY_MIRROR_PULL_POLICY:-missing}
+    ingestion-general:
+        build: !reset null
+        pull_policy: ${HOBBY_MIRROR_PULL_POLICY:-missing}
+    ingestion-sessionreplay:
+        build: !reset null
+        pull_policy: ${HOBBY_MIRROR_PULL_POLICY:-missing}
+    recording-api:
+        build: !reset null
+        pull_policy: ${HOBBY_MIRROR_PULL_POLICY:-missing}
+    ingestion-error-tracking:
+        build: !reset null
+        pull_policy: ${HOBBY_MIRROR_PULL_POLICY:-missing}
+    ingestion-logs:
+        build: !reset null
+        pull_policy: ${HOBBY_MIRROR_PULL_POLICY:-missing}
+    ingestion-traces:
+        build: !reset null
+        pull_policy: ${HOBBY_MIRROR_PULL_POLICY:-missing}

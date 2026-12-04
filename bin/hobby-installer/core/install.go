@@ -21,9 +21,10 @@ type InstallResult struct {
 }
 
 type InstallConfig struct {
-	IsUpgrade bool
-	Version   string
-	Domain    string
+	IsUpgrade       bool
+	Version         string
+	VersionExplicit bool
+	Domain          string
 }
 
 type InstallStep struct {
@@ -46,7 +47,6 @@ func GetInstallSteps() []InstallStep {
 		{
 			Name: "Setup git",
 			Run: func(cfg InstallConfig) InstallResult {
-				_ = AptUpdate()
 				if err := SetupGit(); err != nil {
 					return InstallResult{Err: err}
 				}
@@ -74,6 +74,9 @@ func GetInstallSteps() []InstallStep {
 				if err := CheckoutVersion(cfg.Version); err != nil {
 					return InstallResult{Err: err}
 				}
+				if err := PullGitLFS(); err != nil {
+					return InstallResult{Err: err}
+				}
 				commit, _ := GetCurrentCommit()
 				return InstallResult{Detail: fmt.Sprintf("at %s", commit)}
 			},
@@ -85,7 +88,10 @@ func GetInstallSteps() []InstallStep {
 					if err := FixEnvQuoting(); err != nil {
 						GetLogger().WriteString(fmt.Sprintf("Warning: could not fix .env quoting: %v\n", err))
 					}
-					if err := UpdateEnvForUpgrade(cfg.Version); err != nil {
+					if err := UpdateEnvForUpgradeWithOptions(UpgradeEnvOptions{
+						Version:         cfg.Version,
+						VersionExplicit: cfg.VersionExplicit,
+					}); err != nil {
 						return InstallResult{Err: err}
 					}
 					return InstallResult{Detail: "updated"}
@@ -149,10 +155,7 @@ func GetInstallSteps() []InstallStep {
 		{
 			Name: "Setup Docker",
 			Run: func(cfg InstallConfig) InstallResult {
-				if IsDockerInstalled() && IsDockerRunning() {
-					return InstallResult{Detail: "Docker ready"}
-				}
-
+				detail := "Docker ready"
 				if !IsDockerInstalled() {
 					if err := InstallDocker(); err != nil {
 						return InstallResult{Err: err}
@@ -160,28 +163,39 @@ func GetInstallSteps() []InstallStep {
 					if err := InstallDockerCompose(); err != nil {
 						return InstallResult{Err: err}
 					}
-					return InstallResult{Detail: "installed"}
-				}
-
-				if !IsDockerRunning() {
+					detail = "installed"
+				} else if !IsDockerRunning() {
 					// Docker installed but not running - try to start it
 					if err := StartDockerDaemon(); err != nil {
 						return InstallResult{Err: err}
 					}
-
-					return InstallResult{Detail: "daemon started"}
+					detail = "daemon started"
 				}
 
-				return InstallResult{Detail: "Docker ready"}
+				if err := EnsureBuildx(); err != nil {
+					return InstallResult{Err: err}
+				}
+
+				return InstallResult{Detail: detail}
 			},
 		},
 		{
-			Name: "Pull Docker images",
+			Name: "Pull service Docker images",
 			Run: func(cfg InstallConfig) InstallResult {
 				if err := DockerComposePull(); err != nil {
 					return InstallResult{Err: err}
 				}
-				return InstallResult{Detail: "images pulled"}
+				return InstallResult{Detail: "service images pulled"}
+			},
+		},
+		{
+			// Runs before the stack is stopped, so the build time does not add to the downtime.
+			Name: "Build application Docker images",
+			Run: func(cfg InstallConfig) InstallResult {
+				if err := DockerComposeBuild(); err != nil {
+					return InstallResult{Err: err}
+				}
+				return InstallResult{Detail: "application images built"}
 			},
 		},
 		{

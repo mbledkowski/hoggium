@@ -55,6 +55,16 @@ func startServe(t *testing.T, mgr *process.Manager) string {
 	return path
 }
 
+func TestLive(t *testing.T) {
+	path := startServe(t, testManager(t, "web"))
+	if !Live(path) {
+		t.Fatalf("Live(%q) = false for a serving socket", path)
+	}
+	if Live(filepath.Join(t.TempDir(), "missing.sock")) {
+		t.Fatal("Live returned true for a path with no listener")
+	}
+}
+
 // send connects to the socket, writes req as newline-delimited JSON, and
 // reads one response line back as a map.
 func send(t *testing.T, path string, req map[string]any) map[string]any {

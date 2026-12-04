@@ -2,12 +2,15 @@ import hmac
 import hashlib
 from datetime import timedelta
 from ipaddress import ip_network
-from typing import cast
+from typing import Any, cast
 from uuid import uuid4
 
+import unittest
 from posthog.test.base import APIBaseTest
 from unittest.mock import ANY, patch
 
+from django.apps import apps
+from django.conf import settings
 from django.core.cache import cache
 from django.db import connection
 from django.test import SimpleTestCase, override_settings
@@ -45,7 +48,12 @@ from posthog.user_permissions import UserPermissions
 from products.access_control.backend.models.access_control import AccessControl
 from products.access_control.backend.models.role import Role, RoleMembership
 
-from ee.models.explicit_team_membership import ExplicitTeamMembership
+
+def _get_explicit_team_membership_model() -> Any | None:
+    try:
+        return apps.get_model("ee", "ExplicitTeamMembership")
+    except LookupError:
+        return None
 
 
 class TestOrganizationAPI(APIBaseTest):
@@ -1289,55 +1297,6 @@ class TestOrganizationAPI(APIBaseTest):
         self.organization.refresh_from_db()
         self.assertTrue(self.organization.is_pending_deletion)
 
-    @parameterized.expand(
-        [
-            ("posthog_billing", {}, "billing page"),
-            (
-                "vercel_billing",
-                {"billing_provider": "vercel"},
-                "uninstall the PostHog integration from your Vercel team",
-            ),
-        ]
-    )
-    @patch("ee.billing.billing_manager.BillingManager.get_billing")
-    @patch("posthog.api.organization.get_cached_instance_license")
-    def test_cannot_delete_organization_with_active_subscription(
-        self, _name, billing_extra, expected_detail, mock_get_license, mock_get_billing
-    ):
-        mock_get_license.return_value = True
-        mock_get_billing.return_value = {"has_active_subscription": True, **billing_extra}
-
-        self.organization_membership.level = OrganizationMembership.Level.OWNER
-        self.organization_membership.save()
-
-        with self.is_cloud(True):
-            response = self.client.delete(f"/api/organizations/{self.organization.id}")
-
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertIn(expected_detail, response.json()["detail"])
-        self.assertTrue(Organization.objects.filter(id=self.organization.id).exists())
-
-    @patch("posthog.temporal.delete_teams.dispatch.start_delete_organization_workflow")
-    @patch("ee.billing.billing_manager.BillingManager.get_billing")
-    @patch("posthog.api.organization.get_cached_instance_license")
-    def test_can_delete_organization_without_active_subscription(
-        self, mock_get_license, mock_get_billing, mock_start_deletion
-    ):
-        mock_get_license.return_value = True
-        mock_get_billing.return_value = {"has_active_subscription": False}
-
-        self.organization_membership.level = OrganizationMembership.Level.OWNER
-        self.organization_membership.save()
-
-        org_id = self.organization.id
-        with self.is_cloud(True):
-            response = self.client.delete(f"/api/organizations/{org_id}")
-
-        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
-        # Deletion runs asynchronously on Temporal, so the org is marked pending, not removed synchronously
-        self.assertTrue(Organization.objects.get(id=org_id).is_pending_deletion)
-        mock_start_deletion.assert_called_once()
-
     @patch("posthog.temporal.delete_teams.dispatch.start_delete_organization_workflow")
     def test_delete_organization_sets_pending_deletion_flag(self, mock_delete_task):
         self.organization_membership.level = OrganizationMembership.Level.OWNER
@@ -1658,6 +1617,14 @@ class TestOrganizationSerializer(APIBaseTest):
             fresh_serializer.get_projects(self.organization)
         assert spy.call_count == 1
 
+    def _create_explicit_team_membership(self) -> Any:
+        explicit_team_membership = _get_explicit_team_membership_model()
+        assert explicit_team_membership is not None
+        return explicit_team_membership.objects.create(
+            team=self.team,
+            parent_membership=OrganizationMembership.objects.get(organization=self.organization, user=self.user),
+        )
+
     @parameterized.expand(
         [
             (
@@ -1666,14 +1633,15 @@ class TestOrganizationSerializer(APIBaseTest):
                     team=self.team, access_level="member", resource="project", resource_id=str(self.team.id)
                 ),
             ),
-            (
-                "explicit_team_membership",
-                lambda self: ExplicitTeamMembership.objects.create(
-                    team=self.team,
-                    parent_membership=OrganizationMembership.objects.get(
-                        organization=self.organization, user=self.user
-                    ),
-                ),
+            *(
+                [
+                    (
+                        "explicit_team_membership",
+                        lambda self: self._create_explicit_team_membership(),
+                    )
+                ]
+                if settings.EE_AVAILABLE and _get_explicit_team_membership_model() is not None
+                else []
             ),
             (
                 "role_membership",
@@ -1777,8 +1745,15 @@ class TestOrganizationRbacMigrations(APIBaseTest):
             organization_member=self.admin_user.organization_memberships.first(),
         )
 
+    @unittest.skipIf(
+        not settings.EE_AVAILABLE or _get_explicit_team_membership_model() is None,
+        reason="ExplicitTeamMembership lives in ee",
+    )
     @patch("posthog.api.organization.report_organization_action")
     def test_migrate_team_rbac_as_admin(self, mock_report_action):
+        explicit_team_membership = _get_explicit_team_membership_model()
+        assert explicit_team_membership is not None
+
         # Create a new team with access control enabled
         team_with_access_control = Team.objects.create(
             organization=self.organization, name="Team with Access Control", access_control=True
@@ -1796,20 +1771,20 @@ class TestOrganizationRbacMigrations(APIBaseTest):
         self.client.force_login(self.admin_user)
 
         # Create explicit team memberships
-        ExplicitTeamMembership.objects.create(
+        explicit_team_membership.objects.create(
             team=team_with_access_control,
             parent_membership=cast(OrganizationMembership, self.inactive_user.organization_memberships.first()),
-            level=ExplicitTeamMembership.Level.MEMBER,
+            level=explicit_team_membership.Level.MEMBER,
         )
-        ExplicitTeamMembership.objects.create(
+        explicit_team_membership.objects.create(
             team=team_with_access_control,
             parent_membership=cast(OrganizationMembership, self.org_admin.organization_memberships.first()),
-            level=ExplicitTeamMembership.Level.ADMIN,
+            level=explicit_team_membership.Level.ADMIN,
         )
-        ExplicitTeamMembership.objects.create(
+        explicit_team_membership.objects.create(
             team=team_with_access_control,
             parent_membership=cast(OrganizationMembership, self.org_member.organization_memberships.first()),
-            level=ExplicitTeamMembership.Level.MEMBER,
+            level=explicit_team_membership.Level.MEMBER,
         )
 
         response = self.client.post(f"/api/organizations/{self.organization.id}/migrate_access_control/")

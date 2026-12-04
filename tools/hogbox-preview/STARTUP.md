@@ -139,8 +139,11 @@ Hard-won in PR #308 (the golden bake) + the warm-golden work. The bake script
 encodes them, but they're easy to regress, so they live here too:
 
 - **`compose run` has no `--no-build`.** Only a _present_ image stops it from
-  silently starting dev-full's ~20-min `build: .`. Pull the image upfront and
-  hard-fail if it's absent — don't discover the build at the migrate step.
+  silently starting dev-full's ~20-min `build: .`. On the published-image path
+  (`--image`) pull the image upfront and hard-fail if it's absent — don't
+  discover the build at the migrate step. On the default source-build path
+  `build_app` builds every app service first, and `up` passes `--build` (never
+  `--no-build`, which fails on a cold box with no image yet).
 - **Restore sizing must match the baked spec exactly** — 8 vCPU / 16384 MiB /
   100 GiB / mirrored. "Omit to inherit" is unreliable server-side; a mismatch is
   rejected. (NB: the SDK sends `disk_mbps=0` = unthrottled; the `hogland` CLI

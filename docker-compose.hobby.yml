@@ -84,7 +84,38 @@ x-personhog-tables: &personhog-tables
     LIFECYCLE_OP_PERSON_TABLE: 'lifecycle_op_person'
     PERSON_PUBLISH_OUTBOX_TABLE: 'person_publish_outbox'
 
+# Hobby builds every PostHog application image from the checkout that the installer puts in ./posthog,
+# instead of pulling PostHog's own container images. To pull prebuilt Django and/or Node images from
+# a mirror instead, set REGISTRY_URL (with POSTHOG_APP_TAG) and/or NODE_IMAGES_REGISTRY_URL
+# (with POSTHOG_NODE_TAG) in .env; the installers copy docker-compose.mirror-app.yml and/or
+# docker-compose.mirror-node.yml (which clear `build:` on the mirrored services so `pull` fetches them
+# and `build` never rebuilds or overwrites the mirrored tags) and persist COMPOSE_FILE in .env so
+# standalone docker-compose commands apply the same overlays automatically. The Rust, livestream and
+# migration images have no registry override and always build from source.
+x-app-build: &app-build
+    context: ./posthog
+    dockerfile: Dockerfile
+
+x-node-build: &node-build
+    context: ./posthog
+    dockerfile: Dockerfile.node
+
+# rust/Dockerfile reads the top-level proto/ through this named context, which the base file points
+# at its own ./proto. Here it has to be the checkout's copy.
+x-rust-build: &rust-build
+    context: ./posthog/rust
+    dockerfile: Dockerfile
+    additional_contexts:
+        posthog_proto: ./posthog/proto
+
 services:
+    rust-node-toolchain:
+        extends:
+            file: docker-compose.base.yml
+            service: rust-node-toolchain
+        build:
+            context: ./posthog/tools/rust-node-container
+
     db:
         extends:
             file: docker-compose.base.yml
@@ -215,7 +246,9 @@ services:
             OPENAI_API_KEY: ${OPENAI_API_KEY:-}
             OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://api.openai.com/v1}
             OPENAI_MODEL: ${OPENAI_MODEL:-gpt-6-luna}
-        image: $REGISTRY_URL:$POSTHOG_APP_TAG
+        image: ${REGISTRY_URL:-hoggium-local/app}:${POSTHOG_APP_TAG:-local}
+        pull_policy: ${HOBBY_APP_PULL_POLICY:-build}
+        build: *app-build
         depends_on:
             db:
                 condition: service_healthy
@@ -240,7 +273,9 @@ services:
         logging: *default-logging
         volumes:
             - ./compose:/compose
-        image: $REGISTRY_URL:$POSTHOG_APP_TAG
+        image: ${REGISTRY_URL:-hoggium-local/app}:${POSTHOG_APP_TAG:-local}
+        pull_policy: ${HOBBY_APP_PULL_POLICY:-build}
+        build: *app-build
         environment:
             # Each granian worker loads all of Django, and bin/docker-server starts 4 by default.
             # That is more memory than a small host has. Raise it in .env on a larger host.
@@ -317,9 +352,11 @@ services:
             file: docker-compose.base.yml
             service: plugins
         restart: unless-stopped
-        # CI publishes the Node image to GHCR. An install that mirrors images sets
+        # The same image serves all Node workers. An install that mirrors images sets
         # NODE_IMAGES_REGISTRY_URL in .env to the mirror's repository for it.
-        image: ${NODE_IMAGES_REGISTRY_URL:-ghcr.io/posthog/posthog-node}:${POSTHOG_NODE_TAG:-latest}
+        image: ${NODE_IMAGES_REGISTRY_URL:-hoggium-local/node}:${POSTHOG_NODE_TAG:-local}
+        pull_policy: ${HOBBY_APP_PULL_POLICY:-build}
+        build: *node-build
         logging: *default-logging
         environment:
             <<: *slow-idle-kafka-fetch
@@ -386,7 +423,11 @@ services:
     # Creates the database that the CDP workers in plugins keep their jobs in, and applies its
     # migrations. The image carries the migrations, so each upgrade applies the new ones.
     cyclotron-node-migrate:
-        image: ghcr.io/posthog/posthog/sqlx-migrate:master
+        image: hoggium-local/sqlx-migrate:local
+        pull_policy: build
+        build:
+            context: ./posthog/rust
+            dockerfile: Dockerfile.sqlx-migrate
         restart: 'no'
         logging: *default-logging
         command: cyclotron-node
@@ -401,7 +442,9 @@ services:
             file: docker-compose.base.yml
             service: ingestion-general
         restart: unless-stopped
-        image: ${NODE_IMAGES_REGISTRY_URL:-ghcr.io/posthog/posthog-node}:${POSTHOG_NODE_TAG:-latest}
+        image: ${NODE_IMAGES_REGISTRY_URL:-hoggium-local/node}:${POSTHOG_NODE_TAG:-local}
+        pull_policy: ${HOBBY_APP_PULL_POLICY:-build}
+        build: *node-build
         logging: *default-logging
         environment:
             <<: *slow-idle-kafka-fetch
@@ -441,7 +484,9 @@ services:
             file: docker-compose.base.yml
             service: ingestion-sessionreplay
         restart: unless-stopped
-        image: ${NODE_IMAGES_REGISTRY_URL:-ghcr.io/posthog/posthog-node}:${POSTHOG_NODE_TAG:-latest}
+        image: ${NODE_IMAGES_REGISTRY_URL:-hoggium-local/node}:${POSTHOG_NODE_TAG:-local}
+        pull_policy: ${HOBBY_APP_PULL_POLICY:-build}
+        build: *node-build
         logging: *default-logging
         environment:
             <<: *slow-idle-kafka-fetch
@@ -461,7 +506,9 @@ services:
             file: docker-compose.base.yml
             service: recording-api
         restart: unless-stopped
-        image: ${NODE_IMAGES_REGISTRY_URL:-ghcr.io/posthog/posthog-node}:${POSTHOG_NODE_TAG:-latest}
+        image: ${NODE_IMAGES_REGISTRY_URL:-hoggium-local/node}:${POSTHOG_NODE_TAG:-local}
+        pull_policy: ${HOBBY_APP_PULL_POLICY:-build}
+        build: *node-build
         logging: *default-logging
         environment:
             <<: *slow-idle-kafka-fetch
@@ -490,7 +537,9 @@ services:
             file: docker-compose.base.yml
             service: ingestion-error-tracking
         restart: unless-stopped
-        image: ${NODE_IMAGES_REGISTRY_URL:-ghcr.io/posthog/posthog-node}:${POSTHOG_NODE_TAG:-latest}
+        image: ${NODE_IMAGES_REGISTRY_URL:-hoggium-local/node}:${POSTHOG_NODE_TAG:-local}
+        pull_policy: ${HOBBY_APP_PULL_POLICY:-build}
+        build: *node-build
         logging: *default-logging
         environment:
             <<: *slow-idle-kafka-fetch
@@ -521,7 +570,9 @@ services:
             file: docker-compose.base.yml
             service: ingestion-logs
         restart: unless-stopped
-        image: ${NODE_IMAGES_REGISTRY_URL:-ghcr.io/posthog/posthog-node}:${POSTHOG_NODE_TAG:-latest}
+        image: ${NODE_IMAGES_REGISTRY_URL:-hoggium-local/node}:${POSTHOG_NODE_TAG:-local}
+        pull_policy: ${HOBBY_APP_PULL_POLICY:-build}
+        build: *node-build
         logging: *default-logging
         environment:
             <<: *slow-idle-kafka-fetch
@@ -536,7 +587,9 @@ services:
             file: docker-compose.base.yml
             service: ingestion-traces
         restart: unless-stopped
-        image: ${NODE_IMAGES_REGISTRY_URL:-ghcr.io/posthog/posthog-node}:${POSTHOG_NODE_TAG:-latest}
+        image: ${NODE_IMAGES_REGISTRY_URL:-hoggium-local/node}:${POSTHOG_NODE_TAG:-local}
+        pull_policy: ${HOBBY_APP_PULL_POLICY:-build}
+        build: *node-build
         logging: *default-logging
         environment:
             <<: *slow-idle-kafka-fetch
@@ -705,7 +758,9 @@ services:
             - browserless
         volumes:
             - ./compose:/compose
-        image: $REGISTRY_URL:$POSTHOG_APP_TAG
+        image: ${REGISTRY_URL:-hoggium-local/app}:${POSTHOG_APP_TAG:-local}
+        pull_policy: ${HOBBY_APP_PULL_POLICY:-build}
+        build: *app-build
         environment:
             SITE_URL: https://$DOMAIN
             SECRET_KEY: $POSTHOG_SECRET
@@ -764,8 +819,9 @@ services:
 
     capture:
         restart: unless-stopped
-        build:
-            context: ./posthog/rust
+        image: hoggium-local/capture:local
+        pull_policy: build
+        build: *rust-build
         extends:
             file: docker-compose.base.yml
             service: capture
@@ -773,8 +829,9 @@ services:
 
     capture-ai:
         restart: unless-stopped
-        build:
-            context: ./posthog/rust
+        image: hoggium-local/capture:local
+        pull_policy: build
+        build: *rust-build
         extends:
             file: docker-compose.base.yml
             service: capture-ai
@@ -782,8 +839,9 @@ services:
 
     capture-logs:
         restart: unless-stopped
-        build:
-            context: ./posthog/rust
+        image: hoggium-local/capture-logs:local
+        pull_policy: build
+        build: *rust-build
         extends:
             file: docker-compose.base.yml
             service: capture-logs
@@ -791,8 +849,9 @@ services:
 
     replay-capture:
         restart: unless-stopped
-        build:
-            context: ./posthog/rust
+        image: hoggium-local/capture:local
+        pull_policy: build
+        build: *rust-build
         extends:
             file: docker-compose.base.yml
             service: replay-capture
@@ -800,8 +859,9 @@ services:
 
     property-defs-rs:
         restart: unless-stopped
-        build:
-            context: ./posthog/rust
+        image: hoggium-local/property-defs-rs:local
+        pull_policy: build
+        build: *rust-build
         extends:
             file: docker-compose.base.yml
             service: property-defs-rs
@@ -814,8 +874,9 @@ services:
 
     property-defs-ai:
         restart: unless-stopped
-        build:
-            context: ./posthog/rust
+        image: hoggium-local/property-defs-rs:local
+        pull_policy: build
+        build: *rust-build
         extends:
             file: docker-compose.base.yml
             service: property-defs-rs
@@ -835,6 +896,10 @@ services:
             service: livestream
         restart: unless-stopped
         logging: *default-logging
+        image: hoggium-local/livestream:local
+        pull_policy: build
+        build:
+            context: ./posthog/livestream
         environment:
             - LIVESTREAM_JWT_SECRET=${POSTHOG_SECRET}
         volumes:
@@ -842,8 +907,9 @@ services:
 
     personhog-replica:
         restart: unless-stopped
-        build:
-            context: ./posthog/rust
+        image: hoggium-local/personhog-replica:local
+        pull_policy: build
+        build: *rust-build
         extends:
             file: docker-compose.base.yml
             service: personhog-replica
@@ -856,8 +922,9 @@ services:
 
     personhog-router:
         restart: unless-stopped
-        build:
-            context: ./posthog/rust
+        image: hoggium-local/personhog-router:local
+        pull_policy: build
+        build: *rust-build
         extends:
             file: docker-compose.base.yml
             service: personhog-router
@@ -867,8 +934,9 @@ services:
 
     personhog-router-leader:
         restart: unless-stopped
-        build:
-            context: ./posthog/rust
+        image: hoggium-local/personhog-router:local
+        pull_policy: build
+        build: *rust-build
         extends:
             file: docker-compose.base.yml
             service: personhog-router-leader
@@ -884,8 +952,9 @@ services:
 
     personhog-leader:
         restart: unless-stopped
-        build:
-            context: ./posthog/rust
+        image: hoggium-local/personhog-leader:local
+        pull_policy: build
+        build: *rust-build
         extends:
             file: docker-compose.base.yml
             service: personhog-leader
@@ -905,8 +974,9 @@ services:
 
     personhog-writer:
         restart: unless-stopped
-        build:
-            context: ./posthog/rust
+        image: hoggium-local/personhog-writer:local
+        pull_policy: build
+        build: *rust-build
         extends:
             file: docker-compose.base.yml
             service: personhog-writer
@@ -924,8 +994,9 @@ services:
 
     personhog-identity:
         restart: unless-stopped
-        build:
-            context: ./posthog/rust
+        image: hoggium-local/personhog-identity:local
+        pull_policy: build
+        build: *rust-build
         extends:
             file: docker-compose.base.yml
             service: personhog-identity
@@ -943,9 +1014,10 @@ services:
                 condition: service_completed_successfully
 
     personhog-publisher:
-        image: ghcr.io/posthog/posthog/personhog-publisher:master
+        image: hoggium-local/personhog-publisher:local
+        pull_policy: build
         build:
-            context: ./posthog/rust
+            <<: *rust-build
             args:
                 BIN: personhog-publisher
         restart: unless-stopped
@@ -963,9 +1035,10 @@ services:
                 condition: service_completed_successfully
 
     personhog-changelog-relay:
-        image: ghcr.io/posthog/posthog/personhog-changelog-relay:master
+        image: hoggium-local/personhog-changelog-relay:local
+        pull_policy: build
         build:
-            context: ./posthog/rust
+            <<: *rust-build
             args:
                 BIN: personhog-changelog-relay
         restart: unless-stopped
@@ -1043,8 +1116,9 @@ services:
 
     feature-flags:
         restart: unless-stopped
-        build:
-            context: ./posthog/rust
+        image: hoggium-local/feature-flags:local
+        pull_policy: build
+        build: *rust-build
         extends:
             file: docker-compose.base.yml
             service: feature-flags
@@ -1069,8 +1143,9 @@ services:
 
     hypercache-server:
         restart: unless-stopped
-        build:
-            context: ./posthog/rust
+        image: hoggium-local/hypercache-server:local
+        pull_policy: build
+        build: *rust-build
         extends:
             file: docker-compose.base.yml
             service: hypercache-server
@@ -1150,9 +1225,10 @@ services:
                 condition: service_healthy
 
     cymbal:
-        image: ghcr.io/posthog/posthog/cymbal:master
+        image: hoggium-local/cymbal:local
+        pull_policy: build
         build:
-            context: ./posthog/rust
+            <<: *rust-build
             args:
                 BIN: cymbal
         restart: unless-stopped
@@ -1194,9 +1270,10 @@ services:
     # processing mode calls. Needs only Postgres and object storage — no Kafka or Redis — hence
     # the narrower env than cymbal above.
     cymbal-resolution:
-        image: ghcr.io/posthog/posthog/cymbal:master
+        image: hoggium-local/cymbal:local
+        pull_policy: build
         build:
-            context: ./posthog/rust
+            <<: *rust-build
             args:
                 BIN: cymbal
         restart: unless-stopped

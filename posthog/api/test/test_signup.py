@@ -3136,8 +3136,7 @@ class TestInviteSignupAPI(APIBaseTest):
         self.assertEqual(len(member_join_emails), 0)
 
     @patch("posthoganalytics.capture")
-    @patch("posthog.tasks.sync_billing.sync_members_to_billing.delay")
-    def test_existing_user_can_sign_up_to_a_new_organization(self, mock_sync_delay, mock_capture):
+    def test_existing_user_can_sign_up_to_a_new_organization(self, mock_capture):
         user = self._create_user("test+159@posthog.com", VALID_TEST_PASSWORD, role_at_organization="product")
         new_org = Organization.objects.create(name="TestCo")
         new_team = Team.objects.create(organization=new_org)
@@ -3149,19 +3148,7 @@ class TestInviteSignupAPI(APIBaseTest):
 
         count = User.objects.count()
 
-        try:
-            from ee.models.license import License, LicenseManager
-        except ImportError:
-            pass
-        else:
-            super(LicenseManager, cast(LicenseManager, License.objects)).create(
-                key="key_123",
-                plan="enterprise",
-                valid_until=datetime(2038, 1, 19, 3, 14, 7),
-            )
-
-        mock_sync_delay.reset_mock()
-        with self.is_cloud(True), self.captureOnCommitCallbacks(execute=True):
+        with self.is_cloud(True):
             response = self.client.post(f"/api/signup/{invite.id}/")
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(
@@ -3216,9 +3203,6 @@ class TestInviteSignupAPI(APIBaseTest):
         # Assert that the user remains logged in
         response = self.client.get("/api/users/@me/")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-
-        # Assert that the billing sync was enqueued for the newly joined organization
-        mock_sync_delay.assert_called_once_with(str(new_org.id))
 
     @patch("posthoganalytics.capture")
     def test_cannot_use_claim_invite_endpoint_to_update_user(self, mock_capture):

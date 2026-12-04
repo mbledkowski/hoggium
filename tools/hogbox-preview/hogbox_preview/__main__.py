@@ -184,7 +184,12 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--host", default=DEFAULT_HOST, help="hogland API host")
     p.add_argument("--snapshot", default="alias:posthog-preview-golden", help="golden snapshot id/alias")
     p.add_argument("--web-port", type=int, default=8000, help="in-guest port PostHog serves on")
-    p.add_argument("--image", default=PostHogPreviewStack.IMAGE, help="published posthog image")
+    p.add_argument(
+        "--image",
+        default=None,
+        help="published posthog image to run instead of building the checkout "
+        f"(e.g. {PostHogPreviewStack.IMAGE}); default: build from source",
+    )
     p.add_argument(
         "--name",
         default="posthog-preview",
@@ -213,8 +218,7 @@ def main(argv: list[str] | None = None) -> int:
     up.add_argument("--no-seed", action="store_true", help="skip demo-data seeding (generate_demo_data)")
     up.add_argument(
         "--reset-db",
-        action="store_true",
-        help="wipe pg+clickhouse first, so they migrate fresh & coherent with --image (use when baking a golden)",
+        help="wipe pg+clickhouse first, so they migrate fresh & coherent with the built or --image code (use when baking a golden)",
     )
     up.add_argument("--destroy", action="store_true", help="tear the box down after (smoke-test mode)")
     up.add_argument(

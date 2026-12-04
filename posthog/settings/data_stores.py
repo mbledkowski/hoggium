@@ -744,9 +744,8 @@ AI_GATEWAY_REDIS_URL = os.getenv("AI_GATEWAY_REDIS_URL", "redis://localhost:6381
 
 TASKS_REDIS_URL = os.getenv("TASKS_REDIS_URL", None)
 
-# Rust feature flags service URL
-# This is used to proxy flag evaluation requests to the Rust feature flags service
-FEATURE_FLAGS_SERVICE_URL = os.getenv("FEATURE_FLAGS_SERVICE_URL", "http://localhost:3001")
+FEATURE_FLAGS_PORT = os.getenv("FEATURE_FLAGS_PORT", "3001")
+FEATURE_FLAGS_SERVICE_URL = os.getenv("FEATURE_FLAGS_SERVICE_URL", f"http://localhost:{FEATURE_FLAGS_PORT}")
 
 MCP_SERVER_URL: str = get_from_env("MCP_SERVER_URL", "http://localhost:8787/mcp" if DEBUG and not TEST else "")
 

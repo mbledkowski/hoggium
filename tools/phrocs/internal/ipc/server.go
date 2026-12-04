@@ -48,6 +48,7 @@ import (
 	"sort"
 	"strings"
 	"syscall"
+	"time"
 
 	"github.com/posthog/posthog/phrocs/internal/process"
 )
@@ -66,6 +67,15 @@ func SocketPathFor(dir string) string {
 	}
 	sum := sha256.Sum256([]byte(abs))
 	return "/tmp/phrocs-" + hex.EncodeToString(sum[:4]) + ".sock"
+}
+
+func Live(path string) bool {
+	conn, err := net.DialTimeout("unix", path, 200*time.Millisecond)
+	if err != nil {
+		return false
+	}
+	_ = conn.Close()
+	return true
 }
 
 type request struct {

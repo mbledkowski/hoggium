@@ -17,7 +17,7 @@ _MODULE = "products.growth.backend.facade.api"
 class TestGrowthEnrichmentRescoreAPI(APIBaseTest):
     def setUp(self):
         super().setUp()
-        self.enterContext(self.settings(GROWTH_RESCORE_WEBHOOK_SECRET=_SECRET))
+        self.enterContext(self.settings(EE_AVAILABLE=True, GROWTH_RESCORE_WEBHOOK_SECRET=_SECRET))
         self.enterContext(override_instance_config("GROWTH_SIGNUP_ENRICHMENT_ENABLED", True))
         self.enterContext(patch(f"{_MODULE}.get_instance_region", return_value="US"))
 
@@ -28,7 +28,7 @@ class TestGrowthEnrichmentRescoreAPI(APIBaseTest):
         return self.client.post(_URL, body, format="json", HTTP_X_POSTHOG_WEBHOOK_SECRET=secret)
 
     def test_missing_secret_returns_401_and_dispatches_nothing(self):
-        with patch(f"{_MODULE}.dispatch_wizard_stamp_rescore") as dispatch_mock:
+        with patch(f"{_MODULE}._dispatch_wizard_stamp_rescore") as dispatch_mock:
             response = self._post(str(self.organization.id), secret=None)
 
         assert response.status_code == 401
@@ -36,7 +36,7 @@ class TestGrowthEnrichmentRescoreAPI(APIBaseTest):
 
     @parameterized.expand([("plain", "not-the-secret"), ("non_ascii", "not-the-secret\u00ff")])
     def test_wrong_secret_returns_401_and_dispatches_nothing(self, _name, secret):
-        with patch(f"{_MODULE}.dispatch_wizard_stamp_rescore") as dispatch_mock:
+        with patch(f"{_MODULE}._dispatch_wizard_stamp_rescore") as dispatch_mock:
             response = self._post(str(self.organization.id), secret=secret)
 
         assert response.status_code == 401
@@ -44,7 +44,7 @@ class TestGrowthEnrichmentRescoreAPI(APIBaseTest):
 
     def test_unconfigured_secret_returns_503(self):
         with self.settings(GROWTH_RESCORE_WEBHOOK_SECRET=""):
-            with patch(f"{_MODULE}.dispatch_wizard_stamp_rescore") as dispatch_mock:
+            with patch(f"{_MODULE}._dispatch_wizard_stamp_rescore") as dispatch_mock:
                 response = self._post(str(self.organization.id))
 
         assert response.status_code == 503
@@ -63,7 +63,7 @@ class TestGrowthEnrichmentRescoreAPI(APIBaseTest):
     def test_kill_switch_off_returns_queued_false_disabled(self):
         OrganizationEnrichment.objects.create(organization=self.organization)
         with override_instance_config("GROWTH_SIGNUP_ENRICHMENT_ENABLED", False):
-            with patch(f"{_MODULE}.dispatch_wizard_stamp_rescore") as dispatch_mock:
+            with patch(f"{_MODULE}._dispatch_wizard_stamp_rescore") as dispatch_mock:
                 response = self._post(str(self.organization.id))
 
         assert response.status_code == 202
@@ -73,8 +73,17 @@ class TestGrowthEnrichmentRescoreAPI(APIBaseTest):
     def test_self_hosted_region_returns_queued_false_disabled(self):
         OrganizationEnrichment.objects.create(organization=self.organization)
         with patch(f"{_MODULE}.get_instance_region", return_value="DEV"):
-            with patch(f"{_MODULE}.dispatch_wizard_stamp_rescore") as dispatch_mock:
+            with patch(f"{_MODULE}._dispatch_wizard_stamp_rescore") as dispatch_mock:
                 response = self._post(str(self.organization.id))
+
+        assert response.status_code == 202
+        assert response.json() == {"queued": False, "reason": "disabled"}
+        dispatch_mock.assert_not_called()
+
+    def test_without_enterprise_worker_returns_queued_false_disabled(self):
+        OrganizationEnrichment.objects.create(organization=self.organization)
+        with self.settings(EE_AVAILABLE=False), patch(f"{_MODULE}._dispatch_wizard_stamp_rescore") as dispatch_mock:
+            response = self._post(str(self.organization.id))
 
         assert response.status_code == 202
         assert response.json() == {"queued": False, "reason": "disabled"}
@@ -82,7 +91,7 @@ class TestGrowthEnrichmentRescoreAPI(APIBaseTest):
 
     def test_no_enrichment_record_returns_queued_false(self):
         assert not OrganizationEnrichment.objects.filter(organization=self.organization).exists()
-        with patch(f"{_MODULE}.dispatch_wizard_stamp_rescore") as dispatch_mock:
+        with patch(f"{_MODULE}._dispatch_wizard_stamp_rescore") as dispatch_mock:
             response = self._post(str(self.organization.id))
 
         assert response.status_code == 202
@@ -91,7 +100,7 @@ class TestGrowthEnrichmentRescoreAPI(APIBaseTest):
 
     def test_valid_request_dispatches_and_returns_queued_true(self):
         OrganizationEnrichment.objects.create(organization=self.organization)
-        with patch(f"{_MODULE}.dispatch_wizard_stamp_rescore", return_value=None) as dispatch_mock:
+        with patch(f"{_MODULE}._dispatch_wizard_stamp_rescore", return_value=None) as dispatch_mock:
             response = self._post(str(self.organization.id))
 
         assert response.status_code == 202
@@ -100,7 +109,7 @@ class TestGrowthEnrichmentRescoreAPI(APIBaseTest):
 
     def test_full_dispatch_pool_returns_queued_false(self):
         OrganizationEnrichment.objects.create(organization=self.organization)
-        with patch(f"{_MODULE}.dispatch_wizard_stamp_rescore", return_value="dispatch_backlog_full") as dispatch_mock:
+        with patch(f"{_MODULE}._dispatch_wizard_stamp_rescore", return_value="dispatch_backlog_full") as dispatch_mock:
             response = self._post(str(self.organization.id))
 
         assert response.status_code == 202
@@ -109,14 +118,14 @@ class TestGrowthEnrichmentRescoreAPI(APIBaseTest):
 
     def test_failed_dispatch_submission_returns_queued_false(self):
         OrganizationEnrichment.objects.create(organization=self.organization)
-        with patch(f"{_MODULE}.dispatch_wizard_stamp_rescore", return_value="dispatch_failed"):
+        with patch(f"{_MODULE}._dispatch_wizard_stamp_rescore", return_value="dispatch_failed"):
             response = self._post(str(self.organization.id))
 
         assert response.status_code == 202
         assert response.json() == {"queued": False, "reason": "dispatch_failed"}
 
     def test_unknown_organization_id_returns_no_enrichment_record(self):
-        with patch(f"{_MODULE}.dispatch_wizard_stamp_rescore") as dispatch_mock:
+        with patch(f"{_MODULE}._dispatch_wizard_stamp_rescore") as dispatch_mock:
             response = self._post(str(uuid.uuid4()))
 
         assert response.status_code == 202

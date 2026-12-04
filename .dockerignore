@@ -11,6 +11,7 @@
 !common/replay-shared
 !common/plugin_transpiler/*.*
 !common/plugin_transpiler/src
+!common/storybook
 !common/tailwind
 !packages/personhog-proto
 !packages/quill
@@ -107,6 +108,9 @@ services/mcp/node_modules
 services/mcp/dist
 services/mcp/.wrangler
 services/mcp/tests
+# Dockerfile.sandbox builds phrocs from source; dist/ holds prebuilt release artifacts.
+!tools/phrocs
+tools/phrocs/dist
 services/agent-proxy/node_modules
 services/agent-proxy/dist
 services/agent-proxy/tests

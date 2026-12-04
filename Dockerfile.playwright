@@ -3,15 +3,26 @@
 # We do this to ensure our reference images for visual regression tests are the same during development and in CI.
 #
 
-FROM ghcr.io/posthog/playwright:v1.60.0
+# Official Microsoft image: Playwright 1.60.0 browsers on Ubuntu 24.04 (noble). It ships Node 24,
+# which package.json engines reject, so Node and npm come from the official Node 26 image instead.
+FROM mcr.microsoft.com/playwright:v1.60.0-noble
+
+USER root
 
 WORKDIR /work
 
-RUN npm install -g pnpm
+COPY --from=node:26.13.1-bookworm /usr/local/bin/node /usr/local/bin/node
+COPY --from=node:26.13.1-bookworm /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/npm
+RUN ln -sf ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
+    && ln -sf ../lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx \
+    && npm install -g corepack@0.36.0 \
+    && corepack enable pnpm
 
-COPY package.json pnpm-lock.yaml ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY patches/ patches/
+COPY frontend/package.json frontend/
+COPY common/storybook/ common/storybook/
 
-RUN pnpm install --frozen-lockfile
+RUN CI=1 pnpm --filter @posthog/root --filter @posthog/storybook install --frozen-lockfile
 
 COPY tsconfig.json ./

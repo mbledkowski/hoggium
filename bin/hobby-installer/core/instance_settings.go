@@ -50,7 +50,8 @@ func decodeStoredSetting(raw string) string {
 
 func psql(sql string) (string, error) {
 	name, args := GetDockerComposeCommand()
-	cmd := exec.Command(name, append(args, "-f", "docker-compose.yml", "exec", "-T", "db", "psql", "-U", "posthog", "-d", "posthog", "-tA", "-F", "\t", "-c", sql)...)
+	fullArgs := buildComposeArgs(args, composeFileArgsExisting(), "exec", "-T", "db", "psql", "-U", "posthog", "-d", "posthog", "-tA", "-F", "\t", "-c", sql)
+	cmd := exec.Command(name, fullArgs...)
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout = &stdout
 	cmd.Stderr = &stderr

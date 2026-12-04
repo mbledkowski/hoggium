@@ -1,6 +1,13 @@
+from collections.abc import Callable, Iterator, Mapping, Sequence
+from contextlib import contextmanager
+from types import SimpleNamespace
+
 import time_machine
+from unittest import skipUnless
 from unittest.mock import Mock, patch
 
+from django.apps import apps
+from django.conf import settings
 from django.core.cache import cache
 from django.test import SimpleTestCase, override_settings
 from django.utils import timezone
@@ -14,15 +21,58 @@ from products.signals.backend.trial.billing import (
     TrialBilling,
     TrialBillingStatus,
     TrialContinuation,
+    billing_manager,
     paid_trial_continuation_authorized,
+    quota_limiting,
     trial_billing_status,
 )
 
-from ee.billing.quota_limiting import QuotaResource
-from ee.models import License
+_OSS_QUOTA_RESOURCES = SimpleNamespace(SIGNALS_CREDITS=object(), SIGNALS_SPEND_CREDITS=object())
+_OSS_QUOTA_CACHES = SimpleNamespace(QUOTA_LIMITER_CACHE_KEY="quota-limiter")
 
 
-@override_settings(CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}})
+def _quota_resource(name: str) -> object:
+    resources = quota_limiting.QuotaResource if quota_limiting is not None else _OSS_QUOTA_RESOURCES
+    if name == "SIGNALS_SPEND_CREDITS":
+        return resources.SIGNALS_SPEND_CREDITS
+    if name == "SIGNALS_CREDITS":
+        return resources.SIGNALS_CREDITS
+    raise ValueError(f"Unknown quota resource: {name}")
+
+
+@contextmanager
+def _quota_limiting_seam(*, side_effect: Sequence[bool] | Callable[..., bool]) -> Iterator[None]:
+    if quota_limiting is not None:
+        with patch.object(quota_limiting, "is_team_limited", side_effect=side_effect):
+            yield
+        return
+    with patch(
+        "products.signals.backend.trial.billing.quota_limiting",
+        SimpleNamespace(
+            is_team_limited=Mock(side_effect=side_effect),
+            QuotaResource=_OSS_QUOTA_RESOURCES,
+            QuotaLimitingCaches=_OSS_QUOTA_CACHES,
+        ),
+    ):
+        yield
+
+
+@contextmanager
+def _billing_read_only_seam(billing: Mapping[str, object]) -> Iterator[None]:
+    if billing_manager is not None:
+        with patch.object(billing_manager.BillingManager, "get_billing_read_only", return_value=billing):
+            yield
+        return
+    manager = Mock()
+    manager.get_billing_read_only.return_value = billing
+    with patch(
+        "products.signals.backend.trial.billing.billing_manager",
+        SimpleNamespace(BillingManager=Mock(return_value=manager)),
+    ):
+        yield
+
+
+@override_settings(CACHES={**settings.CACHES, "default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}})
 class TestTrialBilling(SimpleTestCase):
     def setUp(self) -> None:
         super().setUp()
@@ -41,21 +91,25 @@ class TestTrialBilling(SimpleTestCase):
             )
         ]
     )
+    @skipUnless(settings.EE_AVAILABLE, "Enterprise billing service required")
     def test_billing_timeouts_deny_paid_continuation(
         self, failure: type[Exception], licensed: bool, billing_response: dict[str, object] | None
     ) -> None:
+        assert billing_manager is not None
         organization = Organization(name="Trial billing test", customer_id="cus_example", never_drop_data=None)
         team = Team(organization=organization)
-        license = License(key="trial-test::synthetic-billing-secret-for-tests") if licensed else None
+        license = (
+            apps.get_model("ee", "License")(key="trial-test::synthetic-billing-secret-for-tests") if licensed else None
+        )
         responses: list[Mock | type[Exception]] = (
             [failure] if billing_response is None else [Mock(status_code=200, json=lambda: billing_response), failure]
         )
         with (
             patch("products.signals.backend.trial.billing.get_cached_instance_license", return_value=license),
-            patch("ee.billing.billing_manager.get_cached_instance_license", return_value=license),
+            patch.object(billing_manager, "get_cached_instance_license", return_value=license),
             # The billing token reads the partner lock from Postgres, and this test class has no database.
-            patch("ee.billing.billing_manager.get_billing_lock_partner", return_value=None),
-            patch("ee.billing.billing_manager.http_session.get", side_effect=responses) as get,
+            patch.object(billing_manager, "get_billing_lock_partner", return_value=None),
+            patch.object(billing_manager.http_session, "get", side_effect=responses) as get,
         ):
             assert not paid_trial_continuation_authorized(team)
             assert not paid_trial_continuation_authorized(team)
@@ -72,7 +126,7 @@ class TestTrialBilling(SimpleTestCase):
                 "products.signals.backend.trial.billing.TrialBilling.status",
                 return_value=TrialBillingStatus(ready=True, continuation=TrialContinuation.PAID),
             ) as billing,
-            patch("ee.billing.quota_limiting.is_team_limited", side_effect=[False, True, False, False, False]),
+            _quota_limiting_seam(side_effect=[False, True, False, False, False]),
         ):
             assert paid_trial_continuation_authorized(team)
             assert not paid_trial_continuation_authorized(other_team)
@@ -91,14 +145,15 @@ class TestTrialBilling(SimpleTestCase):
 
     @parameterized.expand(
         [
-            (QuotaResource.SIGNALS_SPEND_CREDITS, TrialContinuation.LIMIT),
-            (QuotaResource.SIGNALS_CREDITS, TrialContinuation.PAID),
+            ("SIGNALS_SPEND_CREDITS", TrialContinuation.LIMIT),
+            ("SIGNALS_CREDITS", TrialContinuation.PAID),
         ]
     )
     def test_paid_admission_checks_the_spend_quota_when_the_stored_usage_lacks_the_start_date(
-        self, limited_resource: QuotaResource, continuation: TrialContinuation
+        self, limited_resource_name: str, continuation: TrialContinuation
     ) -> None:
         team = Team(organization=Organization(name="Trial billing test", usage=None), api_token="synthetic-token")
+        limited_resource = _quota_resource(limited_resource_name)
         billing = {
             "usage_summary": {"signals_spend_credits": {"billing_start_date": timezone.now().date().isoformat()}},
             "has_active_subscription": True,
@@ -108,9 +163,8 @@ class TestTrialBilling(SimpleTestCase):
         }
         with (
             patch("products.signals.backend.trial.billing.get_cached_instance_license", return_value=Mock()),
-            patch("ee.billing.billing_manager.BillingManager.get_billing_read_only", return_value=billing),
-            patch(
-                "ee.billing.quota_limiting.is_team_limited",
+            _billing_read_only_seam(billing),
+            _quota_limiting_seam(
                 side_effect=lambda _api_token, resource, _cache_key: resource == limited_resource,
             ),
         ):
@@ -168,7 +222,7 @@ class TestTrialBilling(SimpleTestCase):
         }
         with (
             patch("products.signals.backend.trial.billing.get_cached_instance_license", return_value=Mock()),
-            patch("ee.billing.billing_manager.BillingManager.get_billing_read_only", return_value=billing),
+            _billing_read_only_seam(billing),
         ):
             assert TrialBilling(organization).status() == TrialBillingStatus(ready=ready, continuation=continuation)
 
@@ -203,9 +257,8 @@ class TestTrialBilling(SimpleTestCase):
         }
         with (
             patch("products.signals.backend.trial.billing.get_cached_instance_license", return_value=Mock()),
-            patch(
-                "ee.billing.billing_manager.BillingManager.get_billing_read_only",
-                return_value={
+            _billing_read_only_seam(
+                {
                     "usage_summary": {
                         "signals_spend_credits": {"billing_start_date": timezone.now().date().isoformat()}
                     },
@@ -217,7 +270,7 @@ class TestTrialBilling(SimpleTestCase):
                     ]
                     if include_features
                     else [],
-                },
+                }
             ),
         ):
             status = TrialBilling(Organization(name="Trial billing test")).status()
@@ -231,7 +284,7 @@ class TestTrialBilling(SimpleTestCase):
     def test_missing_billing_status_does_not_authorize_work(self, billing: dict[str, object]) -> None:
         with (
             patch("products.signals.backend.trial.billing.get_cached_instance_license", return_value=Mock()),
-            patch("ee.billing.billing_manager.BillingManager.get_billing_read_only", return_value=billing),
+            _billing_read_only_seam(billing),
         ):
             status = TrialBilling(Organization(name="Trial billing test")).status()
         assert not status.ready

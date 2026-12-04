@@ -2,8 +2,13 @@
 set -euo pipefail
 #
 # Block until specified tables exist in Postgres. Used by phrocs processes
-# that depend on Django migrations (Postgres) having run -- phrocs has no
-# depends_on field, so dependency ordering lives in the shell command.
+# that depend on Django migrations (Postgres) having run. Those units also
+# declare depends_on: [migrate-postgres], which orders the first start; this
+# guard covers restarts, which start the process without consulting depends_on.
+#
+# Queries through psycopg from the project virtualenv. The dev toolchain does
+# not install a psql binary, and a missing client used to look exactly like a
+# missing table until the timeout fired.
 #
 # Usage: bin/wait-for-postgres-tables <table_name> [<table_name>...]
 
@@ -13,7 +18,7 @@ PGPORT="${PGPORT:-5432}"
 PGUSER="${PGUSER:-posthog}"
 PGPASSWORD="${PGPASSWORD:-posthog}"
 PGDATABASE="${PGDATABASE:-posthog}"
-export PGPASSWORD
+export PGHOST PGPORT PGUSER PGPASSWORD PGDATABASE
 
 if [ "$#" -eq 0 ]; then
   echo "Usage: $0 <table_name> [<table_name>...]" >&2
@@ -26,18 +31,43 @@ for table in "$@"; do
     echo "[wait-for-postgres-tables] invalid table name: '$table'" >&2
     exit 2
   fi
-  # Per-table deadline so the second arg doesn't inherit time spent waiting
-  # for the first.
-  DEADLINE=$(($(date +%s) + TIMEOUT))
-  echo "[wait-for-postgres-tables] waiting for $table at $PGHOST:$PGPORT/$PGDATABASE..."
-  while ! psql -h "$PGHOST" -p "$PGPORT" -U "$PGUSER" -d "$PGDATABASE" -tAc \
-      "SELECT 1 FROM information_schema.tables WHERE table_name='$table' LIMIT 1" \
-      2>/dev/null | grep -q '^1$'; do
-    if [ "$(date +%s)" -ge "$DEADLINE" ]; then
-      echo "[wait-for-postgres-tables] timed out after ${TIMEOUT}s waiting for $table" >&2
-      exit 1
-    fi
-    sleep 1
-  done
-  echo "[wait-for-postgres-tables] $table exists"
 done
+
+exec python3 - "$TIMEOUT" "$@" <<'PY'
+import os
+import sys
+import time
+
+import psycopg
+
+timeout = int(sys.argv[1])
+target = f"{os.environ['PGHOST']}:{os.environ['PGPORT']}/{os.environ['PGDATABASE']}"
+
+for table in sys.argv[2:]:
+    print(f"[wait-for-postgres-tables] waiting for {table} at {target}...", flush=True)
+    # Per-table deadline so the second arg doesn't inherit time spent waiting
+    # for the first.
+    deadline = time.monotonic() + timeout
+    last_error = None
+    while True:
+        try:
+            with psycopg.connect(connect_timeout=5) as conn:
+                found = conn.execute(
+                    "SELECT 1 FROM information_schema.tables WHERE table_name = %s LIMIT 1",
+                    (table,),
+                ).fetchone()
+        except psycopg.Error as exc:
+            found = None
+            last_error = exc
+        if found:
+            print(f"[wait-for-postgres-tables] {table} exists", flush=True)
+            break
+        if time.monotonic() >= deadline:
+            detail = f": {last_error}" if last_error else ""
+            print(
+                f"[wait-for-postgres-tables] timed out after {timeout}s waiting for {table}{detail}",
+                file=sys.stderr,
+            )
+            sys.exit(1)
+        time.sleep(1)
+PY

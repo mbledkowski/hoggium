@@ -27,7 +27,7 @@ if [ -f "$HOOK_DIR/../bin/helpers/worktree-borrow.sh" ]; then
         *[!0]*) ;;
         *)
             if grep -qsE '"worktree_(auto_box|box_cleanup)"' "$HOME/.config/posthog/hogli_devbox.json"; then
-                (unset PYTHONPATH && posthog_worktree_borrow main-only && HOGLI_MANIFEST="$HOOK_DIR/../hogli.yaml" "$HOOK_DIR/../bin/hogli" devbox:worktree:auto) || echo "husky: couldn't start the automatic devbox. Run 'hogli devbox:worktree'."
+                (unset PYTHONPATH && posthog_worktree_borrow && HOGLI_MANIFEST="$HOOK_DIR/../hogli.yaml" "$HOOK_DIR/../bin/hogli" devbox:worktree:auto) || echo "husky: couldn't start the automatic devbox. Run 'hogli devbox:worktree'."
             fi
             ;;
     esac

@@ -3,7 +3,6 @@ from datetime import timedelta
 from posthog.test.base import APIBaseTest, QueryMatchingTest
 from unittest.mock import ANY, patch
 
-from django.test import override_settings
 from django.utils import timezone
 
 from django_otp.plugins.otp_totp.models import TOTPDevice
@@ -164,10 +163,8 @@ class TestOrganizationMembersAPI(APIBaseTest, QueryMatchingTest):
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
         self.assertEqual(response.json(), self.permission_denied_response())
 
-    @override_settings(CLOUD_DEPLOYMENT="US")
     @patch("posthoganalytics.capture")
-    @patch("posthog.tasks.sync_billing.sync_members_to_billing.delay")
-    def test_delete_organization_member(self, mock_sync_delay, mock_capture):
+    def test_delete_organization_member(self, mock_capture):
         user = User.objects.create_and_join(self.organization, "test@x.com", None, "X")
         membership_queryset = OrganizationMembership.objects.filter(user=user, organization=self.organization)
         self.assertTrue(membership_queryset.exists())
@@ -178,9 +175,7 @@ class TestOrganizationMembersAPI(APIBaseTest, QueryMatchingTest):
         self.assertTrue(membership_queryset.exists())
         self.organization_membership.level = OrganizationMembership.Level.ADMIN
         self.organization_membership.save()
-        mock_sync_delay.reset_mock()
-        with self.captureOnCommitCallbacks(execute=True):
-            response = self.client.delete(f"/api/organizations/@current/members/{user.uuid}/")
+        response = self.client.delete(f"/api/organizations/@current/members/{user.uuid}/")
         self.assertEqual(response.status_code, 204)
         self.assertFalse(membership_queryset.exists(), False)
 
@@ -198,7 +193,6 @@ class TestOrganizationMembersAPI(APIBaseTest, QueryMatchingTest):
             },
             groups={"instance": "http://localhost:8010", "organization": str(self.organization.id)},
         )
-        mock_sync_delay.assert_called_once_with(str(self.organization.id))
 
     def test_github_login_endpoint(self):
         # A different member than the requester — proves the lookup is org-scoped, not self-only
@@ -356,15 +350,11 @@ class TestOrganizationMembersAPI(APIBaseTest, QueryMatchingTest):
         self.assertEqual(response_data["has_keys_active_last_week"], False)
         self.assertEqual(response_data["keys"], [])
 
-    @override_settings(CLOUD_DEPLOYMENT="US")
     @patch("posthoganalytics.capture")
-    @patch("posthog.tasks.sync_billing.sync_members_to_billing.delay")
-    def test_leave_organization(self, mock_sync_delay, mock_capture):
+    def test_leave_organization(self, mock_capture):
         membership_queryset = OrganizationMembership.objects.filter(user=self.user, organization=self.organization)
         self.assertEqual(membership_queryset.count(), 1)
-        mock_sync_delay.reset_mock()
-        with self.captureOnCommitCallbacks(execute=True):
-            response = self.client.delete(f"/api/organizations/@current/members/{self.user.uuid}/")
+        response = self.client.delete(f"/api/organizations/@current/members/{self.user.uuid}/")
         self.assertEqual(response.status_code, 204)
         self.assertEqual(membership_queryset.count(), 0)
 
@@ -382,8 +372,6 @@ class TestOrganizationMembersAPI(APIBaseTest, QueryMatchingTest):
             },
             groups={"instance": ANY, "organization": str(self.organization.id)},
         )
-
-        mock_sync_delay.assert_called_once_with(str(self.organization.id))
 
     @parameterized.expand(
         [
@@ -442,20 +430,16 @@ class TestOrganizationMembersAPI(APIBaseTest, QueryMatchingTest):
             assert membership is not None
             self.assertEqual(membership.level, new_level if expected_status == 200 else target_level)
 
-    @override_settings(CLOUD_DEPLOYMENT="US")
-    @patch("posthog.tasks.sync_billing.sync_members_to_billing.delay")
-    def test_change_organization_member_level(self, mock_sync_delay):
+    def test_change_organization_member_level(self):
         self.organization_membership.level = OrganizationMembership.Level.OWNER
         self.organization_membership.save()
         user = User.objects.create_user("test@x.com", None, "X")
         membership = OrganizationMembership.objects.create(user=user, organization=self.organization)
         self.assertEqual(membership.level, OrganizationMembership.Level.MEMBER)
-        mock_sync_delay.reset_mock()
-        with self.captureOnCommitCallbacks(execute=True):
-            response = self.client.patch(
-                f"/api/organizations/@current/members/{user.uuid}",
-                {"level": OrganizationMembership.Level.ADMIN},
-            )
+        response = self.client.patch(
+            f"/api/organizations/@current/members/{user.uuid}",
+            {"level": OrganizationMembership.Level.ADMIN},
+        )
         self.assertEqual(response.status_code, 200)
         updated_membership = OrganizationMembership.objects.get(user=user, organization=self.organization)
         self.assertEqual(updated_membership.level, OrganizationMembership.Level.ADMIN)
@@ -483,40 +467,29 @@ class TestOrganizationMembersAPI(APIBaseTest, QueryMatchingTest):
                 "level": OrganizationMembership.Level.ADMIN.value,
             },
         )
-        mock_sync_delay.assert_called_once_with(str(self.organization.id))
 
-    @override_settings(CLOUD_DEPLOYMENT="US")
-    @patch("posthog.tasks.sync_billing.sync_members_to_billing.delay")
-    def test_admin_can_promote_to_admin(self, mock_sync_delay):
+    def test_admin_can_promote_to_admin(self):
         self.organization_membership.level = OrganizationMembership.Level.ADMIN
         self.organization_membership.save()
         user = User.objects.create_user("test@x.com", None, "X")
         membership = OrganizationMembership.objects.create(user=user, organization=self.organization)
         self.assertEqual(membership.level, OrganizationMembership.Level.MEMBER)
-        mock_sync_delay.reset_mock()
-        with self.captureOnCommitCallbacks(execute=True):
-            response = self.client.patch(
-                f"/api/organizations/@current/members/{user.uuid}",
-                {"level": OrganizationMembership.Level.ADMIN},
-            )
+        response = self.client.patch(
+            f"/api/organizations/@current/members/{user.uuid}",
+            {"level": OrganizationMembership.Level.ADMIN},
+        )
         self.assertEqual(response.status_code, 200)
         updated_membership = OrganizationMembership.objects.get(user=user, organization=self.organization)
         self.assertEqual(updated_membership.level, OrganizationMembership.Level.ADMIN)
 
-        mock_sync_delay.assert_called_once_with(str(self.organization.id))
-
-    @override_settings(CLOUD_DEPLOYMENT="US")
-    @patch("posthog.tasks.sync_billing.sync_members_to_billing.delay")
-    def test_change_organization_member_level_requires_admin(self, mock_sync_delay):
+    def test_change_organization_member_level_requires_admin(self):
         user = User.objects.create_user("test@x.com", None, "X")
         membership = OrganizationMembership.objects.create(user=user, organization=self.organization)
         self.assertEqual(membership.level, OrganizationMembership.Level.MEMBER)
-        mock_sync_delay.reset_mock()
-        with self.captureOnCommitCallbacks(execute=True):
-            response = self.client.patch(
-                f"/api/organizations/@current/members/{user.uuid}/",
-                {"level": OrganizationMembership.Level.ADMIN},
-            )
+        response = self.client.patch(
+            f"/api/organizations/@current/members/{user.uuid}/",
+            {"level": OrganizationMembership.Level.ADMIN},
+        )
 
         updated_membership = OrganizationMembership.objects.get(user=user, organization=self.organization)
         self.assertEqual(updated_membership.level, OrganizationMembership.Level.MEMBER)
@@ -530,8 +503,6 @@ class TestOrganizationMembersAPI(APIBaseTest, QueryMatchingTest):
             },
         )
         self.assertEqual(response.status_code, 403)
-
-        mock_sync_delay.assert_not_called()
 
     @parameterized.expand(["patch", "delete"])
     def test_service_accounts_are_not_found_through_the_members_api(self, method: str) -> None:

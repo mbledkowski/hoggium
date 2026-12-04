@@ -4,7 +4,7 @@
 # Resolution order, most explicit first:
 #   1. $HCLEXP_BIN    — that binary (explicit: a local build, for fast iteration)
 #   2. $HCLEXP_IMAGE  — that image  (explicit: trying another pin)
-#   3. bin/image.txt  — the pin. The default, and what CI runs.
+#   3. bin/image.txt  — the local image, built once from the commit in bin/source.txt.
 #
 # An `hclexp` on $PATH is deliberately NOT consulted. It used to win over both the
 # pin and an explicit $HCLEXP_IMAGE, which meant `HCLEXP_IMAGE=<new> bin/hclexp ...`
@@ -15,14 +15,18 @@
 # exists to prevent. Use $HCLEXP_BIN to say so on purpose.
 set -euo pipefail
 
-# Pinned to a concrete build (not :latest) for reproducibility, in bin/image.txt
-# — the one place to bump. Override for a single run via $HCLEXP_IMAGE.
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-HCLEXP_IMAGE="${HCLEXP_IMAGE:-$(cat "$HERE/image.txt")}"
 
 if [[ -n "${HCLEXP_BIN:-}" ]]; then
   exec "$HCLEXP_BIN" "$@"
 fi
+
+# The source commit is pinned in bin/source.txt — the one place to bump; the
+# image tagged in bin/image.txt is rebuilt from it on the next run. Override the
+# image for a single run via $HCLEXP_IMAGE.
+# shellcheck source=hclexp-lib.sh
+source "$HERE/hclexp-lib.sh"
+hclexp_ensure_image
 
 # Mount the repo (relative layer/golden paths resolve under -w /work) and the temp
 # dir (diff.sh/gen-sql.sh/the generator pass absolute committed-tree and scratch paths
@@ -34,6 +38,6 @@ fi
 # path outside $PWD and $TMPDIR simply is not there, and hclexp reports the file
 # as missing rather than as unmounted.
 TMP="${TMPDIR:-/tmp}"; TMP="${TMP%/}"
-exec docker run --rm \
+exec docker run --rm "${HCLEXP_PULL_ARGS[@]}" \
   -v "$PWD:/work" -v "$TMP:$TMP" ${HCLEXP_MOUNT:+-v "$HCLEXP_MOUNT:$HCLEXP_MOUNT"} \
-  -w /work "$HCLEXP_IMAGE" "$@"
+  -w /work "$HCLEXP_RESOLVED_IMAGE" "$@"

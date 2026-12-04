@@ -7,8 +7,9 @@ import (
 )
 
 type Config struct {
-	Version string
-	Domain  string
+	Version         string
+	VersionExplicit bool
+	Domain          string
 }
 
 func Run(cfg Config) error {
@@ -28,9 +29,10 @@ func Run(cfg Config) error {
 	}
 
 	installCfg := core.InstallConfig{
-		IsUpgrade: isUpgrade,
-		Version:   cfg.Version,
-		Domain:    cfg.Domain,
+		IsUpgrade:       isUpgrade,
+		Version:         cfg.Version,
+		VersionExplicit: cfg.VersionExplicit,
+		Domain:          cfg.Domain,
 	}
 
 	if err := runInstall(installCfg); err != nil {

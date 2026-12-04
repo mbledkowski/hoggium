@@ -1,0 +1,32 @@
+x-publish-build: &publish-build
+    context: .
+    args:
+        COMMIT_HASH: ${POSTHOG_BUILD_COMMIT:-}
+    labels:
+        org.opencontainers.image.source: ${POSTHOG_BUILD_SOURCE:-}
+
+services:
+    rust-node-toolchain:
+        extends:
+            file: docker-compose.base.yml
+            service: rust-node-toolchain
+
+    app:
+        image: ${POSTHOG_BUILD_REPOSITORY:-hoggium-local/app}:${POSTHOG_BUILD_TAG:-local}
+        build: *publish-build
+
+    node:
+        image: ${POSTHOG_BUILD_REPOSITORY:-hoggium-local/app}-node:${POSTHOG_BUILD_TAG:-local}
+        build:
+            <<: *publish-build
+            dockerfile: Dockerfile.node
+            additional_contexts:
+                rust_node_toolchain: service:rust-node-toolchain
+
+    rasterizer:
+        image: ${POSTHOG_RASTERIZER_IMAGE:-recording-rasterizer:local}
+        build:
+            context: .
+            dockerfile: Dockerfile.recording-rasterizer
+            additional_contexts:
+                rust_node_toolchain: service:rust-node-toolchain

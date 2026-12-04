@@ -64,11 +64,12 @@ func NewInstallModel() InstallModel {
 	}
 }
 
-func (m *InstallModel) SetConfig(isUpgrade bool, version, domain string) {
+func (m *InstallModel) SetConfig(isUpgrade bool, version string, versionExplicit bool, domain string) {
 	m.config = core.InstallConfig{
-		IsUpgrade: isUpgrade,
-		Version:   version,
-		Domain:    domain,
+		IsUpgrade:       isUpgrade,
+		Version:         version,
+		VersionExplicit: versionExplicit,
+		Domain:          domain,
 	}
 }
 

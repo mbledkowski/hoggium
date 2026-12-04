@@ -258,3 +258,217 @@ func TestEnvHasKeyCountsAnEmptyValueAsSet(t *testing.T) {
 		})
 	}
 }
+
+func TestUpgradeMigratesLegacyRegistriesAndPreservesMirrors(t *testing.T) {
+	tests := []struct {
+		name            string
+		env             string
+		opts            UpgradeEnvOptions
+		callerEnv       map[string]string
+		createOverride  bool
+		wantAppReg      string
+		wantNodeReg     string
+		wantAppTag      string
+		wantNodeTag     string
+		wantComposeFile string
+		wantAppMirror   bool
+		wantNodeMirror  bool
+	}{
+		{
+			name:       "unquoted official docker hub registry migrates and persists local tag",
+			env:        "POSTHOG_SECRET=s3cret\nDOMAIN=example.com\nREGISTRY_URL=posthog/posthog\n",
+			wantAppReg: DefaultAppRegistry,
+			wantAppTag: "local",
+		},
+		{
+			name:       "single-quoted official registry migrates and keeps explicit tag",
+			env:        "POSTHOG_SECRET=s3cret\nDOMAIN=example.com\nREGISTRY_URL='posthog/posthog'\nPOSTHOG_APP_TAG=abc123\n",
+			wantAppReg: DefaultAppRegistry,
+			wantAppTag: "abc123",
+		},
+		{
+			name:       "double-quoted docker.io official registry migrates",
+			env:        "POSTHOG_SECRET=s3cret\nDOMAIN=example.com\nREGISTRY_URL=\"docker.io/posthog/posthog\"\n",
+			wantAppReg: DefaultAppRegistry,
+			wantAppTag: "local",
+		},
+		{
+			name:        "old official node registry migrates and clears stale COMPOSE_FILE",
+			env:         "POSTHOG_SECRET=s3cret\nDOMAIN=example.com\nNODE_IMAGES_REGISTRY_URL='ghcr.io/posthog/posthog-node'\nCOMPOSE_FILE=docker-compose.yml:docker-compose.mirror-node.yml\n",
+			wantNodeReg: DefaultNodeRegistry,
+			wantAppTag:  "local",
+		},
+		{
+			name:            "intentional fork GHCR app and node mirrors are preserved and persist COMPOSE_FILE",
+			env:             "POSTHOG_SECRET=s3cret\nDOMAIN=example.com\nREGISTRY_URL='ghcr.io/mbledkowski/hoggium'\nNODE_IMAGES_REGISTRY_URL=\"ghcr.io/mbledkowski/hoggium-node\"\n",
+			wantAppReg:      "ghcr.io/mbledkowski/hoggium",
+			wantNodeReg:     "ghcr.io/mbledkowski/hoggium-node",
+			wantAppTag:      "latest",
+			wantNodeTag:     "latest",
+			wantComposeFile: "docker-compose.yml:docker-compose.mirror-app.yml:docker-compose.mirror-node.yml",
+			wantAppMirror:   true,
+			wantNodeMirror:  true,
+		},
+		{
+			name:            "implicit Go default version preserves pinned mirror tags",
+			env:             "POSTHOG_SECRET=s3cret\nDOMAIN=example.com\nREGISTRY_URL=ghcr.io/mbledkowski/hoggium\nPOSTHOG_APP_TAG=1.0.0-build20261202\nNODE_IMAGES_REGISTRY_URL=ghcr.io/mbledkowski/hoggium-node\nPOSTHOG_NODE_TAG=1.0.0-build20261202\n",
+			opts:            UpgradeEnvOptions{Version: "latest", VersionExplicit: false},
+			wantAppReg:      "ghcr.io/mbledkowski/hoggium",
+			wantNodeReg:     "ghcr.io/mbledkowski/hoggium-node",
+			wantAppTag:      "1.0.0-build20261202",
+			wantNodeTag:     "1.0.0-build20261202",
+			wantComposeFile: "docker-compose.yml:docker-compose.mirror-app.yml:docker-compose.mirror-node.yml",
+			wantAppMirror:   true,
+			wantNodeMirror:  true,
+		},
+		{
+			name:            "explicit version flag and POSTHOG_NODE_TAG env update and persist mirror tags",
+			env:             "POSTHOG_SECRET=s3cret\nDOMAIN=example.com\nREGISTRY_URL=ghcr.io/mbledkowski/hoggium\nPOSTHOG_APP_TAG=old-sha\nNODE_IMAGES_REGISTRY_URL=ghcr.io/mbledkowski/hoggium-node\nPOSTHOG_NODE_TAG=old-sha\n",
+			opts:            UpgradeEnvOptions{Version: "new-sha", VersionExplicit: true},
+			callerEnv:       map[string]string{"POSTHOG_NODE_TAG": "new-node-sha"},
+			wantAppReg:      "ghcr.io/mbledkowski/hoggium",
+			wantNodeReg:     "ghcr.io/mbledkowski/hoggium-node",
+			wantAppTag:      "new-sha",
+			wantNodeTag:     "new-node-sha",
+			wantComposeFile: "docker-compose.yml:docker-compose.mirror-app.yml:docker-compose.mirror-node.yml",
+			wantAppMirror:   true,
+			wantNodeMirror:  true,
+		},
+		{
+			name:            "explicit POSTHOG_APP_TAG env updates mirror tag when CLI version is implicit",
+			env:             "POSTHOG_SECRET=s3cret\nDOMAIN=example.com\nREGISTRY_URL=registry.example.com/hoggium\nPOSTHOG_APP_TAG=v1.0.0\n",
+			opts:            UpgradeEnvOptions{Version: "latest", VersionExplicit: false},
+			callerEnv:       map[string]string{"POSTHOG_APP_TAG": "v2.0.0"},
+			wantAppReg:      "registry.example.com/hoggium",
+			wantAppTag:      "v2.0.0",
+			wantComposeFile: "docker-compose.yml:docker-compose.mirror-app.yml",
+			wantAppMirror:   true,
+		},
+		{
+			name:            "source local default transitions to latest when switching to mirror",
+			env:             "POSTHOG_SECRET=s3cret\nDOMAIN=example.com\nREGISTRY_URL=registry.example.com/hoggium\nPOSTHOG_APP_TAG=local\nNODE_IMAGES_REGISTRY_URL=registry.example.com/hoggium-node\nPOSTHOG_NODE_TAG=local\n",
+			opts:            UpgradeEnvOptions{Version: "latest", VersionExplicit: false},
+			wantAppReg:      "registry.example.com/hoggium",
+			wantNodeReg:     "registry.example.com/hoggium-node",
+			wantAppTag:      "latest",
+			wantNodeTag:     "latest",
+			wantComposeFile: "docker-compose.yml:docker-compose.mirror-app.yml:docker-compose.mirror-node.yml",
+			wantAppMirror:   true,
+			wantNodeMirror:  true,
+		},
+		{
+			name:            "source local default transitions to selected tag when explicitly provided",
+			env:             "POSTHOG_SECRET=s3cret\nDOMAIN=example.com\nREGISTRY_URL=registry.example.com/hoggium\nPOSTHOG_APP_TAG=local\nNODE_IMAGES_REGISTRY_URL=registry.example.com/hoggium-node\nPOSTHOG_NODE_TAG=local\n",
+			opts:            UpgradeEnvOptions{Version: "v3.1.0", VersionExplicit: true},
+			callerEnv:       map[string]string{"POSTHOG_NODE_TAG": "v3.1.0"},
+			wantAppReg:      "registry.example.com/hoggium",
+			wantNodeReg:     "registry.example.com/hoggium-node",
+			wantAppTag:      "v3.1.0",
+			wantNodeTag:     "v3.1.0",
+			wantComposeFile: "docker-compose.yml:docker-compose.mirror-app.yml:docker-compose.mirror-node.yml",
+			wantAppMirror:   true,
+			wantNodeMirror:  true,
+		},
+		{
+			name:            "existing docker-compose.override.yml is preserved in persisted COMPOSE_FILE",
+			env:             "POSTHOG_SECRET=s3cret\nDOMAIN=example.com\nREGISTRY_URL=registry.example.com/hoggium\nPOSTHOG_APP_TAG=v2.0.0\n",
+			createOverride:  true,
+			wantAppReg:      "registry.example.com/hoggium",
+			wantAppTag:      "v2.0.0",
+			wantComposeFile: "docker-compose.yml:docker-compose.mirror-app.yml:docker-compose.override.yml",
+			wantAppMirror:   true,
+		},
+		{
+			name:            "custom COMPOSE_FILE entries survive switching between mirror and source",
+			env:             "POSTHOG_SECRET=s3cret\nDOMAIN=example.com\nREGISTRY_URL=hoggium-local/app\nPOSTHOG_APP_TAG=local\nCOMPOSE_FILE=docker-compose.yml:docker-compose.mirror-app.yml:docker-compose.custom.yml\n",
+			wantAppReg:      DefaultAppRegistry,
+			wantAppTag:      "local",
+			wantComposeFile: "docker-compose.yml:docker-compose.custom.yml",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Chdir(t.TempDir())
+			t.Setenv("REGISTRY_URL", "")
+			t.Setenv("NODE_IMAGES_REGISTRY_URL", "")
+			t.Setenv("POSTHOG_APP_TAG", "")
+			t.Setenv("POSTHOG_NODE_TAG", "")
+			t.Setenv("COMPOSE_FILE", "")
+			for k, v := range tt.callerEnv {
+				t.Setenv(k, v)
+			}
+			if tt.createOverride {
+				if err := os.WriteFile("docker-compose.override.yml", []byte("services: {}\n"), 0600); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if err := os.WriteFile(".env", []byte(tt.env), 0600); err != nil {
+				t.Fatal(err)
+			}
+			if err := UpdateEnvForUpgradeWithOptions(tt.opts); err != nil {
+				t.Fatal(err)
+			}
+			firstData, err := os.ReadFile(".env")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := UpdateEnvForUpgradeWithOptions(tt.opts); err != nil {
+				t.Fatal(err)
+			}
+			secondData, err := os.ReadFile(".env")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if string(secondData) != string(firstData) {
+				t.Fatalf("expected idempotent upgrade, got diff:\n%s", secondData)
+			}
+			if got := ReadEnvValue("REGISTRY_URL"); got != tt.wantAppReg {
+				t.Errorf("REGISTRY_URL = %q, want %q", got, tt.wantAppReg)
+			}
+			if got := ReadEnvValue("NODE_IMAGES_REGISTRY_URL"); got != tt.wantNodeReg {
+				t.Errorf("NODE_IMAGES_REGISTRY_URL = %q, want %q", got, tt.wantNodeReg)
+			}
+			if got := ReadEnvValue("POSTHOG_APP_TAG"); got != tt.wantAppTag {
+				t.Errorf("POSTHOG_APP_TAG = %q, want %q", got, tt.wantAppTag)
+			}
+			if tt.wantNodeTag != "" {
+				if got := ReadEnvValue("POSTHOG_NODE_TAG"); got != tt.wantNodeTag {
+					t.Errorf("POSTHOG_NODE_TAG = %q, want %q", got, tt.wantNodeTag)
+				}
+			}
+			if got := ReadEnvValue("COMPOSE_FILE"); got != tt.wantComposeFile {
+				t.Errorf("COMPOSE_FILE = %q, want %q", got, tt.wantComposeFile)
+			}
+			if got := IsAppMirrored(); got != tt.wantAppMirror {
+				t.Errorf("IsAppMirrored() = %v, want %v", got, tt.wantAppMirror)
+			}
+			if got := IsNodeMirrored(); got != tt.wantNodeMirror {
+				t.Errorf("IsNodeMirrored() = %v, want %v", got, tt.wantNodeMirror)
+			}
+		})
+	}
+}
+
+func TestFreshMirrorInstallPersistsComposeFile(t *testing.T) {
+	t.Chdir(t.TempDir())
+	t.Setenv("REGISTRY_URL", "ghcr.io/mbledkowski/hoggium")
+	t.Setenv("NODE_IMAGES_REGISTRY_URL", "ghcr.io/mbledkowski/hoggium-node")
+	t.Setenv("POSTHOG_NODE_TAG", "")
+	if err := os.WriteFile("docker-compose.override.yml", []byte("services: {}\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+
+	cfg, err := NewEnvConfig("example.com", "latest")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := cfg.WriteEnvFile(); err != nil {
+		t.Fatal(err)
+	}
+
+	want := "docker-compose.yml:docker-compose.mirror-app.yml:docker-compose.mirror-node.yml:docker-compose.override.yml"
+	if got := ReadEnvValue("COMPOSE_FILE"); got != want {
+		t.Fatalf("COMPOSE_FILE = %q, want %q", got, want)
+	}
+}

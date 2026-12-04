@@ -52,12 +52,9 @@ func spawnDetached(configPath string) int {
 		return 1
 	}
 
-	// Quick liveness check: if a detached phrocs is already bound at our socket
-	// path, refuse to start a second one so we don't leave orphans.
 	socketPath := ipc.SocketPathFor(wd)
-	if conn, err := net.DialTimeout("unix", socketPath, 200*time.Millisecond); err == nil {
-		_ = conn.Close()
-		fmt.Fprintf(os.Stderr, "phrocs: detached phrocs already running (socket %s is live)\n", socketPath)
+	if ipc.Live(socketPath) || detachedRunning() {
+		fmt.Fprintf(os.Stderr, "phrocs: another phrocs is already running in this workspace\n")
 		return 1
 	}
 

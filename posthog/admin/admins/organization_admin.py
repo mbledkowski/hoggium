@@ -78,7 +78,6 @@ class OrganizationAdmin(admin.ModelAdmin):
         *(["limited_products_display"] if settings.EE_AVAILABLE else []),
         "customer_trust_scores",
         "bulk_delete_data_display",
-        *(["sync_to_billing_display"] if settings.EE_AVAILABLE else []),
         "is_active",
         "is_not_active_reason",
         "is_platform",
@@ -114,7 +113,6 @@ class OrganizationAdmin(admin.ModelAdmin):
         "limited_products_display",
         "customer_trust_scores",
         "bulk_delete_data_display",
-        "sync_to_billing_display",
         "ai_training_opt_in_history_display",
         "trigger_deletion_display",
     ]
@@ -271,12 +269,6 @@ class OrganizationAdmin(admin.ModelAdmin):
             "admin/organization/ai_training_opt_in_history.html",
             {"history": get_ai_training_opt_in_history(organization)},
         )
-
-    @admin.display(description="Sync to billing")
-    def sync_to_billing_display(self, organization: Organization):
-        if not organization.pk:
-            return "-"
-        return MovedToConsole.action("organization", organization, "billing", "Sync members to billing")
 
     @admin.display(description="Danger zone")
     def trigger_deletion_display(self, organization: Organization):

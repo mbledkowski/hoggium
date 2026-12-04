@@ -43,8 +43,9 @@ type model struct {
 	install  steps.InstallModel
 	complete steps.CompleteModel
 
-	posthogVersion string
-	posthogDomain  string
+	posthogVersion         string
+	posthogVersionExplicit bool
+	posthogDomain          string
 }
 
 func initialModel() model {
@@ -138,6 +139,7 @@ func (m model) advanceStep(msg steps.StepCompleteMsg) (tea.Model, tea.Cmd) {
 
 	case stepVersion:
 		m.posthogVersion = msg.Data.(string)
+		m.posthogVersionExplicit = m.version.IsCustomMode() || m.posthogVersion != "latest"
 		if existingDomain := m.domain.GetExistingDomain(); existingDomain != "" {
 			m.posthogDomain = existingDomain
 			m.step = stepChecks
@@ -157,9 +159,8 @@ func (m model) advanceStep(msg steps.StepCompleteMsg) (tea.Model, tea.Cmd) {
 	case stepChecks:
 		m.step = stepInstall
 		m.install = steps.NewInstallModel()
-		m.install.SetConfig(m.mode == modeUpgrade, m.posthogVersion, m.posthogDomain)
+		m.install.SetConfig(m.mode == modeUpgrade, m.posthogVersion, m.posthogVersionExplicit, m.posthogDomain)
 		return m, m.install.Init()
-
 	case stepInstall:
 		m.step = stepComplete
 		m.complete = steps.NewCompleteModel(true, "", m.posthogDomain)

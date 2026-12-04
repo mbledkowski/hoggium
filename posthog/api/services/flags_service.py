@@ -93,7 +93,7 @@ def get_flags_from_service(
         >>> if flags_data.get("new-feature", {}).get("enabled"):
         ...     # Feature is enabled
     """
-    flags_service_url = getattr(settings, "FEATURE_FLAGS_SERVICE_URL", "http://localhost:3001")
+    flags_service_url = settings.FEATURE_FLAGS_SERVICE_URL
     proxy_timeout = getattr(settings, "FEATURE_FLAGS_SERVICE_PROXY_TIMEOUT", 3)
 
     payload: dict[str, Any] = {
@@ -191,7 +191,7 @@ def batch_evaluate_flag_for_team(
         requests.RequestException: If the HTTP request fails (timeout, connection error, etc.)
         requests.HTTPError: If the service returns a non-2xx status code
     """
-    flags_service_url = getattr(settings, "FEATURE_FLAGS_SERVICE_URL", "http://localhost:3001")
+    flags_service_url = settings.FEATURE_FLAGS_SERVICE_URL
 
     # The service refuses all internal requests when its token is unset, so an empty
     # token here can only ever produce an opaque 401 — fail fast with the real cause.

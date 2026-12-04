@@ -28,19 +28,118 @@ var sharedObjectStorageValues = map[string]string{
 	"OBJECT_STORAGE_SECRET_ACCESS_KEY": "object_storage_root_password",
 }
 
-type EnvConfig struct {
-	PosthogSecret        string
-	DedicatedSecrets     map[string]string
-	EncryptionSaltKeys   string
-	CdpSealedStateKeys   string
-	Domain               string
-	TLSBlock             string
-	RegistryURL          string
-	PosthogAppTag        string
-	PosthogNodeTag       string
-	SessionRecordingDate string
+const (
+	DefaultAppRegistry  = "hoggium-local/app"
+	DefaultNodeRegistry = "hoggium-local/node"
+)
+
+var legacyAppRegistries = map[string]bool{
+	"posthog/posthog":           true,
+	"docker.io/posthog/posthog": true,
+	"ghcr.io/posthog/posthog":   true,
 }
 
+var legacyNodeRegistries = map[string]bool{
+	"ghcr.io/posthog/posthog-node": true,
+}
+
+func IsLegacyAppRegistry(value string) bool {
+	return legacyAppRegistries[strings.ToLower(strings.TrimSpace(value))]
+}
+
+func IsLegacyNodeRegistry(value string) bool {
+	return legacyNodeRegistries[strings.ToLower(strings.TrimSpace(value))]
+}
+
+func effectiveEnvValue(key string) string {
+	if val := strings.TrimSpace(os.Getenv(key)); val != "" {
+		return val
+	}
+	return strings.TrimSpace(ReadEnvValue(key))
+}
+
+func IsAppMirrored() bool {
+	reg := effectiveEnvValue("REGISTRY_URL")
+	return reg != "" && reg != DefaultAppRegistry
+}
+
+func IsNodeMirrored() bool {
+	reg := effectiveEnvValue("NODE_IMAGES_REGISTRY_URL")
+	return reg != "" && reg != DefaultNodeRegistry
+}
+
+func composePathSeparator() string {
+	if sep := ReadEnvValue("COMPOSE_PATH_SEPARATOR"); sep != "" {
+		return sep
+	}
+	return ":"
+}
+
+func EffectiveComposeFilesFor(appMirrored, nodeMirrored bool) []string {
+	sep := composePathSeparator()
+	rawExisting := strings.TrimSpace(ReadEnvValue("COMPOSE_FILE"))
+	managed := map[string]bool{
+		"docker-compose.yml":             true,
+		"docker-compose.mirror-app.yml":  true,
+		"docker-compose.mirror-node.yml": true,
+	}
+	seen := map[string]bool{}
+	var extras []string
+	if rawExisting != "" {
+		for _, part := range strings.Split(rawExisting, sep) {
+			entry := strings.TrimSpace(part)
+			if entry == "" || managed[entry] || seen[entry] {
+				continue
+			}
+			seen[entry] = true
+			extras = append(extras, entry)
+		}
+	} else if (appMirrored || nodeMirrored) && FileExists("docker-compose.override.yml") {
+		extras = append(extras, "docker-compose.override.yml")
+	}
+
+	files := []string{"docker-compose.yml"}
+	if appMirrored {
+		files = append(files, "docker-compose.mirror-app.yml")
+	}
+	if nodeMirrored {
+		files = append(files, "docker-compose.mirror-node.yml")
+	}
+	files = append(files, extras...)
+	return files
+}
+
+func EffectiveComposeFiles() []string {
+	return EffectiveComposeFilesFor(IsAppMirrored(), IsNodeMirrored())
+}
+
+func syncComposeFileEnvFor(appMirrored, nodeMirrored bool) error {
+	files := EffectiveComposeFilesFor(appMirrored, nodeMirrored)
+	if len(files) > 1 {
+		return UpdateEnvValue("COMPOSE_FILE", strings.Join(files, composePathSeparator()))
+	}
+	if envHasKey("COMPOSE_FILE") {
+		return RemoveEnvKey("COMPOSE_FILE")
+	}
+	return nil
+}
+
+func SyncComposeFileEnv() error {
+	return syncComposeFileEnvFor(IsAppMirrored(), IsNodeMirrored())
+}
+type EnvConfig struct {
+	PosthogSecret         string
+	DedicatedSecrets      map[string]string
+	EncryptionSaltKeys    string
+	CdpSealedStateKeys    string
+	Domain                string
+	TLSBlock              string
+	RegistryURL           string
+	NodeImagesRegistryURL string
+	PosthogAppTag         string
+	PosthogNodeTag        string
+	SessionRecordingDate  string
+}
 func NewEnvConfig(domain, version string) (*EnvConfig, error) {
 	secret, err := GenerateSecret()
 	if err != nil {
@@ -66,29 +165,45 @@ func NewEnvConfig(domain, version string) (*EnvConfig, error) {
 		return nil, fmt.Errorf("failed to generate CDP seal key: %w", err)
 	}
 
-	registryURL := os.Getenv("REGISTRY_URL")
+	registryURL := strings.TrimSpace(os.Getenv("REGISTRY_URL"))
 	if registryURL == "" {
-		registryURL = "posthog/posthog"
+		registryURL = DefaultAppRegistry
 	}
+
+	nodeRegistryURL := strings.TrimSpace(os.Getenv("NODE_IMAGES_REGISTRY_URL"))
 
 	tlsBlock := os.Getenv("TLS_BLOCK")
 
-	nodeTag := os.Getenv("POSTHOG_NODE_TAG")
+	appTag := strings.TrimSpace(version)
+	if appTag == "" {
+		if registryURL != DefaultAppRegistry {
+			appTag = "latest"
+		} else {
+			appTag = "local"
+		}
+	}
+
+	nodeTag := strings.TrimSpace(os.Getenv("POSTHOG_NODE_TAG"))
 	if nodeTag == "" {
-		nodeTag = "latest"
+		if nodeRegistryURL != "" && nodeRegistryURL != DefaultNodeRegistry {
+			nodeTag = "latest"
+		} else {
+			nodeTag = "local"
+		}
 	}
 
 	return &EnvConfig{
-		PosthogSecret:        secret,
-		DedicatedSecrets:     dedicatedSecrets,
-		EncryptionSaltKeys:   encryptionKey,
-		CdpSealedStateKeys:   sealKey,
-		Domain:               domain,
-		TLSBlock:             tlsBlock,
-		RegistryURL:          registryURL,
-		PosthogAppTag:        version,
-		PosthogNodeTag:       nodeTag,
-		SessionRecordingDate: time.Now().Format(time.RFC3339),
+		PosthogSecret:         secret,
+		DedicatedSecrets:      dedicatedSecrets,
+		EncryptionSaltKeys:    encryptionKey,
+		CdpSealedStateKeys:    sealKey,
+		Domain:                domain,
+		TLSBlock:              tlsBlock,
+		RegistryURL:           registryURL,
+		NodeImagesRegistryURL: nodeRegistryURL,
+		PosthogAppTag:         appTag,
+		PosthogNodeTag:        nodeTag,
+		SessionRecordingDate:  time.Now().Format(time.RFC3339),
 	}, nil
 }
 
@@ -115,6 +230,16 @@ SESSION_RECORDING_V2_METADATA_SWITCHOVER=%s
 		c.PosthogNodeTag,
 		c.SessionRecordingDate,
 	)
+	if c.NodeImagesRegistryURL != "" {
+		content += fmt.Sprintf("NODE_IMAGES_REGISTRY_URL=%s\n", c.NodeImagesRegistryURL)
+	}
+	composeFiles := EffectiveComposeFilesFor(
+		c.RegistryURL != "" && c.RegistryURL != DefaultAppRegistry,
+		c.NodeImagesRegistryURL != "" && c.NodeImagesRegistryURL != DefaultNodeRegistry,
+	)
+	if len(composeFiles) > 1 {
+		content += fmt.Sprintf("COMPOSE_FILE=%s\n", strings.Join(composeFiles, ":"))
+	}
 	for _, key := range dedicatedSecretKeys {
 		content += fmt.Sprintf("%s=%s\n", key, c.DedicatedSecrets[key])
 	}
@@ -134,6 +259,7 @@ func LoadExistingEnv() map[string]string {
 		"CADDY_HOST",
 		"CADDY_TLS_BLOCK",
 		"REGISTRY_URL",
+		"NODE_IMAGES_REGISTRY_URL",
 		"POSTHOG_APP_TAG",
 		"POSTHOG_NODE_TAG",
 		"SESSION_RECORDING_V2_METADATA_SWITCHOVER",
@@ -179,7 +305,40 @@ func UpdateEnvValue(key, value string) error {
 	return os.WriteFile(".env", []byte(updated), 0600)
 }
 
+func RemoveEnvKey(key string) error {
+	data, err := os.ReadFile(".env")
+	if err != nil {
+		return err
+	}
+	lines := strings.Split(string(data), "\n")
+	prefix := key + "="
+	kept := make([]string, 0, len(lines))
+	for _, line := range lines {
+		if strings.HasPrefix(line, prefix) {
+			continue
+		}
+		kept = append(kept, line)
+	}
+	updated := strings.Join(kept, "\n")
+	if updated != "" && !strings.HasSuffix(updated, "\n") {
+		updated += "\n"
+	}
+	return os.WriteFile(".env", []byte(updated), 0600)
+}
+
+type UpgradeEnvOptions struct {
+	Version         string
+	VersionExplicit bool
+}
+
 func UpdateEnvForUpgrade(version string) error {
+	return UpdateEnvForUpgradeWithOptions(UpgradeEnvOptions{
+		Version:         version,
+		VersionExplicit: strings.TrimSpace(version) != "",
+	})
+}
+
+func UpdateEnvForUpgradeWithOptions(opts UpgradeEnvOptions) error {
 	// bin/deploy-hobby wrote .env world-readable before it restricted the file itself, and
 	// os.WriteFile keeps the mode of a file that exists. Restrict it before adding secrets.
 	if err := os.Chmod(".env", 0600); err != nil {
@@ -187,6 +346,20 @@ func UpdateEnvForUpgrade(version string) error {
 	}
 
 	existing := LoadExistingEnv()
+	appRegistry := existing["REGISTRY_URL"]
+	if IsLegacyAppRegistry(appRegistry) {
+		if err := UpdateEnvValue("REGISTRY_URL", DefaultAppRegistry); err != nil {
+			return err
+		}
+		appRegistry = DefaultAppRegistry
+	}
+	nodeRegistry := existing["NODE_IMAGES_REGISTRY_URL"]
+	if IsLegacyNodeRegistry(nodeRegistry) {
+		if err := UpdateEnvValue("NODE_IMAGES_REGISTRY_URL", DefaultNodeRegistry); err != nil {
+			return err
+		}
+		nodeRegistry = DefaultNodeRegistry
+	}
 
 	// Both are Fernet keys, which must be exactly 32 characters, so neither uses GenerateSecret.
 	for key, generate := range map[string]func() (string, error){
@@ -245,10 +418,44 @@ func UpdateEnvForUpgrade(version string) error {
 		}
 	}
 
-	if version != "" {
-		if err := UpdateEnvValue("POSTHOG_APP_TAG", version); err != nil {
+	appMirrored := appRegistry != "" && appRegistry != DefaultAppRegistry
+	explicitAppTag := ""
+	if opts.VersionExplicit {
+		explicitAppTag = strings.TrimSpace(opts.Version)
+	}
+	if explicitAppTag == "" {
+		explicitAppTag = strings.TrimSpace(os.Getenv("POSTHOG_APP_TAG"))
+	}
+	existingAppTag := existing["POSTHOG_APP_TAG"]
+	if explicitAppTag != "" {
+		if err := UpdateEnvValue("POSTHOG_APP_TAG", explicitAppTag); err != nil {
 			return err
 		}
+	} else if existingAppTag == "" || (appMirrored && existingAppTag == "local") {
+		fallbackAppTag := "local"
+		if appMirrored {
+			fallbackAppTag = "latest"
+		}
+		if err := UpdateEnvValue("POSTHOG_APP_TAG", fallbackAppTag); err != nil {
+			return err
+		}
+	}
+
+	nodeMirrored := nodeRegistry != "" && nodeRegistry != DefaultNodeRegistry
+	explicitNodeTag := strings.TrimSpace(os.Getenv("POSTHOG_NODE_TAG"))
+	existingNodeTag := existing["POSTHOG_NODE_TAG"]
+	if explicitNodeTag != "" {
+		if err := UpdateEnvValue("POSTHOG_NODE_TAG", explicitNodeTag); err != nil {
+			return err
+		}
+	} else if nodeMirrored && (existingNodeTag == "" || existingNodeTag == "local") {
+		if err := UpdateEnvValue("POSTHOG_NODE_TAG", "latest"); err != nil {
+			return err
+		}
+	}
+
+	if err := syncComposeFileEnvFor(appMirrored, nodeMirrored); err != nil {
+		return err
 	}
 
 	return nil
@@ -269,7 +476,7 @@ func envHasKey(key string) bool {
 
 func countBatchExports() (string, error) {
 	cmd, args := GetDockerComposeCommand()
-	fullArgs := append(args, "exec", "-T", "db", "psql", "-U", "posthog", "-d", "posthog", "-tAc",
+	fullArgs := buildComposeArgs(args, composeFileArgsExisting(), "exec", "-T", "db", "psql", "-U", "posthog", "-d", "posthog", "-tAc",
 		"SELECT count(*) FROM posthog_batchexport WHERE deleted IS NOT TRUE")
 	return RunCommand(cmd, fullArgs...)
 }

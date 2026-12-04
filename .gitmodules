@@ -1,3 +1,4 @@
 [submodule "tools/rust-node-container"]
 	path = tools/rust-node-container
-	url = https://github.com/PostHog/rust-node-container.git
+	url = https://github.com/mbledkowski/rust-node-container-hoggium.git
+	branch = upstream

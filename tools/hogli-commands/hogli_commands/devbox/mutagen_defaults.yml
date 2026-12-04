@@ -13,10 +13,10 @@ sync:
                 # Per-language deps -- OS-incompatible, prewarmed on remote AMI.
                 - 'node_modules'
                 - '.venv'
-                # PostHog's Python venv lives under `.flox/cache/venv` (flox), not
-                # `.venv`. Ignore only flox's machine-local subdirs (mirrors
-                # `.flox/.gitignore`); the tracked `.flox/env*` definition still
-                # syncs so dev-environment edits reach the box.
+                # PostHog's Python venv lives under `.flox/cache/venv`, not `.venv`, and
+                # the box's AMI prewarms it there. `run`, `lib` and `log` are what the
+                # retired Flox environment left on a host. None of these four may reach
+                # the box, so keep the names even on a host that no longer has them.
                 - '.flox/cache'
                 - '.flox/run'
                 - '.flox/lib'

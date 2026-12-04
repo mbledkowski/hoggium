@@ -37,8 +37,8 @@ def _fail_without_trunk(name: str) -> None:
         _fail(f"'{name}' didn't answer. Check that the devbox runs with `hogli devbox:status`.")
     if result.returncode in (TRUNK_MISSING_EXIT, TRUNK_LOGIN_WITHOUT_CLI_EXIT):
         _fail(
-            f"Couldn't find the Trunk CLI on '{name}'. It comes with PostHog's flox environment, so run "
-            "`hogli devbox:exec --flox -- true` once to set that up, then run this command again."
+            f"Couldn't find the Trunk CLI on '{name}'. It comes with PostHog's dev environment, so run "
+            "`hogli devbox:exec --env -- true` once to set that up, then run this command again."
         )
 
 

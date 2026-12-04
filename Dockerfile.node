@@ -4,11 +4,11 @@
 # This Dockerfile builds only the nodejs (Node.js app) without Django, frontend, or other PostHog components.
 # Use this for running standalone Node.js plugin server instances.
 #
-
 #
 # Build stage: Compile nodejs and dependencies
 #
-FROM ghcr.io/posthog/rust-node-container:bookworm_rust_1.91-node_26.13.1 AS nodejs-build
+# A direct `docker build` needs `--build-context rust_node_toolchain=...`; Compose supplies it.
+FROM rust_node_toolchain AS nodejs-build
 
 # Compile and install system dependencies
 # Add Confluent's client repository for librdkafka 2.12.0
@@ -37,6 +37,10 @@ RUN apt-get update && \
     && \
     rm -rf /var/lib/apt/lists/*
 
+# No cmake, clang/libclang, pkg-config or protoc: the node-gyp builds (node-rdkafka, lz4) and the
+# three cargo addons (hogvm-node, replay-anonymizer-node, replay-core-v4-node) only compile C/C++
+# with make, a compiler and python3.
+
 WORKDIR /code
 COPY turbo.json package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.json ./
 COPY ./bin/turbo ./bin/turbo
@@ -56,7 +60,8 @@ ENV BUILD_LIBRDKAFKA=0
 ENV TURBO_TELEMETRY_DISABLED=1
 
 # Compile and install Node.js dependencies
-# The base image ships standalone Yarn 1 links that block corepack's own yarn shims.
+# Node 26 ships neither corepack nor Yarn, so install corepack explicitly; any Yarn 1 links
+# would shadow corepack's own yarn shims.
 RUN rm -rf /usr/local/bin/yarn /usr/local/bin/yarnpkg /opt/yarn-v* && \
     npm install -g corepack@0.36.0
 RUN --mount=type=cache,id=pnpm,target=/tmp/pnpm-store-v24 \

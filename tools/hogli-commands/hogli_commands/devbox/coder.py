@@ -2060,7 +2060,7 @@ def ssh_replace(name: str) -> None:
     _execvp("ssh", ["ssh", _ssh_host_alias(name)])
 
 
-def exec_replace(name: str, command: list[str], *, in_flox: bool = False, tty: bool = False) -> None:
+def exec_replace(name: str, command: list[str], *, in_env: bool = False, tty: bool = False) -> None:
     """Run a single command in the workspace over the ssh host alias, replacing the process.
 
     Goes through ``ssh coder.<name>`` rather than ``coder ssh <name> -- cmd``
@@ -2077,17 +2077,28 @@ def exec_replace(name: str, command: list[str], *, in_flox: bool = False, tty: b
     shell preserves argument boundaries -- ssh otherwise space-joins argv,
     which would split a token like ``"uname -sm"`` back into two.
 
-    ``in_flox`` runs the command from the box's checkout inside PostHog's flox
-    environment, the only place project tools such as ``pnpm`` are on ``PATH``.
+    ``in_env`` runs the command from the box's checkout with the project tools (``pnpm``, the venv) on ``PATH``.
 
     ``tty`` allocates a terminal for commands that prompt, which ssh does not
     do by default when it runs a remote command.
     """
-    remote_command = shlex.join(command)
-    if in_flox:
-        remote_command = f"cd {REMOTE_REPO_PATH} && exec flox activate -- {remote_command}"
+    remote_command = remote_env_command(command) if in_env else shlex.join(command)
     tty_flags = ["-t"] if tty else []
     _execvp("ssh", ["ssh", *tty_flags, _ssh_host_alias(name), remote_command])
+
+
+def remote_env_snippet(command: list[str]) -> str:
+    """Return a shell snippet that runs ``command`` with the project tools on ``PATH``, from the box's checkout.
+
+    It goes through the checkout's ``bin/dev-exec``, which needs ``mise``. ssh doesn't start a login shell,
+    and mise installs itself into ``~/.local/bin``, which isn't on a non-login ``PATH``.
+    """
+    return f'PATH="$HOME/.local/bin:$PATH"; exec ./bin/dev-exec {shlex.join(command)}'
+
+
+def remote_env_command(command: list[str]) -> str:
+    """Return a shell snippet running ``command`` in the Coder box's checkout, see :func:`remote_env_snippet`."""
+    return f"cd {REMOTE_REPO_PATH} || exit; {remote_env_snippet(command)}"
 
 
 def run_in_workspace(name: str, command: list[str], *, timeout: float) -> subprocess.CompletedProcess[str]:

@@ -7,8 +7,13 @@ export DEBIAN_FRONTEND=noninteractive
 # Automatically restart without asking.
 # this gets around needrestart command halting for user input
 export RESTART_MODE=l
-export POSTHOG_APP_TAG="${POSTHOG_APP_TAG:-latest}"
-
+CALLER_POSTHOG_APP_TAG="${POSTHOG_APP_TAG:-}"
+CALLER_POSTHOG_NODE_TAG="${POSTHOG_NODE_TAG:-}"
+POSTHOG_APP_TAG="${POSTHOG_APP_TAG:-latest}"
+EXPLICIT_APP_TAG=0
+if [ -n "$CALLER_POSTHOG_APP_TAG" ]; then
+    EXPLICIT_APP_TAG=1
+fi
 # docker-compose reads its settings from .env, but a variable set in the calling shell wins over .env.
 # A shell set up for another compose project, such as the PostHog dev stack, can carry these.
 # COMPOSE_PROJECT_NAME would point this install at that project's containers and volumes.
@@ -31,16 +36,18 @@ fi
 
 if [ -n "$1" ]
 then
-    export POSTHOG_APP_TAG=$1
+    POSTHOG_APP_TAG=$1
+    EXPLICIT_APP_TAG=1
 else
     echo "What version of PostHog would you like to install? (We default to 'latest')"
-    echo "You can check out available versions here: https://hub.docker.com/r/posthog/posthog/tags"
+    echo "It names a git branch, tag or commit of https://github.com/mbledkowski/hoggium"
     read -r POSTHOG_APP_TAG_READ
     if [ -z "$POSTHOG_APP_TAG_READ" ]
     then
         echo "Using default and installing $POSTHOG_APP_TAG"
     else
-        export POSTHOG_APP_TAG=$POSTHOG_APP_TAG_READ
+        POSTHOG_APP_TAG=$POSTHOG_APP_TAG_READ
+        EXPLICIT_APP_TAG=1
         echo "Using provided tag: $POSTHOG_APP_TAG"
     fi
 fi
@@ -69,7 +76,7 @@ echo ""
 echo "Ok! We'll take it from here 🚀"
 
 echo "Making sure any stack that might exist is stopped"
-sudo -E docker-compose -f docker-compose.yml stop &> /dev/null || true
+sudo -E docker-compose stop &> /dev/null || true
 
 # Caddy serves PostHog on ports 80 and 443. Check them now, so the install does not fail at the end.
 for port in 80 443; do
@@ -96,11 +103,28 @@ sudo apt update
 
 # clone posthog
 echo "Installing PostHog 🦔 from Github"
-sudo apt install -y git
+# The source build copies Git LFS assets from the checkout, so install the client and its filters before cloning.
+if ! command -v git >/dev/null 2>&1 || ! command -v git-lfs >/dev/null 2>&1; then
+    sudo apt install -y git git-lfs
+fi
+git lfs install
 
 # try to clone - if folder is already there pull latest for that branch
-git clone --filter=blob:none https://github.com/PostHog/posthog.git &> /dev/null || true
+# POSTHOG_REPO_URL names the source to clone (automation may point it at its own checkout). It does not
+# redirect an existing checkout: its origin is kept, because another repository may not carry its branch.
+POSTHOG_REPO_URL="${POSTHOG_REPO_URL:-https://github.com/mbledkowski/hoggium.git}"
+git clone --filter=blob:none "$POSTHOG_REPO_URL" posthog &> /dev/null || true
 cd posthog
+installed_origin="$(git remote get-url origin)"
+if [[ "${POSTHOG_REPO_URL:-}" != "$installed_origin" && "$installed_origin" =~ ^[^#]*github\.com[:/][Pp]ost[Hh]og/posthog(\.git)?/?$ ]]
+then
+    echo "This install's source checkout tracks PostHog/posthog, whose compose files pull prebuilt images"
+    echo "instead of building them. This installer cannot upgrade it in place."
+    echo "Replace only the checkout, leaving .env and the Docker volumes alone:"
+    echo "  cd .. && mv posthog posthog.old && git clone --filter=blob:none https://github.com/mbledkowski/hoggium.git posthog"
+    echo "Then run this installer again."
+    exit 1
+fi
 
 if [[ "$POSTHOG_APP_TAG" = "latest-release" ]]
 then
@@ -134,15 +158,111 @@ fi
 
 cd ..
 
+# The compose files build from a pinned submodule; a commit without the declaration has none.
+git -C posthog submodule update --init --recursive
+
+# A checkout made before the client was installed has pointer files where the build copies assets.
+git -C posthog lfs pull
+
 if [ -n "$3" ]
 then
     export TLS_BLOCK="acme_ca https://acme-staging-v02.api.letsencrypt.org/directory"
 fi
 
-if [ "$REGISTRY_URL" == "" ]
-then
-    export REGISTRY_URL="posthog/posthog"
-fi
+read_env_value() {
+    { grep "^$1=" .env 2>/dev/null || true; } | tail -n 1 | cut -d '=' -f2- | sed -e "s/^[\"']//" -e "s/[\"']\$//"
+}
+
+persist_env_value() {
+    local key="$1"
+    local value="$2"
+    if grep -qE "^${key}=" .env; then
+        sed -i -E "s|^${key}=.*\$|${key}=${value}|" .env
+    else
+        printf '\n%s=%s\n' "$key" "$value" >> .env
+    fi
+}
+
+remove_env_key() {
+    local key="$1"
+    if grep -qE "^${key}=" .env; then
+        sed -i -E "/^${key}=/d" .env
+    fi
+}
+
+migrate_legacy_registries() {
+    local app_reg node_reg
+    app_reg="$(read_env_value REGISTRY_URL)"
+    case "$(printf '%s' "$app_reg" | tr '[:upper:]' '[:lower:]')" in
+        posthog/posthog|docker.io/posthog/posthog|ghcr.io/posthog/posthog)
+            persist_env_value REGISTRY_URL "hoggium-local/app"
+            ;;
+    esac
+    node_reg="$(read_env_value NODE_IMAGES_REGISTRY_URL)"
+    case "$(printf '%s' "$node_reg" | tr '[:upper:]' '[:lower:]')" in
+        ghcr.io/posthog/posthog-node)
+            persist_env_value NODE_IMAGES_REGISTRY_URL "hoggium-local/node"
+            ;;
+    esac
+}
+
+sync_compose_file_env() {
+    local app_mirrored="$1"
+    local node_mirrored="$2"
+    local sep existing_compose_file entry seen_list
+    local -a extras=()
+    local -a files=(docker-compose.yml)
+
+    sep="$(read_env_value COMPOSE_PATH_SEPARATOR)"
+    sep="${sep:-:}"
+    existing_compose_file="$(read_env_value COMPOSE_FILE)"
+    seen_list=""
+
+    if [ -n "$existing_compose_file" ]; then
+        local IFS="$sep"
+        local -a raw_parts=()
+        read -r -a raw_parts <<< "$existing_compose_file" || true
+        for entry in "${raw_parts[@]}"; do
+            entry="${entry#"${entry%%[![:space:]]*}"}"
+            entry="${entry%"${entry##*[![:space:]]}"}"
+            case "$entry" in
+                ""|docker-compose.yml|docker-compose.mirror-app.yml|docker-compose.mirror-node.yml)
+                    continue
+                    ;;
+            esac
+            case "${sep}${seen_list}${sep}" in
+                *"${sep}${entry}${sep}"*) continue ;;
+            esac
+            seen_list="${seen_list}${seen_list:+$sep}${entry}"
+            extras+=("$entry")
+        done
+    elif { [ "$app_mirrored" -eq 1 ] || [ "$node_mirrored" -eq 1 ]; } && [ -f docker-compose.override.yml ]; then
+        extras+=(docker-compose.override.yml)
+    fi
+
+    if [ "$app_mirrored" -eq 1 ]; then
+        files+=(docker-compose.mirror-app.yml)
+    fi
+    if [ "$node_mirrored" -eq 1 ]; then
+        files+=(docker-compose.mirror-node.yml)
+    fi
+    if [ "${#extras[@]}" -gt 0 ]; then
+        files+=("${extras[@]}")
+    fi
+
+    COMPOSE_FILE_ARGS=()
+    local joined=""
+    for entry in "${files[@]}"; do
+        COMPOSE_FILE_ARGS+=(-f "$entry")
+        joined="${joined}${joined:+$sep}${entry}"
+    done
+
+    if [ "${#files[@]}" -gt 1 ]; then
+        persist_env_value COMPOSE_FILE "$joined"
+    else
+        remove_env_key COMPOSE_FILE
+    fi
+}
 
 # Write .env only on a fresh install. On a re-run (e.g. after a partial
 # failure) preserve the existing file, so POSTHOG_SECRET and
@@ -152,6 +272,9 @@ fi
 # Tag changes on an existing instance are handled by bin/upgrade-hobby.
 if [ -f .env ]; then
     echo "Existing .env found, preserving configuration"
+    # Migrate known legacy upstream PostHog registries to local source-build image names,
+    # while leaving intentional mirrors (including this fork's own GHCR packages) untouched.
+    migrate_legacy_registries
     # The compose file requires these keys, and an .env from before they existed has none.
     # An .env edited by hand can also hold the shared keys from the public compose file, so
     # drop those first. bin/upgrade-hobby handles both the same way.
@@ -166,6 +289,32 @@ if [ -f .env ]; then
     if ! grep -q "CDP_SEALED_STATE_KEYS" .env; then
         # The leading newline keeps the key off an unterminated last line.
         printf '\nCDP_SEALED_STATE_KEYS=%s\n' "$(openssl rand -base64 24)" >> .env
+    fi
+    # Ensure POSTHOG_APP_TAG is persisted when missing/blank, or transitioning from the source
+    # `:local` default to a mirror, while preserving explicitly configured tags.
+    EFFECTIVE_REGISTRY_URL="$(read_env_value REGISTRY_URL)"
+    APP_MIRRORED=0
+    if [ -n "$EFFECTIVE_REGISTRY_URL" ] && [ "$EFFECTIVE_REGISTRY_URL" != "hoggium-local/app" ]; then
+        APP_MIRRORED=1
+    fi
+    EXISTING_APP_TAG="$(read_env_value POSTHOG_APP_TAG)"
+    if [ -z "$EXISTING_APP_TAG" ] || { [ "$APP_MIRRORED" -eq 1 ] && [ "$EXISTING_APP_TAG" = "local" ]; }; then
+        if [ "$EXPLICIT_APP_TAG" -eq 1 ]; then
+            persist_env_value POSTHOG_APP_TAG "$POSTHOG_APP_TAG"
+        elif [ "$APP_MIRRORED" -eq 1 ]; then
+            persist_env_value POSTHOG_APP_TAG "latest"
+        else
+            persist_env_value POSTHOG_APP_TAG "local"
+        fi
+    fi
+    EFFECTIVE_NODE_REGISTRY_URL="$(read_env_value NODE_IMAGES_REGISTRY_URL)"
+    NODE_MIRRORED=0
+    if [ -n "$EFFECTIVE_NODE_REGISTRY_URL" ] && [ "$EFFECTIVE_NODE_REGISTRY_URL" != "hoggium-local/node" ]; then
+        NODE_MIRRORED=1
+    fi
+    EXISTING_NODE_TAG="$(read_env_value POSTHOG_NODE_TAG)"
+    if [ "$NODE_MIRRORED" -eq 1 ] && { [ -z "$EXISTING_NODE_TAG" ] || [ "$EXISTING_NODE_TAG" = "local" ]; }; then
+        persist_env_value POSTHOG_NODE_TAG "${CALLER_POSTHOG_NODE_TAG:-latest}"
     fi
 else
     # Optional AI provider keys. PostHog's AI features (the Max assistant, SQL/regex assist)
@@ -204,6 +353,7 @@ else
     # against the bucket from the internet. Every install needs keys of its own.
     OBJECT_STORAGE_ACCESS_KEY_ID=$(openssl rand -hex 32)
     OBJECT_STORAGE_SECRET_ACCESS_KEY=$(openssl rand -hex 32)
+    INITIAL_REGISTRY_URL="${REGISTRY_URL:-hoggium-local/app}"
     cat > .env <<EOF
 POSTHOG_SECRET=$POSTHOG_SECRET
 ENCRYPTION_SALT_KEYS=$ENCRYPTION_SALT_KEYS
@@ -215,11 +365,17 @@ OBJECT_STORAGE_ACCESS_KEY_ID=$OBJECT_STORAGE_ACCESS_KEY_ID
 OBJECT_STORAGE_SECRET_ACCESS_KEY=$OBJECT_STORAGE_SECRET_ACCESS_KEY
 DOMAIN=$DOMAIN
 TLS_BLOCK=$TLS_BLOCK
-REGISTRY_URL=$REGISTRY_URL
+REGISTRY_URL=$INITIAL_REGISTRY_URL
 CADDY_TLS_BLOCK=$TLS_BLOCK
 CADDY_HOST="$DOMAIN, http://, https://"
 POSTHOG_APP_TAG=$POSTHOG_APP_TAG
 EOF
+    if [ -n "${NODE_IMAGES_REGISTRY_URL:-}" ]; then
+        echo "NODE_IMAGES_REGISTRY_URL=$NODE_IMAGES_REGISTRY_URL" >> .env
+        echo "POSTHOG_NODE_TAG=${POSTHOG_NODE_TAG:-latest}" >> .env
+    elif [ -n "${POSTHOG_NODE_TAG:-}" ]; then
+        echo "POSTHOG_NODE_TAG=$POSTHOG_NODE_TAG" >> .env
+    fi
     # Only persist AI keys that were actually provided — skip writing a blank
     # ANTHROPIC_API_KEY= line that would just clutter .env with an empty assignment.
     # (A blank value is harmless either way: bin/upgrade-hobby greps for
@@ -232,11 +388,13 @@ fi
 chmod 600 .env
 
 # Download GeoLite2-City.mmdb if it doesn't exist
-echo "Downloading GeoIP database file"
-sudo apt-get update &&
-sudo apt-get install -y --no-install-recommends curl ca-certificates brotli &&
-sudo mkdir -p ./share &&
+sudo mkdir -p ./share
 if [ ! -f ./share/GeoLite2-City.mmdb ]; then
+    echo "Downloading GeoIP database file"
+    if ! command -v curl >/dev/null 2>&1 || ! command -v brotli >/dev/null 2>&1; then
+        sudo apt-get update &&
+        sudo apt-get install -y --no-install-recommends curl ca-certificates brotli
+    fi
     curl -L 'https://mmdbcdn.posthog.net/' --http1.1 | brotli --decompress | sudo tee ./share/GeoLite2-City.mmdb > /dev/null &&
     echo '{"date": "'"$(date +%Y-%m-%d)"'"}' | sudo tee ./share/GeoLite2-City.json > /dev/null
     sudo chmod 644 ./share/GeoLite2-City.mmdb &&
@@ -294,9 +452,20 @@ if ! command -v docker &> /dev/null; then
     sudo add-apt-repository -y "deb [arch=amd64] https://download.docker.com/linux/ubuntu jammy stable"
     sudo apt update
     sudo apt-cache policy docker-ce
-    sudo apt install -y docker-ce containerd.io=2.2.0-2~ubuntu.22.04~jammy
+    sudo apt install -y docker-ce docker-buildx-plugin containerd.io=2.2.0-2~ubuntu.22.04~jammy
 else
     echo "Docker is already installed. Skipping installation."
+fi
+
+# Source builds rely on BuildKit (cache mounts and additional_contexts), which requires docker-buildx-plugin.
+if ! docker buildx version &> /dev/null; then
+    echo "Docker Buildx plugin is missing. Installing docker-buildx-plugin..."
+    (sudo apt-get update && sudo apt-get install -y --no-install-recommends docker-buildx-plugin) || true
+fi
+if ! docker buildx version &> /dev/null; then
+    echo "Docker Buildx plugin is required to build Hoggium images from source."
+    echo "Install docker-buildx-plugin (https://docs.docker.com/go/buildx/) and run this script again."
+    exit 1
 fi
 
 # setup docker-compose
@@ -309,17 +478,33 @@ sudo usermod -aG docker "${USER}" || true
 
 # start up the stack
 echo "Configuring Docker Compose...."
-rm -f docker-compose.yml
+rm -f docker-compose.yml docker-compose.mirror-app.yml docker-compose.mirror-node.yml
 cp posthog/docker-compose.base.yml docker-compose.base.yml
 cp posthog/docker-compose.hobby.yml docker-compose.yml
+cp posthog/docker-compose.hobby.mirror-app.yml docker-compose.mirror-app.yml
+cp posthog/docker-compose.hobby.mirror-node.yml docker-compose.mirror-node.yml
 cp posthog/.env.services .env.services
 
+# Let .env remain the single source of truth for Compose image names, tags, and overlays.
+EFFECTIVE_REGISTRY_URL="$(read_env_value REGISTRY_URL)"
+EFFECTIVE_NODE_REGISTRY_URL="$(read_env_value NODE_IMAGES_REGISTRY_URL)"
+unset REGISTRY_URL NODE_IMAGES_REGISTRY_URL POSTHOG_APP_TAG POSTHOG_NODE_TAG
+
+APP_MIRRORED=0
+if [ -n "$EFFECTIVE_REGISTRY_URL" ] && [ "$EFFECTIVE_REGISTRY_URL" != "hoggium-local/app" ]; then
+    APP_MIRRORED=1
+fi
+NODE_MIRRORED=0
+if [ -n "$EFFECTIVE_NODE_REGISTRY_URL" ] && [ "$EFFECTIVE_NODE_REGISTRY_URL" != "hoggium-local/node" ]; then
+    NODE_MIRRORED=1
+fi
+sync_compose_file_env "$APP_MIRRORED" "$NODE_MIRRORED"
 # On a fresh install, most services wait for the web container to migrate the database.
 # docker-compose up prints nothing during that wait, so print the migration count to show it is not stuck.
 print_migration_progress() {
     local minutes=$(( (SECONDS - $1) / 60 ))
     local applied
-    applied=$(sudo docker-compose -f docker-compose.yml logs --no-log-prefix web 2> /dev/null | sed -n 's/^ *Applying \([^ ]*\)\.\.\..*/\1/p')
+    applied=$(sudo docker-compose "${COMPOSE_FILE_ARGS[@]}" logs --no-log-prefix web 2> /dev/null | sed -n 's/^ *Applying \([^ ]*\)\.\.\..*/\1/p')
     if [ -n "$applied" ]; then
         echo "⏳ Migrating the database: $(wc -l <<< "$applied") migrations applied, latest $(tail -n 1 <<< "$applied") (${minutes} min)"
     else
@@ -328,12 +513,15 @@ print_migration_progress() {
 }
 
 start_stack() {
-    sudo -E docker-compose -f docker-compose.yml pull || return 1
+    # Only images that are not built from the checkout are pulled here (including mirrored Django/Node
+    # images when mirror override files clear their `build:` sections); compose builds the rest on up.
+    sudo -E docker-compose "${COMPOSE_FILE_ARGS[@]}" pull --ignore-buildable || return 1
     local started=$SECONDS
     local next_report=$((SECONDS + 30))
     # Plain output, so the lines from print_migration_progress do not break compose's terminal UI.
-    # The images are pulled above, because plain output prints a line per layer every second.
-    sudo -E docker-compose --progress plain -f docker-compose.yml up -d --no-build --remove-orphans &
+    # The pulled images are fetched above, because plain output prints a line per layer every second.
+    # The application images are built from ./posthog on this up, the first time for many minutes.
+    sudo -E docker-compose --progress plain "${COMPOSE_FILE_ARGS[@]}" up -d --remove-orphans &
     local up_pid=$!
     while kill -0 "$up_pid" 2> /dev/null; do
         sleep 5
@@ -346,9 +534,11 @@ start_stack() {
 }
 
 echo "Starting the stack!"
-echo "The first start downloads over 10 GB of images and migrates the database."
-echo "Expect 30 minutes or more before PostHog is up. Progress prints every 30 seconds after the download."
-# Retry the pull and docker-compose up up to 3 times
+echo "The first start downloads the service images, builds the application images from source and migrates the database."
+echo "Expect 30 minutes or more before PostHog is up. Progress prints every 30 seconds while the stack starts."
+
+# Retry the pull, build and docker-compose up up to 3 times
+
 for attempt in 1 2 3; do
     echo "Starting stack (attempt $attempt/3)..."
     if start_stack; then
@@ -418,7 +608,7 @@ echo "To start the stack again run 'docker-compose start'"
 echo "If you have any issues at all delete everything in this directory and run the curl command again"
 echo ""
 # shellcheck disable=SC2016 # we don't want to expand this expression
-echo 'To upgrade: run /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/posthog/posthog/HEAD/bin/upgrade-hobby)"'
+echo 'To upgrade: run /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/mbledkowski/hoggium/HEAD/bin/upgrade-hobby)"'
 echo ""
 echo "PostHog will be up at the location you provided!"
 echo "https://${DOMAIN}"

@@ -3,19 +3,23 @@
 #
 # chschema publishes no release asset, but its distroless image carries the
 # static binary at /hclexp — so extract it once instead of paying container
-# startup on every hclexp call (bin/hclexp prefers a $PATH binary over the image,
-# and dump-live.sh then talks to localhost directly, no --network host).
-#
-# In GitHub Actions the install dir is appended to $GITHUB_PATH for later steps.
+# startup on every hclexp call (then export $HCLEXP_BIN=<path> so bin/hclexp uses
+# it directly, and dump-live.sh talks to localhost directly, no --network host).
+# The image is resolved by bin/hclexp-lib.sh (built first if missing or stale);
+# set $HCLEXP_IMAGE to extract from a specific image instead.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-HCLEXP_IMAGE="${HCLEXP_IMAGE:-$(cat "$HERE/image.txt")}"
+# shellcheck source=hclexp-lib.sh
+source "$HERE/hclexp-lib.sh"
+hclexp_ensure_image
+if [[ -n "${HCLEXP_IMAGE:-}" ]]; then
+  docker pull "$HCLEXP_RESOLVED_IMAGE"
+fi
 BIN_DIR="${HCLEXP_INSTALL_DIR:-${RUNNER_TEMP:-/usr/local}/bin}"
 
 mkdir -p "$BIN_DIR"
-docker pull "$HCLEXP_IMAGE"
-cid="$(docker create "$HCLEXP_IMAGE")"
+cid="$(docker create --pull=never "$HCLEXP_RESOLVED_IMAGE")"
 trap 'docker rm -f "$cid" >/dev/null 2>&1 || true' EXIT
 docker cp "$cid:/hclexp" "$BIN_DIR/hclexp"
 chmod +x "$BIN_DIR/hclexp"
