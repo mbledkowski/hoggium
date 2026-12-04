@@ -75,7 +75,7 @@ const TWO_WORD_HEADS = new Set([
   "hogli",
   "python3",
   "python",
-  "flox",
+  "mise",
   "sudo",
   "apt-get",
   "apt",

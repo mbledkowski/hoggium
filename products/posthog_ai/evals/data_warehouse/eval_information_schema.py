@@ -24,7 +24,7 @@ Prompts read like real user questions and never mention ``information_schema``.
 
 To run a single eval::
 
-    flox activate -- bash -c "set -a; source .env; set +a; python -m products.posthog_ai.eval_harness.harness eval_dw_discovery"
+    bin/dev-exec python -m products.posthog_ai.eval_harness.harness eval_dw_discovery
 """
 
 from __future__ import annotations

@@ -1,6 +1,6 @@
 # Route manually-run dependency installs through bin/dev-sandbox.
 #
-# Sourced by the flox profile (bash/zsh), this defines uv()/pnpm() shell
+# Sourced by the shell activator (bin/dev-shell.sh),
 # functions that wrap dependency-mutating subcommands — the install-time moment
 # when untrusted package build/postinstall scripts execute — in the macOS
 # Seatbelt sandbox, so a poisoned lockfile can't read credentials (~/.ssh,
@@ -59,14 +59,16 @@ _ph_sandbox_should_wrap() {
 
 # The user-facing shims only make sense where the sandbox actually sandboxes.
 if [ "$(uname -s)" = "Darwin" ]; then
-    _PH_SANDBOX_PROJECT="${FLOX_ENV_PROJECT:-}"
 
     _ph_sandbox_run() {
+        # Resolved per call: these functions outlive a `mise` shell leave and
+        # a cd into another worktree, so a root captured at source time goes stale.
+        local project="${POSTHOG_DEV_ROOT:-}"
         local tool="$1"
         shift
-        if [ -n "$_PH_SANDBOX_PROJECT" ] && _ph_sandbox_should_wrap "$tool" "$@"; then
+        if [ -n "$project" ] && _ph_sandbox_should_wrap "$tool" "$@"; then
             printf '\033[2m↪ running %s under dev sandbox (POSTHOG_DEV_SANDBOX=0 to disable)\033[0m\n' "$tool" >&2
-            "$_PH_SANDBOX_PROJECT/bin/dev-sandbox" "$(printf '%q ' "$tool" "$@")"
+            "$project/bin/dev-sandbox" "$(printf '%q ' "$tool" "$@")"
         else
             command "$tool" "$@"
         fi

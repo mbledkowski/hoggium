@@ -3,9 +3,9 @@ local Kafka topic the LLM gateway's `$ai_generation` events land in (they stay t
 consumer is down). Authoritative, unlike the earlier agent-log method: it sees every LLM call, not one per turn.
 
     TOPIC=events_plugin_ingestion_ai RUN_START_EPOCH=<epoch> RUN_END_EPOCH=<epoch> OUT=<json> \
-    python products/review_hog/eval/experiments/2026-08-validator-model-sol/scripts/kafka_ai_usage.py
+    bin/dev-exec python products/review_hog/eval/experiments/2026-08-validator-model-sol/scripts/kafka_ai_usage.py
 
-Run inside the flox env from the repo root (needs the `kafka` client and a reachable localhost:9092).
+Run from the repo root. Requires the `kafka` client and a reachable localhost:9092.
 """
 
 import os

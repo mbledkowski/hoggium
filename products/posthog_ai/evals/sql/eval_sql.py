@@ -5,7 +5,7 @@ Prompts explicitly request HogQL because the agent can also answer with typed qu
 Those tools give valid answers, but they do not test SQL generation.
 
 To run:
-    flox activate -- bash -c "set -a; source .env; set +a; python -m products.posthog_ai.eval_harness.harness eval_sql"
+    bin/dev-exec python -m products.posthog_ai.eval_harness.harness eval_sql
 """
 
 from __future__ import annotations

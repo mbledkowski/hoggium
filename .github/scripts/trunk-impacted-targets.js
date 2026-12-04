@@ -463,7 +463,7 @@ const TRIPWIRE_RULES = [
     ['.github/workflows/publish-symbol-data-crate.yml', DEPLOY],
     // A scheduled mirror of the upstream Playwright image; no suite runs it.
     ['.github/workflows/ci-playwright-container.yml', DEPLOY],
-    // The dev-environment checks: the flox boot check and the sandbox
+    // The dev-environment checks (dev setup, uv pin alignment) and the sandbox
     // selftests, which are the only suites reading the dev-stack scripts.
     ['.github/workflows/ci-dev-setup.yml', DEV_ENV],
     ['.github/workflows/dev-sandbox-selftest.yml', DEV_ENV],
@@ -847,12 +847,12 @@ const TRIPWIRE_RULES = [
     // configures builds of that workspace only, and the rust rules below hold
     // it to them.
     ['depot.json', 'repo-config-lane'],
-    // The toolchain every suite runs inside. ci-python.yml gates on
-    // .flox/env/manifest.toml for that reason.
-    ['.flox/**', UNIVERSAL],
+    // The toolchain every suite runs inside: mise.toml pins it, so it cannot
+    // narrow a lane.
+    ['mise.toml', UNIVERSAL],
     // The environment every suite runs inside: hogli loads .env.development and
     // .env.services before starting anything, the sandbox image bakes the same
-    // pair, and .envrc activates the flox environment above. The two .example
+    // pair, and .envrc activates the dev environment above. The two .example
     // files ride along rather than earning a rule of their own.
     ['.env*', UNIVERSAL],
     // ClickHouse, Postgres, and Temporal configuration mounted by every

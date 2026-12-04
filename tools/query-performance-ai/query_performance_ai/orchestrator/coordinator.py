@@ -552,7 +552,7 @@ def _print_only(args: argparse.Namespace) -> int:
                 "--print-only still needs --metabase-region and --query-log-database-id (or pass --test-query)"
             )
         if shutil.which("hogli") is None:
-            raise SystemExit("`hogli` not on PATH; run from a flox environment with the workspace loaded")
+            raise SystemExit("`hogli` not on PATH; run from the repo's mise dev shell with the workspace loaded")
 
     queries = _fetch_filtered_queries(args)
     _log(f"got {len(queries)} candidate queries (after filter)")
@@ -681,7 +681,7 @@ def main(argv: list[str] | None = None) -> int:
                 "--metabase-region and --query-log-database-id are required (or pass --test-query for a smoke run)"
             )
         if shutil.which("hogli") is None:
-            raise SystemExit("`hogli` not on PATH; run from a flox environment with the workspace loaded")
+            raise SystemExit("`hogli` not on PATH; run from the repo's mise dev shell with the workspace loaded")
 
     if not os.environ.get("ANTHROPIC_API_KEY"):
         raise SystemExit(

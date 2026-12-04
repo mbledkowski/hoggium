@@ -17,9 +17,16 @@ fi
 # gh and trunk failures retried three times before failing open. A PR in
 # "Pending Failure" also allows: after a failed batch, pushing a fix is the intended
 # action and Trunk drops the queue entry itself. TRUNK_QUEUE_PUSH_CHECK_DISABLED=1 skips.
+HOOK_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+trunk_cmd="$(command -v trunk 2>/dev/null || true)"
+if [ -z "$trunk_cmd" ] && [ -z "$TRUNK_QUEUE_PUSH_CHECK_DISABLED" ] \
+    && [ -f "$HOOK_ROOT/mise.toml" ] && command -v mise >/dev/null 2>&1
+then
+    trunk_cmd="$(cd "$HOOK_ROOT" && POSTHOG_SKIP_DOTENV=1 mise which trunk 2>/dev/null)" || trunk_cmd=''
+fi
 if [ -z "$TRUNK_QUEUE_PUSH_CHECK_DISABLED" ] \
     && command -v gh >/dev/null 2>&1 \
-    && command -v trunk >/dev/null 2>&1
+    && [ -n "$trunk_cmd" ]
 then
     repo=$(printf '%s' "$2" | sed -E 's#^.*github\.com[:/]##; s#\.git$##')
     if [ -n "$repo" ] && [ "$repo" != "$2" ]
@@ -53,7 +60,7 @@ then
                 trunk_ok=''
                 for attempt in 1 2 3
                 do
-                    if trunk_out=$(trunk merge status "$pr" --ci --no-progress </dev/null 2>&1)
+                    if trunk_out=$("$trunk_cmd" merge status "$pr" --ci --no-progress </dev/null 2>&1)
                     then
                         trunk_ok=1
                         break
@@ -102,19 +109,25 @@ if command -v hogli >/dev/null 2>&1
 then
     hogli_cmd=hogli
 elif [ -x "$repo_root/bin/hogli" ] \
-    && { [ -d "$repo_root/.flox/cache/venv" ] || [ -d "$repo_root/.venv" ] || [ -d "$repo_root/env" ]; }
+    && { [ -d "$repo_root/.posthog-dev/venv" ] || [ -d "$repo_root/.venv" ] || [ -d "$repo_root/env" ]; }
 then
     hogli_cmd="$repo_root/bin/hogli"
 fi
 if [ -n "$hogli_cmd" ]
 then
-    HOGLI_GIT_HOOK=pre-push "$hogli_cmd" ci:preflight --strict || {
-        echo "pre-push: ci:preflight found failures — run 'hogli ci:preflight --fix', resolve, and push again."
-        exit 1
-    }
+    if [ -z "$POSTHOG_DEV_ACTIVE" ] && [ "$repo_root" = "$HOOK_ROOT" ] \
+        && [ -f "$repo_root/mise.toml" ] && command -v mise >/dev/null 2>&1
+    then
+        HOGLI_GIT_HOOK=pre-push MISE_EXEC_AUTO_INSTALL=0 POSTHOG_SKIP_DOTENV=1 \
+            mise x -- "$hogli_cmd" ci:preflight --strict && exit 0
+    else
+        HOGLI_GIT_HOOK=pre-push "$hogli_cmd" ci:preflight --strict && exit 0
+    fi
+    echo "pre-push: ci:preflight found failures — run 'hogli ci:preflight --fix', resolve, and push again."
+    exit 1
 else
     echo "pre-push: ci:preflight SKIPPED — hogli is not on PATH and this checkout has no Python environment."
-    echo "pre-push: activate the dev environment (flox activate) and run 'hogli ci:preflight --strict' before relying on CI."
+    echo "pre-push: set up the dev environment (bin/dev-exec true) and run 'hogli ci:preflight --strict' before relying on CI."
 fi
 
 exit 0

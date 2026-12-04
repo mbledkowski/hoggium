@@ -11,7 +11,13 @@ from unittest.mock import patch
 
 from parameterized import parameterized
 
-from bin.check_uv_python_compatibility import check_uv_python_compatibility, check_workflow_pins, label_workflow_pins
+from bin.check_uv_python_compatibility import (
+    check_dev_env_alignment,
+    check_uv_python_compatibility,
+    check_workflow_pins,
+    get_local_uv_pin,
+    label_workflow_pins,
+)
 
 
 class TestCheckUvPythonCompatibility(unittest.TestCase):
@@ -39,6 +45,36 @@ class TestCheckUvPythonCompatibility(unittest.TestCase):
         with patch("bin.check_uv_python_compatibility.subprocess.run", side_effect=error):
             compatible, _message = check_uv_python_compatibility("0.11.28", "3.14.10")
         self.assertTrue(compatible)
+
+
+class TestLocalUvPin(unittest.TestCase):
+    @parameterized.expand(
+        [
+            ("mise_string_pin", '[tools]\nuv = "0.13.10"\n', ("0.13.10", "mise.toml")),
+            ("mise_table_pin", '[tools]\nuv = { version = "0.13.10" }\n', ("0.13.10", "mise.toml")),
+            ("absent", None, (None, "")),
+            ("unparseable_pin", '[tools]\nuv = "latest"\n', (None, "mise.toml")),
+        ]
+    )
+    def test_pin_source(self, _name, mise, expected) -> None:
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            if mise is not None:
+                (root / "mise.toml").write_text(mise)
+            self.assertEqual(get_local_uv_pin(root), expected)
+
+    @parameterized.expand([("0.13.10", True), ("0.11.28", False)])
+    def test_alignment_uses_mise_pin(self, mise_uv: str, expected_ok: bool) -> None:
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "mise.toml").write_text(f'[tools]\nuv = "{mise_uv}"\n')
+            with (
+                patch("bin.check_uv_python_compatibility.__file__", str(root / "bin/check.py")),
+                redirect_stdout(io.StringIO()) as out,
+            ):
+                ok = check_dev_env_alignment("0.13.9")
+        self.assertEqual(ok, expected_ok)
+        self.assertIn("mise.toml", out.getvalue())
 
 
 class TestLabelWorkflowPins(unittest.TestCase):

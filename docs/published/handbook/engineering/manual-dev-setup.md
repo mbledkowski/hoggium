@@ -6,7 +6,7 @@ showTitle: true
 
 # Manual setup
 
-This documentation is deprecated, and likely not up to date. Please use the [Flox-based instant setup](./developing-locally#setup-with-flox-recommended) instead.
+This manual setup is no longer maintained. Use the [recommended local setup](./developing-locally#setup-with-mise-recommended) instead.
 
 ## 1. Spin up external services
 

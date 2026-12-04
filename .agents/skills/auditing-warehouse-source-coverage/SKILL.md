@@ -59,7 +59,7 @@ Use the registry, which reports what `get_schemas` actually returns.
 Run [`scripts/dump_source_inventory.py`](scripts/dump_source_inventory.py) from the repo root:
 
 ```sh
-flox activate -- bash -c "PYTHONPATH=. python .agents/skills/auditing-warehouse-source-coverage/scripts/dump_source_inventory.py > /tmp/inventory.json"
+PYTHONPATH=. bin/dev-exec python .agents/skills/auditing-warehouse-source-coverage/scripts/dump_source_inventory.py > /tmp/inventory.json
 ```
 
 It leans on `Source.get_documented_tables()`, which builds a credential-free placeholder config,

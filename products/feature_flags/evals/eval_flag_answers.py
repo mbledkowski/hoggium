@@ -15,7 +15,7 @@ Each case pairs one judge on the final message with a deterministic row, so a me
 that reads well while the tool calls tell a different story still fails.
 
 To run:
-    flox activate -- bash -c "hogli evals eval_flag_answers"
+    bin/dev-exec hogli evals eval_flag_answers
 """
 
 from __future__ import annotations

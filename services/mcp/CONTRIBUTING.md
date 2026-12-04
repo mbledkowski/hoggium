@@ -4,7 +4,7 @@ This guide covers local development setup for the PostHog MCP server, including 
 
 ## Prerequisites
 
-- Flox environment (see repo root for setup)
+- mise development environment (see repo root for setup)
 - A PostHog account with a personal API key
 
 ## Project Structure

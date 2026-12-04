@@ -38,7 +38,7 @@ client presents as, and the MCP server now serves the ``cli`` surface it lives
 on by default.
 
 To run a single eval:
-    flox activate -- bash -c "set -a; source .env; set +a; python -m products.posthog_ai.eval_harness.harness eval_renders_entity_ui"
+    bin/dev-exec python -m products.posthog_ai.eval_harness.harness eval_renders_entity_ui
 """
 
 from __future__ import annotations

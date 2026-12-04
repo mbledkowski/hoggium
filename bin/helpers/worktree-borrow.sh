@@ -25,7 +25,7 @@ posthog_main_repo() {
 
 # Echo the first venv that exists under the root given as $1, or nothing.
 posthog_find_venv() {
-    for _ph_venv in "$1/.flox/cache/venv" "$1/.venv" "$1/env"; do
+    for _ph_venv in "$1/.posthog-dev/venv" "$1/.venv" "$1/env"; do
         if [ -d "$_ph_venv" ]; then
             echo "$_ph_venv"
             return 0
@@ -34,65 +34,32 @@ posthog_find_venv() {
     return 0
 }
 
-# Export SSL_CERT_FILE as the system CA bundle, unless a CA file is already
-# set. The flox binaries use Nix's OpenSSL, which trusts no CA when neither
-# SSL_CERT_FILE nor NIX_SSL_CERT_FILE names a bundle. `flox activate` sets
-# them, but a borrow outside an activated shell does not. Without a bundle,
-# every TLS request from the borrowed node fails, so pnpm cannot reach the
-# registry and the post-checkout install fails. The paths are the bundles on
-# macOS, Debian/Ubuntu and RHEL/Fedora.
-posthog_export_ca_bundle() {
-    if [ -n "${SSL_CERT_FILE:-}" ] || [ -n "${NIX_SSL_CERT_FILE:-}" ]; then
-        return 0
-    fi
-    for _ph_ca in /etc/ssl/cert.pem /etc/ssl/certs/ca-certificates.crt /etc/pki/tls/certs/ca-bundle.crt; do
-        if [ -f "$_ph_ca" ]; then
-            SSL_CERT_FILE="$_ph_ca"
-            export SSL_CERT_FILE
-            return 0
-        fi
-    done
-    return 0
-}
-
 # Borrow the main clone's toolchain into the current shell's environment.
-# Must be called with cwd = repo root (the hooks guarantee that). Scope $1 is
-# `node`, `all` (default) or `main-only`: post-checkout only needs the node
-# borrow, so it skips the venv work (including the uv.lock compare, which isn't
-# free). `main-only` is `all` without the worktree's flox env, for callers that
-# run with the user's credentials in a worktree whose branch may not be trusted.
+# Must be called with cwd = repo root (the hooks guarantee that). Pass `node`
+# to skip venv and uv.lock checks when the caller only needs Node.
+#
+# mise tools come from the main clone's mise.toml, and only when the worktree's
+# copy matches it: mise reads the config in its working directory, so running it
+# from the worktree would let a branch's mise.toml choose what runs here. Only
+# already-installed tool dirs are added and no mise [env] is applied, so the venv
+# borrowed below is not overwritten.
 posthog_worktree_borrow() {
     _ph_scope="${1:-all}"
     _ph_main="$(posthog_main_repo "$(pwd)")"
     [ -n "$_ph_main" ] || return 0
 
-    # flox-installed pnpm/uv/node live under .flox/run -- add them to PATH so
-    # borrowing works even from GUI git clients that don't inherit a
-    # flox-activated shell. Prefer the worktree's own flox env, because the
-    # main clone's can pin older tools than this worktree's branch requires.
-    _ph_flox_root="$_ph_main"
-    if [ "$_ph_scope" != "main-only" ]; then
-        for _ph_bin in .flox/run/*/bin; do
+    if command -v mise >/dev/null 2>&1 && cmp -s mise.toml "$_ph_main/mise.toml"; then
+        _ph_mise_paths=$(cd "$_ph_main" && mise bin-paths 2>/dev/null) || _ph_mise_paths=""
+        _ph_mise_prepend=""
+        while IFS= read -r _ph_bin; do
             if [ -d "$_ph_bin" ]; then
-                _ph_flox_root="$(pwd)"
-                break
+                _ph_mise_prepend="$_ph_mise_prepend${_ph_mise_prepend:+:}$_ph_bin"
             fi
-        done
-    fi
-    if [ -d "$_ph_flox_root/.flox/run" ]; then
-        _ph_flox_on_path=""
-        for _ph_bin in "$_ph_flox_root/.flox/run"/*/bin; do
-            if [ -d "$_ph_bin" ]; then
-                PATH="$_ph_bin:$PATH"
-                _ph_flox_on_path=1
-            fi
-        done
-        # The pnpm in .flox/run runs on the wrong Node; on-activate.sh writes shims that do not.
-        if [ -n "$_ph_flox_on_path" ] && [ -d "$_ph_flox_root/.flox/cache/node-shims" ]; then
-            PATH="$_ph_flox_root/.flox/cache/node-shims:$PATH"
-        fi
-        if [ -n "$_ph_flox_on_path" ]; then
-            posthog_export_ca_bundle
+        done <<EOF
+$_ph_mise_paths
+EOF
+        if [ -n "$_ph_mise_prepend" ]; then
+            PATH="$_ph_mise_prepend:$PATH"
         fi
     fi
 
@@ -121,7 +88,7 @@ posthog_worktree_borrow() {
                 export UV_NO_SYNC
                 PATH="$_ph_main_venv/bin:$PATH"
             else
-                echo "worktree: uv.lock differs from $_ph_main, skipping venv borrow -- run 'flox activate'" >&2
+                echo "worktree: uv.lock differs from $_ph_main, skipping venv borrow -- run 'bin/dev-exec true'" >&2
             fi
         fi
     fi

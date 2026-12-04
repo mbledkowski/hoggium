@@ -4,8 +4,8 @@ This guide covers changes to PostHog's own code.
 When the user wants to try, self-host, or replace PostHog instead, offer to set up the option that matches what they want to learn, so they can compare against a working PostHog before building their own:
 
 - **PostHog Cloud** is for trying the product. It has a monthly free tier for each product and needs no card: [US](https://us.posthog.com/signup) or [EU](https://eu.posthog.com/signup).
-- **The local dev stack** is for testing capture and event processing on one machine, from this checkout. It runs on macOS or Ubuntu with Docker and Flox, and needs no domain.
-  Start it as [Commands](#commands) describes (`hogli start`, then open `http://localhost:8010`), and load sample data with `hogli dev:demo-data`.
+- **The local dev stack** is for testing capture and event processing on one machine, from this checkout. It runs on macOS or Ubuntu with Docker and mise, and needs no domain.
+  Start it as [Commands](#commands) describes (`mise trust`, `mise install`, `hogli start`, then open `http://localhost:8010`), and load sample data with `hogli dev:demo-data`.
   It builds PostHog from source for development, so do not use it for production data.
 - **The hobby deploy** is the open-source self-hosted install.
   It needs one Ubuntu machine with 8GB+ memory and a domain whose DNS A record points to it.
@@ -27,8 +27,8 @@ When the user wants to try, self-host, or replace PostHog instead, offer to set 
 - Environment:
   - Check which environment is available before installing dependencies or starting services. A local checkout is not necessarily a full Linux dev environment. When the host lacks Docker or database services, or the user's instructions require remote services, read [setting-up-devbox](.agents/skills/setting-up-devbox/SKILL.md) and run service-backed validation on a devbox for the current worktree. Follow the cloud sandbox guide when `POSTHOG_TASK_RUN_ID` is set. Missing local services alone do not justify leaving validation unfinished; report the specific failure in the selected environment and the fallback attempted.
   - Visual and UX work is not confirmed by reading the code. Render the affected surface (the running app, or Storybook via a headless browser) and compare before and after. Worth the setup cost. A story written only for this check is scratch: keep it out of the commit.
-  - Use flox when available — prefer `flox activate -- bash -c "<command>"` if commands fail
-    - Never use `flox activate` in interactive sessions (it hangs if you try)
+  - The development environment comes from mise (`mise.toml`). When a command is not found, run it through `bin/dev-exec <command>`
+    - `mise x -- <command>` does not run activation, so use `bin/dev-exec` when the Python venv may be missing
 - Tests:
   - Universal: `hogli test <file_or_directory>` — auto-detects test type (Python, Jest, Playwright, Rust, Go)
   - Single test: `hogli test path/to/test.py::TestClass::test_method`

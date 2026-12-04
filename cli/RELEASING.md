@@ -122,8 +122,8 @@ To smoke-test the packaged CLI before cutting a release, build the same cargo-di
 then run both the unpacked archive and the generated shell installer from a temporary home directory:
 
 ```bash
-flox activate -- bash -c 'cargo install cargo-dist --version 0.32.0 --locked'
-DIST_BIN="$HOME/.cargo/bin/dist" flox activate -- bash -c './cli/scripts/smoke-release-artifact.sh'
+bin/dev-exec cargo install cargo-dist --version 0.32.0 --locked
+DIST_BIN="$HOME/.cargo/bin/dist" bin/dev-exec ./cli/scripts/smoke-release-artifact.sh
 ```
 
 If you are testing uncommitted local changes, set `CLI_RELEASE_SMOKE_ALLOW_DIRTY=1` for the second command.

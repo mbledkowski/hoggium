@@ -221,8 +221,8 @@ describe("createMemoryKillNoticeHook", () => {
       "cat <<'EOF'\nliteral\nEOF\npnpm test tests/unit",
     ],
     [
-      'flox activate -- bash -c "pnpm test"',
-      'flox activate -- bash -c "pnpm test tests/small.test.ts"',
+      'bin/dev-exec bash -c "pnpm test"',
+      'bin/dev-exec bash -c "pnpm test tests/small.test.ts"',
     ],
   ])(
     "serializes %s and scopes retry limits to its directory",

@@ -25,7 +25,7 @@ metric becomes a noisy signal for it. We measure outcomes instead.
 Skill-load coverage belongs in a focused, single-purpose eval.
 
 To run:
-    flox activate -- bash -c "set -a; source .env; set +a; python -m products.posthog_ai.eval_harness.harness eval_lifecycle_skills"
+    bin/dev-exec python -m products.posthog_ai.eval_harness.harness eval_lifecycle_skills
 """
 
 from __future__ import annotations

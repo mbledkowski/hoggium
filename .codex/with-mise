@@ -9,7 +9,7 @@ if [[ "${1:-}" == "--prepare" ]]; then
 fi
 
 if (($# == 0)); then
-    echo "usage: .codex/with-flox [--prepare] <command> [args...]" >&2
+    echo "usage: .codex/with-mise [--prepare] <command> [args...]" >&2
     exit 2
 fi
 
@@ -26,16 +26,18 @@ warn_if_codex_environment_is_disabled() {
 }
 
 if [[ "$prepare" -eq 1 && -n "${CODEX_SANDBOX:-}" ]]; then
-    echo "error: Codex environment setup requires elevated execution for Flox network access" >&2
+    echo "error: Codex environment setup requires elevated execution for mise network access" >&2
     exit 77
 fi
 
-env_file="$repo_root/.flox/cache/codex-env"
+env_file="$repo_root/.posthog-dev/codex-env"
 fingerprint_inputs=(
     "$repo_root/.codex/run-with-dotenv.py"
-    "$repo_root/.codex/with-flox"
-    "$repo_root/.flox/env/manifest.toml"
-    "$repo_root/.flox/env/on-activate.sh"
+    "$repo_root/.codex/with-mise"
+    "$repo_root/mise.toml"
+    "$repo_root/bin/dev-exec"
+    "$repo_root/bin/dev-activate.sh"
+    "$repo_root/bin/dev-shell.sh"
     "$repo_root/bin/dev-sandbox"
     "$repo_root/bin/dev-sandbox.sb"
     "$repo_root/pnpm-lock.yaml"
@@ -47,7 +49,6 @@ done < <(find "$repo_root/tools/phrocs" -type f \( -name '*.go' -o -name 'go.mod
 
 toolchain_variables=(
     ACLOCAL_PATH
-    BUILDENV_NIX
     CARGO_TARGET_DIR
     CLICKHOUSE_DATABASE
     CMAKE_PREFIX_PATH
@@ -57,37 +58,26 @@ toolchain_variables=(
     DIRENV_LOG_FORMAT
     DOTENV_FILE
     DYLD_FALLBACK_LIBRARY_PATH
-    FLOX_ACTIVATE_START_SERVICES
-    FLOX_CONFIG_DIR
-    FLOX_ENV
-    FLOX_ENV_CACHE
-    FLOX_ENV_DESCRIPTION
-    FLOX_ENV_DIRS
-    FLOX_ENV_PROJECT
-    FLOX_PROMPT_COLOR_1
-    FLOX_PROMPT_COLOR_2
-    FLOX_PROMPT_ENVIRONMENTS
-    FLOX_SENTRY_DSN
-    FLOX_SENTRY_ENV
     FLAGS_REDIS_URL
     GOCACHE
     GOMODCACHE
     GOPATH
+    GOFLAGS
     GOTOOLCHAIN
     INFOPATH
     LDFLAGS
     LIBRARY_PATH
     LOCAL_POSTHOG_CODE_MONOREPO_ROOT
     MANPATH
-    NIX_BIN
-    NIX_PLUGINS
-    NIX_SSL_CERT_FILE
     OPENSSL_INCLUDE_DIR
     OPENSSL_LIB_DIR
     OPENSSL_ROOT_DIR
     PATH
     PATH_LOCALE
     PKG_CONFIG_PATH
+    POSTHOG_DEV_ACTIVE
+    POSTHOG_DEV_CACHE
+    POSTHOG_DEV_ROOT
     POSTHOG_SKIP_MIGRATION_CHECKS
     PROCESS_COMPOSE_BIN
     RUSTC_WRAPPER
@@ -103,11 +93,12 @@ environment_fingerprint() {
     cksum "${fingerprint_inputs[@]}" | cksum
 }
 
-find_flox() {
+find_mise() {
     local found
-    found="$(command -v flox || true)"
+    found="$(command -v mise || true)"
     if [[ -z "$found" ]]; then
-        for candidate in /usr/local/bin/flox /opt/homebrew/bin/flox "$HOME/.local/bin/flox"; do
+        # Codex may omit the standalone or Homebrew install paths.
+        for candidate in /opt/homebrew/bin/mise /usr/local/bin/mise "$HOME/.local/bin/mise"; do
             if [[ -x "$candidate" ]]; then
                 found="$candidate"
                 break
@@ -115,6 +106,15 @@ find_flox() {
         done
     fi
     printf '%s' "$found"
+}
+
+mise_bin="$(find_mise)"
+
+require_mise() {
+    if [[ -z "$mise_bin" ]]; then
+        echo "error: mise is required to provision the PostHog development environment" >&2
+        exit 127
+    fi
 }
 
 is_dependency_change() {
@@ -168,15 +168,10 @@ if is_dependency_change "$@"; then
         exit 77
     fi
 
-    flox_bin="$(find_flox)"
-    if [[ -z "$flox_bin" ]]; then
-        echo "error: Flox is required to provision the PostHog development environment" >&2
-        exit 127
-    fi
-    command_string="$(printf '%q ' "$flox_bin" activate --dir "$repo_root" -- "$@")"
+    require_mise
+    # Resolve mise outside the sandbox so dependency code runs with only the resolved tools.
+    command_string="cd $(printf '%q ' "$caller_cwd") && $(printf '%q ' "$@")"
     exec env -i \
-        FLOX_CONFIG_DIR="$repo_root/.flox/cache/flox-config" \
-        FLOX_DISABLE_METRICS=true \
         HOME="$HOME" \
         LANG="${LANG:-C.UTF-8}" \
         LOGNAME="${LOGNAME:-}" \
@@ -185,7 +180,7 @@ if is_dependency_change "$@"; then
         SHELL="${SHELL:-/bin/bash}" \
         TMPDIR="${TMPDIR:-/tmp}" \
         USER="${USER:-}" \
-        /bin/bash "$repo_root/bin/dev-sandbox" "$command_string"
+        "$mise_bin" x -C "$repo_root" -- /bin/bash "$repo_root/bin/dev-sandbox" "$command_string"
 fi
 
 if [[ -n "${CODEX_SANDBOX:-}" ]] && is_stack_lifecycle "$@"; then
@@ -196,7 +191,7 @@ fi
 if [[ "$prepare" -eq 0 ]]; then
     if [[ ! -f "$env_file" ]]; then
         warn_if_codex_environment_is_disabled
-        echo "error: Codex environment is not prepared; run '$repo_root/.codex/with-flox --prepare true'" >&2
+        echo "error: Codex environment is not prepared; run '$repo_root/.codex/with-mise --prepare true'" >&2
         exit 1
     fi
 
@@ -232,15 +227,15 @@ if [[ "$prepare" -eq 0 ]]; then
     done < "$env_file"
     if [[ "$cached_variables" -eq 0 || "$cached_fingerprint" != "$(environment_fingerprint)" ]]; then
         warn_if_codex_environment_is_disabled
-        echo "error: Codex environment is stale; run '$repo_root/.codex/with-flox --prepare true'" >&2
+        echo "error: Codex environment is stale; run '$repo_root/.codex/with-mise --prepare true'" >&2
         exit 1
     fi
 
     runtime_env+=("HOME=$HOME")
     runtime_env+=("LANG=${LANG:-C.UTF-8}")
     runtime_env+=("LOGNAME=${LOGNAME:-}")
-    runtime_env+=("CARGO_TARGET_DIR=$repo_root/.flox/cache/cargo-target")
-    runtime_env+=("SCCACHE_DIR=$repo_root/.flox/cache/sccache")
+    runtime_env+=("CARGO_TARGET_DIR=$repo_root/.posthog-dev/cargo-target")
+    runtime_env+=("SCCACHE_DIR=$repo_root/.posthog-dev/sccache")
     runtime_env+=("SHELL=${SHELL:-/bin/bash}")
     runtime_env+=("TMPDIR=${TMPDIR:-/tmp}")
     runtime_env+=("USER=${USER:-}")
@@ -253,6 +248,9 @@ if [[ "$prepare" -eq 0 ]]; then
         runtime_env+=("CODEX_SANDBOX=$CODEX_SANDBOX")
         protected_environment_names+=(CODEX_SANDBOX)
     fi
+    # Let run-with-dotenv.py filter .env for this command instead of loading it globally.
+    runtime_env+=("POSTHOG_SKIP_DOTENV=1")
+    protected_environment_names+=(POSTHOG_SKIP_DOTENV)
     if [[ -n "${CODEX_SANDBOX_NETWORK_DISABLED:-}" ]]; then
         runtime_env+=("CODEX_SANDBOX_NETWORK_DISABLED=$CODEX_SANDBOX_NETWORK_DISABLED")
         protected_environment_names+=(CODEX_SANDBOX_NETWORK_DISABLED)
@@ -292,55 +290,56 @@ if [[ "$prepare" -eq 0 ]]; then
         protected_names="$(IFS=:; printf '%s' "${protected_environment_names[*]}")"
         runtime_env+=("CODEX_PROTECTED_ENV_NAMES=$protected_names")
         exec "${runtime_env[@]}" \
-            "$repo_root/.flox/cache/venv/bin/python" \
+            "$repo_root/.posthog-dev/venv/bin/python" \
             "$repo_root/.codex/run-with-dotenv.py" "$dotenv_file" -- "$@"
     fi
     exec "${runtime_env[@]}" "$@"
 fi
 
-flox_bin="$(find_flox)"
-
-if [[ -z "$flox_bin" ]]; then
-    echo "error: Flox is required to provision the PostHog development environment" >&2
-    exit 127
-fi
+require_mise
 
 cd "$repo_root"
 
-# Provision from a minimal environment so the cached file cannot capture ambient
-# credentials or another checkout's activation state.
+# Provision from a clean environment to keep ambient credentials and other worktrees out of the cache.
 # shellcheck disable=SC2016
-exec env -i \
-    HOME="$HOME" \
-    LANG="${LANG:-C.UTF-8}" \
-    LOGNAME="${LOGNAME:-}" \
-    PATH="/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin:$HOME/.local/bin" \
-    POSTHOG_SKIP_DOTENV=1 \
-    SHELL="${SHELL:-/bin/bash}" \
-    TMPDIR="${TMPDIR:-/tmp}" \
-    USER="${USER:-}" \
-    "$flox_bin" activate --dir "$repo_root" -- bash -c '
-        set -euo pipefail
-        prepare="$1"
-        fingerprint="$2"
-        variable_names="$3"
-        shift 3
-        export VIRTUAL_ENV="$FLOX_ENV_CACHE/venv"
-        export UV_PROJECT_ENVIRONMENT="$VIRTUAL_ENV"
-        export PATH="$VIRTUAL_ENV/bin:$PATH"
-        if [[ "$prepare" -eq 1 ]]; then
-            umask 077
-            cache_tmp="$(mktemp "$FLOX_ENV_CACHE/codex-env.XXXXXX")"
-            trap "rm -f \"$cache_tmp\"" EXIT
-            printf "CODEX_ENV_FINGERPRINT=%s\0" "$fingerprint" > "$cache_tmp"
-            while IFS= read -r name; do
-                if [[ -n "$name" ]] && declare -p "$name" >/dev/null 2>&1; then
-                    printf "%s=%s\0" "$name" "${!name}" >> "$cache_tmp"
-                fi
-            done <<< "$variable_names"
-            mv "$cache_tmp" "$FLOX_ENV_CACHE/codex-env"
-            rm -f "$FLOX_ENV_CACHE/codex-env.fingerprint"
-            trap - EXIT
-        fi
-        exec "$@"
-    ' bash "$prepare" "$(environment_fingerprint)" "$(printf '%s\n' "${toolchain_variables[@]}")" "$@"
+snapshot_script='
+    set -euo pipefail
+    prepare="$1"
+    fingerprint="$2"
+    variable_names="$3"
+    cache_dir="$4"
+    shift 4
+    # mise exec skips activation hooks, so provision the dependencies explicitly.
+    bash "$POSTHOG_DEV_ROOT/bin/dev-activate.sh" >&2
+    export VIRTUAL_ENV="$cache_dir/venv"
+    export UV_PROJECT_ENVIRONMENT="$VIRTUAL_ENV"
+    export PATH="$VIRTUAL_ENV/bin:$PATH"
+    if [[ "$prepare" -eq 1 ]]; then
+        umask 077
+        cache_tmp="$(mktemp "$cache_dir/codex-env.XXXXXX")"
+        trap "rm -f \"$cache_tmp\"" EXIT
+        printf "CODEX_ENV_FINGERPRINT=%s\0" "$fingerprint" > "$cache_tmp"
+        while IFS= read -r name; do
+            if [[ -n "$name" ]] && declare -p "$name" >/dev/null 2>&1; then
+                printf "%s=%s\0" "$name" "${!name}" >> "$cache_tmp"
+            fi
+        done <<< "$variable_names"
+        mv "$cache_tmp" "$cache_dir/codex-env"
+        rm -f "$cache_dir/codex-env.fingerprint"
+        trap - EXIT
+    fi
+    exec "$@"
+'
+snapshot_args=(bash "$prepare" "$(environment_fingerprint)" "$(printf '%s\n' "${toolchain_variables[@]}")" "$repo_root/.posthog-dev")
+provision_env=(
+    env -i
+    HOME="$HOME"
+    "LANG=${LANG:-C.UTF-8}"
+    "LOGNAME=${LOGNAME:-}"
+    "PATH=/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin:$HOME/.local/bin"
+    POSTHOG_SKIP_DOTENV=1
+    "SHELL=${SHELL:-/bin/bash}"
+    "TMPDIR=${TMPDIR:-/tmp}"
+    "USER=${USER:-}"
+)
+exec "${provision_env[@]}" "$mise_bin" x -- bash -c "$snapshot_script" "${snapshot_args[@]}" "$@"

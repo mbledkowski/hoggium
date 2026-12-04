@@ -14,17 +14,13 @@ COMMIT  ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo unknown)
 DATE    ?= $(shell date -u +%Y-%m-%dT%H:%M:%SZ)
 LDFLAGS  = -ldflags '-s -w -X main.Version=$(VERSION) -X main.Commit=$(COMMIT) -X main.BuildDate=$(DATE)'
 
-# Track every .go file plus the module manifests so `make build` becomes a
-# no-op when nothing has changed. The Flox on-activate hook calls `make
-# build` on every shell activation; without proper dependency tracking the
-# .PHONY target would re-run `go build` from scratch each time (~3-5s per
-# shell), and downstream AMI bakes wouldn't get to reuse the cached binary.
+# Activation calls make build, so track inputs to reuse the binary until they change.
 SOURCES := $(shell find . -type f -name '*.go' -not -path './$(DIST_DIR)/*') go.mod go.sum
 
 build: $(DIST_DIR)/$(BINARY_NAME)
 
 # phrocs has no C code, so cgo only adds a dependency on the system C linker
-# and macOS SDK, which breaks the flox build when the SDK and the flox linker
+# and macOS SDK, which breaks the build when the SDK and the linker
 # disagree. The release targets below build the same way.
 $(DIST_DIR)/$(BINARY_NAME): $(SOURCES) | $(DIST_DIR)
 	CGO_ENABLED=0 $(GOBUILD) $(LDFLAGS) -o $@ .

@@ -228,8 +228,8 @@ Run it (no `GITHUB_TOKEN` env — fetch and publish resolve the team's GitHub Ap
 server-side; publishing is opt-in per run via `--publish`):
 
 ```bash
-flox activate -- bash -c "DJANGO_SETTINGS_MODULE=posthog.settings python manage.py \
-  run_review --pr-url https://github.com/PostHog/posthog/pull/<N> --team-id 1 --user-id 1 [--publish]"
+DJANGO_SETTINGS_MODULE=posthog.settings bin/dev-exec python manage.py \
+  run_review --pr-url https://github.com/PostHog/posthog/pull/<N> --team-id 1 --user-id 1 [--publish]
 ```
 
 Verify a run: `review_hog_reviewreport.run_count` bumps once per finalized turn (status returns to

@@ -38,6 +38,7 @@ CI_FILE_NAMES = frozenset(
         "go.sum",
         "hogli.yaml",
         "makefile",
+        "mise.toml",
         "package.json",
         "pnpm-lock.yaml",
         "pnpm-workspace.yaml",

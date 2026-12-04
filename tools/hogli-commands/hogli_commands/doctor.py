@@ -42,14 +42,6 @@ from .processes import process_cwds
 
 MAX_SAMPLE_PATHS = 8
 
-# Flox writes a fresh log per shell activation, and direnv re-activates on every
-# `cd` into the tree (plus every agent/non-interactive shell), so the log dir can
-# reach tens of GB well inside any age window. We bound it two ways: drop anything
-# older than the age cutoff, then trim the oldest survivors past a total-size
-# budget so churn alone can't balloon the directory.
-FLOX_LOG_MAX_AGE_DAYS = 7
-FLOX_LOG_MAX_TOTAL_BYTES = 512 * 1024 * 1024  # 512 MiB of recent logs is plenty for debugging
-
 STALE_RUST_TARGET_DAYS = 7
 
 PYTHON_CACHE_PATTERNS = ("__pycache__", ".mypy_cache", ".pytest_cache", ".ruff_cache")
@@ -149,7 +141,6 @@ class CleanupResult:
     multiple=True,
     type=click.Choice(
         [
-            "flox-logs",
             "docker",
             "docker-volumes",
             "python",
@@ -162,7 +153,6 @@ class CleanupResult:
             "sccache",
             "uv-cache",
             "pnpm-store",
-            "nix-store",
             "git",
         ],
         case_sensitive=False,
@@ -180,7 +170,6 @@ def doctor_disk(
     """Clean up disk space by pruning caches, build outputs, and containers.
 
     This command is tailored to the technologies used in the repository:
-    - Flox environments (Python dependencies) and the Nix store behind them
     - Docker Compose services
     - Django + pytest + mypy/ruff caches, and collectstatic output
     - Dagster background job storage
@@ -190,8 +179,7 @@ def doctor_disk(
     - The old shared Cargo target at ~/.cargo/target
     - The uv and pnpm package caches shared across every worktree
 
-    Several of these caches live outside the repository because the Flox env
-    points the tools at them, so the biggest wins are not under the repo root.
+    Several of these caches are shared across worktrees and live outside the repository.
 
     By default, runs every cleanup category except docker-volumes, which only
     runs when named with --area because pruning volumes drops local database
@@ -211,22 +199,6 @@ def doctor_disk(
         click.echo("🚀 Running in DRY-RUN mode - no files will be deleted\n")
 
     all_categories: list[CleanupCategory] = [
-        CleanupCategory(
-            id="flox_logs",
-            title="📁 Flox logs (.flox/log)",
-            description=[
-                f"Remove Flox CLI logs older than {FLOX_LOG_MAX_AGE_DAYS} days, then trim the",
-                f"remainder past {_format_size(FLOX_LOG_MAX_TOTAL_BYTES)} (oldest first).",
-                "Every shell activation writes a log, so these grow to tens of GB otherwise.",
-            ],
-            estimate=_estimate_flox_logs,
-            cleanup=_cleanup_items,
-            confirmation_prompt="Clean up old and oversized Flox logs?",
-            dry_run_message=(
-                f"Would remove Flox logs older than {FLOX_LOG_MAX_AGE_DAYS} days "
-                f"and trim the rest past {_format_size(FLOX_LOG_MAX_TOTAL_BYTES)}"
-            ),
-        ),
         CleanupCategory(
             id="docker",
             title="🐳 Docker images, containers and build cache",
@@ -332,7 +304,7 @@ def doctor_disk(
             id="legacy_cargo_target",
             title="🦀 Old shared Cargo target (~/.cargo/target)",
             description=[
-                "Cargo built here while the Flox env set CARGO_TARGET_DIR to this directory.",
+                "Cargo built here when an earlier dev environment set CARGO_TARGET_DIR to this directory.",
                 f"Deleted only when CARGO_TARGET_DIR is not set and no build used it in {STALE_RUST_TARGET_DAYS} days.",
             ],
             estimate=_estimate_legacy_cargo_target,
@@ -344,7 +316,7 @@ def doctor_disk(
             id="sccache",
             title="⚡ sccache compilation cache",
             description=[
-                "The Flox env sets RUSTC_WRAPPER=sccache, so every Rust build fills this cache.",
+                "The mise environment uses sccache for Rust builds.",
                 "It is bounded by its own max size, so clear it only when you need the space back.",
                 "The next Rust build is a cold one after this.",
             ],
@@ -379,20 +351,6 @@ def doctor_disk(
             include_in_total=False,
             skip_if_empty=False,
             dry_run_message="Would run: pnpm store prune",
-        ),
-        CleanupCategory(
-            id="nix_store",
-            title="❄️  Nix store (Flox dependencies)",
-            description=[
-                "Runs 'nix-store --gc' to delete store paths no live Flox generation references.",
-                "Every env rebuild leaves the old generation behind, so most of /nix goes stale.",
-                "Rolling back to an older generation re-downloads it afterwards.",
-            ],
-            estimate=_estimate_nix_store,
-            cleanup=_cleanup_nix_store,
-            confirmation_prompt="Collect garbage in the Nix store?",
-            default_confirm=False,
-            dry_run_message="Would run: nix-store --gc",
         ),
         CleanupCategory(
             id="git",
@@ -522,75 +480,6 @@ def _run_category(
     if not silent:
         click.echo("   ⏭️  Skipped")
     return CleanupResult()
-
-
-def _estimate_flox_logs(repo_root: Path) -> CleanupEstimate:
-    """Select Flox logs to remove: everything past the age cutoff, plus the
-    oldest survivors past the total-size budget.
-
-    The returned items are deleted by the generic ``_cleanup_items`` handler.
-    """
-
-    flox_log_dir = repo_root / ".flox" / "log"
-    if not flox_log_dir.exists():
-        return CleanupEstimate(
-            total_size=0.0,
-            details=["   Flox log directory not found."],
-            items=[],
-        )
-
-    logs: list[tuple[Path, int, float]] = []  # (path, size, mtime)
-    for log in flox_log_dir.rglob("*.log"):
-        try:
-            stat = log.stat()
-        except (FileNotFoundError, PermissionError, OSError):
-            continue
-        if not log.is_file():
-            continue
-        logs.append((log, stat.st_size, stat.st_mtime))
-
-    if not logs:
-        return CleanupEstimate(total_size=0.0, items=[], details=["   No Flox log files found."])
-
-    doomed, retained_size = _select_flox_logs_to_remove(logs)
-
-    details = [
-        f"   Removes logs older than {FLOX_LOG_MAX_AGE_DAYS} days, then trims the rest "
-        f"past {_format_size(FLOX_LOG_MAX_TOTAL_BYTES)}.",
-        f"   Found {len(logs)} log file(s); {len(doomed)} to remove, keeping {_format_size(retained_size)}.",
-    ]
-    if doomed:
-        details.extend(_describe_items(doomed, repo_root, "   Sample files:"))
-
-    total = sum(item.size for item in doomed)
-    return CleanupEstimate(total_size=total, items=doomed, details=details)
-
-
-def _select_flox_logs_to_remove(logs: Sequence[tuple[Path, int, float]]) -> tuple[list[CleanupItem], float]:
-    """Return the logs to delete and the retained size, applying age then budget.
-
-    Deletes anything older than the age cutoff, then — oldest first — trims the
-    survivors until the retained set fits within the size budget.
-    """
-
-    cutoff = time.time() - (FLOX_LOG_MAX_AGE_DAYS * 24 * 60 * 60)
-    doomed: list[CleanupItem] = []
-    survivors: list[tuple[Path, int, float]] = []
-    for path, size, mtime in logs:
-        if mtime < cutoff:
-            doomed.append(CleanupItem(path, size, is_dir=False))
-        else:
-            survivors.append((path, size, mtime))
-
-    survivors.sort(key=lambda entry: entry[2])  # oldest first
-    retained_size = float(sum(size for _, size, _ in survivors))
-    for path, size, _ in survivors:
-        if retained_size <= FLOX_LOG_MAX_TOTAL_BYTES:
-            break
-        doomed.append(CleanupItem(path, size, is_dir=False))
-        retained_size -= size
-
-    return doomed, retained_size
 
 
 def _estimate_python_caches(repo_root: Path) -> CleanupEstimate:
@@ -985,7 +874,7 @@ def _holds_more_than_a_cache(path: Path) -> bool:
 
 
 def _estimate_sccache(repo_root: Path) -> CleanupEstimate:
-    """Measure the sccache cache that the Flox env wires into every Rust build."""
+    """Measure the sccache compilation cache."""
 
     cache_dir = _sccache_cache_dir()
     if cache_dir is None or not cache_dir.is_dir():
@@ -1073,147 +962,6 @@ def _cleanup_uv_cache(_: CleanupEstimate, __: Path) -> CleanupStats:
     after = _get_dir_size(cache_dir)[0] if cache_dir is not None else 0.0
     click.echo("   ✓ uv cache pruned")
     return CleanupStats(freed=max(before - after, 0.0), deleted_anything=True)
-
-
-# Flox writes a new environment generation on every rebuild and leaves the previous one in
-# the store, held by a gcroot under the per-process cache directory. Those roots dangle
-# once the process directory is gone, so most of the store sits unreachable but on disk.
-_NIX_QUERY_CHUNK = 500
-_NIX_INVALID_PATH_ERROR = "is not valid"
-
-# Both probes run before the command prints anything, and either waits behind another
-# process holding the store lock. The collection itself stays unbounded; it earns its time.
-_NIX_PROBE_TIMEOUT = 120
-_NIX_FREED_PATTERN = re.compile(r"([0-9]*\.?[0-9]+)\s*(B|KiB|MiB|GiB|TiB)\s+freed", re.IGNORECASE)
-_NIX_FREED_UNITS = {"b": 1, "kib": 1024, "mib": 1024**2, "gib": 1024**3, "tib": 1024**4}
-
-
-@dataclass(frozen=True)
-class NixStoreSize:
-    """Bytes held by a set of store paths, and whether nix sized all of them."""
-
-    total: float
-    complete: bool
-
-
-def _nix_dead_paths() -> list[str] | None:
-    """List the store paths no live generation references, or None when nix could not answer."""
-
-    try:
-        result = subprocess.run(
-            ["nix-store", "--gc", "--print-dead"],
-            capture_output=True,
-            text=True,
-            check=False,
-            timeout=_NIX_PROBE_TIMEOUT,
-        )
-    except (FileNotFoundError, subprocess.TimeoutExpired):
-        return None
-    if result.returncode != 0:
-        return None
-    return [line.strip() for line in result.stdout.splitlines() if line.startswith("/nix/store/")]
-
-
-def _nix_paths_size(paths: Sequence[str]) -> NixStoreSize:
-    total = 0.0
-    complete = True
-    for start in range(0, len(paths), _NIX_QUERY_CHUNK):
-        chunk = _nix_chunk_size(paths[start : start + _NIX_QUERY_CHUNK])
-        total += chunk.total
-        complete = complete and chunk.complete
-    return NixStoreSize(total=total, complete=complete)
-
-
-def _nix_chunk_size(chunk: Sequence[str]) -> NixStoreSize:
-    """Sum the store sizes of one batch, stepping over paths nix no longer considers valid.
-
-    `nix-store -q --size` answers in argument order and then aborts on the first invalid
-    path, so a single stale entry would otherwise cost us the whole batch. The sizes it
-    already printed stay good, and the path after them is the one to skip. Any other
-    failure ends the batch, because retrying it per path only repeats it.
-    """
-
-    total = 0.0
-    remaining = list(chunk)
-
-    while remaining:
-        try:
-            result = subprocess.run(
-                ["nix-store", "-q", "--size", *remaining],
-                capture_output=True,
-                text=True,
-                check=False,
-                timeout=_NIX_PROBE_TIMEOUT,
-            )
-        except (FileNotFoundError, subprocess.TimeoutExpired):
-            return NixStoreSize(total=total, complete=False)
-        answered = result.stdout.split()
-        for token in answered:
-            try:
-                total += float(token)
-            except ValueError:
-                continue
-        if result.returncode == 0:
-            break
-        if _NIX_INVALID_PATH_ERROR not in result.stderr:
-            return NixStoreSize(total=total, complete=False)
-        remaining = remaining[len(answered) + 1 :]
-
-    return NixStoreSize(total=total, complete=True)
-
-
-def _parse_nix_freed(text: str) -> float:
-    match = _NIX_FREED_PATTERN.search(text or "")
-    if not match:
-        return 0.0
-    amount, unit = match.groups()
-    try:
-        return float(amount) * _NIX_FREED_UNITS.get(unit.lower(), 1)
-    except ValueError:
-        return 0.0
-
-
-def _estimate_nix_store(repo_root: Path) -> CleanupEstimate:
-    """Size the store paths no live Flox generation references. Repo root unused (compat)."""
-
-    if shutil.which("nix-store") is None:
-        return CleanupEstimate(total_size=0.0, items=[], details=["   Nix not available; skipping."], available=False)
-
-    click.echo("   Scanning the Nix store for unreachable paths...")
-    dead = _nix_dead_paths()
-    if dead is None:
-        return CleanupEstimate(
-            total_size=0.0,
-            items=[],
-            details=["   Could not read the Nix store. Retry when no other process holds the store lock."],
-            available=False,
-        )
-    if not dead:
-        return CleanupEstimate(total_size=0.0, items=[], details=["   No unreachable store paths."])
-
-    size = _nix_paths_size(dead)
-    measured = "about" if size.complete else "at least"
-    details = [f"   {len(dead)} unreachable store path(s), {measured} {_format_size(size.total)}."]
-    if not size.complete:
-        details.append("   Some paths could not be measured, so the collection frees more than that.")
-    details.append("   Command to run: nix-store --gc")
-    return CleanupEstimate(total_size=size.total, items=[], details=details)
-
-
-def _cleanup_nix_store(estimate: CleanupEstimate, _: Path) -> CleanupStats:
-    """Run the Nix garbage collector and report what it freed."""
-
-    click.echo()
-    click.echo("   Running nix-store --gc (may take a few minutes)...")
-    result = subprocess.run(["nix-store", "--gc"], capture_output=True, text=True, check=False)
-
-    if result.returncode != 0:
-        click.echo("   ⚠️  Nix garbage collection failed")
-        return CleanupStats(deleted_anything=False)
-
-    freed = _parse_nix_freed(result.stderr) or _parse_nix_freed(result.stdout) or estimate.total_size
-    click.echo("   ✓ Nix store collected")
-    return CleanupStats(freed=freed, deleted_anything=True)
 
 
 def _cleanup_items(estimate: CleanupEstimate, _: Path) -> CleanupStats:
@@ -1346,7 +1094,7 @@ def _collect_python_cache_dirs(repo_root: Path) -> Iterable[CleanupItem]:
     seen: set[Path] = set()
     for pattern in PYTHON_CACHE_PATTERNS:
         for cache_dir in repo_root.glob(f"**/{pattern}"):
-            if any(part in {".git", "node_modules"} for part in cache_dir.parts):
+            if any(part in {".git", "node_modules", ".posthog-dev"} for part in cache_dir.parts):
                 continue
             try:
                 resolved = cache_dir.resolve()
@@ -1593,8 +1341,7 @@ def _find_cargo_workspaces(repo_root: Path) -> list[Path]:
     for cargo_toml in repo_root.glob("**/Cargo.toml"):
         workspace_dir = cargo_toml.parent
 
-        # Skip if in .git, node_modules, or .flox (dependencies)
-        if any(part in {".git", "node_modules", ".flox"} for part in workspace_dir.parts):
+        if any(part in {".git", "node_modules", ".posthog-dev"} for part in workspace_dir.parts):
             continue
 
         try:
@@ -1738,7 +1485,6 @@ _EXCLUDED_EXECUTABLES: frozenset[str] = frozenset(
         "awk",
         "ps",
         "lsof",
-        "flox-activations",
         "watchman",
         "hogli",
         "docker",
@@ -2151,8 +1897,8 @@ def _display_process_table(processes: list[DevProcess], heading: str, repo_root:
 
 
 # Patterns for cleaning up command lines for display
-_NIX_STORE_BIN_RE = re.compile(r"/nix/store/[^/]+/bin/([^\s]+)")
-_FLOX_BIN_RE = re.compile(r"\S*\.flox/(?:cache/venv|run/[^/]+\.[^/]+)/bin/([^\s]+)")
+_MISE_INSTALL_BIN_RE = re.compile(r"\S*mise/installs/[^/]+/[^/]+/bin/([^\s]+)")
+_DEV_VENV_BIN_RE = re.compile(r"\S*\.posthog-dev/venv/bin/([^\s]+)")
 _NODE_MODULES_BIN_RE = re.compile(r"\S*node_modules/\.bin/(?:\.\./)?([^/]+)/dist/cli\.mjs")
 _NODE_MODULES_PKG_RE = re.compile(r"\S*node_modules/\.pnpm/[^/]+/node_modules/([^/]+)/dist/\S+")
 _TSX_LOADER_RE = re.compile(r"\s*--(?:require|import)\s+(?:file://)?\S*tsx/dist/\S+")
@@ -2164,11 +1910,8 @@ def _summarize_cmdline(cmdline: str, repo_str: str) -> str:
 
     s = cmdline
 
-    # Replace nix store binary paths with just the binary name
-    s = _NIX_STORE_BIN_RE.sub(r"\1", s)
-
-    # Replace .flox/cache/venv/bin/X and .flox/run/.../bin/X with just X
-    s = _FLOX_BIN_RE.sub(r"\1", s)
+    s = _MISE_INSTALL_BIN_RE.sub(r"\1", s)
+    s = _DEV_VENV_BIN_RE.sub(r"\1", s)
 
     # Strip tsx --require/--import loader boilerplate
     s = _TSX_LOADER_RE.sub("", s)
@@ -2905,15 +2648,8 @@ def _check_disk(repo_root: Path) -> CheckResult:
     detailed ``doctor:disk`` command still uses the full estimators.
     """
     budget = float(_DISK_WARNING_THRESHOLD)
-    total = 0.0
-
-    # Flox logs — already cheap (single-directory glob)
-    flox_est = _estimate_flox_logs(repo_root)
-    total += flox_est.total_size
-
     # collectstatic output — one known directory, capped so a huge tree exits early
-    static_size, static_exceeded = _get_dir_size(repo_root / "staticfiles", cap=budget - total)
-    total += static_size
+    total, static_exceeded = _get_dir_size(repo_root / "staticfiles", cap=budget)
     if static_exceeded:
         return CheckResult(
             name="Disk usage",
@@ -2923,7 +2659,7 @@ def _check_disk(repo_root: Path) -> CheckResult:
         )
 
     # Python caches — depth-limited instead of repo_root.glob("**/{pattern}")
-    _SKIP_PARTS = {".git", "node_modules", ".venv", "venv"}
+    _SKIP_PARTS = {".git", "node_modules", ".venv", "venv", ".posthog-dev"}
     seen: set[Path] = set()
     for pattern in PYTHON_CACHE_PATTERNS:
         for depth in ("*", "*/*", "*/*/*"):
@@ -3729,13 +3465,13 @@ def _toolchain_info(repo_root: Path) -> list[tuple[str, str]]:
 
     pairs.append(("pnpm", _run_output(["pnpm", "--version"]) or "not found"))
 
-    flox_ver = _run_output(["flox", "--version"])
-    if os.environ.get("FLOX_ENV_DESCRIPTION") or os.environ.get("FLOX_ENV"):
-        pairs.append(("flox", f"active — {flox_ver}" if flox_ver else "active"))
-    elif flox_ver:
-        pairs.append(("flox", f"not active ({flox_ver} on PATH)"))
+    mise_version = _run_output(["mise", "--version"])
+    if os.environ.get("POSTHOG_DEV_ACTIVE") == "1":
+        pairs.append(("mise", f"active — {mise_version}" if mise_version else "active"))
+    elif mise_version:
+        pairs.append(("mise", f"not active ({mise_version} on PATH)"))
     else:
-        pairs.append(("flox", "not on PATH"))
+        pairs.append(("mise", "not on PATH"))
 
     docker_ver = _run_output(["docker", "version", "--format", "{{.Server.Version}}"], timeout=3.0)
     pairs.append(("docker", f"{docker_ver} (daemon running)" if docker_ver else "daemon not responding"))

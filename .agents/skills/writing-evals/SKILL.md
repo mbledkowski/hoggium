@@ -162,7 +162,7 @@ hogli evals eval_skill_distribution --skill-delivery exec  # exec-distributed sk
 
 `hogli evals:sandboxed` is a back-compat alias of `hogli evals`.
 
-- Run from a flox shell (or wrap in `flox activate -- bash -c "..."`): the personhog build needs flox's Rust toolchain, and outside it the preflight `cargo build` dies on a missing `pkg-config`/OpenSSL.
+- Run from a mise-activated shell (or wrap in `bin/dev-exec <cmd>`): the personhog build needs the Rust toolchain mise provides plus host `pkg-config`/OpenSSL, and outside it the preflight `cargo build` dies on a missing `pkg-config`/OpenSSL.
 - Env is loaded automatically (`.env` by the harness, `.env.local`/`.env.development`/`.env.services` by hogli) and a preflight validates the required variables before any infrastructure boots.
 - On Coder, the harness defaults to two setup workers and twelve Modal sandboxes. See [concurrency](../../../products/posthog_ai/eval_harness/README.md#concurrency) for overrides and other providers.
 - `--trials N` repeats every case for variance on stochastic behavior; `--fail-under <fraction>` gates the run's mean score.

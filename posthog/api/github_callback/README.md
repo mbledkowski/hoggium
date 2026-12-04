@@ -143,7 +143,7 @@ matters.
 
 ```bash
 # Integration present on a team?
-.flox/cache/venv/bin/python manage.py shell -c \
+bin/dev-exec python manage.py shell -c \
   "from posthog.models.integration import Integration; print(Integration.objects.filter(kind='github').values_list('team_id', flat=True))"
 ```
 

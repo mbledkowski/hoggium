@@ -83,12 +83,9 @@ def save_person_to_persons_db(person) -> None:
 
 
 def _patched_get_cluster_hosts(self, client, cluster, retry_policy=None):
-    """
-    Patch for local macOS Docker testing: use host_name instead of host_address.
+    """Use hostnames because Docker Desktop's internal IPs are not routable from macOS.
 
-    On macOS with Docker Desktop, system.clusters returns Docker-internal IPs
-    (192.168.x.x) which aren't routable from the host. Using host_name returns
-    "clickhouse" which resolves via /etc/hosts (set up by flox) to 127.0.0.1.
+    bin/dev-activate.sh maps `clickhouse` to loopback in /etc/hosts.
     """
     return client.execute(
         """

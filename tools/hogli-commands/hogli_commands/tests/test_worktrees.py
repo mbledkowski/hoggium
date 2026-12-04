@@ -431,8 +431,18 @@ class TestCollectDepsItems:
     @pytest.mark.parametrize(
         ("mode", "orphaned", "expected_removed"),
         [
-            ("build", False, {"web/dist", ".pytest_cache", "web/app.tsbuildinfo", ".flox/cache/go-build"}),
-            ("deps", False, {"web/node_modules", "scratch/node_modules", "tools/.venv", ".flox/cache/venv"}),
+            ("build", False, {"web/dist", ".pytest_cache", "web/app.tsbuildinfo", ".posthog-dev/go-build"}),
+            (
+                "deps",
+                False,
+                {
+                    "web/node_modules",
+                    "scratch/node_modules",
+                    "tools/.venv",
+                    ".posthog-dev/venv",
+                    ".posthog-dev/uv-tools",
+                },
+            ),
             # Without its index, git cannot say what the branch tracks, so nothing goes.
             ("build", True, set()),
             ("deps", True, set()),
@@ -445,7 +455,7 @@ class TestCollectDepsItems:
         worktree = _git_worktree(
             tmp_path / "wt",
             {
-                ".gitignore": "dist/\nnode_modules/\n.venv/\n*.tsbuildinfo\n.flox/cache/\n",
+                ".gitignore": "dist/\nnode_modules/\n.venv/\n*.tsbuildinfo\n.posthog-dev/\n",
                 "web/package.json": "{}",
                 "web/dist/app.js": "",
                 "web/app.tsbuildinfo": "",
@@ -461,9 +471,10 @@ class TestCollectDepsItems:
                 "tools/target/release/notes.md": "",
                 "libs/.venv/pyvenv.cfg": "",
                 "libs/.venv/src/editable-pkg/.git/HEAD": "",
-                ".flox/cache/venv/pyvenv.cfg": "",
-                ".flox/cache/go-build/README": "",
-                ".flox/cache/postgres/data/PG_VERSION": "16",
+                ".posthog-dev/venv/pyvenv.cfg": "",
+                ".posthog-dev/go-build/README": "",
+                ".posthog-dev/uv-tools/semgrep/pyvenv.cfg": "",
+                ".posthog-dev/postgres/data/PG_VERSION": "16",
                 "vendor/repo/.git/HEAD": "",
                 "vendor/repo/package.json": "{}",
                 "vendor/repo/dist/lib.js": "",
@@ -503,13 +514,19 @@ class TestCollectDepsItems:
         (external / "package.json").write_text("{}")
         (worktree / "frontend").symlink_to(external, target_is_directory=True)
 
+        preserved = worktree / "local-state"
+        (preserved / "go" / "pkg").mkdir(parents=True)
+        (preserved / "postgres").mkdir(parents=True)
+        (worktree / ".posthog-dev").symlink_to(preserved, target_is_directory=True)
+
         items = [artifact.path for artifact in _collect_artifacts(worktree, frozenset({"deps", "build"}))]
         worktree_resolved = worktree.resolve()
 
-        # The real node_modules is collected; nothing resolves outside the worktree.
         assert (worktree / "node_modules").resolve() in items
         assert all(_is_under(item, worktree_resolved) for item in items)
         assert (external / "dist").resolve() not in items
+        assert (preserved / "go").resolve() not in items
+        assert (preserved / "postgres").resolve() not in items
 
     def test_deps_mode_keeps_a_cargo_target_built_after_the_cutoff(self, tmp_path) -> None:
         cutoff = time.time() - 7 * 86400
@@ -575,19 +592,19 @@ class TestLeftoverWorktreeDirs:
             (".claude/worktrees/gone", None, True),
             (".claude/worktrees/gone", ".git", False),
             (".claude/worktrees/gone", "docker/compose.yml", False),
-            (".claude/worktrees/gone", ".flox/cache/postgres/PG_VERSION", False),
+            (".claude/worktrees/gone", ".posthog-dev/postgres/PG_VERSION", False),
             ("home/.codex/worktrees/1a2b/repo", None, True),
             ("home/.codex/worktrees/1a2b/other-repo", None, False),
         ],
-        ids=["only_go_cache", "still_a_worktree", "other_files", "flox_state", "home_root", "other_repos_name"],
+        ids=["only_go_cache", "still_a_worktree", "other_files", "local_db_state", "home_root", "other_repos_name"],
     )
-    def test_folder_counts_only_when_it_holds_nothing_but_flox_caches(
+    def test_folder_counts_only_when_it_holds_nothing_but_dev_caches(
         self, tmp_path, monkeypatch, relative: str, extra_entry: str | None, expected_leftover: bool
     ) -> None:
         monkeypatch.setattr(Path, "home", lambda: tmp_path / "home")
         repo = tmp_path / "repo"
         folder = tmp_path / relative if relative.startswith("home/") else repo / relative
-        (folder / ".flox" / "cache" / "go" / "pkg" / "mod").mkdir(parents=True)
+        (folder / ".posthog-dev" / "go" / "pkg" / "mod").mkdir(parents=True)
         if extra_entry is not None:
             (folder / extra_entry).parent.mkdir(parents=True, exist_ok=True)
             (folder / extra_entry).write_text("")
@@ -595,6 +612,31 @@ class TestLeftoverWorktreeDirs:
         leftovers = _leftover_worktree_dirs(repo, selected_sources=None, cutoff=time.time() + 60)
 
         assert leftovers == ([folder] if expected_leftover else [])
+
+    @pytest.mark.parametrize("symlink_level", ["worktree", "dev_dir", "cache_child"])
+    def test_leftover_detection_does_not_follow_symlinks(self, tmp_path, monkeypatch, symlink_level: str) -> None:
+        monkeypatch.setattr(Path, "home", lambda: tmp_path / "home")
+        repo = tmp_path / "repo"
+        target = tmp_path / "preserved"
+        if symlink_level == "worktree":
+            (target / ".posthog-dev" / "go" / "pkg").mkdir(parents=True)
+            link_parent = tmp_path / "home" / ".codex" / "worktrees" / "1a2b"
+            link_parent.mkdir(parents=True)
+            (link_parent / "repo").symlink_to(target, target_is_directory=True)
+        elif symlink_level == "dev_dir":
+            (target / "go" / "pkg").mkdir(parents=True)
+            folder = repo / ".claude" / "worktrees" / "gone"
+            folder.mkdir(parents=True)
+            (folder / ".posthog-dev").symlink_to(target, target_is_directory=True)
+        else:
+            (target / "pkg").mkdir(parents=True)
+            dev_dir = repo / ".claude" / "worktrees" / "gone" / ".posthog-dev"
+            dev_dir.mkdir(parents=True)
+            (dev_dir / "go").symlink_to(target, target_is_directory=True)
+
+        leftovers = _leftover_worktree_dirs(repo, selected_sources=None, cutoff=time.time() + 60)
+
+        assert leftovers == []
 
 
 class TestCargoTargets:

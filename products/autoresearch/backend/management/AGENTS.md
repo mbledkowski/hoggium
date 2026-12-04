@@ -33,15 +33,14 @@ One more command seeds data rather than running the lifecycle:
 
 ## Running them locally
 
-Prefix with `CLICKHOUSE_DATABASE=posthog` and run inside the flox environment:
+Run them through `bin/dev-exec`. The mise environment sets `CLICKHOUSE_DATABASE=posthog` and `DEBUG=1`:
 
 ```bash
-CLICKHOUSE_DATABASE=posthog flox activate -- bash -c \
-  "python manage.py autoresearch_train --create --team-id <TEAM> --target <EVENT> \
-   --name '<NAME>' --horizon 30 --user-id <UID> --stub"
+bin/dev-exec python manage.py autoresearch_train --create --team-id <TEAM> \
+  --target <EVENT> --name '<NAME>' --horizon 30 --user-id <UID> --stub
 ```
 
-The env var is needed because flox only sources `.env` on first activation, so the setting is not otherwise present for a one-shot command.
+Outside the environment, prefix with `CLICKHOUSE_DATABASE=posthog DEBUG=1`.
 
 ## Things that bite
 

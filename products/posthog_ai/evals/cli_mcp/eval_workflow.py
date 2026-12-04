@@ -21,7 +21,7 @@ Every case exercises the ``posthog:exec`` tool, which the MCP server now
 registers by default.
 
 To run a single eval:
-    flox activate -- bash -c "set -a; source .env; set +a; python -m products.posthog_ai.eval_harness.harness eval_typo_recovery"
+    bin/dev-exec python -m products.posthog_ai.eval_harness.harness eval_typo_recovery
 """
 
 from __future__ import annotations

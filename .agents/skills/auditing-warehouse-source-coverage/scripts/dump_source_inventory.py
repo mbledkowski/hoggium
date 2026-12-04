@@ -2,8 +2,8 @@
 
 Run from the repo root:
 
-    flox activate -- bash -c "PYTHONPATH=. python \
-        .agents/skills/auditing-warehouse-source-coverage/scripts/dump_source_inventory.py > /tmp/inventory.json"
+    PYTHONPATH=. bin/dev-exec python \
+        .agents/skills/auditing-warehouse-source-coverage/scripts/dump_source_inventory.py > /tmp/inventory.json
 
 Reports what `get_schemas` actually returns (via `get_documented_tables`, which builds a
 placeholder config), so it needs no credentials and makes no vendor API calls. Sources that

@@ -7,17 +7,13 @@ import { resolve } from 'path'
 
 import { agentProxyEsbuildOptions, agentProxyOutfile } from './agent-proxy-esbuild-config'
 
-// Load the repo-root .env directly (the single source of truth that flox also
-// loads). Reading it here means dev does not depend on flox's dotenv cache being
-// fresh after you edit .env. A per-service services/agent-proxy/.env, if present,
-// is loaded last as a local override.
 for (const envPath of [resolve(process.cwd(), '../../.env'), resolve(process.cwd(), '.env')]) {
     if (existsSync(envPath)) {
         process.loadEnvFile(envPath)
     }
 }
 
-// flox sets SSL_CERT_FILE; Node's TLS layer only reads NODE_EXTRA_CA_CERTS.
+// The dev shell may set SSL_CERT_FILE; Node's TLS layer only reads NODE_EXTRA_CA_CERTS.
 if (!process.env.NODE_EXTRA_CA_CERTS && process.env.SSL_CERT_FILE) {
     process.env.NODE_EXTRA_CA_CERTS = process.env.SSL_CERT_FILE
 }

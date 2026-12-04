@@ -25,7 +25,7 @@ in any layer that prevents the agent from ever producing a successful
 create call will flip this scorer to 0.0.
 
 To run:
-    flox activate -- bash -c "set -a; source .env; set +a; python -m products.posthog_ai.eval_harness.harness eval_create_control_variant"
+    bin/dev-exec python -m products.posthog_ai.eval_harness.harness eval_create_control_variant
 """
 
 from __future__ import annotations

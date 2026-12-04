@@ -43,7 +43,7 @@ where each fix belongs.
 To run, invoke the command below once. It builds the local skill cache, then the
 guard prints the overlay command. Apply that overlay and run the command again: the
 second run reuses the cache, so the overlay survives.
-    flox activate -- bash -c "hogli evals eval_instrument_flags"
+    bin/dev-exec hogli evals eval_instrument_flags
 """
 
 from __future__ import annotations

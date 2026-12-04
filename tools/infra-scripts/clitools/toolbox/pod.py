@@ -257,7 +257,7 @@ def connect_to_pod(pod_name: str, *, namespace: str, context: str | None = None,
     """
     _safe_print(f"🚀 Connecting to pod {pod_name}...")
     env = os.environ.copy()
-    # The streaming library enables debug logs for any nonempty DEBUG value, including Flox's Django setting.
+    # The streaming library enables debug logs for any nonempty DEBUG value, including the Django DEBUG=1 setting.
     env.pop("DEBUG", None)
     if kubectl_debug:
         env["DEBUG"] = "1"

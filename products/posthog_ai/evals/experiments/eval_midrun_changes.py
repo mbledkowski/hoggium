@@ -41,7 +41,7 @@ final diagnosis and the no-edit recommendation are.
 
 To run:
 
-    flox activate -- bash -c "set -a; source .env; set +a; python -m products.posthog_ai.eval_harness.harness eval_midrun_changes"
+    bin/dev-exec python -m products.posthog_ai.eval_harness.harness eval_midrun_changes
 """
 
 from __future__ import annotations

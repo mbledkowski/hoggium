@@ -30,7 +30,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
-SKIPPED_DIRS = {"node_modules", ".git", "dist", ".venv", "target", ".flox", "build"}
+SKIPPED_DIRS = {"node_modules", ".git", "dist", ".venv", "target", ".flox", ".posthog-dev", "build"}
 
 # posthog-python is published under two names: `posthoganalytics` for this repo (its
 # Django package is also called posthog) and `posthog` everywhere else.

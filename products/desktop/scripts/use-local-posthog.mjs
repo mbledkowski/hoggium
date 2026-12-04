@@ -61,12 +61,12 @@ function resolveProjectKey() {
 
   const py =
     "from posthog.models import Team; t=Team.objects.order_by('id').first(); print(t.api_token if t else '')";
-  // `flox activate` provides the Django env on PostHog's local setup; fall back
-  // to a bare `python` for other environments.
-  const attempts = [
-    ["flox", ["activate", "--", "python", "manage.py", "shell", "-c", py]],
-    ["python", ["manage.py", "shell", "-c", py]],
-  ];
+  const attempts = [];
+  const devExec = join(posthogDir, "bin", "dev-exec");
+  if (existsSync(devExec)) {
+    attempts.push([devExec, ["python", "manage.py", "shell", "-c", py]]);
+  }
+  attempts.push(["python", ["manage.py", "shell", "-c", py]]);
   for (const [cmd, args] of attempts) {
     try {
       const out = execFileSync(cmd, args, {

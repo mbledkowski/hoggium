@@ -79,7 +79,7 @@ from hogli_commands.size_lint import (
 Requirement = Literal["node", "desktop-node", "agent-node", "stack", "clickhouse", "python-env", "migration-checks"]
 
 _UNMET_REASON: dict[Requirement, str] = {
-    "migration-checks": "POSTHOG_SKIP_MIGRATION_CHECKS is set (the flox default), so migrations:check checks nothing",
+    "migration-checks": "POSTHOG_SKIP_MIGRATION_CHECKS is set (the mise default), so migrations:check checks nothing",
 }
 
 

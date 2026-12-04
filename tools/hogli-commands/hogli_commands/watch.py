@@ -1,8 +1,9 @@
 """`hogli watch`: one background process for dev-environment housekeeping.
 
-Flox activation and the pytest harness start it. A lock file keeps one copy per machine. It runs
-the daily worktree cleanup, and it stops the local ClickHouse after a stretch with no use. It exits
-when no job has anything left to watch, so it is not a permanent daemon.
+Activation of the dev environment (`bin/dev-activate.sh`) and the pytest harness start it. A lock
+file keeps one copy per machine. It runs the daily worktree cleanup, and it stops the local
+ClickHouse after a stretch with no use. It exits when no job has anything left to watch, so it is
+not a permanent daemon.
 """
 
 from __future__ import annotations

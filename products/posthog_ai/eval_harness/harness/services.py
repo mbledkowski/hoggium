@@ -395,12 +395,7 @@ def start_mcp_server(
 
 
 def _personhog_target_dir(rust_dir: Path) -> Path:
-    """Resolve where cargo drops the debug binaries.
-
-    Defaults to ``rust/target``, but the flox dev shell exports
-    ``CARGO_TARGET_DIR`` to a shared out-of-tree location, so honor it — otherwise
-    the build lands there while we look under ``rust/target`` and never find it.
-    """
+    """Look in Cargo's configured target directory so the harness finds out-of-tree builds."""
     override = os.environ.get("CARGO_TARGET_DIR")
     return Path(override) if override else rust_dir / "target"
 
@@ -416,7 +411,7 @@ def ensure_personhog_binaries() -> None:
     if shutil.which("cargo") is None:
         raise PreflightError(
             "`cargo` not found on PATH. The query API reads persons/groups through personhog, "
-            "which the harness builds from rust/. Enter the flox dev shell or install the Rust toolchain."
+            "which the harness builds from rust/. Enter the mise dev shell or install the Rust toolchain."
         )
 
     rust_dir = Path(settings.BASE_DIR) / "rust"

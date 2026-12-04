@@ -39,7 +39,7 @@ _DEFAULT_HELP = "Developer CLI framework with YAML-based command definitions."
 # Sentinel inherited by subprocesses so nested hogli invocations (composite
 # steps, prechecks, process managers re-running hogli) can be told apart in
 # telemetry. is_nested means "descends from a hogli process tree" -- a human
-# typing hogli inside a shell that hogli spawned (flox:activate, sandbox)
+# typing hogli inside a shell that hogli spawned (dev:env, sandbox)
 # counts as nested too. Captured at import, before this process sets the
 # sentinel for its own children.
 _NESTED_INVOCATION_VAR = "HOGLI_NESTED_INVOCATION"

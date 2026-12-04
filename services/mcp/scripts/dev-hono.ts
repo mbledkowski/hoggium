@@ -33,7 +33,7 @@ if (missingVars.length > 0) {
 
 copyInstructions()
 
-// flox sets SSL_CERT_FILE; Node's TLS layer only reads NODE_EXTRA_CA_CERTS.
+// The dev shell may set SSL_CERT_FILE; Node's TLS layer only reads NODE_EXTRA_CA_CERTS.
 if (!process.env.NODE_EXTRA_CA_CERTS && process.env.SSL_CERT_FILE) {
     process.env.NODE_EXTRA_CA_CERTS = process.env.SSL_CERT_FILE
 }

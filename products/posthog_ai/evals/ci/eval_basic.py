@@ -1,7 +1,7 @@
 """Placeholder eval cases for the sandboxed coding agent.
 
 To run:
-    flox activate -- bash -c "set -a; source .env; set +a; python -m products.posthog_ai.eval_harness.harness eval_basic"
+    bin/dev-exec python -m products.posthog_ai.eval_harness.harness eval_basic
 
 Example eval case pattern:
 

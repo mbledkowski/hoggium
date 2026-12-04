@@ -80,8 +80,8 @@ metadata:
         - key: environment
           title: Environment and shell
     services:
-        flox:
-            name: Flox
+        mise:
+            name: mise
             about: Manages reproducible development environments. All developers get the
                 same exact versions of tools and dependencies.
         docker:
@@ -1221,11 +1221,11 @@ utilities:
             - name: node_modules
               cmd: rm -rf **/node_modules
             - name: python venvs
-              cmd: rm -rf .venv .flox/cache/venv
+              cmd: rm -rf .venv .posthog-dev/venv
             - name: rust builds
               cmd: cd rust && cargo clean && find . -name 'index.node' -type f -delete
-            - name: flox on activate
-              cmd: ./.flox/env/on-activate.sh
+            - name: dev environment bootstrap
+              cmd: bin/dev-exec true
             - dev:reset
         description: Wipe everything and rebuild (node_modules, Python, Rust, then dev:reset)
         prompt: true
@@ -1270,10 +1270,9 @@ utilities:
         description: CI validation for uv/Python version compatibility
         hidden: true
 environment:
-    flox:activate:
-        cmd: flox activate
-        description: Enter Flox development environment shell.
-        hidden: true
+    dev:env:
+        cmd: exec bin/dev-exec bash
+        description: Enter the shared dev environment shell.
     setup:python:
         cmd: uv sync --active
         description: Install Python dependencies to active virtual environment
@@ -1387,4 +1386,12 @@ environment:
     migrate:clickhouse:with:prod:grants:
         bin_script: migrate-clickhouse-with-prod-grants
         description: 'Apply ClickHouse migrations, running recent ones with the prod migrations user grants'
+        hidden: true
+    dev:activate:
+        bin_script: dev-activate.sh
+        description: 'TODO: add description for dev-activate.sh'
+        hidden: true
+    dev:exec:
+        bin_script: dev-exec
+        description: 'TODO: add description for dev-exec'
         hidden: true

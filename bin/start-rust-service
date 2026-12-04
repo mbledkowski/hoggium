@@ -118,11 +118,7 @@ case "$RS_SVC" in
     ;;
 
   cymbal)
-    # Only cymbal crates at debug; everything else at info to keep the dev
-    # log readable. rdkafka stays explicitly at warn because its info-level
-    # output is still noisy. Unconditional export — flox activate exports its
-    # own RUST_LOG, so a conditional default would silently inherit that and
-    # match no cymbal modules.
+    # Override inherited RUST_LOG to enable cymbal debug logs without rdkafka noise.
     export RUST_LOG=info,cymbal=debug,cymbal_proto=debug,rdkafka=warn
     export RUST_BACKTRACE=1
     # Default mode, but set explicitly now that cymbal is multi-mode.
@@ -155,9 +151,7 @@ case "$RS_SVC" in
     export CYMBAL_MODE=resolution
     # Run the `cymbal` binary; mode is selected via CYMBAL_MODE above.
     export DEV_RUST_SVC_OVERRIDE=cymbal
-    # Only cymbal crates at debug; everything else at info. Unconditional
-    # export — flox activate exports its own RUST_LOG, so a conditional
-    # default would silently inherit that and match no cymbal modules.
+    # Keep the same log filters as cymbal processing mode.
     export RUST_LOG=info,cymbal=debug,cymbal_proto=debug,rdkafka=warn
     export RUST_BACKTRACE=1
     # S3 / MinIO bucket for symbol-file fetches.

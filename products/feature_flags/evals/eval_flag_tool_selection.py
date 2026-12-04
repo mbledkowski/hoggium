@@ -23,7 +23,7 @@ are not built yet; when they land, this case retargets to them and the preservat
 assertion moves to whatever payload they take.
 
 To run:
-    flox activate -- bash -c "hogli evals eval_flag_tool_selection"
+    bin/dev-exec hogli evals eval_flag_tool_selection
 """
 
 from __future__ import annotations

@@ -16,14 +16,14 @@ The shape we enforce:
   Exact pins prevent CI from floating to a new release. setup-uv v7.6.0 uses
   a static manifest rather than the rate-limited releases API used by v7.3.0.
 
-- .flox/env/manifest.toml mirrors the CI pin for parity between local dev and
-  CI. Comparison is on major.minor to allow patch drift.
+- The local dev environment mirrors the CI pin for parity between local dev and
+  CI: `[tools].uv` in mise.toml. Comparison is on major.minor to allow patch drift.
 
 Performs four checks:
 1. CI pins are present, exact literals, and identical across all files.
 2. The pin satisfies pyproject's required-version floor.
 3. The pin can download the required Python version.
-4. Flox manifest uv version matches the CI pin on major.minor.
+4. The local dev environment's uv version matches the CI pin on major.minor.
 
 Run in CI via .github/workflows/ci-python.yml to catch issues early.
 
@@ -88,22 +88,30 @@ def get_uv_floor_from_pyproject() -> str | None:
     return match.group(1) if match else None
 
 
-def get_uv_version_from_flox() -> str | None:
-    """Extract the uv version literal from the flox manifest."""
-    flox_manifest = Path(__file__).parent.parent / ".flox" / "env" / "manifest.toml"
+def get_local_uv_pin(repo_root: Path) -> tuple[str | None, str]:
+    """Read the uv version the local dev environment installs.
 
-    if not flox_manifest.exists():
-        return None
+    Reads `[tools].uv` from mise.toml. Returns (version, repo-relative source
+    path), or (None, "") when the file is absent or does not pin uv.
+    """
+    for relative, section in (("mise.toml", "tools"),):
+        config_path = repo_root / relative
+        if not config_path.exists():
+            continue
 
-    with open(flox_manifest, "rb") as f:
-        data = tomllib.load(f)
+        with open(config_path, "rb") as f:
+            data = tomllib.load(f)
 
-    version = data.get("install", {}).get("uv", {}).get("version", "")
-    if not version:
-        return None
+        pin = data.get(section, {}).get("uv", "")
+        if isinstance(pin, dict):
+            pin = pin.get("version", "")
+        if not pin:
+            return None, ""
 
-    match = re.search(r"(\d+\.\d+\.\d+)", version)
-    return match.group(1) if match else None
+        match = re.search(r"(\d+\.\d+\.\d+)", str(pin))
+        return (match.group(1) if match else None), relative
+
+    return None, ""
 
 
 def get_uv_pins_from_ci_files() -> dict[str, list[str | None]]:
@@ -286,25 +294,25 @@ def check_python_downloadable(workflow_pin: str | None, python_version: str) -> 
     return False
 
 
-def check_flox_alignment(workflow_pin: str | None) -> bool:
-    """Check 4: the flox manifest matches the workflow pin on major.minor."""
-    _section("Check 4: Flox manifest uv version alignment")
+def check_dev_env_alignment(workflow_pin: str | None) -> bool:
+    """Check 4: the local dev environment's uv pin matches the workflow pin on major.minor."""
+    _section("Check 4: Local dev environment uv version alignment")
 
-    flox_uv = get_uv_version_from_flox()
-    if not flox_uv:
-        print("⚠ Skipped: No flox manifest or uv version found")
+    local_uv, source = get_local_uv_pin(Path(__file__).parent.parent)
+    if not local_uv:
+        print("⚠ Skipped: no mise.toml uv pin found")
         return True
     if not workflow_pin:
         print("⚠ Skipped: No workflow pin to compare against")
         return True
 
-    flox_mm = ".".join(flox_uv.split(".")[:2])
+    local_mm = ".".join(local_uv.split(".")[:2])
     pin_mm = ".".join(workflow_pin.split(".")[:2])
-    if flox_mm == pin_mm:
-        print(f"✓ Flox uv {flox_uv} matches workflow pin {workflow_pin} on major.minor")
+    if local_mm == pin_mm:
+        print(f"✓ {source} uv {local_uv} matches workflow pin {workflow_pin} on major.minor")
         return True
-    print(f"✗ Flox uv {flox_uv} diverges from workflow pin {workflow_pin}")
-    print("  Update .flox/env/manifest.toml to match the workflow pin.")
+    print(f"✗ {source} uv {local_uv} diverges from workflow pin {workflow_pin}")
+    print(f"  Update {source} to match the workflow pin.")
     return False
 
 
@@ -330,10 +338,10 @@ def main() -> int:
     _divider()
     python_ok = check_python_downloadable(workflow_pin, python_version)
     _divider()
-    flox_ok = check_flox_alignment(workflow_pin)
+    dev_env_ok = check_dev_env_alignment(workflow_pin)
     _divider()
 
-    if pins_ok and floor_ok and python_ok and flox_ok:
+    if pins_ok and floor_ok and python_ok and dev_env_ok:
         print("✓ All checks passed")
         return 0
 
@@ -344,8 +352,8 @@ def main() -> int:
         failures.append("workflow pin below pyproject floor")
     if not python_ok:
         failures.append("workflow uv cannot download required Python")
-    if not flox_ok:
-        failures.append("flox uv diverges from workflow pin")
+    if not dev_env_ok:
+        failures.append("local dev environment uv diverges from workflow pin")
     print(f"✗ Failed: {'; '.join(failures)}")
     return 1
 

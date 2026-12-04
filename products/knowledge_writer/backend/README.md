@@ -15,7 +15,7 @@
 
 Set up the dev GitHub App with `python manage.py create_github_app`, following [the sandboxes setup guide](../../../docs/internal/sandboxes-setup-guide.md). What the guide does not cover:
 
-- Run every command inside flox (`flox activate -- …`). Plain `uv` or `python` builds a stray Python 3.14 `.venv` and fails on `SECRET_KEY`, because `DEBUG` is unset.
+- Run every command inside the mise environment (`bin/dev-exec …`). Plain `uv` or `python` builds a stray Python 3.14 `.venv` and fails on `SECRET_KEY`, because `DEBUG` is unset.
 - On a Coder workspace, forward the callback port before `create_github_app`: `coder port-forward <workspace> --tcp 8019:8019`.
 - A fresh database needs `hogli migrations:up`, then `python manage.py setup_dev --no-data`, before `setup_background_agents`.
 - Fork `posthog.com` into your own account and install the App on that fork only. The writer picks the GitHub integration whose account matches the repository owner.
@@ -28,14 +28,14 @@ Then:
 export KNOWLEDGE_WRITER_TEAM_ID=<team id>
 export KNOWLEDGE_WRITER_USER_ID=<user id>
 export KNOWLEDGE_WRITER_DOCS_REPOSITORY=<you>/posthog.com
-flox activate -- python manage.py knowledge_writer_pr_smoke \
+bin/dev-exec python manage.py knowledge_writer_pr_smoke \
   --repo <you>/posthog.com --team-id <team id> --author <your github login> \
   [--installation-id <installation id>]
 ```
 
 ## Full run with the agent
 
-`--with-agent` submits one real request through intake and waits for the sandboxed agent, so the local stack has to be running. Start each process in its own shell inside flox, with the `KNOWLEDGE_WRITER_*` exports above, the `GITHUB_APP_*` values `create_github_app` wrote to `.env` (Django does not load that file), and the sandbox gateway settings. The command checks the gateway settings in its own shell only, so export them in the worker's shell too:
+`--with-agent` submits one real request through intake and waits for the sandboxed agent, so the local stack has to be running. Start each process in its own mise-activated shell, with the `KNOWLEDGE_WRITER_*` exports above, the `GITHUB_APP_*` values `create_github_app` wrote to `.env` (Django does not load that file), and the sandbox gateway settings. The command checks the gateway settings in its own shell only, so export them in the worker's shell too:
 
 ```bash
 export SANDBOX_AI_GATEWAY_URL=http://localhost:8080
@@ -54,7 +54,7 @@ On a Coder workspace `SITE_URL` is the public URL, which the sandbox and self-ca
 Turn the `knowledge-writer-agent-launch` and `knowledge-writer-open-prs` flags on at 100% for the team, and add your GitHub login to the `knowledge-writer-open-prs-authors` person flag, which the command checks for its `--author`; otherwise intake runs in shadow mode. Before any GitHub write, the command checks the env vars, GitHub App settings, flags, flags service, Temporal worker, AI gateway readiness with a test token mint, and GitHub integration, prints `MISSING <name>: <fix>` for each gap, and stops. It prints the task, publish workflow and docs pull request links as the run reaches them. Pick a merged pull request whose change the section's docs lack, so the agent has something to write. Then:
 
 ```bash
-flox activate -- python manage.py knowledge_writer_pr_smoke \
+bin/dev-exec python manage.py knowledge_writer_pr_smoke \
   --repo <you>/posthog.com --team-id <team id> --author <your github login> \
   --with-agent <merged pull request url>
 ```

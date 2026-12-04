@@ -40,8 +40,7 @@ error: the `hogli` package is not importable from your active venv.
 It recently moved to tools/hogli/ (framework) + tools/hogli-commands/ (commands).
 Your venv has stale paths — re-sync it:
 
-    flox activate            # recommended (flox auto-runs uv sync)
-    uv sync --active         # or sync directly
+    bin/dev-exec uv sync
 
 Then rerun your hogli command.
 EOF

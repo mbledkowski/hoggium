@@ -3,7 +3,7 @@
 ## Development workflow
 
 - Building the binaries:
-  - Exit flox: `exit`
+  - Leave the PostHog development environment before building.
   - Switch to the subfolder: `cd funnel-udf`
   - Execute the build script: `./build.sh`
   - Restart the clickhouse docker container
@@ -34,12 +34,6 @@ For revertible cloud deploys:
 
 ## Troubleshooting
 
-### Running `./build.sh` fails in flox environment
+### `./build.sh` refuses to run in the development environment
 
-If you're using `flox` for development, you'll have to exit out of the environment first (nix os isn't supported).
-
-```text
-Error:
-   0: could not determine os in target triplet
-   1: unsupported os in target, abi: "1.82.0", system: "rustc"
-```
+Run the build from a shell without the mise hook or shims, with `POSTHOG_DEV_ACTIVE` unset.

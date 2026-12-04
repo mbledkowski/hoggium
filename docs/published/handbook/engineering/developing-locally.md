@@ -45,7 +45,8 @@ When spinning up an instance of PostHog for development, we recommend the follow
 
 This approach gives you fast iteration on the code you're developing while keeping infrastructure isolated.
 
-> It is also technically possible to run PostHog in Docker completely, but syncing code changes is then much slower, and for development you need PostHog dependencies installed on the host anyway (such as formatting or typechecking tools).
+> To build and run the full stack in Docker, use `docker compose -f docker-compose.dev-full.yml up --build` from the checkout. Application images build from source. Duckgres builds from a pinned revision of its public repository. ClickHouse uses the open-source upstream 26.9 release with the checkout's existing server configuration and functions.
+>
 > The other way around – everything on the host, is not practical due to significant complexities involved in instantiating Kafka or ClickHouse from scratch.
 
 The instructions here assume you're running macOS on Apple silicon or the current Ubuntu Linux LTS (24.04).
@@ -118,6 +119,16 @@ Clone the [PostHog repo](https://github.com/posthog/posthog). All future command
 git clone --filter=blob:none https://github.com/PostHog/posthog && cd posthog/
 ```
 
+Before building the Node or recording rasterizer images, initialize the pinned toolchain submodule:
+
+```bash
+git submodule sync -- tools/rust-node-container
+git submodule update --init -- tools/rust-node-container
+docker buildx bake node --load --set node.tags=hoggium-local/node:local
+```
+
+The [toolchain fork](https://github.com/mbledkowski/rust-node-container-hoggium) mirrors PostHog's `main` into its `upstream` branch daily. To review a newer toolchain, run `git submodule update --remote -- tools/rust-node-container`. Normal builds keep using the commit pinned by this checkout.
+
 **Performance tip:** The `--filter=blob:none` flag downloads all commit history and tree structure, but defers file contents (blobs) until needed.
 File contents are about 95% of this repository, so the clone is a few hundred MB instead of several GB, and it finishes much faster.
 You still get full git history for commands like `git log` and `git diff`. Blobs are fetched on demand as you use them.
@@ -133,37 +144,42 @@ If `git fetch` fails with `Could not read <sha>`, the clone is missing commits. 
 >
 > `chmod 0755 ./share/GeoLite2-City.mmdb`
 
-### Setup with Flox (recommended)
+#### ClickHouse compatibility
 
-Set up your development environment instantly using [Flox](https://flox.dev/).
+The default image is the [Apache-licensed ClickHouse 26.9 release](https://github.com/ClickHouse/ClickHouse/releases/tag/v26.9.44.6-stable), pinned by digest. It preserves the same release series, ZooKeeper and Kafka configuration, and executable functions without copying PostHog's patched binary. It does not include PostHog's private optimizer, JSON index, or merge patches. Leave `distributed_aggregation_memory_efficient` enabled (the default) to avoid a [known hang in the alternative aggregation path](https://github.com/ClickHouse/ClickHouse/pull/123352).
 
-Flox manages your development environment. The `manifest.toml` file declares all dependencies (similar to `package.json`), and Flox automatically provides the correct versions for your system.
+Use `CLICKHOUSE_SERVER_IMAGE` to select a different image. Back up an existing ClickHouse volume before switching images; the server replacement does not migrate or rewrite fork-specific table definitions. Restore a backup when rolling back across versions.
 
-To get PostHog running in a dev environment:
+### Setup with mise (recommended)
 
-1. Once you have cloned the repo and installed OrbStack, install Flox. On a PostHog-managed Mac, open Fleet Desktop > My device > Self-service and select Flox. Fleet supplies the approved version and upgrades older installations.
+The repository pins its development tools in `mise.toml`. [mise](https://mise.jdx.dev/) installs those versions and puts them, plus the Python venv, on your `PATH`.
 
-   If Flox is not listed, or you are using an unmanaged Mac, install it with Homebrew:
-
-   ```bash
-   brew install flox
-   ```
-
-   Use Flox 1.19.1 or newer. To upgrade an existing Homebrew installation, run `brew update && brew upgrade flox`. For other installation methods, follow the [Flox upgrade instructions](https://flox.dev/docs/install-flox/install). Check the installed version with `flox --version`.
-
-   The repository's minimum CLI version only warns about older installations. Pulling the repository or running `flox activate` does not upgrade Flox itself or its Nix daemon.
-
-2. From the root of the repository, activate the environment. (On first activation, you'll be prompted if you'd like the environment to be activated automatically using `direnv`.)
+1. [Install mise](https://mise.jdx.dev/installing-mise.html) 2026.11.13 or newer. On macOS with Homebrew:
 
    ```bash
-   flox activate
+   brew install mise
    ```
 
-   This gets you a fully fledged environment, with linked packages stored under `.flox/`. Might take a moment to run the first time, as dependencies get downloaded.
+2. From the root of the repository, trust the configuration and install the tools:
 
-   > Note on app dependencies: Python requirements get updated every time the environment is activated (`uv sync` is lightning fast). JS dependencies only get installed if `node_modules/` is not present (`pnpm install` still takes a couple lengthy seconds). Dependencies for other languages currently don't get auto-installed.
+   ```bash
+   mise trust
+   mise install
+   ```
 
-3. After successful environment activation, run `hogli start`. This automatically cleans up any orphaned dev processes from a previous unclean shutdown, then launches the Docker infrastructure and all PostHog processes together via phrocs, a terminal UI that aggregates logs from all processes in one place.
+   `mise trust` approves the repo's `mise.toml`, which runs a setup script when you enter the directory. Check a branch's changes to `mise.toml` before you trust it. The first `mise install` downloads the toolchain, which takes a while.
+
+3. Add mise to your shell. In `~/.zshrc`:
+
+   ```bash
+   eval "$(mise activate zsh)"
+   ```
+
+   In `~/.bashrc`, use `eval "$(mise activate bash)"` instead. Open a new shell or reload the file.
+
+4. Change into the repository. On entry, activation syncs Python and JavaScript dependencies and builds phrocs if the checkout is not ready or its lockfiles changed. The shell hook also loads `phw` and `hogli` completions.
+
+5. Run `hogli start`. This automatically cleans up any orphaned dev processes from a previous unclean shutdown, then launches the Docker infrastructure and all PostHog processes together via phrocs, a terminal UI that aggregates logs from all processes in one place.
 
    > Note on connection errors: If you see connection errors on `hogli start`, ensure the following entry exists in `/etc/hosts`:
    >
@@ -171,9 +187,24 @@ To get PostHog running in a dev environment:
    > 127.0.0.1 db redis7 kafka clickhouse clickhouse-coordinator objectstorage seaweedfs temporal
    > ```
 
-This is it – you should be seeing the PostHog app at <a href="http://localhost:8010" target="_blank">http://localhost:8010</a>.
+To run one command without an activated shell, use `bin/dev-exec <command>`, for example `bin/dev-exec pnpm --version`. It sets up dependencies if the checkout is not ready yet, then runs the command through mise.
 
-You can now change PostHog in any way you want. See [Project structure](./project-structure) for an intro to the repository's contents. To commit changes, create a new branch based on `master` for your intended change, and develop away.
+direnv is optional. `.envrc` sets up the mise environment for direnv, but direnv cannot export shell functions or completions. Use the mise shell hook if you need `phw` or `hogli` completions.
+
+#### Moving from Flox
+
+mise builds a new virtual environment at `.posthog-dev/venv` the first time the environment activates, and it does not read or move anything under `.flox/`.
+`.flox/cache` stays as it was. Delete `.flox/` when you no longer need it.
+
+#### Host dependencies
+
+mise does not install a few system libraries and tools. Install them as needed:
+
+- macOS: `watchman`, `lld`, and `flock`. Homebrew's `util-linux` provides `flock`. Add it to your `PATH` with `export PATH="$(brew --prefix util-linux)/bin:$PATH"`. Without `flock`, `bin/start` and `bin/sandbox` fail.
+- FFmpeg 5.x, only for the session replay video tooling (`bin/check_video_deps` verifies it).
+- System libraries that a native build reports as missing, such as OpenSSL headers on Apple silicon.
+
+The macOS dev sandbox (`bin/dev-sandbox`) reads mise tools only from the default install directory `~/.local/share/mise`. Leave `MISE_DATA_DIR` unset.
 
 ### Customizing which services run
 
@@ -232,17 +263,21 @@ This starts all services in the background and returns once the IPC socket is bo
 
 ### Manual setup
 
-If you need to set up without Flox, see the [manual development setup](./manual-dev-setup) guide.
+If you need to set up without mise, see the [manual development setup](./manual-dev-setup) guide.
 
 ### Common gotchas
 
-These issues can occur regardless of whether you're using Flox or manual setup.
+These issues can occur regardless of which environment manager you use.
 
 **Docker/OrbStack resource limits**
 If you see "Exit Code 137" or out-of-memory errors, your Docker container doesn't have enough resources. In OrbStack settings, allocate **at least 4 GB RAM** (8 GB recommended) and **at least 4 CPU cores** (400%).
 
 **Docker not running**
 If you see `Error while fetching server API version: 500 Server Error for http+docker://localhost/version`, make sure Docker (or OrbStack) is actually running.
+
+**Docker Buildx is broken or missing**
+Compose needs Buildx to build the dev images. Run `docker info` and check `buildx` under **Plugins**. A stale symlink in `~/.docker/cli-plugins` can hide a working system plugin, even if `docker buildx version` succeeds.
+If Docker reports an invalid plugin path, repair it or move aside the stale symlink and retry `hogli start`. If Docker lists no Buildx plugin, install it using your Docker distribution's instructions.
 
 **Port conflicts**
 `hogli start` automatically cleans up orphaned PostHog processes before launching, which resolves most port conflicts. To skip this, set `HOGLI_SKIP_ZOMBIE_CHECK=1`. If you still see a port binding error for 5432, you likely have Postgres running locally. Use `lsof -i :5432` to find the process, then `sudo service postgresql stop` to stop it. You may also see errors like `role "posthog" does not exist`, which could indicate that a local PostgreSQL instance is being used instead of the expected containerized one.
@@ -285,7 +320,7 @@ The dev stack mounts `docker/clickhouse/config.d/dev-system-logs.xml`, which tur
 To profile with the other tables, remove the `dev-system-logs.xml` line from the `clickhouse` volumes in `docker-compose.dev.yml` and run `hogli up` again.
 
 **ClickHouse container stopped by itself**
-`hogli watch` stops the local ClickHouse after 30 minutes without use when no `hogli start` stack runs. Tests start it again on their own. To start it by hand, run `hogli watch --ensure clickhouse`. See [background housekeeping](./flox-multi-instance-workflow#background-housekeeping-hogli-watch) for the settings.
+`hogli watch` stops the local ClickHouse after 30 minutes without use when no `hogli start` stack runs. Tests start it again on their own. To start it by hand, run `hogli watch --ensure clickhouse`. See [background housekeeping](./mise-multi-instance-workflow#background-housekeeping-hogli-watch) for the settings.
 
 **Database migration errors**
 If you see `fe_sendauth: no password supplied`, set `DATABASE_URL=postgres://posthog:posthog@localhost:5432/posthog` and ensure containers are running. On ARM machines, you may also hit `psycopg2` errors – see [this comment](https://github.com/psycopg/psycopg2/issues/1216#issuecomment-820556849) for fixes.
@@ -460,7 +495,7 @@ With PyCharm's built in support for Django, it's fairly easy to setup debugging 
 1. Open the repository folder.
 2. Setup the python interpreter (Settings… > Project: posthog > Python interpreter > Add interpreter -> Existing):
    - If using manual setup: `path_to_repo/posthog/.venv/bin/python`.
-   - If using Flox: `path_to_repo/posthog/.flox/cache/venv/bin/python`.
+   - With mise: `path_to_repo/posthog/.posthog-dev/venv/bin/python`.
 3. Setup Django support (Settings… > Languages & Frameworks > Django):
    - Django project root: `path_to_repo`
    - Settings: `posthog/settings/__init__.py`
@@ -658,9 +693,8 @@ See the [Type system guide](type-system) for details on how type generation work
 
 ## Extra: Working on multiple branches simultaneously
 
-If you frequently switch between features, bug fixes, and PR reviews, the
-[isolated development with Flox](./flox-multi-instance-workflow) guide shows
-how to use Git worktrees with per-worktree Flox environments for fast context
+[worktree guide](./mise-multi-instance-workflow) shows
+how to use Git worktrees with an environment per worktree for fast context
 switching.
 
 ## Extra: Working with the data warehouse

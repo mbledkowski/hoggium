@@ -37,7 +37,7 @@ running ``execute-sql`` on the raw exposure events).
 
 To run:
 
-    flox activate -- bash -c "set -a; source .env; set +a; python -m products.posthog_ai.eval_harness.harness eval_empty_experiment"
+    bin/dev-exec python -m products.posthog_ai.eval_harness.harness eval_empty_experiment
 """
 
 from __future__ import annotations

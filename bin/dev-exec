@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ $# -eq 0 ]]; then
+    echo 'Usage: bin/dev-exec <command> [arguments...]' >&2
+    exit 2
+fi
+
+root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)
+caller_cwd="$PWD"
+if ! command -v mise >/dev/null 2>&1; then
+    echo 'Install mise, then run mise trust and mise install in the repository.' >&2
+    exit 127
+fi
+
+cd "$root"
+if [[ ! -f .env && -f .env.example ]]; then
+    cp .env.example .env
+fi
+exec mise exec -- bash -c '
+    if [[ "${POSTHOG_DEV_ACTIVE:-}" != 1 || "${POSTHOG_DEV_ROOT:-}" != "$2" ]]; then
+        echo "Run mise trust and mise install in the repository first." >&2
+        exit 1
+    fi
+    bash "$2/bin/dev-activate.sh" >&2 || exit
+    cd "$1" || exit
+    shift 2
+    exec "$@"
+' bash "$caller_cwd" "$root" "$@"

@@ -209,6 +209,7 @@ CI_PATHS = [
     "frontend/bin/check-css-coupling.mjs",
     "ee/bin/run",
     "uv.lock",
+    "mise.toml",
     "pyproject.toml",
     "pytest.ini",
     "pnpm-lock.yaml",

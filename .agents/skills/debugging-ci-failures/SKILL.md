@@ -265,7 +265,7 @@ GitHub's Re-run button does nothing on a Depot check.
 A `/depot retry` comment on the PR from an organization member or collaborator retries the failed and cancelled jobs of the newest run, also while the rest of the run still goes.
 With the user's permission, post that comment.
 With a Depot login, `depot ci retry <run-id> --failed --workflow <workflow-id>` does the same without a comment.
-The flox environment installs the `depot` CLI. Outside an activated flox shell, run it as `flox activate -- depot ...`.
+mise pins the `depot` CLI. Outside an activated shell, run it as `bin/dev-exec depot ...`.
 A run that Depot still shows as running past its job timeouts is stuck. Cancel the stuck job with `depot ci cancel` before you retry.
 
 Read more of the failure from Depot with the `depot` CLI.

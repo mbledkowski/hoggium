@@ -576,7 +576,7 @@ check_untyped_defs = true
 django_settings_module = "posthog.settings"
 
 [tool.pyright]
-venvPath = ".flox/cache"
+venvPath = ".posthog-dev"
 venv = "venv"
 pythonVersion = "3.14"
 

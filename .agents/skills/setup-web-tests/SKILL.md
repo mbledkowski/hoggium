@@ -1,11 +1,11 @@
 ---
 name: setup-web-tests
-description: Set up Python test environment in Claude Code for web where flox is unavailable. Use when you need to run backend tests and `uv sync` fails due to Python version mismatch.
+description: Set up Python test environment in Claude Code for web where mise is unavailable. Use when you need to run backend tests and `uv sync` fails due to Python version mismatch.
 ---
 
 # Claude Code for web — test setup
 
-This document describes how to set up and run Python tests in a Claude Code for web environment, where flox is not available.
+This document describes how to set up and run Python tests in a Claude Code for web environment, where mise is not available.
 
 If you get stuck following these instructions, please bail out to the user and seek their guidance. Please suggest that they update this guide.
 

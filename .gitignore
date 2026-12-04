@@ -2,6 +2,7 @@
 # This is sorted in ascending order, keep it that way if you wanna please
 # people's OCDs ^_^
 .cache
+/.flox
 .planning
 .pr-review-diff*.patch
 .qa-frontend/
@@ -18,6 +19,7 @@ __pycache__/
 pbt-divergences.jsonl
 posthog/hogql/test/fixtures/real_queries/
 .posthog/
+/.posthog-dev
 .postgres-backups/
 .python-version
 .temporal-worker-settings

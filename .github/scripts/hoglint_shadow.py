@@ -332,8 +332,7 @@ def advice(row: Row) -> str:
 
 
 def runnable(text: str, hoglint: str) -> str:
-    """hoglint's hints name the command `hoglint`, which is not on PATH when the hook found
-    Hoglint in the flox venv, so the hints name the command the hook ran instead."""
+    """Make hints runnable when the hook finds Hoglint outside PATH."""
     return text.replace("see: hoglint ", f"see: {hoglint} ").replace("`hoglint ", f"`{hoglint} ")
 
 

@@ -66,7 +66,7 @@ hogli evals [SELECTOR ...] [flags]
 
 `hogli evals:sandboxed` is a back-compat alias of `hogli evals`; both run the same harness.
 
-Run it from a flox shell — the personhog build needs flox's Rust toolchain (`cargo`, `pkg-config`, OpenSSL), and outside it the preflight build fails.
+Run it from a mise-activated shell — the personhog build needs the Rust toolchain mise provides (`cargo`) plus `pkg-config` and OpenSSL from the host, and outside it the preflight build fails.
 
 Or invoke the harness module directly:
 
@@ -84,7 +84,7 @@ Selectors are substrings matched against a suite id of the form `<domain>/<modul
 Omit them to run every suite.
 An unmatched selector fails immediately, before anything is provisioned.
 
-The harness needs the Rust toolchain (`cargo`, provided by the flox shell): person and group reads go through personhog with no ORM fallback, so it builds and runs `personhog-replica` + `personhog-router` from `rust/` against the test persons DB.
+The harness needs the Rust toolchain (`cargo`, provided by mise): person and group reads go through personhog with no ORM fallback, so it builds and runs `personhog-replica` + `personhog-router` from `rust/` against the test persons DB.
 The first build compiles the crates and can take several minutes; later builds are incremental no-ops.
 
 ```bash

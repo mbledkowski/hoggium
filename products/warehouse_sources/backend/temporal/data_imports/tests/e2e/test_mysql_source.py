@@ -1,14 +1,3 @@
-"""Tests for the MySQL source.
-
-These tests reuse the session-scoped `mysql_container` fixture from
-`conftest.py`, which spins up a single MySQL container shared across
-every test file in this package. Requires a reachable Docker daemon —
-CI's existing runner already has one (it's what brings up the
-`docker-compose.dev.yml` stack), and local `flox` envs have Docker too.
-If Docker is unreachable the fixture errors loudly instead of silently
-skipping.
-"""
-
 import math
 import uuid
 import random

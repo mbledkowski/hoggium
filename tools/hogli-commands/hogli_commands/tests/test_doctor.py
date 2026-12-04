@@ -1,6 +1,5 @@
 import os
 import json
-import time
 import fcntl
 import shutil
 import hashlib
@@ -16,8 +15,6 @@ import click
 from click.testing import CliRunner
 from hogli_commands.doctor import (
     _GIT_HOUSEKEEPING_PGREP_PATTERN,
-    FLOX_LOG_MAX_AGE_DAYS,
-    FLOX_LOG_MAX_TOTAL_BYTES,
     CleanupEstimate,
     DevProcess,
     GitHealth,
@@ -32,7 +29,6 @@ from hogli_commands.doctor import (
     _container_mounts,
     _copy_volume,
     _docker_reclaimable,
-    _estimate_nix_store,
     _estimate_sccache,
     _find_service_container,
     _find_volume_mount,
@@ -43,7 +39,6 @@ from hogli_commands.doctor import (
     _git_main_worktree,
     _git_maintenance_registered,
     _is_excluded,
-    _nix_chunk_size,
     _normalize_arch,
     _parse_docker_size,
     _phrocs_info,
@@ -56,7 +51,6 @@ from hogli_commands.doctor import (
     _scan_port_holders,
     _scan_posthog_processes,
     _scan_unheld_via_lsof,
-    _select_flox_logs_to_remove,
     _sweepable_cargo_targets,
     _tail,
     doctor_disk,
@@ -66,9 +60,6 @@ from hogli_commands.doctor import (
     doctor_zombies,
 )
 from hogli_commands.processes import process_cwds
-
-_QUARTER_BUDGET = FLOX_LOG_MAX_TOTAL_BYTES // 4
-_TWO_FIFTHS_BUDGET = int(FLOX_LOG_MAX_TOTAL_BYTES * 0.4)
 
 
 @pytest.fixture(autouse=True)
@@ -82,45 +73,6 @@ def _neutralize_compose_project(monkeypatch: pytest.MonkeyPatch, tmp_path: Path)
     # across worktrees; point it at a per-test directory so parallel test runs
     # don't contend on the same real /tmp path.
     monkeypatch.setattr("hogli_commands.doctor._MIGRATION_LOCK_DIR", tmp_path)
-
-
-@pytest.mark.parametrize(
-    "specs, expected_doomed, expected_retained",
-    [
-        pytest.param(
-            [("old.log", 1, FLOX_LOG_MAX_AGE_DAYS + 1), ("recent.log", FLOX_LOG_MAX_TOTAL_BYTES // 2, 0)],
-            ["old.log"],
-            float(FLOX_LOG_MAX_TOTAL_BYTES // 2),
-            id="age-cutoff-removes-old-keeps-large-recent",
-        ),
-        pytest.param(
-            [
-                ("newest.log", _TWO_FIFTHS_BUDGET, 1),
-                ("middle.log", _TWO_FIFTHS_BUDGET, 2),
-                ("oldest.log", _TWO_FIFTHS_BUDGET, 3),
-            ],
-            ["oldest.log"],
-            float(2 * _TWO_FIFTHS_BUDGET),
-            id="budget-trims-oldest-survivor-first",
-        ),
-        pytest.param(
-            [("a.log", _QUARTER_BUDGET, 1), ("b.log", _QUARTER_BUDGET, 2)],
-            [],
-            float(2 * _QUARTER_BUDGET),
-            id="within-age-and-budget-keeps-all",
-        ),
-    ],
-)
-def test_select_flox_logs_to_remove(
-    specs: list[tuple[str, int, int]],
-    expected_doomed: list[str],
-    expected_retained: float,
-) -> None:
-    now = time.time()
-    logs = [(Path(name), size, now - age_days * 86400) for name, size, age_days in specs]
-    doomed, retained = _select_flox_logs_to_remove(logs)
-    assert sorted(item.path.name for item in doomed) == sorted(expected_doomed)
-    assert retained == expected_retained
 
 
 @pytest.mark.parametrize(
@@ -140,7 +92,7 @@ def test_select_flox_logs_to_remove(
         pytest.param("/usr/bin/lsof -p 123", id="lsof"),
         pytest.param("watchman watch-project /some/path", id="watchman"),
         pytest.param(
-            "/Users/x/code/github/posthog/.flox/cache/venv/bin/python -P -m hogli watch", id="hogli-watch-background"
+            "/Users/x/code/github/posthog/.posthog-dev/venv/bin/python -P -m hogli watch", id="hogli-watch-background"
         ),
     ],
 )
@@ -152,7 +104,8 @@ def test_is_excluded_matches_excluded_executables(args: str) -> None:
     "args",
     [
         pytest.param(
-            "/nix/store/abc123/bin/node --require /Users/x/code/github/posthog/node_modules/.pnpm/tsx@4.20.5/node_modules/tsx/dist/preflight.cjs src/index.ts",
+            "/home/example/.local/share/mise/installs/node/26.13.1/bin/node "
+            "--require /home/example/posthog/node_modules/.pnpm/tsx@4.20.5/node_modules/tsx/dist/preflight.cjs src/index.ts",
             id="node-with-code-in-path",
         ),
         pytest.param(
@@ -570,7 +523,7 @@ def test_confirm_stack_teardown_accepts_yes(monkeypatch: pytest.MonkeyPatch) -> 
 @pytest.mark.parametrize(
     ("command", "args", "expected_flag"),
     [
-        pytest.param(doctor_disk, ["--area", "flox-logs"], "--dry-run", id="disk"),
+        pytest.param(doctor_disk, ["--area", "python"], "--dry-run", id="disk"),
         pytest.param(doctor_zombies, [], "--yes", id="zombies"),
     ],
 )
@@ -1977,89 +1930,6 @@ def test_cleanup_docker_leaves_volumes_alone(monkeypatch: pytest.MonkeyPatch) ->
 
     prunes = [cmd for cmd in commands if "prune" in cmd]
     assert prunes == [["docker", "system", "prune", "-a", "-f"]]
-
-
-def test_nix_chunk_size_resumes_past_an_invalid_path(monkeypatch: pytest.MonkeyPatch) -> None:
-    # nix-store answers in argument order, then aborts on the first path that went
-    # invalid, so a batch holding one stale entry must not lose the sizes around it.
-    sizes = {"/nix/store/a": 100, "/nix/store/b": 200, "/nix/store/d": 400}
-
-    def fake_run(cmd: Sequence[str], **kwargs: object) -> SimpleNamespace:
-        answered = []
-        for path in cmd[3:]:
-            if path not in sizes:
-                return SimpleNamespace(
-                    returncode=1,
-                    stdout="".join(f"{size}\n" for size in answered),
-                    stderr=f"error: path '{path}' is not valid",
-                )
-            answered.append(sizes[path])
-        return SimpleNamespace(returncode=0, stdout="".join(f"{size}\n" for size in answered), stderr="")
-
-    monkeypatch.setattr("hogli_commands.doctor.subprocess.run", fake_run)
-
-    paths = ["/nix/store/a", "/nix/store/b", "/nix/store/c", "/nix/store/d"]
-    size = _nix_chunk_size(paths)
-    assert size.total == pytest.approx(700.0)
-    assert size.complete is True
-
-
-def test_nix_chunk_size_gives_up_on_a_failure_that_is_not_an_invalid_path(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    # Retrying a locked database once per path would spawn thousands of doomed
-    # processes and still answer nothing, so the batch has to end at the first one.
-    calls = 0
-
-    def fake_run(cmd: Sequence[str], **kwargs: object) -> SimpleNamespace:
-        nonlocal calls
-        calls += 1
-        return SimpleNamespace(returncode=1, stdout="", stderr="error: unable to lock the database")
-
-    monkeypatch.setattr("hogli_commands.doctor.subprocess.run", fake_run)
-
-    size = _nix_chunk_size([f"/nix/store/{index}" for index in range(50)])
-    assert size.total == 0.0
-    assert size.complete is False
-    assert calls == 1
-
-
-@pytest.mark.parametrize("failure", ["timeout", "returncode"])
-def test_estimate_nix_store_reports_a_failed_scan_rather_than_an_empty_store(
-    monkeypatch: pytest.MonkeyPatch, failure: str
-) -> None:
-    # A probe that times out behind the store lock used to answer like a clean store,
-    # so the command told people there was nothing to reclaim.
-    def fake_run(cmd: Sequence[str], **kwargs: object) -> SimpleNamespace:
-        if failure == "timeout":
-            raise subprocess.TimeoutExpired(list(cmd), 1)
-        return SimpleNamespace(returncode=1, stdout="", stderr="error: unable to lock the database")
-
-    monkeypatch.setattr("hogli_commands.doctor.shutil.which", lambda _: "/usr/bin/nix-store")
-    monkeypatch.setattr("hogli_commands.doctor.subprocess.run", fake_run)
-
-    estimate = _estimate_nix_store(Path("/repo"))
-
-    assert estimate.available is False
-    assert any("Could not read the Nix store" in detail for detail in estimate.details)
-
-
-def test_estimate_nix_store_says_when_it_could_not_size_every_dead_path(monkeypatch: pytest.MonkeyPatch) -> None:
-    # Listing the dead paths can succeed while sizing them times out, and the partial
-    # total must not read as the whole of what the collection frees.
-    def fake_run(cmd: Sequence[str], **kwargs: object) -> SimpleNamespace:
-        if "--print-dead" in cmd:
-            return SimpleNamespace(returncode=0, stdout="/nix/store/a\n/nix/store/b\n", stderr="")
-        raise subprocess.TimeoutExpired(list(cmd), 1)
-
-    monkeypatch.setattr("hogli_commands.doctor.shutil.which", lambda _: "/usr/bin/nix-store")
-    monkeypatch.setattr("hogli_commands.doctor.subprocess.run", fake_run)
-
-    estimate = _estimate_nix_store(Path("/repo"))
-
-    assert estimate.available is True
-    assert any("2 unreachable store path(s), at least" in detail for detail in estimate.details)
-    assert any("could not be measured" in detail for detail in estimate.details)
 
 
 @pytest.mark.parametrize("target", ["home", "home_parent", "root", "repo_root"])

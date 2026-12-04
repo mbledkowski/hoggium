@@ -36,7 +36,7 @@ Four cases:
 
 To run:
 
-    flox activate -- bash -c "set -a; source .env; set +a; python -m products.posthog_ai.eval_harness.harness eval_interpretation_traps"
+    bin/dev-exec python -m products.posthog_ai.eval_harness.harness eval_interpretation_traps
 """
 
 from __future__ import annotations

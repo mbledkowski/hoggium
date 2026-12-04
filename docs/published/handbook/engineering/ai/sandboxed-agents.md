@@ -561,7 +561,7 @@ which carries two origin allowlists and an optional default image:
 
 `hogli start` on a fresh VM pays for multi-gigabyte docker pulls and the full Django + persons +
 ClickHouse migration history — and dead-ends anyway, because the lean VM base lacks the dev
-toolchain flox provides on dev machines (brotli, phrocs, Go, Rust). For runs on the PostHog
+toolchain mise provides on dev machines (brotli, phrocs, Go, Rust). For runs on the PostHog
 monorepo we bake all of that ahead of time:
 the `bake-dev-stack-image` Temporal workflow boots a plain VM-base sandbox,
 runs `bake-posthog-dev-stack.sh` inside it (install the dev toolchain, pre-pull the dev compose

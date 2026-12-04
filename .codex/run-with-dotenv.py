@@ -65,6 +65,8 @@ _BLOCKED_PREFIXES = (
     "DYLD_",
     "GIT_CONFIG_",
     "LD_",
+    "MISE_",
+    "POSTHOG_DEV_",
 )
 
 
@@ -92,8 +94,7 @@ def main() -> NoReturn:
 
     environment = os.environ.copy()
     environment.update({name: value for name, value in values.items() if value is not None and name not in environment})
-    # argv is the caller's own command line, which with-flox execs directly when no .env is present.
-    # The .env is the untrusted input, and the blocked-name checks above keep it out of the exec.
+    # The executable and arguments come from the caller, not from .env.
     # nosemgrep: python.lang.security.audit.dangerous-os-exec-tainted-env-args.dangerous-os-exec-tainted-env-args
     os.execvpe(sys.argv[3], sys.argv[3:], environment)
 

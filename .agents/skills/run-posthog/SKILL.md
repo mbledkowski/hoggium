@@ -13,7 +13,7 @@ All paths below are relative to the repo root.
 
 ## Prerequisites
 
-- **flox** 1.16+ provisions the toolchain — `curl -fsSL https://get.flox.dev | sh`
+- **mise** provisions the toolchain from `mise.toml` — `curl https://mise.run | sh`, then `mise trust && mise install` in the repo
 - **Docker** — OrbStack preferred on macOS (`brew install --cask orbstack`)
 - **1Password CLI** (optional) — `brew install 1password-cli`, only if `.env.local` contains `op://` refs
 

@@ -40,7 +40,7 @@ both catalog-first ordering and the expected runner outcome.
 
 To run a single case::
 
-    flox activate -- bash -c "hogli evals eval_governed_metrics --eval governed_metric_approved"
+    bin/dev-exec hogli evals eval_governed_metrics --eval governed_metric_approved
 """
 
 from __future__ import annotations

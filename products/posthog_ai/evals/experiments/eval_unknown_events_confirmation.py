@@ -29,7 +29,7 @@ Pass criteria for the case below:
 
 To run:
 
-    flox activate -- bash -c "set -a; source .env; set +a; python -m products.posthog_ai.eval_harness.harness eval_unknown_events_confirmation"
+    bin/dev-exec python -m products.posthog_ai.eval_harness.harness eval_unknown_events_confirmation
 """
 
 from __future__ import annotations

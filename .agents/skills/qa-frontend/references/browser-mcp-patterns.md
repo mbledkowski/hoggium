@@ -148,11 +148,11 @@ Two backing stores:
 - **Postgres** for app models (surveys, dashboards, cohorts, data warehouse sources, feature flags, organizations, etc.). Drive the Django ORM through a shell so model invariants stay intact:
 
   ```bash
-  flox activate -- bash -c "uv run python manage.py shell <<'PY'
+  bin/dev-exec uv run python manage.py shell <<'PY'
   from posthog.models import Team
   team = Team.objects.first()
   # create the minimum rows needed to exercise the diff
-  PY"
+  PY
   ```
 
 - **ClickHouse** for events, person properties, session recordings, LLM spans, etc. Prefer the existing factory utilities under `posthog/test/` and `posthog/clickhouse/`; only drop to raw `INSERT INTO ... VALUES (...)` when no factory covers the shape you need.

@@ -13,7 +13,7 @@ The runner authenticates through a dedicated PostHog browser session because the
 Create the reusable browser profile once:
 
 ```bash
-flox activate -- .venv/bin/python products/data_catalog/scripts/semantic_layer_canary.py --browser-login
+bin/dev-exec .venv/bin/python products/data_catalog/scripts/semantic_layer_canary.py --browser-login
 ```
 
 A dedicated Chrome window opens. Sign in to PostHog and leave the window open until the command confirms authentication. The profile is stored at `.context/semantic-layer-canary-browser` by default and is reused by headless runs. That directory holds live session state, so treat it as a credential: keep it inside `.context/`, which the repository ignores, and do not copy it between machines or workspaces. The browser helper returns only the session and CSRF cookies directly to the runner in process memory; they are never included in the command, output, dataset item, or workflow response.
@@ -59,7 +59,7 @@ Each dataset item must use this shape:
 Ask ChatGPT to run this command from the PostHog repository:
 
 ```bash
-flox activate -- .venv/bin/python products/data_catalog/scripts/semantic_layer_canary.py \
+bin/dev-exec .venv/bin/python products/data_catalog/scripts/semantic_layer_canary.py \
   --case 01 \
   --case 21 \
   --case 38 \
@@ -69,7 +69,7 @@ flox activate -- .venv/bin/python products/data_catalog/scripts/semantic_layer_c
 Remove the `--case` options to run every enabled item. Use `--revision N` to replay an exact historical dataset revision. The default concurrency is three and the default is one retry per case:
 
 ```bash
-flox activate -- .venv/bin/python products/data_catalog/scripts/semantic_layer_canary.py \
+bin/dev-exec .venv/bin/python products/data_catalog/scripts/semantic_layer_canary.py \
   --revision 7 \
   --max-concurrency 3 \
   --max-attempts 2 \
@@ -93,7 +93,7 @@ A structured clarification question parks a permission request that stays open w
 Score the file the runner just wrote:
 
 ```bash
-POSTHOG_API_KEY=phx_... flox activate -- .venv/bin/python \
+POSTHOG_API_KEY=phx_... bin/dev-exec .venv/bin/python \
   -m products.data_catalog.scripts.semantic_layer_canary_score \
   --results .context/semantic-layer-canary.json
 ```
@@ -101,7 +101,7 @@ POSTHOG_API_KEY=phx_... flox activate -- .venv/bin/python \
 Without the runner's file, rebuild the batch from the tasks the runner created. Pass the window of task creation times and the dataset revision that was run:
 
 ```bash
-POSTHOG_API_KEY=phx_... flox activate -- .venv/bin/python \
+POSTHOG_API_KEY=phx_... bin/dev-exec .venv/bin/python \
   -m products.data_catalog.scripts.semantic_layer_canary_score \
   --batch 2026-09-10T16:54:23Z 2026-09-10T17:17:23Z --revision 42
 ```

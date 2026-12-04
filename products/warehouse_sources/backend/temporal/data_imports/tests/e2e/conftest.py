@@ -93,13 +93,9 @@ def _clean_sourcebatch_tables(_ensure_sourcebatch_tables):
 
 @pytest.fixture(scope="session")
 def mysql_container():
-    """Spin up a MySQL container once for the entire test session.
+    """Shared across all data-imports tests so the session pays container startup only once.
 
-    Shared across all data-imports tests so we don't pay container
-    startup more than once. Requires a reachable Docker daemon — CI has
-    one (it's what brings up the `docker-compose.dev.yml` stack), and
-    local flox envs have Docker too. If Docker is unreachable the
-    fixture errors loudly so the breakage isn't silently hidden.
+    Requires the Docker daemon used by the local and CI dev stacks; the fixture fails if it is unreachable.
     """
     container = MySqlContainer("mysql:9.2").with_env("MYSQL_INITDB_SKIP_TZINFO", "1")
     container.start()

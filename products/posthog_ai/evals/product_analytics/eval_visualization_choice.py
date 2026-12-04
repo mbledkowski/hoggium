@@ -9,7 +9,7 @@ comparison, funnel view, and events. ``eval_saved_insight_display`` checks the
 same choices on the query the agent saves with ``insight-create``.
 
 To run:
-    flox activate -- bash -c "set -a; source .env; set +a; hogli evals eval_visualization_choice --max-sandboxes 1"
+    bin/dev-exec hogli evals eval_visualization_choice --max-sandboxes 1
 """
 
 from __future__ import annotations

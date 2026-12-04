@@ -134,15 +134,14 @@ function isValidationCommand(words: string[], depth: number): boolean {
         skipOptions(args, ["-p", "--package"]),
         depth + 1,
       );
-    case "flox": {
-      const separator = args.indexOf("--");
-      return (
-        args[0] === "activate" &&
-        separator !== -1 &&
-        isValidationCommand(args.slice(separator + 1), depth + 1)
+    case "mise":
+      if (!["exec", "x"].includes(args[0])) return false;
+      return isValidationCommand(
+        skipOptions(args.slice(1), ["-C", "--cd", "-c", "--shell"]),
+        depth + 1,
       );
-    }
-    case "with-flox":
+    case "with-mise":
+    case "dev-exec":
       return isValidationCommand(args, depth + 1);
     case "bash":
     case "sh":

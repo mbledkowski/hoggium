@@ -1,6 +1,6 @@
 developer_instructions = """
 Run commands that depend on PostHog's development environment from the repository
-root through `.codex/with-flox <command> [args...]`.
+root through `.codex/with-mise <command> [args...]`.
 This includes hogli, Python and uv, Node.js and pnpm, Rust and Go, and local-stack
 commands. Basic filesystem, Git, and GitHub commands can run directly. Never use
 a dependency executable inherited from another checkout. Request elevated
@@ -10,19 +10,19 @@ dev sandbox.
 """
 
 [sandbox_workspace_write]
-# Flox and dependency managers keep mutable caches outside the worktree.
+# mise and dependency managers keep mutable caches outside the worktree.
 writable_roots = [
-    "~/.cache/flox",
+    "~/.local/share/mise",
+    "~/.cache/mise",
     "~/.cache/node",
     "~/.cache/uv",
-    "~/.local/share/flox",
     "~/.local/share/pnpm",
     "~/Library/pnpm",
 ]
 network_access = false
 
 [shell_environment_policy]
-# Keep another checkout's Flox, virtualenv, and compiler paths out of commands.
+# Keep another checkout's virtualenv and compiler paths out of commands.
 inherit = "core"
 # xdist opens a loopback socket even without parallel workers, which the
 # Codex sandbox blocks.

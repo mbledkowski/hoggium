@@ -81,7 +81,7 @@ The HogQL parser also compiles to WebAssembly. The `@posthog/hogql-parser` npm p
 
 ### Prerequisites
 
-The repo's flox environment provides Emscripten, CMake and Ninja at the versions CI uses (`.github/actions/setup-emsdk` pins the Emscripten version). Run the build inside `flox activate`.
+The repo's mise environment (`mise.toml`) provides Emscripten, CMake and Ninja at the versions CI uses (`.github/actions/setup-emsdk` pins the Emscripten version). Run the build inside the development environment.
 
 ### Building
 

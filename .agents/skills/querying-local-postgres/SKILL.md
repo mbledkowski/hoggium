@@ -131,7 +131,7 @@ Point `psql` at the right database by changing the path in `DATABASE_URL` (e.g. 
 PGOPTIONS='-c default_transaction_read_only=on' psql "postgres://posthog:posthog@localhost:5432/posthog" -v ON_ERROR_STOP=1 -c "SELECT 1;"
 ```
 
-**Option A — `DATABASE_URL` already in the shell** (e.g. after `flox activate` or manual `export`):
+**Option A — `DATABASE_URL` already in the shell** (e.g. in a mise-activated shell or after manual `export`):
 
 ```bash
 PGOPTIONS='-c default_transaction_read_only=on' psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "SELECT 1;"

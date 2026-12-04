@@ -55,7 +55,7 @@ which codex does not carry, so the seeders refuse ``--agent-runtime codex`` as a
 error (see ``seeders._require_claude_runtime``).
 
 To run:
-    flox activate -- bash -c "hogli evals eval_cleanup_stale_flags"
+    bin/dev-exec hogli evals eval_cleanup_stale_flags
 """
 
 from __future__ import annotations

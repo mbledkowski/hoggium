@@ -48,8 +48,8 @@ install_packages_and_aws_cli() {
 
 add_service_hosts() {
     local line
-    line=$(sed -n 's/^POSTHOG_HOSTS="\(.*\)"$/\1/p' "$repo/.flox/env/on-activate.sh")
-    [ -n "$line" ]
+    line=$(sed -n 's/^POSTHOG_HOSTS="\(.*\)"$/\1/p' "$repo/bin/dev-activate.sh")
+    [ -n "$line" ] || return 1
     grep -qxF "$line" "$hosts_file" || printf '%s\n' "$line" >>"$hosts_file"
 }
 

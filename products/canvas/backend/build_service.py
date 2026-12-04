@@ -130,13 +130,7 @@ CANVAS_BUILDER_ENV = {"PATH": "/usr/local/bin:/usr/bin:/bin", "NODE_ENV": "produ
 
 
 def node_executable() -> str:
-    """Resolve node against the worker's own PATH.
-
-    The builder child gets a sanitized env so it never inherits credentials,
-    which also means it cannot resolve `node` itself — outside the production
-    image (flox, homebrew, CI toolcaches) node lives nowhere near that minimal
-    PATH, so the interpreter has to be resolved here and passed absolute.
-    """
+    """Resolve Node before sanitizing PATH to keep credentials out of the builder."""
     resolved = shutil.which("node") or shutil.which("node", path=CANVAS_BUILDER_ENV["PATH"])
     if resolved is None:
         raise RuntimeError("node is not on the canvas builder's PATH")

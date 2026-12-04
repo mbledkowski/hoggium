@@ -90,7 +90,6 @@ def capture_invocation(distinct_id: str, properties: dict) -> None:
                 Posthog,  # type: ignore[import-not-found]  # noqa: PLC0415 — optional dep, kept off the import path
             )
         except ImportError:
-            # The repo's flox venv has the same SDK, published as `posthoganalytics` instead of `posthog`.
             from posthoganalytics import Posthog  # noqa: PLC0415 — optional dep, kept off the import path
 
         resolved_distinct_id = distinct_id or "unknown"

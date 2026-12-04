@@ -15,7 +15,7 @@ case's expected shape.
 
 To run::
 
-    flox activate -- bash -c "set -a; source .env; set +a; python -m products.posthog_ai.eval_harness.harness eval_events_sampling"
+    bin/dev-exec python -m products.posthog_ai.eval_harness.harness eval_events_sampling
 """
 
 from __future__ import annotations

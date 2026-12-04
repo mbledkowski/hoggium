@@ -184,8 +184,13 @@ ARTIFACT_DIRS: dict[str, _ArtifactRule] = {
     "build": _ArtifactRule(kinds=_BUILD, applies_to=_beside_build_manifest),
 }
 
-# Flox keeps environment state such as a local Postgres data dir under .flox/cache, so only these children are artifacts.
-FLOX_CACHE_ARTIFACTS: dict[str, frozenset[str]] = {"venv": _DEPS, "go": _DEPS, "go-build": _BUILD}
+# Allowlist disposable caches to protect local data such as Postgres.
+DEV_CACHE_ARTIFACTS: dict[str, frozenset[str]] = {
+    "venv": _DEPS,
+    "go": _DEPS,
+    "go-build": _BUILD,
+    "uv-tools": _DEPS,
+}
 
 # A .tsbuildinfo left behind makes `tsc --build` skip emitting into an outDir that was removed.
 BUILD_FILE_SUFFIXES = (".tsbuildinfo", ".node")
@@ -1210,12 +1215,10 @@ def _registered_worktrees(repo_root: Path) -> dict[Path, dict] | None:
 
 
 def _leftover_worktree_dirs(repo_root: Path, selected_sources: set[str] | None, cutoff: float) -> list[Path]:
-    """Folders where a worktree was, that now hold only the flox caches its removal could not delete.
+    """Find removed worktrees that contain only disposable caches.
 
-    Go writes its module cache without write permission, which stopped earlier
-    removals part way. A worktree root in the home directory is shared across
-    repos, so there a folder counts only when it carries this repo's name, as
-    the worktrees there do.
+    Read-only Go caches can survive removal. In roots shared by different
+    repos, match only directories named for this repo.
     """
 
     leftovers: list[Path] = []
@@ -1227,7 +1230,7 @@ def _leftover_worktree_dirs(repo_root: Path, selected_sources: set[str] | None, 
         else:
             candidates = [child / repo_root.name for child in _child_dirs(root)]
         for candidate in candidates:
-            if _holds_only_flox_caches(candidate) and _newest_mtime([candidate, candidate / ".flox"]) < cutoff:
+            if _holds_only_dev_caches(candidate) and _newest_mtime([candidate, candidate / ".posthog-dev"]) < cutoff:
                 leftovers.append(candidate)
     return leftovers
 
@@ -1239,21 +1242,27 @@ def _child_dirs(directory: Path) -> list[Path]:
         return []
 
 
-def _holds_only_flox_caches(directory: Path) -> bool:
+def _holds_only_dev_caches(directory: Path) -> bool:
     try:
-        if {entry.name for entry in directory.iterdir()} != {".flox"}:
+        if directory.is_symlink() or not directory.is_dir():
             return False
-        if {entry.name for entry in (directory / ".flox").iterdir()} != {"cache"}:
+        top_entries = list(directory.iterdir())
+        if len(top_entries) != 1 or top_entries[0].name != ".posthog-dev":
             return False
-        cache_entries = {entry.name for entry in (directory / ".flox" / "cache").iterdir()}
+        dev_dir = top_entries[0]
+        if dev_dir.is_symlink() or not dev_dir.is_dir():
+            return False
+        cache_entries = list(dev_dir.iterdir())
     except OSError:
         return False
-    return bool(cache_entries) and cache_entries <= FLOX_CACHE_ARTIFACTS.keys()
+    return bool(cache_entries) and all(
+        not entry.is_symlink() and entry.is_dir() and entry.name in DEV_CACHE_ARTIFACTS for entry in cache_entries
+    )
 
 
 def _newest_mtime(paths: Sequence[Path]) -> float:
     try:
-        return max(path.stat().st_mtime for path in paths)
+        return max(path.lstat().st_mtime for path in paths)
     except OSError:
         return float("inf")
 
@@ -1263,7 +1272,7 @@ def _clean_leftover_worktree_dirs(leftovers: list[Path], dry_run: bool, yes: boo
         return
     size = measure_disk_usage(leftovers).freeable_bytes
     click.echo(
-        f"{len(leftovers)} folder(s) of removed worktrees hold only flox caches ({_format_size(size)} to free), "
+        f"{len(leftovers)} folder(s) of removed worktrees hold only .posthog-dev caches ({_format_size(size)} to free), "
         "because Go's read-only module cache stopped their removal:"
     )
     for leftover in leftovers[:5]:
@@ -1790,9 +1799,12 @@ def _collect_artifacts(worktree: Path, kinds: frozenset[str]) -> list[_Artifact]
             child = parent / name
             if (child / ".git").exists():
                 continue
-            if name == ".flox":
-                for cache_child, rule_kinds in FLOX_CACHE_ARTIFACTS.items():
-                    add(child / "cache" / cache_child, rule_kinds)
+            if name == ".posthog-dev":
+                if not child.is_symlink():
+                    for cache_child, rule_kinds in DEV_CACHE_ARTIFACTS.items():
+                        candidate = child / cache_child
+                        if candidate.is_dir() and not candidate.is_symlink():
+                            add(candidate, rule_kinds)
                 continue
             rule = ARTIFACT_DIRS.get(name)
             if rule is not None and rule.applies_to(child):
@@ -1911,7 +1923,7 @@ def _clean_legacy_cargo_target(cutoff: float, dry_run: bool, yes: bool) -> None:
     size = measure_disk_usage([target]).freeable_bytes
     click.echo(
         f"Old shared Cargo target {_display_path(target)}: {_format_size(size)}, "
-        f"last build {_ago(last_cargo_build_epoch(target))} ago. Cargo built here while the Flox env set CARGO_TARGET_DIR."
+        f"last build {_ago(last_cargo_build_epoch(target))} ago. Cargo built here when an earlier dev environment set CARGO_TARGET_DIR."
     )
     if dry_run:
         click.echo("[DRY-RUN] Not deleted.\n")

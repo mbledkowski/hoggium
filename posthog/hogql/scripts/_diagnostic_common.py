@@ -517,8 +517,8 @@ MB_PAGE_SIZE = 2000
 
 
 def hogli_bin(repo_root: Path) -> str:
-    """Absolute path to `bin/hogli` — `$PATH` has it under flox for
-    interactive shells but agent / CI shells often don't."""
+    """Absolute path to `bin/hogli` — `$PATH` has it in the activated dev
+    shell (mise or direnv) but agent / CI shells often don't."""
     cand = repo_root / "bin" / "hogli"
     if not cand.is_file():
         raise RuntimeError(f"bin/hogli not found at {cand} — is the repo root correct?")

@@ -59,11 +59,11 @@ Django has the proxy URLs set and runs with `DEBUG=True`. Local dev disables the
 analytics SDK, so the URL settings are the opt-in (no feature flag needed
 locally).
 
-All config is read from the repo-root `.env`, which flox loads into every process
-(`DOTENV_FILE = ".env"` in the flox manifest) — the same place Django, the
+All config is read from the repo-root `.env`, which mise loads into every process
+(`DOTENV_FILE = ".env"` in `mise.toml`) — the same place Django, the
 Temporal worker, and the other services read from. There is no per-service `.env`
 to manage. (The dev script will also load an optional `services/agent-proxy/.env`
-override if one exists, mirroring `services/mcp`, but it is not needed.) flox
+override if one exists, mirroring `services/mcp`, but it is not needed.) mise
 caches the dotenv, so re-activate your shell or restart `hogli` after editing
 `.env`.
 
@@ -81,10 +81,10 @@ TASKS_AGENT_PROXY_INGEST_URL=http://localhost:8003   # sandbox ingest leg (auto-
 
 Same repo-root `.env`. This service is verify-only, so it needs the public half
 of Django's `SANDBOX_JWT_PRIVATE_KEY`. Derive it (double-quote the value, like
-the private key, so the PEM newlines survive flox's dotenv parser):
+the private key, so the PEM newlines survive mise's dotenv parser):
 
 ```sh
-# from repo root, inside flox — prints the line to add to .env
+# from repo root, inside the development environment — prints the line to add to .env
 python3 - <<'PY'
 import re, pathlib
 from cryptography.hazmat.primitives import serialization

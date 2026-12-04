@@ -11,7 +11,7 @@ The ``eval_trends`` suite scores query correctness.
 This suite scores tool order and schema discovery.
 
 To run:
-    flox activate -- bash -c "set -a; source .env; set +a; python -m products.posthog_ai.eval_harness.harness eval_schema_discovery"
+    bin/dev-exec python -m products.posthog_ai.eval_harness.harness eval_schema_discovery
 """
 
 from __future__ import annotations

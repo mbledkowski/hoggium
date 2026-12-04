@@ -46,11 +46,7 @@ REPO_DIR=/tmp/workspace/repos/posthog/posthog
 RUST_TARGET_DIR=/opt/rust/target
 BAKE_MANIFEST=/opt/posthog/dev-stack-bake.json
 
-# Toolchain pins — versions in sync with .flox/env/manifest.toml, which is what dev
-# machines (and therefore `hogli start`) are built against. The sha256 pins come from
-# the vendors' published manifests (go.dev/dl, static.rust-lang.org/rustup/archive) and
-# guard the privileged downloads below: a tampered artifact fails the bake instead of
-# being published into the shared internal image. Bump them together with the versions.
+# Match mise.toml. Update the vendor checksums with the versions to verify privileged downloads.
 GO_VERSION=1.26.10
 GO_SHA256_AMD64=ccfe7ae822d2c2f41f4fe7c956199967a4dac22d0ee0d2b2bfdb440aab3b20c5
 GO_SHA256_ARM64=3f4227ce7b206a513e794f1393adb473a07b46e94d18bd15d1c684bbb7319797
@@ -103,10 +99,7 @@ BAKED_SHA=$(git rev-parse HEAD)
 export COMPOSE_PROJECT_NAME=posthog
 
 log "installing dev toolchain (brotli, phrocs, go, rust)"
-# On dev machines flox provides these; the sandbox has no flox, so `hogli start`
-# dead-ends without them: bin/start fails at bin/download-mmdb (brotli) and then at
-# process-manager resolution (phrocs), and the Go/Rust procs and rust/bin migrators
-# need their toolchains.
+# The sandbox runs hogli start without mise, so bake in brotli, phrocs, Go, and Rust.
 apt-get update
 apt-get install -y --no-install-recommends brotli make unzip build-essential libssl-dev pkg-config cmake libclang-dev
 apt-get install -y --no-install-recommends ffmpeg shellcheck
@@ -153,13 +146,8 @@ printf '%s\n' \
 chmod +x /usr/local/bin/semgrep
 semgrep --version
 
-# phrocs is built from this checkout rather than downloaded via tools/phrocs/install.sh:
-# the phrocs-latest release that installer trusts is mutable and ships checksums.txt
-# next to its binaries, so verifying one against the other proves nothing an attacker
-# altering the release could not fake. The source build (with go.sum-pinned deps)
-# derives from the same HTTPS-cloned commit the rest of the bake already executes as
-# root — and is what bin/start treats as canonical anyway; task-time checkouts have no
-# flox-built dist binary and resolve phrocs from PATH.
+# Build from the pinned checkout rather than trusting a mutable release and its checksums.
+# Task checkouts have no dist binary, so bin/start finds the installed build on PATH.
 make -C tools/phrocs build
 install -m 0755 tools/phrocs/dist/phrocs /usr/local/bin/phrocs
 phrocs --version
@@ -171,9 +159,7 @@ phrocs --version
 curl -fsSL -o /tmp/rustup-init "https://static.rust-lang.org/rustup/archive/${RUSTUP_VERSION}/${RUSTUP_TARGET}/rustup-init"
 echo "${RUSTUP_SHA256}  /tmp/rustup-init" | sha256sum -c -
 chmod +x /tmp/rustup-init
-# minimal profile plus the two components the repo's standard Rust workflows need on
-# top of it: hogli format:rust runs rustfmt directly, and reproducing ci-rust locally
-# runs cargo clippy — both are in .flox/env/manifest.toml for dev machines too.
+# Include rustfmt and clippy for local formatting and CI checks.
 /tmp/rustup-init -y --no-modify-path --profile minimal --component rustfmt --component clippy \
     --default-toolchain "$RUST_TOOLCHAIN"
 rm /tmp/rustup-init

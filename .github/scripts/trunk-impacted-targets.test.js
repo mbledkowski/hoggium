@@ -137,7 +137,7 @@ test('a universal tripwire claims every known target', () => {
         // Depot mirror of an action every workflow uses, the toolchain, and the
         // markdownlint config every tree's prose obeys.
         '.depot/actions/pnpm-install/action.yml',
-        '.flox/env/manifest.toml',
+        'mise.toml',
         'devenv/duckgres.yaml',
         '.config/.markdownlint-cli2.jsonc',
         // A workflow nobody has placed in a domain keeps the old radius.
@@ -714,6 +714,9 @@ test('the dev stack and its selftests share the dev-env lane', () => {
         'bin/start',
         'bin/start-rust-service',
         'bin/dev-sandbox',
+        'bin/dev-activate.sh',
+        'bin/dev-exec',
+        'bin/dev-shell.sh',
         'bin/check_hosts',
         'bin/docker-dev',
         'bin/helpers/_utils.sh',

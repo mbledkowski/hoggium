@@ -22,7 +22,7 @@ when they didn't need them, and agents drilling into the wrong issue.
 
 To run::
 
-    flox activate -- bash -c "set -a; source .env; set +a; python -m products.posthog_ai.eval_harness.harness eval_issue_drilldown"
+    bin/dev-exec python -m products.posthog_ai.eval_harness.harness eval_issue_drilldown
 """
 
 from __future__ import annotations

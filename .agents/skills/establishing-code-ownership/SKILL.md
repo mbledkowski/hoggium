@@ -10,7 +10,7 @@ Don't re-parse the ownership files by hand; the resolver owns the semantics and 
 
 ## Fast path: `hogli owners:*`
 
-Dev machines have flox/hogli, so shell straight to the resolver.
+Dev machines have mise/hogli, so shell straight to the resolver (or wrap in `bin/dev-exec`).
 
 ```bash
 hogli owners:who posthog/hogql/printer.py    # who owns this path (+ the file that decided it)
@@ -21,7 +21,7 @@ hogli owners:unowned                          # every tracked file with no owner
 `owners:who` prints the resolved `owners`, the `status`, the Slack channel, and `source` — the `owners.yaml`/`product.yaml` file that decided the answer.
 The channel comes from the root `teams:` registry entry for the primary owner, else a derived `#<slug>`; a path whose primary owner is an `@handle` has no channel.
 `owners:resolve` takes paths as arguments or newline-delimited on stdin, so you can pipe a file list: `git ls-files posthog/hogql | hogli owners:resolve --json`.
-No hogli/flox available? The dependency-light fallback needs only pyyaml: `git ls-files posthog/hogql | PYTHONPATH=packages/owners-yaml python -m owners_yaml` (stdin paths → the same JSON).
+No hogli available? The dependency-light fallback needs only pyyaml: `git ls-files posthog/hogql | PYTHONPATH=packages/owners-yaml python -m owners_yaml` (stdin paths → the same JSON).
 
 ## Resolution algorithm (what the resolver does)
 

@@ -10,12 +10,12 @@ Use a [devbox](#running-on-a-devbox) when a run should not share this machine's 
 
 ## Shared setup
 
-Run evals from the repository root in a flox shell.
-The personhog build needs flox's Rust toolchain, `pkg-config`, and OpenSSL.
-When a flox shell is not already active, wrap the whole command instead of starting an interactive activation:
+Run evals from the repository root in a mise-activated shell (`direnv` or `mise activate`).
+The personhog build needs the Rust toolchain mise provides, plus `pkg-config` and OpenSSL from the host.
+When the shell is not already activated, wrap the whole command with `bin/dev-exec`:
 
 ```bash
-flox activate -- bash -c "hogli evals --list"
+bin/dev-exec hogli evals --list
 ```
 
 Use `hogli evals` for normal runs.
@@ -113,7 +113,7 @@ Use `--rebuild-sandbox-image` only when a forced image rebuild is part of the di
 ## Remote setup with Modal (preferred)
 
 Remote sandboxed evals use the dedicated `posthog-sandbox-evals` Modal app.
-The `modal` CLI comes with the repository's Python environment, so it is on `PATH` inside flox.
+The `modal` CLI comes with the repository's Python environment, so it is on `PATH` inside the mise environment.
 Install `tailscale` on the machine yourself.
 On Linux, the [install script](https://tailscale.com/download/linux) adds the package and starts `tailscaled`:
 
@@ -262,7 +262,7 @@ Read each case's `<case>.summary.txt` there, or copy the run directory back befo
 Read the preflight error first; it names the missing executable, credential, or environment variable and gives the expected fix.
 Frequent causes are:
 
-- Running outside flox, which makes the personhog Rust build fail on its toolchain or OpenSSL dependencies.
+- Running outside the mise environment, which makes the personhog Rust build fail on its toolchain or OpenSSL dependencies.
 - A stopped Docker daemon in local mode.
 - Missing `~/.modal.toml` or incomplete `MODAL_TOKEN_ID` / `MODAL_TOKEN_SECRET` credentials in remote mode.
 - A stopped `tailscaled`, a node that is not logged in, or a tailnet without the `funnel` node attribute or HTTPS certificates, which stops Funnel from serving the three remote-reachable services.

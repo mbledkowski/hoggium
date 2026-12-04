@@ -51,7 +51,7 @@ the oracle right first, then the candidate.
 ## Building locally
 
 ```bash
-# One-time: install the rust toolchain via flox / rustup (the workspace
+# One-time: install the rust toolchain via mise / rustup (the workspace
 # Cargo.toml is at `rust/Cargo.toml`).
 
 # Build + install the wheel into the venv (editable). Re-run after each
@@ -105,9 +105,9 @@ RUSTFLAGS="-C passes=sancov-module \
 maturin build --release --manifest-path rust/hogql/parser/Cargo.toml \
               --features coverage --out /tmp/cov-wheel
 
-# Install it into the active venv (in the same shell session — the shared
-# flox venv prunes manually-installed wheels otherwise).
-VIRTUAL_ENV=$PWD/.flox/cache/venv uv pip install --reinstall --no-deps \
+# Install it into the project venv (in the same shell session — the shared
+# project venv prunes manually-installed wheels otherwise).
+bin/dev-exec uv pip install --reinstall --no-deps \
     /tmp/cov-wheel/hogql_parser_rs-*.whl
 
 # Verify the instrumented wheel is loaded.

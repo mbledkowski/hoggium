@@ -196,7 +196,7 @@ def _run_semgrep(command: list[str], *, cwd: Path, timeout: float) -> subprocess
                 cwd=cwd,
                 env={
                     **os.environ,
-                    "UV_TOOL_DIR": str(REPO_ROOT / ".flox/cache/uv-tools"),
+                    "UV_TOOL_DIR": str(REPO_ROOT / ".posthog-dev/uv-tools"),
                     "SEMGREP_LOG_FILE": str(Path(state) / "semgrep.log"),
                     "SEMGREP_SETTINGS_FILE": str(Path(state) / "settings.yml"),
                     "SEMGREP_ENABLE_VERSION_CHECK": "false",

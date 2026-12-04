@@ -65,8 +65,8 @@ python -c "import deltalite; print(deltalite.DeltaLiteTable)"
 # Rust unit tests / lints (workspace tooling covers core):
 cd rust && cargo test -p deltalite-core && cargo clippy -p deltalite-core --all-targets
 
-# Note for non-flox shells on macOS: rust/.cargo/config.toml adds -fuse-ld=lld,
-# which only exists inside the flox env. Outside it, override with
+# Note for shells without lld on macOS: rust/.cargo/config.toml adds -fuse-ld=lld,
+# which is a host dependency (Homebrew's `lld`). Without it, override with
 #   RUSTFLAGS="--cfg tokio_unstable" cargo <cmd>
 ```
 

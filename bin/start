@@ -5,11 +5,7 @@ set -e
 export REPOSITORY_ROOT=$(realpath "$(dirname "$0")/..")
 export LOCK_FILE="$REPOSITORY_ROOT/bin/start.lock"
 
-# All worktrees share one infra stack under the "posthog" compose project. Pin it
-# here so it never silently falls back to the worktree folder name when direnv
-# hasn't exported it (.envrc) — that mismatch makes wait-for-docker query the wrong
-# project and report db/redis/clickhouse/kafka as "missing" while docker ps shows
-# them running. An explicit override still wins.
+# Keep worktrees on the shared Compose project unless explicitly overridden.
 export COMPOSE_PROJECT_NAME="${COMPOSE_PROJECT_NAME:-posthog}"
 
 # 1Password: auto-resolve op:// references in .env.local.
@@ -111,12 +107,11 @@ fi
 source_env_defaults "$REPOSITORY_ROOT/.env.development"
 source_env_defaults "$REPOSITORY_ROOT/.env.services"
 
-# Use sccache for Rust compilation caching (if available via flox or homebrew)
 if [[ -z "${RUSTC_WRAPPER:-}" ]] && command -v sccache &>/dev/null; then
     export RUSTC_WRAPPER="sccache"
 fi
 
-# Use lld linker on macOS for faster Rust linking (if available via flox or homebrew)
+# Use lld to speed up Rust links on macOS.
 if [[ "$(uname -s)" == "Darwin" ]] && [[ -z "${CARGO_TARGET_AARCH64_APPLE_DARWIN_RUSTFLAGS:-}" ]] && command -v lld &>/dev/null; then
     export CARGO_TARGET_AARCH64_APPLE_DARWIN_RUSTFLAGS="-C link-arg=-fuse-ld=lld"
 fi
@@ -260,21 +255,16 @@ if [[ " $* " == *" --mprocs "* ]]; then
 fi
 
 if [[ "$PROCESS_MANAGER" == "phrocs" ]]; then
-    # Resolve phrocs deterministically. The in-repo source build (produced by
-    # flox activation via `make -C tools/phrocs build`) is canonical: it always
-    # matches this checkout, so prefer it over anything on PATH. This stops a
-    # stray brew/curl install from silently shadowing the version your branch
-    # built. Non-flox setups have no dist binary and fall back to PATH.
+    # Prefer the checkout's phrocs so the binary matches its config and source.
     DIST_PHROCS="$REPOSITORY_ROOT/tools/phrocs/dist/phrocs"
+    DEV_ENV_ACTIVE="${POSTHOG_DEV_ACTIVE:-}"
     if [[ -x "$DIST_PHROCS" ]]; then
         PROCESS_MANAGER_BIN="$DIST_PHROCS"
-    elif [[ -n "${FLOX_ENV_PROJECT:-}" ]]; then
-        # Inside flox the source build is the only accepted binary — do NOT fall
-        # back to PATH, or a stray brew/curl phrocs would shadow the checkout
-        # build in exactly the failure mode this resolution is meant to prevent.
-        echo "👉 phrocs isn't built yet. Re-activate your flox environment to build it"
-        echo "   (leave and re-enter the repo directory, or run: flox activate),"
-        echo "   or build it directly: hogli phrocs:build"
+    elif [[ -n "$DEV_ENV_ACTIVE" ]]; then
+        # A PATH fallback would hide a failed checkout build.
+        echo "👉 phrocs isn't built yet. Re-enter your dev environment to build it"
+        echo "   (leave and re-enter the repo directory, or run: bin/dev-exec true),"
+        echo "   or build it directly: bin/dev-exec hogli phrocs:build"
         exit 1
     elif PATH_PHROCS="$(command -v phrocs)"; then
         PROCESS_MANAGER_BIN="$PATH_PHROCS"

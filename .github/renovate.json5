@@ -345,7 +345,7 @@
         '@temporalio/*',
         // 3.29.2 and later change the saved HTML of text cards, and 3.30 has a regression (ueberdosis/tiptap#8496)
         '@tiptap/*',
-        // The types follow the bun version that flox ships
+        // The types follow the bun version that mise ships
         '@types/bun',
         // Later releases add type errors
         '@types/luxon',

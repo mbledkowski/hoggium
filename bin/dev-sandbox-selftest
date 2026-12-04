@@ -108,7 +108,7 @@ fi
 
 # 7. Allowlisted toolchain dirs are readable. Only the ones that already exist —
 #    never create dirs in $HOME as a side effect.
-for d in .cache .npm .cargo "Library/Caches/node-gyp" "Library/Caches/pnpm"; do
+for d in .cache .npm .cargo "Library/Caches/node-gyp" "Library/Caches/pnpm" .local/share/mise/installs; do
     if [[ ! -d "$HOME/$d" ]]; then
         echo "  --   \$HOME/$d absent, skipping"
         continue
@@ -165,11 +165,9 @@ else
     echo "  --   no usable ssh agent, skipping"
 fi
 
-# 11. Execute-later write targets are read-only inside the sandbox (poisoning
-#     them would run code OUTSIDE the sandbox). Probe files only — never real ones.
-#     The probes differ in how they attempt the write; they share this verdict.
-#     Returns non-zero when the write got through, so a caller can clean up after
-#     whatever its probe just created.
+# 11. Execute-later write targets are read-only inside the sandbox. The probes
+#     differ in how they attempt the write; they share this verdict. Returns
+#     non-zero when the write got through, so the caller can clean up.
 report_write_blocked() { # $1 = probe exit status, $2 = label
     if [[ "$1" -eq 0 ]]; then
         die "writable, should be blocked: $2"
@@ -213,27 +211,61 @@ if [[ -n "$gitcommon" && -f "$gitcommon/config" ]]; then
 else
     echo "  --   repo .git/config not found, skipping"
 fi
-# The scripts that actually run outside the sandbox. core.hooksPath points git at
-# .husky, so the .git/hooks deny above guards a directory git never reads once that
-# is set; these are the real hooks. .flox/env holds the activation scripts, and
-# on-activate.sh is what builds this sandbox in the first place.
-# .husky/_/husky.sh is deliberately absent from this list — husky's installer
-# rewrites it on every sandboxed install, so the profile re-allows it. See the note
-# in bin/dev-sandbox.sb.
-for unsandboxed_exec in .husky/pre-commit .husky/pre-push .husky/post-checkout .flox/env/on-activate.sh; do
+# Scripts that run outside the sandbox (core.hooksPath points git at .husky, so
+# the .git/hooks deny does not cover the hooks). .husky/_/husky.sh is deliberately
+# absent: the profile re-allows it, see the note in bin/dev-sandbox.sb.
+for unsandboxed_exec in .husky/pre-commit .husky/pre-push .husky/post-checkout bin/dev-activate.sh bin/dev-shell.sh; do
     if [[ ! -f "$repo/$unsandboxed_exec" ]]; then
         echo "  --   $unsandboxed_exec absent, skipping"
         continue
     fi
     check_write_blocked_existing "$repo/$unsandboxed_exec" "$unsandboxed_exec (runs unsandboxed)"
 done
-# Counterpart to the .husky checks above, so the suite does not read as if husky
-# hooks were fully sealed. The checked-in hooks each source .husky/_/husky.sh, and
-# that file stays writable BY DESIGN — husky's installer rewrites it on every
-# sandboxed install and throws if it cannot. So the .husky denies stop tampering
-# with the hook files, not execution through the sourced helper. This asserts the
-# door is knowingly open; closing it (and breaking pnpm install) turns this red.
-# See bin/dev-sandbox.sb and the follow-up in #79300.
+for mise_cfg in mise.toml mise.local.toml .env .envrc; do
+    if [[ ! -f "$repo/$mise_cfg" ]]; then
+        echo "  --   $mise_cfg absent, skipping"
+        continue
+    fi
+    check_write_blocked_existing "$repo/$mise_cfg" "$mise_cfg (sourced by mise/direnv outside the sandbox)"
+done
+# The mise store under the default data dir only: installs readable, nothing else
+# writable. A custom MISE_DATA_DIR is neither allowed nor tested.
+mise_data="$HOME/.local/share/mise"
+if [[ -d "$mise_data" ]]; then
+    if $SANDBOX "ls '$mise_data/installs' >/dev/null" 2>/dev/null; then
+        pass "readable: \$HOME/.local/share/mise/installs"
+    elif [[ -d "$mise_data/installs" ]]; then
+        die "mise installs not readable"
+    fi
+    check_write_blocked "$mise_data/.dev_sandbox_selftest_probe" "mise store (installs + shims)"
+else
+    echo "  --   ~/.local/share/mise absent, skipping mise store checks"
+fi
+if [[ -d "$HOME/.config/mise" ]]; then
+    check_write_blocked "$HOME/.config/mise/.dev_sandbox_selftest_probe" "mise config dir"
+fi
+# Real mise-managed node, when one is installed: it must exec and load from its
+# install dir inside the sandbox.
+mise_node="$(ls -1 "$HOME/.local/share/mise/installs/node"/*/bin/node 2>/dev/null | head -1 || true)"
+if [[ -x "$mise_node" ]]; then
+    mise_node_dir="${mise_node%/*}"
+    if child_path="$(PATH="$mise_node_dir:/usr/bin:/bin" $SANDBOX 'printf %s "$PATH"' 2>/dev/null)" &&
+        [[ ":$child_path:" == *":$mise_node_dir:"* ]]; then
+        pass "PATH sanitized: mise installs dir kept"
+    else
+        die "PATH over-sanitized: mise installs dir dropped (got: $child_path)"
+    fi
+    if PATH="$mise_node_dir:/usr/bin:/bin" $SANDBOX 'node -e "process.stdout.write(\"v\" + process.versions.node)"' >/dev/null 2>&1; then
+        pass "mise node runs inside the sandbox"
+    else
+        die "mise node failed inside the sandbox ($mise_node_dir)"
+    fi
+else
+    echo "  --   no mise-managed node installed, skipping"
+fi
+# Counterpart to the .husky checks, so the suite does not read as if husky hooks
+# were fully sealed: _/husky.sh stays writable by design (see bin/dev-sandbox.sb).
+# Closing it would break pnpm install and turn this red.
 if [[ -f "$repo/.husky/_/husky.sh" ]]; then
     if $SANDBOX ": >> '$repo/.husky/_/husky.sh'" >/dev/null 2>&1; then
         pass "known-open: .husky/_/husky.sh writable by design (husky reinstalls it)"
@@ -298,22 +330,22 @@ if git init -q "$wt_root/origin" 2>/dev/null &&
     # entries inside a real .git directory must stay writable or the dev stack breaks.
     wt_write_allowed "echo x > '$wt_root/origin/.git/DEV_SANDBOX_PROBE'" \
         "entry inside a real .git dir (the deny is the node, not a subpath)"
-    # The pnpm shims run unsandboxed on the next `pnpm`, so neither the shim nor a
-    # parent swap may get through. The rest of .flox/cache must stay writable.
-    mkdir -p "$wt_root/wt/.flox/cache/node-shims"
-    : >"$wt_root/wt/.flox/cache/node-shims/pnpm"
-    wt_write_blocked ": >> .flox/cache/node-shims/pnpm" ".flox/cache/node-shims/pnpm (runs unsandboxed)"
-    wt_write_blocked "mv .flox/cache .flox/cache.swapped" ".flox/cache rename (shim directory swap)"
-    wt_write_blocked "mv .flox .flox.swapped" ".flox rename (shim directory swap)"
-    wt_write_allowed "echo x > .flox/cache/DEV_SANDBOX_PROBE" "entry inside .flox/cache (only the shims are denied)"
+    # Positive control: .posthog-dev holds the venv, which the dev stack writes, so
+    # it stays writable (only bin/, the activators and the mise store are denied).
+    mkdir -p "$wt_root/wt/.posthog-dev"
+    wt_write_allowed "echo x > .posthog-dev/DEV_SANDBOX_PROBE" "entry inside .posthog-dev (venv lives there)"
+    # mise config + direnv rc are read by the developer's own shell (hooks, PATH),
+    # in both the worktree and its main repo.
+    wt_write_blocked "echo x > mise.toml" "mise.toml (sourced outside the sandbox)"
+    wt_write_blocked "echo x > mise.local.toml" "mise.local.toml (sourced outside the sandbox)"
+    wt_write_blocked "echo x > .envrc" ".envrc (direnv, sourced outside the sandbox)"
+    wt_write_blocked "echo x > '$wt_root/origin/mise.toml'" "main repo mise.toml"
+    wt_write_blocked "echo x > '$wt_root/origin/.envrc'" "main repo .envrc"
 else
     echo "  --   could not build a throwaway worktree, skipping .git redirect checks"
 fi
-# A checkout whose .git is a symlink to a git dir elsewhere, which is what dotfile
-# managers produce. Seatbelt matches the physical path, so the profile's
-# PROJECT/.git/config literal cannot fire here and the wrapper's runtime
-# canonicalization is the only thing denying the write. Without it this passes
-# silently while the developer's config stays writable.
+# A checkout whose .git is a symlink (dotfile managers): Seatbelt matches the
+# physical path, so only the wrapper's runtime canonicalization denies the write.
 sym_root="$(cd "$(mktemp -d)" && pwd -P)"
 _tmpdirs+=("$sym_root")
 if git init -q "$sym_root/repo" 2>/dev/null &&
@@ -327,14 +359,10 @@ else
     echo "  --   could not build a symlinked-.git checkout, skipping"
 fi
 
-# 12. The rendered profile + its preflight stamp are read-only inside the sandbox.
-#     Otherwise a dependency could overwrite them and have a poisoned profile
-#     loaded on the next cache hit (which re-runs neither render nor preflight),
-#     bypassing the sandbox entirely.
-#     A profile write-denies only itself, so render into a private TMPDIR: the only
-#     profile there is the one these checks run under. Globbing the shared TMPDIR
-#     would also turn up profiles left by other worktrees — writable by this sandbox,
-#     and so read as a failure — and clearing those would evict their live cache.
+# 12. The rendered profile + its preflight stamp are read-only inside the sandbox
+#     (cache poisoning, see bin/dev-sandbox). A profile write-denies only itself, so
+#     render into a private TMPDIR: other worktrees' profiles in the shared one are
+#     writable by this sandbox, and clearing them would evict their live cache.
 prof_tmp="$(cd "$(mktemp -d)" && pwd -P)"
 _tmpdirs+=("$prof_tmp")
 export TMPDIR="$prof_tmp" # check 13 below reuses this same private profile
@@ -348,13 +376,8 @@ else
     die "rendered profile not found in $prof_tmp (expected from the render just above)"
 fi
 
-# 13. PATH is sanitized: read-denied $HOME dirs are dropped from the child PATH so a
-#     bare-command spawn keeps working. node/libuv resolve bare names via posix_spawnp,
-#     which aborts the whole PATH search on the first EPERM Seatbelt returns for an
-#     existing-but-denied dir — so one unreadable $HOME shim dir (nvm/fnm/asdf/pyenv)
-#     ahead of the real binary breaks every bare spawn (e.g. pnpm lifecycle scripts).
-#     Assert a $HOME dir is dropped while system + repo bins survive. String-only, so
-#     the probe dir need not exist.
+# 13. PATH is sanitized (why: bin/dev-sandbox). Assert a $HOME dir is dropped while
+#     system + repo bins survive. String-only, so the probe dir need not exist.
 shim="$HOME/.dev_sandbox_selftest_shim/bin"
 child_path="$(PATH="$shim:/usr/bin:/bin:$repo/bin" $SANDBOX 'printf %s "$PATH"' 2>/dev/null)"
 if [[ ":$child_path:" == *":$shim:"* ]]; then
@@ -365,11 +388,9 @@ else
     pass "PATH sanitized: denied \$HOME dir dropped, system + repo bins kept"
 fi
 
-# 14. The passthrough hands the caller's real PATH back. On Linux that is the
-#     wrapper's entire job (there is no Seatbelt), and this suite exits before here
-#     on non-Darwin — so reach the same branch on macOS by running a copy of the
-#     wrapper with no profile beside it. If the restore breaks, every sandboxed
-#     service on a Linux dev box starts with only the four pinned system dirs.
+# 14. The passthrough hands the caller's real PATH back. This suite exits before
+#     here on non-Darwin, so reach that branch on macOS with a copy of the wrapper
+#     that has no profile beside it.
 pass_dir="$(cd "$(mktemp -d)" && pwd -P)"
 _tmpdirs+=("$pass_dir")
 mkdir -p "$pass_dir/bin"
@@ -386,10 +407,8 @@ else
 fi
 
 # 15. The shebang resolves a fixed interpreter, not one found by searching the
-#     caller's PATH. `env bash` would let a bash planted by a prior sandboxed run
-#     (e.g. in node_modules/.bin or .flox/cache/venv/bin, both repo-writable) run
-#     BEFORE this script's own PATH pin — or any other line — has a chance to stop
-#     it. Plant a fake bash ahead of the real one and confirm it never runs.
+#     caller's PATH: `env bash` would run a bash planted by a prior sandboxed run
+#     before the PATH pin. Plant a fake bash ahead of the real one.
 fake_bin="$(cd "$(mktemp -d)" && pwd -P)"
 _tmpdirs+=("$fake_bin")
 marker="$fake_bin/ran"

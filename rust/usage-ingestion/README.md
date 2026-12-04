@@ -54,7 +54,7 @@ The dev stack runs the cluster on 6390 from both sides, so a host client uses
 
 ```sh
 docker compose -f docker-compose.dev.yml up -d valkey-cluster
-flox activate -- bash -c 'cd rust && cargo test -p usage-ingestion --test counters -- --ignored --nocapture'
+bin/dev-exec bash -c 'cd rust && cargo test -p usage-ingestion --test counters -- --ignored --nocapture'
 ```
 
 The test writes 1,024 independent team scopes plus one organization scope,
@@ -127,7 +127,7 @@ topic, which is why the last two exist.
 The service reads the same topic from `USAGE_INGESTION_TOPIC`.
 
 ```sh
-flox activate -- bash -c 'cd rust && cargo test -p usage-ingestion -- --ignored --nocapture'
+bin/dev-exec bash -c 'cd rust && cargo test -p usage-ingestion -- --ignored --nocapture'
 ```
 
 `tests/e2e.rs` checks that a retry with the original event timestamp collapses
@@ -141,7 +141,7 @@ varied teams, organizations, usage keys and modes, a tenth of them retries of an
 earlier record shuffled so they can arrive before the original.
 
 ```sh
-flox activate -- bash -c 'cd rust && cargo test -p usage-ingestion --test load -- --ignored --nocapture'
+bin/dev-exec bash -c 'cd rust && cargo test -p usage-ingestion --test load -- --ignored --nocapture'
 ```
 
 It asserts that every request succeeds, that concurrent throughput is at least

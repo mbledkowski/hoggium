@@ -3,10 +3,8 @@
 # it must re-list the heavy ignored directories. Only list untracked paths:
 # pruning a tracked file would break the remote build.
 .claude/worktrees/
-.flox/cache/
-.flox/run/
-.flox/lib/
-.flox/log/
+.posthog-dev/
+.flox/
 node_modules/
 .vite/
 .parcel-cache/

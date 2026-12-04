@@ -123,7 +123,7 @@ def shared_cargo_targets() -> list[SharedCargoTarget]:
 
 
 def configured_cargo_targets() -> list[SharedCargoTarget]:
-    """The target dirs that CARGO_TARGET_DIR, build.target-dir in the Cargo config, or the old Flox env point Cargo at."""
+    """Include the legacy cache if no environment override is set."""
 
     cargo_home = Path(os.environ.get("CARGO_HOME") or Path.home() / ".cargo")
     candidates: list[SharedCargoTarget] = []
@@ -133,7 +133,7 @@ def configured_cargo_targets() -> list[SharedCargoTarget]:
         candidates.append(
             SharedCargoTarget(
                 path=Path.home() / ".cargo" / "target",
-                reason="Cargo built here while the Flox env set CARGO_TARGET_DIR.",
+                reason="Cargo built here when an earlier dev environment set CARGO_TARGET_DIR.",
             )
         )
     if config_target := _configured_target_dir(cargo_home / "config.toml"):
@@ -181,7 +181,7 @@ def idle_cargo_target(target: Path) -> bool:
 
 
 def unused_legacy_cargo_target(built_before_epoch: float) -> Path | None:
-    """The ~/.cargo/target that Cargo used when the Flox env set CARGO_TARGET_DIR, if no build used it after *built_before_epoch*."""
+    """Find a stale legacy cache only if CARGO_TARGET_DIR is unset."""
 
     target = Path.home() / ".cargo" / "target"
     if os.environ.get("CARGO_TARGET_DIR"):

@@ -86,7 +86,7 @@ Everything the wizard and agent emit is persisted to the run's console log in ob
 
 ```bash
 RUN_ID=<run-uuid>
-flox activate -- bash -c "python manage.py shell <<'PY'
+bin/dev-exec python manage.py shell <<'PY'
 import json
 from products.tasks.backend.models import TaskRun
 from posthog.storage import object_storage
@@ -100,7 +100,7 @@ for line in (object_storage.read(tr.log_url, missing_ok=True) or '').splitlines(
         u = p.get('update', {}); t = u.get('sessionUpdate')
         if t == 'tool_call': print('  tool→', u.get('title') or u.get('kind'))
         elif t == 'tool_call_update' and u.get('status'): print('  tool✓', u.get('status'))
-PY"
+PY
 ```
 
 Notes on what you'll (not) see here:

@@ -218,10 +218,10 @@ checkout_pr_worktree() {
 
     # Fetch the PR and create worktree
     git fetch origin "pull/${pr_number}/head:pr-${pr_number}" || fatal "Failed to fetch PR #${pr_number}"
-    git worktree add "${worktree_path}" "pr-${pr_number}" || fatal "Failed to create worktree for PR #${pr_number}"
+    git -c core.hooksPath=/dev/null worktree add "${worktree_path}" "pr-${pr_number}" ||
+        fatal "Failed to create worktree for PR #${pr_number}"
     
-    # Continue with standard setup
-    setup_worktree_environment "${worktree_path}"
+    finish_untrusted_worktree "${worktree_path}"
 }
 
 # Common function to setup worktree environment
@@ -230,23 +230,14 @@ setup_worktree_environment() {
     
     success "Worktree created at: ${worktree_path}"
     
-    # Get the main repo path
-    local main_repo=$(git worktree list | head -n1 | awk '{print $1}')
+    local main_repo
+    main_repo="$(git rev-parse --path-format=absolute --git-common-dir)"
+    main_repo="$(dirname "$main_repo")"
     
-    # Setup Flox environment for this worktree
     cd "${worktree_path}"
-    
-    # Overwrite the checked-out Flox environment with the main clone's copy.
-    # These files are tracked, so `git worktree add` already wrote the target
-    # branch's versions -- and that is the point: `flox activate --trust` below
-    # runs on-activate.sh as a bash hook, after this function has copied the
-    # developer's .env files in. For `phw pr` the branch is someone else's, so
-    # taking its hook would execute an untrusted contributor's shell with those
-    # secrets present. Copy the trusted versions over it.
-    mkdir -p "${worktree_path}/.flox/env"
-    copy_config_file "${main_repo}/.flox/env/manifest.toml" "${worktree_path}/.flox/env/"
-    [[ -f "${main_repo}/.flox/env/on-activate.sh" ]] && \
-        copy_config_file "${main_repo}/.flox/env/on-activate.sh" "${worktree_path}/.flox/env/"
+
+    # Copy trusted activation scripts before importing the developer's .env files.
+    copy_trusted_config "${worktree_path}" "${main_repo}"
 
     # Copy .vscode/settings.json if it exists
     if [[ -f "${main_repo}/.vscode/settings.json" ]]; then
@@ -265,33 +256,55 @@ setup_worktree_environment() {
         copy_config_file "${env_file}" "${worktree_path}/"
     done < <(find "${main_repo}" -maxdepth 1 \( -name ".env" -o -name ".env.*" \) -type f -print0)
 
-    # Dependencies are not copied here. `flox activate` below installs them, and
-    # measuring both showed a copy-on-write clone of node_modules is slower than
-    # `pnpm install` and uses more disk, because pnpm materializes only what the
-    # lockfile names while the clone carries whatever accumulated in the source.
-    # Installing also keeps first-party workspace links and editable installs
-    # pointing at this worktree instead of the main clone.
+    activate_worktree "${worktree_path}"
+}
 
-    # Initialize Flox in the new worktree
-    cd "${worktree_path}"
-    print_color blue "Initializing Flox environment (this will share packages from cache)…"
-    
+# Copy the main clone's environment definition over the worktree's: the mise
+# config, the files the activator and its callers source, and the sandbox
+# wrapper the shell shims call.
+copy_trusted_config() {
+    local worktree_path="$1"
+    local main_repo="$2"
+    local trusted_file
+    for trusted_file in mise.toml .envrc bin/dev-exec bin/dev-activate.sh bin/dev-shell.sh bin/phw bin/dev-sandbox bin/dev-sandbox.sb bin/dev-sandbox-shims bin/helpers/_utils.sh; do
+        if [[ -f "${main_repo}/${trusted_file}" ]]; then
+            mkdir -p "${worktree_path}/$(dirname "${trusted_file}")"
+            copy_config_file "${main_repo}/${trusted_file}" "${worktree_path}/${trusted_file}"
+        fi
+    done
+}
+
+# Install this worktree's dependencies through the shared activator, trusting
+# the mise config just copied from the main clone.
+activate_worktree() {
+    local worktree_path="$1"
+
+    # Dependencies are installed rather than cloned from the main clone: a
+    # copy-on-write clone of node_modules measured slower than `pnpm install`
+    # and uses more disk, and installing keeps workspace links and editable
+    # installs pointing at this worktree instead of the main clone.
+
     # Arm direnv for later `cd`s, when it is installed.
     if command_exists direnv; then
         print_color blue "Detected direnv - allowing automatic activation…"
         # Clean up stale environment variables before direnv activation
-        env -u VIRTUAL_ENV -u PYTHONPATH -u CONDA_DEFAULT_ENV direnv allow .
+        env -u VIRTUAL_ENV -u PYTHONPATH -u CONDA_DEFAULT_ENV direnv allow "${worktree_path}"
     fi
 
     # Activate regardless. `direnv allow` only adds .envrc to the allow list, it
     # does not evaluate it, and the shell hook may not be configured at all. The
-    # environment's on-activate hook is what installs the Python and Node
-    # dependencies, so without this the worktree would have none and setup would
-    # still report success.
-    print_color blue "Installing dependencies via flox activate (this may take a minute)…"
+    # activator is what installs the Python and Node dependencies, so without
+    # this the worktree would have none and setup would still report success.
+    print_color blue "Installing dependencies (this may take a minute)…"
     # Clean up any stale environment variables that might conflict
     unset VIRTUAL_ENV PYTHONPATH CONDA_DEFAULT_ENV
-    flox activate --trust -- true
+    if command_exists mise && [[ -f "${worktree_path}/mise.toml" && -x "${worktree_path}/bin/dev-exec" ]]; then
+        mise trust "${worktree_path}/mise.toml"
+        "${worktree_path}/bin/dev-exec" true
+    else
+        error "Could not set up ${worktree_path}: install mise, then run 'mise install' in the main clone."
+        return 1
+    fi
     
     success "✅ Worktree setup complete!"
     echo ""
@@ -301,6 +314,45 @@ setup_worktree_environment() {
     echo ""
     print_color yellow "Tip: only running the app needs this full setup — for edit+commit work, plain 'git worktree add' is enough (hooks borrow the main clone's toolchain)."
     print_color yellow "Idle worktrees are removed after 14 days and their build output after 7. To preview, run 'hogli worktrees:clean --unattended --dry-run'."
+}
+
+# Leave a worktree checked out from someone else's branch alone: no secrets
+# copied into it, nothing trusted, nothing activated. Installing runs the
+# branch's package scripts and its mise config, which is a shell hook, so that
+# waits for the developer to review the branch (see `setup`).
+finish_untrusted_worktree() {
+    local worktree_path="$1"
+    success "Worktree created at: ${worktree_path}"
+    echo ""
+    print_color yellow "This is someone else's code, so it got no secrets and no setup."
+    print_color yellow "Commit hooks still work: they borrow the main clone's toolchain while lockfiles match."
+    echo ""
+    echo "To run the app, review what setup would execute first:"
+    printf '  git -C %q diff master...HEAD\n' "$worktree_path"
+    echo "When you trust the branch, set up the worktree:"
+    printf '  bin/posthog-worktree setup %q\n' "$worktree_path"
+}
+
+# Function to run full setup on an existing worktree the developer has reviewed
+setup_existing_worktree() {
+    if [ -z "$BRANCH_NAME" ]; then
+        error "Worktree path or directory name required"
+        echo "Usage: $0 setup <worktree-path>"
+        exit 1
+    fi
+
+    local worktree_path="$BRANCH_NAME"
+    if [[ ! -d "$worktree_path" ]]; then
+        worktree_path="${WORKTREE_BASE}/${BRANCH_NAME}"
+    fi
+    if [[ ! -f "${worktree_path}/.git" ]]; then
+        fatal "Not a worktree: ${worktree_path}"
+    fi
+    if ! git worktree list --porcelain | grep -Fxq "worktree $(cd "${worktree_path}" && pwd -P)"; then
+        fatal "Not a worktree of this repository: ${worktree_path}"
+    fi
+
+    setup_worktree_environment "$(cd "${worktree_path}" && pwd)"
 }
 
 # Function to list all worktrees
@@ -348,10 +400,13 @@ case "$COMMAND" in
     pr)
         checkout_pr_worktree
         ;;
+    setup)
+        setup_existing_worktree
+        ;;
     help|*)
         echo "PostHog Worktree Manager"
         echo ""
-        echo "Sets up a full (\"heavy\") worktree with its own flox env and deps for"
+        echo "Sets up a full (\"heavy\") worktree with its own mise env and deps for"
         echo "running the app (bin/start). For quick edits and commits you don't need"
         echo "this: a plain 'git worktree add <path> <branch>' gives a light worktree"
         echo "where pre-commit hooks work automatically (the toolchain is borrowed"
@@ -362,7 +417,8 @@ case "$COMMAND" in
         echo "Commands:"
         echo "  create <branch> [base-branch] [--dir <dirname>]   - Create NEW branch in worktree"
         echo "  checkout <branch> [--dir <dirname>]               - Checkout EXISTING branch in worktree"
-        echo "  pr <number> [--dir <dirname>]                     - Checkout pull request in worktree"
+        echo "  pr <number> [--dir <dirname>]                     - Checkout pull request in worktree (no setup: review first)"
+        echo "  setup <path>                                     - Copy env files and install deps in a reviewed worktree"
         echo "  remove <branch>                                   - Remove worktree"
         echo "  list                                              - List all worktrees"
         echo ""
@@ -387,7 +443,7 @@ case "$COMMAND" in
         echo "  - Worktrees are created in: ${WORKTREE_BASE}/<branch-or-dirname>"
         echo "  - Use --dir to decouple directory name from branch name"
         echo "  - Useful for theme-based workflows with multiple related branches"
-        echo "  - Each worktree has its own isolated Flox environment"
+        echo "  - Each worktree has its own isolated dev environment and dependencies"
         echo "  - Use standard 'bin/start' command within each worktree"
         echo ""
         echo "Configuration:"

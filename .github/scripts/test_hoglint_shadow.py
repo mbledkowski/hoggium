@@ -33,7 +33,7 @@ LEDGER = "hoglint.ledger"
 EXCEPTIONS = "hoglint.exceptions.toml"
 REST = "findings are not on lines this commit changes; CI judges them."
 CONTINUES = "hoglint did not finish this check, so the commit continues. CI runs the full check."
-VENV_HOGLINT = ".flox/cache/venv/bin/hoglint"
+VENV_HOGLINT = ".posthog-dev/venv/bin/hoglint"
 PROBE_ADVISORY = (
     "hoglint (advisory, does not block) public-surface at products/visual_review/backend/logic/shadow_probe.py:1: "
     "products.visual_review.backend.logic.shadow_probe names products.event_definitions.backend.models.event_definition.EventDefinition, "

@@ -10,7 +10,7 @@ No seeder: creation runs against the plain per-case Hedgebox team.
 
 To run a single case::
 
-    flox activate -- bash -c "hogli evals eval_metric_authoring --eval metric_create_concise_description"
+    bin/dev-exec hogli evals eval_metric_authoring --eval metric_create_concise_description
 """
 
 from __future__ import annotations

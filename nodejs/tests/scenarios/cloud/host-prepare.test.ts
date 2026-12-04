@@ -130,7 +130,9 @@ describe('host-prepare.sh', () => {
             env: {
                 PATH: `${bin}:${process.env.PATH}`,
                 HOME: dir,
-                ...Object.fromEntries(Object.entries(process.env).filter(([name]) => /^(LD|FLOX)_/.test(name))),
+                ...Object.fromEntries(
+                    Object.entries(process.env).filter(([name]) => /^(LD|MISE|POSTHOG_DEV)_/.test(name))
+                ),
                 COREPACK_HOME: process.env.COREPACK_HOME ?? path.join(os.homedir(), '.cache', 'node', 'corepack'),
                 SCENARIO_RUN_ID: RUN_ID,
                 SCENARIO_EVIDENCE_BUCKET: BUCKET,
