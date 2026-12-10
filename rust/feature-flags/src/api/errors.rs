@@ -503,7 +503,7 @@ impl IntoResponse for FlagError {
                     StatusCode::PAYLOAD_TOO_LARGE,
                     format!(
                         "Decompressed request body exceeded {limit} bytes (got {decompressed}). \
-                         If this is a legitimate workload, contact PostHog support."
+                         If this is a legitimate workload, contact your administrator."
                     ),
                 )
             }

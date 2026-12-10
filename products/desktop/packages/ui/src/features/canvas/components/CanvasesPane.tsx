@@ -2,20 +2,20 @@ import {
   type CanvasListService,
   type CanvasListSettings,
   DEFAULT_CANVAS_LIST_SETTINGS,
-} from "@posthog/core/canvas/canvasListService";
-import type { DashboardRecord } from "@posthog/core/canvas/dashboardSchemas";
-import { CANVAS_LIST_SERVICE } from "@posthog/core/canvas/identifiers";
-import { useService } from "@posthog/di/react";
+} from "@hoggium/core/canvas/canvasListService";
+import type { DashboardRecord } from "@hoggium/core/canvas/dashboardSchemas";
+import { CANVAS_LIST_SERVICE } from "@hoggium/core/canvas/identifiers";
+import { useService } from "@hoggium/di/react";
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
-import { useMeQuery } from "@posthog/ui/features/auth/useMeQuery";
-import { CanvasFilterMenu } from "@posthog/ui/features/canvas/components/CanvasFilterMenu";
-import { buildCanvasSpaceOptions } from "@posthog/ui/features/canvas/components/canvasSpaceOptions";
-import { useChannels } from "@posthog/ui/features/canvas/hooks/useChannels";
-import { useAllCanvases } from "@posthog/ui/features/canvas/hooks/useDashboards";
-import { useSelectedCanvasId } from "@posthog/ui/features/canvas/hooks/useSelectedCanvasId";
-import { useCanvasViewedStore } from "@posthog/ui/features/canvas/stores/canvasViewedStore";
-import { userDisplayName } from "@posthog/ui/features/canvas/utils/userDisplay";
-import { track } from "@posthog/ui/shell/analytics";
+import { useMeQuery } from "@hoggium/ui/features/auth/useMeQuery";
+import { CanvasFilterMenu } from "@hoggium/ui/features/canvas/components/CanvasFilterMenu";
+import { buildCanvasSpaceOptions } from "@hoggium/ui/features/canvas/components/canvasSpaceOptions";
+import { useChannels } from "@hoggium/ui/features/canvas/hooks/useChannels";
+import { useAllCanvases } from "@hoggium/ui/features/canvas/hooks/useDashboards";
+import { useSelectedCanvasId } from "@hoggium/ui/features/canvas/hooks/useSelectedCanvasId";
+import { useCanvasViewedStore } from "@hoggium/ui/features/canvas/stores/canvasViewedStore";
+import { userDisplayName } from "@hoggium/ui/features/canvas/utils/userDisplay";
+import { track } from "@hoggium/ui/shell/analytics";
 import { useNavigate } from "@tanstack/react-router";
 import { type ReactElement, useEffect, useMemo, useState } from "react";
 import { CanvasList } from "./CanvasList";

@@ -81,7 +81,7 @@ export function RecommendationsSection(): JSX.Element {
     const error =
         dataWarehouseSources && sources.length > 0 && responseError ? (
             <MarketingQueryError
-                message="Could not load recommendations. Try again, and contact support if it keeps happening."
+                message="Could not load recommendations. Try again, and contact your instance administrator if it keeps happening."
                 queryId={queryId}
                 onRetry={() => loadData('force_async')}
                 loading={responseLoading}

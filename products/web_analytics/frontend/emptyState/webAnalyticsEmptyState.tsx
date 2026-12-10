@@ -1,7 +1,5 @@
-import * as explorerPng from '@posthog/brand/hoggies/png/explorer'
 import { IconPieChart } from '@posthog/icons'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import type { SceneProductEmptyState } from 'lib/components/ProductEmptyState/types'
 import { urls } from 'scenes/urls'
 
@@ -9,8 +7,6 @@ import { ProductKey } from '~/queries/schema/schema-general'
 
 import { WebAnalyticsPreview } from './WebAnalyticsPreview'
 import { webAnalyticsSetupLogic } from './webAnalyticsSetupLogic'
-
-const HedgehogExplorer = pngHoggie(explorerPng)
 
 /**
  * The web analytics setup screen. The web analytics scene shows its own dashboard from the first
@@ -25,11 +21,10 @@ export const webAnalyticsEmptyState: SceneProductEmptyState = {
         icon: <IconPieChart />,
         accentColor: 'var(--color-product-web-analytics-light)',
         accentColorDark: 'var(--color-product-web-analytics-dark)',
-        hedgehog: HedgehogExplorer,
         text: {
             'needs-setup': {
                 headline: 'See where your visitors come from',
-                lead: 'Visitors, top pages, channels, and bounce rate on one dashboard. It fills in from the pageviews posthog-js captures, so once PostHog is installed there is nothing else to configure.',
+                lead: 'Visitors, top pages, channels, and bounce rate on one dashboard. It fills in from the pageviews posthog-js captures, so once Hoggium is installed there is nothing else to configure.',
             },
         },
         primaryAction: {

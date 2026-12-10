@@ -1,7 +1,6 @@
-import { Avatar, AvatarFallback, AvatarImage } from '@posthog/quill'
+import { Avatar, AvatarFallback } from '@hoggium/quill'
 
 import { cn } from 'lib/utils/css-classes'
-import { gravatarUrl } from 'lib/utils/gravatar'
 
 export interface AvatarUser {
     email?: string | null
@@ -20,7 +19,7 @@ function initials(user: AvatarUser): string {
         .join('')
 }
 
-/** A person's gravatar with their initials behind it, for comment and viewer lists. */
+/** A person's initials, for comment and viewer lists. */
 export function QuillUserAvatar({
     user,
     size = 'sm',
@@ -30,10 +29,8 @@ export function QuillUserAvatar({
     size?: 'xs' | 'sm' | 'default'
     className?: string
 }): JSX.Element {
-    const email = user?.email ?? undefined
     return (
         <Avatar size={size} className={cn('ph-no-capture', className)}>
-            {email && <AvatarImage src={gravatarUrl(email)} alt="" />}
             <AvatarFallback>{user ? initials(user) : '?'}</AvatarFallback>
         </Avatar>
     )

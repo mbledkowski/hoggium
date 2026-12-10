@@ -134,8 +134,8 @@ class TestRunHogEvalTestTool(BaseTest):
         mock_response = MagicMock()
         mock_response.results = [
             _make_event(
-                ai_input=[{"role": "user", "content": "What is PostHog?"}],
-                ai_output_choices=[{"message": {"role": "assistant", "content": "PostHog is analytics."}}],
+                ai_input=[{"role": "user", "content": "What is Hoggium?"}],
+                ai_output_choices=[{"message": {"role": "assistant", "content": "Hoggium is analytics."}}],
             )
         ]
         mock_query.return_value = mock_response

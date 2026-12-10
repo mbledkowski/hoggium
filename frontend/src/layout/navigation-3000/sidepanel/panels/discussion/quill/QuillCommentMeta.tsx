@@ -1,7 +1,7 @@
 import { router } from 'kea-router'
 
 import { IconEye } from '@posthog/icons'
-import { Button, Text } from '@posthog/quill'
+import { Button, Text } from '@hoggium/quill'
 
 import { getRecordingLinkInfo, isViewingRecording } from 'lib/components/Comments/commentUtils'
 import { IconSlack } from 'lib/lemon-ui/icons'

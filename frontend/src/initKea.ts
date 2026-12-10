@@ -102,7 +102,7 @@ const ERROR_FILTER_ALLOW_LIST = [
     'checkForFirstCodeSend', // The first-send status line says its checks failed and offers a retry; a poll failure must not toast every 10s
     'loadRunDetails', // The Wizard run drawer shows a stale-state banner with a retry
     'cancelRunRequest', // wizardRunDetailsLogic shows its own cancel-failure toast
-    'loadCoreMemory', // The PostHog AI memory setting renders its own load error banner with a retry
+    'loadCoreMemory', // The Hoggium AI memory setting renders its own load error banner with a retry
     'updateCoreMemory', // maxSettingsLogic's updateCoreMemoryFailure listener shows its own save-failure toast
     'loadSessionEventDeltas', // The experiment watch shelf renders the refusal, or the failure with a retry
     'loadLineage', // MetricLineagePanel renders every failure class itself, including the not-ready 404
@@ -538,7 +538,7 @@ export function initKea({
 
     if ((window as any).__REDUX_DEVTOOLS_EXTENSION__) {
         // oxlint-disable-next-line no-console
-        console.log('NB Redux Dev Tools are disabled on PostHog. See: https://github.com/PostHog/posthog/issues/17482')
+        console.log('NB Redux Dev Tools are disabled on Hoggium. See: https://github.com/PostHog/posthog/issues/17482')
     }
 
     resetContext({

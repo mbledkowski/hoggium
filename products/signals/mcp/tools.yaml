@@ -1,6 +1,6 @@
 # MCP tool definitions. Tools are opt-in: an operation is exposed only when it has an entry here.
-# List operations without an entry: pnpm --filter=@posthog/mcp run scaffold-yaml -- --candidates --product signals
-# Add one: pnpm --filter=@posthog/mcp run scaffold-yaml -- --add <operationId> --product signals
+# List operations without an entry: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --candidates --product signals
+# Add one: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --add <operationId> --product signals
 # To keep an operation off on purpose, set enabled: false and give a disabled_reason.
 category: Signals
 feature: signals
@@ -17,7 +17,7 @@ tools:
             `computed` fields list, with ids, the objects they created or changed (`owned`), the objects they open again
             and again (`watched`), the product pages they open, the products they work in or only visit, and their task
             count. Each theme's `refs` point at entries in `computed`. It is built only from the user's own recent
-            activity in PostHog, such as tasks they gave to PostHog AI and things they created, changed or opened. It
+            activity in Hoggium, such as tasks they gave to Hoggium AI and things they created, changed or opened. It
             updates at most once a day, when there is enough new activity. Use it to tailor answers and suggestions to
             what this person works on. `status: not_ready` means no summary exists yet, which is normal for new or quiet
             users. `stale: true` means a newer version will replace it soon. A 404 means activity summaries are not
@@ -154,10 +154,10 @@ tools:
         title: Get your inbox overrides
         description: >
             Get the personal inbox overrides of the authenticated user. These overrides replace the project defaults for
-            this user only: the minimum priority at which PostHog opens pull requests for reports that suggest the user
+            this user only: the minimum priority at which Hoggium opens pull requests for reports that suggest the user
             as reviewer (`autostart_priority`), whether those pull requests open ready for review
             (`github_open_pull_request_ready`), whether the user becomes a GitHub assignee on them
-            (`github_assign_on_pull_request`), and where and from which priority PostHog sends the user Slack pings
+            (`github_assign_on_pull_request`), and where and from which priority Hoggium sends the user Slack pings
             (`slack_notification_integration_id`, `slack_notification_channel`, `slack_notification_min_priority`). A
             null field follows the project default. `has_overrides: false` means the user saved no overrides, so the
             project defaults apply to every setting.
@@ -281,7 +281,7 @@ tools:
         description: >
             Append an artefact to an inbox report so it reads as a living document. Everything is append-only. Status
             judgments are consequential, not advisory: the canonical priority and actionability steer what people and
-            agents pick up next, and PostHog's automation uses them to decide which reports to act on. Follow-up goals
+            agents pick up next, and Hoggium's automation uses them to decide which reports to act on. Follow-up goals
             live in report checks, not artefacts. Writes are attributed to your task automatically, or to the calling
             user when no task is running. Returns the created artefact with its id.
         param_overrides:
@@ -314,7 +314,7 @@ tools:
             Delete an artefact by its id when it is no longer correct or relevant. Deleting the latest row of a status
             type (e.g. priority_judgment) reverts the report's canonical status to the previous version. `task_run`,
             `work_claim`, `work_release`, and `pull_request` artefacts are an append-only work log and cannot be
-            deleted, and neither can the types PostHog's own pipeline writes: `video_segment`, `title_change`,
+            deleted, and neither can the types Hoggium's own pipeline writes: `video_segment`, `title_change`,
             `summary_change`, `code_review`, `check_result`, `implementation_decision`, `implementation_replacement`,
             and `implementation_handover`. Deleting one of those returns 400 and names the type.
     inbox-report-artefacts-list:
@@ -355,7 +355,7 @@ tools:
         enrich_url: '{params.report_id}'
         title: Get a single artefact
         description: >
-            Get one artefact by id. Content is parsed (and suggested_reviewers enriched with PostHog user info) the same
+            Get one artefact by id. Content is parsed (and suggested_reviewers enriched with Hoggium user info) the same
             way as inbox-report-artefacts-list. A `ranking_score` keeps its full model metadata, including training and
             evaluation data.
     inbox-report-artefacts-update:
@@ -867,7 +867,7 @@ tools:
             report resolves on its own when its linked pull request merges. When you finish the work without a pull
             request, such as a config or settings change, resolve the report with inbox-reports-set-state: state
             `resolved`, `dismissal_reason` `fixed_outside_posthog`, and a `dismissal_note` that says what you changed.
-            When the pull request is in a repository without a connected GitHub integration, PostHog cannot see it
+            When the pull request is in a repository without a connected GitHub integration, Hoggium cannot see it
             merge, so resolve the report the same way after it merges, with `pr_merged`. `suggested_reviewers` routes
             the report to the people who should read it, and is not a claim. A report may be claimed in potential,
             candidate, in_progress, pending_input, ready, or failed state, so a suppressed report must be restored with

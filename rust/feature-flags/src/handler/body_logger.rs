@@ -2,7 +2,7 @@
 //!
 //! Configured via the `FLAGS_LOG_BODIES_TEAMS` env var at startup and refreshed
 //! at runtime from `posthog_instancesetting`
-//! (key: `constance:posthog:FLAGS_LOG_BODIES_TEAMS`) every ~60s.
+//! (key: `constance:hoggium:FLAGS_LOG_BODIES_TEAMS`) every ~60s.
 //!
 //! Stored per-team config maps a team ID to a non-empty list of glob patterns;
 //! the response's `flags` map is filtered to keys matching any pattern. To

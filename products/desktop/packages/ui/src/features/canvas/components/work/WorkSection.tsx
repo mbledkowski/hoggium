@@ -1,6 +1,6 @@
 import { CaretDownIcon, CaretRightIcon } from "@phosphor-icons/react";
 import { cn, MenuLabel } from "@posthog/quill";
-import type { WorkSectionResizer } from "@posthog/ui/features/canvas/hooks/useWorkSectionLayout";
+import type { WorkSectionResizer } from "@hoggium/ui/features/canvas/hooks/useWorkSectionLayout";
 import type { ReactNode, RefCallback } from "react";
 
 function WorkSectionResizeHandle({

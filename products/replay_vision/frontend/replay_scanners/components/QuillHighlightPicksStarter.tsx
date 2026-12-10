@@ -1,9 +1,8 @@
+import { Button, Item, ItemContent, ItemDescription, Skeleton, ToggleGroup, ToggleGroupItem } from '@hoggium/quill'
 import { useActions, useMountedLogic, useValues } from 'kea'
 
-import * as magnifyingGlassPng from '@posthog/brand/hoggies/png/magnifying-glass'
-import { Button, Item, ItemContent, ItemDescription, Skeleton, ToggleGroup, ToggleGroupItem } from '@posthog/quill'
+import { IconSparkles } from '@posthog/icons'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 import { pluralize } from 'lib/utils/strings'
 import { urls } from 'scenes/urls'
@@ -19,7 +18,6 @@ import { QuillHighlightPicksStateFrame } from './QuillHighlightPicksStateFrame'
 import { QuillHighlightPicksVolumeTiles } from './QuillHighlightPicksVolumeTiles'
 
 const SCANS_PER_DAY = Math.round(TARGET_MONTHLY_SCANS / 30)
-const HedgehogMagnifyingGlass = pngHoggie(magnifyingGlassPng)
 
 export function QuillHighlightPicksStarter({ size }: { size: 'small' | 'large' }): JSX.Element {
     const picksLogic = useMountedLogic(highlightPicksLogic)
@@ -46,7 +44,7 @@ export function QuillHighlightPicksStarter({ size }: { size: 'small' | 'large' }
     return (
         <QuillHighlightPicksStateFrame
             size={size}
-            image={HedgehogMagnifyingGlass}
+            icon={IconSparkles}
             title={
                 loading ? (
                     <Skeleton className="h-5 w-48" />

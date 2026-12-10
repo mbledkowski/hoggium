@@ -1,7 +1,5 @@
-import * as readingIsMagicPng from '@posthog/brand/hoggies/png/reading-is-magic'
 import { IconBook } from '@posthog/icons'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import type { SceneProductEmptyState } from 'lib/components/ProductEmptyState/types'
 import { FEATURE_FLAGS } from 'lib/constants'
 
@@ -11,8 +9,6 @@ import { BusinessKnowledgeSetupCard } from '../components/BusinessKnowledgeSetup
 import { BusinessKnowledgeTabs } from '../components/BusinessKnowledgeTabs/BusinessKnowledgeTabs'
 import { BusinessKnowledgePreview } from './BusinessKnowledgePreview'
 import { businessKnowledgeSetupLogic } from './businessKnowledgeSetupLogic'
-
-const HedgehogReading = pngHoggie(readingIsMagicPng)
 
 export const businessKnowledgeEmptyState: SceneProductEmptyState = {
     statusLogic: businessKnowledgeSetupLogic,
@@ -29,11 +25,10 @@ export const businessKnowledgeEmptyState: SceneProductEmptyState = {
         icon: <IconBook />,
         accentColor: 'var(--color-product-support-light)',
         accentColorDark: 'var(--color-product-support-dark)',
-        hedgehog: HedgehogReading,
         text: {
             'needs-setup': {
                 headline: 'Give the agents you build your business knowledge',
-                lead: 'Add your docs, pricing, and policies once. Then connect a support agent, a help desk, or any other agent you build, and it answers from that knowledge. PostHog AI and the PostHog support agent use it too.',
+                lead: 'Add your docs, pricing, and policies once. Then connect a support agent, a help desk, or any other agent you build, and it answers from that knowledge. Hoggium AI and the Hoggium support agent use it too.',
             },
         },
         SetupCard: BusinessKnowledgeSetupCard,

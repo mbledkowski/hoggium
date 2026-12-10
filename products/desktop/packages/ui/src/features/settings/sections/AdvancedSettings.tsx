@@ -1,24 +1,24 @@
-import { useServiceOptional } from "@posthog/di/react";
-import { useHostTRPC } from "@posthog/host-router/react";
+import { useServiceOptional } from "@hoggium/di/react";
+import { useHostTRPC } from "@hoggium/host-router/react";
 import {
   BACKGROUND_AGENT_LOGS_FLAG,
   ONBOARDING_TEST_TOOLS_FLAG,
 } from "@posthog/shared";
-import { useFeatureFlag } from "@posthog/ui/features/feature-flags/useFeatureFlag";
-import { useOnboardingStore } from "@posthog/ui/features/onboarding/onboardingStore";
+import { useFeatureFlag } from "@hoggium/ui/features/feature-flags/useFeatureFlag";
+import { useOnboardingStore } from "@hoggium/ui/features/onboarding/onboardingStore";
 import {
   SettingsCard,
   SettingsCardRow,
-} from "@posthog/ui/features/settings/components/SettingsCard";
+} from "@hoggium/ui/features/settings/components/SettingsCard";
 import {
   DEV_MODE_CLIENT,
   type DevModeClient,
-} from "@posthog/ui/features/settings/devModeClient";
-import { closeSettings } from "@posthog/ui/features/settings/hooks/useOpenSettings";
-import { useSettingsStore } from "@posthog/ui/features/settings/settingsStore";
-import { useSetupStore } from "@posthog/ui/features/setup/setupStore";
-import { useTourStore } from "@posthog/ui/features/tour/tourStore";
-import { clearApplicationStorage } from "@posthog/ui/utils/clearStorage";
+} from "@hoggium/ui/features/settings/devModeClient";
+import { closeSettings } from "@hoggium/ui/features/settings/hooks/useOpenSettings";
+import { useSettingsStore } from "@hoggium/ui/features/settings/settingsStore";
+import { useSetupStore } from "@hoggium/ui/features/setup/setupStore";
+import { useTourStore } from "@hoggium/ui/features/tour/tourStore";
+import { clearApplicationStorage } from "@hoggium/ui/utils/clearStorage";
 import { Button, Checkbox, Flex, Switch, Text } from "@radix-ui/themes";
 import { useQuery } from "@tanstack/react-query";
 import { useSyncExternalStore } from "react";

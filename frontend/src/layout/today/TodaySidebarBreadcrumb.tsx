@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { Button, Kbd, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Button, Kbd, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import { IconShowSidebar, TODAY_PANES, todaySidebarShortcutLabel } from './todayRailItems'
 import { todayShellLogic } from './todayShellLogic'

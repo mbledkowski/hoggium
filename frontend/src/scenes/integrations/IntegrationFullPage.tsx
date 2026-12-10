@@ -58,7 +58,7 @@ export function IntegrationFullPage({
 
             <Link to={urls.projectHomepage()} className="flex items-center gap-1 mt-6 text-secondary">
                 <IconArrowLeft />
-                Back to PostHog
+                Back to Hoggium
             </Link>
         </div>
     )
@@ -223,7 +223,7 @@ function ConnectedNextStep({
                 If the setup agent sent you here, head back to your terminal. It picks up from there.
             </p>
             <LemonButton type="tertiary" size="small" to={urls.projectHomepage()}>
-                Go to PostHog
+                Go to Hoggium
             </LemonButton>
         </div>
     )

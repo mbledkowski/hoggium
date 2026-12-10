@@ -1,14 +1,14 @@
 import {
   compactCount,
   type EvidencePreview,
-} from "@posthog/api-client/evidence-previews";
+} from "@hoggium/api-client/evidence-previews";
 import { Card, CardContent, Text } from "@posthog/quill";
 import {
   TimeSeriesBarChart,
   TimeSeriesLineChart,
   useChartTheme,
 } from "@posthog/quill-charts";
-import { EvidenceSparkline } from "@posthog/ui/features/editor/components/EvidenceRefChip";
+import { EvidenceSparkline } from "@hoggium/ui/features/editor/components/EvidenceRefChip";
 
 /**
  * A daily series as a real chart with hover values. The hover chip keeps the

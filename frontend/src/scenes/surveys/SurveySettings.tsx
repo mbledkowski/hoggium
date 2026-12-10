@@ -4,7 +4,7 @@ import { useId, useState } from 'react'
 
 import { IconGear } from '@posthog/icons'
 import { LemonBanner, LemonButton, LemonSwitch, Link } from '@posthog/lemon-ui'
-import { Button, Field, FieldLabel, Switch } from '@posthog/quill'
+import { Button, Field, FieldLabel, Switch } from '@hoggium/quill'
 
 import { RestrictionScope, useRestrictedArea } from 'lib/components/RestrictedArea'
 import { TeamMembershipLevel } from 'lib/constants'

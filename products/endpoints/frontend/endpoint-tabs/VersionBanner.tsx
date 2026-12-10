@@ -1,5 +1,5 @@
 import { LemonBanner } from '@posthog/lemon-ui'
-import { Button, Item, ItemActions, ItemContent, Text } from '@posthog/quill'
+import { Button, Item, ItemActions, ItemContent, Text } from '@hoggium/quill'
 
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 

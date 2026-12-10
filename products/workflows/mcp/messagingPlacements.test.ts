@@ -21,7 +21,7 @@ const PLAYER_CHIP_PLACEMENT = {
     dismissible: true,
     defaultCopy: {
         label: 'From an email?',
-        description: "Send your app's emails through PostHog to see which email started each session.",
+        description: "Send your app's emails through Hoggium to see which email started each session.",
     },
 }
 

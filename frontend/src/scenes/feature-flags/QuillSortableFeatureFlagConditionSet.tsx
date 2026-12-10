@@ -1,7 +1,7 @@
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import { SortableDragIcon } from 'lib/lemon-ui/icons'
 

@@ -1,11 +1,9 @@
 import { useActions, useValues } from 'kea'
 import { useEffect } from 'react'
 
-import * as superheroPng from '@posthog/brand/hoggies/png/superhero'
 import { IconArrowRight } from '@posthog/icons'
 import { LemonButton, Spinner } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { useHogfetti } from 'lib/components/Hogfetti/Hogfetti'
 import { billingLogic } from 'lib/logic/billing/billingLogic'
 import { PlatformAddonComparison } from 'scenes/billing/PlatformAddonComparison'
@@ -18,7 +16,6 @@ import { onboardingLogic, OnboardingStepComponentType } from '../onboardingLogic
 import { OnboardingStep } from '../OnboardingStep'
 import PlanCards from './PlanCards'
 
-const HedgehogSuperhero = pngHoggie(superheroPng)
 
 type OnboardingUpgradeStepProps = {
     product: BillingProductV2Type
@@ -97,11 +94,6 @@ const SubscribedCelebration = (): JSX.Element => {
         <div className="relative flex flex-col items-center text-center">
             <HogfettiComponent />
 
-            {/* Superman Hog floating animation */}
-            <div className="w-40 h-40 animate-float">
-                <HedgehogSuperhero className="w-full h-full object-contain" />
-            </div>
-
             <h3 className="text-2xl font-bold mt-6">Go forth and build amazing products!</h3>
             {/* Subscribing unlocks every product, so don't scope this to the product being onboarded. */}
             <p className="text-gray-700 dark:text-gray-400">You're all signed up. You've unlocked all features.</p>
@@ -169,11 +161,6 @@ const PlatformPackagesUpsell = ({
     return (
         <div className="relative flex flex-col items-center">
             <HogfettiComponent />
-
-            {/* Superman Hog floating animation */}
-            <div className="w-24 h-24 animate-float">
-                <HedgehogSuperhero className="w-full h-full object-contain" />
-            </div>
 
             <div className="w-full max-w-4xl mt-2">
                 <div className="text-center mb-6">

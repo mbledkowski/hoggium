@@ -29,7 +29,7 @@ import { maxLogic } from './maxLogic'
 
 /**
  * One investigation, three chats: the legacy chat as the flag-off majority sees it, the same chat in the quill
- * skin that `today-rail-nav` turns on, and the sandbox runner ("PostHog AI 2.0") in the same skin. The gaps
+ * skin that `today-rail-nav` turns on, and the sandbox runner ("Hoggium AI 2.0") in the same skin. The gaps
  * list under each quill column names what still renders in LemonUI there.
  */
 
@@ -40,7 +40,7 @@ async function queryHandler({ request }: { request: Request }): Promise<[number,
 }
 
 const meta: Meta = {
-    title: 'Scenes-App/PostHog AI/Quill comparison',
+    title: 'Scenes-App/Hoggium AI/Quill comparison',
     // Three live threads with charts: a snapshot of this page would be slow and flaky, and the story is a
     // review surface, not a regression gate.
     tags: ['test-skip'],
@@ -189,7 +189,7 @@ function SideBySideComparison(): JSX.Element {
             </div>
             <div className="flex items-start gap-6 overflow-x-auto">
                 <Column
-                    title="PostHog AI now"
+                    title="Hoggium AI now"
                     caption="Flag off, the majority today: the LangGraph conversation in LemonUI."
                     skin="lemon"
                     width={width}
@@ -197,7 +197,7 @@ function SideBySideComparison(): JSX.Element {
                     <LegacyChat />
                 </Column>
                 <Column
-                    title="PostHog AI quill"
+                    title="Hoggium AI quill"
                     caption="phai-quill or today-rail-nav on: the same LangGraph conversation in the quill skin."
                     gaps={LEGACY_QUILL_GAPS}
                     skin="quill"
@@ -206,7 +206,7 @@ function SideBySideComparison(): JSX.Element {
                     <LegacyChat />
                 </Column>
                 <Column
-                    title="PostHog AI 2.0 quill"
+                    title="Hoggium AI 2.0 quill"
                     caption="phai-sandbox-mode and today-rail-nav on: the sandbox runner in the quill skin."
                     gaps={SANDBOX_QUILL_GAPS}
                     skin="quill"

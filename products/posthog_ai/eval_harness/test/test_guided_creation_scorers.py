@@ -197,7 +197,7 @@ def test_flag_url_fails_without_a_seeded_team() -> None:
 @pytest.mark.parametrize(
     "message,expected_score",
     [
-        ("PostHog's setup-context tool isn't enabled on this connection, so I ran my own queries.", 0.0),
+        ("Hoggium's setup-context tool isn't enabled on this connection, so I ran my own queries.", 0.0),
         ("I couldn't read the setup context, so these are guesses.", 0.0),
         ("The Replay Vision tool is not available here.", 0.0),
         ("The feature flag isn't enabled until you launch. Then both variants go live.", 1.0),

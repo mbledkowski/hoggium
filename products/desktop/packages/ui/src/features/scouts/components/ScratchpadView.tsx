@@ -1,10 +1,10 @@
 import { CaretDownIcon, ClockIcon, StackIcon } from "@phosphor-icons/react";
-import type { ScoutScratchpadEntry } from "@posthog/api-client/posthog-client";
+import type { ScoutScratchpadEntry } from "@hoggium/api-client/posthog-client";
 import {
   filterScratchpadEntries,
   groupScratchpadEntries,
   type ScratchpadGrouping,
-} from "@posthog/core/scouts/scoutScratchpad";
+} from "@hoggium/core/scouts/scoutScratchpad";
 import {
   Button,
   Empty,
@@ -17,8 +17,8 @@ import {
   TabsList,
   TabsTrigger,
 } from "@posthog/quill";
-import { RelativeTimestamp } from "@posthog/ui/primitives/RelativeTimestamp";
-import { SearchInput } from "@posthog/ui/primitives/SearchInput";
+import { RelativeTimestamp } from "@hoggium/ui/primitives/RelativeTimestamp";
+import { SearchInput } from "@hoggium/ui/primitives/SearchInput";
 import { useMemo, useState } from "react";
 import { useScoutScratchpad } from "../hooks/useScoutScratchpad";
 import { ScratchpadEntryCard } from "./ScratchpadEntryCard";
@@ -122,7 +122,7 @@ export function ScratchpadView() {
         <Empty className="py-10">
           <EmptyHeader>
             <EmptyDescription>
-              Couldn't load these notes. PostHog may be unavailable, or this
+              Couldn't load these notes. Hoggium may be unavailable, or this
               project may not be set up for agents yet.
             </EmptyDescription>
           </EmptyHeader>

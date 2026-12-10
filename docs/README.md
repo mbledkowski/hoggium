@@ -1,12 +1,12 @@
-# PostHog Documentation
+# Hoggium Documentation
 
 Developer-focused documentation alongside code. Update existing docs in the same PR as your code changes. Add a new doc only when a person asks for it.
 
 ## Structure
 
-### `published/` - Published on posthog.com
+### `published/` - Upstream-published docs kept for reference
 
-Documentation published when merged to master. The URL mirrors the directory structure - just strip the `docs/published/` prefix:
+This tree mirrors documentation that upstream publishes on posthog.com. In this fork it stays in the repository for contributors. The URL mapping below is upstream's:
 
 ```text
 docs/published/docs/surveys/...          →  posthog.com/docs/surveys/...
@@ -18,7 +18,7 @@ docs/published/handbook/engineering/...  →  posthog.com/handbook/engineering/.
 - `published/docs/surveys/sdk-feature-support.md` → `/docs/surveys/sdk-feature-support`
 - `published/handbook/engineering/developing-locally.md` → `/handbook/engineering/developing-locally`
 
-### `internal/` - GitHub-only
+### `internal/` - Repository-only
 
 Documentation that stays in the repository:
 
@@ -26,31 +26,11 @@ Documentation that stays in the repository:
 - Migration patterns
 - Team processes
 
-**When to use**: Knowledge useful for the team but not for external users. We're open source, so "internal" means GitHub-only rather than truly private.
-
-## Publishing Flow
-
-```text
-Engineer creates PR with /docs/published/** changes
-  ↓
-GitHub Action triggers posthog.com preview build
-  ↓
-Preview URL posted to PR
-  ↓
-Merge to master
-  ↓
-Docs go live on posthog.com
-```
-
-The posthog.com Gatsby build uses gatsby-source-git to clone this monorepo and pull files from `/docs/published/` during the build process.
+**When to use**: Knowledge useful for contributors but not for end users of a Hoggium instance.
 
 ## Guidelines
 
 - All published docs must have YAML frontmatter
 - Use relative links between docs: `../contributing/index.md`
-- Docs about PostHog internals → here
-- User product docs and tutorials → posthog.com repo
-
-## Setup
-
-For posthog.com team setting up the integration, see the PRs in PostHog/posthog.com repo.
+- Docs about Hoggium internals → here
+- User product docs that still live upstream → the PostHog/posthog.com repository

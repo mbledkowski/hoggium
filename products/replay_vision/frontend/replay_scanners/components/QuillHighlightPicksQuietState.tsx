@@ -1,9 +1,8 @@
+import { Button, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@hoggium/quill'
 import { useActions, useMountedLogic, useValues } from 'kea'
 
-import * as noirPng from '@posthog/brand/hoggies/png/noir-1'
-import { Button, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@posthog/quill'
+import { IconCoffee } from '@posthog/icons'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { TZLabel } from 'lib/components/TZLabel'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 import { pluralize } from 'lib/utils/strings'
@@ -19,7 +18,6 @@ import { highlightPicksVolumeLogic } from '../highlightPicksVolumeLogic'
 import { QuillHighlightPicksStateFrame } from './QuillHighlightPicksStateFrame'
 import { QuillHighlightPicksVolumeTiles } from './QuillHighlightPicksVolumeTiles'
 
-const HedgehogNoir = pngHoggie(noirPng)
 const SWEEP_STALE_MS = 60 * 60 * 1000
 
 export function QuillHighlightPicksQuietState({ size }: { size: 'small' | 'large' }): JSX.Element {
@@ -49,7 +47,7 @@ export function QuillHighlightPicksQuietState({ size }: { size: 'small' | 'large
     return (
         <QuillHighlightPicksStateFrame
             size={size}
-            image={HedgehogNoir}
+            icon={IconCoffee}
             title="No highlights to watch yet"
             body={
                 sweepStale ? (

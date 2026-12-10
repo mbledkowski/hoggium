@@ -3,16 +3,16 @@ import {
   type WarmTaskDraft,
   type WarmTaskOptions,
   type WarmTaskService,
-} from "@posthog/core/task-detail/warmTaskService";
-import { useService } from "@posthog/di/react";
+} from "@hoggium/core/task-detail/warmTaskService";
+import { useService } from "@hoggium/di/react";
 import {
   type AgentRuntime,
   type ExecutionMode,
   TASKS_PREWARM_SANDBOX_FLAG,
   type WorkspaceMode,
 } from "@posthog/shared";
-import { useOptionalAuthenticatedClient } from "@posthog/ui/features/auth/authClient";
-import { useFeatureFlag } from "@posthog/ui/features/feature-flags/useFeatureFlag";
+import { useOptionalAuthenticatedClient } from "@hoggium/ui/features/auth/authClient";
+import { useFeatureFlag } from "@hoggium/ui/features/feature-flags/useFeatureFlag";
 import { useEffect, useMemo } from "react";
 import { getAuthIdentity, useAuthStateValue } from "../../auth/store";
 import { useCurrentUser } from "../../auth/useCurrentUser";

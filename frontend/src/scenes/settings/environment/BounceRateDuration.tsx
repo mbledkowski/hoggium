@@ -2,7 +2,7 @@ import { useActions, useValues } from 'kea'
 import React, { useState } from 'react'
 
 import { IconX } from '@posthog/icons'
-import { Button, NumberFieldGroup, NumberFieldInput, NumberFieldRoot } from '@posthog/quill'
+import { Button, NumberFieldGroup, NumberFieldInput, NumberFieldRoot } from '@hoggium/quill'
 
 import { RestrictionScope, useRestrictedArea } from 'lib/components/RestrictedArea'
 import { TeamMembershipLevel } from 'lib/constants'

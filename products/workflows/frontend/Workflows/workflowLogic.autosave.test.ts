@@ -606,7 +606,7 @@ describe('workflowLogic auto-save', () => {
         })
 
         describe('enabling on the test sender', () => {
-            const ENABLE_DIALOG = 'Enable on the PostHog test sender?'
+            const ENABLE_DIALOG = 'Enable on the Hoggium test sender?'
             const withSandbox = withSandboxEmail(activeWorkflow.actions)
             const withoutSandbox = { actions: activeWorkflow.actions, edges: activeWorkflow.edges }
             const LAYOUTS = {
@@ -1579,7 +1579,7 @@ describe('workflowLogic auto-save', () => {
                     const captureSpy = jest.spyOn(posthog, 'capture')
                     await expectLogic(logic, () => logic.actions.publishDraft()).toFinishAllListeners()
                     expect(await screen.findByText('Publish staged changes?')).toBeTruthy()
-                    expect(!!screen.queryByText(/These changes put email steps on the PostHog test sender/)).toBe(warns)
+                    expect(!!screen.queryByText(/These changes put email steps on the Hoggium test sender/)).toBe(warns)
 
                     // The dialog stays clickable while it animates closed, so a double click lands twice.
                     await userEvent.dblClick(screen.getByText('Publish'))

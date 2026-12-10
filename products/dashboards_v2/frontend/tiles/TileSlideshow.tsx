@@ -3,7 +3,7 @@ import './TileSlideshow.css'
 import { useEffect } from 'react'
 
 import { IconChevronLeft, IconChevronRight } from '@posthog/icons'
-import { Button, Dialog, DialogContent, DialogTitle } from '@posthog/quill'
+import { Button, Dialog, DialogContent, DialogTitle } from '@hoggium/quill'
 
 import { useDashboard } from '../dashboard/core/dashboardContext'
 import { type Tile, isSectionPanel } from '../dashboard/document/dashboardTypes'

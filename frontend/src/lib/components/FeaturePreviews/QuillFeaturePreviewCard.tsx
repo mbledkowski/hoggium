@@ -15,7 +15,7 @@ import {
     Switch,
     Text,
     toast,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { IconLink } from 'lib/lemon-ui/icons'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'

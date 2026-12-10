@@ -17,10 +17,10 @@
  *
  * Quill must be built (`pnpm build:quill`) before this entry compiles.
  */
-@import '@posthog/quill/tokens.css';
-@import '@posthog/quill/base.css';
-@import '@posthog/quill/primitives.css';
-@import '@posthog/quill/tailwind.css';
+@import '@hoggium/quill/tokens.css';
+@import '@hoggium/quill/base.css';
+@import '@hoggium/quill/primitives.css';
+@import '@hoggium/quill/tailwind.css';
 
 @import './base.css';
 

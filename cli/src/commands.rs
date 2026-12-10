@@ -8,15 +8,11 @@ use crate::{
     api_proxy,
     download::SymbolSetsSubcommand,
     dsym::DsymSubcommand,
-    error::CapturedError,
     experimental::{
         endpoints::EndpointCommand, logs::command::LogsCommand, query::command::QueryCommand,
         tasks::TaskCommand,
     },
-    invocation_context::{
-        capture_command_run_without_context, context, init_context, set_telemetry_command_name,
-        set_telemetry_env_id_from_environment, INVOCATION_CONTEXT,
-    },
+    invocation_context::{context, init_context},
     proguard::ProguardSubcommand,
     release::ReleaseSubcommand,
     sourcemaps::{hermes::HermesSubcommand, plain::SourcemapCommand},
@@ -25,7 +21,7 @@ use crate::{
 #[derive(Parser)]
 #[command(version, about, long_about = None)]
 pub struct Cli {
-    /// The PostHog host to connect to
+    /// The Hoggium host to connect to
     #[arg(long)]
     host: Option<String>,
 
@@ -33,16 +29,16 @@ pub struct Cli {
     #[arg(long, default_value = "false")]
     no_fail: bool,
 
-    /// Skip SSL certificate verification when talking to the PostHog API. Use only with
+    /// Skip SSL certificate verification when talking to the Hoggium API. Use only with
     /// self-signed certificates.
     #[arg(long, default_value = "false")]
     skip_ssl_verification: bool,
 
-    /// Set the number of requests per minute for the Posthog API Client.
+    /// Set the number of requests per minute for the Hoggium API Client.
     #[arg(long, env = "POSTHOG_CLIENT_RATE_LIMIT")]
     rate_limit: Option<usize>,
 
-    /// Load PostHog credentials from this dotenv-style file when not present in the process
+    /// Load Hoggium credentials from this dotenv-style file when not present in the process
     /// environment.
     /// Also settable as `POSTHOG_CLI_DOTENV_FILE`, for callers that control the environment but
     /// not the command line (e.g. an Xcode build phase invoking the iOS SDK's upload-symbols.sh).
@@ -54,7 +50,7 @@ pub struct Cli {
     env_file: Option<PathBuf>,
 
     /// Skip artifact processing and upload (sourcemap, dSYM, hermes, proguard, release) without
-    /// contacting PostHog or requiring credentials. Intended for CI gates that bundle to catch
+    /// contacting Hoggium or requiring credentials. Intended for CI gates that bundle to catch
     /// regressions but must not (or cannot) upload. Not for release builds. Pass it before the
     /// subcommand (`posthog-cli --dry-run hermes upload ...`) or set `POSTHOG_CLI_DRY_RUN`. This is
     /// distinct from the `exp endpoints` `--dry-run`, which previews endpoint changes.
@@ -74,7 +70,7 @@ pub struct Cli {
 }
 
 /// Commands that `--dry-run` turns into a no-op. Returns what gets skipped, for logging, or `None`
-/// for commands that don't write anything to PostHog (login, queries, schema sync, symbol-set
+/// for commands that don't write anything to Hoggium (login, queries, schema sync, symbol-set
 /// downloads).
 fn dry_run_skipped_command(command: &Commands) -> Option<&'static str> {
     match command {
@@ -127,12 +123,9 @@ fn api_command_needs_stored_credentials(args: &[String]) -> bool {
 
 #[derive(Subcommand)]
 pub enum Commands {
-    /// Interactively authenticate with PostHog, storing a personal API token locally. You can also use the
+    /// Interactively authenticate with Hoggium, storing a personal API token locally. You can also use the
     /// environment variables `POSTHOG_CLI_API_KEY` and `POSTHOG_CLI_PROJECT_ID`
     Login,
-
-    /// Update posthog-cli to the latest version
-    Update,
 
     /// Experimental commands, not quite ready for prime time
     Exp {
@@ -140,25 +133,25 @@ pub enum Commands {
         cmd: ExpCommand,
     },
 
-    #[command(about = "Upload a directory of bundled chunks to PostHog")]
+    #[command(about = "Upload a directory of bundled chunks to Hoggium")]
     Sourcemap {
         #[command(subcommand)]
         cmd: SourcemapCommand,
     },
 
-    #[command(about = "Upload Apple dSYM debug symbol files to PostHog")]
+    #[command(about = "Upload Apple dSYM debug symbol files to Hoggium")]
     Dsym {
         #[command(subcommand)]
         cmd: DsymSubcommand,
     },
 
-    #[command(about = "Upload hermes sourcemaps to PostHog")]
+    #[command(about = "Upload hermes sourcemaps to Hoggium")]
     Hermes {
         #[command(subcommand)]
         cmd: HermesSubcommand,
     },
 
-    #[command(about = "Upload proguard mapping files to PostHog")]
+    #[command(about = "Upload proguard mapping files to Hoggium")]
     Proguard {
         #[command(subcommand)]
         cmd: ProguardSubcommand,
@@ -177,10 +170,10 @@ pub enum Commands {
     },
 
     #[command(
-        about = "Agent-first PostHog API tools",
-        long_about = "Agent-first PostHog API tools.\n\n\
-            Exposes PostHog's MCP tool catalog through a shell-friendly interface so coding \
-            agents (and the humans driving them) can discover, inspect, and call PostHog API \
+        about = "Agent-first Hoggium API tools",
+        long_about = "Agent-first Hoggium API tools.\n\n\
+            Exposes Hoggium's MCP tool catalog through a shell-friendly interface so coding \
+            agents (and the humans driving them) can discover, inspect, and call Hoggium API \
             tools without loading every schema into context upfront.",
         after_help = "Commands:\n  \
             tools                                              List every available tool\n  \
@@ -188,12 +181,12 @@ pub enum Commands {
             info [--json] <tool>                               Show a tool's description and input schema\n  \
             schema <tool> [field.path]                         Drill into a nested schema field\n  \
             call [--json] [--dry-run] [--confirm] <tool> '<json>'  Execute a tool with JSON input\n  \
-            skill list [--json]                                List installable PostHog agent skills\n  \
+            skill list [--json]                                List installable Hoggium agent skills\n  \
             skill install [--force] <skill-id>                 Install a skill into .agents/skills/\n  \
-            agents-md install [--path AGENTS.md]               Install the PostHog steering snippet\n\n\
+            agents-md install [--path AGENTS.md]               Install the Hoggium steering snippet\n\n\
             Run `posthog-cli api --agent-help` for the full agent-facing usage guide.\n\n\
             Destructive tools require --confirm. Use --dry-run before mutations.\n\n\
-            Limitation: `login` grants the MCP scope set minus the writes PostHog \
+            Limitation: `login` grants the MCP scope set minus the writes Hoggium \
             withholds from long-lived API keys, so a few tools (desktop file-system \
             writes, integration deletes, reminder and user-settings writes) are not \
             available through this command.",
@@ -211,45 +204,45 @@ pub enum ExpCommand {
     Task {
         #[command(subcommand)]
         cmd: TaskCommand,
-        /// Whether to skip SSL verification when talking to the posthog API - only use when using self-signed certificates for
+        /// Whether to skip SSL verification when talking to the Hoggium API - only use when using self-signed certificates for
         /// self-deployed instances
         // TODO - it seems likely we won't support tasks for self hosted, but I'm putting this here in case we do
         #[arg(long, default_value = "false")]
         skip_ssl_verification: bool,
     },
 
-    /// Run a SQL query against any data you have in posthog. This is mostly for fun, and subject to change
+    /// Run a SQL query against any data you have in Hoggium. This is mostly for fun, and subject to change
     Query {
         #[command(subcommand)]
         cmd: QueryCommand,
     },
 
-    /// Manage PostHog endpoints as YAML files. Pull endpoints from PostHog, or push changes from your YAML files.
+    /// Manage Hoggium endpoints as YAML files. Pull endpoints from Hoggium, or push changes from your YAML files.
     Endpoints {
         #[command(subcommand)]
         cmd: EndpointCommand,
     },
 
-    /// Import historical logs into PostHog from another log store
+    /// Import historical logs into Hoggium from another log store
     Logs {
         #[command(subcommand)]
         cmd: LogsCommand,
     },
 
     // TODO(sept 2026): remove these backward-compat aliases, they moved to top-level commands
-    #[command(about = "Upload hermes sourcemaps to PostHog", hide = true)]
+    #[command(about = "Upload hermes sourcemaps to Hoggium", hide = true)]
     Hermes {
         #[command(subcommand)]
         cmd: HermesSubcommand,
     },
 
-    #[command(about = "Upload proguard mapping files to PostHog", hide = true)]
+    #[command(about = "Upload proguard mapping files to Hoggium", hide = true)]
     Proguard {
         #[command(subcommand)]
         cmd: ProguardSubcommand,
     },
 
-    #[command(about = "Upload iOS/macOS dSYM files to PostHog", hide = true)]
+    #[command(about = "Upload iOS/macOS dSYM files to Hoggium", hide = true)]
     Dsym {
         #[command(subcommand)]
         cmd: DsymSubcommand,
@@ -281,122 +274,32 @@ pub enum SchemaCommand {
     Status,
 }
 
-impl Commands {
-    fn telemetry_command_name(&self) -> &'static str {
-        match self {
-            Commands::Login => "login",
-            Commands::Update => "update",
-            Commands::Exp { cmd } => cmd.telemetry_command_name(),
-            Commands::Sourcemap { cmd } => match cmd {
-                SourcemapCommand::Inject(_) => "sourcemap_inject",
-                SourcemapCommand::Upload(_) => "sourcemap_upload",
-                SourcemapCommand::Process(_) => "sourcemap_process",
-            },
-            Commands::Dsym { cmd } => match cmd {
-                DsymSubcommand::Upload(_) => "dsym_upload",
-            },
-            Commands::Hermes { cmd } => match cmd {
-                HermesSubcommand::Inject(_) => "hermes_inject",
-                HermesSubcommand::Upload(_) => "hermes_upload",
-                HermesSubcommand::Clone(_) => "hermes_clone",
-            },
-            Commands::Proguard { cmd } => match cmd {
-                ProguardSubcommand::Upload(_) => "proguard_upload",
-            },
-            Commands::SymbolSets { cmd } => match cmd {
-                SymbolSetsSubcommand::Upload(_) => "symbolset_upload",
-                SymbolSetsSubcommand::Download(_) => "symbolset_download",
-                SymbolSetsSubcommand::Extract(_) => "symbolset_extract",
-            },
-            Commands::Release { cmd } => match cmd {
-                ReleaseSubcommand::Resolve(_) => "release_resolve",
-            },
-            Commands::Api { .. } => "api",
-        }
-    }
-}
-
-impl ExpCommand {
-    fn telemetry_command_name(&self) -> &'static str {
-        match self {
-            ExpCommand::Logs { cmd } => match cmd {
-                LogsCommand::Import { .. } => "logs_import",
-            },
-            ExpCommand::Task { cmd, .. } => match cmd {
-                TaskCommand::List { .. } => "task_list",
-                TaskCommand::Progress { .. } => "task_progress",
-                TaskCommand::UpdateStage { .. } => "task_update_stage",
-            },
-            ExpCommand::Query { cmd } => match cmd {
-                QueryCommand::Editor { .. } => "query_editor",
-                QueryCommand::Run { .. } => "query_run",
-                QueryCommand::Check { .. } => "query_check",
-            },
-            ExpCommand::Endpoints { cmd } => match cmd {
-                EndpointCommand::List(_) => "endpoints_list",
-                EndpointCommand::Get(_) => "endpoints_get",
-                EndpointCommand::Open(_) => "endpoints_open",
-                EndpointCommand::Run(_) => "endpoints_run",
-                EndpointCommand::Push(_) => "endpoints_push",
-                EndpointCommand::Pull(_) => "endpoints_pull",
-                EndpointCommand::Diff(_) => "endpoints_diff",
-            },
-            ExpCommand::Hermes { cmd } => match cmd {
-                HermesSubcommand::Inject(_) => "hermes_inject",
-                HermesSubcommand::Upload(_) => "hermes_upload",
-                HermesSubcommand::Clone(_) => "hermes_clone",
-            },
-            ExpCommand::Proguard { cmd } => match cmd {
-                ProguardSubcommand::Upload(_) => "proguard_upload",
-            },
-            ExpCommand::Dsym { cmd } => match cmd {
-                DsymSubcommand::Upload(_) => "dsym_upload",
-            },
-            ExpCommand::Schema { cmd } => match cmd {
-                SchemaCommand::Pull { .. } => "schema_pull",
-                SchemaCommand::Status => "schema_status",
-            },
-        }
-    }
-}
-
 impl Cli {
     /// `Ok(Some(code))` means the command completed by delegating to a child
-    /// process that exited non-zero; the caller should exit with that code
-    /// after flushing telemetry.
-    pub fn run() -> Result<Option<i32>, CapturedError> {
+    /// process that exited non-zero; the caller should exit with that code.
+    pub fn run() -> anyhow::Result<Option<i32>> {
         let command = Cli::parse();
         let no_fail = command.no_fail;
-        set_telemetry_command_name(command.command.telemetry_command_name());
 
-        let result = command.run_impl().map_err(|error| error.capture());
-
-        if INVOCATION_CONTEXT.get().is_some() {
-            context().finish();
-        }
-
-        match result {
+        match command.run_impl() {
             Ok(exit_code) => Ok(if no_fail { None } else { exit_code }),
-            Err(e) => {
+            Err(error) => {
                 if no_fail {
-                    match &e.exception_id {
-                        Some(id) => crate::safe_eprintln!("Oops! {} (ID: {})", e.inner, id),
-                        None => crate::safe_eprintln!("Oops! {:?}", e.inner),
-                    };
+                    crate::safe_eprintln!("Oops! {error:?}");
                     Ok(None)
                 } else {
-                    Err(e)
+                    Err(error)
                 }
             }
         }
     }
 
-    fn run_impl(self) -> Result<Option<i32>, CapturedError> {
+    fn run_impl(self) -> anyhow::Result<Option<i32>> {
         if self.dry_run {
             if let Some(kind) = dry_run_skipped_command(&self.command) {
                 warn!(
                     "Dry run enabled (--dry-run / POSTHOG_CLI_DRY_RUN): skipping the {kind} step. \
-                     Nothing was sent to PostHog and no credentials were used. \
+                     Nothing was sent to Hoggium and no credentials were used. \
                      Do not use --dry-run for release builds."
                 );
                 return Ok(None);
@@ -406,9 +309,6 @@ impl Cli {
         if !matches!(
             self.command,
             Commands::Login
-                // Updating talks to the release bucket, never to PostHog, so
-                // requiring credentials would lock out anyone without a token.
-                | Commands::Update
                 | Commands::Api { .. }
                 | Commands::SymbolSets {
                     cmd: SymbolSetsSubcommand::Extract(_)
@@ -428,9 +328,6 @@ impl Cli {
             Commands::Login => {
                 // Notably login doesn't have a context set up going it - it sets one up
                 crate::login::login(self.host)?;
-            }
-            Commands::Update => {
-                crate::update::update()?;
             }
             Commands::Sourcemap { cmd } => match cmd {
                 SourcemapCommand::Inject(input_args) => {
@@ -502,15 +399,6 @@ impl Cli {
                 }
             },
             Commands::Api { args } => {
-                // The proxy often runs without stored credentials (env-var auth,
-                // metadata subcommands), so attach the project id from the
-                // environment for telemetry attribution; init_context overrides
-                // it with the stored value when it runs.
-                set_telemetry_env_id_from_environment();
-                // No InvocationContext on this path, so capture the usage event
-                // directly — without it the `api` command has no telemetry
-                // denominator to compute failure rates against.
-                let usage_capture = capture_command_run_without_context();
                 let api_context = if api_command_needs_stored_credentials(&args) {
                     match init_context(
                         self.host.clone(),
@@ -527,9 +415,7 @@ impl Cli {
                 } else {
                     None
                 };
-                let run_result = api_proxy::run(args, self.host, api_context);
-                let _ = usage_capture.join();
-                api_exit_code = run_result?;
+                api_exit_code = api_proxy::run(args, self.host, api_context)?;
             }
             Commands::Exp { cmd } => match cmd {
                 ExpCommand::Task {

@@ -425,15 +425,13 @@ def view_targets_one_organization(view) -> bool:
     return bool(view.parent_query_kwargs or view.param_derived_from_user_current_team)
 
 
-ORGANIZATION_PENDING_DELETION_ERROR = (
-    "This organization is scheduled for deletion. API access is blocked. Contact support if you need it restored."
-)
+ORGANIZATION_PENDING_DELETION_ERROR = "This organization is scheduled for deletion. API access is blocked. Contact your instance administrator if you need it restored."
 
 
 def organization_deactivated_error(reason: Optional[str]) -> str:
     """The refusal shown to an API caller. `reason` is operator text, already user-facing."""
     detail = f"This organization is deactivated. {reason.strip()}" if reason else "This organization is deactivated."
-    return f"{detail} API access stays blocked until it's restored. Contact support if you think this is a mistake."
+    return f"{detail} API access stays blocked until it's restored. Contact your instance administrator if you think this is a mistake."
 
 
 class ActiveOrganizationPermission(BasePermission):
@@ -580,7 +578,7 @@ class PremiumFeaturePermission(BasePermission):
     Exactly one of the two attributes must be set on the view.
 
     Staff impersonating a customer (`is_impersonated_session`) bypass the feature check
-    so PostHog support can debug paid features for non-paying orgs. Plain staff sessions
+    so staff can debug paid features for non-paying orgs. Plain staff sessions
     are not bypassed — staff must actively start an impersonation session, which is
     audit-logged via the `loginas` flow.
     """
@@ -868,7 +866,7 @@ def get_authenticator_scoped_organization_ids(authenticator) -> list[str] | None
     if credential is not None:
         return list(credential.scoped_organizations or []) or None
     if isinstance(authenticator, IDJagAccessTokenAuthentication):
-        # An ID-JAG access token is bound to the one PostHog organization whose OrganizationDomain
+        # An ID-JAG access token is bound to the one Hoggium organization whose OrganizationDomain
         # pinned the trusted IdP, carried in the `org_id` claim. Confining it to that organization
         # keeps it away from the other organizations the resolved user happens to belong to
         # (cross-org confused-deputy defense).
@@ -1026,7 +1024,7 @@ def scopes_missing_after_legacy_fallback(
 
 ID_JAG_CANNOT_WRITE_TASKS = (
     "ID-JAG tokens can't start or change tasks, because a task run gets wider access than the token and outlives it. "
-    "Sign in to PostHog with OAuth to work with tasks."
+    "Sign in to Hoggium with OAuth to work with tasks."
 )
 
 
@@ -1103,7 +1101,7 @@ class APIScopePermission(ScopeBasePermission):
 
         # A task run gets its own credential, with wider scopes and a longer life than the token that started it.
         # An ID-JAG token lives only as long as the identity provider allows, so it must not start or drive a run,
-        # directly or through a PostHog connection.
+        # directly or through a Hoggium connection.
         if (
             "task:write" in required_scopes
             and not getattr(view, "id_jag_may_write_tasks", False)
@@ -1495,7 +1493,7 @@ class AccessControlPermission(ScopeBasePermission):
                     # problem, and clients act on it by refreshing the token and retrying.
                     raise PermissionDenied(
                         "This endpoint reads the project that is set on your account, and your "
-                        "account has none. Open PostHog, select a project, then try again."
+                        "account has none. Open Hoggium, select a project, then try again."
                     )
 
         uac = self._get_user_access_control(request, view)
@@ -1563,7 +1561,7 @@ def posthog_feature_flag_value(
     only_evaluate_locally: bool = False,
     caller_properties: dict[str, str] | None = None,
 ) -> bool | None:
-    """Server-side check of a PostHog-internal gating flag with org/project group context.
+    """Server-side check of a Hoggium-internal gating flag with org/project group context.
 
     Matches in-app flag evaluation: posthog-js often has project (team) context; server-only org
     groups miss per-environment rollouts (e.g. logs-settings-drop-rules for project 2 only).
@@ -1742,7 +1740,7 @@ class UserCanCreateProjectPermission(BasePermission):
 
 def is_mcp_built_in_agent_oauth_request(request: Request) -> bool:
     """Whether the request authenticated with an OAuth token minted for one of
-    PostHog's built-in agents (carries the server-only `mcp_builtin_agent` scope)."""
+    Hoggium's built-in agents (carries the server-only `mcp_builtin_agent` scope)."""
     authenticator = request.successful_authenticator
     if not isinstance(authenticator, OAuthAccessTokenAuthentication):
         return False

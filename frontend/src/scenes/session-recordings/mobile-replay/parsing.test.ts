@@ -1,4 +1,4 @@
-import { keyForSource, processAllSnapshots } from '@posthog/replay-shared'
+import { keyForSource, processAllSnapshots } from '@hoggium/replay-shared'
 
 import { parseEncodedSnapshots } from 'scenes/session-recordings/player/snapshot-processing/process-all-snapshots'
 

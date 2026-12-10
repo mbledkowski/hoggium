@@ -1,4 +1,4 @@
-"""Turns a Mailgun template version into PostHog's Liquid, and says what did not carry over.
+"""Turns a Mailgun template version into Hoggium's Liquid, and says what did not carry over.
 
 Mailgun renders versions with Handlebars or Go templates, then replaces `%recipient.x%` style variables. Both convert
 one tag at a time (see handlebars_liquid.py and mailgun_go.py). A Go template with a part that doesn't convert stays as
@@ -170,7 +170,7 @@ def _convert_handlebars(text: str, is_html: bool) -> ConvertedText:
 
 
 def _converted(converter: HandlebarsToLiquid, converted: str, text: str) -> ConvertedText:
-    # Only the variables that converted need a value from the app or point at PostHog's preferences page.
+    # Only the variables that converted need a value from the app or point at Hoggium's preferences page.
     done = converter.converted
     return ConvertedText(
         text=converted,
@@ -217,18 +217,18 @@ def convert_version(version: Mapping[str, Any]) -> ConvertedVersion:
     as_written = unknown if engine == "go" else unsupported + unknown
     if engine == "go" and unsupported:
         notes.append(
-            f"PostHog can't convert {_shown(unsupported)}, so the email shows this whole template as plain text. "
+            f"Hoggium can't convert {_shown(unsupported)}, so the email shows this whole template as plain text. "
             "Rewrite it in Liquid."
         )
     if as_written:
         them = "it" if len(as_written) == 1 else "them"
         notes.append(
-            f"PostHog can't convert {_shown(as_written)}, so the email shows {them} as written. Rewrite {them} in "
+            f"Hoggium can't convert {_shown(as_written)}, so the email shows {them} as written. Rewrite {them} in "
             "Liquid."
         )
     if links := list(dict.fromkeys(_browser_links(body_text))):
         notes.append(
-            f"PostHog has no view in browser link, so the link to {_shown(links)} isn't a PostHog page. Remove it or "
+            f"Hoggium has no view in browser link, so the link to {_shown(links)} isn't a Hoggium page. Remove it or "
             "point it at a page you host."
         )
     if any(part.malformed for part in parts):
@@ -241,28 +241,28 @@ def convert_version(version: Mapping[str, Any]) -> ConvertedVersion:
             "that are maps may print their keys in a different order."
         )
     elif named_engine not in ("", "handlebars"):
-        notes.append(f"Mailgun lists the engine {named_engine}. PostHog read it as Handlebars, so send a test.")
+        notes.append(f"Mailgun lists the engine {named_engine}. Hoggium read it as Handlebars, so send a test.")
     if not subject_source:
         notes.append("This template has no subject in Mailgun, so your app set it on each send. Add one here.")
     elif subject.has_tags:
         notes.append("The subject uses variables, so send a test to check how it reads.")
     if version.get("mjml") and isinstance(body_source, str) and body_source:
-        notes.append("PostHog imported the HTML of this template. Its MJML source stays in Mailgun.")
+        notes.append("Hoggium imported the HTML of this template. Its MJML source stays in Mailgun.")
     if any(part.tag_unsubscribe for part in parts):
         notes.append(
-            "%tag_unsubscribe_url% now opens the PostHog preferences page. To let people leave one type of email, "
+            "%tag_unsubscribe_url% now opens the Hoggium preferences page. To let people leave one type of email, "
             "put this template in a message category."
         )
     if any(part.list_unsubscribe for part in parts):
         notes.append(
-            "%mailing_list_unsubscribe_url% now opens the PostHog preferences page. Put this template in the message "
+            "%mailing_list_unsubscribe_url% now opens the Hoggium preferences page. Put this template in the message "
             "category imported from the list."
         )
     if any(part.unsubscribe_email for part in parts):
-        notes.append("PostHog has no %unsubscribe_email% address, so it stays as text. Remove it.")
+        notes.append("Hoggium has no %unsubscribe_email% address, so it stays as text. Remove it.")
     if recipient := list(dict.fromkeys(name for part in parts for name in part.recipient_variables)):
         send_notes.append(
-            f"Mailgun fills {', '.join(recipient[:_MAX_NOTED_TAGS])} for each recipient. PostHog doesn't, so your app "
+            f"Mailgun fills {', '.join(recipient[:_MAX_NOTED_TAGS])} for each recipient. Hoggium doesn't, so your app "
             "has to pass them as variables."
         )
     return ConvertedVersion(

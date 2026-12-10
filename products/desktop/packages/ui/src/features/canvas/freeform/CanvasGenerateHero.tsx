@@ -1,10 +1,10 @@
 import { ShapesIcon } from "@phosphor-icons/react";
-import { CanvasBlocksStarter } from "@posthog/ui/features/canvas/blocks/CanvasBlocks";
-import { CANVAS_GENERATE_SUGGESTIONS } from "@posthog/ui/features/canvas/freeform/canvasGenerateSuggestions";
-import { FreeformGenerateBar } from "@posthog/ui/features/canvas/freeform/FreeformGenerateBar";
-import type { EditorHandle } from "@posthog/ui/features/message-editor/types";
-import { SuggestedPromptCard } from "@posthog/ui/features/task-detail/components/SuggestedPromptCard";
-import { DotPatternBackground } from "@posthog/ui/primitives/DotPatternBackground";
+import { CanvasBlocksStarter } from "@hoggium/ui/features/canvas/blocks/CanvasBlocks";
+import { CANVAS_GENERATE_SUGGESTIONS } from "@hoggium/ui/features/canvas/freeform/canvasGenerateSuggestions";
+import { FreeformGenerateBar } from "@hoggium/ui/features/canvas/freeform/FreeformGenerateBar";
+import type { EditorHandle } from "@hoggium/ui/features/message-editor/types";
+import { SuggestedPromptCard } from "@hoggium/ui/features/task-detail/components/SuggestedPromptCard";
+import { DotPatternBackground } from "@hoggium/ui/primitives/DotPatternBackground";
 import { useRef } from "react";
 
 // The empty-canvas landing state: a centered composer with starter-prompt

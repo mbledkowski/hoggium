@@ -1,3 +1,4 @@
+import type { CatalogSkill, SkillReadResult, SkillsLibrary, SkillsResult } from '@hoggium/mcp/src/cli/library-types'
 import { describe, expect, test } from 'bun:test'
 import { createHash } from 'node:crypto'
 import {
@@ -14,8 +15,6 @@ import {
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import type { CatalogSkill, SkillReadResult, SkillsLibrary, SkillsResult } from '@posthog/mcp/src/cli/library-types'
-
 import { EXIT_NEEDS_PERSON, EXIT_SUCCESS, EXIT_USAGE } from '@/core/errors'
 import { escapeControls } from '@/core/output'
 import { processRuntime } from '@/core/runtime'
@@ -24,7 +23,6 @@ import { AGENTS_FILE, writeBlock } from '@/setup/agents-md'
 import { fakeRuntime, readJson, runHog, type HogRun } from '@/testing'
 
 const EU = 'https://eu.posthog.com'
-const TELEMETRY = 'https://us.i.posthog.com/batch/'
 const START = Date.UTC(2026, 0, 1)
 const AGENT = { CLAUDECODE: '1' }
 const TOKEN = 'phc_example_project_token'
@@ -73,12 +71,7 @@ function fakeSkills(catalog: CatalogSkill[] = CATALOG): SkillsLibrary {
                 ],
                 assets: [],
             }),
-        catalog: async () =>
-            ok({
-                skills: catalog,
-                assets: [],
-                release: { assets: [] },
-            }),
+        catalog: async () => ok({ skills: catalog, assets: [], release: { assets: [] } }),
         install: async () => {
             throw new Error('hog setup installs no skills')
         },
@@ -86,12 +79,9 @@ function fakeSkills(catalog: CatalogSkill[] = CATALOG): SkillsLibrary {
 }
 
 interface World {
-    run(
-        argv: string[],
-        extra?: { cwd?: string; telemetry?: boolean; person?: string[]; env?: Record<string, string> }
-    ): Promise<HogRun>
+    run(argv: string[], extra?: { cwd?: string; person?: string[]; env?: Record<string, string> }): Promise<HogRun>
     files: Record<string, string>
-    // When PostHog received each event, as epoch milliseconds.
+    // When Hoggium received each event, as epoch milliseconds.
     events: number[]
     intentStatus: number
     token: string
@@ -99,7 +89,7 @@ interface World {
     catalog: CatalogSkill[]
 }
 
-// One machine across several hog runs: files and the keychain carry over, and PostHog answers the
+// One machine across several hog runs: files and the keychain carry over, and Hoggium answers the
 // device login, the project, product intents and event counts.
 function world(files: Record<string, string> = {}, cwd = '/work'): World {
     let keychain: Record<string, string> = {}
@@ -113,9 +103,6 @@ function world(files: Record<string, string> = {}, cwd = '/work'): World {
         async run(argv, extra = {}) {
             const respond = (url: string, body: unknown): { status: number; body: unknown } => {
                 const origin = new URL(url).origin
-                if (url === TELEMETRY) {
-                    return { status: 200, body: {} }
-                }
                 if (url.endsWith('/oauth/device-authorization/')) {
                     return {
                         status: 200,
@@ -178,7 +165,6 @@ function world(files: Record<string, string> = {}, cwd = '/work'): World {
                 keychain,
                 respond,
                 skills: () => fakeSkills(state.catalog),
-                telemetryToken: extra.telemetry ? 'phc_telemetry' : undefined,
             })
             state.files = result.files
             keychain = result.keychain
@@ -188,14 +174,8 @@ function world(files: Record<string, string> = {}, cwd = '/work'): World {
     return state
 }
 
-const ANSWERS = ['--reason', 'See where users drop off', '--products', 'session-replay,feature-flags', '--region', 'eu']
+const ANSWERS = ['--reason', 'See where users drop off', '--products', 'session-replay,feature-flags', '--host', EU]
 const ONE_PRODUCT = ['--reason', 'x', '--products', 'product-analytics']
-
-function telemetryEvents(
-    result: HogRun
-): { event: string; distinct_id: string; properties: Record<string, unknown> }[] {
-    return result.requests.filter((request) => request.url === TELEMETRY).flatMap((request: any) => request.body.batch)
-}
 
 describe('hog setup', () => {
     test('an agent goes from a fresh folder to connected, one hand-off at a time', async () => {
@@ -210,8 +190,8 @@ describe('hog setup', () => {
             done: [],
             next: {
                 kind: 'run',
-                command: 'hog setup --reason "<what the project uses PostHog for>" --products <id,id>',
-                instructions: expect.stringContaining("Don't ask the user what PostHog is for."),
+                command: 'hog setup --reason "<what the project uses Hoggium for>" --products <id,id>',
+                instructions: expect.stringContaining("Don't ask the user what Hoggium is for."),
             },
             context: { folder: '/work', configPath: null },
         })
@@ -219,7 +199,7 @@ describe('hog setup', () => {
             'mcp-analytics'
         )
 
-        const started = await machine.run(['setup', ...ANSWERS], { telemetry: true })
+        const started = await machine.run(['setup', ...ANSWERS])
         expect(started.json()).toMatchObject({
             step: 'login',
             code: 'setup_login_pending',
@@ -233,15 +213,8 @@ describe('hog setup', () => {
             },
         })
         expect(started.stdout).not.toContain('device-secret')
-        expect(telemetryEvents(started).find((event) => event.event === 'hog setup started')?.properties).toMatchObject(
-            {
-                reason: 'See where users drop off',
-                products: ['session-replay', 'feature-flags'],
-                region: 'eu',
-            }
-        )
 
-        const loggedIn = await machine.run(['setup'], { telemetry: true })
+        const loggedIn = await machine.run(['setup'])
         expect(loggedIn.json()).toMatchObject({
             step: 'install',
             code: 'setup_skill_not_read',
@@ -255,32 +228,20 @@ describe('hog setup', () => {
                     'hog skills read instrument-feature-flags',
                 ],
             },
-            context: {
-                host: EU,
-                projectId: '42',
-                token: TOKEN,
-                apiHost: 'https://eu.i.posthog.com',
-                enabled: ['Session replay'],
-            },
+            context: { host: EU, projectId: '42', token: TOKEN, apiHost: EU, enabled: ['Session replay'] },
         })
         expect(
             loggedIn.requests.filter((request) => request.url.endsWith('/product_enablement/')).map((r) => r.body)
         ).toEqual([{ products: ['session_replay'] }])
         expect(readJson(machine.files['/work/posthog.json'] ?? '')).toMatchObject({ host: EU, projectId: 42 })
         expect(machine.files['/work/AGENTS.md']).toStartWith('# My app\n\nUse pnpm.\n\n<!-- posthog:setup:start -->')
-        expect(machine.files['/work/AGENTS.md']).toContain('PostHog setup is in progress')
+        expect(machine.files['/work/AGENTS.md']).toContain('Hoggium setup is in progress')
         expect(
             loggedIn.requests.filter((request) => request.url.endsWith('/add_product_intent/')).map((r) => r.body)
         ).toEqual([
             { product_type: 'session_replay', metadata: { source: 'hog setup' } },
             { product_type: 'feature_flags', metadata: { source: 'hog setup' } },
         ])
-        const installId = machine.files['/home/test/.posthog/hog-telemetry-id']?.trim()
-        expect(telemetryEvents(loggedIn)[0]).toMatchObject({
-            event: '$identify',
-            distinct_id: 'user-1',
-            properties: { $anon_distinct_id: installId },
-        })
 
         await machine.run(['skills', 'read', 'instrument-integration'])
         await machine.run([
@@ -302,10 +263,10 @@ describe('hog setup', () => {
             next: { kind: 'read', command: 'hog setup --reviewed' },
         })
 
-        // An event PostHog received before the setup started doesn't count, and setup finishes
+        // An event Hoggium received before the setup started doesn't count, and setup finishes
         // without events after waiting for them.
         machine.events.push(START - 60_000)
-        // As many skills as PostHog publishes, with descriptions as long as theirs.
+        // As many skills as Hoggium publishes, with descriptions as long as theirs.
         machine.catalog = [
             ...CATALOG,
             ...Array.from({ length: 179 }, (_, index) => ({
@@ -324,27 +285,19 @@ describe('hog setup', () => {
         })
 
         expect(reviewed.stdout.length).toBeLessThan(10_000)
-        expect(Object.keys(reviewed.json() as object)).toEqual([
-            'step',
-            'status',
-            'code',
-            'next',
-            'done',
-            'context',
-            'hog',
-        ])
+        expect(Object.keys(reviewed.json() as object)).toEqual(['step', 'status', 'code', 'next', 'done', 'context'])
         const skills = (reviewed.json() as any).context.skills
         expect(skills).toHaveLength(180)
         expect(skills).toContain('querying-posthog-data')
         expect(skills).not.toContain('tracing-nodejs')
         const instructions = (reviewed.json() as any).next.instructions
         expect(instructions).toContain('send the user `next.message` as it is')
-        expect(instructions).toContain('If the app uses posthog-js and its `api_host` is still a PostHog host')
+        expect(instructions).toContain('If the app uses posthog-js and its `api_host` still points somewhere else')
         expect(instructions).toContain('`context.mcp.command` for the MCP server')
         const message = (reviewed.json() as any).next.message
-        expect(message).toContain("PostHog hasn't received any events from the app yet.")
+        expect(message).toContain("Hoggium hasn't received any events from the app yet.")
         expect(message).toContain('If you want, I can also:\n- Set up web analytics, experiments')
-        expect(message).toContain("\n- Connect PostHog's MCP server")
+        expect(message).toContain("\n- Connect Hoggium's MCP server")
         expect(message).not.toContain('product analytics')
         expect(message).not.toContain('reverse proxy')
         expect(message).not.toContain('hog ')
@@ -375,10 +328,7 @@ describe('hog setup', () => {
         machine.events.push(START + 60_000)
         const summary = await machine.run(['setup', 'status'])
         expect((summary.json() as any).next.instructions).not.toContain('tell the user')
-        expect(summary.json()).toMatchObject({
-            status: 'connected',
-            context: { loggedIn: true, events: { count: 1 } },
-        })
+        expect(summary.json()).toMatchObject({ status: 'connected', context: { loggedIn: true, events: { count: 1 } } })
 
         const day = 24 * 60 * 60 * 1000
         const state = readJson(machine.files[statePath('/work')] ?? '{}') as object
@@ -433,7 +383,7 @@ describe('hog setup', () => {
     test('a person sees how to answer at the terminal, not the instructions for an agent', async () => {
         const result = await world().run(['setup', 'status'], { person: [] })
 
-        expect(result.stdout).toContain('Next: Run hog setup to say what you want to use PostHog for.')
+        expect(result.stdout).toContain('Next: Run hog setup to say what you want to use Hoggium for.')
         expect(result.stdout).not.toContain("Don't ask the user")
     })
 
@@ -441,13 +391,11 @@ describe('hog setup', () => {
         const machine = world()
         machine.token = 'phc_custom\u001b]52;c;aGk=\u0007'
 
-        const result = await machine.run(['setup', '--products', 'product-analytics'], {
-            person: ['Track signups', 'us'],
-        })
+        const result = await machine.run(['setup', '--products', 'product-analytics'], { person: ['Track signups'] })
 
         expect(result.exitCode).toBe(EXIT_SUCCESS)
         expect(result.stdout).toContain('Done  Picked Product analytics')
-        expect(result.stdout).toContain('Done  Logged in to https://us.posthog.com, project 42')
+        expect(result.stdout).toContain('Done  Logged in to http://localhost:8010, project 42')
         expect(result.stdout).toContain(`Project token: ${escapeControls(machine.token)}`)
         expect(result.stdout).not.toContain('\u001b')
         expect(result.stdout).toContain('Next: Run both commands')
@@ -461,19 +409,27 @@ describe('hog setup', () => {
         const finished = await machine.run(['setup', '--reviewed'], { person: [] })
 
         expect(finished.exitCode).toBe(EXIT_SUCCESS)
-        expect(finished.stdout).toContain('PostHog is set up')
-        expect(finished.stdout).toContain("Connect PostHog's MCP server to your agent with hog mcp add --agent <name>")
+        expect(finished.stdout).toContain('Hoggium is set up')
+        expect(finished.stdout).toContain("Connect Hoggium's MCP server to your agent with hog mcp add --agent <name>")
     })
 
     test.each<[string, Record<string, string>, boolean, { path: string } | null]>([
-        ['in the project', { '/work/.mcp.json': mcpJson('https://mcp.posthog.com/mcp') }, true, null],
+        ['in the project', { '/work/.mcp.json': mcpJson('http://localhost:8010/mcp') }, true, null],
+        ['for the user', { '/home/test/.claude.json': mcpJson('http://localhost:8010/mcp') }, true, null],
+        ['nowhere', { '/work/.mcp.json': '{"mcpServers": {"other": {"command": "x"}}}' }, false, null],
+        ['for PostHog Cloud', { '/work/.mcp.json': mcpJson('https://mcp.posthog.com/mcp') }, false, null],
         [
-            'for the user',
-            { '/home/test/.claude.json': mcpJson('https://mcp.posthog.com/mcp?features=flags') },
-            true,
+            "for PostHog Cloud's EU host, for the user",
+            { '/home/test/.claude.json': mcpJson('https://mcp-eu.posthog.com/mcp?features=flags') },
+            false,
             null,
         ],
-        ['nowhere', { '/work/.mcp.json': '{"mcpServers": {"other": {"command": "x"}}}' }, false, null],
+        [
+            'for this instance with a features query',
+            { '/work/.mcp.json': mcpJson('http://localhost:8010/mcp?features=flags') },
+            false,
+            { path: '/work/.mcp.json' },
+        ],
         [
             'pointing at another server',
             { '/work/.mcp.json': mcpJson('https://mcp.example.com/mcp') },
@@ -498,14 +454,14 @@ describe('hog setup', () => {
                 context: { mcp: { agent: 'claude-code', configured, foreign } },
             })
             const message: string = (finished.json() as any).next.message
-            expect(message.includes("- Connect PostHog's MCP server")).toBe(!configured && foreign === null)
+            expect(message.includes("- Connect Hoggium's MCP server")).toBe(!configured && foreign === null)
             expect(
                 message.includes(
                     '- Replace the `posthog` MCP server in `/work/.mcp.json`, which points at another server'
                 )
             ).toBe(foreign !== null)
             expect(message).not.toContain('hog ')
-            expect(message).toContain('PostHog has received 1 event since setup started.')
+            expect(message).toContain('Hoggium has received 1 event since setup started.')
             for (const [path, contents] of Object.entries(files)) {
                 expect(machine.files[path]).toBe(contents)
             }
@@ -528,7 +484,7 @@ describe('hog setup', () => {
             done: [{ step: 'purpose' }, { step: 'login' }, { step: 'project' }, { step: 'agents-md' }],
             context: {
                 warnings: [
-                    "PostHog didn't record your interest in Session replay: PostHog answered with HTTP 500: Intent refused.",
+                    "Hoggium didn't record your interest in Session replay: Hoggium answered with HTTP 500: Intent refused.",
                 ],
             },
         })
@@ -539,7 +495,7 @@ describe('hog setup', () => {
         const machine = world({
             '/work/posthog.json': JSON.stringify({ host: EU, projectId: 42 }),
             '/work/AGENTS.md':
-                '<!-- posthog:setup:start -->\nThis folder sends data to PostHog project 42.\n<!-- posthog:setup:end -->\n',
+                '<!-- posthog:setup:start -->\nThis folder sends data to Hoggium project 42.\n<!-- posthog:setup:end -->\n',
         })
 
         const result = await machine.run(['setup', 'status'])
@@ -608,24 +564,35 @@ describe('hog setup', () => {
         expect(resumed.json()).toMatchObject({ step: 'install', context: { host, projectId: '42' } })
     })
 
-    test('an agent can move a login it started in the US to the EU before it is approved', async () => {
+    test('an agent can move a pending login to another host with --host, and a plain next call resumes there', async () => {
         const machine = world()
 
         const started = await machine.run(['setup', ...ONE_PRODUCT])
-        const moved = await machine.run(['setup', '--region', 'eu'])
+        const moved = await machine.run(['setup', '--host', EU])
+        const resumed = await machine.run(['setup'])
 
-        expect((started.json() as any).next.message).toContain(
-            "This uses PostHog US Cloud (us.posthog.com). If your account is on eu.posthog.com, or your data has to stay in the EU, don't open the link."
-        )
+        const startedJson: unknown = started.json()
+        const startedMessage =
+            typeof startedJson === 'object' && startedJson !== null && 'next' in startedJson
+                ? startedJson.next
+                : undefined
+        expect(
+            typeof startedMessage === 'object' && startedMessage !== null && 'message' in startedMessage
+                ? startedMessage.message
+                : ''
+        ).toContain('This logs in to http://localhost:8010.')
         expect(moved.json()).toMatchObject({
             code: 'setup_login_pending',
             next: { url: `${EU}/device?code=BCDF-GHJK` },
         })
-        expect((moved.json() as any).next.instructions).not.toContain('--region')
-        expect((moved.json() as any).next.message).not.toContain('US Cloud')
+        // The plain next call resumes the same host, with no stale hostPicked note.
+        expect(resumed.json()).toMatchObject({ step: 'install', context: { host: EU, projectId: '42' } })
+        const setupState: unknown = readJson(machine.files[statePath('/work')] ?? '{}')
+        expect(setupState).toMatchObject({ host: EU })
+        expect(typeof setupState === 'object' && setupState !== null && 'hostPicked' in setupState).toBe(false)
     })
 
-    test('a folder set up after an earlier login logs in to that region first', async () => {
+    test('a folder set up after an earlier login logs in to that host first', async () => {
         const machine = world({}, '/repo/web')
         await machine.run(['setup', ...ANSWERS])
         await machine.run(['setup'])
@@ -634,16 +601,14 @@ describe('hog setup', () => {
         const started = await machine.run(['setup', ...ONE_PRODUCT], { cwd: '/repo/api' })
 
         expect(fresh.json()).toMatchObject({
-            next: { instructions: expect.stringContaining('eu') },
+            next: { instructions: expect.stringContaining(EU) },
             context: { lastLoginHost: EU },
         })
         expect(started.json()).toMatchObject({
             code: 'setup_login_pending',
             next: {
                 url: `${EU}/device?code=BCDF-GHJK`,
-                message: expect.stringContaining(
-                    'This uses PostHog EU Cloud (eu.posthog.com), where you last logged in.'
-                ),
+                message: expect.stringContaining(`This logs in to ${EU}, where you last logged in.`),
             },
         })
     })
@@ -680,7 +645,7 @@ describe('hog setup', () => {
             'an action other than status',
             ['setup', 'next'],
             'invalid_setup_command',
-            'guides you through setting up PostHog step by step',
+            'guides you through setting up Hoggium step by step',
         ],
     ])('%s fails with a hint', async (_name, argv, code, hint) => {
         const result = await world().run(argv)

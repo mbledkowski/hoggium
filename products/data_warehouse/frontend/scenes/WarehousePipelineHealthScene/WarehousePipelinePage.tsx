@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { Skeleton } from '@posthog/quill'
+import { Skeleton } from '@hoggium/quill'
 
 import { sceneConfigurations } from 'scenes/scenes'
 import { Scene } from 'scenes/sceneTypes'
@@ -55,7 +55,7 @@ function WarehousePipelineBody({ page, children }: { page: string; children: Rea
     return <WarehousePipelineStatusGate>{children}</WarehousePipelineStatusGate>
 }
 
-/** The shell of the two pages on data landing in the warehouse: PostHog data and Source data. */
+/** The shell of the two pages on data landing in the warehouse: Hoggium data and Source data. */
 export function WarehousePipelinePage({
     scene,
     page,

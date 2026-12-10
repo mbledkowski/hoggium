@@ -10,7 +10,7 @@ function withAlpha(hex: string, alpha: number): string {
   return `${hex}${a}`;
 }
 
-// PostHog-inspired dark theme colors
+// Hoggium-inspired dark theme colors
 const dark = {
   chalky: "#e5c07b",
   coral: "#e06c75",
@@ -26,10 +26,10 @@ const dark = {
   highlightBackground: "#1e1e28",
   tooltipBackground: "#24243e",
   selection: "#2e2e3d",
-  cursor: "#f8be2a",
+  cursor: "#c58aef",
 };
 
-// PostHog-inspired light theme colors
+// Hoggium light theme colors
 const light = {
   chalky: "#c18401",
   coral: "#c45649",
@@ -45,7 +45,7 @@ const light = {
   highlightBackground: "#e4e5de",
   tooltipBackground: "#eceee8",
   selection: "#d8dbd1",
-  cursor: "#f54d00",
+  cursor: "#e6313a",
 };
 
 function createEditorTheme(colors: typeof dark, isDark: boolean) {

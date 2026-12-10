@@ -27,13 +27,13 @@ hogli test:e2e
 
 This uses `bin/mprocs-e2e.yaml` under the hood. If you need to reset the E2E database, trigger the `reset-db` process in the phrocs UI.
 
-To run tests against an already-running PostHog instance:
+To run tests against an already-running Hoggium instance:
 
 ```bash
-LOGIN_USERNAME='my@email.address' LOGIN_PASSWORD="the-password" BASE_URL='http://localhost:8010' pnpm --filter=@posthog/playwright exec playwright test --ui
+LOGIN_USERNAME='my@email.address' LOGIN_PASSWORD="the-password" BASE_URL='http://localhost:8010' pnpm --filter=@hoggium/playwright exec playwright test --ui
 ```
 
-You might need to install Playwright first: `pnpm --filter=@posthog/playwright exec playwright install`
+You might need to install Playwright first: `pnpm --filter=@hoggium/playwright exec playwright install`
 
 ## Writing tests with Claude Code
 

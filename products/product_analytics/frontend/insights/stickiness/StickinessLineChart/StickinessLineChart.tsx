@@ -1,8 +1,8 @@
 import { useValues } from 'kea'
 import { useCallback, useMemo } from 'react'
 
-import { TimeSeriesLineChart } from '@posthog/quill-charts'
-import type { PointClickData, Series, TimeSeriesLineChartConfig, TooltipContext } from '@posthog/quill-charts'
+import { TimeSeriesLineChart } from '@hoggium/quill-charts'
+import type { PointClickData, Series, TimeSeriesLineChartConfig, TooltipContext } from '@hoggium/quill-charts'
 
 import { makeChartErrorHandler } from 'lib/charts/chartErrorHandler'
 import { chartStyleCurve } from 'lib/charts/chartStyleAdapter'

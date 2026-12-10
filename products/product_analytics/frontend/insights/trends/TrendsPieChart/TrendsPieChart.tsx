@@ -3,8 +3,8 @@ import { useValues } from 'kea'
 import posthog from 'posthog-js'
 import { useMemo, type ErrorInfo } from 'react'
 
-import { PieChart } from '@posthog/quill-charts'
-import type { PieChartConfig } from '@posthog/quill-charts'
+import { PieChart } from '@hoggium/quill-charts'
+import type { PieChartConfig } from '@hoggium/quill-charts'
 
 import { DonutCenterLabel } from 'lib/charts/DonutCenterLabel'
 import { InsightEmptyState } from 'scenes/insights/EmptyStates'

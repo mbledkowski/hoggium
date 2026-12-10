@@ -135,7 +135,7 @@ class DepotSource(ResumableSource[DepotSourceConfig, DepotResumeState], CursorSo
         api_version: str | None = None,
     ) -> tuple[bool, str | None]:
         if not _REPOSITORY_RE.match(config.repository):
-            return False, "Enter the repository as owner/name, for example PostHog/posthog."
+            return False, "Enter the repository as owner/name, for example Hoggium/posthog."
         return validate_depot_credentials(config.api_token, config.repository)
 
     def cursor_class(self) -> type[DepotReconciliationCursor]:

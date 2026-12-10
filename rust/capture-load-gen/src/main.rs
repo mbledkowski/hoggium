@@ -20,7 +20,7 @@ use capture_load_gen::{reset, verify};
 
 type Limiter = RateLimiter<NotKeyed, InMemoryState, DefaultClock>;
 
-/// High-throughput load generator for the PostHog capture `/batch` endpoint.
+/// High-throughput load generator for the Hoggium capture `/batch` endpoint.
 ///
 /// Two modes: rate (`--rate` + `--duration`) fires at a target events/s for a
 /// fixed time; count (`--count`) sends a fixed number of events then stops.
@@ -37,7 +37,7 @@ struct Cli {
     )]
     endpoint: String,
 
-    /// PostHog project API token, sent as `api_key` on the batch.
+    /// Hoggium project API token, sent as `api_key` on the batch.
     #[arg(long, env = "CAPTURE_TOKEN")]
     token: String,
 

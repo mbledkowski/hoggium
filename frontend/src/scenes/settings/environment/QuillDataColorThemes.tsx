@@ -16,7 +16,7 @@ import {
     TableHeader,
     TableRow,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { PayGateMini } from 'lib/components/PayGateMini/PayGateMini'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'

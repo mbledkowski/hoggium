@@ -1,7 +1,7 @@
 import { useValues } from 'kea'
 
 import { IconCheckCircle, IconWarning, IconXCircle } from '@posthog/icons'
-import { Badge, Spinner } from '@posthog/quill'
+import { Badge, Spinner } from '@hoggium/quill'
 
 import { dataQualityOverviewLogic } from 'products/data_quality/frontend/overview/dataQualityOverviewLogic'
 

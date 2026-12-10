@@ -2740,7 +2740,7 @@ class TestQuery(ClickhouseTestMixin, APIBaseTest):
 
         self.assertTrue(
             str(error.exception).startswith(
-                "The `mixed` and `also_mixed` columns have type `Variant`, which PostHog can't send back in results."
+                "The `mixed` and `also_mixed` columns have type `Variant`, which Hoggium can't send back in results."
             ),
             str(error.exception),
         )

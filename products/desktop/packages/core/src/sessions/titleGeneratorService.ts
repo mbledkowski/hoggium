@@ -1,21 +1,21 @@
-import { hasProseBeyondAttachments } from "@posthog/core/editor/cloud-prompt";
+import { hasProseBeyondAttachments } from "@hoggium/core/editor/cloud-prompt";
 import {
   formatAttachmentSnippet,
   readAttachmentSnippets,
-} from "@posthog/core/files/attachmentText";
+} from "@hoggium/core/files/attachmentText";
 import {
   FILE_READ_CLIENT,
   type FileReadClient,
-} from "@posthog/core/files/identifiers";
-import { LLM_GATEWAY_SERVICE } from "@posthog/core/llm-gateway/identifiers";
+} from "@hoggium/core/files/identifiers";
+import { LLM_GATEWAY_SERVICE } from "@hoggium/core/llm-gateway/identifiers";
 import {
   HELPER_GATEWAY_MODEL,
   type LlmGatewayService,
-} from "@posthog/core/llm-gateway/llm-gateway";
-import { xmlToContent } from "@posthog/core/message-editor/content";
-import { isLoadingGithubRefTitle } from "@posthog/core/message-editor/githubIssueChip";
-import { parseGithubIssueUrl } from "@posthog/core/message-editor/githubIssueUrl";
-import { parseXmlAttrs } from "@posthog/core/message-editor/skillTags";
+} from "@hoggium/core/llm-gateway/llm-gateway";
+import { xmlToContent } from "@hoggium/core/message-editor/content";
+import { isLoadingGithubRefTitle } from "@hoggium/core/message-editor/githubIssueChip";
+import { parseGithubIssueUrl } from "@hoggium/core/message-editor/githubIssueUrl";
+import { parseXmlAttrs } from "@hoggium/core/message-editor/skillTags";
 import { escapeXmlAttr } from "@posthog/shared";
 import { inject, injectable } from "inversify";
 import {
@@ -142,8 +142,8 @@ Title examples:
 - "aaaaaaaaaa" → Repeated letters
 - "   " → Empty message
 - "What's the best restaurant in NYC?" → NYC restaurant recommendations
-- "https://github.com/PostHog/posthog/issues/1234" → PostHog issue #1234
-- "https://github.com/PostHog/posthog/pull/567" → PostHog PR #567
+- "https://github.com/PostHog/posthog/issues/1234" → Hoggium issue #1234
+- "https://github.com/PostHog/posthog/pull/567" → Hoggium PR #567
 - "fix https://github.com/org/repo/issues/42" → Fix repo issue #42
 
 Never include any explanation outside the TITLE and SUMMARY lines.`;

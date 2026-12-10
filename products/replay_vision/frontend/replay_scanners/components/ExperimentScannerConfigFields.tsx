@@ -6,6 +6,7 @@ import { LemonBanner, LemonSwitch } from '@posthog/lemon-ui'
 import { LemonField } from 'lib/lemon-ui/LemonField'
 import { LemonInputSelect, type LemonInputSelectOption } from 'lib/lemon-ui/LemonInputSelect/LemonInputSelect'
 import { Link } from 'lib/lemon-ui/Link'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { urls } from 'scenes/urls'
 
 import { getExperimentVariants } from 'products/experiments/frontend/utils'
@@ -20,6 +21,7 @@ export interface ExperimentScannerConfigFieldsProps {
 
 /** The experiment type's scope: which experiment and variants it watches, and how it samples them. */
 export function ExperimentScannerConfigFields({ scannerId }: ExperimentScannerConfigFieldsProps): JSX.Element | null {
+    const { proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const logic = replayScannerLogic({ id: scannerId })
     const { scanner, isNew, experimentContext, originalScanner } = useValues(logic)
     const { setScannerExperiment } = useActions(logic)
@@ -62,8 +64,14 @@ export function ExperimentScannerConfigFields({ scannerId }: ExperimentScannerCo
                     experiment ? (
                         <>
                             Watches sessions of people exposed to{' '}
-                            <Link to={urls.experiment(experiment.id)}>{experiment.name}</Link>. Each summary gets the
-                            person's variant from exposure data. Experiments that aggregate by group aren't listed.
+                            <Link
+                                to={urls.experiment(experiment.id)}
+                                disabledReason={proprietaryFeaturesDisabledReason}
+                            >
+                                {experiment.name}
+                            </Link>
+                            . Each summary gets the person's variant from exposure data. Experiments that aggregate by
+                            group aren't listed.
                         </>
                     ) : (
                         "Watches sessions of people exposed to this experiment. Each summary gets the person's variant from exposure data. Experiments that aggregate by group aren't listed."
@@ -77,9 +85,10 @@ export function ExperimentScannerConfigFields({ scannerId }: ExperimentScannerCo
                         loading={experimentOptionsLoading}
                         disabled={!isNew}
                         disabledReason={
-                            isNew
+                            proprietaryFeaturesDisabledReason ??
+                            (isNew
                                 ? undefined
-                                : 'The experiment is fixed after creation. Create a new scanner to watch another experiment.'
+                                : 'The experiment is fixed after creation. Create a new scanner to watch another experiment.')
                         }
                         disableFiltering
                         value={config.experiment_id ? [String(config.experiment_id)] : []}
@@ -89,9 +98,12 @@ export function ExperimentScannerConfigFields({ scannerId }: ExperimentScannerCo
                                 {search ? `No running experiments match "${search}"` : 'No running experiments'}
                             </p>
                         }
-                        onFocus={() => ensureOptionsLoaded()}
-                        onInputChange={(text) => setSearch(text)}
-                        onChange={(values) => setScannerExperiment(values.length > 0 ? Number(values[0]) : null)}
+                        onFocus={() => !proprietaryFeaturesDisabledReason && ensureOptionsLoaded()}
+                        onInputChange={(text) => !proprietaryFeaturesDisabledReason && setSearch(text)}
+                        onChange={(values) =>
+                            !proprietaryFeaturesDisabledReason &&
+                            setScannerExperiment(values.length > 0 ? Number(values[0]) : null)
+                        }
                         data-attr="vision-experiment-scanner-picker"
                     />
                 )}

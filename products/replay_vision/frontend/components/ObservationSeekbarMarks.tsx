@@ -8,7 +8,7 @@ import { sessionRecordingPlayerLogic } from 'scenes/session-recordings/player/se
 
 import { observationsDockLogic } from '../logics/observationsDockLogic'
 import type { TimelineMarker } from '../utils/recordingTimeline'
-import { useVisionSurfaceShown } from '../utils/useVisionSurfaceShown'
+import { useVisionSurfaceAvailable } from '../utils/useVisionSurfaceShown'
 
 interface ObservationSeekbarMarksProps {
     endTimeMs: number
@@ -19,8 +19,8 @@ export const ObservationSeekbarMarks = React.memo(function ObservationSeekbarMar
     props: ObservationSeekbarMarksProps
 ): JSX.Element | null {
     const { sessionRecordingId } = useValues(sessionRecordingPlayerLogic)
-    const visionSurfaceShown = useVisionSurfaceShown()
-    if (!visionSurfaceShown || !sessionRecordingId) {
+    const visionSurfaceAvailable = useVisionSurfaceAvailable()
+    if (!visionSurfaceAvailable || !sessionRecordingId) {
         return null
     }
     return <ObservationSeekbarMarksContent sessionId={sessionRecordingId} {...props} />

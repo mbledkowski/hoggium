@@ -2,7 +2,7 @@
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "properties": {
         "cdc_management_mode": {
-            "description": "Who owns the replication slot and publication: 'posthog' (default, PostHog creates them) or 'self_managed' (the user created them).",
+            "description": "Who owns the replication slot and publication: 'posthog' (default, Hoggium creates them) or 'self_managed' (the user created them).",
             "type": "string"
         },
         "cdc_publication_name": {

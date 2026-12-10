@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 
-import { type ChartTheme } from '@posthog/quill-charts'
+import { type ChartTheme } from '@hoggium/quill-charts'
 import {
     Metric,
     type MetricChange,
@@ -10,8 +10,8 @@ import {
     MetricSubtitle,
     MetricTitle,
     MetricValue,
-} from '@posthog/quill-components/metric'
-import { Card, cn, Skeleton } from '@posthog/quill-primitives'
+} from '@hoggium/quill-components/metric'
+import { Card, cn, Skeleton } from '@hoggium/quill-primitives'
 
 import { formatBucketLabel } from 'lib/utils/timeBuckets'
 

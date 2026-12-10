@@ -31,7 +31,7 @@ export function InboxSetupGithubStep(): JSX.Element {
                 {!hasGithubIntegration && restrictionReason ? (
                     <IntegrationAccessRequest kind="github" name="GitHub" />
                 ) : (
-                    <InboxSetupGithubConnect connectDescription="Choose which repositories PostHog can access when you connect GitHub." />
+                    <InboxSetupGithubConnect connectDescription="Choose which repositories Hoggium can access when you connect GitHub." />
                 )}
             </GuidedWizardSection>
             {!hasGithubIntegration && (

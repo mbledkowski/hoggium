@@ -2,7 +2,7 @@ import { useActions, useValues } from 'kea'
 
 import { IconRefresh } from '@posthog/icons'
 import { LemonButton, LemonDialog, LemonInput, LemonLabel, LemonSkeleton } from '@posthog/lemon-ui'
-import { Field, FieldLabel } from '@posthog/quill'
+import { Field, FieldLabel } from '@hoggium/quill'
 
 import { AuthorizedUrlList } from 'lib/components/AuthorizedUrlList/AuthorizedUrlList'
 import { AuthorizedUrlListType } from 'lib/components/AuthorizedUrlList/authorizedUrlListLogic'
@@ -57,7 +57,7 @@ export function TeamVariables(): JSX.Element {
             maxWidth: 480,
             title: 'Reset project token?',
             description:
-                'This will immediately invalidate your current project token. Any apps, websites, or services using it will stop sending data to PostHog until you update them with the new token. This action cannot be undone.',
+                'This will immediately invalidate your current project token. Any apps, websites, or services using it will stop sending data to Hoggium until you update them with the new token. This action cannot be undone.',
             initialValues: { confirmation: '' },
             content: (
                 <LemonField name="confirmation">
@@ -131,7 +131,7 @@ export function TeamVariables(): JSX.Element {
                         {String(currentTeam?.id || '')}
                     </CodeSnippet>
                     <p className="text-muted text-xs mb-0">
-                        Use this ID in the <Link to="https://posthog.com/docs/api">PostHog API</Link>.
+                        Use this ID in the <Link to="https://posthog.com/docs/api">Hoggium API</Link>.
                     </p>
                 </div>
                 {region ? (
@@ -140,7 +140,7 @@ export function TeamVariables(): JSX.Element {
                         <CodeSnippet compact thing="project region">
                             {`${region} Cloud`}
                         </CodeSnippet>
-                        <p className="text-muted text-xs mb-0">Where your PostHog data is hosted.</p>
+                        <p className="text-muted text-xs mb-0">Where your Hoggium data is hosted.</p>
                     </div>
                 ) : null}
             </div>

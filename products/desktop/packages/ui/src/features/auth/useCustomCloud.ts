@@ -1,4 +1,4 @@
-import { useHostTRPCClient } from "@posthog/host-router/react";
+import { useHostTRPCClient } from "@hoggium/host-router/react";
 import {
   type CustomCloud,
   configureCustomCloud,
@@ -18,7 +18,7 @@ const EMPTY_DRAFT: CustomCloudDraft = {
 const CUSTOM_CLOUD_QUERY_KEY = ["customCloud"] as const;
 
 const URL_SHAPE_MESSAGE =
-  "with no path, query, or fragment, and not a PostHog Cloud address";
+  "with no path, query, or fragment, and not a known hosted address";
 
 export function useCustomCloud({ enabled }: { enabled: boolean }) {
   const hostClient = useHostTRPCClient();
@@ -59,7 +59,7 @@ export function useCustomCloud({ enabled }: { enabled: boolean }) {
 
   const commit = async (): Promise<boolean> => {
     if (!draft.url.trim()) {
-      setError("Enter the URL of your PostHog instance");
+      setError("Enter the URL of your Hoggium instance");
       return false;
     }
     if (!draft.oauthClientId.trim()) {
@@ -80,9 +80,7 @@ export function useCustomCloud({ enabled }: { enabled: boolean }) {
       // A host that cannot hold a target answers the write with null instead
       // of an error, so a silent refusal must read as a failed save.
       if (!saved) {
-        setError(
-          "This build cannot hold a custom instance. Use a development or test build.",
-        );
+        setError("This app cannot hold an instance target.");
         return false;
       }
     } catch {

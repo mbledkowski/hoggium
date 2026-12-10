@@ -20,10 +20,18 @@ import { unzipSync } from "fflate";
 
 const execFileAsync = promisify(execFile);
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const SKILLS_ZIP_URL =
-  "https://github.com/PostHog/posthog/releases/download/agent-skills-latest/skills.zip";
-const CONTEXT_MILL_ZIP_URL =
-  "https://github.com/PostHog/context-mill/releases/latest/download/skills-mcp-resources.zip";
+// Hoggium hosts no skills bundle: point these at an archive you control.
+const SKILLS_ZIP_URL = (process.env.HOGGIUM_SKILLS_ZIP_URL ?? "").trim();
+const CONTEXT_MILL_ZIP_URL = (
+  process.env.HOGGIUM_CONTEXT_MILL_ZIP_URL ?? ""
+).trim();
+
+if (SKILLS_ZIP_URL.length === 0) {
+  console.error(
+    "Set HOGGIUM_SKILLS_ZIP_URL to the URL of a skills.zip archive to pull.",
+  );
+  process.exit(1);
+}
 const LOCAL_SKILLS_DIR = join(
   __dirname,
   "..",
@@ -97,49 +105,53 @@ try {
   await rm(LOCAL_SKILLS_DIR, { recursive: true, force: true });
   await cp(skillsSource, LOCAL_SKILLS_DIR, { recursive: true });
 
-  // Download and merge context-mill omnibus skills (non-fatal)
-  try {
-    const cmZipPath = join(tempDir, "context-mill.zip");
-    console.log("Downloading context-mill skills-mcp-resources.zip...");
-    await execFileAsync(
-      "curl",
-      ["-fsSL", "-o", cmZipPath, CONTEXT_MILL_ZIP_URL],
-      { timeout: 30_000 },
-    );
+  // Download and merge context-mill omnibus skills (non-fatal, opt-in)
+  if (CONTEXT_MILL_ZIP_URL.length > 0) {
+    try {
+      const cmZipPath = join(tempDir, "context-mill.zip");
+      console.log("Downloading context-mill skills-mcp-resources.zip...");
+      await execFileAsync(
+        "curl",
+        ["-fsSL", "-o", cmZipPath, CONTEXT_MILL_ZIP_URL],
+        { timeout: 30_000 },
+      );
 
-    const cmZipData = readFileSync(cmZipPath);
-    const cmOuter = unzipSync(new Uint8Array(cmZipData));
+      const cmZipData = readFileSync(cmZipPath);
+      const cmOuter = unzipSync(new Uint8Array(cmZipData));
 
-    for (const [filename, content] of Object.entries(cmOuter)) {
-      const base = filename.replace(/^.*\//, "");
-      if (!base.startsWith("omnibus-") || !base.endsWith(".zip")) continue;
+      for (const [filename, content] of Object.entries(cmOuter)) {
+        const base = filename.replace(/^.*\//, "");
+        if (!base.startsWith("omnibus-") || !base.endsWith(".zip")) continue;
 
-      const strippedName = base.replace(/^omnibus-/, "").replace(/\.zip$/, "");
-      const innerEntries = unzipSync(new Uint8Array(content));
-      const destDir = join(LOCAL_SKILLS_DIR, strippedName);
-      await mkdir(destDir, { recursive: true });
+        const strippedName = base
+          .replace(/^omnibus-/, "")
+          .replace(/\.zip$/, "");
+        const innerEntries = unzipSync(new Uint8Array(content));
+        const destDir = join(LOCAL_SKILLS_DIR, strippedName);
+        await mkdir(destDir, { recursive: true });
 
-      for (const [innerFile, innerContent] of Object.entries(innerEntries)) {
-        if (innerFile.endsWith("/")) {
-          await mkdir(join(destDir, innerFile), { recursive: true });
-        } else {
-          await mkdir(dirname(join(destDir, innerFile)), { recursive: true });
-          if (innerFile === "SKILL.md" || innerFile.endsWith("/SKILL.md")) {
-            const text = new TextDecoder().decode(innerContent);
-            const patched = text.replace(/^(name:\s*)omnibus-/m, "$1");
-            await writeFile(join(destDir, innerFile), patched);
+        for (const [innerFile, innerContent] of Object.entries(innerEntries)) {
+          if (innerFile.endsWith("/")) {
+            await mkdir(join(destDir, innerFile), { recursive: true });
           } else {
-            await writeFile(join(destDir, innerFile), innerContent);
+            await mkdir(dirname(join(destDir, innerFile)), { recursive: true });
+            if (innerFile === "SKILL.md" || innerFile.endsWith("/SKILL.md")) {
+              const text = new TextDecoder().decode(innerContent);
+              const patched = text.replace(/^(name:\s*)omnibus-/m, "$1");
+              await writeFile(join(destDir, innerFile), patched);
+            } else {
+              await writeFile(join(destDir, innerFile), innerContent);
+            }
           }
         }
       }
+      console.log("Context-mill omnibus skills merged into local-skills/");
+    } catch (err) {
+      console.warn(
+        "Failed to download context-mill skills (non-fatal):",
+        err.message,
+      );
     }
-    console.log("Context-mill omnibus skills merged into local-skills/");
-  } catch (err) {
-    console.warn(
-      "Failed to download context-mill skills (non-fatal):",
-      err.message,
-    );
   }
 
   console.log(`Skills extracted to ${LOCAL_SKILLS_DIR}`);

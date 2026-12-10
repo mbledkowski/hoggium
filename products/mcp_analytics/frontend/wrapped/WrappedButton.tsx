@@ -3,8 +3,9 @@ import './MCPWrapped.scss'
 import { useActions, useValues } from 'kea'
 import { CSSProperties } from 'react'
 
+import { IconSparkles } from '@posthog/icons'
 import { LemonButton } from '@posthog/lemon-ui'
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 
@@ -20,10 +21,9 @@ function WrappedButtonContent({ quill }: { quill: boolean }): JSX.Element | null
     if (!wrapped) {
         return null
     }
-    const Hoggie = CARD_THEMES.intro.hoggie
     const content = (
         <>
-            <Hoggie className="h-5 w-5" loading="eager" />
+            <IconSparkles className="size-4" />
             Your {wrapped.year} Wrapped
         </>
     )

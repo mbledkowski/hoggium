@@ -7,12 +7,12 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@posthog/quill";
-import { useChannels } from "@posthog/ui/features/canvas/hooks/useChannels";
-import { useTaskFeedSelection } from "@posthog/ui/features/canvas/stores/taskFeedSelectionStore";
-import { OpenSidebarButton } from "@posthog/ui/features/sidebar/components/OpenSidebarButton";
-import { TaskDetail } from "@posthog/ui/features/task-detail/components/TaskDetail";
-import { useResolvedTask } from "@posthog/ui/features/tasks/useResolvedTask";
-import { TaskDetailSkeleton } from "@posthog/ui/router/routeSkeletons";
+import { useChannels } from "@hoggium/ui/features/canvas/hooks/useChannels";
+import { useTaskFeedSelection } from "@hoggium/ui/features/canvas/stores/taskFeedSelectionStore";
+import { OpenSidebarButton } from "@hoggium/ui/features/sidebar/components/OpenSidebarButton";
+import { TaskDetail } from "@hoggium/ui/features/task-detail/components/TaskDetail";
+import { useResolvedTask } from "@hoggium/ui/features/tasks/useResolvedTask";
+import { TaskDetailSkeleton } from "@hoggium/ui/router/routeSkeletons";
 
 export function TaskFeedDetailPane({
   feedId,

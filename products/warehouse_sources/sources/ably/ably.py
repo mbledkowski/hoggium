@@ -324,8 +324,8 @@ REJECTED_API_KEY_ERROR = (
     "Ably rejected your API key. Check that you copied the whole key and that it has the `stats` capability, "
     "then reconnect."
 )
-UNREACHABLE_ERROR = "PostHog couldn't reach Ably to check your API key. Wait a few minutes, then try again."
-UNVERIFIED_API_KEY_ERROR = "PostHog couldn't verify your Ably API key. Check the key, then try again."
+UNREACHABLE_ERROR = "Hoggium couldn't reach Ably to check your API key. Wait a few minutes, then try again."
+UNVERIFIED_API_KEY_ERROR = "Hoggium couldn't verify your Ably API key. Check the key, then try again."
 
 
 def validate_credentials(api_key: str, api_version: str) -> tuple[bool, str | None]:

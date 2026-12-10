@@ -1,6 +1,6 @@
 # Linear
 
-Deliveries from the PostHog Linear OAuth App.
+Deliveries from the Hoggium Linear OAuth App.
 
 ## Headers
 
@@ -82,6 +82,6 @@ No permission result is cached across tasks, so a later delivery rechecks access
 
 After linking, the task reconciles the current states of all the issue's linked Linear tickets, using the existing status-sync rules and kill switch.
 A completed ticket can therefore resolve the issue without another state-change delivery.
-An open ticket does not by itself reactivate an issue that someone resolved in PostHog.
+An open ticket does not by itself reactivate an issue that someone resolved in Hoggium.
 
 See the [Endpoints table](../README.md#endpoints).

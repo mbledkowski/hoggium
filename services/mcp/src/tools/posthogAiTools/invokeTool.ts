@@ -1,11 +1,11 @@
-import type { Schemas } from '@/api/generated'
+import type { MCPToolResponse } from '@/lib/errors'
 import { MCPToolResultError } from '@/lib/errors'
 import type { Context } from '@/tools/types'
 
-export type McpToolResult = Schemas.MCPToolResponse
+export type McpToolResult = MCPToolResponse
 
 /**
- * Invoke an MCP tool via the PostHog API.
+ * Invoke an MCP tool via the Hoggium API.
  *
  * Goes through `context.api.request` rather than calling `fetch` directly. That is the seam a
  * re-routed client overrides (see lib/connection-forwarding.ts), so a tool built on this reaches

@@ -2,8 +2,7 @@ import './FeatureFlagPreview.scss'
 
 import { useId } from 'react'
 
-import * as noir1Png from '@posthog/brand/hoggies/png/noir-1'
-import * as partyPng from '@posthog/brand/hoggies/png/party'
+import { IconPresent } from '@posthog/icons'
 
 import { LemonTag } from 'lib/lemon-ui/LemonTag'
 import { cn } from 'lib/utils/css-classes'
@@ -116,9 +115,8 @@ export function FeatureFlagPreview(): JSX.Element {
                 </div>
                 <div className="FlagPreview__screen">
                     <div className="FlagPreview__item">
-                        <span className="FlagPreview__item-blob FlagPreview__swap" aria-hidden="true">
-                            <img src={noir1Png.src} alt="" className="FlagPreview__hog--noir FlagPreview__when-off" />
-                            <img src={partyPng.src} alt="" className="FlagPreview__hog--party FlagPreview__when-on" />
+                        <span className="FlagPreview__item-blob flex items-center justify-center" aria-hidden="true">
+                            <IconPresent className="size-6" />
                         </span>
                         <div className="FlagPreview__item-copy">
                             <span className="FlagPreview__item-name">Hedgehog plushie</span>

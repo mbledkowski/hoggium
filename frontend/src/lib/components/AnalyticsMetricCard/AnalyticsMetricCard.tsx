@@ -12,7 +12,7 @@ import {
     MetricSubtitle,
     MetricTitle,
     MetricValue,
-} from '@posthog/quill-components/metric'
+} from '@hoggium/quill-components/metric'
 
 export interface AnalyticsMetricCardProps extends Omit<
     Extract<MetricProps, { series?: undefined }>,

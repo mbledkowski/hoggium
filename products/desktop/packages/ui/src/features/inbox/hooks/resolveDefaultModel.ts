@@ -1,6 +1,6 @@
-import type { ReportModelResolver } from "@posthog/core/inbox/identifiers";
+import type { ReportModelResolver } from "@hoggium/core/inbox/identifiers";
 import type { Adapter } from "@posthog/shared";
-import { logger } from "@posthog/ui/shell/logger";
+import { logger } from "@hoggium/ui/shell/logger";
 import type { QueryClient } from "@tanstack/react-query";
 
 const log = logger.scope("resolve-default-model");

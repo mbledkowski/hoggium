@@ -1,8 +1,10 @@
+import { z } from 'zod'
+
 import { defineCommand } from '@/core/command'
-import { EXIT_USAGE, HogError } from '@/core/errors'
+import { EXIT_FAILURE, EXIT_USAGE, HogError } from '@/core/errors'
 import { escapeControls } from '@/core/output'
 import { findGitRoot } from '@/core/paths'
-import type { Env } from '@/core/runtime'
+import type { Env, Runtime } from '@/core/runtime'
 import { parseOrThrow } from '@/core/schema'
 
 import {
@@ -31,7 +33,11 @@ function chosenAgents(
     env: Env
 ): { source: AddResult['agentSource']; agents: McpAgent[] } {
     if (chosen?.length) {
-        const failure = { code: 'unknown_agent', hint: AGENT_HINT, exitCode: EXIT_USAGE }
+        const failure = {
+            code: 'unknown_agent',
+            hint: AGENT_HINT,
+            exitCode: EXIT_USAGE,
+        }
         return {
             source: 'option',
             agents: [...new Set(chosen.map((name) => parseOrThrow(McpAgentName, name, failure)))],
@@ -53,8 +59,32 @@ function chosenAgents(
     return { source: 'detected', agents: [agent] }
 }
 
+// A deployment can run without an MCP server, as Hobby does, and the agent finds out only when the
+// entry fails to connect. So ask the instance for the metadata of its MCP server first. RFC 9728
+// puts `/.well-known/oauth-protected-resource` between the origin and the resource's path.
+const MCP_METADATA_TIMEOUT_MS = 5000
+const McpResourceMetadata = z.object({ resource: z.string().min(1) })
+
+async function assertServesMcp(runtime: Runtime, url: string): Promise<void> {
+    const { origin, pathname } = new URL(url)
+    const served = await runtime
+        .fetch(`${origin}/.well-known/oauth-protected-resource${pathname}`, {
+            timeoutMs: MCP_METADATA_TIMEOUT_MS,
+        })
+        .then(async (response) => response.ok && McpResourceMetadata.safeParse(await response.json()).success)
+        .catch(() => false)
+    if (!served) {
+        throw new HogError(
+            'mcp_not_served',
+            `Hoggium's MCP server isn't reachable at ${escapeControls(url)}, so hog changed nothing.`,
+            "Start that instance's MCP server, then run the command again. `hogli start` starts it for a local development stack. A Hobby deployment doesn't include the MCP server.",
+            EXIT_FAILURE
+        )
+    }
+}
+
 export default defineCommand({
-    description: "Connect PostHog's MCP server to your agent",
+    description: "Connect Hoggium's MCP server to your agent",
     options: {
         agent: {
             type: 'string',
@@ -62,11 +92,14 @@ export default defineCommand({
             placeholder: 'name',
             description: `The agent to add the server to, instead of the one running hog. Repeat it to add several. One of: ${MCP_AGENTS.join(', ')}`,
         },
-        force: { type: 'boolean', description: 'Write the PostHog entry again when the agent already has one' },
+        force: {
+            type: 'boolean',
+            description: 'Write the Hoggium entry again when the agent already has one',
+        },
     },
     writes: true,
     notes: [
-        'The server URL has no key in it. Each agent logs in to PostHog with OAuth the first time it connects.',
+        'The server URL has no key in it. Each agent logs in to Hoggium with OAuth the first time it connects.',
         'Claude Code gets `.mcp.json` in the closest git repository, or in the current folder outside one. Other agents get their user settings file.',
         'Other servers in the file stay as they are.',
     ].join('\n'),
@@ -78,6 +111,7 @@ export default defineCommand({
         const repository = await findGitRoot(ctx.runtime)
         const where = whereFor(ctx.runtime, repository?.root ?? ctx.runtime.cwd())
         const [url, plans] = await Promise.all([mcpUrl(ctx), planAdd(agents, where)])
+        await assertServesMcp(ctx.runtime, url)
 
         const added: AddedServer[] = []
         for (const plan of plans) {
@@ -96,7 +130,7 @@ export default defineCommand({
         // With several agents, each line names the agent it is about.
         const about = (server: AddedServer): string => (result.added.length > 1 ? `${name(server)}: ` : '')
         const keptLines = kept.map(
-            (server) => `${name(server)} already has the PostHog MCP server in ${escapeControls(server.path)}.`
+            (server) => `${name(server)} already has the Hoggium MCP server in ${escapeControls(server.path)}.`
         )
         const force = kept.length > 0 ? ['Pass --force to write it again.'] : []
 
@@ -106,18 +140,18 @@ export default defineCommand({
                 status: 'unchanged',
                 result:
                     only && kept.length === 1
-                        ? `${name(only)} already has the PostHog MCP server in ${escapeControls(only.path)}`
-                        : `${names(kept)} already have the PostHog MCP server`,
+                        ? `${name(only)} already has the Hoggium MCP server in ${escapeControls(only.path)}`
+                        : `${names(kept)} already have the Hoggium MCP server`,
                 notes: [...(kept.length > 1 ? keptLines : []), ...force],
             })
             return
         }
 
         out.report({
-            result: `Added the PostHog MCP server to ${names(changed)}`,
+            result: `Added the Hoggium MCP server to ${names(changed)}`,
             effects: changed.map(
                 (server) =>
-                    `${about(server)}${server.status === 'replaced' ? 'Replaced the old PostHog entry in' : 'Saved in'} ${escapeControls(server.path)}`
+                    `${about(server)}${server.status === 'replaced' ? 'Replaced the old Hoggium entry in' : 'Saved in'} ${escapeControls(server.path)}`
             ),
             notes: [...changed.map((server) => MCP_CLIENTS[server.agent].afterAdd), ...keptLines, ...force],
         })
@@ -126,10 +160,4 @@ export default defineCommand({
     agent({ result, out }) {
         out.json({ added: result.added })
     },
-
-    telemetry: ({ result }) => ({
-        mcp_agents: result.added.map((server) => server.agent).sort(),
-        agent_source: result.agentSource,
-        already_added: result.added.filter((server) => server.status === 'already_added').length,
-    }),
 })

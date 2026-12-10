@@ -1,9 +1,9 @@
-"""What the web app may not do to canvases: people create and edit them through the PostHog MCP server."""
+"""What the web app may not do to canvases: people create and edit them through the Hoggium MCP server."""
 
 from typing import Any
 
 # The web app views canvases but does not author them, so its create, edit, hosted generation and agent
-# paths are closed. Only session callers are restricted: MCP clients, PostHog Desktop, scouts, sandboxes
+# paths are closed. Only session callers are restricted: MCP clients, Hoggium Desktop, scouts, sandboxes
 # and workload tokens never use a session.
 SESSION_BLOCKED_ACTIONS = frozenset(
     {

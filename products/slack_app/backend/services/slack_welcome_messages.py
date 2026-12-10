@@ -1,4 +1,4 @@
-"""What PostHog says the first time someone meets it in Slack.
+"""What Hoggium says the first time someone meets it in Slack.
 
 Four moments: a fresh install, the app is added to a channel, someone joins a workspace
 that already has it, or someone opens the assistant pane. Keeping them in one module is
@@ -96,7 +96,7 @@ def build_assistant_pane_welcome() -> str:
     ``/posthog``: the slash commands are not reachable from a DM.
     """
     return (
-        "Hi! I'm PostHog, an AI agent. Ask me about your product data, or tell me what to fix and "
+        "Hi! I'm Hoggium, an AI agent. Ask me about your product data, or tell me what to fix and "
         "I'll open a pull request in a connected repo.\n"
         "• Keep replying here while I'm working and I'll pick up what you say.\n"
         "• Want a different model? Say so: `use fable for this one`.\n"
@@ -112,9 +112,9 @@ def build_channel_welcome(integration: WorkspaceIntegration) -> tuple[str, list[
     """
     worth_knowing = [
         "Tag me again in the thread while I'm working and I'll pick up what you say.",
-        "Want a different model? Say so: `@PostHog use fable for this one`, or "
-        "`@PostHog run this on opus 5 at high effort`.",
-        "Answering from the wrong project? Name the one you want: `@PostHog give me DAU for "
+        "Want a different model? Say so: `@Hoggium use fable for this one`, or "
+        "`@Hoggium run this on opus 5 at high effort`.",
+        "Answering from the wrong project? Name the one you want: `@Hoggium give me DAU for "
         "Staging please`. `/posthog project` shows your default.",
     ]
     # Unlike the DM welcome, this path posts to whichever install serves the workspace, so the
@@ -124,7 +124,7 @@ def build_channel_welcome(integration: WorkspaceIntegration) -> tuple[str, list[
         worth_knowing.append("You can DM me instead of tagging me here.")
     blocks: list[dict[str, Any]] = [
         section_block(
-            ":wave: Hey, I'm PostHog. Tag me with `@PostHog` and I'll dig into your product data, poke "
+            ":wave: Hey, I'm Hoggium. Tag me with `@Hoggium` and I'll dig into your product data, poke "
             "around your codebase, open a pull request to fix something, or tell you a joke."
         ),
         # One analytics question and one code change, so nobody reads the app as only the
@@ -132,23 +132,23 @@ def build_channel_welcome(integration: WorkspaceIntegration) -> tuple[str, list[
         _bullets(
             "Try asking me",
             (
-                "`@PostHog why did signups drop in the EU last week?`",
-                "`@PostHog open a PR that adds a unit test for src/utils.py`",
+                "`@Hoggium why did signups drop in the EU last week?`",
+                "`@Hoggium open a PR that adds a unit test for src/utils.py`",
             ),
         ),
         _bullets("A few things worth knowing", tuple(worth_knowing)),
         _feedback_block(),
         context_block(
-            "I also unfurl PostHog links shared in this channel. `/posthog` lists my commands, and your "
+            "I also unfurl Hoggium links shared in this channel. `/posthog` lists my commands, and your "
             f"default model and thread follow-ups live in {_home_tab(integration)}."
         ),
         _docs_button_block(),
     ]
-    return "Hey, I'm PostHog. Tag me with @PostHog to get started.", blocks
+    return "Hey, I'm Hoggium. Tag me with @Hoggium to get started.", blocks
 
 
 def _member_welcome_tail(integration: WorkspaceIntegration) -> list[dict[str, Any]]:
-    """Examples, tips and links for someone new to the app. The examples drop the `@PostHog` prefix
+    """Examples, tips and links for someone new to the app. The examples drop the `@Hoggium` prefix
     because a DM needs none."""
     return [
         _bullets(
@@ -183,7 +183,7 @@ def onboarding_intro_text(slack_user_id: str, *, has_used_agent: bool = False) -
             "A few settings help me do more for you. Let's set them up, it takes about 2 minutes."
         )
     return (
-        f":wave: Hey <@{slack_user_id}>, I'm PostHog, your team's AI agent in Slack. I can:\n"
+        f":wave: Hey <@{slack_user_id}>, I'm Hoggium, your team's AI agent in Slack. I can:\n"
         "• Answer questions about your product data\n"
         "• Dig into bugs and errors\n"
         "• Tell jokes\n"
@@ -193,7 +193,7 @@ def onboarding_intro_text(slack_user_id: str, *, has_used_agent: bool = False) -
 
 
 def onboarding_done_text(slack_user_id: str) -> str:
-    return f":tada: You're all set, <@{slack_user_id}>! Message me here, or tag `@PostHog` in any channel."
+    return f":tada: You're all set, <@{slack_user_id}>! Message me here, or tag `@Hoggium` in any channel."
 
 
 def build_onboarding_ready(
@@ -201,7 +201,7 @@ def build_onboarding_ready(
 ) -> tuple[str, list[dict[str, Any]]]:
     """The last reply of the onboarding thread."""
     text = (
-        f"<@{slack_user_id}> *You're all set.* Message me here, or tag `@PostHog` in any channel, and I'll dig "
+        f"<@{slack_user_id}> *You're all set.* Message me here, or tag `@Hoggium` in any channel, and I'll dig "
         "into your product data or open a pull request in a connected repo."
     )
     if skipped_titles:
@@ -210,7 +210,7 @@ def build_onboarding_ready(
         section_block(text),
         *_member_welcome_tail(integration),
     ]
-    return "You're all set with PostHog", blocks
+    return "You're all set with Hoggium", blocks
 
 
 def build_team_join_welcome(integration: WorkspaceIntegration) -> tuple[str, list[dict[str, Any]]]:
@@ -221,13 +221,13 @@ def build_team_join_welcome(integration: WorkspaceIntegration) -> tuple[str, lis
     """
     blocks: list[dict[str, Any]] = [
         section_block(
-            ":wave: Hey, welcome! I'm PostHog, an AI agent your team already uses here. Message me, or tag "
-            "`@PostHog` in any channel, and I'll dig into your product data or open a pull request in a "
+            ":wave: Hey, welcome! I'm Hoggium, an AI agent your team already uses here. Message me, or tag "
+            "`@Hoggium` in any channel, and I'll dig into your product data or open a pull request in a "
             "connected repo."
         ),
         *_member_welcome_tail(integration),
     ]
-    return "Hey, welcome! I'm PostHog. Message me to get started.", blocks
+    return "Hey, welcome! I'm Hoggium. Message me to get started.", blocks
 
 
 # The install onboarding DM. `onboarding.py` owns what the reader's answers do: the status
@@ -355,7 +355,7 @@ def _channel_blocks(integration: WorkspaceIntegration, slack: SlackIntegration, 
 AI_DATA_PROCESSING_TEXT = (
     "To investigate your product I use external AI providers (Anthropic, OpenAI, Google, Microsoft). This can "
     "involve transferring identifying user data, and is never used to train third-party models. FYI it's not "
-    "HIPAA-compliant yet, and any BAA you have with PostHog won't cover these features."
+    "HIPAA-compliant yet, and any BAA you have with Hoggium won't cover these features."
 )
 
 
@@ -399,15 +399,15 @@ def build_onboarding_dm(
     exception: omitted once approved. Always returns a full message — the DM is posted unconditionally.
     """
     intro = section_block(
-        "👋 *Hi, I'm PostHog - self-driving for your product*\nI'm an AI agent on autopilot: I watch your product "
+        "👋 *Hi, I'm Hoggium - self-driving for your product*\nI'm an AI agent on autopilot: I watch your product "
         "for problems, investigate them myself, and open pull requests to fix them - so issues get handled before "
         "they reach your backlog."
     )
     # Above the steps because it is the half of the product the steps never describe, and a reader
     # who stops at the setup checklist would otherwise never learn the agent answers questions.
     interactive = section_block(
-        "*You can also just talk to me*\nTag `@PostHog` in any channel, or message me here, to dig into your "
-        "product data or open a pull request. Name a project to route one question: `@PostHog give me DAU for "
+        "*You can also just talk to me*\nTag `@Hoggium` in any channel, or message me here, to dig into your "
+        "product data or open a pull request. Name a project to route one question: `@Hoggium give me DAU for "
         "Staging please`. In a channel, `/posthog` lists my commands."
     )
     blocks: list[dict] = [intro, interactive, {"type": "divider"}]
@@ -428,4 +428,4 @@ def build_onboarding_dm(
             f"accounts live in {_home_tab(integration)}."
         )
     )
-    return "Set up PostHog - self-driving for your product", blocks
+    return "Set up Hoggium - self-driving for your product", blocks

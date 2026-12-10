@@ -3,7 +3,7 @@
 # Docker image for the LLM Analytics Temporal worker.
 #
 # Includes ML dependencies (transformers, ONNX Runtime, torch) that are too
-# large (~2GB) for the shared PostHog image. These deps live in the `sentiment`
+# large (~2GB) for the shared Hoggium image. These deps live in the `sentiment`
 # dependency group in pyproject.toml and are installed via `uv sync --group sentiment`.
 #
 

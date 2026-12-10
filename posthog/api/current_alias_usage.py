@@ -40,7 +40,7 @@ TOKEN_ON_PROJECT_PATH_USED_EVENT = "api token on project path used"
 REQUEST_SCOPE_SHADOW_METRIC = "api.request_scope_shadow.requests"
 # One event per caller and route each day identifies who to contact; the metric keeps the volume.
 ATTRIBUTION_DEDUPE_SECONDS = 24 * 60 * 60
-# Session calls come from PostHog's own web app, which is fixed in code, so they get no event.
+# Session calls come from Hoggium's own web app, which is fixed in code, so they get no event.
 UNATTRIBUTED_ACCESS_METHODS = frozenset({"session", "anonymous"})
 TOKEN_QUERY_PARAMS = ("token", "api_key")
 

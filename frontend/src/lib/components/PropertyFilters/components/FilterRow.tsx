@@ -4,7 +4,7 @@ import clsx from 'clsx'
 import React, { useState } from 'react'
 
 import { IconPlus, IconPlusSmall, IconTrash, IconX } from '@posthog/icons'
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import { isValidPropertyFilter } from 'lib/components/PropertyFilters/utils'
 import { LemonButton } from 'lib/lemon-ui/LemonButton'

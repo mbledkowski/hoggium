@@ -9,28 +9,28 @@ const { featureFlagEnabled, track } = vi.hoisted(() => ({
   track: vi.fn(),
 }));
 
-vi.mock("@posthog/ui/shell/analytics", () => ({ track }));
-vi.mock("@posthog/ui/features/feature-flags/useFeatureFlag", () => ({
+vi.mock("@hoggium/ui/shell/analytics", () => ({ track }));
+vi.mock("@hoggium/ui/features/feature-flags/useFeatureFlag", () => ({
   useFeatureFlag: () => featureFlagEnabled.value,
 }));
-vi.mock("@posthog/host-router/react", () => ({
+vi.mock("@hoggium/host-router/react", () => ({
   useHostTRPCClient: () => ({ os: { selectDirectory: { query: vi.fn() } } }),
 }));
-vi.mock("@posthog/ui/features/auth/useMeQuery", () => ({
+vi.mock("@hoggium/ui/features/auth/useMeQuery", () => ({
   useMeQuery: () => ({ data: { is_staff: false } }),
 }));
-vi.mock("@posthog/ui/features/folders/useFolders", () => ({
+vi.mock("@hoggium/ui/features/folders/useFolders", () => ({
   useFolders: () => ({ addFolder: vi.fn() }),
 }));
-vi.mock("@posthog/ui/features/sidebar/useHoldSidebarPeek", () => ({
+vi.mock("@hoggium/ui/features/sidebar/useHoldSidebarPeek", () => ({
   useHoldSidebarPeek: () => vi.fn(),
 }));
-vi.mock("@posthog/ui/shell/commandMenuStore", () => ({
+vi.mock("@hoggium/ui/shell/commandMenuStore", () => ({
   useCommandMenuStore: (selector: (state: { open: () => void }) => unknown) =>
     selector({ open: vi.fn() }),
 }));
 
-import { useSidebarStore } from "@posthog/ui/features/sidebar/sidebarStore";
+import { useSidebarStore } from "@hoggium/ui/features/sidebar/sidebarStore";
 import { TasksHeader } from "./TasksHeader";
 
 describe("TasksHeader", () => {

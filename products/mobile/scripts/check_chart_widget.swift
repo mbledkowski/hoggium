@@ -490,12 +490,12 @@ struct CheckChartWidget {
         check("state: expiring token counts as expired", expired.isExpired(at: now))
         check("state: expired token sends nothing", ChartResolver.pinsToFetch([signups], store: state(credentials: expired), now: now).isEmpty)
         check("state: expired token asks to open the app",
-              message(ChartResolver.content(primary: signups, extras: [], store: state(credentials: expired), links: links, now: now)) == "Open PostHog to update")
+              message(ChartResolver.content(primary: signups, extras: [], store: state(credentials: expired), links: links, now: now)) == "Open Hoggium to update")
 
         let unconfigured = ChartResolver.content(primary: nil, extras: [], store: state(), links: links, now: now)
         check("state: automatically uses the first eligible pin", unconfigured.primary.title == "Signups" && unconfigured.primary.state == .loading)
         let noCatalog = ChartResolver.content(primary: nil, extras: [], store: state(catalog: nil), links: links, now: now)
-        check("state: missing catalog points to the app", message(noCatalog) == "Open PostHog to load your pins")
+        check("state: missing catalog points to the app", message(noCatalog) == "Open Hoggium to load your pins")
         let emptyCatalog = ChartCatalog(version: 1, host: catalog.host, projectId: 2, projectName: nil, writtenAt: 0, pins: [])
         let noPins = ChartResolver.content(primary: nil, extras: [], store: state(catalog: emptyCatalog), links: links, now: now)
         check("state: empty catalog explains the next step", message(noPins) == "No pinned views available")
@@ -510,7 +510,7 @@ struct CheckChartWidget {
         let moved = ChartResolver.content(primary: revenue, extras: [],
                                           store: state(projects: ["pin-x": ChartPinProject(projectId: 7, projectName: "Shop")]), links: links, now: now)
         check("state: a pin from another project says so", message(moved) == "In another project"
-              && detail(moved) == "Switch to Shop in PostHog" && moved.primary.title == "Revenue")
+              && detail(moved) == "Switch to Shop in Hoggium" && moved.primary.title == "Revenue")
         let sameProject = ChartResolver.content(primary: revenue, extras: [],
                                                 store: state(projects: ["pin-x": ChartPinProject(projectId: 2, projectName: "PostHog App")]), links: links, now: now)
         check("state: a pin gone from its own project is no longer pinned", message(sameProject) == "Revenue is no longer pinned")
@@ -524,7 +524,7 @@ struct CheckChartWidget {
 
         let auth = ChartResolver.content(primary: signups, extras: [],
                                          store: state(errors: ["pin-a": ChartSnapshotError(at: nowMs, kind: .auth)]), links: links, now: now)
-        check("state: rejected token", message(auth) == "Open PostHog to update")
+        check("state: rejected token", message(auth) == "Open Hoggium to update")
 
         let ineligible = ChartResolver.content(primary: ChartSelection(id: "pin-c", name: "Checkout funnel"), extras: [], store: state(), links: links, now: now)
         check("state: ineligible shows the reason", message(ineligible) == "Not a chart over time" && ineligible.primary.title == "Checkout funnel")
@@ -532,7 +532,7 @@ struct CheckChartWidget {
         let elsewhere = ChartCredentials(version: 1, host: credentials.host, projectId: 9, projectName: "Other", accessToken: "x", expiresAt: nil, userUuid: nil)
         let otherProject = ChartResolver.content(primary: signups, extras: [], store: state(credentials: elsewhere), links: links, now: now)
         if case .message(let text, let detail) = otherProject.primary.state {
-            check("state: pin in another project", text == "In another project" && detail == "Switch to PostHog App in PostHog")
+            check("state: pin in another project", text == "In another project" && detail == "Switch to PostHog App in Hoggium")
         } else {
             check("state: pin in another project", false)
         }
@@ -557,7 +557,7 @@ struct CheckChartWidget {
 
         let notComputed = ChartResolver.content(primary: signups, extras: [],
                                                 store: state(errors: ["pin-a": ChartSnapshotError(at: nowMs, kind: .noResult)]), links: links, now: now)
-        check("state: no result asks to open the insight", message(notComputed) == "Open it in PostHog to load this insight"
+        check("state: no result asks to open the insight", message(notComputed) == "Open it in Hoggium to load this insight"
               && notComputed.primary.title == "Signups"
               && notComputed.primary.link.absoluteString == "posthog://views/insight/abc123?from=widget&family=medium")
         let cachedMiss = ChartResolver.content(primary: signups, extras: [],

@@ -14,7 +14,7 @@ interface ImportRef {
 const REDESIGN = __dirname
 const PRODUCT_FRONTEND = path.resolve(REDESIGN, '..')
 const REPO_ROOT = path.resolve(PRODUCT_FRONTEND, '../../..')
-const PRODUCT_PACKAGE = '@posthog/products-ai-observability'
+const PRODUCT_PACKAGE = '@hoggium/products-ai-observability'
 const KEA_ROUTER_PURE_HELPERS = ['combineUrl', 'encodeParams', 'decodeParams']
 const VERSION_WORD = /^(legacy|redesign|v\d+)$/
 
@@ -218,8 +218,8 @@ describe('redesign layer boundaries', () => {
     it.each([
         ['trace/components/AttachmentImage.tsx', '../../../components/AIImage', true],
         ['trace/components/AttachmentImage.tsx', 'products/ai_observability/frontend/components/AIImage', true],
-        ['trace/traceLogic.ts', '@posthog/products-ai-observability/frontend/components/AIImage', true],
-        ['trace/traceLogic.ts', '@posthog/products-ai-observability/frontend/redesign/shared/readOrFailure', false],
+        ['trace/traceLogic.ts', '@hoggium/products-ai-observability/frontend/components/AIImage', true],
+        ['trace/traceLogic.ts', '@hoggium/products-ai-observability/frontend/redesign/shared/readOrFailure', false],
         ['trace/traceLogic.ts', '../shared/readOrFailure', false],
         ['trace/traceLogic.ts', '../../generated/api', false],
         ['trace/traceLogic.ts', 'products/persons/frontend/PersonDisplay', false],

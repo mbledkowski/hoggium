@@ -96,7 +96,7 @@ function VerifiedDomainsTable(): JSX.Element {
         setScimLogsModalId,
     } = useActions(verifiedDomainsLogic)
     const { promptRemoveDomain } = useActions(verifiedDomainImpactLogic)
-    const { preflight } = useValues(preflightLogic)
+    const { preflight, proprietaryFeaturesAvailable, proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const { featureFlags } = useValues(featureFlagLogic)
 
     const showXAAControls = !!featureFlags[FEATURE_FLAGS.XAA_AUTHENTICATION] && isXAAAuthenticationAvailable
@@ -142,8 +142,14 @@ function VerifiedDomainsTable(): JSX.Element {
                         <LemonSwitch
                             checked={jit_provisioning_enabled}
                             disabled={updatingDomainLoading}
-                            disabledReason={restrictionReason}
-                            onChange={(checked) => updateDomain({ id, jit_provisioning_enabled: checked })}
+                            disabledReason={
+                                !proprietaryFeaturesAvailable ? proprietaryFeaturesDisabledReason : restrictionReason
+                            }
+                            onChange={(checked) => {
+                                if (proprietaryFeaturesAvailable) {
+                                    updateDomain({ id, jit_provisioning_enabled: checked })
+                                }
+                            }}
                             label="Automatic provisioning"
                         />
                     </div>
@@ -166,6 +172,18 @@ function VerifiedDomainsTable(): JSX.Element {
                     getIdentityProviderConfigForDomain(identityProviderConfigs, id, ConfigScopeEnumApi.Saml)?.has_saml
                 )
                 if (!isSSOEnforcementAvailable) {
+                    if (!proprietaryFeaturesAvailable) {
+                        return (
+                            <LemonButton
+                                type="tertiary"
+                                size="small"
+                                icon={<IconLock />}
+                                disabledReason={proprietaryFeaturesDisabledReason}
+                            >
+                                Enforce SSO
+                            </LemonButton>
+                        )
+                    }
                     return (
                         <Link
                             to={urls.organizationBilling([ProductKey.PLATFORM_AND_SUPPORT])}
@@ -215,7 +233,11 @@ function VerifiedDomainsTable(): JSX.Element {
                                             fullWidth
                                             disabledReason={
                                                 restrictionReason ||
-                                                (!isSAMLAvailable ? 'Upgrade to enable SAML' : undefined)
+                                                (!proprietaryFeaturesAvailable
+                                                    ? proprietaryFeaturesDisabledReason
+                                                    : !isSAMLAvailable
+                                                      ? 'Upgrade to enable SAML'
+                                                      : undefined)
                                             }
                                         >
                                             Configure SAML
@@ -225,7 +247,11 @@ function VerifiedDomainsTable(): JSX.Element {
                                             fullWidth
                                             disabledReason={
                                                 restrictionReason ||
-                                                (!isSCIMAvailable ? 'Upgrade to enable SCIM' : undefined)
+                                                (!proprietaryFeaturesAvailable
+                                                    ? proprietaryFeaturesDisabledReason
+                                                    : !isSCIMAvailable
+                                                      ? 'Upgrade to enable SCIM'
+                                                      : undefined)
                                             }
                                         >
                                             Configure SCIM

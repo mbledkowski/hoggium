@@ -16,7 +16,7 @@ import {
     TooltipTrigger,
     anchoredToast,
     cn,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { todayAiChatLogic } from './todayAiChatLogic'
 import { todayPanelChatSessionLogic } from './todayPanelChatSessionLogic'

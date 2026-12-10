@@ -353,7 +353,7 @@ class TestReviewStages(APIBaseTest):
             ("accepted_partner_disabled", "example.com", "app.example.com", True, 0.9, False),
             # IP hosts have no registrable domain, and one accepted IP client must not vouch for the rest.
             ("no_registrable_domain", "", "app.example.com", False, 0.9, False),
-            # PostHog serves customer-controlled documents under its own domain.
+            # Hoggium serves customer-controlled documents under its own domain.
             ("posthog_domain", "posthog.com", "app.example.com", False, 0.9, False),
         ]
     )

@@ -19,19 +19,19 @@ const settingsStore = vi.hoisted(() => ({
 }));
 const toastMock = vi.hoisted(() => ({ error: vi.fn(), success: vi.fn() }));
 
-vi.mock("@posthog/ui/features/auth/authClient", () => ({
+vi.mock("@hoggium/ui/features/auth/authClient", () => ({
   useOptionalAuthenticatedClient: () => mockClient,
 }));
-vi.mock("@posthog/ui/features/auth/store", () => ({
+vi.mock("@hoggium/ui/features/auth/store", () => ({
   useAuthStateValue: (select: (state: unknown) => unknown) =>
     select({ currentProjectId: PROJECT_ID }),
 }));
-vi.mock("@posthog/ui/features/settings/settingsStore", () => ({
+vi.mock("@hoggium/ui/features/settings/settingsStore", () => ({
   useSettingsStore: { getState: () => settingsStore },
 }));
-vi.mock("@posthog/ui/primitives/toast", () => ({ toast: toastMock }));
+vi.mock("@hoggium/ui/primitives/toast", () => ({ toast: toastMock }));
 
-import { taskRunDefaultsQueryKey } from "@posthog/ui/features/task-detail/hooks/useTaskRunDefaults";
+import { taskRunDefaultsQueryKey } from "@hoggium/ui/features/task-detail/hooks/useTaskRunDefaults";
 import { useTaskAgentDefaults } from "./useTaskAgentDefaults";
 
 const TEAM_DEFAULT = {

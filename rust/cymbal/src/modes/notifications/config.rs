@@ -28,7 +28,9 @@ pub struct NotificationsConfig {
 
     pub posthog_api_key: Option<String>,
 
-    #[envconfig(default = "https://us.i.posthog.com/capture")]
+    // No default: internal telemetry stays off until an operator sets both the key and the
+    // endpoint, so an unconfigured service never sends to a hosted Hoggium endpoint.
+    #[envconfig(default = "")]
     pub posthog_endpoint: String,
 
     #[envconfig(from = "TEMPORAL_HOST", default = "")]

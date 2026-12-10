@@ -1,5 +1,5 @@
-import { repositoryLabel } from "@posthog/core/sidebar/groupTasks";
-import type { TaskData } from "@posthog/core/sidebar/sidebarData.types";
+import { repositoryLabel } from "@hoggium/core/sidebar/groupTasks";
+import type { TaskData } from "@hoggium/core/sidebar/sidebarData.types";
 import { formatAbsoluteDateTime, formatRelativeAge } from "@posthog/shared";
 
 export const LIST_ITEM_METADATA_FIELDS = [

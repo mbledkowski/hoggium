@@ -2,12 +2,12 @@ import {
   navigateToChannel,
   navigateToChannelDashboard,
   navigateToChannelTask,
-} from "@posthog/ui/router/navigationBridge";
+} from "@hoggium/ui/router/navigationBridge";
 import {
   parseShareLink,
   type ShareLinkTarget,
-} from "@posthog/ui/utils/posthogLinks";
-import { getPostHogUrl } from "@posthog/ui/utils/urls";
+} from "@hoggium/ui/utils/posthogLinks";
+import { getPostHogUrl } from "@hoggium/ui/utils/urls";
 
 export function navigateToShareTarget(target: ShareLinkTarget): void {
   switch (target.kind) {
@@ -26,7 +26,7 @@ export function navigateToShareTarget(target: ShareLinkTarget): void {
 
 /**
  * The canvas or channel an href points at, but only when the link belongs to the
- * PostHog instance the user is signed in to. Canvas and channel ids are
+ * Hoggium instance the user is signed in to. Canvas and channel ids are
  * per-instance, so a link from another region names rows that don't exist here —
  * opening it in-app would land on an empty canvas. Those stay browser links.
  */

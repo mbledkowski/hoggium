@@ -1,5 +1,5 @@
 import { IconCheck, IconInfo, IconX } from '@posthog/icons'
-import { Button, Dot, Text, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Button, Dot, Text, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import { pluralize } from 'lib/utils/strings'
 

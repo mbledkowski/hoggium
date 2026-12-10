@@ -3,14 +3,14 @@ import { Button, ToggleGroup, ToggleGroupItem } from "@posthog/quill";
 import {
   useDiffViewerStore,
   type ViewMode,
-} from "@posthog/ui/features/code-editor/diffViewerStore";
-import { PatchedFileDiff } from "@posthog/ui/features/code-review/components/PatchedFileDiff";
-import { useDiffOptions } from "@posthog/ui/features/code-review/reviewShellParts";
-import { usePrChangedFiles } from "@posthog/ui/features/git-interaction/useGitQueries";
-import { DetailSection } from "@posthog/ui/features/inbox/components/DetailSection";
-import { NestedButton } from "@posthog/ui/primitives/NestedButton";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
-import { openExternalUrl } from "@posthog/ui/shell/openExternal";
+} from "@hoggium/ui/features/code-editor/diffViewerStore";
+import { PatchedFileDiff } from "@hoggium/ui/features/code-review/components/PatchedFileDiff";
+import { useDiffOptions } from "@hoggium/ui/features/code-review/reviewShellParts";
+import { usePrChangedFiles } from "@hoggium/ui/features/git-interaction/useGitQueries";
+import { DetailSection } from "@hoggium/ui/features/inbox/components/DetailSection";
+import { NestedButton } from "@hoggium/ui/primitives/NestedButton";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
+import { openExternalUrl } from "@hoggium/ui/shell/openExternal";
 import { type ReactNode, useMemo, useRef, useState } from "react";
 import {
   fileViewedFingerprint,

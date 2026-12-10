@@ -4,7 +4,7 @@
  *   hogli build:openapi
  * Questions or issues? #team-devex on Slack
  *
- * PostHog API - generated
+ * Hoggium API - generated
  * OpenAPI spec version: 1.0.0
  */
 /**
@@ -542,7 +542,7 @@ export interface QueryBatchTargetApi {
      * @maxLength 200
      */
     refId: string
-    /** 'query': `query` is a PostHog query node as JSON, bare or as `{query: <query node>, filters?, variables?}`, as a PostHog dashboard sends to `/query`. 'insight' is a deprecated name for 'query'. 'hogql': `query` is SQL that reads the time range through `{filters}`. 'promql' and 'logql': `query` is the expression, run as a range query over the panel's time range.
+    /** 'query': `query` is a Hoggium query node as JSON, bare or as `{query: <query node>, filters?, variables?}`, as a Hoggium dashboard sends to `/query`. 'insight' is a deprecated name for 'query'. 'hogql': `query` is SQL that reads the time range through `{filters}`. 'promql' and 'logql': `query` is the expression, run as a range query over the panel's time range.
      *
      * * `query` - Query
      * * `insight` - Insight
@@ -609,7 +609,7 @@ export interface QueryBatchPropertyApi {
      * * `person` - Person */
     type: QueryBatchPropertyTypeEnumApi
     /**
-     * A PostHog property operator, such as `exact`, `is_not` or `icontains`.
+     * A Hoggium property operator, such as `exact`, `is_not` or `icontains`.
      * @maxLength 40
      */
     operator: string
@@ -1069,7 +1069,7 @@ export interface DashboardFiltersOpenApiApi {
      * @nullable
      */
     date_to?: string | null
-    /** Dashboard-level property filters applied to every tile (PostHog property filter group). */
+    /** Dashboard-level property filters applied to every tile (Hoggium property filter group). */
     properties?: unknown
     /** Dashboard-level breakdown applied to every tile that supports one, replacing the tile's own breakdown. Example: {"breakdown_type": "event", "breakdown": "$browser"}. Null clears it. */
     breakdown_filter?: BreakdownFilterApi | null
@@ -2920,7 +2920,7 @@ export interface HogQLQueryModifiersApi {
     /** Remove provably redundant casts and nullability wrappers (e.g. `toString(String)`, `assumeNotNull(non_nullable)`, dead `ifNull` fallbacks) using inferred expression types */
     typeAwareCastSimplification?: boolean | null
     useMaterializedViews?: boolean | null
-    /** Read events from the native JSON events table (`true`) or the legacy events table (`false`). When unset, a staff person's tab switch or `ph_new_events_schema` cookie applies, then the project. A project reads the native table once PostHog has moved it there. Before that, it can opt in early by storing `true` here in its project settings. A stored `false` is ignored. */
+    /** Read events from the native JSON events table (`true`) or the legacy events table (`false`). When unset, a staff person's tab switch or `ph_new_events_schema` cookie applies, then the project. A project reads the native table once Hoggium has moved it there. Before that, it can opt in early by storing `true` here in its project settings. A stored `false` is ignored. */
     useNewEventsSchema?: boolean | null
     usePreaggregatedIntermediateResults?: boolean | null
     /** Try to automatically convert HogQL queries to use preaggregated tables at the AST level * */
@@ -5347,7 +5347,7 @@ export interface WebStatsTableQueryApi {
     samplingFactor?: number | null
     tags?: QueryLogTagsApi | null
     useSessionsTable?: boolean | null
-    /** Opt this specific query into the web stats table precompute path. Requires the `web-analytics-precompute-toggle` PostHog feature flag to be on for the team's organization for the gate to pass. * */
+    /** Opt this specific query into the web stats table precompute path. Requires the `web-analytics-precompute-toggle` Hoggium feature flag to be on for the team's organization for the gate to pass. * */
     useWebAnalyticsPrecompute?: boolean | null
     /** version of the node, used for schema migrations */
     version?: number | null
@@ -5436,7 +5436,7 @@ export interface WebOverviewQueryApi {
     samplingFactor?: number | null
     tags?: QueryLogTagsApi | null
     useSessionsTable?: boolean | null
-    /** Opt this specific query into the web_overview_query precompute path. Requires the `web-analytics-precompute-toggle` PostHog feature flag to be on for the team's organization for the gate to pass. * */
+    /** Opt this specific query into the web_overview_query precompute path. Requires the `web-analytics-precompute-toggle` Hoggium feature flag to be on for the team's organization for the gate to pass. * */
     useWebAnalyticsPrecompute?: boolean | null
     /** version of the node, used for schema migrations */
     version?: number | null
@@ -7199,7 +7199,7 @@ export interface ExperimentWarehouseNativeExposureConfigApi {
     /** The direct-query source (an ExternalDataSource id) the SQL is written for. */
     connection_id: string
     kind?: 'ExperimentWarehouseNativeExposureConfig'
-    /** Read-only SQL in the warehouse's dialect, returning one row per exposure with `entity_id`, `variant` and `timestamp` columns. PostHog keeps the first exposure per entity and applies the experiment's date range and multiple-variant handling. */
+    /** Read-only SQL in the warehouse's dialect, returning one row per exposure with `entity_id`, `variant` and `timestamp` columns. Hoggium keeps the first exposure per entity and applies the experiment's date range and multiple-variant handling. */
     query: string
     response?: ExperimentWarehouseNativeExposureConfigApiResponse
     unit: ExperimentWarehouseNativeUnitBindingApi
@@ -8196,7 +8196,7 @@ export interface WebGoalsQueryApi {
     samplingFactor?: number | null
     tags?: QueryLogTagsApi | null
     useSessionsTable?: boolean | null
-    /** Opt this specific query into the web_goals_query precompute path. Requires the `web-analytics-precompute-toggle` PostHog feature flag to be on for the team's organization for the gate to pass. * */
+    /** Opt this specific query into the web_goals_query precompute path. Requires the `web-analytics-precompute-toggle` Hoggium feature flag to be on for the team's organization for the gate to pass. * */
     useWebAnalyticsPrecompute?: boolean | null
     /** version of the node, used for schema migrations */
     version?: number | null
@@ -8339,7 +8339,7 @@ export interface WebVitalsPathBreakdownQueryApi {
      */
     thresholds: number[]
     useSessionsTable?: boolean | null
-    /** Opt this specific query into the web vitals path breakdown precompute path. Requires the `web-analytics-precompute-toggle` PostHog feature flag to be on for the team's organization for the gate to pass. * */
+    /** Opt this specific query into the web vitals path breakdown precompute path. Requires the `web-analytics-precompute-toggle` Hoggium feature flag to be on for the team's organization for the gate to pass. * */
     useWebAnalyticsPrecompute?: boolean | null
     /** version of the node, used for schema migrations */
     version?: number | null
@@ -10721,7 +10721,7 @@ export interface CachedTileInsightResultApi {
 
 export interface FrameMetaApi {
     /**
-     * Bucket size as a PostHog interval name, e.g. 'minute_5', 'hour' or 'day'.
+     * Bucket size as a Hoggium interval name, e.g. 'minute_5', 'hour' or 'day'.
      * @nullable
      */
     interval: string | null
@@ -10874,7 +10874,7 @@ export interface CreateTextTileRequestApi {
      */
     body: string
     /**
-     * Optional context that helps AI agents make consistent dashboard updates, such as Data Catalog metric names, data sources, tile-specific query assumptions, caveats, or editing guidance. PostHog's Data Catalog is the semantic layer. Store canonical metric definitions there, not in this field. An empty string or null means there is no agent context. Shared and exported dashboards, and organizations without AI data processing approval, omit this field. Max 10000 characters.
+     * Optional context that helps AI agents make consistent dashboard updates, such as Data Catalog metric names, data sources, tile-specific query assumptions, caveats, or editing guidance. Hoggium's Data Catalog is the semantic layer. Store canonical metric definitions there, not in this field. An empty string or null means there is no agent context. Shared and exported dashboards, and organizations without AI data processing approval, omit this field. Max 10000 characters.
      * @maxLength 10000
      * @nullable
      */
@@ -11201,7 +11201,7 @@ export interface TextApi {
      */
     body?: string | null
     /**
-     * Optional context that helps AI agents make consistent dashboard updates, such as Data Catalog metric names, data sources, tile-specific query assumptions, caveats, or editing guidance. PostHog's Data Catalog is the semantic layer. Store canonical metric definitions there, not in this field. An empty string or null means there is no agent context. Shared and exported dashboards, and organizations without AI data processing approval, omit this field. Max 10000 characters.
+     * Optional context that helps AI agents make consistent dashboard updates, such as Data Catalog metric names, data sources, tile-specific query assumptions, caveats, or editing guidance. Hoggium's Data Catalog is the semantic layer. Store canonical metric definitions there, not in this field. An empty string or null means there is no agent context. Shared and exported dashboards, and organizations without AI data processing approval, omit this field. Max 10000 characters.
      * @maxLength 10000
      * @nullable
      */
@@ -11499,7 +11499,7 @@ export interface UpdateTextTileRequestApi {
      */
     body?: string
     /**
-     * Optional context that helps AI agents make consistent dashboard updates, such as Data Catalog metric names, data sources, tile-specific query assumptions, caveats, or editing guidance. PostHog's Data Catalog is the semantic layer. Store canonical metric definitions there, not in this field. An empty string or null means there is no agent context. Shared and exported dashboards, and organizations without AI data processing approval, omit this field. Max 10000 characters.
+     * Optional context that helps AI agents make consistent dashboard updates, such as Data Catalog metric names, data sources, tile-specific query assumptions, caveats, or editing guidance. Hoggium's Data Catalog is the semantic layer. Store canonical metric definitions there, not in this field. An empty string or null means there is no agent context. Shared and exported dashboards, and organizations without AI data processing approval, omit this field. Max 10000 characters.
      * @maxLength 10000
      * @nullable
      */
@@ -12153,7 +12153,7 @@ export type DashboardsListParams = {
      */
     created_by?: string
     /**
-     * Optional. Exclude dashboards that PostHog generated.
+     * Optional. Exclude dashboards that Hoggium generated.
      */
     exclude_generated?: boolean
     /**

@@ -62,7 +62,7 @@ APP_STORE_CONNECT_RATE_LIMITED_MESSAGE = (
     "The next sync runs on schedule."
 )
 APP_STORE_CONNECT_NOT_ANSWERING_MESSAGE = (
-    "App Store Connect kept failing PostHog's requests, so this sync run did not finish. "
+    "App Store Connect kept failing Hoggium's requests, so this sync run did not finish. "
     "This is usually on Apple's side, and the next sync runs on schedule."
 )
 
@@ -82,7 +82,7 @@ class AppStoreConnectSource(ResumableSource[AppStoreConnectSourceConfig, AppStor
     def get_source_config(self) -> SourceConfig:
         from products.warehouse_sources.sources.app_store_connect.restatements import restatement_caption
 
-        caption = """Pull your App Store apps, versions, builds, reviews and sales reports into the PostHog Data warehouse.
+        caption = """Pull your App Store apps, versions, builds, reviews and sales reports into the Hoggium Data warehouse.
 
 An **Account Holder** or **Admin** creates an API key under **Users and Access → Integrations → App Store Connect API** in App Store Connect. Set the key's access role there — it decides which tables sync. Copy the issuer ID and key ID from that page, then paste the contents of the `.p8` private key file you download. Apple only lets you download that file once, so keep a copy.
 
@@ -187,7 +187,7 @@ Leave **app IDs** blank to sync every app the key can read. To sync only some of
             APP_STORE_CONNECT_MISSING_VENDOR_NUMBER_ERROR: APP_STORE_CONNECT_MISSING_VENDOR_NUMBER_ERROR,
             # Apple rejected the report request itself. Retrying can't change the answer, and the fix
             # is a source update rather than anything the user can do.
-            APP_STORE_CONNECT_INVALID_REPORT_ERROR: "App Store Connect rejected this report request. The report type or version it asks for may no longer be valid. This usually needs a source update — contact support if it keeps failing.",
+            APP_STORE_CONNECT_INVALID_REPORT_ERROR: "App Store Connect rejected this report request. The report type or version it asks for may no longer be valid. This usually needs a source update — contact your instance administrator if it keeps failing.",
             # A vendor number Apple doesn't know. Every retry fails identically until it is corrected.
             APP_STORE_CONNECT_UNKNOWN_VENDOR_NUMBER_ERROR: "App Store Connect does not recognize your vendor number. Find it in App Store Connect under Payments and Financial Reports, update it in this source's settings, then run the sync again.",
             # Retrying only delays the message that tells the user to fix the field.

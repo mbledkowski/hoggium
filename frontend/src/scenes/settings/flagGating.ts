@@ -48,7 +48,6 @@ export const matchesFlagDefinition = (
 
 export interface SettingsVisibilityGates {
     featureFlags: FeatureFlagsSet
-    isCloudOrDev: boolean | undefined
     realm: Realm | null | undefined
     currentTeam: TeamType | TeamPublicType | null
     currentOrganization: OrganizationType | null
@@ -69,7 +68,6 @@ export const visibleSettingsSections = (source: SettingSection[], gates: Setting
     const sections = source.filter(
         (section) =>
             matchesFlagDefinition(section.flag, gates.featureFlags) &&
-            !(section.hideSelfHost && !gates.isCloudOrDev) &&
             // Explicit gates to avoid showing this in the sidebar when the use doesn't have access to it
             (section.id !== 'organization-integrations' || gates.hasOrganizationIntegrations) &&
             (section.id !== 'organization-billing' || !!gates.billingEntryUrl) &&

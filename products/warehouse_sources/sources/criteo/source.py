@@ -177,7 +177,7 @@ class CriteoSource(ResumableSource[CriteoSourceConfig, CriteoResumeConfig]):
             "403 Client Error": "Criteo denied access. Check the application permissions and advertiser consent.",
             OAUTH2_PERMANENT_ERROR_MARKER: "Criteo rejected the client credentials. Update the client ID and client secret.",
             "Criteo denied access": "Check the application permissions and advertiser consent in Criteo.",
-            "daily report row limit": "The daily Criteo report reached its row limit. Contact support to import this report.",
+            "daily report row limit": "The daily Criteo report reached its row limit. Contact your instance administrator to import this report.",
         }
 
     def get_resumable_source_manager(self, inputs: SourceInputs) -> ResumableSourceManager[CriteoResumeConfig]:

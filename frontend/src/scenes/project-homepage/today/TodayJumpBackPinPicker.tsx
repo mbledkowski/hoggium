@@ -15,7 +15,7 @@ import {
     ComboboxTrigger,
     InputGroupAddon,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { featureFlagLogic } from 'lib/logic/featureFlagLogic'
 import { libraryObjectName, productObjectType } from 'scenes/library/libraryUtils'

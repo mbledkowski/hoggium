@@ -2,7 +2,7 @@ import { Tabs } from '@base-ui/react/tabs'
 import { cva } from 'cva'
 import { useActions, useMountedLogic, useValues } from 'kea'
 import posthog from 'posthog-js'
-import { memo, Suspense, useRef } from 'react'
+import { memo, Suspense, useEffect, useRef } from 'react'
 
 import { IconApps, IconChat, IconFolderOpen } from '@posthog/icons'
 
@@ -10,11 +10,13 @@ import { NewAccountMenu } from 'lib/components/Account/NewAccountMenu'
 import { commandLogic } from 'lib/components/Command/commandLogic'
 import { keyBinds } from 'lib/components/Shortcuts/shortcuts'
 import { useShortcut } from 'lib/components/Shortcuts/useShortcut'
+import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 import { ButtonPrimitive } from 'lib/ui/Button/ButtonPrimitives'
 import { WrappingLoadingSkeleton } from 'lib/ui/WrappingLoadingSkeleton/WrappingLoadingSkeleton'
 import { cn } from 'lib/utils/css-classes'
 import { lazyWithRetry } from 'lib/utils/retryImport'
 
+import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
 import { NavExperimentTab, panelLayoutLogic } from '~/layout/panel-layout/panelLayoutLogic'
 
 import { NavSearchButton } from '../../../lib/components/NavSearchButton/NavSearchButton'
@@ -66,9 +68,21 @@ export const NavBar = memo(function NavBar(): JSX.Element {
         visitedNavTabs,
     } = useValues(panelLayoutLogic)
     const { mobileLayout: isMobileLayout } = useValues(navigation3000Logic)
+    const { aiChatBackendAvailable, isPhaiSandboxFlagOn } = useValues(aiShellLogic)
+    const tasksEnabled = useFeatureFlag('TASKS') || isPhaiSandboxFlagOn
+    // Chat keeps a working home for task history and filters, so only an empty Chat tab is disabled.
+    const isChatTabDisabled = !aiChatBackendAvailable && !tasksEnabled
+    const selectedTab: NavExperimentTab = isChatTabDisabled && activeTab === 'chat' ? 'home' : activeTab
     const { toggleCommand } = useActions(commandLogic)
     const isOverlayOpen = isNavCollapsed && isNavOverlayOpen
     const isLayoutNavCollapsed = isNavCollapsed && !isOverlayOpen
+
+    useEffect(() => {
+        // A persisted chat selection must not leave the nav on a tab that cannot be opened.
+        if (isChatTabDisabled && activeTab === 'chat') {
+            setNavExperimentTab('home')
+        }
+    }, [isChatTabDisabled, activeTab, setNavExperimentTab])
 
     useShortcut({
         name: 'ToggleLeftNav',
@@ -80,6 +94,9 @@ export const NavBar = memo(function NavBar(): JSX.Element {
     })
 
     function openCollapsedTab(tab: NavExperimentTab): void {
+        if (tab === 'chat' && isChatTabDisabled) {
+            return
+        }
         if (isNavCollapsed) {
             if (tab === 'chat') {
                 toggleLayoutNavCollapsed(false)
@@ -140,11 +157,15 @@ export const NavBar = memo(function NavBar(): JSX.Element {
 
                 <Tabs.Root
                     className="z-[var(--z-main-nav)] flex flex-col flex-1 overflow-hidden [--left-nav-width:initial] [--project-navbar-width:initial]"
-                    value={activeTab}
+                    value={selectedTab}
                     onValueChange={(value) => {
-                        posthog.capture('nav tab clicked', { tab: value })
-                        setNavExperimentTab(value as NavExperimentTab)
-                        openCollapsedTab(value as NavExperimentTab)
+                        const tab = value as NavExperimentTab
+                        if (tab === 'chat' && isChatTabDisabled) {
+                            return
+                        }
+                        posthog.capture('nav tab clicked', { tab })
+                        setNavExperimentTab(tab)
+                        openCollapsedTab(tab)
                         clearActivePanelIdentifier()
                         showLayoutPanel(false)
                     }}
@@ -157,55 +178,82 @@ export const NavBar = memo(function NavBar(): JSX.Element {
                                 isLayoutNavCollapsed && 'flex-col'
                             )}
                         >
-                            {TAB_CONFIG.map((tab) => (
-                                <Tabs.Tab
-                                    key={tab.id}
-                                    value={tab.id}
-                                    onClick={() => openCollapsedTab(tab.id)}
-                                    render={(props) => (
-                                        <ButtonPrimitive
-                                            {...props}
-                                            className={cn(
-                                                'group gap-1 data-[composite-item-active]:bg-surface-tertiary justify-center',
-                                                // In the vertical collapsed list, flex-1 would override the button height
-                                                !isLayoutNavCollapsed && 'flex-1 min-w-0'
-                                            )}
-                                            iconOnly={isLayoutNavCollapsed}
-                                            tooltip={tab.label}
-                                            aria-label={tab.label}
-                                            data-attr={
-                                                isLayoutNavCollapsed && tab.id === 'chat'
-                                                    ? 'nav-tab-chat-collapsed'
-                                                    : `nav-tab-${tab.id}`
-                                            }
-                                        >
-                                            <span
+                            {TAB_CONFIG.map((tab) => {
+                                const isDisabled = tab.id === 'chat' && isChatTabDisabled
+                                return (
+                                    <Tabs.Tab
+                                        key={tab.id}
+                                        value={tab.id}
+                                        disabled={isDisabled}
+                                        onClick={() => openCollapsedTab(tab.id)}
+                                        render={(props) => (
+                                            <ButtonPrimitive
+                                                {...props}
+                                                disabled={isDisabled}
+                                                disabledReasons={
+                                                    isDisabled ? { [AI_CHAT_UNAVAILABLE_REASON]: true } : undefined
+                                                }
+                                                // A disabled button with a tooltip sits in a `w-fit` wrapper; keep
+                                                // the tab sharing the horizontal row's width.
+                                                buttonWrapper={
+                                                    isDisabled && !isLayoutNavCollapsed
+                                                        ? (button) => (
+                                                              <div className="flex flex-1 min-w-0 [&>span]:flex-1">
+                                                                  {button}
+                                                              </div>
+                                                          )
+                                                        : undefined
+                                                }
                                                 className={cn(
-                                                    'flex size-4',
-                                                    activeTab === tab.id
-                                                        ? 'text-primary'
-                                                        : 'text-secondary group-hover:text-primary'
+                                                    'group gap-1 data-[composite-item-active]:bg-surface-tertiary justify-center',
+                                                    // In the vertical collapsed list, flex-1 would override the button height
+                                                    !isLayoutNavCollapsed && 'flex-1 min-w-0'
                                                 )}
+                                                iconOnly={isLayoutNavCollapsed}
+                                                tooltip={tab.label}
+                                                aria-label={
+                                                    isDisabled
+                                                        ? `${tab.label}. ${AI_CHAT_UNAVAILABLE_REASON}`
+                                                        : tab.label
+                                                }
+                                                data-attr={
+                                                    isLayoutNavCollapsed && tab.id === 'chat'
+                                                        ? 'nav-tab-chat-collapsed'
+                                                        : `nav-tab-${tab.id}`
+                                                }
                                             >
-                                                {tab.icon}
-                                            </span>
-                                            {!isLayoutNavCollapsed && (
                                                 <span
                                                     className={cn(
-                                                        'text-xs',
-                                                        '@max-[200px]/sidebar:hidden',
-                                                        activeTab === tab.id
-                                                            ? 'text-primary'
-                                                            : 'text-secondary group-hover:text-primary'
+                                                        'flex size-4',
+                                                        isDisabled
+                                                            ? 'text-tertiary'
+                                                            : activeTab === tab.id
+                                                              ? 'text-primary'
+                                                              : 'text-secondary group-hover:text-primary'
                                                     )}
                                                 >
-                                                    {tab.label}
+                                                    {tab.icon}
                                                 </span>
-                                            )}
-                                        </ButtonPrimitive>
-                                    )}
-                                />
-                            ))}
+                                                {!isLayoutNavCollapsed && (
+                                                    <span
+                                                        className={cn(
+                                                            'text-xs',
+                                                            '@max-[200px]/sidebar:hidden',
+                                                            isDisabled
+                                                                ? 'text-tertiary'
+                                                                : activeTab === tab.id
+                                                                  ? 'text-primary'
+                                                                  : 'text-secondary group-hover:text-primary'
+                                                        )}
+                                                    >
+                                                        {tab.label}
+                                                    </span>
+                                                )}
+                                            </ButtonPrimitive>
+                                        )}
+                                    />
+                                )
+                            })}
                         </Tabs.List>
                     </div>
 
@@ -236,7 +284,7 @@ export const NavBar = memo(function NavBar(): JSX.Element {
                         {/* Lazy until first activated: the visited list only ever grows, so once
                             mounted the panel never unmounts — keepMounted then preserves it across
                             tab switches. Users who never open chat never pay for its chunk. */}
-                        {visitedNavTabs.includes('chat') && (
+                        {visitedNavTabs.includes('chat') && !isChatTabDisabled && (
                             <Tabs.Panel
                                 value="chat"
                                 className="absolute inset-0 flex flex-col"

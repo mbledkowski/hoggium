@@ -56,6 +56,7 @@ import { SandboxEmailSendStep } from '../messaging/sandbox/sandbox-email-step'
 import { SandboxMessage } from '../messaging/sandbox/sandbox-message'
 import { SesTransport } from '../messaging/ses-transport'
 import { RateLimiterService } from '../rate-limiter/rate-limiter.service'
+import { selfLoopIngestHosts } from '../self-loop-guard'
 import { CdpUsageReporterService } from '../usage/cdp-usage-reporter.service'
 import { HogFlowExecutorService, createHogFlowInvocation } from './hogflow-executor.service'
 import { HogFlowFunctionsService } from './hogflow-functions.service'
@@ -292,6 +293,7 @@ describe('Hogflow Executor', () => {
                 fetchBackoffMaxMs: hub.CDP_FETCH_BACKOFF_MAX_MS,
                 siteUrl: hub.SITE_URL,
                 internalApiBaseUrl: hub.INTERNAL_API_BASE_URL,
+                ingestHosts: selfLoopIngestHosts(hub.SITE_URL, hub.CAPTURE_INTERNAL_URL),
             },
             {
                 teamManager: hub.teamManager,

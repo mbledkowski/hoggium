@@ -1,7 +1,7 @@
 {% extends "admin/base_site.html" %}
 {% load admin_console %}
 {% block extrahead %}
-    <link rel="shortcut icon" href="/static/icons/favicon.ico?v=2023-07-07">
+    <link rel="icon" type="image/svg+xml" href="/static/hoggium/hoggium-logo-color.svg">
     <script nonce="{{ request.csp_nonce }}">
         var BANNER_KEY = "console-banner-hidden-until";
         document.addEventListener("DOMContentLoaded", function () {
@@ -83,8 +83,8 @@
     {% if user.is_staff %}
         <div class="console-banner">
             <p>
-                This is the Django admin, for viewing and editing core database tables directly. Staff tools are in PostHog Admin.
-                <a href="{% admin_console_url original %}">Open PostHog Admin</a>
+                Staff tools are available in Hoggium Admin.
+                <a href="{% admin_console_url original %}">Open Hoggium Admin</a>
             </p>
             <button type="button" class="console-banner-hide" data-hide-console-banner>Hide for a month</button>
         </div>

@@ -392,7 +392,7 @@ export const HogFlowActionSchema = z.discriminatedUnion('type', [
             utm_tags_enabled: z.boolean().optional(),
             // When false, this email's clicks aren't connected to sessions. Keep in sync with nodejs/src/cdp/schema/hogflow.ts.
             run_link_tag_enabled: z.boolean().optional(),
-            // When true, PostHog stores a placeholder for the body and keeps no subject or variables. Keep in sync with nodejs/src/cdp/schema/hogflow.ts.
+            // When true, Hoggium stores a placeholder for the body and keeps no subject or variables. Keep in sync with nodejs/src/cdp/schema/hogflow.ts.
             sensitive: z.boolean().optional(),
             // Overrides click tracking without turning off opens. Absent defaults to !sensitive. Keep in sync with nodejs/src/cdp/schema/hogflow.ts.
             click_tracking_enabled: z.boolean().optional(),
@@ -435,7 +435,7 @@ export const HogFlowActionSchema = z.discriminatedUnion('type', [
             message_category_type: z.enum(['marketing', 'transactional']).optional(),
             template_uuid: z.string().optional(),
             template_id: z.literal('template-native-push'),
-            // When true, PostHog keeps no copy of the notification's content. Keep in sync with nodejs/src/cdp/schema/hogflow.ts.
+            // When true, Hoggium keeps no copy of the notification's content. Keep in sync with nodejs/src/cdp/schema/hogflow.ts.
             sensitive: z.boolean().optional(),
             inputs: z.record(z.string(), CyclotronInputSchema),
         }),

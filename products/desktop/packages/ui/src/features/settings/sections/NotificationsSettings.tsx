@@ -1,5 +1,5 @@
 import { CaretDown, Play, Plus, Trash } from "@phosphor-icons/react";
-import { useServiceOptional } from "@posthog/di/react";
+import { useServiceOptional } from "@hoggium/di/react";
 import {
   type INotifications,
   NOTIFICATIONS_SERVICE,
@@ -27,18 +27,18 @@ import {
 } from "@posthog/quill";
 import { ANALYTICS_EVENTS, SPOKEN_NARRATION_FLAG } from "@posthog/shared";
 import type { Task } from "@posthog/shared/domain-types";
-import { useFeatureFlag } from "@posthog/ui/features/feature-flags/useFeatureFlag";
-import { NotificationBus } from "@posthog/ui/features/notifications/notifications";
-import { NotificationDeliveryCard } from "@posthog/ui/features/settings/components/NotificationDeliveryCard";
+import { useFeatureFlag } from "@hoggium/ui/features/feature-flags/useFeatureFlag";
+import { NotificationBus } from "@hoggium/ui/features/notifications/notifications";
+import { NotificationDeliveryCard } from "@hoggium/ui/features/settings/components/NotificationDeliveryCard";
 import {
   SettingsCard,
   SettingsCardRow,
   SettingsSection,
-} from "@posthog/ui/features/settings/components/SettingsCard";
-import { settingsToggleItemClassName } from "@posthog/ui/features/settings/components/SettingsSegmented";
-import { SettingsSelect } from "@posthog/ui/features/settings/components/SettingsSelect";
-import { AddCustomSoundDialog } from "@posthog/ui/features/settings/sections/AddCustomSoundDialog";
-import { TipsSection } from "@posthog/ui/features/settings/sections/TipsSettings";
+} from "@hoggium/ui/features/settings/components/SettingsCard";
+import { settingsToggleItemClassName } from "@hoggium/ui/features/settings/components/SettingsSegmented";
+import { SettingsSelect } from "@hoggium/ui/features/settings/components/SettingsSelect";
+import { AddCustomSoundDialog } from "@hoggium/ui/features/settings/sections/AddCustomSoundDialog";
+import { TipsSection } from "@hoggium/ui/features/settings/sections/TipsSettings";
 import {
   type CompletionSound,
   type CustomSound,
@@ -47,18 +47,18 @@ import {
   notificationsPaused,
   type SpokenFocusMode,
   useSettingsStore,
-} from "@posthog/ui/features/settings/settingsStore";
+} from "@hoggium/ui/features/settings/settingsStore";
 import {
   type ISpeechKeyStore,
   SPEECH_KEY_STORE,
-} from "@posthog/ui/features/settings/speechKeyStore";
-import { useTasks } from "@posthog/ui/features/tasks/useTasks";
-import { Tooltip } from "@posthog/ui/primitives/Tooltip";
-import { toast } from "@posthog/ui/primitives/toast";
-import { track } from "@posthog/ui/shell/analytics";
-import { useHostCapabilities } from "@posthog/ui/shell/useHostCapabilities";
-import { formatDurationSeconds } from "@posthog/ui/utils/customSound";
-import { playCompletionSound } from "@posthog/ui/utils/sounds";
+} from "@hoggium/ui/features/settings/speechKeyStore";
+import { useTasks } from "@hoggium/ui/features/tasks/useTasks";
+import { Tooltip } from "@hoggium/ui/primitives/Tooltip";
+import { toast } from "@hoggium/ui/primitives/toast";
+import { track } from "@hoggium/ui/shell/analytics";
+import { useHostCapabilities } from "@hoggium/ui/shell/useHostCapabilities";
+import { formatDurationSeconds } from "@hoggium/ui/utils/customSound";
+import { playCompletionSound } from "@hoggium/ui/utils/sounds";
 import { useCallback, useEffect, useState } from "react";
 
 const BUILT_IN_SOUND_OPTIONS: { value: CompletionSound; label: string }[] = [
@@ -166,7 +166,7 @@ export function NotificationsSettings() {
         if (permission !== "granted") {
           toast.info("Notifications are blocked", {
             description:
-              "Allow notifications for PostHog in your system settings.",
+              "Allow notifications for Hoggium in your system settings.",
           });
           return;
         }
@@ -258,7 +258,7 @@ export function NotificationsSettings() {
       {notificationsDenied && (
         <div className="rounded-(--radius-3) border border-(--amber-6) bg-(--amber-2) px-3.5 py-2.5 text-[12.5px] text-amber-11">
           Notifications are blocked in your system settings. Allow them for
-          PostHog to receive alerts.
+          Hoggium to receive alerts.
         </div>
       )}
 
@@ -585,7 +585,7 @@ function VoiceSection() {
   }, [keyStore, setElevenLabsKeyConfigured]);
 
   const testVoice = useCallback(() => {
-    void speech?.speak("PostHog task 'demo' — [excited] this is my voice!", {
+    void speech?.speak("Hoggium task 'demo' — [excited] this is my voice!", {
       voiceId: elevenLabsVoiceId || undefined,
     });
   }, [speech, elevenLabsVoiceId]);
@@ -863,7 +863,7 @@ function TestSection({
 
   const testNative = () =>
     notifications?.notify({
-      title: "PostHog",
+      title: "Hoggium",
       body: "This is a native OS notification.",
       silent: false,
     });
@@ -871,7 +871,7 @@ function TestSection({
   const testNativeDeepLink = () => {
     if (!notifications || !deepLinkTask) return;
     notifications.notify({
-      title: "PostHog",
+      title: "Hoggium",
       body: `Click to open "${deepLinkTask.title}"`,
       silent: false,
       target: { kind: "task", taskId: deepLinkTask.id },

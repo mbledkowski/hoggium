@@ -2,25 +2,25 @@ import { SlackLogoIcon } from "@phosphor-icons/react";
 import {
   describeIntegrationDisconnectError,
   isAlreadyDisconnectedError,
-} from "@posthog/core/integrations/connectErrors";
-import { slackInvalidationKeys } from "@posthog/core/integrations/connectMachine";
-import { SLACK_DISCONNECT_DESCRIPTION } from "@posthog/core/integrations/disconnectCopy";
+} from "@hoggium/core/integrations/connectErrors";
+import { slackInvalidationKeys } from "@hoggium/core/integrations/connectMachine";
+import { SLACK_DISCONNECT_DESCRIPTION } from "@hoggium/core/integrations/disconnectCopy";
 import { Button, Text } from "@posthog/quill";
 import { formatRelativeTimeLong } from "@posthog/shared";
-import { useOptionalAuthenticatedClient } from "@posthog/ui/features/auth/authClient";
-import { useAuthStateValue } from "@posthog/ui/features/auth/store";
-import { useIsOrgAdmin } from "@posthog/ui/features/auth/useOrgRole";
-import { DisconnectIntegrationDialog } from "@posthog/ui/features/integrations/components/DisconnectIntegrationDialog";
+import { useOptionalAuthenticatedClient } from "@hoggium/ui/features/auth/authClient";
+import { useAuthStateValue } from "@hoggium/ui/features/auth/store";
+import { useIsOrgAdmin } from "@hoggium/ui/features/auth/useOrgRole";
+import { DisconnectIntegrationDialog } from "@hoggium/ui/features/integrations/components/DisconnectIntegrationDialog";
 import {
   type Integration,
   useIntegrationSelectors,
-} from "@posthog/ui/features/integrations/store";
+} from "@hoggium/ui/features/integrations/store";
 import {
   type SlackConnectResult,
   useSlackConnect,
-} from "@posthog/ui/features/integrations/useSlackConnect";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
-import { toast } from "@posthog/ui/primitives/toast";
+} from "@hoggium/ui/features/integrations/useSlackConnect";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
+import { toast } from "@hoggium/ui/primitives/toast";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
@@ -219,7 +219,7 @@ export function SlackWorkspaceConnectionCallouts({
       {slackConnect.isTimedOut ? (
         <div className="rounded-(--radius-2) border border-border bg-(--gray-2) px-3 py-2">
           <Text size="xs" variant="muted">
-            We didn't hear back from PostHog. If you completed the connection in
+            We didn't hear back from Hoggium. If you completed the connection in
             your browser it should appear shortly, otherwise try again.
           </Text>
         </div>

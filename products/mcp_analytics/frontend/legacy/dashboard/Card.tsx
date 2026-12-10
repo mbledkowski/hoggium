@@ -1,5 +1,5 @@
 import { LemonButton } from '@posthog/lemon-ui'
-import { Card as QuillCard, CardAction, CardContent, CardHeader, CardTitle, cn } from '@posthog/quill-primitives'
+import { Card as QuillCard, CardAction, CardContent, CardHeader, CardTitle, cn } from '@hoggium/quill-primitives'
 
 import { dimWhileLoading } from '../../components/loadingFeedback'
 

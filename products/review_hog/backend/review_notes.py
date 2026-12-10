@@ -19,7 +19,7 @@ def comment_commands_enabled(team_id: int) -> bool:
 
 
 def _review_trigger(comment_commands_on: bool) -> str:
-    return "Comment `@posthog review`" if comment_commands_on else "Start a review in PostHog Review"
+    return "Comment `@posthog review`" if comment_commands_on else "Start a review in Hoggium Review"
 
 
 def draft_review_notice(comment_commands_on: bool) -> str:

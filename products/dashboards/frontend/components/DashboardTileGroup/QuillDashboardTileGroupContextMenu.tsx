@@ -1,4 +1,4 @@
-import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from '@posthog/quill'
+import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from '@hoggium/quill'
 
 import { type DashboardTileGroupMenuActions, hasTileGroupMenuActions } from './DashboardTileGroupMenuOverlay'
 import { QuillDashboardTileGroupMenuItems } from './QuillDashboardTileGroupMenuItems'

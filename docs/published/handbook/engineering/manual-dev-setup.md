@@ -10,7 +10,7 @@ This manual setup is no longer maintained. Use the [recommended local setup](./d
 
 ## 1. Spin up external services
 
-In this step we will start all the external services needed by PostHog to work.
+In this step we will start all the external services needed by Hoggium to work.
 
 First, append line `127.0.0.1 kafka clickhouse clickhouse-coordinator objectstorage` and line `::1 kafka clickhouse clickhouse-coordinator objectstorage` to `/etc/hosts`. Our ClickHouse and Kafka data services won't be able to talk to each other without these mapped hosts.
 You can do this with:
@@ -48,12 +48,11 @@ CONTAINER ID   IMAGE                                      COMMAND               
 5a38d4e55447   temporalio/ui:2.10.3                       "./start-ui-server.sh"   51 seconds ago   Up 44 seconds             0.0.0.0:8081->8080/tcp                                                                           posthog-temporal-ui-1
 89b969801426   temporalio/admin-tools:1.20.0              "tail -f /dev/null"      51 seconds ago   Up 44 seconds                                                                                                              posthog-temporal-admin-tools-1
 81fd1b6d7b1b   clickhouse/clickhouse-server:23.6.1.1524   "/entrypoint.sh"         51 seconds ago   Up 50 seconds             0.0.0.0:8123->8123/tcp, 0.0.0.0:9000->9000/tcp, 0.0.0.0:9009->9009/tcp, 0.0.0.0:9440->9440/tcp   posthog-clickhouse-1
-f876f8bff35f   bitnami/kafka:2.8.1-debian-10-r99          "/opt/bitnami/script…"   51 seconds ago   Up 50 seconds             0.0.0.0:9092->9092/tcp                                                                           posthog-kafka-1
+f876f8bff35f   apache/kafka:4.1.2                         "/__cacert_entrypoint…"   51 seconds ago   Up 50 seconds             0.0.0.0:9092->9092/tcp                                                                           posthog-kafka-1
 d22559261575   temporalio/auto-setup:1.20.0               "/etc/temporal/entry…"   51 seconds ago   Up 45 seconds             6933-6935/tcp, 6939/tcp, 7234-7235/tcp, 7239/tcp, 0.0.0.0:7233->7233/tcp                         posthog-temporal-1
 5313fc278a70   postgres:12-alpine                         "docker-entrypoint.s…"   51 seconds ago   Up 50 seconds (healthy)   0.0.0.0:5432->5432/tcp                                                                           posthog-db-1
-c04358d8309f   zookeeper:3.7.0                            "/docker-entrypoint.…"   51 seconds ago   Up 50 seconds             2181/tcp, 2888/tcp, 3888/tcp, 8080/tcp                                                           posthog-zookeeper-1
+c04358d8309f   zookeeper:3.7.0                            "/docker-entrypoint.…"     51 seconds ago   Up 50 seconds             2181/tcp, 2888/tcp, 3888/tcp, 8080/tcp                                                           posthog-zookeeper-1
 09add699866e   maildev/maildev:2.0.5                      "bin/maildev"            51 seconds ago   Up 50 seconds (healthy)   0.0.0.0:1025->1025/tcp, 0.0.0.0:1080->1080/tcp                                                   posthog-maildev-1
-61a44c094753   elasticsearch:7.16.2                       "/bin/tini -- /usr/l…"   51 seconds ago   Up 50 seconds             9200/tcp, 9300/tcp                                                                               posthog-elasticsearch-1
 a478cadf6911   chrislusf/seaweedfs:4.29                   "/bin/sh -c '(while …"   51 seconds ago   Up 50 seconds             0.0.0.0:19000-19001->19000-19001/tcp                                                             posthog-objectstorage-1
 91f838afe40e   redis:6.2.7-alpine                         "docker-entrypoint.s…"   51 seconds ago   Up 50 seconds             0.0.0.0:6379->6379/tcp                                                                           posthog-redis-1
 
@@ -71,11 +70,13 @@ Saved preprocessed configuration to '/var/lib/clickhouse/preprocessed_configs/us
 # docker exec posthog-clickhouse-1 cat /var/log/clickhouse-server/clickhouse-server.err.log
 
 # docker logs posthog-kafka-1
-[2021-12-06 13:47:23,814] INFO [KafkaServer id=1001] started (kafka.server.KafkaServer)
+[2021-12-06 13:47:23,814] INFO [KafkaRaftServer nodeId=1] Kafka Server started (kafka.server.KafkaRaftServer)
 
 # docker logs posthog-zookeeper-1
-# Because ClickHouse and Kafka connect to Zookeeper, there will be a lot of noise here. That's good.
+# ClickHouse connects to ZooKeeper, so there will be a lot of noise here. That's good.
 ```
+
+> There is no Elasticsearch container: Temporal keeps its workflow visibility records in Postgres. ZooKeeper stays in the stack for ClickHouse coordination only. Kafka runs in KRaft mode and does not use it.
 
 > **Friendly tip 1:** Kafka is currently the only x86 container used, and might segfault randomly when running on ARM. Restart it when that happens.
 
@@ -124,20 +125,20 @@ On Linux you often have separate packages: `postgres` for the tools, `postgres-s
     <code>$PATH</code>. Otherwise the command line will use your system Node.js version instead.
 </blockquote>
 
-2. Install the Node.js version pinned in `.nvmrc` (the version used by PostHog in production) with `nvm install` (run from the repo root — nvm reads `.nvmrc`). Activate it in the current shell with `nvm use`.
+2. Install the Node.js version pinned in `.nvmrc` (the version used by Hoggium in production) with `nvm install` (run from the repo root — nvm reads `.nvmrc`). Activate it in the current shell with `nvm use`.
 
 3. Install pnpm by running `npm install -g corepack@0.36.0 && corepack enable`. Node.js 25 and later no longer bundle corepack. Corepack will activate the version pinned in the root `package.json`'s `packageManager` field on the next `pnpm` invocation. Validate with `pnpm --version`.
 
 4. Install Node packages by running `pnpm i`.
 
-5. Run `pnpm --filter=@posthog/frontend typegen:write` to generate types for [Kea](https://keajs.org/) state management logics used all over the frontend.
+5. Run `pnpm --filter=@hoggium/frontend typegen:write` to generate types for [Kea](https://keajs.org/) state management logics used all over the frontend.
 
-Kea typegen runs the Go worker for TypeScript 7.1 beta and loads the forms visitor from `kea-forms`. The workspace install selects the worker for your platform. Check the native compiler version with `pnpm --filter=@posthog/frontend typescript:version`. Frontend tools that import `typescript` use the TypeScript 6 JavaScript API.
+Kea typegen runs the Go worker for TypeScript 7.1 beta and loads the forms visitor from `kea-forms`. The workspace install selects the worker for your platform. Check the native compiler version with `pnpm --filter=@hoggium/frontend typescript:version`. Frontend tools that import `typescript` use the TypeScript 6 JavaScript API.
 
-When iterating on one logic file, run `pnpm --filter=@posthog/frontend typegen:file <path-to-logic-file>` instead.
+When iterating on one logic file, run `pnpm --filter=@hoggium/frontend typegen:file <path-to-logic-file>` instead.
 The path can be absolute, repo-relative like `frontend/src/scenes/foo/fooLogic.ts`, or frontend-relative like `src/scenes/foo/fooLogic.ts`.
 
-A single-file run can report missing ambient declarations for imports such as `.scss` files. Run `pnpm --filter=@posthog/frontend typescript:check` to check the generated types and their callers with the full project configuration.
+A single-file run can report missing ambient declarations for imports such as `.scss` files. Run `pnpm --filter=@hoggium/frontend typescript:check` to check the generated types and their callers with the full project configuration.
 
 ## 3. Prepare nodejs services
 
@@ -160,14 +161,14 @@ A single-file run can report missing ambient declarations for imports such as `.
   # Select 1 to proceed with default installation
   ```
 
-2. Run `pnpm --filter=@posthog/nodejs install` to install all required packages. We'll actually run the nodejs services in a later step.
+2. Run `pnpm --filter=@hoggium/nodejs install` to install all required packages. We'll actually run the nodejs services in a later step.
 
 > **Note:** If you face an error like `ld: symbol(s) not found for architecture arm64`, most probably your openssl build flags are coming from the wrong place. To fix this, run:
 
 ```bash
 export CPPFLAGS=-I/opt/homebrew/opt/openssl/include
 export LDFLAGS=-L/opt/homebrew/opt/openssl/lib
-pnpm --filter=@posthog/nodejs install
+pnpm --filter=@hoggium/nodejs install
 ```
 
 > **Note:** If you face an error like `import gyp  # noqa: E402`, most probably need to install `python-setuptools`. To fix this, run:
@@ -270,9 +271,9 @@ DEBUG=1 ./bin/migrate
 
 > **Friendly tip 3:** When migrating, make sure the containers are running (detached or in a separate terminal tab).
 
-## 6. Start PostHog
+## 6. Start Hoggium
 
-Now start all of PostHog (backend, worker, nodejs services, and frontend – simultaneously):
+Now start all of Hoggium (backend, worker, nodejs services, and frontend – simultaneously):
 
 ```bash
 hogli start
@@ -288,12 +289,12 @@ Open [http://localhost:8010](http://localhost:8010) to see the app.
 
 > **Note:** The first time you run this command you might get an error that says "layout.html is not defined". Make sure you wait until the frontend is finished compiling and try again.
 
-To get some practical test data into your brand-new instance of PostHog, run `DEBUG=1 ./manage.py generate_demo_data`. For a list of useful arguments of the command, run `DEBUG=1 ./manage.py generate_demo_data --help`.
+To get some practical test data into your brand-new instance of Hoggium, run `DEBUG=1 ./manage.py generate_demo_data`. For a list of useful arguments of the command, run `DEBUG=1 ./manage.py generate_demo_data --help`.
 
-> **Friendly Tip** The first time you run the app, you can log in with a test account: _user_:`test@posthog.com` _pwd_:`12345678`.
+> **Friendly Tip** On a fresh install you can log in with the seeded test account: _user_:`test@example.com` _pwd_:`12345678`. An existing account keeps its own email and password.
 
 ## 7. Develop
 
-This is it – you should be seeing the PostHog app at <a href="http://localhost:8010" target="_blank">http://localhost:8010</a>.
+This is it – you should be seeing the Hoggium app at <a href="http://localhost:8010" target="_blank">http://localhost:8010</a>.
 
-You can now change PostHog in any way you want. See [Project structure](./project-structure) for an intro to the repository's contents. To commit changes, create a new branch based on `master` for your intended change, and develop away.
+You can now change Hoggium in any way you want. See [Project structure](./project-structure) for an intro to the repository's contents. To commit changes, create a new branch based on `master` for your intended change, and develop away.

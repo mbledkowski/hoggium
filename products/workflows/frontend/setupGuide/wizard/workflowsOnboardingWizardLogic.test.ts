@@ -7,6 +7,7 @@ import posthog from 'posthog-js'
 
 import { FEATURE_FLAGS } from 'lib/constants'
 import { featureFlagLogic } from 'lib/logic/featureFlagLogic'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { removeProjectIdIfPresent } from 'lib/utils/kea-router'
 import { teamLogic } from 'scenes/teamLogic'
 import { urls } from 'scenes/urls'
@@ -33,7 +34,7 @@ const WELCOME_TEMPLATE = {
     name: 'Welcome new users',
     description: 'Send a welcome email after sign-up.',
     scope: 'global',
-    actions: [],
+    actions: [{ id: 'send-email', type: 'function_email', name: 'Send email', config: {} }],
     edges: [],
 }
 
@@ -450,6 +451,69 @@ describe('workflowsOnboardingWizardLogic', () => {
         jest.mocked(posthog.getFeatureFlag).mockImplementation((flag, options) => sdk.getFeatureFlag(flag, options))
         return { mocks: { post: { '/e/': recordCapture } }, exposures }
     }
+
+    it('keeps a Replay Vision template visible but blocked when proprietary features are unavailable', async () => {
+        preflightLogic.mount()
+        preflightLogic.actions.loadPreflightSuccess({
+            proprietary_features_available: false,
+        } as unknown as Parameters<typeof preflightLogic.actions.loadPreflightSuccess>[0])
+
+        const VISION_TEMPLATE = {
+            ...WELCOME_TEMPLATE,
+            id: 'vision-template',
+            name: 'Replay Vision template',
+            actions: [
+                ...WELCOME_TEMPLATE.actions,
+                {
+                    id: 'vision',
+                    type: 'function',
+                    name: 'Replay Vision',
+                    config: { template_id: 'template-posthog-replay-vision', inputs: {} },
+                },
+            ],
+        }
+        useMocks({
+            get: {
+                '/api/projects/:team_id/hog_flow_templates/': page([WELCOME_TEMPLATE, VISION_TEMPLATE]),
+                '/api/environments/:team_id/hog_flow_templates/': page([WELCOME_TEMPLATE, VISION_TEMPLATE]),
+            },
+        })
+
+        setJourneyFirstVariant('test')
+        logic = workflowsOnboardingWizardLogic()
+        logic.mount()
+        await enterWizard('messaging')
+        await expectLogic(logic).toFinishAllListeners()
+
+        expect(logic.values.templates.map((template) => template.id)).toEqual(['welcome-template', 'vision-template'])
+
+        logic.actions.selectTemplate(VISION_TEMPLATE.id)
+        expect(logic.values.selectedTemplate?.id).toEqual(VISION_TEMPLATE.id)
+        expect(logic.values.continueDisabledReason).toEqual('This feature is unavailable on this installation')
+
+        await expectLogic(logic, () => logic.actions.finish()).toFinishAllListeners()
+        expect(removeProjectIdIfPresent(router.values.location.pathname)).not.toBe(urls.workflowNew())
+    })
+
+    it('still creates a supported template when proprietary features are unavailable', async () => {
+        preflightLogic.mount()
+        preflightLogic.actions.loadPreflightSuccess({
+            proprietary_features_available: false,
+        } as unknown as Parameters<typeof preflightLogic.actions.loadPreflightSuccess>[0])
+
+        setJourneyFirstVariant('test')
+        logic = workflowsOnboardingWizardLogic()
+        logic.mount()
+        await enterWizard('messaging')
+        await expectLogic(logic).toFinishAllListeners()
+
+        logic.actions.selectTemplate(WELCOME_TEMPLATE.id)
+        expect(logic.values.continueDisabledReason).toBeNull()
+        await continueToTheEnd()
+
+        expect(removeProjectIdIfPresent(router.values.location.pathname)).toBe(urls.workflowNew())
+        expect(router.values.searchParams).toMatchObject({ templateId: WELCOME_TEMPLATE.id })
+    })
 
     it.each<[WorkflowsOnboardingPath, string, string[], boolean]>([
         ['messaging', 'test', ['test'], true],

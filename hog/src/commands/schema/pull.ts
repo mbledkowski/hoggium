@@ -31,7 +31,7 @@ interface PulledLanguage {
 }
 
 export default defineCommand({
-    description: 'Generate a typed PostHog SDK from your event definitions',
+    description: 'Generate a typed SDK from your event definitions',
     writes: true,
     options: {
         language: {
@@ -161,8 +161,8 @@ export default defineCommand({
 
             const definitions = await fetchDefinitions(ctx, language, sdk)
             const outputPath = storedPath(root, file)
-            // The module carries the time PostHog generated it, so only the hash says whether the events changed.
-            // PostHog hashes the 2.x module differently, so the hash also catches a go.mod change.
+            // The module carries the time Hoggium generated it, so only the hash says whether the events changed.
+            // Hoggium hashes the 2.x module differently, so the hash also catches a go.mod change.
             const unchanged =
                 saved?.output_path === outputPath &&
                 recordedSdk(language, saved) === record &&
@@ -233,11 +233,6 @@ export default defineCommand({
         out.jsonLines(result.languages)
     },
 
-    telemetry: ({ result }) => ({
-        languages: result.languages.map((pulled) => pulled.language),
-        sdks: result.languages.flatMap((pulled) => (pulled.sdk ? [pulled.sdk] : [])),
-        written: result.languages.filter((pulled) => pulled.status === 'written').length,
-    }),
 })
 
 async function confinedOutput(

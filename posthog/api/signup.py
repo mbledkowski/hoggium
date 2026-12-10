@@ -103,7 +103,7 @@ logger = structlog.get_logger(__name__)
 # Says nothing about the rule that matched, so an abuser learns nothing from it. The code
 # is what lets support trace the refusal to an access rule.
 SIGNUP_BLOCKED_DETAIL = (
-    "We couldn't complete your signup. If you think this is a mistake, contact support "
+    "We couldn't complete your signup. If you think this is a mistake, contact your instance administrator "
     f"and quote the code {SECURITY_REFUSAL_CODE}."
 )
 
@@ -112,11 +112,11 @@ DELEGATED_ONBOARDING_NEXT = "/onboarding"
 # No max_length on these: they are only compared against known AI sources, so an oversized value
 # matches nothing, and a length error would refuse a signup over analytics data.
 INITIAL_REFERRING_DOMAIN_HELP_TEXT = (
-    "Domain that referred this browser on its first visit, as the PostHog JavaScript SDK recorded it. "
+    "Domain that referred this browser on its first visit, as the Hoggium JavaScript SDK recorded it. "
     "Used only to attribute the signup to an AI assistant."
 )
 INITIAL_UTM_SOURCE_HELP_TEXT = (
-    "utm_source of this browser's first visit, as the PostHog JavaScript SDK recorded it. "
+    "utm_source of this browser's first visit, as the Hoggium JavaScript SDK recorded it. "
     "Used only to attribute the signup to an AI assistant."
 )
 
@@ -615,7 +615,7 @@ class SignupResendInviteViewset(generics.GenericAPIView):
     """Re-send the existing invite email for a given address, if one exists.
 
     Pairs with the precheck nudge banner: a user who landed on /signup with a pending invite
-    can ask PostHog to re-deliver the original invite email. Returns the same shape whether
+    can ask Hoggium to re-deliver the original invite email. Returns the same shape whether
     or not an invite exists, but precheck has already disclosed the existence — this endpoint
     just makes the round-trip via email easier.
     """

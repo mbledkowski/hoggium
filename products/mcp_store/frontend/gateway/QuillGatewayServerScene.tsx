@@ -16,7 +16,7 @@ import {
     Text,
     ToggleGroup,
     ToggleGroupItem,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 import { urls } from 'scenes/urls'
@@ -247,7 +247,7 @@ export function QuillGatewayServerScene({ onBack }: { id: string; onBack?: () =>
                 <Item tone="info" size="sm">
                     <ItemContent>
                         <ItemDescription>
-                            This server is off for you. Turn it on to offer its tools to PostHog and your agents.
+                            This server is off for you. Turn it on to offer its tools to Hoggium and your agents.
                         </ItemDescription>
                     </ItemContent>
                 </Item>

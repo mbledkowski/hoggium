@@ -9,7 +9,7 @@ rules:
 
           Fix:
 
-          - If the link is a PostHog docs URL, use the `docLink` prop. It auto-enables
+          - If the link is a Hoggium docs URL, use the `docLink` prop. It auto-enables
             `interactive`, renders the canonical "Read the docs" link, and attaches
             the standard `clicked tooltip doc link` autocapture:
             `<Tooltip docLink="https://posthog.com/docs/..." title="...">...</Tooltip>`

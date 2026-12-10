@@ -1457,7 +1457,7 @@ class TestRecentReviewsAPI(APIBaseTest):
         for pr_number, completed in ((3, False), (4, True)):
             ReviewReport.objects.for_team(self.team.id).create(
                 team_id=self.team.id,
-                repository="PostHog/other",
+                repository="Hoggium/other",
                 pr_number=pr_number,
                 head_branch="b",
                 base_branch="main",

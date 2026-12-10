@@ -1,8 +1,8 @@
 import type { CloudRegion } from "@posthog/shared";
-import { CustomCloudFields } from "@posthog/ui/features/auth/CustomCloudFields";
-import { RegionSelect } from "@posthog/ui/features/auth/RegionSelect";
-import type { CustomCloudDraft } from "@posthog/ui/features/auth/useCustomCloud";
-import { ProductWordmark } from "@posthog/ui/primitives/ProductWordmark";
+import { CustomCloudFields } from "@hoggium/ui/features/auth/CustomCloudFields";
+import { RegionSelect } from "@hoggium/ui/features/auth/RegionSelect";
+import type { CustomCloudDraft } from "@hoggium/ui/features/auth/useCustomCloud";
+import { ProductWordmark } from "@hoggium/ui/primitives/ProductWordmark";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 
@@ -50,7 +50,7 @@ function SignInCardPreview({
               boxShadow: "0 3px 0 -1px var(--accent-8)",
             }}
           >
-            Sign in with PostHog
+            Sign in with Hoggium
           </button>
           <RegionSelect
             region={region}

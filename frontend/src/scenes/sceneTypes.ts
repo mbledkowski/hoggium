@@ -69,6 +69,7 @@ export enum Scene {
     ErrorProjectAccessDenied = 'ProjectAccessDenied',
     ErrorProjectUnavailable = 'ProjectUnavailable',
     ErrorSceneLoad = 'SceneLoadError',
+    ErrorFeatureUnavailable = 'FeatureUnavailable',
     ErrorTracking = 'ErrorTracking',
     ErrorTrackingFingerprint = 'ErrorTrackingFingerprint',
     ErrorTrackingIssue = 'ErrorTrackingIssue',
@@ -114,8 +115,6 @@ export enum Scene {
     BusinessKnowledgeSource = 'BusinessKnowledgeSource',
     BusinessKnowledgeUsage = 'BusinessKnowledgeUsage',
     LegacyPlugin = 'LegacyPlugin',
-    LegalDocuments = 'LegalDocuments',
-    LegalDocumentNew = 'LegalDocumentNew',
     Library = 'Library',
     AnalyticsList = 'AnalyticsList',
     AnalyticsSpaces = 'AnalyticsSpaces',
@@ -132,7 +131,6 @@ export enum Scene {
     McpGatewayServer = 'McpGatewayServer',
     Models = 'Models',
     NodeDetail = 'NodeDetail',
-    MoveToPostHogCloud = 'MoveToPostHogCloud',
     NewTab = 'NewTab',
     Notebook = 'Notebook',
     Notebooks = 'Notebooks',
@@ -390,8 +388,10 @@ export interface SceneConfig {
     iconType?: FileSystemIconType
     /** If true, uses canvas background (--color-bg-surface-primary) for the scene and its tab */
     canvasBackground?: boolean
-    /** Self-hosted installs open the Move to PostHog Cloud page instead, and the scene's logic never mounts */
+    /** Needs PostHog Cloud: on self-hosted installs the scene's entry points are grayed out, its address shows why it is unavailable, and its logic never mounts */
     cloudOnly?: boolean
+    /** Needs this installation's proprietary components, and is treated like `cloudOnly` on an install without them */
+    proprietaryOnly?: boolean
 }
 
 // Map scenes to their access control resource types

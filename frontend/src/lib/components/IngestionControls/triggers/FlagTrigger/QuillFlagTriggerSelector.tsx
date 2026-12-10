@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import { FlagSelector } from 'lib/components/FlagSelector'
 import { RestrictionScope, useRestrictedArea } from 'lib/components/RestrictedArea'

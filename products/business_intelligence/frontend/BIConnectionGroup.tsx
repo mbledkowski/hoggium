@@ -29,7 +29,7 @@ export function BIConnectionGroup({ connections }: { connections: BIConnection[]
                         data-attr="bi-editor-connection"
                         tooltip={connection.path.join('.')}
                     >
-                        <IconDatabase className="mr-1 shrink-0 text-brand-blue" />
+                        <IconDatabase className="mr-1 shrink-0 text-blue-600" />
                         <span className="truncate">{connection.name}</span>
                     </LemonButton>
                     {connection.expanded ? (

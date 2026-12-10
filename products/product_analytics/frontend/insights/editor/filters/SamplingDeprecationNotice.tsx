@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { LemonBanner } from '@posthog/lemon-ui'
-import { Button, Item, ItemContent, Text } from '@posthog/quill'
+import { Button, Item, ItemContent, Text } from '@hoggium/quill'
 
 import { useQuillSurface } from 'lib/ui/QuillSurface/quillSurfaceContext'
 import { insightVizDataLogic } from 'scenes/insights/insightVizDataLogic'

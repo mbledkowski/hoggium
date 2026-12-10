@@ -3,7 +3,7 @@ import posthog from 'posthog-js'
 import { useState } from 'react'
 
 import { LemonTag } from '@posthog/lemon-ui'
-import { Badge } from '@posthog/quill'
+import { Badge } from '@hoggium/quill'
 
 import { RestrictionScope, useRestrictedArea } from 'lib/components/RestrictedArea'
 import { TeamMembershipLevel } from 'lib/constants'

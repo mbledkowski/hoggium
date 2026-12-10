@@ -10,7 +10,7 @@ import {
     SelectItem,
     SelectSeparator,
     SelectTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { sessionRecordingSavedFiltersLogic } from 'scenes/session-recordings/filters/sessionRecordingSavedFiltersLogic'
 

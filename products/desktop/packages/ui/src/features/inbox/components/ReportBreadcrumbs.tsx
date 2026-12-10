@@ -1,23 +1,23 @@
-import { humanizeReportTitle } from "@posthog/core/inbox/reportPresentation";
+import { humanizeReportTitle } from "@hoggium/core/inbox/reportPresentation";
 import { cn } from "@posthog/quill";
 import { scoutNameForSkill } from "@posthog/shared/scout-names";
 import type { SignalReport } from "@posthog/shared/types";
-import { useChannels } from "@posthog/ui/features/canvas/hooks/useChannels";
+import { useChannels } from "@hoggium/ui/features/canvas/hooks/useChannels";
 import {
   type InboxTriageOrigin,
   useInboxTriageOrigin,
-} from "@posthog/ui/features/inbox/hooks/useInboxBackTarget";
-import { useScoutNamesBySkill } from "@posthog/ui/features/scouts/hooks/useScoutNamesBySkill";
+} from "@hoggium/ui/features/inbox/hooks/useInboxBackTarget";
+import { useScoutNamesBySkill } from "@hoggium/ui/features/scouts/hooks/useScoutNamesBySkill";
 import {
   BreadcrumbSegment,
   BreadcrumbSeparator,
-} from "@posthog/ui/primitives/Breadcrumb";
-import { LEADING_BUTTON_PULL } from "@posthog/ui/primitives/ChromeBar";
+} from "@hoggium/ui/primitives/Breadcrumb";
+import { LEADING_BUTTON_PULL } from "@hoggium/ui/primitives/ChromeBar";
 import {
   type NavigationSource,
   resolveNavigationSource,
   useReportSourceHref,
-} from "@posthog/ui/router/reportNavigation";
+} from "@hoggium/ui/router/reportNavigation";
 import { Link } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 

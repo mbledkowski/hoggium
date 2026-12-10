@@ -26,6 +26,7 @@ import { dayjs } from 'lib/dayjs'
 import { lemonToast } from 'lib/lemon-ui/LemonToast/LemonToast'
 import { billingLogic } from 'lib/logic/billing/billingLogic'
 import { featureFlagLogic } from 'lib/logic/featureFlagLogic'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { uuid } from 'lib/utils/dom'
 import { objectsEqual } from 'lib/utils/objects'
 import { maxContextLogic } from 'scenes/max/maxContextLogic'
@@ -157,7 +158,7 @@ async function shouldBlockPendingPiTask(pendingBindTaskId: string): Promise<bool
             return false
         }
 
-        lemonToast.error("Pi tasks aren't available in PostHog AI yet.")
+        lemonToast.error("Pi tasks aren't available in Hoggium AI yet.")
         return true
     } catch {
         lemonToast.error("Couldn't load this task. Please try again.")
@@ -1631,13 +1632,14 @@ export const maxThreadLogic = kea<maxThreadLogicType>([
                             // Use server-provided message (includes research beta messaging)
                             relevantErrorMessage.content =
                                 e.detail ||
-                                `You've reached PostHog AI's usage limit for the moment. Please try again ${e.formattedRetryAfter}.`
+                                `You've reached Hoggium AI's usage limit for the moment. Please try again ${e.formattedRetryAfter}.`
                             reportException = false
                         }
 
                         if (e.status === 402) {
-                            relevantErrorMessage.content =
-                                'Your organization reached its AI credit usage limit. Increase the limits in [Billing](/organization/billing), or ask an org admin to do so.'
+                            relevantErrorMessage.content = preflightLogic.values.proprietaryFeaturesAvailable
+                                ? 'Your organization reached its AI credit usage limit. Increase the limits in [Billing](/organization/billing), or ask an org admin to do so.'
+                                : 'Your organization reached its AI credit usage limit.'
                             reportException = false
                         }
 
@@ -2452,7 +2454,7 @@ export const maxThreadLogic = kea<maxThreadLogicType>([
             if (!handler) {
                 result = {
                     client_execution_error:
-                        'The PostHog view that executes this tool client-side is no longer open, so the call could not be completed.',
+                        'The Hoggium view that executes this tool client-side is no longer open, so the call could not be completed.',
                 }
             } else {
                 try {

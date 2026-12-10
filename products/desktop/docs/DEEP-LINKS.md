@@ -1,6 +1,6 @@
 # Deep Links
 
-PostHog registers custom URL schemes so the desktop app can be opened with context from a browser, another app, or the shell. Opening a deep link focuses the app window and routes the URL to the matching handler.
+Hoggium registers custom URL schemes so the desktop app can be opened with context from a browser, another app, or the shell. Opening a deep link focuses the app window and routes the URL to the matching handler.
 
 ## Schemes
 
@@ -18,7 +18,7 @@ Links can also be dispatched from inside the app: the `deepLink.open` tRPC route
 
 ## Report references in the app
 
-Report references in agent messages open the full report page in the current app, including inside task chats. They do not open a general object preview or an external browser. The hover card's explicit **Open in PostHog** action still opens the web page.
+Report references in agent messages open the full report page in the current app, including inside task chats. They do not open a general object preview or an external browser. The hover card's explicit **Open in Hoggium** action still opens the web page.
 
 ## User-facing links
 
@@ -211,7 +211,7 @@ OAuth callback for the GitHub App installation flow. PostHog Cloud redirects to 
 | Parameter | Description |
 |---|---|
 | `provider` | Integration provider, always `github` for this handler |
-| `project_id` | PostHog project ID |
+| `project_id` | Hoggium project ID |
 | `installation_id` | GitHub App installation ID |
 | `status` | `success` or `error` |
 | `error_code` | Error code on failure |
@@ -225,8 +225,8 @@ OAuth callback for the Slack workspace install flow. PostHog Cloud redirects to 
 
 | Parameter | Description |
 |---|---|
-| `project_id` | PostHog project ID (numeric) |
-| `integration_id` | PostHog Slack integration row ID (numeric, set on success) |
+| `project_id` | Hoggium project ID (numeric) |
+| `integration_id` | Hoggium Slack integration row ID (numeric, set on success) |
 | `status` | `success` or `error` (defaults to `success` if absent) |
 | `error_code` | Error code on failure |
 | `error_message` | Human-readable error message on failure |

@@ -1,4 +1,4 @@
-"""Clear suspension markers that staff selected and reviewed in PostHog Admin."""
+"""Clear suspension markers that staff selected and reviewed in Hoggium Admin."""
 
 from itertools import islice
 

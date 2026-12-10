@@ -6,7 +6,7 @@ import {
   StorefrontIcon,
   WarningIcon,
 } from "@phosphor-icons/react";
-import type { SkillIssue } from "@posthog/core/skills/analyzeSkills";
+import type { SkillIssue } from "@hoggium/core/skills/analyzeSkills";
 import {
   Switch,
   Tooltip,
@@ -38,8 +38,8 @@ export const SOURCE_CONFIG: Record<
   },
   bundled: {
     icon: PackageIcon,
-    label: "PostHog",
-    sectionTitle: "PostHog",
+    label: "Hoggium",
+    sectionTitle: "Hoggium",
     chipClass: "bg-orange-3 text-orange-11",
     dotClass: "bg-orange-9",
   },

@@ -3,7 +3,7 @@ import {
   PencilSimpleIcon,
   TrashIcon,
 } from "@phosphor-icons/react";
-import { buildChannelItems } from "@posthog/core/canvas/channelItems";
+import { buildChannelItems } from "@hoggium/core/canvas/channelItems";
 import {
   Button,
   cn,
@@ -15,25 +15,25 @@ import {
   Text,
 } from "@posthog/quill";
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
-import { useArchivedTaskIds } from "@posthog/ui/features/archive/useArchivedTaskIds";
-import { useArchiveTask } from "@posthog/ui/features/archive/useArchiveTask";
-import type { ChannelItemActions } from "@posthog/ui/features/canvas/components/ChannelItemRow";
-import { ChannelItemsPane } from "@posthog/ui/features/canvas/components/ChannelItemsPane";
-import { FeedQueryHighlight } from "@posthog/ui/features/canvas/components/FeedQueryInput";
-import { SavedSearchSwitcher } from "@posthog/ui/features/canvas/components/SavedSearchSwitcher";
-import { useChannelSessionFacts } from "@posthog/ui/features/canvas/hooks/useChannelItems";
-import { useProjectTaskFeed } from "@posthog/ui/features/canvas/hooks/useProjectTaskFeeds";
-import { useSavedSearchActions } from "@posthog/ui/features/canvas/hooks/useSavedSearchActions";
-import { useTaskFeedResults } from "@posthog/ui/features/canvas/hooks/useTaskFeedResults";
+import { useArchivedTaskIds } from "@hoggium/ui/features/archive/useArchivedTaskIds";
+import { useArchiveTask } from "@hoggium/ui/features/archive/useArchiveTask";
+import type { ChannelItemActions } from "@hoggium/ui/features/canvas/components/ChannelItemRow";
+import { ChannelItemsPane } from "@hoggium/ui/features/canvas/components/ChannelItemsPane";
+import { FeedQueryHighlight } from "@hoggium/ui/features/canvas/components/FeedQueryInput";
+import { SavedSearchSwitcher } from "@hoggium/ui/features/canvas/components/SavedSearchSwitcher";
+import { useChannelSessionFacts } from "@hoggium/ui/features/canvas/hooks/useChannelItems";
+import { useProjectTaskFeed } from "@hoggium/ui/features/canvas/hooks/useProjectTaskFeeds";
+import { useSavedSearchActions } from "@hoggium/ui/features/canvas/hooks/useSavedSearchActions";
+import { useTaskFeedResults } from "@hoggium/ui/features/canvas/hooks/useTaskFeedResults";
 import {
   useTaskFeedSelection,
   useTaskFeedSelectionStore,
-} from "@posthog/ui/features/canvas/stores/taskFeedSelectionStore";
-import { usePinnedTasks } from "@posthog/ui/features/sidebar/usePinnedTasks";
-import { ChromeBar } from "@posthog/ui/primitives/ChromeBar";
-import { toast } from "@posthog/ui/primitives/toast";
-import { getRouterOrNull } from "@posthog/ui/router/routerRef";
-import { track } from "@posthog/ui/shell/analytics";
+} from "@hoggium/ui/features/canvas/stores/taskFeedSelectionStore";
+import { usePinnedTasks } from "@hoggium/ui/features/sidebar/usePinnedTasks";
+import { ChromeBar } from "@hoggium/ui/primitives/ChromeBar";
+import { toast } from "@hoggium/ui/primitives/toast";
+import { getRouterOrNull } from "@hoggium/ui/router/routerRef";
+import { track } from "@hoggium/ui/shell/analytics";
 import { useEffect, useMemo } from "react";
 
 export function TaskFeedPane({

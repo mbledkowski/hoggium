@@ -47,7 +47,7 @@ export function SlackAppPersonalSettings(): JSX.Element {
                     to: urls.settings('user-personal-integrations', 'personal-integrations-slack'),
                 }}
             >
-                Link your Slack account in {workspaceName} to change how PostHog works for you there.
+                Link your Slack account in {workspaceName} to change how Hoggium works for you there.
             </LemonBanner>
         )
     }
@@ -69,7 +69,7 @@ export function SlackAppPersonalSettings(): JSX.Element {
             </p>
 
             <SlackAppSettingsGroup title="Defaults">
-                <SlackAppSettingRow label="Default project" description="The project PostHog uses when you tag it.">
+                <SlackAppSettingRow label="Default project" description="The project Hoggium uses when you tag it.">
                     <LemonSelect
                         className="w-64"
                         value={personal.default_integration_id ?? WORKSPACE_DEFAULT}
@@ -97,7 +97,7 @@ export function SlackAppPersonalSettings(): JSX.Element {
                 </SlackAppSettingRow>
                 <SlackAppSettingRow
                     label="Pick the model for me"
-                    description="PostHog picks the model for each task you start from Slack."
+                    description="Hoggium picks the model for each task you start from Slack."
                 >
                     <LemonSwitch
                         checked={personal.auto_model_choice}
@@ -125,11 +125,11 @@ export function SlackAppPersonalSettings(): JSX.Element {
 
             <SlackAppSettingsGroup
                 title="Replies"
-                description="What PostHog does with messages that don't tag it, and when others tag it in your threads."
+                description="What Hoggium does with messages that don't tag it, and when others tag it in your threads."
             >
                 <SlackAppSettingRow
                     label="Replies in your threads"
-                    description="Anyone replies in a thread you started with PostHog, without tagging it."
+                    description="Anyone replies in a thread you started with Hoggium, without tagging it."
                 >
                     <LemonSegmentedButton
                         size="small"
@@ -172,7 +172,7 @@ export function SlackAppPersonalSettings(): JSX.Element {
                 </SlackAppSettingRow>
                 <SlackAppSettingRow
                     label="Others in your threads"
-                    description="Someone else tags PostHog in a thread you started."
+                    description="Someone else tags Hoggium in a thread you started."
                 >
                     <LemonSelect
                         className="w-64"
@@ -197,7 +197,7 @@ export function SlackAppPersonalSettings(): JSX.Element {
             </SlackAppSettingsGroup>
 
             <SlackAppSettingsGroup title="Tips">
-                <SlackAppSettingRow label="Feature tips" description="Short tips about things PostHog can do in Slack.">
+                <SlackAppSettingRow label="Feature tips" description="Short tips about things Hoggium can do in Slack.">
                     <LemonSwitch
                         checked={personal.feature_tips_enabled}
                         onChange={(checked) => updatePersonalSettings({ feature_tips_enabled: checked })}

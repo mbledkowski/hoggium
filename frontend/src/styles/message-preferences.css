@@ -7,9 +7,9 @@
  *
  * This is deliberately the stock Tailwind theme rather than the app's. The templates use default
  * palette names (bg-gray-50, bg-blue-500, text-amber-600), which `common/tailwind` replaces with
- * PostHog CSS variables, so building them against the app theme would drop those utilities.
+ * Hoggium CSS variables, so building them against the app theme would drop those utilities.
  *
- * Regenerate with `pnpm --filter=@posthog/frontend build:message-preferences` after editing
+ * Regenerate with `pnpm --filter=@hoggium/frontend build:message-preferences` after editing
  * either template. The output is committed so the dev server and collectstatic both have it,
  * the same way frontend/public/posthog-ai-onboarding holds committed build output.
  *

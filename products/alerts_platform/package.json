@@ -1,10 +1,10 @@
 {
-    "name": "@posthog/products-alerts-platform",
+    "name": "@hoggium/products-alerts-platform",
     "scripts": {
         "backend:test": "pytest -c ../../pytest.ini --rootdir ../.. backend/tests -v --tb=short"
     },
     "dependencies": {
-        "@posthog/quill": "workspace:*",
+        "@hoggium/quill": "workspace:*",
         "kea": "catalog:",
         "kea-forms": "catalog:",
         "kea-loaders": "catalog:",

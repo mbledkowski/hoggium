@@ -122,7 +122,7 @@ pub struct Config {
     #[envconfig(from = "TEMP_BUCKET_NAME", default = "")]
     pub temp_bucket_name: String,
     // Custom S3 endpoint for local dev / CI (SeaweedFS: http://localhost:8333 with
-    // bucket `posthog`, any credentials, and TEMP_BUCKET_FORCE_PATH_STYLE=true).
+    // bucket `hoggium`, any credentials, and TEMP_BUCKET_FORCE_PATH_STYLE=true).
     #[envconfig(from = "TEMP_BUCKET_ENDPOINT", default = "")]
     pub temp_bucket_endpoint: String,
     #[envconfig(from = "TEMP_BUCKET_REGION", default = "")]

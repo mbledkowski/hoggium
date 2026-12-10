@@ -8,7 +8,7 @@ import {
     DropdownMenuRadioGroup,
     DropdownMenuRadioItem,
     DropdownMenuTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { eventUsageLogic } from 'lib/utils/eventUsageLogic'
 

@@ -1,5 +1,5 @@
 import { IconRefresh } from '@posthog/icons'
-import { Button, Item, ItemActions, ItemContent, ItemDescription, ItemTitle, Text } from '@posthog/quill'
+import { Button, Item, ItemActions, ItemContent, ItemDescription, ItemTitle, Text } from '@hoggium/quill'
 
 import { AuthorizedUrlListType } from './authorizedUrlListLogic'
 
@@ -39,7 +39,7 @@ export function QuillAuthorizedUrlEmptyState({
                 <ItemContent>
                     <ItemTitle>{`There are no authorized ${domainOrUrl}s.`}</ItemTitle>
                     <ItemDescription>
-                        We've found some URLs you've used PostHog from in the last 3 days. Consider authorizing them.{' '}
+                        We've found some URLs you've sent events from in the last 3 days. Consider authorizing them.{' '}
                         {usage} {allDomainsNote}
                     </ItemDescription>
                 </ItemContent>

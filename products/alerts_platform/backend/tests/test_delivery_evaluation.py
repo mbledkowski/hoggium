@@ -156,7 +156,7 @@ class OwnerRefusingTransport(RecordingTransport):
     provider = "teams"
 
     def deliver(self, **kwargs: Any) -> MessageHandle | None:
-        raise DestinationRefused("Slack refused the message: not_in_channel. The PostHog app is not in this channel.")
+        raise DestinationRefused("Slack refused the message: not_in_channel. The Hoggium app is not in this channel.")
 
 
 class TimingOutTransport(RecordingTransport):

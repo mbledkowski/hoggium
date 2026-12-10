@@ -39,7 +39,7 @@ describe('trainingScheduleLogic limits', () => {
         [
             'training is turned off',
             { max_training_runs_per_day: 0, training_runs_used: 0 },
-            'Training is turned off for this project. Contact support to turn it on.',
+            'Training is turned off for this project. Contact your instance administrator to turn it on.',
         ],
         [
             'the project has used its monthly budget',
@@ -49,7 +49,7 @@ describe('trainingScheduleLogic limits', () => {
         [
             'the monthly budget is 0',
             { max_training_spend_usd_per_month: 0, training_spend_usd: 0 },
-            'Training is turned off for this project. Contact support to turn it on.',
+            'Training is turned off for this project. Contact your instance administrator to turn it on.',
         ],
     ])('status line when %s', (_name, overrides, expected) => {
         expect(trainingScheduleStatus(PIPELINE, { ...LIMITS, ...overrides }, NOW)).toEqual(expected)

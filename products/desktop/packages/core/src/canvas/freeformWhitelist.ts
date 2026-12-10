@@ -1,6 +1,6 @@
 import { CANVAS_PLATFORM_MANIFEST } from "@posthog/shared";
 
-// The package whitelist for freeform-React canvases (Q16: curated, PostHog-
+// The package whitelist for freeform-React canvases (Q16: curated, Hoggium-
 // anchored). Every entry is a package the agent may import; anything else is
 // rejected by the static check below. Keep this list SMALL — each entry is
 // hosting surface (in public mode), bundle weight, and attack surface. Expand
@@ -23,6 +23,7 @@ const ESM = "https://esm.sh";
 
 // One source of truth for the Quill version — used by both the import-map entry
 // (the JS module) and the stylesheet URLs the iframe links (see below).
+// TODO(canvas): @posthog/quill is the upstream package; replace with a Hoggium-owned quill deployment/package.
 const QUILL_VERSION = "0.3.0-beta.18";
 
 // `?external=react,react-dom` keeps every dependent bound to the ONE react the
@@ -40,10 +41,10 @@ export const FREEFORM_WHITELIST: WhitelistEntry[] = [
     version: "19.0.0",
     esm: `${ESM}/react-dom@19.0.0/client?external=react`,
   },
-  // PostHog's own design system — already built + self-hosted, so it's the
+  // Hoggium's own design system — already built + self-hosted, so it's the
   // cheapest dependency and keeps shared canvases visually on-brand.
   {
-    name: "@posthog/quill",
+    name: "@hoggium/quill",
     version: QUILL_VERSION,
     // `deps` pins quill's Base UI to the version the canvas builder bundles.
     // Left floating (quill declares ^1.4.0), esm.sh resolves the newest Base
@@ -137,6 +138,11 @@ const ALLOWED_SPECIFIERS = new Set<string>(
 export function buildImportMap(): { imports: Record<string, string> } {
   const imports: Record<string, string> = {};
   for (const entry of FREEFORM_WHITELIST) imports[entry.name] = entry.esm;
+  // Saved canvases may still import the upstream package name; keep it on the
+  // same pinned module as the canonical Hoggium specifier (no second download).
+  if (imports["@hoggium/quill"] && !imports["@posthog/quill"]) {
+    imports["@posthog/quill"] = imports["@hoggium/quill"];
+  }
   // The automatic JSX runtime compiles `<div/>` to imports of these; canvases
   // never write them by hand, so they're not in the whitelist, but they must
   // resolve for any JSX to run.

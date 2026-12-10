@@ -1,5 +1,5 @@
 import { ArrowSquareOutIcon } from "@phosphor-icons/react";
-import type { ScoutConfig } from "@posthog/api-client/posthog-client";
+import type { ScoutConfig } from "@hoggium/api-client/posthog-client";
 import {
   DEFAULT_SCOUT_DAILY_TIME,
   DEFAULT_SCOUT_WEEKLY_DAY,
@@ -19,14 +19,14 @@ import {
   scoutCronScheduleError,
   timeToDailyCron,
   weeklyCronToDayTime,
-} from "@posthog/core/scouts/scoutPresentation";
+} from "@hoggium/core/scouts/scoutPresentation";
 import { Button, Input, Switch } from "@posthog/quill";
 import { ANALYTICS_EVENTS } from "@posthog/shared";
-import { SettingsOptionSelect } from "@posthog/ui/features/settings/SettingsOptionSelect";
-import { RadioCards } from "@posthog/ui/primitives/RadioCards";
-import { Tooltip } from "@posthog/ui/primitives/Tooltip";
-import { track } from "@posthog/ui/shell/analytics";
-import { skillUrl } from "@posthog/ui/utils/posthogLinks";
+import { SettingsOptionSelect } from "@hoggium/ui/features/settings/SettingsOptionSelect";
+import { RadioCards } from "@hoggium/ui/primitives/RadioCards";
+import { Tooltip } from "@hoggium/ui/primitives/Tooltip";
+import { track } from "@hoggium/ui/shell/analytics";
+import { skillUrl } from "@hoggium/ui/utils/posthogLinks";
 import { type ReactNode, useId, useState } from "react";
 import type { ScoutConfigUpdate } from "../hooks/useScoutConfigMutations";
 import { ScoutHelperSkillLinks } from "./ScoutHelperSkillLinks";
@@ -111,8 +111,8 @@ export function ScoutConfigForm({
         title="Instructions"
         help={
           canonical
-            ? "What this agent looks for. PostHog maintains built-in agents. To change one, ask PostHog to create a custom agent based on it."
-            : "What this agent looks for. Edit the skill in PostHog to change what it watches and when it sends a signal."
+            ? "What this agent looks for. Hoggium maintains built-in agents. To change one, ask Hoggium to create a custom agent based on it."
+            : "What this agent looks for. Edit the skill in Hoggium to change what it watches and when it sends a signal."
         }
       >
         <div className="flex flex-col rounded-(--radius-md) border border-border bg-(--color-panel-solid)">
@@ -148,7 +148,7 @@ export function ScoutConfigForm({
                 }}
               >
                 <ArrowSquareOutIcon size={13} />
-                {canonical ? "Open in PostHog" : "Edit in PostHog"}
+                {canonical ? "Open in Hoggium" : "Edit in Hoggium"}
               </Button>
             ) : null}
           </div>
@@ -268,7 +268,7 @@ export function ScoutConfigForm({
       {lifecycle.autoPauseExempt !== null ? (
         <SettingBlock
           title="Auto-pause"
-          help="PostHog can pause agents when nobody acts on their signals. Silence alone does not cause a pause. Repeated failures can pause an agent in either mode."
+          help="Hoggium can pause agents when nobody acts on their signals. Silence alone does not cause a pause. Repeated failures can pause an agent in either mode."
         >
           <div className="flex items-center justify-between gap-4 rounded-(--radius-md) border border-border bg-(--color-panel-solid) px-3.5 py-3">
             <span className="flex min-w-0 flex-col">

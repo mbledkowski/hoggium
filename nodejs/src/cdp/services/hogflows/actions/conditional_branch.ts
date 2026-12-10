@@ -274,7 +274,7 @@ function retryOrFailCohortLookup(
     throw error
 }
 
-// Operation.CALL_GLOBAL from @posthog/hogvm, which is a const enum and can't be imported
+// Operation.CALL_GLOBAL from @hoggium/hogvm, which is a const enum and can't be imported
 // under isolatedModules
 const CALL_GLOBAL = 2
 const INTEGER = 33 // Operation.INTEGER

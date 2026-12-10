@@ -5,14 +5,12 @@ import { apiMutator } from '../../../../frontend/src/lib/api-orval-mutator'
  *   hogli build:openapi
  * Questions or issues? #team-devex on Slack
  *
- * PostHog API - generated
+ * Hoggium API - generated
  * OpenAPI spec version: 1.0.0
  */
 import type {
     BulkUpdateTagsUUIDRequestApi,
     BulkUpdateTagsUUIDResponseApi,
-    EnterpriseEventDefinitionApi,
-    EnterpriseEventDefinitionRequestApi,
     EventDefinitionBulkUpdateHiddenRequestApi,
     EventDefinitionBulkUpdateHiddenResponseApi,
     EventDefinitionBulkUpdateVerifiedRequestApi,
@@ -26,8 +24,8 @@ import type {
     EventDefinitionsTypescriptRetrieveParams,
     GeneratedDefinitionsApi,
     GeneratedGolangDefinitionsApi,
-    PaginatedEnterpriseEventDefinitionListApi,
-    PatchedEnterpriseEventDefinitionApi,
+    PaginatedEventDefinitionRecordListApi,
+    PatchedEventDefinitionRecordApi,
     PrimaryPropertiesResponseApi,
 } from './api.schemas'
 
@@ -71,8 +69,8 @@ export const eventDefinitionsList = async (
     projectId: string,
     params?: EventDefinitionsListParams,
     options?: RequestInit
-): Promise<PaginatedEnterpriseEventDefinitionListApi> => {
-    return apiMutator<PaginatedEnterpriseEventDefinitionListApi>(getEventDefinitionsListUrl(projectId, params), {
+): Promise<PaginatedEventDefinitionRecordListApi> => {
+    return apiMutator<PaginatedEventDefinitionRecordListApi>(getEventDefinitionsListUrl(projectId, params), {
         ...options,
         method: 'GET',
     })
@@ -84,14 +82,14 @@ export const getEventDefinitionsCreateUrl = (projectId: string) => {
 
 export const eventDefinitionsCreate = async (
     projectId: string,
-    enterpriseEventDefinitionRequestApi: NonReadonly<EnterpriseEventDefinitionRequestApi>,
+    eventDefinitionRecordApi: NonReadonly<EventDefinitionRecordApi>,
     options?: RequestInit
-): Promise<EnterpriseEventDefinitionApi> => {
-    return apiMutator<EnterpriseEventDefinitionApi>(getEventDefinitionsCreateUrl(projectId), {
+): Promise<EventDefinitionRecordApi> => {
+    return apiMutator<EventDefinitionRecordApi>(getEventDefinitionsCreateUrl(projectId), {
         ...options,
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...options?.headers },
-        body: JSON.stringify(enterpriseEventDefinitionRequestApi),
+        body: JSON.stringify(eventDefinitionRecordApi),
     })
 }
 
@@ -120,8 +118,8 @@ export const eventDefinitionsRetrieve = async (
     id: string,
     params?: EventDefinitionsRetrieveParams,
     options?: RequestInit
-): Promise<EnterpriseEventDefinitionApi> => {
-    return apiMutator<EnterpriseEventDefinitionApi>(getEventDefinitionsRetrieveUrl(projectId, id, params), {
+): Promise<EventDefinitionRecordApi> => {
+    return apiMutator<EventDefinitionRecordApi>(getEventDefinitionsRetrieveUrl(projectId, id, params), {
         ...options,
         method: 'GET',
     })
@@ -134,14 +132,14 @@ export const getEventDefinitionsUpdateUrl = (projectId: string, id: string) => {
 export const eventDefinitionsUpdate = async (
     projectId: string,
     id: string,
-    enterpriseEventDefinitionRequestApi: NonReadonly<EnterpriseEventDefinitionRequestApi>,
+    eventDefinitionRecordApi: NonReadonly<EventDefinitionRecordApi>,
     options?: RequestInit
-): Promise<EnterpriseEventDefinitionApi> => {
-    return apiMutator<EnterpriseEventDefinitionApi>(getEventDefinitionsUpdateUrl(projectId, id), {
+): Promise<EventDefinitionRecordApi> => {
+    return apiMutator<EventDefinitionRecordApi>(getEventDefinitionsUpdateUrl(projectId, id), {
         ...options,
         method: 'PUT',
         headers: { 'Content-Type': 'application/json', ...options?.headers },
-        body: JSON.stringify(enterpriseEventDefinitionRequestApi),
+        body: JSON.stringify(eventDefinitionRecordApi),
     })
 }
 
@@ -152,14 +150,14 @@ export const getEventDefinitionsPartialUpdateUrl = (projectId: string, id: strin
 export const eventDefinitionsPartialUpdate = async (
     projectId: string,
     id: string,
-    patchedEnterpriseEventDefinitionApi?: NonReadonly<PatchedEnterpriseEventDefinitionApi>,
+    patchedEventDefinitionRecordApi?: NonReadonly<PatchedEventDefinitionRecordApi>,
     options?: RequestInit
-): Promise<EnterpriseEventDefinitionApi> => {
-    return apiMutator<EnterpriseEventDefinitionApi>(getEventDefinitionsPartialUpdateUrl(projectId, id), {
+): Promise<EventDefinitionRecordApi> => {
+    return apiMutator<EventDefinitionRecordApi>(getEventDefinitionsPartialUpdateUrl(projectId, id), {
         ...options,
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json', ...options?.headers },
-        body: JSON.stringify(patchedEnterpriseEventDefinitionApi),
+        body: JSON.stringify(patchedEventDefinitionRecordApi),
     })
 }
 

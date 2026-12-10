@@ -15,7 +15,7 @@ import {
     ComboboxList,
     Spinner,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { releaseLogic } from './releaseLogic'
 import { releaseMetricsLogic } from './releaseMetricsLogic'

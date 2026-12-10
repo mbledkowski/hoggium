@@ -62,7 +62,7 @@ UUID_PATH_PATTERN = r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{1
 def validate_full_name(value: str) -> str:
     value = value.strip()
     if not _FULL_NAME_PATTERN.match(value):
-        raise ValidationError("Use the 'owner/name' form, for example 'PostHog/posthog'.")
+        raise ValidationError("Use the 'owner/name' form, for example 'owner/repo'.")
     return value
 
 

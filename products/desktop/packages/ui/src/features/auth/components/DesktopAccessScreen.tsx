@@ -2,13 +2,12 @@ import {
   ArrowClockwise,
   CaretDown,
   Coins,
-  GameController,
   HourglassMedium,
   RocketLaunch,
   SignOut,
   WarningCircle,
 } from "@phosphor-icons/react";
-import type { DesktopAccess, OrgProjectsMap } from "@posthog/core/auth/schemas";
+import type { DesktopAccess, OrgProjectsMap } from "@hoggium/core/auth/schemas";
 import {
   Button,
   Combobox,
@@ -28,14 +27,13 @@ import {
   FieldLabel,
 } from "@posthog/quill";
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
-import { FullScreenLayout } from "@posthog/ui/primitives/FullScreenLayout";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
-import { track } from "@posthog/ui/shell/analytics";
-import { openExternalUrl } from "@posthog/ui/shell/openExternal";
+import { FullScreenLayout } from "@hoggium/ui/primitives/FullScreenLayout";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
+import { track } from "@hoggium/ui/shell/analytics";
 import {
   FIELD_CONTENT_CLASS,
   FIELD_TRIGGER_CLASS,
-} from "@posthog/ui/styles/fieldTrigger";
+} from "@hoggium/ui/styles/fieldTrigger";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 interface OrganizationOption {
@@ -53,31 +51,24 @@ const BLOCKED_CONTENT = {
     icon: <RocketLaunch />,
     title: "Desktop isn't available for this organization",
     description:
-      "Organizations in the Startup or YC program can't use PostHog Desktop. Select another organization to continue.",
+      "Organizations in the Startup or YC program can't use this app. Select another organization to continue.",
   },
   prepaid_credits: {
     icon: <Coins />,
     title: "Desktop isn't available with prepaid credits",
     description:
-      "Organizations with pending or active prepaid credits can't use PostHog Desktop. Select another organization to continue. To discuss access, contact your PostHog account executive. If you don't have one, email sales@posthog.com.",
+      "Organizations with pending or active prepaid credits can't use this app. Select another organization to continue.",
   },
 } as const;
 
 // The server blocks with a null reason only while new sign-ups are paused. It sends no
-// dedicated reason, because older Desktop builds and the LLM gateway reject unknown reasons.
+// dedicated reason, because older builds and the LLM gateway reject unknown reasons.
 const SIGNUPS_PAUSED_CONTENT = {
   icon: <HourglassMedium />,
-  title: "Desktop sign-ups are paused",
+  title: "Sign-ups are paused",
   description:
-    "Sorry, we aren't letting new accounts into PostHog Desktop at the moment. Not ideal, we know.",
+    "This instance isn't letting new accounts in at the moment. Try again later.",
 };
-
-const POSTHOG_GAMES_URL = "https://posthog.com/sparks-joy";
-
-function openGames(): void {
-  track(ANALYTICS_EVENTS.DESKTOP_ACCESS_LINK_OPENED, { link: "games" });
-  openExternalUrl(POSTHOG_GAMES_URL);
-}
 
 interface DesktopAccessScreenProps {
   access: DesktopAccess;
@@ -92,7 +83,6 @@ interface DesktopAccessScreenProps {
   onSelectProject: (projectId: number) => void;
   onRetry: () => void;
   onLogout: () => void;
-  onOpenSupport: () => void;
 }
 
 export function DesktopAccessScreen({
@@ -108,7 +98,6 @@ export function DesktopAccessScreen({
   onSelectProject,
   onRetry,
   onLogout,
-  onOpenSupport,
 }: DesktopAccessScreenProps) {
   const [organizationOpen, setOrganizationOpen] = useState(false);
   const [projectOpen, setProjectOpen] = useState(false);
@@ -173,7 +162,7 @@ export function DesktopAccessScreen({
   );
 
   return (
-    <FullScreenLayout footerRight={footerRight} onOpenSupport={onOpenSupport}>
+    <FullScreenLayout footerRight={footerRight}>
       <div className="h-full overflow-y-auto px-8 py-20">
         <div className="flex min-h-full items-center justify-center">
           <Empty className="w-full max-w-xl">
@@ -195,18 +184,6 @@ export function DesktopAccessScreen({
               </EmptyDescription>
             </EmptyHeader>
             <EmptyContent className="w-full max-w-md gap-4">
-              {isSignupsPaused && (
-                <Button
-                  variant="primary"
-                  className="w-full"
-                  onClick={openGames}
-                  data-attr="desktop-access-games"
-                >
-                  <GameController />
-                  Play a hedgehog game instead
-                </Button>
-              )}
-
               <div className="flex w-full flex-col gap-4">
                 <Field className="min-w-0">
                   <FieldLabel htmlFor="desktop-access-organization">

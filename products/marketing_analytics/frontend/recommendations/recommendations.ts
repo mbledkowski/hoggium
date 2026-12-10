@@ -476,7 +476,7 @@ export function serverDataGaps(
 
 export function conversionSourceLabel(source: MarketingAnalyticsRecommendationsConversionSource): string {
     return source.kind === 'posthog'
-        ? `CPAs from your PostHog goals: ${source.goalNames.join(', ')}`
+        ? `CPAs from your Hoggium goals: ${source.goalNames.join(', ')}`
         : 'CPAs from Google Ads conversions'
 }
 

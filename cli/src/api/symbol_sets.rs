@@ -90,20 +90,6 @@ impl UploadSummary {
         self.skipped_already_present + self.skipped_too_large
     }
 
-    pub fn telemetry_props(&self) -> Vec<(&'static str, serde_json::Value)> {
-        vec![
-            ("uploaded", serde_json::json!(self.uploaded)),
-            (
-                "skipped_already_present",
-                serde_json::json!(self.skipped_already_present),
-            ),
-            (
-                "skipped_too_large",
-                serde_json::json!(self.skipped_too_large),
-            ),
-        ]
-    }
-
     fn log(&self) {
         info!(
             "Upload summary: {} chunk(s) uploaded, {} skipped ({} already present, {} too large)",
@@ -328,10 +314,6 @@ impl UploadTransport {
     fn mark_accelerated_unreachable(&self) {
         if !self.accelerated_unreachable.swap(true, Ordering::Relaxed) {
             warn!("Can't reach the accelerated S3 endpoint. Uploading the remaining chunks through the standard S3 endpoint.");
-            context().capture_event(
-                "error_tracking_cli_sourcemaps_upload_endpoint_fallback",
-                Vec::new(),
-            );
         }
     }
 }

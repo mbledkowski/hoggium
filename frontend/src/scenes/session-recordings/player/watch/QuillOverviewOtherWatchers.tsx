@@ -2,7 +2,7 @@ import { useValues } from 'kea'
 import { useState } from 'react'
 
 import { IconChevronDown, IconPeople } from '@posthog/icons'
-import { AvatarGroup, Button, Skeleton } from '@posthog/quill'
+import { AvatarGroup, Button, Skeleton } from '@hoggium/quill'
 
 import { cn } from 'lib/utils/css-classes'
 import { sessionRecordingPlayerLogic } from 'scenes/session-recordings/player/sessionRecordingPlayerLogic'

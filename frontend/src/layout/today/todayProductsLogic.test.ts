@@ -3,6 +3,7 @@ import posthog from 'posthog-js'
 
 import { FEATURE_FLAGS } from 'lib/constants'
 import { featureFlagLogic } from 'lib/logic/featureFlagLogic'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { urls } from 'scenes/urls'
 
 import { getNavProductItems } from '~/layout/panel-layout/navbar/tabs/navProductItems'
@@ -10,7 +11,7 @@ import { projectTreeDataLogic } from '~/layout/panel-layout/ProjectTree/projectT
 import { useMocks } from '~/mocks/jest'
 import { FileSystemEntry, FileSystemImport } from '~/queries/schema/schema-general'
 import { initKeaTests } from '~/test/init'
-import { ReplayTabs } from '~/types'
+import { PreflightStatus, ReplayTabs } from '~/types'
 
 import { isPeopleListPath } from './todayPeople'
 import { resolveStarredProducts, todayProductsLogic } from './todayProductsLogic'
@@ -57,6 +58,23 @@ describe('todayProductsLogic', () => {
                 urls.supportTickets(),
                 urls.replay(ReplayTabs.Home),
             ])
+        )
+    })
+
+    it('keeps unavailable proprietary products in the list', () => {
+        useMocks({ get: { '/api/projects/:team_id/file_system_shortcut/': { results: [] } } })
+        initKeaTests()
+        preflightLogic.actions.loadPreflightSuccess({ proprietary_features_available: false } as PreflightStatus)
+        const flags = { [FEATURE_FLAGS.TODAY_RAIL_NAV]: true, [FEATURE_FLAGS.CUSTOMER_ANALYTICS]: true }
+        featureFlagLogic.actions.setFeatureFlags(Object.keys(flags), flags)
+        const logic = todayProductsLogic()
+        logic.mount()
+
+        const hrefs = logic.values.products.map((item) => item.href)
+        expect(hrefs).toEqual(
+            getNavProductItems(flags)
+                .map((item) => item.href)
+                .filter((href) => href !== urls.projectRoot())
         )
     })
 

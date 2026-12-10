@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
 
-import { Checkbox, Field } from '@posthog/quill'
+import { Checkbox, Field } from '@hoggium/quill'
 
 import { QuillChartOptionLabel } from 'lib/components/ChartOptions/QuillChartOptionLabel'
 import { capitalizeFirstLetter } from 'lib/utils/strings'

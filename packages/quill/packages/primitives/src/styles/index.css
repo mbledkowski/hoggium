@@ -4,7 +4,7 @@
  * Each primitive owns a sibling `.css` file next to its `.tsx`.
  * The primitive's source imports its own CSS for side effect, so bundlers
  * that tree-shake per-component pull only the CSS they use. This aggregator
- * exists for consumers who prefer a single `@import '@posthog/quill-primitives/styles.css'`.
+ * exists for consumers who prefer a single `@import '@hoggium/quill-primitives/styles.css'`.
  */
 @import './layers.css';
 

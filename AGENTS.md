@@ -5,14 +5,14 @@ This guide covers changes to Hoggium's own code.
 Hoggium is fork of posthog-foss (PostHog's source code repository, without propriatary components).
 This fork was created to make the posthog-foss just work at all in the first place, and then, to remove any elements irrelevant to self-hosted deployment.
 
-## OG PostHog
+## OG Hoggium
 
-PostHog's solutions:
+Hoggium's solutions:
 
 - **PostHog Cloud** is for trying the product. It has a monthly free tier for each product and needs no card: [US](https://us.posthog.com/signup) or [EU](https://eu.posthog.com/signup).
 - **The local dev stack** is for testing capture and event processing on one machine, from this checkout. It runs on macOS or Ubuntu with Docker and mise, and needs no domain.
   Start it as [Commands](#commands) describes (`mise trust`, `mise install`, `hogli start`, then open `http://localhost:8010`), and load sample data with `hogli dev:demo-data`.
-  It builds PostHog from source for development, so do not use it for production data.
+  It builds Hoggium from source for development, so do not use it for production data.
 - **The hobby deploy** is the open-source self-hosted install.
   It needs one Ubuntu machine with 8GB+ memory and a domain whose DNS A record points to it.
   It suits about 100k events a month and has no support.
@@ -45,10 +45,10 @@ PostHog's official repository is at https://github.com/posthog/posthog. Reposito
 - Lint:
   - Python:
     - `ruff check . --fix` and `ruff format .`
-  - Frontend: `pnpm --filter=@posthog/frontend fix` (safe Oxlint fixes + Oxfmt; suggestion fixes are not applied). `format` runs Oxfmt only; `lint` and `format:check` only verify.
-  - TypeScript check: `pnpm --filter=@posthog/frontend typescript:check`
+  - Frontend: `pnpm --filter=@hoggium/frontend fix` (safe Oxlint fixes + Oxfmt; suggestion fixes are not applied). `format` runs Oxfmt only; `lint` and `format:check` only verify.
+  - TypeScript check: `pnpm --filter=@hoggium/frontend typescript:check`
 - Build:
-  - Frontend: `pnpm --filter=@posthog/frontend build`
+  - Frontend: `pnpm --filter=@hoggium/frontend build`
   - Start dev: `./bin/start` or `hogli start` (interactive TUI). Detached mode: `hogli up -d` paired with `hogli wait` / `hogli down`
 - OpenAPI/types: `hogli build:openapi` (regenerate after changing serializers/viewsets)
 
@@ -150,6 +150,7 @@ Each guide's row below holds its full trigger. A section may still link one part
 | [.agents/ci.md](.agents/ci.md)                                         | A workflow, `.nvmrc`, a publish job, event ingestion, tests that read event properties, or a flaky CI run                                                                                                                                                                        |
 | [.agents/agent-automation.md](.agents/agent-automation.md)             | The automation of a convention, a Claude Code hook, `.claude/settings.json`, a lint-staged task, or a pre-commit check                                                                                                                                                           |
 | [.agents/security.md](.agents/security.md)                             | Auth, secrets, encrypting or signing data, service-to-service calls, raw SQL, HogQL string building, a new external origin, an inline script under the Content Security Policy, a PR for a security fix, or a request for a security review of a PR                              |
+| [.agents/docs/README.md](.agents/docs/README.md)                       | Codebase structure, entrypoints, data flow, or an unfamiliar subsystem: the index of the in-depth agent documentation set under `.agents/docs/`                                                                                                                                  |
 
 ## CI / GitHub Actions
 
@@ -204,7 +205,7 @@ ALWAYS invoke the matching skill **first** — do not skip it, and do not attemp
 - `/clickhouse-migrations` — any ClickHouse migration
 - `/adopting-generated-api-types` — any frontend file using `lib/api`, `api.get<`, `api.create<`, or handwritten API types
 - `/writing-ui-components` — creating, moving, splitting, or restructuring any component or file under `frontend/src/` or `products/*/frontend/`, extracting or promoting a shared component, or renaming frontend symbols or feature vocabulary
-- `/working-with-charts`: adding or editing a consumer of `@posthog/quill-charts`. For changes inside the library, follow its package guide instead.
+- `/working-with-charts`: adding or editing a consumer of `@hoggium/quill-charts`. For changes inside the library, follow its package guide instead.
 - `/writing-tests` — any change to what a test asserts or sets up (pytest, Jest, or Playwright), down to one fixture or one assertion added to an existing block; renames, formatting, and import sorts are exempt
 - `/writing-user-facing-copy` — writing or editing any text a user reads (UI labels, tooltips, empty/error states, notifications, docs, support replies), or any code change that adds or changes a visible string
 - `/writing-code-comments` — writing or editing a code comment in any language, or reviewing a diff that adds comments
@@ -221,14 +222,14 @@ ALWAYS invoke the matching skill **first** — do not skip it, and do not attemp
 - `/placing-product-frontend-code` — adding a frontend file or directory for a product, or deciding between `products/<name>/frontend/` and `frontend/src/scenes/<name>/`
 - `/building-the-toolbar`: any change under `frontend/src/toolbar/`, floating toolbar or extension. Build and check both, and keep them in sync
 - `/organizing-conversations-code` — adding, moving, renaming, or reviewing files under `products/conversations/`
-- `/integrating-with-posthog-ai` — making a product surface work with PostHog AI: injecting scene context or custom instructions, reacting to the agent's tool calls, or rendering your product's tool cards in a thread
+- `/integrating-with-posthog-ai` — making a product surface work with Hoggium AI: injecting scene context or custom instructions, reacting to the agent's tool calls, or rendering your product's tool cards in a thread
 - `/sending-notifications` — adding notification support
-- `/extending-the-admin-console` — adding or changing a panel, staff action or tool in a `console.py`, adding a Django admin action, or moving one into PostHog Admin
+- `/extending-the-admin-console` — adding or changing a panel, staff action or tool in a `console.py`, adding a Django admin action, or moving one into Hoggium Admin
 - `/routing-outbound-api-calls` — adding or changing Python code that calls a third-party HTTP API, or changing any domain under `posthog/egress/` (budget, lanes, identity, metrics, headers)
-- `/building-on-capture-v1` — sending events to capture from PostHog code, changing any code under `rust/capture/` or the `capture_internal` helpers, or adding a per-event option or a property that capture or ingestion must read
+- `/building-on-capture-v1` — sending events to capture from Hoggium code, changing any code under `rust/capture/` or the `capture_internal` helpers, or adding a per-event option or a property that capture or ingestion must read
 - `/writing-clickhouse-queries` — adding or changing a ClickHouse call site (`sync_execute`, `execute_hogql_query`, a `QueryRunner`), including the `Workload` it passes
 - `/adding-activity-logging` — adding activity logging (the audit trail) to a model, writing or changing a `model_activity_signal` receiver or an activity describer, auditing which write paths of a model are logged, or debugging a change that is missing from the activity log
-- `/adding-inbound-webhooks` — adding a webhook endpoint for a third party that sends to PostHog, adding a consumer for a provider that already has an endpoint, or migrating a verifier the `inbound-webhooks-go-through-ingress` rule flags
+- `/adding-inbound-webhooks` — adding a webhook endpoint for a third party that sends to Hoggium, adding a consumer for a provider that already has an endpoint, or migrating a verifier the `inbound-webhooks-go-through-ingress` rule flags
 - `/writing-skills` — creating or updating skills in `.agents/skills/`
 - `/editing-agents-md` — adding, editing or removing a rule in any `AGENTS.md` or `CLAUDE.md`, root or nested
 - `/writing-evals` — adding or changing eval suites, cases, scorers, or seeders under `products/posthog_ai/evals/` or `products/*/evals/`, touching the harness in `products/posthog_ai/eval_harness/`, or running those evals
@@ -236,3 +237,12 @@ ALWAYS invoke the matching skill **first** — do not skip it, and do not attemp
 - `/authoring-ci-workflows` — adding or editing any `.github/workflows` workflow, composite action, or reusable workflow
 - `/reviewing-personhog-protocol` — any personhog coordination-protocol change (leases, fencing, handoffs, supervisors, budgets, warming, changelog semantics), and any request for an exhaustive review of personhog code
 - `/splitting-oversized-modules` — splitting a Python module into a package, or deciding whether to propose splitting one before you work in it, including before you restructure code inside a module over roughly a thousand lines; propose, and land the move as a stacked base PR rather than inside your feature diff
+
+## General
+
+- Do not modify nor create anything outside either this directory or /tmp
+- For each given task for which it is possible, parallelize your work with the use of subagents and worktrees
+- Solve problems holistically. Solutions should not be hacky nor complex. Be professional.
+- All binary files, and files that are not meant to be modified by a human, need to be tracked with Git LFS.
+- Write all technical text (code comments, PR descriptions, issue and ticket descriptions, docs) in ASD-STE100 Simplified Technical English: use short sentences, the active voice, and one instruction for each sentence
+- When adding comments, keep them concise and to the point - explain the "why" in a line or two; don't be overly verbose. Comments should be scoped and relevant to the surrounding code, not just to the current task

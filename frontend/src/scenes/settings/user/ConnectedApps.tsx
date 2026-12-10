@@ -2,10 +2,8 @@ import { decode } from 'he'
 import { useActions, useValues } from 'kea'
 import { useState } from 'react'
 
-import * as magnifyingGlassPng from '@posthog/brand/hoggies/png/magnifying-glass'
 import { LemonButton, LemonDialog, LemonTable, LemonTag } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { IconKey } from 'lib/lemon-ui/icons'
 import { useQuillSurface } from 'lib/ui/QuillSurface/quillSurfaceContext'
 import { humanFriendlyDetailedTime } from 'lib/utils/datetime'
@@ -16,8 +14,6 @@ import { ConnectedAppLogo } from './ConnectedAppLogo'
 import { sortScopesWriteFirst } from './connectedAppScopes'
 import { connectedAppsLogic } from './connectedAppsLogic'
 import { QuillConnectedApps } from './QuillConnectedApps'
-
-const HedgehogMagnifyingGlass = pngHoggie(magnifyingGlassPng)
 
 function ScopesAccordion({ scopes }: { scopes: string[] }): JSX.Element {
     const [expanded, setExpanded] = useState(false)
@@ -53,7 +49,7 @@ export function ConnectedApps({ apps }: { apps?: ConnectedAppApi[] }): JSX.Eleme
 
         LemonDialog.open({
             title: `Revoke access for ${name}?`,
-            description: `This will revoke all tokens and permissions granted to ${name}. The app will no longer be able to access your PostHog account. You can re-authorize it at any time through the application's own interface.`,
+            description: `This will revoke all tokens and permissions granted to ${name}. The app will no longer be able to access your Hoggium account. You can re-authorize it at any time through the application's own interface.`,
             primaryButton: {
                 children: 'Revoke',
                 status: 'danger',
@@ -85,8 +81,7 @@ export function ConnectedApps({ apps }: { apps?: ConnectedAppApi[] }): JSX.Eleme
                             <span className="font-medium">{decode(app.name)}</span>
                             {app.is_first_party ? (
                                 <LemonTag type="highlight" size="small">
-                                    PostHog
-                                </LemonTag>
+                                    Hoggium                                </LemonTag>
                             ) : app.is_verified ? (
                                 <LemonTag type="success" size="small">
                                     Verified
@@ -120,17 +115,14 @@ export function ConnectedApps({ apps }: { apps?: ConnectedAppApi[] }): JSX.Eleme
                 },
             ]}
             emptyState={
-                <div className="flex items-center gap-4 py-4">
-                    <HedgehogMagnifyingGlass className="w-16 h-16" />
-                    <div>
-                        <div className="flex items-center gap-2 font-semibold">
-                            <IconKey className="text-xl text-secondary" />
-                            No connected applications
-                        </div>
-                        <p className="text-secondary mt-1 mb-0">
-                            Apps will appear here when third-party tools connect to your account.
-                        </p>
+                <div className="py-4">
+                    <div className="flex items-center gap-2 font-semibold">
+                        <IconKey className="text-xl text-secondary" />
+                        No connected applications
                     </div>
+                    <p className="text-secondary mt-1 mb-0">
+                        Apps will appear here when third-party tools connect to your account.
+                    </p>
                 </div>
             }
         />

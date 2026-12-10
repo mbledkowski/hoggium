@@ -1,8 +1,8 @@
 import {
   ONBOARDING_STEPS,
   type OnboardingStep,
-} from "@posthog/core/onboarding/steps";
-import { logger } from "@posthog/ui/shell/logger";
+} from "@hoggium/core/onboarding/steps";
+import { logger } from "@hoggium/ui/shell/logger";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 

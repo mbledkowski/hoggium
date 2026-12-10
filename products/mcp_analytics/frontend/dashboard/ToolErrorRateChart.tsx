@@ -1,5 +1,5 @@
-import { type ValueDomain } from '@posthog/quill-charts'
-import { ToggleGroup, ToggleGroupItem } from '@posthog/quill-primitives'
+import { type ValueDomain } from '@hoggium/quill-charts'
+import { ToggleGroup, ToggleGroupItem } from '@hoggium/quill-primitives'
 
 import { formatPercentage } from 'lib/utils/numbers'
 

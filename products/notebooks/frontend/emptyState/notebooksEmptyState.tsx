@@ -1,7 +1,5 @@
-import * as readingPng from '@posthog/brand/hoggies/png/reading'
 import { IconNotebook } from '@posthog/icons'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import type { SceneProductEmptyState } from 'lib/components/ProductEmptyState/types'
 import { urls } from 'scenes/urls'
 
@@ -11,8 +9,6 @@ import { AccessControlLevel, AccessControlResourceType } from '~/types'
 import { NotebooksPreview } from './NotebooksPreview'
 import { notebooksSetupLogic } from './notebooksSetupLogic'
 
-const HedgehogReading = pngHoggie(readingPng)
-
 export const notebooksEmptyState: SceneProductEmptyState = {
     statusLogic: notebooksSetupLogic,
     config: {
@@ -21,11 +17,10 @@ export const notebooksEmptyState: SceneProductEmptyState = {
         icon: <IconNotebook />,
         accentColor: 'var(--color-product-notebooks-light)',
         accentColorDark: 'var(--color-product-notebooks-dark)',
-        hedgehog: HedgehogReading,
         text: {
             'needs-setup': {
                 headline: 'Write up what you found, next to the data you found it in',
-                lead: 'A notebook holds your writing and live PostHog data in one page: insights, session replays, feature flags, and events. Every block re-runs its query when someone opens the notebook, so the analysis you share stays current instead of freezing into a screenshot.',
+                lead: 'A notebook holds your writing and live Hoggium data in one page: insights, session replays, feature flags, and events. Every block re-runs its query when someone opens the notebook, so the analysis you share stays current instead of freezing into a screenshot.',
             },
         },
         primaryAction: {

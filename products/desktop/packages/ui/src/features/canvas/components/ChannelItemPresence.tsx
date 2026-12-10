@@ -1,13 +1,13 @@
-import type { ChannelItemModel } from "@posthog/core/canvas/channelItems";
-import type { DashboardRecord } from "@posthog/core/canvas/dashboardSchemas";
-import { presenceTier } from "@posthog/core/canvas/presence";
+import type { ChannelItemModel } from "@hoggium/core/canvas/channelItems";
+import type { DashboardRecord } from "@hoggium/core/canvas/dashboardSchemas";
+import { presenceTier } from "@hoggium/core/canvas/presence";
 import {
   type AvatarPerson,
   UserAvatar,
-} from "@posthog/ui/features/auth/UserAvatar";
-import { PresenceAvatar } from "@posthog/ui/features/canvas/components/PresenceAvatars";
-import { userDisplayName } from "@posthog/ui/features/canvas/utils/userDisplay";
-import { useNow } from "@posthog/ui/hooks/useNow";
+} from "@hoggium/ui/features/auth/UserAvatar";
+import { PresenceAvatar } from "@hoggium/ui/features/canvas/components/PresenceAvatars";
+import { userDisplayName } from "@hoggium/ui/features/canvas/utils/userDisplay";
+import { useNow } from "@hoggium/ui/hooks/useNow";
 
 export function canvasAuthor(canvas: DashboardRecord): AvatarPerson | null {
   if (canvas.createdByUser) return canvas.createdByUser;

@@ -65,7 +65,7 @@ class JumpcloudSource(ResumableSource[JumpcloudSourceConfig, JumpcloudResumeConf
             category=DataWarehouseSourceCategory.ENGINEERING___MONITORING,
             label="JumpCloud",
             releaseStatus=ReleaseStatus.BETA,
-            caption="""Enter your JumpCloud admin API key to sync your directory and activity data into the PostHog Data warehouse.
+            caption="""Enter your JumpCloud admin API key to sync your directory and activity data into the Hoggium Data warehouse.
 
 Find your API key in the JumpCloud Admin Portal: click your account initials in the top-right corner and select **My API Key**.
 

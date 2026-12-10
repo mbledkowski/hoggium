@@ -15,7 +15,7 @@ import {
     ItemDescription,
     Text,
     cn,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { lemonBannerLogic } from 'lib/lemon-ui/LemonBanner/lemonBannerLogic'
 import { humanFriendlyNumber } from 'lib/utils/numbers'

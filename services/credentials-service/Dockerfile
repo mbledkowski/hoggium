@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.7.1@sha256:a57df69d0ea827fb7266491f2813635de6f17269be881f696fbfdf2d83dda33e
 # The digest pins the frontend image; the tag alone is mutable. Update both together.
-# PostHog credentials-service (Hono / Node.js). Serves the platform integration
-# credentials PostHog itself owns over HTTP; see README.md.
+# Hoggium credentials-service (Hono / Node.js). Serves the platform integration
+# credentials Hoggium itself owns over HTTP; see README.md.
 #
 # Build from repo root (the build context must be the workspace root so pnpm can
 # resolve cross-package deps):
@@ -38,7 +38,7 @@ COPY services/credentials-service/package.json services/credentials-service/pack
 # service holding every platform integration credential that is the supply-chain
 # path worth closing.
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
-    pnpm install --frozen-lockfile --ignore-scripts --filter @posthog/credentials-service...
+    pnpm install --frozen-lockfile --ignore-scripts --filter @hoggium/credentials-service...
 
 COPY services/credentials-service/ services/credentials-service/
 WORKDIR /code/services/credentials-service

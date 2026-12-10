@@ -186,7 +186,7 @@ function impactErrorMessage(error: { status?: number; detail?: string | null } |
     }
     return !error?.status || error.status >= 500
         ? "This email's impact couldn't load. Try again, or pick a shorter period."
-        : "This email's impact couldn't load. Try again, and if it keeps failing, contact support."
+        : "This email's impact couldn't load. Try again, and if it keeps failing, contact your instance administrator."
 }
 
 // Each query holds one of the organization's query slots until it finishes, even after the tab stops wanting

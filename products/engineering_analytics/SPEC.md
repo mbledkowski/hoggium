@@ -13,7 +13,7 @@ The in-app UI and the MCP tools call the same endpoints.
 Reads are the product.
 Three endpoints write: `enable` enrolls the team, the CI Signals config update turns Signals on or off, and the test quarantine request files an issue and a pull request through the team's GitHub App.
 
-CI Signals for PostHog Desktop are the goal (see the README).
+CI Signals for Hoggium Desktop are the goal (see the README).
 Signal detection is defined once in `logic/` over the read layer, so the emitter and the endpoints share one definition.
 
 ### What must stay true

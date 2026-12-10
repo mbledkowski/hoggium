@@ -105,7 +105,7 @@ describe("Slack product", () => {
       });
 
       expect(deliveryInstructions).toContain("insights/new#q=<query>");
-      expect(deliveryInstructions).toContain("the only PostHog link");
+      expect(deliveryInstructions).toContain("the only Hoggium link");
       expect(deliveryInstructions).not.toContain("living_artifacts/chart/");
     },
   );
@@ -121,7 +121,7 @@ describe("Slack product", () => {
       const session = await configure(launchOptions, origin);
 
       expect(
-        (session.identityInstructions ?? "").includes("PostHog Slack app"),
+        (session.identityInstructions ?? "").includes("Hoggium Slack app"),
       ).toBe(slackReply);
       expect(session.replySurface).toBe(slackReply ? "slack" : undefined);
       expect(session.closingInstructions).toBe(
@@ -151,13 +151,13 @@ describe("Slack product", () => {
       "slack",
       { slack_thread_url: "https://example.com/t" },
       true,
-      "*Created by [PostHog Slack Bot](https://posthog.com/slack?ref=pr) from a [Slack thread](https://example.com/t)*",
+      "*Created by [Hoggium Slack Bot](https://github.com/mbledkowski/hoggium) from a [Slack thread](https://example.com/t)*",
     ],
     [
       "workflow",
       { slack_reply_context: true },
       false,
-      "*Created with [PostHog](https://posthog.com?ref=pr)*",
+      "*Created with [Hoggium](https://github.com/mbledkowski/hoggium)*",
     ],
   ] as const)(
     "publishes only for the Slack app origin (origin: %s)",

@@ -9,15 +9,15 @@ import {
   STORAGE_PATHS_SERVICE,
 } from "@posthog/platform/storage-paths";
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
-import { DATABASE_SERVICE } from "@posthog/workspace-server/db/identifiers";
-import type { DatabaseService } from "@posthog/workspace-server/db/service";
-import { cleanupAllCodexHomes } from "@posthog/workspace-server/services/agent/codex-home";
-import { PROCESS_TRACKING_SERVICE } from "@posthog/workspace-server/services/process-tracking/identifiers";
-import type { ProcessTrackingService } from "@posthog/workspace-server/services/process-tracking/process-tracking";
-import { SUSPENSION_SERVICE } from "@posthog/workspace-server/services/suspension/identifiers";
-import type { SuspensionService } from "@posthog/workspace-server/services/suspension/suspension";
-import type { WatcherRegistryService } from "@posthog/workspace-server/services/watcher-registry/watcher-registry";
-import type { WorkspaceService } from "@posthog/workspace-server/services/workspace/workspace";
+import { DATABASE_SERVICE } from "@hoggium/workspace-server/db/identifiers";
+import type { DatabaseService } from "@hoggium/workspace-server/db/service";
+import { cleanupAllCodexHomes } from "@hoggium/workspace-server/services/agent/codex-home";
+import { PROCESS_TRACKING_SERVICE } from "@hoggium/workspace-server/services/process-tracking/identifiers";
+import type { ProcessTrackingService } from "@hoggium/workspace-server/services/process-tracking/process-tracking";
+import { SUSPENSION_SERVICE } from "@hoggium/workspace-server/services/suspension/identifiers";
+import type { SuspensionService } from "@hoggium/workspace-server/services/suspension/suspension";
+import type { WatcherRegistryService } from "@hoggium/workspace-server/services/watcher-registry/watcher-registry";
+import type { WorkspaceService } from "@hoggium/workspace-server/services/workspace/workspace";
 import { inject, injectable } from "inversify";
 import { WATCHER_REGISTRY_SERVICE, WORKSPACE_SERVICE } from "../../di/tokens";
 import type { ElectronMainWindow } from "../../platform-adapters/electron-main-window";
@@ -203,7 +203,7 @@ export class AppLifecycleService {
     try {
       await posthogNodeAnalytics.shutdown();
     } catch (error) {
-      log.warn("Failed to shutdown PostHog", error);
+      log.warn("Failed to shutdown Hoggium", error);
     }
 
     log.info("Shutdown complete");

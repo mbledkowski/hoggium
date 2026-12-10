@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 import { useState } from 'react'
 
-import { Card, CardContent, CardHeader } from '@posthog/quill'
+import { Card, CardContent, CardHeader } from '@hoggium/quill'
 
 import { AiVisibilitySetupRestartDialog } from './AiVisibilitySetupRestartDialog'
 import { AiVisibilitySetupResultsStep } from './AiVisibilitySetupResultsStep'

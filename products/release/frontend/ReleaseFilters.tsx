@@ -25,7 +25,7 @@ import {
     InputGroupAddon,
     InputGroupInput,
     Textarea,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { releaseLogic } from './releaseLogic'
 import { ReleaseStage, STAGE_LABEL } from './releaseUtils'

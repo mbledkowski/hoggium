@@ -233,13 +233,13 @@ impl std::fmt::Display for HogQLQueryErrorResponse {
 }
 
 impl HogQLQueryErrorResponse {
-    // The detail quotes the query, so like every PostHog error it shows only outside CI. The query
+    // The detail quotes the query, so like every Hoggium error it shows only outside CI. The query
     // editor reads `detail` directly, because it only runs at a terminal.
     fn message(&self, show_detail: bool) -> String {
         if show_detail {
             format!("{} ({}): {}", self.error_type, self.code, self.detail)
         } else {
-            "PostHog refused the query. PostHog's error details are hidden in CI. Run the command outside CI to see them."
+            "Hoggium refused the query. Hoggium's error details are hidden in CI. Run the command outside CI to see them."
                 .to_string()
         }
     }
@@ -264,7 +264,7 @@ mod tests {
         );
         assert_eq!(
             error.message(false),
-            "PostHog refused the query. PostHog's error details are hidden in CI. Run the command outside CI to see them."
+            "Hoggium refused the query. Hoggium's error details are hidden in CI. Run the command outside CI to see them."
         );
         assert_eq!(error.to_string(), error.message(false));
     }

@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { Skeleton } from '@posthog/quill'
+import { Skeleton } from '@hoggium/quill'
 
 import { RestrictionScope, useRestrictedArea } from 'lib/components/RestrictedArea'
 import { TeamMembershipLevel } from 'lib/constants'

@@ -10,7 +10,7 @@ import { ClaudeIcon } from '@/ui/icons/ClaudeIcon'
 import { CopyIcon } from '@/ui/icons/CopyIcon'
 import { OpenAIIcon } from '@/ui/icons/OpenAIIcon'
 import { PlusSquareIcon } from '@/ui/icons/PlusSquareIcon'
-import { PostHogLogomark } from '@/ui/icons/PostHogLogomark'
+import { HoggiumLogomark } from '@/ui/icons/HoggiumLogomark'
 import { Pressable44 } from '@/ui/Pressable44'
 import { createStyles, useColors } from '@/ui/theme'
 import { iconSizes, radii, type } from '@/ui/tokens'
@@ -245,11 +245,11 @@ export function HandoffSheet({
                                         accessibilityElementsHidden
                                         importantForAccessibility="no-hide-descendants"
                                     >
-                                        <PostHogLogomark height={18} />
+                                        <HoggiumLogomark height={18} />
                                     </View>
                                     <View style={styles.agentBody}>
                                         <Text style={styles.agentName}>{POSTHOG_AGENT.name}</Text>
-                                        <Text style={styles.agentMeta}>PostHog agent · opens a PR in your repo</Text>
+                                        <Text style={styles.agentMeta}>Hoggium agent · opens a PR in your repo</Text>
                                     </View>
                                 </Pressable44>
                             </View>
@@ -288,12 +288,12 @@ export function HandoffSheet({
                                 ))}
                             </View>
                             <Text style={styles.externalNote}>
-                                Review the prompt before sending. Your agent needs PostHog connected to read the report.
+                                Review the prompt before sending. Your agent needs Hoggium connected to read the report.
                                 {handoffRepository(report.repository)
                                     ? ` Repository: ${handoffRepository(report.repository)}.`
                                     : ' Choose the correct repository in your agent.'}
                             </Text>
-                            <Text style={styles.sectionLabel}>PostHog options</Text>
+                            <Text style={styles.sectionLabel}>Hoggium options</Text>
                             <HandoffOptionRows rows={rows} disabled={disabled} />
                         </ScrollView>
                     </GestureDetector>

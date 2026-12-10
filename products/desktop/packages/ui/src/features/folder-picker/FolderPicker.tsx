@@ -6,9 +6,9 @@ import {
   GitFork,
   X,
 } from "@phosphor-icons/react";
-import { ROOT_LOGGER, type RootLogger } from "@posthog/di/logger";
-import { useService } from "@posthog/di/react";
-import { useHostTRPC, useHostTRPCClient } from "@posthog/host-router/react";
+import { ROOT_LOGGER, type RootLogger } from "@hoggium/di/logger";
+import { useService } from "@hoggium/di/react";
+import { useHostTRPC, useHostTRPCClient } from "@hoggium/host-router/react";
 import {
   AlertDialog,
   AlertDialogClose,
@@ -25,11 +25,11 @@ import {
   DropdownMenuTrigger,
   MenuLabel,
 } from "@posthog/quill";
-import type { RegisteredFolder } from "@posthog/ui/features/folders/types";
-import { useFolders } from "@posthog/ui/features/folders/useFolders";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
-import { toast } from "@posthog/ui/primitives/toast";
-import { FIELD_TRIGGER_CLASS } from "@posthog/ui/styles/fieldTrigger";
+import type { RegisteredFolder } from "@hoggium/ui/features/folders/types";
+import { useFolders } from "@hoggium/ui/features/folders/useFolders";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
+import { toast } from "@hoggium/ui/primitives/toast";
+import { FIELD_TRIGGER_CLASS } from "@hoggium/ui/styles/fieldTrigger";
 import { Text } from "@radix-ui/themes";
 import { useQueries } from "@tanstack/react-query";
 import { type RefObject, useMemo, useState } from "react";
@@ -311,7 +311,7 @@ export function FolderPicker({
           <AlertDialogHeader>
             <AlertDialogTitle>Remove folder</AlertDialogTitle>
             <AlertDialogDescription>
-              "{pendingRemoval?.name}" will be removed from PostHog, including
+              "{pendingRemoval?.name}" will be removed from Hoggium, including
               all of its tasks and their workspaces. This can't be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>

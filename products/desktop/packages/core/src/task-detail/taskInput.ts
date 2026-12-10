@@ -1,4 +1,4 @@
-import { buildCloudTaskDescription } from "@posthog/core/editor/cloud-prompt";
+import { buildCloudTaskDescription } from "@hoggium/core/editor/cloud-prompt";
 import type {
   Adapter,
   AgentRuntime,

@@ -1,4 +1,4 @@
-"""The docs library: the business knowledge library that holds the PostHog documentation.
+"""The docs library: the business knowledge library that holds the Hoggium documentation.
 
 One project holds the library, and every region and every customer project searches it. The search is
 therefore an HTTP call with a project secret API key, and not a query on the caller's own team.

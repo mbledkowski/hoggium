@@ -1,5 +1,5 @@
-import { useHostTRPC } from "@posthog/host-router/react";
-import { Button, Progress } from "@posthog/quill";
+import { useHostTRPC } from "@hoggium/host-router/react";
+import { Button, Progress, Text } from "@posthog/quill";
 import {
   ANALYTICS_EVENTS,
   type AnnouncementProperties,
@@ -7,14 +7,15 @@ import {
 import {
   useInstallUpdate,
   useUpdateView,
-} from "@posthog/ui/features/updates/updateStore";
-import { track } from "@posthog/ui/shell/analytics";
-import { openExternalUrl } from "@posthog/ui/shell/openExternal";
+} from "@hoggium/ui/features/updates/updateStore";
+import { track } from "@hoggium/ui/shell/analytics";
+import { openExternalUrl } from "@hoggium/ui/shell/openExternal";
 import { useMutation } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 
-const MANUAL_DOWNLOAD_URL =
-  "https://github.com/PostHog/posthog/releases?q=desktop";
+// Hoggium publishes no release feed. An operator that distributes builds can
+// point this at their download page; otherwise the action names the admin.
+const MANUAL_DOWNLOAD_URL = import.meta.env.HOGGIUM_DOWNLOAD_URL ?? "";
 
 /**
  * The announcement-side entry into the existing update flow: kicks a check,
@@ -91,6 +92,13 @@ export function UpdateAction({
   };
 
   if (!isEnabled) {
+    if (MANUAL_DOWNLOAD_URL.length === 0) {
+      return (
+        <Text size="sm" variant="muted">
+          Ask your administrator for a new version.
+        </Text>
+      );
+    }
     return (
       <Button
         variant="primary"

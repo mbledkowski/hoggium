@@ -238,7 +238,9 @@ export const verifyEmailLogic = kea<verifyEmailLogicType>([
                             lemonToast.error(e.detail)
                             return false
                         }
-                        lemonToast.error('Requesting a new code failed. Please try again later or contact support.')
+                        lemonToast.error(
+                            'Requesting a new code failed. Please try again later or contact your instance administrator.'
+                        )
                         return false
                     }
                 },

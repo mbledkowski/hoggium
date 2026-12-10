@@ -1,4 +1,4 @@
-import { Text } from '@posthog/quill'
+import { Text } from '@hoggium/quill'
 
 import { WarehouseStatusBadge } from '../WarehouseConsole/WarehouseStatusBadge'
 import { WarehouseTime } from '../WarehouseConsole/WarehouseTime'

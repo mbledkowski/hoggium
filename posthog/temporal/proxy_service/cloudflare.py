@@ -144,13 +144,13 @@ def describe_blocked_hostname_status(status: CustomHostnameStatus, domain: str) 
     if status in (CustomHostnameStatus.MOVED, CustomHostnameStatus.PENDING_MIGRATION):
         return (
             f"`{domain}` is no longer served by the proxy. Its hostname was moved or is "
-            "mid-migration. Contact support to restore it."
+            "mid-migration. Contact your instance administrator to restore it."
         )
     return (
         f"`{domain}` is blocked from activating on the proxy. This usually means its Cloudflare "
         "zone has a hold that also covers subdomains. Release the hold on the zone's overview page "
         'in Cloudflare, or turn off "Also prevent subdomains", then run diagnostics again. '
-        "If the domain is not on Cloudflare, contact support."
+        "If the domain is not on Cloudflare, contact your instance administrator."
     )
 
 
@@ -159,7 +159,7 @@ def describe_cross_user_banned(domain: str) -> str:
     return (
         f"`{domain}` is not authorized to serve traffic through the proxy (error 1014). "
         "If the domain is on Cloudflare, check its zone for a hold that also covers subdomains "
-        "and release it, then run diagnostics again. Otherwise contact support."
+        "and release it, then run diagnostics again. Otherwise contact your instance administrator."
     )
 
 

@@ -6,6 +6,7 @@ import { ActivityChange } from 'lib/components/ActivityLog/humanizeActivity'
 import { dayjs } from 'lib/dayjs'
 import { LemonTag } from 'lib/lemon-ui/LemonTag'
 import { Link } from 'lib/lemon-ui/Link'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { urls } from 'scenes/urls'
 
 import type { ExperimentExposureCriteria, ExperimentMetric } from '~/queries/schema/schema-general'
@@ -29,7 +30,14 @@ const ExperimentConclusionTag = ({ conclusion }: { conclusion: ExperimentConclus
  */
 export const nameOrLinkToExperiment = (name: string | null, id?: string): JSX.Element | string => {
     if (id) {
-        return <Link to={urls.experiment(id)}>{name}</Link>
+        return (
+            <Link
+                to={preflightLogic.values.proprietaryFeaturesDisabledReason ? undefined : urls.experiment(id)}
+                disabledReason={preflightLogic.values.proprietaryFeaturesDisabledReason}
+            >
+                {name}
+            </Link>
+        )
     }
     return name || '(unknown)'
 }

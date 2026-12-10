@@ -30,14 +30,14 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from "@posthog/quill";
-import type { LoopSchemas } from "@posthog/ui/features/loops/loopSchemas";
-import { SettingsOptionSelect } from "@posthog/ui/features/settings/SettingsOptionSelect";
-import { TimezonePicker } from "@posthog/ui/primitives/TimezonePicker";
-import { TimezoneTimestamp } from "@posthog/ui/primitives/TimezoneTimestamp";
+import type { LoopSchemas } from "@hoggium/ui/features/loops/loopSchemas";
+import { SettingsOptionSelect } from "@hoggium/ui/features/settings/SettingsOptionSelect";
+import { TimezonePicker } from "@hoggium/ui/primitives/TimezonePicker";
+import { TimezoneTimestamp } from "@hoggium/ui/primitives/TimezoneTimestamp";
 import {
   formatScheduleTimestamp,
   systemTimezone,
-} from "@posthog/ui/primitives/timezone";
+} from "@hoggium/ui/primitives/timezone";
 import type { ReactNode } from "react";
 import {
   compileCronSchedule,

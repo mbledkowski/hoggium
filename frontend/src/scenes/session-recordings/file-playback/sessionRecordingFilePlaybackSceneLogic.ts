@@ -3,7 +3,7 @@ import { loaders } from 'kea-loaders'
 import { beforeUnload } from 'kea-router'
 
 import { lemonToast } from '@posthog/lemon-ui'
-import { ExpansionBudget, ReplayTelemetry, createWindowIdRegistry } from '@posthog/replay-shared'
+import { ExpansionBudget, ReplayTelemetry, createWindowIdRegistry } from '@hoggium/replay-shared'
 
 import { featureFlagLogic } from 'lib/logic/featureFlagLogic'
 import { uuid } from 'lib/utils/dom'

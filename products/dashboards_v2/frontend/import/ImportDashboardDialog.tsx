@@ -11,7 +11,7 @@ import {
     DialogHeader,
     DialogTitle,
     Textarea,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import type { Dashboard } from '../dashboard/document/dashboardTypes'
 import { importDashboard } from './importDashboard'
@@ -104,7 +104,7 @@ export function ImportDashboardDialog({
                     <DialogTitle>Import a dashboard</DialogTitle>
                     <DialogDescription>
                         Paste or upload a Grafana or New Relic dashboard's JSON. Queries are converted to run on
-                        PostHog, and anything that can't be is kept as a note on its tile.
+                        Hoggium, and anything that can't be is kept as a note on its tile.
                     </DialogDescription>
                 </DialogHeader>
                 <DialogBody className="flex flex-col gap-3">

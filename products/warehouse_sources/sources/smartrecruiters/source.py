@@ -61,7 +61,7 @@ class SmartrecruitersSource(ResumableSource[SmartrecruitersSourceConfig, SmartRe
             category=DataWarehouseSourceCategory.HR___RECRUITING,
             label="SmartRecruiters",
             releaseStatus=ReleaseStatus.BETA,
-            caption="""Enter your SmartRecruiters API key to pull your recruiting data into the PostHog Data warehouse.
+            caption="""Enter your SmartRecruiters API key to pull your recruiting data into the Hoggium Data warehouse.
 
 A SmartRecruiters administrator can create an API key in the [Credential Manager](https://www.smartrecruiters.com/settings/administration/app-management/custom-applications). Select **New Credential**, then **API Key**. The key has full read access to your company's jobs, candidates, offers, users and configuration.
 """,

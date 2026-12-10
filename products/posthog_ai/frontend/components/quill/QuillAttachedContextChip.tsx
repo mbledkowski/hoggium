@@ -3,7 +3,7 @@ import { router } from 'kea-router'
 import posthog from 'posthog-js'
 
 import { IconX } from '@posthog/icons'
-import { Chip, ChipClose, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill-primitives'
+import { Chip, ChipClose, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill-primitives'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 

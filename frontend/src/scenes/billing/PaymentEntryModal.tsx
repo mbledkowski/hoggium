@@ -17,7 +17,7 @@ const stripeJs = async (): Promise<typeof import('@stripe/stripe-js')> => await 
 // publishable key at all on an instance without Stripe configured. Only the first is worth a retry,
 // so the message offers a way out of the other two instead of looping the user on "try again".
 const STRIPE_UNAVAILABLE_MESSAGE =
-    "We couldn't load the payment form. Disable any ad blocker and reload the page. If it keeps failing, contact support."
+    "We couldn't load the payment form. Disable any ad blocker and reload the page. If it keeps failing, contact your instance administrator."
 
 // The support panel offers a ticket only to plans entitled to one, and a failed upgrade is the case
 // where the person cannot buy that entitlement. Billing issues are answered on every plan, so that
@@ -74,7 +74,7 @@ export const PaymentForm = (): JSX.Element => {
                         }}
                         data-attr="payment-entry-stripe-error-contact-support"
                     >
-                        Contact support
+                        Contact your instance administrator
                     </LemonButton>
                 )}
                 <LemonButton disabled={isLoading} type="secondary" onClick={hidePaymentEntryModal}>
@@ -141,8 +141,8 @@ export const PaymentEntryModal = (): JSX.Element => {
                     <div className="flex flex-col gap-2 my-2">
                         <p className="text-md">
                             {showContactSupport
-                                ? 'We could not complete your upgrade at this time. Review the error below, and contact us if you need help. We answer billing questions on every plan.'
-                                : 'We could not complete your upgrade at this time. Please review the error below and contact support if you need help.'}
+                                ? 'We could not complete your upgrade at this time. Review the error below, and contact your instance administrator if you need help. We answer billing questions on every plan.'
+                                : 'We could not complete your upgrade at this time. Please review the error below and contact your instance administrator if you need help.'}
                         </p>
                         <LemonBanner type="error">{apiError}</LemonBanner>
                         <div className="flex justify-end gap-2 mt-2">
@@ -158,7 +158,7 @@ export const PaymentEntryModal = (): JSX.Element => {
                                     }}
                                     data-attr="payment-entry-api-error-contact-support"
                                 >
-                                    Contact support
+                                    Contact your instance administrator
                                 </LemonButton>
                             )}
                         </div>

@@ -1,5 +1,5 @@
-import { isAuthFailureResponse } from "@posthog/api-client/fetcher";
-import { ROOT_LOGGER, type RootLogger } from "@posthog/di/logger";
+import { isAuthFailureResponse } from "@hoggium/api-client/fetcher";
+import { ROOT_LOGGER, type RootLogger } from "@hoggium/di/logger";
 import {
   type IPowerManager,
   POWER_MANAGER_SERVICE,
@@ -320,7 +320,7 @@ export class AuthService extends TypedEventEmitter<AuthServiceEvents> {
       )
     ) {
       throw new Error(
-        `Refusing to send PostHog credentials to ${safeOrigin(url)}`,
+        `Refusing to send Hoggium credentials to ${safeOrigin(url)}`,
       );
     }
     let response = await this.executeAuthenticatedFetch(
@@ -1579,6 +1579,14 @@ export class AuthService extends TypedEventEmitter<AuthServiceEvents> {
           status: response.status,
         });
         return failure(false);
+      }
+      // A Hoggium instance does not implement the cloud access policy. With
+      // no policy endpoint there is no policy to enforce, so access stands.
+      if (response.status === 404) {
+        return {
+          access: { projectId, status: "allowed", reason: null },
+          retryable: false,
+        };
       }
       this.logger.warn("Desktop access check returned non-OK status", {
         status: response.status,

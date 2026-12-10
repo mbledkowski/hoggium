@@ -15,7 +15,7 @@ import {
     ItemContent,
     ItemDescription,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 export function QuillDeleteProjectDialog({
     isOpen,

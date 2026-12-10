@@ -20,7 +20,7 @@ const analyticsChannel: SlackChannelOption = {
   name: "analytics-platform",
 };
 
-vi.mock("@posthog/ui/features/inbox/hooks/useSlackChannels", () => ({
+vi.mock("@hoggium/ui/features/inbox/hooks/useSlackChannels", () => ({
   useSlackChannels: (
     _integrationId: number,
     options?: { search?: string },
@@ -32,7 +32,7 @@ vi.mock("@posthog/ui/features/inbox/hooks/useSlackChannels", () => ({
   }),
 }));
 
-vi.mock("@posthog/ui/primitives/hooks/useDebouncedValue", () => ({
+vi.mock("@hoggium/ui/primitives/hooks/useDebouncedValue", () => ({
   useDebouncedValue: <T,>(value: T) => ({
     debounced: value,
     isPending: false,

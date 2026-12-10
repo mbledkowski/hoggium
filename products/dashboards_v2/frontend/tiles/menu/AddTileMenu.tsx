@@ -10,7 +10,7 @@ import {
     DropdownMenuLabel,
     DropdownMenuSeparator,
     DropdownMenuTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { useDashboard } from '../../dashboard/core/dashboardContext'
 import type { DashboardEdit } from '../../dashboard/edits/dashboardEdits'

@@ -3,7 +3,7 @@ import { useValues } from 'kea'
 import { useEffect, useRef, useState } from 'react'
 
 import { IconVideoCamera } from '@posthog/icons'
-import { Skeleton } from '@posthog/quill'
+import { Skeleton } from '@hoggium/quill'
 
 import { teamLogic } from 'scenes/teamLogic'
 

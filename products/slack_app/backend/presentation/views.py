@@ -52,7 +52,7 @@ from products.slack_app.backend.facade.types import (
 
 class SlackAppProjectOptionSerializer(serializers.Serializer):
     integration_id = serializers.IntegerField(help_text="ID of the Slack integration that connects this project.")
-    project_name = serializers.CharField(help_text="Name of the PostHog project.")
+    project_name = serializers.CharField(help_text="Name of the Hoggium project.")
     organization_name = serializers.CharField(help_text="Name of the organization that owns the project.")
 
 
@@ -63,7 +63,7 @@ class SlackAppWorkspaceSetupSerializer(serializers.Serializer):
     )
     open_slack_url = serializers.URLField(
         allow_null=True,
-        help_text="Link that opens the PostHog app's direct message in this Slack workspace. Null when the install has no app ID.",
+        help_text="Link that opens the Hoggium app's direct message in this Slack workspace. Null when the install has no app ID.",
     )
     steps = serializers.ListField(
         child=serializers.ChoiceField(choices=SlackSetupStepKey.choices),
@@ -103,12 +103,12 @@ class SlackAppDefaultProjectSerializer(serializers.Serializer):
 class SlackAppChannelOptionSerializer(serializers.Serializer):
     id = serializers.CharField(help_text="Slack channel ID.")
     name = serializers.CharField(help_text="Channel name, without the leading #.")
-    is_member = serializers.BooleanField(help_text="Whether PostHog is already in the channel.")
+    is_member = serializers.BooleanField(help_text="Whether Hoggium is already in the channel.")
 
 
 class SlackAppChannelOptionsSerializer(serializers.Serializer):
     channels = SlackAppChannelOptionSerializer(
-        many=True, help_text="Public channels that PostHog can join. Shared channels are left out."
+        many=True, help_text="Public channels that Hoggium can join. Shared channels are left out."
     )
 
 
@@ -117,18 +117,18 @@ class SlackAppJoinChannelsSerializer(serializers.Serializer):
         child=serializers.CharField(),
         min_length=1,
         max_length=MAX_CHANNELS_TO_JOIN,
-        help_text="IDs of the public channels that PostHog joins.",
+        help_text="IDs of the public channels that Hoggium joins.",
     )
     post_welcome = serializers.BooleanField(
         default=True,
-        help_text="Whether PostHog posts its welcome message in each channel it joins. When false, it joins quietly.",
+        help_text="Whether Hoggium posts its welcome message in each channel it joins. When false, it joins quietly.",
     )
 
 
 class SlackAppChannelJoinResultSerializer(serializers.Serializer):
     channel_id = serializers.CharField(help_text="Slack channel ID.")
     error = serializers.CharField(
-        allow_null=True, help_text="Slack's error code when PostHog could not join, or null when it joined."
+        allow_null=True, help_text="Slack's error code when Hoggium could not join, or null when it joined."
     )
 
 
@@ -192,7 +192,7 @@ class SlackAppWorkspaceSetupViewSet(TeamAndOrgViewSetMixin, viewsets.ViewSet):
             200: OpenApiResponse(response=SlackAppChannelOptionsSerializer),
             429: OpenApiResponse(description=CHANNEL_LIST_THROTTLED),
         },
-        summary="List the public channels that PostHog can join for a Slack app install",
+        summary="List the public channels that Hoggium can join for a Slack app install",
     )
     @action(detail=True, methods=["get"], url_path="channels")
     def channels(self, request: Request, pk: str | None = None, **kwargs: Any) -> Response:
@@ -210,7 +210,7 @@ class SlackAppWorkspaceSetupViewSet(TeamAndOrgViewSetMixin, viewsets.ViewSet):
             200: OpenApiResponse(response=SlackAppJoinChannelsResultSerializer),
             429: OpenApiResponse(description=CHANNEL_LIST_THROTTLED),
         },
-        summary="Add PostHog to public channels of a Slack app install",
+        summary="Add Hoggium to public channels of a Slack app install",
     )
     @action(detail=True, methods=["post"], url_path="join_channels")
     def join_channels(self, request: Request, pk: str | None = None, **kwargs: Any) -> Response:
@@ -239,64 +239,64 @@ class SlackAppReactionChoiceSerializer(serializers.Serializer):
         help_text="Slack emoji name, such as eyes or a custom emoji of the workspace. Colons are allowed. Null inherits.",
     )
     enabled = serializers.BooleanField(
-        allow_null=True, required=False, help_text="Whether PostHog adds this reaction. Null inherits."
+        allow_null=True, required=False, help_text="Whether Hoggium adds this reaction. Null inherits."
     )
 
 
 class SlackAppReactionChoicesSerializer(serializers.Serializer):
     working = SlackAppReactionChoiceSerializer(
-        required=False, help_text="Added to a message when PostHog starts on the request."
+        required=False, help_text="Added to a message when Hoggium starts on the request."
     )
     done = SlackAppReactionChoiceSerializer(
-        required=False, help_text="Added when PostHog replies. The working reaction is removed."
+        required=False, help_text="Added when Hoggium replies. The working reaction is removed."
     )
     error = SlackAppReactionChoiceSerializer(required=False, help_text="Added when the request fails.")
     polite = SlackAppReactionChoiceSerializer(
-        required=False, help_text="Added after PostHog replies to a message that says please or thanks."
+        required=False, help_text="Added after Hoggium replies to a message that says please or thanks."
     )
 
 
 class SlackAppResolvedReactionSerializer(serializers.Serializer):
-    emoji = serializers.CharField(help_text="Slack emoji name that PostHog uses.")
-    enabled = serializers.BooleanField(help_text="Whether PostHog adds this reaction.")
+    emoji = serializers.CharField(help_text="Slack emoji name that Hoggium uses.")
+    enabled = serializers.BooleanField(help_text="Whether Hoggium adds this reaction.")
 
 
 class SlackAppResolvedReactionsSerializer(serializers.Serializer):
-    working = SlackAppResolvedReactionSerializer(help_text="The reaction when PostHog starts on a request.")
-    done = SlackAppResolvedReactionSerializer(help_text="The reaction when PostHog replies.")
+    working = SlackAppResolvedReactionSerializer(help_text="The reaction when Hoggium starts on a request.")
+    done = SlackAppResolvedReactionSerializer(help_text="The reaction when Hoggium replies.")
     error = SlackAppResolvedReactionSerializer(help_text="The reaction when the request fails.")
     polite = SlackAppResolvedReactionSerializer(help_text="The reaction to a message that says please or thanks.")
 
 
 class SlackAppWorkspaceSettingsSerializer(serializers.Serializer):
     reactions = SlackAppReactionChoicesSerializer(
-        help_text="The workspace's reaction choices. Null fields use PostHog's defaults."
+        help_text="The workspace's reaction choices. Null fields use Hoggium's defaults."
     )
     external_channels_enabled = serializers.BooleanField(
-        help_text="Whether PostHog works in Slack channels shared with other organizations."
+        help_text="Whether Hoggium works in Slack channels shared with other organizations."
     )
     default_integration_id = serializers.IntegerField(
         allow_null=True,
-        help_text="ID of the Slack integration of the workspace's default project. Null when there is none: PostHog then uses the only connected project, or asks.",
+        help_text="ID of the Slack integration of the workspace's default project. Null when there is none: Hoggium then uses the only connected project, or asks.",
     )
     channel_welcome_mode = serializers.ChoiceField(
         choices=SlackChannelWelcomeMode.choices,
-        help_text="Where PostHog sends its greeting when someone adds the app to a channel.",
+        help_text="Where Hoggium sends its greeting when someone adds the app to a channel.",
     )
     untagged_followup_mode = serializers.ChoiceField(
         choices=SlackUntaggedMode.choices,
         allow_null=True,
-        help_text="The default for untagged replies in a person's threads, for people who never picked. Null uses PostHog's default, ask first.",
+        help_text="The default for untagged replies in a person's threads, for people who never picked. Null uses Hoggium's default, ask first.",
     )
     untagged_question_mode = serializers.ChoiceField(
         choices=SlackUntaggedMode.choices,
         allow_null=True,
-        help_text="The default for a person's untagged channel questions, for people who never picked. Null uses PostHog's default, ask first.",
+        help_text="The default for a person's untagged channel questions, for people who never picked. Null uses Hoggium's default, ask first.",
     )
     thread_join_mode = serializers.ChoiceField(
         choices=SlackThreadJoinMode.choices,
         allow_null=True,
-        help_text="The default for others tagging PostHog in a person's thread, for people who never picked. Null uses PostHog's default, allow anyone.",
+        help_text="The default for others tagging Hoggium in a person's thread, for people who never picked. Null uses Hoggium's default, allow anyone.",
     )
 
 
@@ -309,7 +309,7 @@ class SlackAppPersonalSettingsSerializer(serializers.Serializer):
         help_text="This person's reaction choices. Null fields use the workspace choice."
     )
     effective_reactions = SlackAppResolvedReactionsSerializer(
-        help_text="The reactions PostHog adds to this person's messages, after the workspace and default fallbacks."
+        help_text="The reactions Hoggium adds to this person's messages, after the workspace and default fallbacks."
     )
     default_integration_id = serializers.IntegerField(
         allow_null=True,
@@ -320,25 +320,25 @@ class SlackAppPersonalSettingsSerializer(serializers.Serializer):
     )
     untagged_followup_mode = serializers.ChoiceField(
         choices=SlackUntaggedMode.choices,
-        help_text="What PostHog does with untagged replies in threads this person started.",
+        help_text="What Hoggium does with untagged replies in threads this person started.",
     )
     untagged_question_mode = serializers.ChoiceField(
         choices=SlackUntaggedMode.choices,
-        help_text="What PostHog does with this person's top-level channel questions that do not tag it.",
+        help_text="What Hoggium does with this person's top-level channel questions that do not tag it.",
     )
     thread_join_mode = serializers.ChoiceField(
         choices=SlackThreadJoinMode.choices,
-        help_text="What PostHog does when someone else tags it in a thread this person started.",
+        help_text="What Hoggium does when someone else tags it in a thread this person started.",
     )
     inherited_settings = serializers.ListField(
         child=serializers.ChoiceField(choices=SlackReplyDefault.choices),
-        help_text="The reply settings this person never picked, so their value comes from the workspace default or PostHog's default.",
+        help_text="The reply settings this person never picked, so their value comes from the workspace default or Hoggium's default.",
     )
     auto_model_choice = serializers.BooleanField(
-        help_text="Whether PostHog picks the model for each task this person starts from Slack."
+        help_text="Whether Hoggium picks the model for each task this person starts from Slack."
     )
     feature_tips_enabled = serializers.BooleanField(
-        help_text="Whether PostHog sends this person short tips about Slack app features."
+        help_text="Whether Hoggium sends this person short tips about Slack app features."
     )
     chatgpt_apps_mode = serializers.ChoiceField(
         choices=SlackChatGPTAppsMode.choices,
@@ -365,10 +365,10 @@ class SlackAppSettingsSerializer(serializers.Serializer):
 class SlackAppWorkspaceSettingsUpdateSerializer(serializers.Serializer):
     reactions = SlackAppReactionChoicesSerializer(
         required=False,
-        help_text="Replaces the workspace's reaction choices. A reaction left out inherits PostHog's default.",
+        help_text="Replaces the workspace's reaction choices. A reaction left out inherits Hoggium's default.",
     )
     external_channels_enabled = serializers.BooleanField(
-        required=False, help_text="Whether PostHog works in Slack channels shared with other organizations."
+        required=False, help_text="Whether Hoggium works in Slack channels shared with other organizations."
     )
     default_integration_id = serializers.IntegerField(
         required=False,
@@ -379,25 +379,25 @@ class SlackAppWorkspaceSettingsUpdateSerializer(serializers.Serializer):
         choices=SlackChannelWelcomeMode.choices,
         required=False,
         allow_null=True,
-        help_text="Where PostHog sends its greeting when someone adds the app to a channel. Null restores posting in the channel.",
+        help_text="Where Hoggium sends its greeting when someone adds the app to a channel. Null restores posting in the channel.",
     )
     untagged_followup_mode = serializers.ChoiceField(
         choices=SlackUntaggedMode.choices,
         required=False,
         allow_null=True,
-        help_text="The default for untagged replies in a person's threads. Null uses PostHog's default.",
+        help_text="The default for untagged replies in a person's threads. Null uses Hoggium's default.",
     )
     untagged_question_mode = serializers.ChoiceField(
         choices=SlackUntaggedMode.choices,
         required=False,
         allow_null=True,
-        help_text="The default for a person's untagged channel questions. Null uses PostHog's default.",
+        help_text="The default for a person's untagged channel questions. Null uses Hoggium's default.",
     )
     thread_join_mode = serializers.ChoiceField(
         choices=SlackThreadJoinMode.choices,
         required=False,
         allow_null=True,
-        help_text="The default for others tagging PostHog in a person's thread. Null uses PostHog's default.",
+        help_text="The default for others tagging Hoggium in a person's thread. Null uses Hoggium's default.",
     )
 
 
@@ -415,25 +415,25 @@ class SlackAppPersonalSettingsUpdateSerializer(serializers.Serializer):
         choices=SlackUntaggedMode.choices,
         required=False,
         allow_null=True,
-        help_text="What PostHog does with untagged replies in threads this person started. Null uses the workspace default.",
+        help_text="What Hoggium does with untagged replies in threads this person started. Null uses the workspace default.",
     )
     untagged_question_mode = serializers.ChoiceField(
         choices=SlackUntaggedMode.choices,
         required=False,
         allow_null=True,
-        help_text="What PostHog does with this person's top-level channel questions that do not tag it. Null uses the workspace default.",
+        help_text="What Hoggium does with this person's top-level channel questions that do not tag it. Null uses the workspace default.",
     )
     thread_join_mode = serializers.ChoiceField(
         choices=SlackThreadJoinMode.choices,
         required=False,
         allow_null=True,
-        help_text="What PostHog does when someone else tags it in a thread this person started. Null uses the workspace default.",
+        help_text="What Hoggium does when someone else tags it in a thread this person started. Null uses the workspace default.",
     )
     auto_model_choice = serializers.BooleanField(
-        required=False, help_text="Whether PostHog picks the model for each task this person starts from Slack."
+        required=False, help_text="Whether Hoggium picks the model for each task this person starts from Slack."
     )
     feature_tips_enabled = serializers.BooleanField(
-        required=False, help_text="Whether PostHog sends this person short tips about Slack app features."
+        required=False, help_text="Whether Hoggium sends this person short tips about Slack app features."
     )
     chatgpt_apps_mode = serializers.ChoiceField(
         choices=SlackChatGPTAppsMode.choices,
@@ -454,7 +454,7 @@ class SlackAppChannelSettingsSerializer(serializers.Serializer):
     untagged_question_mode = serializers.ChoiceField(
         choices=SlackChannelQuestionMode.choices,
         allow_null=True,
-        help_text="What PostHog does with top-level questions in this channel that do not tag it. Null uses each person's mode. `ask` and `never` make each person's mode stricter. `auto` applies only to people who never picked a mode.",
+        help_text="What Hoggium does with top-level questions in this channel that do not tag it. Null uses each person's mode. `ask` and `never` make each person's mode stricter. `auto` applies only to people who never picked a mode.",
     )
     updated_by_name = serializers.CharField(
         allow_null=True,
@@ -463,11 +463,11 @@ class SlackAppChannelSettingsSerializer(serializers.Serializer):
     updated_at = serializers.DateTimeField(allow_null=True, help_text="When this channel's settings last changed.")
     approved_at = serializers.DateTimeField(
         allow_null=True,
-        help_text="When someone in this channel approved PostHog to answer in it. Only externally shared channels need approval. Null when nobody approved it.",
+        help_text="When someone in this channel approved Hoggium to answer in it. Only externally shared channels need approval. Null when nobody approved it.",
     )
     approved_by_name = serializers.CharField(
         allow_null=True,
-        help_text="First name of the person who approved PostHog in this channel. Null when nobody approved it or the name is unknown.",
+        help_text="First name of the person who approved Hoggium in this channel. Null when nobody approved it or the name is unknown.",
     )
 
 
@@ -498,7 +498,7 @@ class SlackAppChannelSettingsUpdateSerializer(serializers.Serializer):
     untagged_question_mode = serializers.ChoiceField(
         choices=SlackChannelQuestionMode.choices,
         allow_null=True,
-        help_text="What PostHog does with top-level questions in this channel that do not tag it. Null uses each person's mode. `ask` and `never` make each person's mode stricter. `auto` applies only to people who never picked a mode.",
+        help_text="What Hoggium does with top-level questions in this channel that do not tag it. Null uses each person's mode. `ask` and `never` make each person's mode stricter. `auto` applies only to people who never picked a mode.",
     )
 
 

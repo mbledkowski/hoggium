@@ -1,4 +1,4 @@
-"""Staff repairs and recalculation controls behind the PostHog Admin experiments tools.
+"""Staff repairs and recalculation controls behind the Hoggium Admin experiments tools.
 
 Staff work across teams, outside any request or team scope, so reads go through `unscoped()` and writes
 through `for_team()` of the row's own team.
@@ -461,7 +461,7 @@ def mark_recalculation_terminal(recalculation_id: str, *, failed: bool, user: Us
         user_id=user.pk,
         queryset=[recalc],
         action_flag=CHANGE,
-        change_message=f"Manually marked {status} from PostHog Admin.",
+        change_message=f"Manually marked {status} from Hoggium Admin.",
         single_object=True,
     )
     return TerminalMarkOutcome.MARKED

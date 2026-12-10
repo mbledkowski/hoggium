@@ -4,6 +4,7 @@ import posthog from 'posthog-js'
 
 import { FEATURE_FLAGS } from 'lib/constants'
 import { featureFlagLogic } from 'lib/logic/featureFlagLogic'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { removeProjectIdIfPresent } from 'lib/utils/kea-router'
 import { maxMocks } from 'scenes/max/testUtils'
 
@@ -115,6 +116,57 @@ describe('newWorkflowLogic', () => {
             router.actions.push(path, search, {})
 
             expect(logic.values.aiComposerAvailable).toBe(available)
+        })
+
+        it('does not create a workflow from a Replay Vision template when proprietary features are unavailable', async () => {
+            preflightLogic.mount()
+            preflightLogic.actions.loadPreflightSuccess({ proprietary_features_available: false } as any)
+
+            const logic = newWorkflowLogic()
+            logic.mount()
+            router.actions.push('/workflows', {}, {})
+
+            await expectLogic(logic, () => {
+                logic.actions.createWorkflowFromTemplate({
+                    id: 'vision-template',
+                    name: 'Vision template',
+                    scope: 'global',
+                    actions: [
+                        {
+                            id: 'vision',
+                            type: 'function',
+                            name: 'Replay Vision',
+                            config: { template_id: 'template-posthog-replay-vision', inputs: {} },
+                        },
+                    ],
+                    edges: [],
+                } as any)
+            }).toFinishAllListeners()
+
+            expect(removeProjectIdIfPresent(router.values.location.pathname)).toBe('/workflows')
+            expect(router.values.searchParams.templateId).toBeUndefined()
+        })
+
+        it('creates a workflow from a supported template when proprietary features are unavailable', async () => {
+            preflightLogic.mount()
+            preflightLogic.actions.loadPreflightSuccess({ proprietary_features_available: false } as any)
+
+            const logic = newWorkflowLogic()
+            logic.mount()
+            router.actions.push('/workflows', {}, {})
+
+            await expectLogic(logic, () => {
+                logic.actions.createWorkflowFromTemplate({
+                    id: 'welcome-template',
+                    name: 'Welcome',
+                    scope: 'global',
+                    actions: [],
+                    edges: [],
+                } as any)
+            }).toFinishAllListeners()
+
+            expect(removeProjectIdIfPresent(router.values.location.pathname)).toBe('/workflows/new/workflow')
+            expect(router.values.searchParams.templateId).toBe('welcome-template')
         })
 
         it('createEmptyWorkflow marks the editor route so the composer does not render again', async () => {

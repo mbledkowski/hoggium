@@ -1,6 +1,6 @@
 import { useValues } from 'kea'
 
-import { Field, FieldTitle } from '@posthog/quill'
+import { Field, FieldTitle } from '@hoggium/quill'
 
 import { useQuillSurface } from 'lib/ui/QuillSurface/quillSurfaceContext'
 

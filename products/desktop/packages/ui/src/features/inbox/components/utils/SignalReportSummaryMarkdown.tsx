@@ -1,9 +1,9 @@
-import { formatSignalReportSummaryMarkdown } from "@posthog/core/inbox/reportPresentation";
+import { formatSignalReportSummaryMarkdown } from "@hoggium/core/inbox/reportPresentation";
 import {
   baseComponents,
   MarkdownRenderer,
-} from "@posthog/ui/features/editor/components/MarkdownRenderer";
-import { reportChartAnchorId } from "@posthog/ui/features/inbox/components/detail/ReportChartCard";
+} from "@hoggium/ui/features/editor/components/MarkdownRenderer";
+import { reportChartAnchorId } from "@hoggium/ui/features/inbox/components/detail/ReportChartCard";
 import { useMemo } from "react";
 import type { Components } from "react-markdown";
 

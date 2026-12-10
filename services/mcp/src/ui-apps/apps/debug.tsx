@@ -1,11 +1,5 @@
 import '../styles/tailwind.css'
 
-import type { App } from '@modelcontextprotocol/ext-apps'
-import { BookOpen, ExternalLink, Flag, History, Info, Plus, Settings as SettingsIcon, Trash2 } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { createRoot } from 'react-dom/client'
-
-import { DataTable, type DataTableColumn, DescriptionList } from '@posthog/mcp-ui'
 import {
     Badge,
     Button,
@@ -38,7 +32,13 @@ import {
     TooltipContent,
     TooltipProvider,
     TooltipTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
+import type { App } from '@modelcontextprotocol/ext-apps'
+import { BookOpen, ExternalLink, Flag, History, Info, Plus, Settings as SettingsIcon, Trash2 } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { createRoot } from 'react-dom/client'
+
+import { DataTable, type DataTableColumn, DescriptionList } from '@posthog/mcp-ui'
 
 import { AppErrorState } from '../components/AppErrorState'
 import { AppLoadingState } from '../components/AppLoadingState'
@@ -158,7 +158,7 @@ function useDebugTabState(app: App | null, hostMessageCount: number): DebugTabSt
         } catch (e) {
             const receivedAt = new Date().toISOString()
             const errMsg = e instanceof Error ? e.message : String(e)
-            console.error('[PostHog MCP Debug] Tool call error:', { callId, error: errMsg, receivedAt })
+            console.error('[Hoggium MCP Debug] Tool call error:', { callId, error: errMsg, receivedAt })
 
             setToolCalls((prev) =>
                 prev.map((c) => (c.id === callId ? { ...c, status: 'error', error: errMsg, receivedAt } : c))
@@ -451,7 +451,7 @@ function ShowcaseTab(): JSX.Element {
                         <Button variant="outline" size="sm">
                             Edit
                         </Button>
-                        <Button size="sm">View in PostHog</Button>
+                        <Button size="sm">View in Hoggium</Button>
                     </div>
                 </div>
 
@@ -516,7 +516,7 @@ function ShowcaseTab(): JSX.Element {
                     <CardHeader>
                         <CardTitle>Buttons</CardTitle>
                         <CardDescription>
-                            Variants, sizes, and states from <code className="font-mono">@posthog/quill</code>'s{' '}
+                            Variants, sizes, and states from <code className="font-mono">@hoggium/quill</code>'s{' '}
                             <code className="font-mono">Button</code>.
                         </CardDescription>
                     </CardHeader>

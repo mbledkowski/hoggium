@@ -142,7 +142,7 @@ export function chatPreview(item: TodayWorkItem): TodayChatPreview {
         kind: 'chat',
         chatId: item.id,
         title: item.title || 'Untitled chat',
-        source: 'PostHog AI',
+        source: 'Hoggium AI',
         timestamp: item.timestamp,
     }
 }

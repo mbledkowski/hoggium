@@ -88,13 +88,13 @@ from products.workflows.backend.facade.contracts import EmailImageSource
 from products.workflows.backend.facade.people_import import MAX_SOURCE_NAME_LENGTH
 
 CREDENTIAL_CHECK_TIMEOUT_SECONDS = 10
-MISSING_KEY_MESSAGE = "Enter your SendGrid API key. PostHog doesn't keep it between imports."
-EXPIRED_KEY_MESSAGE = "PostHog deleted the SendGrid API key when this import ended. Start a new import."
+MISSING_KEY_MESSAGE = "Enter your SendGrid API key. Hoggium doesn't keep it between imports."
+EXPIRED_KEY_MESSAGE = "Hoggium deleted the SendGrid API key when this import ended. Start a new import."
 INVALID_KEY_MESSAGE = (
     "SendGrid rejected this API key. Check that you copied all of it and that it's still active on your SendGrid "
     "API keys page."
 )
-RATE_LIMITED_MESSAGE = "SendGrid kept asking PostHog to slow down. Import again later."
+RATE_LIMITED_MESSAGE = "SendGrid kept asking Hoggium to slow down. Import again later."
 GROUP_KEY_PREFIX = "sendgrid_"
 IMPORT_TAG = "imported-from-sendgrid"
 MAIL_FROM_DEFAULT = "feedback"
@@ -115,7 +115,7 @@ NO_CONTACTS_NOTE = "SendGrid has no contacts to import, so every cohort stays as
 EMPTY_LIST_REASON = "The list is empty in SendGrid."
 # SendGrid doesn't say how far its counts lag, so only a difference that no lag explains stops an import.
 COUNT_SLACK = 10
-UNREADABLE_EXPORT_MESSAGE = "SendGrid's contact export isn't a file PostHog can read. Import again later."
+UNREADABLE_EXPORT_MESSAGE = "SendGrid's contact export isn't a file Hoggium can read. Import again later."
 # SendGrid's own fields, which an export names in capitals. Any other column is one of the account's custom fields.
 CONTACT_FIELDS = frozenset(
     {
@@ -210,7 +210,7 @@ class SendGridImportProvider(ImportProvider):
     api_key_label = "SendGrid API key"
     api_key_help = (
         "Create a key with restricted access and read access to what you're importing. Each step lists what it needs. "
-        "PostHog only reads from your account, deletes the key as soon as the import ends, and asks for it again next "
+        "Hoggium only reads from your account, deletes the key as soon as the import ends, and asks for it again next "
         "time. A key belongs to one account, so import each subuser with its own key."
     )
     api_key_url = "https://app.sendgrid.com/settings/api_keys"
@@ -220,11 +220,11 @@ class SendGridImportProvider(ImportProvider):
         "stats, send history and inactive template versions stay in SendGrid."
     )
     next_steps = (
-        "Add each sending domain in PostHog and publish its DNS records. PostHog signs mail with its own keys, so this "
+        "Add each sending domain in Hoggium and publish its DNS records. Hoggium signs mail with its own keys, so this "
         "needs new records. Leave your SendGrid records in place, because both tools can sign mail for one domain "
         "while you move.",
         "Open each template with notes and fix what they mention, then send yourself a test.",
-        "Make a template transactional and change your app to send it through PostHog. Its key is the SendGrid "
+        "Make a template transactional and change your app to send it through Hoggium. Its key is the SendGrid "
         "template ID, and your data goes in as variables. Start with a low-risk email and move the rest one at a time.",
         "Rebuild your SendGrid automations as workflows, using the imported templates, and turn each one off in "
         "SendGrid when its workflow goes live.",
@@ -238,17 +238,17 @@ class SendGridImportProvider(ImportProvider):
             key="suppression_groups",
             label="Unsubscribe groups",
             description="Creates a marketing message category for each unsubscribe group. Needs asm.groups.read.",
-            count_labels=(("created", "New categories"), ("already_present", "Already in PostHog, left as they are")),
+            count_labels=(("created", "New categories"), ("already_present", "Already in Hoggium, left as they are")),
         ),
         ImportStepSpec(
             key="suppressions",
             label="Bounces, invalid addresses and spam reports",
-            description="Adds these to your PostHog suppression list. Needs suppression.read.",
+            description="Adds these to your Hoggium suppression list. Needs suppression.read.",
             count_labels=(
                 ("bounced", "Bounces, which block all email"),
                 ("invalid_addresses", "Invalid addresses, which block all email"),
                 ("complained", "Spam reports, which block marketing email only. SendGrid blocks all email to them."),
-                ("already_present", "Already in PostHog, left as they are"),
+                ("already_present", "Already in Hoggium, left as they are"),
                 ("invalid", "Skipped because the address isn't valid"),
             ),
         ),
@@ -257,7 +257,7 @@ class SendGridImportProvider(ImportProvider):
             label="Global unsubscribes",
             description=(
                 "Opts these people out of all marketing email. SendGrid also stops transactional email to them, and "
-                "PostHog doesn't. Needs suppression.read."
+                "Hoggium doesn't. Needs suppression.read."
             ),
             count_labels=(("opted_out", "Newly opted out"), ("invalid", "Skipped because the address isn't valid")),
         ),
@@ -276,39 +276,39 @@ class SendGridImportProvider(ImportProvider):
             key="templates",
             label="Dynamic and legacy templates",
             description=(
-                "Copies each template's active version into your PostHog library, with the SendGrid template ID as its "
+                "Copies each template's active version into your Hoggium library, with the SendGrid template ID as its "
                 "key, and notes anything to review. Templates you already have here stay as they are. Needs "
                 "templates.read and templates.versions.read."
             ),
             count_labels=(
                 ("created", "New templates"),
                 ("needs_review", "New templates to review"),
-                ("already_present", "Already in PostHog, left as they are"),
+                ("already_present", "Already in Hoggium, left as they are"),
                 ("no_version", "Skipped because they have no versions"),
             ),
         ),
         ImportStepSpec(
             key="designs",
             label="Design Library",
-            description="Copies each design you saved into your PostHog library as a template. Needs design_library.read.",
+            description="Copies each design you saved into your Hoggium library as a template. Needs design_library.read.",
             count_labels=(
                 ("created", "New templates"),
                 ("needs_review", "New templates to review"),
-                ("already_present", "Already in PostHog, left as they are"),
+                ("already_present", "Already in Hoggium, left as they are"),
             ),
         ),
         ImportStepSpec(
             key="single_sends",
             label="Single Sends",
             description=(
-                "Copies the content of each Single Send into your PostHog library as a template. Nothing sends, and "
+                "Copies the content of each Single Send into your Hoggium library as a template. Nothing sends, and "
                 "anything scheduled in SendGrid stays scheduled there. Needs marketing.read, which SendGrid also lets "
                 "write to your marketing data, and design_library.read."
             ),
             count_labels=(
                 ("created", "New templates"),
                 ("needs_review", "New templates to review"),
-                ("already_present", "Already in PostHog, left as they are"),
+                ("already_present", "Already in Hoggium, left as they are"),
             ),
         ),
         ImportStepSpec(
@@ -323,17 +323,17 @@ class SendGridImportProvider(ImportProvider):
         ImportStepSpec(
             key="senders",
             label="Verified senders",
-            description="Lists your verified senders and which of them can already send from PostHog.",
-            count_labels=(("ready", "Ready to send from PostHog"), ("needs_setup", "Need adding in PostHog")),
+            description="Lists your verified senders and which of them can already send from Hoggium.",
+            count_labels=(("ready", "Ready to send from Hoggium"), ("needs_setup", "Need adding in Hoggium")),
         ),
         ImportStepSpec(
             key="domains",
             label="Authenticated domains",
             description=(
-                "Lists your authenticated domains and which of them can already send from PostHog. Domains can't be "
-                "copied, because PostHog signs mail with its own keys. Needs whitelabel.read."
+                "Lists your authenticated domains and which of them can already send from Hoggium. Domains can't be "
+                "copied, because Hoggium signs mail with its own keys. Needs whitelabel.read."
             ),
-            count_labels=(("ready", "Ready to send from PostHog"), ("needs_setup", "Need new DNS records")),
+            count_labels=(("ready", "Ready to send from Hoggium"), ("needs_setup", "Need new DNS records")),
         ),
         # Needs the opt-out steps in the same run and after them, so no imported contact can be sent marketing email
         # they left in SendGrid.
@@ -341,7 +341,7 @@ class SendGridImportProvider(ImportProvider):
             key="contacts",
             label="Contacts",
             description=(
-                "Matches each contact to a person in PostHog by email and fills in their contact fields where PostHog "
+                "Matches each contact to a person in Hoggium by email and fills in their contact fields where Hoggium "
                 "has none. Fills a cohort with all your contacts, one with each list's and one with each segment's current "
                 "contacts, without those who unsubscribed from everything. Import again to refresh them. Each subuser gets "
                 "its own cohort of all contacts. SendGrid prepares an export of each one, which can take a while. Select "
@@ -549,7 +549,7 @@ def _save_groups(context: ImportContext, groups: list[dict[str, Any]]) -> SavedP
         counts={"created": result.created, "already_present": result.already_present},
         warnings=tuple(
             f"{group.get('name') or group.get('id')}: this is your default group in SendGrid, which applies to sends "
-            "that name no group. PostHog has no default category, so choose one when you send."
+            "that name no group. Hoggium has no default category, so choose one when you send."
             for group in groups
             if group.get("is_default") is True
         ),
@@ -723,7 +723,7 @@ def _save_group_unsubscribes(context: ImportContext, category: ImportedCategory 
     ids_by_key = import_categories(context.team_id, [category] if category else [], context.created_by_id).ids_by_key
     category_id = ids_by_key.get(category.key) if category else None
     valid = {address for address in map(exact_email, emails) if address}
-    # A category someone deleted in PostHog has no id here, and stays deleted.
+    # A category someone deleted in Hoggium has no id here, and stays deleted.
     changed = import_opt_outs(
         context.team_id, {address: [category_id] for address in valid} if category_id else {}, context.created_by_id
     )
@@ -796,7 +796,7 @@ def _save_templates(context: ImportContext, templates: list[tuple[dict[str, Any]
                     label=name,
                     status="skipped",
                     notes=(
-                        f"A template with the key {key} is already in PostHog, or was deleted there, so it stays as it is.",
+                        f"A template with the key {key} is already in Hoggium, or was deleted there, so it stays as it is.",
                     ),
                 )
             )
@@ -816,7 +816,7 @@ def _save_templates(context: ImportContext, templates: list[tuple[dict[str, Any]
 
 SENDERS_NEED_FULL_ACCESS = (
     "Only a full access SendGrid key can read your verified senders, so they weren't listed. Add the addresses you "
-    "send from as senders in PostHog."
+    "send from as senders in Hoggium."
 )
 _SENDER_NOTE = "SendGrid sets the sender on each send. Choose one on this template before you send it."
 
@@ -828,9 +828,9 @@ def _version_notes(template: dict[str, Any], version: dict[str, Any]) -> tuple[s
     if version.get("active") != 1:
         name = version.get("name")
         notes.append(
-            f"No version is active in SendGrid, so PostHog imported {name}, the newest."
+            f"No version is active in SendGrid, so Hoggium imported {name}, the newest."
             if name
-            else "No version is active in SendGrid, so PostHog imported the newest version."
+            else "No version is active in SendGrid, so Hoggium imported the newest version."
         )
     if others:
         notes.append(f"Only one version came across. These stay in SendGrid: {', '.join(others)}.")
@@ -912,7 +912,7 @@ def _save_designs(context: ImportContext, designs: list[dict[str, Any]]) -> Save
                     label=name,
                     status="skipped",
                     notes=(
-                        f"A template with the key {key} is already in PostHog, or was deleted there, so it stays as it is.",
+                        f"A template with the key {key} is already in Hoggium, or was deleted there, so it stays as it is.",
                     ),
                 )
             )
@@ -996,7 +996,7 @@ def _save_single_sends(
                     label=name,
                     status="skipped",
                     notes=(
-                        f"A template with the key {key} is already in PostHog, or was deleted there, so it stays as it is.",
+                        f"A template with the key {key} is already in Hoggium, or was deleted there, so it stays as it is.",
                     ),
                 )
             )
@@ -1062,7 +1062,7 @@ def _single_send_notes(single_send: dict[str, Any]) -> tuple[str, ...]:
             "don't want it to go out.",
         )
     if single_send.get("is_abtest"):
-        notes.append("This is an A/B test in SendGrid. PostHog imported its main content, not its other variants.")
+        notes.append("This is an A/B test in SendGrid. Hoggium imported its main content, not its other variants.")
     return tuple(notes)
 
 
@@ -1078,14 +1078,14 @@ def _single_send_sender(
     address = str(sender["from_email"])
     integration = sender_for_address(address, posthog_senders)
     if integration is None:
-        return None, (f"{address} isn't a PostHog sender yet. Add it, then choose it on this template.",)
+        return None, (f"{address} isn't a Hoggium sender yet. Add it, then choose it on this template.",)
     return (
         {
             "integrationId": integration.id,
             "email": literal_liquid(address),
             "name": literal_liquid(str(sender.get("from_name") or "")),
         },
-        () if integration.config.get("verified") else (f"{address} isn't verified in PostHog yet.",),
+        () if integration.config.get("verified") else (f"{address} isn't verified in Hoggium yet.",),
     )
 
 
@@ -1099,7 +1099,7 @@ def _single_send_category(team_id: int, config: dict[str, Any]) -> tuple[str | N
     group_id = config.get("suppression_group_id")
     custom_url = config.get("custom_unsubscribe_url")
     notes = (
-        (f"This used your own unsubscribe link, {custom_url}. PostHog links to its preferences page instead.",)
+        (f"This used your own unsubscribe link, {custom_url}. Hoggium links to its preferences page instead.",)
         if custom_url
         else ()
     )
@@ -1424,11 +1424,11 @@ class _ExportGone(Exception):
 
 
 class _ExportUnusable(_ExportGone):
-    """SendGrid's answer for this export can't be what PostHog asked for."""
+    """SendGrid's answer for this export can't be what Hoggium asked for."""
 
 
 class _ExportUnreadable(_ExportGone):
-    """An export's file isn't the CSV file PostHog asked for."""
+    """An export's file isn't the CSV file Hoggium asked for."""
 
 
 class _NoEmails(_ExportGone):
@@ -1468,10 +1468,10 @@ def _check_export_size(
         raise _ExportUnusable(f"SendGrid's contact export holds {of}.")
     has_own_count = isinstance(export.get("contact_count"), int)
     if contact_count is None:
-        # An export of one list that holds the whole account can mean SendGrid ignored which list PostHog asked for.
+        # An export of one list that holds the whole account can mean SendGrid ignored which list Hoggium asked for.
         if everyone is not None and (exported >= everyone or not has_own_count):
             raise _ExportGone(
-                "SendGrid doesn't count a list or its export, so PostHog can't tell if it's the right one."
+                "SendGrid doesn't count a list or its export, so Hoggium can't tell if it's the right one."
             )
         return
     if everyone is None:
@@ -1540,7 +1540,7 @@ def _exported_contacts(client: SendGridClient, export: Mapping[str, Any]) -> Ite
         except SendGridAPIError as e:
             # The link expires, and only a new export has a new one.
             if e.status_code in (400, 403, 404, 410):
-                raise _ExportGone("SendGrid's contact export expired. PostHog asks for a new one.") from e
+                raise _ExportGone("SendGrid's contact export expired. Hoggium asks for a new one.") from e
             raise
     if not names and urls:
         raise _ExportUnusable("SendGrid's contact export is an empty file.")
@@ -1556,7 +1556,7 @@ def _ready_export(client: SendGridClient, export_id: str, deadline: float | None
             export = client.get(f"/v3/marketing/contacts/exports/{quote(export_id, safe='')}")
         except SendGridAPIError as e:
             if e.status_code == 404:
-                raise _ExportGone("SendGrid deleted its contact export. PostHog asks for a new one.") from e
+                raise _ExportGone("SendGrid deleted its contact export. Hoggium asks for a new one.") from e
             raise
         if not isinstance(export, dict):
             raise SendGridAPIError("SendGrid sent an unexpected response for a contact export.")
@@ -1568,7 +1568,7 @@ def _ready_export(client: SendGridClient, export_id: str, deadline: float | None
                     f"SendGrid couldn't export your contacts: {str(export.get('message') or '')[:200]}"
                 )
         if time.monotonic() > deadline:
-            raise _ExportPending("SendGrid hasn't finished exporting your contacts yet. PostHog keeps checking.")
+            raise _ExportPending("SendGrid hasn't finished exporting your contacts yet. Hoggium keeps checking.")
         time.sleep(EXPORT_POLL_SECONDS)
 
 
@@ -1641,7 +1641,7 @@ def _save_senders(context: ImportContext, results: list[dict[str, Any]]) -> Save
         counts["ready" if ready else "needs_setup"] += 1
         notes: list[str] = []
         if not ready:
-            notes.append("Waiting for DNS." if integration else "Add this sender's domain in PostHog to send from it.")
+            notes.append("Waiting for DNS." if integration else "Add this sender's domain in Hoggium to send from it.")
         if sender.get("verified") is False:
             notes.append("SendGrid hasn't verified this sender either.")
         name = str(sender.get("from_name") or "")
@@ -1685,7 +1685,7 @@ def _save_domains(context: ImportContext, domains: list[dict[str, Any]]) -> Save
             notes.append(
                 "Waiting for DNS. Check the records on this domain's page."
                 if senders
-                else "Add this domain in PostHog to get its DNS records."
+                else "Add this domain in Hoggium to get its DNS records."
             )
         records = ", ".join(_dns_hosts(domain))
         if records:
@@ -1693,7 +1693,7 @@ def _save_domains(context: ImportContext, domains: list[dict[str, Any]]) -> Save
         if str(domain.get("subdomain") or "").lower() == MAIL_FROM_DEFAULT:
             notes.append(
                 f"SendGrid already uses the {MAIL_FROM_DEFAULT} subdomain here. Choose a different MAIL FROM subdomain "
-                "in PostHog, or both tools will claim the same name in DNS and one of them will break."
+                "in Hoggium, or both tools will claim the same name in DNS and one of them will break."
             )
         items.append(
             ImportItem(

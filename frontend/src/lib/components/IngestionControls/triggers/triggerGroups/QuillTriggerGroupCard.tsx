@@ -1,5 +1,5 @@
 import { IconPencil, IconTrash } from '@posthog/icons'
-import { Button, Card, CardContent, CardHeader, CardTitle, Text } from '@posthog/quill'
+import { Button, Card, CardContent, CardHeader, CardTitle, Text } from '@hoggium/quill'
 
 import { RestrictionScope, useRestrictedArea } from 'lib/components/RestrictedArea'
 import { TeamMembershipLevel } from 'lib/constants'

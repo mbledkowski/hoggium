@@ -1,20 +1,20 @@
 import {
   SESSION_SERVICE,
   type SessionService,
-} from "@posthog/core/sessions/sessionService";
-import { useService } from "@posthog/di/react";
+} from "@hoggium/core/sessions/sessionService";
+import { useService } from "@hoggium/di/react";
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
 import {
   SessionSummaryPanelView,
   type SessionSummaryState,
-} from "@posthog/ui/features/sessions/components/SessionSummaryPanelView";
+} from "@hoggium/ui/features/sessions/components/SessionSummaryPanelView";
 import {
   SESSION_SUMMARY_LABEL,
   startSessionSummary,
-} from "@posthog/ui/features/sessions/sessionSummary";
-import { useSideQuestionStore } from "@posthog/ui/features/sessions/sideQuestionStore";
-import { toast } from "@posthog/ui/primitives/toast";
-import { track } from "@posthog/ui/shell/analytics";
+} from "@hoggium/ui/features/sessions/sessionSummary";
+import { useSideQuestionStore } from "@hoggium/ui/features/sessions/sideQuestionStore";
+import { toast } from "@hoggium/ui/primitives/toast";
+import { track } from "@hoggium/ui/shell/analytics";
 
 interface SessionSummaryPanelProps {
   taskId: string;

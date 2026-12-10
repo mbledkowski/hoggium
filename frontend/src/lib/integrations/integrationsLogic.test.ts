@@ -25,9 +25,9 @@ const githubIntegration = (overrides: Partial<IntegrationType> = {}): Integratio
     ({
         id: 42,
         kind: 'github',
-        display_name: 'PostHog',
+        display_name: 'Hoggium',
         icon_url: '',
-        config: { installation_id: '12345', account: { name: 'PostHog', type: 'Organization' } },
+        config: { installation_id: '12345', account: { name: 'acme-org', type: 'Organization' } },
         created_at: '2026-08-18T00:00:00Z',
         errors: '',
         installation_shared: false,
@@ -267,12 +267,12 @@ describe('integrationsLogic', () => {
             [
                 'last team reference',
                 false,
-                'This uninstalls the PostHog app from PostHog on GitHub and disconnects it from every PostHog project and personal account that uses it.',
+                'This uninstalls the Hoggium app from acme-org on GitHub and disconnects it from every Hoggium project and personal account that uses it.',
             ],
             [
                 'shared with another project',
                 true,
-                'This project stops using GitHub. The PostHog app stays installed on GitHub because other projects or accounts still use it.',
+                'This project stops using GitHub. The Hoggium app stays installed on GitHub because other projects or accounts still use it.',
             ],
         ])('explains what disconnecting GitHub does when %s', async (_name, installationShared, description) => {
             integrationsPayload = [githubIntegration({ installation_shared: installationShared })]

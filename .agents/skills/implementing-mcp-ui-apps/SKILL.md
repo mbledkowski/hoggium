@@ -23,8 +23,8 @@ Full reference: [services/mcp/CONTRIBUTING.md](../../../services/mcp/CONTRIBUTIN
 # 3. Link tools to apps with ui_app: <key> in the tools section
 
 # 4. Generate entry points + registry, then build
-pnpm --filter=@posthog/mcp run generate:ui-apps
-pnpm --filter=@posthog/mcp run build
+pnpm --filter=@hoggium/mcp run generate:ui-apps
+pnpm --filter=@hoggium/mcp run build
 ```
 
 ## When to add a UI app
@@ -65,7 +65,7 @@ Place view components in `products/{product}/mcp/apps/`.
 ```tsx
 import { type ReactElement } from 'react'
 import { DescriptionList } from '@posthog/mcp-ui'
-import { Card, CardHeader, CardTitle, CardContent } from '@posthog/quill'
+import { Card, CardHeader, CardTitle, CardContent } from '@hoggium/quill'
 
 export interface MyEntityData {
   id: number
@@ -294,7 +294,7 @@ ui_apps:
   query-results:
     type: custom
     app_name: Query Results
-    description: Interactive visualization for PostHog query results
+    description: Interactive visualization for Hoggium query results
     render_ui:
       component_import: ../components/Component
       view_component: Component
@@ -363,5 +363,5 @@ invalid keys are compile-time errors.
 ## CI validation
 
 CI checks that generated files are up to date in both `ci-mcp.yml` and `ci-mcp-ui-apps.yml`.
-If you change YAML `ui_apps` sections, run `pnpm --filter=@posthog/mcp run generate:ui-apps`
+If you change YAML `ui_apps` sections, run `pnpm --filter=@hoggium/mcp run generate:ui-apps`
 and commit the result.

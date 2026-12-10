@@ -1,7 +1,7 @@
 {
-    "name": "@posthog/mcp",
+    "name": "@hoggium/mcp",
     "version": "1.0.0",
-    "description": "PostHog MCP server",
+    "description": "Hoggium MCP server",
     "keywords": [
         "agents",
         "ai",
@@ -14,7 +14,7 @@
     "author": "PostHog Inc.",
     "scripts": {
         "generate:ui-apps": "tsx scripts/generate-ui-apps.ts",
-        "build:quill": "pnpm --dir ../../packages/quill -r --filter '@posthog/quill-*' --filter '@posthog/quill' --filter '!@posthog/quill-workspace' build",
+        "build:quill": "pnpm --dir ../../packages/quill -r --filter '@hoggium/quill-*' --filter '@hoggium/quill' --filter '!@hoggium/quill-workspace' build",
         "build:ui-apps": "pnpm run build:quill && pnpm run generate:ui-apps && tsx scripts/build-ui-apps.ts",
         "build:ui-apps:watch": "pnpm run build:quill && pnpm run generate:ui-apps && tsx scripts/build-ui-apps.ts --watch",
         "build": "pnpm run build:ui-apps",
@@ -51,14 +51,14 @@
         "fix": "pnpm lint:fix; s=$?; pnpm format && exit $s"
     },
     "dependencies": {
+        "@hoggium/llm-normalizer": "workspace:*",
+        "@hoggium/quill": "workspace:*",
+        "@hoggium/quill-charts": "workspace:*",
         "@hono/node-server": "^2.1.5",
         "@modelcontextprotocol/ext-apps": "^1.7.5",
         "@modelcontextprotocol/sdk": "^1.29.0",
         "@posthog/brand": "catalog:",
-        "@posthog/llm-normalizer": "workspace:*",
         "@posthog/mcp-analytics": "npm:@posthog/mcp@1.10.0",
-        "@posthog/quill": "workspace:*",
-        "@posthog/quill-charts": "workspace:*",
         "@toon-format/toon": "^2.1.0",
         "ai": "^7.0.160",
         "esbuild": "^0.25.11",
@@ -83,8 +83,8 @@
     "devDependencies": {
         "@cloudflare/vitest-pool-workers": "^0.16.13",
         "@cloudflare/workers-types": "^5.20261102.1",
+        "@hoggium/openapi-codegen": "workspace:*",
         "@modelcontextprotocol/client": "2.4.0",
-        "@posthog/openapi-codegen": "workspace:*",
         "@tailwindcss/postcss": "^4.1.10",
         "@types/dotenv": "^6.1.1",
         "@types/node": "^22.17.2",

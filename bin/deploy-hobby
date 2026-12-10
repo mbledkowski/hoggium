@@ -2,53 +2,70 @@
 
 set -e
 
+# Fresh installs only: an old checkout or secret file is a different installation, and changing it
+# in place could stop, overwrite, or reuse its data. Refuse before apt, sudo, Docker, or git runs.
+if [ -d posthog ] || { [ -f .env ] && grep -qE '^[[:space:]]*POSTHOG_SECRET=' .env; }; then
+    echo "Install Hoggium in a new directory. Existing installations are not upgraded in place." >&2
+    exit 1
+fi
+
 export DEBIAN_FRONTEND=noninteractive
 
 # Automatically restart without asking.
 # this gets around needrestart command halting for user input
 export RESTART_MODE=l
-CALLER_POSTHOG_APP_TAG="${POSTHOG_APP_TAG:-}"
-CALLER_POSTHOG_NODE_TAG="${POSTHOG_NODE_TAG:-}"
-POSTHOG_APP_TAG="${POSTHOG_APP_TAG:-latest}"
+CALLER_HOGGIUM_APP_TAG="${HOGGIUM_APP_TAG:-}"
+CALLER_HOGGIUM_NODE_TAG="${HOGGIUM_NODE_TAG:-}"
+HOGGIUM_APP_TAG="${HOGGIUM_APP_TAG:-latest}"
 EXPLICIT_APP_TAG=0
-if [ -n "$CALLER_POSTHOG_APP_TAG" ]; then
+if [ -n "$CALLER_HOGGIUM_APP_TAG" ]; then
     EXPLICIT_APP_TAG=1
 fi
 # docker-compose reads its settings from .env, but a variable set in the calling shell wins over .env.
-# A shell set up for another compose project, such as the PostHog dev stack, can carry these.
-# COMPOSE_PROJECT_NAME would point this install at that project's containers and volumes.
+# A shell set up for another compose project can carry these, so never trust the ambient values.
+# Existing installs without a recorded project are ambiguous: Compose may have used a
+# directory-derived name or an explicit project flag. Refuse rather than orphan their data.
 unset COMPOSE_PROJECT_NAME COMPOSE_FILE COMPOSE_PROFILES CADDY_HOST CADDY_TLS_BLOCK
+INSTALLED_COMPOSE_PROJECT=""
+if [ -f .env ]; then
+    INSTALLED_COMPOSE_PROJECT="$(grep -E '^COMPOSE_PROJECT_NAME=' .env 2>/dev/null | tail -n 1 | cut -d= -f2- | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e 's/^["'\'']//' -e 's/["'\'']$//')"
+fi
+if [ -f docker-compose.yml ] && [ -z "$INSTALLED_COMPOSE_PROJECT" ]; then
+    echo "Cannot determine the existing Compose project. Set COMPOSE_PROJECT_NAME in .env to the project used by this installation before retrying." >&2
+    exit 1
+fi
+export COMPOSE_PROJECT_NAME="${INSTALLED_COMPOSE_PROJECT:-hoggium-hobby}"
+export HOGGIUM_COMPOSE_PROJECT="$COMPOSE_PROJECT_NAME"
+# The migration check refuses fresh installs that collide with this project.
+readonly HOGGIUM_CHECKOUT=hoggium
 
 # Talk to the user
-echo "Welcome to the single instance PostHog installer 🦔"
+echo "Welcome to the single instance Hoggium installer 🦔"
 echo ""
 echo "⚠️  You REALLY need 8GB or more of memory to run this stack ⚠️"
-echo ""
-echo "Power user or aspiring power user?"
-echo "Check out our docs on deploying PostHog! https://posthog.com/docs/self-host/deploy/hobby"
 echo ""
 
 if ! grep -Eq '^ID=(ubuntu|"ubuntu")$' /etc/os-release 2>/dev/null; then
     echo "This installer only supports Ubuntu. It uses apt to install its dependencies."
-    echo "Install Ubuntu, or follow the docs above to set up PostHog by hand."
+    echo "Install Ubuntu, or follow the README to set up Hoggium by hand."
     exit 1
 fi
 
 if [ -n "$1" ]
 then
-    POSTHOG_APP_TAG=$1
+    HOGGIUM_APP_TAG=$1
     EXPLICIT_APP_TAG=1
 else
-    echo "What version of PostHog would you like to install? (We default to 'latest')"
+    echo "What version of Hoggium would you like to install? (We default to 'latest')"
     echo "It names a git branch, tag or commit of https://github.com/mbledkowski/hoggium"
-    read -r POSTHOG_APP_TAG_READ
-    if [ -z "$POSTHOG_APP_TAG_READ" ]
+    read -r HOGGIUM_APP_TAG_READ
+    if [ -z "$HOGGIUM_APP_TAG_READ" ]
     then
-        echo "Using default and installing $POSTHOG_APP_TAG"
+        echo "Using default and installing $HOGGIUM_APP_TAG"
     else
-        POSTHOG_APP_TAG=$POSTHOG_APP_TAG_READ
+        HOGGIUM_APP_TAG=$HOGGIUM_APP_TAG_READ
         EXPLICIT_APP_TAG=1
-        echo "Using provided tag: $POSTHOG_APP_TAG"
+        echo "Using provided tag: $HOGGIUM_APP_TAG"
     fi
 fi
 
@@ -57,10 +74,10 @@ if [ -n "$2" ]
 then
     export DOMAIN=$2
 else
-    echo "Let's get the exact domain PostHog will be installed on"
+    echo "Let's get the exact domain Hoggium will be installed on"
     echo "Make sure that you have a Host A DNS record pointing to this instance!"
     echo "This will be used for TLS 🔐"
-    echo "ie: test.posthog.net (NOT an IP address)"
+    echo "ie: hoggium.example.com (NOT an IP address)"
     read -r DOMAIN
     export DOMAIN=$DOMAIN
 fi
@@ -75,34 +92,12 @@ echo "Thanks! 🙏"
 echo ""
 echo "Ok! We'll take it from here 🚀"
 
-echo "Making sure any stack that might exist is stopped"
-sudo -E docker-compose stop &> /dev/null || true
-
-# Caddy serves PostHog on ports 80 and 443. Check them now, so the install does not fail at the end.
-for port in 80 443; do
-    if sudo ss -Hltn "sport = :$port" | grep -q .; then
-        echo "Port $port is already in use. PostHog needs ports 80 and 443 for its web server."
-        echo "Stop the service below and run this script again:"
-        sudo ss -Hltnp "sport = :$port"
-        exit 1
-    fi
-done
-
-# send log of this install for continued support!
-curl -o /dev/null -L --header "Content-Type: application/json" -d "{
-    \"api_key\": \"sTMFPsFhdP1Ssg\",
-    \"distinct_id\": \"${DOMAIN}\",
-    \"properties\": {\"domain\": \"${DOMAIN}\"},
-    \"type\": \"capture\",
-    \"event\": \"magic_curl_install_start\"
-}" https://us.i.posthog.com/batch/ &> /dev/null
-
 # update apt cache
 echo "Grabbing latest apt caches"
 sudo apt update
 
-# clone posthog
-echo "Installing PostHog 🦔 from Github"
+# clone Hoggium
+echo "Installing Hoggium 🦔 from Github"
 # The source build copies Git LFS assets from the checkout, so install the client and its filters before cloning.
 if ! command -v git >/dev/null 2>&1 || ! command -v git-lfs >/dev/null 2>&1; then
     sudo apt install -y git git-lfs
@@ -110,59 +105,102 @@ fi
 git lfs install
 
 # try to clone - if folder is already there pull latest for that branch
-# POSTHOG_REPO_URL names the source to clone (automation may point it at its own checkout). It does not
+# HOGGIUM_REPO_URL names the source to clone (automation may point it at its own checkout). It does not
 # redirect an existing checkout: its origin is kept, because another repository may not carry its branch.
-POSTHOG_REPO_URL="${POSTHOG_REPO_URL:-https://github.com/mbledkowski/hoggium.git}"
-git clone --filter=blob:none "$POSTHOG_REPO_URL" posthog &> /dev/null || true
-cd posthog
+HOGGIUM_REPO_URL="${HOGGIUM_REPO_URL:-https://github.com/mbledkowski/hoggium.git}"
+git clone --filter=blob:none "$HOGGIUM_REPO_URL" "$HOGGIUM_CHECKOUT" &> /dev/null || true
+cd "$HOGGIUM_CHECKOUT"
 installed_origin="$(git remote get-url origin)"
-if [[ "${POSTHOG_REPO_URL:-}" != "$installed_origin" && "$installed_origin" =~ ^[^#]*github\.com[:/][Pp]ost[Hh]og/posthog(\.git)?/?$ ]]
+if [[ "${HOGGIUM_REPO_URL:-}" != "$installed_origin" && "$installed_origin" =~ ^[^#]*github\.com[:/][Pp]ost[Hh]og/posthog(\.git)?/?$ ]]
 then
-    echo "This install's source checkout tracks PostHog/posthog, whose compose files pull prebuilt images"
-    echo "instead of building them. This installer cannot upgrade it in place."
-    echo "Replace only the checkout, leaving .env and the Docker volumes alone:"
-    echo "  cd .. && mv posthog posthog.old && git clone --filter=blob:none https://github.com/mbledkowski/hoggium.git posthog"
-    echo "Then run this installer again."
+    echo "This source checkout tracks PostHog/posthog, whose compose files pull prebuilt images"
+    echo "instead of building them. Hoggium is not installed over an existing checkout."
+    echo "Install Hoggium in a new directory. Existing installations are not upgraded in place."
     exit 1
 fi
 
-if [[ "$POSTHOG_APP_TAG" = "latest-release" ]]
+# Fetch first and name the version to install, so that it can be checked before the checkout moves to it.
+deploy_target_ref=HEAD
+if [[ "$HOGGIUM_APP_TAG" = "latest-release" ]]
 then
     git fetch --tags
-    latestReleaseTag=$(git describe --tags "$(git rev-list --tags --max-count=1)")
-    echo "Checking out latest PostHog release: $latestReleaseTag"
-    echo "Warning PostHog don't create tagged releases anymore. It's way better to use 'latest' than 'latest-release'"
-    git checkout "$latestReleaseTag"
-elif [[ "$POSTHOG_APP_TAG" = "latest" ]]
+    deploy_target_ref=$(git describe --tags "$(git rev-list --tags --max-count=1)")
+elif [[ "$HOGGIUM_APP_TAG" = "latest" ]]
 then
     echo "Fetching latest changes from origin"
     git fetch origin
     current_branch=$(git branch --show-current)
     if [ -n "$current_branch" ]; then
+        deploy_target_ref="origin/$current_branch"
+    fi
+elif [[ "$HOGGIUM_APP_TAG" =~ ^[0-9a-f]{40}$ ]]
+then
+    deploy_target_ref="$HOGGIUM_APP_TAG"
+else
+    deploy_target_ref="${HOGGIUM_APP_TAG/release-/""}"
+    git fetch --tags
+fi
+
+# Refuse, before the checkout moves, before .env is written and before any stack is stopped,
+# when the version to install cannot take over the data of the stack for this Compose project.
+# The check belongs to that version, so it is read from the fetched commit. It also refuses a
+# fresh directory when the project already has containers or volumes on this host. Nothing is
+# written, stopped or removed before it passes.
+check_dir="$(mktemp -d)"
+trap 'rm -rf "$check_dir"' EXIT
+git show "$deploy_target_ref:docker-compose.base.yml" "$deploy_target_ref:docker-compose.hobby.yml" > "$check_dir/compose.yml"
+if git show "$deploy_target_ref:bin/helpers/check-hobby-service-migration.sh" > "$check_dir/check.sh" 2> /dev/null
+then
+    # This script reaches Docker as root, so the check does too.
+    (cd .. && sudo -E bash "$check_dir/check.sh" "$check_dir/compose.yml")
+else
+    echo "The selected version has no service migration check. Choose a version with the check before installing." >&2
+    exit 1
+fi
+
+echo "Making sure any stack that might exist is stopped"
+(cd .. && sudo -E docker-compose stop &> /dev/null || true)
+
+# Caddy serves Hoggium on ports 80 and 443. Check them now, so the install does not fail at the end.
+for port in 80 443; do
+    if sudo ss -Hltn "sport = :$port" | grep -q .; then
+        echo "Port $port is already in use. Hoggium needs ports 80 and 443 for its web server."
+        echo "Stop the service below and run this script again:"
+        sudo ss -Hltnp "sport = :$port"
+        exit 1
+    fi
+done
+
+if [[ "$HOGGIUM_APP_TAG" = "latest-release" ]]
+then
+    echo "Checking out latest Hoggium release: $deploy_target_ref"
+    echo "Warning: Hoggium recommends 'latest' over 'latest-release'"
+    git checkout "$deploy_target_ref"
+elif [[ "$HOGGIUM_APP_TAG" = "latest" ]]
+then
+    if [ -n "$current_branch" ]; then
         echo "Updating branch '$current_branch' to latest from origin"
-        git reset --hard "origin/$current_branch"
+        git reset --hard "$deploy_target_ref"
     else
         echo "On detached HEAD: $(git rev-parse --short HEAD)"
     fi
     echo "Now on commit: $(git rev-parse --short HEAD)"
-elif [[ "$POSTHOG_APP_TAG" =~ ^[0-9a-f]{40}$ ]]
+elif [[ "$HOGGIUM_APP_TAG" =~ ^[0-9a-f]{40}$ ]]
 then
-    echo "Checking out specific commit hash: $POSTHOG_APP_TAG"
-    git checkout "$POSTHOG_APP_TAG"
+    echo "Checking out specific commit hash: $HOGGIUM_APP_TAG"
+    git checkout "$deploy_target_ref"
 else
-    releaseTag="${POSTHOG_APP_TAG/release-/""}"
-    git fetch --tags
-    echo "Checking out PostHog release: $releaseTag"
-    git checkout "$releaseTag"
+    echo "Checking out Hoggium release: $deploy_target_ref"
+    git checkout "$deploy_target_ref"
 fi
 
 cd ..
 
 # The compose files build from a pinned submodule; a commit without the declaration has none.
-git -C posthog submodule update --init --recursive
+git -C "$HOGGIUM_CHECKOUT" submodule update --init --recursive
 
 # A checkout made before the client was installed has pointer files where the build copies assets.
-git -C posthog lfs pull
+git -C "$HOGGIUM_CHECKOUT" lfs pull
 
 if [ -n "$3" ]
 then
@@ -188,22 +226,6 @@ remove_env_key() {
     if grep -qE "^${key}=" .env; then
         sed -i -E "/^${key}=/d" .env
     fi
-}
-
-migrate_legacy_registries() {
-    local app_reg node_reg
-    app_reg="$(read_env_value REGISTRY_URL)"
-    case "$(printf '%s' "$app_reg" | tr '[:upper:]' '[:lower:]')" in
-        posthog/posthog|docker.io/posthog/posthog|ghcr.io/posthog/posthog)
-            persist_env_value REGISTRY_URL "hoggium-local/app"
-            ;;
-    esac
-    node_reg="$(read_env_value NODE_IMAGES_REGISTRY_URL)"
-    case "$(printf '%s' "$node_reg" | tr '[:upper:]' '[:lower:]')" in
-        ghcr.io/posthog/posthog-node)
-            persist_env_value NODE_IMAGES_REGISTRY_URL "hoggium-local/node"
-            ;;
-    esac
 }
 
 sync_compose_file_env() {
@@ -265,21 +287,22 @@ sync_compose_file_env() {
 }
 
 # Write .env only on a fresh install. On a re-run (e.g. after a partial
-# failure) preserve the existing file, so POSTHOG_SECRET and
+# failure) preserve the existing file, so HOGGIUM_SECRET and
 # ENCRYPTION_SALT_KEYS are not regenerated, as it would invalidate active
 # sessions and corrupt encrypted data on a live instance.
 # Mirrors the FileExists(".env") guard in bin/hobby-installer.
 # Tag changes on an existing instance are handled by bin/upgrade-hobby.
 if [ -f .env ]; then
     echo "Existing .env found, preserving configuration"
-    # Migrate known legacy upstream PostHog registries to local source-build image names,
-    # while leaving intentional mirrors (including this fork's own GHCR packages) untouched.
-    migrate_legacy_registries
+    if [ -z "$(read_env_value COMPOSE_PROJECT_NAME)" ]; then
+        persist_env_value COMPOSE_PROJECT_NAME "$COMPOSE_PROJECT_NAME"
+    fi
     # The compose file requires these keys, and an .env from before they existed has none.
     # An .env edited by hand can also hold the shared keys from the public compose file, so
     # drop those first. bin/upgrade-hobby handles both the same way.
     sed -i -E "/^OBJECT_STORAGE_(ACCESS_KEY_ID|SECRET_ACCESS_KEY)=[\"']?object_storage_root_(user|password)[\"']?$/d" .env
-    for key in OBJECT_STORAGE_ACCESS_KEY_ID OBJECT_STORAGE_SECRET_ACCESS_KEY; do
+    # PAGE_RENDERER_TOKEN authenticates application containers to the bundled page renderer.
+    for key in OBJECT_STORAGE_ACCESS_KEY_ID OBJECT_STORAGE_SECRET_ACCESS_KEY PAGE_RENDERER_TOKEN; do
         if ! grep -qE "^$key=.+" .env; then
             echo "$key=$(openssl rand -hex 32)" >> .env
         fi
@@ -290,21 +313,21 @@ if [ -f .env ]; then
         # The leading newline keeps the key off an unterminated last line.
         printf '\nCDP_SEALED_STATE_KEYS=%s\n' "$(openssl rand -base64 24)" >> .env
     fi
-    # Ensure POSTHOG_APP_TAG is persisted when missing/blank, or transitioning from the source
+    # Ensure HOGGIUM_APP_TAG is persisted when missing/blank, or transitioning from the source
     # `:local` default to a mirror, while preserving explicitly configured tags.
     EFFECTIVE_REGISTRY_URL="$(read_env_value REGISTRY_URL)"
     APP_MIRRORED=0
     if [ -n "$EFFECTIVE_REGISTRY_URL" ] && [ "$EFFECTIVE_REGISTRY_URL" != "hoggium-local/app" ]; then
         APP_MIRRORED=1
     fi
-    EXISTING_APP_TAG="$(read_env_value POSTHOG_APP_TAG)"
+    EXISTING_APP_TAG="$(read_env_value HOGGIUM_APP_TAG)"
     if [ -z "$EXISTING_APP_TAG" ] || { [ "$APP_MIRRORED" -eq 1 ] && [ "$EXISTING_APP_TAG" = "local" ]; }; then
         if [ "$EXPLICIT_APP_TAG" -eq 1 ]; then
-            persist_env_value POSTHOG_APP_TAG "$POSTHOG_APP_TAG"
+            persist_env_value HOGGIUM_APP_TAG "$HOGGIUM_APP_TAG"
         elif [ "$APP_MIRRORED" -eq 1 ]; then
-            persist_env_value POSTHOG_APP_TAG "latest"
+            persist_env_value HOGGIUM_APP_TAG "latest"
         else
-            persist_env_value POSTHOG_APP_TAG "local"
+            persist_env_value HOGGIUM_APP_TAG "local"
         fi
     fi
     EFFECTIVE_NODE_REGISTRY_URL="$(read_env_value NODE_IMAGES_REGISTRY_URL)"
@@ -312,12 +335,12 @@ if [ -f .env ]; then
     if [ -n "$EFFECTIVE_NODE_REGISTRY_URL" ] && [ "$EFFECTIVE_NODE_REGISTRY_URL" != "hoggium-local/node" ]; then
         NODE_MIRRORED=1
     fi
-    EXISTING_NODE_TAG="$(read_env_value POSTHOG_NODE_TAG)"
+    EXISTING_NODE_TAG="$(read_env_value HOGGIUM_NODE_TAG)"
     if [ "$NODE_MIRRORED" -eq 1 ] && { [ -z "$EXISTING_NODE_TAG" ] || [ "$EXISTING_NODE_TAG" = "local" ]; }; then
-        persist_env_value POSTHOG_NODE_TAG "${CALLER_POSTHOG_NODE_TAG:-latest}"
+        persist_env_value HOGGIUM_NODE_TAG "${CALLER_HOGGIUM_NODE_TAG:-latest}"
     fi
 else
-    # Optional AI provider keys. PostHog's AI features (the Max assistant, SQL/regex assist)
+    # Optional AI provider keys. Hoggium's AI features (the assistant, SQL/regex assist)
     # run on your own LLM provider key. These are safe to leave blank now — you can add them
     # to .env later and apply with bin/upgrade-hobby. An env var set before running this
     # script (e.g. ANTHROPIC_API_KEY=... ./deploy-hobby) is used as-is without prompting.
@@ -326,8 +349,8 @@ else
     # Read silently (-s) — these are secrets and shouldn't echo to the terminal/scrollback.
     if [ -t 0 ] && [ -z "$ANTHROPIC_API_KEY" ]; then
         echo ""
-        echo "PostHog AI runs on an Anthropic API key."
-        echo "Enter one to enable PostHog AI now, or leave blank to skip (you can add it later):"
+        echo "Hoggium AI runs on an Anthropic API key."
+        echo "Enter one to enable Hoggium AI now, or leave blank to skip (you can add it later):"
         read -rs ANTHROPIC_API_KEY
         echo
     fi
@@ -337,15 +360,12 @@ else
         echo
     fi
 
-    POSTHOG_SECRET=$(head -c 28 /dev/urandom | sha224sum -b | head -c 56)
+    HOGGIUM_SECRET=$(head -c 28 /dev/urandom | sha224sum -b | head -c 56)
     ENCRYPTION_SALT_KEYS=$(openssl rand -hex 16)
     # Encrypts login codes and reset links while they wait on the intake topic.
     CDP_SEALED_STATE_KEYS=$(openssl rand -base64 24)
-    # Dedicated browserless token so a compromise of the rendering container can't yield
-    # Django's SECRET_KEY (the compose file falls back to POSTHOG_SECRET when unset, for
-    # installs whose .env predates this variable).
-    BROWSERLESS_SECRET=$(openssl rand -hex 32)
-    # Dedicated token for Django -> feature-flags calls, for the same reason.
+    # Each service-to-service secret gets its own value, so a leak from one container cannot
+    # yield Django's SECRET_KEY. This token is for Django -> feature-flags calls.
     INTERNAL_REQUEST_TOKEN=$(openssl rand -hex 32)
     # Dedicated key for the tokens Django signs for recording-api, for the same reason.
     RECORDING_API_JWT_SECRET=$(openssl rand -hex 32)
@@ -353,28 +373,31 @@ else
     # against the bucket from the internet. Every install needs keys of its own.
     OBJECT_STORAGE_ACCESS_KEY_ID=$(openssl rand -hex 32)
     OBJECT_STORAGE_SECRET_ACCESS_KEY=$(openssl rand -hex 32)
+    # Authenticates application containers to the bundled page renderer, which has no published port.
+    PAGE_RENDERER_TOKEN=$(openssl rand -hex 32)
     INITIAL_REGISTRY_URL="${REGISTRY_URL:-hoggium-local/app}"
     cat > .env <<EOF
-POSTHOG_SECRET=$POSTHOG_SECRET
+COMPOSE_PROJECT_NAME=hoggium-hobby
+HOGGIUM_SECRET=$HOGGIUM_SECRET
 ENCRYPTION_SALT_KEYS=$ENCRYPTION_SALT_KEYS
 CDP_SEALED_STATE_KEYS=$CDP_SEALED_STATE_KEYS
-BROWSERLESS_SECRET=$BROWSERLESS_SECRET
 INTERNAL_REQUEST_TOKEN=$INTERNAL_REQUEST_TOKEN
 RECORDING_API_JWT_SECRET=$RECORDING_API_JWT_SECRET
 OBJECT_STORAGE_ACCESS_KEY_ID=$OBJECT_STORAGE_ACCESS_KEY_ID
 OBJECT_STORAGE_SECRET_ACCESS_KEY=$OBJECT_STORAGE_SECRET_ACCESS_KEY
+PAGE_RENDERER_TOKEN=$PAGE_RENDERER_TOKEN
 DOMAIN=$DOMAIN
 TLS_BLOCK=$TLS_BLOCK
 REGISTRY_URL=$INITIAL_REGISTRY_URL
 CADDY_TLS_BLOCK=$TLS_BLOCK
 CADDY_HOST="$DOMAIN, http://, https://"
-POSTHOG_APP_TAG=$POSTHOG_APP_TAG
+HOGGIUM_APP_TAG=$HOGGIUM_APP_TAG
 EOF
     if [ -n "${NODE_IMAGES_REGISTRY_URL:-}" ]; then
         echo "NODE_IMAGES_REGISTRY_URL=$NODE_IMAGES_REGISTRY_URL" >> .env
-        echo "POSTHOG_NODE_TAG=${POSTHOG_NODE_TAG:-latest}" >> .env
-    elif [ -n "${POSTHOG_NODE_TAG:-}" ]; then
-        echo "POSTHOG_NODE_TAG=$POSTHOG_NODE_TAG" >> .env
+        echo "HOGGIUM_NODE_TAG=${HOGGIUM_NODE_TAG:-latest}" >> .env
+    elif [ -n "${HOGGIUM_NODE_TAG:-}" ]; then
+        echo "HOGGIUM_NODE_TAG=$HOGGIUM_NODE_TAG" >> .env
     fi
     # Only persist AI keys that were actually provided — skip writing a blank
     # ANTHROPIC_API_KEY= line that would just clutter .env with an empty assignment.
@@ -387,18 +410,12 @@ fi
 # .env holds Django's SECRET_KEY and the object storage keys, so only its owner may read it.
 chmod 600 .env
 
-# Download GeoLite2-City.mmdb if it doesn't exist
-sudo mkdir -p ./share
+# GeoIP is optional local input. Create the directory for an operator-supplied database, but
+# never download or synthesize one.
+mkdir -p ./share
 if [ ! -f ./share/GeoLite2-City.mmdb ]; then
-    echo "Downloading GeoIP database file"
-    if ! command -v curl >/dev/null 2>&1 || ! command -v brotli >/dev/null 2>&1; then
-        sudo apt-get update &&
-        sudo apt-get install -y --no-install-recommends curl ca-certificates brotli
-    fi
-    curl -L 'https://mmdbcdn.posthog.net/' --http1.1 | brotli --decompress | sudo tee ./share/GeoLite2-City.mmdb > /dev/null &&
-    echo '{"date": "'"$(date +%Y-%m-%d)"'"}' | sudo tee ./share/GeoLite2-City.json > /dev/null
-    sudo chmod 644 ./share/GeoLite2-City.mmdb &&
-    sudo chmod 644 ./share/GeoLite2-City.json
+    echo "No GeoIP database found at ./share/GeoLite2-City.mmdb; IP geolocation stays disabled."
+    echo "Place a licensed GeoLite2-City database there and restart to enable it."
 fi
 
 # write entrypoint
@@ -479,16 +496,16 @@ sudo usermod -aG docker "${USER}" || true
 # start up the stack
 echo "Configuring Docker Compose...."
 rm -f docker-compose.yml docker-compose.mirror-app.yml docker-compose.mirror-node.yml
-cp posthog/docker-compose.base.yml docker-compose.base.yml
-cp posthog/docker-compose.hobby.yml docker-compose.yml
-cp posthog/docker-compose.hobby.mirror-app.yml docker-compose.mirror-app.yml
-cp posthog/docker-compose.hobby.mirror-node.yml docker-compose.mirror-node.yml
-cp posthog/.env.services .env.services
+cp "$HOGGIUM_CHECKOUT/docker-compose.base.yml" docker-compose.base.yml
+cp "$HOGGIUM_CHECKOUT/docker-compose.hobby.yml" docker-compose.yml
+cp "$HOGGIUM_CHECKOUT/docker-compose.hobby.mirror-app.yml" docker-compose.mirror-app.yml
+cp "$HOGGIUM_CHECKOUT/docker-compose.hobby.mirror-node.yml" docker-compose.mirror-node.yml
+cp "$HOGGIUM_CHECKOUT/.env.services" .env.services
 
 # Let .env remain the single source of truth for Compose image names, tags, and overlays.
 EFFECTIVE_REGISTRY_URL="$(read_env_value REGISTRY_URL)"
 EFFECTIVE_NODE_REGISTRY_URL="$(read_env_value NODE_IMAGES_REGISTRY_URL)"
-unset REGISTRY_URL NODE_IMAGES_REGISTRY_URL POSTHOG_APP_TAG POSTHOG_NODE_TAG
+unset REGISTRY_URL NODE_IMAGES_REGISTRY_URL HOGGIUM_APP_TAG HOGGIUM_NODE_TAG
 
 APP_MIRRORED=0
 if [ -n "$EFFECTIVE_REGISTRY_URL" ] && [ "$EFFECTIVE_REGISTRY_URL" != "hoggium-local/app" ]; then
@@ -520,7 +537,7 @@ start_stack() {
     local next_report=$((SECONDS + 30))
     # Plain output, so the lines from print_migration_progress do not break compose's terminal UI.
     # The pulled images are fetched above, because plain output prints a line per layer every second.
-    # The application images are built from ./posthog on this up, the first time for many minutes.
+    # The application images are built from ./hoggium on this up, the first time for many minutes.
     sudo -E docker-compose --progress plain "${COMPOSE_FILE_ARGS[@]}" up -d --remove-orphans &
     local up_pid=$!
     while kill -0 "$up_pid" 2> /dev/null; do
@@ -535,7 +552,7 @@ start_stack() {
 
 echo "Starting the stack!"
 echo "The first start downloads the service images, builds the application images from source and migrates the database."
-echo "Expect 30 minutes or more before PostHog is up. Progress prints every 30 seconds while the stack starts."
+echo "Expect 30 minutes or more before Hoggium is up. Progress prints every 30 seconds while the stack starts."
 
 # Retry the pull, build and docker-compose up up to 3 times
 
@@ -558,7 +575,7 @@ done
 if [ -z "$SKIP_HEALTH_CHECK" ]; then
     # Normal hobby deployment: wait for health check
     echo ""
-    echo "⏳ Waiting for PostHog web to start and for the TLS certificate"
+    echo "⏳ Waiting for Hoggium web to start and for the TLS certificate"
     echo "   (timeout after 10 minutes if app doesn't start)"
     
     # Wait for health check with 600 second timeout
@@ -568,17 +585,9 @@ if [ -z "$SKIP_HEALTH_CHECK" ]; then
     if timeout 600 bash -c 'while [[ "$(curl -s -o /dev/null -w ''%{http_code}'' localhost/_health)" != "200" ]]; do sleep 5; done'; then
         HEALTH_END=$(date +%s)
         HEALTH_DURATION=$((HEALTH_END - HEALTH_START))
-        echo "⌛️ PostHog looks up! (after ${HEALTH_DURATION} seconds)"
+        echo "⌛️ Hoggium looks up! (after ${HEALTH_DURATION} seconds)"
         echo ""
         echo "🎉🎉🎉  Done! 🎉🎉🎉"
-        # send log of this install for continued support!
-        curl -o /dev/null -L --header "Content-Type: application/json" -d "{
-            \"api_key\": \"sTMFPsFhdP1Ssg\",
-            \"distinct_id\": \"${DOMAIN}\",
-            \"properties\": {\"domain\": \"${DOMAIN}\"},
-            \"type\": \"capture\",
-            \"event\": \"magic_curl_install_complete\"
-        }" https://us.i.posthog.com/batch/ &> /dev/null
     else
         HEALTH_EXIT=$?
         echo ""
@@ -605,12 +614,16 @@ fi
 echo ""
 echo "To stop the stack run 'docker-compose stop'"
 echo "To start the stack again run 'docker-compose start'"
+echo ""
+echo "Page rendering (image exports, heatmap screenshots) uses the bundled renderer by default."
+echo "To use a browserless-compatible service of your own, set BROWSERLESS_CDP_URL or"
+echo "HEATMAP_BROWSERLESS_URL in .env and run the upgrade script again."
 echo "If you have any issues at all delete everything in this directory and run the curl command again"
 echo ""
 # shellcheck disable=SC2016 # we don't want to expand this expression
 echo 'To upgrade: run /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/mbledkowski/hoggium/HEAD/bin/upgrade-hobby)"'
 echo ""
-echo "PostHog will be up at the location you provided!"
+echo "Hoggium will be up at the location you provided!"
 echo "https://${DOMAIN}"
 echo ""
 echo "It's dangerous to go alone! Take this: 🦔"

@@ -5,7 +5,7 @@ import { useActions, useValues } from 'kea'
 import { KeyboardEvent, ReactNode } from 'react'
 
 import { IconTrash, IconWarning } from '@posthog/icons'
-import { Badge, Button, Card, CardContent, CardHeader, Checkbox, Skeleton, Text, cn } from '@posthog/quill'
+import { Badge, Button, Card, CardContent, CardHeader, Checkbox, Skeleton, Text, cn } from '@hoggium/quill'
 
 import { PropertyFilters } from 'lib/components/PropertyFilters/PropertyFilters'
 import { TaxonomicFilterGroupType } from 'lib/components/TaxonomicFilter/types'

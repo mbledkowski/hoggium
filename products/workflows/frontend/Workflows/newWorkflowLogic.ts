@@ -3,7 +3,9 @@ import { actionToUrl, combineUrl, router, urlToAction } from 'kea-router'
 import posthog from 'posthog-js'
 
 import { FEATURE_FLAGS } from 'lib/constants'
+import { lemonToast } from 'lib/lemon-ui/LemonToast'
 import { FeatureFlagsSet, featureFlagLogic } from 'lib/logic/featureFlagLogic'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { removeProjectIdIfPresent } from 'lib/utils/kea-router'
 import {
     AI_COMPOSER_MODE_VALUE,
@@ -16,6 +18,7 @@ import { sceneAgentPanelLogic } from 'scenes/max/sceneAgentPanelLogic'
 import { urls } from 'scenes/urls'
 
 import type { HogFlowTemplate } from './hogflows/types'
+import { templateNeedsProprietaryFeatures } from './templates/workflowTemplateDisplay'
 import { TRIGGER_PREFILL_PARAM } from './workflowTriggerPrefill'
 
 /** The new-workflow URL for an entry that means "start from nothing", the only kind the composer answers. */
@@ -163,6 +166,11 @@ export const newWorkflowLogic = kea<newWorkflowLogicType>([
             actions.showNewWorkflowModal()
         },
         createWorkflowFromTemplate: ({ template }) => {
+            const reason = preflightLogic.values.proprietaryFeaturesDisabledReason
+            if (reason && templateNeedsProprietaryFeatures(template)) {
+                lemonToast.warning(reason)
+                return
+            }
             actions.hideNewWorkflowModal()
             router.actions.push(urls.workflowNew(), { templateId: template.id })
         },

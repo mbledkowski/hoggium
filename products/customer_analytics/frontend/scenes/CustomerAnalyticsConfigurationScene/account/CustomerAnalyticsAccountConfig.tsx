@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { LemonDivider, LemonSelect } from '@posthog/lemon-ui'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Separator } from '@posthog/quill'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Separator } from '@hoggium/quill'
 
 import { RestrictionScope, useRestrictedArea } from 'lib/components/RestrictedArea'
 import { TeamMembershipLevel } from 'lib/constants'

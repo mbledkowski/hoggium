@@ -46,7 +46,7 @@ function dataWarehouseSpecs(): TodayPaneProductSpec[] {
         { href: urls.dataWarehouseManagedViewsets() },
         warehouseConsolePage('Overview', urls.warehouseOverview(), 'WarehouseOverview', 'warehouse-overview'),
         warehouseConsolePage(
-            'PostHog data',
+            'Hoggium data',
             urls.warehousePostHogData(),
             'WarehousePostHogData',
             'warehouse-posthog-data'

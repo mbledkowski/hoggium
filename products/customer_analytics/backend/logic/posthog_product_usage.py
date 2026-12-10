@@ -263,7 +263,7 @@ POSTHOG_PRODUCTS: tuple[ProductUsageDefinition, ...] = (
     ProductUsageDefinition(key="mcpa", label="MCP analytics", sections=("mcp-analytics",), actions=()),
     ProductUsageDefinition(
         key="ai",
-        label="PostHog AI",
+        label="Hoggium AI",
         sections=("ai", "skills"),
         actions=("chat with ai", "max conversation turn completed"),
     ),

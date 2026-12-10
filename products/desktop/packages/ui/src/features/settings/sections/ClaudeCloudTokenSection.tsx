@@ -1,15 +1,15 @@
-import { useServiceOptional } from "@posthog/di/react";
+import { useServiceOptional } from "@hoggium/di/react";
 import { Button, Input, Switch } from "@posthog/quill";
 import { ANALYTICS_EVENTS } from "@posthog/shared";
-import { setCloudSubscriptionOn } from "@posthog/ui/features/settings/adapterSubscription";
+import { setCloudSubscriptionOn } from "@hoggium/ui/features/settings/adapterSubscription";
 import {
   CLAUDE_SUBSCRIPTION_TOKEN_SETTINGS,
   type ClaudeSubscriptionTokenSettings,
   claudeSubscriptionTokenQueryKey,
   isValidClaudeSetupToken,
-} from "@posthog/ui/features/settings/claudeSubscriptionTokenSettings";
-import { toast } from "@posthog/ui/primitives/toast";
-import { track } from "@posthog/ui/shell/analytics";
+} from "@hoggium/ui/features/settings/claudeSubscriptionTokenSettings";
+import { toast } from "@hoggium/ui/primitives/toast";
+import { track } from "@hoggium/ui/shell/analytics";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { type ReactElement, useId, useState } from "react";
 

@@ -21,7 +21,7 @@ import { useSlackRequiredScopes } from './slackScopes'
 // Modified version of https://app.slack.com/app-settings/TSS5W8YQZ/A03KWE2FJJ2/app-manifest to match current instance.
 const getSlackAppManifest = (): any => ({
     display_information: {
-        name: 'PostHog',
+        name: 'Hoggium',
         description: 'Product insights right where you need them',
         background_color: '#f54e00',
     },
@@ -32,7 +32,7 @@ const getSlackAppManifest = (): any => ({
             messages_tab_read_only_enabled: true,
         },
         bot_user: {
-            display_name: 'PostHog',
+            display_name: 'Hoggium',
             always_online: false,
         },
         unfurl_domains: [window.location.hostname],
@@ -126,8 +126,8 @@ export function SlackIntegration({
                                         : 'text-sm text-secondary mt-2 mb-0'
                                 }
                             >
-                                Adding PostHog creates a public #posthog-inbox channel in your Slack workspace, where
-                                PostHog posts what it finds.
+                                Adding Hoggium creates a public #posthog-inbox channel in your Slack workspace, where
+                                Hoggium posts what it finds.
                             </p>
                         </div>
                     ) : user?.is_staff ? (
@@ -165,7 +165,7 @@ export function SlackIntegration({
                         )
                     ) : (
                         <p className="text-secondary">
-                            This PostHog instance is not configured for Slack. Please contact the instance owner to
+                            This Hoggium instance is not configured for Slack. Please contact the instance owner to
                             configure it.
                         </p>
                     )}

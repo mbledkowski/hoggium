@@ -29,7 +29,7 @@ function VisibleCatalogSetupBanner(): JSX.Element {
                 <div>
                     <div className="font-semibold">
                         {postHogAISetupAvailable
-                            ? 'Let PostHog AI draft your catalog'
+                            ? 'Let Hoggium AI draft your catalog'
                             : 'Draft your catalog with an AI agent'}
                     </div>
                     <div className="font-normal">

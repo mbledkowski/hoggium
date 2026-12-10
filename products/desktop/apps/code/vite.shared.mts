@@ -34,18 +34,12 @@ export function createForceDevModeDefine(): Record<string, string> | undefined {
   };
 }
 
-// The main process decides custom-cloud availability at runtime from
-// app.isPackaged and the build channel. The renderer cannot see either, so
-// both vite configs bake the same answer here. A packaged build forced into
-// dev mode (FORCE_DEV_MODE) must NOT offer Custom, because its store still
-// refuses to hold a target.
-export function createCustomCloudDefine(
-  isDevServer: boolean,
-): Record<string, string> {
+// Hoggium has no hosted fallback, so every build can hold an operator-supplied
+// instance target. The renderer cannot see app.isPackaged, so the answer is
+// baked here for it.
+export function createCustomCloudDefine(): Record<string, string> {
   return {
-    "import.meta.env.VITE_POSTHOG_CUSTOM_CLOUD_BUILD": JSON.stringify(
-      String(isDevServer || process.env.VITE_POSTHOG_BUILD_CHANNEL === "test"),
-    ),
+    "import.meta.env.VITE_POSTHOG_CUSTOM_CLOUD_BUILD": JSON.stringify("true"),
   };
 }
 
@@ -100,38 +94,38 @@ export const workspaceAliases: Alias[] = [
     ),
   },
   {
-    find: /^@posthog\/core\/(.+)$/,
+    find: /^@hoggium\/core\/(.+)$/,
     replacement: path.resolve(__dirname, "../../packages/core/src/$1"),
   },
   {
-    find: /^@posthog\/di\/(.+)$/,
+    find: /^@hoggium\/di\/(.+)$/,
     replacement: path.resolve(__dirname, "../../packages/di/src/$1"),
   },
   {
-    find: /^@posthog\/api-client\/(.+)$/,
+    find: /^@hoggium\/api-client\/(.+)$/,
     replacement: path.resolve(__dirname, "../../packages/api-client/src/$1"),
   },
   {
-    find: /^@posthog\/ui\/(.+)$/,
+    find: /^@hoggium\/ui\/(.+)$/,
     replacement: path.resolve(__dirname, "../../packages/ui/src/$1"),
   },
   {
-    find: /^@posthog\/host-trpc\/(.+)$/,
+    find: /^@hoggium\/host-trpc\/(.+)$/,
     replacement: path.resolve(__dirname, "../../packages/host-trpc/src/$1"),
   },
   {
-    find: /^@posthog\/host-router\/(.+)$/,
+    find: /^@hoggium\/host-router\/(.+)$/,
     replacement: path.resolve(__dirname, "../../packages/host-router/src/$1"),
   },
   {
-    find: /^@posthog\/workspace-client\/(.+)$/,
+    find: /^@hoggium\/workspace-client\/(.+)$/,
     replacement: path.resolve(
       __dirname,
       "../../packages/workspace-client/src/$1",
     ),
   },
   {
-    find: /^@posthog\/workspace-server\/(.+)$/,
+    find: /^@hoggium\/workspace-server\/(.+)$/,
     replacement: path.resolve(
       __dirname,
       "../../packages/workspace-server/src/$1",

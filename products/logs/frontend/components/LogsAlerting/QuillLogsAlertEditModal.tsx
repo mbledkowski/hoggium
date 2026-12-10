@@ -3,7 +3,7 @@ import { Form } from 'kea-forms'
 import { useId } from 'react'
 
 import { IconBell, IconGraph, IconList, IconPulse, IconTarget } from '@posthog/icons'
-import { Button, Dialog, DialogContent, Field, FieldLabel, Switch, Text } from '@posthog/quill'
+import { Button, Dialog, DialogContent, Field, FieldLabel, Switch, Text } from '@hoggium/quill'
 
 import { closesIntoLemonPopover } from 'lib/components/QuillSurface/closesIntoLemonPopover'
 import { QuillSurfaceContext } from 'lib/ui/QuillSurface/quillSurfaceContext'

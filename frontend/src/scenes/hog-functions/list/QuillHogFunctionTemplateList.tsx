@@ -20,7 +20,7 @@ import {
     SelectValue,
     Skeleton,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { LemonMarkdown } from 'lib/lemon-ui/LemonMarkdown'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'

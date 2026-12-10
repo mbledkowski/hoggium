@@ -15,7 +15,7 @@ import {
     Text,
     ToggleGroup,
     ToggleGroupItem,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 import { AnalyticsSearchInput } from 'scenes/analytics/AnalyticsSearchInput'

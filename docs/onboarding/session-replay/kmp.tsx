@@ -12,7 +12,7 @@ export const getKMPSteps = (ctx: OnboardingComponentsContext): StepDefinition[] 
             badge: 'required',
             content: (
                 <>
-                    <Markdown>Add the PostHog KMP SDK to your shared module's `commonMain` source set:</Markdown>
+                    <Markdown>Add the Hoggium KMP SDK to your shared module's `commonMain` source set:</Markdown>
                     <CodeBlock
                         blocks={[
                             {
@@ -50,14 +50,14 @@ export const getKMPSteps = (ctx: OnboardingComponentsContext): StepDefinition[] 
             content: (
                 <>
                     <Markdown>
-                        Go to your PostHog [Project Settings](https://us.posthog.com/settings/project-replay) and enable
+                        Go to your Hoggium [Project Settings](https://us.posthog.com/settings/project-replay) and enable
                         **Record user sessions**. Session recordings will not work without this setting enabled.
                     </Markdown>
                 </>
             ),
         },
         {
-            title: 'Configure PostHog with session replay',
+            title: 'Configure Hoggium with session replay',
             badge: 'required',
             content: (
                 <>

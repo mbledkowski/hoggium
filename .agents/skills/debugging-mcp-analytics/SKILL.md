@@ -1,7 +1,7 @@
 ---
 name: debugging-mcp-analytics
 description: >
-  Debug, support, and build PostHog MCP Analytics — product analytics for MCP
+  Debug, support, and build Hoggium MCP Analytics — product analytics for MCP
   servers (the TypeScript, Python, Go, Ruby and Rust SDKs plus the
   mcp_analytics product). Use when MCP analytics data looks wrong or missing ("events aren't
   showing", "intent clusters are empty", "sessions are missing", "per-tool
@@ -18,7 +18,7 @@ description: >
 # Debugging MCP analytics
 
 **Product analytics for MCP servers.** A team ships an MCP server; the `@posthog/mcp` SDK
-wraps it in one line; every tool call, agent **intent**, and failure lands in PostHog as a
+wraps it in one line; every tool call, agent **intent**, and failure lands in Hoggium as a
 `$mcp_*` event you can query, chart, alert on, and cluster — plus a dedicated dashboard. The
 MCP-layer sibling of `@posthog/ai`.
 
@@ -58,7 +58,7 @@ repos outside this monorepo, resolve a local checkout via
 - `products/mcp_store/` is the MCP server marketplace / team gateway, not this product. (Older
   notes also mention a `products/mcp/` build-tooling directory; it no longer exists — the server
   and its generation tooling live in `services/mcp/`.)
-- `wizard mcp add` installs the PostHog **MCP server** into a coding agent. That is NOT
+- `wizard mcp add` installs the Hoggium **MCP server** into a coding agent. That is NOT
   `wizard mcp-analytics`, which instruments the user's _own_ server.
 
 > Line numbers drift and this area moves fast — **grep for the symbol**, never trust a
@@ -99,7 +99,7 @@ These are the failure modes that produce a plausible-looking answer rather than 
    `services/mcp` consumes the SDK through the `@posthog/mcp-analytics` alias in its
    `package.json` (`npm:@posthog/mcp@0.25.0` at the last check) and the pin moves independently
    of the published version, so version-dependent properties (typed error types, `$lib`
-   identity, payload redaction) can be absent from PostHog's own data when it lags. Don't filter
+   identity, payload redaction) can be absent from Hoggium's own data when it lags. Don't filter
    MCP traffic on `$lib`: `posthog-node-mcp` (0.7.0 on) and `posthog-python-mcp` on
    posthog-python 7.x mark a whole relabeled client, and an app can change `$lib` in
    `before_send`. Filter on `$mcp_*` events or `$mcp_source = 'posthog_mcp_analytics'` instead.
@@ -128,7 +128,7 @@ Every metric is an aggregation over `$mcp_tool_call`, usually grouped by `$sessi
 
 Source of truth for the SDK-emitted names is `packages/mcp/src/extensions/constants.ts` in
 `PostHog/posthog-js`, exported as `PostHogMCPAnalyticsEvent` / `PostHogMCPAnalyticsProperty`
-(import them for typesafe queries). PostHog-side descriptions — including the server-stamped
+(import them for typesafe queries). Hoggium-side descriptions — including the server-stamped
 and exec-mode properties the SDK does not define — live in `posthog/taxonomy/taxonomy.py`.
 
 **Events** (all `$`-prefixed; non-`$` names would be treated as customer events):
@@ -138,7 +138,7 @@ and exec-mode properties the SDK does not define — live in `posthog/taxonomy/t
 
 > **`$mcp_initialize` is not a reliable session anchor — but check whose server you're looking
 > at.** The 2026-07-28 revision removes the `initialize` handshake, so a customer server on the
-> SDK's `instrument()` path emits nothing for a stateless client. **PostHog's own server is the
+> SDK's `instrument()` path emits nothing for a stateless client. **Hoggium's own server is the
 > exception**: `services/mcp` fires the same `$mcp_initialize` event from `server/discover` as
 > from `initialize` (`dispatcher.ts::recordDiscoveryRequest` covers both entry points), so the
 > event is present in dogfood data either way. Treat its absence as meaningful only for
@@ -151,7 +151,7 @@ and exec-mode properties the SDK does not define — live in `posthog/taxonomy/t
 > `statusFromProbeDefinitions`. Projects on `services/mcp` are unaffected, since it emits the
 > event from `server/discover`.
 
-Full property tables — split by provenance (SDK-emitted vs stamped by PostHog's own server vs
+Full property tables — split by provenance (SDK-emitted vs stamped by Hoggium's own server vs
 exec-mode only), the identifier distinctions, per-version SDK behaviour, and TypeScript/Python
 parity — are in [references/event-vocabulary.md](references/event-vocabulary.md). Read that
 before writing queries or changing what gets captured.
@@ -183,7 +183,7 @@ Windsurf, and ~50 other buckets). It is resolved at query time only, with no sto
 `mcp_harness.py::HARNESS_TOKEN_SQL` picks the strongest available signal in priority order,
 over exactly three properties — the ones the SDK schemas can emit
 (`$mcp_vendor_client`, with the legacy non-`$` `mcp_vendor_client` coalesced for historical
-rows -> Claude Code user-agent surface -> PostHog Wizard user-agent -> the user-agents in
+rows -> Claude Code user-agent surface -> Hoggium Wizard user-agent -> the user-agents in
 `_UA_FIRST_PRODUCTS` (Grok, Kimchi, Devin, …) -> `$mcp_client_name` -> generic
 user-agent token, both from `$mcp_client_user_agent`), then
 `harness_label_sql()` buckets it (or `harness_label_or_token_sql()`, which names an
@@ -253,7 +253,7 @@ carries the property reference and worked query examples.
    _Breaks:_ empty clusters almost always mean no `$mcp_intent` values in the lookback window
    (check the corpus before chasing summary generation); schedule flag off; stale embeddings.
    Also check the allowlist — `intent_clustering/team_discovery.py` currently returns a
-   hard-coded `GUARANTEED_TEAM_IDS = [2]`, so the daily schedule covers only PostHog's own
+   hard-coded `GUARANTEED_TEAM_IDS = [2]`, so the daily schedule covers only Hoggium's own
    project and enabling the flag elsewhere still produces nothing until that changes.
 7. **Serve** -> DRF viewsets at
    `/api/projects/{id}/mcp_analytics/{sessions,intent_clusters,feedback,missing_capabilities}`
@@ -276,7 +276,7 @@ carries the property reference and worked query examples.
    - **Tool quality** and the per-tool **tool report** (`MCPAnalyticsToolDetail.tsx`, its own
      registered scene): shared date filter, failure-occurrence drill-down with copyable error
      context, and "create fix task" straight into `products/tasks`.
-   - **Dashboard**: quill composable `Metric` tiles and `@posthog/quill-primitives`, plus
+   - **Dashboard**: quill composable `Metric` tiles and `@hoggium/quill-primitives`, plus
      **notable sessions** selected by a `NotableRule` — so that table can legitimately be
      short or empty.
    - **Notifications**: first-party destinations for MCP events and recurring AI reports

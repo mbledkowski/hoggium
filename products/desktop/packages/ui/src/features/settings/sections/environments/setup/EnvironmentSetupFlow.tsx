@@ -4,18 +4,18 @@ import {
   emptyEnvironmentSetupPlan,
   planEnvironmentInput,
   type SetupScope,
-} from "@posthog/core/settings/environmentSetup";
+} from "@hoggium/core/settings/environmentSetup";
 import type { SandboxCustomImage } from "@posthog/shared/domain-types";
-import { useHandleOpenTask } from "@posthog/ui/features/deep-links/useHandleOpenTask";
+import { useHandleOpenTask } from "@hoggium/ui/features/deep-links/useHandleOpenTask";
 import {
   EnvironmentSetupForm,
   type ImageBuildMode,
-} from "@posthog/ui/features/settings/sections/environments/setup/EnvironmentSetupForm";
-import { submitEnvironmentPlan } from "@posthog/ui/features/settings/sections/environments/setup/submitEnvironmentPlan";
-import { useImageFromPlan } from "@posthog/ui/features/settings/sections/environments/setup/useImageFromPlan";
-import { useSandboxCustomImages } from "@posthog/ui/features/settings/sections/environments/useSandboxCustomImages";
-import { useSandboxEnvironments } from "@posthog/ui/features/settings/sections/environments/useSandboxEnvironments";
-import { LoadingState } from "@posthog/ui/primitives/LoadingState";
+} from "@hoggium/ui/features/settings/sections/environments/setup/EnvironmentSetupForm";
+import { submitEnvironmentPlan } from "@hoggium/ui/features/settings/sections/environments/setup/submitEnvironmentPlan";
+import { useImageFromPlan } from "@hoggium/ui/features/settings/sections/environments/setup/useImageFromPlan";
+import { useSandboxCustomImages } from "@hoggium/ui/features/settings/sections/environments/useSandboxCustomImages";
+import { useSandboxEnvironments } from "@hoggium/ui/features/settings/sections/environments/useSandboxEnvironments";
+import { LoadingState } from "@hoggium/ui/primitives/LoadingState";
 import { useRef, useState } from "react";
 
 interface EnvironmentSetupFlowProps {

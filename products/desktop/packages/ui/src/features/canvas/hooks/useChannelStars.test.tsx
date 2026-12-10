@@ -8,10 +8,10 @@ const mockClient = vi.hoisted(() => ({
   getTaskChannels: vi.fn(),
   starTaskChannel: vi.fn(),
 }));
-vi.mock("@posthog/ui/features/auth/authClient", () => ({
+vi.mock("@hoggium/ui/features/auth/authClient", () => ({
   useOptionalAuthenticatedClient: () => mockClient,
 }));
-vi.mock("@posthog/ui/primitives/toast", () => ({
+vi.mock("@hoggium/ui/primitives/toast", () => ({
   toast: { error: vi.fn(), success: vi.fn() },
 }));
 

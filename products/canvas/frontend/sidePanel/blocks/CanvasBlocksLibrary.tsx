@@ -18,7 +18,7 @@ import {
     ItemMedia,
     ItemTitle,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { LIBRARY, LIBRARY_GROUPS, LibraryEntry } from '../../editing/libraryCatalog'
 import { CanvasBlocksLibraryItem } from './CanvasBlocksLibraryItem'

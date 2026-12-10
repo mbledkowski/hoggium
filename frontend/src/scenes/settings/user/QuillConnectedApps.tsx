@@ -2,7 +2,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { decode } from 'he'
 import { useMemo } from 'react'
 
-import * as magnifyingGlassPng from '@posthog/brand/hoggies/png/magnifying-glass'
+import { IconPlug } from '@posthog/icons'
 import {
     Avatar,
     AvatarFallback,
@@ -17,16 +17,13 @@ import {
     EmptyTitle,
     Skeleton,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { humanFriendlyDetailedTime } from 'lib/utils/datetime'
 
 import type { ConnectedAppApi } from '~/generated/core/api.schemas'
 
 import { QuillConnectedAppScopes } from './QuillConnectedAppScopes'
-
-const HedgehogMagnifyingGlass = pngHoggie(magnifyingGlassPng)
 
 export function QuillConnectedApps({
     apps,
@@ -63,7 +60,7 @@ export function QuillConnectedApps({
                                 {name}
                             </Text>
                             {row.original.is_first_party ? (
-                                <Badge variant="info">PostHog</Badge>
+                                <Badge variant="info">Hoggium</Badge>
                             ) : row.original.is_verified ? (
                                 <Badge variant="success">Verified</Badge>
                             ) : null}
@@ -119,8 +116,8 @@ export function QuillConnectedApps({
                 empty={
                     <Empty>
                         <EmptyHeader>
-                            <EmptyMedia>
-                                <HedgehogMagnifyingGlass className="w-16 h-16" />
+                            <EmptyMedia variant="icon">
+                                <IconPlug />
                             </EmptyMedia>
                             <EmptyTitle>No connected applications</EmptyTitle>
                             <EmptyDescription>

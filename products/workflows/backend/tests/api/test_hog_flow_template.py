@@ -359,7 +359,7 @@ class TestHogFlowTemplateAPI(APIBaseTest):
                 "email_sandbox",
                 "template-test-defaults",
                 "actions__1__type",
-                "PostHog test sender",
+                "Hoggium test sender",
             ),
         ]
     )

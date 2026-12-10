@@ -15,10 +15,6 @@ from django.utils import timezone
 
 import structlog
 
-from posthog.cloud_utils import is_cloud
-from posthog.ph_client import PH_EU_API_KEY, PH_EU_HOST, PH_US_API_KEY, PH_US_HOST
-from posthog.utils import get_instance_region
-
 from products.streamlit_apps.backend.facade.contracts import AppRuntimeConcurrencyError, AppRuntimeError
 from products.streamlit_apps.backend.logic.oauth import create_sandbox_bridge_token, get_streamlit_oauth_app
 from products.streamlit_apps.backend.logic.zip_validator import MAX_UNCOMPRESSED_SIZE, is_safe_zip_path
@@ -80,7 +76,7 @@ def _boot_step(step: str) -> Iterator[None]:
 
 
 def _get_sandbox_callback_url() -> str:
-    """URL that sandboxes use to call back to PostHog (OAuth introspect, bridge queries).
+    """URL that sandboxes use to call back to Hoggium (OAuth introspect, bridge queries).
 
     Docker sandboxes reach the host directly via host.docker.internal (applied by
     DockerSandbox to SITE_URL), so they ignore STREAMLIT_SANDBOX_CALLBACK_URL — that
@@ -97,15 +93,9 @@ def _get_sandbox_callback_url() -> str:
 def _get_otel_logs_config(callback_url: str) -> tuple[str, str]:
     """Return (endpoint, token) for sandbox proxy OTEL log export.
 
-    Mirrors posthog.ph_client.get_regional_ph_client. On cloud, logs ship to
-    PH-on-PH; in dev/self-hosted they ship back via the callback URL.
+    Logs ship back through this instance's own callback URL, the same path every other sandbox
+    callback uses. There is no hosted project to forward them to.
     """
-    if is_cloud():
-        region = get_instance_region()
-        if region == "EU":
-            return f"{PH_EU_HOST}/i/v1/logs", PH_EU_API_KEY
-        return f"{PH_US_HOST}/i/v1/logs", PH_US_API_KEY
-
     # phc_local is the dev token that maps to team_id=1 in capture-logs.
     return f"{callback_url.rstrip('/')}/i/v1/logs", "phc_local"
 

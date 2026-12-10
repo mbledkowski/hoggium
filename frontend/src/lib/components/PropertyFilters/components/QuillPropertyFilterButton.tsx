@@ -1,7 +1,7 @@
 import React from 'react'
 
 import { IconX } from '@posthog/icons'
-import { Button, ButtonGroup, Chip, ChipClose, cn } from '@posthog/quill'
+import { Button, ButtonGroup, Chip, ChipClose, cn } from '@hoggium/quill'
 
 export type PropertyFilterTriggerProps = React.HTMLAttributes<HTMLButtonElement> & {
     ref?: React.Ref<HTMLButtonElement>

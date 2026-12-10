@@ -33,18 +33,18 @@ export function UiHostConfigModal({ visible, onClose }: UiHostConfigModalProps):
                     <IconX />
                 </button>
                 <div className="UiHostConfigModal__branding">
-                    <Logomark variant="mono" />
+                    <Logomark variant="mono" size="lg" />
                 </div>
                 <div className="UiHostConfigModal__header">
-                    <strong>PostHog could not be reached</strong>
+                    <strong>Hoggium could not be reached</strong>
                 </div>
                 <p>
-                    The toolbar tried to connect to the PostHog app at <code>{uiHost}</code> but could not reach it.
-                    This happens when you use a reverse proxy for <code>api_host</code> — the toolbar needs to know the
-                    direct URL of the PostHog app to authenticate.
+                    The toolbar tried to connect to the Hoggium app at <code>{uiHost}</code> but could not reach it.
+                    This happens when you use a reverse proxy for <code>api_host</code>. The toolbar needs to know the
+                    direct URL of the Hoggium app to authenticate.
                 </p>
                 <p>
-                    Add <code>ui_host</code> to your PostHog JS initialisation to point directly to PostHog:
+                    Add <code>ui_host</code> to your posthog-js initialisation to point directly to Hoggium:
                 </p>
                 <pre className="UiHostConfigModal__code">
                     {`posthog.init('<ph_project_api_key>', {
@@ -53,8 +53,8 @@ export function UiHostConfigModal({ visible, onClose }: UiHostConfigModalProps):
 })`}
                 </pre>
                 <p className="UiHostConfigModal__hint">
-                    Replace <code>{'<ph_app_host>'}</code> with the PostHog app URL for your region:{' '}
-                    <code>https://us.posthog.com</code> (US) or <code>https://eu.posthog.com</code> (EU).
+                    Replace <code>{'<ph_app_host>'}</code> with the URL you open Hoggium at, for example{' '}
+                    <code>https://hoggium.example.com</code>.
                 </p>
             </div>
         </div>,

@@ -26,7 +26,7 @@ const repoConfigs = {
         },
         {
             id: '00000000-0000-0000-0000-0000000000a2',
-            repository: 'PostHog/hogland',
+            repository: 'Hoggium/hogland',
             provider: 'github',
             enabled: true,
             digest_enabled: false,
@@ -88,7 +88,7 @@ const reviewRuns = {
         } as Partial<ReviewRunApi>),
         run({
             id: '00000000-0000-0000-0000-0000000000b2',
-            repository: 'PostHog/hogland',
+            repository: 'Hoggium/hogland',
             pr_number: 402,
             pr_url: 'https://github.com/PostHog/hogland/pull/402',
             title: 'chore(deps): bump temporalio to 1.9.0',

@@ -1,3 +1,13 @@
+import {
+    Button,
+    Dialog,
+    DialogBody,
+    DialogContent,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+    Text,
+} from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
 import { Form } from 'kea-forms'
 
@@ -12,16 +22,6 @@ import {
     LemonTable,
     LemonTableColumns,
 } from '@posthog/lemon-ui'
-import {
-    Button,
-    Dialog,
-    DialogBody,
-    DialogContent,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-    Text,
-} from '@posthog/quill'
 
 import { RestrictionScope, useRestrictedArea } from 'lib/components/RestrictedArea'
 import { TaxonomicFilterGroupType } from 'lib/components/TaxonomicFilter/types'
@@ -30,16 +30,15 @@ import { TeamMembershipLevel } from 'lib/constants'
 import { useOnMountEffect } from 'lib/hooks/useOnMountEffect'
 import { groupsAccessLogic } from 'lib/introductions/groupsAccessLogic'
 import { LemonField } from 'lib/lemon-ui/LemonField'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { useQuillSurface } from 'lib/ui/QuillSurface/quillSurfaceContext'
 import { eventUsageLogic } from 'lib/utils/eventUsageLogic'
-
-import type { GroupUsageMetricApi } from 'products/customer_analytics/frontend/generated/api.schemas'
 
 import { QuillUsageMetricsForm } from './QuillUsageMetricsForm'
 import { QuillUsageMetricsTable } from './QuillUsageMetricsTable'
 import { UsageMetricFiltersEditor } from './UsageMetricFiltersEditor'
 import { usageMetricCalculationLabel, usageMetricDisplayLabel, usageMetricSourceLabel } from './usageMetricLabels'
-import { UsageMetricEventFilters, getMetricSource, usageMetricsConfigLogic } from './usageMetricsConfigLogic'
+import { getMetricSource, GroupUsageMetric, usageMetricsConfigLogic } from './usageMetricsConfigLogic'
 
 function UsageMetricsTable(): JSX.Element {
     const { usageMetrics, usageMetricsLoading } = useValues(usageMetricsConfigLogic)
@@ -51,16 +50,16 @@ function UsageMetricsTable(): JSX.Element {
     })
     const todayRailNav = useQuillSurface()
 
-    const handleEdit = (metric: GroupUsageMetricApi): void => {
+    const handleEdit = (metric: GroupUsageMetric): void => {
         openModal()
         setUsageMetricValues({
             ...metric,
-            filters: (metric.filters ?? {}) as UsageMetricEventFilters,
+            filters: metric.filters ?? {},
         })
         reportUsageMetricsUpdateButtonClicked()
     }
 
-    const handleDelete = (metric: GroupUsageMetricApi): void => {
+    const handleDelete = (metric: GroupUsageMetric): void => {
         LemonDialog.open({
             title: 'Delete usage metric',
             description: `Are you sure you want to delete "${metric.name}"? This action cannot be undone.`,
@@ -90,7 +89,7 @@ function UsageMetricsTable(): JSX.Element {
         )
     }
 
-    const columns: LemonTableColumns<GroupUsageMetricApi> = [
+    const columns: LemonTableColumns<GroupUsageMetric> = [
         {
             title: 'Name',
             key: 'name',
@@ -298,6 +297,7 @@ function UsageMetricsForm(): JSX.Element {
 export function UsageMetricsConfig(): JSX.Element {
     const { openModal } = useActions(usageMetricsConfigLogic)
     const { groupsEnabled } = useValues(groupsAccessLogic)
+    const { proprietaryFeaturesAvailable, proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const { reportUsageMetricsSettingsViewed } = useActions(eventUsageLogic)
     const restrictedReason = useRestrictedArea({
         scope: RestrictionScope.Project,
@@ -310,6 +310,12 @@ export function UsageMetricsConfig(): JSX.Element {
         reportUsageMetricsSettingsViewed()
     })
 
+    const handleOpenModal = (): void => {
+        if (proprietaryFeaturesAvailable) {
+            openModal()
+        }
+    }
+
     if (todayRailNav) {
         return (
             <div className="flex flex-col items-start gap-2">
@@ -318,7 +324,11 @@ export function UsageMetricsConfig(): JSX.Element {
                     <br />
                     Usage metrics are displayed in the person {groupsEnabled ? 'and group profiles' : 'profile'}.
                 </Text>
-                <Button variant="primary" onClick={openModal} disabledReason={restrictedReason}>
+                <Button
+                    variant="primary"
+                    onClick={handleOpenModal}
+                    disabledReason={proprietaryFeaturesDisabledReason ?? restrictedReason}
+                >
                     <IconPlus />
                     Add metric
                 </Button>
@@ -339,9 +349,9 @@ export function UsageMetricsConfig(): JSX.Element {
                 <LemonButton
                     type="primary"
                     size="small"
-                    onClick={openModal}
+                    onClick={handleOpenModal}
                     icon={<IconPlusSmall />}
-                    disabledReason={restrictedReason}
+                    disabledReason={proprietaryFeaturesDisabledReason ?? restrictedReason}
                 >
                     Add metric
                 </LemonButton>

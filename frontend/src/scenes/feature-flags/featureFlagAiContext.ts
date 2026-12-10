@@ -13,7 +13,7 @@ const MAX_TARGETING_VALUE_LENGTH = 4096
 const MAX_DESCRIPTION_LENGTH = 400
 
 /**
- * Describes a saved flag to PostHog AI: a keyed reference that renders as the composer chip, plus a
+ * Describes a saved flag to Hoggium AI: a keyed reference that renders as the composer chip, plus a
  * separate keyless item carrying the targeting as JSON.
  *
  * These have to stay two items. `formatItem` in posthogContextBlock renders a keyed item as its
@@ -71,7 +71,7 @@ function targetingValue(featureFlag: FeatureFlagType): string {
     })
 }
 
-/** Skill the "Review cleanup with AI" action asks PostHog AI to load; bundled into the agent sandbox image. */
+/** Skill the "Review cleanup with AI" action asks Hoggium AI to load; bundled into the agent sandbox image. */
 export const FEATURE_FLAG_CLEANUP_SKILL = 'cleaning-up-stale-feature-flags'
 
 export const FEATURE_FLAG_CLEANUP_ASSESSMENT_PROMPT = 'Assess this feature flag for cleanup.'
@@ -97,7 +97,7 @@ const FEATURE_FLAG_CLEANUP_INSTRUCTIONS_CONTEXT_ITEM: AttachedContextItem = {
         'that started this request was loaded. Check linked systems (dependent flags, experiments, holdouts, ' +
         'schedules) and recent activity before concluding. This request is assessment only: return the evidence ' +
         'you gathered, any blockers, and a recommended next step. Do not edit any files, open a pull request, or ' +
-        'change this flag in PostHog - do not enable, disable, archive, unarchive, or delete it.',
+        'change this flag in Hoggium - do not enable, disable, archive, unarchive, or delete it.',
 }
 
 function cleanupTargetValue(featureFlag: Pick<FeatureFlagType, 'id' | 'key'>, projectId: number | null): string {

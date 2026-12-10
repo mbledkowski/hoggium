@@ -141,7 +141,7 @@ MAX_RESPONSE_BYTES: Final = 8_000_000
 # and short enough that groups which stopped reporting cannot hold every instance slot.
 ABSENT_RESOLVE_AFTER: Final = timedelta(hours=1)
 
-_UNEXPECTED_ERROR: Final = "Alert check failed unexpectedly. PostHog has been notified."
+_UNEXPECTED_ERROR: Final = "Alert check failed unexpectedly. Hoggium has been notified."
 _INVALID_CONFIG: Final = "The alert's configuration is no longer valid. Edit the alert to fix it."
 _TOO_MANY_SERIES: Final = (
     f"The query returned more than {MAX_SERIES} series. Aggregate it, for example with sum by (...)."

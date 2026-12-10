@@ -12,7 +12,7 @@ import {
     ItemTitle,
     Skeleton,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { CustomHarnessIcon } from '../components/CustomHarnessIcon'
 import type { MCPCustomHarnessApi } from '../generated/api.schemas'

@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { IconChevronDown, IconEye } from '@posthog/icons'
-import { Button, Input, Popover, PopoverContent, PopoverTrigger, Spinner } from '@posthog/quill'
+import { Button, Input, Popover, PopoverContent, PopoverTrigger, Spinner } from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 import { urls } from 'scenes/urls'

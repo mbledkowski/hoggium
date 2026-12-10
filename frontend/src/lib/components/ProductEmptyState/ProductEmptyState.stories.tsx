@@ -294,15 +294,6 @@ export const ReplayVisionNeedsSetup: ProductEmptyStateStory = productEmptyStateS
     { mocks: replayVisionScannerStatsMocks }
 )
 
-// Replay vision is the one product with `hedgehogPlacement: 'beside'`. Below the width the
-// wide illustration needs, it falls back to the small hedgehog above the product name, so
-// the pitch keeps a readable column instead of being squeezed next to the artwork.
-export const ReplayVisionNarrowScene: ProductEmptyStateStory = productEmptyStateStory(
-    replayVisionEmptyState,
-    'needs-setup',
-    { containerWidth: 1100, mocks: replayVisionScannerStatsMocks }
-)
-
 // Actions detection lists actions on mount - answer "none yet".
 const actionsMocks = {
     get: { '/api/projects/:team_id/actions/': [200, { count: 0, results: [] }] },

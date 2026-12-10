@@ -1,1 +1,1 @@
-export { getUserInitials } from "@posthog/core/auth/userInitials";
+export { getUserInitials } from "@hoggium/core/auth/userInitials";

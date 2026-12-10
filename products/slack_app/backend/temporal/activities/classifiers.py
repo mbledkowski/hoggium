@@ -50,7 +50,7 @@ prompts = PromptTemplates(Path(__file__).parent / "prompts")
 
 CLASSIFIER_THREAD_HISTORY_MESSAGES = 10
 
-# The classifiers bill the customer's PostHog AI credits, the same as the Slack agent's runs,
+# The classifiers bill the customer's Hoggium AI credits, the same as the Slack agent's runs,
 # so they share its product.
 CLASSIFIER_AI_PRODUCT = "slack_app"
 
@@ -139,8 +139,8 @@ NEEDS_REPO_MIN_PROBABILITY = 0.5
 NEEDS_REPO_QUESTION_ID = "needs_code"
 
 NEEDS_REPO_INSTRUCTIONS = (
-    "`message` is a request someone sent to PostHog's assistant in Slack, and `thread` is the conversation it "
-    "sits in. The assistant can read the team's PostHog data and the PostHog documentation without any code. "
+    "`message` is a request someone sent to Hoggium's assistant in Slack, and `thread` is the conversation it "
+    "sits in. The assistant can read the team's Hoggium data and the Hoggium documentation without any code. "
     "It can also open one of the team's code repositories, which costs time. `routing_rules` lists kinds of "
     "requests the team sends to a repository. Does answering `message` need the team's source code? A "
     "question about how the team's own product, app, job or service behaves is answered from its code, even "
@@ -162,18 +162,18 @@ NEEDS_REPO_TRUE = (
     "part of the product is code work too, because the repository records who owns what."
 )
 NEEDS_REPO_FALSE = (
-    "A question about the team's product data or setup that PostHog holds: metrics, trends, funnels, "
+    "A question about the team's product data or setup that Hoggium holds: metrics, trends, funnels, "
     "retention, events, persons, cohorts, dashboards, insights, session recordings, feature flag or "
-    "experiment state, surveys, errors, logs or LLM traces. Also a question about how PostHog itself works or "
-    "how to use it, a request to change a PostHog setting, or a social message. Checking whether an event "
-    "already arrives is a data question. Setting up or changing a PostHog scout, alert, subscription, workflow, "
-    "survey, dashboard or other PostHog resource is a setting change, not code. A question about a GitHub issue "
+    "experiment state, surveys, errors, logs or LLM traces. Also a question about how Hoggium itself works or "
+    "how to use it, a request to change a Hoggium setting, or a social message. Checking whether an event "
+    "already arrives is a data question. Setting up or changing a Hoggium scout, alert, subscription, workflow, "
+    "survey, dashboard or other Hoggium resource is a setting change, not code. A question about a GitHub issue "
     "or pull request itself, such as who opened it, its status, or when it merged, is answered from GitHub "
     "without the code. So is listing or finding pull requests or issues, such as open pull requests by status "
     "or the ones a person merged this week. Reviewing the changes in a pull request is code. How often errors "
     "happen, or how many users they reach, is a data question, also when the errors are on a page of the "
     "team's own product, unless the person asks for a fix. A short reply in a thread about a data "
-    "question or a PostHog setting is that same kind of request."
+    "question or a Hoggium setting is that same kind of request."
 )
 
 
@@ -259,11 +259,11 @@ def classify_message_is_agent_directed(
     team_id: int | None = None,
 ) -> bool:
     """Classify whether an untagged Slack thread reply is an instruction to the running
-    PostHog Slack App, or people talking to each other.
+    Hoggium Slack App, or people talking to each other.
 
     Deliberately defensive. Waking the agent is not private: it reacts in the channel, so a
     thread of humans discussing the work watches it interject on messages nobody addressed
-    to it. A missed follow-up costs one ``@PostHog``, which the author would have typed
+    to it. A missed follow-up costs one ``@Hoggium``, which the author would have typed
     anyway. So the bar is that the message reads as addressed to the agent — talking
     *about* the task, or about the agent, is not talking *to* it. Any failure returns
     ``False`` for the same reason.

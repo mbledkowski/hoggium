@@ -66,9 +66,9 @@ async function recentEvents(run: SetupRun): Promise<EventsContext | undefined> {
 const READ_PROXY = 'hog skills read instrument-reverse-proxy'
 
 const CONNECTED =
-    'PostHog is set up in this folder. The PostHog section in `AGENTS.md` lists the commands for later PostHog work.'
-const NO_EVENTS = "PostHog hasn't received any events yet. Run the app and use it, then run `hog setup` to check again."
-const SUGGEST_PROXY = `If the app uses posthog-js and its \`api_host\` is still a PostHog host, also tell the user, without commands, that a reverse proxy sends PostHog's browser requests through the app's own domain, so events, feature flags, and surveys keep loading where requests to PostHog's domains are blocked, and that you can set one up. Don't set one up unless they ask: it can need a DNS change and an organization admin. If they ask, run \`${READ_PROXY}\` and follow it.`
+    'Hoggium is set up in this folder. The Hoggium section in `AGENTS.md` lists the commands for later Hoggium work.'
+const NO_EVENTS = "Hoggium hasn't received any events yet. Run the app and use it, then run `hog setup` to check again."
+const SUGGEST_PROXY = `If the app uses posthog-js and its \`api_host\` still points somewhere else, also tell the user, without commands, that a reverse proxy sends Hoggium's browser requests through the app's own domain, so events, feature flags, and surveys keep loading where requests to the instance are blocked, and that you can set one up. Don't set one up unless they ask: it can need a DNS change and an organization admin. If they ask, run \`${READ_PROXY}\` and follow it.`
 const FOLLOW_UPS = `When the user asks for something the message offers, use \`context\`: a product's \`command\` in \`context.products\`, \`hog skills add <name...>\` with names from \`context.skills\`, \`context.mcp.command\` for the MCP server, and \`${SETUP_COMMAND}\` to check for events again.`
 
 const SKILL_WORDS: Partial<Record<ProductId, string>> = {
@@ -98,7 +98,7 @@ function doneMessage(run: SetupRun, events: EventsContext | undefined): string {
     const { context, state } = run
     const chosen = state?.products ?? []
     const skills = context.skills ?? []
-    const region = context.host === undefined ? '' : ` on ${context.host}`
+    const where = context.host === undefined ? '' : ` on ${context.host}`
 
     const withSkills = chosen.filter((id) => {
         const word = SKILL_WORDS[id]
@@ -113,21 +113,21 @@ function doneMessage(run: SetupRun, events: EventsContext | undefined): string {
     const offers = [
         others.length > 0 ? `Set up ${listed(others.map((product) => inSentence(product.label)))}` : '',
         withSkills.length > 0
-            ? `Add PostHog skills for ${listed(withSkills.map((id) => inSentence(productLabel(id))))}, so later sessions know how to work with them`
-            : 'Add PostHog skills, so later sessions know how to work with PostHog',
+            ? `Add Hoggium skills for ${listed(withSkills.map((id) => inSentence(productLabel(id))))}, so later sessions know how to work with them`
+            : 'Add Hoggium skills, so later sessions know how to work with Hoggium',
         mcp?.foreign
             ? `Replace the \`posthog\` MCP server in \`${mcp.foreign.path}\`, which points at another server`
             : mcp && !mcp.configured
-              ? "Connect PostHog's MCP server, so I can look at your PostHog data in later sessions"
+              ? "Connect Hoggium's MCP server, so I can look at your Hoggium data in later sessions"
               : '',
     ].filter(Boolean)
 
     const status = [
-        `PostHog is set up in this app, in project ${context.projectId ?? 'unknown'}${region}.`,
+        `Hoggium is set up in this app, in project ${context.projectId ?? 'unknown'}${where}.`,
         events?.count === 0
-            ? "PostHog hasn't received any events from the app yet. Start the app and click around a few pages, then tell me and I'll check again."
+            ? "Hoggium hasn't received any events from the app yet. Start the app and click around a few pages, then tell me and I'll check again."
             : events?.count
-              ? `PostHog has received ${events.count} ${events.count === 1 ? 'event' : 'events'} since setup started.`
+              ? `Hoggium has received ${events.count} ${events.count === 1 ? 'event' : 'events'} since setup started.`
               : '',
     ]
         .filter(Boolean)
@@ -164,14 +164,14 @@ async function connectedResult(run: SetupRun): Promise<SetupResult> {
             ? finishedForAgent(run)
                 ? {
                       kind: 'done',
-                      instructions: `PostHog is set up. End your turn with a short summary of what you changed in the app, then send the user \`next.message\` as it is. ${FOLLOW_UPS} ${SUGGEST_PROXY}`,
+                      instructions: `Hoggium is set up. End your turn with a short summary of what you changed in the app, then send the user \`next.message\` as it is. ${FOLLOW_UPS} ${SUGGEST_PROXY}`,
                       message: doneMessage(run, events),
                   }
                 : { kind: 'done', instructions: doneInstructions(events) }
             : {
                   kind: 'run',
                   command: 'hog auth login',
-                  instructions: "PostHog is set up in this folder, but you aren't logged in. Run `hog auth login`.",
+                  instructions: "Hoggium is set up in this folder, but you aren't logged in. Run `hog auth login`.",
               },
     }
 }

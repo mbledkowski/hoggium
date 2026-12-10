@@ -23,7 +23,9 @@ export interface HeaderRewritingWebRequest {
   ): void;
 }
 
-export const YOUTUBE_EMBED_REFERRER = "https://posthog.com/";
+// Any syntactically valid https origin satisfies YouTube. `.invalid` is
+// reserved (RFC 2606), so this points at no real site.
+export const YOUTUBE_EMBED_REFERRER = "https://hoggium.invalid/";
 
 // Only the embed document itself needs the rewrite: subresources requested
 // from inside the iframe already carry the iframe's https origin as referrer.

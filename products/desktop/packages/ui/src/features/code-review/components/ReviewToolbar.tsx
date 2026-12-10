@@ -5,17 +5,17 @@ import {
   Rows,
   X,
 } from "@phosphor-icons/react";
-import type { ResolvedDiffSource } from "@posthog/core/code-review/resolveDiffSource";
+import type { ResolvedDiffSource } from "@hoggium/core/code-review/resolveDiffSource";
 import { Button } from "@posthog/quill";
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
-import { useDiffViewerStore } from "@posthog/ui/features/code-editor/diffViewerStore";
+import { useDiffViewerStore } from "@hoggium/ui/features/code-editor/diffViewerStore";
 import {
   type ReviewMode,
   useReviewNavigationStore,
-} from "@posthog/ui/features/code-review/reviewNavigationStore";
-import { useReviewInRightPanel } from "@posthog/ui/features/navigation/useReviewInRightPanel";
-import { Tooltip } from "@posthog/ui/primitives/Tooltip";
-import { track } from "@posthog/ui/shell/analytics";
+} from "@hoggium/ui/features/code-review/reviewNavigationStore";
+import { useReviewInRightPanel } from "@hoggium/ui/features/navigation/useReviewInRightPanel";
+import { Tooltip } from "@hoggium/ui/primitives/Tooltip";
+import { track } from "@hoggium/ui/shell/analytics";
 import { Flex, Separator, Text } from "@radix-ui/themes";
 import {
   FoldVertical,

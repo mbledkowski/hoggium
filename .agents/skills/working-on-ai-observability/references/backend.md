@@ -5,7 +5,7 @@ This file gives the reasons, and the rules the table does not carry.
 
 ## Layers
 
-- **Views are thin because HTTP, Temporal, PostHog AI and MCP share the facade.** A decision made in a view is a decision the other three callers do not get.
+- **Views are thin because HTTP, Temporal, Hoggium AI and MCP share the facade.** A decision made in a view is a decision the other three callers do not get.
 - **A facade function takes typed parameters.** A loose dict or a mode flag makes every caller learn the function again.
 - **A facade function may also return a plain id or count that the caller uses as it is.** It never returns something the view must reshape before it serves it.
 - **A resource area may keep its facade in its own pair of modules,** `facade/<area>.py` and `facade/<area>_contracts.py`, so `api.py` and `contracts.py` do not grow without bound. Every function and contract in the pair follows the same rules.

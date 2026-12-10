@@ -9,7 +9,7 @@ import {
     type TooltipContext,
     type ValueDomain,
     ValueLabels,
-} from '@posthog/quill-charts'
+} from '@hoggium/quill-charts'
 
 import { useChartConfig } from 'lib/charts/hooks'
 

@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { Button, Field, FieldDescription, Textarea } from '@posthog/quill'
+import { Button, Field, FieldDescription, Textarea } from '@hoggium/quill'
 
 import { pluralize } from 'lib/utils/strings'
 

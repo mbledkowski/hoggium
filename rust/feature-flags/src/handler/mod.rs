@@ -234,7 +234,7 @@ async fn process_request_inner(
         // Before billing, so a blocked caller never counts toward the team's flags usage.
         // Internal requests skip the check. Django calls from a private pod IP without an
         // `Origin`, so a team that blocks a private range would see every flag off in its own
-        // PostHog app.
+        // Hoggium app.
         if !is_internal && refuse_by_request_lists(&context, &team) {
             return Ok(FlagsResponse::minimal(context.request_id));
         }

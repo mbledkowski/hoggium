@@ -1,5 +1,5 @@
 import { IconEllipsis } from '@posthog/icons'
-import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@posthog/quill'
+import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@hoggium/quill'
 
 import { closesIntoLemonPopover } from 'lib/components/QuillSurface/closesIntoLemonPopover'
 

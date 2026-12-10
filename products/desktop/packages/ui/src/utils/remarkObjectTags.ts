@@ -3,7 +3,7 @@ import {
   type PostHogLinkContext,
   type PostHogObjectUrlRef,
   parsePostHogObjectUrl,
-} from "@posthog/core/posthog-objects/objectUrls";
+} from "@hoggium/core/posthog-objects/objectUrls";
 import { unescapeXmlAttr } from "@posthog/shared";
 import type { Link, Parent, PhrasingContent, Root, RootContent } from "mdast";
 import { CHART_BLOCK_MARKER } from "./chartBlocks";

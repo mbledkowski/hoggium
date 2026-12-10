@@ -1,5 +1,5 @@
 import "reflect-metadata";
-// Side effect: registers the host (electron-trpc-backed) storage with @posthog/ui.
+// Side effect: registers the host (electron-trpc-backed) storage with @hoggium/ui.
 // Persisted stores hydrate from it once it registers, wherever in the import
 // graph they are created.
 import "@utils/electronStorage";
@@ -10,7 +10,7 @@ import "@renderer/di/container";
 // Side effect: drives the updates subscription + toast via the core update store.
 import "@renderer/platform-adapters/updates";
 // Side effect: attaches window focus/visibility listeners so `focused` is accurate before inbox queries mount.
-import "@posthog/ui/shell/rendererWindowFocusStore";
+import "@hoggium/ui/shell/rendererWindowFocusStore";
 import {
   BootErrorBoundary,
   BootErrorScreen,
@@ -18,21 +18,21 @@ import {
 import { Providers } from "@components/Providers";
 import { DevToolbarHost } from "@features/dev-toolbar/DevToolbarHost";
 import { preloadHighlighter } from "@pierre/diffs";
-import { boot } from "@posthog/di/contribution";
-import { assertHostCapabilities } from "@posthog/di/hostCapabilities";
-import { ServiceProvider } from "@posthog/di/react";
-import { MissionControlOverlay } from "@posthog/ui/features/mission-control/MissionControlOverlay";
-import App from "@posthog/ui/shell/App";
-import { logger } from "@posthog/ui/shell/logger";
-import { initializePostHog } from "@posthog/ui/shell/posthogAnalyticsImpl";
-import { REQUIRED_HOST_CAPABILITIES } from "@posthog/ui/shell/requiredHostCapabilities";
+import { boot } from "@hoggium/di/contribution";
+import { assertHostCapabilities } from "@hoggium/di/hostCapabilities";
+import { ServiceProvider } from "@hoggium/di/react";
+import { MissionControlOverlay } from "@hoggium/ui/features/mission-control/MissionControlOverlay";
+import App from "@hoggium/ui/shell/App";
+import { logger } from "@hoggium/ui/shell/logger";
+import { initializePostHog } from "@hoggium/ui/shell/posthogAnalyticsImpl";
+import { REQUIRED_HOST_CAPABILITIES } from "@hoggium/ui/shell/requiredHostCapabilities";
 import { hydrateCustomCloud } from "@renderer/custom-cloud";
 import { registerDesktopContributions } from "@renderer/desktop-contributions";
 import { container } from "@renderer/di/container";
 import "@renderer/desktop-services";
 import React from "react";
 import ReactDOM from "react-dom/client";
-import "@posthog/ui/styles/globals.css";
+import "@hoggium/ui/styles/globals.css";
 
 void preloadHighlighter({
   themes: ["github-dark", "github-light"],
@@ -81,7 +81,7 @@ void preloadHighlighter({
   }
 }
 
-document.title = import.meta.env.DEV ? "PostHog (Development)" : "PostHog";
+document.title = import.meta.env.DEV ? "Hoggium (Development)" : "Hoggium";
 
 const bootstrapSessionId = window.__posthogBootstrap?.sessionId;
 if (bootstrapSessionId) {

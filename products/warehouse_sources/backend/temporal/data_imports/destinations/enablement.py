@@ -100,7 +100,7 @@ def is_destination_type_enabled(team: Team, destination_type: str) -> bool:
 
 
 def destination_ids_for_run(schema: ExternalDataSchema) -> list[str]:
-    """Every destination id this run writes to, the PostHog warehouse included, in a stable order.
+    """Every destination id this run writes to, the Hoggium warehouse included, in a stable order.
 
     The warehouse is a destination like any other, so a run that writes there says so rather
     than recording nothing. Readers that still receive an empty list — a job that predates
@@ -120,7 +120,7 @@ def destination_ids_for_run(schema: ExternalDataSchema) -> list[str]:
 
 
 def includes_the_warehouse(team_id: int, destination_ids: Sequence[str]) -> bool:
-    """Whether a run that lists these destinations writes to the PostHog warehouse. An empty list means only there."""
+    """Whether a run that lists these destinations writes to the Hoggium warehouse. An empty list means only there."""
     if not destination_ids:
         return True
     return (

@@ -2,7 +2,7 @@ import '@testing-library/jest-dom'
 
 import { cleanup, screen, waitFor } from '@testing-library/react'
 
-import { getChart, hoverAtIndex, setupJsdom, setupSyncRaf } from '@posthog/quill-charts/testing'
+import { getChart, hoverAtIndex, setupJsdom, setupSyncRaf } from '@hoggium/quill-charts/testing'
 
 import { buildDataVisualizationQuery, renderDataVisualization } from '~/test/insight-testing'
 import { ChartDisplayType } from '~/types'

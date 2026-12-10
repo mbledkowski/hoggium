@@ -1,14 +1,12 @@
+import { Button } from '@hoggium/quill'
 import { BindLogic, useActions, useValues } from 'kea'
 import { router } from 'kea-router'
 import posthog from 'posthog-js'
 
-import * as explorerPng from '@posthog/brand/hoggies/png/explorer'
 import { IconGear, IconHeadset, IconUpload } from '@posthog/icons'
 import { LemonButton, LemonSegmentedButton, Link } from '@posthog/lemon-ui'
-import { Button } from '@posthog/quill'
 import { PostHogCaptureOnViewed } from '@posthog/react'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { AccessControlAction } from 'lib/components/AccessControlAction'
 import { FeedbackSurveyButton } from 'lib/components/FeedbackSurveyButton/FeedbackSurveyButton'
 import { Shortcut } from 'lib/components/Shortcuts/Shortcut'
@@ -51,8 +49,6 @@ import {
 } from './playlist/sessionRecordingsPlaylistLogic'
 import { SCENE_PLAYLIST_LOGIC_PROPS, humanFriendlyTabName, sessionReplaySceneLogic } from './sessionReplaySceneLogic'
 
-const HedgehogExplorer = pngHoggie(explorerPng)
-
 const STAFF_REPLAY_LAYOUT_LABELS: Partial<Record<ReplayLayout, string>> = {
     classic: 'Legacy',
     compact: 'Compact',
@@ -93,8 +89,16 @@ function Header(): JSX.Element {
                                 value={replayLayout === 'classic' ? 'classic' : 'new'}
                                 onChange={(value) => switchLayout(value === 'classic', 'header_switch')}
                                 options={[
-                                    { value: 'new', label: 'New layout', 'data-attr': 'replay-layout-switch-new' },
-                                    { value: 'classic', label: 'Legacy', 'data-attr': 'replay-layout-switch-classic' },
+                                    {
+                                        value: 'new',
+                                        label: 'New layout',
+                                        'data-attr': 'replay-layout-switch-new',
+                                    },
+                                    {
+                                        value: 'classic',
+                                        label: 'Legacy',
+                                        'data-attr': 'replay-layout-switch-classic',
+                                    },
                                 ]}
                             />
                         ) : null}
@@ -214,10 +218,10 @@ function ReplayVisionPromoBanner(): JSX.Element | null {
     const { isDismissed } = useValues(lemonBannerLogic({ dismissKey: REPLAY_VISION_PROMO_DISMISS_KEY }))
     // The promo waits until the field guide banner is closed so the two never stack
     const { isDismissed: isFieldGuideDismissed } = useValues(lemonBannerLogic({ dismissKey: FIELD_GUIDE_DISMISS_KEY }))
-    const { isHobby } = useValues(preflightLogic)
+    const { isHobby, proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
 
     // A dismissed LemonBanner renders null but the viewed tracker would still fire, skewing impressions
-    if (isHobby || isDismissed || !isFieldGuideDismissed) {
+    if (isHobby || proprietaryFeaturesDisabledReason || isDismissed || !isFieldGuideDismissed) {
         return null
     }
 
@@ -253,11 +257,6 @@ function FieldGuideBanner(): JSX.Element | null {
                 type="info"
                 dismissKey={FIELD_GUIDE_DISMISS_KEY}
                 onClose={() => posthog.capture('replay-field-guide-banner-dismissed')}
-                // Negative margins let the hog overflow the banner edges without making the banner taller.
-                // z-10 draws it over the border of a banner above. It hides in a narrow banner to keep the text width.
-                icon={
-                    <HedgehogExplorer className="hidden @lg:block pointer-events-none relative z-10 w-36 h-36 -mt-16 -mb-14 shrink-0" />
-                }
             >
                 <p>
                     <span className="font-semibold">Meet the 10 species living in your replays.</span> A naturalist's{' '}
@@ -373,7 +372,11 @@ function ReplayTitleSection(): JSX.Element {
             }}
             forceBackTo={
                 collectionsUnderRecordings
-                    ? { key: Scene.Replay, name: replayName, path: urls.replay(ReplayTabs.Home) }
+                    ? {
+                          key: Scene.Replay,
+                          name: replayName,
+                          path: urls.replay(ReplayTabs.Home),
+                      }
                     : undefined
             }
             actions={<Header />}

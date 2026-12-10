@@ -11,7 +11,7 @@ import {
     DialogHeader,
     DialogTitle,
     Input,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { sessionRecordingSavedFiltersLogic } from 'scenes/session-recordings/filters/sessionRecordingSavedFiltersLogic'
 

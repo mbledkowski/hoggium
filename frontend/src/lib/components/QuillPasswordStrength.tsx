@@ -1,4 +1,4 @@
-import { Progress, Separator, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Progress, Separator, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 export function QuillPasswordStrength({ score, feedback }: { score: number; feedback?: string }): JSX.Element {
     return (

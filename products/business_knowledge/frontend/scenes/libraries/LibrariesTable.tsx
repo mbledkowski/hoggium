@@ -63,7 +63,7 @@ export function LibrariesTable(): JSX.Element {
                           {
                               title: 'Agent keys',
                               key: 'keys',
-                              tooltip: 'Keys an agent uses to read this library through the PostHog MCP server.',
+                              tooltip: 'Keys an agent uses to read this library through the Hoggium MCP server.',
                               render: (_: unknown, row: LibraryTableRow) =>
                                   row.library ? (
                                       (row.keyCount ?? 0).toLocaleString()

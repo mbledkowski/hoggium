@@ -51,7 +51,7 @@ import { getDistinctIdWithKey, getSessionIdWithKey } from 'products/logs/fronten
 export const SEVERITY_BAR_COLORS: Record<LogMessage['severity_text'], string> = {
     trace: 'bg-muted-alt',
     debug: 'bg-muted',
-    info: 'bg-brand-blue',
+    info: 'bg-blue-600',
     warn: 'bg-warning',
     error: 'bg-danger',
     fatal: 'bg-danger-dark',

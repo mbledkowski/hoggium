@@ -13,7 +13,7 @@ import {
     Tooltip,
     TooltipContent,
     TooltipTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
@@ -38,7 +38,7 @@ import { CanvasToolbar } from './CanvasToolbar'
 import { CanvasVisibilityControl } from './CanvasVisibilityControl'
 
 /**
- * The bar across the top of the canvas, laid out like PostHog Desktop's: the name and version history
+ * The bar across the top of the canvas, laid out like Hoggium Desktop's: the name and version history
  * at the start, then the canvas's status, editing, the side panel, and the canvas menu at the end.
  */
 export function CanvasSceneHeader(): JSX.Element {

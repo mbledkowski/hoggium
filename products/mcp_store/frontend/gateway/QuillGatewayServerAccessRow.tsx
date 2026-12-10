@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { Switch, Text, cn } from '@posthog/quill'
+import { Switch, Text, cn } from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 import { urls } from 'scenes/urls'

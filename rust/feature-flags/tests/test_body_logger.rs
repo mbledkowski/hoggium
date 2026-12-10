@@ -1,7 +1,7 @@
 //! End-to-end tests for the per-team /flags body-logger config refresh path.
 //!
 //! Verifies that a row written to `posthog_instancesetting` under
-//! `constance:posthog:FLAGS_LOG_BODIES_TEAMS` propagates into the Rust
+//! `constance:hoggium:FLAGS_LOG_BODIES_TEAMS` propagates into the Rust
 //! service's in-memory config when `BodyLogger::do_refresh` runs.
 //!
 //! All scenarios share one combined test so they don't race on the same

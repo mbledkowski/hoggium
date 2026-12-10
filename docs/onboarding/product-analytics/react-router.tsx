@@ -91,7 +91,7 @@ export const getReactRouterInstallSteps = (
         content: (
             <>
                 <Markdown>
-                    Initialize PostHog and wrap your app with the `PostHogProvider` in your `app/entry.client.tsx` file:
+                    Initialize the SDK and wrap your app with the `PostHogProvider` in your `app/entry.client.tsx` file:
                 </Markdown>
                 <CodeBlock
                     blocks={[

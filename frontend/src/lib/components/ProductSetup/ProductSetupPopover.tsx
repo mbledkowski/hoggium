@@ -15,6 +15,7 @@ import { Tooltip } from 'lib/lemon-ui/Tooltip'
 import { addProductIntent } from 'lib/utils/product-intents'
 import { teamLogic } from 'scenes/teamLogic'
 
+import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
 import { getTreeItemsProducts } from '~/products'
 import { ProductIntentContext, ProductKey } from '~/queries/schema/schema-general'
 import { ActivationTaskStatus } from '~/types'
@@ -78,6 +79,7 @@ export function ProductSetupPopover({
 
     const { isProductSelectionLocked } = useValues(globalSetupLogic)
     const { currentTeam } = useValues(teamLogic)
+    const { aiChatBackendAvailable } = useValues(aiShellLogic)
     const savedOnboardingTasks = currentTeam?.onboarding_tasks ?? {}
 
     const config = getProductSetupConfig(selectedProduct)
@@ -92,7 +94,11 @@ export function ProductSetupPopover({
     }
 
     // Calculate other products with remaining tasks
-    const otherProductsWithTasks = useOtherProductsWithTasks(selectedProduct, savedOnboardingTasks)
+    const otherProductsWithTasks = useOtherProductsWithTasks(
+        selectedProduct,
+        savedOnboardingTasks,
+        aiChatBackendAvailable
+    )
 
     // Hogfetti celebration
     const { trigger: triggerHogfetti, HogfettiComponent } = useHogfetti()
@@ -251,7 +257,7 @@ export function ProductSetupPopover({
                                     <>
                                         {setupTasks.length > 0 && (
                                             <TaskSection
-                                                title="PostHog setup"
+                                                title="Hoggium setup"
                                                 tasks={setupTasks}
                                                 onTaskClick={handleTaskClick}
                                                 onSkip={handleSkip}
@@ -310,6 +316,17 @@ export function ProductSetupPopover({
                                                 onUnmarkComplete={handleUnmarkComplete}
                                                 onHover={handleTaskHover}
                                             />
+                                        )}
+                                        {!aiChatBackendAvailable && (
+                                            <div className="px-3 py-1.5">
+                                                <LemonButton
+                                                    type="tertiary"
+                                                    size="small"
+                                                    disabledReason={AI_CHAT_UNAVAILABLE_REASON}
+                                                >
+                                                    Hoggium AI unavailable
+                                                </LemonButton>
+                                            </div>
                                         )}
                                     </>
                                 )}
@@ -848,34 +865,35 @@ function TaskActions({
 
 function useOtherProductsWithTasks(
     selectedProduct: ProductKey,
-    savedOnboardingTasks: Record<string, ActivationTaskStatus>
+    savedOnboardingTasks: Record<string, ActivationTaskStatus>,
+    aiChatBackendAvailable: boolean
 ): ProductWithTasks[] {
     return useMemo(() => {
         const currentCategory = productCategoryMap[selectedProduct]
 
-        const products = PRODUCTS_WITH_SETUP.filter((productKey) => {
+        const products = PRODUCTS_WITH_SETUP.flatMap((productKey) => {
             if (productKey === selectedProduct) {
-                return false
+                return []
             }
-            const tasks = getTasksForProduct(productKey)
-            const remainingTasks = tasks.filter((task) => {
+            const remainingCount = getTasksForProduct(productKey).filter((task) => {
                 const status = savedOnboardingTasks[task.id]
-                return status !== ActivationTaskStatus.COMPLETED && status !== ActivationTaskStatus.SKIPPED
-            })
-            return remainingTasks.length > 0
-        }).map((productKey) => {
-            const productConfig = getProductSetupConfig(productKey)
-            const tasks = getTasksForProduct(productKey)
-            const remainingCount = tasks.filter((task) => {
-                const status = savedOnboardingTasks[task.id]
-                return status !== ActivationTaskStatus.COMPLETED && status !== ActivationTaskStatus.SKIPPED
+                return (
+                    (aiChatBackendAvailable || task.id !== SetupTaskId.UsePosthogAi) &&
+                    status !== ActivationTaskStatus.COMPLETED &&
+                    status !== ActivationTaskStatus.SKIPPED
+                )
             }).length
-            return {
-                productKey,
-                name: productConfig?.title.replace('Get started with ', '') || productKey,
-                remainingCount,
-                category: productCategoryMap[productKey],
+            if (!remainingCount) {
+                return []
             }
+            return [
+                {
+                    productKey,
+                    name: getProductSetupConfig(productKey)?.title.replace('Get started with ', '') || productKey,
+                    remainingCount,
+                    category: productCategoryMap[productKey],
+                },
+            ]
         })
 
         // Sort: same category first, then alphabetically by name
@@ -890,5 +908,5 @@ function useOtherProductsWithTasks(
             }
             return a.name.localeCompare(b.name)
         })
-    }, [selectedProduct, savedOnboardingTasks])
+    }, [selectedProduct, savedOnboardingTasks, aiChatBackendAvailable])
 }

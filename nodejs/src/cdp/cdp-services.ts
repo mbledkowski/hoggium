@@ -69,6 +69,7 @@ import { WorkflowsActivationReporter } from './services/monitoring/workflows-act
 import { NativeDestinationExecutorService } from './services/native-destination-executor.service'
 import { RateLimiterService } from './services/rate-limiter/rate-limiter.service'
 import { SegmentDestinationExecutorService } from './services/segment-destination-executor.service'
+import { selfLoopIngestHosts } from './services/self-loop-guard'
 import { CdpUsageReporterService } from './services/usage/cdp-usage-reporter.service'
 import { WarehouseWebhooksService } from './services/warehouse/warehouse-webhooks.service'
 import { MAX_FETCH_TIMEOUT_MS, cdpTrackedFetch } from './utils/cdp-fetch'
@@ -156,6 +157,7 @@ export type CdpCoreServicesConfig = Pick<
     | 'REDIS_POOL_MAX_SIZE'
     | 'ENCRYPTION_SALT_KEYS'
     | 'SITE_URL'
+    | 'CAPTURE_INTERNAL_URL'
     | 'INTERNAL_API_BASE_URL'
 > &
     UsageIngestionConfig &
@@ -628,6 +630,8 @@ export function createCdpCoreServices(
             fetchBackoffMaxMs: config.CDP_FETCH_BACKOFF_MAX_MS,
             siteUrl: config.SITE_URL,
             internalApiBaseUrl: config.INTERNAL_API_BASE_URL,
+            // The instance's own origins: a fetch to an ingest path on either re-enters the pipeline.
+            ingestHosts: selfLoopIngestHosts(config.SITE_URL, config.CAPTURE_INTERNAL_URL),
         },
         {
             teamManager: deps.teamManager,

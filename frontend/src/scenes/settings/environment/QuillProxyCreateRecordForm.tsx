@@ -12,7 +12,7 @@ import {
     Item,
     ItemContent,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { proxyLogic } from './proxyLogic'
 
@@ -38,7 +38,7 @@ export function QuillProxyCreateRecordForm(): JSX.Element {
                                 <Text size="xs" render={<ul className="m-0 flex list-disc flex-col gap-0.5 pl-5" />}>
                                     <li>
                                         <strong>Do not use</strong> subdomains containing words related to tracking,
-                                        analytics, advertising, or PostHog (e.g. <code>analytics.mydomain.com</code>,{' '}
+                                        analytics, advertising, or Hoggium (e.g. <code>analytics.mydomain.com</code>,{' '}
                                         <code>posthog.mydomain.com</code>, or <code>ph.mydomain.com</code>). These are
                                         commonly blocked by ad-blockers and will cause data loss. The proxy will{' '}
                                         <strong>NOT</strong> achieve the intended effect if ad-blockers are blocking the

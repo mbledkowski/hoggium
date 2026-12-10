@@ -52,7 +52,7 @@ export function WizardRunSidebarPanel({
             </div>
             {runs.length === 0 && (
                 <p className="mb-0 px-3 py-2 text-sm text-muted">
-                    No recent runs. Wizard is a setup agent that installs PostHog in your codebase and opens a pull
+                    No recent runs. Wizard is a setup agent that installs Hoggium in your codebase and opens a pull
                     request.
                 </p>
             )}

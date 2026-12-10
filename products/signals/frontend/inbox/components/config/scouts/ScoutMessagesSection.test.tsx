@@ -36,7 +36,7 @@ const mockGetAccessControlDisabledReason = getAccessControlDisabledReason as jes
     typeof getAccessControlDisabledReason
 >
 
-const WORKSPACE = { id: 1, kind: 'slack', display_name: 'PostHog' } as IntegrationType
+const WORKSPACE = { id: 1, kind: 'slack', display_name: 'Hoggium' } as IntegrationType
 const ROUTE = {
     key: 'big-change',
     when: 'A pull request from outside the team changes billing',

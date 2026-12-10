@@ -32,7 +32,7 @@ class TestExtractQuestion(SimpleTestCase):
             ),
             (
                 "strips_answer_this_question_prefix",
-                "Answer this question about the PostHog Inbox report at https://x.example/r/1:\n\nIs it fixed?",
+                "Answer this question about the Hoggium Inbox report at https://x.example/r/1:\n\nIs it fixed?",
                 None,
                 None,
                 "Is it fixed?",
@@ -46,14 +46,14 @@ class TestExtractQuestion(SimpleTestCase):
             ),
             (
                 "single_newline_still_strips_prefix",
-                "Let's discuss this PostHog Inbox report: x\nWhy?",
+                "Let's discuss this Hoggium Inbox report: x\nWhy?",
                 None,
                 None,
                 "Why?",
             ),
             (
                 "prefix_with_no_question_returns_blank",
-                "Let's discuss this PostHog Inbox report: x\n\n   ",
+                "Let's discuss this Hoggium Inbox report: x\n\n   ",
                 None,
                 None,
                 "",

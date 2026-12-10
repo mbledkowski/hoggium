@@ -12,7 +12,7 @@ _DOMAINS_PATH = Path(__file__).parent / "crosslang" / "oob_domains.json"
 
 # What a guard tells the customer when it refuses one of these names. The guards share it so the
 # wording cannot drift between the surfaces a customer configures a host on.
-OOB_DOMAIN_REFUSAL = "This host belongs to a domain PostHog doesn't connect to. Use a host on a domain you control."
+OOB_DOMAIN_REFUSAL = "This host belongs to a domain Hoggium doesn't connect to. Use a host on a domain you control."
 
 
 @lru_cache(maxsize=1)

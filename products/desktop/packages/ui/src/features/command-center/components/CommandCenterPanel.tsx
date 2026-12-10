@@ -10,10 +10,10 @@ import {
   Terminal,
   X,
 } from "@phosphor-icons/react";
-import { getAuthIdentity } from "@posthog/core/auth/authIdentity";
-import { isBrainrotCell } from "@posthog/core/command-center/grid";
-import { readRunMode } from "@posthog/core/sidebar/buildSidebarData";
-import { resolveEffectiveCloudStatus } from "@posthog/core/task-detail/cloudRunState";
+import { getAuthIdentity } from "@hoggium/core/auth/authIdentity";
+import { isBrainrotCell } from "@hoggium/core/command-center/grid";
+import { readRunMode } from "@hoggium/core/sidebar/buildSidebarData";
+import { resolveEffectiveCloudStatus } from "@hoggium/core/task-detail/cloudRunState";
 import {
   Button,
   Empty,
@@ -26,17 +26,17 @@ import {
 } from "@posthog/quill";
 import { ANALYTICS_EVENTS, type WorkspaceMode } from "@posthog/shared";
 import type { Task } from "@posthog/shared/domain-types";
-import { FreeformCanvasView } from "@posthog/ui/features/canvas/freeform/FreeformCanvasView";
-import { GridCanvasView } from "@posthog/ui/features/canvas/grid/GridCanvasView";
-import { useDashboard } from "@posthog/ui/features/canvas/hooks/useDashboards";
-import { useSettingsStore } from "@posthog/ui/features/settings/settingsStore";
-import { destroyShellTerminal } from "@posthog/ui/features/terminal/destroyShellTerminal";
-import { ShellTerminal } from "@posthog/ui/features/terminal/ShellTerminal";
-import { LoadingState } from "@posthog/ui/primitives/LoadingState";
-import { openTask } from "@posthog/ui/router/useOpenTask";
-import { track } from "@posthog/ui/shell/analytics";
-import { useHostCapabilities } from "@posthog/ui/shell/useHostCapabilities";
-import { secureRandomString } from "@posthog/ui/utils/random";
+import { FreeformCanvasView } from "@hoggium/ui/features/canvas/freeform/FreeformCanvasView";
+import { GridCanvasView } from "@hoggium/ui/features/canvas/grid/GridCanvasView";
+import { useDashboard } from "@hoggium/ui/features/canvas/hooks/useDashboards";
+import { useSettingsStore } from "@hoggium/ui/features/settings/settingsStore";
+import { destroyShellTerminal } from "@hoggium/ui/features/terminal/destroyShellTerminal";
+import { ShellTerminal } from "@hoggium/ui/features/terminal/ShellTerminal";
+import { LoadingState } from "@hoggium/ui/primitives/LoadingState";
+import { openTask } from "@hoggium/ui/router/useOpenTask";
+import { track } from "@hoggium/ui/shell/analytics";
+import { useHostCapabilities } from "@hoggium/ui/shell/useHostCapabilities";
+import { secureRandomString } from "@hoggium/ui/utils/random";
 import { Flex, Text } from "@radix-ui/themes";
 import { useNavigate } from "@tanstack/react-router";
 import {

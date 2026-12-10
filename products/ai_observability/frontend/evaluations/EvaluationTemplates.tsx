@@ -3,11 +3,9 @@ import { router } from 'kea-router'
 import posthog from 'posthog-js'
 import { useState } from 'react'
 
-import * as judgePng from '@posthog/brand/hoggies/png/judge'
 import { IconArrowLeft, IconPlus } from '@posthog/icons'
 import { LemonButton, LemonTabs, Link } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { SceneExport } from 'scenes/sceneTypes'
 
 import { llmProviderKeysLogic } from '../settings/llmProviderKeysLogic'
@@ -15,8 +13,6 @@ import { EvaluationAgentActions } from './components/EvaluationAgentActions'
 import { TemplateCard } from './components/TemplateCard'
 import { getEvaluationBackTarget, getEvaluationTemplateSelectionUrl } from './evaluationNavigation'
 import { EvaluationTemplate, EvaluationTemplateCategory, defaultEvaluationTemplates } from './templates'
-
-const HedgehogJudge = pngHoggie(judgePng)
 
 // Ordered by how many people picked each template in the last 180 days.
 const POPULAR_TEMPLATE_KEYS = ['relevance', 'cost_latency', 'helpfulness', 'hallucination', 'sentiment', 'toxicity']
@@ -120,7 +116,6 @@ function TemplatePicker({ title, showBackButton = false, learnMoreUrl }: Templat
                 </div>
             )}
             <div className="flex items-center min-w-0 gap-4">
-                <HedgehogJudge className="hidden @min-[40rem]/templates:block size-24 shrink-0" />
                 <div className="flex flex-col min-w-0 gap-2">
                     <h1 className="m-0 text-3xl font-bold">{title}</h1>
                     <p className="m-0 text-base text-secondary">

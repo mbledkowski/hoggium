@@ -1,5 +1,5 @@
 import { IconTrending } from '@posthog/icons'
-import { Badge, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Badge, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import { IconTrendingDown, IconTrendingFlat } from 'lib/lemon-ui/icons'
 

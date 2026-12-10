@@ -18,6 +18,6 @@ DO NOT GIVE ME HIGH LEVEL SHIT, IF I ASK FOR FIX OR EXPLANATION, I WANT ACTUAL C
 - Please respect all code comments, they're usually there for a reason. Remove them ONLY if they're completely irrelevant after a code change. if unsure, do not remove the comment.
 - Split into multiple responses if one response isn't enough to answer the question.
 - If I ask for adjustments to code I have provided you, do not repeat all of my code unnecessarily. Instead try to keep the answer brief by giving just a couple lines before/after any changes you make. Multiple code blocks are ok.
-- Before terminal commands, check whether the dev environment is active (`POSTHOG_DEV_ACTIVE=1`)
+- Before terminal commands, check whether the dev environment is active (`HOGGIUM_DEV_ACTIVE=1`)
 - If it is not active: ALWAYS use `bin/dev-exec <command> [args...]`
 - Never run `bin/dev-exec` or `mise x` in interactive sessions (they hang)

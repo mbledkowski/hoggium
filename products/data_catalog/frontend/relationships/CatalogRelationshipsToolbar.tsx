@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { IconPlus, IconRefresh, IconSearch } from '@posthog/icons'
-import { Button, InputGroup, InputGroupAddon, InputGroupInput } from '@posthog/quill'
+import { Button, InputGroup, InputGroupAddon, InputGroupInput } from '@hoggium/quill'
 
 import { viewLinkLogic } from 'products/data_warehouse/frontend/shared/logics/viewLinkLogic'
 

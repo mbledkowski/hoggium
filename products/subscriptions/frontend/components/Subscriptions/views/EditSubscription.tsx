@@ -381,7 +381,7 @@ export function EditSubscription({
                                         <code>{window.location.origin}</code>
                                     </b>
                                     . <br />
-                                    If this value is not configured correctly PostHog may be unable to correctly send
+                                    If this value is not configured correctly Hoggium may be unable to correctly send
                                     Subscriptions.{' '}
                                     <Link
                                         to="https://posthog.com/docs/configuring-posthog/environment-variables?utm_medium=in-product&utm_campaign=subcriptions-system-status-site-url-misconfig"
@@ -473,7 +473,7 @@ export function EditSubscription({
                                 {emailDisabled && (
                                     <LemonBanner type="error">
                                         <>
-                                            Email subscriptions are not currently possible as this PostHog instance
+                                            Email subscriptions are not currently possible as this Hoggium instance
                                             isn't{' '}
                                             <Link
                                                 to="https://posthog.com/docs/self-host/configure/email"
@@ -556,7 +556,7 @@ export function EditSubscription({
                                                             to="https://posthog.com/docs/webhooks/slack"
                                                             target="_blank"
                                                         >
-                                                            added the PostHog Slack App
+                                                            added the Hoggium Slack App
                                                         </Link>{' '}
                                                         to them. You can also paste the channel ID (e.g.{' '}
                                                         <code>C1234567890</code>) to search for channels.

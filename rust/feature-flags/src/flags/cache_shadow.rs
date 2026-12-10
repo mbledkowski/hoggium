@@ -441,16 +441,16 @@ impl TrackerStoreOp {
     }
 }
 
-/// Redis key for a team's pending mismatch. The `posthog:1:` prefix is how
+/// Redis key for a team's pending mismatch. The `hoggium:1:` prefix is how
 /// django-redis addresses keys in this tier (see `warm_run_status`). The
 /// `feature_flags/shadow_mismatch/` path keeps these keys clear of the cache
 /// entries the serve path reads, which are
-/// `posthog:1:cache/teams/{team}/feature_flags/flags.json` (see
+/// `hoggium:1:cache/teams/{team}/feature_flags/flags.json` (see
 /// `HYPERCACHE_NAMESPACE` and `HYPERCACHE_OBJECT_NAME` in `cache_writer`): those
 /// hold `cache/` in the segment where these hold `feature_flags/`, and Python's
 /// hypercache scans match on the `cache/` form.
 fn pending_key(team_id: TeamId) -> String {
-    format!("posthog:1:feature_flags/shadow_mismatch/{team_id}")
+    format!("hoggium:1:feature_flags/shadow_mismatch/{team_id}")
 }
 
 /// Cap on one tracker Redis call. `common_hypercache` puts the same bound around
@@ -1154,7 +1154,7 @@ mod tests {
     }
 
     const TRACKER_TTL: Duration = Duration::from_secs(3600);
-    const PENDING_KEY_TEAM_7: &str = "posthog:1:feature_flags/shadow_mismatch/7";
+    const PENDING_KEY_TEAM_7: &str = "hoggium:1:feature_flags/shadow_mismatch/7";
 
     /// A wall clock reading `secs` after the epoch. The tracker compares the
     /// stored timestamp against the one the caller passes, so a test states both

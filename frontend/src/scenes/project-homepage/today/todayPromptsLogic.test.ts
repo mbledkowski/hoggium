@@ -14,7 +14,7 @@ describe('todayPromptsLogic', () => {
 
     test.each([
         { name: 'the flag is off', flagOn: false, aiApproved: true, dismissed: false, expected: false },
-        { name: 'PostHog AI is off', flagOn: true, aiApproved: false, dismissed: false, expected: false },
+        { name: 'Hoggium AI is off', flagOn: true, aiApproved: false, dismissed: false, expected: false },
         { name: 'the prompt was dismissed', flagOn: true, aiApproved: true, dismissed: true, expected: false },
         { name: 'nothing blocks it', flagOn: true, aiApproved: true, dismissed: false, expected: true },
     ])('offers self-driving only when allowed: $name', ({ flagOn, aiApproved, dismissed, expected }) => {

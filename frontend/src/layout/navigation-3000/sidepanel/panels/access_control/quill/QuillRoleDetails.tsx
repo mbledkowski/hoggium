@@ -16,7 +16,7 @@ import {
     DataTable,
     Text,
     useComboboxAnchor,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { QuillPersonAvatar } from 'lib/components/QuillPersonAvatar/QuillPersonAvatar'
 import { upgradeModalLogic } from 'lib/components/UpgradeModal/upgradeModalLogic'

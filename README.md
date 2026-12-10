@@ -1,188 +1,164 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/posthog-logo-dark.svg">
-    <img alt="PostHog logo" src=".github/posthog-logo-light.svg" width="440">
-  </picture>
-</p>
-<p align="center">
-  <a href='https://github.com/PostHog/posthog/graphs/contributors'><img alt="GitHub contributors" src="https://img.shields.io/github/contributors/posthog/posthog"/></a>
-  <a href='http://makeapullrequest.com'><img alt='PRs Welcome' src='https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=shields'/></a>
-  <img alt="Docker Pulls" src="https://img.shields.io/docker/pulls/posthog/posthog"/>
-  <a href="https://github.com/PostHog/posthog/commits/master"><img alt="GitHub commit activity" src="https://img.shields.io/github/commit-activity/m/posthog/posthog"/> </a>
-  <a href="https://github.com/PostHog/posthog/issues?q=is%3Aissue%20state%3Aclosed"><img alt="GitHub closed issues" src="https://img.shields.io/github/issues-closed/posthog/posthog"/> </a>
+# Hoggium
+
+<img src="frontend/public/hoggium/hoggium-logo-readme.svg" alt="Hoggium" width="300">
+
+<p>
+  <img src="frontend/public/hoggium/ai-write-readme.svg" alt="AI:W" width="30" height="30" align="middle">
+  <a href="#built-with-ai">AI agents write code, and maintainers review it.</a>
 </p>
 
-<p align="center">
-  <a href="https://posthog.com/docs">Docs</a> - <a href="https://posthog.com/community">Community</a> - <a href="https://posthog.com/roadmap">Roadmap</a> - <a href="https://posthog.com/why">Why PostHog?</a> - <a href="https://posthog.com/changelog">Changelog</a> - <a href="https://github.com/PostHog/posthog/issues/new?assignees=&labels=bug&template=bug_report.yml">Bug reports</a>
-</p>
+Hoggium is a self-hosted product analytics platform forked from [PostHog FOSS](https://github.com/PostHog/posthog-foss).
+It runs on your own servers, requires no PostHog account, and sends no telemetry back to PostHog.
 
-<p align="center">
-  <a href="https://www.youtube.com/watch?v=1FZji2L-LmM">
-    <img src="https://res.cloudinary.com/dmukukwp6/image/upload/demo_thumb_68d0d8d56d" alt="PostHog Demonstration">
-  </a>
-</p>
+Existing open-source PostHog SDKs and the `posthog-js` snippet work as-is if you point them at your Hoggium URL.
+Everything around the SDKs (deployment, defaults, naming, and integrations) is maintained independently in this fork.
 
-## PostHog is your product's context layer
+## What you get
 
-[PostHog](https://posthog.com/) ingests and stores your analytics, errors, replays, and business data so you and your agents can query and act on it. It gives you every tool you need to build a successful product, and captures the context agents need to diagnose problems, uncover opportunities, and ship fixes:
+- Product analytics: trends, funnels, retention, paths, lifecycle, stickiness, and SQL/HogQL queries
+- Feature flags and experiments
+- Session replay
+- Surveys
+- Data warehouse imports, batch exports, and CDP destinations that you configure yourself
+- Developer tools: the `hog` CLI, an MCP server, and a local dev stack
 
-**Analytics**
+## Quickstart
 
-- [Product analytics](https://posthog.com/product-analytics): Autocapture or manually instrument event-based analytics to understand user behavior. Analyze your data with visualizations or SQL.
-- [Web analytics](https://posthog.com/web-analytics): Monitor web traffic and user sessions with a GA-like dashboard. Track conversion, web vitals, and revenue.
-- [Group analytics](https://posthog.com/group-analytics): Analyze multi-seat accounts and other groups of users.
+### Local development
 
-**Session replay**
-
-- [Session replay](https://posthog.com/session-replay): Watch real user sessions from your website or mobile app to diagnose issues and understand user behavior.
-- [Replay Vision](https://posthog.com/replay-vision): Let AI watch your recordings for you and turn them into queryable observations.
-- [Heatmaps](https://posthog.com/heatmaps): See where users click, scroll, and move on your site.
-
-**Observability**
-
-- [Error tracking](https://posthog.com/error-tracking): Track errors, get alerts, and resolve issues to improve your product.
-- [Logs](https://posthog.com/logs): Ingest, search, and analyze log data alongside the rest of your product data.
-- [Tracing](https://posthog.com/tracing): Follow distributed traces straight to the line of code that broke.
-
-**Ship and iterate**
-
-- [Feature flags](https://posthog.com/feature-flags): Safely roll out features to select users or cohorts.
-- [Experiments](https://posthog.com/experiments): Test changes and measure their statistical impact on goal metrics. Set up experiments with no code, too.
-- [Early access features](https://posthog.com/early-access-features) (beta): Let users opt into betas and register interest in upcoming features.
-
-**Talk to users**
-
-- [Surveys](https://posthog.com/surveys): Ask anything with our collection of no-code survey templates, or build custom surveys with our survey builder.
-- [Support](https://posthog.com/support): Run customer support with a chat widget and a unified inbox, next to the product data behind each ticket.
-- [Workflows](https://posthog.com/workflows): Automate actions and messages to your users, triggered by your product data.
-
-**Data**
-
-- [Warehouse](https://posthog.com/context-warehouse/managed-warehouse): Collect, store, transform, and query all the context behind your product. Includes a managed warehouse, 120+ sources, and a SQL editor with BI and data visualization.
-- [Data pipelines](https://posthog.com/cdp): Run custom filters and transformations on your incoming data. Send it to 25+ tools or any webhook in real time, or batch export large amounts to your warehouse.
-- [Endpoints](https://posthog.com/endpoints): Build custom API endpoints powered by your PostHog data.
-
-**AI and agents**
-
-- [AI observability](https://posthog.com/ai-observability): Capture traces, generations, latency, and cost for your LLM-powered app. Run LLM-as-a-judge evaluations to catch regressions.
-- [MCP analytics](https://posthog.com/docs/mcp-analytics): See how agents actually use your MCP server.
-- [PostHog AI](https://posthog.com/ai): Ask your product data anything. PostHog AI builds insights, writes SQL, and finds replays for you.
-- [Self-driving](https://posthog.com/self-driving): Turn signals in your product data (errors, rage clicks, failed queries, and more) into researched reports and pull requests, delivered to your Inbox for you to review and merge.
-
-You can steer it all from [Slack](https://posthog.com/slack), [web](https://posthog.com/ai), desktop ([PostHog Desktop](https://posthog.com/desktop)), or your own editor via [the MCP](https://posthog.com/mcp).
-
-<details>
-<summary><strong>What is this, a readme for agents?</strong></summary>
-<br/>
-
-The remote MCP server is `https://mcp.posthog.com/mcp`. It routes to the correct data region (US or EU) when your human logs in. Install it into Claude Code, Cursor, Codex, VS Code, Zed, or PostHog Desktop with:
+To run Hoggium locally for development or testing, install Docker (with Compose v2 and Buildx), Git LFS, and [mise](https://mise.jdx.dev/).
+With Docker running, run these commands from your checkout:
 
 ```bash
-npx @posthog/wizard mcp add
+git lfs pull
+git submodule update --init --recursive
+mise trust
+mise install
+bin/dev-exec hogli start
 ```
 
-The docs are indexed for you at [posthog.com/llms.txt](https://posthog.com/llms.txt), the changelog is plain Markdown at [posthog.com/changelog.md](https://posthog.com/changelog.md), and the setup guides for every MCP client are in [the docs](https://posthog.com/docs/model-context-protocol).
+Once the stack is up, open [localhost:8010](http://localhost:8010).
 
-To self-host this fork, follow the [hobby deploy instructions](#self-hosting-the-open-source-hobby-deploy-advanced). To test capture and event processing on a laptop, run the [local dev stack](docs/published/handbook/engineering/developing-locally.md) from a clone of this repo.
+A few helpful commands for day-to-day work:
 
-</details>
+- Load sample data from a second terminal with `bin/dev-exec hogli dev:demo-data`.
+- Pick which services to run with `bin/dev-exec hogli dev:setup`.
+- Run tests with `bin/dev-exec hogli test <path>`.
+If your checkout previously ran the Redpanda broker, the first start with the current Compose files stops before Kafka starts: `kafka-legacy-check` finds data in the legacy `redpanda-data` volume (or a `redpanda/` layout inside `kafka-data`) and refuses, because Apache Kafka cannot read it and starting on a fresh volume would silently orphan the old data. A fresh checkout is unaffected. To proceed, back up or migrate the broker data, or explicitly remove the legacy volume (`docker volume rm <project>_redpanda-data`, where `<project>` is your Compose project name), then start again. Never point Kafka at the old Redpanda data directory.
 
-All of this is free to use with a [monthly free tier](https://posthog.com/pricing) for each product. No card is required, and 97% of users pay $0. Join the 500,000+ teams already shipping with PostHog by signing up for [PostHog Cloud US](https://us.posthog.com/signup) or [PostHog Cloud EU](https://eu.posthog.com/signup).
 
-## Table of Contents
+In the default dev setup, the image export and heatmap renderers listen on `127.0.0.1:3007` and `127.0.0.1:3008`.
 
-- [PostHog is your product's context layer](#posthog-is-your-products-context-layer)
-- [Table of Contents](#table-of-contents)
-- [Getting started with PostHog](#getting-started-with-posthog)
-  - [PostHog Cloud (Recommended)](#posthog-cloud-recommended)
-  - [Self-hosting the open-source hobby deploy (Advanced)](#self-hosting-the-open-source-hobby-deploy-advanced)
-- [Setting up PostHog](#setting-up-posthog)
-- [Learning more about PostHog](#learning-more-about-posthog)
-- [Contributing](#contributing)
-- [Open-source vs. paid](#open-source-vs-paid)
-- [We’re hiring!](#were-hiring)
+### Building the production image locally
 
-## Getting started with PostHog
-
-### PostHog Cloud (Recommended)
-
-The fastest and most reliable way to get started with PostHog is signing up for free to [PostHog Cloud](https://us.posthog.com/signup) or [PostHog Cloud EU](https://eu.posthog.com/signup). Your first 1 million events, 5k recordings, 1M flag requests, 100k exceptions, 10GB of logs, and 1500 survey responses are free every month, after which you pay based on usage.
-
-### Self-hosting the open-source hobby deploy (Advanced)
-
-The hobby deploy builds Hoggium's application images from source. Use Ubuntu with Docker (including the `docker-buildx-plugin` / Buildx plugin), Git, Git LFS, at least 8 GB of memory, extra disk space for the build cache, and a domain whose DNS A record points to the machine. Run the installer from a separate directory:
+If you want to build the production app image (including the frontend) from your local checkout, make sure Git LFS files are pulled first and run:
 
 ```bash
-git lfs install
-git clone https://github.com/mbledkowski/hoggium.git hoggium-src
-mkdir hoggium-install
-cd hoggium-install
-POSTHOG_REPO_URL="$(realpath ../hoggium-src)" bash ../hoggium-src/bin/deploy-hobby latest hoggium.example.com
+HOGGIUM_BUILD_TAG=test docker compose -f docker-compose.images.yml build app
 ```
 
-The installer clones the source into `hoggium-install/posthog`; commit any local changes before running it. The first build takes longer than pulling prebuilt images.
+This builds `hoggium-local/app:test` from your working tree, including uncommitted changes, without starting the stack or needing a domain.
+To build the Node services image too, initialize the git submodules first and run `build app node` instead of `build app`.
 
-Infrastructure images and build dependencies still come from their publishers. The installer initializes the Rust–Node toolchain submodule and builds its Dockerfile. To pull prebuilt Django and/or Node images from your own mirror instead of building them from source, set `REGISTRY_URL` (with `POSTHOG_APP_TAG`) and/or `NODE_IMAGES_REGISTRY_URL` (with `POSTHOG_NODE_TAG`) in `.env` — the installers automatically pass `docker-compose.mirror-app.yml` and/or `docker-compose.mirror-node.yml` so mirrored services are pulled without being rebuilt, while Rust, livestream, and migration services continue building from source. It pulls the open-source ClickHouse 26.9 server with Hoggium's existing configuration. Set `CLICKHOUSE_SERVER_IMAGE` to use a different compatible image. Back up your ClickHouse data before switching an existing installation.
+### Production install (Hobby)
 
-Open source deployments should scale to approximately 100k events per month, after which we recommend [migrating to a PostHog Cloud](https://posthog.com/docs/migrate/migrate-to-cloud).
+For a single-server Hobby deployment, start with an Ubuntu machine that has Docker (Compose v2 and Buildx), Git, Git LFS, at least 8 GB of RAM, and enough disk space for a source build.
+Point a DNS A record at the server and keep ports 80 and 443 open.
 
-We _do not_ provide customer support or offer guarantees for open source deployments. See our [self-hosting docs](https://posthog.com/docs/self-host), [troubleshooting guide](https://posthog.com/docs/self-host/deploy/troubleshooting), and [disclaimer](https://posthog.com/docs/self-host/open-source/disclaimer) for more info.
-
-## Setting up PostHog
-
-Once you've got a PostHog instance, the fastest way to set it up is the setup wizard, which installs and configures PostHog in your app for you:
+From a new, empty directory outside any source checkout, run:
 
 ```bash
-npx -y @posthog/wizard@latest
+curl -fsSL https://raw.githubusercontent.com/mbledkowski/hoggium/HEAD/bin/deploy-hobby -o deploy-hobby
+bash deploy-hobby latest hoggium.example.com
 ```
 
-You can also install our [JavaScript web snippet](https://posthog.com/docs/getting-started/install?tab=snippet), one of [our SDKs](https://posthog.com/docs/getting-started/install?tab=sdks), or use [our API](https://posthog.com/docs/getting-started/install?tab=api). You can also connect [the MCP](https://posthog.com/mcp) to bring PostHog into Claude Code, Cursor, or any MCP-compatible agent.
+Use your own hostname in place of `hoggium.example.com` (do not pass `0.0.0.0` or a raw IP address).
+The script clones the repository into `./hoggium`, builds the images, runs migrations, and starts the stack.
+The first build takes 30 minutes or more.
+Once it finishes, open your domain over HTTPS.
 
-We have SDKs and libraries for popular languages and frameworks like:
+This installer is for fresh Hoggium deployments.
+If you already run Hoggium, see [Upgrading](#upgrading).
+The script does not migrate an upstream PostHog deployment.
 
-| Frontend                                              | Mobile                                                          | Backend                                             |
-| ----------------------------------------------------- | --------------------------------------------------------------- | --------------------------------------------------- |
-| [JavaScript](https://posthog.com/docs/libraries/js)   | [React Native](https://posthog.com/docs/libraries/react-native) | [Python](https://posthog.com/docs/libraries/python) |
-| [Next.js](https://posthog.com/docs/libraries/next-js) | [Android](https://posthog.com/docs/libraries/android)           | [Node](https://posthog.com/docs/libraries/node)     |
-| [React](https://posthog.com/docs/libraries/react)     | [iOS](https://posthog.com/docs/libraries/ios)                   | [PHP](https://posthog.com/docs/libraries/php)       |
-| [Vue](https://posthog.com/docs/libraries/vue-js)      | [Flutter](https://posthog.com/docs/libraries/flutter)           | [Ruby](https://posthog.com/docs/libraries/ruby)     |
+Optional configuration before running the installer:
 
-Beyond this, we have docs and guides for [Go](https://posthog.com/docs/libraries/go), [.NET/C#](https://posthog.com/docs/libraries/dotnet), [Django](https://posthog.com/docs/libraries/django), [Angular](https://posthog.com/docs/libraries/angular), [WordPress](https://posthog.com/docs/libraries/wordpress), [Webflow](https://posthog.com/docs/libraries/webflow), and more.
+- Set `HOGGIUM_REPO_URL` to clone from a different Hoggium repository or a local checkout (committed changes only).
+- Set `REGISTRY_URL` with `HOGGIUM_APP_TAG`, and `NODE_IMAGES_REGISTRY_URL` with `HOGGIUM_NODE_TAG`, to pull images from a mirror instead of building from source.
+- Place a licensed city database at `share/GeoLite2-City.mmdb` if you want IP geolocation. Nothing is downloaded automatically.
 
-Once you've installed PostHog, see our [product docs](https://posthog.com/docs/product-os) for more information on how to set up [product analytics](https://posthog.com/docs/product-analytics/capture-events), [web analytics](https://posthog.com/docs/web-analytics/getting-started), [session replays](https://posthog.com/docs/session-replay/how-to-watch-recordings), [feature flags](https://posthog.com/docs/feature-flags/creating-feature-flags), [experiments](https://posthog.com/docs/experiments/creating-an-experiment), [error tracking](https://posthog.com/docs/error-tracking/installation#setting-up-exception-autocapture), [surveys](https://posthog.com/docs/surveys/installation), [data sources](https://posthog.com/docs/cdp/sources), and more.
+## Send your first event
 
-## Learning more about PostHog
+Open your instance, create a project, and copy its project API key.
+Then initialize a compatible PostHog SDK with your instance URL:
 
-Our code isn't the only thing that's open source 😳. We also open source our [company handbook](https://posthog.com/handbook) which details our [strategy](https://posthog.com/handbook/why-does-posthog-exist), [ways of working](https://posthog.com/handbook/company/culture), and [processes](https://posthog.com/handbook/team-structure).
+```javascript
+import posthog from 'posthog-js'
 
-Curious about how to make the most of PostHog? We wrote a guide to [winning with PostHog](https://posthog.com/docs/new-to-posthog/getting-hogpilled) which walks you through the basics of [measuring activation](https://posthog.com/docs/new-to-posthog/activation), [tracking retention](https://posthog.com/docs/new-to-posthog/retention), and [capturing revenue](https://posthog.com/docs/new-to-posthog/revenue).
+posthog.init('YOUR_PROJECT_API_KEY', { api_host: 'https://hoggium.example.com' })
+posthog.capture('example_event')
+```
 
-## Contributing
+## Integrations and rendering
 
-We <3 contributions big and small:
+Integrations stay off until you configure your own providers, and page rendering runs locally inside your Compose stack.
 
-- Vote on features or get early access to beta functionality in our [roadmap](https://posthog.com/roadmap)
-- Open a PR (see our instructions on [developing PostHog locally](https://posthog.com/handbook/engineering/developing-locally))
-- Submit a feature request on [our roadmap](https://posthog.com/roadmap) or a [bug report](https://github.com/PostHog/posthog/issues/new?assignees=&labels=bug&template=bug_report.yml)
+- **Self-capture** stays off unless you point it at a project on your own instance.
+- **AI features** stay disabled unless you provide your own model provider key or a local AI gateway.
+- **Email, SSO, and warehouse sources** use the providers you configure.
+- **GeoIP** reads `share/GeoLite2-City.mmdb` if present, and omits location data otherwise.
+- **Page rendering** (image exports and heatmap screenshots) uses a bundled Chromium renderer by default, listening only on the internal Compose network.
 
-For an overview of the codebase structure, see [monorepo layout](docs/internal/monorepo-layout.md) and [products](products/README.md).
+In a Hobby deploy, neither renderer exposes a public port.
+`page-export` handles image exports, while `page-screenshot` captures heatmaps on an isolated network behind an egress proxy that blocks private addresses.
+The installer generates `PAGE_RENDERER_TOKEN` in `.env` automatically, and the Chromium sandbox requires a host kernel where Docker permits unprivileged user namespaces.
 
-## Open-source vs. paid
+If you prefer to run your own browserless-compatible renderer, set `BROWSERLESS_CDP_URL` or `HEATMAP_BROWSERLESS_URL` (along with the matching `*_TOKEN`) in `.env` and run `bin/upgrade-hobby`.
+Leaving a variable unset uses the bundled renderer, setting a URL routes to your service, and setting an empty value (`KEY=`) turns that renderer off.
 
-This repo is available under the [MIT expat license](https://github.com/PostHog/posthog/blob/master/LICENSE), except for the `ee` directory (which has its [license here](https://github.com/PostHog/posthog/blob/master/ee/LICENSE)) if applicable.
+You can check that the bundled renderer is reachable from the worker container with:
 
-Need _absolutely 💯% FOSS_? Check out our [posthog-foss](https://github.com/PostHog/posthog-foss) repository, which is purged of all proprietary code and features.
+```bash
+docker-compose exec -T worker python -c "import urllib.request; print(urllib.request.urlopen('http://page-export:3000/healthz', timeout=5).read().decode())"
+```
 
-The pricing for our paid plan is completely transparent and available on [our pricing page](https://posthog.com/pricing).
+## Upgrading
 
-## We're hiring!
+Run `bin/upgrade-hobby` to update an existing Hobby deployment in place.
+It pulls the latest source, adds any new keys or secrets to `.env` while preserving your existing settings, builds the updated images while the current stack keeps running, and then stops the stack and asks for confirmation before starting the new containers.
 
-<img src="https://raw.githubusercontent.com/PostHog/brand/main/assets/hoggies/png/coding-group.png" alt="A group of hedgehogs writing code together" width="350px"/>
+A few cases where the script stops rather than risking your data:
 
-Hey! If you're reading this, you've proven yourself as a dedicated README reader.
+- Switching an existing Redpanda broker to Kafka in place, because Kafka cannot read Redpanda's stored data or consumer offsets. Plan that migration before retrying.
+- Removing an existing Elasticsearch container while switching to PostgreSQL visibility. Back up or migrate your visibility index before decommissioning it.
+- Upgrading an install created directly from Hoggium's own Compose files. Deploy into a fresh directory for those.
 
-You might also make a great addition to our team. We're growing fast [and would love for you to join us](https://posthog.com/careers).
+Project identity and fresh-install collisions:
 
----
+- The installers preserve the `COMPOSE_PROJECT_NAME` recorded in the install's `.env` and ignore an ambient `COMPOSE_PROJECT_NAME` from the calling shell. If an existing install has no recorded project, set it to the project previously used before upgrading. The installers refuse rather than risk selecting the wrong volumes.
+- The service-migration check runs before `.env` is mutated, before anything is pruned (the upgrade script never prunes for you, as pruning is host-wide), and before any stack is stopped. A direct `docker compose up` is guarded the same way by `kafka-legacy-check`.
+- A fresh install refuses when containers or volumes for its Compose project already exist on the Docker host: use the existing install directory, or a separate Docker host or context.
+- Installs created from an upstream PostHog checkout (a `posthog/` directory or a `POSTHOG_SECRET` in `.env`) are refused in place; install Hoggium in a new directory instead.
 
-If you're looking for easter eggs or abandoned ideas, please check the [trash](https://posthog.com/trash).
+## How this fork differs
+
+- **One origin.** Login, OAuth, OpenAPI, and SDK setup all target the instance you are running. Hosted Cloud regions, cross-region redirects, and employee login flows are removed.
+- **No external telemetry.** Self-capture and CSP reporting are off by default. If you turn either on, the events go to your own Hoggium instance.
+- **Open infrastructure.** Apache Kafka in KRaft mode replaces Redpanda, ZooKeeper continues to coordinate ClickHouse, and Temporal uses PostgreSQL visibility (matching upstream Hobby). Page rendering runs on bundled Chromium. DynamoDB Local remains available for development tests, though not in Hobby, and the PostHog training store is omitted.
+- **Hoggium naming where it is safe to change.** Fork-owned packages, settings, and environment variables use Hoggium names. Existing Compose projects, database names, object-store buckets, historical Django labels, and SDK wire names stay unchanged to preserve data and compatibility.
+- **Self-contained tooling.** Upstream automation that relied on PostHog accounts or credentials has been removed. Everything left runs directly from this checkout.
+
+## Built with AI
+
+Hoggium is developed with AI agents, which is what the badge at the top of this file indicates.
+Under the [0RWX](https://0rwx.com/) model, **WRITE** means AI has read-write access to the repository and a human reviews the output and takes responsibility for it.
+
+In practice, AI agents write and refactor large parts of this codebase while maintainers review the diffs, run the stack, and fix what breaks.
+Treat generated code here the same way you would any other code under review.
+Bug reports and pull requests are welcome, and a small reproduction that isolates what failed is especially helpful.
+
+## License
+
+See [LICENSE](LICENSE).
+This fork keeps the upstream MIT terms and notices.
+Third-party components, including the PostHog SDKs it works with, keep their own licenses.

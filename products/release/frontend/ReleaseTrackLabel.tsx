@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
 
-import { Text, cn } from '@posthog/quill'
+import { Text, cn } from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 

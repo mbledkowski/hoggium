@@ -19,7 +19,7 @@ export function SentryReviewStep(): JSX.Element {
         <>
             <ImportWizardStepHeading
                 title="Review and import"
-                description="Check what changes in PostHog. You can change or remove anything you import later, on this page."
+                description="Check what changes in Hoggium. You can change or remove anything you import later, on this page."
             />
             {importResult && (
                 <LemonBanner

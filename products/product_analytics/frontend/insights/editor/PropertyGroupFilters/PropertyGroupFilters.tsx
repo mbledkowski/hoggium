@@ -6,7 +6,7 @@ import React, { useMemo } from 'react'
 
 import { IconCopy, IconPlus, IconPlusSmall, IconTrash } from '@posthog/icons'
 import { LemonButton, LemonDivider } from '@posthog/lemon-ui'
-import { Button, Separator } from '@posthog/quill'
+import { Button, Separator } from '@hoggium/quill'
 
 import { AddBehavioralFilterButton } from 'lib/components/PropertyFilters/components/AddBehavioralFilterButton'
 import { PropertyFilters } from 'lib/components/PropertyFilters/PropertyFilters'

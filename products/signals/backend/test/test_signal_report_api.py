@@ -6562,7 +6562,7 @@ class TestSignalReportPrEndpoints(APIBaseTest):
         assert response.json() == {
             "code": "github_installation_unavailable",
             "error": (
-                "PostHog's GitHub connection is suspended or was uninstalled. A project admin must reconnect GitHub."
+                "Hoggium's GitHub connection is suspended or was uninstalled. A project admin must reconnect GitHub."
             ),
             "remediation_url": f"/project/{self.team.id}/settings/project-integrations",
         }

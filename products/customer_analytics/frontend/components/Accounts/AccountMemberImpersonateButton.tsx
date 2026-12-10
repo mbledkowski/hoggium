@@ -27,7 +27,7 @@ export function AccountMemberImpersonateButton({ member }: { member: AccountOrga
                 size="xsmall"
                 to={getUserLogInAsUrl(member.region, member.user.id)}
                 targetBlank
-                tooltip={`Confirm this user's identity and log in as them in ${member.region} PostHog Admin.`}
+                tooltip={`Confirm this user's identity and log in as them in ${member.region} Hoggium Admin.`}
                 data-attr="customer-analytics-account-user-admin-link"
                 onClick={() => posthog.capture(AccountsEvents.RelatedUserAdminOpened, { region: member.region })}
             >
@@ -77,7 +77,7 @@ export function AccountMemberImpersonateButton({ member }: { member: AccountOrga
                 onConfirm={logIn}
                 loading={isLoggingIn}
                 title={`Log in as ${fullNameOrEmail(member.user)}`}
-                description="You see PostHog as this user until you log out or the session times out."
+                description="You see Hoggium as this user until you log out or the session times out."
                 confirmText="Log in"
             >
                 <LemonCheckbox checked={readOnly} onChange={setReadOnly} label="Read-only mode (recommended)" />

@@ -2,12 +2,12 @@ import {
   describeGithubConnectError,
   GITHUB_CONNECT_TIMEOUT_MESSAGE,
   GITHUB_INSTALL_PENDING_MESSAGE,
-} from "@posthog/core/integrations/connectErrors";
-import { useAuthStateValue } from "@posthog/ui/features/auth/store";
-import { useGithubConnect } from "@posthog/ui/features/integrations/useGithubUserConnect";
-import { useRepositoryIntegration } from "@posthog/ui/features/integrations/useIntegrations";
-import { useRendererWindowFocusStore } from "@posthog/ui/shell/rendererWindowFocusStore";
-import { openUrlInBrowser } from "@posthog/ui/utils/browser";
+} from "@hoggium/core/integrations/connectErrors";
+import { useAuthStateValue } from "@hoggium/ui/features/auth/store";
+import { useGithubConnect } from "@hoggium/ui/features/integrations/useGithubUserConnect";
+import { useRepositoryIntegration } from "@hoggium/ui/features/integrations/useIntegrations";
+import { useRendererWindowFocusStore } from "@hoggium/ui/shell/rendererWindowFocusStore";
+import { openUrlInBrowser } from "@hoggium/ui/utils/browser";
 import { useReducedMotion } from "framer-motion";
 import {
   type ReactElement,

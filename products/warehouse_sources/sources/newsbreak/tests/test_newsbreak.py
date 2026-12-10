@@ -233,7 +233,7 @@ class TestReports:
         bodies = _bodies(result.requests, REPORT)
         assert [(body["startDate"], body["endDate"]) for body in bodies] == expected_windows
         assert bodies[0] == {
-            "name": "PostHog ad_daily_report",
+            "name": "Hoggium ad_daily_report",
             "timezone": "UTC",
             "dateRange": "FIXED",
             "startDate": expected_windows[0][0],

@@ -4,7 +4,7 @@ import { useMemo, useRef } from 'react'
 
 import { IconDownload, IconPlus, IconPlusSmall, IconUpload } from '@posthog/icons'
 import { LemonDivider, LemonModal, LemonSwitch, LemonTag, Link } from '@posthog/lemon-ui'
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import { AccessControlAction } from 'lib/components/AccessControlAction'
 import { CodeSnippet, Language } from 'lib/components/CodeSnippet/CodeSnippet'
@@ -457,13 +457,13 @@ function ConnectToClaudeCodeModal(): JSX.Element {
                 <LemonDivider />
 
                 <section className="flex flex-col gap-2">
-                    <h4 className="m-0 font-semibold">Any agent (PostHog MCP)</h4>
+                    <h4 className="m-0 font-semibold">Any agent (Hoggium MCP)</h4>
                     <p className="m-0 text-sm text-secondary">
-                        If the PostHog MCP is connected, an agent can list and load these skills directly via its{' '}
+                        If the Hoggium MCP is connected, an agent can list and load these skills directly via its{' '}
                         <code>skill-*</code> tools — no marketplace needed. Just ask:
                     </p>
                     <CodeSnippet language={Language.Text} thing="agent prompt">
-                        List my PostHog skills, then load the one that fits this task.
+                        List my Hoggium skills, then load the one that fits this task.
                     </CodeSnippet>
                 </section>
             </div>
@@ -550,7 +550,7 @@ export function LLMSkillsScene(): JSX.Element {
                     action={{ children: 'Browse community', to: urls.communitySkills() }}
                     data-attr="skills-community-discovery-banner"
                 >
-                    No skills yet — explore agent skills shared by the PostHog community and install them in one click.
+                    No skills yet — explore agent skills shared by the Hoggium community and install them in one click.
                 </LemonBanner>
             )}
 

@@ -47,7 +47,7 @@ class CircleCISource(ResumableSource[CircleCISourceConfig, CircleCIResumeConfig]
             "401 Client Error: Unauthorized for url: https://circleci.com": "CircleCI authentication failed. Please check that your personal API token is valid and not expired.",
             "403 Client Error: Forbidden for url: https://circleci.com": "CircleCI denied access. Please check that your token has access to the organization and its projects.",
             "404 Client Error: Not Found for url: https://circleci.com": "CircleCI resource not found. Please verify the organization slug and that your token can access it.",
-            "410 Client Error: Gone for url: https://circleci.com": "CircleCI no longer serves an API route this source uses. Please contact support to move this source to a supported CircleCI API version.",
+            "410 Client Error: Gone for url: https://circleci.com": "CircleCI no longer serves an API route this source uses. Please contact your instance administrator to move this source to a supported CircleCI API version.",
         }
 
     @property
@@ -56,7 +56,7 @@ class CircleCISource(ResumableSource[CircleCISourceConfig, CircleCIResumeConfig]
             name=ExternalDataSourceType.CIRCLECI,
             category=DataWarehouseSourceCategory.ENGINEERING___MONITORING,
             label="CircleCI",
-            caption="""Enter your CircleCI personal API token to pull your CircleCI pipelines, workflows, jobs, projects, deploy components and environments, organization groups, and users into the PostHog Data warehouse.
+            caption="""Enter your CircleCI personal API token to pull your CircleCI pipelines, workflows, jobs, projects, deploy components and environments, organization groups, and users into the Hoggium Data warehouse.
 
 You can create a personal API token in your [CircleCI user settings](https://app.circleci.com/settings/user/tokens). The token has the same access to organizations and projects as your user.""",
             iconPath="/static/services/circleci.png",

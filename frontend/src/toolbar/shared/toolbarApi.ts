@@ -11,7 +11,7 @@ import type { ElementsEventType, WebExperiment } from '~/toolbar/shared/types'
 import type { ActionType, CombinedFeatureFlagAndValueType, EventDefinition } from '~/types'
 
 /**
- * The single, blessed way to talk to the PostHog API from the toolbar.
+ * The single, blessed way to talk to the Hoggium API from the toolbar.
  *
  * Every authenticated data request should go through `toolbarApi` — preferably one of its
  * resource namespaces (`toolbarApi.actions.list()`, `toolbarApi.fieldNotes.delete(id, …)`), which
@@ -94,7 +94,7 @@ export interface ToolbarApiOptions {
 /** Pull a human-readable message out of a (possibly DRF) error body. */
 export function extractErrorDetail(body: unknown, status: number, fallback: string): string {
     if (status === 401 || status === 403) {
-        return 'Your toolbar session lacks permission. Please re-authenticate the toolbar from PostHog.'
+        return 'Your toolbar session lacks permission. Please re-authenticate the toolbar from Hoggium.'
     }
     if (body && typeof body === 'object') {
         const obj = body as Record<string, unknown>
@@ -255,7 +255,7 @@ function apiDelete<T = unknown>(route: ToolbarRoute, options: ToolbarApiOptions)
 }
 
 /**
- * `toolbarApi` is the single entry point for talking to the PostHog API from the toolbar.
+ * `toolbarApi` is the single entry point for talking to the Hoggium API from the toolbar.
  *
  * Prefer the resource namespaces (`toolbarApi.actions.list()`, `toolbarApi.fieldNotes.delete(id, …)`):
  * they own the route strings so every project-scoped path lives in exactly one place

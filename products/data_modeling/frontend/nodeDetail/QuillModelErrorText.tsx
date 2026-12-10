@@ -1,4 +1,4 @@
-import { Text } from '@posthog/quill'
+import { Text } from '@hoggium/quill'
 
 export function QuillModelErrorText({ error }: { error: string }): JSX.Element {
     return (

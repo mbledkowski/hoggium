@@ -1,4 +1,4 @@
-import { Badge, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel } from '@posthog/quill'
+import { Badge, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel } from '@hoggium/quill'
 
 import {
     ADD_TILE_MENU_DATA_ATTRS,

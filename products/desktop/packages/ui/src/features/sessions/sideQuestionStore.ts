@@ -1,6 +1,6 @@
-import type { SessionService } from "@posthog/core/sessions/sessionService";
+import type { SessionService } from "@hoggium/core/sessions/sessionService";
 import { getErrorMessage } from "@posthog/shared";
-import { logger } from "@posthog/ui/shell/logger";
+import { logger } from "@hoggium/ui/shell/logger";
 import { create } from "zustand";
 
 const log = logger.scope("side-question");

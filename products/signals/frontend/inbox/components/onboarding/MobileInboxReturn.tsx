@@ -20,7 +20,7 @@ export function MobileInboxReturn(): JSX.Element | null {
             }}
             data-attr="inbox-return-to-mobile"
         >
-            Return to PostHog mobile
+            Return to Hoggium mobile
         </LemonButton>
     )
 }

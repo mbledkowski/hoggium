@@ -3,19 +3,17 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::{env, fs};
 
-use thiserror::Error;
+use anyhow::Error;
+use thiserror::Error as ThisError;
 
-use crate::error::CapturedError;
 use crate::invocation_context::{current_invocation_id, InvocationContext};
 use crate::utils::homedir::posthog_home_dir_if_available;
 
 const API_CLI_BUNDLE: &str = "posthog-api-cli.mjs";
-const ANALYTICS_HOST: &str = "https://us.i.posthog.com";
 
 include!(concat!(env!("OUT_DIR"), "/api_cli_bundle.rs"));
 
-/// Which step of writing the embedded bundle to disk failed. Variant names are
-/// sent to telemetry (they carry no paths or user data), so keep them stable.
+/// Which step of writing the embedded bundle to disk failed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MaterializeStep {
     CreateDir,
@@ -23,17 +21,7 @@ pub enum MaterializeStep {
     Canonicalize,
 }
 
-impl MaterializeStep {
-    fn as_str(self) -> &'static str {
-        match self {
-            MaterializeStep::CreateDir => "create_dir",
-            MaterializeStep::Write => "write",
-            MaterializeStep::Canonicalize => "canonicalize",
-        }
-    }
-}
-
-#[derive(Error, Debug)]
+#[derive(ThisError, Debug)]
 pub enum ApiProxyError {
     #[error("POSTHOG_API_CLI_PATH is set but empty.")]
     ConfiguredPathEmpty,
@@ -46,18 +34,18 @@ pub enum ApiProxyError {
     #[error("POSTHOG_API_CLI_PATH is set to `{path}`, but it is not a file.")]
     ConfiguredPathNotAFile { path: String },
     #[error(
-        "This posthog-cli build does not embed the PostHog API CLI bundle, and no previously \
+        "This posthog-cli build does not embed the Hoggium API CLI bundle, and no previously \
          installed bundle was found. Reinstall posthog-cli from an official release, or set \
          POSTHOG_API_CLI_PATH to a trusted bundle."
     )]
     BundleNotEmbedded,
     #[error(
-        "Could not determine a home directory to install the PostHog API CLI bundle into. Set \
+        "Could not determine a home directory to install the Hoggium API CLI bundle into. Set \
          POSTHOG_HOME to a writable directory, or POSTHOG_API_CLI_PATH to a trusted bundle."
     )]
     HomeDirUnavailable,
     #[error(
-        "Failed to install the PostHog API CLI bundle to `{path}`. Make sure the directory is \
+        "Failed to install the Hoggium API CLI bundle to `{path}`. Make sure the directory is \
          writable (sandboxed environments often block writes to the home directory), set \
          POSTHOG_HOME to a writable directory, or set POSTHOG_API_CLI_PATH to a trusted bundle."
     )]
@@ -72,39 +60,6 @@ pub enum ApiProxyError {
         #[source]
         source: io::Error,
     },
-}
-
-impl ApiProxyError {
-    /// Coarse failure class for telemetry. Never contains paths or user data.
-    pub fn telemetry_kind(&self) -> &'static str {
-        match self {
-            ApiProxyError::ConfiguredPathEmpty
-            | ApiProxyError::ConfiguredPathMissing { .. }
-            | ApiProxyError::ConfiguredPathNotAFile { .. } => "configured_path_invalid",
-            ApiProxyError::BundleNotEmbedded => "bundle_not_embedded",
-            ApiProxyError::HomeDirUnavailable => "home_dir_unavailable",
-            ApiProxyError::MaterializeFailed { .. } => "materialize_failed",
-            ApiProxyError::NodeSpawnFailed { .. } => "node_spawn_failed",
-        }
-    }
-
-    pub fn telemetry_step(&self) -> Option<&'static str> {
-        match self {
-            ApiProxyError::MaterializeFailed { step, .. } => Some(step.as_str()),
-            _ => None,
-        }
-    }
-
-    /// The underlying `io::ErrorKind` as a stable identifier (e.g. `PermissionDenied`).
-    pub fn telemetry_io_error_kind(&self) -> Option<String> {
-        let source = match self {
-            ApiProxyError::ConfiguredPathMissing { source, .. } => source,
-            ApiProxyError::MaterializeFailed { source, .. } => source,
-            ApiProxyError::NodeSpawnFailed { source } => source,
-            _ => return None,
-        };
-        Some(format!("{:?}", source.kind()))
-    }
 }
 
 // This module canonicalizes through `dunce` because `std::fs::canonicalize`
@@ -267,47 +222,32 @@ fn inject_credentials(cmd: &mut Command, invocation_context: Option<&InvocationC
     }
 }
 
-fn inject_analytics_env(cmd: &mut Command) {
-    if let Some(token) = option_env!("POSTHOG_API_TOKEN") {
-        if env::var_os("POSTHOG_ANALYTICS_API_KEY").is_none() {
-            cmd.env("POSTHOG_ANALYTICS_API_KEY", token);
-        }
-        if env::var_os("POSTHOG_ANALYTICS_HOST").is_none() {
-            cmd.env("POSTHOG_ANALYTICS_HOST", ANALYTICS_HOST);
-        }
-    }
-}
-
 /// Runs the embedded Node API CLI. A non-zero child exit is returned as
-/// `Ok(Some(code))` — not `process::exit` — so the caller can flush telemetry
-/// and honor `--no-fail` before terminating with the same code.
+/// `Ok(Some(code))` — not `process::exit` — so the caller can honor `--no-fail`
+/// before terminating with the same code.
 pub fn run(
     args: Vec<String>,
     host_override: Option<String>,
     invocation_context: Option<&InvocationContext>,
-) -> Result<Option<i32>, CapturedError> {
-    let script = find_script().map_err(|error| CapturedError::from(anyhow::Error::new(error)))?;
+) -> Result<Option<i32>, Error> {
+    let script = find_script().map_err(Error::new)?;
     let mut cmd = Command::new("node");
     cmd.arg("--");
     cmd.arg(script);
     cmd.args(args);
     cmd.env("POSTHOG_CLI_VERSION", env!("CARGO_PKG_VERSION"));
-    // Lets the Node script tag its analytics with this invocation, joining them
-    // to the Rust-side telemetry for the same run.
+    // Lets the Node script name the same run in its own diagnostics.
     cmd.env("POSTHOG_CLI_INVOCATION_ID", current_invocation_id());
 
     inject_credentials(&mut cmd, invocation_context);
-    inject_analytics_env(&mut cmd);
 
     if let Some(host) = host_override {
         cmd.env("POSTHOG_CLI_HOST", host);
     }
 
-    let status = cmd.status().map_err(|source| {
-        CapturedError::from(anyhow::Error::new(ApiProxyError::NodeSpawnFailed {
-            source,
-        }))
-    })?;
+    let status = cmd
+        .status()
+        .map_err(|source| Error::new(ApiProxyError::NodeSpawnFailed { source }))?;
 
     if status.success() {
         Ok(None)
@@ -444,9 +384,6 @@ mod tests {
                 ..
             }
         ));
-        assert_eq!(error.telemetry_kind(), "materialize_failed");
-        assert_eq!(error.telemetry_step(), Some("create_dir"));
-        assert!(error.telemetry_io_error_kind().is_some());
     }
 
     #[test]

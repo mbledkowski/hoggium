@@ -203,7 +203,7 @@ class EmailIntegration:
         # own record to verify it, so a claim made without access to the domain's DNS never verifies.
         if any(sender.config.get("verified") is True for sender in other_organization_senders):
             raise ValidationError(
-                f"An email integration with domain {domain} already exists in another organization. Try a different domain or contact support if you believe this is a mistake."
+                f"An email integration with domain {domain} already exists in another organization. Try a different domain or contact your instance administrator if you believe this is a mistake."
             )
 
         if not same_domain_integrations.exclude(id__in=[sender.id for sender in other_organization_senders]).exists():
@@ -289,7 +289,7 @@ class EmailIntegration:
                     lock_sender_domain(cursor, domain)
                 if keep_shared_mail_from and self._shares_domain_with_other_projects():
                     raise PermissionDenied(
-                        "Other projects send from this domain, so change its MAIL FROM subdomain in PostHog."
+                        "Other projects send from this domain, so change its MAIL FROM subdomain in Hoggium."
                     )
                 current = row_writes.reread_row(self.integration)
                 if not current.config.get("verified") and self._requires_organization_proof(current) and not proven:

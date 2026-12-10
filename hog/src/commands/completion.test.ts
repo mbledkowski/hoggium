@@ -44,8 +44,8 @@ describe('hog completion', () => {
         expect(await completions(words)).toEqual({ values, files })
     })
 
-    test('a Tab sends no telemetry and makes no request', async () => {
-        const result = await runHog(['__complete', ''], { telemetryToken: 'phc_test' })
+    test('a Tab makes no request', async () => {
+        const result = await runHog(['__complete', ''])
 
         expect(result.exitCode).toBe(EXIT_SUCCESS)
         expect(result.requests).toEqual([])

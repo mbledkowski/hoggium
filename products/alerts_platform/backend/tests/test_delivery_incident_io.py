@@ -78,7 +78,7 @@ class TestIncidentIoTransport(SimpleTestCase):
         [
             ("wrong_secret", 401, True),
             ("deleted_alert_source", 404, True),
-            # A body incident.io rejected is PostHog's to fix.
+            # A body incident.io rejected is Hoggium's to fix.
             ("rejected_body", 422, False),
             ("throttled", 429, False),
         ]

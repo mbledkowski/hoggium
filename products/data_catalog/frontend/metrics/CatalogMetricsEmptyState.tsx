@@ -10,7 +10,7 @@ import {
     EmptyTitle,
     IconStack,
     IconStackItem,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { useOnMountEffect } from 'lib/hooks/useOnMountEffect'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'

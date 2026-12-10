@@ -26,7 +26,7 @@ import { isPushAction } from './hogflows/steps/types'
 import type { HogFlow } from './hogflows/types'
 import { workflowLogic } from './workflowLogic'
 
-// Each conversion is emitted as a `$workflows_conversion` PostHog event carrying `$workflow_id`, so
+// Each conversion is emitted as a `$workflows_conversion` Hoggium event carrying `$workflow_id`, so
 // "View converted users" deep-links to the events explorer scoped to this workflow and date range.
 const CONVERSION_EVENT = '$workflows_conversion'
 
@@ -377,7 +377,7 @@ export const WORKFLOW_EMAIL_METRICS: Record<
     email_suspended: {
         name: 'Suspended',
         description:
-            'Total number of emails that were not sent because email sending is suspended for this project. Contact support to get sending re-enabled.',
+            'Total number of emails that were not sent because email sending is suspended for this project. Contact your instance administrator to get sending re-enabled.',
         color: METRIC_COLORS['Suspended'],
         metricNames: ['email_suspended'],
     },

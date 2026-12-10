@@ -1,6 +1,6 @@
 import clsx from 'clsx'
 
-import { Card, CardContent, CardHeader, CardTitle } from '@posthog/quill'
+import { Card, CardContent, CardHeader, CardTitle } from '@hoggium/quill'
 
 import { TILE_PLACEHOLDER_CLASS } from '../../menu/ActionContextMenu'
 import { ErrorBoundary, PANEL_ERROR_TAG } from '../../panels/core/ErrorBoundary'

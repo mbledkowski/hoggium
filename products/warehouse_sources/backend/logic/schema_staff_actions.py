@@ -1,4 +1,4 @@
-"""What staff see and do for one warehouse source or schema in PostHog Admin: partitioning, schedules, ad-hoc runs."""
+"""What staff see and do for one warehouse source or schema in Hoggium Admin: partitioning, schedules, ad-hoc runs."""
 
 import time
 from typing import Any, assert_never, cast, get_args

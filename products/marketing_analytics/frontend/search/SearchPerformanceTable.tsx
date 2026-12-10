@@ -5,7 +5,7 @@ import { BindLogic, useActions, useValues } from 'kea'
 import { useMemo } from 'react'
 
 import { LemonBanner, LemonSkeleton, LemonTable, Link, Spinner } from '@posthog/lemon-ui'
-import { Button, Skeleton, Spinner as QuillSpinner, Text } from '@posthog/quill'
+import { Button, Skeleton, Spinner as QuillSpinner, Text } from '@hoggium/quill'
 
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
@@ -259,8 +259,8 @@ export function SearchPerformanceTable({
                         title: metric === 'conversions' ? goal.name : `Cost per ${goal.name}`,
                         tooltip:
                             metric === 'conversions'
-                                ? 'Conversions attributed by PostHog'
-                                : 'Spend divided by PostHog conversions. Unavailable without spend or conversions.',
+                                ? 'Conversions attributed by Hoggium'
+                                : 'Spend divided by Hoggium conversions. Unavailable without spend or conversions.',
                         width: 220,
                         numeric: true,
                         sortValue: (row) =>
@@ -314,8 +314,8 @@ export function SearchPerformanceTable({
 
     const conversionsMessage =
         goals.length === 0
-            ? 'Add an event or action conversion goal in Marketing analytics settings to see PostHog conversions.'
-            : `PostHog conversions use ${conversionsResponse?.posthogAttributionMode?.replaceAll('_', ' ') ?? 'your configured'} attribution. ${
+            ? 'Add an event or action conversion goal in Marketing analytics settings to see Hoggium conversions.'
+            : `Hoggium conversions use ${conversionsResponse?.posthogAttributionMode?.replaceAll('_', ' ') ?? 'your configured'} attribution. ${
                   query.breakdown === 'page'
                       ? 'Conversions are matched by landing URL and search source. URL query parameters and fragments are combined. Organic rows have no cost per conversion.'
                       : 'Paid keywords are matched to the session’s utm_term and search source. Set utm_term to the keyword in your ad links. Organic query conversions are only available by landing page.'
@@ -335,18 +335,18 @@ export function SearchPerformanceTable({
                         <div className="flex items-center gap-2 py-2" role="status">
                             <QuillSpinner aria-hidden />
                             <Text size="xs" variant="muted" render={<span className="m-0" />}>
-                                Loading PostHog conversions…
+                                Loading Hoggium conversions…
                             </Text>
                         </div>
                     ) : (
                         <div className="flex items-center gap-2 py-2 text-secondary" role="status">
                             <Spinner className="text-xl" />
-                            <span>Loading PostHog conversions…</span>
+                            <span>Loading Hoggium conversions…</span>
                         </div>
                     )
                 ) : conversionsError ? (
                     <MarketingQueryError
-                        message="Could not load PostHog conversions. Your search data is still available."
+                        message="Could not load Hoggium conversions. Your search data is still available."
                         queryId={conversionsErrorObject?.queryId ?? conversionsQueryId}
                         onRetry={() => loadConversions('force_async')}
                         loading={conversionsLoading}

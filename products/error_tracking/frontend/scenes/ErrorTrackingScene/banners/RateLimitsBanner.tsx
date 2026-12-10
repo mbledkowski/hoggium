@@ -7,7 +7,6 @@ import { useOnMountEffect } from 'lib/hooks/useOnMountEffect'
 import { BannerCallout } from './BannerCallout'
 import { errorTrackingConfigurationSettingUrl } from './configurationSettingUrl'
 import { errorTrackingBannersLogic } from './errorTrackingBannersLogic'
-import { TrafficControllerHog } from './trafficControllerHog'
 
 const RATE_LIMIT_SETTINGS_URL = errorTrackingConfigurationSettingUrl('error-tracking-rate-limits')
 
@@ -21,7 +20,6 @@ export function RateLimitsBanner({ navigation }: { navigation?: ReactNode }): JS
 
     return (
         <BannerCallout
-            illustration={TrafficControllerHog}
             title="Your project has no rate limit"
             description="Set one to drop exceptions above a rate you choose, so a runaway error loop can't flood the project."
             primaryAction={{

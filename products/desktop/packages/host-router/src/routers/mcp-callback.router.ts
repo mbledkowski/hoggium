@@ -1,17 +1,17 @@
-import { publicProcedure, router } from "@posthog/host-trpc/trpc";
-import { MCP_CALLBACK_SERVICE } from "@posthog/workspace-server/services/mcp-callback/identifiers";
-import type { McpCallbackService } from "@posthog/workspace-server/services/mcp-callback/mcp-callback";
+import { publicProcedure, router } from "@hoggium/host-trpc/trpc";
+import { MCP_CALLBACK_SERVICE } from "@hoggium/workspace-server/services/mcp-callback/identifiers";
+import type { McpCallbackService } from "@hoggium/workspace-server/services/mcp-callback/mcp-callback";
 import {
   getCallbackUrlOutput,
   McpCallbackEvent,
   openAndWaitInput,
   openAndWaitOutput,
-} from "@posthog/workspace-server/services/mcp-callback/schemas";
+} from "@hoggium/workspace-server/services/mcp-callback/schemas";
 
 export const mcpCallbackRouter = router({
   /**
    * Get the callback URL for MCP OAuth (dev: http://localhost:8238/..., prod: deep link via the app-registered URL scheme).
-   * Call this before making the install_custom API call to PostHog.
+   * Call this before making the install_custom API call to Hoggium.
    */
   getCallbackUrl: publicProcedure
     .output(getCallbackUrlOutput)

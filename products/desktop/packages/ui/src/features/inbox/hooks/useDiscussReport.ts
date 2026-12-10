@@ -1,16 +1,16 @@
-import { buildDiscussReportPrompt } from "@posthog/core/inbox/reportActions";
-import { buildReportPromptContext } from "@posthog/core/inbox/reportPromptContext";
-import type { TaskCreationInput } from "@posthog/core/task-detail/taskService";
+import { buildDiscussReportPrompt } from "@hoggium/core/inbox/reportActions";
+import { buildReportPromptContext } from "@hoggium/core/inbox/reportPromptContext";
+import type { TaskCreationInput } from "@hoggium/core/task-detail/taskService";
 import type { InboxReportActionSurface } from "@posthog/shared/analytics-events";
 import type { SignalReport, Task } from "@posthog/shared/types";
-import { useOptionalAuthenticatedClient } from "@posthog/ui/features/auth/authClient";
-import { AUTH_SCOPED_QUERY_META } from "@posthog/ui/features/auth/useCurrentUser";
+import { useOptionalAuthenticatedClient } from "@hoggium/ui/features/auth/authClient";
+import { AUTH_SCOPED_QUERY_META } from "@hoggium/ui/features/auth/useCurrentUser";
 import {
   type InboxCloudTaskInputContext,
   useInboxCloudTaskRunner,
-} from "@posthog/ui/features/inbox/hooks/useInboxCloudTaskRunner";
-import { reportKeys } from "@posthog/ui/features/inbox/hooks/useInboxReports";
-import { logger } from "@posthog/ui/shell/logger";
+} from "@hoggium/ui/features/inbox/hooks/useInboxCloudTaskRunner";
+import { reportKeys } from "@hoggium/ui/features/inbox/hooks/useInboxReports";
+import { logger } from "@hoggium/ui/shell/logger";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useRef, useState } from "react";
 
@@ -52,7 +52,7 @@ function buildDiscussDescription(
  * repository is deliberately not sent — signal-report tasks resolve it
  * server-side from the report's own repo selection, and the backend rejects a
  * client-set repo — so a discussion also starts on reports with no repo at all
- * (bare sandbox + PostHog MCP).
+ * (bare sandbox + Hoggium MCP).
  */
 export function useDiscussReport({
   report,

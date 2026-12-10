@@ -1,5 +1,5 @@
 import { IconSearch } from '@posthog/icons'
-import { Button, Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@posthog/quill'
+import { Button, Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@hoggium/quill'
 
 export function QuillActionsEmptyState({
     filtered,

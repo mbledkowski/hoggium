@@ -1,6 +1,6 @@
 # MCP tool definitions. Tools are opt-in: an operation is exposed only when it has an entry here.
-# List operations without an entry: pnpm --filter=@posthog/mcp run scaffold-yaml -- --candidates --product core
-# Add one: pnpm --filter=@posthog/mcp run scaffold-yaml -- --add <operationId> --product core
+# List operations without an entry: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --candidates --product core
+# Add one: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --add <operationId> --product core
 # To keep an operation off on purpose, set enabled: false and give a disabled_reason.
 category: Core
 feature: core
@@ -13,15 +13,15 @@ ui_apps:
     query-results:
         type: custom
         app_name: Query Results
-        description: Interactive visualization for PostHog query results
+        description: Interactive visualization for Hoggium query results
         render_ui:
             component_import: ../components/Component
             view_component: Component
             view_prop: data
     render-ui:
         type: custom
-        app_name: PostHog Render UI
-        description: Renders the visualization for a PostHog MCP tool result
+        app_name: Hoggium Render UI
+        description: Renders the visualization for a Hoggium MCP tool result
 tools:
     domains-list:
         operation: domains_list
@@ -261,9 +261,9 @@ tools:
         description: >
             List the OAuth applications linked to the active organization, with each application's provisioning partner
             status and review. Use it to check whether an application that registered for agentic provisioning can
-            create accounts yet, and to read the message PostHog staff left on its review. `provisioning_status` says
+            create accounts yet, and to read the message Hoggium staff left on its review. `provisioning_status` says
             whether the application can provision now, and `provisioning_review.status` says where its review stands.
-            Only organization admins can call this. To ask PostHog about a review or to request verification of an
+            Only organization admins can call this. To ask Hoggium about a review or to request verification of an
             application, send the user to the OAuth applications page in organization settings, which opens support with
             the details filled in.
         response:
@@ -290,14 +290,14 @@ tools:
             readOnly: false
             destructive: false
             idempotent: true
-        title: Enable PostHog products
+        title: Enable Hoggium products
         description: >
-            Turn PostHog products on for the current project so they start collecting data. Pass one or more of
+            Turn Hoggium products on for the current project so they start collecting data. Pass one or more of
             `session_replay`, `error_tracking`, or `conversations`. The server owns each product's setup, applying the
             primary toggle plus conservative defaults, so this can never weaken privacy settings or change anything else
             about the project. Safe to call more than once: each product comes back as either `enabled` or
             `already_enabled`. Turning on `session_replay` flips the server-side recording toggle only. The app still
-            needs a PostHog SDK installed before recordings arrive. Enabling a product starts collecting data and
+            needs an SDK installed before recordings arrive. Enabling a product starts collecting data and
             spending quota, so always confirm with the user before calling this.
     project-create:
         operation: organizations_projects_create
@@ -330,7 +330,7 @@ tools:
         param_overrides:
             name:
                 description: >
-                    Name for the new project. Must be unique within the organization, ignoring case. If omitted, PostHog
+                    Name for the new project. Must be unique within the organization, ignoring case. If omitted, Hoggium
                     generates a default name.
         response:
             include:
@@ -354,7 +354,7 @@ tools:
             that returns the project API token. Project listing, project updates and the session context leave it out,
             so ask for a single project when you need the token.
 
-            When you install or configure a PostHog SDK, use `api_token` as the project token and `api_host` as the
+            When you install or configure an SDK, use `api_token` as the project token and `api_host` as the
             SDK's `api_host` (the ingestion host for this project's region). The token is public, so it can ship in
             client-side bundles, but treat it as configuration: read it from the app's environment variable and write
             the real value to the local env file (for example `.env.local` or `.env`). Never hard-code the token or the

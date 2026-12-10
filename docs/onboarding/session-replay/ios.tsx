@@ -13,7 +13,7 @@ export const getIOSSteps = (ctx: OnboardingComponentsContext): StepDefinition[] 
             content: (
                 <>
                     <Markdown>
-                        Install via Swift Package Manager. PostHog requires Xcode 26 or later, and iOS 15, macOS 12,
+                        Install via Swift Package Manager. Hoggium requires Xcode 26 or later, and iOS 15, macOS 12,
                         tvOS 15, watchOS 10, or visionOS 1 or later.
                     </Markdown>
                     <CodeBlock
@@ -45,19 +45,19 @@ export const getIOSSteps = (ctx: OnboardingComponentsContext): StepDefinition[] 
             content: (
                 <>
                     <Markdown>
-                        Go to your PostHog [Project Settings](https://us.posthog.com/settings/project-replay) and enable
+                        Go to your Hoggium [Project Settings](https://us.posthog.com/settings/project-replay) and enable
                         **Record user sessions**. Session recordings will not work without this setting enabled.
                     </Markdown>
                 </>
             ),
         },
         {
-            title: 'Configure PostHog with session replay',
+            title: 'Configure Hoggium with session replay',
             badge: 'required',
             content: (
                 <>
                     <Markdown>
-                        Add `sessionReplay = true` to your PostHog configuration. Here are all the available options:
+                        Add `sessionReplay = true` to your Hoggium configuration. Here are all the available options:
                     </Markdown>
                     <CodeBlock
                         blocks={[

@@ -3,8 +3,8 @@ import {
   getCloudUrlFromRegion,
   REGION_LABELS,
 } from "@posthog/shared";
-import { useAuthStore } from "@posthog/ui/features/auth/store";
-import { getPostHogUrl } from "@posthog/ui/utils/urls";
+import { useAuthStore } from "@hoggium/ui/features/auth/store";
+import { getPostHogUrl } from "@hoggium/ui/utils/urls";
 
 export interface LinkOverrides {
   projectId?: number | null;

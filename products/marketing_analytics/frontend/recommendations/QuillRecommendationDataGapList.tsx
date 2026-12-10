@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { Button, Item, ItemActions, ItemContent, ItemTitle, Text } from '@posthog/quill'
+import { Button, Item, ItemActions, ItemContent, ItemTitle, Text } from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 import { urls } from 'scenes/urls'

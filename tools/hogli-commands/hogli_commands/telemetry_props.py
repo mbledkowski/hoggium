@@ -1,7 +1,7 @@
-"""PostHog-specific telemetry property hooks.
+"""Hoggium-specific telemetry property hooks.
 
 Registers a hook that enriches every ``command_started`` / ``command_completed``
-event with PostHog-developer context (process manager, devenv state, org
+event with Hoggium-developer context (process manager, devenv state, org
 membership, etc.). Imports here are stdlib only — keep it light, this loads at
 boot.
 """
@@ -33,7 +33,7 @@ from hogli.telemetry import _load_config, _save_config, is_ci
 
 from hogli_commands.test_runner import runs_on_playwright
 
-_POSTHOG_DEV_CACHE_TTL_SECONDS = 30 * 86400  # 30 days
+_HOGGIUM_DEV_CACHE_TTL_SECONDS = 30 * 86400  # 30 days
 
 
 # Created by hogland's guest overlay (hog-env-materialise) on every hogbox
@@ -41,9 +41,6 @@ _POSTHOG_DEV_CACHE_TTL_SECONDS = 30 * 86400  # 30 days
 # Prefer baking HOGLI_ENVIRONMENT=hogland into the guest image -- this is the
 # fallback until that ships.
 _HOGLAND_MARKER = Path("/var/lib/hog")
-
-# Coder sets these inside every workspace, which is what our devboxes run on.
-_DEVBOX_ENV_MARKERS = ("CODER", "CODER_WORKSPACE_NAME")
 
 # Ambient markers set by agent harnesses in the shells they spawn. Ordered
 # most-specific first: posthog-code drives claude/codex under the hood, so its
@@ -95,7 +92,6 @@ CommandKind = Literal[
     "verify-e2e",
     "build",
     "run-stack",
-    "devbox",
     "other",
 ]
 
@@ -113,7 +109,7 @@ def _declared(var: str) -> str:
 
 
 def _detect_environment() -> str:
-    """Classify where hogli is running: ci, devbox, hogland, local, or a self-declared value.
+    """Classify where hogli is running: ci, hogland, local, or a self-declared value.
 
     Environments without an ambient marker (e.g. agent sandboxes) should export
     ``HOGLI_ENVIRONMENT`` in their bootstrap to self-declare.
@@ -125,9 +121,6 @@ def _detect_environment() -> str:
     # label can never diverge from the gate (same rationale as the is_ci prop).
     if is_ci():
         return "ci"
-    # Checked before the hogland marker so Coder-on-hogland reads as a devbox.
-    if any(os.environ.get(var) for var in _DEVBOX_ENV_MARKERS):
-        return "devbox"
     if _HOGLAND_MARKER.exists():
         return "hogland"
     return "local"
@@ -188,8 +181,8 @@ def _repo_commit() -> tuple[str, str] | None:
         return None
 
 
-# bin/devbox-worktree-hook writes this file into a worktree's git directory when an app
-# such as t3code or Superset creates the worktree. Keep the name in sync with that script.
+# A worktree-creating app can write this file into a worktree's git directory to record
+# which app owns it. Keep the name stable so older worktrees keep their label.
 _WORKTREE_TOOL_FILE = "hogli-worktree-source"
 _WORKTREE_TOOL_RE = re.compile(r"^[a-z0-9-]{1,32}$")
 
@@ -258,7 +251,7 @@ def _check_email_domain() -> bool:
 
 
 def _check_github_org_membership() -> bool | None:
-    """Use ``gh api`` to check PostHog org membership. Returns None if gh is unavailable."""
+    """Use ``gh api`` to check Hoggium org membership. Returns None if gh is unavailable."""
     try:
         result = subprocess.run(
             ["gh", "api", "/user/memberships/orgs/PostHog", "--silent"],
@@ -271,7 +264,7 @@ def _check_github_org_membership() -> bool | None:
 
 
 def _is_posthog_dev() -> bool:
-    """Return True if the current user is a PostHog GitHub org member.
+    """Return True if the current user is a Hoggium GitHub org member.
 
     Caches the boolean for 30 days in the telemetry config. Falls back to a
     git-email-domain check when ``gh`` is unavailable or unauthenticated.
@@ -280,7 +273,7 @@ def _is_posthog_dev() -> bool:
     cached = config.get("is_posthog_org_member")
     checked_at = config.get("org_check_timestamp", 0.0)
 
-    if cached is not None and (time.time() - checked_at) < _POSTHOG_DEV_CACHE_TTL_SECONDS:
+    if cached is not None and (time.time() - checked_at) < _HOGGIUM_DEV_CACHE_TTL_SECONDS:
         return cached
 
     is_member = _check_github_org_membership()
@@ -318,8 +311,6 @@ def classify_command(command: str | None, argv: Sequence[str] = ()) -> CommandKi
         return "verify-lint"
     if prefix == "build" or leaf == "build":
         return "build"
-    if prefix == "devbox":
-        return "devbox"
     if command in _RUN_STACK_COMMANDS or prefix in {"start", "docker", "check"}:
         return "run-stack"
     return "other"

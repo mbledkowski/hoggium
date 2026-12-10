@@ -10,7 +10,7 @@ import { useCallback, useEffect } from 'react'
 
 import { IconCopy, IconFilter, IconGroupIntersect, IconPencil, IconTrash } from '@posthog/icons'
 import { lemonToast } from '@posthog/lemon-ui'
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import { DefinitionView } from 'lib/components/DefinitionPopover/DefinitionPopoverContents'
 import { EntityFilterInfo } from 'lib/components/EntityFilterInfo'
@@ -204,7 +204,7 @@ export function ActionFilterRow({
     const isDataWarehouseFilter = isWarehouseSeriesNode(node)
     // A flag calls series stands in for the event, so the picker reopens on the event row, not on the table.
     const isFlagCallsSeries = isDataWarehouseFilter && node.table_name === FLAG_EVALUATIONS_TABLE
-    // The data warehouse map leaves out PostHog tables, which a flag calls series reads.
+    // The data warehouse map leaves out Hoggium tables, which a flag calls series reads.
     const seriesTable = isDataWarehouseFilter ? allTablesMap[node.table_name] : undefined
     // The property values endpoint only serves warehouse tables and views.
     const seriesValuesTableName =

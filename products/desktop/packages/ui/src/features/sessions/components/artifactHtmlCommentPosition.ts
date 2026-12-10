@@ -1,5 +1,5 @@
-import type { EditorSelection } from "@posthog/ui/features/code-editor/components/CodeMirrorEditor";
-import type { SelectionAnchor } from "@posthog/ui/features/code-editor/components/selectionScreenshot";
+import type { EditorSelection } from "@hoggium/ui/features/code-editor/components/CodeMirrorEditor";
+import type { SelectionAnchor } from "@hoggium/ui/features/code-editor/components/selectionScreenshot";
 import type { ArtifactHtmlFrameRect } from "./artifactHtmlFrameHost";
 
 export function selectionAnchor(

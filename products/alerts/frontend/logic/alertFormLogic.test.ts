@@ -8,6 +8,7 @@ import api, { ApiError } from 'lib/api'
 import * as takeOwnership from 'lib/components/openTakeOwnershipDialog'
 import { upgradeModalLogic } from 'lib/components/UpgradeModal/upgradeModalLogic'
 import { integrationsLogic } from 'lib/integrations/integrationsLogic'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { insightDataLogic } from 'scenes/insights/insightDataLogic'
 import { createEmptyInsight, insightLogic } from 'scenes/insights/insightLogic'
 import { insightVizDataLogic } from 'scenes/insights/insightVizDataLogic'
@@ -21,7 +22,7 @@ import {
     NodeKind,
 } from '~/queries/schema/schema-general'
 import { initKeaTests } from '~/test/init'
-import { InsightLogicProps, InsightShortId } from '~/types'
+import { InsightLogicProps, InsightShortId, PreflightStatus } from '~/types'
 
 import * as generatedApi from '../generated/api'
 import { supportsOngoingInterval } from '../types'
@@ -592,6 +593,27 @@ describe('alertFormLogic', () => {
         expect(errorToastSpy).toHaveBeenCalledWith(
             '15-minute alert intervals require a Boost, Scale, or Enterprise platform add-on.'
         )
+        expect(successToastSpy).not.toHaveBeenCalled()
+    })
+
+    it('blocks saving an existing 15-minute alert with the installation reason when proprietary features are unavailable', async () => {
+        preflightLogic.mount()
+        preflightLogic.actions.loadPreflightSuccess({ proprietary_features_available: false } as PreflightStatus)
+        const logic = mountForm()
+        logic.actions.setAlertFormValues({
+            ...makeFormDefaults(),
+            calculation_interval: AlertCalculationInterval.EVERY_15_MINUTES,
+            checks: undefined,
+        })
+
+        expect(logic.values.intervalSaveBlockedReason).toBe('This feature is unavailable on this installation')
+
+        await expectLogic(logic, () => {
+            logic.actions.submitAlertForm()
+        }).toFinishAllListeners()
+
+        expect(createSpy).not.toHaveBeenCalled()
+        expect(errorToastSpy).toHaveBeenCalledWith('This feature is unavailable on this installation')
         expect(successToastSpy).not.toHaveBeenCalled()
     })
 

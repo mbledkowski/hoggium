@@ -1,16 +1,16 @@
-import type { TaskCreationInput } from "@posthog/core/task-detail/taskService";
+import type { TaskCreationInput } from "@hoggium/core/task-detail/taskService";
 import type { ScoutChatType, ScoutSurface } from "@posthog/shared";
 import { ANALYTICS_EVENTS } from "@posthog/shared";
 import {
   type InboxCloudTaskInputContext,
   useInboxCloudTaskRunner,
-} from "@posthog/ui/features/inbox/hooks/useInboxCloudTaskRunner";
-import { useUserRepositoryIntegration } from "@posthog/ui/features/integrations/useIntegrations";
+} from "@hoggium/ui/features/inbox/hooks/useInboxCloudTaskRunner";
+import { useUserRepositoryIntegration } from "@hoggium/ui/features/integrations/useIntegrations";
 import {
   resolveDefaultCloudRepository,
   useSettingsStore,
-} from "@posthog/ui/features/settings/settingsStore";
-import { track } from "@posthog/ui/shell/analytics";
+} from "@hoggium/ui/features/settings/settingsStore";
+import { track } from "@hoggium/ui/shell/analytics";
 import { useCallback, useMemo } from "react";
 
 interface UseScoutChatTaskOptions {
@@ -63,7 +63,7 @@ export function useScoutChatTask({
     (ctx: InboxCloudTaskInputContext): TaskCreationInput => ({
       content: prompt,
       taskDescription: prompt,
-      // Scout chats only need the cloud sandbox + PostHog MCP, so they run
+      // Scout chats only need the cloud sandbox + Hoggium MCP, so they run
       // repo-less when no personal GitHub repo is resolvable. When one is
       // available it's passed through (harmless, enables PR authorship).
       repository: ctx.cloudRepository,

@@ -1,11 +1,8 @@
 import type { ReactNode } from 'react'
 
-import * as handClaspPng from '@posthog/brand/hoggies/png/hand-clasp'
-import * as magnifyingGlassPng from '@posthog/brand/hoggies/png/magnifying-glass'
 import { IconCopy } from '@posthog/icons'
 import { LemonButton, Spinner } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { copyToClipboard } from 'lib/utils/copyToClipboard'
 
 import { TipCard } from '../components/TipCard'
@@ -16,14 +13,11 @@ import { SetupStepLayout } from './SetupStepLayout'
 import { SetupToolsPanel } from './SetupToolsPanel'
 import { SetupTroubleshootingCard } from './SetupTroubleshootingCard'
 
-const HedgehogSearching = pngHoggie(magnifyingGlassPng)
-const HedgehogHandClasp = pngHoggie(handClaspPng)
-
 const INSTALL_GUIDE_URL = 'https://posthog.com/docs/mcp-analytics/installation'
 
 const COPY = {
     waiting: {
-        title: 'Connect your server to PostHog',
+        title: 'Connect your server to Hoggium',
         steps: {
             install: { title: 'Add MCP analytics to your server' },
             restart: { title: 'Restart your server', detail: 'Redeploy it if it runs remotely.' },
@@ -87,7 +81,7 @@ function ConnectWaiting(): JSX.Element {
     const { steps } = COPY.waiting
     return (
         <>
-            <SetupStepHero Hedgehog={HedgehogSearching} title={COPY.waiting.title} />
+            <SetupStepHero title={COPY.waiting.title} />
             <ol className="m-0 flex list-decimal flex-col gap-4 pl-5 text-sm">
                 <ConnectTask title={steps.install.title}>
                     <SetupInstallOptions />
@@ -115,7 +109,7 @@ function ConnectWaiting(): JSX.Element {
 function ConnectConnected(): JSX.Element {
     return (
         <>
-            <SetupStepHero Hedgehog={HedgehogHandClasp} title={COPY.connected.title} lead={COPY.connected.lead} />
+            <SetupStepHero title={COPY.connected.title} lead={COPY.connected.lead} />
             <div className="flex flex-wrap items-center gap-2 rounded border border-primary bg-surface-primary p-3">
                 <span className="min-w-0 flex-1 font-mono text-xs">{COPY.connected.prompt}</span>
                 <LemonButton

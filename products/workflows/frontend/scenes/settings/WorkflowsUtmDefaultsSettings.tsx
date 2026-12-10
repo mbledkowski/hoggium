@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { LemonButton, LemonSwitch } from '@posthog/lemon-ui'
-import { Button, Field, FieldLabel, Switch } from '@posthog/quill'
+import { Button, Field, FieldLabel, Switch } from '@hoggium/quill'
 
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 import { teamLogic } from 'scenes/teamLogic'

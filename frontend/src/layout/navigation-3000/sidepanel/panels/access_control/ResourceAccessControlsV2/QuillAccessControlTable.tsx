@@ -2,7 +2,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { capitalizeFirstLetter } from 'kea-forms'
 
 import { IconPencil } from '@posthog/icons'
-import { Badge, Button, DataTable, Skeleton, Text, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Badge, Button, DataTable, Skeleton, Text, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import { QuillPersonAvatar } from 'lib/components/QuillPersonAvatar/QuillPersonAvatar'
 import { resourceLabel } from 'lib/utils/accessControlUtils'

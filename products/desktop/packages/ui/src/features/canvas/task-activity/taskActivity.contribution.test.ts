@@ -1,10 +1,10 @@
 import type { Task, TaskActivityPage } from "@posthog/shared/domain-types";
-import { AUTH_SCOPED_QUERY_META } from "@posthog/ui/features/auth/useCurrentUser";
+import { AUTH_SCOPED_QUERY_META } from "@hoggium/ui/features/auth/useCurrentUser";
 import type {
   NotificationBus,
   TaskActivitySignal,
-} from "@posthog/ui/features/notifications/notifications";
-import { taskKeys } from "@posthog/ui/features/tasks/taskKeys";
+} from "@hoggium/ui/features/notifications/notifications";
+import { taskKeys } from "@hoggium/ui/features/tasks/taskKeys";
 import { type InfiniteData, QueryClient } from "@tanstack/react-query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { TaskActivityContribution } from "./taskActivity.contribution";

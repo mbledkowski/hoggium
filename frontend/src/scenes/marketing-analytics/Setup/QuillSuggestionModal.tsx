@@ -13,7 +13,7 @@ import {
     ItemContent,
     ItemDescription,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import type { DiffLine } from './applyDiff'
 

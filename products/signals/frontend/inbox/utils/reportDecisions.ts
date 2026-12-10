@@ -9,12 +9,12 @@ import type { SignalReport, SignalReportActionability, SignalReportArtefact } fr
 export type ReportDecision = 'repository' | 'priority' | 'actionability' | 'already_addressed'
 
 export interface ReportDecisionAttribution {
-    /** The person who set the current value, or null when a PostHog task or the pipeline set it. */
+    /** The person who set the current value, or null when a Hoggium task or the pipeline set it. */
     person: ReportDecisionSetByApi['user']
     /** The external agent the person set it through, or null when they set it themselves. */
     agent: string | null
     setAt: string
-    /** The agent's stated reason. Null for a value a person set in PostHog, since the row already names them. */
+    /** The agent's stated reason. Null for a value a person set in Hoggium, since the row already names them. */
     reason: string | null
     /** The last different value before a person's change. Null until the report's history loads. */
     previousValue: string | null

@@ -8,6 +8,8 @@ import { FEATURE_FLAGS } from 'lib/constants'
 import { featureFlagLogic } from 'lib/logic/featureFlagLogic'
 import { openAiPrompt } from 'lib/utils/openAiPrompt'
 
+import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
+
 import { buildHealthIssuePrompt, kindToLabel, severityLabel, severityToTagType } from '../healthUtils'
 import { getIssueRenderer } from '../issueRenderers'
 import type { HealthIssue } from '../types'
@@ -28,6 +30,7 @@ export const HealthIssueCard = ({
     const Renderer = getIssueRenderer(issue.kind)
 
     const { featureFlags } = useValues(featureFlagLogic)
+    const { aiChatBackendAvailable } = useValues(aiShellLogic)
     const askAiEnabled = !!featureFlags[FEATURE_FLAGS.HEALTH_ASK_AI]
 
     const askMax = (): void => void openAiPrompt(`${buildHealthIssuePrompt(issue)}`)
@@ -51,7 +54,8 @@ export const HealthIssueCard = ({
                             size="xsmall"
                             type="tertiary"
                             icon={<IconSparkles />}
-                            tooltip="Ask PostHog AI about this issue"
+                            tooltip="Ask Hoggium AI about this issue"
+                            disabledReason={aiChatBackendAvailable ? undefined : AI_CHAT_UNAVAILABLE_REASON}
                             onClick={askMax}
                         />
                     )}

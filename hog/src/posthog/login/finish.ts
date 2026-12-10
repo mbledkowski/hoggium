@@ -20,7 +20,7 @@ export interface FinishedLogin {
     store: StoreChoice
     credentialsPath: string | null
     keychainError: string | null
-    // What the login may do, as PostHog reports it.
+    // What the login may do, as Hoggium reports it.
     scopes: string[] | null
     // ISO 8601, for an OAuth login. hog renews the token before then.
     expiresAt: string | null
@@ -68,7 +68,6 @@ export async function finishLogin(ctx: Context, key: AccessKey): Promise<Finishe
     const loggedIn = await saveLogin(ctx.runtime, key)
     const config = await writeLoginToConfig(ctx, loggedIn)
     ctx.reload()
-    ctx.telemetry.loggedInAs(key)
     const { host, projectId, store, credentialsPath, keychainError, status } = loggedIn
     const { scopes, expiresAt } = status
     return {

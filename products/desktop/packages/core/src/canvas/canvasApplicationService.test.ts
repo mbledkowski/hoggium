@@ -1,7 +1,7 @@
-import type { ReportModelResolver } from "@posthog/core/inbox/identifiers";
-import type { TitleGeneratorService } from "@posthog/core/sessions/titleGeneratorService";
-import type { TaskService } from "@posthog/core/task-detail/taskService";
-import type { RootLogger } from "@posthog/di/logger";
+import type { ReportModelResolver } from "@hoggium/core/inbox/identifiers";
+import type { TitleGeneratorService } from "@hoggium/core/sessions/titleGeneratorService";
+import type { TaskService } from "@hoggium/core/task-detail/taskService";
+import type { RootLogger } from "@hoggium/di/logger";
 import { describe, expect, it, vi } from "vitest";
 import {
   CanvasApplicationService,

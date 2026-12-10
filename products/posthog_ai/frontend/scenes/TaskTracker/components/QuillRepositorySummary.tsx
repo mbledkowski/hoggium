@@ -2,7 +2,7 @@ import { useValues } from 'kea'
 import { useId } from 'react'
 
 import { IconGithub } from '@posthog/icons'
-import { Button, Label, Popover, PopoverContent, PopoverTrigger, Switch } from '@posthog/quill-primitives'
+import { Button, Label, Popover, PopoverContent, PopoverTrigger, Switch } from '@hoggium/quill-primitives'
 
 import { GitHubBranchCombobox } from 'lib/integrations/GitHubBranchCombobox'
 import { GitHubRepositoryCombobox } from 'lib/integrations/GitHubRepositoryCombobox'

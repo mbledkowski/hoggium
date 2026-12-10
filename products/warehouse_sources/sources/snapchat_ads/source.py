@@ -78,7 +78,7 @@ class SnapchatAdsSource(ResumableSource[SnapchatAdsSourceConfig, SnapchatResumeC
             # family: https://developers.snap.com/api/marketing-api/Ads-API/measurement). It fires
             # on accounts with enough entities that a breakdown fans the response out past the
             # limit, and retrying the same request shape cannot shrink it.
-            "code=E9012": "Snapchat rejected a stats request because the response was too large to process. This can happen for ad accounts with a large number of campaigns, ad squads, or ads. Contact PostHog support if this continues.",
+            "code=E9012": "Snapchat rejected a stats request because the response was too large to process. This can happen for ad accounts with a large number of campaigns, ad squads, or ads. Contact your administrator if this continues.",
         }
 
     def get_retryable_errors(self) -> set[str]:
@@ -98,7 +98,7 @@ class SnapchatAdsSource(ResumableSource[SnapchatAdsSourceConfig, SnapchatResumeC
             name=ExternalDataSourceType.SNAPCHATADS,
             category=DataWarehouseSourceCategory.ADVERTISING,
             label="Snapchat Ads",
-            caption="Collect campaign data, ad performance, and advertising metrics from Snapchat Ads. Ensure you have granted PostHog access to your Snapchat Ads account, learn how to do this in [the documentation](https://posthog.com/docs/cdp/sources/snapchat-ads).",
+            caption="Collect campaign data, ad performance, and advertising metrics from Snapchat Ads. Ensure you have granted Hoggium access to your Snapchat Ads account, learn how to do this in [the documentation](https://posthog.com/docs/cdp/sources/snapchat-ads).",
             releaseStatus=ReleaseStatus.GA,
             iconPath="/static/services/snapchat.png",
             docsUrl="https://posthog.com/docs/cdp/sources/snapchat-ads",

@@ -4,24 +4,24 @@ import {
   DEFAULT_CANVAS_LIST_SETTINGS,
   DEFAULT_CANVAS_LIST_SORT,
   hasCustomizedCanvasList,
-} from "@posthog/core/canvas/canvasListService";
+} from "@hoggium/core/canvas/canvasListService";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuSeparator,
 } from "@posthog/quill";
-import { CanvasFilterMultiSelectSubmenu } from "@posthog/ui/features/canvas/components/CanvasFilterMultiSelectSubmenu";
+import { CanvasFilterMultiSelectSubmenu } from "@hoggium/ui/features/canvas/components/CanvasFilterMultiSelectSubmenu";
 import {
   type CanvasFilterOption,
   type CanvasMultiSelectOption,
   summarizeCreatorSelection,
   summarizeSpaceSelection,
-} from "@posthog/ui/features/canvas/components/canvasFilterSelection";
+} from "@hoggium/ui/features/canvas/components/canvasFilterSelection";
 import {
   FilterClearItem,
   FilterMenuTrigger,
   FilterRadioSubMenu,
-} from "@posthog/ui/primitives/FilterMenu";
+} from "@hoggium/ui/primitives/FilterMenu";
 import type { ReactElement } from "react";
 
 const SORT_OPTIONS: readonly CanvasFilterOption<CanvasListSettings["sort"]>[] =

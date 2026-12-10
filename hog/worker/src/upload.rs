@@ -22,7 +22,7 @@ const FILE_PATH_TOKEN: &str = "\u{1}file-path\u{1}";
 const CONTAINER_EXTENSION: &str = "symbolset";
 
 const SKIPPED_NO_ID: &str =
-    "no PostHog chunk ID or native debug ID. Run `hog error-tracking inject` first.";
+    "no Hoggium chunk ID or native debug ID. Run `hog error-tracking inject` first.";
 const SKIPPED_EMPTY_WRAPPER: &str = "the sourcemap is empty";
 const SKIPPED_EMPTY_SUSPECT: &str =
     "the sourcemap is empty although the file is large. Check your bundler sourcemap setting.";

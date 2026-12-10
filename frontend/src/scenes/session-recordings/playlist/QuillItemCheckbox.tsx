@@ -1,4 +1,4 @@
-import { Checkbox } from '@posthog/quill'
+import { Checkbox } from '@hoggium/quill'
 
 import { SessionRecordingType } from '~/types'
 

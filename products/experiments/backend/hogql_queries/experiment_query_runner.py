@@ -610,7 +610,7 @@ class ExperimentQueryRunner(ExperimentResultsCacheMixin, QueryRunner):
             or not isinstance(self.metric, ExperimentMeanMetric | ExperimentRatioMetric)
         ):
             raise InternalHogQLError("The warehouse-native source check passed an unsupported experiment.")
-        # Test account filters match PostHog persons and events. The warehouse rows have neither, so a result
+        # Test account filters match Hoggium persons and events. The warehouse rows have neither, so a result
         # that claimed to apply them would be wrong. A save turns the setting off for a warehouse-native exposure,
         # so only an experiment saved before that rule still carries it on.
         if applies_test_account_filters(self.team, self.experiment.exposure_criteria):

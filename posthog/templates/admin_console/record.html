@@ -1,6 +1,6 @@
 {% extends "admin_console/base.html" %}
 {% load admin_console %}
-{% block title %}{{ record_title }} · PostHog Admin{% endblock %}
+{% block title %}{{ record_title }} · Hoggium Admin{% endblock %}
 {% block content %}
     <nav class="text-xs text-muted-foreground" aria-label="Breadcrumb">
         <a class="text-muted-foreground" href="{% url 'admin_console_home' %}">Home</a>
@@ -57,14 +57,9 @@
     </div>
     {% if danger_panels %}
         <section class="mt-8 flex flex-col gap-3" aria-labelledby="risky-title">
-            <div class="flex items-center gap-3">
-                <img class="w-12"
-                     src="/static/admin-console/hoggies/traffic-police.png"
-                     alt="" />
-                <div>
-                    <p id="risky-title" class="m-0 text-[15px] font-extrabold">Risky actions</p>
-                    <p class="m-0 text-muted-foreground">These change what the customer sees. Every action marked Risky asks for a reason and goes into the audit log.</p>
-                </div>
+            <div>
+                <p id="risky-title" class="m-0 text-[15px] font-extrabold">Risky actions</p>
+                <p class="m-0 text-muted-foreground">These change what the customer sees. Every action marked Risky asks for a reason and goes into the audit log.</p>
             </div>
             <div class="@3xl:columns-2 gap-4 *:mb-4 *:break-inside-avoid">
                 {% for rendered in danger_panels %}

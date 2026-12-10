@@ -1,4 +1,4 @@
-import { Button, Card, CardContent, Item, ItemContent, ItemDescription } from '@posthog/quill'
+import { Button, Card, CardContent, Item, ItemContent, ItemDescription } from '@hoggium/quill'
 
 import { ImportStatus } from '../ImportStatusHeader/ImportStatusHeader'
 import { QuillImportStatusHeader } from '../QuillImportStatusHeader/QuillImportStatusHeader'

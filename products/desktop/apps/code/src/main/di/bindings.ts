@@ -1,5 +1,5 @@
-import type { AuthService, FetchLike } from "@posthog/core/auth/auth";
-import type { AUTH_SERVICE } from "@posthog/core/auth/auth.module";
+import type { AuthService, FetchLike } from "@hoggium/core/auth/auth";
+import type { AUTH_SERVICE } from "@hoggium/core/auth/auth.module";
 import type {
   AUTH_CONNECTIVITY,
   AUTH_FETCH,
@@ -9,7 +9,7 @@ import type {
   AUTH_SESSION_STORE,
   AUTH_TOKEN_CIPHER,
   AUTH_TOKEN_OVERRIDE,
-} from "@posthog/core/auth/identifiers";
+} from "@hoggium/core/auth/identifiers";
 import type {
   CLAUDE_SUBSCRIPTION_TOKEN_STORE,
   CLOUD_TASK_AUTH,
@@ -17,15 +17,15 @@ import type {
   ICloudTaskAuth,
   MCP_RELAY_EXECUTOR,
   McpRelayExecutor,
-} from "@posthog/core/cloud-task/identifiers";
+} from "@hoggium/core/cloud-task/identifiers";
 import type {
   CONTEXT_MENU_EXTERNAL_APPS_SERVICE,
   IContextMenuExternalApps,
-} from "@posthog/core/context-menu/identifiers";
+} from "@hoggium/core/context-menu/identifiers";
 import type {
   CUSTOM_CLOUD_STORE,
   CustomCloudStore,
-} from "@posthog/core/custom-cloud/identifiers";
+} from "@hoggium/core/custom-cloud/identifiers";
 import type {
   FOCUS_SESSION_STORE,
   FOCUS_WORKSPACE_CLIENT,
@@ -33,32 +33,32 @@ import type {
   FocusSessionStore,
   FocusWorkspaceClient,
   FocusWorktreePaths,
-} from "@posthog/core/focus/host-focus";
+} from "@hoggium/core/focus/host-focus";
 import type {
   FOCUS_SERVICE,
   IFocusService,
-} from "@posthog/core/focus/identifiers";
+} from "@hoggium/core/focus/identifiers";
 import type {
   GitWorkspaceLookup,
   HostGitWorkspaceClient,
-} from "@posthog/core/git/host-git";
+} from "@hoggium/core/git/host-git";
 import type {
   GIT_AGENT_SERVICE,
   GIT_WORKSPACE_CLIENT,
   GIT_WORKSPACE_LOOKUP,
-} from "@posthog/core/git/identifiers";
+} from "@hoggium/core/git/identifiers";
 import type {
   GIT_DIFF_SOURCE,
   GitDiffSource,
-} from "@posthog/core/git-pr/identifiers";
-import type { GitHubIntegrationService } from "@posthog/core/integrations/github";
+} from "@hoggium/core/git-pr/identifiers";
+import type { GitHubIntegrationService } from "@hoggium/core/integrations/github";
 import type {
   GITHUB_INTEGRATION_SERVICE,
   SLACK_INTEGRATION_SERVICE,
-} from "@posthog/core/integrations/identifiers";
-import type { SlackIntegrationService } from "@posthog/core/integrations/slack";
-import type { CanvasLinkService } from "@posthog/core/links/canvas-link";
-import type { ChannelLinkService } from "@posthog/core/links/channel-link";
+} from "@hoggium/core/integrations/identifiers";
+import type { SlackIntegrationService } from "@hoggium/core/integrations/slack";
+import type { CanvasLinkService } from "@hoggium/core/links/canvas-link";
+import type { ChannelLinkService } from "@hoggium/core/links/channel-link";
 import type {
   CANVAS_LINK_SERVICE,
   CHANNEL_LINK_SERVICE,
@@ -68,58 +68,58 @@ import type {
   OPEN_TARGET_LINK_SERVICE,
   SCOUT_LINK_SERVICE,
   TASK_LINK_SERVICE,
-} from "@posthog/core/links/identifiers";
-import type { InboxLinkService } from "@posthog/core/links/inbox-link";
-import type { LoopLinkService } from "@posthog/core/links/loop-link";
-import type { NewTaskLinkService } from "@posthog/core/links/new-task-link";
-import type { OpenTargetLinkService } from "@posthog/core/links/open-target-link";
-import type { ScoutLinkService } from "@posthog/core/links/scout-link";
-import type { TaskLinkService } from "@posthog/core/links/task-link";
-import type { GatewayTokenService } from "@posthog/core/llm-gateway/gateway-token";
+} from "@hoggium/core/links/identifiers";
+import type { InboxLinkService } from "@hoggium/core/links/inbox-link";
+import type { LoopLinkService } from "@hoggium/core/links/loop-link";
+import type { NewTaskLinkService } from "@hoggium/core/links/new-task-link";
+import type { OpenTargetLinkService } from "@hoggium/core/links/open-target-link";
+import type { ScoutLinkService } from "@hoggium/core/links/scout-link";
+import type { TaskLinkService } from "@hoggium/core/links/task-link";
+import type { GatewayTokenService } from "@hoggium/core/llm-gateway/gateway-token";
 import type {
   GATEWAY_TOKEN_HOST,
   GATEWAY_TOKEN_SERVICE,
   GatewayTokenHost,
   LLM_GATEWAY_HOST,
   LlmGatewayHost,
-} from "@posthog/core/llm-gateway/identifiers";
-import type { LlmGatewayService } from "@posthog/core/llm-gateway/llm-gateway";
-import type { MCP_APPS_SERVICE } from "@posthog/core/mcp-apps/identifiers";
-import type { McpAppsService } from "@posthog/core/mcp-apps/mcp-apps";
-import type { NOTIFICATION_SERVICE } from "@posthog/core/notification/identifiers";
-import type { NotificationService } from "@posthog/core/notification/notification";
+} from "@hoggium/core/llm-gateway/identifiers";
+import type { LlmGatewayService } from "@hoggium/core/llm-gateway/llm-gateway";
+import type { MCP_APPS_SERVICE } from "@hoggium/core/mcp-apps/identifiers";
+import type { McpAppsService } from "@hoggium/core/mcp-apps/mcp-apps";
+import type { NOTIFICATION_SERVICE } from "@hoggium/core/notification/identifiers";
+import type { NotificationService } from "@hoggium/core/notification/notification";
 import type {
   OAUTH_HOST,
   OAUTH_SERVICE,
   OAuthHost,
-} from "@posthog/core/oauth/identifiers";
-import type { OAuthService } from "@posthog/core/oauth/oauth";
-import type { PROVISIONING_SERVICE } from "@posthog/core/provisioning/identifiers";
-import type { ProvisioningService } from "@posthog/core/provisioning/provisioning";
-import type { SLEEP_SERVICE } from "@posthog/core/sleep/identifiers";
-import type { SleepService } from "@posthog/core/sleep/sleep";
-import type { UI_AUTH, UI_SERVICE } from "@posthog/core/ui/identifiers";
-import type { UIService } from "@posthog/core/ui/ui";
-import type { UPDATE_LIFECYCLE_SERVICE } from "@posthog/core/updates/identifiers";
-import type { UpdatesService } from "@posthog/core/updates/updates";
-import type { USAGE_HOST, UsageHost } from "@posthog/core/usage/identifiers";
-import type { ROOT_LOGGER, RootLogger } from "@posthog/di/logger";
+} from "@hoggium/core/oauth/identifiers";
+import type { OAuthService } from "@hoggium/core/oauth/oauth";
+import type { PROVISIONING_SERVICE } from "@hoggium/core/provisioning/identifiers";
+import type { ProvisioningService } from "@hoggium/core/provisioning/provisioning";
+import type { SLEEP_SERVICE } from "@hoggium/core/sleep/identifiers";
+import type { SleepService } from "@hoggium/core/sleep/sleep";
+import type { UI_AUTH, UI_SERVICE } from "@hoggium/core/ui/identifiers";
+import type { UIService } from "@hoggium/core/ui/ui";
+import type { UPDATE_LIFECYCLE_SERVICE } from "@hoggium/core/updates/identifiers";
+import type { UpdatesService } from "@hoggium/core/updates/updates";
+import type { USAGE_HOST, UsageHost } from "@hoggium/core/usage/identifiers";
+import type { ROOT_LOGGER, RootLogger } from "@hoggium/di/logger";
 import type {
   CONNECTIVITY_CLIENT,
   HostConnectivityClient,
-} from "@posthog/host-router/ports/connectivity-client";
+} from "@hoggium/host-router/ports/connectivity-client";
 import type {
   ENVIRONMENT_CLIENT,
   HostEnvironmentClient,
-} from "@posthog/host-router/ports/environment-client";
+} from "@hoggium/host-router/ports/environment-client";
 import type {
   FILE_WATCHER_CONTROL,
   HostFileWatcherControl,
-} from "@posthog/host-router/ports/file-watcher-control";
+} from "@hoggium/host-router/ports/file-watcher-control";
 import type {
   GIT_PR_STATUS_PROVIDER,
   IGitPrStatus,
-} from "@posthog/host-router/ports/git-pr-status";
+} from "@hoggium/host-router/ports/git-pr-status";
 import type {
   ANALYTICS_SERVICE,
   IAnalytics,
@@ -151,13 +151,13 @@ import type { STORAGE_PATHS_SERVICE } from "@posthog/platform/storage-paths";
 import type { UPDATER_SERVICE } from "@posthog/platform/updater";
 import type { URL_LAUNCHER_SERVICE } from "@posthog/platform/url-launcher";
 import type { WORKSPACE_SETTINGS_SERVICE } from "@posthog/platform/workspace-settings";
-import type { WorkspaceClient } from "@posthog/workspace-client/client";
-import type { DatabaseService } from "@posthog/workspace-server/db/service";
+import type { WorkspaceClient } from "@hoggium/workspace-client/client";
+import type { DatabaseService } from "@hoggium/workspace-server/db/service";
 import type {
   CONNECTIVITY_SERVICE as WS_CONNECTIVITY_SERVICE,
   GIT_SERVICE as WS_GIT_SERVICE,
-} from "@posthog/workspace-server/di/tokens";
-import type { AgentService } from "@posthog/workspace-server/services/agent/agent";
+} from "@hoggium/workspace-server/di/tokens";
+import type { AgentService } from "@hoggium/workspace-server/services/agent/agent";
 import type {
   AGENT_AUTH,
   AGENT_LOGGER,
@@ -165,90 +165,90 @@ import type {
   AGENT_REPO_FILES,
   AGENT_SERVICE,
   AGENT_SLEEP_COORDINATOR,
-} from "@posthog/workspace-server/services/agent/identifiers";
+} from "@hoggium/workspace-server/services/agent/identifiers";
 import type {
   ARCHIVE_FILE_WATCHER,
   ARCHIVE_SESSION_CANCELLER,
-} from "@posthog/workspace-server/services/archive/identifiers";
+} from "@hoggium/workspace-server/services/archive/identifiers";
 import type {
   ArchiveFileWatcher,
   SessionCanceller,
-} from "@posthog/workspace-server/services/archive/ports";
+} from "@hoggium/workspace-server/services/archive/ports";
 import type {
   AUTH_PROXY_AUTH,
   GATEWAY_CREDENTIAL_SOURCE,
-} from "@posthog/workspace-server/services/auth-proxy/identifiers";
+} from "@hoggium/workspace-server/services/auth-proxy/identifiers";
 import type {
   AuthProxyAuth,
   GatewayCredentialSource,
-} from "@posthog/workspace-server/services/auth-proxy/ports";
-import type { ConnectivityService } from "@posthog/workspace-server/services/connectivity/service";
+} from "@hoggium/workspace-server/services/auth-proxy/ports";
+import type { ConnectivityService } from "@hoggium/workspace-server/services/connectivity/service";
 import type {
   ENRICHMENT_AUTH,
   ENRICHMENT_FILE_READER,
-} from "@posthog/workspace-server/services/enrichment/identifiers";
+} from "@hoggium/workspace-server/services/enrichment/identifiers";
 import type {
   EnrichmentAuth,
   EnrichmentFileReader,
-} from "@posthog/workspace-server/services/enrichment/ports";
-import type { ExternalAppsService } from "@posthog/workspace-server/services/external-apps/external-apps";
-import type { EXTERNAL_APPS_STORE } from "@posthog/workspace-server/services/external-apps/identifiers";
-import type { ExternalAppsStore } from "@posthog/workspace-server/services/external-apps/ports";
+} from "@hoggium/workspace-server/services/enrichment/ports";
+import type { ExternalAppsService } from "@hoggium/workspace-server/services/external-apps/external-apps";
+import type { EXTERNAL_APPS_STORE } from "@hoggium/workspace-server/services/external-apps/identifiers";
+import type { ExternalAppsStore } from "@hoggium/workspace-server/services/external-apps/ports";
 import type {
   FS_SERVICE,
   FsCapability,
-} from "@posthog/workspace-server/services/fs/identifiers";
-import type { GitService } from "@posthog/workspace-server/services/git/service";
+} from "@hoggium/workspace-server/services/fs/identifiers";
+import type { GitService } from "@hoggium/workspace-server/services/git/service";
 import type {
   ILogsService,
   LOGS_SERVICE,
-} from "@posthog/workspace-server/services/local-logs/identifiers";
-import type { MCP_PROXY_AUTH } from "@posthog/workspace-server/services/mcp-proxy/identifiers";
-import type { McpProxyAuth } from "@posthog/workspace-server/services/mcp-proxy/ports";
+} from "@hoggium/workspace-server/services/local-logs/identifiers";
+import type { MCP_PROXY_AUTH } from "@hoggium/workspace-server/services/mcp-proxy/identifiers";
+import type { McpProxyAuth } from "@hoggium/workspace-server/services/mcp-proxy/ports";
 import type {
   MCP_RELAY_SERVICE,
   McpRelayService,
-} from "@posthog/workspace-server/services/mcp-relay/identifiers";
+} from "@hoggium/workspace-server/services/mcp-relay/identifiers";
 import type {
   PI_RPC_CLIENT_FACTORY,
   PI_RUNTIME_FACTORY,
   PiRpcClientFactory,
   PiRuntimeFactory,
-} from "@posthog/workspace-server/services/pi-session/identifiers";
-import type { PosthogPluginService } from "@posthog/workspace-server/services/posthog-plugin/posthog-plugin";
-import type { ProcessTrackingService } from "@posthog/workspace-server/services/process-tracking/process-tracking";
+} from "@hoggium/workspace-server/services/pi-session/identifiers";
+import type { PosthogPluginService } from "@hoggium/workspace-server/services/posthog-plugin/posthog-plugin";
+import type { ProcessTrackingService } from "@hoggium/workspace-server/services/process-tracking/process-tracking";
 import type {
   ISecureStoreService,
   SECURE_STORE_SERVICE,
-} from "@posthog/workspace-server/services/secure-store/identifiers";
+} from "@hoggium/workspace-server/services/secure-store/identifiers";
 import type {
   ISpeechSynthesizer,
   SPEECH_SYNTHESIZER_SERVICE,
-} from "@posthog/workspace-server/services/speech/identifiers";
+} from "@hoggium/workspace-server/services/speech/identifiers";
 import type {
   SUSPENSION_FILE_WATCHER,
   SUSPENSION_SERVICE,
   SUSPENSION_SESSION_CANCELLER,
-} from "@posthog/workspace-server/services/suspension/identifiers";
+} from "@hoggium/workspace-server/services/suspension/identifiers";
 import type {
   SuspensionFileWatcher,
   SessionCanceller as SuspensionSessionCanceller,
-} from "@posthog/workspace-server/services/suspension/ports";
-import type { SuspensionService } from "@posthog/workspace-server/services/suspension/suspension";
-import type { WatcherRegistryService } from "@posthog/workspace-server/services/watcher-registry/watcher-registry";
+} from "@hoggium/workspace-server/services/suspension/ports";
+import type { SuspensionService } from "@hoggium/workspace-server/services/suspension/suspension";
+import type { WatcherRegistryService } from "@hoggium/workspace-server/services/watcher-registry/watcher-registry";
 import type {
   WORKSPACE_AGENT,
   WORKSPACE_FILE_WATCHER,
   WORKSPACE_FOCUS,
   WORKSPACE_PROVISIONING,
-} from "@posthog/workspace-server/services/workspace/identifiers";
+} from "@hoggium/workspace-server/services/workspace/identifiers";
 import type {
   WorkspaceAgent,
   WorkspaceFileWatcher,
   WorkspaceFocus,
   WorkspaceProvisioning,
-} from "@posthog/workspace-server/services/workspace/ports";
-import type { WorkspaceService } from "@posthog/workspace-server/services/workspace/workspace";
+} from "@hoggium/workspace-server/services/workspace/ports";
+import type { WorkspaceService } from "@hoggium/workspace-server/services/workspace/workspace";
 import type { FileWatcherBridge } from "../index";
 import type { ElectronAppLifecycle } from "../platform-adapters/electron-app-lifecycle";
 import type { ElectronAppMeta } from "../platform-adapters/electron-app-meta";

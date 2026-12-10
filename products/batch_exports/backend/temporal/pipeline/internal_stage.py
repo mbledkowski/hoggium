@@ -129,7 +129,7 @@ class CustomSchemaWithoutQueryError(Exception):
     def __init__(self) -> None:
         super().__init__(
             "This export can't read the new events table because its fields were saved without their query. "
-            "Save the export again to fix this, or contact support."
+            "Save the export again to fix this, or contact your instance administrator."
         )
 
 
@@ -514,7 +514,7 @@ async def _stage_query_results(
             raise HogQLTableNotSupportedError(
                 "Batch exports could not find a required table. "
                 f"Tables referenced in your query: {table_names}. "
-                "Contact support for help."
+                "Contact your instance administrator for help."
             ) from e
         # If not HogQL, this should never happen.
         # Raise retryable so we can figure out what's going on.

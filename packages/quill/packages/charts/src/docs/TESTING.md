@@ -13,7 +13,7 @@ You've rendered a tree that contains a chart somewhere: a dashboard, an insight 
 
 ```tsx
 import { render } from '@testing-library/react'
-import { findChart, setupChartTests } from '@posthog/quill-charts/testing'
+import { findChart, setupChartTests } from '@hoggium/quill-charts/testing'
 
 setupChartTests()
 
@@ -29,7 +29,7 @@ it('renders the goal line on the dashboard chart', async () => {
 })
 ```
 
-- Outside this repo, install `@testing-library/react` next to `@posthog/quill-charts`. The helpers need a jsdom test environment and a runner with global `beforeEach` and `afterEach`.
+- Outside this repo, install `@testing-library/react` next to `@hoggium/quill-charts`. The helpers need a jsdom test environment and a runner with global `beforeEach` and `afterEach`.
 - `setupChartTests()` registers the hooks every chart test needs: jsdom mocks for `ResizeObserver` and `getBoundingClientRect`, synchronous animation frames, and cleanup after each test.
 - `findChart()` waits for the chart to render. Pass `seriesCount` to wait for a specific series count, or `scope` when the page has more than one chart. `getChart()` is the synchronous version.
 - `chart.hoverTooltip(i)` hovers the label at index `i` until the tooltip shows its content, then reads it as a `DefaultTooltip`. `tooltip.clickRow('Pageviews')` clicks a row. For a custom tooltip, read `tooltip.element`.

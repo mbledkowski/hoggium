@@ -2,8 +2,8 @@ import type { TrpcRouter } from "@main/trpc/router";
 import {
   ARCHIVE_CLIENT,
   type ArchiveClient,
-} from "@posthog/core/archive/identifiers";
-import type { AutoresearchService } from "@posthog/core/autoresearch/autoresearch";
+} from "@hoggium/core/archive/identifiers";
+import type { AutoresearchService } from "@hoggium/core/autoresearch/autoresearch";
 import {
   AUTORESEARCH_GATE,
   AUTORESEARCH_SERVICE,
@@ -12,58 +12,58 @@ import {
   type AutoresearchGate,
   type AutoresearchSessionClient,
   type AutoresearchStorageClient,
-} from "@posthog/core/autoresearch/identifiers";
+} from "@hoggium/core/autoresearch/identifiers";
 import {
   CLOUD_TASK_CLIENT,
   type CloudTaskClient,
-} from "@posthog/core/cloud-task/cloudTaskClient";
+} from "@hoggium/core/cloud-task/cloudTaskClient";
 import {
   CODE_REVIEW_WORKSPACE_CLIENT,
   REVERT_HUNK_SERVICE,
-} from "@posthog/core/code-review/identifiers";
+} from "@hoggium/core/code-review/identifiers";
 import type {
   CodeReviewWorkspaceClient,
   RevertHunkService,
-} from "@posthog/core/code-review/revertHunkService";
+} from "@hoggium/core/code-review/revertHunkService";
 import {
   GITHUB_ISSUE_CLIENT,
   type GitHubIssueClient,
   NEW_TASK_LINK_RESOLVER,
-} from "@posthog/core/deep-links/identifiers";
-import type { NewTaskLinkResolver } from "@posthog/core/deep-links/newTaskLinkResolver";
-import type { ReadFileAsBase64 } from "@posthog/core/editor/cloud-prompt";
-import type { ExternalAppService } from "@posthog/core/external-apps/externalAppService";
+} from "@hoggium/core/deep-links/identifiers";
+import type { NewTaskLinkResolver } from "@hoggium/core/deep-links/newTaskLinkResolver";
+import type { ReadFileAsBase64 } from "@hoggium/core/editor/cloud-prompt";
+import type { ExternalAppService } from "@hoggium/core/external-apps/externalAppService";
 import {
   EXTERNAL_APPS_FOCUS_COORDINATOR,
   EXTERNAL_APPS_SERVICE,
   EXTERNAL_APPS_WORKSPACE_CLIENT,
   type ExternalAppsWorkspaceClient,
-} from "@posthog/core/external-apps/identifiers";
+} from "@hoggium/core/external-apps/identifiers";
 import {
   FILE_READ_CLIENT,
   type FileReadClient,
-} from "@posthog/core/files/identifiers";
+} from "@hoggium/core/files/identifiers";
 import type {
   GitInteractionEffects,
   GitInteractionService,
   IGitWriteClient,
-} from "@posthog/core/git-interaction/gitInteractionService";
+} from "@hoggium/core/git-interaction/gitInteractionService";
 import {
   GIT_INTERACTION_EFFECTS,
   GIT_INTERACTION_SERVICE,
   GIT_WRITE_CLIENT,
-} from "@posthog/core/git-interaction/identifiers";
+} from "@hoggium/core/git-interaction/identifiers";
 import {
   LINEAR_OAUTH_FLOW,
   type LinearOAuthFlow,
   REPORT_MODEL_RESOLVER,
   type ReportModelResolver,
-} from "@posthog/core/inbox/identifiers";
+} from "@hoggium/core/inbox/identifiers";
 import {
   CODEX_CLOUD_ACCOUNT_HOST,
   type CodexCloudAccountHost,
-} from "@posthog/core/integrations/codexCloudAccountService";
-import type { GitProviderService } from "@posthog/core/integrations/gitProviderService";
+} from "@hoggium/core/integrations/codexCloudAccountService";
+import type { GitProviderService } from "@hoggium/core/integrations/gitProviderService";
 import {
   GIT_PROVIDER_SERVICE,
   GITHUB_CONNECT_CLIENT as INTEGRATIONS_GITHUB_CONNECT_CLIENT,
@@ -71,98 +71,98 @@ import {
   REPOSITORIES_CLIENT,
   REPOSITORIES_SERVICE,
   type RepositoriesClient,
-} from "@posthog/core/integrations/identifiers";
-import type { RepositoriesService } from "@posthog/core/integrations/repositoriesService";
-import { LLM_GATEWAY_SERVICE } from "@posthog/core/llm-gateway/identifiers";
-import type { LlmGatewayService } from "@posthog/core/llm-gateway/llm-gateway";
+} from "@hoggium/core/integrations/identifiers";
+import type { RepositoriesService } from "@hoggium/core/integrations/repositoriesService";
+import { LLM_GATEWAY_SERVICE } from "@hoggium/core/llm-gateway/identifiers";
+import type { LlmGatewayService } from "@hoggium/core/llm-gateway/llm-gateway";
 import {
   LOCAL_MCP_IMPORT_SERVICE,
   LOCAL_MCP_WORKSPACE_CLIENT,
-} from "@posthog/core/local-mcp/identifiers";
+} from "@hoggium/core/local-mcp/identifiers";
 import type {
   LocalMcpImportService,
   LocalMcpWorkspaceClient,
-} from "@posthog/core/local-mcp/localMcpImport";
+} from "@hoggium/core/local-mcp/localMcpImport";
 import {
   GITHUB_CONNECT_CLIENT,
   type GithubConnectClient,
-} from "@posthog/core/onboarding/identifiers";
-import { PI_RUNNER } from "@posthog/core/pi-runtime/identifiers";
-import type { PiRunner } from "@posthog/core/pi-runtime/piRunner";
+} from "@hoggium/core/onboarding/identifiers";
+import { PI_RUNNER } from "@hoggium/core/pi-runtime/identifiers";
+import type { PiRunner } from "@hoggium/core/pi-runtime/piRunner";
 import {
   LOCAL_PI_SESSION_FACTORY,
   PI_SESSION_PROVIDER,
   type PiSessionFactory,
   type PiSessionProvider,
-} from "@posthog/core/pi-runtime/piSessionController";
+} from "@hoggium/core/pi-runtime/piSessionController";
 import {
   type BundleLocalSkill,
   CLOUD_ARTIFACT_BUNDLE_LOCAL_SKILL,
   CLOUD_ARTIFACT_READ_FILE_AS_BASE64,
   CLOUD_ARTIFACT_RESOLVE_SKILL_DEPENDENCIES,
   type ResolveSkillBundleDependencies,
-} from "@posthog/core/sessions/cloudArtifactIdentifiers";
+} from "@hoggium/core/sessions/cloudArtifactIdentifiers";
 import {
   SESSION_SERVICE,
   type SessionService,
-} from "@posthog/core/sessions/sessionService";
+} from "@hoggium/core/sessions/sessionService";
 import type {
   GithubPrTitleClient,
   TitleGeneratorLogger,
-} from "@posthog/core/sessions/titleGeneratorIdentifiers";
+} from "@hoggium/core/sessions/titleGeneratorIdentifiers";
 import {
   TITLE_GENERATOR_GITHUB_PR_TITLE_CLIENT,
   TITLE_GENERATOR_LOGGER,
-} from "@posthog/core/sessions/titleGeneratorIdentifiers";
-import { type ISetupStore, SETUP_STORE } from "@posthog/core/setup/identifiers";
-import { SKILLS_WORKSPACE_CLIENT } from "@posthog/core/skills/identifiers";
-import type { SkillsWorkspaceClient } from "@posthog/core/skills/teamSkillsService";
+} from "@hoggium/core/sessions/titleGeneratorIdentifiers";
+import { type ISetupStore, SETUP_STORE } from "@hoggium/core/setup/identifiers";
+import { SKILLS_WORKSPACE_CLIENT } from "@hoggium/core/skills/identifiers";
+import type { SkillsWorkspaceClient } from "@hoggium/core/skills/teamSkillsService";
 import {
   SPEECH_SETTINGS_PROVIDER,
   SPEECH_USER_NAME_PROVIDER,
   type SpeechSettingsProvider,
   type UserNameProvider,
-} from "@posthog/core/speech/identifiers";
+} from "@hoggium/core/speech/identifiers";
 import {
   TASK_CREATION_EFFECTS,
   TASK_CREATION_HOST,
   WORKSPACE_SETUP_SAGA,
-} from "@posthog/core/task-detail/identifiers";
-import type { TaskCreationEffects } from "@posthog/core/task-detail/taskCreationEffects";
-import type { ITaskCreationHost } from "@posthog/core/task-detail/taskCreationHost";
+} from "@hoggium/core/task-detail/identifiers";
+import type { TaskCreationEffects } from "@hoggium/core/task-detail/taskCreationEffects";
+import type { ITaskCreationHost } from "@hoggium/core/task-detail/taskCreationHost";
 import {
   TASK_SERVICE,
   type TaskService,
-} from "@posthog/core/task-detail/taskService";
+} from "@hoggium/core/task-detail/taskService";
 import {
   WARM_TASK_SERVICE,
   type WarmTaskService,
-} from "@posthog/core/task-detail/warmTaskService";
-import type { WorkspaceSetupSaga } from "@posthog/core/task-detail/workspaceSetupSaga";
+} from "@hoggium/core/task-detail/warmTaskService";
+import type { WorkspaceSetupSaga } from "@hoggium/core/task-detail/workspaceSetupSaga";
 import {
   type ITaskDeletionHost,
   type ITaskDeletionWorkspaceClient,
   TASK_DELETION_HOST,
   TASK_DELETION_SERVICE,
   TASK_DELETION_WORKSPACE_CLIENT,
-} from "@posthog/core/tasks/identifiers";
-import type { TaskDeletionService } from "@posthog/core/tasks/taskDeletionService";
+} from "@hoggium/core/tasks/identifiers";
+import type { TaskDeletionService } from "@hoggium/core/tasks/taskDeletionService";
 import {
   SHELL_PROCESS_READER,
   type ShellProcessReader,
-} from "@posthog/core/terminal/identifiers";
+} from "@hoggium/core/terminal/identifiers";
 import {
   WORKSPACE_SETUP_GIT_CLIENT,
   WORKSPACE_SETUP_SERVICE,
   type WorkspaceSetupGitClient,
-} from "@posthog/core/workspace/identifiers";
-import type { WorkspaceSetupService } from "@posthog/core/workspace/WorkspaceSetupService";
-import { CONTRIBUTION, type Contribution } from "@posthog/di/contribution";
-import { ROOT_LOGGER, type RootLogger } from "@posthog/di/logger";
+} from "@hoggium/core/workspace/identifiers";
+import type { WorkspaceSetupService } from "@hoggium/core/workspace/WorkspaceSetupService";
+import { CONTRIBUTION, type Contribution } from "@hoggium/di/contribution";
+import { ROOT_LOGGER, type RootLogger } from "@hoggium/di/logger";
 import {
   HOST_TRPC_CLIENT,
   type HostTrpcClient,
-} from "@posthog/host-router/client";
+} from "@hoggium/host-router/client";
 import {
   DISK_CACHE_IMAGES,
   type IDiskCacheImages,
@@ -191,54 +191,54 @@ import { type ISpeech, SPEECH_SERVICE } from "@posthog/platform/speech";
 import {
   AUTH_SIDE_EFFECTS,
   type IAuthSideEffects,
-} from "@posthog/ui/features/auth/identifiers";
+} from "@hoggium/ui/features/auth/identifiers";
 import {
   BROWSER_TABS_CLIENT,
   type BrowserTabsClient,
-} from "@posthog/ui/features/browser-tabs/browserTabsClient";
+} from "@hoggium/ui/features/browser-tabs/browserTabsClient";
 import {
   REVIEW_HOST,
   type ReviewHost,
-} from "@posthog/ui/features/code-review/reviewHost";
+} from "@hoggium/ui/features/code-review/reviewHost";
 import {
   CONNECTIVITY_CLIENT,
   type ConnectivityClient,
-} from "@posthog/ui/features/connectivity/connectivityClient";
+} from "@hoggium/ui/features/connectivity/connectivityClient";
 import {
   DISCORD_PRESENCE_CLIENT,
   type DiscordPresenceClient,
-} from "@posthog/ui/features/discord-presence/identifiers";
-import type { FocusStoreCoordinator } from "@posthog/ui/features/external-apps/focusCoordinator";
+} from "@hoggium/ui/features/discord-presence/identifiers";
+import type { FocusStoreCoordinator } from "@hoggium/ui/features/external-apps/focusCoordinator";
 import {
   FEATURE_FLAGS,
   type FeatureFlags,
-} from "@posthog/ui/features/feature-flags/identifiers";
+} from "@hoggium/ui/features/feature-flags/identifiers";
 import {
   FILE_WATCHER_CLIENT,
   type FileWatcherClient,
-} from "@posthog/ui/features/file-watcher/identifiers";
+} from "@hoggium/ui/features/file-watcher/identifiers";
 import {
   FOCUS_CONTROLLER_DEPS,
   type FocusControllerDeps,
-} from "@posthog/ui/features/focus/focusClient";
+} from "@hoggium/ui/features/focus/focusClient";
 import {
   GIT_CACHE_KEY_PROVIDER,
   type GitCacheKeyProvider,
-} from "@posthog/ui/features/git-interaction/gitCacheProvider";
+} from "@hoggium/ui/features/git-interaction/gitCacheProvider";
 import {
   MCP_APP_HOST_COMPONENT,
   MCP_SANDBOX_PROXY_URL,
   type McpAppHostComponent,
   type McpSandboxProxyUrlProvider,
-} from "@posthog/ui/features/mcp-apps/identifiers";
+} from "@hoggium/ui/features/mcp-apps/identifiers";
 import {
   MISSION_CONTROL_CLIENT,
   type MissionControlClient,
-} from "@posthog/ui/features/mission-control/identifiers";
+} from "@hoggium/ui/features/mission-control/identifiers";
 import {
   NAVIGATION_TASK_BINDER,
   type NavigationTaskBinder,
-} from "@posthog/ui/features/navigation/taskBinder";
+} from "@hoggium/ui/features/navigation/taskBinder";
 import {
   ACTIVE_VIEW_PROVIDER,
   type IActiveView,
@@ -246,60 +246,60 @@ import {
   type ISpeechNotifySettings,
   NOTIFICATION_SETTINGS_PROVIDER,
   SPEECH_NOTIFY_SETTINGS,
-} from "@posthog/ui/features/notifications/identifiers";
+} from "@hoggium/ui/features/notifications/identifiers";
 import {
   AGENT_PROMPT_SENDER,
   type AgentPromptSender,
-} from "@posthog/ui/features/sessions/agentPromptSender";
+} from "@hoggium/ui/features/sessions/agentPromptSender";
 import {
   ARTIFACT_HTML_FRAME_COMPONENT,
   type ArtifactHtmlFrameComponent,
-} from "@posthog/ui/features/sessions/components/artifactHtmlFrameHost";
+} from "@hoggium/ui/features/sessions/components/artifactHtmlFrameHost";
 import {
   MCP_TOOL_BLOCK_COMPONENT,
   type McpToolBlockComponent,
-} from "@posthog/ui/features/sessions/components/session-update/identifiers";
+} from "@hoggium/ui/features/sessions/components/session-update/identifiers";
 import {
   CLAUDE_SUBSCRIPTION_TOKEN_SETTINGS,
   type ClaudeSubscriptionTokenSettings,
-} from "@posthog/ui/features/settings/claudeSubscriptionTokenSettings";
+} from "@hoggium/ui/features/settings/claudeSubscriptionTokenSettings";
 import {
   DEV_MODE_CLIENT,
   type DevModeClient,
-} from "@posthog/ui/features/settings/devModeClient";
+} from "@hoggium/ui/features/settings/devModeClient";
 import {
   type ISpeechKeyStore,
   SPEECH_KEY_STORE,
-} from "@posthog/ui/features/settings/speechKeyStore";
+} from "@hoggium/ui/features/settings/speechKeyStore";
 import {
   SHELL_CLIENT,
   type ShellClient,
-} from "@posthog/ui/features/terminal/shellClient";
+} from "@hoggium/ui/features/terminal/shellClient";
 import {
   UPDATES_CLIENT,
   type UpdatesClient,
-} from "@posthog/ui/features/updates/updatesClient";
+} from "@hoggium/ui/features/updates/updatesClient";
 import {
   ANALYTICS_TRACKER,
   type AnalyticsTracker,
-} from "@posthog/ui/shell/analytics";
+} from "@hoggium/ui/shell/analytics";
 import {
   DIFF_WORKER_FACTORY,
   type DiffWorkerFactory,
-} from "@posthog/ui/shell/diffWorkerHost";
+} from "@hoggium/ui/shell/diffWorkerHost";
 import {
   HEDGEHOG_MODE_HOST,
   type HedgehogModeHost,
-} from "@posthog/ui/shell/hedgehogModeHost";
-import { HOST_LOGGER, type HostLogger } from "@posthog/ui/shell/logger";
+} from "@hoggium/ui/shell/hedgehogModeHost";
+import { HOST_LOGGER, type HostLogger } from "@hoggium/ui/shell/logger";
 import {
   IMPERATIVE_QUERY_CLIENT,
   type ImperativeQueryClient,
-} from "@posthog/ui/shell/queryClient";
+} from "@hoggium/ui/shell/queryClient";
 import {
   FILE_PATH_RESOLVER,
   type FilePathResolver,
-} from "@posthog/ui/utils/getFilePath";
+} from "@hoggium/ui/utils/getFilePath";
 import type { TRPCClient } from "@trpc/client";
 import { TASK_SERVICE as RENDERER_TASK_SERVICE, TRPC_CLIENT } from "./tokens";
 

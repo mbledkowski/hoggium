@@ -2,7 +2,7 @@ import { useValues } from 'kea'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 
 import { IconCheck, IconCopy } from '@posthog/icons'
-import { Button, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill-primitives'
+import { Button, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill-primitives'
 
 import { copyToClipboard } from 'lib/utils/copyToClipboard'
 

@@ -2,8 +2,8 @@ import type {
   PiModelSelection,
   PiSessionController,
   PiThinkingLevel,
-} from "@posthog/core/pi-runtime/piSessionController";
-import type { PiControllerSessionState } from "@posthog/core/pi-runtime/piSessionStore";
+} from "@hoggium/core/pi-runtime/piSessionController";
+import type { PiControllerSessionState } from "@hoggium/core/pi-runtime/piSessionStore";
 import { Skeleton } from "@posthog/quill";
 import { isTerminalStatus } from "@posthog/shared/domain-types";
 import { isOfferedModel } from "@posthog/shared/model-catalog";

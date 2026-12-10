@@ -26,9 +26,9 @@ import {
   MenuLabel,
 } from "@posthog/quill";
 import type { Adapter, WorkspaceMode } from "@posthog/shared";
-import { useAdapterSubscription } from "@posthog/ui/features/settings/adapterSubscription";
-import { openSettings } from "@posthog/ui/features/settings/hooks/useOpenSettings";
-import { useHostCapabilities } from "@posthog/ui/shell/useHostCapabilities";
+import { useAdapterSubscription } from "@hoggium/ui/features/settings/adapterSubscription";
+import { openSettings } from "@hoggium/ui/features/settings/hooks/useOpenSettings";
+import { useHostCapabilities } from "@hoggium/ui/shell/useHostCapabilities";
 import { useCallback, useMemo, useRef, useState } from "react";
 import {
   type CloudTarget,
@@ -301,7 +301,7 @@ export function WorkspaceModeSelect({
                   <ItemContent variant="menuItem">
                     <ItemTitle>Cloud</ItemTitle>
                     <ItemDescription className="whitespace-nowrap leading-none">
-                      Runs on PostHog servers. Your local files do not change.
+                      Runs on Hoggium servers. Your local files do not change.
                     </ItemDescription>
                   </ItemContent>
                   <ItemActions className="mr-1.5 ml-auto self-center">

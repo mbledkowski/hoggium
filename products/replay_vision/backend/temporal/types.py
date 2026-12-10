@@ -317,7 +317,7 @@ class EmitClassifierTagsInputs(BaseModel, frozen=True):
 
 
 class EmitObservationSignalInputs(BaseModel, frozen=True):
-    """Input to the finalize signal step that emits the side-mission findings as PostHog Signals."""
+    """Input to the finalize signal step that emits the side-mission findings as Hoggium Signals."""
 
     team_id: int
     observation_id: UUID

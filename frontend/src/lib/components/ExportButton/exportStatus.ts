@@ -1,6 +1,22 @@
-import { ExportedAssetType, ExporterFormat } from '~/types'
+import { ExportedAssetType, ExporterFormat, PreflightStatus } from '~/types'
 
 const LONG_RUNNING_FORMATS = new Set<ExporterFormat>([ExporterFormat.MP4, ExporterFormat.WEBM, ExporterFormat.GIF])
+
+// PNG and PDF are rendered server-side in the instance's page renderer; every other format is built
+// from query results. A browser-side capture ("Copy as PNG") needs nothing from the server either.
+const RENDERED_FORMATS = new Set<ExporterFormat>([ExporterFormat.PNG, ExporterFormat.PDF])
+
+export const NO_PAGE_RENDERER_DISABLED_REASON =
+    'Rendered exports need a page renderer, and this instance has none configured. An administrator can connect one.'
+
+export function getExportRendererDisabledReason(
+    preflight: PreflightStatus | null | undefined,
+    format: ExporterFormat
+): string | undefined {
+    return preflight?.image_exports_available === false && RENDERED_FORMATS.has(format)
+        ? NO_PAGE_RENDERER_DISABLED_REASON
+        : undefined
+}
 
 export function isLongRunningExportFormat(format: ExporterFormat | undefined | null): boolean {
     return !!format && LONG_RUNNING_FORMATS.has(format)

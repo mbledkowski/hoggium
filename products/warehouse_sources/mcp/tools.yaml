@@ -1,6 +1,6 @@
 # MCP tool definitions. Tools are opt-in: an operation is exposed only when it has an entry here.
-# List operations without an entry: pnpm --filter=@posthog/mcp run scaffold-yaml -- --candidates --product warehouse_sources
-# Add one: pnpm --filter=@posthog/mcp run scaffold-yaml -- --add <operationId> --product warehouse_sources
+# List operations without an entry: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --candidates --product warehouse_sources
+# Add one: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --add <operationId> --product warehouse_sources
 # To keep an operation off on purpose, set enabled: false and give a disabled_reason.
 category: Warehouse sources
 feature: warehouse_sources
@@ -29,7 +29,7 @@ tools:
             request the link for that source's source_type, wait for the user to finish the page, find the credential
             with 'data-warehouse-stored-credentials-list', then call 'external-data-sources-partial-update' with the
             source id and {"payload": {"credential_id": "<uuid>"}}. Stored credentials are single-use, expire after 24
-            hours, and are only visible to the PostHog user who entered them — the page must be filled by the same user
+            hours, and are only visible to the Hoggium user who entered them — the page must be filled by the same user
             this session authenticates as. Never ask the user to paste raw database passwords, API keys, or OAuth tokens
             into the chat.
         param_overrides:
@@ -46,10 +46,10 @@ tools:
             idempotent: false
         title: Set up a data warehouse source (one step)
         description: >
-            Reach for this the moment a user wants to analyze data PostHog doesn't store — Stripe revenue, Hubspot or
+            Reach for this the moment a user wants to analyze data Hoggium doesn't store — Stripe revenue, Hubspot or
             Salesforce CRM, Zendesk tickets, Shopify orders, their own database, or files in an Amazon S3, Google Cloud
             Storage, Azure Blob, or Cloudflare R2 bucket. Use source_type AmazonS3, GoogleCloudStorage, AzureBlob, or
-            CloudflareR2 for bucket files. For a local file, ask the user to upload it in the PostHog app. That flow
+            CloudflareR2 for bucket files. For a local file, ask the user to upload it in the Hoggium app. That flow
             creates a FileUpload source; no MCP tool uploads files. Connect an external data source and start importing
             it into queryable warehouse tables in a single call. Validates credentials, discovers all available tables,
             enables them with sensible sync defaults (incremental where supported to keep ongoing cost low), and creates
@@ -138,7 +138,7 @@ tools:
             idempotent: true
         title: Delete synced table data
         description: >
-            Delete the synced table data from PostHog but keep the schema entry. This also sets should_sync to false and
+            Delete the synced table data from Hoggium but keep the schema entry. This also sets should_sync to false and
             pauses the schedule, so the next scheduled run does not rebuild the table. To sync the table again, set
             should_sync to true with 'external-data-schemas-partial-update', then call 'external-data-schemas-reload'.
             To clear stale or corrupt data and keep syncing on, use 'external-data-schemas-resync' instead.
@@ -377,7 +377,7 @@ tools:
             ('external-data-sources-refresh-schemas') fails because it reads tables from anywhere in its bucket. The
             path is relative to the folder of the source's files URL (such as events/ or events/2026/*.parquet), or a
             full URL inside that folder. A source whose files URL names one file or a pattern can't add tables (its
-            supports_adding_tables is false). PostHog lists only that location to check that it holds files the key can
+            supports_adding_tables is false). Hoggium lists only that location to check that it holds files the key can
             read. It does not sync data. The new table is created turned off: to start syncing it, set should_sync to
             true with 'external-data-schemas-partial-update' on the returned schema id. A 400 names the field to fix in
             'attr': 'name' when another table of the source has the name, 'path' when the location is outside the
@@ -512,7 +512,7 @@ tools:
             Omit 'schemas' entirely and every discovered table syncs with default settings. Sources back queryable
             warehouse tables for revenue (Stripe), CRM (Hubspot, Salesforce), support (Zendesk), and your own databases
             (Postgres, MySQL, BigQuery) or bucket files (AmazonS3, GoogleCloudStorage, AzureBlob, CloudflareR2). For a
-            local file, direct the user to upload it in the PostHog app. The upload creates a FileUpload source.
+            local file, direct the user to upload it in the Hoggium app. The upload creates a FileUpload source.
         exclude_params:
             - client_secret
             - account_id
@@ -563,7 +563,7 @@ tools:
             idempotent: true
         title: Delete a source's webhook
         description: >
-            Unregister the webhook with the external service and delete the PostHog HogFunction that was handling it.
+            Unregister the webhook with the external service and delete the Hoggium HogFunction that was handling it.
             Any webhook-type schemas under the source will stop receiving real-time events. The source and its schemas
             are preserved — only the webhook is removed. After deletion, schemas can be switched to a polling sync_type
             (incremental/full_refresh) via external-data-schemas-partial-update, or a new webhook can be created with
@@ -588,9 +588,9 @@ tools:
         title: Get a source's destinations
         description: >
             Read the destinations every table on this source syncs to, apart from tables with their own override. A
-            source nobody configured destinations for writes to the PostHog warehouse by default and reports it here, so
-            a list with only the PostHog warehouse can be a default or an explicit choice. An empty list means the
-            project has no PostHog warehouse destination yet. Links to paused destinations are not listed.
+            source nobody configured destinations for writes to the Hoggium warehouse by default and reports it here, so
+            a list with only the Hoggium warehouse can be a default or an explicit choice. An empty list means the
+            project has no Hoggium warehouse destination yet. Links to paused destinations are not listed.
         param_overrides:
             id:
                 aliases:
@@ -613,8 +613,8 @@ tools:
             link to a paused destination that external-data-sources-destinations-retrieve does not list, and this call
             deletes that link for good. So do not call it while any destination in external-data-destinations-list has
             status paused. Otherwise, before external-data-destinations-add-sources, call this with the list that
-            retrieve returned when it holds only the PostHog warehouse: that turns the default into an explicit link, so
-            the source keeps updating its PostHog tables.
+            retrieve returned when it holds only the Hoggium warehouse: that turns the default into an explicit link, so
+            the source keeps updating its Hoggium tables.
         param_overrides:
             id:
                 aliases:
@@ -654,7 +654,7 @@ tools:
         title: Disable CDC on a source
         description: >
             Turn off change data capture on a source. Destructive: it cancels running CDC jobs, deletes the CDC
-            extraction schedule, drops the replication slot and publication (when PostHog manages them), deletes
+            extraction schedule, drops the replication slot and publication (when Hoggium manages them), deletes
             buffered change data, clears all CDC settings, and soft-deletes the CDC history tables. Every table that
             synced with sync_type=cdc is reset to no sync type with syncing off, so each one needs a new sync_type and
             should_sync=true (see 'external-data-schemas-partial-update') before it syncs again. Ask the user before
@@ -678,8 +678,8 @@ tools:
             idempotent: false
         title: Draft a Custom REST source manifest from API docs
         description: >
-            Use this first when the user wants to connect a REST API that has no native PostHog connector and gives you
-            its documentation. Pass docs_url (fetched by PostHog) or docs_text (pasted documentation or an OpenAPI
+            Use this first when the user wants to connect a REST API that has no native Hoggium connector and gives you
+            its documentation. Pass docs_url (fetched by Hoggium) or docs_text (pasted documentation or an OpenAPI
             spec), and optionally source_name. An AI model reads the docs, writes a RESTAPIConfig manifest, and checks
             it against the same rules as source creation, retrying a few times. It creates nothing and needs no
             credentials. Returns draft_status, manifest_json (a JSON string), resource_names, attempts and error. 'ok'
@@ -1002,8 +1002,8 @@ tools:
         title: Get webhook status for a source
         description: >
             Return webhook state for a source: supports_webhooks (is this source type webhook-capable), exists (has a
-            webhook been created), webhook_url (the PostHog endpoint the external service should POST to),
-            schema_mapping (external event type → PostHog schema id), and external_status (what the remote service
+            webhook been created), webhook_url (the Hoggium endpoint the external service should POST to),
+            schema_mapping (external event type → Hoggium schema id), and external_status (what the remote service
             reports about the webhook — enabled_events, status, created_at, error). Use this to check whether a webhook
             is healthy and whether the external registration is still valid.
         param_overrides:
@@ -1022,7 +1022,7 @@ tools:
             idempotent: true
         title: List data warehouse source types you can import
         description: >
-            Use this whenever the user needs data PostHog doesn't capture natively — revenue and payments (Stripe,
+            Use this whenever the user needs data Hoggium doesn't capture natively — revenue and payments (Stripe,
             Chargebee), CRM contacts and deals (Hubspot, Salesforce), support tickets (Zendesk), e-commerce orders
             (Shopify), ad spend, their own database (Postgres, MySQL, BigQuery, Snowflake), or files in an Amazon S3,
             Google Cloud Storage, Azure Blob, or Cloudflare R2 bucket. Use it when a HogQL query fails because the table
@@ -1034,7 +1034,7 @@ tools:
             need to enumerate every available type — and when enumerating, pass fields: ['*.name', '*.caption'] to skip
             the large per-source field definitions. To actually connect a bucket source, use source_type AmazonS3,
             GoogleCloudStorage, AzureBlob, or CloudflareR2 with 'data-warehouse-source-setup'. For a local file, direct
-            the user to upload it in the PostHog app. That flow creates a FileUpload source; no MCP tool uploads files.
+            the user to upload it in the Hoggium app. That flow creates a FileUpload source; no MCP tool uploads files.
         response:
             include:
                 - '*.name'
@@ -1049,8 +1049,8 @@ tools:
         enabled: true
         title: Get a link to start a Fivetran migration
         description: >
-            Start moving a user's Fivetran connectors into PostHog. Returns a link where the user enters a read-only
-            Fivetran API key in PostHog; never ask for the key in the chat. Once the user confirms, find the new
+            Start moving a user's Fivetran connectors into Hoggium. Returns a link where the user enters a read-only
+            Fivetran API key in Hoggium; never ask for the key in the chat. Once the user confirms, find the new
             migration with 'warehouse-migrations-list' and wait for 'warehouse-migration-get' to report status 'ready'.
         feature_flag: warehouse-migration-import
     warehouse-migration-get:
@@ -1058,7 +1058,7 @@ tools:
         enabled: true
         title: Get a Fivetran migration
         description: >
-            Get one Fivetran migration. While status is 'pending' or 'crawling', PostHog is still reading the Fivetran
+            Get one Fivetran migration. While status is 'pending' or 'crawling', Hoggium is still reading the Fivetran
             account; poll again every 15 to 30 seconds. 'ready' means the items are planned. 'failed' means the read
             failed: tell the user what 'latest_error' says.
         feature_flag: warehouse-migration-import
@@ -1069,14 +1069,14 @@ tools:
             readOnly: false
             destructive: false
             idempotent: false
-        title: Create a PostHog source from a Fivetran connection
+        title: Create a Hoggium source from a Fivetran connection
         description: >
-            Create the planned PostHog source for one Fivetran migration item, with the planned tables, prefix,
+            Create the planned Hoggium source for one Fivetran migration item, with the planned tables, prefix,
             destination and sync schedule. 'credential_id' comes from 'data-warehouse-stored-credentials-list' after the
             user filled the connect link for this item. Pass the table mapping the user confirmed in 'table_overrides':
             each entry maps a 'vendor_table' to a 'posthog_table', for an inferred pair or an unmatched table, and a
             null 'posthog_table' leaves the table out. Read the returned caveats to the user: they include any planned
-            table PostHog could not find or read. If it fails because the prefix is taken, retry with another 'prefix'.
+            table Hoggium could not find or read. If it fails because the prefix is taken, retry with another 'prefix'.
         exclude_params:
             - created_via
         inject_body:
@@ -1106,9 +1106,9 @@ tools:
         title: List the connections in a Fivetran migration
         description: >
             One item per Fivetran connection, with its verdict (as_is, caveats, unsupported), the caveats to read to the
-            user, and the planned PostHog source type in 'proposal'. 'proposal.schemas' lists the planned tables with
+            user, and the planned Hoggium source type in 'proposal'. 'proposal.schemas' lists the planned tables with
             their 'vendor_table'. 'proposal.inferred_tables' lists table pairs a naming rule made, which the user must
-            confirm. 'proposal.unmatched_tables' lists Fivetran tables with no PostHog table; propose one from
+            confirm. 'proposal.unmatched_tables' lists Fivetran tables with no Hoggium table; propose one from
             'proposal.unused_posthog_tables' or leave it out. To move an item, get 'data-warehouse-source-connect-link'
             with the proposal's source_type and the item's id as 'migration_item_id', then call
             'warehouse-migration-item-apply' with the stored credential. Results are paged: follow 'next' until it is
@@ -1132,7 +1132,7 @@ tools:
         description: >
             Skip many Fivetran connections in one call. Pass 'keep_item_ids' to skip every connection except those, for
             example when the user wants to migrate only one, or 'item_ids' to skip exactly those. Connections that are
-            being created or are already PostHog sources stay as they are and come back in 'not_skipped_item_ids'.
+            being created or are already Hoggium sources stay as they are and come back in 'not_skipped_item_ids'.
         feature_flag: warehouse-migration-import
     warehouse-migration-refresh:
         operation: warehouse_migrations_refresh_create
@@ -1158,7 +1158,7 @@ tools:
         title: Start a Fivetran migration from the user's Fivetran MCP
         description: >
             Start a Fivetran migration that you fill with what you read through the user's Fivetran MCP server, so the
-            Fivetran key never reaches PostHog. Use it only after the user chose this over the API key link and you
+            Fivetran key never reaches Hoggium. Use it only after the user chose this over the API key link and you
             warned them that every connection passes through the chat and uses their tokens. Then send the Fivetran
             responses with 'warehouse-migration-upload-connections'.
         feature_flag: warehouse-migration-import
@@ -1172,11 +1172,11 @@ tools:
         title: Upload Fivetran connections to a migration
         description: >
             Send what the Fivetran MCP returned to a migration from 'warehouse-migration-start-upload'. Pass every
-            Fivetran response unchanged: never summarize, trim or retype it, because PostHog removes the secrets and
+            Fivetran response unchanged: never summarize, trim or retype it, because Hoggium removes the secrets and
             plans from the raw response. Send the account info and every destination first, then the connections, each
             with its connection details and its schema config. You write each call out in full, so keep it to a few
             connections and under about 50 KB of JSON. Returns the planned items for the batch, without their full
-            plans; read those with 'warehouse-migration-items-list'. A 400 names the connections PostHog could not read;
+            plans; read those with 'warehouse-migration-items-list'. A 400 names the connections Hoggium could not read;
             the rest of the batch is saved.
         feature_flag: warehouse-migration-import
         response:

@@ -1,6 +1,6 @@
 # MCP tool definitions. Tools are opt-in: an operation is exposed only when it has an entry here.
-# List operations without an entry: pnpm --filter=@posthog/mcp run scaffold-yaml -- --candidates --product visual_review
-# Add one: pnpm --filter=@posthog/mcp run scaffold-yaml -- --add <operationId> --product visual_review
+# List operations without an entry: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --candidates --product visual_review
+# Add one: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --add <operationId> --product visual_review
 # To keep an operation off on purpose, set enabled: false and give a disabled_reason.
 category: Visual review
 feature: visual_review
@@ -8,7 +8,7 @@ url_prefix: /visual-review
 ui_apps:
     visual-review-snapshots:
         type: custom
-        app_name: PostHog Visual Review Snapshots
+        app_name: Hoggium Visual Review Snapshots
         description: 'Visual review run snapshots: diff viewer with accept and tolerate actions'
         resource_domains:
             - https://s3.us-east-1.amazonaws.com/posthog-cloud-prod-us-east-1-app-assets/visual_review/

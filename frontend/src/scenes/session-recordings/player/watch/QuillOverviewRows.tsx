@@ -2,7 +2,7 @@ import { useActions, useValues } from 'kea'
 import { useState } from 'react'
 
 import { IconPlus } from '@posthog/icons'
-import { Button, Popover, PopoverContent, PopoverTrigger, Skeleton } from '@posthog/quill'
+import { Button, Popover, PopoverContent, PopoverTrigger, Skeleton } from '@hoggium/quill'
 
 import { PropertyIcon } from 'lib/components/PropertyIcon/PropertyIcon'
 import { TaxonomicFilterGroupType } from 'lib/components/TaxonomicFilter/types'

@@ -5,6 +5,7 @@ import { IconDrag, IconEllipsis, IconSparkles } from '@posthog/icons'
 import { LemonButton, LemonDropdown, LemonInput, LemonTag, SpinnerOverlay } from '@posthog/lemon-ui'
 
 import { featureFlagLogic } from 'lib/logic/featureFlagLogic'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { hogFunctionTemplateListLogic } from 'scenes/hog-functions/list/hogFunctionTemplateListLogic'
 import { HogFunctionStatusTag } from 'scenes/hog-functions/misc/HogFunctionStatusTag'
 import { teamLogic } from 'scenes/teamLogic'
@@ -16,15 +17,23 @@ import { NODE_HEIGHT, NODE_WIDTH, setHogFlowDragImage } from '../dragPreview'
 import { CreateActionType, hogFlowEditorLogic } from '../hogFlowEditorLogic'
 import { useHogFlowStep } from '../steps/HogFlowSteps'
 import { HogFlowAction } from '../types'
-import { destinationStep, isBetaStep, isPickableDestination, workflowStepSections } from '../workflowStepCatalog'
+import {
+    destinationStep,
+    isBetaStep,
+    isPickableDestination,
+    stepUnavailableReason,
+    workflowStepSections,
+} from '../workflowStepCatalog'
 
 function HogFlowEditorToolbarNode({
     action,
     onActionSelect,
+    disabledReason,
     children,
 }: {
     action: CreateActionType
     onActionSelect?: (action: CreateActionType) => void
+    disabledReason?: string
     children?: React.ReactNode
 }): JSX.Element | null {
     const { hideDropzones, setNodeToBeAdded, showDropzones } = useActions(hogFlowEditorLogic)
@@ -52,11 +61,12 @@ function HogFlowEditorToolbarNode({
     return (
         <>
             <div
-                draggable={!onActionSelect}
-                onDragStart={onActionSelect ? undefined : onDragStart}
+                draggable={!onActionSelect && !disabledReason}
+                onDragStart={onActionSelect || disabledReason ? undefined : onDragStart}
                 onDragEnd={onActionSelect ? undefined : onDragEnd}
             >
                 <LemonButton
+                    disabledReason={disabledReason}
                     icon={<span style={{ color: step.color }}>{step.icon}</span>}
                     sideIcon={onActionSelect ? undefined : <IconDrag />}
                     fullWidth
@@ -179,6 +189,7 @@ export function HogFlowEditorPanelBuild({
     const { featureFlags } = useValues(featureFlagLogic)
     const { currentTeam } = useValues(teamLogic)
     const { isRowScopedTrigger } = useValues(workflowLogic)
+    const { preflight } = useValues(preflightLogic)
 
     const sections = workflowStepSections({ featureFlags, currentTeam, isRowScopedTrigger })
 
@@ -205,6 +216,7 @@ export function HogFlowEditorPanelBuild({
                             key={`${action.type}-${index}`}
                             action={action}
                             onActionSelect={onActionSelect}
+                            disabledReason={stepUnavailableReason(action, preflight)}
                         >
                             {isBetaStep(action) ? (
                                 <span className="inline-flex items-center gap-1.5">

@@ -6,7 +6,7 @@ import {
     CalloutContent,
     CalloutDescription,
     CalloutIcon,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 export interface AiVisibilityBannerAction {
     children: React.ReactNode

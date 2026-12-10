@@ -662,7 +662,7 @@ class TestRoutePostHogCodeEventToRelevantRegion(TestCase):
     def test_app_mention_from_unknown_user_posts_in_thread_failure_reply(
         self, mock_sync_connect, mock_asyncio_run, mock_post_feedback, mock_capture
     ):
-        # A Slack user whose email doesn't map to any PostHog ``User`` in any connected
+        # A Slack user whose email doesn't map to any Hoggium ``User`` in any connected
         # org gets a public in-thread "Sorry, I couldn't find <email>…" reply that names
         # the looked-up Slack email so they can self-correct. The mention is still
         # captured to product analytics so the unknown-user funnel keeps its coverage.
@@ -687,7 +687,7 @@ class TestRoutePostHogCodeEventToRelevantRegion(TestCase):
         mock_asyncio_run.assert_not_called()
 
         # Failure reply is posted in-thread and names the looked-up Slack email so the
-        # user can spot a wrong-email mismatch against their PostHog account.
+        # user can spot a wrong-email mismatch against their Hoggium account.
         mock_post_feedback.assert_called_once()
         feedback_text = mock_post_feedback.call_args.args[4]
         assert "stranger@example.com" in feedback_text
@@ -753,7 +753,7 @@ class TestRoutePostHogCodeEventToRelevantRegion(TestCase):
     @patch("products.slack_app.backend.api.sync_connect")
     @override_settings(DEBUG=False, CLOUD_DEPLOYMENT="US")
     def test_app_mention_filters_candidates_to_user_accessible_only(self, mock_sync_connect, mock_asyncio_run):
-        # When the workspace spans two orgs and the resolved PostHog user only
+        # When the workspace spans two orgs and the resolved Hoggium user only
         # belongs to one of them, ``resolve_from_candidates`` filters the other
         # out so the workflow runs against the accessible integration.
         other_org = Organization.objects.create(name="Other Org")
@@ -834,7 +834,7 @@ class TestRoutePostHogCodeEventToRelevantRegion(TestCase):
     @patch("products.slack_app.backend.api.sync_connect")
     @override_settings(DEBUG=False, CLOUD_DEPLOYMENT="US")
     def test_app_mention_passes_resolved_user_id_into_workflow_inputs(self, mock_sync_connect, mock_asyncio_run):
-        # The routing layer must propagate the resolved PostHog user id into the
+        # The routing layer must propagate the resolved Hoggium user id into the
         # mention workflow inputs so the workflow can skip its legacy in-workflow
         # resolve activity.
         from products.slack_app.backend.api import route_posthog_code_event_to_relevant_region
@@ -865,7 +865,7 @@ class TestRoutePostHogCodeEventToRelevantRegion(TestCase):
     def test_mention_that_reads_as_a_command_is_redirected_and_starts_nothing(
         self, _name, text, expected_pointer, mock_sync_connect, mock_asyncio_run, mock_ephemeral
     ):
-        # Unrecognised, ``@PostHog project 2`` becomes a coding task about its own syntax.
+        # Unrecognised, ``@Hoggium project 2`` becomes a coding task about its own syntax.
         from products.slack_app.backend.api import ROUTE_HANDLED_LOCALLY, route_posthog_code_event_to_relevant_region
 
         request = self.factory.post("/slack/event-callback/", HTTP_HOST="us.posthog.com")
@@ -1574,7 +1574,7 @@ class TestChannelApprovalGate(TestCase):
             config={"scope": ",".join(sorted(REQUIRED_SLACK_SCOPES))},
             sensitive_config={"access_token": "xoxb-posthog-code-test"},
         )
-        # Routing now resolves the Slack user to a PostHog user before any
+        # Routing now resolves the Slack user to a Hoggium user before any
         # channel-approval logic runs. Seed the cache so the gate has something
         # to resolve without calling Slack.
         SlackUserProfileCache.objects.create(
@@ -1688,7 +1688,7 @@ class TestChannelApprovalGate(TestCase):
         assert result == ROUTE_HANDLED_LOCALLY
         assert mock_sync_connect.return_value.start_workflow.called is (expected == "workflow")
         assert mock_prompt.called is (expected == "prompt")
-        # The notice lands in the thread the person mentioned PostHog in.
+        # The notice lands in the thread the person mentioned Hoggium in.
         notices = [(c.args[3], c.args[4]) for c in mock_ephemeral.call_args_list]
         assert (("1234.5678", SHARED_CHANNELS_TURNED_OFF_MESSAGE) in notices) is (expected == "turned_off")
 
@@ -1967,8 +1967,8 @@ class TestQueueWorkflowDispatch(TestCase):
 class TestUntaggedFollowupPrompt(SimpleTestCase):
     @parameterized.expand(
         [
-            ("linked", {"app_id": "A123"}, "<slack://app?team=T12345&id=A123&tab=home|PostHog app Home tab>"),
-            ("no_app_id", {}, "PostHog app Home tab"),
+            ("linked", {"app_id": "A123"}, "<slack://app?team=T12345&id=A123&tab=home|Hoggium app Home tab>"),
+            ("no_app_id", {}, "Hoggium app Home tab"),
         ]
     )
     def test_prompt_shows_where_to_change_the_setting(self, _name, config, expected_label):

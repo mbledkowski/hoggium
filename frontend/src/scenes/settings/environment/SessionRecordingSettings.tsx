@@ -12,7 +12,7 @@ import {
     Link,
     Tooltip,
 } from '@posthog/lemon-ui'
-import { Button, Item, ItemContent, ItemDescription, Text, ToggleGroup, ToggleGroupItem } from '@posthog/quill'
+import { Button, Item, ItemContent, ItemDescription, Text, ToggleGroup, ToggleGroupItem } from '@hoggium/quill'
 
 // import { AccessControlAction } from 'lib/components/AccessControlAction'
 import { AuthorizedUrlList } from 'lib/components/AuthorizedUrlList/AuthorizedUrlList'
@@ -24,6 +24,7 @@ import { LemonLabel } from 'lib/lemon-ui/LemonLabel/LemonLabel'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 import { isObject } from 'lib/utils/guards'
 import { organizationLogic } from 'scenes/organizationLogic'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { InternalMultipleChoiceSurvey } from 'scenes/session-recordings/components/InternalSurvey/InternalMultipleChoiceSurvey'
 import { getMaskingConfigFromLevel, getMaskingLevelFromConfig } from 'scenes/session-recordings/utils'
 import { QuillSettingSwitch } from 'scenes/settings/components/QuillSettingSwitch'
@@ -164,7 +165,7 @@ function PayloadWarning(): JSX.Element {
             </p>{' '}
             <p>
                 If they could contain sensitive data, you should provide a function to mask the data when you initialise
-                PostHog.{' '}
+                Hoggium.{' '}
                 <Link
                     to="https://posthog.com/docs/session-replay/network-recording#sensitive-information"
                     target="blank"
@@ -449,6 +450,7 @@ export function ReplayDataRetentionSettings(): JSX.Element {
     const { updateCurrentTeam } = useActions(teamLogic)
     const { currentTeam, currentTeamLoading } = useValues(teamLogic)
     const { currentOrganization } = useValues(organizationLogic)
+    const { proprietaryFeaturesAvailable, proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const restrictedReason = useRestrictedArea({
         scope: RestrictionScope.Project,
         minimumAccessLevel: TeamMembershipLevel.Admin,
@@ -479,26 +481,33 @@ export function ReplayDataRetentionSettings(): JSX.Element {
                 value: '90d' as SessionRecordingRetentionPeriod,
                 icon: <IconHourglass />,
                 label: '90 days',
-                disabledReason: 'Only available on the pay-as-you-go plan',
+                disabledReason: !proprietaryFeaturesAvailable
+                    ? proprietaryFeaturesDisabledReason
+                    : 'Only available on the pay-as-you-go plan',
                 'data-attr': 'session-recording-retention-button-90d',
             },
             {
                 value: '1y' as SessionRecordingRetentionPeriod,
                 icon: <IconCalendar />,
                 label: '1 year (365 days)',
-                disabledReason: 'Only available with the Boost or Scale packages',
+                disabledReason: !proprietaryFeaturesAvailable
+                    ? proprietaryFeaturesDisabledReason
+                    : 'Only available with the Boost or Scale packages',
                 'data-attr': 'session-recording-retention-button-1y',
             },
             {
                 value: '5y' as SessionRecordingRetentionPeriod,
                 icon: <IconInfinity />,
                 label: '5 years (1825 days)',
-                disabledReason: 'Only available with the Enterprise package',
+                disabledReason: !proprietaryFeaturesAvailable
+                    ? proprietaryFeaturesDisabledReason
+                    : 'Only available with the Enterprise package',
                 'data-attr': 'session-recording-retention-button-5y',
             },
         ]
 
         if (
+            proprietaryFeaturesAvailable &&
             retentionFeature &&
             retentionFeature?.unit?.startsWith('month') &&
             retentionFeature?.limit &&
@@ -565,7 +574,7 @@ export function ReplayDataRetentionSettings(): JSX.Element {
                         </ToggleGroupItem>
                     ))}
                 </ToggleGroup>
-                {!hasMaxRetentionEntitlement && (
+                {proprietaryFeaturesAvailable && !hasMaxRetentionEntitlement && (
                     <Text size="xs" render={<p className="m-0" />}>
                         Need longer data retention? Head over to our{' '}
                         <Button
@@ -589,9 +598,9 @@ export function ReplayDataRetentionSettings(): JSX.Element {
                 value={currentRetention}
                 onChange={(val) => val && handleRetentionChange(val)}
                 options={renderOptions(currentTeamLoading)}
-                disabledReason={restrictedReason ?? undefined}
+                disabledReason={!proprietaryFeaturesAvailable ? proprietaryFeaturesDisabledReason : (restrictedReason ?? undefined)}
             />
-            {!hasMaxRetentionEntitlement && (
+            {proprietaryFeaturesAvailable && !hasMaxRetentionEntitlement && (
                 <p className="mt-4">
                     Need longer data retention? Head over to our{' '}
                     <Link to={urls.organizationBilling()} target="_blank">

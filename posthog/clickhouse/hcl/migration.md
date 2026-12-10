@@ -1,4 +1,4 @@
-# PostHog ClickHouse setup quirks
+# Hoggium ClickHouse setup quirks
 
 ## ClickHouse cluster architecture
 

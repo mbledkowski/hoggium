@@ -1,6 +1,6 @@
 import { useValues } from 'kea'
 
-import { Button, Skeleton } from '@posthog/quill'
+import { Button, Skeleton } from '@hoggium/quill'
 
 import { LazyRichContentPreview, LazyTextContent } from 'lib/components/RichContentEditor/LazyRichContent'
 import { TZLabel } from 'lib/components/TZLabel'

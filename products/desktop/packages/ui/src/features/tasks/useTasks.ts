@@ -1,5 +1,5 @@
-import { TASK_LIST_MAX_PAGE_SIZE } from "@posthog/api-client/posthog-client";
-import type { TaskSummaryDTO } from "@posthog/api-client/task-normalization";
+import { TASK_LIST_MAX_PAGE_SIZE } from "@hoggium/api-client/posthog-client";
+import type { TaskSummaryDTO } from "@hoggium/api-client/task-normalization";
 import type { Task } from "@posthog/shared/domain-types";
 import { keepPreviousData } from "@tanstack/react-query";
 import { useAuthenticatedQuery } from "../../hooks/useAuthenticatedQuery";

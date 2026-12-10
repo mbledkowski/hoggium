@@ -1,9 +1,9 @@
 import { CrosshairSimpleIcon, XIcon } from "@phosphor-icons/react";
-import type { ResourceComment } from "@posthog/api-client/posthog-client";
+import type { ResourceComment } from "@hoggium/api-client/posthog-client";
 import type {
   CommentAnchor,
   CommentTarget,
-} from "@posthog/core/comments/anchors";
+} from "@hoggium/core/comments/anchors";
 import {
   Button,
   Tooltip,
@@ -15,8 +15,8 @@ import {
   isAllowedVideoMimeType,
 } from "@posthog/shared";
 import type { UserBasic } from "@posthog/shared/domain-types";
-import { ChromeBar } from "@posthog/ui/primitives/ChromeBar";
-import { LoadingState } from "@posthog/ui/primitives/LoadingState";
+import { ChromeBar } from "@hoggium/ui/primitives/ChromeBar";
+import { LoadingState } from "@hoggium/ui/primitives/LoadingState";
 import type {
   Dispatch,
   ReactElement,

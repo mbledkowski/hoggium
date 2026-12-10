@@ -13,7 +13,7 @@ from products.batch_exports.backend.facade.enums import BatchExportDestinationTy
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
 
-EXPORT_NAME = "PostHog HTTP Migration"
+EXPORT_NAME = "Hoggium HTTP Migration"
 DATA_START_UNBOUNDED = "the start of the team's data"
 VALID_INTERVALS = set(batch_exports_api.list_supported_intervals())
 REGION_URLS = {

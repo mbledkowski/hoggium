@@ -8,10 +8,14 @@ interface ImportMetaEnv {
   readonly MODE: string;
   readonly VITE_POSTHOG_CUSTOM_CLOUD_BUILD?: string;
 
-  // PostHog Analytics
+  // Hoggium Analytics
   readonly VITE_POSTHOG_API_KEY?: string;
   readonly VITE_POSTHOG_API_HOST?: string;
   readonly VITE_POSTHOG_UI_HOST?: string;
+
+  // Hoggium operator configuration
+  readonly HOGGIUM_DOWNLOAD_URL?: string;
+  readonly HOGGIUM_GITHUB_APP_URL?: string;
 }
 
 interface ImportMeta {

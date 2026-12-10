@@ -15,8 +15,8 @@ const baseRun: WizardRunApi = {
     workspace: { type: 'git_repository', repository: 'example/project' },
     program: {
         id: 'posthog-integration',
-        name: 'PostHog integration',
-        description: 'Set up PostHog',
+        name: 'Hoggium integration',
+        description: 'Set up Hoggium',
         wizard_version: '2.78.0',
         command: [],
         tags: [],
@@ -232,7 +232,7 @@ export const ManyRuns: Story = {
         runs: Array.from({ length: 36 }, (_, index) => ({
             ...baseRun,
             id: `example-run-${index}`,
-            program: { ...baseRun.program, name: index % 2 ? 'Analytics audit' : 'PostHog integration' },
+            program: { ...baseRun.program, name: index % 2 ? 'Analytics audit' : 'Hoggium integration' },
             status: (['running', 'failed', 'completed'] as const)[index % 3],
         })),
         initialMenuOpen: true,

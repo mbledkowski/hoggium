@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 
-import { Button, Popover, PopoverContent, PopoverTrigger, Text } from '@posthog/quill'
+import { Button, Popover, PopoverContent, PopoverTrigger, Text } from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 import { CodeEditorInline } from 'lib/monaco/CodeEditorInline'

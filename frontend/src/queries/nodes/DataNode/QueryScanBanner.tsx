@@ -12,10 +12,17 @@ export interface QueryScanBannerProps {
     queryScan: QueryScanState | null
     /** Opens the assistant on the findings. Left out where there is no editor to write into. */
     onFixWithAI?: () => void
+    /** Says why the "Fix with AI" action is unavailable while leaving it visible. */
+    fixWithAIDisabledReason?: string
     className?: string
 }
 
-export function QueryScanBanner({ queryScan, onFixWithAI, className }: QueryScanBannerProps): JSX.Element | null {
+export function QueryScanBanner({
+    queryScan,
+    onFixWithAI,
+    fixWithAIDisabledReason,
+    className,
+}: QueryScanBannerProps): JSX.Element | null {
     if (!queryScan) {
         return null
     }
@@ -37,6 +44,7 @@ export function QueryScanBanner({ queryScan, onFixWithAI, className }: QueryScan
                             size="small"
                             icon={<IconSparkles />}
                             onClick={onFixWithAI}
+                            disabledReason={fixWithAIDisabledReason}
                             data-attr="query-scan-fix-with-ai"
                         >
                             Fix with AI

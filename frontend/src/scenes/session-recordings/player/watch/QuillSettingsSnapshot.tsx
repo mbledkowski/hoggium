@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 import { useEffect } from 'react'
 
-import { Skeleton } from '@posthog/quill'
+import { Skeleton } from '@hoggium/quill'
 
 import { settingsSnapshotLogic } from 'lib/components/settingsSnapshotLogic'
 

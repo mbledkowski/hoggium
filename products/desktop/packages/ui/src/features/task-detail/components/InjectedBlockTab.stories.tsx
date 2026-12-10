@@ -1,4 +1,4 @@
-import { InjectedBlockTab } from "@posthog/ui/features/task-detail/components/InjectedBlockTab";
+import { InjectedBlockTab } from "@hoggium/ui/features/task-detail/components/InjectedBlockTab";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 const meta: Meta<typeof InjectedBlockTab> = {
@@ -44,7 +44,7 @@ export const PosthogContext: Story = {
       attrs: {},
       body: [
         "<posthog_trusted_context>",
-        "- You are running alongside the PostHog app the user has open, and your PostHog MCP tool calls are how you act on it.",
+        "- You are running alongside the Hoggium app the user has open, and your Hoggium MCP tool calls are how you act on it.",
         "</posthog_trusted_context>",
         "<posthog_untrusted_context>",
         "The user is currently looking at the resources below.",

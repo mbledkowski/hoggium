@@ -11,7 +11,7 @@ import {
     TooltipContent,
     TooltipTrigger,
     cn,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { todayListAppearanceLogic } from './todayListAppearanceLogic'
 import { DROPDOWN_PARTS, SHEET_PARTS } from './todayMenuParts'
@@ -35,7 +35,7 @@ import { todayShellLogic } from './todayShellLogic'
 import { todaySpacesLogic } from './todaySpacesLogic'
 
 /**
- * Recent's sort, grouping and filters, in PostHog Desktop's order. Desktop's Type filter is left out,
+ * Recent's sort, grouping and filters, in Hoggium Desktop's order. Desktop's Type filter is left out,
  * because Recent holds no canvases.
  */
 export function TodayRecentFilterMenu(): JSX.Element {

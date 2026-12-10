@@ -30,7 +30,7 @@ import {
 import { LemonBadge, LemonButton, Spinner } from '@posthog/lemon-ui'
 
 import { useKeyboardHotkeys } from 'lib/hooks/useKeyboardHotkeys'
-import { IconFlare, IconMenu } from 'lib/lemon-ui/icons'
+import { IconMenu } from 'lib/lemon-ui/icons'
 import { LemonMenu, LemonMenuItem, LemonMenuItems } from 'lib/lemon-ui/LemonMenu'
 import { Link } from 'lib/lemon-ui/Link'
 import { inStorybook } from 'lib/utils/dom'
@@ -107,8 +107,8 @@ const HELP_URL = 'https://posthog.com/docs/toolbar?utm_medium=in-product&utm_cam
 
 const HEATMAP_GATE_TITLES: Record<ToolbarFeatureGateStatus, string | undefined> = {
     available: undefined,
-    checking: 'Heatmaps (checking plan access…)',
-    unknown: "Heatmaps (couldn't check plan access, click to try again)",
+    checking: 'Heatmaps (checking availability…)',
+    unknown: "Heatmaps (couldn't check availability, click to try again)",
     locked: 'Heatmaps (Pay-as-you-go subscription required)',
 }
 
@@ -172,9 +172,15 @@ function postHogDebugInfoMenuItem(
                     </div>
                 ),
             },
-            { label: <EnabledStatusItem label="autocapture" value={info.autocapture} /> },
-            { label: <EnabledStatusItem label="rageclicks" value={info.rageclicks} /> },
-            { label: <EnabledStatusItem label="dead clicks" value={info.deadClicks} /> },
+            {
+                label: <EnabledStatusItem label="autocapture" value={info.autocapture} />,
+            },
+            {
+                label: <EnabledStatusItem label="rageclicks" value={info.rageclicks} />,
+            },
+            {
+                label: <EnabledStatusItem label="dead clicks" value={info.deadClicks} />,
+            },
             { label: <EnabledStatusItem label="heatmaps" value={info.heatmaps} /> },
             {
                 label: (
@@ -186,7 +192,9 @@ function postHogDebugInfoMenuItem(
                     </div>
                 ),
             },
-            { label: <EnabledStatusItem label="session recording" value={info.sessionRecordingStarted} /> },
+            {
+                label: <EnabledStatusItem label="session recording" value={info.sessionRecordingStarted} />,
+            },
             {
                 label: (
                     <div className="flex justify-between items-center w-full">
@@ -261,23 +269,8 @@ function piiMaskingMenuItem(
 }
 
 function MoreMenu(): JSX.Element {
-    const {
-        hedgehogModeEnabled,
-        hedgehogModeAvailable,
-        theme,
-        posthog,
-        piiMaskingEnabled,
-        piiMaskingColor,
-        piiWarning,
-    } = useValues(toolbarLogic)
-    const {
-        setHedgehogModeEnabled,
-        toggleTheme,
-        togglePiiMasking,
-        setPiiMaskingColor,
-        startGracefulExit,
-        openHedgehogOptions,
-    } = useActions(toolbarLogic)
+    const { theme, posthog, piiMaskingEnabled, piiMaskingColor, piiWarning } = useValues(toolbarLogic)
+    const { toggleTheme, togglePiiMasking, setPiiMaskingColor, startGracefulExit } = useActions(toolbarLogic)
     const { isAuthenticated } = useValues(toolbarConfigLogic)
     const { logout } = useActions(toolbarConfigLogic)
     const { isTakingScreenshot } = useValues(screenshotUploadLogic)
@@ -305,25 +298,6 @@ function MoreMenu(): JSX.Element {
                 items={
                     [
                         {
-                            icon: <>🦔</>,
-                            label: hedgehogModeEnabled ? 'Disable hedgehog mode' : 'Hedgehog mode',
-                            disabledReason: !hedgehogModeAvailable
-                                ? "Hedgehog mode is disabled. Hedgehog mode uses `new Function` directives to render WebGL, and that requires 'unsafe-eval' in your Content Security Policy's script-src directive"
-                                : undefined,
-                            onClick: () => {
-                                setHedgehogModeEnabled(!hedgehogModeEnabled)
-                            },
-                        },
-                        hedgehogModeEnabled && hedgehogModeAvailable
-                            ? {
-                                  icon: <IconFlare />,
-                                  label: 'Hedgehog options',
-                                  onClick: () => {
-                                      openHedgehogOptions()
-                                  },
-                              }
-                            : undefined,
-                        {
                             icon: currentlyLightMode ? <IconNight /> : <IconDay />,
                             label: `Switch to ${currentlyLightMode ? 'dark' : 'light'} mode`,
                             onClick: () => toggleTheme(),
@@ -350,7 +324,11 @@ function MoreMenu(): JSX.Element {
                             },
                         },
                         isAuthenticated ? { icon: <IconLeave />, label: 'Sign out', onClick: logout } : undefined,
-                        { icon: <IconX />, label: 'Close toolbar', onClick: startGracefulExit },
+                        {
+                            icon: <IconX />,
+                            label: 'Close toolbar',
+                            onClick: startGracefulExit,
+                        },
                     ].filter(Boolean) as LemonMenuItems
                 }
                 maxContentWidth={true}
@@ -382,14 +360,14 @@ export function ToolbarInfoMenu(): JSX.Element | null {
                 <ToolbarMenu.Body>
                     <div className="flex items-center justify-center gap-2 py-4">
                         <Spinner />
-                        <span>Checking plan access…</span>
+                        <span>Checking availability…</span>
                     </div>
                 </ToolbarMenu.Body>
             </ToolbarMenu>
         ) : heatmapGate === 'unknown' ? (
             <ToolbarMenu>
                 <ToolbarMenu.Body>
-                    <p className="m-0">Couldn't check your plan access. Try again to use heatmaps.</p>
+                    <p className="m-0">Couldn't check availability. Try again to use heatmaps.</p>
                 </ToolbarMenu.Body>
                 <ToolbarMenu.Footer>
                     <LemonButton
@@ -467,8 +445,7 @@ export function ToolbarInfoMenu(): JSX.Element | null {
 
 export function Toolbar(): JSX.Element | null {
     const ref = useRef<HTMLDivElement | null>(null)
-    const { minimized, position, isDragging, hedgehogMode, isEmbeddedInApp, isExiting, isLoading } =
-        useValues(toolbarLogic)
+    const { minimized, position, isDragging, isEmbeddedInApp, isExiting, isLoading } = useValues(toolbarLogic)
     const { setVisibleMenu, toggleMinimized, onMouseOrTouchDown, setElement, setIsBlurred, completeGracefulExit } =
         useActions(toolbarLogic)
     const { isAuthenticated, userIntent, authStatus, uiHostConfigModalVisible, authConfirmModalVisible } =
@@ -519,7 +496,6 @@ export function Toolbar(): JSX.Element | null {
                 ref={ref}
                 className={clsx('Toolbar', {
                     'Toolbar--minimized': minimized,
-                    'Toolbar--hedgehog-mode': hedgehogMode,
                     'Toolbar--dragging': isDragging,
                     'Toolbar--extra-buttons-1': !showFieldNotes,
                     'Toolbar--extra-buttons-2': showFieldNotes,
@@ -537,8 +513,8 @@ export function Toolbar(): JSX.Element | null {
             >
                 <ToolbarButton
                     onClick={isAuthenticated ? toggleMinimized : authenticate}
-                    title={isAuthenticated ? 'Minimize' : 'Authenticate the PostHog Toolbar'}
-                    titleMinimized={isAuthenticated ? 'Expand the toolbar' : 'Authenticate the PostHog Toolbar'}
+                    title={isAuthenticated ? 'Minimize' : 'Authenticate the Hoggium Toolbar'}
+                    titleMinimized={isAuthenticated ? 'Expand the toolbar' : 'Authenticate the Hoggium Toolbar'}
                 >
                     <AnimatedLogomark
                         animate={isLoading || authStatus === 'checking' || authStatus === 'authenticating'}
@@ -604,7 +580,7 @@ export function Toolbar(): JSX.Element | null {
                     <ToolbarButton
                         flex
                         onClick={openUiHostConfigModal}
-                        title="PostHog app unreachable — click for help"
+                        title="Hoggium app unreachable — click for help"
                     >
                         <span className="flex items-center gap-1">
                             Authenticate <IconWarning className="text-warning" />

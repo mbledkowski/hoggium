@@ -14,7 +14,7 @@ import {
     DropdownMenuTrigger,
     Popover,
     PopoverContent,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import type { SavedFilter } from '../../dashboard/document/dashboardTypes'
 import type { FilterDefinition } from '../filterDefinition'

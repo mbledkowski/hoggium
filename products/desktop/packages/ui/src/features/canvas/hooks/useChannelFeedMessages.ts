@@ -1,10 +1,10 @@
-import { shouldPollChannelFeed } from "@posthog/core/canvas/channelFeed";
+import { shouldPollChannelFeed } from "@hoggium/core/canvas/channelFeed";
 import type {
   ChannelFeedMessage,
   UserBasic,
 } from "@posthog/shared/domain-types";
-import { userDisplayName } from "@posthog/ui/features/canvas/utils/userDisplay";
-import { useAuthenticatedQuery } from "@posthog/ui/hooks/useAuthenticatedQuery";
+import { userDisplayName } from "@hoggium/ui/features/canvas/utils/userDisplay";
+import { useAuthenticatedQuery } from "@hoggium/ui/hooks/useAuthenticatedQuery";
 import { useMemo } from "react";
 
 // Multiplayer, like the task feed: poll so a teammate's announcement appears
@@ -18,7 +18,7 @@ export interface ChannelFeedSystemMessage {
   createdAt: string;
   text: string;
   /** When set, the row renders as this user (avatar + name) instead of the
-   * "PostHog / Agent" chrome — e.g. the "joined" row. */
+   * "Hoggium / Agent" chrome — e.g. the "joined" row. */
   author?: UserBasic | null;
 }
 
@@ -46,7 +46,7 @@ function messageText(message: ChannelFeedMessage): string {
 }
 
 /**
- * A channel's durable "PostHog agent" announcements (context created, CONTEXT.md
+ * A channel's durable "Hoggium agent" announcements (context created, CONTEXT.md
  * being built), oldest first, flattened to display text.
  */
 export function useChannelFeedMessages(channelId: string | undefined): {

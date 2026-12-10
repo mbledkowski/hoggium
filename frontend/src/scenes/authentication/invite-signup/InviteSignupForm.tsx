@@ -3,10 +3,7 @@ import { Form } from 'kea-forms'
 import { combineUrl, router } from 'kea-router'
 import { type ReactNode, useEffect } from 'react'
 
-import * as judgePng from '@posthog/brand/hoggies/png/judge'
-
 import { Logomark } from 'lib/brand'
-import { pngHoggie } from 'lib/brand/hoggies'
 import PasswordStrength from 'lib/components/PasswordStrength'
 import SignupRoleSelect from 'lib/components/SignupRoleSelect'
 import passkeyLogo from 'lib/components/SocialLoginButton/passkey.svg'
@@ -37,8 +34,6 @@ import { userLogic } from 'scenes/userLogic'
 import { PrevalidatedInvite, SSOProvider } from '~/types'
 
 import { ErrorCodes, inviteSignupLogic } from './inviteSignupLogic'
-
-const HedgehogJudge = pngHoggie(judgePng)
 
 const PASSWORD_RULES = 'At least 8 characters. Avoid common words and patterns.'
 
@@ -138,7 +133,7 @@ function InviteNewUser({ invite }: { invite: PrevalidatedInvite }): JSX.Element 
                 <p className="pb-1.5 mt-0.5 mb-0 font-title text-3xl font-extrabold text-primary tracking-tight border-b border-dashed border-[#c5c6bd]">
                     {org}
                 </p>
-                <p className="m-0 mt-1.5 text-sm text-secondary">on PostHog</p>
+                <p className="m-0 mt-1.5 text-sm text-secondary">on Hoggium</p>
             </div>
         </div>
     )
@@ -146,15 +141,7 @@ function InviteNewUser({ invite }: { invite: PrevalidatedInvite }): JSX.Element 
     const footer = (
         <>
             <p className="AuthScene__terms mt-5 mb-0 text-xs leading-relaxed text-tertiary text-center">
-                By continuing you agree to our{' '}
-                <Link to="https://posthog.com/terms" target="_blank">
-                    terms
-                </Link>{' '}
-                and{' '}
-                <Link to="https://posthog.com/privacy" target="_blank">
-                    privacy policy
-                </Link>
-                .
+                By continuing you agree to this instance&apos;s terms of service and privacy policy.
             </p>
             <p className="mt-5 mb-0 text-sm text-secondary text-center">
                 Already have an account?{' '}
@@ -318,7 +305,7 @@ function InviteExistingAccount({ invite }: { invite: PrevalidatedInvite }): JSX.
                 </div>
                 <AuthCardTitle
                     title={`Join ${org}`}
-                    sub="You'll accept this invite with your existing PostHog account:"
+                    sub="You'll accept this invite with your existing Hoggium account:"
                     className="mb-4"
                 />
                 {user && (
@@ -371,7 +358,7 @@ function InviteExistingAccount({ invite }: { invite: PrevalidatedInvite }): JSX.
                                 window.location.href = '/'
                             }}
                         >
-                            Not now, back to PostHog
+                            Not now, back to Hoggium
                         </LemonButton>
                     </div>
                 )}
@@ -441,7 +428,7 @@ function InviteInvalid(): JSX.Element {
         [ErrorCodes.Unknown]: (
             <>
                 {error?.detail} There was an issue with your invite link. Please try again in a few seconds. If the
-                problem persists, contact us.
+                problem persists, contact your instance administrator.
             </>
         ),
     }
@@ -459,13 +446,6 @@ function InviteInvalid(): JSX.Element {
                     <span className="mx-1.5 text-muted">·</span>
                 </>
             )}
-            <Link
-                to="https://posthog.com"
-                target="_blank"
-                className="font-semibold no-underline cursor-pointer hover:underline hover:underline-offset-2 text-warning"
-            >
-                posthog.com ↗
-            </Link>
         </p>
     )
 
@@ -473,7 +453,6 @@ function InviteInvalid(): JSX.Element {
         <AuthScene notes={AUTH_NOTES.inviteSignup.invalid}>
             <AuthSceneCard footer={footer}>
                 <div className="flex flex-col items-center text-center">
-                    <HedgehogJudge className="block w-auto mx-auto h-28" />
                     <h1 className="m-0 mt-3 font-title text-2xl font-extrabold leading-tight text-primary text-center tracking-tight">
                         {titles[code]}
                     </h1>
@@ -483,7 +462,7 @@ function InviteInvalid(): JSX.Element {
                     <div className="flex flex-col gap-2.5 w-full">
                         {user ? (
                             <LemonButton size="large" center fullWidth type="primary" to={urls.default()}>
-                                Go back to PostHog
+                                Go back to Hoggium
                             </LemonButton>
                         ) : code === ErrorCodes.InvalidRecipient ? (
                             <LemonButton
@@ -510,7 +489,7 @@ function InviteInvalid(): JSX.Element {
                             </LemonButton>
                         ) : null}
                         <LemonButton size="large" center fullWidth onClick={() => openSupportForm({ kind: 'bug' })}>
-                            Contact support
+                            Contact your instance administrator
                         </LemonButton>
                     </div>
                 </div>

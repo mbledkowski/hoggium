@@ -33,7 +33,8 @@ export function RunFeatureComparison({ runId }: { runId: string }): JSX.Element 
                     'data-attr': 'autoresearch-run-model-retry',
                 }}
             >
-                Couldn't load this run's model. Try again, and if it keeps happening contact support.
+                Couldn't load this run's model. Try again, and if it keeps happening contact your instance
+                administrator.
             </LemonBanner>
         ) : (
             <div className="text-muted text-sm">

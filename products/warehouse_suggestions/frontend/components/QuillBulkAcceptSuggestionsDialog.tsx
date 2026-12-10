@@ -10,7 +10,7 @@ import {
     DialogHeader,
     DialogTitle,
     FieldGroup,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { QuillSyncFrequencySelect } from 'scenes/data-warehouse/saved_queries/QuillSyncFrequencySelect'
 
@@ -55,7 +55,7 @@ const REFRESH_CHOICES: QuillChoice<RefreshChoice>[] = [
         value: 'stop',
         label: 'Stop refreshing them',
         description:
-            'Deletes their stored tables and stops their refreshes. PostHog keeps a refresh when another view or a sync reads that view. You can materialize them again later.',
+            'Deletes their stored tables and stops their refreshes. Hoggium keeps a refresh when another view or a sync reads that view. You can materialize them again later.',
         'data-attr': 'warehouse-suggestions-bulk-deprecate-stop-refreshing',
     },
     {

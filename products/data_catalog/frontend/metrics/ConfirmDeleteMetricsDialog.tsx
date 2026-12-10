@@ -6,7 +6,7 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
     Button,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 interface ConfirmDeleteMetricsDialogProps {
     open: boolean

@@ -113,7 +113,7 @@ def check_billing_limits_activity(inputs: CheckBillingLimitsActivityInputs) -> b
     try:
         return billing_limit_reached(job, job.pipeline, inputs.team_id, logger)
     except (redis.exceptions.ConnectionError, redis.exceptions.TimeoutError) as e:
-        # PostHog's own Redis, so the raw driver text ("Timeout connecting to server") must not
+        # Hoggium's own Redis, so the raw driver text ("Timeout connecting to server") must not
         # reach the customer as if their source had timed out. Temporal still retries this.
         logger.warning("Billing limit check could not reach Redis", error=str(e))
         raise NonReportableError(POSTHOG_DATABASE_UNAVAILABLE_MESSAGE) from e

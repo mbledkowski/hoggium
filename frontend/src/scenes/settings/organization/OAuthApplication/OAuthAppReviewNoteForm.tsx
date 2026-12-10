@@ -18,7 +18,7 @@ export function OAuthAppReviewNoteForm({ app }: { app: OrganizationOAuthApplicat
             <div className="flex flex-col gap-2">
                 <LemonField
                     name="note"
-                    label="Note to PostHog staff"
+                    label="Note to Hoggium staff"
                     help="What the application does, why it creates accounts or provisions resources, and what changed since the last decision."
                 >
                     <LemonTextArea maxLength={REVIEW_NOTE_MAX_LENGTH} minRows={4} data-attr="oauth-app-review-note" />

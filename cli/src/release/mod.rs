@@ -5,7 +5,6 @@ use tracing::warn;
 
 use crate::{
     api::releases::Release,
-    invocation_context::context,
     sourcemaps::{args::ReleaseArgs, inject::resolve_release},
 };
 
@@ -55,7 +54,6 @@ impl From<&ResolveArgs> for ReleaseArgs {
 }
 
 pub fn resolve(args: &ResolveArgs) -> Result<()> {
-    context().capture_command_invoked("release_resolve");
 
     let Some(release) = resolve_release(args.into())? else {
         // Exiting zero keeps "this build identifies no release" distinct from a lookup that

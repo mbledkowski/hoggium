@@ -6,23 +6,23 @@ import {
   FileTextIcon,
   XIcon,
 } from "@phosphor-icons/react";
-import { renderableReportChartIds } from "@posthog/core/inbox/reportCharts";
+import { renderableReportChartIds } from "@hoggium/core/inbox/reportCharts";
 import {
   deriveHeadline,
   displayConventionalCommitTitle,
   parseConventionalCommitTitle,
   splitReportSummary,
-} from "@posthog/core/inbox/reportPresentation";
+} from "@hoggium/core/inbox/reportPresentation";
 import { Button } from "@posthog/quill";
 import type { SignalReport } from "@posthog/shared/types";
-import { ConventionalCommitScopeTag } from "@posthog/ui/features/inbox/components/ConventionalCommitScopeTag";
-import { DetailSection } from "@posthog/ui/features/inbox/components/DetailSection";
-import { ReportChartsSection } from "@posthog/ui/features/inbox/components/detail/ReportChartCard";
-import { PriorityMonogram } from "@posthog/ui/features/inbox/components/PriorityMonogram";
-import { SignalReportSummaryMarkdown } from "@posthog/ui/features/inbox/components/utils/SignalReportSummaryMarkdown";
-import { getSourceProductMeta } from "@posthog/ui/features/inbox/components/utils/source-product-icons";
-import { KeyHint } from "@posthog/ui/primitives/KeyHint";
-import { RelativeTimestamp } from "@posthog/ui/primitives/RelativeTimestamp";
+import { ConventionalCommitScopeTag } from "@hoggium/ui/features/inbox/components/ConventionalCommitScopeTag";
+import { DetailSection } from "@hoggium/ui/features/inbox/components/DetailSection";
+import { ReportChartsSection } from "@hoggium/ui/features/inbox/components/detail/ReportChartCard";
+import { PriorityMonogram } from "@hoggium/ui/features/inbox/components/PriorityMonogram";
+import { SignalReportSummaryMarkdown } from "@hoggium/ui/features/inbox/components/utils/SignalReportSummaryMarkdown";
+import { getSourceProductMeta } from "@hoggium/ui/features/inbox/components/utils/source-product-icons";
+import { KeyHint } from "@hoggium/ui/primitives/KeyHint";
+import { RelativeTimestamp } from "@hoggium/ui/primitives/RelativeTimestamp";
 import type { ReactNode } from "react";
 
 export interface ReportTriageFocusViewProps {

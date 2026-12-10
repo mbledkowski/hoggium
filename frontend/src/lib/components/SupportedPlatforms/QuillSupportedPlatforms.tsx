@@ -1,5 +1,5 @@
 import { IconCheck, IconInfo, IconX } from '@posthog/icons'
-import { Badge, Text, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Badge, Text, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import { PLATFORM_LABELS, platformSupportDetails } from './platformSupportDetails'
 import { PlatformSupport, PlatformSupportConfig } from './types'

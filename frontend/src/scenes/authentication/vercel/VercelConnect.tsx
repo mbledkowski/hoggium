@@ -165,7 +165,7 @@ export function VercelConnect(): JSX.Element {
                 notes={AUTH_NOTES.vercelConnect.linked}
                 sub={
                     <>
-                        <span>Your PostHog organization</span> <strong>{linkedOrgName}</strong>{' '}
+                        <span>Your Hoggium organization</span> <strong>{linkedOrgName}</strong>{' '}
                         <span>is now connected to Vercel.</span>
                     </>
                 }
@@ -184,7 +184,7 @@ export function VercelConnect(): JSX.Element {
                     </LemonButton>
                 ) : (
                     <LemonButton fullWidth type="primary" center size="large" to="/">
-                        Go to PostHog
+                        Go to Hoggium
                     </LemonButton>
                 )}
             </VercelCard>
@@ -208,7 +208,7 @@ export function VercelConnect(): JSX.Element {
     const availableTeams = selectedOrgData?.teams.filter((t) => !t.already_linked) || []
 
     return (
-        <VercelCard title="Connect to Vercel" sub="Pick the PostHog organization to link.">
+        <VercelCard title="Connect to Vercel" sub="Pick the Hoggium organization to link.">
             {error && <AuthBanner variant="danger">{error}</AuthBanner>}
             {availableOrgs.length === 0 ? (
                 <AuthBanner variant="note">

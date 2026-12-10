@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { IconSparkles } from '@posthog/icons'
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import { LemonButton } from 'lib/lemon-ui/LemonButton'
 import { useQuillSurface } from 'lib/ui/QuillSurface/quillSurfaceContext'

@@ -83,7 +83,7 @@ shutdown() {
 }
 trap shutdown INT TERM EXIT
 
-pnpm --filter=@posthog/frontend... install
+pnpm --filter=@hoggium/frontend... install
 
 # Run turbo in the background and wait on it so the trap above can fire while
 # turbo is running (a foreground child would keep bash blocked in turbo's own
@@ -95,6 +95,6 @@ pnpm --filter=@posthog/frontend... install
 # letting this script exit non-zero instead of hanging while the watcher lives
 # on. That non-zero exit is what the process manager needs to see to autorestart
 # the frontend unit — without it a crashed Vite leaves the unit stuck pending.
-bin/turbo --filter=@posthog/frontend start-vite &
+bin/turbo --filter=@hoggium/frontend start-vite &
 turbo_pid=$!
 wait "$turbo_pid"

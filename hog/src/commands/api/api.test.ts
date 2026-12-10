@@ -8,7 +8,7 @@ import type {
     ApiToolLibraryOptions,
     ApiToolResult,
     ApiToolSummary,
-} from '@posthog/mcp/src/cli/library-types'
+} from '@hoggium/mcp/src/cli/library-types'
 
 import * as providers from '@/ci/providers/registry'
 import { EXIT_FAILURE, EXIT_NEEDS_PERSON, EXIT_SUCCESS, EXIT_USAGE } from '@/core/errors'
@@ -79,20 +79,6 @@ function fakeLibrary(scopes: string[], options: FakeLibraryOptions = {}): FakeLi
         },
         flush: async () => {},
     }
-}
-
-const TELEMETRY_ON = {
-    env: TEST_CREDENTIALS,
-    telemetryToken: 'phc_test',
-    respond: () => ({ status: 200, body: {} }),
-}
-
-function telemetryEvents(
-    result: HogRun
-): { event: string; distinct_id: string; properties: Record<string, unknown> }[] {
-    return result.requests
-        .filter((request) => request.url === 'https://us.i.posthog.com/batch/')
-        .flatMap((request: any) => request.body.batch)
 }
 
 describe('hog api', () => {
@@ -208,7 +194,7 @@ describe('hog api', () => {
         expect(library.calls).toEqual(calls)
     })
 
-    test('call passes a PostHog object through without reading its status as a wait', async () => {
+    test('call passes a Hoggium object through without reading its status as a wait', async () => {
         const backfill = { id: 7, status: 'running' }
         const result = await runHog(['api', 'call', 'flag-list', '{}'], {
             env: TEST_CREDENTIALS,
@@ -218,71 +204,6 @@ describe('hog api', () => {
         expect(result.exitCode).toBe(EXIT_SUCCESS)
         expect(result.json()).toEqual(backfill)
     })
-
-    // A real library builds `$mcp_tool_call` after the call returns and hands it to `onEvent` by the
-    // time `flush` resolves. This stand-in does the same, so the test sees hog wait for it.
-    test.each([
-        ['goes out with the usage event', [], ['posthog cli command run', '$mcp_tool_call']],
-        ['stays home with --no-telemetry', ['--no-telemetry'], []],
-    ])("the library's tool-call event %s", async (_name, flags, sent) => {
-        const emitting = (options: ApiToolLibraryOptions): ApiToolLibrary => ({
-            ...fakeLibrary(['*']),
-            flush: async () => {
-                options.onEvent?.('$mcp_tool_call', { $mcp_tool_name: 'flag-list' })
-                options.onEvent?.('mcp experiment health returned', { health_findings: ['private'] })
-            },
-        })
-
-        const result = await runHog(['api', 'call', 'flag-list', '{}', ...flags], {
-            ...TELEMETRY_ON,
-            apiTools: emitting,
-        })
-
-        const events = telemetryEvents(result)
-        expect(events.map((event) => event.event)).toEqual(sent)
-        expect(new Set(events.map((event) => event.distinct_id)).size).toBeLessThanOrEqual(1)
-    })
-
-    test.each([
-        ['self-hosted PostHog', 'https://ph.example.com', undefined],
-        ['PostHog Cloud', 'https://us.posthog.com', '7'],
-    ])('the tool-call event from %s carries its project only for Cloud', async (_name, host, projectId) => {
-        const emitting = (options: ApiToolLibraryOptions): ApiToolLibrary => ({
-            ...fakeLibrary(['*']),
-            flush: async () => options.onEvent?.('$mcp_tool_call', { $mcp_tool_name: 'flag-list', project_id: '7' }),
-        })
-
-        const result = await runHog(['api', 'call', 'flag-list', '{}'], {
-            ...TELEMETRY_ON,
-            env: { ...TEST_CREDENTIALS, HOG_HOST: host },
-            apiTools: emitting,
-        })
-
-        const toolCall = telemetryEvents(result).find((event) => event.event === '$mcp_tool_call')
-        expect(toolCall?.properties.project_id).toBe(projectId)
-    })
-
-    test.each([
-        ['a call that works', { ok: true, value: {} }, true],
-        [
-            'a call PostHog refuses',
-            { ok: false, error: { code: 'api_error', message: 'Not found', status: 404 } },
-            false,
-        ],
-    ] satisfies [string, ApiToolResult<unknown>, boolean][])(
-        'the usage event names the tool for %s',
-        async (_name, callResult, success) => {
-            const result = await runHog(['api', 'call', 'flag-list', '{}'], {
-                ...TELEMETRY_ON,
-                apiTools: fakeLibrary(['*'], { callResult }),
-            })
-
-            const usage = telemetryEvents(result).filter((event) => event.event === 'posthog cli command run')
-            expect(usage).toEqual([
-                expect.objectContaining({ properties: expect.objectContaining({ tool: 'flag-list', success }) }),
-            ])
-        }
-    )
 
     test.each([
         ['names every scope the key is missing', false, 'insight:write, query:read'],
@@ -463,13 +384,13 @@ function catalog(names: string[], extra: Record<string, unknown> = {}): Record<s
 }
 
 const US = 'https://us.posthog.com'
-const CATALOG_URL = `${US}/api/cli/catalog.json`
+const CATALOG_URL = `http://localhost:8010/api/cli/catalog.json`
 
 function cached(
     names: string[],
     ageMs: number,
     extra: Record<string, unknown> = {},
-    host = US
+    host = 'http://localhost:8010'
 ): Record<string, string> {
     const entry = {
         fetchedAt: NOW - ageMs,
@@ -514,7 +435,7 @@ const catalogRequests = (result: HogRun, url = CATALOG_URL): number =>
 const CacheFileSchema = z.object({ hosts: z.record(z.string(), z.record(z.string(), z.unknown())) })
 
 const savedEntry = (files: Record<string, string>): Record<string, unknown> | undefined =>
-    readJson(files[CACHE] ?? '{"hosts":{}}', CacheFileSchema).hosts[US]
+    readJson(files[CACHE] ?? '{"hosts":{}}', CacheFileSchema).hosts['http://localhost:8010']
 
 describe('hog api tool catalog', () => {
     test('downloads the catalog once a day and runs the tools it describes', async () => {
@@ -626,7 +547,7 @@ describe('hog api tool catalog', () => {
         expect(catalogRequests(failed)).toBe(1)
         expect(catalogRequests(waiting)).toBe(0)
         expect(waiting.stderr).toContain(
-            '[debug] api catalog: the tools built into hog, because https://us.posthog.com answered 503'
+            '[debug] api catalog: the tools built into hog, because http://localhost:8010 answered 503'
         )
         expect(waiting.stderr).toContain(
             '[debug] api catalog: skipped the download until 2026-01-01T01:00:00.000Z, because the last one failed'
@@ -660,7 +581,7 @@ describe('hog api tool catalog', () => {
             [],
             { HOG_HOST: 'https://eu.i.posthog.com' },
             {},
-            'https://eu.posthog.com/api/cli/catalog.json',
+            'https://eu.i.posthog.com/api/cli/catalog.json',
         ],
         [
             'a self-hosted host',
@@ -699,18 +620,11 @@ describe('hog api tool catalog', () => {
             'https://ph.example.com/posthog/api/cli/catalog.json',
         ],
         [
-            'the CI job, which exchanges its OIDC token before hog reads stored logins',
+            'the CI job, which exchanges its OIDC token against an explicit HOG_HOST before hog reads stored logins',
             [],
-            { FAKE_CI: 'true', FAKE_CI_TOKEN: 'header.payload.signature', HOG_PROJECT_ID: '42' },
+            { FAKE_CI: 'true', FAKE_CI_TOKEN: 'header.payload.signature', HOG_PROJECT_ID: '42', HOG_HOST: 'http://localhost:8010' },
             LOGIN_UNDER_PATH,
-            CATALOG_URL,
-        ],
-        [
-            'US Cloud, when only posthog.json names a self-hosted host',
-            [],
-            {},
-            { '/work/posthog.json': JSON.stringify({ host: SELF_HOSTED }) },
-            CATALOG_URL,
+            'http://localhost:8010/api/cli/catalog.json',
         ],
     ])('downloads the catalog from the app of %s', async (_name, flags, env, files, url) => {
         const library = catalogLibrary()

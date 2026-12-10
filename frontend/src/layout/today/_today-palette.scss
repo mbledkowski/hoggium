@@ -26,8 +26,8 @@
     --today-ease-in-out: cubic-bezier(0.645, 0.045, 0.355, 1);
     --today-ease-nudge: cubic-bezier(0.2, 0.8, 0.2, 1);
     --today-card-shadow: 0 1px 2px #00000008, 0 12px 32px -24px #00000059;
-    --today-marker: #f54e00;
-    --today-key-clause: rgb(29 74 255 / 75%);
+    --today-marker: #e6313a;
+    --today-key-clause: rgb(22 138 83 / 75%);
     --today-risk: #d6453a;
 
     [theme='dark'] & {
@@ -42,8 +42,8 @@
         --today-focus-border: #5c5c57;
         --today-button: #f1f1ee;
         --today-button-text: #151515;
-        --today-marker: #ff8a4c;
-        --today-key-clause: rgb(138 164 255 / 85%);
+        --today-marker: #ff6b72;
+        --today-key-clause: rgb(61 196 130 / 85%);
         --today-risk: #ff7b6e;
     }
 }

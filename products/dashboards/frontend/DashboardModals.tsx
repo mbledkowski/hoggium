@@ -4,6 +4,7 @@ import { Suspense, useEffect } from 'react'
 
 import { ButtonTileCardModal } from 'lib/components/Cards/ButtonTileCard/ButtonTileCardModal'
 import { useKeepMountedWhileOpen } from 'lib/hooks/useKeepMountedWhileOpen'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { removeProjectIdIfPresent } from 'lib/utils/kea-router'
 import { lazyWithRetry } from 'lib/utils/retryImport'
 import { dashboardLogic } from 'scenes/dashboard/dashboardLogic'
@@ -65,9 +66,11 @@ export function DashboardModals({ dashboard }: { dashboard: DashboardType }): JS
     const { updateDashboardSuccess } = useActions(dashboardsModel)
     const { push } = useActions(router)
     const { user } = useValues(userLogic)
+    const { proprietaryFeaturesAvailable } = useValues(preflightLogic)
     const isSharingOpen = dashboardMode === DashboardMode.Sharing
     // Grace-extended so each modal's exit animation finishes before its lazy subtree unmounts.
-    const shouldRenderSubscriptions = useKeepMountedWhileOpen(showSubscriptions)
+    const subscriptionsOpen = showSubscriptions && proprietaryFeaturesAvailable
+    const shouldRenderSubscriptions = useKeepMountedWhileOpen(subscriptionsOpen)
     const shouldRenderSharing = useKeepMountedWhileOpen(isSharingOpen)
     const shouldRenderAddWidget = useKeepMountedWhileOpen(addWidgetModalOpen)
     const shouldRenderTerraform = useKeepMountedWhileOpen(terraformModalOpen)
@@ -106,13 +109,13 @@ export function DashboardModals({ dashboard }: { dashboard: DashboardType }): JS
                 <Suspense
                     fallback={
                         <DashboardModalLoading
-                            isOpen={showSubscriptions}
+                            isOpen={subscriptionsOpen}
                             onClose={() => push(urls.dashboard(dashboard.id))}
                         />
                     }
                 >
                     <SubscriptionsModal
-                        isOpen={showSubscriptions}
+                        isOpen={subscriptionsOpen}
                         closeModal={() => push(urls.dashboard(dashboard.id))}
                         dashboard={dashboard}
                         subscriptionId={subscriptionId === 'new' ? undefined : subscriptionId}

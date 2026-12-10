@@ -426,7 +426,7 @@ importers:
       '@babel/standalone':
         specifier: ^7.23.2
         version: 7.26.7
-      '@posthog/esbuilder':
+      '@hoggium/esbuilder':
         specifier: workspace:*
         version: link:../esbuilder
       '@types/babel__standalone':
@@ -441,7 +441,7 @@ importers:
 
   common/replay-headless:
     dependencies:
-      '@posthog/replay-shared':
+      '@hoggium/replay-shared':
         specifier: workspace:*
         version: link:../replay-shared
       p-limit:
@@ -503,6 +503,9 @@ importers:
       '@babel/runtime':
         specifier: ^7.29.10
         version: 7.29.10
+      '@hoggium/frontend':
+        specifier: workspace:*
+        version: link:../../frontend
       '@jest/globals':
         specifier: ^30.0.5
         version: 30.0.5(supports-color@10.2.2)
@@ -512,9 +515,6 @@ importers:
       '@modelcontextprotocol/ext-apps':
         specifier: ^1.7.5
         version: 1.7.5(@modelcontextprotocol/sdk@1.29.0(@cfworker/json-schema@4.1.1)(supports-color@10.2.2)(zod@4.6.7))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(zod@4.6.7)
-      '@posthog/frontend':
-        specifier: workspace:*
-        version: link:../../frontend
       '@storybook/addon-a11y':
         specifier: ^10.6.1
         version: 10.6.1(storybook@10.6.1(@types/react@18.3.31)(prettier@3.8.2)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))
@@ -621,6 +621,282 @@ importers:
       '@floating-ui/react':
         specifier: ^0.27.19
         version: 0.27.19(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+      '@hoggium/docs-onboarding':
+        specifier: workspace:*
+        version: link:../docs/onboarding
+      '@hoggium/esbuilder':
+        specifier: workspace:*
+        version: link:../common/esbuilder
+      '@hoggium/hogvm':
+        specifier: workspace:*
+        version: link:../common/hogvm/typescript
+      '@hoggium/llm-normalizer':
+        specifier: workspace:*
+        version: link:../packages/llm-normalizer
+      '@hoggium/products-access-control':
+        specifier: workspace:*
+        version: link:../products/access_control
+      '@hoggium/products-account-audits':
+        specifier: workspace:*
+        version: link:../products/account_audits
+      '@hoggium/products-actions':
+        specifier: workspace:*
+        version: link:../products/actions
+      '@hoggium/products-agent-transcripts':
+        specifier: workspace:*
+        version: link:../products/agent_transcripts
+      '@hoggium/products-ai-gateway':
+        specifier: workspace:*
+        version: link:../products/ai_gateway
+      '@hoggium/products-ai-observability':
+        specifier: workspace:*
+        version: link:../products/ai_observability
+      '@hoggium/products-ai-training':
+        specifier: workspace:*
+        version: link:../products/ai_training
+      '@hoggium/products-alerts':
+        specifier: workspace:*
+        version: link:../products/alerts
+      '@hoggium/products-alerts-platform':
+        specifier: workspace:*
+        version: link:../products/alerts_platform
+      '@hoggium/products-analytics-platform':
+        specifier: workspace:*
+        version: link:../products/analytics_platform
+      '@hoggium/products-annotations':
+        specifier: workspace:*
+        version: link:../products/annotations
+      '@hoggium/products-apm':
+        specifier: workspace:*
+        version: link:../products/apm
+      '@hoggium/products-authorization':
+        specifier: workspace:*
+        version: link:../products/authorization
+      '@hoggium/products-autoresearch':
+        specifier: workspace:*
+        version: link:../products/autoresearch
+      '@hoggium/products-batch-exports':
+        specifier: workspace:*
+        version: link:../products/batch_exports
+      '@hoggium/products-billing-alerts':
+        specifier: workspace:*
+        version: link:../products/billing_alerts
+      '@hoggium/products-business-intelligence':
+        specifier: workspace:*
+        version: link:../products/business_intelligence
+      '@hoggium/products-business-knowledge':
+        specifier: workspace:*
+        version: link:../products/business_knowledge
+      '@hoggium/products-canvas':
+        specifier: workspace:*
+        version: link:../products/canvas
+      '@hoggium/products-cdp':
+        specifier: workspace:*
+        version: link:../products/cdp
+      '@hoggium/products-cohorts':
+        specifier: workspace:*
+        version: link:../products/cohorts
+      '@hoggium/products-conversations':
+        specifier: workspace:*
+        version: link:../products/conversations
+      '@hoggium/products-cross-project-dashboards':
+        specifier: workspace:*
+        version: link:../products/cross_project_dashboards
+      '@hoggium/products-customer-analytics':
+        specifier: workspace:*
+        version: link:../products/customer_analytics
+      '@hoggium/products-dashboards':
+        specifier: workspace:*
+        version: link:../products/dashboards
+      '@hoggium/products-dashboards-v2':
+        specifier: workspace:*
+        version: link:../products/dashboards_v2
+      '@hoggium/products-data-catalog':
+        specifier: workspace:*
+        version: link:../products/data_catalog
+      '@hoggium/products-data-modeling':
+        specifier: workspace:*
+        version: link:../products/data_modeling
+      '@hoggium/products-data-quality':
+        specifier: workspace:*
+        version: link:../products/data_quality
+      '@hoggium/products-data-tools':
+        specifier: workspace:*
+        version: link:../products/data_tools
+      '@hoggium/products-data-warehouse':
+        specifier: workspace:*
+        version: link:../products/data_warehouse
+      '@hoggium/products-early-access-features':
+        specifier: workspace:*
+        version: link:../products/early_access_features
+      '@hoggium/products-endpoints':
+        specifier: workspace:*
+        version: link:../products/endpoints
+      '@hoggium/products-engineering-analytics':
+        specifier: workspace:*
+        version: link:../products/engineering_analytics
+      '@hoggium/products-error-tracking':
+        specifier: workspace:*
+        version: link:../products/error_tracking
+      '@hoggium/products-experiments':
+        specifier: workspace:*
+        version: link:../products/experiments
+      '@hoggium/products-exports':
+        specifier: workspace:*
+        version: link:../products/exports
+      '@hoggium/products-feature-flags':
+        specifier: workspace:*
+        version: link:../products/feature_flags
+      '@hoggium/products-games':
+        specifier: workspace:*
+        version: link:../products/games
+      '@hoggium/products-groups':
+        specifier: workspace:*
+        version: link:../products/groups
+      '@hoggium/products-growth':
+        specifier: workspace:*
+        version: link:../products/growth
+      '@hoggium/products-highlights':
+        specifier: workspace:*
+        version: link:../products/highlights
+      '@hoggium/products-logs':
+        specifier: workspace:*
+        version: link:../products/logs
+      '@hoggium/products-managed-migrations':
+        specifier: workspace:*
+        version: link:../products/managed_migrations
+      '@hoggium/products-marketing-analytics':
+        specifier: workspace:*
+        version: link:../products/marketing_analytics
+      '@hoggium/products-mcp-analytics':
+        specifier: workspace:*
+        version: link:../products/mcp_analytics
+      '@hoggium/products-mcp-store':
+        specifier: workspace:*
+        version: link:../products/mcp_store
+      '@hoggium/products-messaging':
+        specifier: workspace:*
+        version: link:../products/messaging
+      '@hoggium/products-metrics':
+        specifier: workspace:*
+        version: link:../products/metrics
+      '@hoggium/products-ml-inference':
+        specifier: workspace:*
+        version: link:../products/ml_inference
+      '@hoggium/products-notebooks':
+        specifier: workspace:*
+        version: link:../products/notebooks
+      '@hoggium/products-notifications':
+        specifier: workspace:*
+        version: link:../products/notifications
+      '@hoggium/products-persons':
+        specifier: workspace:*
+        version: link:../products/persons
+      '@hoggium/products-platform-features':
+        specifier: workspace:*
+        version: link:../products/platform_features
+      '@hoggium/products-posthog-ai':
+        specifier: workspace:*
+        version: link:../products/posthog_ai
+      '@hoggium/products-product-analytics':
+        specifier: workspace:*
+        version: link:../products/product_analytics
+      '@hoggium/products-pulse':
+        specifier: workspace:*
+        version: link:../products/pulse
+      '@hoggium/products-release':
+        specifier: workspace:*
+        version: link:../products/release
+      '@hoggium/products-replay':
+        specifier: workspace:*
+        version: link:../products/replay
+      '@hoggium/products-replay-vision':
+        specifier: workspace:*
+        version: link:../products/replay_vision
+      '@hoggium/products-revenue-analytics':
+        specifier: workspace:*
+        version: link:../products/revenue_analytics
+      '@hoggium/products-review-hog':
+        specifier: workspace:*
+        version: link:../products/review_hog
+      '@hoggium/products-security':
+        specifier: workspace:*
+        version: link:../products/security
+      '@hoggium/products-session-replay':
+        specifier: workspace:*
+        version: link:../products/session_replay
+      '@hoggium/products-signals':
+        specifier: workspace:*
+        version: link:../products/signals
+      '@hoggium/products-skills':
+        specifier: workspace:*
+        version: link:../products/skills
+      '@hoggium/products-slack-app':
+        specifier: workspace:*
+        version: link:../products/slack_app
+      '@hoggium/products-stamphog':
+        specifier: workspace:*
+        version: link:../products/stamphog
+      '@hoggium/products-streamlit-apps':
+        specifier: workspace:*
+        version: link:../products/streamlit_apps
+      '@hoggium/products-subscriptions':
+        specifier: workspace:*
+        version: link:../products/subscriptions
+      '@hoggium/products-surveys':
+        specifier: workspace:*
+        version: link:../products/surveys
+      '@hoggium/products-tasks':
+        specifier: workspace:*
+        version: link:../products/tasks
+      '@hoggium/products-today':
+        specifier: workspace:*
+        version: link:../products/today
+      '@hoggium/products-tracing':
+        specifier: workspace:*
+        version: link:../products/tracing
+      '@hoggium/products-ui-customization':
+        specifier: workspace:*
+        version: link:../products/ui_customization
+      '@hoggium/products-uptime-monitoring':
+        specifier: workspace:*
+        version: link:../products/uptime_monitoring
+      '@hoggium/products-visual-review':
+        specifier: workspace:*
+        version: link:../products/visual_review
+      '@hoggium/products-warehouse-sources':
+        specifier: workspace:*
+        version: link:../products/warehouse_sources
+      '@hoggium/products-warehouse-suggestions':
+        specifier: workspace:*
+        version: link:../products/warehouse_suggestions
+      '@hoggium/products-web-analytics':
+        specifier: workspace:*
+        version: link:../products/web_analytics
+      '@hoggium/products-webmcp':
+        specifier: workspace:*
+        version: link:../products/webmcp
+      '@hoggium/products-wizard':
+        specifier: workspace:*
+        version: link:../products/wizard
+      '@hoggium/products-workflows':
+        specifier: workspace:*
+        version: link:../products/workflows
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../packages/quill/packages/quill
+      '@hoggium/quill-charts':
+        specifier: workspace:*
+        version: link:../packages/quill/packages/charts
+      '@hoggium/quill-components':
+        specifier: workspace:*
+        version: link:../packages/quill/packages/components
+      '@hoggium/replay-shared':
+        specifier: workspace:*
+        version: link:../common/replay-shared
+      '@hoggium/tailwind':
+        specifier: workspace:*
+        version: link:../common/tailwind
       '@marsidev/react-turnstile':
         specifier: ^1.6.3
         version: 1.6.3(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
@@ -645,297 +921,18 @@ importers:
       '@posthog/brand':
         specifier: 'catalog:'
         version: 0.17.7(react@18.3.1)
-      '@posthog/docs-onboarding':
-        specifier: workspace:*
-        version: link:../docs/onboarding
-      '@posthog/esbuilder':
-        specifier: workspace:*
-        version: link:../common/esbuilder
       '@posthog/hedgehog-mode':
         specifier: ^0.0.63
         version: 0.0.63(prop-types@15.8.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@posthog/hogql-parser':
         specifier: 1.3.88
         version: 1.3.88
-      '@posthog/hogvm':
-        specifier: workspace:*
-        version: link:../common/hogvm/typescript
       '@posthog/icons':
         specifier: 'catalog:'
         version: 0.40.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/llm-normalizer':
-        specifier: workspace:*
-        version: link:../packages/llm-normalizer
-      '@posthog/products-access-control':
-        specifier: workspace:*
-        version: link:../products/access_control
-      '@posthog/products-account-audits':
-        specifier: workspace:*
-        version: link:../products/account_audits
-      '@posthog/products-actions':
-        specifier: workspace:*
-        version: link:../products/actions
-      '@posthog/products-agent-transcripts':
-        specifier: workspace:*
-        version: link:../products/agent_transcripts
-      '@posthog/products-ai-gateway':
-        specifier: workspace:*
-        version: link:../products/ai_gateway
-      '@posthog/products-ai-observability':
-        specifier: workspace:*
-        version: link:../products/ai_observability
-      '@posthog/products-ai-training':
-        specifier: workspace:*
-        version: link:../products/ai_training
-      '@posthog/products-alerts':
-        specifier: workspace:*
-        version: link:../products/alerts
-      '@posthog/products-alerts-platform':
-        specifier: workspace:*
-        version: link:../products/alerts_platform
-      '@posthog/products-analytics-platform':
-        specifier: workspace:*
-        version: link:../products/analytics_platform
-      '@posthog/products-annotations':
-        specifier: workspace:*
-        version: link:../products/annotations
-      '@posthog/products-apm':
-        specifier: workspace:*
-        version: link:../products/apm
-      '@posthog/products-authorization':
-        specifier: workspace:*
-        version: link:../products/authorization
-      '@posthog/products-autoresearch':
-        specifier: workspace:*
-        version: link:../products/autoresearch
-      '@posthog/products-batch-exports':
-        specifier: workspace:*
-        version: link:../products/batch_exports
-      '@posthog/products-billing-alerts':
-        specifier: workspace:*
-        version: link:../products/billing_alerts
-      '@posthog/products-business-intelligence':
-        specifier: workspace:*
-        version: link:../products/business_intelligence
-      '@posthog/products-business-knowledge':
-        specifier: workspace:*
-        version: link:../products/business_knowledge
-      '@posthog/products-canvas':
-        specifier: workspace:*
-        version: link:../products/canvas
-      '@posthog/products-cdp':
-        specifier: workspace:*
-        version: link:../products/cdp
-      '@posthog/products-cohorts':
-        specifier: workspace:*
-        version: link:../products/cohorts
-      '@posthog/products-conversations':
-        specifier: workspace:*
-        version: link:../products/conversations
-      '@posthog/products-cross-project-dashboards':
-        specifier: workspace:*
-        version: link:../products/cross_project_dashboards
-      '@posthog/products-customer-analytics':
-        specifier: workspace:*
-        version: link:../products/customer_analytics
-      '@posthog/products-dashboards':
-        specifier: workspace:*
-        version: link:../products/dashboards
-      '@posthog/products-dashboards-v2':
-        specifier: workspace:*
-        version: link:../products/dashboards_v2
-      '@posthog/products-data-catalog':
-        specifier: workspace:*
-        version: link:../products/data_catalog
-      '@posthog/products-data-modeling':
-        specifier: workspace:*
-        version: link:../products/data_modeling
-      '@posthog/products-data-quality':
-        specifier: workspace:*
-        version: link:../products/data_quality
-      '@posthog/products-data-tools':
-        specifier: workspace:*
-        version: link:../products/data_tools
-      '@posthog/products-data-warehouse':
-        specifier: workspace:*
-        version: link:../products/data_warehouse
-      '@posthog/products-early-access-features':
-        specifier: workspace:*
-        version: link:../products/early_access_features
-      '@posthog/products-endpoints':
-        specifier: workspace:*
-        version: link:../products/endpoints
-      '@posthog/products-engineering-analytics':
-        specifier: workspace:*
-        version: link:../products/engineering_analytics
-      '@posthog/products-error-tracking':
-        specifier: workspace:*
-        version: link:../products/error_tracking
-      '@posthog/products-experiments':
-        specifier: workspace:*
-        version: link:../products/experiments
-      '@posthog/products-exports':
-        specifier: workspace:*
-        version: link:../products/exports
-      '@posthog/products-feature-flags':
-        specifier: workspace:*
-        version: link:../products/feature_flags
-      '@posthog/products-games':
-        specifier: workspace:*
-        version: link:../products/games
-      '@posthog/products-groups':
-        specifier: workspace:*
-        version: link:../products/groups
-      '@posthog/products-growth':
-        specifier: workspace:*
-        version: link:../products/growth
-      '@posthog/products-highlights':
-        specifier: workspace:*
-        version: link:../products/highlights
-      '@posthog/products-legal-documents':
-        specifier: workspace:*
-        version: link:../products/legal_documents
-      '@posthog/products-logs':
-        specifier: workspace:*
-        version: link:../products/logs
-      '@posthog/products-managed-migrations':
-        specifier: workspace:*
-        version: link:../products/managed_migrations
-      '@posthog/products-marketing-analytics':
-        specifier: workspace:*
-        version: link:../products/marketing_analytics
-      '@posthog/products-mcp-analytics':
-        specifier: workspace:*
-        version: link:../products/mcp_analytics
-      '@posthog/products-mcp-store':
-        specifier: workspace:*
-        version: link:../products/mcp_store
-      '@posthog/products-messaging':
-        specifier: workspace:*
-        version: link:../products/messaging
-      '@posthog/products-metrics':
-        specifier: workspace:*
-        version: link:../products/metrics
-      '@posthog/products-ml-inference':
-        specifier: workspace:*
-        version: link:../products/ml_inference
-      '@posthog/products-notebooks':
-        specifier: workspace:*
-        version: link:../products/notebooks
-      '@posthog/products-notifications':
-        specifier: workspace:*
-        version: link:../products/notifications
-      '@posthog/products-persons':
-        specifier: workspace:*
-        version: link:../products/persons
-      '@posthog/products-platform-features':
-        specifier: workspace:*
-        version: link:../products/platform_features
-      '@posthog/products-posthog-ai':
-        specifier: workspace:*
-        version: link:../products/posthog_ai
-      '@posthog/products-product-analytics':
-        specifier: workspace:*
-        version: link:../products/product_analytics
-      '@posthog/products-pulse':
-        specifier: workspace:*
-        version: link:../products/pulse
-      '@posthog/products-release':
-        specifier: workspace:*
-        version: link:../products/release
-      '@posthog/products-replay':
-        specifier: workspace:*
-        version: link:../products/replay
-      '@posthog/products-replay-vision':
-        specifier: workspace:*
-        version: link:../products/replay_vision
-      '@posthog/products-revenue-analytics':
-        specifier: workspace:*
-        version: link:../products/revenue_analytics
-      '@posthog/products-review-hog':
-        specifier: workspace:*
-        version: link:../products/review_hog
-      '@posthog/products-security':
-        specifier: workspace:*
-        version: link:../products/security
-      '@posthog/products-session-replay':
-        specifier: workspace:*
-        version: link:../products/session_replay
-      '@posthog/products-signals':
-        specifier: workspace:*
-        version: link:../products/signals
-      '@posthog/products-skills':
-        specifier: workspace:*
-        version: link:../products/skills
-      '@posthog/products-slack-app':
-        specifier: workspace:*
-        version: link:../products/slack_app
-      '@posthog/products-stamphog':
-        specifier: workspace:*
-        version: link:../products/stamphog
-      '@posthog/products-streamlit-apps':
-        specifier: workspace:*
-        version: link:../products/streamlit_apps
-      '@posthog/products-subscriptions':
-        specifier: workspace:*
-        version: link:../products/subscriptions
-      '@posthog/products-surveys':
-        specifier: workspace:*
-        version: link:../products/surveys
-      '@posthog/products-tasks':
-        specifier: workspace:*
-        version: link:../products/tasks
-      '@posthog/products-today':
-        specifier: workspace:*
-        version: link:../products/today
-      '@posthog/products-tracing':
-        specifier: workspace:*
-        version: link:../products/tracing
-      '@posthog/products-ui-customization':
-        specifier: workspace:*
-        version: link:../products/ui_customization
-      '@posthog/products-uptime-monitoring':
-        specifier: workspace:*
-        version: link:../products/uptime_monitoring
-      '@posthog/products-visual-review':
-        specifier: workspace:*
-        version: link:../products/visual_review
-      '@posthog/products-warehouse-sources':
-        specifier: workspace:*
-        version: link:../products/warehouse_sources
-      '@posthog/products-warehouse-suggestions':
-        specifier: workspace:*
-        version: link:../products/warehouse_suggestions
-      '@posthog/products-web-analytics':
-        specifier: workspace:*
-        version: link:../products/web_analytics
-      '@posthog/products-webmcp':
-        specifier: workspace:*
-        version: link:../products/webmcp
-      '@posthog/products-wizard':
-        specifier: workspace:*
-        version: link:../products/wizard
-      '@posthog/products-workflows':
-        specifier: workspace:*
-        version: link:../products/workflows
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../packages/quill/packages/quill
-      '@posthog/quill-charts':
-        specifier: workspace:*
-        version: link:../packages/quill/packages/charts
-      '@posthog/quill-components':
-        specifier: workspace:*
-        version: link:../packages/quill/packages/components
       '@posthog/react':
         specifier: 'catalog:'
         version: 1.11.3(@types/react@18.3.31)(posthog-js@1.456.4(@types/react@18.3.31)(react@18.3.1))(react@18.3.1)
-      '@posthog/replay-shared':
-        specifier: workspace:*
-        version: link:../common/replay-shared
-      '@posthog/tailwind':
-        specifier: workspace:*
-        version: link:../common/tailwind
       '@protomaps/basemaps':
         specifier: ^5.7.2
         version: 5.7.2
@@ -1378,15 +1375,15 @@ importers:
       '@babel/traverse':
         specifier: ^7.29.10
         version: 7.29.12(supports-color@10.2.2)
+      '@hoggium/openapi-codegen':
+        specifier: workspace:*
+        version: link:../tools/openapi-codegen
       '@parcel/packager-ts':
         specifier: 'catalog:'
         version: 2.16.4(@parcel/core@2.16.4)
       '@parcel/transformer-typescript-types':
         specifier: 'catalog:'
         version: 2.16.4(@parcel/core@2.16.4)(@typescript/typescript6@6.0.2)
-      '@posthog/openapi-codegen':
-        specifier: workspace:*
-        version: link:../tools/openapi-codegen
       '@storybook/react':
         specifier: 'catalog:'
         version: 10.6.1(@types/react-dom@18.3.7(@types/react@18.3.31))(@types/react@18.3.31)(@typescript/typescript6@6.0.2)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(storybook@10.6.1(@types/react@18.3.31)(prettier@3.8.2)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(supports-color@10.2.2)
@@ -1595,7 +1592,7 @@ importers:
       '@clack/prompts':
         specifier: 1.8.1
         version: 1.8.1
-      '@posthog/mcp':
+      '@hoggium/mcp':
         specifier: workspace:*
         version: link:../services/mcp
       cli-table3:
@@ -1692,6 +1689,21 @@ importers:
       '@google-cloud/storage':
         specifier: ^5.8.5
         version: 5.20.5(encoding@0.1.13)(supports-color@10.2.2)
+      '@hoggium/ai-research-v4-native':
+        specifier: workspace:*
+        version: link:../rust/ai-research/replay-core-v4-node
+      '@hoggium/hogvm':
+        specifier: workspace:*
+        version: link:../common/hogvm/typescript
+      '@hoggium/hogvm-node':
+        specifier: workspace:*
+        version: link:../rust/common/hogvm/node
+      '@hoggium/replay-anonymizer':
+        specifier: workspace:*
+        version: link:../rust/replay-anonymizer-node
+      '@hoggium/replay-headless':
+        specifier: workspace:*
+        version: link:../common/replay-headless
       '@maxmind/geoip2-node':
         specifier: ^3.4.0
         version: 3.5.0
@@ -1731,21 +1743,6 @@ importers:
       '@opentelemetry/semantic-conventions':
         specifier: ^1.44.0
         version: 1.44.0
-      '@posthog/ai-research-v4-native':
-        specifier: workspace:*
-        version: link:../rust/ai-research/replay-core-v4-node
-      '@posthog/hogvm':
-        specifier: workspace:*
-        version: link:../common/hogvm/typescript
-      '@posthog/hogvm-node':
-        specifier: workspace:*
-        version: link:../rust/common/hogvm/node
-      '@posthog/replay-anonymizer':
-        specifier: workspace:*
-        version: link:../rust/replay-anonymizer-node
-      '@posthog/replay-headless':
-        specifier: workspace:*
-        version: link:../common/replay-headless
       '@posthog/siphash':
         specifier: 1.1.3
         version: 1.1.3
@@ -2087,13 +2084,13 @@ importers:
       '@fontsource-variable/inter':
         specifier: ^5.3.0
         version: 5.3.0
-      '@posthog/quill':
+      '@hoggium/quill':
         specifier: workspace:^
         version: link:../../packages/quill
-      '@posthog/quill-charts':
+      '@hoggium/quill-charts':
         specifier: workspace:^
         version: link:../../packages/charts
-      '@posthog/quill-tokens':
+      '@hoggium/quill-tokens':
         specifier: workspace:^
         version: link:../../packages/tokens
       lucide-react:
@@ -2169,13 +2166,13 @@ importers:
 
   packages/quill/packages/blocks:
     dependencies:
-      '@posthog/quill-components':
+      '@hoggium/quill-components':
         specifier: workspace:^
         version: link:../components
-      '@posthog/quill-primitives':
+      '@hoggium/quill-primitives':
         specifier: workspace:^
         version: link:../primitives
-      '@posthog/quill-tokens':
+      '@hoggium/quill-tokens':
         specifier: workspace:^
         version: link:../tokens
       react:
@@ -2231,7 +2228,7 @@ importers:
         specifier: ^7.11.0
         version: 7.11.0
     devDependencies:
-      '@posthog/quill-tokens':
+      '@hoggium/quill-tokens':
         specifier: workspace:*
         version: link:../tokens
       '@storybook/react':
@@ -2282,13 +2279,13 @@ importers:
 
   packages/quill/packages/components:
     dependencies:
-      '@posthog/quill-charts':
+      '@hoggium/quill-charts':
         specifier: workspace:^
         version: link:../charts
-      '@posthog/quill-primitives':
+      '@hoggium/quill-primitives':
         specifier: workspace:^
         version: link:../primitives
-      '@posthog/quill-tokens':
+      '@hoggium/quill-tokens':
         specifier: workspace:^
         version: link:../tokens
       date-fns:
@@ -2334,7 +2331,7 @@ importers:
       '@base-ui/react':
         specifier: 'catalog:'
         version: 1.9.0(patch_hash=e0be9f964398f2e05b65153968c757a2869a3c5ddc6c2d3a32bf3140a4a8b34f)(@date-fns/tz@1.4.1)(@types/react@18.3.31)(date-fns@4.4.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/quill-tokens':
+      '@hoggium/quill-tokens':
         specifier: workspace:^
         version: link:../tokens
       '@shadcn/react':
@@ -2414,16 +2411,16 @@ importers:
       '@base-ui/react':
         specifier: 'catalog:'
         version: 1.9.0(patch_hash=e0be9f964398f2e05b65153968c757a2869a3c5ddc6c2d3a32bf3140a4a8b34f)(@date-fns/tz@1.4.1)(@types/react@18.3.31)(date-fns@4.4.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/quill-blocks':
+      '@hoggium/quill-blocks':
         specifier: workspace:*
         version: link:../blocks
-      '@posthog/quill-components':
+      '@hoggium/quill-components':
         specifier: workspace:*
         version: link:../components
-      '@posthog/quill-primitives':
+      '@hoggium/quill-primitives':
         specifier: workspace:*
         version: link:../primitives
-      '@posthog/quill-tokens':
+      '@hoggium/quill-tokens':
         specifier: workspace:*
         version: link:../tokens
       '@types/react':
@@ -2453,12 +2450,12 @@ importers:
 
   playwright:
     dependencies:
+      '@hoggium/frontend':
+        specifier: workspace:*
+        version: link:../frontend
       '@playwright/test':
         specifier: 'catalog:'
         version: 1.60.0
-      '@posthog/frontend':
-        specifier: workspace:*
-        version: link:../frontend
       snappyjs:
         specifier: ^0.7.0
         version: 0.7.0
@@ -2469,15 +2466,15 @@ importers:
 
   products/actions:
     dependencies:
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/quill
       '@posthog/brand':
         specifier: 'catalog:'
         version: 0.17.7(react@18.3.1)
       '@posthog/icons':
         specifier: 'catalog:'
         version: 0.40.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
       '@storybook/react':
         specifier: 'catalog:'
         version: 10.6.1(@types/react-dom@18.3.7(@types/react@18.3.31))(@types/react@18.3.31)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(storybook@10.6.1(@types/react@18.3.31)(prettier@3.8.2)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(supports-color@10.2.2)(typescript@6.0.3)
@@ -2517,6 +2514,9 @@ importers:
 
   products/agent_transcripts:
     dependencies:
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/quill
       '@posthog/brand':
         specifier: 'catalog:'
         version: 0.17.7(react@18.3.1)
@@ -2526,9 +2526,6 @@ importers:
       '@posthog/lemon-ui':
         specifier: '*'
         version: 0.0.0(antd@5.26.0(date-fns@4.4.0)(luxon@3.7.2)(moment@2.29.4)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(kea-router@3.4.2(kea@4.0.0-pre.6(patch_hash=139b8d1f1304f9d9da452a9a1244c94ea679dbcb85687d8999563146879fb6f5)(react@18.3.1)))(kea@4.0.0-pre.6(patch_hash=139b8d1f1304f9d9da452a9a1244c94ea679dbcb85687d8999563146879fb6f5)(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
       '@storybook/react':
         specifier: 'catalog:'
         version: 10.6.1(@types/react-dom@18.3.7(@types/react@18.3.31))(@types/react@18.3.31)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(storybook@10.6.1(@types/react@18.3.31)(prettier@3.8.2)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(supports-color@10.2.2)(typescript@6.0.3)
@@ -2563,12 +2560,12 @@ importers:
 
   products/ai_gateway:
     dependencies:
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/quill
       '@posthog/lemon-ui':
         specifier: '*'
         version: 0.0.0(antd@5.26.0(date-fns@4.4.0)(luxon@3.7.2)(moment@2.29.4)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(kea-router@3.4.2(kea@4.0.0-pre.6(patch_hash=139b8d1f1304f9d9da452a9a1244c94ea679dbcb85687d8999563146879fb6f5)(react@18.3.1)))(kea@4.0.0-pre.6(patch_hash=139b8d1f1304f9d9da452a9a1244c94ea679dbcb85687d8999563146879fb6f5)(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
       '@types/react':
         specifier: 18.3.31
         version: 18.3.31
@@ -2591,18 +2588,18 @@ importers:
 
   products/ai_observability:
     dependencies:
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/quill
+      '@hoggium/quill-charts':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/charts
       '@posthog/brand':
         specifier: 'catalog:'
         version: 0.17.7(react@18.3.1)
       '@posthog/icons':
         specifier: 'catalog:'
         version: 0.40.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
-      '@posthog/quill-charts':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/charts
       '@storybook/react':
         specifier: 'catalog:'
         version: 10.6.1(@types/react-dom@18.3.7(@types/react@18.3.31))(@types/react@18.3.31)(@typescript/typescript6@6.0.2)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(storybook@10.6.1(@types/react@18.3.31)(prettier@3.8.2)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(supports-color@10.2.2)
@@ -2690,6 +2687,12 @@ importers:
 
   products/alerts:
     dependencies:
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/quill
+      '@hoggium/quill-charts':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/charts
       '@posthog/brand':
         specifier: 'catalog:'
         version: 0.17.7(react@18.3.1)
@@ -2699,12 +2702,6 @@ importers:
       '@posthog/lemon-ui':
         specifier: '*'
         version: 0.0.0(antd@5.26.0(date-fns@4.4.0)(luxon@3.7.2)(moment@2.29.4)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(kea-router@3.4.2(kea@4.0.0-pre.6(patch_hash=139b8d1f1304f9d9da452a9a1244c94ea679dbcb85687d8999563146879fb6f5)(react@18.3.1)))(kea@4.0.0-pre.6(patch_hash=139b8d1f1304f9d9da452a9a1244c94ea679dbcb85687d8999563146879fb6f5)(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
-      '@posthog/quill-charts':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/charts
       '@types/react':
         specifier: 18.3.31
         version: 18.3.31
@@ -2754,15 +2751,15 @@ importers:
 
   products/alerts_platform:
     dependencies:
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/quill
       '@posthog/icons':
         specifier: 'catalog:'
         version: 0.40.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@posthog/lemon-ui':
         specifier: '*'
         version: 0.0.0(antd@5.26.0(date-fns@4.4.0)(luxon@3.7.2)(moment@2.29.4)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(kea-router@3.4.2(kea@4.0.0-pre.6(patch_hash=139b8d1f1304f9d9da452a9a1244c94ea679dbcb85687d8999563146879fb6f5)(react@18.3.1)))(kea@4.0.0-pre.6(patch_hash=139b8d1f1304f9d9da452a9a1244c94ea679dbcb85687d8999563146879fb6f5)(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
       '@testing-library/dom':
         specifier: '*'
         version: 10.4.2
@@ -2824,15 +2821,15 @@ importers:
 
   products/annotations:
     dependencies:
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/quill
       '@posthog/brand':
         specifier: 'catalog:'
         version: 0.17.7(react@18.3.1)
       '@posthog/icons':
         specifier: 'catalog:'
         version: 0.40.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
       '@testing-library/dom':
         specifier: '*'
         version: 10.4.2
@@ -2908,6 +2905,12 @@ importers:
 
   products/autoresearch:
     dependencies:
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/quill
+      '@hoggium/quill-charts':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/charts
       '@posthog/brand':
         specifier: 'catalog:'
         version: 0.17.7(react@18.3.1)
@@ -2917,12 +2920,6 @@ importers:
       '@posthog/lemon-ui':
         specifier: '*'
         version: 0.0.0(antd@5.26.0(date-fns@4.4.0)(luxon@3.7.2)(moment@2.29.4)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(kea-router@3.4.2(kea@4.0.0-pre.6(patch_hash=139b8d1f1304f9d9da452a9a1244c94ea679dbcb85687d8999563146879fb6f5)(react@18.3.1)))(kea@4.0.0-pre.6(patch_hash=139b8d1f1304f9d9da452a9a1244c94ea679dbcb85687d8999563146879fb6f5)(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
-      '@posthog/quill-charts':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/charts
       '@testing-library/dom':
         specifier: '*'
         version: 10.4.2
@@ -2997,15 +2994,15 @@ importers:
 
   products/business_intelligence:
     dependencies:
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/quill
       '@posthog/icons':
         specifier: 'catalog:'
         version: 0.40.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@posthog/lemon-ui':
         specifier: '*'
         version: 0.0.0(antd@5.26.0(date-fns@4.4.0)(luxon@3.7.2)(moment@2.29.4)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(kea-router@3.4.2(kea@4.0.0-pre.6(patch_hash=139b8d1f1304f9d9da452a9a1244c94ea679dbcb85687d8999563146879fb6f5)(react@18.3.1)))(kea@4.0.0-pre.6(patch_hash=139b8d1f1304f9d9da452a9a1244c94ea679dbcb85687d8999563146879fb6f5)(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
       '@testing-library/dom':
         specifier: '*'
         version: 10.4.2
@@ -3046,6 +3043,9 @@ importers:
 
   products/business_knowledge:
     dependencies:
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/quill
       '@posthog/brand':
         specifier: 'catalog:'
         version: 0.17.7(react@18.3.1)
@@ -3055,9 +3055,6 @@ importers:
       '@posthog/lemon-ui':
         specifier: '*'
         version: 0.0.0(antd@5.26.0(date-fns@4.4.0)(luxon@3.7.2)(moment@2.29.4)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(kea-router@3.4.2(kea@4.0.0-pre.6(patch_hash=139b8d1f1304f9d9da452a9a1244c94ea679dbcb85687d8999563146879fb6f5)(react@18.3.1)))(kea@4.0.0-pre.6(patch_hash=139b8d1f1304f9d9da452a9a1244c94ea679dbcb85687d8999563146879fb6f5)(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
       '@types/react':
         specifier: 18.3.31
         version: 18.3.31
@@ -3092,15 +3089,15 @@ importers:
 
   products/canvas:
     dependencies:
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/quill
       '@posthog/icons':
         specifier: 'catalog:'
         version: 0.40.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@posthog/lemon-ui':
         specifier: '*'
         version: 0.0.0(antd@5.26.0(date-fns@4.4.0)(luxon@3.7.2)(moment@2.29.4)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(kea-router@3.4.2(kea@4.0.0-pre.6(patch_hash=139b8d1f1304f9d9da452a9a1244c94ea679dbcb85687d8999563146879fb6f5)(react@18.3.1)))(kea@4.0.0-pre.6(patch_hash=139b8d1f1304f9d9da452a9a1244c94ea679dbcb85687d8999563146879fb6f5)(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
       '@storybook/react':
         specifier: 'catalog:'
         version: 10.6.1(@types/react-dom@18.3.7(@types/react@18.3.31))(@types/react@18.3.31)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(storybook@10.6.1(@types/react@18.3.31)(prettier@3.8.2)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(supports-color@10.2.2)(typescript@6.0.3)
@@ -3178,15 +3175,15 @@ importers:
 
   products/cohorts:
     dependencies:
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/quill
       '@posthog/brand':
         specifier: 'catalog:'
         version: 0.17.7(react@18.3.1)
       '@posthog/icons':
         specifier: 'catalog:'
         version: 0.40.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
       '@posthog/react':
         specifier: 'catalog:'
         version: 1.11.3(@types/react@18.3.31)(posthog-js@1.456.4(@types/react@18.3.31)(react@18.3.1))(react@18.3.1)
@@ -3246,6 +3243,9 @@ importers:
       '@dnd-kit/utilities':
         specifier: '*'
         version: 3.2.2(react@18.3.1)
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/quill
       '@posthog/brand':
         specifier: 'catalog:'
         version: 0.17.7(react@18.3.1)
@@ -3255,9 +3255,6 @@ importers:
       '@posthog/lemon-ui':
         specifier: '*'
         version: 0.0.0(antd@5.26.0(date-fns@4.4.0)(luxon@3.7.2)(moment@2.29.4)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(kea-router@3.4.2(kea@4.0.0-pre.6(patch_hash=139b8d1f1304f9d9da452a9a1244c94ea679dbcb85687d8999563146879fb6f5)(react@18.3.1)))(kea@4.0.0-pre.6(patch_hash=139b8d1f1304f9d9da452a9a1244c94ea679dbcb85687d8999563146879fb6f5)(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
       '@storybook/react':
         specifier: 'catalog:'
         version: 10.6.1(@types/react-dom@18.3.7(@types/react@18.3.31))(@types/react@18.3.31)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(storybook@10.6.1(@types/react@18.3.31)(prettier@3.8.2)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(supports-color@10.2.2)(typescript@6.0.3)
@@ -3354,15 +3351,15 @@ importers:
 
   products/cross_project_dashboards:
     dependencies:
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/quill
       '@posthog/brand':
         specifier: 'catalog:'
         version: 0.17.7(react@18.3.1)
       '@posthog/icons':
         specifier: 'catalog:'
         version: 0.40.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
       '@types/react':
         specifier: 18.3.31
         version: 18.3.31
@@ -3412,18 +3409,18 @@ importers:
       '@dnd-kit/utilities':
         specifier: '*'
         version: 3.2.2(react@18.3.1)
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/quill
+      '@hoggium/quill-charts':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/charts
       '@posthog/brand':
         specifier: 'catalog:'
         version: 0.17.7(react@18.3.1)
       '@posthog/icons':
         specifier: 'catalog:'
         version: 0.40.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
-      '@posthog/quill-charts':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/charts
       '@storybook/react':
         specifier: 'catalog:'
         version: 10.6.1(@types/react-dom@18.3.7(@types/react@18.3.31))(@types/react@18.3.31)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(storybook@10.6.1(@types/react@18.3.31)(prettier@3.8.2)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(supports-color@10.2.2)(typescript@6.0.3)
@@ -3487,15 +3484,15 @@ importers:
       '@floating-ui/react':
         specifier: ^0.27.19
         version: 0.27.19(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/quill
       '@posthog/brand':
         specifier: 'catalog:'
         version: 0.17.7(react@18.3.1)
       '@posthog/icons':
         specifier: 'catalog:'
         version: 0.40.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
       '@testing-library/dom':
         specifier: '*'
         version: 10.4.2
@@ -3566,21 +3563,21 @@ importers:
 
   products/dashboards_v2:
     dependencies:
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/quill
+      '@hoggium/quill-charts':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/charts
+      '@hoggium/quill-components':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/components
       '@posthog/brand':
         specifier: 'catalog:'
         version: 0.17.7(react@18.3.1)
       '@posthog/icons':
         specifier: 'catalog:'
         version: 0.40.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
-      '@posthog/quill-charts':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/charts
-      '@posthog/quill-components':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/components
       '@tiptap/core':
         specifier: 3.20.6
         version: 3.20.6(@tiptap/pm@3.20.6)
@@ -3660,18 +3657,18 @@ importers:
 
   products/data_catalog:
     dependencies:
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/quill
+      '@hoggium/quill-charts':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/charts
       '@posthog/brand':
         specifier: 'catalog:'
         version: 0.17.7(react@18.3.1)
       '@posthog/icons':
         specifier: 'catalog:'
         version: 0.40.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
-      '@posthog/quill-charts':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/charts
       '@types/react':
         specifier: 18.3.31
         version: 18.3.31
@@ -3724,15 +3721,15 @@ importers:
 
   products/data_modeling:
     dependencies:
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/quill
       '@posthog/brand':
         specifier: 'catalog:'
         version: 0.17.7(react@18.3.1)
       '@posthog/icons':
         specifier: 'catalog:'
         version: 0.40.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
       '@testing-library/dom':
         specifier: '*'
         version: 10.4.2
@@ -3785,15 +3782,15 @@ importers:
 
   products/data_quality:
     dependencies:
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/quill
       '@posthog/brand':
         specifier: 'catalog:'
         version: 0.17.7(react@18.3.1)
       '@posthog/icons':
         specifier: 'catalog:'
         version: 0.40.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
       '@types/react':
         specifier: 18.3.31
         version: 18.3.31
@@ -3833,6 +3830,12 @@ importers:
 
   products/data_warehouse:
     dependencies:
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/quill
+      '@hoggium/quill-charts':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/charts
       '@posthog/brand':
         specifier: 'catalog:'
         version: 0.17.7(react@18.3.1)
@@ -3842,12 +3845,6 @@ importers:
       '@posthog/lemon-ui':
         specifier: '*'
         version: 0.0.0(antd@5.26.0(date-fns@4.4.0)(luxon@3.7.2)(moment@2.29.4)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(kea-router@3.4.2(kea@4.0.0-pre.6(patch_hash=139b8d1f1304f9d9da452a9a1244c94ea679dbcb85687d8999563146879fb6f5)(react@18.3.1)))(kea@4.0.0-pre.6(patch_hash=139b8d1f1304f9d9da452a9a1244c94ea679dbcb85687d8999563146879fb6f5)(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
-      '@posthog/quill-charts':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/charts
       '@storybook/react':
         specifier: 'catalog:'
         version: 10.6.1(@types/react-dom@18.3.7(@types/react@18.3.31))(@types/react@18.3.31)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(storybook@10.6.1(@types/react@18.3.31)(prettier@3.8.2)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(supports-color@10.2.2)(typescript@6.0.3)
@@ -3908,15 +3905,15 @@ importers:
 
   products/early_access_features:
     dependencies:
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/quill
       '@posthog/brand':
         specifier: 'catalog:'
         version: 0.17.7(react@18.3.1)
       '@posthog/icons':
         specifier: 'catalog:'
         version: 0.40.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
       '@storybook/react':
         specifier: 'catalog:'
         version: 10.6.1(@types/react-dom@18.3.7(@types/react@18.3.31))(@types/react@18.3.31)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(storybook@10.6.1(@types/react@18.3.31)(prettier@3.8.2)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(supports-color@10.2.2)(typescript@6.0.3)
@@ -3951,21 +3948,21 @@ importers:
 
   products/endpoints:
     dependencies:
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/quill
+      '@hoggium/quill-charts':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/charts
+      '@hoggium/quill-components':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/components
       '@posthog/brand':
         specifier: 'catalog:'
         version: 0.17.7(react@18.3.1)
       '@posthog/icons':
         specifier: 'catalog:'
         version: 0.40.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
-      '@posthog/quill-charts':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/charts
-      '@posthog/quill-components':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/components
       '@types/react':
         specifier: 18.3.31
         version: 18.3.31
@@ -4003,21 +4000,21 @@ importers:
 
   products/engineering_analytics:
     dependencies:
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/quill
+      '@hoggium/quill-charts':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/charts
+      '@hoggium/quill-components':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/components
       '@posthog/brand':
         specifier: 'catalog:'
         version: 0.17.7(react@18.3.1)
       '@posthog/icons':
         specifier: 'catalog:'
         version: 0.40.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
-      '@posthog/quill-charts':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/charts
-      '@posthog/quill-components':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/components
       '@storybook/react':
         specifier: 'catalog:'
         version: 10.6.1(@types/react-dom@18.3.7(@types/react@18.3.31))(@types/react@18.3.31)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(storybook@10.6.1(@types/react@18.3.31)(prettier@3.8.2)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(supports-color@10.2.2)(typescript@6.0.3)
@@ -4067,21 +4064,21 @@ importers:
       '@dnd-kit/utilities':
         specifier: '*'
         version: 3.2.2(react@18.3.1)
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/quill
+      '@hoggium/quill-charts':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/charts
+      '@hoggium/quill-components':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/components
       '@posthog/brand':
         specifier: 'catalog:'
         version: 0.17.7(react@18.3.1)
       '@posthog/icons':
         specifier: 'catalog:'
         version: 0.40.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
-      '@posthog/quill-charts':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/charts
-      '@posthog/quill-components':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/components
       '@storybook/react':
         specifier: 'catalog:'
         version: 10.6.1(@types/react-dom@18.3.7(@types/react@18.3.31))(@types/react@18.3.31)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(storybook@10.6.1(@types/react@18.3.31)(prettier@3.8.2)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(supports-color@10.2.2)(typescript@6.0.3)
@@ -4175,15 +4172,15 @@ importers:
       '@dnd-kit/utilities':
         specifier: '*'
         version: 3.2.2(react@18.3.1)
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/quill
       '@posthog/brand':
         specifier: 'catalog:'
         version: 0.17.7(react@18.3.1)
       '@posthog/icons':
         specifier: 'catalog:'
         version: 0.40.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
       '@testing-library/dom':
         specifier: '*'
         version: 10.4.2
@@ -4241,15 +4238,15 @@ importers:
 
   products/feature_flags:
     dependencies:
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/quill
       '@posthog/brand':
         specifier: 'catalog:'
         version: 0.17.7(react@18.3.1)
       '@posthog/icons':
         specifier: 'catalog:'
         version: 0.40.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
       '@testing-library/jest-dom':
         specifier: '*'
         version: 5.17.0
@@ -4323,12 +4320,12 @@ importers:
 
   products/groups:
     dependencies:
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/quill
       '@posthog/icons':
         specifier: 'catalog:'
         version: 0.40.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
       '@posthog/react':
         specifier: 'catalog:'
         version: 1.11.3(@types/react@18.3.31)(posthog-js@1.456.4(@types/react@18.3.31)(react@18.3.1))(react@18.3.1)
@@ -4366,6 +4363,9 @@ importers:
       kea-test-utils:
         specifier: 'catalog:'
         version: 0.2.4(kea@4.0.0-pre.6(patch_hash=139b8d1f1304f9d9da452a9a1244c94ea679dbcb85687d8999563146879fb6f5)(react@18.3.1))
+      '@testing-library/react':
+        specifier: '*'
+        version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@18.3.7(@types/react@18.3.31))(@types/react@18.3.31)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
 
   products/growth:
     dependencies:
@@ -4417,52 +4417,6 @@ importers:
 
   products/knowledge_writer: {}
 
-  products/legal_documents:
-    dependencies:
-      '@posthog/icons':
-        specifier: 'catalog:'
-        version: 0.40.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/lemon-ui':
-        specifier: '*'
-        version: 0.0.0(antd@5.26.0(date-fns@4.4.0)(luxon@3.7.2)(moment@2.29.4)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(kea-router@3.4.2(kea@4.0.0-pre.6(patch_hash=139b8d1f1304f9d9da452a9a1244c94ea679dbcb85687d8999563146879fb6f5)(react@18.3.1)))(kea@4.0.0-pre.6(patch_hash=139b8d1f1304f9d9da452a9a1244c94ea679dbcb85687d8999563146879fb6f5)(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
-      '@storybook/react':
-        specifier: 'catalog:'
-        version: 10.6.1(@types/react-dom@18.3.7(@types/react@18.3.31))(@types/react@18.3.31)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(storybook@10.6.1(@types/react@18.3.31)(prettier@3.8.2)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(supports-color@10.2.2)(typescript@6.0.3)
-      '@testing-library/dom':
-        specifier: '*'
-        version: 10.4.2
-      '@testing-library/user-event':
-        specifier: '*'
-        version: 14.6.1(@testing-library/dom@10.4.2)
-      '@types/react':
-        specifier: 18.3.31
-        version: 18.3.31
-      kea:
-        specifier: 'catalog:'
-        version: 4.0.0-pre.6(patch_hash=139b8d1f1304f9d9da452a9a1244c94ea679dbcb85687d8999563146879fb6f5)(react@18.3.1)
-      kea-forms:
-        specifier: 'catalog:'
-        version: 3.3.0(kea@4.0.0-pre.6(patch_hash=139b8d1f1304f9d9da452a9a1244c94ea679dbcb85687d8999563146879fb6f5)(react@18.3.1))
-      kea-loaders:
-        specifier: 'catalog:'
-        version: 3.1.1(kea@4.0.0-pre.6(patch_hash=139b8d1f1304f9d9da452a9a1244c94ea679dbcb85687d8999563146879fb6f5)(react@18.3.1))
-      kea-router:
-        specifier: 'catalog:'
-        version: 3.4.2(kea@4.0.0-pre.6(patch_hash=139b8d1f1304f9d9da452a9a1244c94ea679dbcb85687d8999563146879fb6f5)(react@18.3.1))
-      posthog-js:
-        specifier: 'catalog:'
-        version: 1.456.4(@types/react@18.3.31)(react@18.3.1)
-      react:
-        specifier: 18.3.1
-        version: 18.3.1
-    devDependencies:
-      kea-test-utils:
-        specifier: 'catalog:'
-        version: 0.2.4(kea@4.0.0-pre.6(patch_hash=139b8d1f1304f9d9da452a9a1244c94ea679dbcb85687d8999563146879fb6f5)(react@18.3.1))
-
   products/links: {}
 
   products/live_debugger: {}
@@ -4483,21 +4437,21 @@ importers:
       '@dnd-kit/utilities':
         specifier: '*'
         version: 3.2.2(react@18.3.1)
+      '@hoggium/products-error-tracking':
+        specifier: workspace:*
+        version: link:../error_tracking
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/quill
+      '@hoggium/quill-charts':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/charts
       '@posthog/brand':
         specifier: 'catalog:'
         version: 0.17.7(react@18.3.1)
       '@posthog/icons':
         specifier: 'catalog:'
         version: 0.40.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/products-error-tracking':
-        specifier: workspace:*
-        version: link:../error_tracking
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
-      '@posthog/quill-charts':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/charts
       '@storybook/react':
         specifier: 'catalog:'
         version: 10.6.1(@types/react-dom@18.3.7(@types/react@18.3.31))(@types/react@18.3.31)(@typescript/typescript6@6.0.2)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(storybook@10.6.1(@types/react@18.3.31)(prettier@3.8.2)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(supports-color@10.2.2)
@@ -4580,15 +4534,15 @@ importers:
 
   products/managed_migrations:
     dependencies:
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/quill
       '@posthog/icons':
         specifier: 'catalog:'
         version: 0.40.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@posthog/lemon-ui':
         specifier: '*'
         version: 0.0.0(antd@5.26.0(date-fns@4.4.0)(luxon@3.7.2)(moment@2.29.4)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(kea-router@3.4.2(kea@4.0.0-pre.6(patch_hash=139b8d1f1304f9d9da452a9a1244c94ea679dbcb85687d8999563146879fb6f5)(react@18.3.1)))(kea@4.0.0-pre.6(patch_hash=139b8d1f1304f9d9da452a9a1244c94ea679dbcb85687d8999563146879fb6f5)(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
       '@types/react':
         specifier: 18.3.31
         version: 18.3.31
@@ -4612,18 +4566,18 @@ importers:
 
   products/marketing_analytics:
     dependencies:
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/quill
+      '@hoggium/quill-charts':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/charts
       '@posthog/brand':
         specifier: 'catalog:'
         version: 0.17.7(react@18.3.1)
       '@posthog/icons':
         specifier: 'catalog:'
         version: 0.40.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
-      '@posthog/quill-charts':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/charts
       '@testing-library/dom':
         specifier: '*'
         version: 10.4.2
@@ -4661,24 +4615,24 @@ importers:
 
   products/mcp_analytics:
     dependencies:
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/quill
+      '@hoggium/quill-charts':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/charts
+      '@hoggium/quill-components':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/components
+      '@hoggium/quill-primitives':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/primitives
       '@posthog/brand':
         specifier: 'catalog:'
         version: 0.17.7(react@18.3.1)
       '@posthog/icons':
         specifier: 'catalog:'
         version: 0.40.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
-      '@posthog/quill-charts':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/charts
-      '@posthog/quill-components':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/components
-      '@posthog/quill-primitives':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/primitives
       '@storybook/react':
         specifier: 'catalog:'
         version: 10.6.1(@types/react-dom@18.3.7(@types/react@18.3.31))(@types/react@18.3.31)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(storybook@10.6.1(@types/react@18.3.31)(prettier@3.8.2)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(supports-color@10.2.2)(typescript@6.0.3)
@@ -4727,12 +4681,12 @@ importers:
 
   products/mcp_store:
     dependencies:
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/quill
       '@posthog/icons':
         specifier: 'catalog:'
         version: 0.40.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
       '@types/react':
         specifier: 18.3.31
         version: 18.3.31
@@ -4763,24 +4717,24 @@ importers:
 
   products/metrics:
     dependencies:
+      '@hoggium/products-error-tracking':
+        specifier: workspace:*
+        version: link:../error_tracking
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/quill
+      '@hoggium/quill-charts':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/charts
+      '@hoggium/quill-components':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/components
       '@posthog/brand':
         specifier: 'catalog:'
         version: 0.17.7(react@18.3.1)
       '@posthog/icons':
         specifier: 'catalog:'
         version: 0.40.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/products-error-tracking':
-        specifier: workspace:*
-        version: link:../error_tracking
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
-      '@posthog/quill-charts':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/charts
-      '@posthog/quill-components':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/components
       '@types/react':
         specifier: 18.3.31
         version: 18.3.31
@@ -4852,15 +4806,15 @@ importers:
 
   products/notebooks:
     dependencies:
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/quill
       '@posthog/brand':
         specifier: 'catalog:'
         version: 0.17.7(react@18.3.1)
       '@posthog/icons':
         specifier: 'catalog:'
         version: 0.40.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
       '@testing-library/dom':
         specifier: '*'
         version: 10.4.2
@@ -4922,15 +4876,15 @@ importers:
 
   products/persons:
     dependencies:
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/quill
       '@posthog/brand':
         specifier: 'catalog:'
         version: 0.17.7(react@18.3.1)
       '@posthog/icons':
         specifier: 'catalog:'
         version: 0.40.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
       '@testing-library/dom':
         specifier: '*'
         version: 10.4.2
@@ -4976,12 +4930,12 @@ importers:
 
   products/posthog_ai:
     dependencies:
+      '@hoggium/quill-primitives':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/primitives
       '@posthog/icons':
         specifier: 'catalog:'
         version: 0.40.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/quill-primitives':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/primitives
       '@posthog/react':
         specifier: 'catalog:'
         version: 1.11.3(@types/react@18.3.31)(posthog-js@1.456.4(@types/react@18.3.31)(react@18.3.1))(react@18.3.1)
@@ -5058,21 +5012,21 @@ importers:
 
   products/product_analytics:
     dependencies:
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/quill
+      '@hoggium/quill-charts':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/charts
+      '@hoggium/quill-components':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/components
       '@posthog/brand':
         specifier: 'catalog:'
         version: 0.17.7(react@18.3.1)
       '@posthog/icons':
         specifier: 'catalog:'
         version: 0.40.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
-      '@posthog/quill-charts':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/charts
-      '@posthog/quill-components':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/components
       '@types/d3':
         specifier: '*'
         version: 7.4.3
@@ -5169,15 +5123,15 @@ importers:
 
   products/pulse:
     dependencies:
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/quill
       '@posthog/brand':
         specifier: 'catalog:'
         version: 0.17.7(react@18.3.1)
       '@posthog/icons':
         specifier: 'catalog:'
         version: 0.40.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
       '@types/react':
         specifier: 18.3.31
         version: 18.3.31
@@ -5203,15 +5157,15 @@ importers:
 
   products/release:
     dependencies:
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/quill
+      '@hoggium/quill-charts':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/charts
       '@posthog/icons':
         specifier: 'catalog:'
         version: 0.40.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
-      '@posthog/quill-charts':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/charts
       '@tanstack/react-table':
         specifier: ^8.21.3
         version: 8.21.3(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
@@ -5239,15 +5193,15 @@ importers:
 
   products/replay:
     dependencies:
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/quill
       '@posthog/brand':
         specifier: 'catalog:'
         version: 0.17.7(react@18.3.1)
       '@posthog/icons':
         specifier: 'catalog:'
         version: 0.40.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
       '@types/react':
         specifier: 18.3.31
         version: 18.3.31
@@ -5276,6 +5230,12 @@ importers:
 
   products/replay_vision:
     dependencies:
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/quill
+      '@hoggium/quill-charts':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/charts
       '@posthog/brand':
         specifier: 'catalog:'
         version: 0.17.7(react@18.3.1)
@@ -5285,12 +5245,6 @@ importers:
       '@posthog/lemon-ui':
         specifier: '*'
         version: 0.0.0(antd@5.26.0(date-fns@4.4.0)(luxon@3.7.2)(moment@2.29.4)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(kea-router@3.4.2(kea@4.0.0-pre.6(patch_hash=139b8d1f1304f9d9da452a9a1244c94ea679dbcb85687d8999563146879fb6f5)(react@18.3.1)))(kea@4.0.0-pre.6(patch_hash=139b8d1f1304f9d9da452a9a1244c94ea679dbcb85687d8999563146879fb6f5)(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
-      '@posthog/quill-charts':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/charts
       '@posthog/react':
         specifier: 'catalog:'
         version: 1.11.3(@types/react@18.3.31)(posthog-js@1.456.4(@types/react@18.3.31)(react@18.3.1))(react@18.3.1)
@@ -5349,15 +5303,15 @@ importers:
 
   products/revenue_analytics:
     dependencies:
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/quill
+      '@hoggium/quill-charts':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/charts
       '@posthog/icons':
         specifier: 'catalog:'
         version: 0.40.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
-      '@posthog/quill-charts':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/charts
       '@storybook/react':
         specifier: 'catalog:'
         version: 10.6.1(@types/react-dom@18.3.7(@types/react@18.3.31))(@types/react@18.3.31)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(storybook@10.6.1(@types/react@18.3.31)(prettier@3.8.2)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(supports-color@10.2.2)(typescript@6.0.3)
@@ -5430,6 +5384,15 @@ importers:
 
   products/signals:
     dependencies:
+      '@hoggium/products-mcp-store':
+        specifier: workspace:*
+        version: link:../mcp_store
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/quill
+      '@hoggium/quill-charts':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/charts
       '@pierre/diffs':
         specifier: 1.2.11
         version: 1.2.11(@shikijs/themes@4.3.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
@@ -5442,15 +5405,6 @@ importers:
       '@posthog/lemon-ui':
         specifier: '*'
         version: 0.0.0(antd@5.26.0(date-fns@4.4.0)(luxon@3.7.2)(moment@2.29.4)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(kea-router@3.4.2(kea@4.0.0-pre.6(patch_hash=139b8d1f1304f9d9da452a9a1244c94ea679dbcb85687d8999563146879fb6f5)(react@18.3.1)))(kea@4.0.0-pre.6(patch_hash=139b8d1f1304f9d9da452a9a1244c94ea679dbcb85687d8999563146879fb6f5)(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/products-mcp-store':
-        specifier: workspace:*
-        version: link:../mcp_store
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
-      '@posthog/quill-charts':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/charts
       '@storybook/react':
         specifier: 'catalog:'
         version: 10.6.1(@types/react-dom@18.3.7(@types/react@18.3.31))(@types/react@18.3.31)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(storybook@10.6.1(@types/react@18.3.31)(prettier@3.8.2)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(supports-color@10.2.2)(typescript@6.0.3)
@@ -5509,15 +5463,15 @@ importers:
 
   products/skills:
     dependencies:
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/quill
       '@posthog/brand':
         specifier: 'catalog:'
         version: 0.17.7(react@18.3.1)
       '@posthog/icons':
         specifier: 'catalog:'
         version: 0.40.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
       '@types/react':
         specifier: 18.3.31
         version: 18.3.31
@@ -5635,15 +5589,15 @@ importers:
 
   products/streamlit_apps:
     dependencies:
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/quill
       '@posthog/icons':
         specifier: 'catalog:'
         version: 0.40.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@posthog/lemon-ui':
         specifier: '*'
         version: 0.0.0(antd@5.26.0(date-fns@4.4.0)(luxon@3.7.2)(moment@2.29.4)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(kea-router@3.4.2(kea@4.0.0-pre.6(patch_hash=139b8d1f1304f9d9da452a9a1244c94ea679dbcb85687d8999563146879fb6f5)(react@18.3.1)))(kea@4.0.0-pre.6(patch_hash=139b8d1f1304f9d9da452a9a1244c94ea679dbcb85687d8999563146879fb6f5)(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
       '@types/react':
         specifier: 18.3.31
         version: 18.3.31
@@ -5662,15 +5616,15 @@ importers:
 
   products/subscriptions:
     dependencies:
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/quill
       '@posthog/brand':
         specifier: 'catalog:'
         version: 0.17.7(react@18.3.1)
       '@posthog/icons':
         specifier: 'catalog:'
         version: 0.40.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
       '@posthog/react':
         specifier: 'catalog:'
         version: 1.11.3(@types/react@18.3.31)(posthog-js@1.456.4(@types/react@18.3.31)(react@18.3.1))(react@18.3.1)
@@ -5723,15 +5677,15 @@ importers:
 
   products/surveys:
     dependencies:
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/quill
       '@posthog/brand':
         specifier: 'catalog:'
         version: 0.17.7(react@18.3.1)
       '@posthog/icons':
         specifier: 'catalog:'
         version: 0.40.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
       '@types/react':
         specifier: 18.3.31
         version: 18.3.31
@@ -5772,15 +5726,15 @@ importers:
 
   products/tasks:
     dependencies:
+      '@hoggium/products-mcp-store':
+        specifier: workspace:*
+        version: link:../mcp_store
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/quill
       '@posthog/icons':
         specifier: 'catalog:'
         version: 0.40.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/products-mcp-store':
-        specifier: workspace:*
-        version: link:../mcp_store
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
       '@storybook/react':
         specifier: 'catalog:'
         version: 10.6.1(@types/react-dom@18.3.7(@types/react@18.3.31))(@types/react@18.3.31)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(storybook@10.6.1(@types/react@18.3.31)(prettier@3.8.2)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(supports-color@10.2.2)(typescript@6.0.3)
@@ -5830,15 +5784,15 @@ importers:
 
   products/today:
     dependencies:
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/quill
+      '@hoggium/quill-components':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/components
       '@posthog/icons':
         specifier: 'catalog:'
         version: 0.40.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
-      '@posthog/quill-components':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/components
       '@posthog/react':
         specifier: 'catalog:'
         version: 1.11.3(@types/react@18.3.31)(posthog-js@1.456.4(@types/react@18.3.31)(react@18.3.1))(react@18.3.1)
@@ -5877,18 +5831,18 @@ importers:
 
   products/tracing:
     dependencies:
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/quill
+      '@hoggium/quill-charts':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/charts
       '@posthog/brand':
         specifier: 'catalog:'
         version: 0.17.7(react@18.3.1)
       '@posthog/icons':
         specifier: 'catalog:'
         version: 0.40.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
-      '@posthog/quill-charts':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/charts
       '@storybook/react':
         specifier: 'catalog:'
         version: 10.6.1(@types/react-dom@18.3.7(@types/react@18.3.31))(@types/react@18.3.31)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(storybook@10.6.1(@types/react@18.3.31)(prettier@3.8.2)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(supports-color@10.2.2)(typescript@6.0.3)
@@ -5935,15 +5889,15 @@ importers:
 
   products/ui_customization:
     dependencies:
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/quill
+      '@hoggium/quill-components':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/components
       '@posthog/icons':
         specifier: 'catalog:'
         version: 0.40.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
-      '@posthog/quill-components':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/components
       '@posthog/react':
         specifier: 'catalog:'
         version: 1.11.3(@types/react@18.3.31)(posthog-js@1.456.4(@types/react@18.3.31)(react@18.3.1))(react@18.3.1)
@@ -5985,15 +5939,15 @@ importers:
 
   products/visual_review:
     dependencies:
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/quill
       '@posthog/brand':
         specifier: 'catalog:'
         version: 0.17.7(react@18.3.1)
       '@posthog/icons':
         specifier: 'catalog:'
         version: 0.40.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
       '@posthog/react':
         specifier: 'catalog:'
         version: 1.11.3(@types/react@18.3.31)(posthog-js@1.456.4(@types/react@18.3.31)(react@18.3.1))(react@18.3.1)
@@ -6031,6 +5985,9 @@ importers:
 
   products/warehouse_sources:
     dependencies:
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/quill
       '@posthog/brand':
         specifier: 'catalog:'
         version: 0.17.7(react@18.3.1)
@@ -6040,9 +5997,6 @@ importers:
       '@posthog/lemon-ui':
         specifier: '*'
         version: 0.0.0(antd@5.26.0(date-fns@4.4.0)(luxon@3.7.2)(moment@2.29.4)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(kea-router@3.4.2(kea@4.0.0-pre.6(patch_hash=139b8d1f1304f9d9da452a9a1244c94ea679dbcb85687d8999563146879fb6f5)(react@18.3.1)))(kea@4.0.0-pre.6(patch_hash=139b8d1f1304f9d9da452a9a1244c94ea679dbcb85687d8999563146879fb6f5)(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
       '@storybook/react':
         specifier: 'catalog:'
         version: 10.6.1(@types/react-dom@18.3.7(@types/react@18.3.31))(@types/react@18.3.31)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(storybook@10.6.1(@types/react@18.3.31)(prettier@3.8.2)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(supports-color@10.2.2)(typescript@6.0.3)
@@ -6082,12 +6036,12 @@ importers:
 
   products/warehouse_suggestions:
     dependencies:
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/quill
       '@posthog/icons':
         specifier: 'catalog:'
         version: 0.40.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
       '@types/react':
         specifier: 18.3.31
         version: 18.3.31
@@ -6125,6 +6079,12 @@ importers:
 
   products/web_analytics:
     dependencies:
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/quill
+      '@hoggium/quill-components':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/components
       '@posthog/brand':
         specifier: 'catalog:'
         version: 0.17.7(react@18.3.1)
@@ -6134,12 +6094,6 @@ importers:
       '@posthog/lemon-ui':
         specifier: '*'
         version: 0.0.0(antd@5.26.0(date-fns@4.4.0)(luxon@3.7.2)(moment@2.29.4)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(kea-router@3.4.2(kea@4.0.0-pre.6(patch_hash=139b8d1f1304f9d9da452a9a1244c94ea679dbcb85687d8999563146879fb6f5)(react@18.3.1)))(kea@4.0.0-pre.6(patch_hash=139b8d1f1304f9d9da452a9a1244c94ea679dbcb85687d8999563146879fb6f5)(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
-      '@posthog/quill-components':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/components
       '@storybook/react':
         specifier: 'catalog:'
         version: 10.6.1(@types/react-dom@18.3.7(@types/react@18.3.31))(@types/react@18.3.31)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(storybook@10.6.1(@types/react@18.3.31)(prettier@3.8.2)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(supports-color@10.2.2)(typescript@6.0.3)
@@ -6220,6 +6174,15 @@ importers:
 
   products/wizard:
     dependencies:
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/quill
+      '@hoggium/quill-components':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/components
+      '@hoggium/quill-primitives':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/primitives
       '@pierre/diffs':
         specifier: 1.2.11
         version: 1.2.11(@shikijs/themes@4.3.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
@@ -6229,15 +6192,6 @@ importers:
       '@posthog/lemon-ui':
         specifier: '*'
         version: 0.0.0(antd@5.26.0(date-fns@4.4.0)(luxon@3.7.2)(moment@2.29.4)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(kea-router@3.4.2(kea@4.0.0-pre.6(patch_hash=139b8d1f1304f9d9da452a9a1244c94ea679dbcb85687d8999563146879fb6f5)(react@18.3.1)))(kea@4.0.0-pre.6(patch_hash=139b8d1f1304f9d9da452a9a1244c94ea679dbcb85687d8999563146879fb6f5)(react@18.3.1))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
-      '@posthog/quill-components':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/components
-      '@posthog/quill-primitives':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/primitives
       '@storybook/react':
         specifier: 'catalog:'
         version: 10.6.1(@types/react-dom@18.3.7(@types/react@18.3.31))(@types/react@18.3.31)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(storybook@10.6.1(@types/react@18.3.31)(prettier@3.8.2)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(supports-color@10.2.2)(typescript@6.0.3)
@@ -6272,24 +6226,24 @@ importers:
       '@dnd-kit/core':
         specifier: '*'
         version: 6.3.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/quill
+      '@hoggium/quill-charts':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/charts
+      '@hoggium/quill-components':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/components
+      '@hoggium/quill-primitives':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/primitives
       '@posthog/brand':
         specifier: 'catalog:'
         version: 0.17.7(react@18.3.1)
       '@posthog/icons':
         specifier: 'catalog:'
         version: 0.40.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
-      '@posthog/quill-charts':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/charts
-      '@posthog/quill-components':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/components
-      '@posthog/quill-primitives':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/primitives
       '@tiptap/core':
         specifier: 3.20.6
         version: 3.20.6(@tiptap/pm@3.20.6)
@@ -6532,6 +6486,15 @@ importers:
 
   services/mcp:
     dependencies:
+      '@hoggium/llm-normalizer':
+        specifier: workspace:*
+        version: link:../../packages/llm-normalizer
+      '@hoggium/quill':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/quill
+      '@hoggium/quill-charts':
+        specifier: workspace:*
+        version: link:../../packages/quill/packages/charts
       '@hono/node-server':
         specifier: ^2.1.5
         version: 2.1.5(hono@4.13.14)
@@ -6544,18 +6507,9 @@ importers:
       '@posthog/brand':
         specifier: 'catalog:'
         version: 0.17.7(react@18.3.1)
-      '@posthog/llm-normalizer':
-        specifier: workspace:*
-        version: link:../../packages/llm-normalizer
       '@posthog/mcp-analytics':
         specifier: npm:@posthog/mcp@1.10.0
         version: '@posthog/mcp@1.10.0(@modelcontextprotocol/sdk@1.29.0(@cfworker/json-schema@4.1.1)(supports-color@10.2.2)(zod@4.3.6))(posthog-node@6.2.3(@opentelemetry/api@1.9.1)(rxjs@7.8.2))'
-      '@posthog/quill':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/quill
-      '@posthog/quill-charts':
-        specifier: workspace:*
-        version: link:../../packages/quill/packages/charts
       '@toon-format/toon':
         specifier: ^2.1.0
         version: 2.1.0
@@ -6623,12 +6577,12 @@ importers:
       '@cloudflare/workers-types':
         specifier: ^5.20261102.1
         version: 5.20261103.1
+      '@hoggium/openapi-codegen':
+        specifier: workspace:*
+        version: link:../../tools/openapi-codegen
       '@modelcontextprotocol/client':
         specifier: 2.4.0
         version: 2.4.0
-      '@posthog/openapi-codegen':
-        specifier: workspace:*
-        version: link:../../tools/openapi-codegen
       '@tailwindcss/postcss':
         specifier: ^4.1.10
         version: 4.2.1

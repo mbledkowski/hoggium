@@ -10,7 +10,7 @@ const fs = require('fs')
 
 const captureEventsLostCounter = new Counter({
     name: 'posthog_sdk_capture_events_lost_total',
-    help: "Events this service's PostHog client could not deliver, by capture endpoint and reason.",
+    help: "Events this service's Hoggium client could not deliver, by capture endpoint and reason.",
     labelNames: ['endpoint', 'reason'],
 })
 
@@ -36,12 +36,22 @@ export function countCaptureLosses(error: CaptureError): Map<string, number> {
     return losses
 }
 
-const posthog = defaultConfig.POSTHOG_API_KEY
-    ? new PostHog(defaultConfig.POSTHOG_API_KEY, {
-          host: defaultConfig.POSTHOG_HOST_URL,
-          enableExceptionAutocapture: false, // TODO - disabled while data volume is a problem, PS seems /extremely/ chatty exceptions wise
-      })
-    : null
+// Self-capture is opt-in: an operator must supply both the project token and the origin to send to.
+// A token without a host stays disabled instead of falling through to an SDK's hosted default.
+const selfCaptureKey = defaultConfig.POSTHOG_API_KEY
+const selfCaptureHost = defaultConfig.POSTHOG_HOST_URL
+
+if (selfCaptureKey && !selfCaptureHost) {
+    logger.warn('⚠️', 'POSTHOG_API_KEY is set without POSTHOG_HOST_URL; internal Hoggium capture is disabled')
+}
+
+const posthog =
+    selfCaptureKey && selfCaptureHost
+        ? new PostHog(selfCaptureKey, {
+              host: selfCaptureHost,
+              enableExceptionAutocapture: false, // TODO - disabled while data volume is a problem, PS seems /extremely/ chatty exceptions wise
+          })
+        : null
 
 // The client reports every event it loses only through this event, including events capture drops inside a 200 response.
 posthog?.on('error', (error: unknown) => {
@@ -51,7 +61,7 @@ posthog?.on('error', (error: unknown) => {
     for (const [reason, count] of countCaptureLosses(error)) {
         captureEventsLostCounter.inc({ endpoint: error.endpoint, reason }, count)
     }
-    logger.warn('⚠️', 'PostHog client lost events', { error: error.message })
+    logger.warn('⚠️', 'The client lost events', { error: error.message })
 })
 
 if (process.env.NODE_ENV === 'test' && posthog) {
@@ -127,7 +137,7 @@ export async function isFeatureFlagEnabled(
         return isEnabled ?? false
     } catch (error) {
         // Log errors to aid debugging of feature flag evaluation issues (e.g. SES v1 vs v2 gating).
-        console.error('Error evaluating PostHog feature flag', {
+        console.error('Error evaluating Hoggium feature flag', {
             key,
             distinctId,
             options,

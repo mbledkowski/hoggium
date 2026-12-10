@@ -10,6 +10,7 @@ export const manifest: ProductManifest = {
         Subscriptions: {
             import: () => import('./frontend/scenes/SubscriptionsScene'),
             projectBased: true,
+            proprietaryOnly: true,
             name: 'Subscriptions',
             iconType: 'inbox',
             description: 'View and manage scheduled insight and dashboard subscriptions for this project.',
@@ -17,6 +18,7 @@ export const manifest: ProductManifest = {
         Subscription: {
             import: () => import('./frontend/scenes/SubscriptionScene'),
             projectBased: true,
+            proprietaryOnly: true,
             name: 'Subscription',
             iconType: 'inbox',
             description: 'View subscription details and delivery history for this project.',

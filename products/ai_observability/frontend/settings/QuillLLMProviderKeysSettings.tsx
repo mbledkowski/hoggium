@@ -18,7 +18,7 @@ import {
     Tooltip,
     TooltipContent,
     TooltipTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { IconKey } from 'lib/lemon-ui/icons'
 

@@ -5,12 +5,22 @@ import { EXIT_FAILURE, EXIT_SUCCESS, EXIT_USAGE } from '@/core/errors'
 import type { Env } from '@/core/runtime'
 import { runHog, type FakeRuntimeOptions, type HogRun } from '@/testing'
 
-const URL = 'https://mcp.posthog.com/mcp'
-const WIZARD_URL = 'https://mcp.posthog.com/mcp?features=flags,insights'
+const URL = 'http://localhost:8010/mcp'
+const METADATA_URL = 'http://localhost:8010/.well-known/oauth-protected-resource/mcp'
+const HOST = 'https://hoggium.example.com'
+const CLOUD_URL = 'https://mcp.posthog.com/mcp'
+const CLOUD_EU_URL = 'https://mcp-eu.posthog.com/mcp'
+const WIZARD_URL = `${CLOUD_URL}?features=flags,insights`
 const FOREIGN_URL = 'https://mcp.example.com/mcp'
 const HOME = '/home/test'
 const REPOSITORY = { '/work/.git/HEAD': 'ref: refs/heads/main\n' }
 const OTHER = { command: 'other-server' }
+
+// The instance serves its MCP server, as the development stack does, unless a test answers instead.
+const SERVES_MCP: NonNullable<FakeRuntimeOptions['respond']> = (url) => ({
+    status: 200,
+    body: { resource: url.replace('/.well-known/oauth-protected-resource', '') },
+})
 
 function mcp(argv: string[], env: Env, options: FakeRuntimeOptions = {}): Promise<HogRun> {
     return runHog(['mcp', 'add', ...argv], {
@@ -18,6 +28,7 @@ function mcp(argv: string[], env: Env, options: FakeRuntimeOptions = {}): Promis
         ...options,
         env,
         files: { ...REPOSITORY, ...options.files },
+        respond: options.respond ?? SERVES_MCP,
     })
 }
 
@@ -72,7 +83,10 @@ describe('hog mcp add', () => {
             `${HOME}/Library/Application Support/Claude/claude_desktop_config.json`,
             '{"mcpServers": {"other": {"command": "other-server"}}}',
             'mcpServers',
-            { command: 'npx', args: ['-y', expect.stringMatching(/^mcp-remote@\d+\.\d+\.\d+$/), URL] },
+            {
+                command: 'npx',
+                args: ['-y', expect.stringMatching(/^mcp-remote@\d+\.\d+\.\d+$/), URL],
+            },
             'darwin',
         ],
     ])(
@@ -81,8 +95,12 @@ describe('hog mcp add', () => {
             const result = await mcp(['--agent', agent], {}, { platform, files: { [path]: before } })
 
             expect(result.exitCode).toBe(EXIT_SUCCESS)
-            expect(result.json()).toEqual({ added: [{ agent, path, status: 'added' }] })
-            expect(json(result.files[path])).toMatchObject({ [key]: { other: OTHER, posthog: entry } })
+            expect(result.json()).toEqual({
+                added: [{ agent, path, status: 'added' }],
+            })
+            expect(json(result.files[path])).toMatchObject({
+                [key]: { other: OTHER, posthog: entry },
+            })
             for (const comment of before.match(/\/\/.*$/gm) ?? []) {
                 expect(result.files[path]).toContain(comment)
             }
@@ -95,53 +113,115 @@ describe('hog mcp add', () => {
     ])('codex gets a TOML section after the config already there, in %s', async (_name, env, path) => {
         const before = 'model = "o3"\n\n[mcp_servers.other]\ncommand = "other-server"\n'
 
-        const result = await mcp(['--agent', 'codex'], env, { files: { [path]: before } })
+        const result = await mcp(['--agent', 'codex'], env, {
+            files: { [path]: before },
+        })
 
         expect(result.exitCode).toBe(EXIT_SUCCESS)
-        expect(result.json()).toEqual({ added: [{ agent: 'codex', path, status: 'added' }] })
+        expect(result.json()).toEqual({
+            added: [{ agent: 'codex', path, status: 'added' }],
+        })
         expect(result.files[path]).toBe(`${before}\n[mcp_servers.posthog]\nurl = "${URL}"\nstartup_timeout_sec = 30\n`)
     })
 
-    test.each<[string, Record<string, string>, string[], string, 'already_added' | 'replaced' | 'added', string]>([
+    test.each<
         [
-            "an entry in the file with the Wizard's URL is kept",
-            { [`${HOME}/.cursor/mcp.json`]: `{"mcpServers": {"posthog": {"url": "${WIZARD_URL}"}}}` },
+            string,
+            Record<string, string>,
+            string[],
+            string,
+            'already_added' | 'replaced' | 'added',
+            string,
+            NodeJS.Platform,
+        ]
+    >([
+        [
+            "an entry in the file with PostHog Cloud's URL is replaced",
+            {
+                [`${HOME}/.cursor/mcp.json`]: `{"mcpServers": {"posthog": {"url": "${CLOUD_URL}"}}}`,
+            },
             ['--agent', 'cursor'],
             `${HOME}/.cursor/mcp.json`,
-            'already_added',
-            WIZARD_URL,
+            'replaced',
+            URL,
+            'linux',
         ],
         [
-            'an entry for the EU host is kept',
-            { [`${HOME}/.cursor/mcp.json`]: '{"mcpServers": {"posthog": {"url": "https://mcp-eu.posthog.com/mcp"}}}' },
+            "an entry in the file with the Wizard's URL is replaced",
+            {
+                [`${HOME}/.cursor/mcp.json`]: `{"mcpServers": {"posthog": {"url": "${WIZARD_URL}"}}}`,
+            },
             ['--agent', 'cursor'],
             `${HOME}/.cursor/mcp.json`,
-            'already_added',
-            'https://mcp-eu.posthog.com/mcp',
+            'replaced',
+            URL,
+            'linux',
+        ],
+        [
+            "an entry for PostHog Cloud's EU host is replaced",
+            {
+                [`${HOME}/.cursor/mcp.json`]: `{"mcpServers": {"posthog": {"url": "${CLOUD_EU_URL}/mcp"}}}`,
+            },
+            ['--agent', 'cursor'],
+            `${HOME}/.cursor/mcp.json`,
+            'replaced',
+            URL,
+            'linux',
+        ],
+        [
+            'an mcp-remote entry for PostHog Cloud is replaced',
+            {
+                [`${HOME}/Library/Application Support/Claude/claude_desktop_config.json`]: `{"mcpServers": {"posthog": {"command": "npx", "args": ["-y", "mcp-remote@0.16.5", "${CLOUD_URL}"]}}}`,
+            },
+            ['--agent', 'claude-desktop'],
+            `${HOME}/Library/Application Support/Claude/claude_desktop_config.json`,
+            'replaced',
+            URL,
+            'darwin',
         ],
         [
             'an entry in the file is replaced with --force',
-            { [`${HOME}/.cursor/mcp.json`]: '{"mcpServers": {"posthog": {"url": "https://old.example.com"}}}' },
+            {
+                [`${HOME}/.cursor/mcp.json`]: '{"mcpServers": {"posthog": {"url": "https://old.example.com"}}}',
+            },
             ['--agent', 'cursor', '--force'],
             `${HOME}/.cursor/mcp.json`,
             'replaced',
             URL,
+            'linux',
+        ],
+        [
+            "the Wizard's quoted Codex section with PostHog Cloud's URL is replaced",
+            {
+                [`${HOME}/.codex/config.toml`]: `[mcp_servers."posthog"]\nurl = "${WIZARD_URL}"\n`,
+            },
+            ['--agent', 'codex'],
+            `${HOME}/.codex/config.toml`,
+            'replaced',
+            URL,
+            'linux',
         ],
         [
             "the Wizard's quoted Codex section is kept",
-            { [`${HOME}/.codex/config.toml`]: `[mcp_servers."posthog"]\nurl = "${WIZARD_URL}"\n` },
+            {
+                [`${HOME}/.codex/config.toml`]: `[mcp_servers."posthog"]\nurl = "${URL}"\n`,
+            },
             ['--agent', 'codex'],
             `${HOME}/.codex/config.toml`,
             'already_added',
-            WIZARD_URL,
+            URL,
+            'linux',
         ],
         [
             "the Wizard's quoted Codex section is updated in place with --force",
-            { [`${HOME}/.codex/config.toml`]: '[mcp_servers."posthog"]\nurl = "https://old.example.com"\n' },
+            {
+                [`${HOME}/.codex/config.toml`]: '[mcp_servers."posthog"]\nurl = "https://old.example.com"\n',
+            },
             ['--agent', 'codex', '--force'],
             `${HOME}/.codex/config.toml`,
             'replaced',
             URL,
+            'linux',
         ],
         [
             'a Codex header with spaces, single quotes and a comment is kept',
@@ -152,14 +232,40 @@ describe('hog mcp add', () => {
             `${HOME}/.codex/config.toml`,
             'already_added',
             URL,
+            'linux',
+        ],
+        [
+            "the Wizard's user entry for Claude Code with PostHog Cloud's URL doesn't count",
+            {
+                [`${HOME}/.claude.json`]: `{"mcpServers": {"posthog": {"type": "http", "url": "${WIZARD_URL}"}}}`,
+            },
+            ['--agent', 'claude-code'],
+            '/work/.mcp.json',
+            'added',
+            URL,
+            'linux',
         ],
         [
             "the Wizard's user entry for Claude Code counts",
-            { [`${HOME}/.claude.json`]: `{"mcpServers": {"posthog": {"type": "http", "url": "${WIZARD_URL}"}}}` },
+            {
+                [`${HOME}/.claude.json`]: `{"mcpServers": {"posthog": {"type": "http", "url": "${URL}"}}}`,
+            },
             ['--agent', 'claude-code'],
             `${HOME}/.claude.json`,
             'already_added',
-            WIZARD_URL,
+            URL,
+            'linux',
+        ],
+        [
+            "the user entry `claude mcp add` wrote for PostHog Cloud over mcp-remote doesn't count",
+            {
+                [`${HOME}/.claude.json`]: `{"mcpServers": {"posthog": {"type": "stdio", "command": "npx", "args": ["-y", "mcp-remote", "${CLOUD_URL}"], "env": {}}}}`,
+            },
+            ['--agent', 'claude-code'],
+            '/work/.mcp.json',
+            'added',
+            URL,
+            'linux',
         ],
         [
             'the user entry `claude mcp add` writes for mcp-remote counts',
@@ -170,22 +276,29 @@ describe('hog mcp add', () => {
             `${HOME}/.claude.json`,
             'already_added',
             URL,
+            'linux',
         ],
         [
             "a user entry for Claude Code that points at another server doesn't count",
-            { [`${HOME}/.claude.json`]: `{"mcpServers": {"posthog": {"type": "http", "url": "${FOREIGN_URL}"}}}` },
+            {
+                [`${HOME}/.claude.json`]: `{"mcpServers": {"posthog": {"type": "http", "url": "${FOREIGN_URL}"}}}`,
+            },
             ['--agent', 'claude-code'],
             '/work/.mcp.json',
             'added',
             URL,
+            'linux',
         ],
         [
             'a project entry that points at another server is replaced with --force',
-            { '/work/.mcp.json': `{"mcpServers": {"posthog": {"type": "http", "url": "${FOREIGN_URL}"}}}` },
+            {
+                '/work/.mcp.json': `{"mcpServers": {"posthog": {"type": "http", "url": "${FOREIGN_URL}"}}}`,
+            },
             ['--agent', 'claude-code', '--force'],
             '/work/.mcp.json',
             'replaced',
             URL,
+            'linux',
         ],
         [
             "--force adds the project entry next to the Wizard's user entry",
@@ -197,13 +310,18 @@ describe('hog mcp add', () => {
             '/work/.mcp.json',
             'added',
             URL,
+            'linux',
         ],
-    ])('%s', async (_name, files, argv, path, status, url) => {
-        const result = await mcp(argv, {}, { files })
+    ])('%s', async (_name, files, argv, path, status, url, platform) => {
+        const result = await mcp(argv, {}, { files, platform })
 
         expect(result.exitCode).toBe(EXIT_SUCCESS)
         expect(result.json()).toMatchObject({ added: [{ path, status }] })
-        expect(result.files[path]?.match(/https:\/\/[^"]+/g)).toEqual([url])
+        expect(result.files[path]?.match(/https?:\/\/[^"]+/g)).toEqual([url])
+        const written = Object.keys(result.files).filter(
+            (file) => !Object.hasOwn(REPOSITORY, file) && result.files[file] !== files[file]
+        )
+        expect(written).toEqual(status === 'already_added' ? [] : [path])
     })
 
     test.each<[string, string, string, string, NodeJS.Platform, string | null]>([
@@ -372,7 +490,9 @@ describe('hog mcp add', () => {
         const result = await mcp(['--agent', 'codex', '--force'], {}, { files: { [path]: before } })
 
         expect(result.exitCode).toBe(EXIT_SUCCESS)
-        expect(result.json()).toEqual({ added: [{ agent: 'codex', path, status: 'replaced' }] })
+        expect(result.json()).toEqual({
+            added: [{ agent: 'codex', path, status: 'replaced' }],
+        })
         expect(result.files[path]).toBe(after)
     })
 
@@ -406,36 +526,71 @@ describe('hog mcp add', () => {
         expect(result.files[path]).toBe(before)
     })
 
-    test.each<[string, Env, Record<string, string>]>([
-        ['no login', {}, {}],
-        ['a US host', { HOG_HOST: 'https://us.posthog.com' }, {}],
-        ['an EU host in posthog.json', {}, { '/work/app/posthog.json': '{"host": "https://eu.posthog.com"}' }],
-    ])("%s gets the Wizard's server URL", async (_name, env, files) => {
-        const result = await mcp(['--agent', 'cursor'], env, { files })
+    test.each<[string, string[], Env, Record<string, string>, string, string]>([
+        ['no login', [], {}, {}, URL, METADATA_URL],
+        [
+            'a host in posthog.json',
+            [],
+            {},
+            { '/work/app/posthog.json': `{"host": "${HOST}"}` },
+            `${HOST}/mcp`,
+            `${HOST}/.well-known/oauth-protected-resource/mcp`,
+        ],
+        ['--host', ['--host', HOST], {}, {}, `${HOST}/mcp`, `${HOST}/.well-known/oauth-protected-resource/mcp`],
+        [
+            '--host with a path',
+            ['--host', `${HOST}/hoggium`],
+            {},
+            {},
+            `${HOST}/hoggium/mcp`,
+            `${HOST}/.well-known/oauth-protected-resource/hoggium/mcp`,
+        ],
+    ])(
+        '%s gets the MCP URL of the host hog talks to, after that host answers the MCP metadata request',
+        async (_name, argv, env, files, url, metadata) => {
+            const result = await mcp(['--agent', 'cursor', ...argv], env, { files })
+
+            expect(result.exitCode).toBe(EXIT_SUCCESS)
+            expect(json(result.files[`${HOME}/.cursor/mcp.json`])).toEqual({
+                mcpServers: { posthog: { url } },
+            })
+            expect(result.requests).toEqual([{ method: 'GET', url: metadata, body: undefined }])
+        }
+    )
+
+    test('a self-hosted host is written', async () => {
+        const result = await mcp(['--agent', 'cursor'], { HOG_HOST: HOST })
 
         expect(result.exitCode).toBe(EXIT_SUCCESS)
-        expect(json(result.files[`${HOME}/.cursor/mcp.json`])).toEqual({ mcpServers: { posthog: { url: URL } } })
+        expect(result.json()).toEqual({
+            added: [{ agent: 'cursor', path: `${HOME}/.cursor/mcp.json`, status: 'added' }],
+        })
+        expect(json(result.files[`${HOME}/.cursor/mcp.json`])).toEqual({
+            mcpServers: { posthog: { url: `${HOST}/mcp` } },
+        })
     })
 
-    test('a self-hosted host is refused before anything is written', async () => {
-        const result = await mcp(['--agent', 'cursor'], { HOG_HOST: 'https://ph.example.com' })
+    test('no key reaches a config file or the instance, even with a personal API key in the environment', async () => {
+        const env = {
+            HOG_PERSONAL_API_KEY: 'phx_secret_key',
+            HOG_PROJECT_ID: '7',
+            HOG_HOST: HOST,
+        }
+        const sent: { url: string; headers: string[] }[] = []
 
-        expect(result.exitCode).toBe(EXIT_FAILURE)
-        expect(result.error()).toMatchObject({ code: 'mcp_self_hosted', hint: expect.stringContaining('--host') })
-        expect(Object.keys(result.files)).toEqual(Object.keys(REPOSITORY))
-    })
-
-    test('no key reaches a config file, even with a personal API key in the environment', async () => {
-        const env = { HOG_PERSONAL_API_KEY: 'phx_secret_key', HOG_PROJECT_ID: '7', HOG_HOST: 'https://eu.posthog.com' }
-
-        const result = await mcp(['--agent', 'cursor', '--agent', 'codex', '--agent', 'claude-code'], env)
+        const result = await mcp(['--agent', 'cursor', '--agent', 'codex', '--agent', 'claude-code'], env, {
+            respond: (url, _body, _authorization, headers) => {
+                sent.push({ url, headers: [...headers.values()] })
+                return SERVES_MCP(url, _body, _authorization, headers)
+            },
+        })
 
         expect(result.exitCode).toBe(EXIT_SUCCESS)
         for (const path of [`${HOME}/.cursor/mcp.json`, `${HOME}/.codex/config.toml`, '/work/.mcp.json']) {
-            expect(result.files[path]).toContain(URL)
+            expect(result.files[path]).toContain(`${HOST}/mcp`)
             expect(result.files[path]).not.toMatch(/phx_|Authorization|headers|POSTHOG_AUTH_HEADER/)
         }
-        expect(result.requests).toEqual([])
+        expect(sent).toEqual([{ url: `${HOST}/.well-known/oauth-protected-resource/mcp`, headers: [] }])
     })
 
     test.each<[string, string[], Env, string, number]>([
@@ -462,6 +617,39 @@ describe('hog mcp add', () => {
         expect(Object.keys(result.files)).toEqual(Object.keys(REPOSITORY))
     })
 
+    test.each<[string, NonNullable<FakeRuntimeOptions['respond']>]>([
+        ['answers 404, even with the metadata as the body', () => ({ status: 404, body: { resource: URL } })],
+        // Hobby runs no MCP server, so the path falls through to the app, which answers with its page.
+        [
+            "answers with the app's page instead of the MCP metadata",
+            () => ({
+                status: 200,
+                headers: { 'content-type': 'text/html' },
+                body: '<!doctype html><html><body></body></html>',
+            }),
+        ],
+        ['answers with JSON that names no resource', () => ({ status: 200, body: { detail: 'Not found.' } })],
+        [
+            "doesn't answer the MCP metadata request",
+            () => {
+                throw new TypeError('fetch failed')
+            },
+        ],
+    ])('the instance %s, so hog fails with mcp_not_served before anything is written', async (_name, respond) => {
+        const path = `${HOME}/.cursor/mcp.json`
+        const before = '{"mcpServers": {"other": {"command": "other-server"}}}'
+
+        const result = await mcp(['--agent', 'cursor'], {}, { respond, files: { [path]: before } })
+
+        expect(result.exitCode).toBe(EXIT_FAILURE)
+        expect(result.error()).toEqual({
+            code: 'mcp_not_served',
+            message: `Hoggium's MCP server isn't reachable at ${URL}, so hog changed nothing.`,
+            hint: "Start that instance's MCP server, then run the command again. `hogli start` starts it for a local development stack. A Hobby deployment doesn't include the MCP server.",
+        })
+        expect(result.files[path]).toBe(before)
+    })
+
     test.each<[string, string, string | null]>([
         ['a link out of the repository is refused', '/outside/mcp.json', null],
         ['a link inside the repository is written through', '/work/config/mcp.json', '/work/config/mcp.json'],
@@ -476,21 +664,26 @@ describe('hog mcp add', () => {
             expect(result.files[target]).toBe('{}')
         } else {
             expect(result.exitCode).toBe(EXIT_SUCCESS)
-            expect(json(result.files[written])).toEqual({ mcpServers: { posthog: { type: 'http', url: URL } } })
+            expect(json(result.files[written])).toEqual({
+                mcpServers: { posthog: { type: 'http', url: URL } },
+            })
         }
         expect(result.files['/work/.mcp.json']).toBeUndefined()
     })
 
     test('a person is told how the agent logs in, and the detected agent is used', async () => {
-        const result = await mcp(['-o', 'text'], { CLAUDECODE: '1', NO_COLOR: '1' })
+        const result = await mcp(['-o', 'text'], {
+            CLAUDECODE: '1',
+            NO_COLOR: '1',
+        })
 
         expect(result.exitCode).toBe(EXIT_SUCCESS)
         expect(result.stdout).toBe(
             [
-                '✓ Added the PostHog MCP server to Claude Code',
+                '✓ Added the Hoggium MCP server to Claude Code',
                 '  Saved in /work/.mcp.json',
                 '',
-                'Claude Code asks you to approve the server in this repository. Then run `claude mcp login posthog` to log in to PostHog.',
+                'Claude Code asks you to approve the server in this repository. Then run `claude mcp login posthog` to log in to Hoggium.',
                 '',
             ].join('\n')
         )

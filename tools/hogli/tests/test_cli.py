@@ -243,8 +243,8 @@ class TestApplyEnvConfig:
     """End-to-end behavior of _apply_env_config against mocked manifest config.
 
     Patches `get_manifest` so each test can declare its own env_files /
-    secrets_config and we don't depend on PostHog's hogli.yaml. The mocked
-    manifest also keeps existing PostHog tests in the same file unaffected.
+    secrets_config and we don't depend on Hoggium's hogli.yaml. The mocked
+    manifest also keeps existing Hoggium tests in the same file unaffected.
     """
 
     def _make_manifest(

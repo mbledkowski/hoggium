@@ -272,7 +272,7 @@ export function createQueryWrapper<T extends ZodObjectAny>(config: QueryWrapperC
             const runQuery = (): ReturnType<ReturnType<Context['api']['query']>['runQuery']> =>
                 context.api.query({ projectId }).runQuery({ query })
             const data = await runQuery().catch((error: unknown) => {
-                // A PostHog server that predates `eventsLimit`, such as an older self-hosted instance,
+                // A Hoggium server that predates `eventsLimit`, such as an older self-hosted instance,
                 // rejects the field, so read the trace uncapped there.
                 if (
                     !('eventsLimit' in query) ||

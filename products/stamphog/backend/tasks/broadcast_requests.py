@@ -56,7 +56,7 @@ def refresh_broadcast_requests_for_pull_request(
     """Refresh every active Broadcast request of one pull request, in every team that has one.
 
     A GitHub delivery only says that something changed, so each refresh reads the state from GitHub
-    itself. The PostHog App's installation is not stamphog's, so a delivery from it passes no
+    itself. The Hoggium App's installation is not stamphog's, so a delivery from it passes no
     ``installation_id`` and matches on the repository and number alone. Only the review path sets
     ``decided_head_sha``, to the head it decided. A database error retries with backoff, because
     ingress already acknowledged the delivery.

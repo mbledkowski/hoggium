@@ -1,8 +1,8 @@
-import { renderableReportChartIds } from "@posthog/core/inbox/reportCharts";
-import { splitReportSummary } from "@posthog/core/inbox/reportPresentation";
+import { renderableReportChartIds } from "@hoggium/core/inbox/reportCharts";
+import { splitReportSummary } from "@hoggium/core/inbox/reportPresentation";
 import type { SignalReport } from "@posthog/shared/types";
-import { ReportChartsSection } from "@posthog/ui/features/inbox/components/detail/ReportChartCard";
-import { SignalReportSummaryMarkdown } from "@posthog/ui/features/inbox/components/utils/SignalReportSummaryMarkdown";
+import { ReportChartsSection } from "@hoggium/ui/features/inbox/components/detail/ReportChartCard";
+import { SignalReportSummaryMarkdown } from "@hoggium/ui/features/inbox/components/utils/SignalReportSummaryMarkdown";
 
 export function ReportSummaryDocument({
   report,

@@ -1,6 +1,6 @@
 import { Plus, X } from "@phosphor-icons/react";
-import type { SetupLine } from "@posthog/core/settings/environmentSetup";
-import { setupCommandError } from "@posthog/core/settings/imageSpec";
+import type { SetupLine } from "@hoggium/core/settings/environmentSetup";
+import { setupCommandError } from "@hoggium/core/settings/imageSpec";
 import { Button, Input, Text } from "@posthog/quill";
 
 interface SetupCommandListProps {

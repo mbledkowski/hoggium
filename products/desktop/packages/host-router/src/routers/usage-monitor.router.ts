@@ -1,11 +1,11 @@
-import { USAGE_MONITOR_SERVICE } from "@posthog/core/usage/identifiers";
+import { USAGE_MONITOR_SERVICE } from "@hoggium/core/usage/identifiers";
 import {
   UsageMonitorEvent,
   type UsageMonitorEvents,
   usageSnapshotOutput,
-} from "@posthog/core/usage/monitor-schemas";
-import type { UsageMonitorService } from "@posthog/core/usage/usage-monitor";
-import { publicProcedure, router } from "@posthog/host-trpc/trpc";
+} from "@hoggium/core/usage/monitor-schemas";
+import type { UsageMonitorService } from "@hoggium/core/usage/usage-monitor";
+import { publicProcedure, router } from "@hoggium/host-trpc/trpc";
 
 function subscribe<K extends keyof UsageMonitorEvents>(event: K) {
   return publicProcedure.subscription(async function* (opts) {

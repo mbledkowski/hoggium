@@ -2,7 +2,7 @@ import './TableViz.css'
 
 import { useMemo } from 'react'
 
-import { DataTable, type DataTableProps } from '@posthog/quill-components'
+import { DataTable, type DataTableProps } from '@hoggium/quill-components'
 
 import type { DataFrame } from '../../../../query/queryTypes'
 import { categoriesFromFrames } from '../../data/frameShapes'

@@ -3,7 +3,7 @@ import { useActions, useValues } from 'kea'
 import { ReactNode } from 'react'
 
 import { IconChevronRight } from '@posthog/icons'
-import { Button, Heading, Skeleton, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Button, Heading, Skeleton, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import { PropertyIcon } from 'lib/components/PropertyIcon/PropertyIcon'
 import { TZLabel } from 'lib/components/TZLabel'

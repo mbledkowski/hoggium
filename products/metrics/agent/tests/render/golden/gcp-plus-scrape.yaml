@@ -17,7 +17,7 @@ receivers:
             - metric_name: 'compute.googleapis.com/instance/cpu/usage_time'
 
 processors:
-    # Shed load instead of buffering unbounded memory when PostHog is unreachable.
+    # Shed load instead of buffering unbounded memory when Hoggium is unreachable.
     memory_limiter:
         check_interval: 1s
         limit_mib: 512
@@ -33,7 +33,7 @@ processors:
 
 exporters:
     otlphttp:
-        # The otlphttp exporter appends /v1/metrics to `endpoint`, but PostHog's
+        # The otlphttp exporter appends /v1/metrics to `endpoint`, but Hoggium's
         # public ingest route is /i/v1/metrics, so pin the per-signal path.
         metrics_endpoint: '${env:POSTHOG_HOST:-https://us.i.posthog.com}${env:POSTHOG_INGEST_PATH:-/i/v1/metrics}'
         compression: gzip

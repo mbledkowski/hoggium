@@ -1,6 +1,6 @@
 import { useValues } from 'kea'
 
-import { Badge, Text } from '@posthog/quill'
+import { Badge, Text } from '@hoggium/quill'
 
 import { warehouseProvisioningLogic } from '../DataOpsScene/tabs/warehouseProvisioningLogic'
 import { formatAbsoluteTime } from '../WarehouseConsole/warehouseConsoleFormat'

@@ -6,7 +6,7 @@
 import * as path from 'path'
 import { fileURLToPath } from 'url'
 
-import { buildInParallel } from '@posthog/esbuilder'
+import { buildInParallel } from '@hoggium/esbuilder'
 
 import {
     cleanToolbarExtensionBuild,

@@ -4,6 +4,7 @@ import { LemonBanner, Link } from '@posthog/lemon-ui'
 
 import { FEATURE_FLAGS } from 'lib/constants'
 import { featureFlagLogic } from 'lib/logic/featureFlagLogic'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { teamLogic } from 'scenes/teamLogic'
 import { urls } from 'scenes/urls'
 
@@ -27,6 +28,7 @@ export function HeatmapsPricingNotice(): JSX.Element | null {
 
 function HeatmapsPricingNoticeBanner({ teamId }: { teamId: number }): JSX.Element | null {
     const { settings, urlAllowlist, captureUrlLimit } = useValues(heatmapCaptureSettingsLogic({ teamId }))
+    const { proprietaryFeaturesAvailable } = useValues(preflightLogic)
 
     if (!shouldShowHeatmapsPricingNotice(settings)) {
         return null
@@ -36,11 +38,15 @@ function HeatmapsPricingNoticeBanner({ teamId }: { teamId: number }): JSX.Elemen
         <LemonBanner
             type="warning"
             dismissKey="heatmaps-pricing-notice"
-            action={{
-                children: 'Upgrade',
-                to: urls.organizationBilling(),
-                'data-attr': 'heatmaps-pricing-notice-upgrade',
-            }}
+            action={
+                proprietaryFeaturesAvailable
+                    ? {
+                          children: 'Upgrade',
+                          to: urls.organizationBilling(),
+                          'data-attr': 'heatmaps-pricing-notice-upgrade',
+                      }
+                    : undefined
+            }
         >
             Heatmaps is out of beta, and its pricing changes on December 1. The free plan will collect heatmap data from
             up to {captureUrlLimit} pages, and toolbar heatmaps will need a pay-as-you-go plan.{' '}

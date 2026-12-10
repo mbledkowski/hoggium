@@ -1,6 +1,6 @@
 # MCP tools
 
-The `autoresearch-*` tool surface. Unusually for a PostHog product, these tools are not primarily for users or for Max — **they are how the training agent operates the product on itself.**
+The `autoresearch-*` tool surface. Unusually for a Hoggium product, these tools are not primarily for users or for Max — **they are how the training agent operates the product on itself.**
 
 During a run, the sandbox agent has no other write path. It records iterations, materializes features, uploads its bundle, and finalizes its run entirely through these tools. Everything a tool description does not say, the agent has to guess.
 
@@ -10,7 +10,7 @@ During a run, the sandbox agent has no other write path. It records iterations, 
   The whole surface: 24 enabled tools, `category: Autoresearch`, `feature: autoresearch`, `url_prefix: /autoresearch`. The family must stay at or below 25 tools: above that the exec tool's compact domain index splits it into sub-domains, and the serialized exec schema crosses the claude.ai registry cap (see `services/mcp/tests/unit/instructions-formatter-snapshot.test.ts`). Duplicative tools (`suggestions-retrieve`, `templates-list`, `validate-online-create`, `artifacts-delete-create`) are disabled rather than removed. `resolve-template-create` names every template key, so it replaces `templates-list` as the template entry point.
   Each entry names an `operation` (an operation id from the OpenAPI spec), an `enabled` flag, required `scopes` (`autoresearch:read` / `autoresearch:write`, plus every extra scope the endpoint's `required_scopes` names, such as `query:read`: MCP hides a tool whose scopes the key lacks), `annotations` (`readOnly`, `destructive`, `idempotent`), and a `title` + `description`.
 
-Tools are opt-in: `pnpm --filter=@posthog/mcp run scaffold-yaml -- --candidates --product autoresearch` lists the operations without an entry, and `--add <operationId>` adds one. A disabled entry needs a `disabled_reason`, or sync removes it. Everything editorial (description, title, `enrich_url`, `exclude_params`) is yours to write.
+Tools are opt-in: `pnpm --filter=@hoggium/mcp run scaffold-yaml -- --candidates --product autoresearch` lists the operations without an entry, and `--add <operationId>` adds one. A disabled entry needs a `disabled_reason`, or sync removes it. Everything editorial (description, title, `enrich_url`, `exclude_params`) is yours to write.
 
 ## The two tool families
 
@@ -18,7 +18,7 @@ Tools are opt-in: `pnpm --filter=@posthog/mcp run scaffold-yaml -- --candidates 
 
 `autoresearch-training-runs-iterations-create`, `-materialize-features`, `-artifacts-upload-create`, `-artifacts-get-create`, `-artifacts-retrieve`, `-complete-create`, `-history`.
 
-**Bring-your-own agents** — an agent that trains outside PostHog (for example on a laptop) calls `autoresearch-training-runs-create` to open a run, then the agent-facing tools above except `-materialize-features`, which writes into a PostHog sandbox; it pulls data with `execute-sql` instead. A sandbox request to open a run is refused.
+**Bring-your-own agents** — an agent that trains outside Hoggium (for example on a laptop) calls `autoresearch-training-runs-create` to open a run, then the agent-facing tools above except `-materialize-features`, which writes into a Hoggium sandbox; it pulls data with `execute-sql` instead. A sandbox request to open a run is refused.
 
 **User-facing** — creating and inspecting pipelines: `autoresearch-resolve-template-create`, `-validate-create`, `-create`, `-train-create`, `-score-create`, `-list`, `-retrieve`, `-training-runs-list`, `-online-performance-retrieve` (realized metrics per model per validated date), `-suggestions-create`, `-suggestions-list` (to read the agent's response).
 
@@ -65,5 +65,5 @@ If you add `enrich_url` to a tool, check the operation's declared response schem
 - **Adding an endpoint does not expose it.** A tool exists only once it has an entry here with `enabled: true`.
 - Set `scopes` and `annotations` deliberately — `readOnly` and `destructive` change how clients treat a tool.
 - Prefer improving the serializer's `help_text` over writing a longer tool description; the serializer feeds the frontend types too, so the fix lands in both places.
-- After any change run `pnpm --filter=@posthog/mcp run typecheck` and commit the regenerated files — CI checks for drift.
+- After any change run `pnpm --filter=@hoggium/mcp run typecheck` and commit the regenerated files — CI checks for drift.
 - **If you add or retire a tool, update this file to match.**

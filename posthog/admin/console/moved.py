@@ -65,7 +65,7 @@ class MovedToConsole:
         """A view for the old URL of a page that moved. It says so once, so a bookmark does not move silently."""
 
         def view(request: HttpRequest, **url_kwargs: object) -> HttpResponse:
-            messages.info(request, f"{title} moved to PostHog Admin. {note or 'Update your bookmark to this page.'}")
+            messages.info(request, f"{title} moved to Hoggium Admin. {note or 'Update your bookmark to this page.'}")
             # Old URLs with a path parameter, such as a health check kind, name it in `url` as {kind}.
             target = url.format(**{name: quote(str(value), safe="") for name, value in url_kwargs.items()})
             # The old URL's query rides along, except a name the target sets from the path, such as the team, which a
@@ -92,7 +92,7 @@ class MovedToConsole:
             moved = resolver(**url_kwargs) if resolver is not None else MovedRecord(pk=url_kwargs["pk"])
             if moved is None:
                 raise Http404("Nothing matches this old link")
-            messages.info(request, "This action moved to PostHog Admin. Update your bookmark to this page.")
+            messages.info(request, "This action moved to Hoggium Admin. Update your bookmark to this page.")
             if moved.query:
                 params = request.GET.copy()
                 for name, value in moved.query.items():
@@ -114,7 +114,7 @@ class MovedToConsole:
     def action(record: str, obj: Model, panel_key: str, action: str) -> SafeString:
         url = reverse(f"admin_console_{record}", kwargs={"pk": obj.pk})
         return format_html(
-            '<a href="{}#panel-{}">{}: now in PostHog Admin &#8599;</a>',
+            '<a href="{}#panel-{}">{}: now in Hoggium Admin &#8599;</a>',
             url,
             panel_key,
             action,

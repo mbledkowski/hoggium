@@ -1,5 +1,5 @@
 import { IconGear } from '@posthog/icons'
-import { Card, Text } from '@posthog/quill'
+import { Card, Text } from '@hoggium/quill'
 
 import { SourceIcon } from 'products/data_warehouse/frontend/shared/components/SourceIcon'
 

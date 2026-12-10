@@ -18,7 +18,7 @@ export function SentryProjectStep(): JSX.Element {
         <>
             <ImportWizardStepHeading
                 title="Choose a Sentry project"
-                description="PostHog reads the filters and rate limits of this project. Nothing changes until you import."
+                description="Hoggium reads the filters and rate limits of this project. Nothing changes until you import."
             />
             {projects && projects.length === 0 ? (
                 <LemonBanner
@@ -53,7 +53,7 @@ export function SentryProjectStep(): JSX.Element {
                         <Spinner />
                     ) : items.length === 0 ? (
                         <LemonBanner type="info">
-                            This Sentry project has no filters or rate limits that PostHog can import.
+                            This Sentry project has no filters or rate limits that Hoggium can import.
                         </LemonBanner>
                     ) : (
                         <p className="text-sm mb-0">
@@ -62,7 +62,7 @@ export function SentryProjectStep(): JSX.Element {
                     )}
                     {hasPreview && omittedFilterNames.length > 0 && (
                         <p className="text-sm mb-0" data-attr="error-tracking-sentry-migration-omitted-filters">
-                            {`PostHog can't import these Sentry filters, so exceptions they dropped in Sentry will reach PostHog: ${omittedFilterNames.join(', ')}.`}
+                            {`Hoggium can't import these Sentry filters, so exceptions they dropped in Sentry will reach Hoggium: ${omittedFilterNames.join(', ')}.`}
                         </p>
                     )}
                 </>

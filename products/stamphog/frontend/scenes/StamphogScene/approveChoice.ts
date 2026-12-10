@@ -41,7 +41,7 @@ export const APPROVE_OPTIONS: { value: ApproveChoice; label: string; tooltip: st
 
 /** The line under the select, for the choices whose effect the label alone does not say. */
 export const APPROVE_HINTS: Partial<Record<ApproveChoice, string>> = {
-    label_or_clean_review: 'Tries once, silently, after PostHog Review finds nothing. Posts only an approval.',
+    label_or_clean_review: 'Tries once, silently, after Hoggium Review finds nothing. Posts only an approval.',
     paused: 'Settings stay. Resume to approve again.',
 }
 

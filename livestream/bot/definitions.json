@@ -373,25 +373,25 @@
   },
   {
     "pattern": "desktop.hog.dev",
-    "name": "PostHog Desktop",
+    "name": "Hoggium Desktop",
     "category": "ai_assistant",
     "traffic_type": "AI Agent"
   },
   {
     "pattern": "mobile.hog.dev",
-    "name": "PostHog Mobile",
+    "name": "Hoggium Mobile",
     "category": "ai_assistant",
     "traffic_type": "AI Agent"
   },
   {
     "pattern": "agent.hog.dev",
-    "name": "PostHog Desktop Agent",
+    "name": "Hoggium Desktop Agent",
     "category": "ai_assistant",
     "traffic_type": "AI Agent"
   },
   {
     "pattern": "cloud.hog.dev",
-    "name": "PostHog Desktop Cloud",
+    "name": "Hoggium Desktop Cloud",
     "category": "ai_assistant",
     "traffic_type": "AI Agent"
   },
@@ -2671,7 +2671,7 @@
   },
   {
     "pattern": "PostHogCrawler",
-    "name": "PostHog Crawler",
+    "name": "Hoggium Crawler",
     "category": "ai_crawler",
     "traffic_type": "AI Agent"
   },

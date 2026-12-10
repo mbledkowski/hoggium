@@ -2,7 +2,7 @@ import { useActions, useValues } from 'kea'
 import { useState } from 'react'
 
 import { IconStarFilled } from '@posthog/icons'
-import { Dot, Skeleton, Text } from '@posthog/quill'
+import { Dot, Skeleton, Text } from '@hoggium/quill'
 
 import { humanFriendlyNumber } from 'lib/utils/numbers'
 

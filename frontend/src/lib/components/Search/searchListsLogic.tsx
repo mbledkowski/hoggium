@@ -4,7 +4,7 @@ import { FEATURE_FLAGS } from 'lib/constants'
 import { billingLogic } from 'lib/logic/billing/billingLogic'
 import { featureFlagLogic } from 'lib/logic/featureFlagLogic'
 import type { FeatureFlagsSet } from 'lib/logic/featureFlagLogic'
-import { preflightLogic } from 'lib/logic/preflightLogic'
+import { PROPRIETARY_FEATURE_UNAVAILABLE_REASON, preflightLogic } from 'lib/logic/preflightLogic'
 import { organizationLogic } from 'scenes/organizationLogic'
 import { organizationIntegrationsLogic } from 'scenes/settings/organization/organizationIntegrationsLogic'
 import { teamLogic } from 'scenes/teamLogic'
@@ -44,6 +44,7 @@ const summarizeSettingsSection = (section: SettingSection): SettingsSectionSumma
     level: section.level,
     titleString: getTitleText(section.title) || null,
     hideFromNavigation: section.hideFromNavigation,
+    proprietaryOnly: section.proprietaryOnly,
     flag: section.flag,
     to: section.to,
     keywords: section.keywords,
@@ -63,7 +64,8 @@ const summarizeSettingsSection = (section: SettingSection): SettingsSectionSumma
 
 const summarizeCommandKSettingsSections = (
     sections: SettingSection[],
-    gates: SettingsVisibilityGates
+    gates: SettingsVisibilityGates,
+    proprietaryFeaturesAvailable: boolean
 ): CommandKSettingsSection[] =>
     visibleSettingsSections(sections, gates)
         .filter((section) => !section.hideFromNavigation)
@@ -73,6 +75,10 @@ const summarizeCommandKSettingsSections = (
             titleString: getTitleText(section.title) || null,
             to: section.to,
             keywords: section.keywords,
+            disabledReason:
+                section.proprietaryOnly && !proprietaryFeaturesAvailable
+                    ? PROPRIETARY_FEATURE_UNAVAILABLE_REASON
+                    : undefined,
             settings: section.settings
                 .filter((setting) => !!setting.title && isSettingVisible(setting, gates))
                 .map((setting) => ({
@@ -97,9 +103,9 @@ export interface searchListsLogicValues {
     organizationIntegrations: IntegrationType[] | null // organizationIntegrationsLogic
     currentOrganization: OrganizationType | null // organizationLogic
     isAdminOrOwner: boolean | null // organizationLogic
-    isCloudOrDev: boolean | undefined // preflightLogic
     isDev: boolean | undefined // preflightLogic
     preflight: PreflightStatus | null // preflightLogic
+    proprietaryFeaturesAvailable: boolean // preflightLogic
     cachedStarred: FileSystemEntry[] // projectTreeDataLogic
     treeGroupItems: FileSystemImport[] // projectTreeDataLogic
     sceneLogViewsByRef: Record<string, string> // recentItemsModel
@@ -150,40 +156,48 @@ export interface searchListsLogicMeta {
             featureFlags: FeatureFlagsSet,
             showUnreleased: boolean,
             sceneLogViewsByRef: Record<string, string>,
-            isAdminOrOwner: boolean | null
+            isAdminOrOwner: boolean | null,
+            proprietaryFeaturesAvailable: boolean
         ) => SearchItem[]
         dataManagementItems: (
             featureFlags: FeatureFlagsSet,
             showUnreleased: boolean,
             sceneLogViewsByRef: Record<string, string>,
-            isAdminOrOwner: boolean | null
+            isAdminOrOwner: boolean | null,
+            proprietaryFeaturesAvailable: boolean
         ) => SearchItem[]
         newItems: (
             featureFlags: FeatureFlagsSet,
             showUnreleased: boolean,
             arg: boolean,
-            isAdminOrOwner: boolean | null
+            isAdminOrOwner: boolean | null,
+            proprietaryFeaturesAvailable: boolean
         ) => SearchItem[]
-        peopleItems: (treeGroupItems: FileSystemImport[], sceneLogViewsByRef: Record<string, string>) => SearchItem[]
+        peopleItems: (
+            treeGroupItems: FileSystemImport[],
+            sceneLogViewsByRef: Record<string, string>,
+            proprietaryFeaturesAvailable: boolean
+        ) => SearchItem[]
         healthItems: (sceneLogViewsByRef: Record<string, string>) => SearchItem[]
         actionItems: (showTerminal: boolean) => SearchItem[]
         settingsItems: (
             settingsSections: SettingsSectionSummary[],
             featureFlags: FeatureFlagsSet,
             hasOrganizationIntegrations: boolean,
-            billingEntryUrl: string | null
+            billingEntryUrl: string | null,
+            proprietaryFeaturesAvailable: boolean
         ) => SearchItem[]
         commandKSettingsItems: (
             settingsMap: SettingSection[],
             featureFlags: FeatureFlagsSet,
-            isCloudOrDev: boolean | undefined,
             preflight: PreflightStatus | null,
             currentTeam: TeamPublicType | TeamType | null,
             currentOrganization: OrganizationType | null,
             hasOrganizationIntegrations: boolean,
             billingEntryUrl: string | null,
             isAdminOrOwner: boolean | null,
-            user: UserType | null
+            user: UserType | null,
+            proprietaryFeaturesAvailable: boolean
         ) => SearchItem[]
     }
 }
@@ -210,7 +224,7 @@ export const searchListsLogic = kea<searchListsLogicType>([
             featureFlagLogic,
             ['featureFlags'],
             preflightLogic,
-            ['isDev', 'isCloudOrDev', 'preflight'],
+            ['isDev', 'preflight', 'proprietaryFeaturesAvailable'],
             teamLogic,
             ['currentTeam'],
             organizationLogic,
@@ -268,21 +282,35 @@ export const searchListsLogic = kea<searchListsLogicType>([
             ): SearchItem[] => starredSearchItems(cachedStarred, featureFlags, !!isAdminOrOwner),
         ],
         productsItems: [
-            (s) => [s.featureFlags, s.showUnreleased, s.sceneLogViewsByRef, s.isAdminOrOwner],
+            (s) => [
+                s.featureFlags,
+                s.showUnreleased,
+                s.sceneLogViewsByRef,
+                s.isAdminOrOwner,
+                s.proprietaryFeaturesAvailable,
+            ],
             (
                 featureFlags: FeatureFlagsSet,
                 showUnreleased: boolean,
                 sceneLogViewsByRef: Record<string, string>,
-                isAdminOrOwner: boolean | null
+                isAdminOrOwner: boolean | null,
+                _proprietaryFeaturesAvailable: boolean
             ): SearchItem[] => productSearchItems(featureFlags, showUnreleased, sceneLogViewsByRef, !!isAdminOrOwner),
         ],
         dataManagementItems: [
-            (s) => [s.featureFlags, s.showUnreleased, s.sceneLogViewsByRef, s.isAdminOrOwner],
+            (s) => [
+                s.featureFlags,
+                s.showUnreleased,
+                s.sceneLogViewsByRef,
+                s.isAdminOrOwner,
+                s.proprietaryFeaturesAvailable,
+            ],
             (
                 featureFlags: FeatureFlagsSet,
                 showUnreleased: boolean,
                 sceneLogViewsByRef: Record<string, string>,
-                isAdminOrOwner: boolean | null
+                isAdminOrOwner: boolean | null,
+                _proprietaryFeaturesAvailable: boolean
             ): SearchItem[] =>
                 dataManagementSearchItems(featureFlags, showUnreleased, sceneLogViewsByRef, !!isAdminOrOwner),
         ],
@@ -292,18 +320,23 @@ export const searchListsLogic = kea<searchListsLogicType>([
                 s.showUnreleased,
                 (_, props: SearchListsLogicProps) => props.commandPalette,
                 s.isAdminOrOwner,
+                s.proprietaryFeaturesAvailable,
             ],
             (
                 featureFlags: FeatureFlagsSet,
                 showUnreleased: boolean,
                 commandPalette: boolean,
-                isAdminOrOwner: boolean | null
+                isAdminOrOwner: boolean | null,
+                _proprietaryFeaturesAvailable: boolean
             ): SearchItem[] => newSearchItems(featureFlags, showUnreleased, commandPalette, !!isAdminOrOwner),
         ],
         peopleItems: [
-            (s) => [s.treeGroupItems, s.sceneLogViewsByRef],
-            (treeGroupItems: FileSystemImport[], sceneLogViewsByRef: Record<string, string>): SearchItem[] =>
-                peopleSearchItems(treeGroupItems, sceneLogViewsByRef),
+            (s) => [s.treeGroupItems, s.sceneLogViewsByRef, s.proprietaryFeaturesAvailable],
+            (
+                treeGroupItems: FileSystemImport[],
+                sceneLogViewsByRef: Record<string, string>,
+                _proprietaryFeaturesAvailable: boolean
+            ): SearchItem[] => peopleSearchItems(treeGroupItems, sceneLogViewsByRef),
         ],
         healthItems: [
             (s) => [s.sceneLogViewsByRef],
@@ -315,24 +348,31 @@ export const searchListsLogic = kea<searchListsLogicType>([
                 actionSearchItems(showTerminal ? () => terminalDockLogic.actions.toggleTerminal() : null),
         ],
         settingsItems: [
-            (s) => [s.settingsSections, s.featureFlags, s.hasOrganizationIntegrations, s.billingEntryUrl],
+            (s) => [
+                s.settingsSections,
+                s.featureFlags,
+                s.hasOrganizationIntegrations,
+                s.billingEntryUrl,
+                s.proprietaryFeaturesAvailable,
+            ],
             (
                 settingsSections: SettingsSectionSummary[],
                 featureFlags: FeatureFlagsSet,
                 hasOrganizationIntegrations: boolean,
-                billingEntryUrl: string | null
+                billingEntryUrl: string | null,
+                proprietaryFeaturesAvailable: boolean
             ): SearchItem[] =>
                 settingsSearchItems(settingsSections, {
                     isFlagEnabled: (flag) => matchesFlagDefinition(flag, featureFlags),
                     hasOrganizationIntegrations,
                     billingEntryUrl,
+                    proprietaryFeaturesAvailable,
                 }),
         ],
         commandKSettingsItems: [
             (s) => [
                 s.settingsMap,
                 s.featureFlags,
-                s.isCloudOrDev,
                 s.preflight,
                 s.currentTeam,
                 s.currentOrganization,
@@ -340,31 +380,35 @@ export const searchListsLogic = kea<searchListsLogicType>([
                 s.billingEntryUrl,
                 s.isAdminOrOwner,
                 s.user,
+                s.proprietaryFeaturesAvailable,
             ],
             (
                 settingsMap: SettingSection[],
                 featureFlags: FeatureFlagsSet,
-                isCloudOrDev: boolean | undefined,
                 preflight: PreflightStatus | null,
                 currentTeam: TeamType | TeamPublicType | null,
                 currentOrganization: OrganizationType | null,
                 hasOrganizationIntegrations: boolean,
                 billingEntryUrl: string | null,
                 isAdminOrOwner: boolean | null,
-                user: UserType | null
+                user: UserType | null,
+                proprietaryFeaturesAvailable: boolean
             ): SearchItem[] =>
                 commandKSettingsSearchItems(
-                    summarizeCommandKSettingsSections(settingsMap, {
-                        featureFlags,
-                        isCloudOrDev,
-                        realm: preflight?.realm,
-                        currentTeam,
-                        currentOrganization,
-                        hasOrganizationIntegrations,
-                        billingEntryUrl,
-                        isAdminOrOwner,
-                        isStaff: !!user?.is_staff,
-                    }),
+                    summarizeCommandKSettingsSections(
+                        settingsMap,
+                        {
+                            featureFlags,
+                            realm: preflight?.realm,
+                            currentTeam,
+                            currentOrganization,
+                            hasOrganizationIntegrations,
+                            billingEntryUrl,
+                            isAdminOrOwner,
+                            isStaff: !!user?.is_staff,
+                        },
+                        proprietaryFeaturesAvailable
+                    ),
                     billingEntryUrl
                 ),
         ],

@@ -1,4 +1,4 @@
-import type { ContextGoal } from "@posthog/core/canvas/contextDocument";
+import type { ContextGoal } from "@hoggium/core/canvas/contextDocument";
 import { isTerminalStatus, type Task } from "@posthog/shared/domain-types";
 
 export interface GoalMeasureTask {

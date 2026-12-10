@@ -80,7 +80,7 @@ _CODE_EXTENSIONS = (".ts", ".tsx", ".js", ".jsx")
 # strings.
 _STYLE_EXTENSIONS = (".css", ".html", *_CODE_EXTENSIONS)
 
-# Quill design tokens that the bundled platform stylesheet (@posthog/quill
+# Quill design tokens that the bundled platform stylesheet (@hoggium/quill
 # color-system.css) declares on the universal selector `*`, not on `:root`.
 # Every element then gets Quill's value directly, so an author's `:root` or
 # `html.dark` declaration of the same name never reaches any descendant and
@@ -143,12 +143,12 @@ _NETWORK_PATTERNS: list[tuple[re.Pattern[str], str, str]] = [
     (
         re.compile(r"\bfetch\s*\("),
         "network_fetch",
-        "fetch() requires every destination in capabilities.network.origins — prefer the `ph` data bridge for PostHog data",
+        "fetch() requires every destination in capabilities.network.origins — prefer the `ph` data bridge for Hoggium data",
     ),
     (
         re.compile(r"\bXMLHttpRequest\b"),
         "network_xhr",
-        "XMLHttpRequest requires every destination in capabilities.network.origins — prefer the `ph` data bridge for PostHog data",
+        "XMLHttpRequest requires every destination in capabilities.network.origins — prefer the `ph` data bridge for Hoggium data",
     ),
 ]
 
@@ -886,8 +886,10 @@ def validate_source_project(project: dict[str, Any], *, kind: str = "freeform") 
         )
 
     pinned_dependencies = platform_dependencies()
+    # TODO(canvas): @posthog/quill is the upstream package name used by existing saved canvases; replace with a Hoggium-owned quill deployment/package.
+    quill_dependency_aliases = {"@posthog/quill": "@hoggium/quill"}
     for name, version in (project.get("dependencies") or {}).items():
-        pinned = pinned_dependencies.get(name)
+        pinned = pinned_dependencies.get(quill_dependency_aliases.get(name, name))
         if pinned is None:
             diagnostics.append(
                 diagnostic(

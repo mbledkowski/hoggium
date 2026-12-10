@@ -10,8 +10,8 @@ template: HogFunctionTemplateDC = HogFunctionTemplateDC(
     free=False,
     type="destination",
     id="template-posthog-replicator",
-    name="PostHog",
-    description="Send a copy of the incoming data in realtime to another PostHog instance",
+    name="Hoggium",
+    description="Send a copy of the incoming data in realtime to another Hoggium instance",
     icon_url="/static/posthog-icon.svg",
     category=["Custom", "Analytics"],
     code_language="hog",
@@ -45,7 +45,7 @@ fetch(f'{host}/e', {
         {
             "key": "host",
             "type": "string",
-            "label": "PostHog host",
+            "label": "Hoggium host",
             "description": "For cloud accounts this is either https://us.i.posthog.com or https://eu.i.posthog.com",
             "default": "https://us.i.posthog.com",
             "secret": False,
@@ -54,7 +54,7 @@ fetch(f'{host}/e', {
         {
             "key": "token",
             "type": "string",
-            "label": "PostHog API key",
+            "label": "Hoggium API key",
             "secret": False,
             "required": True,
         },

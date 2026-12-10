@@ -9,7 +9,7 @@ import {
     Tooltip,
     TooltipContent,
     TooltipTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import type { ScopeAccessLevel, ScopePickerGroup, ScopePickerRow } from 'lib/scopes'
 

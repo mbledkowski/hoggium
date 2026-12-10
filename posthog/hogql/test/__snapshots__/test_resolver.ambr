@@ -111,7 +111,7 @@
                             hidden: False
                           },
                           event: {
-                            description: "Event name, e.g. '$pageview' or 'purchase'. Autocapture/PostHog events are prefixed with '$'.",
+                            description: "Event name, e.g. '$pageview' or 'purchase'. Autocapture/Hoggium events are prefixed with '$'.",
                             hidden: False
                           },
                           event_issue_id: {
@@ -2420,7 +2420,7 @@
                     hidden: False
                   },
                   event: {
-                    description: "Event name, e.g. '$pageview' or 'purchase'. Autocapture/PostHog events are prefixed with '$'.",
+                    description: "Event name, e.g. '$pageview' or 'purchase'. Autocapture/Hoggium events are prefixed with '$'.",
                     hidden: False
                   },
                   event_issue_id: {
@@ -5438,7 +5438,7 @@
                                 hidden: False
                               },
                               event: {
-                                description: "Event name, e.g. '$pageview' or 'purchase'. Autocapture/PostHog events are prefixed with '$'.",
+                                description: "Event name, e.g. '$pageview' or 'purchase'. Autocapture/Hoggium events are prefixed with '$'.",
                                 hidden: False
                               },
                               event_issue_id: {
@@ -6500,7 +6500,7 @@
                                 hidden: False
                               },
                               event: {
-                                description: "Event name, e.g. '$pageview' or 'purchase'. Autocapture/PostHog events are prefixed with '$'.",
+                                description: "Event name, e.g. '$pageview' or 'purchase'. Autocapture/Hoggium events are prefixed with '$'.",
                                 hidden: False
                               },
                               event_issue_id: {
@@ -9703,7 +9703,7 @@
                     hidden: False
                   },
                   event: {
-                    description: "Event name, e.g. '$pageview' or 'purchase'. Autocapture/PostHog events are prefixed with '$'.",
+                    description: "Event name, e.g. '$pageview' or 'purchase'. Autocapture/Hoggium events are prefixed with '$'.",
                     hidden: False
                   },
                   event_issue_id: {
@@ -11424,7 +11424,7 @@
                       hidden: False
                     },
                     event: {
-                      description: "Event name, e.g. '$pageview' or 'purchase'. Autocapture/PostHog events are prefixed with '$'.",
+                      description: "Event name, e.g. '$pageview' or 'purchase'. Autocapture/Hoggium events are prefixed with '$'.",
                       hidden: False
                     },
                     event_issue_id: {
@@ -13147,7 +13147,7 @@
                         hidden: False
                       },
                       event: {
-                        description: "Event name, e.g. '$pageview' or 'purchase'. Autocapture/PostHog events are prefixed with '$'.",
+                        description: "Event name, e.g. '$pageview' or 'purchase'. Autocapture/Hoggium events are prefixed with '$'.",
                         hidden: False
                       },
                       event_issue_id: {
@@ -13455,7 +13455,7 @@
                         hidden: False
                       },
                       event: {
-                        description: "Event name, e.g. '$pageview' or 'purchase'. Autocapture/PostHog events are prefixed with '$'.",
+                        description: "Event name, e.g. '$pageview' or 'purchase'. Autocapture/Hoggium events are prefixed with '$'.",
                         hidden: False
                       },
                       event_issue_id: {
@@ -14115,7 +14115,7 @@
                     hidden: False
                   },
                   event: {
-                    description: "Event name, e.g. '$pageview' or 'purchase'. Autocapture/PostHog events are prefixed with '$'.",
+                    description: "Event name, e.g. '$pageview' or 'purchase'. Autocapture/Hoggium events are prefixed with '$'.",
                     hidden: False
                   },
                   event_issue_id: {
@@ -14459,7 +14459,7 @@
                       hidden: False
                     },
                     event: {
-                      description: "Event name, e.g. '$pageview' or 'purchase'. Autocapture/PostHog events are prefixed with '$'.",
+                      description: "Event name, e.g. '$pageview' or 'purchase'. Autocapture/Hoggium events are prefixed with '$'.",
                       hidden: False
                     },
                     event_issue_id: {
@@ -14807,7 +14807,7 @@
                         hidden: False
                       },
                       event: {
-                        description: "Event name, e.g. '$pageview' or 'purchase'. Autocapture/PostHog events are prefixed with '$'.",
+                        description: "Event name, e.g. '$pageview' or 'purchase'. Autocapture/Hoggium events are prefixed with '$'.",
                         hidden: False
                       },
                       event_issue_id: {
@@ -15195,7 +15195,7 @@
                                 hidden: False
                               },
                               event: {
-                                description: "Event name, e.g. '$pageview' or 'purchase'. Autocapture/PostHog events are prefixed with '$'.",
+                                description: "Event name, e.g. '$pageview' or 'purchase'. Autocapture/Hoggium events are prefixed with '$'.",
                                 hidden: False
                               },
                               event_issue_id: {
@@ -15589,7 +15589,7 @@
                     hidden: False
                   },
                   event: {
-                    description: "Event name, e.g. '$pageview' or 'purchase'. Autocapture/PostHog events are prefixed with '$'.",
+                    description: "Event name, e.g. '$pageview' or 'purchase'. Autocapture/Hoggium events are prefixed with '$'.",
                     hidden: False
                   },
                   event_issue_id: {
@@ -15957,7 +15957,7 @@
                       hidden: False
                     },
                     event: {
-                      description: "Event name, e.g. '$pageview' or 'purchase'. Autocapture/PostHog events are prefixed with '$'.",
+                      description: "Event name, e.g. '$pageview' or 'purchase'. Autocapture/Hoggium events are prefixed with '$'.",
                       hidden: False
                     },
                     event_issue_id: {
@@ -16326,7 +16326,7 @@
                     hidden: False
                   },
                   event: {
-                    description: "Event name, e.g. '$pageview' or 'purchase'. Autocapture/PostHog events are prefixed with '$'.",
+                    description: "Event name, e.g. '$pageview' or 'purchase'. Autocapture/Hoggium events are prefixed with '$'.",
                     hidden: False
                   },
                   event_issue_id: {
@@ -16678,7 +16678,7 @@
                       hidden: False
                     },
                     event: {
-                      description: "Event name, e.g. '$pageview' or 'purchase'. Autocapture/PostHog events are prefixed with '$'.",
+                      description: "Event name, e.g. '$pageview' or 'purchase'. Autocapture/Hoggium events are prefixed with '$'.",
                       hidden: False
                     },
                     event_issue_id: {
@@ -17146,7 +17146,7 @@
                       hidden: False
                     },
                     event: {
-                      description: "Event name, e.g. '$pageview' or 'purchase'. Autocapture/PostHog events are prefixed with '$'.",
+                      description: "Event name, e.g. '$pageview' or 'purchase'. Autocapture/Hoggium events are prefixed with '$'.",
                       hidden: False
                     },
                     event_issue_id: {
@@ -17451,7 +17451,7 @@
                           hidden: False
                         },
                         event: {
-                          description: "Event name, e.g. '$pageview' or 'purchase'. Autocapture/PostHog events are prefixed with '$'.",
+                          description: "Event name, e.g. '$pageview' or 'purchase'. Autocapture/Hoggium events are prefixed with '$'.",
                           hidden: False
                         },
                         event_issue_id: {
@@ -17778,7 +17778,7 @@
                     hidden: False
                   },
                   event: {
-                    description: "Event name, e.g. '$pageview' or 'purchase'. Autocapture/PostHog events are prefixed with '$'.",
+                    description: "Event name, e.g. '$pageview' or 'purchase'. Autocapture/Hoggium events are prefixed with '$'.",
                     hidden: False
                   },
                   event_issue_id: {

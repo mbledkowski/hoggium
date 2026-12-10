@@ -10,7 +10,7 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
     MenuLabel,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import type { ModeChoice, ModeValue } from '../modeChoices'
 import type { ModeSelectorController } from './ModeSelector'
@@ -43,7 +43,7 @@ export function QuillModeMenu({ value, sections, disabledReason, onChange }: Mod
                         variant="default"
                         size="sm"
                         aria-label="Mode"
-                        tooltip="Select a mode to focus PostHog AI on a specific product or task."
+                        tooltip="Select a mode to focus Hoggium AI on a specific product or task."
                         disabledReason={disabledReason}
                         data-attr="max-mode-selector"
                     >

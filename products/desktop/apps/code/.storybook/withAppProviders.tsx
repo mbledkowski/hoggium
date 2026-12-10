@@ -1,21 +1,21 @@
 import WorkerUrl from "@pierre/diffs/worker/worker.js?worker&url";
-import { type ServiceContainer, setRootContainer } from "@posthog/di/container";
-import { ServiceProvider } from "@posthog/di/react";
+import { type ServiceContainer, setRootContainer } from "@hoggium/di/container";
+import { ServiceProvider } from "@hoggium/di/react";
 import { ipcLink } from "@posthog/electron-trpc/renderer";
 import {
   HOST_TRPC_CLIENT,
   type HostTrpcClient,
-} from "@posthog/host-router/client";
-import { HostTRPCProvider } from "@posthog/host-router/react";
-import type { HostRouter } from "@posthog/host-router/router";
+} from "@hoggium/host-router/client";
+import { HostTRPCProvider } from "@hoggium/host-router/react";
+import type { HostRouter } from "@hoggium/host-router/router";
 import { ToastProvider } from "@posthog/quill";
 import {
   FEATURE_FLAGS,
   type FeatureFlags,
-} from "@posthog/ui/features/feature-flags/identifiers";
-import { DIFF_WORKER_FACTORY } from "@posthog/ui/shell/diffWorkerHost";
-import { IMPERATIVE_QUERY_CLIENT } from "@posthog/ui/shell/queryClient";
-import { registerRendererStateStorage } from "@posthog/ui/shell/rendererStorage";
+} from "@hoggium/ui/features/feature-flags/identifiers";
+import { DIFF_WORKER_FACTORY } from "@hoggium/ui/shell/diffWorkerHost";
+import { IMPERATIVE_QUERY_CLIENT } from "@hoggium/ui/shell/queryClient";
+import { registerRendererStateStorage } from "@hoggium/ui/shell/rendererStorage";
 import type { Decorator } from "@storybook/react-vite";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {

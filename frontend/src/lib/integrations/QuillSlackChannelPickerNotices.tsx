@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { Button, Item, ItemActions, ItemContent, ItemDescription, Text } from '@posthog/quill'
+import { Button, Item, ItemActions, ItemContent, ItemDescription, Text } from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 import { ProfilePicture } from 'lib/lemon-ui/ProfilePicture'
@@ -57,9 +57,9 @@ export function QuillSlackChannelPickerNotices({
                     <ItemContent>
                         <ItemDescription>
                             {values.length > 1
-                                ? 'The PostHog Slack app is not in every selected channel. '
-                                : 'The PostHog Slack app is not in this channel. '}
-                            Invite it with <code>/invite @PostHog</code> in Slack, then check again.{' '}
+                                ? 'The Hoggium Slack app is not in every selected channel. '
+                                : 'The Hoggium Slack app is not in this channel. '}
+                            Invite it with <code>/invite @Hoggium</code> in Slack, then check again.{' '}
                             <Button
                                 variant="link"
                                 size="inline"

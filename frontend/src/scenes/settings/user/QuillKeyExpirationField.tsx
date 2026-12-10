@@ -1,6 +1,6 @@
 import { useValues } from 'kea'
 
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Text } from '@posthog/quill'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Text } from '@hoggium/quill'
 
 import { TZLabel } from 'lib/components/TZLabel'
 import { QuillSettingFormField } from 'scenes/settings/components/QuillSettingFormField'

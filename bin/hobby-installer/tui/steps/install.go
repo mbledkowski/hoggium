@@ -6,8 +6,8 @@ import (
 	"github.com/charmbracelet/bubbles/spinner"
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
-	"github.com/posthog/posthog/bin/hobby-installer/core"
-	"github.com/posthog/posthog/bin/hobby-installer/ui"
+	"github.com/mbledkowski/hoggium/bin/hobby-installer/core"
+	"github.com/mbledkowski/hoggium/bin/hobby-installer/ui"
 )
 
 type installStatus int
@@ -184,7 +184,7 @@ func (m InstallModel) View() string {
 		lines = append(lines, line)
 	}
 
-	title := "Setting up PostHog"
+	title := "Setting up Hoggium"
 
 	var footer string
 	if m.currentStep >= len(m.coreSteps) {

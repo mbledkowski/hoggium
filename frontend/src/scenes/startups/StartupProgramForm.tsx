@@ -61,10 +61,10 @@ export function StartupProgramForm(): JSX.Element {
 
                 <LemonField
                     name="organization_name"
-                    label="PostHog organization"
+                    label="Hoggium organization"
                     info="To apply for a different organization, switch to that organization first"
                 >
-                    <LemonInput placeholder="Your PostHog organization" disabled />
+                    <LemonInput placeholder="Your Hoggium organization" disabled />
                 </LemonField>
 
                 <LemonField name="organization_id" className="hidden">
@@ -96,7 +96,7 @@ export function StartupProgramForm(): JSX.Element {
                                         onClick={() => openSupportForm({ kind: 'support', billing_issue: true })}
                                         data-attr="startup-program-ineligible-contact-support"
                                     >
-                                        contact support
+                                        contact your instance administrator
                                     </Link>
                                     .
                                 </span>
@@ -106,7 +106,7 @@ export function StartupProgramForm(): JSX.Element {
                         {!isReferralProgram && (
                             <LemonField
                                 name="referrer"
-                                label="How did you hear about PostHog for Startups?"
+                                label="How did you hear about Hoggium for Startups?"
                                 help="For example, an investor, a friend, or a Google search?"
                             >
                                 <LemonInput placeholder="Where you found us" className="bg-bg-light" />
@@ -156,12 +156,12 @@ export function StartupProgramForm(): JSX.Element {
                                 <span>
                                     Screenshot showing you're using{' '}
                                     <Link target="_blank" to={YC_DEAL_BOOKFACE}>
-                                        PostHog deal
+                                        Hoggium deal
                                     </Link>{' '}
                                     on Bookface
                                 </span>
                             }
-                            info="Open PostHog deal on Bookface, click 'Mark Using', take a screenshot and attach it below"
+                            info="Open Hoggium deal on Bookface, click 'Mark Using', take a screenshot and attach it below"
                         >
                             <LemonFileInput
                                 accept="image/*"

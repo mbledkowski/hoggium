@@ -11,7 +11,7 @@ import {
     DropdownMenuContent,
     DropdownMenuItem,
     DropdownMenuTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import type { AccountPropertyConfiguratorProps } from './AccountPropertyConfigurator'
 import { QuillAccountPropertySelection } from './QuillAccountPropertySelection'

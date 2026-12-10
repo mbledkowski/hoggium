@@ -21,11 +21,11 @@ posthog/synthetic_user.py
 CORE_DIRS="products/access_control/backend/"
 
 STAGED=$(git diff --cached --name-only)
-printf '%s\n' "$STAGED" | grep -qx "$DOC" && exit 0
+printf '%s\n' "$STAGED" | grep -Fx "$DOC" >/dev/null && exit 0
 
 HITS=""
 for f in $CORE_FILES; do
-    if printf '%s\n' "$STAGED" | grep -qx "$f"; then
+    if printf '%s\n' "$STAGED" | grep -Fx "$f" >/dev/null; then
         HITS="$HITS    $f
 "
     fi

@@ -1,8 +1,8 @@
 import {
   buildCreateWorkspaceRequest,
   selectExistingWorkspace,
-} from "@posthog/core/workspace/ensureWorkspace";
-import { useHostTRPC } from "@posthog/host-router/react";
+} from "@hoggium/core/workspace/ensureWorkspace";
+import { useHostTRPC } from "@hoggium/host-router/react";
 import type { Workspace, WorkspaceMode } from "@posthog/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";

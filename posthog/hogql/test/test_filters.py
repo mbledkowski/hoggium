@@ -592,7 +592,7 @@ class TestFilters(BaseTest):
             HogQLFilters(
                 properties=[
                     GroupPropertyFilter(
-                        key="company_name", operator="exact", value="PostHog", type="group", group_type_index=0
+                        key="company_name", operator="exact", value="Hoggium", type="group", group_type_index=0
                     )
                 ]
             ),
@@ -609,7 +609,7 @@ class TestFilters(BaseTest):
             HogQLFilters(
                 properties=[
                     GroupPropertyFilter(
-                        key="company_name", operator="exact", value="PostHog", type="group", group_type_index=0
+                        key="company_name", operator="exact", value="Hoggium", type="group", group_type_index=0
                     ),
                     GroupPropertyFilter(
                         key="industry", operator="exact", value="Software", type="group", group_type_index=0
@@ -631,7 +631,7 @@ class TestFilters(BaseTest):
                     dateRange=DateRange(date_from="2020-02-02"),
                     properties=[
                         GroupPropertyFilter(
-                            key="company_name", operator="exact", value="PostHog", type="group", group_type_index=0
+                            key="company_name", operator="exact", value="Hoggium", type="group", group_type_index=0
                         )
                     ],
                 ),

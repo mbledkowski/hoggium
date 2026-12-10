@@ -1,6 +1,6 @@
 import { router } from 'kea-router'
 
-import { DropdownMenuItem, DropdownMenuSeparator } from '@posthog/quill'
+import { DropdownMenuItem, DropdownMenuSeparator } from '@hoggium/quill'
 
 import { QuillExportSubMenu } from 'lib/components/ExportButton/QuillExportSubMenu'
 import { getAccessControlDisabledReason } from 'lib/utils/accessControlUtils'

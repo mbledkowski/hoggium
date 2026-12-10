@@ -225,7 +225,7 @@ describe('hogFunctionConfigurationLogic', () => {
         it.each([
             ['accepted', { event: '{event.event}' }],
             ['rejected', { event: '{event}', person: '{person}' }],
-        ])('saves a value PostHog AI suggests only when it is %s', async (outcome, expectedBody) => {
+        ])('saves a value Hoggium AI suggests only when it is %s', async (outcome, expectedBody) => {
             logic.mount()
             await expectLogic(logic).toDispatchActions(['loadTemplate', 'loadTemplateSuccess'])
             const suggestedBody = { value: { event: '{event.event}' } }
@@ -245,7 +245,7 @@ describe('hogFunctionConfigurationLogic', () => {
             expect(logic.values.newInputValues).toBeNull()
         })
 
-        it('does not save while a PostHog AI suggestion is pending', async () => {
+        it('does not save while a Hoggium AI suggestion is pending', async () => {
             logic.mount()
             await expectLogic(logic).toDispatchActions(['loadTemplate', 'loadTemplateSuccess'])
             logic.actions.setConfigurationValue('inputs.url', { value: 'https://posthog.com' })

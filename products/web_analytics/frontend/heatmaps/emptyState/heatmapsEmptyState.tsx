@@ -1,6 +1,3 @@
-import * as cursorPng from '@posthog/brand/hoggies/png/cursor'
-
-import { pngHoggie } from 'lib/brand/hoggies'
 import type { SceneProductEmptyState } from 'lib/components/ProductEmptyState/types'
 import { IconHeatmap } from 'lib/lemon-ui/icons'
 import { urls } from 'scenes/urls'
@@ -11,8 +8,6 @@ import { AccessControlLevel, AccessControlResourceType } from '~/types'
 import { HeatmapsPreview } from './HeatmapsPreview'
 import { heatmapsSetupLogic } from './heatmapsSetupLogic'
 
-const HedgehogCursor = pngHoggie(cursorPng)
-
 export const heatmapsEmptyState: SceneProductEmptyState = {
     statusLogic: heatmapsSetupLogic,
     config: {
@@ -21,7 +16,6 @@ export const heatmapsEmptyState: SceneProductEmptyState = {
         icon: <IconHeatmap />,
         accentColor: 'var(--color-product-heatmaps-light)',
         accentColorDark: 'var(--color-product-heatmaps-dark)',
-        hedgehog: HedgehogCursor,
         text: {
             'needs-setup': {
                 headline: 'See where people click, scroll, and give up',

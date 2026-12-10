@@ -8,7 +8,7 @@ const PERSON_PROPERTY_REGEXES = [
     /\bperson\.properties\s*\[\s*['"]([^'"\]]+)['"]\s*\]/g,
 ]
 
-// Operation.STRING and Operation.GET_GLOBAL in @posthog/hogvm, a const enum that isolatedModules cannot import
+// Operation.STRING and Operation.GET_GLOBAL in @hoggium/hogvm, a const enum that isolatedModules cannot import
 const STRING = 32
 const GET_GLOBAL = 1
 

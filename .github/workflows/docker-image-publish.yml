@@ -52,10 +52,10 @@ jobs:
                   commit_date=$(TZ=UTC git show -s --no-show-signature --format=%cd --date=format-local:%Y%m%d "$GITHUB_SHA")
                   release_tag="1.0.0-build${commit_date}"
                   DOCKER_DEFAULT_PLATFORM=linux/amd64 \
-                      POSTHOG_BUILD_REPOSITORY="$base_repo" \
-                      POSTHOG_BUILD_TAG="$GITHUB_SHA" \
-                      POSTHOG_BUILD_COMMIT="$GITHUB_SHA" \
-                      POSTHOG_BUILD_SOURCE="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+                      HOGGIUM_BUILD_REPOSITORY="$base_repo" \
+                      HOGGIUM_BUILD_TAG="$GITHUB_SHA" \
+                      HOGGIUM_BUILD_COMMIT="$GITHUB_SHA" \
+                      HOGGIUM_BUILD_SOURCE="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
                       docker compose -f docker-compose.images.yml build "$BUILD_SERVICE"
                   docker tag "$image_repo:$GITHUB_SHA" "$image_repo:$release_tag"
                   docker push "$image_repo:$GITHUB_SHA"

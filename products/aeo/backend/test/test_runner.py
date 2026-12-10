@@ -438,7 +438,7 @@ class _NoSearchEngine(_StubEngine):
 
     def run(self, prompt: str, *, trace_id: str, custom_properties: dict[str, str]) -> CitationCheck:
         self.calls += 1
-        return CitationCheck(engine=self.name, model=self.model, mode=self.mode, answer_text="PostHog, from memory.")
+        return CitationCheck(engine=self.name, model=self.model, mode=self.mode, answer_text="Hoggium, from memory.")
 
 
 class _FailsFirstOnQ0(_StubEngine):

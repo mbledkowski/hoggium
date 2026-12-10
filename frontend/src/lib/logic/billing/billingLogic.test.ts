@@ -44,7 +44,7 @@ const UNSUBSCRIBE_ERROR_DETAIL = 'Pay your open invoices first.'
 const VERCEL_NOTICE =
     'Billing for this organization is managed by Vercel, including the payment method and invoices. To cap your spend, set a billing limit on each product on this page.'
 const VERCEL_DISABLED_REASON =
-    'Billing for this organization is managed by Vercel. Contact support to change your plan.'
+    'Billing for this organization is managed by Vercel. Contact your instance administrator to change your plan.'
 
 const productWithUsage = (
     percentageUsage: number,

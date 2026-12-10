@@ -3,7 +3,7 @@ import '@testing-library/jest-dom'
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import { BindLogic } from 'kea'
 
-import { clickAtIndex, ensureJsdom, getChart, hoverUntilTooltip } from '@posthog/quill-charts/testing'
+import { clickAtIndex, ensureJsdom, getChart, hoverUntilTooltip } from '@hoggium/quill-charts/testing'
 
 import { insightLogic } from 'scenes/insights/insightLogic'
 
@@ -97,7 +97,7 @@ describe('FunnelBarHorizontalChart', () => {
     })
 
     // A card-view bar used to render the hint while its click handler was withheld, so the tooltip
-    // promised a drill-in that never happened on dashboards, notebooks, and PostHog AI answers.
+    // promised a drill-in that never happened on dashboards, notebooks, and Hoggium AI answers.
     describe.each([
         ['the insight scene', false],
         ['a card view', true],

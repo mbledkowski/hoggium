@@ -5,7 +5,7 @@ import type {
   ContextWikiActiveDreamRun,
   ContextWikiDreamFile,
   ContextWikiDreamRun,
-} from "@posthog/api-client/posthog-client";
+} from "@hoggium/api-client/posthog-client";
 import {
   Badge,
   Button,
@@ -18,11 +18,11 @@ import {
   EmptyTitle,
   Text,
 } from "@posthog/quill";
-import { MarkdownRenderer } from "@posthog/ui/features/editor/components/MarkdownRenderer";
-import { DIFFS_HIGHLIGHTER_OPTIONS } from "@posthog/ui/features/sessions/diffHighlighterOptions";
-import { LoadingState } from "@posthog/ui/primitives/LoadingState";
-import { RelativeTimestamp } from "@posthog/ui/primitives/RelativeTimestamp";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
+import { MarkdownRenderer } from "@hoggium/ui/features/editor/components/MarkdownRenderer";
+import { DIFFS_HIGHLIGHTER_OPTIONS } from "@hoggium/ui/features/sessions/diffHighlighterOptions";
+import { LoadingState } from "@hoggium/ui/primitives/LoadingState";
+import { RelativeTimestamp } from "@hoggium/ui/primitives/RelativeTimestamp";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
 import { useMemo, useState } from "react";
 import type { Components } from "react-markdown";
 import { useThemeStore } from "../../../shell/themeStore";

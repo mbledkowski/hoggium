@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { LemonSkeleton, LemonSwitch, Link } from '@posthog/lemon-ui'
-import { Button, Field, FieldLabel, Skeleton, Switch } from '@posthog/quill'
+import { Button, Field, FieldLabel, Skeleton, Switch } from '@hoggium/quill'
 
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'

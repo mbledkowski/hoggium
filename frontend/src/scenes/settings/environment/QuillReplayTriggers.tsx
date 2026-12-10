@@ -15,7 +15,7 @@ import {
     TabsList,
     TabsTrigger,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import IngestionControls from 'lib/components/IngestionControls'
 import { QuillMatchTypeSelect } from 'lib/components/IngestionControls/QuillMatchTypeSelect'

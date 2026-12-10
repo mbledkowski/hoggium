@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 import type { ReactNode } from 'react'
 
-import { Avatar, AvatarFallback, Text } from '@posthog/quill'
+import { Avatar, AvatarFallback, Text } from '@hoggium/quill'
 
 import { TZLabel } from 'lib/components/TZLabel'
 import { useOnMountEffect } from 'lib/hooks/useOnMountEffect'

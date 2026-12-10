@@ -159,8 +159,8 @@ CAMPAIGNS: tuple[Campaign, ...] = (
             ),
             CampaignItem(
                 key="phone",
-                title="Ask PostHog from your phone",
-                description="Connect PostHog to the Claude app.",
+                title="Ask Hoggium from your phone",
+                description="Connect Hoggium to the Claude app.",
                 icon=SeasonalItemIcon.MESSAGE,
                 rule=SeasonalItemRule.CHAT_CONNECTOR,
                 action=_open_guide("https://posthog.com/docs/model-context-protocol/claude-desktop", "Open the guide"),

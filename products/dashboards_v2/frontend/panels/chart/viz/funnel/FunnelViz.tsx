@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 
-import { FunnelChart, funnelFromCounts } from '@posthog/quill-charts'
+import { FunnelChart, funnelFromCounts } from '@hoggium/quill-charts'
 
 import type { DataFrame } from '../../../../query/queryTypes'
 import { categoriesFromFrames } from '../../data/frameShapes'

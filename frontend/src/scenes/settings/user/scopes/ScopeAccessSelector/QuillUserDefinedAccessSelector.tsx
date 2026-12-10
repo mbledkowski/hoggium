@@ -1,7 +1,7 @@
 import { Field as KeaField } from 'kea-forms'
 import { useId } from 'react'
 
-import { Field, FieldLabel, Text, ToggleGroup, ToggleGroupItem } from '@posthog/quill'
+import { Field, FieldLabel, Text, ToggleGroup, ToggleGroupItem } from '@hoggium/quill'
 
 import { QuillScopeTargetCombobox } from './QuillScopeTargetCombobox'
 import type { AccessType, OrganizationOption, TeamOption } from './types'

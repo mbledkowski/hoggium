@@ -3,7 +3,7 @@ import { useActions, useValues } from 'kea'
 
 import { IconGear } from '@posthog/icons'
 import { LemonButton, Popover } from '@posthog/lemon-ui'
-import { Button, PopoverContent, PopoverTrigger, Popover as QuillPopover } from '@posthog/quill'
+import { Button, PopoverContent, PopoverTrigger, Popover as QuillPopover } from '@hoggium/quill'
 
 import { CompareFilter } from 'lib/components/CompareFilter/CompareFilter'
 import { DateFilter } from 'lib/components/DateFilter/DateFilter'

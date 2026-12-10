@@ -22,8 +22,8 @@ export function SendStep(): JSX.Element {
                         <Tooltip
                             title={
                                 draft.clickTrackingEnabled
-                                    ? 'PostHog keeps no copy of what each email contained. Link click tracking is on and records only the site address of a clicked link.'
-                                    : 'PostHog keeps no copy of what each email contained, and link click tracking is off.'
+                                    ? 'Hoggium keeps no copy of what each email contained. Link click tracking is on and records only the site address of a clicked link.'
+                                    : 'Hoggium keeps no copy of what each email contained, and link click tracking is off.'
                             }
                         >
                             <LemonTag type="highlight">Sensitive</LemonTag>

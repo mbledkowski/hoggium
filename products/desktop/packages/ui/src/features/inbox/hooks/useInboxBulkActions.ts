@@ -1,14 +1,14 @@
-import { buildSnoozeRequest } from "@posthog/core/inbox/bulkActions";
+import { buildSnoozeRequest } from "@hoggium/core/inbox/bulkActions";
 import {
   buildBulkActionEvents,
   type InboxBulkActionType,
-} from "@posthog/core/inbox/engagement";
+} from "@hoggium/core/inbox/engagement";
 import {
   type InboxReportCacheSnapshot,
   restoreInboxReportCaches,
   updateInboxReportCaches,
-} from "@posthog/core/inbox/inboxQuery";
-import { inboxStatusLabel } from "@posthog/core/inbox/reportPresentation";
+} from "@hoggium/core/inbox/inboxQuery";
+import { inboxStatusLabel } from "@hoggium/core/inbox/reportPresentation";
 import type { InboxReportActionSurface } from "@posthog/shared/analytics-events";
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
 import type {
@@ -17,15 +17,15 @@ import type {
   SuggestedReviewersArtefact,
   SuggestedReviewerWriteEntry,
 } from "@posthog/shared/types";
-import { useOptionalAuthenticatedClient } from "@posthog/ui/features/auth/authClient";
-import { useCurrentUser } from "@posthog/ui/features/auth/useCurrentUser";
-import { taskFeedResultsQueryRoot } from "@posthog/ui/features/canvas/hooks/useTaskFeedResults";
-import type { DismissReportDialogResult } from "@posthog/ui/features/inbox/components/DismissReportDialog";
-import { reportKeys } from "@posthog/ui/features/inbox/hooks/useInboxReports";
-import { useInboxReportSelectionStore } from "@posthog/ui/features/inbox/stores/inboxReportSelectionStore";
-import { useAuthenticatedMutation } from "@posthog/ui/hooks/useAuthenticatedMutation";
-import { toast } from "@posthog/ui/primitives/toast";
-import { track } from "@posthog/ui/shell/analytics";
+import { useOptionalAuthenticatedClient } from "@hoggium/ui/features/auth/authClient";
+import { useCurrentUser } from "@hoggium/ui/features/auth/useCurrentUser";
+import { taskFeedResultsQueryRoot } from "@hoggium/ui/features/canvas/hooks/useTaskFeedResults";
+import type { DismissReportDialogResult } from "@hoggium/ui/features/inbox/components/DismissReportDialog";
+import { reportKeys } from "@hoggium/ui/features/inbox/hooks/useInboxReports";
+import { useInboxReportSelectionStore } from "@hoggium/ui/features/inbox/stores/inboxReportSelectionStore";
+import { useAuthenticatedMutation } from "@hoggium/ui/hooks/useAuthenticatedMutation";
+import { toast } from "@hoggium/ui/primitives/toast";
+import { track } from "@hoggium/ui/shell/analytics";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useMemo } from "react";
 
@@ -109,7 +109,7 @@ const snoozableStatuses = new Set<SignalReport["status"]>([
   "failed",
 ]);
 
-/** Clause after "Disabled because …" (see `@posthog/ui/primitives/Button`). */
+/** Clause after "Disabled because …" (see `@hoggium/ui/primitives/Button`). */
 const DISABLED_NO_SELECTION = "you haven't selected a report";
 
 /** Clause when none of the selected reports have the current user as a reviewer. */

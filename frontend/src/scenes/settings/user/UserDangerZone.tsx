@@ -13,7 +13,7 @@ import {
     Link,
     Tooltip,
 } from '@posthog/lemon-ui'
-import { Button, Text } from '@posthog/quill'
+import { Button, Text } from '@hoggium/quill'
 
 import { OrganizationMembershipLevel } from 'lib/constants'
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
@@ -293,7 +293,7 @@ export function UserDangerZone(): JSX.Element {
             <>
                 <div className="flex flex-col gap-2">
                     <Text size="xs" variant="destructive" render={<p className="m-0" />}>
-                        This deletes your personal PostHog account. This is <b>irreversible</b>.
+                        This deletes your personal Hoggium account. This is <b>irreversible</b>.
                     </Text>
                     {user?.organization && (
                         <Text size="xs" render={<p className="m-0" />}>
@@ -316,7 +316,7 @@ export function UserDangerZone(): JSX.Element {
                             data-attr="delete-user-button"
                         >
                             <IconTrash />
-                            Delete my PostHog account
+                            Delete my Hoggium account
                         </Button>
                     </div>
                 </div>
@@ -330,7 +330,7 @@ export function UserDangerZone(): JSX.Element {
             <div className="text-danger">
                 <div className="mt-4">
                     <p className="text-danger">
-                        This deletes your personal PostHog account. This is <b>irreversible</b>.
+                        This deletes your personal Hoggium account. This is <b>irreversible</b>.
                     </p>
                     {user?.organization && (
                         <p className="text-default">
@@ -345,7 +345,7 @@ export function UserDangerZone(): JSX.Element {
                         data-attr="delete-user-button"
                         icon={<IconTrash />}
                     >
-                        Delete my PostHog account
+                        Delete my Hoggium account
                     </LemonButton>
                 </div>
             </div>

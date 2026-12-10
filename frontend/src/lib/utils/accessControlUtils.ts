@@ -284,6 +284,14 @@ export const productHasEffectiveNoneAccess = (resourceType: AccessControlResourc
     return getAppContext()?.effective_resource_access_control?.[resourceType] === AccessControlLevel.None
 }
 
+// Filled by the scenes layer, the only one that can read scene configurations.
+let sceneUnavailableReason: (sceneKey: string) => string | undefined = () => undefined
+
+/** Connects product navigation items to why a scene cannot run on this installation. */
+export const registerSceneUnavailableReason = (resolver: (sceneKey: string) => string | undefined): void => {
+    sceneUnavailableReason = resolver
+}
+
 /**
  * Disabled reason for a product navigation item (sidebar product list, search product results)
  * when the user's effective access to the product's resource is "none".
@@ -295,6 +303,8 @@ export const productHasEffectiveNoneAccess = (resourceType: AccessControlResourc
  *
  * @param item - Navigation item with the scene key it points at (e.g. a FileSystemImport)
  * @returns Reason to show on the disabled item, or undefined when the user has access
+ *
+ * Also set when the scene cannot run on this installation, such as a product whose backend is proprietary.
  */
 export const getProductAccessDisabledReason = (item: {
     sceneKey?: string
@@ -303,6 +313,10 @@ export const getProductAccessDisabledReason = (item: {
 }): string | undefined => {
     if (!item.sceneKey) {
         return undefined
+    }
+    const unavailableReason = sceneUnavailableReason(item.sceneKey)
+    if (unavailableReason) {
+        return unavailableReason
     }
     const resourceType = sceneToAccessControlResourceType[item.sceneKey as Scene]
     const resources = Array.isArray(resourceType) ? resourceType : resourceType ? [resourceType] : []

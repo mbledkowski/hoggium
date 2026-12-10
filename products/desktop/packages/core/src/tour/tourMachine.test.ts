@@ -6,8 +6,8 @@ import {
   type GetTour,
   startTour,
   type TourState,
-} from "@posthog/core/tour/tourMachine";
-import type { TourDefinition } from "@posthog/core/tour/types";
+} from "@hoggium/core/tour/tourMachine";
+import type { TourDefinition } from "@hoggium/core/tour/types";
 import { describe, expect, it } from "vitest";
 
 const tour: TourDefinition = {

@@ -1,8 +1,8 @@
+import { Badge, Button, DataTable, Skeleton, Text, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 import type { ColumnDef } from '@tanstack/react-table'
 import { useActions, useValues } from 'kea'
 
 import { IconCopy, IconX } from '@posthog/icons'
-import { Badge, Button, DataTable, Skeleton, Text, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
 
 import { QuillPersonAvatar } from 'lib/components/QuillPersonAvatar/QuillPersonAvatar'
 import { RestrictionScope, useRestrictedArea } from 'lib/components/RestrictedArea'
@@ -86,8 +86,8 @@ export function QuillInvitesTable(): JSX.Element {
                                 </TooltipTrigger>
                                 <TooltipContent className="max-w-80">
                                     Our email provider is blocking email to this address, usually because an earlier
-                                    email bounced. Share the invite link with them directly, or contact support to
-                                    unblock the address.
+                                    email bounced. Share the invite link with them directly, or contact your instance
+                                    administrator to unblock the address.
                                 </TooltipContent>
                             </Tooltip>
                         )}

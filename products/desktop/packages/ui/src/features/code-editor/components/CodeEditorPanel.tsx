@@ -1,12 +1,12 @@
-import { getRenderableKind } from "@posthog/core/code-editor/fileKind";
+import { getRenderableKind } from "@hoggium/core/code-editor/fileKind";
 import {
   collapseFileState,
   resolveMarkdownLink,
   selectFileSource,
-} from "@posthog/core/code-editor/fileSource";
-import { getRelativePath } from "@posthog/core/code-editor/pathUtils";
-import { buildFileLineReferencePrompt } from "@posthog/core/code-review/reviewPrompts";
-import { xmlToContent } from "@posthog/core/message-editor/content";
+} from "@hoggium/core/code-editor/fileSource";
+import { getRelativePath } from "@hoggium/core/code-editor/pathUtils";
+import { buildFileLineReferencePrompt } from "@hoggium/core/code-review/reviewPrompts";
+import { xmlToContent } from "@hoggium/core/message-editor/content";
 import {
   getImageMimeType,
   isRasterImageFile,

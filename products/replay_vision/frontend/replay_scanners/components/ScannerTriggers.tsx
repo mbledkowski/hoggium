@@ -14,6 +14,7 @@ import { LemonField } from 'lib/lemon-ui/LemonField'
 import { LemonLabel } from 'lib/lemon-ui/LemonLabel'
 import { Link } from 'lib/lemon-ui/Link'
 import { Tooltip } from 'lib/lemon-ui/Tooltip'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { DurationFilter } from 'scenes/session-recordings/filters/DurationFilter'
 import {
     deriveOperand,
@@ -128,6 +129,7 @@ function ScannerFilterGroup(): JSX.Element {
 // the API refuses a new target but accepts a clear. The experiment type shows its experiment inside
 // the filters card instead.
 function ExperimentTargeting({ scannerId }: { scannerId: string }): JSX.Element | null {
+    const { proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const { scanner, experimentContext } = useValues(replayScannerLogic({ id: scannerId }))
     const { setExperimentVariant, detachExperimentContext } = useActions(replayScannerLogic({ id: scannerId }))
     // Until experiment scanners ship, legacy targeting keeps its variant picker.
@@ -137,7 +139,11 @@ function ExperimentTargeting({ scannerId }: { scannerId: string }): JSX.Element 
         return null
     }
     const { experiment, variantKey } = experimentContext
-    const experimentLink = <Link to={urls.experiment(experiment.id)}>{experiment.name}</Link>
+    const experimentLink = (
+        <Link to={urls.experiment(experiment.id)} disabledReason={proprietaryFeaturesDisabledReason}>
+            {experiment.name}
+        </Link>
+    )
 
     if (!experimentScanners) {
         // A null value targets every variant; each experiment variant is a single-select option.

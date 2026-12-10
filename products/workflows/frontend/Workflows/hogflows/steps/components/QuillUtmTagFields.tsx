@@ -1,6 +1,6 @@
 import { useId } from 'react'
 
-import { Input, Label, Text } from '@posthog/quill'
+import { Input, Label, Text } from '@hoggium/quill'
 
 import { UTM_TAG_KEYS, UtmTagFieldsProps } from './UtmTagFields'
 import { getUtmTagPreview, setUtmTagValue } from './utmTagPreview'

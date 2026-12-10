@@ -1,5 +1,6 @@
 import { MakeLogicType, actions, connect, kea, listeners, path, reducers, selectors } from 'kea'
 
+import { PROPRIETARY_FEATURE_UNAVAILABLE_REASON, preflightLogic } from 'lib/logic/preflightLogic'
 import { organizationLogic, OrganizationUpdatePayload } from 'scenes/organizationLogic'
 import { userLogic } from 'scenes/userLogic'
 
@@ -17,6 +18,8 @@ export interface organizationIPRestrictionsLogicValues {
     currentOrganization: OrganizationType | null // organizationLogic
     currentOrganizationLoading: boolean // organizationLogic
     isAdminOrOwner: boolean | null // organizationLogic
+    proprietaryFeaturesAvailable: boolean // preflightLogic
+    proprietaryFeaturesDisabledReason: string | undefined // preflightLogic
     hasAvailableFeature: (feature: AvailableFeature, currentUsage?: number) => boolean // userLogic
     cleaned: string[]
     draft: IPRestrictionsDraft | null
@@ -63,7 +66,9 @@ export interface organizationIPRestrictionsLogicMeta {
         validationError: (cleaned: string[]) => string | null
         editDisabledReason: (
             isAdminOrOwner: boolean | null,
-            hasAvailableFeature: (feature: AvailableFeature, currentUsage?: number) => boolean
+            hasAvailableFeature: (feature: AvailableFeature, currentUsage?: number) => boolean,
+            proprietaryFeaturesAvailable: boolean,
+            proprietaryFeaturesDisabledReason: string | undefined
         ) => string | null
         saveDisabledReason: (
             editDisabledReason: string | null,
@@ -94,6 +99,8 @@ export const organizationIPRestrictionsLogic = kea<organizationIPRestrictionsLog
             ['currentOrganization', 'currentOrganizationLoading', 'isAdminOrOwner'],
             userLogic,
             ['hasAvailableFeature'],
+            preflightLogic,
+            ['proprietaryFeaturesAvailable', 'proprietaryFeaturesDisabledReason'],
         ],
     }),
     actions({
@@ -138,13 +145,23 @@ export const organizationIPRestrictionsLogic = kea<organizationIPRestrictionsLog
         ],
         validationError: [(s) => [s.cleaned], (entries: string[]): string | null => getIPRestrictionsError(entries)],
         editDisabledReason: [
-            (s) => [s.isAdminOrOwner, s.hasAvailableFeature],
+            (s) => [
+                s.isAdminOrOwner,
+                s.hasAvailableFeature,
+                s.proprietaryFeaturesAvailable,
+                s.proprietaryFeaturesDisabledReason,
+            ],
             (
                 isAdminOrOwner: boolean | null,
-                hasAvailableFeature: (feature: AvailableFeature, currentUsage?: number) => boolean
+                hasAvailableFeature: (feature: AvailableFeature, currentUsage?: number) => boolean,
+                proprietaryFeaturesAvailable: boolean,
+                proprietaryFeaturesDisabledReason: string | undefined
             ): string | null => {
                 if (!isAdminOrOwner) {
                     return 'Only organization admins can change IP restrictions'
+                }
+                if (!proprietaryFeaturesAvailable) {
+                    return proprietaryFeaturesDisabledReason ?? PROPRIETARY_FEATURE_UNAVAILABLE_REASON
                 }
                 if (!hasAvailableFeature(AvailableFeature.IP_RESTRICTIONS)) {
                     return 'Upgrade your plan to configure IP restrictions'

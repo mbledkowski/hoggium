@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react'
 
-import type { ChartTheme } from '@posthog/quill-charts'
-import { setupJsdom, setupSyncRaf } from '@posthog/quill-charts/testing'
+import type { ChartTheme } from '@hoggium/quill-charts'
+import { setupJsdom, setupSyncRaf } from '@hoggium/quill-charts/testing'
 
 import { Metric, MetricSparkline, MetricSubtitle, MetricValue } from './metric'
 

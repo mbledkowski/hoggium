@@ -8,7 +8,7 @@ import {
     AlertDialogTitle,
     Button,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import type { HogFlow } from './hogflows/types'
 import {

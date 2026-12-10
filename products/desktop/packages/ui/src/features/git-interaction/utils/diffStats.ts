@@ -1,4 +1,4 @@
 export {
   computeDiffStats,
   type DiffStats,
-} from "@posthog/core/git-interaction/diffStats";
+} from "@hoggium/core/git-interaction/diffStats";

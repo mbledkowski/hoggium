@@ -23,7 +23,8 @@ export function HogFunctionBackfills({ id }: BatchExportBackfillsLogicProps): JS
                     'data-attr': 'hog-function-backfills-enable-retry',
                 }}
             >
-                Couldn't set up backfills for this destination. If it keeps happening, contact support.
+                Couldn't set up backfills for this destination. If it keeps happening, contact your instance
+                administrator.
             </LemonBanner>
         )
     }

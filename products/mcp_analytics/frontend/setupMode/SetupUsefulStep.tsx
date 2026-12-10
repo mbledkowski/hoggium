@@ -6,6 +6,8 @@ import { LemonButton, LemonCard, Spinner } from '@posthog/lemon-ui'
 
 import { urls } from 'scenes/urls'
 
+import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
+
 import { mcpEarlyDataLogic } from '../earlyData/mcpEarlyDataLogic'
 import { weeklyReportStep } from '../earlyData/nextSteps'
 import { WeeklyReportActions } from '../earlyData/WeeklyReportActions'
@@ -14,7 +16,7 @@ import { SetupStepHero } from './SetupStepHero'
 import { SetupStepLayout } from './SetupStepLayout'
 
 const COPY = {
-    title: 'Hear from your server without opening PostHog',
+    title: 'Hear from your server without opening Hoggium',
     lead: 'Pick one or both. You can change them later in Notifications.',
     report: {
         // Shown while the report offer resolves, and when this project can't get the one-click report.
@@ -36,8 +38,8 @@ const COPY = {
         title: 'What to expect',
         detail: 'Every tool call shows up here live from now on. Trends, tool quality and intent clusters fill in once your server has a few hundred calls.',
     },
-    askAI: 'Ask PostHog AI what you can do',
-    // Sent to PostHog AI as the first message. A question about the product rather than the data, because
+    askAI: 'Ask Hoggium AI what you can do',
+    // Sent to Hoggium AI as the first message. A question about the product rather than the data, because
     // a server this new has only a few calls to analyze.
     aiPrompt: 'What can MCP analytics tell me about my MCP server, and what should I look at as tool calls come in?',
     finish: 'Open MCP analytics',
@@ -162,6 +164,7 @@ export function SetupUsefulStep({
     onFinish: () => void
     onAskPostHogAI: (prompt: string) => void
 }): JSX.Element {
+    const { aiChatBackendAvailable } = useValues(aiShellLogic)
     return (
         <SetupStepLayout>
             <SetupStepHero title={COPY.title} lead={COPY.lead} />
@@ -182,6 +185,7 @@ export function SetupUsefulStep({
                     icon={<IconSparkles />}
                     onClick={() => onAskPostHogAI(COPY.aiPrompt)}
                     data-attr="mcp-analytics-setup-mode-ask-ai"
+                    disabledReason={aiChatBackendAvailable ? undefined : AI_CHAT_UNAVAILABLE_REASON}
                 >
                     {COPY.askAI}
                 </LemonButton>

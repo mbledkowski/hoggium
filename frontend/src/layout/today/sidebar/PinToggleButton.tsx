@@ -1,5 +1,5 @@
 import { IconPin, IconPinFilled } from '@posthog/icons'
-import { Button, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Button, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 /** The pin control after an object's name or on its sidebar row. Every pane's pins look and read the same. */
 export function PinToggleButton({

@@ -7,7 +7,7 @@ SCOPE_DOCS = (
         object="code_review_approval",
         name="Code review auto-approval",
         plural="code review auto-approvals",
-        description="PostHog Review auto-approval of pull requests, with repository settings, review runs, routing, and digests.",
+        description="Hoggium Review auto-approval of pull requests, with repository settings, review runs, routing, and digests.",
         group="Developer experience",
     ),
 )

@@ -1,4 +1,4 @@
-import { Dot, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Dot, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import { TZLabel } from 'lib/components/TZLabel'
 import { humanFriendlyDetailedTime } from 'lib/utils/datetime'

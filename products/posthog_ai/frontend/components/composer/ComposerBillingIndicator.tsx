@@ -1,5 +1,5 @@
 import { IconCreditCard } from '@posthog/icons'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill-primitives'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill-primitives'
 
 export interface ComposerBillingIndicatorProps {
     ownPlan: boolean
@@ -7,7 +7,7 @@ export interface ComposerBillingIndicatorProps {
 }
 
 export function ComposerBillingIndicator({ ownPlan, locked = false }: ComposerBillingIndicatorProps): JSX.Element {
-    const label = ownPlan ? 'ChatGPT plan' : 'PostHog credits'
+    const label = ownPlan ? 'ChatGPT plan' : 'Hoggium credits'
     return (
         <Tooltip>
             <TooltipTrigger
@@ -24,10 +24,10 @@ export function ComposerBillingIndicator({ ownPlan, locked = false }: ComposerBi
             />
             <TooltipContent>
                 {locked
-                    ? `This run uses ${ownPlan ? 'your ChatGPT plan' : 'PostHog credits'}. Billing cannot change during a run.`
+                    ? `This run uses ${ownPlan ? 'your ChatGPT plan' : 'Hoggium credits'}. Billing cannot change during a run.`
                     : ownPlan
                       ? 'This chat uses your ChatGPT plan. Change it in the model menu.'
-                      : 'This chat uses your PostHog credits.'}
+                      : 'This chat uses your Hoggium credits.'}
             </TooltipContent>
         </Tooltip>
     )

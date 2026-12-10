@@ -1,9 +1,9 @@
-import { useActiveTabTiled } from "@posthog/ui/features/tab-tiling/useActiveTabTiled";
-import { TaskHeaderActions } from "@posthog/ui/features/task-detail/components/TaskHeaderActions";
-import { useTasks } from "@posthog/ui/features/tasks/useTasks";
-import { ChromeBar } from "@posthog/ui/primitives/ChromeBar";
-import { useAppView } from "@posthog/ui/router/useAppView";
-import { useHeaderStore } from "@posthog/ui/shell/headerStore";
+import { useActiveTabTiled } from "@hoggium/ui/features/tab-tiling/useActiveTabTiled";
+import { TaskHeaderActions } from "@hoggium/ui/features/task-detail/components/TaskHeaderActions";
+import { useTasks } from "@hoggium/ui/features/tasks/useTasks";
+import { ChromeBar } from "@hoggium/ui/primitives/ChromeBar";
+import { useAppView } from "@hoggium/ui/router/useAppView";
+import { useHeaderStore } from "@hoggium/ui/shell/headerStore";
 
 // The in-pane content header for the unified Bluebird chrome. Shows the active
 // view's title (pushed into the header store by each view) on the left and that

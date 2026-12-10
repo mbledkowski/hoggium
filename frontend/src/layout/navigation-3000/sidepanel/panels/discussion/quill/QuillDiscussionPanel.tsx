@@ -1,7 +1,7 @@
 import { useValues } from 'kea'
 
 import { IconChat } from '@posthog/icons'
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@posthog/quill'
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@hoggium/quill'
 
 import { sidePanelDiscussionLogic } from '../sidePanelDiscussionLogic'
 import { QuillDiscussion } from './QuillDiscussion'

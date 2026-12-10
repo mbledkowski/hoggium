@@ -1,5 +1,5 @@
 import { PopoverContent } from "@posthog/quill";
-import { ActivityFeedList } from "@posthog/ui/features/canvas/components/ActivityFeedList";
+import { ActivityFeedList } from "@hoggium/ui/features/canvas/components/ActivityFeedList";
 
 interface ActivityHoverCardProps {
   onClose: () => void;

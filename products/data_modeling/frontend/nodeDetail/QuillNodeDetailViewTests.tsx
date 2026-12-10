@@ -1,6 +1,6 @@
 import { useValues } from 'kea'
 
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 import { materializationJobsLogic } from 'scenes/data-warehouse/saved_queries/materializationJobsLogic'

@@ -26,7 +26,7 @@ import {
     Popover,
     PopoverContent,
     PopoverTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { FEATURE_FLAGS } from 'lib/constants'
 import { useFloatingContainer } from 'lib/hooks/useFloatingContainerContext'
@@ -179,7 +179,7 @@ export function QuillPlayerInspectorControls(): JSX.Element {
             label: 'Doctor',
             icon: <IconStethoscope />,
             dataAttr: 'player-inspector-doctor-toggle',
-            tooltip: 'Doctor events help diagnose the health of a recording, and are used by PostHog support',
+            tooltip: 'Doctor events help diagnose the health of a recording, and are used by support staff',
         })
     }
 

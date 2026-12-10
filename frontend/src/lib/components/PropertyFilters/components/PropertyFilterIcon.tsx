@@ -1,5 +1,5 @@
 import { IconBuilding, IconCursorClick, IconPeople, IconPerson, IconPiggyBank } from '@posthog/icons'
-import { Tooltip as QuillTooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Tooltip as QuillTooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import { IconUnverifiedEvent } from 'lib/lemon-ui/icons'
 import { Tooltip } from 'lib/lemon-ui/Tooltip'

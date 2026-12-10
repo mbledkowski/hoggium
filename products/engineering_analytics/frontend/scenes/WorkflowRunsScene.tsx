@@ -12,7 +12,7 @@ import {
     Link,
     Tooltip,
 } from '@posthog/lemon-ui'
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import { TZLabel } from 'lib/components/TZLabel'
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
@@ -75,7 +75,7 @@ function RunnerTierCard({ costs }: { costs: WorkflowRunnerCostApi[] }): JSX.Elem
                             : undefined
                     }
                     share={totalCost > 0 ? (cost.estimated_cost_usd ?? 0) / totalCost : 0}
-                    color={cost.estimated_cost_usd != null ? 'var(--brand-blue)' : 'var(--muted)'}
+                    color={cost.estimated_cost_usd != null ? 'var(--color-blue-600)' : 'var(--muted)'}
                 />
             ))}
         </LemonCard>

@@ -3,13 +3,13 @@ import type { SourceProduct } from "@posthog/shared/types";
 import {
   INBOX_SOURCE_OPTIONS,
   type InboxSourceOption,
-} from "@posthog/ui/features/inbox/filterOptions";
-import { useSignalSourceConfigs } from "@posthog/ui/features/inbox/hooks/useSignalSourceConfigs";
+} from "@hoggium/ui/features/inbox/filterOptions";
+import { useSignalSourceConfigs } from "@hoggium/ui/features/inbox/hooks/useSignalSourceConfigs";
 import { useMemo } from "react";
 
 /**
  * Source options worth offering in the inbox filter: the sources this project
- * has switched on, plus PostHog's own products. See `filterInboxSourceOptions`
+ * has switched on, plus Hoggium's own products. See `filterInboxSourceOptions`
  * for the rules.
  */
 export function useInboxSourceFilterOptions(

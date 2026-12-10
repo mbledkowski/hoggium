@@ -2,7 +2,7 @@ import { useActions, useValues } from 'kea'
 import { useId, useState } from 'react'
 
 import { IconAtSign } from '@posthog/icons'
-import { Button, Popover, PopoverContent, PopoverTrigger } from '@posthog/quill'
+import { Button, Popover, PopoverContent, PopoverTrigger } from '@hoggium/quill'
 
 import { TaxonomicFilter } from 'lib/components/TaxonomicFilter/TaxonomicFilter'
 
@@ -37,7 +37,7 @@ export function QuillContextPicker({ disabledReason }: { disabledReason?: string
                         variant="default"
                         size={showLabel ? 'sm' : 'icon-sm'}
                         aria-label="Add context"
-                        tooltip="Add context to help PostHog AI answer your question"
+                        tooltip="Add context to help Hoggium AI answer your question"
                         disabledReason={disabledReason}
                         data-attr="max-context-picker"
                     >

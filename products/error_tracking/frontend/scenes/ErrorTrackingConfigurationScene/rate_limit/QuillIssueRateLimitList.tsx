@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { IconArrowUpRight } from '@posthog/icons'
-import { Button, Empty, EmptyDescription, EmptyHeader, Skeleton, Text, cn } from '@posthog/quill'
+import { Button, Empty, EmptyDescription, EmptyHeader, Skeleton, Text, cn } from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 import { humanFriendlyLargeNumber } from 'lib/utils/numbers'

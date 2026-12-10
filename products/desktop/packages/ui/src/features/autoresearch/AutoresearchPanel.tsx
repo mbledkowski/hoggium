@@ -5,14 +5,14 @@ import {
   Plus,
   StopCircle,
 } from "@phosphor-icons/react";
-import type { AutoresearchService } from "@posthog/core/autoresearch/autoresearch";
-import { AUTORESEARCH_SERVICE } from "@posthog/core/autoresearch/identifiers";
+import type { AutoresearchService } from "@hoggium/core/autoresearch/autoresearch";
+import { AUTORESEARCH_SERVICE } from "@hoggium/core/autoresearch/identifiers";
 import type {
   AutoresearchRun,
   AutoresearchRunStatus,
-} from "@posthog/core/autoresearch/schemas";
-import { summarizeRun } from "@posthog/core/autoresearch/stats";
-import { useServiceOptional } from "@posthog/di/react";
+} from "@hoggium/core/autoresearch/schemas";
+import { summarizeRun } from "@hoggium/core/autoresearch/stats";
+import { useServiceOptional } from "@hoggium/di/react";
 import {
   Empty,
   EmptyDescription,

@@ -15,7 +15,7 @@ import {
     ItemContent,
     ItemDescription,
     Skeleton,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { TagsCombobox } from 'lib/components/Scenes/TagsCombobox'
 import { QuillSettingFormField } from 'scenes/settings/components/QuillSettingFormField'

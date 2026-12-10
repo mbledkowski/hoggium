@@ -1,11 +1,9 @@
 import { BindLogic, useActions, useValues } from 'kea'
 import { useRef } from 'react'
 
-import * as magnifyingGlassPng from '@posthog/brand/hoggies/png/magnifying-glass'
 import { IconDownload, IconGear, IconRevert } from '@posthog/icons'
 import { LemonBanner, LemonButton, LemonDivider, LemonInput, LemonLabel, LemonSkeleton } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { AuthorizedUrlList } from 'lib/components/AuthorizedUrlList/AuthorizedUrlList'
 import { AuthorizedUrlListType, appEditorUrl } from 'lib/components/AuthorizedUrlList/authorizedUrlListLogic'
 import { exportsLogic } from 'lib/components/ExportButton/exportsLogic'
@@ -25,8 +23,6 @@ import { FilterPanel } from './FilterPanel'
 import { FixedReplayHeatmapBrowser } from './FixedReplayHeatmapBrowser'
 import { heatmapsBrowserLogic } from './heatmapsBrowserLogic'
 import { IframeHeatmapBrowser } from './IframeHeatmapBrowser'
-
-const HedgehogMagnifyingGlass = pngHoggie(magnifyingGlassPng)
 
 function ExportButton({
     iframeRef,
@@ -254,23 +250,17 @@ function HeatmapsBrowserIntro(): JSX.Element {
     return (
         <div className="flex-1 flex flex-col items-center justify-center overflow-y-auto">
             <div className="max-w-[50rem] py-6 px-3 h-full w-full">
-                <div className="flex items-center flex-wrap gap-6">
-                    <div className="w-50">
-                        <HedgehogMagnifyingGlass className="w-full h-full" />
-                    </div>
-
-                    <div className="flex-1">
-                        <h2>Welcome to Heatmaps</h2>
-                        <p>
-                            Heatmaps are powered by the embedded JavaScript SDK and allow you to see a range of user
-                            interactions directly on your website via the Toolbar.
-                        </p>
-                        <p>
-                            You can also view heatmaps for any page on your website by entering the URL above. As long
-                            as the page has the PostHog Toolbar installed, and can be loaded in an iframe, you can view
-                            heatmaps for it.
-                        </p>
-                    </div>
+                <div className="mb-4">
+                    <h2>Welcome to Heatmaps</h2>
+                    <p>
+                        Heatmaps are powered by the embedded JavaScript SDK and allow you to see a range of user
+                        interactions directly on your website via the Toolbar.
+                    </p>
+                    <p>
+                        You can also view heatmaps for any page on your website by entering the URL above. As long as
+                        the page has the Hoggium Toolbar installed, and can be loaded in an iframe, you can view
+                        heatmaps for it.
+                    </p>
                 </div>
 
                 <div className="gap-y-px p-2 border bg-surface-primary rounded">

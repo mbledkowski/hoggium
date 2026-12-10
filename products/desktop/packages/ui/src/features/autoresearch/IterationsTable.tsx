@@ -1,8 +1,8 @@
 import type {
   AutoresearchDirection,
   AutoresearchIteration,
-} from "@posthog/core/autoresearch/schemas";
-import { computeBest } from "@posthog/core/autoresearch/stats";
+} from "@hoggium/core/autoresearch/schemas";
+import { computeBest } from "@hoggium/core/autoresearch/stats";
 import {
   Collapsible,
   CollapsibleContent,

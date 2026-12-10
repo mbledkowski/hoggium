@@ -1,4 +1,4 @@
-import { Text } from '@posthog/quill'
+import { Text } from '@hoggium/quill'
 
 import { QuillPersonAvatar } from 'lib/components/QuillPersonAvatar/QuillPersonAvatar'
 import { fullNameOrEmail } from 'lib/utils/strings'

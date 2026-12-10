@@ -1,5 +1,5 @@
-import type { AuthService } from "@posthog/core/auth/auth";
-import { AUTH_SERVICE } from "@posthog/core/auth/auth.module";
+import type { AuthService } from "@hoggium/core/auth/auth";
+import { AUTH_SERVICE } from "@hoggium/core/auth/auth.module";
 import type {
   FeedbackImageUpload,
   FeedbackSubmissionInput,

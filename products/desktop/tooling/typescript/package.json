@@ -1,8 +1,8 @@
 {
-  "name": "@posthog/tsconfig",
+  "name": "@hoggium/tsconfig",
   "private": true,
   "version": "0.1.0",
-  "description": "Shared TypeScript configurations for PostHog workspace",
+  "description": "Shared TypeScript configurations for Hoggium workspace",
   "exports": {
     "./base.json": "./base.json",
     "./node-package.json": "./node-package.json",

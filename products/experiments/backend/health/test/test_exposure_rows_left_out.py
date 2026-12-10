@@ -97,7 +97,7 @@ class TestExposureRowsLeftOut(TestCase):
             finding.detail,
             "6 rows of the exposure query have a variant that is none of the experiment's variants "
             '("control" and "test"), so they don\'t count: "Control" (3 rows), "holdout" (1 row) and 2 rows with other '
-            "values. PostHog compares the "
+            "values. Hoggium compares the "
             'variant as text with the keys of the feature flag\'s variants, so "Control" doesn\'t match "control". '
             "Change the query so that its variant column returns those keys, or leave out the rows that aren't part "
             "of the experiment. 1 row of the exposure query has an empty entity_id, so it doesn't count. Check the "

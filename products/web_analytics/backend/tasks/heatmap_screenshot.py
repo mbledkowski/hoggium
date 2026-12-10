@@ -687,7 +687,11 @@ def render_page(
 ) -> bytes:
     endpoint_url = _build_browserless_screenshot_url()
     if not endpoint_url:
-        raise BrowserlessPermanentError("Browserless screenshot URL is not configured", cause="not_configured")
+        raise BrowserlessPermanentError(
+            "Heatmap screenshots are not configured on this instance: no page renderer is available. "
+            "An operator must point HEATMAP_BROWSERLESS_URL at a browserless-compatible service.",
+            cause="not_configured",
+        )
     config = TeamHeatmapConfig.objects.filter(team_id=team_id).first()
     secret = config.screenshot_secret if config else None
     allowed_hostnames = config.allowed_hostnames if config else []
@@ -699,7 +703,7 @@ def render_page(
     )
     if page_status is not None and not 200 <= page_status < 300:
         guidance = (
-            "Screenshot cookie delivery is disabled on this installation. Contact your PostHog administrator."
+            "Screenshot cookie delivery is disabled on this installation. Contact your Hoggium administrator."
             if reason == "delivery_disabled"
             else "The screenshot cookie was configured. Check the page and your bot protection rule before retrying."
             if cookies

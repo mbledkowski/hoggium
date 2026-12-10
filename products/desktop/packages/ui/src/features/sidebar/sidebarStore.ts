@@ -8,10 +8,10 @@ import {
   FIRST_PARTY_CLIENT_SOURCES,
   migrateLegacySources,
   migrateSourceFilter,
-} from "@posthog/core/canvas/channelItems";
-import { ALL_WORKSPACE_MODES } from "@posthog/core/sidebar/buildSidebarData";
+} from "@hoggium/core/canvas/channelItems";
+import { ALL_WORKSPACE_MODES } from "@hoggium/core/sidebar/buildSidebarData";
 import type { WorkspaceMode } from "@posthog/shared";
-import type { PreferredWorkSectionHeights } from "@posthog/ui/features/canvas/workSectionLayout";
+import type { PreferredWorkSectionHeights } from "@hoggium/ui/features/canvas/workSectionLayout";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { SIDEBAR_MIN_WIDTH } from "./constants";

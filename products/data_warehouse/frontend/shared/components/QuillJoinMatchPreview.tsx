@@ -1,6 +1,6 @@
 import { useValues } from 'kea'
 
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Text } from '@posthog/quill'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Text } from '@hoggium/quill'
 
 import { viewLinkLogic } from '../logics/viewLinkLogic'
 

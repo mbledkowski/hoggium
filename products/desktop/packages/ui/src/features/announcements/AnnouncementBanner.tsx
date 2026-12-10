@@ -5,7 +5,7 @@ import {
   type AnnouncementProperties,
 } from "@posthog/shared/analytics-events";
 import type { Announcement } from "@posthog/shared/announcements";
-import { track } from "@posthog/ui/shell/analytics";
+import { track } from "@hoggium/ui/shell/analytics";
 import { useEffect } from "react";
 import { AnnouncementInlineMarkdown } from "./AnnouncementMarkdown";
 import { useOpenAnnouncementCta } from "./announcementCta";

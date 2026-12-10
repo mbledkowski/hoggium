@@ -16,11 +16,11 @@ const HogQLResponse = z.looseObject({
 
 export type HogQLResponse = z.output<typeof HogQLResponse>
 
-// A query can join a run whose caller set its own `client_query_id`, which PostHog takes as free text
+// A query can join a run whose caller set its own `client_query_id`, which Hoggium takes as free text
 // of any length. The status route matches `[^/.]+`, so an ID with `/` or `.` can't be polled. The
-// length cap only keeps junk out, and is not PostHog's.
+// length cap only keeps junk out, and is not Hoggium's.
 const PostHogQueryId = z.string().regex(/^[^\s\p{Cc}\p{Cf}/.]{1,200}$/u, {
-    error: 'The query ID has characters hog cannot send back to PostHog.',
+    error: 'The query ID has characters hog cannot send back to Hoggium.',
 })
 
 const QueryStatus = z.looseObject({
@@ -50,7 +50,7 @@ export type QueryState =
 
 export type SettledState = Exclude<QueryState, { state: 'running' }>
 
-// A cache hit is the whole HogQL response. Any other answer carries the status of the run PostHog
+// A cache hit is the whole HogQL response. Any other answer carries the status of the run Hoggium
 // started, next to stale results when the cache had some. A union would hide which field of the
 // HogQL response is wrong, so the issues of that shape are the ones reported.
 const StartAnswer = z.unknown().transform((raw, ctx): QueryState => {
@@ -85,7 +85,7 @@ function postHogQL<T>(
 }
 
 // Needs the `query:read` scope.
-// `force_blocking` skips PostHog's cache, for a query whose answer has to be current.
+// `force_blocking` skips Hoggium's cache, for a query whose answer has to be current.
 export function runHogQL(
     api: PostHogApi,
     query: string,
@@ -100,7 +100,7 @@ export function startHogQL(api: PostHogApi, query: string): Promise<QueryState> 
     return postHogQL(api, query, 'async', StartAnswer)
 }
 
-// A failure to reach PostHog throws instead of returning `failed`, because the query can still finish.
+// A failure to reach Hoggium throws instead of returning `failed`, because the query can still finish.
 async function queryState(api: PostHogApi, id: string): Promise<QueryState> {
     let status: z.output<typeof QueryStatus>
     try {
@@ -112,13 +112,13 @@ async function queryState(api: PostHogApi, id: string): Promise<QueryState> {
                 state: 'failed',
                 error: new HogError(
                     'query_expired',
-                    'PostHog no longer has the query or its results.',
+                    'Hoggium no longer has the query or its results.',
                     'Run the query again with `hog query run <query>`.'
                 ),
             }
         }
 
-        // PostHog answers a failed query with its status: HTTP 400 when the query is at fault, 500 otherwise.
+        // Hoggium answers a failed query with its status: HTTP 400 when the query is at fault, 500 otherwise.
         const failed = error instanceof ApiError ? StatusAnswer.safeParse(error.body) : undefined
         if (!failed?.success) {
             throw error
@@ -131,7 +131,7 @@ async function queryState(api: PostHogApi, id: string): Promise<QueryState> {
             state: 'failed',
             error: new HogError(
                 status.error_code ?? 'query_failed',
-                'The query failed in PostHog.',
+                'The query failed in Hoggium.',
                 'Run `hog query check` on the query to see where it fails, or run it again.',
                 undefined,
                 undefined,

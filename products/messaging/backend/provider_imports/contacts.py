@@ -45,11 +45,11 @@ _IDENTITY_NAMES = frozenset({"email", "id", "distinct_id"})
 _NAME_SEPARATORS = re.compile(r"[^a-z0-9]+")
 
 CONTACT_COUNT_LABELS = (
-    ("people", "Contacts sent to PostHog"),
+    ("people", "Contacts sent to Hoggium"),
     ("new_people", "New people"),
-    ("not_sent", "Didn't reach PostHog"),
+    ("not_sent", "Didn't reach Hoggium"),
     ("skipped_new_people", "No matching person, left out"),
-    ("unsendable", "Skipped because PostHog can't send to a character like é before the @"),
+    ("unsendable", "Skipped because Hoggium can't send to a character like é before the @"),
     ("dropped", "Skipped because the address isn't valid or repeats"),
     ("repeats_merged", "Repeated addresses merged"),
     ("invalid_skipped", "Invalid addresses skipped"),
@@ -79,9 +79,9 @@ def new_people_step(provider_label: str, feature_flag: str | None = None) -> Imp
         key=NEW_PEOPLE_STEP,
         label="New people from contacts",
         description=(
-            f"Creates a person for each {provider_label} contact whose email matches no one in PostHog, with the "
+            f"Creates a person for each {provider_label} contact whose email matches no one in Hoggium, with the "
             "email as their ID. Needs Contacts selected too. If your app identifies people by another ID, it should "
-            "also set their email, or PostHog keeps two people for them."
+            "also set their email, or Hoggium keeps two people for them."
         ),
         needs=("contacts",),
         counts_as_events=True,
@@ -223,13 +223,13 @@ def _save_lists(
     unsendable = sum(1 for row in everyone.rows if _is_unsendable(row["email"]))
     if unsendable:
         notes.append(
-            f"{_contacts(unsendable)} had a character like é before the @, which PostHog can't send to, so "
+            f"{_contacts(unsendable)} had a character like é before the @, which Hoggium can't send to, so "
             f"{_they(unsendable)} skipped."
         )
     if result.people:
         notes.append(
             f"{_contacts(result.people)} to send, {result.new_people:,} of them new people. This cohort and the ones "
-            "below hold exactly these contacts, except any who unsubscribed, once PostHog has processed them, usually "
+            "below hold exactly these contacts, except any who unsubscribed, once Hoggium has processed them, usually "
             "within a few minutes. Anyone no longer on a list leaves its cohort."
         )
     if result.skipped_new_people:
@@ -316,7 +316,7 @@ def _they(count: int) -> str:
 
 
 def _match_no_one(count: int) -> str:
-    return f"{_contacts(count)} {'matches' if count == 1 else 'match'} no one in PostHog"
+    return f"{_contacts(count)} {'matches' if count == 1 else 'match'} no one in Hoggium"
 
 
 def _item(contact_list: ContactList, result: ProviderContactsResult, notes: tuple[str, ...]) -> ImportItem:

@@ -17,7 +17,7 @@ run (`<prefix>/team_<team_id>/<job_id>/<dataset>/`), and reads it back with the 
 function. Retention is the bucket lifecycle policy's job — there is no MergeTree TTL. It never
 writes to the person store: merges are irreversible, links stay reversible and analytics-only.
 
-Environment restrictions: the job processes internal PostHog data that only exists on
+Environment restrictions: the job processes internal Hoggium data that only exists on
 Cloud US (team 2). It is not registered on Cloud EU, and on Cloud US it only accepts the
 allowed internal teams; local, dev, and self-hosted environments are unrestricted.
 

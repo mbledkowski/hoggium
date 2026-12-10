@@ -71,7 +71,7 @@ export function SendFromCodeSnippet({
                 Use a <Link to={urls.settings('environment-secret-api-keys')}>project secret API key</Link> with the{' '}
                 <code>transactional_email:write</code> scope, and keep it on your server. The template key names the
                 email: each key shows up in Transactional emails with its own metrics. The idempotency key stops one
-                email from going out twice. Use a new key for each email. Once PostHog accepts a send, it retries
+                email from going out twice. Use a new key for each email. Once Hoggium accepts a send, it retries
                 delivery itself. When the call gets no answer, or an error that says to retry, send it again within 24
                 hours with the same key.
             </p>

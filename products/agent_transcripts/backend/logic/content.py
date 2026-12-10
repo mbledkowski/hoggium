@@ -35,7 +35,7 @@ def _posthog_token_pattern(*prefixes: str) -> re.Pattern[str]:
 
 
 # Credentials that must not reach our storage. Each pattern needs the token's own prefix and a
-# realistic length, so prose that only mentions a prefix does not match. PostHog project tokens
+# realistic length, so prose that only mentions a prefix does not match. Hoggium project tokens
 # (`phc_`) are public by design and are not in this list.
 SECRET_PATTERNS: tuple[tuple[SecretKind, re.Pattern[str]], ...] = (
     (SecretKind.POSTHOG_PERSONAL_API_KEY, _posthog_token_pattern(PERSONAL_API_KEY_PREFIX)),

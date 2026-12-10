@@ -11,7 +11,7 @@ export const getKMPInstallSteps = (ctx: OnboardingComponentsContext): StepDefini
             badge: 'required',
             content: (
                 <>
-                    <Markdown>Add the PostHog KMP SDK to your shared module's `commonMain` source set:</Markdown>
+                    <Markdown>Add the Hoggium KMP SDK to your shared module's `commonMain` source set:</Markdown>
                     <CodeBlock
                         blocks={[
                             {
@@ -38,7 +38,7 @@ export const getKMPInstallSteps = (ctx: OnboardingComponentsContext): StepDefini
             ),
         },
         {
-            title: 'Configure PostHog',
+            title: 'Configure Hoggium',
             badge: 'required',
             content: (
                 <>
@@ -50,7 +50,7 @@ export const getKMPInstallSteps = (ctx: OnboardingComponentsContext): StepDefini
                         <Tab.Panels>
                             <Tab.Panel>
                                 <Markdown>
-                                    Android needs the `Application` instance, so set PostHog up from your `Application`
+                                    Android needs the `Application` instance, so set Hoggium up from your `Application`
                                     class – not from an Activity, whose `onCreate` re-runs on every recreation (for
                                     example, on rotation):
                                 </Markdown>
@@ -195,7 +195,7 @@ export const getKMPEventStep = (ctx: OnboardingComponentsContext): StepDefinitio
         content: (
             <>
                 <Markdown>
-                    Once installed, PostHog automatically captures app lifecycle events on Android and iOS. Send an
+                    Once installed, Hoggium automatically captures app lifecycle events on Android and iOS. Send an
                     event manually from shared code to test your integration:
                 </Markdown>
                 <CodeBlock

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 
-import { Skeleton, Table, TableBody, TableCell, TableEmpty, TableRow, Text, cn } from '@posthog/quill'
+import { Skeleton, Table, TableBody, TableCell, TableEmpty, TableRow, Text, cn } from '@hoggium/quill'
 
 import type { LemonTableProps } from 'lib/lemon-ui/LemonTable'
 import type { Sorting } from 'lib/lemon-ui/LemonTable/sorting'

@@ -1,15 +1,9 @@
 import './ReportFeedbackCelebration.scss'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 
-import * as partyPng from '@posthog/brand/hoggies/png/party'
-
-import { pngHoggie } from 'lib/brand/hoggies'
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 import { useOnMountEffect } from 'lib/hooks/useOnMountEffect'
-
-const HedgehogParty = pngHoggie(partyPng)
-
 /** Covers the pop, the hold, and the fade in the scss keyframes, plus a short tail. */
 export const CELEBRATION_DURATION_MS = 1100
 
@@ -30,9 +24,9 @@ function prefersReducedMotion(): boolean {
 }
 
 /**
- * A party hog that pops up above the thumbs-up button, with a small confetti scatter, then
- * removes itself. Render it inside a `relative` wrapper around the button: the row reflows when
- * "Add a note" appears after the click, and the hog has to move with the thumb.
+ * A confetti scatter that pops up above the thumbs-up button, then removes itself.
+ * Render it inside a `relative` wrapper around the button so it moves with the button
+ * when "Add a note" appears after the click.
  */
 export function ReportFeedbackCelebration({ onDone }: { onDone: () => void }): JSX.Element {
     useOnMountEffect(() => {
@@ -58,7 +52,6 @@ export function ReportFeedbackCelebration({ onDone }: { onDone: () => void }): J
                     }
                 />
             ))}
-            <HedgehogParty className="ReportFeedbackCelebration__hog" size={72} loading="eager" />
         </span>
     )
 }
@@ -71,13 +64,6 @@ export function ReportFeedbackCelebration({ onDone }: { onDone: () => void }): J
 export function useReportFeedbackCelebration(): { celebrate: () => void; celebration: JSX.Element | null } {
     const enabled = useFeatureFlag('INBOX_REPORT_FEEDBACK_BANG')
     const [activeId, setActiveId] = useState<number | null>(null)
-
-    useEffect(() => {
-        // The pop lasts about a second, so a first-time fetch of the hog image would miss it.
-        if (enabled) {
-            new Image().src = partyPng.src
-        }
-    }, [enabled])
 
     const celebrate = (): void => {
         if (enabled && !prefersReducedMotion()) {

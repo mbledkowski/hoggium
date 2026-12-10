@@ -11,5 +11,5 @@ export DEBUG=0
 # Auto-accept corepack download prompts (hangs in non-interactive contexts)
 export COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 
-pnpm --filter=@posthog/frontend... install
-bin/turbo --filter=@posthog/frontend start-vite
+pnpm --filter=@hoggium/frontend... install
+bin/turbo --filter=@hoggium/frontend start-vite

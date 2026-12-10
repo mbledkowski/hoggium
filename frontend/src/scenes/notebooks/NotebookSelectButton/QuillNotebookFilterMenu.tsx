@@ -7,7 +7,7 @@ import {
     DropdownMenuItem,
     DropdownMenuSeparator,
     FilterMenuTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { fullName } from 'lib/utils/strings'
 import { userLogic } from 'scenes/userLogic'

@@ -57,7 +57,7 @@ class DestinationRefused(DestinationMisconfigured):
 
     The alert's creator is told, with `remedy` saying what to change. For an HTTP destination only a
     4xx answer the owner can fix counts, and never 408 or 429, which a later attempt can get past. A
-    4xx that rejects the body PostHog built is PostHog's fix, not the owner's. Slack names its own
+    4xx that rejects the body Hoggium built is Hoggium's fix, not the owner's. Slack names its own
     refusals, such as a channel the app is not in.
     """
 

@@ -614,8 +614,8 @@ class TestResendImport(BaseTest):
 
     @parameterized.expand(
         [
-            ("unknown_sender", {}, "isn't a PostHog sender yet"),
-            ("unverified_sender", {"x@example.com": {"verified": False}}, "isn't verified in PostHog yet"),
+            ("unknown_sender", {}, "isn't a Hoggium sender yet"),
+            ("unverified_sender", {"x@example.com": {"verified": False}}, "isn't verified in Hoggium yet"),
             ("verified_sender", {"x@example.com": {"verified": True}}, None),
         ]
     )
@@ -1180,7 +1180,7 @@ class TestResendContacts(ClickhouseTestMixin, BaseTest):
         assert outcomes.items() <= report.call_args.args[2]["counts"]["contacts"].items()
         run.refresh_from_db()
         assert run.progress["contacts"]["last_error"] == (
-            "3 contacts didn't reach PostHog, so their people weren't created or updated. Import again to retry."
+            "3 contacts didn't reach Hoggium, so their people weren't created or updated. Import again to retry."
             if capture_refuses
             else None
         )
@@ -1194,7 +1194,7 @@ class TestResendContacts(ClickhouseTestMixin, BaseTest):
             "2 contacts had the same email as another contact, ignoring capital letters and spaces, so they were "
             "merged with that contact.",
             "1 contact had no valid email, so it was skipped.",
-            "1 contact had a character like é before the @, which PostHog can't send to, so it was skipped.",
+            "1 contact had a character like é before the @, which Hoggium can't send to, so it was skipped.",
         } <= set(notes)
         segment_cohorts = Cohort.objects.filter(team_id=self.team.id, description="Imported from Resend segment seg-1.")
         assert segment_cohorts.count() == 1

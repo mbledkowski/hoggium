@@ -1,5 +1,5 @@
 import { IconChevronDown } from '@posthog/icons'
-import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@posthog/quill'
+import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@hoggium/quill'
 
 import type { GitHubAvailableInstallationApi } from 'products/integrations/frontend/generated/api.schemas'
 

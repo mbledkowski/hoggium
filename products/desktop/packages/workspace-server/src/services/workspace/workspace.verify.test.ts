@@ -1,7 +1,7 @@
 import fsp from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import type { RootLogger } from "@posthog/di/logger";
+import type { RootLogger } from "@hoggium/di/logger";
 import type { IAnalytics } from "@posthog/platform/analytics";
 import type { IWorkspaceSettings } from "@posthog/platform/workspace-settings";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

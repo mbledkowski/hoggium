@@ -1,4 +1,4 @@
-import { Button, Skeleton, Text } from '@posthog/quill'
+import { Button, Skeleton, Text } from '@hoggium/quill'
 
 import { LogsFilterPreviewLookback, LogsFilterPreviewMetric, TOP_SERVICES_LIMIT } from './logsFilterVolumePreview'
 

@@ -13,6 +13,7 @@ import { FEATURE_FLAGS } from 'lib/constants'
 import { dayjs } from 'lib/dayjs'
 import { lemonToast } from 'lib/lemon-ui/LemonToast/LemonToast'
 import { FeatureFlagsSet, featureFlagLogic } from 'lib/logic/featureFlagLogic'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { getAccessControlDisabledReason } from 'lib/utils/accessControlUtils'
 import { objectsEqual } from 'lib/utils/objects'
 import { teamLogic } from 'scenes/teamLogic'
@@ -26,6 +27,7 @@ import {
     HeatmapSource,
     HeatmapStatus,
     HeatmapType,
+    PreflightStatus,
 } from '~/types'
 import type { ExportContext } from '~/types'
 
@@ -146,6 +148,7 @@ export interface heatmapLogicValues {
     isBrowserUrlAuthorized: boolean // heatmapsBrowserLogic
     isBrowserUrlValid: boolean // heatmapsBrowserLogic
     savedHeatmaps: HeatmapScreenshotType[] // heatmapsSceneLogic
+    preflight: PreflightStatus | null // preflightLogic
     currentTeamIdStrict: number | string // teamLogic
     blockConsentModals: boolean
     containerWidth: number | null
@@ -190,6 +193,7 @@ export interface heatmapLogicValues {
     screenshotError: string | null
     screenshotLoaded: boolean
     screenshotLoading: boolean
+    screenshotRendererAvailable: boolean
     screenshotUrl: string | null
     sidePanelContext: SidePanelSceneContext | null
     source: HeatmapSource
@@ -369,10 +373,12 @@ export interface heatmapLogicMeta {
             generatingScreenshot: boolean,
             renderSettingsChanged: boolean
         ) => string | null
+        screenshotRendererAvailable: (preflight: PreflightStatus | null) => boolean
         switchToScreenshotDisabledReason: (
             renderSettingsEditDisabledReason: string | null,
             saving: boolean,
-            generatingScreenshot: boolean
+            generatingScreenshot: boolean,
+            screenshotRendererAvailable: boolean
         ) => string | null
         regenerateDisabledReason: (
             switchToScreenshotDisabledReason: string | null,
@@ -445,6 +451,8 @@ export const heatmapLogic = kea<heatmapLogicType>([
             ['currentTeamIdStrict'],
             featureFlagLogic,
             ['featureFlags'],
+            preflightLogic,
+            ['preflight'],
             heatmapDataLogic({ context: 'in-app' }),
             [
                 'heatmapFilters',
@@ -938,10 +946,26 @@ export const heatmapLogic = kea<heatmapLogicType>([
                             ? 'Wait for the screenshot to finish before changing its settings.'
                             : null),
         ],
+        screenshotRendererAvailable: [
+            (s) => [s.preflight],
+            (preflight: PreflightStatus | null): boolean => preflight?.heatmap_screenshots_available !== false,
+        ],
         switchToScreenshotDisabledReason: [
-            (s) => [s.renderSettingsEditDisabledReason, s.saving, s.generatingScreenshot],
-            (reason: string | null, saving: boolean, generating: boolean): string | null =>
-                reason || (saving ? 'Saving changes' : generating ? 'A screenshot is already being generated.' : null),
+            (s) => [
+                s.renderSettingsEditDisabledReason,
+                s.saving,
+                s.generatingScreenshot,
+                s.screenshotRendererAvailable,
+            ],
+            (reason: string | null, saving: boolean, generating: boolean, rendererAvailable: boolean): string | null =>
+                reason ||
+                (!rendererAvailable
+                    ? 'This instance has no page renderer configured, so screenshots cannot be rendered.'
+                    : saving
+                      ? 'Saving changes'
+                      : generating
+                        ? 'A screenshot is already being generated.'
+                        : null),
         ],
         regenerateDisabledReason: [
             (s) => [s.switchToScreenshotDisabledReason, s.renderSettingsChanged],

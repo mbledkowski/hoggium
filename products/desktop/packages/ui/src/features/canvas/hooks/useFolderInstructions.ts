@@ -1,9 +1,9 @@
 import type {
   ChannelInstructions,
   ChannelInstructionsVersion,
-} from "@posthog/api-client/posthog-client";
-import { useOptionalAuthenticatedClient } from "@posthog/ui/features/auth/authClient";
-import { useAuthenticatedQuery } from "@posthog/ui/hooks/useAuthenticatedQuery";
+} from "@hoggium/api-client/posthog-client";
+import { useOptionalAuthenticatedClient } from "@hoggium/ui/features/auth/authClient";
+import { useAuthenticatedQuery } from "@hoggium/ui/hooks/useAuthenticatedQuery";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 

@@ -1,4 +1,4 @@
-import { Badge, Button, Skeleton, Text, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Badge, Button, Skeleton, Text, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import { TZLabel } from 'lib/components/TZLabel'
 

@@ -1,4 +1,4 @@
-import { applyCspToHtml } from "@posthog/core/mcp-apps/csp";
+import { applyCspToHtml } from "@hoggium/core/mcp-apps/csp";
 import {
   getImageMimeType,
   getVideoMimeType,

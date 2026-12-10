@@ -1,5 +1,5 @@
-import type { CloudTaskService } from "@posthog/core/cloud-task/cloud-task";
-import { CLOUD_TASK_SERVICE } from "@posthog/core/cloud-task/identifiers";
+import type { CloudTaskService } from "@hoggium/core/cloud-task/cloud-task";
+import { CLOUD_TASK_SERVICE } from "@hoggium/core/cloud-task/identifiers";
 import {
   CloudTaskEvent,
   cloudContextOutput,
@@ -13,8 +13,8 @@ import {
   stopOutput,
   unwatchInput,
   watchInput,
-} from "@posthog/core/cloud-task/schemas";
-import { publicProcedure, router } from "@posthog/host-trpc/trpc";
+} from "@hoggium/core/cloud-task/schemas";
+import { publicProcedure, router } from "@hoggium/host-trpc/trpc";
 
 export const cloudTaskRouter = router({
   context: publicProcedure

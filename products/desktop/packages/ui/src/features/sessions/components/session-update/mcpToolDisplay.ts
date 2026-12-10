@@ -1,11 +1,11 @@
-import { getPostHogExecDisplay } from "@posthog/core/sessions/posthogExecDisplay";
+import { getPostHogExecDisplay } from "@hoggium/core/sessions/posthogExecDisplay";
 import {
   formatPiMcpToolName,
   readMcpProxyCallDetails,
   readMcpToolDescriptor,
   readPiMcpCallDetails,
 } from "@posthog/shared";
-import type { ToolCall } from "@posthog/ui/features/sessions/types";
+import type { ToolCall } from "@hoggium/ui/features/sessions/types";
 
 export function mcpToolDisplayName(toolCall: ToolCall): string | undefined {
   const details =

@@ -418,7 +418,7 @@ class OrganizationInviteDelegateSerializer(serializers.Serializer):
         required=True,
         help_text=(
             "Email of the teammate who should complete setup on the inviter's behalf. Receives a "
-            "PostHog-branded delegation invite granting admin-level membership on accept."
+            "Hoggium-branded delegation invite granting admin-level membership on accept."
         ),
     )
     message = serializers.CharField(
@@ -607,7 +607,7 @@ class OrganizationInviteViewSet(
         if flag_enabled is False:
             raise exceptions.PermissionDenied(
                 "Onboarding delegation is currently disabled. Please finish setup yourself, or contact "
-                "PostHog support if you need help.",
+                "your administrator if you need help.",
                 code="delegation_disabled",
             )
 

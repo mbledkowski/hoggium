@@ -11,7 +11,7 @@ import {
     Field,
     FieldLabel,
     Input,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 export function QuillMoveProjectDialog({
     isOpen,

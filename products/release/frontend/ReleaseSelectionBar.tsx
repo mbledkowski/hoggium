@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { Button, Text } from '@posthog/quill'
+import { Button, Text } from '@hoggium/quill'
 
 import { MERGE_LIMIT_REASON, MERGE_SOURCE_LIMIT } from './releaseMerge'
 import { releaseMergeLogic } from './releaseMergeLogic'

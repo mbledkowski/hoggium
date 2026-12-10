@@ -8,6 +8,7 @@ import api from 'lib/api'
 import { FEATURE_FLAGS } from 'lib/constants'
 import { GroupsAccessStatus } from 'lib/introductions/groupsAccessLogic'
 import { FeatureFlagsSet, featureFlagLogic } from 'lib/logic/featureFlagLogic'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { hogql } from 'lib/utils/hogql'
 import { isUnderPath, removeProjectIdIfPresent } from 'lib/utils/kea-router'
 import { teamLogic } from 'scenes/teamLogic'
@@ -59,6 +60,8 @@ interface TodayPeopleRowBase {
     href: string
     /** The paths that mark the row active. */
     paths: string[]
+    /** Set when the row's page cannot load on this installation. The row stays visible but does not navigate. */
+    disabledReason?: string
 }
 
 export type TodayPeopleRow =
@@ -110,6 +113,7 @@ function accountAndGroupRows(
                 label: tab.label,
                 href: tab.url,
                 paths: [tab.url],
+                disabledReason: tab.disabledReason,
             })
         )
     return [...(accounts ? [accounts] : []), ...groups]
@@ -165,6 +169,7 @@ export interface todayPeopleLogicValues {
     aggregationLabel: (groupTypeIndex: number | null | undefined, deferToUserWording?: boolean) => Noun // groupsModel
     groupTypes: Map<GroupTypeIndex, GroupType> // groupsModel
     groupsAccessStatus: GroupsAccessStatus // groupsModel
+    proprietaryFeaturesDisabledReason: string | undefined // preflightLogic
     location: {
         pathname: string
         search: string
@@ -228,7 +233,8 @@ export interface todayPeopleLogicMeta {
         groupTabs: (
             groupTypes: Map<GroupTypeIndex, GroupType>,
             groupsAccessStatus: GroupsAccessStatus,
-            aggregationLabel: (groupTypeIndex: number | null | undefined, deferToUserWording?: boolean) => Noun // groupsModel
+            aggregationLabel: (groupTypeIndex: number | null | undefined, deferToUserWording?: boolean) => Noun, // groupsModel
+            proprietaryFeaturesDisabledReason: string | undefined
         ) => GroupTab[]
         rows: (
             featureFlags: FeatureFlagsSet,
@@ -278,6 +284,8 @@ export const todayPeopleLogic = kea<todayPeopleLogicType>([
             ['featureFlags'],
             groupsModel,
             ['groupTypes', 'groupsAccessStatus', 'aggregationLabel'],
+            preflightLogic,
+            ['proprietaryFeaturesDisabledReason'],
             todayRecentsLogic,
             ['peopleRecents', 'peopleRecentRows', 'currentRecent'],
             router,
@@ -368,12 +376,14 @@ export const todayPeopleLogic = kea<todayPeopleLogicType>([
                 ),
         ],
         groupTabs: [
-            (s) => [s.groupTypes, s.groupsAccessStatus, s.aggregationLabel],
+            (s) => [s.groupTypes, s.groupsAccessStatus, s.aggregationLabel, s.proprietaryFeaturesDisabledReason],
             (
                 groupTypes: Map<GroupTypeIndex, GroupType>,
                 groupsAccessStatus: GroupsAccessStatus,
-                aggregationLabel: (groupTypeIndex: number | null | undefined, deferToUserWording?: boolean) => Noun
-            ): GroupTab[] => groupTabsFor(groupTypes, groupsAccessStatus, aggregationLabel),
+                aggregationLabel: (groupTypeIndex: number | null | undefined, deferToUserWording?: boolean) => Noun,
+                proprietaryFeaturesDisabledReason: string | undefined
+            ): GroupTab[] =>
+                groupTabsFor(groupTypes, groupsAccessStatus, aggregationLabel, proprietaryFeaturesDisabledReason),
         ],
         rows: [
             (s) => [s.featureFlags, s.accountsGroupTypeIndex, s.groupTabs],

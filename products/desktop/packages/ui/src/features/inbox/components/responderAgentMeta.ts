@@ -1,5 +1,5 @@
 import type { SourceProduct } from "@posthog/shared/types";
-import type { SignalSourceValues } from "@posthog/ui/features/inbox/components/SignalSourceToggles";
+import type { SignalSourceValues } from "@hoggium/ui/features/inbox/components/SignalSourceToggles";
 
 export type ResponderAgentSource = keyof SignalSourceValues;
 
@@ -20,7 +20,7 @@ interface ResponderAgentGroup {
 
 export const RESPONDER_AGENT_GROUPS: ResponderAgentGroup[] = [
   {
-    label: "PostHog data",
+    label: "Hoggium data",
     agents: [
       {
         source: "error_tracking",

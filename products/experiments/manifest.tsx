@@ -16,6 +16,7 @@ export const manifest: ProductManifest = {
         Experiments: {
             import: () => import('./frontend/scenes/ExperimentsScene'),
             projectBased: true,
+            proprietaryOnly: true,
             name: 'Experiments',
             activityScope: ActivityScope.EXPERIMENT,
             description:
@@ -26,6 +27,7 @@ export const manifest: ProductManifest = {
         ExperimentsSharedMetric: {
             import: () => import('./frontend/scenes/ExperimentsSharedMetricScene'),
             projectBased: true,
+            proprietaryOnly: true,
             name: '',
             activityScope: ActivityScope.EXPERIMENT,
         },
@@ -92,8 +94,14 @@ export const manifest: ProductManifest = {
             href: urls.experiments(),
             searchKeywords: ['a/b testing', 'ab test', 'split test'],
             searchTabs: [
-                { name: 'Shared metrics', href: urls.experiments(ExperimentsTabs.SharedMetrics) },
-                { name: 'Holdout groups', href: urls.experiments(ExperimentsTabs.Holdouts) },
+                {
+                    name: 'Shared metrics',
+                    href: urls.experiments(ExperimentsTabs.SharedMetrics),
+                },
+                {
+                    name: 'Holdout groups',
+                    href: urls.experiments(ExperimentsTabs.Holdouts),
+                },
             ],
             iconType: 'experiment',
             iconColor: [

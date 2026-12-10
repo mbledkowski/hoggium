@@ -1,11 +1,13 @@
-# Hoglint for PostHog: the Django pack, the PostHog pack, the PostHog preset and the owners provider.
+# Hoglint for Hoggium: the Django pack, the Hoggium pack, the Hoggium preset and the owners provider.
 # Run from the repo root: `hoglint check`. `hoglint help hook` says what the pre-commit hook checks.
 schema = 1
 extends = ["hoglint:django", "hoglint:posthog", "tools/hoglint/presets/posthog.toml"]
 
 [discovery]
 source_roots = ["."]
-first_party  = ["posthog", "ee", "common", "products", "tools", "services", "packages"]
+# No `ee`: this fork ships no ee/ package. The `ee.*` imports that upstream code keeps behind
+# EE guards read as third-party, not as first-party names that Hoglint cannot find.
+first_party  = ["posthog", "common", "products", "tools", "services", "packages"]
 # Eval trees orchestrate many products by design. tools/infra-scripts is a separate deployable
 # that imports the `posthog` SDK, not this repo's `posthog` package.
 exclude      = [
@@ -120,7 +122,7 @@ hooks = [
   { name = "products.workflows.backend.services.account_audience.register_account_audience_provider", callables = ["provider", 0] },
 ]
 
-# The PostHog pack takes no settings; the table turns it on.
+# The Hoggium pack takes no settings; the table turns it on.
 [posthog]
 
 [providers.owners]

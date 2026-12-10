@@ -1,6 +1,5 @@
+import { Heading, Text } from '@hoggium/quill'
 import { useValues } from 'kea'
-
-import { Heading, Text } from '@posthog/quill'
 
 import { Logomark } from 'lib/brand'
 
@@ -8,6 +7,7 @@ import { useThreadSkin } from 'products/posthog_ai/frontend/api/logics'
 
 import { AILiabilityNotice } from './components/AILiabilityNotice'
 import { MaxChangelog } from './components/MaxChangelog'
+import { maxGlobalLogic } from './maxGlobalLogic'
 import { maxLogic } from './maxLogic'
 
 export function Intro({
@@ -18,6 +18,7 @@ export function Intro({
     forceSubheadline?: string | null
 }): JSX.Element {
     const { headline } = useValues(maxLogic)
+    const { aiChatBackendAvailable } = useValues(maxGlobalLogic)
     const skin = useThreadSkin()
     const headlineToUse = forceHeadline || headline
     const subheadlineToUse = forceSubheadline === null ? null : forceSubheadline || 'Build something people want.'
@@ -47,8 +48,12 @@ export function Intro({
                 </div>
             )}
             {/* The notice and the changelog stay lemon banners in the quill skin until they get one of their own. */}
-            <AILiabilityNotice />
-            <MaxChangelog />
+            {aiChatBackendAvailable && (
+                <>
+                    <AILiabilityNotice />
+                    <MaxChangelog />
+                </>
+            )}
         </>
     )
 }

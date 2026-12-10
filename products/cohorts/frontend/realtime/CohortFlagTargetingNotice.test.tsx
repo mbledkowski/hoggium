@@ -168,7 +168,7 @@ describe('CohortFlagTargetingNotice', () => {
 
         fireEvent.click(await screen.findByText('Turn on realtime'))
 
-        expect(await screen.findByText(/PostHog is preparing/)).toBeInTheDocument()
+        expect(await screen.findByText(/Hoggium is preparing/)).toBeInTheDocument()
     })
 
     it('reads a cohort created after the shared model listed cohorts', async () => {

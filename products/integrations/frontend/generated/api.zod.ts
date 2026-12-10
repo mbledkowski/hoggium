@@ -4,7 +4,7 @@
  *   hogli build:openapi
  * Questions or issues? #team-devex on Slack
  *
- * PostHog API - generated
+ * Hoggium API - generated
  * OpenAPI spec version: 1.0.0
  */
 import * as zod from 'zod'
@@ -23,16 +23,16 @@ export const IntegrationsEnvironmentMappingPartialUpdateBody = /* @__PURE__ */ z
     production: zod
         .number()
         .optional()
-        .describe('ID of the PostHog project that receives the Vercel production environment.'),
+        .describe('ID of the Hoggium project that receives the Vercel production environment.'),
     preview: zod
         .number()
         .optional()
-        .describe('ID of the PostHog project for the Vercel preview environment. Defaults to the production project.'),
+        .describe('ID of the Hoggium project for the Vercel preview environment. Defaults to the production project.'),
     development: zod
         .number()
         .optional()
         .describe(
-            'ID of the PostHog project for the Vercel development environment. Defaults to the production project.'
+            'ID of the Hoggium project for the Vercel development environment. Defaults to the production project.'
         ),
 })
 
@@ -68,7 +68,7 @@ export const RoleExternalReferencesCreateBody = /* @__PURE__ */ zod.object({
         .string()
         .max(roleExternalReferencesCreateBodyProviderRoleNameMax)
         .describe('Display name of the provider role.'),
-    role: zod.uuid().describe('PostHog role UUID this external role maps to.'),
+    role: zod.uuid().describe('Hoggium role UUID this external role maps to.'),
 })
 
 export const IntegrationsCreateBody = /* @__PURE__ */ zod
@@ -298,7 +298,7 @@ export const IntegrationsGithubOauthAuthorizeCreateBody = /* @__PURE__ */ zod.ob
 /**
  * Seed GitHub setup callback state without redirecting to GitHub.
  *
- * Used when the user opens an existing installation's settings on github.com (e.g. PostHog
+ * Used when the user opens an existing installation's settings on github.com (e.g. Hoggium
  * Code "Update in GitHub") so the subsequent Setup URL redirect can be validated.
  */
 export const IntegrationsGithubPrepareCallbackCreateBody = /* @__PURE__ */ zod.object({
@@ -306,7 +306,7 @@ export const IntegrationsGithubPrepareCallbackCreateBody = /* @__PURE__ */ zod.o
         .string()
         .optional()
         .describe(
-            'Relative URL to redirect to after GitHub setup completes (e.g. account-connected for PostHog Desktop).'
+            'Relative URL to redirect to after GitHub setup completes (e.g. account-connected for Hoggium Desktop).'
         ),
     installation_id: zod
         .string()
@@ -394,8 +394,8 @@ export const IntegrationsRequestAccessCreateBody = /* @__PURE__ */ zod.object({
 })
 
 /**
- * Replay an API request against the connected PostHog project. The server injects the connection's token; the response is passed through.
- * @summary Forward a request through a PostHog connection
+ * Replay an API request against the connected Hoggium project. The server injects the connection's token; the response is passed through.
+ * @summary Forward a request through a Hoggium connection
  */
 export const PosthogConnectionsForwardCreateBody = /* @__PURE__ */ zod.object({
     method: zod

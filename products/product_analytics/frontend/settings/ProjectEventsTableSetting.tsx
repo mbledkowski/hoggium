@@ -2,7 +2,7 @@ import { useActions, useValues } from 'kea'
 import { useId } from 'react'
 
 import { LemonSwitch, Link } from '@posthog/lemon-ui'
-import { Button, Field, FieldLabel, Switch, Text } from '@posthog/quill'
+import { Button, Field, FieldLabel, Switch, Text } from '@hoggium/quill'
 
 import { RestrictionScope, useRestrictedArea } from 'lib/components/RestrictedArea'
 import { TeamMembershipLevel } from 'lib/constants'
@@ -41,19 +41,19 @@ export function ProjectEventsTableSetting(): JSX.Element {
     const handleChange = (checked: boolean): void =>
         updateCurrentTeam({ modifiers: { ...currentTeam?.modifiers, useNewEventsSchema: checked } })
 
-    // default_modifiers holds the table PostHog put the project on, and modifiers the project's own early opt-in.
+    // default_modifiers holds the table Hoggium put the project on, and modifiers the project's own early opt-in.
     if (currentTeam?.default_modifiers?.useNewEventsSchema) {
         if (todayRailNav) {
             return (
                 <Text size="xs" variant="muted" render={<p className="m-0 max-w-160" />}>
-                    PostHog switched this project to the new events table. {blogLink('Read what changed')}
+                    Hoggium switched this project to the new events table. {blogLink('Read what changed')}
                 </Text>
             )
         }
 
         return (
             <p className="max-w-160 text-sm text-secondary">
-                PostHog switched this project to the new events table. {blogLink('Read what changed')}
+                Hoggium switched this project to the new events table. {blogLink('Read what changed')}
             </p>
         )
     }
@@ -62,7 +62,7 @@ export function ProjectEventsTableSetting(): JSX.Element {
         return (
             <div className="flex flex-col gap-2 max-w-160">
                 <Text size="xs" variant="muted" render={<p className="m-0" />}>
-                    PostHog is going to start switching every project to the new events table on November 30. If you
+                    Hoggium is going to start switching every project to the new events table on November 30. If you
                     want to switch early, you can. {blogLink('Read what changes')}
                 </Text>
                 <Field orientation="horizontal" className="w-fit">
@@ -83,7 +83,7 @@ export function ProjectEventsTableSetting(): JSX.Element {
     return (
         <div className="max-w-160">
             <p className="text-sm text-secondary mb-3">
-                PostHog is going to start switching every project to the new events table on November 30. If you want to
+                Hoggium is going to start switching every project to the new events table on November 30. If you want to
                 switch early, you can. {blogLink('Read what changes')}
             </p>
             <LemonSwitch

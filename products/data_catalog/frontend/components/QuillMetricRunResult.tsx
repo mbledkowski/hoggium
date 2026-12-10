@@ -9,7 +9,7 @@ import {
     TableHeader,
     TableRow,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { Language } from 'lib/components/CodeSnippet'
 import { LemonMarkdown } from 'lib/lemon-ui/LemonMarkdown'

@@ -1,15 +1,26 @@
+import { useValues } from 'kea'
+
 import { IconLock } from '@posthog/icons'
 import { Link } from '@posthog/lemon-ui'
 
 import { Logomark } from 'lib/brand'
 import { CodeSnippet, Language } from 'lib/components/CodeSnippet'
 
-/**
- * Shown when PostHog AI (Max) is rendered on a self-hosted instance without the LLM provider keys it needs.
- * Everything runs on Anthropic. Only the legacy chat also needs OpenAI, for its conversation title, so
- * task surfaces pass `needsOpenAiKey={false}` and ask for ANTHROPIC_API_KEY alone.
- */
+import { aiShellLogic } from '~/layout/ai/aiShellLogic'
+
 export function MaxNotConfigured({ needsOpenAiKey = true }: { needsOpenAiKey?: boolean }): JSX.Element {
+    const { aiChatBackendAvailable } = useValues(aiShellLogic)
+
+    if (!aiChatBackendAvailable) {
+        return (
+            <div className="flex flex-col items-center justify-center text-center grow gap-2 px-4 py-8">
+                <IconLock />
+                <h2 className="text-xl font-bold">Hoggium AI chat is unavailable</h2>
+                <p className="text-sm text-tertiary">This installation does not include the chat backend.</p>
+            </div>
+        )
+    }
+
     return (
         <div className="flex flex-col items-center justify-center text-center grow gap-4 px-4 py-8 max-w-prose mx-auto">
             <div className="flex p-2 select-none opacity-60">
@@ -18,17 +29,17 @@ export function MaxNotConfigured({ needsOpenAiKey = true }: { needsOpenAiKey?: b
             <div>
                 <h2 className="text-xl font-bold mb-2 flex items-center justify-center gap-2">
                     <IconLock />
-                    PostHog AI isn't set up yet
+                    Hoggium AI isn't set up yet
                 </h2>
                 <p className="text-sm text-tertiary text-pretty mb-0">
-                    PostHog AI runs on your own LLM provider keys. Set <code>ANTHROPIC_API_KEY</code>
+                    Hoggium AI runs on your own LLM provider keys. Set <code>ANTHROPIC_API_KEY</code>
                     {needsOpenAiKey && (
                         <>
                             {' '}
                             and <code>OPENAI_API_KEY</code>
                         </>
                     )}{' '}
-                    for this instance and restart PostHog to start chatting.
+                    for this instance and restart Hoggium to start chatting.
                 </p>
             </div>
             <CodeSnippet language={Language.Bash} className="w-full text-left">

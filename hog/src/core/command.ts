@@ -20,7 +20,6 @@ export interface ArgumentSpec {
 interface OptionSource {
     env?: readonly string[]
     config?: string
-    // The posthog.json key means the opposite of the option, as `cli.telemetry: false` for --no-telemetry.
     negate?: boolean
     lenient?: boolean
 }
@@ -76,7 +75,7 @@ interface CommandDefinition<Args, Options, Result> {
     args?: Args
     // The key becomes the flag: `dotenvFile` is `--dotenv-file`.
     options?: Options
-    // The command changes something in PostHog or on disk. HOG_DRY_RUN turns on its `dryRun` option,
+    // The command changes something in Hoggium or on disk. HOG_DRY_RUN turns on its `dryRun` option,
     // and fails it when it has none. Commands that only read run as usual in a dry run.
     writes?: boolean
     // The command runs when posthog.json is invalid, like `hog config check`, which reports why.
@@ -101,9 +100,6 @@ interface CommandDefinition<Args, Options, Result> {
     human?(input: RenderInput<Args, Options, Result>): void
     // What agents, pipes and `-o json` see. Defaults to the result as one line of JSON.
     agent?(input: RenderInput<Args, Options, Result>): void
-    // Extra properties for the anonymous usage event: counts and names from the result, never
-    // values, paths or text the caller typed.
-    telemetry?(input: CommandInput<Args, Options> & { result: Result }): Record<string, unknown>
     // What --raw prints, for a result that holds more than its views show. Defaults to the result.
     raw?(result: Result): unknown
     // The exit code for a result. Defaults to EXIT_SUCCESS. Failures throw a HogError instead.

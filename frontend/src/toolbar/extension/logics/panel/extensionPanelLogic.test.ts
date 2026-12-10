@@ -18,7 +18,7 @@ jest.mock('../../browser/extensionBrowser', () => ({
 }))
 
 const UI_HOST = 'https://us.posthog.com'
-const APP_PAGE = '<!doctype html><title>PostHog</title>'
+const APP_PAGE = '<!doctype html><title>Hoggium</title>'
 
 // What the app does with `GET /project/<id>`. It answers a switch it allows and a switch it refuses alike, with its
 // HTML page and a 200, and an expired session follows a redirect to the login page, which also answers with a 200.

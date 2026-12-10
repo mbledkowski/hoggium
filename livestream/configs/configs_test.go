@@ -75,6 +75,7 @@ func TestLoadConfig(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			viper.Reset()
 			tt.setup()
 			InitConfigs("configs.example", ".")
 			got, err := LoadConfig()
@@ -87,6 +88,18 @@ func TestLoadConfig(t *testing.T) {
 			assert.Equal(t, tt.want.JWT.Secret, viper.GetString("jwt.secret"))
 		})
 	}
+}
+
+func TestLoadConfig_AllowsEmptyMMDBPath(t *testing.T) {
+	viper.Reset()
+	t.Setenv("LIVESTREAM_CONSUMERS_EVENT_ENABLED", "false")
+	t.Setenv("LIVESTREAM_CONSUMERS_SESSION_RECORDING_ENABLED", "false")
+	t.Setenv("LIVESTREAM_CONSUMERS_NOTIFICATION_ENABLED", "false")
+	t.Setenv("LIVESTREAM_MMDB_PATH", "")
+	InitConfigs("nonexistent", t.TempDir())
+	got, err := LoadConfig()
+	assert.NoError(t, err)
+	assert.Empty(t, got.MMDB.Path)
 }
 
 func TestValidateConsumerConfig(t *testing.T) {

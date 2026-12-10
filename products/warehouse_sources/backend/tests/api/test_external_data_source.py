@@ -665,7 +665,7 @@ class TestExternalDataSource(APIBaseTest):
         self.assertEqual(listed_schema["sync_frequency"], "6hour")
         self.assertEqual(listed_schema["table"]["row_count"], 42)
         self.assertEqual(listed_schema["table"]["name"], "Customers")
-        # sync_type is kept for the PostHog Desktop app, which reads it from the list; without it the
+        # sync_type is kept for the Hoggium Desktop app, which reads it from the list; without it the
         # app treats every schema as needing an update and sends a redundant PATCH per toggle.
         self.assertIn("sync_type", listed_schema)
 
@@ -1540,7 +1540,7 @@ class TestExternalDataSource(APIBaseTest):
 
     @parameterized.expand(
         [
-            # The MCP tool injects `mcp`; a wizard or PostHog Desktop user agent upgrades it.
+            # The MCP tool injects `mcp`; a wizard or Hoggium Desktop user agent upgrades it.
             ("posthog/wizard/1.0.0", ExternalDataSource.CreatedVia.MCP, ExternalDataSource.CreatedVia.WIZARD),
             ("posthog/code 1.2.3", ExternalDataSource.CreatedVia.MCP, ExternalDataSource.CreatedVia.SELF_DRIVING),
             # The wizard's self-driving program marks its UA distinctly → self_driving, not plain wizard.
@@ -1672,7 +1672,7 @@ class TestExternalDataSource(APIBaseTest):
         [
             ("garbage_value", "hacker"),
             # `wizard` and `self_driving` are derived server-side; a caller must not be able to
-            # self-label as wizard- or PostHog Desktop-created.
+            # self-label as wizard- or Hoggium Desktop-created.
             ("wizard_is_not_caller_settable", ExternalDataSource.CreatedVia.WIZARD),
             ("self_driving_is_not_caller_settable", ExternalDataSource.CreatedVia.SELF_DRIVING),
         ]
@@ -5544,7 +5544,7 @@ class TestExternalDataSource(APIBaseTest):
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
         assert response.json() == {
-            "message": "This source name is reserved by PostHog. Choose a different prefix.",
+            "message": "This source name is reserved by Hoggium. Choose a different prefix.",
             "code": "reserved_name",
         }
         assert not ExternalDataSource.objects.filter(team=self.team, prefix="managed_warehouse").exists()
@@ -7250,7 +7250,7 @@ class TestExternalDataSource(APIBaseTest):
         assert response.status_code == 400
         assert response.json()["message"] == (
             "The BigQuery source isn't available to connect yet. "
-            "Choose a different source, or contact support if you were expecting it."
+            "Choose a different source, or contact your instance administrator if you were expecting it."
         )
         mock_capture_exception.assert_not_called()
 
@@ -7445,7 +7445,7 @@ class TestExternalDataSource(APIBaseTest):
             self.assertEqual(
                 response.json(),
                 {
-                    "message": "This host points to an internal or private IP address, which PostHog can't reach. "
+                    "message": "This host points to an internal or private IP address, which Hoggium can't reach. "
                     "Use a host that's reachable from the public internet. "
                     "If your database isn't publicly reachable, connect through an SSH tunnel."
                 },
@@ -7488,7 +7488,7 @@ class TestExternalDataSource(APIBaseTest):
             self.assertEqual(
                 response.json(),
                 {
-                    "message": "This host points to an internal or private IP address, which PostHog can't reach. "
+                    "message": "This host points to an internal or private IP address, which Hoggium can't reach. "
                     "Use a host that's reachable from the public internet. "
                     "If your database isn't publicly reachable, connect through an SSH tunnel."
                 },
@@ -7547,7 +7547,7 @@ class TestExternalDataSource(APIBaseTest):
                 self.assertEqual(response.status_code, 400, f"Expected 400 for {host} on {url}")
                 self.assertEqual(
                     response.json()["message"],
-                    "This host points to an internal or private IP address, which PostHog can't reach. "
+                    "This host points to an internal or private IP address, which Hoggium can't reach. "
                     "Use a host that's reachable from the public internet. "
                     "If your database isn't publicly reachable, connect through an SSH tunnel.",
                 )
@@ -9187,7 +9187,7 @@ class TestExternalDataSource(APIBaseTest):
 
         assert response.status_code == 400
         assert response.json()["detail"] == (
-            "This host points to an internal or private IP address, which PostHog can't reach. "
+            "This host points to an internal or private IP address, which Hoggium can't reach. "
             "Use a host that's reachable from the public internet. "
             "If your database isn't publicly reachable, connect through an SSH tunnel."
         )
@@ -11543,7 +11543,7 @@ class TestWebhookInfo(APIBaseTest):
             url="https://webhooks.us.posthog.com/public/webhooks/dwh/test-id",
             status="enabled",
             enabled_events=["charge.created", "charge.updated"],
-            description="PostHog data warehouse webhook",
+            description="Hoggium data warehouse webhook",
         )
 
         source = self._create_stripe_source()
@@ -13309,7 +13309,7 @@ class TestDisableCDC(APIBaseTest):
         return_value=None,
     )
     def test_disable_cdc_clears_an_earlier_auto_disable(self, _cleanup, _purge_buffer_prefix) -> None:
-        # PostHog can halt a CDC schema before the user gives up on CDC. The halt must not
+        # Hoggium can halt a CDC schema before the user gives up on CDC. The halt must not
         # survive their disable, or the failure digest keeps emailing them about a sync
         # they switched off themselves.
         source = _make_postgres_source(self.team.pk, self.user, cdc_enabled=True)
@@ -13766,7 +13766,7 @@ class TestRepairCDC(APIBaseTest):
         message = response.json()["message"]
         assert "must be owner of table orders" in message
         assert "Incremental sync" in message
-        # A missing grant on the customer's database is not a PostHog exception.
+        # A missing grant on the customer's database is not a Hoggium exception.
         mock_capture.assert_not_called()
 
     @patch(
@@ -15850,11 +15850,11 @@ class TestOAuthAccountsEndpoint(APIBaseTest):
         )
         gh_path = "products.warehouse_sources.backend.temporal.data_imports.sources.github.source.GitHubIntegration"
         with patch(gh_path) as mock_gh:
-            mock_gh.return_value.list_cached_repositories.return_value = ([{"full_name": "PostHog/posthog"}], False)
+            mock_gh.return_value.list_cached_repositories.return_value = ([{"full_name": "Hoggium/posthog"}], False)
             response = self.client.get(self._url("Github", integration.id) + "&search=posthog")
 
         assert response.status_code == status.HTTP_200_OK, response.content
-        assert [a["value"] for a in response.json()["accounts"]] == ["PostHog/posthog"]
+        assert [a["value"] for a in response.json()["accounts"]] == ["Hoggium/posthog"]
         mock_gh.return_value.list_cached_repositories.assert_called_once_with(search="posthog", limit=100, offset=0)
 
     # A 401 is always a stale connection. A 403 without quota markers means the account can't read
@@ -17593,7 +17593,7 @@ class TestAddTableByPath(APIBaseTest):
     @parameterized.expand(
         [
             ("access_denied", PermissionError("Access Denied"), "The storage provider denied access", False),
-            ("unexpected_error", RuntimeError("boom"), "PostHog couldn't read this path.", True),
+            ("unexpected_error", RuntimeError("boom"), "Hoggium couldn't read this path.", True),
         ]
     )
     def test_a_storage_failure_is_an_error_on_the_path(

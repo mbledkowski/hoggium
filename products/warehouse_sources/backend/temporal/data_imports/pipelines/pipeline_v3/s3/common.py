@@ -91,7 +91,7 @@ def ensure_bucket() -> None:
             logger.warning("ensure_bucket_forbidden", bucket=settings.DATAWAREHOUSE_BUCKET)
             raise NonRetryableException(
                 "Couldn't reach the data warehouse storage with the configured credentials. "
-                "Contact support if this keeps happening."
+                "Contact your instance administrator if this keeps happening."
             ) from error
 
 

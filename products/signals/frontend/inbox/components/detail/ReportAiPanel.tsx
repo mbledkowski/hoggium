@@ -2,6 +2,8 @@ import { useValues } from 'kea'
 
 import { EmptyMessage } from 'lib/components/EmptyMessage/EmptyMessage'
 
+import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
+
 import { useAttachedContext } from 'products/posthog_ai/frontend/api/logics'
 import { SidePanelRunner } from 'products/posthog_ai/frontend/api/runner'
 
@@ -10,6 +12,7 @@ import { ReportDiscussionComposer } from './ReportDiscussionComposer'
 
 export function ReportAiPanel({ panelId }: { panelId: string }): JSX.Element {
     const { reportChatContext } = useValues(inboxTaskKickoffLogic)
+    const { aiChatBackendAvailable } = useValues(aiShellLogic)
     const report = reportChatContext?.report
     useAttachedContext(
         report
@@ -23,6 +26,14 @@ export function ReportAiPanel({ panelId }: { panelId: string }): JSX.Element {
               ]
             : null
     )
+
+    if (!aiChatBackendAvailable) {
+        return (
+            <div className="flex flex-col flex-1 min-h-0 min-w-0">
+                <EmptyMessage title="Hoggium AI is unavailable" description={AI_CHAT_UNAVAILABLE_REASON} />
+            </div>
+        )
+    }
 
     return (
         <div className="flex flex-col flex-1 min-h-0 min-w-0">

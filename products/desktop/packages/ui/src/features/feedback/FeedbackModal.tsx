@@ -22,14 +22,14 @@ import {
   Text,
   Textarea,
 } from "@posthog/quill";
-import { formatHotkey } from "@posthog/ui/features/command/keyboard-shortcuts";
-import { FEEDBACK_SOURCE_BY_MODE } from "@posthog/ui/features/feedback/feedbackSurvey";
-import { toast } from "@posthog/ui/primitives/toast";
-import { getAppViewSnapshot } from "@posthog/ui/router/useAppView";
+import { formatHotkey } from "@hoggium/ui/features/command/keyboard-shortcuts";
+import { FEEDBACK_SOURCE_BY_MODE } from "@hoggium/ui/features/feedback/feedbackSurvey";
+import { toast } from "@hoggium/ui/primitives/toast";
+import { getAppViewSnapshot } from "@hoggium/ui/router/useAppView";
 import {
   captureException,
   getAnalyticsSessionId,
-} from "@posthog/ui/shell/analytics";
+} from "@hoggium/ui/shell/analytics";
 import { useEffect, useRef, useState } from "react";
 import {
   FeedbackAttachments,
@@ -58,13 +58,13 @@ const MODAL_COPY: Record<
   { title: string; description?: string; placeholder: string }
 > = {
   feedback: {
-    title: "What should we improve in PostHog Desktop?",
+    title: "What should we improve in Hoggium?",
     placeholder: "What happened, and what did you expect?",
   },
   "posthog-web": {
-    title: "Before you head to PostHog web",
-    description: "Why are you going back to PostHog web?",
-    placeholder: "What are you looking for in PostHog web?",
+    title: "Before you head to Hoggium web",
+    description: "Why are you going back to Hoggium web?",
+    placeholder: "What are you looking for in Hoggium web?",
   },
 };
 

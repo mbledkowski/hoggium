@@ -1,5 +1,4 @@
 import asyncio
-from dataclasses import asdict
 from datetime import timedelta
 
 from django.conf import settings
@@ -21,7 +20,6 @@ from temporalio.client import (
 )
 
 from posthog.cloud_utils import is_cloud
-from posthog.scheduling.jitter import deterministic_offset
 from posthog.slo.types import SloArea, SloConfig, SloOperation
 from posthog.temporal.ai_observability.eval_reports.schedule import (
     create_count_trigger_schedule,
@@ -40,16 +38,12 @@ from posthog.temporal.alerts.schedule import (
 from posthog.temporal.common.client import async_connect
 from posthog.temporal.common.registration import combined_registration
 from posthog.temporal.common.schedule import a_create_schedule, a_delete_schedule, a_schedule_exists, a_update_schedule
-from posthog.temporal.entitlement_reactions.schedule import create_entitlement_repair_schedule
 from posthog.temporal.health_checks.schedule import create_health_check_schedules
 from posthog.temporal.ingestion_acceptance_test.schedule import create_ingestion_acceptance_test_schedule
 from posthog.temporal.mcp_analytics.intent_clustering.schedule import create_intent_clustering_coordinator_schedule
-from posthog.temporal.quota_limiting.run_quota_limiting import RunQuotaLimitingInputs
-
 from posthog.temporal.session_replay.enforce_max_replay_retention.types import EnforceMaxReplayRetentionInput
 from posthog.temporal.session_replay.replay_count_metrics.types import ReplayCountMetricsInput
 from posthog.temporal.sync_events_retention.types import SyncEventsRetentionInput
-from posthog.temporal.usage_report.types import RunUsageReportsInputs
 from posthog.temporal.warehouse_sources_queue_partition_management.schedule import (
     create_warehouse_sources_queue_partition_management_schedule,
 )
@@ -60,32 +54,6 @@ from products.error_tracking.backend.facade.temporal import RecommendationsRefre
 from products.managed_warehouse.backend.facade.temporal import DucklakeCompactionInput
 from products.web_analytics.backend.temporal.digest_notification.types import WADigestNotificationInput
 from products.web_analytics.backend.temporal.weekly_digest.types import WAWeeklyDigestInput
-
-# Salesforce enrichment runs on ee.billing and conversation checkpoint compaction on ee.hogai, so
-# their schedules can only be built with the enterprise package (see the registration below).
-if settings.EE_AVAILABLE:
-    from posthog.temporal.ai.checkpoint_compaction.schedule import (
-        create_checkpoint_compaction_schedule,
-        should_register_checkpoint_compaction_schedule,
-    )
-
-    # Trace summarization and evaluation clustering embed through ee.hogai.llm_traces_summaries, so
-    # their schedules can only be built with the enterprise package (see the registration below).
-    from posthog.temporal.ai_observability.evaluation_clustering.schedule import (
-        create_evaluation_clustering_schedule,
-        create_evaluation_sampler_schedule,
-    )
-    from posthog.temporal.ai_observability.trace_summarization import constants as trace_summarization_constants
-    from posthog.temporal.ai_observability.trace_summarization.schedule import (
-        create_batch_generation_summarization_schedule,
-        create_batch_trace_summarization_schedule,
-    )
-    from posthog.temporal.salesforce_enrichment.conversations_slack_workflow import ConversationsSlackEnrichmentInputs
-    from posthog.temporal.salesforce_enrichment.stripe_workflow import StripeEnrichmentInputs
-    from posthog.temporal.salesforce_enrichment.usage_workflow import UsageEnrichmentInputs
-    from posthog.temporal.salesforce_enrichment.workflow import SalesforceEnrichmentInputs
-
-    from ee.billing.salesforce_enrichment.constants import DEFAULT_CHUNK_SIZE
 
 logger = structlog.get_logger(__name__)
 
@@ -120,179 +88,6 @@ async def cleanup_purge_deleted_recording_metadata_schedule(client: Client) -> N
     ):
         await client.get_workflow_handle(execution.id, run_id=execution.run_id).terminate(
             reason="the purge moved to the replay_metadata_purge Dagster job"
-        )
-
-
-async def create_run_quota_limiting_schedule(client: Client):
-    """Create or update the schedule for the RunQuotaLimitingWorkflow.
-
-    This schedule runs every 15 minutes.
-    """
-    # Quota limiting queries AI credit usage, which requires a cloud region.
-    if settings.CLOUD_DEPLOYMENT not in ("US", "EU", "DEV"):
-        if await a_schedule_exists(client, "run-quota-limiting-schedule"):
-            await a_delete_schedule(client, "run-quota-limiting-schedule")
-        return
-
-    run_quota_limiting_schedule = Schedule(
-        action=ScheduleActionStartWorkflow(
-            "run-quota-limiting",
-            asdict(RunQuotaLimitingInputs()),
-            id="run-quota-limiting-schedule",
-            task_queue=settings.BILLING_TASK_QUEUE,
-        ),
-        spec=ScheduleSpec(cron_expressions=["10,25,40,55 * * * *"]),  # Run at minutes 10, 25, 40, and 55 of every hour
-    )
-
-    if await a_schedule_exists(client, "run-quota-limiting-schedule"):
-        await a_update_schedule(client, "run-quota-limiting-schedule", run_quota_limiting_schedule)
-    else:
-        await a_create_schedule(
-            client, "run-quota-limiting-schedule", run_quota_limiting_schedule, trigger_immediately=False
-        )
-
-
-async def create_salesforce_enrichment_schedule(client: Client):
-    """Create or update the schedule for the Salesforce enrichment workflow.
-
-    This schedule runs every Sunday at 2 AM UTC with default chunk size.
-    """
-    salesforce_enrichment_schedule = Schedule(
-        action=ScheduleActionStartWorkflow(
-            "salesforce-enrichment-async",
-            SalesforceEnrichmentInputs(chunk_size=DEFAULT_CHUNK_SIZE),
-            id="salesforce-enrichment-schedule",
-            task_queue=settings.BILLING_TASK_QUEUE,
-        ),
-        spec=ScheduleSpec(
-            calendars=[
-                ScheduleCalendarSpec(
-                    comment="Sunday at 2 AM UTC",
-                    hour=[ScheduleRange(start=2, end=2)],
-                    day_of_week=[ScheduleRange(start=0, end=0)],
-                )
-            ]
-        ),
-    )
-
-    if await a_schedule_exists(client, "salesforce-enrichment-schedule"):
-        await a_update_schedule(client, "salesforce-enrichment-schedule", salesforce_enrichment_schedule)
-    else:
-        await a_create_schedule(
-            client, "salesforce-enrichment-schedule", salesforce_enrichment_schedule, trigger_immediately=False
-        )
-
-
-async def create_salesforce_usage_enrichment_schedule(client: Client):
-    """Create or update the schedule for the Salesforce usage enrichment workflow.
-
-    This schedule runs every Sunday at 6 AM UTC to enrich Salesforce accounts with
-    PostHog usage signals.
-    """
-    salesforce_usage_enrichment_schedule = Schedule(
-        action=ScheduleActionStartWorkflow(
-            "salesforce-usage-enrichment",
-            asdict(UsageEnrichmentInputs()),
-            id="salesforce-usage-enrichment-schedule",
-            task_queue=settings.BILLING_TASK_QUEUE,
-        ),
-        spec=ScheduleSpec(
-            calendars=[
-                ScheduleCalendarSpec(
-                    comment="Sunday at 6 AM UTC",
-                    hour=[ScheduleRange(start=6, end=6)],
-                    day_of_week=[ScheduleRange(start=0, end=0)],
-                )
-            ]
-        ),
-    )
-
-    if await a_schedule_exists(client, "salesforce-usage-enrichment-schedule"):
-        await a_update_schedule(client, "salesforce-usage-enrichment-schedule", salesforce_usage_enrichment_schedule)
-    else:
-        await a_create_schedule(
-            client,
-            "salesforce-usage-enrichment-schedule",
-            salesforce_usage_enrichment_schedule,
-            trigger_immediately=False,
-        )
-
-
-async def create_salesforce_stripe_enrichment_schedule(client: Client):
-    """Create or update the schedule for the Salesforce stripe enrichment workflow.
-
-    Runs daily at 4 AM UTC to push Stripe customer ids and billing addresses
-    to Salesforce Accounts. The workflow is incremental via a Redis
-    watermark, so a long backfill run is only expected on the first execution;
-    ``SKIP`` prevents the next day's run from starting while a backfill is still
-    in progress.
-    """
-    salesforce_stripe_enrichment_schedule = Schedule(
-        action=ScheduleActionStartWorkflow(
-            "salesforce-stripe-enrichment",
-            asdict(StripeEnrichmentInputs()),
-            id="salesforce-stripe-enrichment-schedule",
-            task_queue=settings.BILLING_TASK_QUEUE,
-        ),
-        spec=ScheduleSpec(
-            calendars=[
-                ScheduleCalendarSpec(
-                    comment="Daily at 4 AM UTC",
-                    hour=[ScheduleRange(start=4, end=4)],
-                )
-            ]
-        ),
-        policy=SchedulePolicy(overlap=ScheduleOverlapPolicy.SKIP),
-    )
-
-    if await a_schedule_exists(client, "salesforce-stripe-enrichment-schedule"):
-        await a_update_schedule(client, "salesforce-stripe-enrichment-schedule", salesforce_stripe_enrichment_schedule)
-    else:
-        await a_create_schedule(
-            client,
-            "salesforce-stripe-enrichment-schedule",
-            salesforce_stripe_enrichment_schedule,
-            trigger_immediately=False,
-        )
-
-
-async def create_salesforce_conversations_slack_enrichment_schedule(client: Client):
-    """Create or update the schedule for the Salesforce Conversations Slack enrichment workflow.
-
-    Runs daily at 5 AM UTC to push Conversations Slack support signals to
-    Salesforce Accounts. ``SKIP`` prevents overlapping runs if Slack API calls
-    or Salesforce updates take longer than expected.
-    """
-    salesforce_conversations_slack_enrichment_schedule = Schedule(
-        action=ScheduleActionStartWorkflow(
-            "salesforce-conversations-slack-enrichment",
-            asdict(ConversationsSlackEnrichmentInputs()),
-            id="salesforce-conversations-slack-enrichment-schedule",
-            task_queue=settings.BILLING_TASK_QUEUE,
-        ),
-        spec=ScheduleSpec(
-            calendars=[
-                ScheduleCalendarSpec(
-                    comment="Daily at 5 AM UTC",
-                    hour=[ScheduleRange(start=5, end=5)],
-                )
-            ]
-        ),
-        policy=SchedulePolicy(overlap=ScheduleOverlapPolicy.SKIP),
-    )
-
-    if await a_schedule_exists(client, "salesforce-conversations-slack-enrichment-schedule"):
-        await a_update_schedule(
-            client,
-            "salesforce-conversations-slack-enrichment-schedule",
-            salesforce_conversations_slack_enrichment_schedule,
-        )
-    else:
-        await a_create_schedule(
-            client,
-            "salesforce-conversations-slack-enrichment-schedule",
-            salesforce_conversations_slack_enrichment_schedule,
-            trigger_immediately=False,
         )
 
 
@@ -581,7 +376,7 @@ async def cleanup_cohort_calculation_schedules(client: Client):
 
 
 async def cleanup_non_cloud_ai_observability_schedules(client: Client):
-    """Reap the AI observability clustering, summarization and eval suggestion schedules on non-cloud deployments.
+    """Reap the AI observability clustering and eval suggestion schedules on non-cloud deployments.
 
     These coordinators reach the cloud-only guard in
     ``posthog.temporal.ai_observability.llm_endpoint``, so they register only where that guard lets
@@ -598,155 +393,9 @@ async def cleanup_non_cloud_ai_observability_schedules(client: Client):
         trace_clustering_constants.GENERATION_COORDINATOR_SCHEDULE_ID,
         EVAL_SUGGESTIONS_SCHEDULE_ID,
     ]
-    if settings.EE_AVAILABLE:
-        schedule_ids += [
-            trace_summarization_constants.COORDINATOR_SCHEDULE_ID,
-            trace_summarization_constants.GENERATION_COORDINATOR_SCHEDULE_ID,
-        ]
     for schedule_id in schedule_ids:
         if await a_schedule_exists(client, schedule_id):
             await a_delete_schedule(client, schedule_id)
-
-
-async def create_run_usage_reports_schedule(client: Client):
-    """Intraday usage report run every 30 minutes.
-
-    Reports *today's* usage so far (`day_offset=0`) so billing gets fresh
-    numbers throughout the day. A failed slot is superseded by the next one
-    30 minutes later, so no retries. The complete-day capture is handled by the
-    daily finalizer schedule (`create_finalize_usage_reports_schedule`). The
-    workflow writes per-org usage data to S3 and sends a single SQS pointer
-    to the billing service.
-    """
-    run_usage_reports_schedule = Schedule(
-        action=ScheduleActionStartWorkflow(
-            "run-usage-reports",
-            # `RunUsageReportsInputs` is a pydantic model, not a dataclass —
-            # `dataclasses.asdict` would TypeError on registration.
-            RunUsageReportsInputs(day_offset=0).model_dump(mode="json"),
-            id="run-usage-reports-schedule",
-            task_queue=settings.BILLING_TASK_QUEUE,
-            retry_policy=common.RetryPolicy(maximum_attempts=1),
-        ),
-        spec=ScheduleSpec(
-            intervals=[
-                ScheduleIntervalSpec(
-                    every=timedelta(minutes=30),
-                    offset=deterministic_offset("run-usage-reports-schedule", timedelta(minutes=30)),
-                )
-            ]
-        ),
-        policy=SchedulePolicy(overlap=ScheduleOverlapPolicy.SKIP),
-    )
-
-    if await a_schedule_exists(client, "run-usage-reports-schedule"):
-        await a_update_schedule(client, "run-usage-reports-schedule", run_usage_reports_schedule)
-    else:
-        await a_create_schedule(
-            client,
-            "run-usage-reports-schedule",
-            run_usage_reports_schedule,
-            trigger_immediately=False,
-        )
-
-
-async def create_finalize_usage_reports_schedule(client: Client):
-    """Daily finalizer for the usage reports v2 flow, 02:45 UTC.
-
-    Reports *yesterday* (`day_offset=1`) once the day is complete — its
-    pointer carries `report_completeness="complete"`, billing's signal that
-    the numbers are final for that date.
-    02:45 leaves ~2.75 hours for ingestion lag after midnight and stays ahead
-    of the legacy Celery run at 03:45 UTC. The intraday schedule now runs
-    every 30 minutes, so this slot sits between two intraday
-    runs rather than clearing them by an hour, and the two schedules' SKIP
-    policies don't see each other. A brief overlap is harmless: every run
-    writes under its own `{date}/{run_id}` S3 prefix, and the finalizer
-    reports yesterday while the intraday runs report today, so overlapping
-    runs touch distinct data and at worst add concurrent query load. Unlike
-    the intraday schedule this run has no later slot to supersede it, so the
-    retry policy keeps re-running it across the day (5m, 10m, ... capped at
-    2h) until it succeeds. Anything longer than that is a manual backfill:
-    trigger the workflow with `day_offset=N` for the missed day.
-    """
-    finalize_usage_reports_schedule = Schedule(
-        action=ScheduleActionStartWorkflow(
-            "run-usage-reports",
-            RunUsageReportsInputs(day_offset=1).model_dump(mode="json"),
-            id="finalize-usage-reports-schedule",
-            task_queue=settings.BILLING_TASK_QUEUE,
-            retry_policy=common.RetryPolicy(
-                maximum_attempts=8,
-                initial_interval=timedelta(minutes=5),
-                maximum_interval=timedelta(hours=2),
-            ),
-        ),
-        spec=ScheduleSpec(
-            calendars=[
-                ScheduleCalendarSpec(
-                    comment="Daily at 02:45 UTC",
-                    hour=[ScheduleRange(start=2, end=2)],
-                    minute=[ScheduleRange(start=45, end=45)],
-                )
-            ]
-        ),
-        policy=SchedulePolicy(overlap=ScheduleOverlapPolicy.SKIP),
-    )
-
-    if await a_schedule_exists(client, "finalize-usage-reports-schedule"):
-        await a_update_schedule(client, "finalize-usage-reports-schedule", finalize_usage_reports_schedule)
-    else:
-        await a_create_schedule(
-            client,
-            "finalize-usage-reports-schedule",
-            finalize_usage_reports_schedule,
-            trigger_immediately=False,
-        )
-
-
-async def create_reconcile_organization_active_state_schedule(client: Client):
-    """Nightly realignment of billing's deactivated flags with Organization.is_active, 04:45 UTC.
-
-    The Organization post_save signal is the real-time path; this sweep catches missed
-    flips (dispatch failures, writes that skip signals). Same slot as the Celery schedule
-    it replaces.
-    """
-    from posthog.temporal.billing_active_sync.sync_organization_active_state import (
-        ReconcileOrganizationActiveStateInputs,
-    )
-
-    reconcile_schedule = Schedule(
-        action=ScheduleActionStartWorkflow(
-            "reconcile-organization-active-state-to-billing",
-            asdict(ReconcileOrganizationActiveStateInputs()),
-            id="reconcile-organization-active-state-schedule",
-            task_queue=settings.BILLING_TASK_QUEUE,
-            retry_policy=common.RetryPolicy(
-                maximum_attempts=3,
-                initial_interval=timedelta(minutes=5),
-            ),
-        ),
-        spec=ScheduleSpec(
-            calendars=[
-                ScheduleCalendarSpec(
-                    comment="Daily at 04:45 UTC",
-                    hour=[ScheduleRange(start=4, end=4)],
-                    minute=[ScheduleRange(start=45, end=45)],
-                )
-            ]
-        ),
-        policy=SchedulePolicy(overlap=ScheduleOverlapPolicy.SKIP),
-    )
-
-    if await a_schedule_exists(client, "reconcile-organization-active-state-schedule"):
-        await a_update_schedule(client, "reconcile-organization-active-state-schedule", reconcile_schedule)
-    else:
-        await a_create_schedule(
-            client,
-            "reconcile-organization-active-state-schedule",
-            reconcile_schedule,
-            trigger_immediately=False,
-        )
 
 
 async def create_count_all_playlists_schedule(client: Client):
@@ -827,7 +476,6 @@ async def create_error_tracking_recommendations_refresh_schedule(client: Client)
 
 schedules = [
     cleanup_sync_vectors_schedule,
-    create_run_quota_limiting_schedule,
     create_count_all_playlists_schedule,
     create_error_tracking_recommendations_refresh_schedule,
     create_enforce_max_replay_retention_schedule,
@@ -853,7 +501,7 @@ schedules = [
     cleanup_purge_deleted_recording_metadata_schedule,
 ]
 
-# AI observability summarization and clustering call the cloud-only guard in
+# AI observability clustering calls the cloud-only guard in
 # posthog/temporal/ai_observability/llm_endpoint.py, which permits cloud and local DEBUG installs.
 # Anywhere else these coordinators discover teams, spawn the labeling activity, and fail on that
 # guard every run, so gate registration on the condition the guard itself uses. Eval suggestions run as
@@ -861,33 +509,6 @@ schedules = [
 if settings.DEBUG or is_cloud():
     schedules.append(create_trace_clustering_coordinator_schedule)
     schedules.append(create_generation_clustering_coordinator_schedule)
-
-# Trace summarization and evaluation clustering need the enterprise package (see the imports above).
-if settings.EE_AVAILABLE:
-    schedules.append(create_evaluation_sampler_schedule)
-    schedules.append(create_evaluation_clustering_schedule)
-    if settings.DEBUG or is_cloud():
-        schedules.append(create_batch_trace_summarization_schedule)
-        schedules.append(create_batch_generation_summarization_schedule)
-
-if settings.CLOUD_DEPLOYMENT:
-    schedules.append(create_run_usage_reports_schedule)
-    schedules.append(create_finalize_usage_reports_schedule)
-    schedules.append(create_reconcile_organization_active_state_schedule)
-    schedules.append(create_entitlement_repair_schedule)
-    if should_register_checkpoint_compaction_schedule():
-        schedules.append(create_checkpoint_compaction_schedule)
-
-if settings.EE_AVAILABLE:
-    # Conversations tickets are region-local, so unlike the other (US-only) Salesforce
-    # writers this one runs per region — each region's tickets enrich that region's
-    # orgs, which map to disjoint Salesforce Accounts.
-    if settings.CLOUD_DEPLOYMENT in ("US", "EU"):
-        schedules.append(create_salesforce_conversations_slack_enrichment_schedule)
-    if settings.CLOUD_DEPLOYMENT == "US":
-        schedules.append(create_salesforce_enrichment_schedule)
-        schedules.append(create_salesforce_usage_enrichment_schedule)
-        schedules.append(create_salesforce_stripe_enrichment_schedule)
 
 
 async def a_init_general_queue_schedules():

@@ -2,7 +2,7 @@ import '@testing-library/jest-dom'
 
 import { cleanup, screen, waitFor } from '@testing-library/react'
 
-import { ensureJsdom } from '@posthog/quill-charts/testing'
+import { ensureJsdom } from '@hoggium/quill-charts/testing'
 
 import funnelSteps from '~/mocks/fixtures/api/projects/team_id/insights/funnelTopToBottom.json'
 import { NodeKind } from '~/queries/schema/schema-general'

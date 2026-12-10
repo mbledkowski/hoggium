@@ -19,7 +19,7 @@ Different tools use different names for the same concept:
 - **Product** — a self-contained feature area under `products/<name>/`. This is the unit of isolation, ownership, and selective testing.
 - **Django app** — the backend implementation of a product (`products/<name>/backend/`). Registered in `INSTALLED_APPS` via `AppConfig`.
 - **Turbo package** — the build/test unit defined by `package.json`. One product = one Turbo package.
-- **Hoglint package** — the boundary unit in Hoglint's PostHog preset (`tools/hoglint/presets/posthog.toml`). Maps 1:1 to a product. Most code under `posthog/`, `ee/` and `common/` is the `core` package.
+- **Hoglint package** — the boundary unit in Hoglint's Hoggium preset (`tools/hoglint/presets/posthog.toml`). Maps 1:1 to a product. Most code under `posthog/`, `ee/` and `common/` is the `core` package.
 
 This document uses **"product"** when talking about boundaries and architecture, and **"Django app"** only for Django-specific mechanics (models, migrations, `apps.py`).
 
@@ -37,7 +37,7 @@ Turbo provides task-level caching so that:
 - Only tests affected by a change run
 - Contract files (frozen dataclasses, enums) determine whether downstream products need retesting
 
-Hoglint enforces the Python boundaries between products with the rules of its PostHog preset (`tools/hoglint/presets/posthog.toml`).
+Hoglint enforces the Python boundaries between products with the rules of its Hoggium preset (`tools/hoglint/presets/posthog.toml`).
 Existing violations are debt in the generated `hoglint.ledger`, and a change must not add new ones.
 
 To benefit from selective testing, we must introduce architectural boundaries inside the Django monolith.
@@ -651,7 +651,7 @@ def process_artifact(artifact: Artifact) -> None:
 
 ### What Hoglint enforces
 
-Hoglint reads every Python file and checks the couplings between packages against the rules of the PostHog preset (`tools/hoglint/presets/posthog.toml`), which the root `hoglint.toml` extends.
+Hoglint reads every Python file and checks the couplings between packages against the rules of the Hoggium preset (`tools/hoglint/presets/posthog.toml`), which the root `hoglint.toml` extends.
 The main boundary rules:
 
 - `public-surface`: code outside a product reaches only what the product exports, which is its facade and the registration modules core loads. Core production code may also reach a declared permanent interface (the preset's `permanent` assign).
@@ -744,7 +744,7 @@ visual_review impl           (logic.py, ...)
 pnpm turbo run backend:test
 
 # Run specific product tests
-pnpm turbo run backend:test --filter=@posthog/products-visual_review
+pnpm turbo run backend:test --filter=@hoggium/products-visual-review
 
 # Print each product's Isolated verdict and watched files
 hoglint watched --level isolated

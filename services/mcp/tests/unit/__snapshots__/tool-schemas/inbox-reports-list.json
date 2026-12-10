@@ -141,7 +141,7 @@
             "type": "string"
         },
         "suggested_reviewers": {
-            "description": "Comma-separated list of PostHog user UUIDs. Reports are kept if their suggested reviewers include any of the given users.",
+            "description": "Comma-separated list of Hoggium user UUIDs. Reports are kept if their suggested reviewers include any of the given users.",
             "type": "string"
         },
         "tags": {
@@ -157,7 +157,7 @@
             "type": "string"
         },
         "teammate_uuid": {
-            "description": "PostHog user UUID used when scope=teammate.",
+            "description": "Hoggium user UUID used when scope=teammate.",
             "type": "string"
         },
         "unclaimed": {

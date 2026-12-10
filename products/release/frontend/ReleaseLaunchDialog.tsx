@@ -25,7 +25,7 @@ import {
     PopoverContent,
     PopoverTrigger,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { dayjs } from 'lib/dayjs'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
@@ -46,7 +46,7 @@ export function ReleaseLaunchDialog(): JSX.Element {
                 <DialogHeader>
                     <DialogTitle>Launch flags on one date</DialogTitle>
                     <DialogDescription>
-                        PostHog turns on each selected flag at the same time. The launch shows on the release timeline.
+                        Hoggium turns on each selected flag at the same time. The launch shows on the release timeline.
                     </DialogDescription>
                 </DialogHeader>
                 <DialogBody>

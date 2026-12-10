@@ -2,7 +2,7 @@ import { useActions, useValues } from 'kea'
 
 import { IconBolt, IconClock, IconSparkles, IconUser } from '@posthog/icons'
 import { LemonButton, LemonSkeleton } from '@posthog/lemon-ui'
-import { Button, Spinner } from '@posthog/quill-primitives'
+import { Button, Spinner } from '@hoggium/quill-primitives'
 
 import { AccessControlAction } from 'lib/components/AccessControlAction'
 import { CopyToClipboardInline } from 'lib/components/CopyToClipboard'

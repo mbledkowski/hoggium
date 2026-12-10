@@ -799,7 +799,7 @@ class PostHogTestCase(SimpleTestCase):
 
     def validate_basic_html(self, html_message, site_url, preheader=None):
         # absolute URLs are used
-        self.assertIn(f"{site_url}/static/posthog-logo.png", html_message)
+        self.assertIn(f"{site_url}/static/hoggium/hoggium-logo-color.png", html_message)
 
         # CSS is inlined
         self.assertIn('style="display: none;', html_message)
@@ -2168,7 +2168,7 @@ def run_clickhouse_statement_in_parallel(statements: list[str]) -> None:
                 if (
                     isinstance(driver_error, ServerException)
                     and driver_error.code == 60
-                    and "posthog_test." in (driver_error.message or "")
+                    and f"{settings.CLICKHOUSE_DATABASE}." in (driver_error.message or "")
                 ):
                     continue
                 exceptions.append(exc)

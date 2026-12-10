@@ -4,7 +4,7 @@
  *   hogli build:openapi
  * Questions or issues? #team-devex on Slack
  *
- * PostHog API - generated
+ * Hoggium API - generated
  * OpenAPI spec version: 1.0.0
  */
 export interface SlackAppReactionChoiceApi {
@@ -15,20 +15,20 @@ export interface SlackAppReactionChoiceApi {
      */
     emoji?: string | null
     /**
-     * Whether PostHog adds this reaction. Null inherits.
+     * Whether Hoggium adds this reaction. Null inherits.
      * @nullable
      */
     enabled?: boolean | null
 }
 
 export interface SlackAppReactionChoicesApi {
-    /** Added to a message when PostHog starts on the request. */
+    /** Added to a message when Hoggium starts on the request. */
     working?: SlackAppReactionChoiceApi
-    /** Added when PostHog replies. The working reaction is removed. */
+    /** Added when Hoggium replies. The working reaction is removed. */
     done?: SlackAppReactionChoiceApi
     /** Added when the request fails. */
     error?: SlackAppReactionChoiceApi
-    /** Added after PostHog replies to a message that says please or thanks. */
+    /** Added after Hoggium replies to a message that says please or thanks. */
     polite?: SlackAppReactionChoiceApi
 }
 
@@ -75,34 +75,34 @@ export const SlackThreadJoinModeEnumApi = {
 } as const
 
 export interface SlackAppWorkspaceSettingsApi {
-    /** The workspace's reaction choices. Null fields use PostHog's defaults. */
+    /** The workspace's reaction choices. Null fields use Hoggium's defaults. */
     reactions: SlackAppReactionChoicesApi
-    /** Whether PostHog works in Slack channels shared with other organizations. */
+    /** Whether Hoggium works in Slack channels shared with other organizations. */
     external_channels_enabled: boolean
     /**
-     * ID of the Slack integration of the workspace's default project. Null when there is none: PostHog then uses the only connected project, or asks.
+     * ID of the Slack integration of the workspace's default project. Null when there is none: Hoggium then uses the only connected project, or asks.
      * @nullable
      */
     default_integration_id: number | null
-    /** Where PostHog sends its greeting when someone adds the app to a channel.
+    /** Where Hoggium sends its greeting when someone adds the app to a channel.
      *
      * * `channel` - Post in the channel
      * * `inviter` - Only the person who added the app
      * * `off` - No greeting */
     channel_welcome_mode: SlackChannelWelcomeModeEnumApi
-    /** The default for untagged replies in a person's threads, for people who never picked. Null uses PostHog's default, ask first.
+    /** The default for untagged replies in a person's threads, for people who never picked. Null uses Hoggium's default, ask first.
      *
      * * `auto` - Answer automatically
      * * `ask` - Ask first
      * * `never` - Never answer */
     untagged_followup_mode: SlackUntaggedModeEnumApi | null
-    /** The default for a person's untagged channel questions, for people who never picked. Null uses PostHog's default, ask first.
+    /** The default for a person's untagged channel questions, for people who never picked. Null uses Hoggium's default, ask first.
      *
      * * `auto` - Answer automatically
      * * `ask` - Ask first
      * * `never` - Never answer */
     untagged_question_mode: SlackUntaggedModeEnumApi | null
-    /** The default for others tagging PostHog in a person's thread, for people who never picked. Null uses PostHog's default, allow anyone.
+    /** The default for others tagging Hoggium in a person's thread, for people who never picked. Null uses Hoggium's default, allow anyone.
      *
      * * `never` - Ignore others
      * * `ask_per_person` - Ask for each person
@@ -112,16 +112,16 @@ export interface SlackAppWorkspaceSettingsApi {
 }
 
 export interface SlackAppResolvedReactionApi {
-    /** Slack emoji name that PostHog uses. */
+    /** Slack emoji name that Hoggium uses. */
     emoji: string
-    /** Whether PostHog adds this reaction. */
+    /** Whether Hoggium adds this reaction. */
     enabled: boolean
 }
 
 export interface SlackAppResolvedReactionsApi {
-    /** The reaction when PostHog starts on a request. */
+    /** The reaction when Hoggium starts on a request. */
     working: SlackAppResolvedReactionApi
-    /** The reaction when PostHog replies. */
+    /** The reaction when Hoggium replies. */
     done: SlackAppResolvedReactionApi
     /** The reaction when the request fails. */
     error: SlackAppResolvedReactionApi
@@ -132,7 +132,7 @@ export interface SlackAppResolvedReactionsApi {
 export interface SlackAppProjectOptionApi {
     /** ID of the Slack integration that connects this project. */
     integration_id: number
-    /** Name of the PostHog project. */
+    /** Name of the Hoggium project. */
     project_name: string
     /** Name of the organization that owns the project. */
     organization_name: string
@@ -172,7 +172,7 @@ export interface SlackAppPersonalSettingsApi {
     slack_user_id: string | null
     /** This person's reaction choices. Null fields use the workspace choice. */
     reactions: SlackAppReactionChoicesApi
-    /** The reactions PostHog adds to this person's messages, after the workspace and default fallbacks. */
+    /** The reactions Hoggium adds to this person's messages, after the workspace and default fallbacks. */
     effective_reactions: SlackAppResolvedReactionsApi
     /**
      * ID of the Slack integration of this person's own default project. Null uses the workspace default.
@@ -181,30 +181,30 @@ export interface SlackAppPersonalSettingsApi {
     default_integration_id: number | null
     /** Projects connected to this Slack workspace that this person can open. */
     project_options: SlackAppProjectOptionApi[]
-    /** What PostHog does with untagged replies in threads this person started.
+    /** What Hoggium does with untagged replies in threads this person started.
      *
      * * `auto` - Answer automatically
      * * `ask` - Ask first
      * * `never` - Never answer */
     untagged_followup_mode: SlackUntaggedModeEnumApi
-    /** What PostHog does with this person's top-level channel questions that do not tag it.
+    /** What Hoggium does with this person's top-level channel questions that do not tag it.
      *
      * * `auto` - Answer automatically
      * * `ask` - Ask first
      * * `never` - Never answer */
     untagged_question_mode: SlackUntaggedModeEnumApi
-    /** What PostHog does when someone else tags it in a thread this person started.
+    /** What Hoggium does when someone else tags it in a thread this person started.
      *
      * * `never` - Ignore others
      * * `ask_per_person` - Ask for each person
      * * `ask_per_thread` - Ask once for each thread
      * * `allow` - Allow anyone */
     thread_join_mode: SlackThreadJoinModeEnumApi
-    /** The reply settings this person never picked, so their value comes from the workspace default or PostHog's default. */
+    /** The reply settings this person never picked, so their value comes from the workspace default or Hoggium's default. */
     inherited_settings: SlackReplyDefaultEnumApi[]
-    /** Whether PostHog picks the model for each task this person starts from Slack. */
+    /** Whether Hoggium picks the model for each task this person starts from Slack. */
     auto_model_choice: boolean
-    /** Whether PostHog sends this person short tips about Slack app features. */
+    /** Whether Hoggium sends this person short tips about Slack app features. */
     feature_tips_enabled: boolean
     /** Whether Slack tasks on this person's ChatGPT plan can use the apps connected to that plan: off, on until someone else joins the thread, or always on. Null when this person has no ChatGPT plan that Slack tasks can use.
      *
@@ -257,7 +257,7 @@ export interface SlackAppChannelSettingsApi {
      * @nullable
      */
     default_repository: string | null
-    /** What PostHog does with top-level questions in this channel that do not tag it. Null uses each person's mode. `ask` and `never` make each person's mode stricter. `auto` applies only to people who never picked a mode.
+    /** What Hoggium does with top-level questions in this channel that do not tag it. Null uses each person's mode. `ask` and `never` make each person's mode stricter. `auto` applies only to people who never picked a mode.
      *
      * * `auto` - Answers automatically
      * * `ask` - Asks before answering
@@ -274,12 +274,12 @@ export interface SlackAppChannelSettingsApi {
      */
     updated_at: string | null
     /**
-     * When someone in this channel approved PostHog to answer in it. Only externally shared channels need approval. Null when nobody approved it.
+     * When someone in this channel approved Hoggium to answer in it. Only externally shared channels need approval. Null when nobody approved it.
      * @nullable
      */
     approved_at: string | null
     /**
-     * First name of the person who approved PostHog in this channel. Null when nobody approved it or the name is unknown.
+     * First name of the person who approved Hoggium in this channel. Null when nobody approved it or the name is unknown.
      * @nullable
      */
     approved_by_name: string | null
@@ -302,7 +302,7 @@ export interface SlackAppChannelSettingsUpdateApi {
      * @nullable
      */
     default_repository: string | null
-    /** What PostHog does with top-level questions in this channel that do not tag it. Null uses each person's mode. `ask` and `never` make each person's mode stricter. `auto` applies only to people who never picked a mode.
+    /** What Hoggium does with top-level questions in this channel that do not tag it. Null uses each person's mode. `ask` and `never` make each person's mode stricter. `auto` applies only to people who never picked a mode.
      *
      * * `auto` - Answers automatically
      * * `ask` - Asks before answering
@@ -318,28 +318,28 @@ export interface PatchedSlackAppPersonalSettingsUpdateApi {
      * @nullable
      */
     default_integration_id?: number | null
-    /** What PostHog does with untagged replies in threads this person started. Null uses the workspace default.
+    /** What Hoggium does with untagged replies in threads this person started. Null uses the workspace default.
      *
      * * `auto` - Answer automatically
      * * `ask` - Ask first
      * * `never` - Never answer */
     untagged_followup_mode?: SlackUntaggedModeEnumApi | null
-    /** What PostHog does with this person's top-level channel questions that do not tag it. Null uses the workspace default.
+    /** What Hoggium does with this person's top-level channel questions that do not tag it. Null uses the workspace default.
      *
      * * `auto` - Answer automatically
      * * `ask` - Ask first
      * * `never` - Never answer */
     untagged_question_mode?: SlackUntaggedModeEnumApi | null
-    /** What PostHog does when someone else tags it in a thread this person started. Null uses the workspace default.
+    /** What Hoggium does when someone else tags it in a thread this person started. Null uses the workspace default.
      *
      * * `never` - Ignore others
      * * `ask_per_person` - Ask for each person
      * * `ask_per_thread` - Ask once for each thread
      * * `allow` - Allow anyone */
     thread_join_mode?: SlackThreadJoinModeEnumApi | null
-    /** Whether PostHog picks the model for each task this person starts from Slack. */
+    /** Whether Hoggium picks the model for each task this person starts from Slack. */
     auto_model_choice?: boolean
-    /** Whether PostHog sends this person short tips about Slack app features. */
+    /** Whether Hoggium sends this person short tips about Slack app features. */
     feature_tips_enabled?: boolean
     /** Whether Slack tasks on this person's ChatGPT plan can use the apps connected to that plan: off, on until someone else joins the thread, or always on. Applies to tasks started after the change.
      *
@@ -357,34 +357,34 @@ export interface SlackAppRepositoryOptionsApi {
 }
 
 export interface PatchedSlackAppWorkspaceSettingsUpdateApi {
-    /** Replaces the workspace's reaction choices. A reaction left out inherits PostHog's default. */
+    /** Replaces the workspace's reaction choices. A reaction left out inherits Hoggium's default. */
     reactions?: SlackAppReactionChoicesApi
-    /** Whether PostHog works in Slack channels shared with other organizations. */
+    /** Whether Hoggium works in Slack channels shared with other organizations. */
     external_channels_enabled?: boolean
     /**
      * ID of the Slack integration of the workspace's default project. Null removes the default.
      * @nullable
      */
     default_integration_id?: number | null
-    /** Where PostHog sends its greeting when someone adds the app to a channel. Null restores posting in the channel.
+    /** Where Hoggium sends its greeting when someone adds the app to a channel. Null restores posting in the channel.
      *
      * * `channel` - Post in the channel
      * * `inviter` - Only the person who added the app
      * * `off` - No greeting */
     channel_welcome_mode?: SlackChannelWelcomeModeEnumApi | null
-    /** The default for untagged replies in a person's threads. Null uses PostHog's default.
+    /** The default for untagged replies in a person's threads. Null uses Hoggium's default.
      *
      * * `auto` - Answer automatically
      * * `ask` - Ask first
      * * `never` - Never answer */
     untagged_followup_mode?: SlackUntaggedModeEnumApi | null
-    /** The default for a person's untagged channel questions. Null uses PostHog's default.
+    /** The default for a person's untagged channel questions. Null uses Hoggium's default.
      *
      * * `auto` - Answer automatically
      * * `ask` - Ask first
      * * `never` - Never answer */
     untagged_question_mode?: SlackUntaggedModeEnumApi | null
-    /** The default for others tagging PostHog in a person's thread. Null uses PostHog's default.
+    /** The default for others tagging Hoggium in a person's thread. Null uses Hoggium's default.
      *
      * * `never` - Ignore others
      * * `ask_per_person` - Ask for each person
@@ -415,7 +415,7 @@ export interface SlackAppWorkspaceSetupApi {
      */
     slack_workspace_name: string | null
     /**
-     * Link that opens the PostHog app's direct message in this Slack workspace. Null when the install has no app ID.
+     * Link that opens the Hoggium app's direct message in this Slack workspace. Null when the install has no app ID.
      * @nullable
      */
     open_slack_url: string | null
@@ -432,12 +432,12 @@ export interface SlackAppChannelOptionApi {
     id: string
     /** Channel name, without the leading #. */
     name: string
-    /** Whether PostHog is already in the channel. */
+    /** Whether Hoggium is already in the channel. */
     is_member: boolean
 }
 
 export interface SlackAppChannelOptionsApi {
-    /** Public channels that PostHog can join. Shared channels are left out. */
+    /** Public channels that Hoggium can join. Shared channels are left out. */
     channels: SlackAppChannelOptionApi[]
 }
 
@@ -448,12 +448,12 @@ export interface SlackAppDefaultProjectApi {
 
 export interface SlackAppJoinChannelsApi {
     /**
-     * IDs of the public channels that PostHog joins.
+     * IDs of the public channels that Hoggium joins.
      * @minItems 1
      * @maxItems 20
      */
     channel_ids: string[]
-    /** Whether PostHog posts its welcome message in each channel it joins. When false, it joins quietly. */
+    /** Whether Hoggium posts its welcome message in each channel it joins. When false, it joins quietly. */
     post_welcome?: boolean
 }
 
@@ -461,7 +461,7 @@ export interface SlackAppChannelJoinResultApi {
     /** Slack channel ID. */
     channel_id: string
     /**
-     * Slack's error code when PostHog could not join, or null when it joined.
+     * Slack's error code when Hoggium could not join, or null when it joined.
      * @nullable
      */
     error: string | null
@@ -476,7 +476,7 @@ export type SlackAppWorkspaceSetupRetrieveParams = {
     /**
      * Where the Slack install started. slack_page adds the steps for a person who sets up Slack on purpose.
      *
-     * * `slack_page` - The Slack page in PostHog
+     * * `slack_page` - The Slack page in Hoggium
      * * `other` - Another place, such as a channel picker
      * @minLength 1
      */

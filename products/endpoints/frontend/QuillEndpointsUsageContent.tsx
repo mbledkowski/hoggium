@@ -12,7 +12,7 @@ import {
     IconStack,
     IconStackItem,
     cn,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { dataNodeLogic } from '~/queries/nodes/DataNode/dataNodeLogic'
 import { EndpointsUsageOverviewItemKey, EndpointsUsageOverviewQueryResponse } from '~/queries/schema/schema-general'

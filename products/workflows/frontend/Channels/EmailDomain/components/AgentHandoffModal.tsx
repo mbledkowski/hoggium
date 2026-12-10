@@ -6,7 +6,6 @@ import { LemonButton, LemonCheckbox, LemonModal } from '@posthog/lemon-ui'
 import { emailDomainAgentLogic } from '../emailDomainAgentLogic'
 import { emailDomainAutoConfigureLogic } from '../emailDomainAutoConfigureLogic'
 import { emailDomainStatusLogic } from '../emailDomainStatusLogic'
-import { HedgehogRobot } from '../hoggies'
 
 function AgentSteps({
     host,
@@ -27,9 +26,9 @@ function AgentSteps({
                 </>
             ) : (
                 <>
-                    <li>Reads the records through the PostHog MCP tools</li>
+                    <li>Reads the records through the Hoggium MCP tools</li>
                     <li>Adds them at {host} through its API, or hands you an approval link</li>
-                    <li>Polls PostHog until you are ready to send</li>
+                    <li>Polls Hoggium until you are ready to send</li>
                 </>
             )}
         </ol>
@@ -74,14 +73,11 @@ export function AgentHandoffModal(): JSX.Element {
             }
         >
             <div className="flex flex-col gap-4">
-                <div className="flex gap-4 items-start">
-                    <HedgehogRobot className="w-20 shrink-0" />
-                    <LemonCheckbox
-                        checked={agentUsesBrowser}
-                        onChange={setAgentUsesBrowser}
-                        label={`My agent can use a browser. Let it sign in to ${host} and add the records itself.`}
-                    />
-                </div>
+                <LemonCheckbox
+                    checked={agentUsesBrowser}
+                    onChange={setAgentUsesBrowser}
+                    label={`My agent can use a browser. Let it sign in to ${host} and add the records itself.`}
+                />
                 <AgentSteps host={host} recordCount={records.length} usesBrowser={agentUsesBrowser} />
                 <pre className="text-xs whitespace-pre-wrap border rounded bg-fill-primary p-3 max-h-60 overflow-auto m-0">
                     {setupPrompt}

@@ -7,8 +7,8 @@ import {
 import type {
   LlmSkillCreatedBy,
   ScoutConfig,
-} from "@posthog/api-client/posthog-client";
-import { getUserInitials } from "@posthog/core/auth/userInitials";
+} from "@hoggium/api-client/posthog-client";
+import { getUserInitials } from "@hoggium/core/auth/userInitials";
 import {
   deriveRunOutcome,
   deriveScoutLifecycle,
@@ -22,7 +22,7 @@ import {
   scoutCreatorDisplayName,
   scoutDisplayName,
   scoutRunOutcomeLabel,
-} from "@posthog/core/scouts/scoutPresentation";
+} from "@hoggium/core/scouts/scoutPresentation";
 import {
   Avatar,
   AvatarFallback,
@@ -37,11 +37,11 @@ import {
   TableRow,
 } from "@posthog/quill";
 import { ANALYTICS_EVENTS } from "@posthog/shared";
-import { useAgentsPageActions } from "@posthog/ui/features/agents/agentsPageStore";
-import { RelativeTimestamp } from "@posthog/ui/primitives/RelativeTimestamp";
-import { Tooltip } from "@posthog/ui/primitives/Tooltip";
-import { track } from "@posthog/ui/shell/analytics";
-import { skillUrl } from "@posthog/ui/utils/posthogLinks";
+import { useAgentsPageActions } from "@hoggium/ui/features/agents/agentsPageStore";
+import { RelativeTimestamp } from "@hoggium/ui/primitives/RelativeTimestamp";
+import { Tooltip } from "@hoggium/ui/primitives/Tooltip";
+import { track } from "@hoggium/ui/shell/analytics";
+import { skillUrl } from "@hoggium/ui/utils/posthogLinks";
 import { memo } from "react";
 import type { ScoutConfigUpdate } from "../hooks/useScoutConfigMutations";
 import { useScoutRunNow } from "../hooks/useScoutRunNow";
@@ -268,7 +268,7 @@ function ScoutTableRowInner({
                   }}
                 >
                   <ArrowSquareOutIcon size={13} />
-                  Open skill in PostHog
+                  Open skill in Hoggium
                 </DropdownMenuItem>
               </>
             ) : null}

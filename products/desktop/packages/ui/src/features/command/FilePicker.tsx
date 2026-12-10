@@ -10,15 +10,15 @@ import {
   Dialog,
   DialogContent,
 } from "@posthog/quill";
-import { CommandKeyHints } from "@posthog/ui/features/command/CommandKeyHints";
+import { CommandKeyHints } from "@hoggium/ui/features/command/CommandKeyHints";
 import {
   buildRecentFileSections,
   type FileItem,
   type FileSection,
   rankFiles,
   useRepoFiles,
-} from "@posthog/ui/features/repo-files/useRepoFiles";
-import { FileIcon } from "@posthog/ui/primitives/FileIcon";
+} from "@hoggium/ui/features/repo-files/useRepoFiles";
+import { FileIcon } from "@hoggium/ui/primitives/FileIcon";
 import { useCallback, useMemo, useState } from "react";
 
 interface FilePickerProps {

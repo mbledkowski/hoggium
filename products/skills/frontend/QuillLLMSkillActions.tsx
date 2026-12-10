@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { IconDownload, IconEllipsis, IconPencil } from '@posthog/icons'
-import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@posthog/quill'
+import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@hoggium/quill'
 
 import { AccessControlAction } from 'lib/components/AccessControlAction'
 import { openPublishToCommunityDialog } from 'lib/components/openPublishToCommunityDialog'
@@ -156,7 +156,7 @@ export function QuillLLMSkillActions({
                             }
                             data-attr="llma-skill-publish-community-button"
                         >
-                            Publish to PostHog community…
+                            Publish to Hoggium community…
                         </DropdownMenuItem>
                     )}
                     {isSkill(skill) && (

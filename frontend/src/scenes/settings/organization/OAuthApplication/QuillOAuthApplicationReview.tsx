@@ -1,6 +1,5 @@
+import { Button, Heading, Item, ItemActions, ItemContent, ItemDescription, ItemTitle, Text } from '@hoggium/quill'
 import { useActions } from 'kea'
-
-import { Button, Heading, Item, ItemActions, ItemContent, ItemDescription, ItemTitle, Text } from '@posthog/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 
@@ -59,7 +58,7 @@ export function QuillOAuthApplicationReview({ app }: { app: OrganizationOAuthApp
                         onClick={() => contactSupport('review')}
                         data-attr="oauth-app-review-contact-support"
                     >
-                        Contact support about this review
+                        Contact your instance administrator about this review
                     </Button>
                 </div>
             )}

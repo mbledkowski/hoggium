@@ -1,5 +1,5 @@
-import type { AuthService } from "@posthog/core/auth/auth";
-import { AUTH_SERVICE } from "@posthog/core/auth/auth.module";
+import type { AuthService } from "@hoggium/core/auth/auth";
+import { AUTH_SERVICE } from "@hoggium/core/auth/auth.module";
 import { inject, injectable } from "inversify";
 
 export const PROJECT_API_CLIENT = Symbol.for(
@@ -52,7 +52,7 @@ async function errorBodyDetail(res: Response): Promise<string> {
 }
 
 /**
- * Thin shared client for the current PostHog project's REST API. Resolves the
+ * Thin shared client for the current Hoggium project's REST API. Resolves the
  * project + auth, then forwards to authenticated fetch. Owners of typed
  * resources (canvases, channel tasks, ...) compose this client instead of
  * duplicating the auth + URL construction + pagination boilerplate.
@@ -68,7 +68,7 @@ export class ProjectApiClient {
   async fetch(path: string, init?: RequestInit): Promise<Response> {
     const { apiHost } = await this.authService.getValidAccessToken();
     const projectId = this.authService.getState().currentProjectId;
-    if (projectId == null) throw new Error("No PostHog project selected");
+    if (projectId == null) throw new Error("No Hoggium project selected");
     const url = `${apiHost}/api/projects/${projectId}/${path}`;
     return this.authService.authenticatedFetch(fetch, url, init);
   }

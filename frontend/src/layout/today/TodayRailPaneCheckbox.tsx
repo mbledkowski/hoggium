@@ -1,4 +1,4 @@
-import { Checkbox, Field, FieldContent, FieldDescription, FieldLabel, FieldTitle } from '@posthog/quill'
+import { Checkbox, Field, FieldContent, FieldDescription, FieldLabel, FieldTitle } from '@hoggium/quill'
 
 import { TODAY_PANE_INTROS } from './todayPaneIntros'
 import { TODAY_PANES } from './todayRailItems'

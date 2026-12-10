@@ -49,7 +49,7 @@ class CirclebackSource(ResumableSource[CirclebackSourceConfig, CirclebackResumeC
             category=DataWarehouseSourceCategory.PRODUCTIVITY,
             label="Circleback",
             releaseStatus=ReleaseStatus.BETA,
-            caption="""Enter your Circleback API key to pull your meetings, transcripts and action items into the PostHog Data warehouse.
+            caption="""Enter your Circleback API key to pull your meetings, transcripts and action items into the Hoggium Data warehouse.
 
 Create a key in Circleback under **Settings > API keys**. The key starts with `cb_`.
 

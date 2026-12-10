@@ -19,7 +19,7 @@ import {
     TableHeader,
     TableRow,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { TZLabel } from 'lib/components/TZLabel'
 import { OrganizationMembershipLevel } from 'lib/constants'

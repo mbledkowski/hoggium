@@ -1,5 +1,8 @@
-import { useActions } from 'kea'
+import { useActions, useValues } from 'kea'
 import { useMemo } from 'react'
+
+import { preflightLogic } from 'lib/logic/preflightLogic'
+import { getSceneUnavailableReason } from 'scenes/sceneUnavailable'
 
 import { NavProductIcon } from '~/layout/panel-layout/navbar/tabs/NavProductIcon'
 import { SidebarRow } from '~/layout/today/sidebar/SidebarRow'
@@ -39,6 +42,8 @@ export function TodayProductRow({
     const { productOpened } = useActions(todayProductsLogic)
     // The shared card stores the payload, so it must keep its identity between renders.
     const preview = useMemo(() => productPreview(label, product), [label, product])
+    const { preflight } = useValues(preflightLogic)
+    const disabledReason = preflight ? getSceneUnavailableReason(product.sceneKey) : undefined
     return (
         <TodayPreviewTrigger payload={preview}>
             <SidebarRow
@@ -50,7 +55,12 @@ export function TodayProductRow({
                 action={<TodayProductStarButton product={product} starred={starred} />}
                 // Like the current navigation, a starred row keeps its filled star in view.
                 actionVisible={starred && !inStarredGroup}
-                onClick={() => productOpened(product, inStarredGroup ? 'starred' : 'all', category, position)}
+                disabledReason={disabledReason}
+                onClick={
+                    disabledReason
+                        ? undefined
+                        : () => productOpened(product, inStarredGroup ? 'starred' : 'all', category, position)
+                }
                 // pinned: tracking API, do not rename.
                 dataAttr={inStarredGroup ? 'today-tool-starred' : 'today-tool'}
             />

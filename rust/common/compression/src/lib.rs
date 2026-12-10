@@ -1,7 +1,7 @@
-//! Common compression utilities for PostHog Rust services
+//! Common compression utilities for Hoggium Rust services
 //!
 //! This crate provides gzip compression and decompression capabilities
-//! that are shared across PostHog's Rust services, including feature-flags.
+//! that are shared across Hoggium's Rust services, including feature-flags.
 //!
 //! Supports:
 //! - gzip compression/decompression

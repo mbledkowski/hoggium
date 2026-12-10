@@ -43,8 +43,8 @@ SLACK_INTERACTIVITY_TYPES = frozenset(
     }
 )
 
-# PostHog's own staff bot for provisioning partner reviews: a separate Slack app registration with its
-# own signing secret, posting only to PostHog's workspace.
+# Hoggium's own staff bot for provisioning partner reviews: a separate Slack app registration with its
+# own signing secret, posting only to Hoggium's workspace.
 PROVISIONING_REVIEW_INTERACTIVITY_APP = "provisioning_review_interactivity"
 PROVISIONING_REVIEW_INTERACTIVITY_TYPES = frozenset({"block_actions", "view_submission"})
 

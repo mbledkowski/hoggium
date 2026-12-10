@@ -104,7 +104,7 @@ class PreviewLineSerializer(DataclassSerializer):
 
 
 class PageLinkSerializer(DataclassSerializer):
-    url = serializers.CharField(help_text="Where the link goes, outside PostHog.")
+    url = serializers.CharField(help_text="Where the link goes, outside Hoggium.")
     text = serializers.CharField(help_text="The link text.")
 
     class Meta:
@@ -159,7 +159,7 @@ class SignalViewSerializer(DataclassSerializer):
         choices=CitedSource.choices, allow_null=True, help_text="What a scout finding cites: code or a Slack thread."
     )
     recording = RecordingTargetSerializer(allow_null=True, help_text="The recording the signal plays, if any.")
-    link = PageLinkSerializer(allow_null=True, help_text="Where a scout finding links outside PostHog, if anywhere.")
+    link = PageLinkSerializer(allow_null=True, help_text="Where a scout finding links outside Hoggium, if anywhere.")
     preview = SignalPreviewSerializer(allow_null=True, help_text="What expanding the signal shows, if anything.")
 
     class Meta:
@@ -573,12 +573,12 @@ class HighlightsSerializer(DataclassSerializer):
 class SeasonalActionSerializer(DataclassSerializer):
     kind = serializers.ChoiceField(
         choices=SeasonalActionKind.choices,
-        help_text="What the item's button does. ask_ai starts PostHog AI with the prompt. open_page opens a page in PostHog. open_url opens a PostHog guide in a new tab.",
+        help_text="What the item's button does. ask_ai starts Hoggium AI with the prompt. open_page opens a page in Hoggium. open_url opens a Hoggium guide in a new tab.",
     )
     prompt = serializers.CharField(
         allow_null=True,
         required=False,
-        help_text="For ask_ai, the prompt PostHog AI starts with. Null for other actions.",
+        help_text="For ask_ai, the prompt Hoggium AI starts with. Null for other actions.",
     )
     path = serializers.CharField(
         allow_null=True,
@@ -622,7 +622,7 @@ class SeasonalChecklistItemSerializer(DataclassSerializer):
     action = SeasonalActionSerializer(help_text="What the item's button does.")
     done = serializers.BooleanField(
         allow_null=True,
-        help_text="Whether PostHog can see the item is already done for this person. Null when it cannot tell, so the person ticks it.",
+        help_text="Whether Hoggium can see the item is already done for this person. Null when it cannot tell, so the person ticks it.",
     )
     choices = SeasonalChoiceSerializer(
         many=True,

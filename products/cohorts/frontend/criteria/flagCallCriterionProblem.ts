@@ -19,12 +19,12 @@ const RELATIVE_DATE_PATTERN = /^-(\d+)([hdwm])$/
 
 export type FlagCallCriterionProblem = 'type' | 'window' | 'filters'
 
-/** What happens to a criterion with each problem once PostHog stops writing flag calls to the events table. */
+/** What happens to a criterion with each problem once Hoggium stops writing flag calls to the events table. */
 const FLAG_CALL_PROBLEM_EFFECTS: Record<FlagCallCriterionProblem, string> = {
     type: 'this criterion stops matching new flag calls. To keep it matching, change it to "Completed event", "Did not complete event" or "Completed an event multiple times".',
     window: `this criterion misses some flag calls. To count them all, use a range relative to today that goes back ${MAX_LOOKBACK_DAYS} days or less, such as "Last 30 days".`,
     filters:
-        'PostHog may not be able to calculate this cohort. To keep it working, filter this criterion on event properties only.',
+        'Hoggium may not be able to calculate this cohort. To keep it working, filter this criterion on event properties only.',
 }
 
 /**
@@ -54,8 +54,8 @@ export function flagCallCriterionProblem(criteria: AnyCohortCriteriaType): FlagC
  */
 export function flagCallProblemText(problem: FlagCallCriterionProblem, writesStopped: boolean): string {
     const leadIn = writesStopped
-        ? 'PostHog no longer writes flag calls to the events table, so'
-        : 'Once PostHog stops writing flag calls to the events table,'
+        ? 'Hoggium no longer writes flag calls to the events table, so'
+        : 'Once Hoggium stops writing flag calls to the events table,'
     return `${leadIn} ${FLAG_CALL_PROBLEM_EFFECTS[problem]}`
 }
 

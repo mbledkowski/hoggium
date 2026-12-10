@@ -83,12 +83,12 @@ class UserIntegration(UUIDModel):
       rotation on later requires no schema or callback-shape change.
 
     Cardinality (Slack):
-    - One PostHog user → many rows, one per Slack workspace they've linked
+    - One Hoggium user → many rows, one per Slack workspace they've linked
       (Slack assigns a distinct user id per workspace, so the rows have
       different `integration_id` values).
     - One Slack identity (workspace × Slack user id) → may have multiple
-      PostHog rows when the same Slack account is linked to more than one
-      PostHog account (e.g. personal + work). The inbound resolver picks
+      Hoggium rows when the same Slack account is linked to more than one
+      Hoggium account (e.g. personal + work). The inbound resolver picks
       the most-recently-linked accessible row and warns when it sees more
       than one match — see `find_linked_posthog_user`.
 
@@ -102,9 +102,9 @@ class UserIntegration(UUIDModel):
     - One row per user: Desktop replaces it on reconnect.
 
     The `unique_together = ("user", "kind", "integration_id")` constraint only
-    forbids the same PostHog user linking the same Slack workspace identity
+    forbids the same Hoggium user linking the same Slack workspace identity
     twice (which would have to be a re-OAuth that `update_or_create` already
-    folds into an in-place refresh). It does NOT forbid two PostHog users
+    folds into an in-place refresh). It does NOT forbid two Hoggium users
     sharing a Slack identity — that's a deliberate allowance the resolver
     handles deterministically.
     """
@@ -589,7 +589,7 @@ class UserGitHubIntegration(GitHubIntegrationBase):
         if user_repository_count < int(response.json().get("total_count") or 0):
             raise GitHubIntegrationError(
                 f"The GitHub user can access more than {MAX_SCOPED_TOKEN_REPOSITORIES} repositories but not all "
-                "repositories in this installation, so PostHog cannot limit a token to them."
+                "repositories in this installation, so Hoggium cannot limit a token to them."
             )
         return token
 

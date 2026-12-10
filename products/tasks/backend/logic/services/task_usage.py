@@ -70,7 +70,7 @@ def get_task_usage(*, team_id: int, task_id: UUID, task_created_at: datetime) ->
     compute = get_task_compute_cost(team_id=team_id, task_id=task_id)
     return TaskUsage(
         token_cost_usd=token_cost,
-        # PostHog Desktop reads this, so it shows only the compute that its own meter bills.
+        # Hoggium Desktop reads this, so it shows only the compute that its own meter bills.
         compute_cost_usd=compute.cost_usd if compute.billing_meter == ComputeBillingMeter.POSTHOG_CODE else Decimal(0),
     )
 
@@ -270,7 +270,7 @@ def get_task_compute_cost(*, team_id: int, task_id: UUID, run_id: UUID | None = 
     if calculated_at <= pricing_start:
         return _NO_COMPUTE_COST
 
-    # The same sessions the usage report bills: PostHog Desktop's into `posthog_code` credits when a
+    # The same sessions the usage report bills: Hoggium Desktop's into `posthog_code` credits when a
     # first-party client created the task, and the origins AI_CREDITS_COMPUTE_BILLED_ORIGINS lists
     # into `ai_credits`, whatever their client.
     task = Task.objects.filter(team_id=team_id, id=task_id).values_list("origin_product", "client_provenance").first()

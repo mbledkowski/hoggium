@@ -1,4 +1,4 @@
-//! Internal PostHog telemetry for PostHog's own Rust services: global client
+//! Internal Hoggium telemetry for Hoggium's own Rust services: global client
 //! initialization and manual `$exception` capture with a process-wide rate
 //! cap.
 
@@ -42,16 +42,18 @@ struct ServiceContext {
     region: Option<String>,
 }
 
-/// Initialize the global PostHog client used for internal service telemetry
+/// Initialize the global Hoggium client used for internal service telemetry
 /// (product analytics events and exception capture).
 ///
-/// `endpoint` accepts both a bare host (`https://us.i.posthog.com`) and the
+/// `endpoint` accepts both a bare host (`http://localhost:8010`) and the
 /// legacy full capture URLs still present in deployment config (`…/i/v0/e/`,
 /// `…/capture`); any capture path suffix is stripped before the host is
 /// handed to the SDK, which appends endpoint paths itself.
 ///
-/// Without an API key the global client is disabled and every capture is a
-/// no-op.
+/// Both the API key and the endpoint must be configured by the operator. If
+/// either is missing or blank the global client is disabled and every capture
+/// is a no-op, so an unconfigured service never sends to an SDK's hosted
+/// default.
 pub async fn init(
     service: &'static str,
     api_key: Option<&str>,
@@ -67,11 +69,18 @@ pub async fn init(
         })
         .clone();
 
-    let Some(api_key) = api_key else {
+    let Some(api_key) = api_key.map(str::trim).filter(|key| !key.is_empty()) else {
         posthog::disable_global();
-        tracing::warn!("PostHog client disabled (no API key)");
+        tracing::warn!("Hoggium client disabled (no API key)");
         return Ok(());
     };
+
+    let endpoint = endpoint.trim();
+    if endpoint.is_empty() {
+        posthog::disable_global();
+        tracing::warn!("Hoggium client disabled (an API key is set but no endpoint is configured)");
+        return Ok(());
+    }
 
     // Exclude this crate's own frames from in-app classification so captured
     // stacks lead with the real service call site, not the shared wrapper.
@@ -92,7 +101,7 @@ pub async fn init(
         .build()
         .expect("all client options have defaults");
     posthog::init_global(options).await?;
-    tracing::info!("PostHog client initialized");
+    tracing::info!("Hoggium client initialized");
     Ok(())
 }
 
@@ -126,7 +135,7 @@ pub fn capture_exception<E>(
 
     let send = async move {
         if let Err(e) = posthog::capture_exception_with(&*error, options).await {
-            tracing::error!(error = ?e, "Failed to capture exception to PostHog");
+            tracing::error!(error = ?e, "Failed to capture exception to Hoggium");
         }
     };
 
@@ -274,7 +283,7 @@ fn sdk_error_reason(err: &posthog::Error) -> &'static str {
     }
 }
 
-/// Strip a legacy capture path suffix from a configured PostHog endpoint,
+/// Strip a legacy capture path suffix from a configured Hoggium endpoint,
 /// leaving the bare host the SDK expects.
 fn normalize_host(endpoint: &str) -> String {
     let trimmed = endpoint.trim().trim_end_matches('/');

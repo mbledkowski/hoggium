@@ -15,8 +15,8 @@ const SHOWN_ROWS = 25
 
 const AGENT_SURFACE_LABELS: Record<string, string> = {
     mcp: 'MCP',
-    posthog_ai: 'PostHog AI',
-    posthog_code: 'PostHog Code',
+    posthog_ai: 'Hoggium AI',
+    posthog_code: 'Hoggium Code',
     self_driving: 'Self-driving',
     desktop: 'Desktop app',
     mobile: 'Mobile app',

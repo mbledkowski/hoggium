@@ -1,8 +1,8 @@
-import { channelDisplayLabel } from "@posthog/core/canvas/channelName";
+import { channelDisplayLabel } from "@hoggium/core/canvas/channelName";
 import {
   formatBulkArchiveWarning,
   sessionsLabel,
-} from "@posthog/core/sidebar/selection";
+} from "@hoggium/core/sidebar/selection";
 import {
   CONTEXT_MENU_SERVICE,
   type ContextMenuItem,

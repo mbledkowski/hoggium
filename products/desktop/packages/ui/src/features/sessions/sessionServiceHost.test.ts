@@ -3,10 +3,10 @@ import type {
   SessionConfigOption,
   SessionConfigSelectGroup,
 } from "@agentclientprotocol/sdk";
-import { ApiRequestError } from "@posthog/api-client/fetcher";
+import { ApiRequestError } from "@hoggium/api-client/fetcher";
 import type { AcpMessage } from "@posthog/shared";
 import type { Task } from "@posthog/shared/domain-types";
-import type { AgentSession } from "@posthog/ui/features/sessions/sessionStore";
+import type { AgentSession } from "@hoggium/ui/features/sessions/sessionStore";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // --- Hoisted Mocks ---
@@ -102,7 +102,7 @@ const mockGetConfigOptionByCategory = vi.hoisted(() =>
   ),
 );
 
-vi.mock("@posthog/ui/features/sessions/sessionStore", () => ({
+vi.mock("@hoggium/ui/features/sessions/sessionStore", () => ({
   sessionStoreSetters: mockSessionStoreSetters,
   getConfigOptionByCategory: mockGetConfigOptionByCategory,
   mergeConfigOptions: vi.fn((live: unknown[], _persisted: unknown[]) => live),
@@ -170,13 +170,13 @@ const mockAuth = vi.hoisted(() => ({
   }),
 }));
 
-vi.mock("@posthog/ui/features/auth/authQueries", () => ({
+vi.mock("@hoggium/ui/features/auth/authQueries", () => ({
   AUTH_SCOPED_QUERY_META: { authScoped: true },
   clearAuthScopedQueries: vi.fn(),
   getAuthIdentity: vi.fn(),
   fetchAuthState: mockAuth.fetchAuthState,
 }));
-vi.mock("@posthog/ui/features/auth/authClientImperative", () => ({
+vi.mock("@hoggium/ui/features/auth/authClientImperative", () => ({
   getAuthenticatedClient: mockAuth.getAuthenticatedClient,
   createAuthenticatedClient: mockAuth.createAuthenticatedClient,
 }));
@@ -198,7 +198,7 @@ const mockSessionConfigStore = vi.hoisted(() => ({
 }));
 
 vi.mock(
-  "@posthog/ui/features/sessions/sessionConfigStore",
+  "@hoggium/ui/features/sessions/sessionConfigStore",
   () => mockSessionConfigStore,
 );
 
@@ -218,13 +218,13 @@ const mockSessionAdapterStore = vi.hoisted(() => ({
 }));
 
 vi.mock(
-  "@posthog/ui/features/sessions/sessionAdapterStore",
+  "@hoggium/ui/features/sessions/sessionAdapterStore",
   () => mockSessionAdapterStore,
 );
 
 const mockGetIsOnline = vi.hoisted(() => vi.fn(() => true));
 
-vi.mock("@posthog/core/connectivity/connectivityStore", () => ({
+vi.mock("@hoggium/core/connectivity/connectivityStore", () => ({
   getIsOnline: () => mockGetIsOnline(),
 }));
 
@@ -291,10 +291,10 @@ const mockSettingsState = vi.hoisted(() => ({
 }));
 
 vi.mock(
-  "@posthog/ui/features/settings/settingsStore",
+  "@hoggium/ui/features/settings/settingsStore",
   async (importOriginal) => ({
     ...(await importOriginal<
-      typeof import("@posthog/ui/features/settings/settingsStore")
+      typeof import("@hoggium/ui/features/settings/settingsStore")
     >()),
     useSettingsStore: {
       getState: () => mockSettingsState,
@@ -302,14 +302,14 @@ vi.mock(
   }),
 );
 
-vi.mock("@posthog/ui/features/sidebar/taskMetaApi", () => ({
+vi.mock("@hoggium/ui/features/sidebar/taskMetaApi", () => ({
   taskViewedApi: {
     markActivity: vi.fn(),
     markAsViewed: vi.fn(),
   },
 }));
 
-vi.mock("@posthog/ui/shell/posthogAnalyticsImpl", () => ({
+vi.mock("@hoggium/ui/shell/posthogAnalyticsImpl", () => ({
   track: vi.fn(),
   buildPermissionToolMetadata: vi.fn(() => ({})),
   posthogFeatureFlags: {
@@ -328,10 +328,10 @@ vi.mock("../../shell/logger", () => ({
     }),
   },
 }));
-vi.mock("@posthog/ui/primitives/toast", () => ({
+vi.mock("@hoggium/ui/primitives/toast", () => ({
   toast: mockToast,
 }));
-vi.mock("@posthog/di/container", () => ({
+vi.mock("@hoggium/di/container", () => ({
   resolveService: (token: unknown) => {
     if (token === Symbol.for("posthog.host.trpcClient")) {
       return {
@@ -400,10 +400,10 @@ const mockHasSessionPromptEventForTaskRun = vi.hoisted(() =>
   vi.fn(() => false),
 );
 
-vi.mock("@posthog/core/sessions/sessionEvents", async () => {
+vi.mock("@hoggium/core/sessions/sessionEvents", async () => {
   const actual = await vi.importActual<
-    typeof import("@posthog/core/sessions/sessionEvents")
-  >("@posthog/core/sessions/sessionEvents");
+    typeof import("@hoggium/core/sessions/sessionEvents")
+  >("@hoggium/core/sessions/sessionEvents");
   return {
     collapseSupersededToolCallUpdates: actual.collapseSupersededToolCallUpdates,
     convertStoredEntriesToEvents: mockConvertStoredEntriesToEvents,

@@ -3,13 +3,13 @@
  * MCP service uses these Zod schemas for generated tool handlers.
  * To regenerate: hogli build:openapi
  *
- * PostHog API - MCP 7 enabled ops
+ * Hoggium API - MCP 7 enabled ops
  * OpenAPI spec version: 1.0.0
  */
 import * as zod from 'zod'
 
 /**
- * Send one transactional email to one recipient. Name a template made transactional in `template_id`, and `message_data` fills its `{{ variables.* }}` placeholders. Or send content your code rendered with a `template_key`, a `subject` and `html` or `text`: PostHog sends it as is, and its metrics and run history group under the key. Transactional emails skip opt-outs and frequency caps. Send an `Idempotency-Key` header to retry safely without sending the email twice. Needs the `transactional_email:write` scope. A key with `hog_flow:write` also works, but that scope reaches the rest of Workflows too.
+ * Send one transactional email to one recipient. Name a template made transactional in `template_id`, and `message_data` fills its `{{ variables.* }}` placeholders. Or send content your code rendered with a `template_key`, a `subject` and `html` or `text`: Hoggium sends it as is, and its metrics and run history group under the key. Transactional emails skip opt-outs and frequency caps. Send an `Idempotency-Key` header to retry safely without sending the email twice. Needs the `transactional_email:write` scope. A key with `hog_flow:write` also works, but that scope reaches the rest of Workflows too.
  * @summary Send a transactional email
  */
 export const MessagingSendEmailCreateParams = () => zod.object({
@@ -73,7 +73,7 @@ export const MessagingSendEmailCreateBody = () => zod.strictObject({
         .regex(messagingSendEmailCreateBodyTemplateKeyRegExp)
         .optional()
         .describe(
-            'Names an email whose content your code rendered, such as `order-shipped`, so its metrics, logs and status group under it. Letters, numbers, hyphens (-) and underscores (_) only, at most 256 characters. Send it with `subject` and `html` or `text`. PostHog sends the content as is and never stores it as a template.'
+            'Names an email whose content your code rendered, such as `order-shipped`, so its metrics, logs and status group under it. Letters, numbers, hyphens (-) and underscores (_) only, at most 256 characters. Send it with `subject` and `html` or `text`. Hoggium sends the content as is and never stores it as a template.'
         ),
     distinct_id: zod
         .string()
@@ -88,14 +88,14 @@ export const MessagingSendEmailCreateBody = () => zod.strictObject({
         .string()
         .optional()
         .describe(
-            'Plain text body of the email your code rendered, at most 5 MiB as UTF-8. Without it, PostHog derives the text from `html`.'
+            'Plain text body of the email your code rendered, at most 5 MiB as UTF-8. Without it, Hoggium derives the text from `html`.'
         ),
     reply_to: zod
         .array(zod.email())
         .max(messagingSendEmailCreateBodyReplyToMax)
         .optional()
         .describe(
-            "Addresses replies to the email your code rendered go to. The PostHog test sender ignores them and says so in the response's `warnings`."
+            "Addresses replies to the email your code rendered go to. The Hoggium test sender ignores them and says so in the response's `warnings`."
         ),
     cc: zod
         .union([zod.email(), zod.array(zod.email()).max(messagingSendEmailCreateBodyCcTwoMax), zod.null()])
@@ -158,7 +158,7 @@ export const MessagingSendEmailCreateBody = () => zod.strictObject({
                 opens: zod
                     .boolean()
                     .optional()
-                    .describe('Whether PostHog adds its open pixel to the email. Defaults to true.'),
+                    .describe('Whether Hoggium adds its open pixel to the email. Defaults to true.'),
                 clicks: zod
                     .boolean()
                     .optional()
@@ -175,31 +175,31 @@ export const MessagingSendEmailCreateBody = () => zod.strictObject({
         ])
         .optional()
         .describe(
-            "What PostHog tracks for the email your code rendered. `true` tracks opens and clicks and captures engagement events. `false` turns off all of it, now and for any kind of tracking added later. An object sets each kind on its own, and a kind it leaves out keeps its default. Without `clicks`, PostHog follows the matched template's `click_tracking_enabled` setting (unless the send marks `sensitive: true` on a non-sensitive template), and otherwise tracks clicks only when the email is not sensitive. Pass `tracking: true` or `tracking: { clicks: true }` to opt a sensitive email into click tracking, or `tracking: { clicks: false }` to keep links direct even if its matched template opted in. Click tracking on a sensitive email, with the project's workflow link tagging on, can also put the workflow run tag on its links to the sender's domain without a query. A link with `data-ph-no-track` keeps its own address, so an app link still opens the app. Click tracking needs open tracking. A project whose admin turned engagement capture off captures nothing, whatever the send says. The object form needs a JSON body."
+            "What Hoggium tracks for the email your code rendered. `true` tracks opens and clicks and captures engagement events. `false` turns off all of it, now and for any kind of tracking added later. An object sets each kind on its own, and a kind it leaves out keeps its default. Without `clicks`, Hoggium follows the matched template's `click_tracking_enabled` setting (unless the send marks `sensitive: true` on a non-sensitive template), and otherwise tracks clicks only when the email is not sensitive. Pass `tracking: true` or `tracking: { clicks: true }` to opt a sensitive email into click tracking, or `tracking: { clicks: false }` to keep links direct even if its matched template opted in. Click tracking on a sensitive email, with the project's workflow link tagging on, can also put the workflow run tag on its links to the sender's domain without a query. A link with `data-ph-no-track` keeps its own address, so an app link still opens the app. Click tracking needs open tracking. A project whose admin turned engagement capture off captures nothing, whatever the send says. The object form needs a JSON body."
         ),
     headers: zod
         .record(zod.string(), zod.string())
         .nullish()
         .describe(
-            "Extra headers for the email your code rendered, as an object of name and value: up to 8 of `In-Reply-To`, `References`, `List-Unsubscribe`, `List-Unsubscribe-Post`, `List-Id` and your own `X-` headers. `X-PostHog-` and `X-SES-` are reserved. A header PostHog sets itself, such as the `List-Unsubscribe` of a marketing email, keeps PostHog's value."
+            "Extra headers for the email your code rendered, as an object of name and value: up to 8 of `In-Reply-To`, `References`, `List-Unsubscribe`, `List-Unsubscribe-Post`, `List-Id` and your own `X-` headers. `X-PostHog-` and `X-SES-` are reserved. A header Hoggium sets itself, such as the `List-Unsubscribe` of a marketing email, keeps Hoggium's value."
         ),
     tags: zod
         .record(zod.string(), zod.string())
         .nullish()
         .describe(
-            'Tags for the email your code rendered, as an object of name and value, such as `{\"plan\": \"pro\"}`: up to 10, each a name of 1 to 64 and a value of 1 to 256 letters, numbers, `_` and `-`, with the name starting with a letter or digit. Needs a JSON body. PostHog adds them as `$email_tags` to the email\'s sent, delivered, opened, clicked and bounced events. Break down by one with `properties.$email_tags.plan`.'
+            'Tags for the email your code rendered, as an object of name and value, such as `{\"plan\": \"pro\"}`: up to 10, each a name of 1 to 64 and a value of 1 to 256 letters, numbers, `_` and `-`, with the name starting with a letter or digit. Needs a JSON body. Hoggium adds them as `$email_tags` to the email\'s sent, delivered, opened, clicked and bounced events. Break down by one with `properties.$email_tags.plan`.'
         ),
     scheduled_at: zod.iso
         .datetime({ offset: true })
         .nullish()
         .describe(
-            'When to send the email, as `YYYY-MM-DDThh:mm:ss.sss` followed by a UTC offset, such as `2026-11-20T09:00:00Z` or `2026-11-20T10:00:00+01:00`. Seconds and their fraction are optional. PostHog holds the email until then, at most 7 days after the request, and rounds a finer time up to the next millisecond. A time that has passed sends the email now. Leave it out or send null to send now. Send it once: a JSON body that repeats it keeps the last value, and a form body that repeats it gets a 400. Scheduling is on only in some projects so far, and a project without it refuses a time with a 400.'
+            'When to send the email, as `YYYY-MM-DDThh:mm:ss.sss` followed by a UTC offset, such as `2026-11-20T09:00:00Z` or `2026-11-20T10:00:00+01:00`. Seconds and their fraction are optional. Hoggium holds the email until then, at most 7 days after the request, and rounds a finer time up to the next millisecond. A time that has passed sends the email now. Leave it out or send null to send now. Send it once: a JSON body that repeats it keeps the last value, and a form body that repeats it gets a 400. Scheduling is on only in some projects so far, and a project without it refuses a time with a 400.'
         ),
     sensitive: zod
         .boolean()
         .optional()
         .describe(
-            "Mark the email as sensitive when it carries login links, reset tokens, or codes. Sensitive emails leave the subject off engagement events, turn click tracking off by default (unless the matched sensitive template opted in or `tracking` enables clicks), record only the site address of a clicked link when click tracking is on, and keep the content out of logs. With click tracking and the project's workflow link tagging on, a link to the sender's domain without a query can also get the workflow run tag, so its clicks can count as sessions, and PostHog adds no run tag to a link with a query. Pass `tracking: { clicks: false }` to keep links direct even on a sensitive template that opted in. Defaults to the matched template's setting, or true when no template matches. It can't be false when the matched template is sensitive."
+            "Mark the email as sensitive when it carries login links, reset tokens, or codes. Sensitive emails leave the subject off engagement events, turn click tracking off by default (unless the matched sensitive template opted in or `tracking` enables clicks), record only the site address of a clicked link when click tracking is on, and keep the content out of logs. With click tracking and the project's workflow link tagging on, a link to the sender's domain without a query can also get the workflow run tag, so its clicks can count as sessions, and Hoggium adds no run tag to a link with a query. Pass `tracking: { clicks: false }` to keep links direct even on a sensitive template that opted in. Defaults to the matched template's setting, or true when no template matches. It can't be false when the matched template is sensitive."
         ),
     category: zod
         .string()
@@ -213,7 +213,7 @@ export const MessagingSendEmailCreateBody = () => zod.strictObject({
         .max(messagingSendEmailCreateBodyFromMax)
         .optional()
         .describe(
-            "Sender of the email your code rendered, as `security@example.com` or `Example <security@example.com>`, on a verified domain of the project. Without it, the email goes out from the project's default sender, or from its only verified sender when it has no default. A project with no verified sending domain can send from the PostHog test sender only when PostHog offers that sender to its organization, and then only to members of the organization. That sender ignores this field and says so in the response's `warnings`."
+            "Sender of the email your code rendered, as `security@example.com` or `Example <security@example.com>`, on a verified domain of the project. Without it, the email goes out from the project's default sender, or from its only verified sender when it has no default. A project with no verified sending domain can send from the Hoggium test sender only when Hoggium offers that sender to its organization, and then only to members of the organization. That sender ignores this field and says so in the response's `warnings`."
         ),
 })
 
@@ -361,7 +361,7 @@ export const MessagingTemplatesCreateBody = () => zod.strictObject({
                             })
                             .optional()
                             .describe(
-                                "Design JSON for PostHog's visual email editor — the authoring surface and source of truth. The server renders the sent email from it, and it opens as editable blocks in the editor. Full schema in the designing-email-templates skill."
+                                "Design JSON for Hoggium's visual email editor — the authoring surface and source of truth. The server renders the sent email from it, and it opens as editable blocks in the editor. Full schema in the designing-email-templates skill."
                             ),
                         from: zod
                             .strictObject({
@@ -468,7 +468,7 @@ export const MessagingTemplatesCreateBody = () => zod.strictObject({
         .boolean()
         .optional()
         .describe(
-            "For emails that carry login codes, reset links or other secrets. PostHog keeps no copy of each sent email's body or filled-in subject, turns click tracking off by default, and records only the site address when click tracking is on. With click tracking and the project's workflow link tagging on, a link to the sender's domain without a query can also get the workflow run tag, so its clicks can count as sessions. PostHog adds no run tag to a link with a query. Can change at any time."
+            "For emails that carry login codes, reset links or other secrets. Hoggium keeps no copy of each sent email's body or filled-in subject, turns click tracking off by default, and records only the site address when click tracking is on. With click tracking and the project's workflow link tagging on, a link to the sender's domain without a query can also get the workflow run tag, so its clicks can count as sessions. Hoggium adds no run tag to a link with a query. Can change at any time."
         ),
     click_tracking_enabled: zod
         .boolean()
@@ -589,7 +589,7 @@ export const MessagingTemplatesPartialUpdateBody = () => zod.strictObject({
                             })
                             .optional()
                             .describe(
-                                "Design JSON for PostHog's visual email editor — the authoring surface and source of truth. The server renders the sent email from it, and it opens as editable blocks in the editor. Full schema in the designing-email-templates skill."
+                                "Design JSON for Hoggium's visual email editor — the authoring surface and source of truth. The server renders the sent email from it, and it opens as editable blocks in the editor. Full schema in the designing-email-templates skill."
                             ),
                         from: zod
                             .strictObject({
@@ -696,7 +696,7 @@ export const MessagingTemplatesPartialUpdateBody = () => zod.strictObject({
         .boolean()
         .optional()
         .describe(
-            "For emails that carry login codes, reset links or other secrets. PostHog keeps no copy of each sent email's body or filled-in subject, turns click tracking off by default, and records only the site address when click tracking is on. With click tracking and the project's workflow link tagging on, a link to the sender's domain without a query can also get the workflow run tag, so its clicks can count as sessions. PostHog adds no run tag to a link with a query. Can change at any time."
+            "For emails that carry login codes, reset links or other secrets. Hoggium keeps no copy of each sent email's body or filled-in subject, turns click tracking off by default, and records only the site address when click tracking is on. With click tracking and the project's workflow link tagging on, a link to the sender's domain without a query can also get the workflow run tag, so its clicks can count as sessions. Hoggium adds no run tag to a link with a query. Can change at any time."
         ),
     click_tracking_enabled: zod
         .boolean()

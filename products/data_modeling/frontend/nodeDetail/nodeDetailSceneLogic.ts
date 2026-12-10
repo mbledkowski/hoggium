@@ -896,7 +896,7 @@ export const nodeDetailSceneLogic = kea<nodeDetailSceneLogicType>([
                                 ? undefined
                                 : tableDetails?.table.created_by,
                           createdByEmail: node.saved_query_id ? undefined : tableDetails?.source?.created_by,
-                          createdByLabel: node.origin === 'posthog' ? 'PostHog' : undefined,
+                          createdByLabel: node.origin === 'posthog' ? 'Hoggium' : undefined,
                           createdAt: node.saved_query_id
                               ? savedQuery?.created_at
                               : node.warehouse_table_id

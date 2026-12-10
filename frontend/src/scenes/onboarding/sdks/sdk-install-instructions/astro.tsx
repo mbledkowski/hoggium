@@ -74,7 +74,7 @@ export function SDKInstallAstroInstructions({ hideWizard }: { hideWizard?: boole
             </p>
             <CreatePostHogAstroFileSnippet />
             <p>
-                In this file, add your PostHog web snippet. Be sure to include the <code>is:inline</code> directive{' '}
+                In this file, add your Hoggium web snippet. Be sure to include the <code>is:inline</code> directive{' '}
                 <Link
                     to="https://docs.astro.build/en/guides/client-side-scripts/#opting-out-of-processing"
                     target="_blank"

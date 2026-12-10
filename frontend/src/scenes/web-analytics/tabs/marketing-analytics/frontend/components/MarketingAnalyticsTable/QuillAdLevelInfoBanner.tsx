@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { IconX } from '@posthog/icons'
-import { Button, Item, ItemActions, ItemContent, Text } from '@posthog/quill'
+import { Button, Item, ItemActions, ItemContent, Text } from '@hoggium/quill'
 
 import { lemonBannerLogic } from 'lib/lemon-ui/LemonBanner/lemonBannerLogic'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
@@ -77,7 +77,7 @@ export function QuillAdLevelInfoBanner({
                     <Text size="xs" render={<div />}>
                         {platformUnsupportedSources.map((s) => nativeSourceDisplayLabel(s.sourceType)).join(', ')}{' '}
                         {platformUnsupportedSources.length === 1 ? "doesn't" : "don't"} yet expose{' '}
-                        {isAdGroup ? 'ad-group' : 'ad'}-level data through PostHog's data warehouse import — coming in a
+                        {isAdGroup ? 'ad-group' : 'ad'}-level data through Hoggium's data warehouse import — coming in a
                         follow-up.
                     </Text>
                 )}

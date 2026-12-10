@@ -1,7 +1,7 @@
 import React, { forwardRef } from 'react'
 
 import { IconTrash } from '@posthog/icons'
-import { Button, Text, cn } from '@posthog/quill'
+import { Button, Text, cn } from '@hoggium/quill'
 
 import { IconDragHandle } from 'lib/lemon-ui/icons'
 

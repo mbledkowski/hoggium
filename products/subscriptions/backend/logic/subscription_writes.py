@@ -120,7 +120,7 @@ def _ai_create_gate_reason(organization: Organization, distinct_id: str) -> Opti
     if not settings.EE_AVAILABLE:
         return AI_SUBSCRIPTIONS_UNAVAILABLE_MESSAGE
     if not settings.DEBUG and not is_cloud():
-        return "AI subscriptions are only available in PostHog Cloud."
+        return "AI subscriptions are not available on this installation."
     if not organization.is_ai_data_processing_approved:
         return "Your organization must approve AI data processing before creating AI subscriptions."
     # Per-user gate so people can self-enable via feature previews (early access) — the flag is

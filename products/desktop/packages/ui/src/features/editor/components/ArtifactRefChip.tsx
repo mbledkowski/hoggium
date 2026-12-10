@@ -1,11 +1,11 @@
-import { usePanelLayoutStore } from "@posthog/ui/features/panels/panelLayoutStore";
-import { useArtifactDownload } from "@posthog/ui/features/sessions/useArtifactDownload";
-import { useRunArtifacts } from "@posthog/ui/features/sessions/useRunArtifacts";
-import { useSessionTaskId } from "@posthog/ui/features/sessions/useSessionTaskId";
-import { ArtifactChip } from "@posthog/ui/primitives/ArtifactChip";
-import type { ArtifactLinkTarget } from "@posthog/ui/utils/artifactLinks";
-import { findArtifactForLink } from "@posthog/ui/utils/artifactLinks";
-import { formatFileSize } from "@posthog/ui/utils/formatFileSize";
+import { usePanelLayoutStore } from "@hoggium/ui/features/panels/panelLayoutStore";
+import { useArtifactDownload } from "@hoggium/ui/features/sessions/useArtifactDownload";
+import { useRunArtifacts } from "@hoggium/ui/features/sessions/useRunArtifacts";
+import { useSessionTaskId } from "@hoggium/ui/features/sessions/useSessionTaskId";
+import { ArtifactChip } from "@hoggium/ui/primitives/ArtifactChip";
+import type { ArtifactLinkTarget } from "@hoggium/ui/utils/artifactLinks";
+import { findArtifactForLink } from "@hoggium/ui/utils/artifactLinks";
+import { formatFileSize } from "@hoggium/ui/utils/formatFileSize";
 import type { ReactNode } from "react";
 
 /**

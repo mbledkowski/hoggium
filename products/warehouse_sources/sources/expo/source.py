@@ -86,7 +86,7 @@ class ExpoSource(ResumableSource[ExpoSourceConfig, ExpoResumeConfig]):
             name=ExternalDataSourceType.EXPO,
             category=DataWarehouseSourceCategory.ENGINEERING___MONITORING,
             label="Expo (EAS)",
-            caption="""Enter an Expo access token and a project ID to sync your EAS builds, store submissions, updates, and workflow runs into the PostHog Data warehouse, including build duration, queue time, and failure reasons. Projects that use Expo Observe can also sync error reports and update download statistics.
+            caption="""Enter an Expo access token and a project ID to sync your EAS builds, store submissions, updates, and workflow runs into the Hoggium Data warehouse, including build duration, queue time, and failure reasons. Projects that use Expo Observe can also sync error reports and update download statistics.
 
 Create a personal access token at [expo.dev under Access tokens](https://expo.dev/settings/access-tokens), or use a robot user's token for an account-owned integration.
 

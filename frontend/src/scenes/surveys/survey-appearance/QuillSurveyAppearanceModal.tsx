@@ -1,5 +1,5 @@
 import { IconGear } from '@posthog/icons'
-import { Button, Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, Separator } from '@posthog/quill'
+import { Button, Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, Separator } from '@hoggium/quill'
 
 import { PayGateMini } from 'lib/components/PayGateMini/PayGateMini'
 import { defaultSurveyAppearance } from 'scenes/surveys/constants'

@@ -75,7 +75,7 @@ export function SystemStatus(): JSX.Element {
                 }}
             />
             <p>
-                Here you can find all the critical runtime details and settings of your PostHog instance. You have
+                Here you can find all the critical runtime details and settings of your Hoggium instance. You have
                 access to this because you're a <b>staff user</b>.{' '}
                 <Link
                     target="_blank"
@@ -90,7 +90,9 @@ export function SystemStatus(): JSX.Element {
             {error && (
                 <LemonBanner type="error">
                     <div>Something went wrong</div>
-                    <div>{error || 'An unknown error occurred. Please try again or contact us.'}</div>
+                    <div>
+                        {error || 'An unknown error occurred. Please try again or contact your instance administrator.'}
+                    </div>
                 </LemonBanner>
             )}
             {siteUrlMisconfigured && (
@@ -110,7 +112,7 @@ export function SystemStatus(): JSX.Element {
                     <b>
                         <code>{window.location.origin}</code>
                     </b>
-                    . In order for PostHog to work properly, please set this to the origin where your instance is
+                    . In order for Hoggium to work properly, please set this to the origin where your instance is
                     hosted.
                 </LemonBanner>
             )}

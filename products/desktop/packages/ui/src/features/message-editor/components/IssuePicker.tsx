@@ -1,8 +1,8 @@
-import type { MentionChip } from "@posthog/core/message-editor/content";
+import type { MentionChip } from "@hoggium/core/message-editor/content";
 import {
   githubIssueToMentionChip,
   githubPullRequestToMentionChip,
-} from "@posthog/core/message-editor/githubIssueChip";
+} from "@hoggium/core/message-editor/githubIssueChip";
 import {
   Combobox,
   ComboboxContent,
@@ -11,7 +11,7 @@ import {
   ComboboxItem,
   ComboboxList,
 } from "@posthog/quill";
-import { useDebounce } from "@posthog/ui/primitives/hooks/useDebounce";
+import { useDebounce } from "@hoggium/ui/primitives/hooks/useDebounce";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { IssueRow } from "../components/IssueRow";

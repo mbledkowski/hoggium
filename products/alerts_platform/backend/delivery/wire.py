@@ -59,7 +59,7 @@ def post_json(
     """Posts `body` as JSON, raising `DestinationRefused` for a 4xx the destination's owner can fix.
 
     `owner_refusals` maps each such 4xx to None, or to the lowercase text that only the owner's
-    mistake carries when the provider answers PostHog's mistakes with the same status. None means
+    mistake carries when the provider answers Hoggium's mistakes with the same status. None means
     every 4xx except 408 and 429.
     """
     try:
@@ -96,7 +96,7 @@ def post_json(
             response.close()
     except SSRFBlockedError:
         raise DeliveryError(
-            f"The {display_name} destination URL points to an address PostHog does not send to."
+            f"The {display_name} destination URL points to an address Hoggium does not send to."
         ) from None
     except requests.RequestException as error:
         # Only the class name, and `from None` to keep the original out of the failure chain:

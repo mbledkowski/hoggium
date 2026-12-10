@@ -316,13 +316,18 @@ export const wizardLibraryLogic = kea<wizardLibraryLogicType>([
     }),
     listeners(({ actions, values, cache }) => ({
         openLibrary: () => {
+            if (!preflightLogic.values.proprietaryFeaturesAvailable) {
+                actions.closeLibrary()
+
+                return
+            }
+
             if (!values.preflight?.wizard_cloud_run_available) {
                 lemonToast.error('Cloud runs are not available on this instance.')
                 actions.closeLibrary()
 
                 return
             }
-
             posthog.capture(
                 'wizard run library opened',
                 wizardEventProperties(
@@ -380,6 +385,9 @@ export const wizardLibraryLogic = kea<wizardLibraryLogicType>([
             }
         },
         runAgain: ({ run }) => {
+            if (run.environment === 'cloud' && !preflightLogic.values.proprietaryFeaturesAvailable) {
+                return
+            }
             if (!WIZARD_LOCAL_RUNS_VISIBLE && run.environment === 'local') {
                 return
             }
@@ -407,7 +415,8 @@ export const wizardLibraryLogic = kea<wizardLibraryLogicType>([
                 !program ||
                 values.libraryEnvironment !== 'cloud' ||
                 !values.createRunIdempotencyKey ||
-                !values.preflight?.wizard_cloud_run_available
+                !values.preflight?.wizard_cloud_run_available ||
+                !preflightLogic.values.proprietaryFeaturesAvailable
             ) {
                 return
             }

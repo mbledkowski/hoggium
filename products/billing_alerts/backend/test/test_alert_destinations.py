@@ -1,5 +1,6 @@
 from decimal import Decimal
 
+import pytest
 from posthog.test.base import APIBaseTest
 from unittest.mock import patch
 
@@ -13,7 +14,67 @@ from products.cdp.backend.models.hog_function_template import HogFunctionTemplat
 from products.cdp.backend.models.hog_functions.hog_function import HogFunction
 
 
-class TestBillingAlertDestinations(APIBaseTest):
+class _BillingAlertDestinationsTestBase(APIBaseTest):
+    def _alert(self, name: str = "Period spend cap") -> BillingAlertConfiguration:
+        return BillingAlertConfiguration.objects.create(
+            organization_id=self.organization.id,
+            team_id=self.team.id,
+            name=name,
+            metric=BillingAlertConfiguration.Metric.SPEND,
+            threshold_type=BillingAlertConfiguration.ThresholdType.ABSOLUTE_VALUE,
+            threshold_value=Decimal("100"),
+        )
+
+    def _alert_payload(self, **overrides) -> dict:
+        payload = {
+            "name": "Period spend cap",
+            "threshold_type": "absolute_value",
+            "threshold_value": "100",
+        }
+        payload.update(overrides)
+        return payload
+
+    def _destination(self, alert: BillingAlertConfiguration, event_id: str) -> HogFunction:
+        return HogFunction.objects.create(
+            team_id=alert.execution_team_id,
+            name="Billing alert destination",
+            type="internal_destination",
+            enabled=True,
+            hog="",
+            template_id="template-webhook",
+            filters={
+                "events": [{"id": event_id, "type": "events"}],
+                "properties": [
+                    {
+                        "key": "alert_id",
+                        "value": str(alert.id),
+                        "operator": "exact",
+                        "type": "event",
+                    }
+                ],
+            },
+        )
+
+    def _sync_webhook_template(self) -> None:
+        HogFunctionTemplate.objects.get_or_create(
+            template_id="template-webhook",
+            defaults={
+                "sha": "1.0.0",
+                "name": "Webhook",
+                "description": "Generic webhook template",
+                "code": "return event",
+                "code_language": "hog",
+                "inputs_schema": [{"key": "url", "type": "string"}, {"key": "body", "type": "json"}],
+                "type": "destination",
+                "status": "stable",
+                "category": ["Integrations"],
+                "free": True,
+            },
+        )
+
+
+@pytest.mark.skip(reason="Billing alert HTTP routes are intentionally disabled in this fork")
+class TestBillingAlertDestinationRoutesDisabled(_BillingAlertDestinationsTestBase):
     def setUp(self) -> None:
         super().setUp()
         self.url = f"/api/organizations/{self.organization.id}/billing/alerts/"
@@ -176,10 +237,6 @@ class TestBillingAlertDestinations(APIBaseTest):
         assert BillingAlertConfiguration.objects.filter(name="Atomic rollback").exists() is False
         assert HogFunction.objects.filter(name__contains="Atomic rollback").exists() is False
 
-    def test_destination_links_use_the_organization_root_url_from_the_event(self) -> None:
-        assert all(config.primary_action_url == "{event.properties.alert_url}" for config in EVENT_KIND_CONFIG.values())
-        assert all("project.url}/organization" not in str(config) for config in EVENT_KIND_CONFIG.values())
-
     def test_create_destination_rejects_duplicate_type(self) -> None:
         self._sync_webhook_template()
         alert = self._alert()
@@ -321,3 +378,11 @@ class TestBillingAlertDestinations(APIBaseTest):
         assert billing_destination.enabled is False
         assert unrelated_destination.deleted is False
         assert unrelated_destination.enabled is True
+
+
+class TestBillingAlertDestinationDirectLogic:
+    """Direct config/helper cases that do not require billing alert HTTP routes."""
+
+    def test_destination_links_use_the_organization_root_url_from_the_event(self) -> None:
+        assert all(config.primary_action_url == "{event.properties.alert_url}" for config in EVENT_KIND_CONFIG.values())
+        assert all("project.url}/organization" not in str(config) for config in EVENT_KIND_CONFIG.values())

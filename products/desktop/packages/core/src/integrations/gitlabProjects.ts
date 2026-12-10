@@ -1,4 +1,4 @@
-import type { Schemas } from "@posthog/api-client/generated";
+import type { Schemas } from "@hoggium/api-client/generated";
 import type { Integration } from "./selectors";
 
 export interface GitlabProjectsResult {

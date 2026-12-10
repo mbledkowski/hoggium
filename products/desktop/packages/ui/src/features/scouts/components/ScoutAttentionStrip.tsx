@@ -3,9 +3,9 @@ import {
   deriveScoutLifecycle,
   type ScoutAttention,
   type ScoutAttentionKind,
-} from "@posthog/core/scouts/scoutPresentation";
+} from "@hoggium/core/scouts/scoutPresentation";
 import { Badge, Button } from "@posthog/quill";
-import { useAgentsPageActions } from "@posthog/ui/features/agents/agentsPageStore";
+import { useAgentsPageActions } from "@hoggium/ui/features/agents/agentsPageStore";
 import type { ScoutConfigUpdate } from "../hooks/useScoutConfigMutations";
 import { AgentNameLink } from "./AgentNameLink";
 

@@ -14,7 +14,7 @@ SOURCE_LABELS = {
     "posthog-import": "Data imports",
     "posthog-console": "Warehouse console",
     "endpoints": "Endpoints",
-    "posthog": "PostHog",
+    "posthog": "Hoggium",
     "unknown": "Unknown",
 }
 
@@ -22,15 +22,15 @@ SOURCE_LABELS = {
 _PRINCIPAL_PREFIX_LABELS = (
     ("posthog:sql-editor-schema-discovery", "SQL editor schema discovery"),
     ("posthog:sql-editor", "SQL editor"),
-    ("posthog:trino-materialization", "PostHog materialization"),
-    ("posthog:trino-compile-check", "PostHog view compile check"),
-    ("posthog:trino-model-aliases", "PostHog model aliases"),
-    ("posthog:model-alias", "PostHog model aliases"),
-    ("posthog:trino", "PostHog"),
+    ("posthog:trino-materialization", "Hoggium materialization"),
+    ("posthog:trino-compile-check", "Hoggium view compile check"),
+    ("posthog:trino-model-aliases", "Hoggium model aliases"),
+    ("posthog:model-alias", "Hoggium model aliases"),
+    ("posthog:trino", "Hoggium"),
 )
 
 SQL_EDITOR_PRINCIPAL = re.compile(r"posthog:sql-editor:team:(?P<team_id>\d+):user:(?P<user_id>\d+)")
-# Any PostHog principal that names a project: posthog:<kind>:team:<team id>, with optional trailing parts.
+# Any Hoggium principal that names a project: posthog:<kind>:team:<team id>, with optional trailing parts.
 TEAM_PRINCIPAL = re.compile(r"posthog:(?P<kind>[a-z0-9-]+):team:(?P<team_id>\d+)(?::.*)?")
 
 # Principal kinds that name the same thing as a client source, so they share the source's label.
@@ -80,7 +80,7 @@ def member_display_names(organization_id: str, user_ids: set[int]) -> dict[int, 
 
 
 def principal_label(principal: str, member_names: dict[int, str], team_names: dict[int, str] | None = None) -> str:
-    """Label a Trino principal. Anything that PostHog did not issue stays raw.
+    """Label a Trino principal. Anything that Hoggium did not issue stays raw.
 
     A principal that names a project reads "<kind> · <project name>", or "<kind> · Project <id>"
     when the project is not in the organization.
@@ -97,4 +97,4 @@ def principal_label(principal: str, member_names: dict[int, str], team_names: di
     for prefix, label in _PRINCIPAL_PREFIX_LABELS:
         if principal == prefix or principal.startswith(prefix + ":"):
             return label
-    return "PostHog"
+    return "Hoggium"

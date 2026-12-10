@@ -1,7 +1,59 @@
 import type { Schemas } from '@/api/generated'
 
-export type ApiPropertyDefinition = Schemas.EnterprisePropertyDefinition
-export type ApiEventDefinition = Schemas.EnterpriseEventDefinition
+// Local shapes for the event/property definition payloads returned by the
+// projects endpoints. These used to alias the EE-generated
+// `EnterpriseEventDefinition` / `EnterprisePropertyDefinition` schemas, which
+// are no longer generated; the surviving project tools only need the wire
+// shape, so it is declared here instead.
+export interface ApiEventDefinition {
+    readonly id: string
+    name: string
+    readonly owner?: Schemas.UserBasic | null
+    description?: string | null
+    tags?: unknown[]
+    readonly created_at: string | null
+    readonly updated_at: string | null
+    readonly updated_by: Schemas.UserBasic
+    readonly last_seen_at: string | null
+    readonly last_updated_at: string
+    verified?: boolean
+    readonly verified_at: string | null
+    readonly verified_by: Schemas.UserBasic
+    hidden?: boolean | null
+    readonly scheduled_deletion_at: string | null
+    enforcement_mode?: Schemas.SchemaEnforcementModeEnum
+    primary_property?: string | null
+    readonly is_action: boolean
+    readonly action_id: number
+    readonly is_calculating: boolean
+    readonly last_calculated_at: string
+    readonly created_by: Schemas.UserBasic
+    post_to_slack?: boolean
+    default_columns?: string[]
+    readonly media_preview_urls: readonly string[]
+    readonly query_usage: Schemas.QueryUsage | null
+}
+
+export interface ApiPropertyDefinition {
+    readonly id: string
+    readonly name: string
+    description?: string | null
+    tags?: unknown[]
+    readonly is_numerical: boolean
+    readonly updated_at: string | null
+    readonly updated_by: Schemas.UserBasic
+    readonly is_seen_on_filtered_events: boolean | null
+    property_type?: Schemas.PropertyTypeEnum | Schemas.BlankEnum | null
+    verified?: boolean
+    readonly verified_at: string | null
+    readonly verified_by: Schemas.UserBasic
+    hidden?: boolean | null
+    readonly warehouse_origin: unknown
+    readonly type: Schemas.PropertyDefinitionTypeNameEnum
+    readonly group_type_index: number | null
+    readonly query_usage: Schemas.QueryUsage | null
+    readonly example_values: readonly string[] | null
+}
 
 export interface ApiUser {
     distinct_id: string

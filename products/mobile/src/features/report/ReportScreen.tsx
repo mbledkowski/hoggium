@@ -5,7 +5,8 @@ import { type ReactElement, useEffect, useRef, useState } from 'react'
 import { View, type ViewInstance } from 'react-native'
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated'
 import { ProjectScopeOverride } from '@/auth/projectScope'
-import { CLOUD_REGIONS } from '@/auth/regions'
+import { useAuthStore } from '@/auth/authStore'
+import { configuredAppLinkHosts } from '@/lib/environment'
 import { useProjectScope } from '@/auth/useProjectScope'
 import { useViewer } from '@/auth/useViewer'
 import { useDataMode } from '@/demo/demoMode'
@@ -162,10 +163,27 @@ function ReportElsewhere({ reportId, link }: { reportId: string; link: ReportLin
     const colors = useColors()
     const router = useRouter()
     const goBack = (): void => goBackOrInbox(router)
-    // Only the cloud hosts the app links cover, so a crafted link cannot send the browser elsewhere.
-    const cloudHost = CLOUD_REGIONS.some((region) => region.host === `https://${link.host}`)
+    // Only the signed-in instance or configured app-link hosts, so a crafted link cannot send the browser elsewhere.
+    const signedInHost = useAuthStore((state) => state.host)
+    const allowedHost = (() => {
+        const linkHost = link.host?.toLowerCase()
+        if (!linkHost) {
+            return false
+        }
+        if (configuredAppLinkHosts().includes(linkHost)) {
+            return true
+        }
+        if (signedInHost) {
+            try {
+                return new URL(signedInHost).host.toLowerCase() === linkHost
+            } catch {
+                return false
+            }
+        }
+        return false
+    })()
     const webUrl =
-        cloudHost && link.projectId !== null
+        allowedHost && link.projectId !== null
             ? `https://${link.host}/project/${link.projectId}/inbox/reports/${reportId}`
             : null
     useEffect(() => {

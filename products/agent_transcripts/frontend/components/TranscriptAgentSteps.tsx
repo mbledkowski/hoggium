@@ -1,4 +1,4 @@
-import { Text } from '@posthog/quill'
+import { Text } from '@hoggium/quill'
 
 import { TranscriptAgentEnumApi } from '../generated/api.schemas'
 import { TRANSCRIPT_AGENT_LABELS } from '../logics/transcriptAgents'
@@ -11,7 +11,7 @@ const SESSION_LOG_LOCATIONS: Partial<Record<TranscriptAgentEnumApi, string>> = {
 
 function sessionLogPrompt(location: string): string {
     return [
-        'Find the transcript file for this session, the one where we set up PostHog.',
+        'Find the transcript file for this session, the one where we set up Hoggium.',
         location,
         'Copy only that session to ./posthog-session-log.jsonl.',
         'In the copy, replace API keys, tokens, passwords and .env values with [REDACTED].',
@@ -39,7 +39,7 @@ export function TranscriptAgentSteps({ agent, onCopy }: TranscriptAgentStepsProp
         return (
             <>
                 <Text size="sm" render={<p className="m-0" />}>
-                    Paste this prompt into the <span>{label}</span> session where you set up PostHog. If you closed it,
+                    Paste this prompt into the <span>{label}</span> session where you set up Hoggium. If you closed it,
                     resume it first.
                 </Text>
                 <TranscriptPrompt prompt={sessionLogPrompt(sessionLogLocation)} onCopy={onCopy} />
@@ -53,7 +53,7 @@ export function TranscriptAgentSteps({ agent, onCopy }: TranscriptAgentStepsProp
     if (agent === TranscriptAgentEnumApi.Cursor) {
         return (
             <Text size="sm" render={<ol className="m-0 flex list-decimal flex-col gap-1 pl-5" />}>
-                <li>Open the Cursor chat where the agent set up PostHog.</li>
+                <li>Open the Cursor chat where the agent set up Hoggium.</li>
                 <li>
                     Open the chat's menu and choose <strong>Export chat</strong>.
                 </li>
@@ -66,7 +66,7 @@ export function TranscriptAgentSteps({ agent, onCopy }: TranscriptAgentStepsProp
         return (
             <>
                 <Text size="sm" render={<p className="m-0" />}>
-                    Paste this prompt into the same <span>{label}</span> conversation where you set up PostHog.
+                    Paste this prompt into the same <span>{label}</span> conversation where you set up Hoggium.
                 </Text>
                 <TranscriptPrompt prompt={CONVERSATION_EXPORT_PROMPT} onCopy={onCopy} />
                 <Text size="sm" render={<p className="m-0" />}>

@@ -1,4 +1,4 @@
-import { TooltipFooter, TooltipSurface, TooltipSwatch } from '@posthog/quill-charts'
+import { TooltipFooter, TooltipSurface, TooltipSwatch } from '@hoggium/quill-charts'
 
 import { resolveVariableColor } from 'lib/charts/utils/color'
 

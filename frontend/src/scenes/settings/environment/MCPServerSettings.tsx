@@ -1,23 +1,31 @@
+import { Button, Text } from '@hoggium/quill'
+import { useValues } from 'kea'
+
 import { Link } from '@posthog/lemon-ui'
-import { Button, Text } from '@posthog/quill'
 
 import { CodeSnippet, Language } from 'lib/components/CodeSnippet'
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
+import { LemonBanner } from 'lib/lemon-ui/LemonBanner'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 
 const MCPServerSettings = (): JSX.Element => {
     const todayRailNav = useFeatureFlag('TODAY_RAIL_NAV')
+    const { mcpServerAvailable, mcpServerUnavailableReason } = useValues(preflightLogic)
     const codeSnippet = `npx @posthog/wizard mcp add`
 
+    if (!mcpServerAvailable) {
+        return <LemonBanner type="warning">{mcpServerUnavailableReason}</LemonBanner>
+    }
     if (todayRailNav) {
         return (
             <div className="flex flex-col gap-2">
                 <Text size="xs" render={<p className="m-0" />}>
-                    MCP servers allow AI assistants to connect directly to your PostHog instance, enabling them to
+                    MCP servers allow AI assistants to connect directly to your Hoggium instance, enabling them to
                     retrieve insights and perform actions on your behalf.
                 </Text>
                 <Text size="xs" render={<p className="m-0" />}>
-                    You can install the PostHog MCP server in Cursor, Claude Code, Claude Desktop, VS Code, and Zed by
+                    You can install the Hoggium MCP server in Cursor, Claude Code, Claude Desktop, VS Code, and Zed by
                     running the following command:
                 </Text>
                 <CodeSnippet language={Language.Bash}>{codeSnippet}</CodeSnippet>
@@ -39,11 +47,11 @@ const MCPServerSettings = (): JSX.Element => {
     return (
         <div>
             <p className="pb-2">
-                MCP servers allow AI assistants to connect directly to your PostHog instance, enabling them to retrieve
+                MCP servers allow AI assistants to connect directly to your Hoggium instance, enabling them to retrieve
                 insights and perform actions on your behalf.
             </p>
             <p>
-                You can install the PostHog MCP server in Cursor, Claude Code, Claude Desktop, VS Code, and Zed by
+                You can install the Hoggium MCP server in Cursor, Claude Code, Claude Desktop, VS Code, and Zed by
                 running the following command:
             </p>
             <div className="pb-2">

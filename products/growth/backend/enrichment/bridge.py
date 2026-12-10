@@ -23,7 +23,7 @@ from products.growth.backend.enrichment.writer import ORGANIZATION_GROUP_TYPE
 from products.warehouse_sources.backend.facade.types import ExternalDataSourceType
 from products.wizard.backend.facade import api as wizard_facade
 
-# Set by wizards before they reported scans to PostHog. Still read, so those orgs keep the input.
+# Set by wizards before they reported scans to Hoggium. Still read, so those orgs keep the input.
 WIZARD_AI_SDK_DETECTED_PROPERTY = "wizard_ai_sdk_detected"
 # Tool kinds from the wizard's scan that mean the org builds with LLMs. This list is the scoring
 # decision, so it lives here rather than in the wizard's tool catalog.

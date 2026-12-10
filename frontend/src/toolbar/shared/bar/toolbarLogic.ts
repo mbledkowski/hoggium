@@ -2,8 +2,6 @@ import { MakeLogicType, actions, afterMount, connect, kea, listeners, path, redu
 import { windowValues } from 'kea-window-values'
 import { PostHog } from 'posthog-js'
 
-import { hedgehogModeLogic } from 'lib/components/HedgehogMode/hedgehogModeLogic'
-import { HedgehogActor } from 'lib/components/HedgehogMode/types'
 import { PostHogAppToolbarEvent } from 'lib/components/IframedToolbarBrowser/utils'
 
 import { actionsLogic } from '~/toolbar/shared/actions/actionsLogic'
@@ -23,13 +21,11 @@ import { webVitalsToolbarLogic } from '~/toolbar/shared/web-vitals/webVitalsTool
 import { AvailableFeature } from '~/types'
 
 import type { CommonFilters, HeatmapFilters, HeatmapFixedPositionMode } from '../../../lib/components/heatmaps/types'
-import type { HedgehogModeInterface } from '../../../lib/components/HedgehogMode/types'
 import type { ToolbarProject } from '../../../lib/toolbar/toolbarProject'
 import type { ActionType } from '../../../types'
 import { DEFAULT_PII_MASKING_COLOR, applyPiiMaskingStylesheet, getPiiMaskingWarnings } from './piiMaskingStyles'
 
 const MARGIN = 2
-const HEDGEHOG_OFFSET = 80
 
 const PII_MASKING_STYLESHEET_ID = 'posthog-pii-masking-styles'
 
@@ -39,7 +35,6 @@ export type MenuState =
     | 'actions'
     | 'flags'
     | 'inspect'
-    | 'hedgehog'
     | 'debugger'
     | 'experiments'
     | 'web-vitals'
@@ -65,10 +60,8 @@ export interface toolbarLogicValues {
     elementStatsLoading: boolean // heatmapToolbarMenuLogic
     isRefreshing: boolean // heatmapToolbarMenuLogic
     rawHeatmapLoading: boolean // heatmapToolbarMenuLogic
-    hedgehogMode: HedgehogModeInterface | null // hedgehogModeLogic
     posthog: PostHog | null // toolbarConfigLogic
     remoteWebVitalsLoading: boolean // webVitalsToolbarLogic
-    cspBlocksNewFunction: boolean
     currentPathname: string
     element: HTMLElement | null
     fixedPosition: ToolbarPositionType
@@ -79,9 +72,6 @@ export interface toolbarLogicValues {
             y: number
         }
     >
-    getHedgehogActor: () => HedgehogActor | null
-    hedgehogModeAvailable: boolean
-    hedgehogModeEnabled: boolean
     isBlurred: boolean
     isDragging: boolean
     isEmbeddedInApp: boolean
@@ -200,12 +190,6 @@ export interface toolbarLogicActions {
     onMouseOrTouchDown: (event: MouseEvent | TouchEvent) => {
         event: MouseEvent | TouchEvent
     }
-    openHedgehogOptions: () => {
-        value: true
-    }
-    setCspBlocksNewFunction: (blocked: boolean) => {
-        blocked: boolean
-    }
     setCurrentPathname: (pathname: string) => {
         pathname: string
     }
@@ -224,9 +208,6 @@ export interface toolbarLogicActions {
     }
     setFixedPosition: (position: ToolbarPositionType) => {
         position: ToolbarPositionType
-    }
-    setHedgehogModeEnabled: (hedgehogModeEnabled: boolean) => {
-        hedgehogModeEnabled: boolean
     }
     setIsBlurred: (isBlurred: boolean) => {
         isBlurred: boolean
@@ -247,9 +228,6 @@ export interface toolbarLogicActions {
         value: true
     }
     syncHeatmapGate: () => {
-        value: true
-    }
-    syncWithHedgehog: () => {
         value: true
     }
     toggleMinimized: (minimized?: boolean) => {
@@ -318,7 +296,6 @@ export interface toolbarLogicMeta {
                   maxHeight?: undefined
                   transform?: undefined
               }
-        getHedgehogActor: (hedgehogMode: HedgehogModeInterface | null) => () => HedgehogActor | null
         piiWarning: (posthog: PostHog | null, piiMaskingEnabled: boolean) => string[] | null
         isLoading: (
             elementStatsLoading: boolean,
@@ -329,7 +306,6 @@ export interface toolbarLogicMeta {
             allExperimentsLoading: boolean,
             remoteWebVitalsLoading: boolean
         ) => boolean
-        hedgehogModeAvailable: (cspBlocksNewFunction: boolean) => boolean
     }
 }
 
@@ -357,8 +333,6 @@ export const toolbarLogic = kea<toolbarLogicType>([
             ['allExperimentsLoading'],
             webVitalsToolbarLogic,
             ['remoteWebVitalsLoading'],
-            hedgehogModeLogic,
-            ['hedgehogMode'],
         ],
         actions: [
             toolbarConfigLogic,
@@ -392,11 +366,8 @@ export const toolbarLogic = kea<toolbarLogicType>([
     actions(() => ({
         toggleTheme: (theme?: 'light' | 'dark') => ({ theme }),
         toggleMinimized: (minimized?: boolean) => ({ minimized }),
-        setHedgehogModeEnabled: (hedgehogModeEnabled: boolean) => ({ hedgehogModeEnabled }),
         setDragPosition: (x: number, y: number) => ({ x, y }),
-        syncWithHedgehog: true,
         syncHeatmapGate: true,
-        openHedgehogOptions: true,
         setVisibleMenu: (visibleMenu: MenuState) => ({
             visibleMenu,
         }),
@@ -413,7 +384,6 @@ export const toolbarLogic = kea<toolbarLogicType>([
         setPiiMaskingColor: (color: string) => ({ color }),
         startGracefulExit: true,
         completeGracefulExit: true,
-        setCspBlocksNewFunction: (blocked: boolean) => ({ blocked }),
     })),
     windowValues(() => ({
         windowHeight: (window: Window) => window.innerHeight,
@@ -486,14 +456,6 @@ export const toolbarLogic = kea<toolbarLogicType>([
                 setFixedPosition: (_, { position }) => position,
             },
         ],
-        hedgehogModeEnabled: [
-            false,
-            { persist: true },
-            {
-                setHedgehogModeEnabled: (_, { hedgehogModeEnabled }) => hedgehogModeEnabled,
-                setCspBlocksNewFunction: (state, { blocked }) => (blocked ? false : state), // if the CSP blocks new Function, disable hedgehod mode
-            },
-        ],
         isEmbeddedInApp: [
             false,
             {
@@ -525,12 +487,6 @@ export const toolbarLogic = kea<toolbarLogicType>([
             {
                 startGracefulExit: () => true,
                 completeGracefulExit: () => false,
-            },
-        ],
-        cspBlocksNewFunction: [
-            false,
-            {
-                setCspBlocksNewFunction: (_, { blocked }) => blocked,
             },
         ],
     })),
@@ -671,21 +627,6 @@ export const toolbarLogic = kea<toolbarLogicType>([
             },
         ],
 
-        getHedgehogActor: [
-            (s) => [s.hedgehogMode],
-            (
-                hedgehogMode: null | import('lib/components/HedgehogMode/types').HedgehogModeInterface
-            ): (() => HedgehogActor | null) => {
-                return () => {
-                    const player = hedgehogMode?.stateManager?.getPlayerHedgehogActor()
-                    if (!player || !player.rigidBody) {
-                        return null
-                    }
-
-                    return player
-                }
-            },
-        ],
         piiWarning: [
             (s) => [s.posthog, s.piiMaskingEnabled],
             (posthog: PostHog | null, piiMaskingEnabled: boolean) => {
@@ -722,10 +663,6 @@ export const toolbarLogic = kea<toolbarLogicType>([
                 allExperimentsLoading ||
                 remoteWebVitalsLoading,
         ],
-        hedgehogModeAvailable: [
-            (s) => [s.cspBlocksNewFunction],
-            (cspBlocksNewFunction: boolean): boolean => !cspBlocksNewFunction,
-        ],
     }),
     listeners(({ actions, values }) => ({
         [toolbarEntitlementsLogic.actionTypes.loadEntitlements]: () => {
@@ -748,7 +685,6 @@ export const toolbarLogic = kea<toolbarLogicType>([
             } else {
                 actions.enableHeatmap()
             }
-            values.getHedgehogActor()?.setOnFire(gated ? 0 : 1)
         },
         setOAuthTokens: () => {
             if (values.minimized) {
@@ -771,7 +707,6 @@ export const toolbarLogic = kea<toolbarLogicType>([
             if (visibleMenu === 'heatmap') {
                 if (!isToolbarFeatureGated(AvailableFeature.TOOLBAR_HEATMAPS, 'toolbar-paid-heatmaps')) {
                     actions.enableHeatmap()
-                    values.getHedgehogActor()?.setOnFire(1)
                 }
             } else if (visibleMenu === 'actions') {
                 actions.showButtonActions()
@@ -855,32 +790,6 @@ export const toolbarLogic = kea<toolbarLogicType>([
             }
         },
 
-        syncWithHedgehog: () => {
-            const player = values.getHedgehogActor()
-
-            if (!values.hedgehogModeEnabled || !player) {
-                return
-            }
-
-            if (values.minimized !== values.hedgehogMode?.gameUI?.visible) {
-                actions.toggleMinimized(values.hedgehogMode?.gameUI?.visible)
-            }
-
-            if (values.isDragging) {
-                // Set the hedgehog position instead
-                player.setPosition({
-                    x: values.position.x,
-                    y: values.position.y + HEDGEHOG_OFFSET,
-                })
-
-                return
-            }
-
-            const { x, y } = player.rigidBody.position
-            const newX = x
-            const newY = y - HEDGEHOG_OFFSET
-            actions.setDragPosition(newX, newY)
-        },
 
         createAction: () => {
             actions.setVisibleMenu('actions')
@@ -903,13 +812,6 @@ export const toolbarLogic = kea<toolbarLogicType>([
                 )
             }
         },
-        openHedgehogOptions: () => {
-            values.hedgehogMode?.gameUI?.show({
-                screen: 'configuration',
-                messages: [],
-                actor: values.getHedgehogActor() ?? undefined,
-            })
-        },
         togglePiiMasking: () => {
             applyPiiMaskingStylesheet(
                 PII_MASKING_STYLESHEET_ID,
@@ -930,14 +832,6 @@ export const toolbarLogic = kea<toolbarLogicType>([
         },
     })),
     afterMount(({ actions, values, cache }) => {
-        // Detect whether the page's CSP blocks new Function() — if so, hedgehog mode
-        // (which relies on pixi.js) cannot work and should be disabled.
-        try {
-            new Function('return true')()
-        } catch {
-            actions.setCspBlocksNewFunction(true)
-        }
-
         cache.disposables.add(
             () => toolbarPosthogJS.onFeatureFlags(() => actions.syncHeatmapGate()),
             'heatmapGateFlags'
@@ -969,16 +863,6 @@ export const toolbarLogic = kea<toolbarLogicType>([
             'historyProxy'
         )
 
-        cache.disposables.add(() => {
-            const syncHedgehogLoop = setInterval(() => {
-                if (values.hedgehogModeEnabled && values.getHedgehogActor()) {
-                    actions.syncWithHedgehog()
-                }
-            }, 100)
-
-            return () => clearInterval(syncHedgehogLoop)
-        }, 'syncHedgehogLoop')
-
         // Initialize PII masking if already enabled
         // Remove stylesheet on unmount
         cache.disposables.add(() => {
@@ -998,7 +882,7 @@ export const toolbarLogic = kea<toolbarLogicType>([
         if (isInIframe) {
             cache.disposables.add(() => {
                 const iframeEventListener = (e: MessageEvent): void => {
-                    // Only the PostHog app at uiHost should be driving these actions.
+                    // Only the Hoggium app at uiHost should be driving these actions.
                     const expectedOrigin = toolbarConfigLogic.findMounted()?.values.uiHost
                     if (!expectedOrigin || e.origin !== expectedOrigin) {
                         if (e?.data?.type && typeof e.data.type === 'string' && e.data.type.startsWith('ph-')) {

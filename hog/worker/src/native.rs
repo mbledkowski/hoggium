@@ -145,7 +145,7 @@ pub fn candidates(path: &Path) -> Result<Vec<Candidate>, String> {
         candidates.push(match problem(&object, format) {
             Some(problem) => Candidate::Problem(problem),
             None => {
-                // Chunk ids are case-sensitive in PostHog: ELF ids are lowercase and Mach-O ids
+                // Chunk ids are case-sensitive in Hoggium: ELF ids are lowercase and Mach-O ids
                 // uppercase, as the SDKs report them.
                 let debug_id = match format {
                     Format::Macho => object.debug_id().to_string().to_uppercase(),

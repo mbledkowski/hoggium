@@ -3,7 +3,6 @@ import { useActions, useValues } from 'kea'
 
 import {
     IconCake,
-    IconConfetti,
     IconCopy,
     IconDatabase,
     IconDay,
@@ -139,7 +138,7 @@ function ThemeMenu(): JSX.Element {
 export function AccountMenu({ trigger, ...props }: AccountMenuProps): JSX.Element {
     const { user } = useValues(userLogic)
     const { currentOrganization } = useValues(organizationLogic)
-    const { isCloudOrDev, isCloud, preflight } = useValues(preflightLogic)
+    const { isCloudOrDev, preflight, proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const { featureFlags } = useValues(featureFlagLogic)
     const { billing, billingEntryUrl } = useValues(billingLogic)
     const { showInviteModal } = useActions(inviteLogic)
@@ -185,17 +184,30 @@ export function AccountMenu({ trigger, ...props }: AccountMenuProps): JSX.Elemen
                     </DropdownMenuItem>
                     {isCloudOrDev && billingEntryUrl ? (
                         <DropdownMenuItem asChild>
-                            <Link
-                                to={billingEntryUrl}
-                                buttonProps={{
-                                    className: 'flex items-center gap-2',
-                                    menuItem: true,
-                                    truncate: true,
-                                }}
-                            >
-                                <IconReceipt />
-                                Billing & Usage
-                            </Link>
+                            {proprietaryFeaturesDisabledReason ? (
+                                <ButtonPrimitive
+                                    menuItem
+                                    disabled
+                                    disabledReasons={{
+                                        [proprietaryFeaturesDisabledReason]: true,
+                                    }}
+                                >
+                                    <IconReceipt />
+                                    Billing & Usage
+                                </ButtonPrimitive>
+                            ) : (
+                                <Link
+                                    to={billingEntryUrl}
+                                    buttonProps={{
+                                        className: 'flex items-center gap-2',
+                                        menuItem: true,
+                                        truncate: true,
+                                    }}
+                                >
+                                    <IconReceipt />
+                                    Billing & Usage
+                                </Link>
+                            )}
                         </DropdownMenuItem>
                     ) : null}
                     <DropdownMenuItem asChild>
@@ -269,7 +281,7 @@ export function AccountMenu({ trigger, ...props }: AccountMenuProps): JSX.Elemen
                     {billing?.account_owner?.email && billing?.account_owner?.name && (
                         <>
                             <Label intent="menu" className="px-2 mt-2">
-                                YOUR POSTHOG HUMAN
+                                Billing contact
                             </Label>
                             <DropdownMenuSeparator />
                             <DropdownMenuItem asChild>
@@ -282,7 +294,7 @@ export function AccountMenu({ trigger, ...props }: AccountMenuProps): JSX.Elemen
                                             email: billing?.account_owner?.email || '',
                                         })
                                     }}
-                                    tooltip="This is your dedicated PostHog human. Click to copy their email. They can help you with trying out new products, solving problems, and reducing your spend."
+                                    tooltip="Copy your billing contact's email address."
                                     tooltipPlacement="right"
                                     data-attr="top-menu-account-owner"
                                 >
@@ -313,11 +325,11 @@ export function AccountMenu({ trigger, ...props }: AccountMenuProps): JSX.Elemen
                             }}
                             data-attr="whats-new-button"
                             target="_blank"
-                            tooltip="View our changelog"
+                            tooltip="View the upstream PostHog changelog"
                             tooltipPlacement="right"
                         >
                             <IconLive />
-                            What's new?
+                            Hoggium changelog
                         </Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
@@ -433,21 +445,6 @@ export function AccountMenu({ trigger, ...props }: AccountMenuProps): JSX.Elemen
                         </>
                     )}
                     <NewEventsTableControls />
-                    {!isCloud && (
-                        <DropdownMenuItem asChild>
-                            <Link
-                                to={urls.moveToPostHogCloud()}
-                                buttonProps={{
-                                    menuItem: true,
-                                }}
-                                data-attr="top-menu-item-upgrade-to-cloud"
-                            >
-                                <IconConfetti />
-                                Try PostHog Cloud
-                            </Link>
-                        </DropdownMenuItem>
-                    )}
-
                     <DropdownMenuSeparator />
 
                     <DropdownMenuItem asChild>

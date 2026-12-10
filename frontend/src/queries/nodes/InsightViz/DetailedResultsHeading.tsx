@@ -1,4 +1,4 @@
-import { Heading } from '@posthog/quill'
+import { Heading } from '@hoggium/quill'
 
 import { useQuillSurface } from 'lib/ui/QuillSurface/quillSurfaceContext'
 import { cn } from 'lib/utils/css-classes'

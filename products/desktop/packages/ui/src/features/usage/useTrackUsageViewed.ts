@@ -2,7 +2,7 @@ import {
   ANALYTICS_EVENTS,
   type UsageViewedProperties,
 } from "@posthog/shared/analytics-events";
-import { track } from "@posthog/ui/shell/analytics";
+import { track } from "@hoggium/ui/shell/analytics";
 import { useEffect, useRef } from "react";
 
 export interface TrackUsageViewedInput {

@@ -58,14 +58,14 @@ def sandbox_sender_status(team: Team, user: User | None = None) -> SandboxSender
     return SandboxSenderStatus(
         integration_id=row.id if row is not None else None,
         from_address=settings.SES_SANDBOX_FROM_ADDRESS,
-        display_name=f"{team.organization.name} via PostHog",
+        display_name=f"{team.organization.name} via Hoggium",
         organization_blocked=organization_blocked(team),
         adoption_enabled=sandbox_adoption_enabled(team, user),
     )
 
 
 ORGANIZATION_BLOCKED = (
-    "This organization can't use the PostHog test sender. Verify a domain to send email from workflows."
+    "This organization can't use the Hoggium test sender. Verify a domain to send email from workflows."
 )
 
 

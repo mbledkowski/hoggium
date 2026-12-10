@@ -1,10 +1,11 @@
+import { useValues } from 'kea'
 import { MouseEvent, useId } from 'react'
-
 import { IconUpload, IconX } from '@posthog/icons'
 import { LemonFileInput } from '@posthog/lemon-ui'
-import { Button, Field, FieldDescription, FieldLabel, Input } from '@posthog/quill'
+import { Button, Field, FieldDescription, FieldLabel, Input } from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { UploadedLogo } from 'lib/lemon-ui/UploadedLogo/UploadedLogo'
 import { urls } from 'scenes/urls'
 
@@ -42,6 +43,7 @@ export function QuillOrganizationDisplayName({
     onSave: (event: MouseEvent) => void
 }): JSX.Element {
     const nameInputId = useId()
+    const { proprietaryFeaturesAvailable } = useValues(preflightLogic)
 
     return (
         <div className="flex flex-wrap gap-6 items-start">
@@ -96,7 +98,7 @@ export function QuillOrganizationDisplayName({
                     {showBillingNameNote && (
                         <FieldDescription>
                             This doesn't change the company name on your invoices.{' '}
-                            {canAccessBilling ? (
+                            {canAccessBilling && proprietaryFeaturesAvailable ? (
                                 <>
                                     To change that, update your billing details from the{' '}
                                     <Button

@@ -13,7 +13,7 @@ import IconSnowflake from 'public/services/snowflake.png'
 import { ExternalDataDestinationTypeEnumApi } from 'products/warehouse_sources/frontend/generated/api.schemas'
 
 // The same artwork batch exports uses for its destinations, so one warehouse shows the same logo
-// wherever a PostHog surface names it. Keyed off this product's own enum rather than shared with
+// wherever a Hoggium surface names it. Keyed off this product's own enum rather than shared with
 // `BATCH_EXPORT_ICON_MAP`, because the two enums spell S3 differently.
 export const DESTINATION_ICON_MAP: Record<ExternalDataDestinationTypeEnumApi, string> = {
     PostHogWarehouse: IconPostHog,
@@ -28,7 +28,7 @@ export const DESTINATION_ICON_MAP: Record<ExternalDataDestinationTypeEnumApi, st
 }
 
 const DESTINATION_TYPE_LABELS: Record<ExternalDataDestinationTypeEnumApi, string> = {
-    PostHogWarehouse: 'PostHog warehouse',
+    PostHogWarehouse: 'Hoggium warehouse',
     Postgres: 'Postgres',
     Redshift: 'Redshift',
     Snowflake: 'Snowflake',
@@ -54,7 +54,7 @@ export function DestinationIcon({ type, size = 'small' }: DestinationIconProps):
 
     return (
         <Tooltip title={label}>
-            {/* Fixed box, natural aspect: the service marks are square but PostHog's is a wide
+            {/* Fixed box, natural aspect: the service marks are square but Hoggium's is a wide
                 wordmark, and forcing it square squashes it. */}
             <span className={`flex items-center justify-center ${size === 'small' ? 'size-8' : 'size-11'}`}>
                 <img src={DESTINATION_ICON_MAP[type]} alt={label} className="max-w-full max-h-full" />

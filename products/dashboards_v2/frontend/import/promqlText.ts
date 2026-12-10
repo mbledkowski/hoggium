@@ -134,7 +134,7 @@ export function promqlMetrics(expr: string): string[] {
 const STEP_WINDOW = /^\$\{?__(rate_interval|interval|auto)\}?$/
 
 /**
- * Removes `[$__rate_interval]` and `[$__interval]` windows. Grafana fills these per panel; PostHog's PromQL runner
+ * Removes `[$__rate_interval]` and `[$__interval]` windows. Grafana fills these per panel; Hoggium's PromQL runner
  * reads a range function without a window over the query step, which is what they stand for.
  */
 export function stripStepWindows(expr: string): string {
@@ -199,7 +199,7 @@ export function fillVariables(
 
 /**
  * MetricsQL functions Grafana boards on VictoriaMetrics use that PromQL has no equivalent for. They go as written,
- * since PostHog's engine runs some of them; the report names them so a person can check the tile.
+ * since Hoggium's engine runs some of them; the report names them so a person can check the tile.
  */
 const METRICSQL_ONLY = new Set([
     'quantiles',

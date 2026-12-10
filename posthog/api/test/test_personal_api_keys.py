@@ -1500,7 +1500,7 @@ class TestPersonalAPIKeyLLMGatewayFeatureFlag(APIBaseTest):
         assert response.json() == {
             "type": "validation_error",
             "code": "invalid_input",
-            "detail": "LLM gateway scope is not available. Contact support to enable this feature.",
+            "detail": "The LLM gateway scope is not available on this installation.",
             "attr": "scopes",
         }
         mock_feature_enabled.assert_called_once()
@@ -1556,7 +1556,7 @@ class TestPersonalAPIKeyLLMGatewayFeatureFlag(APIBaseTest):
         assert response.json() == {
             "type": "validation_error",
             "code": "invalid_input",
-            "detail": "LLM gateway scope is not available. Contact support to enable this feature.",
+            "detail": "The LLM gateway scope is not available on this installation.",
             "attr": "scopes",
         }
         mock_feature_enabled.assert_called_once()

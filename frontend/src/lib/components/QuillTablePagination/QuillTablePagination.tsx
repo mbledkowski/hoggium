@@ -7,7 +7,7 @@ import {
     PaginationNext,
     PaginationPrevious,
     getPaginationRange,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 export interface QuillTablePaginationProps {
     currentPage: number

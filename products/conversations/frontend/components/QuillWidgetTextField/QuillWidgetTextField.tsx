@@ -1,6 +1,6 @@
 import { useId } from 'react'
 
-import { Button, Field, FieldLabel, Input } from '@posthog/quill'
+import { Button, Field, FieldLabel, Input } from '@hoggium/quill'
 
 export function QuillWidgetTextField({
     label,

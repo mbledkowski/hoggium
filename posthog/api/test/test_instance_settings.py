@@ -16,7 +16,7 @@ from posthog.api.instance_settings import (
     get_instance_setting as get_instance_setting_helper,
 )
 from posthog.models import ActivityLog
-from posthog.models.instance_setting import get_instance_setting, set_instance_setting
+from posthog.models.instance_setting import InstanceSetting, get_instance_setting, set_instance_setting
 from posthog.settings import CONSTANCE_CONFIG
 
 
@@ -105,17 +105,30 @@ class TestInstanceSettings(APIBaseTest):
     def _instance_setting_logs(self):
         return ActivityLog.objects.filter(scope="InstanceSetting")
 
-    def test_moved_lists_stored_values_the_env_var_does_not_match(self):
+    def test_moved_lists_stored_values_the_env_var_does_not_match(self) -> None:
         set_instance_setting("EMAIL_HOST", "smtp.stored.example.com")
         set_instance_setting("SLACK_APP_SIGNING_SECRET", "stored-secret")
         set_instance_setting("EMAIL_PORT", 587)
         set_instance_setting("GITHUB_APP_SLUG", "")
+        # An install upgraded from Hoggium keeps these rows under its old prefix.
+        InstanceSetting.objects.create(
+            key="constance:posthog:EMAIL_DEFAULT_FROM", raw_value=json.dumps("legacy@example.com")
+        )
+        # For a key stored under both prefixes the current row wins.
+        InstanceSetting.objects.create(key="constance:posthog:EMAIL_PORT", raw_value=json.dumps("25"))
 
-        with self.settings(EMAIL_HOST="", SLACK_APP_SIGNING_SECRET="Stored-Secret", EMAIL_PORT=587, GITHUB_APP_SLUG=""):
+        with self.settings(
+            EMAIL_HOST="",
+            SLACK_APP_SIGNING_SECRET="Stored-Secret",
+            EMAIL_PORT=587,
+            GITHUB_APP_SLUG="",
+            EMAIL_DEFAULT_FROM="",
+        ):
             response = self.client.get("/api/instance_settings/moved/")
 
         assert response.status_code == status.HTTP_200_OK
         assert response.json() == [
+            {"key": "EMAIL_DEFAULT_FROM", "status": "env_var_not_set"},
             {"key": "EMAIL_HOST", "status": "env_var_not_set"},
             {"key": "SLACK_APP_SIGNING_SECRET", "status": "env_var_differs"},
         ]

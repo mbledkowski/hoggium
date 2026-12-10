@@ -1,4 +1,4 @@
-"""The Slack app settings page in PostHog: personal reactions, workspace settings and channel settings.
+"""The Slack app settings page in Hoggium: personal reactions, workspace settings and channel settings.
 
 Who may change what:
 - Personal settings: the person, for the Slack user they linked in this workspace.
@@ -101,7 +101,7 @@ def _can_change_workspace_row(integration: WorkspaceIntegration, user: User) -> 
 
     So the person needs the install's own permission in each of those organizations. Otherwise an admin of one
     organization could undo a restriction another organization chose. A Slack admin or owner counts only in the
-    organizations where they can open a project, because Slack gives them no rights in PostHog.
+    organizations where they can open a project, because Slack gives them no rights in Hoggium.
     """
     candidates = workspace_integrations(_workspace_id(integration))
     if is_installer_or_project_admin(integration, user) and _allowed_in_every_organization(candidates, user):
@@ -277,7 +277,7 @@ def update_workspace_settings(
     if not _can_change_workspace_row(integration, user):
         raise WorkspaceSettingsError(
             "Only the person who last connected Slack, a Slack admin or owner, or a project admin can change these "
-            "settings. When several PostHog organizations use this Slack workspace, you need that access in each "
+            "settings. When several Hoggium organizations use this Slack workspace, you need that access in each "
             "of them."
         )
     slack_workspace_id = _workspace_id(integration)

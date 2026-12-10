@@ -2,7 +2,7 @@ import { useActions, useValues } from 'kea'
 import { useEffect, useState } from 'react'
 
 import { LemonButton, LemonInput, LemonLabel, LemonSkeleton, LemonSwitch } from '@posthog/lemon-ui'
-import { Skeleton } from '@posthog/quill'
+import { Skeleton } from '@hoggium/quill'
 
 import { PayGateMini } from 'lib/components/PayGateMini/PayGateMini'
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
@@ -114,7 +114,7 @@ export function OrganizationIPRestrictions(): JSX.Element {
                 {validationError && <p className="text-danger text-sm m-0">{validationError}</p>}
                 {values.length === 0 && (
                     <p className="text-muted m-0">
-                        With no IP restrictions, members of your organization can access PostHog from any IP address.
+                        With no IP restrictions, members of your organization can access Hoggium from any IP address.
                     </p>
                 )}
                 <LemonButton

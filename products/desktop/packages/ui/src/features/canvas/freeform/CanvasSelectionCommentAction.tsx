@@ -1,17 +1,17 @@
-import type { TextCommentAnchor } from "@posthog/core/comments/anchors";
-import { useOrgMembers } from "@posthog/ui/features/canvas/hooks/useOrgMembers";
-import { useCanvasChatPanelStore } from "@posthog/ui/features/canvas/stores/canvasChatPanelStore";
-import { SelectionCommentOverlay } from "@posthog/ui/features/code-editor/components/SelectionCommentOverlay";
+import type { TextCommentAnchor } from "@hoggium/core/comments/anchors";
+import { useOrgMembers } from "@hoggium/ui/features/canvas/hooks/useOrgMembers";
+import { useCanvasChatPanelStore } from "@hoggium/ui/features/canvas/stores/canvasChatPanelStore";
+import { SelectionCommentOverlay } from "@hoggium/ui/features/code-editor/components/SelectionCommentOverlay";
 import {
   commentAgentContext,
   withScreenshot,
-} from "@posthog/ui/features/sessions/commentAgentContext";
+} from "@hoggium/ui/features/sessions/commentAgentContext";
 import {
   canvasCommentFocusKey,
   useCommentNavigationStore,
-} from "@posthog/ui/features/sessions/commentNavigationStore";
-import { useCreateComment } from "@posthog/ui/features/sessions/components/useComments";
-import { sendCommentToAgent } from "@posthog/ui/features/sessions/sendCommentToAgent";
+} from "@hoggium/ui/features/sessions/commentNavigationStore";
+import { useCreateComment } from "@hoggium/ui/features/sessions/components/useComments";
+import { sendCommentToAgent } from "@hoggium/ui/features/sessions/sendCommentToAgent";
 import type { HostCanvasTextSelection } from "./canvasSelection";
 
 export function CanvasSelectionCommentAction({

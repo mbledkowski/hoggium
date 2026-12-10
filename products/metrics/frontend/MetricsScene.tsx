@@ -3,7 +3,7 @@ import posthog from 'posthog-js'
 import { useState } from 'react'
 
 import { LemonBanner, LemonButton, LemonTabs } from '@posthog/lemon-ui'
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 import { useOnMountEffect } from 'lib/hooks/useOnMountEffect'

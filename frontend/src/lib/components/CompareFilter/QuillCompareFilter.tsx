@@ -11,7 +11,7 @@ import {
     RadioGroupItem,
     SelectTriggerIcon,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { dateRangeForSelection, selectionForDateRange } from 'lib/components/DateFilter/dateRangeSelection'
 import { RelativeRangeInput, type RelativeRangeValue } from 'lib/components/DateFilter/RelativeRangeInput'

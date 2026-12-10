@@ -35,7 +35,7 @@ def is_transactional_email_configured() -> bool:
 
 def _send_url(template_id: str) -> str:
     if not is_transactional_email_configured():
-        raise ImproperlyConfigured("PostHog transactional email settings are missing")
+        raise ImproperlyConfigured("Hoggium transactional email settings are missing")
 
     host = settings.POSTHOG_HOST.rstrip("/")
     parsed_host = urlsplit(host)

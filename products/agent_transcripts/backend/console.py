@@ -1,4 +1,4 @@
-"""PostHog Admin for agent transcripts: the review queue, and a panel on each organization's page."""
+"""Hoggium Admin for agent transcripts: the review queue, and a panel on each organization's page."""
 
 from datetime import datetime
 from uuid import UUID
@@ -211,7 +211,7 @@ class RequestChangesForm(forms.Form):
         label=CUSTOMER_MESSAGE_LABEL,
         widget=forms.Textarea(attrs={"rows": 4}),
         help_text=(
-            "Emailed to the person who submitted the transcript, and shown on the transcript page in PostHog. "
+            "Emailed to the person who submitted the transcript, and shown on the transcript page in Hoggium. "
             "Say what to change before they upload again."
         ),
     )
@@ -227,7 +227,7 @@ class DeclineForm(forms.Form):
     review_message = forms.CharField(
         label=CUSTOMER_MESSAGE_LABEL,
         widget=forms.Textarea(attrs={"rows": 4}),
-        help_text="Emailed to the person who submitted the transcript, and shown on the transcript page in PostHog.",
+        help_text="Emailed to the person who submitted the transcript, and shown on the transcript page in Hoggium.",
     )
     # A decline cannot be undone, so the console needs a reason for its audit log. The reason is the internal note.
     reason = forms.CharField(

@@ -13,7 +13,7 @@ import {
     ItemContent,
     ItemDescription,
     Skeleton,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { QuillSortableChipInput } from 'lib/components/QuillSortableChipInput/QuillSortableChipInput'
 import { RestrictionScope, useRestrictedArea } from 'lib/components/RestrictedArea'

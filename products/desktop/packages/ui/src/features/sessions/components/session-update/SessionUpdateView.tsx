@@ -1,18 +1,18 @@
-import { AgentMessage } from "@posthog/ui/features/sessions/components/session-update/AgentMessage";
-import { CompactBoundaryView } from "@posthog/ui/features/sessions/components/session-update/CompactBoundaryView";
-import { ConsoleMessage } from "@posthog/ui/features/sessions/components/session-update/ConsoleMessage";
-import { ConversationClearedView } from "@posthog/ui/features/sessions/components/session-update/ConversationClearedView";
-import { ErrorNotificationView } from "@posthog/ui/features/sessions/components/session-update/ErrorNotificationView";
-import { ProgressGroupView } from "@posthog/ui/features/sessions/components/session-update/ProgressGroupView";
-import { StatusNotificationView } from "@posthog/ui/features/sessions/components/session-update/StatusNotificationView";
-import { TaskNotificationView } from "@posthog/ui/features/sessions/components/session-update/TaskNotificationView";
-import { ThoughtView } from "@posthog/ui/features/sessions/components/session-update/ThoughtView";
+import { AgentMessage } from "@hoggium/ui/features/sessions/components/session-update/AgentMessage";
+import { CompactBoundaryView } from "@hoggium/ui/features/sessions/components/session-update/CompactBoundaryView";
+import { ConsoleMessage } from "@hoggium/ui/features/sessions/components/session-update/ConsoleMessage";
+import { ConversationClearedView } from "@hoggium/ui/features/sessions/components/session-update/ConversationClearedView";
+import { ErrorNotificationView } from "@hoggium/ui/features/sessions/components/session-update/ErrorNotificationView";
+import { ProgressGroupView } from "@hoggium/ui/features/sessions/components/session-update/ProgressGroupView";
+import { StatusNotificationView } from "@hoggium/ui/features/sessions/components/session-update/StatusNotificationView";
+import { TaskNotificationView } from "@hoggium/ui/features/sessions/components/session-update/TaskNotificationView";
+import { ThoughtView } from "@hoggium/ui/features/sessions/components/session-update/ThoughtView";
 import type {
   CompactBoundaryUpdate,
   ConversationSessionUpdate,
   ToolCall,
-} from "@posthog/ui/features/sessions/types";
-import type { Step } from "@posthog/ui/primitives/StepList";
+} from "@hoggium/ui/features/sessions/types";
+import type { Step } from "@hoggium/ui/primitives/StepList";
 import { memo } from "react";
 import type { ConversationItem } from "../buildConversationItems";
 import { ToolCallBlock } from "./ToolCallBlock";

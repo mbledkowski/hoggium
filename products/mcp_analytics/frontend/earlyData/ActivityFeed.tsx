@@ -3,7 +3,7 @@ import './ActivityFeed.scss'
 import { useActions, useValues } from 'kea'
 import { MouseEvent, useCallback, useEffect } from 'react'
 
-import { Card } from '@posthog/quill'
+import { Card } from '@hoggium/quill'
 
 import { cn } from 'lib/utils/css-classes'
 

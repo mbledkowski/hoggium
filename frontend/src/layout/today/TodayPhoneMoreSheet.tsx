@@ -1,12 +1,12 @@
+import { ItemContent, ItemDescription, ItemMenuItem, ItemSeparator, ItemTitle, cn } from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
 
-import { IconEllipsis, IconExternal, IconPencil, IconWarning } from '@posthog/icons'
-import { ItemContent, ItemDescription, ItemMenuItem, ItemSeparator, ItemTitle, cn } from '@posthog/quill'
+import { IconEllipsis, IconPencil, IconWarning } from '@posthog/icons'
 
 import { helpMenuLogic } from 'lib/components/HelpMenu/helpMenuLogic'
-import { posthogStatusLogic } from 'lib/components/HelpMenu/posthogStatusLogic'
 import { navSwitchLogic } from 'lib/components/NavSwitch/navSwitchLogic'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { urls } from 'scenes/urls'
 
 import { SidePanelTab } from '~/types'
@@ -27,10 +27,9 @@ const ROW_CLASS = 'text-base text-foreground no-underline'
 
 export function TodayPhoneMoreSheet(): JSX.Element {
     const { isHelpMenuOpen } = useValues(helpMenuLogic)
+    const { proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const { setHelpMenuOpen } = useActions(helpMenuLogic)
-    const { statusPageUrl } = useValues(posthogStatusLogic)
-    const { statusSeverity, statusText, healthSeverity, healthText, helpSeverity, helpLabel } =
-        useValues(todayRailStatusLogic)
+    const { healthSeverity, healthText, helpSeverity, helpLabel } = useValues(todayRailStatusLogic)
     const { switchAvailable, switchLabel } = useValues(navSwitchLogic)
     const { switchNav } = useActions(navSwitchLogic)
     const { activePane, effectivePhaiView, featureFlags } = useValues(todayShellLogic)
@@ -46,10 +45,10 @@ export function TodayPhoneMoreSheet(): JSX.Element {
             <TodayTabBarTab
                 label="More"
                 icon={
-                    statusSeverity === 'ok' ? (
+                    healthSeverity === 'ok' ? (
                         <IconEllipsis />
                     ) : (
-                        <IconWarning className={SEVERITY_TEXT_CLASS[statusSeverity]} />
+                        <IconWarning className={SEVERITY_TEXT_CLASS[healthSeverity]} />
                     )
                 }
                 active={isHelpMenuOpen || phoneMorePanes.includes(activePane)}
@@ -95,9 +94,12 @@ export function TodayPhoneMoreSheet(): JSX.Element {
                 <ItemSeparator className="my-1" />
                 <ItemMenuItem
                     className={ROW_CLASS}
+                    disabled={!!proprietaryFeaturesDisabledReason}
+                    aria-disabled={proprietaryFeaturesDisabledReason ? true : undefined}
+                    title={proprietaryFeaturesDisabledReason}
                     onClick={() => {
                         close()
-                        if (!supportOpen) {
+                        if (!supportOpen && !proprietaryFeaturesDisabledReason) {
                             togglePanelTab(SidePanelTab.Support)
                         }
                     }}
@@ -106,25 +108,9 @@ export function TodayPhoneMoreSheet(): JSX.Element {
                     <ItemContent>
                         <ItemTitle>Support</ItemTitle>
                         <ItemDescription>
-                            <TodaySupportTicketsSummary />
+                            {proprietaryFeaturesDisabledReason ? undefined : <TodaySupportTicketsSummary />}
                         </ItemDescription>
                     </ItemContent>
-                </ItemMenuItem>
-                <ItemMenuItem
-                    className={ROW_CLASS}
-                    render={<LinkPrimitive to={statusPageUrl} target="_blank" />}
-                    onClick={close}
-                    data-attr="more-menu-status-button"
-                >
-                    <ItemContent>
-                        <ItemTitle>Status page</ItemTitle>
-                        {statusText && (
-                            <ItemDescription className={SEVERITY_TEXT_CLASS[statusSeverity]}>
-                                {statusText}
-                            </ItemDescription>
-                        )}
-                    </ItemContent>
-                    <IconExternal className="ms-auto size-4 text-muted-foreground" />
                 </ItemMenuItem>
                 <ItemMenuItem
                     className={ROW_CLASS}
@@ -156,15 +142,6 @@ export function TodayPhoneMoreSheet(): JSX.Element {
                     </ItemMenuItem>
                 )}
                 <ItemSeparator className="my-1" />
-                <ItemMenuItem
-                    className={ROW_CLASS}
-                    render={<LinkPrimitive to="https://posthog.com/changelog" target="_blank" />}
-                    onClick={close}
-                    data-attr="more-menu-changelog-button"
-                >
-                    Changelog
-                    <IconExternal className="ms-auto size-4 text-muted-foreground" />
-                </ItemMenuItem>
                 <ItemMenuItem
                     className={ROW_CLASS}
                     render={<LinkPrimitive to={urls.exports()} />}

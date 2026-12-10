@@ -6,9 +6,9 @@ export type AuthNotes = readonly string[]
  */
 export const AUTH_NOTES = {
     auth: {
-        firstVisit: ['hey, good to see you', '500,000+ teams ship here'],
-        welcomeBack: ['welcome back', '500,000+ teams ship here'],
-        createAccount: ['create an account', '1M events free, every month'],
+        firstVisit: ['hey, good to see you', 'your data stays here'],
+        welcomeBack: ['welcome back', 'good to see you again'],
+        createAccount: ['create an account', 'self-hosted and yours'],
         signupProfile: ['almost there', 'last step'],
     },
     oauthDevice: {

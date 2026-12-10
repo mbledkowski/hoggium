@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { IconSearch } from '@posthog/icons'
-import { InputGroup, InputGroupAddon, InputGroupInput, Text } from '@posthog/quill'
+import { InputGroup, InputGroupAddon, InputGroupInput, Text } from '@hoggium/quill'
 
 import { pluralize } from 'lib/utils/strings'
 

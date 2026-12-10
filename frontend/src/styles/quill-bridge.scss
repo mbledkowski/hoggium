@@ -1,34 +1,34 @@
 /*
- * Quill ↔ PostHog integration bridge.
+ * Quill ↔ Hoggium integration bridge.
  *
  * Two scopes — read carefully before editing:
  *
  *   - `:root` block: maps Quill's portal z-index tokens (`--quill-z-*`) onto
- *     PostHog's existing `--z-*` scale. Set globally so the vars cascade
+ *     Hoggium's existing `--z-*` scale. Set globally so the vars cascade
  *     into portal subtrees mounted at `<body>`. See base.scss for the
- *     PostHog scale.
+ *     Hoggium scale.
  *
  *   - `[data-quill]` block: rebinds colour vars inside Quill subtrees only.
  *     Two reasons for the scoping:
  *
- *       1. TOKEN NAME COLLISION. Both `@posthog/tailwind` and `@posthog/quill`
+ *       1. TOKEN NAME COLLISION. Both `@hoggium/tailwind` and `@hoggium/quill`
  *          compile a `bg-muted` utility class, but they reference different
  *          CSS custom properties (`var(--muted-3000)` vs `var(--muted)`).
- *          PostHog's compiled CSS wins globally because the class name is
+ *          Hoggium's compiled CSS wins globally because the class name is
  *          identical. We can't change which `var(--xyz)` the class points
- *          at, but we *can* redefine PostHog's `--xyz` value inside
+ *          at, but we *can* redefine Hoggium's `--xyz` value inside
  *          `[data-quill]` to whatever quill expects. Inside the subtree the
- *          class resolves to the quill colour; outside, it keeps PostHog's.
+ *          class resolves to the quill colour; outside, it keeps Hoggium's.
  *
- *       2. MISSING UTILITIES. Quill primitives use class names PostHog's
+ *       2. MISSING UTILITIES. Quill primitives use class names Hoggium's
  *          tailwind config never declared (`bg-popover`, `bg-card`,
  *          `bg-background`, `text-foreground`, `text-muted-foreground`,
- *          `border-border`, etc.). PostHog's pre-compiled bundle therefore
+ *          `border-border`, etc.). Hoggium's pre-compiled bundle therefore
  *          emits no rule for them and the elements render unstyled. We
  *          register them as plain CSS rules pointing at quill's tokens.
  *
  *   - `[data-quill] [data-not-quill]` escape hatch: cancels the colour
- *     rebindings for nested non-quill subtrees so PostHog primitives
+ *     rebindings for nested non-quill subtrees so Hoggium primitives
  *     rendered inside a quill panel (e.g. `DatabaseTablePreview`,
  *     `LemonSelect`, monaco) keep their original colours. CSS variable
  *     resolution is lazy at use site, so we can't snapshot the originals
@@ -44,9 +44,9 @@
  */
 
 /*
- * Z-index mapping: slot Quill's portal layers into PostHog's existing scale.
+ * Z-index mapping: slot Quill's portal layers into Hoggium's existing scale.
  * Set on `:root` (not just `[data-quill]`) so the vars cascade into portal
- * subtrees mounted at `<body>`. See base.scss for the PostHog `--z-*` scale.
+ * subtrees mounted at `<body>`. See base.scss for the Hoggium `--z-*` scale.
  */
 :root {
     --quill-z-popover: var(--z-popover);
@@ -55,21 +55,21 @@
     --quill-z-overlay: var(--z-modal);
     --quill-z-toast: var(--z-bottom-notice);
 
-    /* PostHog's icons draw thinner lines than lucide's, so quill's selection check matches their weight. */
+    /* Hoggium's icons draw thinner lines than lucide's, so quill's selection check matches their weight. */
     --quill-indicator-stroke-width: 1.5;
 }
 
 [data-quill] {
     /*
-     * Override #1: rebind PostHog vars that already-compiled `bg-*` /
+     * Override #1: rebind Hoggium vars that already-compiled `bg-*` /
      * `text-*` classes resolve at runtime, so the same class flips meaning
-     * inside a quill subtree. Map LHS = PostHog name, RHS = quill name.
+     * inside a quill subtree. Map LHS = Hoggium name, RHS = quill name.
      *
-     * NOTE: we deliberately do NOT rebind `--muted-3000` here. PostHog uses
+     * NOTE: we deliberately do NOT rebind `--muted-3000` here. Hoggium uses
      * the single `--muted-3000` token for both `bg-muted` (surface) and
      * `text-muted` (muted text), whereas quill splits these into `--muted`
      * (surface) and `--muted-foreground` (text). Pointing `--muted-3000` at
-     * quill's surface token turned every PostHog `text-muted` inside a quill
+     * quill's surface token turned every Hoggium `text-muted` inside a quill
      * subtree into a near-invisible surface colour (dark grey on the dark
      * background). We keep `--muted-3000` theme-aware and instead pin only
      * the `.bg-muted` class to quill's surface below.
@@ -77,8 +77,8 @@
 
     /*
      * Inside `[data-quill]`, `bg-primary` means quill's BRAND colour, not
-     * PostHog's page surface — PostHog and quill happen to share the class
-     * name but use it for different semantics. We rebind PostHog's
+     * Hoggium's page surface — Hoggium and quill happen to share the class
+     * name but use it for different semantics. We rebind Hoggium's
      * `--color-bg-primary` so the compiled `.bg-primary` rule resolves to
      * quill's `--primary` here. Code outside `[data-quill]` is unaffected.
      */
@@ -104,10 +104,10 @@
 }
 
 /*
- * Override #2: register the quill-only utilities PostHog's compiler skipped.
+ * Override #2: register the quill-only utilities Hoggium's compiler skipped.
  * Scoped to `[data-quill]` so they don't pollute the rest of the app.
  * Specificity (0,2,0) beats Tailwind's plain class (0,1,0), so these always
- * win inside the subtree even if PostHog later adds a same-named class.
+ * win inside the subtree even if Hoggium later adds a same-named class.
  */
 
 [data-quill].bg-background,
@@ -121,10 +121,10 @@
 }
 
 /*
- * `bg-muted` collides: PostHog's compiled rule reads `--muted-3000`, quill's
+ * `bg-muted` collides: Hoggium's compiled rule reads `--muted-3000`, quill's
  * reads `--muted`. Pin the class to quill's muted surface inside the subtree
  * without hijacking `--muted-3000` (which `text-muted` also depends on).
- * PostHog's utilities are `!important` in a layer, so this rule must be too, in the same layer.
+ * Hoggium's utilities are `!important` in a layer, so this rule must be too, in the same layer.
  */
 @layer utilities {
     [data-quill].bg-muted,
@@ -171,7 +171,7 @@
 /* stylelint-enable selector-class-pattern */
 
 /*
- * Use this for a quill hover fill, not `hover:bg-muted`. PostHog's compiled `hover:bg-muted` reads `--muted-3000`,
+ * Use this for a quill hover fill, not `hover:bg-muted`. Hoggium's compiled `hover:bg-muted` reads `--muted-3000`,
  * a dark text colour, and it is `!important` inside a cascade layer, so no rule in this file can override it.
  */
 /* stylelint-disable selector-class-pattern -- the name of Tailwind's hover variant class */
@@ -319,10 +319,10 @@
 
 /*
  * Tailwind ring utilities with quill colour names. `ring-1`, `ring-2`, etc.
- * are structural (PostHog's compiled bundle has them) and read
+ * are structural (Hoggium's compiled bundle has them) and read
  * `--tw-ring-color` at runtime — we override that variable inside
  * `[data-quill]` so the colour part (`ring-foreground`, `ring-ring`) lands
- * even though PostHog's tailwind config never declared those names.
+ * even though Hoggium's tailwind config never declared those names.
  */
 [data-quill].ring-foreground,
 [data-quill] .ring-foreground {
@@ -367,9 +367,9 @@
 /*
  * ---- [data-not-quill] escape hatch ---------------------------------------
  *
- * When non-quill PostHog content is rendered inside a quill subtree (e.g.
+ * When non-quill Hoggium content is rendered inside a quill subtree (e.g.
  * the DataWarehouseTablePreview, LemonSelect, monaco, or any legacy
- * component), wrap it in `data-not-quill` to restore PostHog's colour
+ * component), wrap it in `data-not-quill` to restore Hoggium's colour
  * system inside that subtree.
  *
  * Specificity (0,2,0) of `[data-quill] [data-not-quill]` beats `[data-quill]`
@@ -431,7 +431,7 @@
 
 /*
  * Icon size. `.LemonIcon { width: 1em }` in icons.scss sits outside any layer, so it beats quill's layered icon size
- * and leaves a PostHog icon in a quill button narrower than it is tall. That shifts the label off the column the other
+ * and leaves a Hoggium icon in a quill button narrower than it is tall. That shifts the label off the column the other
  * rows use. Inside a quill button, the width goes back to quill, which sets width and height together.
  */
 .quill-button .LemonIcon:not([class*='size-']) {

@@ -1,9 +1,9 @@
 import { MultiFileDiff } from "@pierre/diffs/react";
-import { requestErrorStatus } from "@posthog/api-client/fetcher";
-import type { ContextWikiPageProposal } from "@posthog/api-client/posthog-client";
+import { requestErrorStatus } from "@hoggium/api-client/fetcher";
+import type { ContextWikiPageProposal } from "@hoggium/api-client/posthog-client";
 import { Button } from "@posthog/quill";
-import { DIFFS_HIGHLIGHTER_OPTIONS } from "@posthog/ui/features/sessions/diffHighlighterOptions";
-import { useThemeStore } from "@posthog/ui/shell/themeStore";
+import { DIFFS_HIGHLIGHTER_OPTIONS } from "@hoggium/ui/features/sessions/diffHighlighterOptions";
+import { useThemeStore } from "@hoggium/ui/shell/themeStore";
 import { type ReactElement, useMemo } from "react";
 
 export function ContextWikiProposalReview({

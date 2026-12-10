@@ -27,7 +27,7 @@ export const AiVisibilityEnginesSetting = (): JSX.Element => {
                     type="error"
                     action={{ children: 'Try again', onClick: loadEngines, loading: enginesLoading }}
                 >
-                    Couldn't load the engines. Try again, and if it keeps happening contact support.
+                    Couldn't load the engines. Try again, and if it keeps happening contact your instance administrator.
                 </AiVisibilityBanner>
             ) : null}
             <AiVisibilityEnginesTable

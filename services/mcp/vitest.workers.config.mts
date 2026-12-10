@@ -11,7 +11,7 @@ import { dispatchHandlers } from './tests/workers/fixtures/handlers'
 // call — that's the workerd-equivalent escape hatch. We hand each request to
 // MSW's `RequestHandler#run()` so handlers declared with the standard
 // `http.*` DSL (see tests/workers/fixtures/handlers.ts) match and respond.
-// Fixtures are real PostHog API responses captured from a local dev server.
+// Fixtures are real Hoggium API responses captured from a local dev server.
 
 export default defineConfig({
     plugins: [

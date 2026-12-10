@@ -67,7 +67,7 @@ class TestPRLifecycleMapping(BaseTest):
         assert lifecycle.pull_request.state == PRState.MERGED
         assert lifecycle.pull_request.author.handle == "alice"
         assert lifecycle.pull_request.author.is_bot is False
-        assert lifecycle.pull_request.repo.owner == "PostHog" and lifecycle.pull_request.repo.name == "posthog"
+        assert lifecycle.pull_request.repo.owner == "Hoggium" and lifecycle.pull_request.repo.name == "posthog"
         assert [e.kind for e in lifecycle.events] == [
             PRLifecycleEventKind.OPENED,
             PRLifecycleEventKind.CI_STARTED,
@@ -99,7 +99,7 @@ class TestPRLifecycleMapping(BaseTest):
         with mock.patch(_RUN_QUERY, return_value=_resp([])):
             assert api.get_pr_lifecycle(team=self.team, pr_number=999, repo="PostHog/posthog") is None
 
-    @parameterized.expand(["PostHog", "PostHog/", "/posthog", "/"])
+    @parameterized.expand(["Hoggium", "Hoggium/", "/posthog", "/"])
     def test_malformed_repo_raises_before_querying(self, repo: str) -> None:
         # Dropping the filter for a half-specified repo would return a PR from the wrong repo.
         with self.assertRaises(ValueError):
@@ -156,7 +156,7 @@ class TestPullRequestEndpointMapping(BaseTest):
         row = (
             10,
             "PR 10",
-            "PostHog",
+            "Hoggium",
             "posthog",
             "alice",
             "https://avatars/alice",
@@ -177,8 +177,8 @@ class TestPullRequestEndpointMapping(BaseTest):
         )
         # The query returns pushes newest first, and the mapper reverses them for the contract.
         push_rows = [
-            ("PostHog", "posthog", 10, "sha-new", _dt("2026-01-11T10:00:00"), None, 0, 1, 5, 2),
-            ("PostHog", "posthog", 10, "sha-old", _dt("2026-01-10T10:00:00"), 900, 1, 0, 5, 2),
+            ("Hoggium", "posthog", 10, "sha-new", _dt("2026-01-11T10:00:00"), None, 0, 1, 5, 2),
+            ("Hoggium", "posthog", 10, "sha-old", _dt("2026-01-10T10:00:00"), 900, 1, 0, 5, 2),
         ]
         with mock.patch(_RUN_QUERY, side_effect=_pr_list_run([row], push_rows)):
             result = api.list_pull_requests(team=self.team, date_from="-30d")
@@ -188,7 +188,7 @@ class TestPullRequestEndpointMapping(BaseTest):
         item = result.items[0]
         assert item.number == 10
         assert item.author.handle == "alice" and item.author.is_bot is False
-        assert item.repo.owner == "PostHog" and item.repo.name == "posthog"
+        assert item.repo.owner == "Hoggium" and item.repo.name == "posthog"
         assert item.state == PRState.OPEN
         assert item.labels == ["bug", "p1"]
         assert item.open_to_merge_seconds is None
@@ -212,7 +212,7 @@ class TestPullRequestEndpointMapping(BaseTest):
         row = (
             10,
             "PR 10",
-            "PostHog",
+            "Hoggium",
             "posthog",
             "alice",
             "https://avatars/alice",
@@ -263,7 +263,7 @@ class TestResolveBranchMapping(BaseTest):
 
     def test_maps_rows_and_normalizes_empty_fields(self) -> None:
         # Columns: repo_owner, repo_name, number, title, state.
-        rows = [("PostHog", "posthog", 42, "Fix bug", "merged"), ("PostHog", "posthog", 7, "", None)]
+        rows = [("Hoggium", "posthog", 42, "Fix bug", "merged"), ("Hoggium", "posthog", 7, "", None)]
         with mock.patch(_RUN_QUERY, return_value=_resp(rows)) as run:
             matches = api.resolve_branch(team=self.team, branch="feat/x")
         assert [(m.repo, m.number, m.title, m.state) for m in matches] == [
@@ -751,7 +751,7 @@ class TestPullRequestEndpointsWarehouse(_EndpointsWarehouseMixin, BaseTest):
         )
         result = api.list_pull_requests(team=self.team)
         by_repo = {(item.repo.owner, item.repo.name): item for item in result.items}
-        assert (by_repo[("PostHog", "posthog")].pushes, by_repo[("PostHog", "posthog")].rerun_cycles) == (1, 0)
+        assert (by_repo[("Hoggium", "posthog")].pushes, by_repo[("Hoggium", "posthog")].rerun_cycles) == (1, 0)
         assert (by_repo[("PostHog", "posthog.com")].pushes, by_repo[("PostHog", "posthog.com")].rerun_cycles) == (2, 1)
 
 
@@ -1131,7 +1131,7 @@ class TestRecentlyMergedPullRequests(_WarehouseMixin, BaseTest):
                 # Merged before the cutoff.
                 _pr_row(22, "carol", "closed", 0, _ago(40), merged_at=_ago(30), head_sha="sha22"),
                 _pr_row(
-                    23, "dave", "closed", 0, _ago(4), merged_at=_ago(3), head_sha="sha23", full_name="PostHog/other"
+                    23, "dave", "closed", 0, _ago(4), merged_at=_ago(3), head_sha="sha23", full_name="Hoggium/other"
                 ),
                 _pr_row(24, "erin", "closed", 0, _ago(2), merged_at=_ago(1), head_sha="sha24"),
                 # A snapshot without a head SHA is excluded, because MergedPullRequest requires one.

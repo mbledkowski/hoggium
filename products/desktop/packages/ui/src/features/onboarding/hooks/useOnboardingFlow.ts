@@ -9,13 +9,13 @@ import {
   type OnboardingStep,
   stepDirection,
   stepGatePending,
-} from "@posthog/core/onboarding/steps";
-import { useHostTRPC } from "@posthog/host-router/react";
-import { useAuthStateValue } from "@posthog/ui/features/auth/store";
-import { useOrgConsent } from "@posthog/ui/features/consent/useOrgConsent";
-import { useUserGithubIntegrations } from "@posthog/ui/features/integrations/useIntegrations";
-import { useOnboardingStore } from "@posthog/ui/features/onboarding/onboardingStore";
-import { useHostCapabilities } from "@posthog/ui/shell/useHostCapabilities";
+} from "@hoggium/core/onboarding/steps";
+import { useHostTRPC } from "@hoggium/host-router/react";
+import { useAuthStateValue } from "@hoggium/ui/features/auth/store";
+import { useOrgConsent } from "@hoggium/ui/features/consent/useOrgConsent";
+import { useUserGithubIntegrations } from "@hoggium/ui/features/integrations/useIntegrations";
+import { useOnboardingStore } from "@hoggium/ui/features/onboarding/onboardingStore";
+import { useHostCapabilities } from "@hoggium/ui/shell/useHostCapabilities";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -104,7 +104,6 @@ export function useOnboardingFlow() {
         current,
         consent.organizationId,
         consent.needsAiConsent,
-        consent.needsBetaTerms,
       ),
     );
   }, [consent]);

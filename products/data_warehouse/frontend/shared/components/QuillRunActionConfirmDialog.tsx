@@ -7,7 +7,7 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
     Button,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 export interface RunActionConfirmation {
     title: string

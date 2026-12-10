@@ -6,7 +6,7 @@ import {
     CollapsibleTrigger,
     Heading,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 
@@ -67,7 +67,7 @@ function Scopes({ registration }: { registration: RegisteredPartnerDetailsApi })
     return (
         <Collapsible>
             <CollapsibleHeader>
-                <CollapsibleTrigger>{`PostHog's default set, ${registration.scopes.length} scopes`}</CollapsibleTrigger>
+                <CollapsibleTrigger>{`Hoggium's default set, ${registration.scopes.length} scopes`}</CollapsibleTrigger>
             </CollapsibleHeader>
             <CollapsibleContent className="pt-1">
                 <List values={registration.scopes} />
@@ -87,11 +87,11 @@ export function QuillOAuthApplicationRegistration({
         <section className="flex flex-col gap-3 @container/oauth-registration">
             <div className="flex flex-col gap-1">
                 <Heading size="sm" render={<h2 className="m-0" />}>
-                    What PostHog sees
+                    What Hoggium sees
                 </Heading>
                 <Text size="sm" variant="muted" render={<p className="m-0" />}>
-                    How PostHog treats the application now. The homepage, policy links and contacts come from your
-                    metadata document as it was when the review opened. PostHog staff review the same details.
+                    How Hoggium treats the application now. The homepage, policy links and contacts come from your
+                    metadata document as it was when the review opened. Hoggium staff review the same details.
                 </Text>
             </div>
             <dl className="m-0 flex flex-col gap-2 rounded-md border border-border p-3">

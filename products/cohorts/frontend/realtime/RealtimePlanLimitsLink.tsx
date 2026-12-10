@@ -1,9 +1,11 @@
 import posthog from 'posthog-js'
+import { useValues } from 'kea'
 
 import { Link } from '@posthog/lemon-ui'
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { useQuillSurface } from 'lib/ui/QuillSurface/quillSurfaceContext'
 import { urls } from 'scenes/urls'
 
@@ -14,8 +16,13 @@ export function RealtimePlanLimitsLink({
 }: {
     limit: 'cohorts' | 'history_days'
     location: 'cohort_page' | 'cohort_create' | 'flag_editor'
-}): JSX.Element {
+}): JSX.Element | null {
     const quillSurface = useQuillSurface()
+    const { proprietaryFeaturesAvailable } = useValues(preflightLogic)
+
+    if (!proprietaryFeaturesAvailable) {
+        return null
+    }
 
     // pinned: analytics event name and properties, because insights that count clicks read them
     const reportClick = (): void => {

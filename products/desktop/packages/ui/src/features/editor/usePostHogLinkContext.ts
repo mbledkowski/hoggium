@@ -1,7 +1,7 @@
-import type { PostHogLinkContext } from "@posthog/core/posthog-objects/objectUrls";
+import type { PostHogLinkContext } from "@hoggium/core/posthog-objects/objectUrls";
 import { getCloudUrlFromRegion } from "@posthog/shared";
-import { useAuthStateValue } from "@posthog/ui/features/auth/store";
-import { remarkObjectTags } from "@posthog/ui/utils/remarkObjectTags";
+import { useAuthStateValue } from "@hoggium/ui/features/auth/store";
+import { remarkObjectTags } from "@hoggium/ui/utils/remarkObjectTags";
 import { useMemo } from "react";
 import remarkGfm from "remark-gfm";
 import type { PluggableList } from "unified";

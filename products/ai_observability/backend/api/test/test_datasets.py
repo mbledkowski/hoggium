@@ -1167,7 +1167,7 @@ class TestDatasetsApi(APIBaseTest):
             response.data,
             {
                 "code": "limit_reached",
-                "detail": "No more datasets can be added to this project. The limit is 1. Contact support if you need more.",
+                "detail": "No more datasets can be added to this project. The limit is 1. Contact your instance administrator if you need more.",
                 "resource": "datasets",
                 "current_count": 1,
                 "limit": 1,

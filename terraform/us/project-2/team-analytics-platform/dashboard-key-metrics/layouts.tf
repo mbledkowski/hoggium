@@ -1,4 +1,4 @@
-# Terraform configuration for PostHog dashboard_layout
+# Terraform configuration for Hoggium dashboard_layout
 # Compatible with posthog provider v1.0.6
 # Source dashboard_layout ID: 636477
 

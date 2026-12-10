@@ -10,16 +10,14 @@ import Animated, {
     withSequence,
     withTiming,
 } from 'react-native-reanimated'
-import { type LogomarkPart, LogomarkShapes } from './LogomarkShapes'
+import { LogomarkShapes } from './LogomarkShapes'
 
 const AIRTIME_MS = 720
 const CADENCE_MS = 1400
-const STAGGER_MS = 45
-const PARTS: readonly LogomarkPart[] = ['blue', 'red', 'yellow', 'head']
 
-function jumpOffset(elapsed: number, partIndex: number, height: number): number {
+function jumpOffset(elapsed: number, height: number): number {
     'worklet'
-    const progress = (elapsed - (PARTS.length - 1 - partIndex) * STAGGER_MS) / AIRTIME_MS
+    const progress = elapsed / AIRTIME_MS
     if (progress <= 0 || progress >= 1) {
         return 0
     }
@@ -62,21 +60,17 @@ export function AnimatedLogomark({
         }
     }, [animate, reduceMotion, elapsed])
 
-    const partStyles = [
-        useAnimatedStyle(() => ({ transform: [{ translateY: jumpOffset(elapsed.value, 0, height) }] })),
-        useAnimatedStyle(() => ({ transform: [{ translateY: jumpOffset(elapsed.value, 1, height) }] })),
-        useAnimatedStyle(() => ({ transform: [{ translateY: jumpOffset(elapsed.value, 2, height) }] })),
-        useAnimatedStyle(() => ({ transform: [{ translateY: jumpOffset(elapsed.value, 3, height) }] })),
-    ]
-    const width = (height * 52) / 28
+    const hopStyle = useAnimatedStyle(() => ({ transform: [{ translateY: jumpOffset(elapsed.value, height) }] }))
 
     return (
-        <View style={{ width, height }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-            {PARTS.map((part, index) => (
-                <Animated.View key={part} style={[StyleSheet.absoluteFill, partStyles[index]]}>
-                    <LogomarkShapes part={part} height={height} />
-                </Animated.View>
-            ))}
+        <View
+            style={{ width: height, height }}
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+        >
+            <Animated.View style={[StyleSheet.absoluteFill, hopStyle]}>
+                <LogomarkShapes height={height} />
+            </Animated.View>
         </View>
     )
 }

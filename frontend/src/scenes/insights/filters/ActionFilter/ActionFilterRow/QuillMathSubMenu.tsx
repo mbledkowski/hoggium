@@ -1,4 +1,4 @@
-import { DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger } from '@posthog/quill'
+import { DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger } from '@hoggium/quill'
 
 import { apiValueToMathType } from 'products/product_analytics/frontend/insights/trends/mathsLogic'
 

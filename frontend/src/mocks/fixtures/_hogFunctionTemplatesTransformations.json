@@ -110,7 +110,7 @@
                 }
             ],
             "category": ["Custom"],
-            "description": "Reduces event volume coming into PostHog",
+            "description": "Reduces event volume coming into Hoggium",
             "filters": null,
             "masking": null,
             "icon_url": "https://raw.githubusercontent.com/posthog/downsampling-plugin/main/logo.png"
@@ -530,7 +530,7 @@
                     "templating": false,
                     "label": "Automatically read segment_userAgent property, automatically sent by Segment via analytics.js?",
                     "type": "choice",
-                    "description": "Segment's analytics.js library automatically sends a useragent property that Posthog sees as segment_userAgent. Enabling this causes this plugin to parse that property",
+                    "description": "Segment's analytics.js library automatically sends a useragent property that Hoggium sees as segment_userAgent. Enabling this causes this plugin to parse that property",
                     "choices": [
                         {
                             "value": "false",
@@ -564,7 +564,7 @@
                 }
             ],
             "category": ["Transformation"],
-            "description": "Enhances events with user agent details. User Agent plugin allows you to populate events with the $browser, $browser_version for PostHog Clients that don't  typically populate these properties",
+            "description": "Enhances events with user agent details. User Agent plugin allows you to populate events with the $browser, $browser_version for Hoggium Clients that don't  typically populate these properties",
             "filters": null,
             "masking": null,
             "icon_url": "/static/transformations/user-agent.png"

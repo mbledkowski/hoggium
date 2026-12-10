@@ -2,7 +2,9 @@ import { useActions, useValues } from 'kea'
 
 import { LemonBanner, LemonButton, SpinnerOverlay } from '@posthog/lemon-ui'
 
+import { FeatureUnavailable } from 'lib/components/FeatureUnavailable/FeatureUnavailable'
 import { useOnMountEffect } from 'lib/hooks/useOnMountEffect'
+import { preflightLogic, PROPRIETARY_FEATURE_UNAVAILABLE_REASON } from 'lib/logic/preflightLogic'
 import { urls } from 'scenes/urls'
 
 import { PaymentCompletion } from './PaymentCompletion'
@@ -13,7 +15,22 @@ import { paymentEntryLogic } from './paymentEntryLogic'
 export const AuthorizationStatus = (): JSX.Element => {
     const { pollAuthorizationStatus } = useActions(paymentEntryLogic)
     const { apiError, stripeError, completedPaymentOrganization } = useValues(paymentEntryLogic)
-    useOnMountEffect(pollAuthorizationStatus)
+    const { proprietaryFeaturesAvailable, proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
+    useOnMountEffect(() => {
+        if (!preflightLogic.values.proprietaryFeaturesAvailable) {
+            return
+        }
+        pollAuthorizationStatus()
+    })
+
+    if (!proprietaryFeaturesAvailable) {
+        return (
+            <FeatureUnavailable
+                title="Billing authorization"
+                reason={proprietaryFeaturesDisabledReason ?? PROPRIETARY_FEATURE_UNAVAILABLE_REASON}
+            />
+        )
+    }
 
     if (completedPaymentOrganization) {
         return <PaymentCompletion />

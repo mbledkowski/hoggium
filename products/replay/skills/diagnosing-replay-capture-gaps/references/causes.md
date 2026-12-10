@@ -22,7 +22,7 @@ Recipes are in [reading-the-export.md](./reading-the-export.md).
 - A URL trigger regex that cannot match. Check it against the `$current_url` values of real events, including the scheme, subdomain, and slashes.
 - An event trigger that only fires on web. Recording conditions are project-wide and shared by web and mobile, so mobile never records. Add an event that fires on mobile (for example `$screen` or `Application Opened`); event triggers combine with OR.
 - A sample rate left in the collapsed **legacy recording conditions** section of replay settings. It is a fallback: it applies when the project has no readable trigger groups, or when the SDK is too old for trigger groups (no `triggerGroupSamplingDecisionMade` events, and an old `$lib_version`). A current SDK with trigger groups ignores it. When it does apply, which pages are missing looks meaningful but is random per session.
-- The customer's own rollout flag or sampling stacked on top of PostHog sampling.
+- The customer's own rollout flag or sampling stacked on top of Hoggium sampling.
 - Mobile SDK upgrades: older Android SDKs ignored remote sampling and triggers and recorded everything. After an upgrade, the same project settings record fewer sessions.
 - A local `session_recording.sampleRate` in `posthog.init`, or `sessionReplayConfig.sampleRate` in a mobile SDK, overrides the project rate. The `sampleRate` in `$remote_config_received` is already the local rate when one is set.
 
@@ -77,7 +77,7 @@ If only Custom events come before the full snapshot, the window opened idle. Tha
 - On full-page-reload sites, the SDK buffers snapshots until its remote config arrives. If the user leaves first, the buffer is discarded by design, and that page is missing. Slow loading of posthog-js itself (a large bundle behind blocking scripts) makes this worse.
 - In long-lived tabs, a session rotation without a fresh full snapshot. Recent posthog-js versions fix this.
 
-**Fix:** upgrade posthog-js. Load PostHog early and do not put it behind blocking scripts. Check nothing interferes with requests to the API host.
+**Fix:** upgrade posthog-js. Load Hoggium early and do not put it behind blocking scripts. Check nothing interferes with requests to the API host.
 Docs: https://posthog.com/docs/session-replay/troubleshooting#recording-shows-blank-opening-or-late-snapshot-warning
 
 ### Recording stops at cookie consent or after an interaction
@@ -101,7 +101,7 @@ Docs: https://posthog.com/docs/advanced/proxy
 
 **Evidence:** the recording's data ends with no lifecycle event to explain it: no `sessionIdle`, `window hidden`, `recording paused`, or `$session_ending`.
 Events for the session continue after the last snapshot, and still report `$recording_status` as `active` or `sampled`.
-A tab that was already recording keeps its recorder when the limit is reached, and PostHog drops the replay data when it arrives.
+A tab that was already recording keeps its recorder when the limit is reached, and Hoggium drops the replay data when it arrives.
 Nothing in the export names the limit, so confirm it and its date in the organization's billing settings.
 
 **Fix:** raise the replay billing limit. The dropped part of the recording cannot be recovered.
@@ -116,7 +116,7 @@ Pages that load after the limit start no recorder, so later sessions have no rec
 **Evidence:** events show pages with no Meta `href` in any recording. Those events have a different `$lib_version` or come from another `posthog.init`.
 If the recording covers the hand-off page, `$posthog_config` of the first app is fine, and there is no data after the navigation.
 
-**Fix:** find the second `posthog.init` and remove `disable_session_recording: true`, or install PostHog there. Use the same project token in both.
+**Fix:** find the second `posthog.init` and remove `disable_session_recording: true`, or install Hoggium there. Use the same project token in both.
 
 ### The recorder script never loaded
 
@@ -135,11 +135,11 @@ Hand off to the `diagnosing-missing-recordings` skill for per-session checks.
 
 **Symptom:** recording reports as started, but nothing arrives.
 
-**Evidence:** `$session_options.payload.sessionRecordingOptions.recordCrossOriginIframes` is `true`, and the app runs inside an iframe. With that option, the child frame sends its recording to the parent window and not to PostHog. Events show `$sdk_debug_replay_internal_buffer_length = 0` and `$sdk_debug_replay_flushed_size = 0`.
+**Evidence:** `$session_options.payload.sessionRecordingOptions.recordCrossOriginIframes` is `true`, and the app runs inside an iframe. With that option, the child frame sends its recording to the parent window and not to Hoggium. Events show `$sdk_debug_replay_internal_buffer_length = 0` and `$sdk_debug_replay_flushed_size = 0`.
 
-**Fix:** if the app is embedded in pages the customer does not own, remove the option. If they own the parent page, install PostHog there with the same option.
+**Fix:** if the app is embedded in pages the customer does not own, remove the option. If they own the parent page, install Hoggium there with the same option.
 
-### Two PostHog instances record the same page
+### Two Hoggium instances record the same page
 
 **Symptom:** recordings fail to load, or contain jumps between two states of the page.
 

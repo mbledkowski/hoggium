@@ -1,6 +1,6 @@
-import type { FlagAudience, FlagRule } from "@posthog/api-client/flag-audience";
-import type { EvidenceCardData } from "@posthog/ui/features/editor/evidencePreview";
-import { PostHogObjectPageView } from "@posthog/ui/features/posthog-objects/PostHogObjectPage";
+import type { FlagAudience, FlagRule } from "@hoggium/api-client/flag-audience";
+import type { EvidenceCardData } from "@hoggium/ui/features/editor/evidencePreview";
+import { PostHogObjectPageView } from "@hoggium/ui/features/posthog-objects/PostHogObjectPage";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 const DAYS = [
@@ -230,7 +230,7 @@ const experimentPreview: EvidenceCardData = {
 };
 
 const meta: Meta<typeof PostHogObjectPageView> = {
-  title: "Features/PostHog objects/PostHogObjectPageView",
+  title: "Features/Hoggium objects/PostHogObjectPageView",
   component: PostHogObjectPageView,
   parameters: { layout: "fullscreen" },
 };

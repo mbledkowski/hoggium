@@ -395,7 +395,7 @@ export const savedDashboardLogic = kea<savedDashboardLogicType>([
             ): ((action: DashboardAction) => string | null) =>
                 () => {
                     if (board && board.managed_by !== 'native') {
-                        return 'This dashboard is managed outside PostHog, so it can only be changed there'
+                        return 'This dashboard is managed outside Hoggium, so it can only be changed there'
                     }
                     if (conflict) {
                         return 'Someone else saved this dashboard. Choose which version to keep first'

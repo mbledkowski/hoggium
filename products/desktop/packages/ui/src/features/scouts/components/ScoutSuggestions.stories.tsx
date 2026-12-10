@@ -1,8 +1,8 @@
 import type {
   ScoutConfig,
   ScoutSuggestionItem,
-} from "@posthog/api-client/posthog-client";
-import { AgentsTabLayout } from "@posthog/ui/features/agents/components/AgentsTabLayout";
+} from "@hoggium/api-client/posthog-client";
+import { AgentsTabLayout } from "@hoggium/ui/features/agents/components/AgentsTabLayout";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ScoutSuggestions } from "./ScoutSuggestions";
 
@@ -111,5 +111,5 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-/** What PostHog would add to this project, and why it thinks so. */
+/** What Hoggium would add to this project, and why it thinks so. */
 export const Suggested: Story = {};

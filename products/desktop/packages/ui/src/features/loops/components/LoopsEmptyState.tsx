@@ -1,5 +1,5 @@
-import { channelDisplayReference } from "@posthog/core/canvas/channelName";
-import { hoggiePng } from "@posthog/shared/hoggies";
+import { channelDisplayReference } from "@hoggium/core/canvas/channelName";
+import { hoggiePng } from "@hoggium/ui/primitives/hoggies";
 import { Flex, Text } from "@radix-ui/themes";
 
 const GETTING_STARTED_STEPS = [

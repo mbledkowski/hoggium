@@ -13,7 +13,7 @@ import {
     TabsList,
     TabsTrigger,
     cn,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { CommonProps } from 'scenes/surveys/survey-appearance/types'
 

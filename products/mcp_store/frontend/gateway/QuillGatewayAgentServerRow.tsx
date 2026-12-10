@@ -8,7 +8,7 @@ import {
     ItemTitle,
     Switch,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import type { ConnectionStateEnumApi, MCPGatewayServerApi } from '../generated/api.schemas'
 import { ServerIcon } from '../scene/icons'

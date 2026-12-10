@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { Button, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Text } from '@posthog/quill'
+import { Button, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Text } from '@hoggium/quill'
 
 import { AddableBrandKind, aiVisibilityAddBrandLogic } from './aiVisibilityAddBrandLogic'
 

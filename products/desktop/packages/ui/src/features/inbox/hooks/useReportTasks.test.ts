@@ -1,4 +1,4 @@
-import { ApiRequestError } from "@posthog/api-client/fetcher";
+import { ApiRequestError } from "@hoggium/api-client/fetcher";
 import type { Task, TaskRun, TaskRunStatus } from "@posthog/shared/types";
 import { describe, expect, it, vi } from "vitest";
 import {

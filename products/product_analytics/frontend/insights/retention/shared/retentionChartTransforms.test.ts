@@ -1,4 +1,4 @@
-import type { Series, TooltipConfig, YAxisConfig } from '@posthog/quill-charts'
+import type { Series, TooltipConfig, YAxisConfig } from '@hoggium/quill-charts'
 
 import type { GoalLine as SchemaGoalLine } from '~/queries/schema/schema-general'
 

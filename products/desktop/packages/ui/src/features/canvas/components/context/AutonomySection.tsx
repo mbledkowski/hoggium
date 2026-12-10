@@ -1,6 +1,6 @@
-import type { AutonomyLevel } from "@posthog/core/canvas/contextDocument";
+import type { AutonomyLevel } from "@hoggium/core/canvas/contextDocument";
 import { Text } from "@posthog/quill";
-import { SettingsSegmented } from "@posthog/ui/features/settings/components/SettingsSegmented";
+import { SettingsSegmented } from "@hoggium/ui/features/settings/components/SettingsSegmented";
 import { SectionHeader } from "./SectionHeader";
 
 const LEVELS: { value: AutonomyLevel; label: string; description: string }[] = [

@@ -7,9 +7,9 @@ import {
   DropdownMenuTrigger,
 } from "@posthog/quill";
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
-import { iconForTemplate } from "@posthog/ui/features/canvas/components/canvasTemplateIcon";
-import { useDashboards } from "@posthog/ui/features/canvas/hooks/useDashboards";
-import { track } from "@posthog/ui/shell/analytics";
+import { iconForTemplate } from "@hoggium/ui/features/canvas/components/canvasTemplateIcon";
+import { useDashboards } from "@hoggium/ui/features/canvas/hooks/useDashboards";
+import { track } from "@hoggium/ui/shell/analytics";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 

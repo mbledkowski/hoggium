@@ -86,10 +86,6 @@ RUN ln -s clickhouse /usr/local/bin/clickhouse-client
 
 COPY --from=phrocs-build /out/phrocs /usr/local/bin/phrocs
 
-RUN ARCH=$(dpkg --print-architecture) && \
-    curl -fsSL "https://github.com/redpanda-data/redpanda/releases/download/v25.1.9/rpk-linux-${ARCH}.zip" \
-    -o /tmp/rpk.zip && unzip -o /tmp/rpk.zip -d /usr/local/bin/ rpk && rm /tmp/rpk.zip
-
 # --- Changes occasionally: npm global packages ---
 RUN npm install -g @anthropic-ai/claude-code
 

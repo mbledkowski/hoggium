@@ -12,13 +12,13 @@ surfaces:
 
 - **Remote evaluation** (``only_evaluate_locally=False``) — no deployment needs a
   local-evaluation personal API key for these to work; evaluation goes through
-  PostHog's flags endpoint with the project token.
-- **Organization targeting** — the PostHog organization rides along as a group, so a
+  Hoggium's flags endpoint with the project token.
+- **Organization targeting** — the Hoggium organization rides along as a group, so a
   rule like ``$group_key equals <org uuid>`` targets one customer.
 - **Region targeting** — the deployment region rides along as the ``region``
   person property (via ``_region_properties``) so a flag rule like
   ``region equals DEV`` can target a single Cloud region.
-- **Person targeting** — a gate told which PostHog user it is deciding for is keyed
+- **Person targeting** — a gate told which Hoggium user it is deciding for is keyed
   on that user, so the person's own record answers the rule. That makes the usual
   internal rollout rules work unchanged: ``email ends_with @posthog.com``, a cohort,
   any person property. Nothing here forwards those properties; the person already
@@ -72,7 +72,7 @@ SLACK_APP_CHANNEL_CONTEXT_FLAG = "slack-app-channel-context"
 CHANNEL_CONTEXT_REQUIRED_SCOPES: frozenset[str] = frozenset({"channels:read"})
 
 
-# Linking a Slack identity to a PostHog user resolves the Slack profile and its email.
+# Linking a Slack identity to a Hoggium user resolves the Slack profile and its email.
 OAUTH_REQUIRED_SCOPES: frozenset[str] = frozenset({"users:read", "users:read.email"})
 
 # The DM/agent surface needs the base coding-agent scopes plus the assistant container scopes.
@@ -105,7 +105,7 @@ def _workspace_flag_enabled(
     spells it out. A gate that needs more than a flag — scopes, say — checks that itself
     and calls this for the flag half.
 
-    ``distinct_id`` identifies the PostHog user the check is being made for, and becomes
+    ``distinct_id`` identifies the Hoggium user the check is being made for, and becomes
     the identity the flag resolves against. It is a distinct ID rather than a user id so
     a caller can pass what it already holds.
     Without one the gate falls back to the Slack workspace, which no person rule can
@@ -143,7 +143,7 @@ def is_slack_app_agent_design_enabled(integration: IntegrationRecord, distinct_i
     Posts through the ``chat:write`` the mention flow already requires, so this is the
     flag alone.
 
-    ``distinct_id`` identifies the PostHog user whose run this is. The decision is about
+    ``distinct_id`` identifies the Hoggium user whose run this is. The decision is about
     that person's run, so the flag resolves against them and an internal rollout can name
     them the way every other one does. Without it the gate falls back to the workspace.
     """
@@ -162,7 +162,7 @@ def is_slack_app_byos_enabled(
 
     Follows the tasks rollout for that plan. A Slack run marked for a plan whose rollout
     is off fails when it starts, so Slack must never mark one.
-    ``distinct_id`` is the PostHog user whose plan the run would use.
+    ``distinct_id`` is the Hoggium user whose plan the run would use.
     """
     from products.tasks.backend.facade import api as tasks_facade  # noqa: PLC0415 — keeps tasks off this import path
 
@@ -174,7 +174,7 @@ def is_slack_app_byos_enabled(
 def is_slack_app_chatgpt_apps_setting_enabled(integration: IntegrationRecord, distinct_id: str | None) -> bool:
     """Gate for the personal setting that keeps the apps on a ChatGPT plan out of Slack runs.
 
-    ``distinct_id`` is the PostHog user whose plan the run uses. Off, Slack runs keep the apps
+    ``distinct_id`` is the Hoggium user whose plan the run uses. Off, Slack runs keep the apps
     the plan has, as they did before the setting existed.
     A failed evaluation counts as on, so a flag outage cannot give thread participants the
     apps of an owner who kept them off.
@@ -276,7 +276,7 @@ def is_slack_app_web_settings_enabled(integration: IntegrationRecord) -> bool:
 
 
 def is_slack_app_web_settings_enforced(integration: IntegrationRecord) -> bool:
-    """The same flag as ``is_slack_app_web_settings_enabled``, for a setting that restricts what PostHog may do.
+    """The same flag as ``is_slack_app_web_settings_enabled``, for a setting that restricts what Hoggium may do.
 
     A failed evaluation counts as on, so a flag outage cannot lift a restriction an admin turned on. The answer is
     cached apart from the other gate, because the two answer a failure differently."""
@@ -326,7 +326,7 @@ def is_slack_app_daily_summary_enabled(integration: IntegrationRecord, distinct_
 
 
 # The bot shows a payload GIF inside customer workspaces, so a flag edit must not be able to pick any image on the
-# internet. Only PostHog's own Cloudinary account qualifies.
+# internet. Only Hoggium's own Cloudinary account qualifies.
 _ALLOWED_GIF_HOST = "res.cloudinary.com"
 _ALLOWED_GIF_PATH_PREFIX = "/dmukukwp6/"
 
@@ -350,7 +350,7 @@ def is_allowed_gif_url(url: object) -> bool:
 
 def slack_app_frustration_gif_urls(integration: IntegrationRecord, distinct_id: str | None) -> tuple[str, ...] | None:
     """The GIFs from the flag payload ``{"gif_urls": [...]}``, or ``None`` when the flag is off. The payload lets the
-    team change the GIFs without a deploy. Only URLs on PostHog's own asset host pass (``is_allowed_gif_url``).
+    team change the GIFs without a deploy. Only URLs on Hoggium's own asset host pass (``is_allowed_gif_url``).
     A missing or malformed payload gives an empty tuple, and the caller then uses its default GIFs."""
     try:
         result = posthoganalytics.get_feature_flag_result(
@@ -379,7 +379,7 @@ def slack_app_frustration_gif_urls(integration: IntegrationRecord, distinct_id: 
 
 
 def is_slack_app_onboarding_enabled(integration: IntegrationRecord, distinct_id: str | None) -> bool:
-    """Decided for the person who would get the thread, who is usually not linked to a PostHog user yet. Each step
+    """Decided for the person who would get the thread, who is usually not linked to a Hoggium user yet. Each step
     checks its own scopes."""
     return _workspace_flag_enabled(
         SLACK_APP_ONBOARDING_FLAG,

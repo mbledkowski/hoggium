@@ -1,7 +1,7 @@
 import { useState } from 'react'
 
 import { IconPlus } from '@posthog/icons'
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import { TeamMembershipLevel } from 'lib/constants'
 import { LemonButton } from 'lib/lemon-ui/LemonButton'

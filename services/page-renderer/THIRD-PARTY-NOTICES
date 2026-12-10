@@ -1,0 +1,40 @@
+page-renderer third-party notices
+
+This image includes the following third-party software and data.
+
+Chromium (Debian package)
+  Copyright The Chromium Authors. BSD-style license.
+  https://chromium.googlesource.com/chromium/src/
+
+Node.js
+  Copyright OpenJS Foundation and contributors. MIT license.
+  https://github.com/nodejs/node
+
+puppeteer-core (Apache License 2.0) - https://github.com/puppeteer/puppeteer
+ws (MIT License) - https://github.com/websockets/ws
+@ghostery/adblocker, @ghostery/adblocker-content, @ghostery/adblocker-extended-selectors,
+@ghostery/url-parser, @remusao/* (Mozilla Public License 2.0) - https://github.com/ghostery/adblocker
+tldts-experimental, tldts-core (MIT License) - https://github.com/peerigon/tldts
+
+Filter lists
+  The files under /app/blocklists are compiled from these subscriptions at image build time and
+  are distributed under the same license terms as the lists themselves:
+
+  EasyList, EasyPrivacy and Fanboy's Annoyance List
+    Copyright The EasyList authors and contributors.
+    Dual licensed under the GNU General Public License, version 3 or later, and the Creative
+    Commons Attribution-ShareAlike 3.0 Unported license, either at your option.
+    Attribution: "The EasyList authors" (https://easylist.to/). Sources: https://easylist.to/,
+    https://github.com/easylist/easylist. License text: https://easylist.to/pages/licence.html
+
+  EasyList Cookie List
+    Copyright The EasyList authors and contributors.
+    Creative Commons Attribution 3.0 Unported license.
+    Source: https://secure.fanboy.co.nz/fanboy-cookiemonster.txt
+
+Seccomp profile (deployment, not part of the image)
+  seccomp-profile.json in this directory is based on utils/docker/seccomp_profile.json from
+  Playwright v1.65.1, with io_uring calls removed to preserve Docker's default restriction.
+  Copyright (c) Microsoft Corporation. Apache License 2.0.
+  Source: https://github.com/microsoft/playwright/blob/v1.65.1/utils/docker/seccomp_profile.json
+  License text: LICENSE-playwright (in the source checkout).

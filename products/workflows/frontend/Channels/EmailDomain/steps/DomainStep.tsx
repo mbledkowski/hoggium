@@ -12,7 +12,6 @@ import { StepHeading } from '../components/StepHeading'
 import { emailDomainLogic } from '../emailDomainLogic'
 import { emailDomainSetupPath } from '../emailDomainSetupLinks'
 import { EmailDomainWizardLogicProps, emailDomainWizardLogic } from '../emailDomainWizardLogic'
-import { HedgehogMailbox } from '../hoggies'
 
 function DomainChoices(props: EmailDomainWizardLogicProps): JSX.Element {
     const logic = emailDomainWizardLogic(props)
@@ -102,7 +101,7 @@ export function DomainStep({
 
     return (
         <div className="flex flex-col gap-8">
-            <StepHeading Hoggie={HedgehogMailbox} title="Which domain should your emails come from?" lead={lead} />
+            <StepHeading title="Which domain should your emails come from?" lead={lead} />
             <DomainChoices {...props} />
             {selectedDomain ? (
                 <>

@@ -4,7 +4,6 @@ use anyhow::{anyhow, Result};
 use tracing::{info, warn};
 
 use crate::{
-    invocation_context::context,
     sourcemaps::{
         args::{ReleaseArgs, ReleaseMode},
         content::SourceMapFile,
@@ -41,7 +40,6 @@ pub struct CloneArgs {
 }
 
 pub fn clone(args: &CloneArgs) -> Result<()> {
-    context().capture_command_invoked("hermes_clone");
     clone_maps(args)
 }
 

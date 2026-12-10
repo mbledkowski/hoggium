@@ -1,4 +1,4 @@
-import { Button, Field, FieldDescription, FieldLabel, Input } from '@posthog/quill'
+import { Button, Field, FieldDescription, FieldLabel, Input } from '@hoggium/quill'
 
 import {
     SENDER_NAME_AUTHOR_PLACEHOLDER,

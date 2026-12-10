@@ -1,6 +1,6 @@
 import { CSSProperties, ReactNode } from 'react'
 
-import { Checkbox, TableCell, cn } from '@posthog/quill'
+import { Checkbox, TableCell, cn } from '@hoggium/quill'
 
 import { percentage } from 'lib/utils/numbers'
 import { ResultSeries } from 'scenes/insights/utils/resultSeries'

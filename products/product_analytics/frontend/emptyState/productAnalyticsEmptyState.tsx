@@ -1,7 +1,5 @@
-import * as chartPng from '@posthog/brand/hoggies/png/chart'
 import { IconGraph } from '@posthog/icons'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import type { SceneProductEmptyState } from 'lib/components/ProductEmptyState/types'
 
 import { ProductKey } from '~/queries/schema/schema-general'
@@ -9,8 +7,6 @@ import { ProductKey } from '~/queries/schema/schema-general'
 import { ProductAnalyticsPreview } from './ProductAnalyticsPreview'
 import { ProductAnalyticsPrimaryAction } from './ProductAnalyticsPrimaryAction'
 import { productAnalyticsSetupLogic } from './productAnalyticsSetupLogic'
-
-const HedgehogChart = pngHoggie(chartPng)
 
 export const productAnalyticsEmptyState: SceneProductEmptyState = {
     statusLogic: productAnalyticsSetupLogic,
@@ -20,7 +16,6 @@ export const productAnalyticsEmptyState: SceneProductEmptyState = {
         icon: <IconGraph />,
         accentColor: 'var(--color-product-product-analytics-light)',
         accentColorDark: 'var(--color-product-product-analytics-dark)',
-        hedgehog: HedgehogChart,
         text: {
             'needs-setup': {
                 headline: 'Ask a question about your product and save the answer',

@@ -3,13 +3,7 @@ import { Form } from 'kea-forms'
 import { router } from 'kea-router'
 import { FormEvent, useState } from 'react'
 
-import * as construction2Png from '@posthog/brand/hoggies/png/construction-2'
-import * as imTheDriverPng from '@posthog/brand/hoggies/png/im-the-driver'
-import * as moneyPng from '@posthog/brand/hoggies/png/money'
-import * as reporterPng from '@posthog/brand/hoggies/png/reporter'
-import * as trenchcoatPng from '@posthog/brand/hoggies/png/trenchcoat'
-import * as xRayPng from '@posthog/brand/hoggies/png/x-ray'
-import { IconSparkles } from '@posthog/icons'
+import { IconSparkles, IconTelescope } from '@posthog/icons'
 import {
     LemonButton,
     LemonCard,
@@ -21,7 +15,6 @@ import {
     Link,
 } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { GuidedWizardStepper } from 'lib/components/GuidedWizard/GuidedWizardStepper'
 import { ObjectTags } from 'lib/components/ObjectTags/ObjectTags'
 import { useTagSourceExcluding } from 'lib/components/useTagPages'
@@ -72,13 +65,6 @@ const MODEL_PICKER_HINTS: Record<ModelNaming, string> = {
     effort: 'More effort tends to produce higher-quality observations, but costs more per observation.',
 }
 
-const HedgehogConstruction2 = pngHoggie(construction2Png)
-const HedgehogImTheDriver = pngHoggie(imTheDriverPng)
-const HedgehogMoney = pngHoggie(moneyPng)
-const HedgehogReporter = pngHoggie(reporterPng)
-const HedgehogTrenchcoat = pngHoggie(trenchcoatPng)
-const HedgehogXRay = pngHoggie(xRayPng)
-
 export const scene: SceneExport = {
     component: ScannerEditorSceneComponent,
     logic: scannerEditorSceneLogic,
@@ -86,27 +72,20 @@ export const scene: SceneExport = {
 }
 
 // The goal step renders its own header, and overview renders none, so only the form steps need one here.
-const STEP_HEADERS: Record<
-    Exclude<ScannerEditorStep, 'goal' | 'overview'>,
-    { hedgehog: JSX.Element; title: string; subtitle: string }
-> = {
+const STEP_HEADERS: Record<Exclude<ScannerEditorStep, 'goal' | 'overview'>, { title: string; subtitle: string }> = {
     details: {
-        hedgehog: <HedgehogReporter className="h-16 sm:h-24 w-auto shrink-0" />,
         title: 'Name your scanner',
         subtitle: 'All optional. Tags help you find it later in the scanner list.',
     },
     configure: {
-        hedgehog: <HedgehogTrenchcoat className="h-16 sm:h-24 w-auto shrink-0" />,
         title: 'Configure your scanner',
         subtitle: 'What it looks for and how it analyzes recordings.',
     },
     triggers: {
-        hedgehog: <HedgehogConstruction2 className="h-16 sm:h-24 w-auto shrink-0" />,
         title: 'Pick the recordings to scan',
         subtitle: 'Narrow down which sessions this scanner watches.',
     },
     budget: {
-        hedgehog: <HedgehogMoney className="h-16 sm:h-24 w-auto shrink-0" />,
         title: 'Set your budget',
         subtitle: 'How much of the matching traffic to scan, and what to spend on it.',
     },
@@ -217,9 +196,7 @@ export function ScannerEditorSceneComponent(): JSX.Element {
                     {step === 'goal' ? (
                         <>
                             <div className="text-center space-y-3">
-                                <div className="flex justify-center mb-2">
-                                    <HedgehogXRay className="w-32 h-32" />
-                                </div>
+                                <IconTelescope className="text-4xl text-muted mb-3" />
                                 <h1 className="text-2xl font-bold m-0">What should the scanner find out?</h1>
                                 <p className="text-base text-secondary max-w-2xl mx-auto m-0">
                                     Describe the goal, and the agent drafts the whole scanner for you to review.
@@ -261,15 +238,12 @@ export function ScannerEditorSceneComponent(): JSX.Element {
                                 : {})}
                         >
                             <div className="bg-bg-light border rounded-lg shadow-sm p-4 sm:p-6 flex flex-col gap-6 [&_.Field--error_.input-like]:!border-danger">
-                                <div className="flex items-center gap-3">
-                                    {STEP_HEADERS[step].hedgehog}
-                                    <div>
-                                        <div className="text-base font-semibold">
-                                            {(recordingsFirst && RECORDINGS_FIRST_STEP_TITLES[step]) ||
-                                                STEP_HEADERS[step].title}
-                                        </div>
-                                        <div className="text-sm text-muted">{STEP_HEADERS[step].subtitle}</div>
+                                <div>
+                                    <div className="text-base font-semibold">
+                                        {(recordingsFirst && RECORDINGS_FIRST_STEP_TITLES[step]) ||
+                                            STEP_HEADERS[step].title}
                                     </div>
+                                    <div className="text-sm text-muted">{STEP_HEADERS[step].subtitle}</div>
                                 </div>
                                 {step === 'details' ? (
                                     <DetailsStep />
@@ -446,15 +420,14 @@ function ConfigureStep(): JSX.Element {
                 {({ value, onChange }) => (
                     <LemonCard hoverEffect={false} className="p-3">
                         <div className="flex items-center gap-4">
-                            <HedgehogImTheDriver className="h-16 sm:h-20 w-auto shrink-0" />
                             <div className="flex-1 space-y-1">
                                 <div className="text-sm font-medium">Self-driving</div>
                                 <div className="text-xs text-muted">
-                                    Don't just find problems, fix them. Issues this scanner spots flow into PostHog
+                                    Don't just find problems, fix them. Issues this scanner spots flow into Hoggium
                                     Signals, where agents dig into the root cause and draft a pull request. You stay in
                                     control of what ships.{' '}
                                     <Link to="https://posthog.com/self-driving" target="_blank">
-                                        Learn more about PostHog self-driving
+                                        Learn more about Hoggium self-driving
                                     </Link>
                                     .
                                 </div>

@@ -226,7 +226,7 @@ export const warehouseStorageLogic = kea<warehouseStorageLogicType>([
             }
         },
     })),
-    // Data readiness was a tab of this page before the PostHog data and Source data pages replaced it.
+    // Data readiness was a tab of this page before the Hoggium data and Source data pages replaced it.
     urlToAction(() => ({
         [urls.warehouseStorage()]: (_, searchParams) => {
             if (searchParams.tab === 'readiness') {

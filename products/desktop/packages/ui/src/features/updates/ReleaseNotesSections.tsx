@@ -1,5 +1,5 @@
 import { Text } from "@posthog/quill";
-import type { CategorizedNotes } from "@posthog/ui/features/updates/releaseNotes";
+import type { CategorizedNotes } from "@hoggium/ui/features/updates/releaseNotes";
 import type { ReactElement } from "react";
 
 function ReleaseSection({

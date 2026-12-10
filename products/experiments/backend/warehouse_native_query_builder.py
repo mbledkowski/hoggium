@@ -384,7 +384,7 @@ ORDER BY 3 DESC"""
                 if line == query.last_line + 1:
                     # A query that stops short, such as one that ends in WHERE, fails on the line that closes it.
                     return f"at the end of the {query.label}"
-            return f"{match.group(0)} of the statement PostHog built around your queries"
+            return f"{match.group(0)} of the statement Hoggium built around your queries"
 
         return _STATEMENT_POSITION.sub(in_customer_query, message)
 

@@ -6,15 +6,14 @@ import {
   ItemMedia,
   ItemTitle,
 } from "@posthog/quill";
-import { EXTERNAL_LINKS, getLocalDayDiff } from "@posthog/shared";
+import { getLocalDayDiff } from "@posthog/shared";
 import type { TaskChannel } from "@posthog/shared/domain-types";
-import { mentionChipClass } from "@posthog/ui/features/canvas/components/MentionText";
-import { useChannelsLayout } from "@posthog/ui/features/canvas/hooks/useChannelsLayout";
-import { userDisplayName } from "@posthog/ui/features/canvas/utils/userDisplay";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
-import { openExternalUrl } from "@posthog/ui/shell/openExternal";
+import { mentionChipClass } from "@hoggium/ui/features/canvas/components/MentionText";
+import { useChannelsLayout } from "@hoggium/ui/features/canvas/hooks/useChannelsLayout";
+import { userDisplayName } from "@hoggium/ui/features/canvas/utils/userDisplay";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
 import { Heading, Text } from "@radix-ui/themes";
-import { FileCheckCorner, FilePlusCorner, Info, X } from "lucide-react";
+import { FileCheckCorner, FilePlusCorner, X } from "lucide-react";
 
 // "today" / "yesterday" / "on July 10" for the intro's creation line.
 function creationDatePhrase(iso: string): string {
@@ -135,28 +134,6 @@ export function ChannelIntro({
             </ItemContent>
           </Item>
         )}
-        <Item
-          className="w-full border-primary/50 hover:bg-fill-hover"
-          variant="pressable"
-          render={
-            <button
-              type="button"
-              onClick={() => openExternalUrl(EXTERNAL_LINKS.docs)}
-            />
-          }
-        >
-          <ItemMedia variant="icon">
-            <Info size={18} />
-          </ItemMedia>
-          <ItemContent className="self-start">
-            <ItemTitle>
-              Learn more about {spacesLayout ? "spaces" : "channels"}
-            </ItemTitle>
-            <ItemDescription className="text-xs">
-              A {noun} is a group of tasks that are related to a specific topic.
-            </ItemDescription>
-          </ItemContent>
-        </Item>
       </div>
     </div>
   );

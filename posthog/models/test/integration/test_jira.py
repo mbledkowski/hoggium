@@ -82,12 +82,12 @@ class TestJiraIntegrationModel:
             ),
             (
                 "url_becomes_link",
-                "Details\nPostHog issue: https://example.com/issue/1",
+                "Details\nHoggium issue: https://example.com/issue/1",
                 [
                     {
                         "type": "paragraph",
                         "content": [
-                            {"type": "text", "text": "Details\nPostHog issue: "},
+                            {"type": "text", "text": "Details\nHoggium issue: "},
                             {
                                 "type": "text",
                                 "text": "https://example.com/issue/1",
@@ -159,7 +159,7 @@ class TestJiraIntegrationModel:
             ),
             (
                 "fence_becomes_code_block",
-                'Checkout failed\n\n```\nTypeError: boom\n  File "app.js", line: 3\n```\n\nPostHog issue: https://example.com/issue/1',
+                'Checkout failed\n\n```\nTypeError: boom\n  File "app.js", line: 3\n```\n\nHoggium issue: https://example.com/issue/1',
                 [
                     {"type": "paragraph", "content": [{"type": "text", "text": "Checkout failed"}]},
                     {
@@ -169,7 +169,7 @@ class TestJiraIntegrationModel:
                     {
                         "type": "paragraph",
                         "content": [
-                            {"type": "text", "text": "PostHog issue: "},
+                            {"type": "text", "text": "Hoggium issue: "},
                             {
                                 "type": "text",
                                 "text": "https://example.com/issue/1",
@@ -189,13 +189,13 @@ class TestJiraIntegrationModel:
             ),
             (
                 "unclosed_fence_runs_to_end",
-                "Details\n```js\nboom\n\nPostHog issue: https://example.com/issue/1",
+                "Details\n```js\nboom\n\nHoggium issue: https://example.com/issue/1",
                 [
                     {"type": "paragraph", "content": [{"type": "text", "text": "Details"}]},
                     {
                         "type": "codeBlock",
                         "attrs": {"language": "js"},
-                        "content": [{"type": "text", "text": "boom\n\nPostHog issue: https://example.com/issue/1"}],
+                        "content": [{"type": "text", "text": "boom\n\nHoggium issue: https://example.com/issue/1"}],
                     },
                 ],
             ),

@@ -50,7 +50,7 @@ pub struct Config {
     #[envconfig(default = "true")]
     pub export_prometheus: bool,
 
-    /// DSN for the main PostHog database that owns `posthog_cohort`.
+    /// DSN for the main Hoggium database that owns `posthog_cohort`.
     #[envconfig(default = "postgres://posthog:posthog@localhost:5432/posthog")]
     pub database_url: String,
 

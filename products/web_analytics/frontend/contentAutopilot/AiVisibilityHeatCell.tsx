@@ -1,4 +1,4 @@
-import { Tooltip, TooltipContent, TooltipTrigger, cn } from '@posthog/quill'
+import { Tooltip, TooltipContent, TooltipTrigger, cn } from '@hoggium/quill'
 
 // How much of the strong success color each heat step mixes over the card, lowest first, so the text on it keeps
 // the theme's text color in light and dark mode. A mix in a style, because quill's scoped colors take no opacity modifier.

@@ -1,4 +1,4 @@
-import { formatUsdAmount } from "@posthog/core/billing/usageDisplay";
+import { formatUsdAmount } from "@hoggium/core/billing/usageDisplay";
 import { cn } from "@posthog/quill";
 import { Flex, Progress, Text } from "@radix-ui/themes";
 

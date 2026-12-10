@@ -18,7 +18,7 @@ import {
     ItemContent,
     ItemDescription,
     Textarea,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { AIConsentPopoverWrapper } from 'scenes/settings/organization/AIConsentPopoverWrapper'
 

@@ -50,7 +50,7 @@ export const getRubyOnRailsInstallSteps = (ctx: OnboardingComponentsContext): St
                 <>
                     <Markdown>
                         {dedent`
-                            Run the install generator to create the PostHog initializer:
+                            Run the install generator to create the Hoggium initializer:
                         `}
                     </Markdown>
                     <CodeBlock
@@ -73,7 +73,7 @@ export const getRubyOnRailsInstallSteps = (ctx: OnboardingComponentsContext): St
             ),
         },
         {
-            title: 'Configure PostHog',
+            title: 'Configure Hoggium',
             badge: 'required',
             content: (
                 <>

@@ -1,7 +1,7 @@
 {
-  "name": "posthog-agent-workspace",
+  "name": "hoggium-agent-workspace",
   "version": "0.0.0",
-  "description": "The PostHog agent runtime and the packages it bundles",
+  "description": "The Hoggium agent runtime and the packages it bundles",
   "private": true,
   "engines": {
     "node": ">=22.19.0"

@@ -1,6 +1,6 @@
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
 
-import { createDefaultTooltipAccessor, ensureJsdom, getChart, hoverUntilTooltip } from '@posthog/quill-charts/testing'
+import { createDefaultTooltipAccessor, ensureJsdom, getChart, hoverUntilTooltip } from '@hoggium/quill-charts/testing'
 
 import { dayjs } from 'lib/dayjs'
 

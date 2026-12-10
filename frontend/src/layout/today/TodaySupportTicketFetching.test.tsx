@@ -2,7 +2,7 @@ import { render } from '@testing-library/react'
 import { expectLogic } from 'kea-test-utils'
 import posthog from 'posthog-js'
 
-import { DropdownMenu, DropdownMenuContent } from '@posthog/quill'
+import { DropdownMenu, DropdownMenuContent } from '@hoggium/quill'
 
 import { preflightLogic } from 'lib/logic/preflightLogic'
 

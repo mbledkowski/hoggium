@@ -19,7 +19,7 @@ import {
     TableHeader,
     TableRow,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { MarketingAnalyticsColumnsSchemaNames } from '~/queries/schema/schema-general'
 

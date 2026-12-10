@@ -52,7 +52,7 @@ MAX_SERIES: Final = 1000
 # A checkpoint further back than this waits instead, with an hour of margin for the export to land.
 MAX_RECORDED_AGE: Final = timedelta(hours=23)
 
-_UNEXPECTED_ERROR: Final = "The rule failed unexpectedly. PostHog has been notified."
+_UNEXPECTED_ERROR: Final = "The rule failed unexpectedly. Hoggium has been notified."
 
 
 def teams_with_recording_rules() -> list[int]:

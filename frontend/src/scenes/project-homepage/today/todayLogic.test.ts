@@ -190,7 +190,7 @@ describe('todayLogic', () => {
             expected: [],
         },
     ])(
-        'sends PostHog AI the question with $shown as context',
+        'sends Hoggium AI the question with $shown as context',
         async ({ report, current, sample, fromReportPage, launchFails, expected, absent }) => {
             listResponse = [200, { results: [makeReport({ id: 'r-1' })], count: 1 }]
             reportResponse = current ?? (report ? [200, report] : null)

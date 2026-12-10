@@ -1,6 +1,6 @@
-import type { ServiceResolver } from "@posthog/host-trpc/context";
-import { publicProcedure, router } from "@posthog/host-trpc/trpc";
-import { BROWSER_TABS_SERVICE } from "@posthog/workspace-server/di/tokens";
+import type { ServiceResolver } from "@hoggium/host-trpc/context";
+import { publicProcedure, router } from "@hoggium/host-trpc/trpc";
+import { BROWSER_TABS_SERVICE } from "@hoggium/workspace-server/di/tokens";
 import {
   browserTabsSnapshotOutput,
   closeTabInput,
@@ -9,8 +9,8 @@ import {
   setActiveTabInput,
   setTabOrderInput,
   setTabTargetInput,
-} from "@posthog/workspace-server/services/browser-tabs/schemas";
-import type { IBrowserTabsService } from "@posthog/workspace-server/services/browser-tabs/service";
+} from "@hoggium/workspace-server/services/browser-tabs/schemas";
+import type { IBrowserTabsService } from "@hoggium/workspace-server/services/browser-tabs/service";
 import { z } from "zod";
 
 const svc = (container: ServiceResolver) =>

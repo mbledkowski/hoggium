@@ -96,8 +96,8 @@ You can generate an API key in your Fillout account under **Settings → Develop
             # A 400 replays identically on every retry, unlike 401 (a key the REST engine's own
             # retry can't fix, but that's already caught above) or 429/5xx (already
             # RESTClientRetryableError). Matched on both regional hosts, same as the 401/403 entries.
-            "400 Client Error: Bad Request for url: https://api.fillout.com": "Fillout rejected the request. Check that the API key can access this form, then reconnect. If this keeps happening, contact support.",
-            "400 Client Error: Bad Request for url: https://eu-api.fillout.com": "Fillout rejected the request. Check that the API key can access this form, then reconnect. If this keeps happening, contact support.",
+            "400 Client Error: Bad Request for url: https://api.fillout.com": "Fillout rejected the request. Check that the API key can access this form, then reconnect. If this keeps happening, contact your instance administrator.",
+            "400 Client Error: Bad Request for url: https://eu-api.fillout.com": "Fillout rejected the request. Check that the API key can access this form, then reconnect. If this keeps happening, contact your instance administrator.",
         }
 
     def get_schemas(

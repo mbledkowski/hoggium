@@ -2,7 +2,7 @@ import { useValues } from 'kea'
 import { useState } from 'react'
 
 import { LemonDivider, LemonSkeleton, Tooltip } from '@posthog/lemon-ui'
-import { type ChartTheme, type TimeInterval } from '@posthog/quill-charts'
+import { type ChartTheme, type TimeInterval } from '@hoggium/quill-charts'
 import {
     Button,
     Card,
@@ -18,7 +18,7 @@ import {
     TableRow,
     ToggleGroup,
     ToggleGroupItem,
-} from '@posthog/quill-primitives'
+} from '@hoggium/quill-primitives'
 
 import { useChartTheme } from 'lib/charts/hooks'
 import { BrandMark } from 'lib/components/BrandMark/BrandMark'

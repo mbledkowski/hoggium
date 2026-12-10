@@ -7,7 +7,7 @@ import { productIntent, productLabel, type ProductId } from '../products'
 import { completed, runNext, type SetupRun, type Step } from '../setup-run'
 import { SETUP_COMMAND } from '../state'
 
-// A failed intent only costs PostHog a hint about what to show first, so it warns and setup goes on.
+// A failed intent only costs Hoggium a hint about what to show first, so it warns and setup goes on.
 async function recordIntents(run: SetupRun): Promise<void> {
     const products = run.state?.products ?? []
     if (products.length === 0) {
@@ -29,7 +29,7 @@ async function recordIntents(run: SetupRun): Promise<void> {
         const id = products[index]
         if (result.status === 'rejected' && id !== undefined) {
             const reason = failureText(result.reason, run.ctx.mode.isCI)
-            run.context.warnings.push(`PostHog didn't record your interest in ${productLabel(id)}: ${reason}`)
+            run.context.warnings.push(`Hoggium didn't record your interest in ${productLabel(id)}: ${reason}`)
         }
     })
 }
@@ -51,7 +51,7 @@ async function enableProducts(run: SetupRun): Promise<void> {
 
     try {
         const [api, { projectId }] = await Promise.all([run.api(), run.requireLogin()])
-        // PostHog serves this only under the project, not the environment.
+        // Hoggium serves this only under the project, not the environment.
         await api.post(
             `/api/projects/${projectId}/product_enablement/`,
             { products: picked.map((id) => ENABLEMENT[id]) },
@@ -79,7 +79,7 @@ export const project: Step = {
         if (!run.input.next) {
             return runNext(
                 'setup_project_pending',
-                `Run \`${SETUP_COMMAND}\` to save the project in \`posthog.json\` and send the products the user picked to PostHog.`
+                `Run \`${SETUP_COMMAND}\` to save the project in \`posthog.json\` and send the products the user picked to Hoggium.`
             )
         }
 

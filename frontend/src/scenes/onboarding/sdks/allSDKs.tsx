@@ -5,6 +5,8 @@
  * - TSX components (React.memo) - for logos that need Tailwind's `dark:fill-white` class to work,
  *   since CSS classes inside SVG files don't apply when rendered as <img> tags
  */
+import { IconCode } from '@posthog/icons'
+
 import { Logomark } from 'lib/brand'
 
 import { SDK, SDKKey, SDKTag } from '~/types'
@@ -60,6 +62,16 @@ import vueImage from '../shared/logos/vue.svg'
 import webflowImage from '../shared/logos/webflow.svg'
 import { WordpressLogo } from '../shared/logos/WordpressLogo'
 import zapierImage from '../shared/logos/zapier.svg'
+
+// A local neutral mark for SDKs whose vendor art we do not self-host. Hoggium makes no
+// third-party CDN requests to draw the install grid.
+function SDKFallbackLogo(): JSX.Element {
+    return (
+        <span className="flex h-8 w-8 items-center justify-center rounded bg-surface-secondary text-secondary">
+            <IconCode />
+        </span>
+    )
+}
 
 export const ALL_SDKS: SDK[] = [
     // Web
@@ -229,7 +241,7 @@ export const ALL_SDKS: SDK[] = [
         name: 'Vercel AI SDK',
         key: SDKKey.VERCEL_AI,
         tags: [SDKTag.FRAMEWORK],
-        image: 'https://res.cloudinary.com/dmukukwp6/image/upload/vercel_373fa70879.svg',
+        image: <SDKFallbackLogo />,
         docsLink: 'https://posthog.com/docs/ai-observability/installation/vercel-ai',
     },
     {
@@ -237,7 +249,7 @@ export const ALL_SDKS: SDK[] = [
         key: SDKKey.EVE,
         tags: [SDKTag.FRAMEWORK],
         searchTerms: ['Vercel Eve', 'agent'],
-        image: 'https://res.cloudinary.com/dmukukwp6/image/upload/vercel_373fa70879.svg',
+        image: <SDKFallbackLogo />,
         docsLink: 'https://posthog.com/docs/ai-observability/installation/eve',
     },
     {
@@ -251,7 +263,7 @@ export const ALL_SDKS: SDK[] = [
         name: 'LiteLLM',
         key: SDKKey.LITELLM,
         tags: [SDKTag.FRAMEWORK, SDKTag.GATEWAY],
-        image: 'https://res.cloudinary.com/dmukukwp6/image/upload/q_auto,f_auto/litellmicon_a2805d75e5.png',
+        image: <SDKFallbackLogo />,
         docsLink: 'https://posthog.com/docs/ai-observability/installation/litellm',
     },
     {
@@ -265,210 +277,210 @@ export const ALL_SDKS: SDK[] = [
         name: 'Cloudflare AI Gateway',
         key: SDKKey.CLOUDFLARE_AI_GATEWAY,
         tags: [SDKTag.GATEWAY],
-        image: 'https://res.cloudinary.com/dmukukwp6/image/upload/cloudflare_logo_6572a9f441.svg',
+        image: <SDKFallbackLogo />,
         docsLink: 'https://posthog.com/docs/ai-observability/installation/cloudflare-ai-gateway',
     },
     {
         name: 'Dedalus Labs',
         key: SDKKey.DEDALUS,
         tags: [SDKTag.GATEWAY],
-        image: 'https://res.cloudinary.com/dmukukwp6/image/upload/dedalus_labs_logo_e03bb97137.svg',
+        image: <SDKFallbackLogo />,
         docsLink: 'https://posthog.com/docs/ai-observability/installation/dedalus',
     },
     {
         name: 'DeepSeek',
         key: SDKKey.DEEPSEEK,
         tags: [SDKTag.MODEL_PROVIDER],
-        image: 'https://res.cloudinary.com/dmukukwp6/image/upload/deepseek_df02608124.svg',
+        image: <SDKFallbackLogo />,
         docsLink: 'https://posthog.com/docs/ai-observability/installation/deepseek',
     },
     {
         name: 'LangGraph',
         key: SDKKey.LANGGRAPH,
         tags: [SDKTag.FRAMEWORK],
-        image: 'https://res.cloudinary.com/dmukukwp6/image/upload/langgraph_2f91869ac8.svg',
+        image: <SDKFallbackLogo />,
         docsLink: 'https://posthog.com/docs/ai-observability/installation/langgraph',
     },
     {
         name: 'Ollama',
         key: SDKKey.OLLAMA,
         tags: [SDKTag.MODEL_PROVIDER],
-        image: 'https://res.cloudinary.com/dmukukwp6/image/upload/ollama_ff56896a1f.svg',
+        image: <SDKFallbackLogo />,
         docsLink: 'https://posthog.com/docs/ai-observability/installation/ollama',
     },
     {
         name: 'AWS Bedrock',
         key: SDKKey.AWS_BEDROCK,
         tags: [SDKTag.MODEL_PROVIDER],
-        image: 'https://res.cloudinary.com/dmukukwp6/image/upload/bedrock_5c06698148.png',
+        image: <SDKFallbackLogo />,
         docsLink: 'https://posthog.com/docs/ai-observability/installation/aws-bedrock',
     },
     {
         name: 'Azure OpenAI',
         key: SDKKey.AZURE_OPENAI,
         tags: [SDKTag.MODEL_PROVIDER],
-        image: 'https://res.cloudinary.com/dmukukwp6/image/upload/azure_openai_884ba0124a.svg',
+        image: <SDKFallbackLogo />,
         docsLink: 'https://posthog.com/docs/ai-observability/installation/azure-openai',
     },
     {
         name: 'Groq',
         key: SDKKey.GROQ,
         tags: [SDKTag.MODEL_PROVIDER],
-        image: 'https://res.cloudinary.com/dmukukwp6/image/upload/groq_a0ed539e47.png',
+        image: <SDKFallbackLogo />,
         docsLink: 'https://posthog.com/docs/ai-observability/installation/groq',
     },
     {
         name: 'Mistral',
         key: SDKKey.MISTRAL,
         tags: [SDKTag.MODEL_PROVIDER],
-        image: 'https://res.cloudinary.com/dmukukwp6/image/upload/mistral_551c75e2dd.svg',
+        image: <SDKFallbackLogo />,
         docsLink: 'https://posthog.com/docs/ai-observability/installation/mistral',
     },
     {
         name: 'LlamaIndex',
         key: SDKKey.LLAMAINDEX,
         tags: [SDKTag.FRAMEWORK],
-        image: 'https://res.cloudinary.com/dmukukwp6/image/upload/llamaindex_f831132d7c.svg',
+        image: <SDKFallbackLogo />,
         docsLink: 'https://posthog.com/docs/ai-observability/installation/llamaindex',
     },
     {
         name: 'CrewAI',
         key: SDKKey.CREWAI,
         tags: [SDKTag.FRAMEWORK],
-        image: 'https://res.cloudinary.com/dmukukwp6/image/upload/crewai_67ee9f5eb6.svg',
+        image: <SDKFallbackLogo />,
         docsLink: 'https://posthog.com/docs/ai-observability/installation/crewai',
     },
     {
         name: 'Instructor',
         key: SDKKey.INSTRUCTOR,
         tags: [SDKTag.FRAMEWORK],
-        image: 'https://res.cloudinary.com/dmukukwp6/image/upload/instructor_b1982d9ce9.svg',
+        image: <SDKFallbackLogo />,
         docsLink: 'https://posthog.com/docs/ai-observability/installation/instructor',
     },
     {
         name: 'Pydantic AI',
         key: SDKKey.PYDANTIC_AI,
         tags: [SDKTag.FRAMEWORK],
-        image: 'https://res.cloudinary.com/dmukukwp6/image/upload/pydantic_ai_55029bc39b.svg',
+        image: <SDKFallbackLogo />,
         docsLink: 'https://posthog.com/docs/ai-observability/installation/pydantic-ai',
     },
     {
         name: 'xAI',
         key: SDKKey.XAI,
         tags: [SDKTag.MODEL_PROVIDER],
-        image: 'https://res.cloudinary.com/dmukukwp6/image/upload/xai_77b917714b.svg',
+        image: <SDKFallbackLogo />,
         docsLink: 'https://posthog.com/docs/ai-observability/installation/xai',
     },
     {
         name: 'Perplexity',
         key: SDKKey.PERPLEXITY,
         tags: [SDKTag.MODEL_PROVIDER],
-        image: 'https://res.cloudinary.com/dmukukwp6/image/upload/perplexity_7d451cb62c.svg',
+        image: <SDKFallbackLogo />,
         docsLink: 'https://posthog.com/docs/ai-observability/installation/perplexity',
     },
     {
         name: 'Together AI',
         key: SDKKey.TOGETHER_AI,
         tags: [SDKTag.MODEL_PROVIDER],
-        image: 'https://res.cloudinary.com/dmukukwp6/image/upload/together_ai_49ac1a57fb.svg',
+        image: <SDKFallbackLogo />,
         docsLink: 'https://posthog.com/docs/ai-observability/installation/together-ai',
     },
     {
         name: 'Fireworks AI',
         key: SDKKey.FIREWORKS_AI,
         tags: [SDKTag.MODEL_PROVIDER],
-        image: 'https://res.cloudinary.com/dmukukwp6/image/upload/fireworks_ai_a3d8a59e96.svg',
+        image: <SDKFallbackLogo />,
         docsLink: 'https://posthog.com/docs/ai-observability/installation/fireworks-ai',
     },
     {
         name: 'Cohere',
         key: SDKKey.COHERE,
         tags: [SDKTag.MODEL_PROVIDER],
-        image: 'https://res.cloudinary.com/dmukukwp6/image/upload/cohere_0ddf02d545.svg',
+        image: <SDKFallbackLogo />,
         docsLink: 'https://posthog.com/docs/ai-observability/installation/cohere',
     },
     {
         name: 'Hugging Face',
         key: SDKKey.HUGGING_FACE,
         tags: [SDKTag.MODEL_PROVIDER],
-        image: 'https://res.cloudinary.com/dmukukwp6/image/upload/hugging_face_ae0a406f62.svg',
+        image: <SDKFallbackLogo />,
         docsLink: 'https://posthog.com/docs/ai-observability/installation/hugging-face',
     },
     {
         name: 'DSPy',
         key: SDKKey.DSPY,
         tags: [SDKTag.FRAMEWORK],
-        image: 'https://res.cloudinary.com/dmukukwp6/image/upload/q_auto,f_auto/dspy_548bc2f255.webp',
+        image: <SDKFallbackLogo />,
         docsLink: 'https://posthog.com/docs/ai-observability/installation/dspy',
     },
     {
         name: 'AutoGen',
         key: SDKKey.AUTOGEN,
         tags: [SDKTag.FRAMEWORK],
-        image: 'https://res.cloudinary.com/dmukukwp6/image/upload/autogen_a8c56d013e.svg',
+        image: <SDKFallbackLogo />,
         docsLink: 'https://posthog.com/docs/ai-observability/installation/autogen',
     },
     {
         name: 'Semantic Kernel',
         key: SDKKey.SEMANTIC_KERNEL,
         tags: [SDKTag.FRAMEWORK],
-        image: 'https://res.cloudinary.com/dmukukwp6/image/upload/w_200,c_limit,q_auto,f_auto/semantic_kernel_5102489978.png',
+        image: <SDKFallbackLogo />,
         docsLink: 'https://posthog.com/docs/ai-observability/installation/semantic-kernel',
     },
     {
         name: 'smolagents',
         key: SDKKey.SMOLAGENTS,
         tags: [SDKTag.FRAMEWORK],
-        image: 'https://res.cloudinary.com/dmukukwp6/image/upload/q_auto,f_auto/smolagents_logo_1_545072ae17.png',
+        image: <SDKFallbackLogo />,
         docsLink: 'https://posthog.com/docs/ai-observability/installation/smolagents',
     },
     {
         name: 'Mastra',
         key: SDKKey.MASTRA,
         tags: [SDKTag.FRAMEWORK],
-        image: 'https://res.cloudinary.com/dmukukwp6/image/upload/mastra_7ea7df92ab.svg',
+        image: <SDKFallbackLogo />,
         docsLink: 'https://posthog.com/docs/ai-observability/installation/mastra',
     },
     {
         name: 'Mirascope',
         key: SDKKey.MIRASCOPE,
         tags: [SDKTag.FRAMEWORK],
-        image: 'https://res.cloudinary.com/dmukukwp6/image/upload/mirascope_33f38e04ea.svg',
+        image: <SDKFallbackLogo />,
         docsLink: 'https://posthog.com/docs/ai-observability/installation/mirascope',
     },
     {
         name: 'Convex',
         key: SDKKey.CONVEX,
         tags: [SDKTag.FRAMEWORK],
-        image: 'https://res.cloudinary.com/dmukukwp6/image/upload/convex_d8dcddcd63.svg',
+        image: <SDKFallbackLogo />,
         docsLink: 'https://posthog.com/docs/ai-observability/installation/convex',
     },
     {
         name: 'Cerebras',
         key: SDKKey.CEREBRAS,
         tags: [SDKTag.MODEL_PROVIDER],
-        image: 'https://res.cloudinary.com/dmukukwp6/image/upload/cerebras_4d953c1c2b.png',
+        image: <SDKFallbackLogo />,
         docsLink: 'https://posthog.com/docs/ai-observability/installation/cerebras',
     },
     {
         name: 'Vercel AI Gateway',
         key: SDKKey.VERCEL_AI_GATEWAY,
         tags: [SDKTag.GATEWAY],
-        image: 'https://res.cloudinary.com/dmukukwp6/image/upload/vercel_373fa70879.svg',
+        image: <SDKFallbackLogo />,
         docsLink: 'https://posthog.com/docs/ai-observability/installation/vercel-ai-gateway',
     },
     {
         name: 'Portkey',
         key: SDKKey.PORTKEY,
         tags: [SDKTag.GATEWAY],
-        image: 'https://res.cloudinary.com/dmukukwp6/image/upload/portkey_15a83f0395.svg',
+        image: <SDKFallbackLogo />,
         docsLink: 'https://posthog.com/docs/ai-observability/installation/portkey',
     },
     {
         name: 'Helicone',
         key: SDKKey.HELICONE,
         tags: [SDKTag.LLM, SDKTag.GATEWAY],
-        image: 'https://res.cloudinary.com/dmukukwp6/image/upload/helicone_7c41fa4c2d.svg',
+        image: <SDKFallbackLogo />,
         docsLink: 'https://posthog.com/docs/ai-observability/installation/helicone',
     },
     {
@@ -486,7 +498,7 @@ export const ALL_SDKS: SDK[] = [
         name: 'OpenTelemetry',
         key: SDKKey.OPENTELEMETRY,
         tags: [SDKTag.INTEGRATION],
-        image: 'https://res.cloudinary.com/dmukukwp6/image/upload/opentelemetry_afb29df5ab.svg',
+        image: <SDKFallbackLogo />,
         docsLink: 'https://posthog.com/docs/ai-observability/installation/opentelemetry',
     },
     {
@@ -507,7 +519,7 @@ export const ALL_SDKS: SDK[] = [
         name: 'Kotlin Multiplatform',
         key: SDKKey.KMP,
         tags: [SDKTag.MOBILE, SDKTag.WEB],
-        image: 'https://res.cloudinary.com/dmukukwp6/image/upload/posthog.com/contents/images/docs/integrate/kmp.svg',
+        image: <SDKFallbackLogo />,
         docsLink: 'https://posthog.com/docs/libraries/kmp',
     },
     {
@@ -594,7 +606,7 @@ export const ALL_SDKS: SDK[] = [
         name: 'Roblox',
         key: SDKKey.ROBLOX,
         tags: [SDKTag.OTHER],
-        image: 'https://res.cloudinary.com/dmukukwp6/image/upload/q_auto,f_auto/Roblox_Corporation_2025_logo_svg_301751b47c.png',
+        image: <SDKFallbackLogo />,
         docsLink: 'https://posthog.com/docs/error-tracking/installation/roblox',
     },
     {
@@ -622,7 +634,7 @@ export const ALL_SDKS: SDK[] = [
         name: 'Unity',
         key: SDKKey.UNITY,
         tags: [SDKTag.OTHER],
-        image: 'https://res.cloudinary.com/dmukukwp6/image/upload/unity_9f9c332941.svg',
+        image: <SDKFallbackLogo />,
         docsLink: 'https://posthog.com/docs/error-tracking/installation/unity',
     },
     {

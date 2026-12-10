@@ -245,7 +245,7 @@ class TestUrls(APIBaseTest):
         # TODO: build frontend before backend tests, or find a way to mock the template
         # self.assertContains(
         #     response,
-        #     "Do you want to give the PostHog Toolbar on <strong>https://domain.com/sdf</strong> access to your PostHog data?",
+        #     "Do you want to give the Hoggium Toolbar on <strong>https://domain.com/sdf</strong> access to your Hoggium data?",
         # )
 
 
@@ -306,10 +306,10 @@ class TestRegionHostFromCurrentInstance(SimpleTestCase):
 class TestPublicPageMetadata(SimpleTestCase):
     @parameterized.expand(
         [
-            ("login_with_next", "/login?next=/insights", "Log in • PostHog", "/login"),
-            ("signup_with_email", "/signup/?email=someone%40example.com", "Sign up • PostHog", "/signup"),
-            ("preflight", "/preflight", "PostHog", None),
-            ("invite_signup", "/signup/0b8e1f2a-1111-4c2d-9e3f-123456789abc", "PostHog", None),
+            ("login_with_next", "/login?next=/insights", "Log in • Hoggium", "/login"),
+            ("signup_with_email", "/signup/?email=someone%40example.com", "Sign up • Hoggium", "/signup"),
+            ("preflight", "/preflight", "Hoggium", None),
+            ("invite_signup", "/signup/0b8e1f2a-1111-4c2d-9e3f-123456789abc", "Hoggium", None),
         ]
     )
     @override_settings(SITE_URL="https://us.example.com", CLOUD_DEPLOYMENT="US")
@@ -328,11 +328,14 @@ class TestPublicPageMetadata(SimpleTestCase):
             self.assertIn(f'<meta property="og:url" content="{canonical_url}">', html)
             self.assertIn('<meta name="description" content="', html)
             self.assertIn('<meta property="og:image" content="https://posthog.com/images/og/default.png">', html)
-            self.assertIn('<meta name="twitter:site" content="@PostHog">', html)
+            self.assertNotIn('name="twitter:site"', html)
             structured_data = json.loads(html.split('<script type="application/ld+json">')[1].split("</script>")[0])
             self.assertEqual(structured_data["@type"], "WebPage")
             self.assertEqual(structured_data["url"], canonical_url)
             self.assertEqual(structured_data["name"], expected_title)
+            self.assertEqual(structured_data["isPartOf"]["name"], "Hoggium")
+            self.assertEqual(structured_data["about"]["name"], "Hoggium")
+            self.assertEqual(structured_data["publisher"]["name"], "Hoggium")
 
     @parameterized.expand([("login", "/login?next=/insights"), ("signup", "/signup/")])
     @override_settings(SITE_URL="https://hobby.example.com", CLOUD_DEPLOYMENT=None)
@@ -402,38 +405,42 @@ class TestLegacyDuckgresAdminUrls(SimpleTestCase):
 class TestAgentDiscoveryFiles(SimpleTestCase):
     @parameterized.expand(
         [
-            ("llms_txt_on_cloud", "/llms.txt", "US", 200),
-            ("llms_txt_on_local_dev", "/llms.txt", "LOCAL", 200),
-            ("llms_txt_on_hobby", "/llms.txt", None, 404),
-            ("ai_catalog", "/ai-catalog.json", "US", 404),
-            ("well_known_ai_catalog", "/.well-known/ai-catalog.json", "US", 404),
+            ("llms_txt_on_cloud", "/llms.txt", "US", 200, None),
+            ("llms_txt_on_local_dev", "/llms.txt", "LOCAL", 200, None),
+            ("llms_txt_on_hobby", "/llms.txt", None, 404, None),
+            ("llms_txt_with_mcp_server", "/llms.txt", "LOCAL", 200, "https://mcp.example.com/mcp"),
+            ("ai_catalog", "/ai-catalog.json", "US", 404, None),
+            ("well_known_ai_catalog", "/.well-known/ai-catalog.json", "US", 404, None),
         ]
     )
     def test_agent_discovery_files_do_not_fall_through_to_the_app(
-        self, _name: str, request_path: str, region: str | None, expected_status: int
+        self, _name: str, request_path: str, region: str | None, expected_status: int, mcp_server_url: str | None
     ) -> None:
         request = RequestFactory().get(request_path)
         match = resolve(request.path)
 
-        with override_settings(CLOUD_DEPLOYMENT=region, SITE_URL="https://us.example.com"):
+        with override_settings(
+            CLOUD_DEPLOYMENT=region, SITE_URL="https://us.example.com", MCP_SERVER_URL=mcp_server_url
+        ):
             response = match.func(request, *match.args, **match.kwargs)
 
         assert response.status_code == expected_status
         if expected_status == 200:
             body = response.content.decode()
             assert body.startswith("# ")
-            assert "](https://mcp.posthog.com/mcp)" in body
             assert "](https://us.example.com/settings/user-api-keys)" in body
+            assert "mcp.posthog.com" not in body
+            assert "posthog.com/auth.md" not in body
+            assert ("npx @posthog/wizard mcp add" in body) == bool(mcp_server_url)
 
     @parameterized.expand([("no_slash", "/.well-known/security.txt"), ("trailing_slash", "/.well-known/security.txt/")])
-    def test_security_txt_redirects_to_the_posthog_com_copy(self, _name: str, request_path: str) -> None:
+    def test_security_txt_is_not_served(self, _name: str, request_path: str) -> None:
         request = RequestFactory().get(request_path)
         match = resolve(request.path)
 
         response = match.func(request, *match.args, **match.kwargs)
 
-        assert response.status_code == 301
-        assert response["Location"] == "https://posthog.com/.well-known/security.txt"
+        assert response.status_code == 404
 
 
 class TestConditionalRoutes(SimpleTestCase):

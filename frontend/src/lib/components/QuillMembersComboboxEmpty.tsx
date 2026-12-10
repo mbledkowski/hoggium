@@ -1,4 +1,4 @@
-import { ComboboxEmpty, Spinner } from '@posthog/quill'
+import { ComboboxEmpty, Spinner } from '@hoggium/quill'
 
 export function QuillMembersComboboxEmpty({ loading }: { loading: boolean }): JSX.Element {
     return (

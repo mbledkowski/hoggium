@@ -2,7 +2,7 @@
 
 Agent-driven predictive modeling.
 A user names a **target event**, a **population**, and a **horizon** ("who will download a file in the next 30 days?").
-An agent then searches for the best model for that question, and once it finds one, the product scores the population on a cadence and writes the result back into PostHog as `autoresearch_prediction` events.
+An agent then searches for the best model for that question, and once it finds one, the product scores the population on a cadence and writes the result back into Hoggium as `autoresearch_prediction` events.
 
 The framing is Karpathy's `autoresearch` prompt pattern: an agent edits one thing, runs a fixed eval, keeps the change if a single metric improved, reverts otherwise, and loops until a stop rule fires.
 Here the "one thing" is a feature set plus a model spec, the fixed eval is holdout AUC on a labeled training population, and the loop runs inside a Tasks sandbox.
@@ -39,7 +39,7 @@ Rollout is configured on the flag, and code only asks whether it is on.
 
 Autoresearch owns the gate on a training launch: `access_refusal()` in `backend/access.py`.
 `/train` and the sweep's kickoff both call it, so a run starts only in an active organization and for a user with the `autoresearch` flag, then within the per-project limits in `backend/limits.py`.
-The run is a Tasks sandbox, but the PostHog Desktop entitlement and usage rules do not apply to it: the training task profile bills no compute (`backend/task_profiles.py`).
+The run is a Tasks sandbox, but the Hoggium Desktop entitlement and usage rules do not apply to it: the training task profile bills no compute (`backend/task_profiles.py`).
 
 ## Training schedule
 

@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 import posthog from 'posthog-js'
 
-import { normalizeAxisLabel } from '@posthog/quill-charts'
+import { normalizeAxisLabel } from '@hoggium/quill-charts'
 
 import { DisplayOptionBindings, type DisplayOptionValue } from 'lib/components/ChartOptions/displayOptions'
 import type { DisplayOptionsAdapter } from 'lib/components/ChartOptions/useDisplayOptions'

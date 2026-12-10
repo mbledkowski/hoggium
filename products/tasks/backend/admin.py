@@ -72,7 +72,7 @@ class TaskRunAdmin(admin.ModelAdmin):
         if not obj or not obj.pk:
             return "—"
         url = reverse("admin_console_tool_operation", kwargs={"tool_key": "task-run-logs", "operation_key": "download"})
-        return format_html('<a href="{}?run={}">Download logs: now in PostHog Admin &#8599;</a>', url, obj.pk)
+        return format_html('<a href="{}?run={}">Download logs: now in Hoggium Admin &#8599;</a>', url, obj.pk)
 
 
 @admin.register(SandboxSnapshot)

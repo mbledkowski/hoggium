@@ -10,7 +10,7 @@ import {
     Separator,
     Skeleton,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { QuillPersonAvatar } from 'lib/components/QuillPersonAvatar/QuillPersonAvatar'
 

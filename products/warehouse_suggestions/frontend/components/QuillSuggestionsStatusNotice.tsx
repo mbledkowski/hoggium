@@ -2,7 +2,7 @@ import { useActions, useValues } from 'kea'
 import { ReactNode } from 'react'
 
 import { IconLightBulb, IconWarning } from '@posthog/icons'
-import { Button, Item, ItemActions, ItemContent, ItemMedia, Progress, Text } from '@posthog/quill'
+import { Button, Item, ItemActions, ItemContent, ItemMedia, Progress, Text } from '@hoggium/quill'
 
 import { warehouseSuggestionsLogic } from '../warehouseSuggestionsLogic'
 

@@ -25,7 +25,7 @@ from products.growth.backend.models import EnrichmentPromptConfig
 # products/streamlit_apps/backend/migrations/0002_seed_streamlit_oauth_app.py.
 # Folded into the squash, so a fresh DB needs this seed to keep the
 # Streamlit Apps token-minting path working.
-_STREAMLIT_OAUTH_APP_NAME = "PostHog Streamlit Apps"
+_STREAMLIT_OAUTH_APP_NAME = "Hoggium Streamlit Apps"
 _STREAMLIT_OAUTH_CLIENT_ID = "posthog-streamlit-apps-first-party"
 
 # Default theme colors originally seeded by migration 0537. Inlined (not

@@ -35,6 +35,7 @@ import { Dayjs, dayjs } from 'lib/dayjs'
 import { scrollToFormError } from 'lib/forms/scrollToFormError'
 import { ToastButton, lemonToast } from 'lib/lemon-ui/LemonToast/LemonToast'
 import { featureFlagLogic as enabledFeaturesLogic } from 'lib/logic/featureFlagLogic'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { trackedActionToUrl } from 'lib/logic/scenes/trackedActionToUrl'
 import { deleteWithUndo } from 'lib/utils/deleteWithUndo'
 import { stringifyWithBigInts } from 'lib/utils/json'
@@ -3621,7 +3622,7 @@ export const featureFlagLogic = kea<featureFlagLogicType>([
                     )
 
                     // If there's an experiment, load it concurrently before returning to prevent UI flicker
-                    if (retrievedFlag.experiment_set && retrievedFlag.experiment_set.length > 0) {
+                    if (preflightLogic.values.proprietaryFeaturesAvailable && retrievedFlag.experiment_set?.length) {
                         try {
                             const experiment = await api.experiments.get(retrievedFlag.experiment_set[0])
                             actions.loadExperimentSuccess(experiment)
@@ -3942,7 +3943,7 @@ export const featureFlagLogic = kea<featureFlagLogicType>([
                         retrievedFlag = await api.featureFlags.get(props.id)
                     } catch (error) {
                         // A mount-path failure stays silent, because that path is a background
-                        // reconciliation. An agent-path failure cannot: PostHog AI has already told
+                        // reconciliation. An agent-path failure cannot: Hoggium AI has already told
                         // the reader the flag changed.
                         if (!payload.afterAgentChange) {
                             return null
@@ -4243,7 +4244,7 @@ export const featureFlagLogic = kea<featureFlagLogicType>([
         ],
         experiment: {
             loadExperiment: async () => {
-                if (values.featureFlag.experiment_set && values.featureFlag.experiment_set.length > 0) {
+                if (preflightLogic.values.proprietaryFeaturesAvailable && values.featureFlag.experiment_set?.length) {
                     return await api.experiments.get(values.featureFlag.experiment_set[0])
                 }
                 return null
@@ -4847,7 +4848,7 @@ export const featureFlagLogic = kea<featureFlagLogicType>([
                 )
                 if (afterAgentChange) {
                     lemonToast.info(
-                        'PostHog AI changed this flag. The page kept your unsaved edits, so it does not show the saved version.',
+                        'Hoggium AI changed this flag. The page kept your unsaved edits, so it does not show the saved version.',
                         {
                             // This notice is the only signal that the page and the server disagree,
                             // so it waits to be acted on instead of closing on the container's timer.
@@ -4876,7 +4877,7 @@ export const featureFlagLogic = kea<featureFlagLogicType>([
             // The button retries this refresh rather than running the full loader, because the full
             // loader replaces the working copy and discards any unsaved edits.
             lemonToast.error(
-                'PostHog AI changed this flag, but the page could not load the new values. It still shows the old ones.',
+                'Hoggium AI changed this flag, but the page could not load the new values. It still shows the old ones.',
                 {
                     autoClose: false,
                     toastId: cache.agentRefreshFailedToastId,
@@ -4928,7 +4929,7 @@ export const featureFlagLogic = kea<featureFlagLogicType>([
             const currentPath = router.values.currentLocation.pathname
             const experimentId = currentPath.split('/').pop()
 
-            if (experimentId) {
+            if (experimentId && preflightLogic.values.proprietaryFeaturesAvailable) {
                 posthog.capture('experiment release conditions updated', {
                     experiment_id: parseInt(experimentId),
                 })
@@ -5159,7 +5160,7 @@ export const featureFlagLogic = kea<featureFlagLogicType>([
             dismissBroadcastProgress(cache)
             // The shared loader error toast needs an HTTP status, which a dropped connection never has.
             if (errorObject?.status === undefined) {
-                lemonToast.error("Couldn't reach PostHog to find the people who have this flag. Try again.")
+                lemonToast.error("Couldn't reach Hoggium to find the people who have this flag. Try again.")
             }
         },
         createStaticCohortSuccess: ({ newCohort }) => {

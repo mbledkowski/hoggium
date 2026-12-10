@@ -16,7 +16,7 @@ import {
     SelectTrigger,
     SelectValue,
     Separator,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { LemonColorPicker } from 'lib/lemon-ui/LemonColor/LemonColorPicker'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'

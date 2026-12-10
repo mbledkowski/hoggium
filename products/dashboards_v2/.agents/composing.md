@@ -123,7 +123,7 @@ To save, write `dashboard` wherever your product keeps it. `dashboard/saved/save
 ## Filters and the time range
 
 `useFiltersController(kinds)` gives one controller for the filter bar and the time range picker.
-The time range is a kind of filter too: pass `createTimeFilter({ timezone })` in `kinds`, or use `analyticsFilterKinds({ timezone })` for PostHog's event queries, which includes it.
+The time range is a kind of filter too: pass `createTimeFilter({ timezone })` in `kinds`, or use `analyticsFilterKinds({ timezone })` for Hoggium's event queries, which includes it.
 The document's `filters` list says which of those kinds this dashboard has, and `showFilterBar: true` shows them to viewers. A `{ type: 'time' }` entry shows the picker, and its `config.default` is the range charts run on until a viewer picks one.
 [filters.md](filters.md) covers the filter kinds, breakdowns, and how your runner applies them.
 

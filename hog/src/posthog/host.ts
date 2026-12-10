@@ -3,10 +3,10 @@ import { z } from 'zod'
 import type { Choice } from '@/core/prompts'
 import { parseOrThrow, type ParseFailure } from '@/core/schema'
 
-// An http or https origin, plus the path a self-hosted PostHog can sit under. It is normalized, so
+// An http or https origin, plus the path a self-hosted Hoggium can sit under. It is normalized, so
 // two ways to write one host compare equal.
 export const HostSchema = z
-    .string({ error: 'The host must be a URL, like https://us.posthog.com.' })
+    .string({ error: 'The host must be a URL, like http://localhost:8010.' })
     .check((ctx) => {
         const message = validateHost(ctx.value)
         if (message) {
@@ -25,11 +25,11 @@ export type Host = z.output<typeof HostSchema>
 function validateHost(value: string): string | undefined {
     const url = URL.parse(value)
     if (url === null) {
-        return 'The host must be a URL, like https://us.posthog.com.'
+        return 'The host must be a URL, like http://localhost:8010.'
     }
     // `localhost:8000` parses with `localhost:` as its scheme, so check what the person typed.
     if (!/^https?:\/\//i.test(value)) {
-        return 'The host must start with https:// or http://, like https://us.posthog.com.'
+        return 'The host must start with https:// or http://, like http://localhost:8010.'
     }
     if (url.username || url.password) {
         return 'The host must not have a user name or password in it.'
@@ -44,39 +44,16 @@ export function parseHost(raw: unknown, failure?: Partial<ParseFailure>): Host {
     return parseOrThrow(HostSchema, raw, { code: 'invalid_host', ...failure })
 }
 
-export const REGION_IDS = ['us', 'eu'] as const
+// hog talks to the PostHog instance the person configured, and nothing else. When neither --host,
+// HOG_HOST, posthog.json nor a saved login names one, this is the local development origin the
+// stack in this repository serves.
+export const DEFAULT_HOST: Host = parseHost('http://localhost:8010')
 
-export type RegionId = (typeof REGION_IDS)[number]
-
-// The PostHog Cloud regions. `REGIONS` holds the app's host, and `INGESTION_HOSTS` where the SDKs
-// send events.
-export const REGIONS: Record<RegionId, Host> = {
-    us: parseHost('https://us.posthog.com'),
-    eu: parseHost('https://eu.posthog.com'),
-}
-
-export const INGESTION_HOSTS: Record<RegionId, Host> = {
-    us: parseHost('https://us.i.posthog.com'),
-    eu: parseHost('https://eu.i.posthog.com'),
-}
-
-// How a person picks a region at a terminal.
-export const REGION_CHOICES: readonly Choice<RegionId>[] = [
-    { value: 'us', label: 'US Cloud', hint: 'us.posthog.com' },
-    { value: 'eu', label: 'EU Cloud', hint: 'eu.posthog.com' },
+// How a person picks a host at a terminal. There is one deployment to point at by default; a
+// self-hosted instance is named with --host or HOG_HOST.
+export const HOST_CHOICES: readonly Choice<string>[] = [
+    { value: DEFAULT_HOST, label: 'This machine', hint: DEFAULT_HOST },
 ]
-
-export function regionOf(host: Host | undefined): RegionId | undefined {
-    return host === undefined ? undefined : REGION_IDS.find((id) => sameHost(REGIONS[id], host))
-}
-
-// A posthog.json comes with the repository, so it only picks between the PostHog Cloud regions. Any
-// other host needs --host or HOG_HOST, so a repository can't send a person's login or a CI job's
-// token elsewhere.
-export function cloudRegion(host: Host | undefined): Host | undefined {
-    const region = regionOf(host)
-    return region === undefined ? undefined : REGIONS[region]
-}
 
 // The origin of a host, without its path: its scheme, host name and port. Every map of logins is
 // keyed by it. Only `hostKey` makes one.
@@ -90,7 +67,7 @@ export function sameHost(a: Host, b: Host): boolean {
     return hostKey(a) === hostKey(b)
 }
 
-// Keeps the path a self-hosted PostHog can sit under, such as https://example.com/posthog.
+// Keeps the path a self-hosted Hoggium can sit under, such as https://example.com/posthog.
 export function hostUrl(host: Host, path: string): URL {
     return new URL(path, `${host}/`)
 }

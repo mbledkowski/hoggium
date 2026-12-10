@@ -195,7 +195,7 @@ function receivedText(received: HealthRow[string]): string {
     if (received === true) {
         return 'Yes'
     }
-    // PostHog keeps no record of the name, so it can't tell.
+    // Hoggium keeps no record of the name, so it can't tell.
     return received === false ? 'No' : 'Unknown'
 }
 

@@ -1,6 +1,6 @@
 import { ComponentProps } from 'react'
 
-import { Heading, Text } from '@posthog/quill'
+import { Heading, Text } from '@hoggium/quill'
 
 import { QuillSamplingTrigger } from 'lib/components/IngestionControls/triggers/QuillSamplingTrigger'
 import { PayGateMini } from 'lib/components/PayGateMini/PayGateMini'

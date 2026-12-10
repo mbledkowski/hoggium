@@ -1,7 +1,7 @@
 import { router } from 'kea-router'
 import { expectLogic } from 'kea-test-utils'
 
-import type { DashboardBasicApi } from '@posthog/products-dashboards/frontend/generated/api.schemas'
+import type { DashboardBasicApi } from '@hoggium/products-dashboards/frontend/generated/api.schemas'
 
 import { FEATURE_FLAGS } from 'lib/constants'
 import { featureFlagLogic } from 'lib/logic/featureFlagLogic'
@@ -47,12 +47,12 @@ describe('aiFirstHomepageLogic', () => {
         sidePanelStateLogic.unmount()
     })
 
-    // Regression guard: on the PostHog AI homepage, a `#panel=max:<prompt>` link should prefill the
+    // Regression guard: on the Hoggium AI homepage, a `#panel=max:<prompt>` link should prefill the
     // full-scene chat, not stack a redundant Max side panel on top of it. Without interception the
     // side panel opens (via sidePanelStateLogic's `*` handler) and the prompt never reaches the
     // homepage composer.
     // With the Today rail on, /home renders TodayHome, so this logic must leave the side panel open: closing it
-    // made the PostHog AI side panel close as soon as it opened on /home.
+    // made the Hoggium AI side panel close as soon as it opened on /home.
     it.each([
         ['consumes it into the full-scene chat', false, 'ai', false],
         ['leaves the side panel open when the Today rail renders /home', true, 'idle', true],
@@ -72,7 +72,7 @@ describe('aiFirstHomepageLogic', () => {
     })
 
     // The homepage chat only drives the legacy runtime. Without the handoff, a prompt submitted by a
-    // user on the new PostHog AI surface starts a LangGraph conversation that surface never renders,
+    // user on the new Hoggium AI surface starts a LangGraph conversation that surface never renders,
     // so the submit looks like it did nothing.
     it.each([
         ['legacy view', false, '/project/997/home', 'ai'],
@@ -207,7 +207,7 @@ describe('aiFirstHomepageLogic', () => {
         expect(suggestions.filter((item) => item.source === 'static')).toHaveLength(3)
     })
 
-    it('activating a prompt suggestion types it into the input and submits to PostHog AI', async () => {
+    it('activating a prompt suggestion types it into the input and submits to Hoggium AI', async () => {
         const prompt = 'What is my DAU?'
         router.actions.push(urls.projectHomepage())
 

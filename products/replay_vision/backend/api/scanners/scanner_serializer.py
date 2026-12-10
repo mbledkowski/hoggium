@@ -294,7 +294,7 @@ class ReplayScannerSerializer(TaggedItemSerializerMixin, UserAccessControlSerial
     )
     emits_signals = serializers.BooleanField(
         required=False,
-        help_text="When true, the prompt is augmented with the Signal side mission and the scanner emits PostHog Signals.",
+        help_text="When true, the prompt is augmented with the Signal side mission and the scanner emits Hoggium Signals.",
     )
 
     scanner_version = serializers.IntegerField(

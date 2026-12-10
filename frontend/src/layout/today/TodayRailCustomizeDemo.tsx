@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 import { useEffect, useRef, useState } from 'react'
 
-import { useReducedMotion } from '@posthog/quill'
+import { useReducedMotion } from '@hoggium/quill'
 
 import { TodayCursorArt } from './TodayCursorArt'
 import { enterTodayCursor, todayCursorRun, useTodayCursorRefs } from './todayCursorDriver'
@@ -19,7 +19,7 @@ const CUSTOMIZE_ITEM = '[data-attr="today-rail-customize"]'
 const SETTLE_MS = 350
 // Chats sat right under Home, so the first step points at that gap.
 const CHATS_SLOT_BELOW_HOME_PX = 28
-// How long the PostHog AI panel stays open before the cursor closes it again.
+// How long the Hoggium AI panel stays open before the cursor closes it again.
 const AI_PANEL_SHOWN_MS = 1600
 // How long the More menu stays open before the cursor moves on, so a person can see what is in it.
 const MORE_MENU_SHOWN_MS = 1000
@@ -40,7 +40,7 @@ function pointAnchor(point: TodayTourPoint): { getBoundingClientRect: () => DOMR
 
 /**
  * The tour's pretend cursor, showing where chats went and where the rail is arranged: it points where Chats was,
- * opens and closes the PostHog AI panel, then clicks More and Customize navigation. The cursor is decoration only, so
+ * opens and closes the Hoggium AI panel, then clicks More and Customize navigation. The cursor is decoration only, so
  * it ignores the pointer and is hidden from assistive tech.
  */
 export function TodayRailCustomizeDemo(): JSX.Element | null {
@@ -85,7 +85,7 @@ export function TodayRailCustomizeDemo(): JSX.Element | null {
             setHintPoint(null)
         }
 
-        // Real clicks on the PostHog AI button, so its panel opens and closes the way it does for the person.
+        // Real clicks on the Hoggium AI button, so its panel opens and closes the way it does for the person.
         const clicks: DemoClick[] = [
             { target: AI_BUTTON, press: (button) => button.click(), holdMs: AI_PANEL_SHOWN_MS },
             { target: AI_BUTTON, press: (button) => button.click(), holdMs: SETTLE_MS },
@@ -135,7 +135,7 @@ export function TodayRailCustomizeDemo(): JSX.Element | null {
                     side="right"
                     align="center"
                     title="Chats is hidden by default now"
-                    description="Your chats are in PostHog AI, and you can put Chats back on the rail. Here's how."
+                    description="Your chats are in Hoggium AI, and you can put Chats back on the rail. Here's how."
                     actionLabel="Next"
                     onAction={() => nextRef.current?.()}
                     onDismiss={() => {

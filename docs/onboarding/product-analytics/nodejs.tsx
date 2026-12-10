@@ -11,7 +11,7 @@ export const getNodeJSInstallSteps = (ctx: OnboardingComponentsContext): StepDef
             badge: 'required',
             content: (
                 <>
-                    <Markdown>Install the PostHog Node.js library using your package manager:</Markdown>
+                    <Markdown>Install the Node.js library using your package manager:</Markdown>
                     <CodeBlock
                         blocks={[
                             {
@@ -48,11 +48,11 @@ export const getNodeJSInstallSteps = (ctx: OnboardingComponentsContext): StepDef
             ),
         },
         {
-            title: 'Initialize PostHog',
+            title: 'Initialize the SDK',
             badge: 'required',
             content: (
                 <>
-                    <Markdown>Initialize the PostHog client with your project token:</Markdown>
+                    <Markdown>Initialize the client with your project token:</Markdown>
                     <CodeBlock
                         blocks={[
                             {

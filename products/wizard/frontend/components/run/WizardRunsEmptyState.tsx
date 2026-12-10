@@ -1,4 +1,3 @@
-import { IconDocument } from '@posthog/icons'
 import {
     Button,
     Empty,
@@ -7,9 +6,17 @@ import {
     EmptyHeader,
     EmptyMedia,
     EmptyTitle,
-} from '@posthog/quill-primitives'
+} from '@hoggium/quill-primitives'
 
-export function WizardRunsEmptyState({ onOpenLibrary }: { onOpenLibrary: () => void }): JSX.Element {
+import { IconDocument } from '@posthog/icons'
+
+export function WizardRunsEmptyState({
+    onOpenLibrary,
+    disabledReason,
+}: {
+    onOpenLibrary: () => void
+    disabledReason?: string
+}): JSX.Element {
     return (
         <Empty className="min-h-[440px] justify-center py-16">
             <EmptyHeader>
@@ -20,7 +27,15 @@ export function WizardRunsEmptyState({ onOpenLibrary }: { onOpenLibrary: () => v
                 <EmptyDescription>Choose a program from the Wizard Library to start a cloud run.</EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
-                <Button variant="primary" onClick={onOpenLibrary}>
+                <Button
+                    variant="primary"
+                    onClick={() => {
+                        if (!disabledReason) {
+                            onOpenLibrary()
+                        }
+                    }}
+                    disabledReason={disabledReason}
+                >
                     Open Wizard Library
                 </Button>
             </EmptyContent>

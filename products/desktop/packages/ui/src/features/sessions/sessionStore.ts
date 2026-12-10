@@ -2,7 +2,7 @@ import {
   type SessionState,
   sessionStore,
   sessionStoreSetters,
-} from "@posthog/core/sessions/sessionStore";
+} from "@hoggium/core/sessions/sessionStore";
 import {
   type Adapter,
   type AgentSession,

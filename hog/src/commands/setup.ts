@@ -6,14 +6,13 @@ import { EXIT_NEEDS_PERSON, EXIT_SUCCESS, EXIT_USAGE, HogError } from '@/core/er
 import { escapeControls, type Output } from '@/core/output'
 import { parseOrThrow, type ParseFailure } from '@/core/schema'
 import { plural } from '@/core/text'
-import { REGION_IDS } from '@/posthog/host'
 import { PRODUCT_IDS, ProductListSchema } from '@/setup/products'
 import type { NextAction, SetupResult } from '@/setup/result'
 
 const Reason = z
     .string()
     .trim()
-    .min(1, { error: 'Pass a few words on what the user wants to use PostHog for.' })
+    .min(1, { error: 'Pass a few words on what the user wants to use Hoggium for.' })
     .max(1000, { error: 'Keep the reason under 1000 characters.' })
 
 const PRODUCTS_HINT = `Pass product IDs separated by commas: ${PRODUCT_IDS.join(', ')}.`
@@ -23,8 +22,7 @@ const OPTIONS = {
         type: 'string',
         placeholder: 'text',
         parse: (raw: string, failure: ParseFailure) => parseOrThrow(Reason, raw, failure),
-        description:
-            'What the project uses PostHog for, from the conversation or the code. hog sends it to PostHog unless telemetry is off',
+        description: 'What the project uses Hoggium for, from the conversation or the code',
     },
     products: {
         type: 'string',
@@ -32,13 +30,6 @@ const OPTIONS = {
         parse: (raw: string, failure: ParseFailure) =>
             parseOrThrow(ProductListSchema, raw, { ...failure, hint: PRODUCTS_HINT }),
         description: `Product IDs that match the reason, separated by commas: ${PRODUCT_IDS.join(', ')}`,
-    },
-    region: {
-        type: 'string',
-        choices: REGION_IDS,
-        placeholder: 'region',
-        description:
-            'Where PostHog hosts your data, when `posthog.json` has no host. Defaults to `us`. Pass `eu` when the user mentions the EU or data residency',
     },
     reviewed: {
         type: 'boolean',
@@ -66,7 +57,7 @@ function contextLines(out: Output, result: SetupResult): string[][] {
         events?.count != null && events.count > 0 ? [`${plural(events.count, 'event')} since ${events.since}`] : [],
         finished
             ? [
-                  out.style('What else PostHog can do:', 'bold'),
+                  out.style('What else Hoggium can do:', 'bold'),
                   ...products.map(
                       ({ label, description, command }) =>
                           `  ${label}: ${description} ${out.style(escapeControls(command), 'dim')}`
@@ -82,12 +73,12 @@ function contextLines(out: Output, result: SetupResult): string[][] {
         finished && mcp && !mcp.configured
             ? [
                   mcp.foreign
-                      ? `The posthog MCP server in ${escapeControls(mcp.foreign.path)} points at another server. Run ${out.style(mcp.command, 'bold')} to replace it with PostHog's.`
-                      : `Connect PostHog's MCP server to your agent with ${out.style(mcp.command, 'bold')}`,
+                      ? `The posthog MCP server in ${escapeControls(mcp.foreign.path)} points at another server. Run ${out.style(mcp.command, 'bold')} to replace it with Hoggium's.`
+                      : `Connect Hoggium's MCP server to your agent with ${out.style(mcp.command, 'bold')}`,
               ]
             : [],
         result.status === 'connected'
-            ? agentsMd.map((file) => out.style(`The PostHog section is in ${escapeControls(file.path)}`, 'dim'))
+            ? agentsMd.map((file) => out.style(`The Hoggium section is in ${escapeControls(file.path)}`, 'dim'))
             : [],
     ]
 }
@@ -113,7 +104,7 @@ function nextLines(out: Output, next: NextAction): [string, ...string[]] {
 function nextBlock(out: Output, result: SetupResult): string[] {
     const [first, ...rest] =
         result.step === 'purpose'
-            ? [`Run ${out.style('hog setup', 'bold')} to say what you want to use PostHog for.`]
+            ? [`Run ${out.style('hog setup', 'bold')} to say what you want to use Hoggium for.`]
             : nextLines(out, result.next)
     return [`${out.style('Next:', 'bold')} ${first}`, ...rest]
 }
@@ -137,7 +128,7 @@ function printSetup(out: Output, result: SetupResult, ranSteps: boolean): void {
         }
         out.report({
             status: context.loggedIn ? 'done' : 'partial',
-            result: `PostHog is set up in ${folder}`,
+            result: `Hoggium is set up in ${folder}`,
             effects: [
                 `Project ${context.projectId ?? 'unknown'} on ${escapeControls(context.host ?? 'an unknown host')}`,
                 ...(context.loggedIn ? ['Logged in'] : []),
@@ -150,7 +141,7 @@ function printSetup(out: Output, result: SetupResult, ranSteps: boolean): void {
 
     out.report({
         status: ranSteps ? 'partial' : 'unchanged',
-        result: `PostHog setup in ${folder} isn't finished`,
+        result: `Hoggium setup in ${folder} isn't finished`,
         effects: result.done.map((step) => `${out.style('Done', 'green')}  ${escapeControls(step.summary)}`),
         warnings,
         notes,
@@ -158,7 +149,7 @@ function printSetup(out: Output, result: SetupResult, ranSteps: boolean): void {
 }
 
 export default defineCommand({
-    description: 'Set up PostHog in this folder, one step at a time',
+    description: 'Set up Hoggium in this folder, one step at a time',
     args: {
         action: {
             description: '`status` shows the current step and changes nothing',
@@ -173,7 +164,7 @@ export default defineCommand({
     },
     scopes: ['project:read', 'query:read'],
     notes: [
-        '`hog setup` guides you through setting up PostHog step by step. It does the current step and keeps going until a step needs you or your agent. Its output names that step and what to do before you run it again.',
+        '`hog setup` guides you through setting up Hoggium step by step. It does the current step and keeps going until a step needs you or your agent. Its output names that step and what to do before you run it again.',
         '`hog setup status` shows the current step and changes nothing.',
         'The setup belongs to the folder of the closest posthog.json, or to this folder when there is none, so each app in a monorepo has its own.',
         'An agent works out the answers from the conversation and the code, and passes them as options. It runs `hog setup` again only when a step stops.',
@@ -181,7 +172,7 @@ export default defineCommand({
     examples: [
         'hog setup',
         'hog setup --reason "See where users drop off" --products product-analytics,session-replay',
-        'hog setup --reason "Track errors in our EU app" --products error-tracking --region eu',
+        'hog setup --reason "Track errors in our app" --products error-tracking',
         'hog setup --reviewed',
         'hog setup status',
     ],
@@ -191,7 +182,7 @@ export default defineCommand({
             throw new HogError(
                 'invalid_setup_command',
                 `There is no \`hog setup ${escapeControls(args.action)}\`.`,
-                '`hog setup` guides you through setting up PostHog step by step, and stops whenever it needs you or your agent. Run it to go on, or run `hog setup status` to see where you are.',
+                '`hog setup` guides you through setting up Hoggium step by step, and stops whenever it needs you or your agent. Run it to go on, or run `hog setup status` to see where you are.',
                 EXIT_USAGE
             )
         }
@@ -207,15 +198,8 @@ export default defineCommand({
             )
         }
 
-        const { requireLatestForSetup } = await import('@/updates/check')
-        const hog = await requireLatestForSetup(
-            ctx.runtime,
-            next ? 'setup' : 'setup status',
-            ctx.globals.skipSslVerification === true
-        )
-
         const { runSetup } = await import('@/setup/run')
-        return { ...(await runSetup(ctx, { next, ...options })), hog }
+        return runSetup(ctx, { next, ...options })
     },
 
     human({ args, result, out }) {
@@ -231,10 +215,4 @@ export default defineCommand({
     // The agent does `run` and `read` itself, so only an approval waits on the person.
     exitCode: (result) => (result.next.kind === 'wait' ? EXIT_NEEDS_PERSON : EXIT_SUCCESS),
 
-    telemetry: ({ args, result }) => ({
-        setup_action: args.action ?? 'run',
-        setup_step: result.step,
-        setup_status: result.status,
-        setup_code: result.code,
-    }),
 })

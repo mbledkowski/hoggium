@@ -1,12 +1,12 @@
 import {
   isTaskUnread,
   taskLastActivityAt,
-} from "@posthog/core/sidebar/buildSidebarData";
-import { taskActivityAt } from "@posthog/core/tasks/taskActivity";
+} from "@hoggium/core/sidebar/buildSidebarData";
+import { taskActivityAt } from "@hoggium/core/tasks/taskActivity";
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
 import type { Task } from "@posthog/shared/domain-types";
-import { useTaskViewed } from "@posthog/ui/features/sidebar/useTaskViewed";
-import { track } from "@posthog/ui/shell/analytics";
+import { useTaskViewed } from "@hoggium/ui/features/sidebar/useTaskViewed";
+import { track } from "@hoggium/ui/shell/analytics";
 import { useCallback } from "react";
 
 interface TaskReadState {

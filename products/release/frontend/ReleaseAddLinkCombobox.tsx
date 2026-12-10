@@ -13,7 +13,7 @@ import {
     ComboboxList,
     Spinner,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { iconForType } from '~/layout/panel-layout/ProjectTree/defaultTree'
 

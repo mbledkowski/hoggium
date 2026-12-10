@@ -1,9 +1,6 @@
 import { BindLogic, useActions, useMountedLogic, useValues } from 'kea'
 import { ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 
-import * as directorPng from '@posthog/brand/hoggies/png/director'
-
-import { pngHoggie } from 'lib/brand/hoggies'
 import { EmptyMessage } from 'lib/components/EmptyMessage/EmptyMessage'
 import { FEATURE_FLAGS } from 'lib/constants'
 import { useWindowSize } from 'lib/hooks/useWindowSize'
@@ -12,6 +9,7 @@ import { Resizer } from 'lib/lemon-ui/Resizer/Resizer'
 import { ResizerLogicProps, resizerLogic } from 'lib/lemon-ui/Resizer/resizerLogic'
 import { Spinner } from 'lib/lemon-ui/Spinner'
 import { featureFlagLogic, reportFeatureFlagExposure } from 'lib/logic/featureFlagLogic'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { cn } from 'lib/utils/css-classes'
 import { Playlist } from 'scenes/session-recordings/playlist/Playlist'
 
@@ -19,6 +17,7 @@ import { panelLayoutLogic } from '~/layout/panel-layout/panelLayoutLogic'
 
 import { HighlightPicksListColumn } from 'products/replay_vision/frontend/replay_scanners/components/HighlightPicksListColumn'
 import { highlightPicksLogic } from 'products/replay_vision/frontend/replay_scanners/highlightPicksLogic'
+import { useVisionSurfaceUnavailableReason } from 'products/replay_vision/frontend/utils/useVisionSurfaceShown'
 
 import { RecordingsUniversalFiltersEmbed } from '../filters/RecordingsUniversalFiltersEmbed'
 import { playerSettingsLogic } from '../player/playerSettingsLogic'
@@ -32,8 +31,6 @@ import { ReplayListColumn } from './ReplayListColumn'
 import { replayListColumnLogic } from './replayListColumnLogic'
 import { ReplayListColumnWithPicks } from './ReplayListColumnWithPicks'
 import { SessionRecordingPlaylistLogicProps, sessionRecordingsPlaylistLogic } from './sessionRecordingsPlaylistLogic'
-
-const HedgehogDirector = pngHoggie(directorPng)
 
 type SessionRecordingsPlaylistProps = SessionRecordingPlaylistLogicProps & {
     readOnlyFilters?: boolean
@@ -59,6 +56,12 @@ export function SessionRecordingsPlaylist({
     }
     const { featureFlags, receivedFeatureFlags } = useValues(featureFlagLogic)
     const { canOverrideLayout, replayLayout } = useValues(playerSettingsLogic)
+    const { preflight } = useValues(preflightLogic)
+    const visionUnavailableReason = useVisionSurfaceUnavailableReason()
+    // The picks column needs the vision API. Until preflight answers, and when that API is unavailable, show the
+    // ordinary list and keep the entry visible but inert.
+    const picksDisabledReason = picksInList && preflight !== null ? visionUnavailableReason : undefined
+    picksInList = picksInList && !picksDisabledReason
     useEffect(() => {
         // Opening the Replay page is the exposure. An override is not the flag's arm.
         if (watchLayout && receivedFeatureFlags && !canOverrideLayout) {
@@ -86,11 +89,26 @@ export function SessionRecordingsPlaylist({
     const feedLayout = watchLayout && isFeedReplayLayout(replayLayout)
 
     const columns = isVerticalLayout ? (
-        <VerticalLayout {...props} picksInList={picksInList} watchLayout={watchLayout} />
+        <VerticalLayout
+            {...props}
+            picksInList={picksInList}
+            picksDisabledReason={picksDisabledReason}
+            watchLayout={watchLayout}
+        />
     ) : feedLayout ? (
-        <FeedHorizontalLayout {...props} picksInList={picksInList} watchLayout={watchLayout} />
+        <FeedHorizontalLayout
+            {...props}
+            picksInList={picksInList}
+            picksDisabledReason={picksDisabledReason}
+            watchLayout={watchLayout}
+        />
     ) : (
-        <HorizontalLayout {...props} picksInList={picksInList} watchLayout={watchLayout} />
+        <HorizontalLayout
+            {...props}
+            picksInList={picksInList}
+            picksDisabledReason={picksDisabledReason}
+            watchLayout={watchLayout}
+        />
     )
     const columnsClassName = cn('w-full flex', isVerticalLayout ? 'flex-col' : 'flex-row gap-2')
 
@@ -115,23 +133,25 @@ export function SessionRecordingsPlaylist({
 
 type LayoutProps = Omit<SessionRecordingsPlaylistProps, 'picksInList' | 'watchLayout'> & {
     picksInList: boolean
+    /** Set when the picks are offered but the proprietary gateway is unavailable. */
+    picksDisabledReason?: string
     watchLayout: boolean
 }
 
-function PlaylistColumn({ picksInList, ...props }: LayoutProps): JSX.Element {
+function PlaylistColumn({ picksInList, picksDisabledReason, ...props }: LayoutProps): JSX.Element {
     const { isPlaylistCollapsed, replayLayout } = useValues(playerSettingsLogic)
     if (props.watchLayout && isNewReplayLayout(replayLayout)) {
-        return <WatchPlaylistColumn {...props} picksInList={picksInList} />
+        return <WatchPlaylistColumn {...props} picksInList={picksInList} picksDisabledReason={picksDisabledReason} />
     }
-    if (isPlaylistCollapsed || !picksInList) {
+    if (isPlaylistCollapsed || (!picksInList && !picksDisabledReason)) {
         return <Playlist {...props} />
     }
-    return <HighlightPicksListColumn recordingsList={<Playlist {...props} />} />
+    return <HighlightPicksListColumn recordingsList={<Playlist {...props} />} disabledReason={picksDisabledReason} />
 }
 
 // Owns the column logic, so the chosen segment survives the column unmounting when the list collapses, and only
 // the new layout mounts it.
-function WatchPlaylistColumn({ picksInList, ...props }: LayoutProps): JSX.Element {
+function WatchPlaylistColumn({ picksInList, picksDisabledReason, ...props }: LayoutProps): JSX.Element {
     const { isPlaylistCollapsed } = useValues(playerSettingsLogic)
     const playlistLogic = useMountedLogic(sessionRecordingsPlaylistLogic)
     const logicKey = props.logicKey ?? 'playlist'
@@ -140,11 +160,12 @@ function WatchPlaylistColumn({ picksInList, ...props }: LayoutProps): JSX.Elemen
         return <Playlist {...props} />
     }
     const collections = !props.type
-    return picksInList ? (
+    return picksInList || picksDisabledReason ? (
         <ReplayListColumnWithPicks
             logicKey={logicKey}
             recordingsList={<Playlist {...props} />}
             collections={collections}
+            picksDisabledReason={picksDisabledReason}
         />
     ) : (
         <ReplayListColumn
@@ -185,7 +206,7 @@ function useFeedDebugSlot({ showContent = true, watchLayout }: Pick<LayoutProps,
     }
 }
 
-function HorizontalLayout({ picksInList, ...props }: LayoutProps): JSX.Element {
+function HorizontalLayout({ picksInList, picksDisabledReason, ...props }: LayoutProps): JSX.Element {
     const playlistRef = useRef<HTMLDivElement>(null)
 
     const { isPlaylistCollapsed, replayLayout } = useValues(playerSettingsLogic)
@@ -223,7 +244,7 @@ function HorizontalLayout({ picksInList, ...props }: LayoutProps): JSX.Element {
                           }
                 }
             >
-                <PlaylistColumn {...props} picksInList={picksInList} />
+                <PlaylistColumn {...props} picksInList={picksInList} picksDisabledReason={picksDisabledReason} />
                 {!isPlaylistCollapsed && (
                     <Resizer {...resizerLogicProps} visible={false} offset="0.25rem" handleClassName="rounded my-1" />
                 )}
@@ -233,7 +254,7 @@ function HorizontalLayout({ picksInList, ...props }: LayoutProps): JSX.Element {
     )
 }
 
-function FeedHorizontalLayout({ picksInList, ...props }: LayoutProps): JSX.Element {
+function FeedHorizontalLayout({ picksInList, picksDisabledReason, ...props }: LayoutProps): JSX.Element {
     const feedRef = useRef<HTMLDivElement>(null)
 
     const { isPlaylistCollapsed: listCollapsed } = useValues(playerSettingsLogic)
@@ -275,7 +296,9 @@ function FeedHorizontalLayout({ picksInList, ...props }: LayoutProps): JSX.Eleme
                 }
                 data-attr="replay-feed-column"
             >
-                {renderListOrDebug(<PlaylistColumn {...props} picksInList={picksInList} />)}
+                {renderListOrDebug(
+                    <PlaylistColumn {...props} picksInList={picksInList} picksDisabledReason={picksDisabledReason} />
+                )}
                 {!isPlaylistCollapsed && (
                     <Resizer {...resizerLogicProps} visible={false} offset="0.25rem" handleClassName="rounded my-1" />
                 )}
@@ -284,7 +307,7 @@ function FeedHorizontalLayout({ picksInList, ...props }: LayoutProps): JSX.Eleme
     )
 }
 
-function VerticalLayout({ picksInList, ...props }: LayoutProps): JSX.Element {
+function VerticalLayout({ picksInList, picksDisabledReason, ...props }: LayoutProps): JSX.Element {
     const playerRef = useRef<HTMLDivElement>(null)
 
     const { isPlaylistCollapsed, replayLayout } = useValues(playerSettingsLogic)
@@ -342,7 +365,7 @@ function VerticalLayout({ picksInList, ...props }: LayoutProps): JSX.Element {
                 )}
                 data-stacked={watchStack || undefined}
             >
-                <PlaylistColumn {...props} picksInList={picksInList} />
+                <PlaylistColumn {...props} picksInList={picksInList} picksDisabledReason={picksDisabledReason} />
             </div>
             <div
                 ref={setDebugSlot}
@@ -460,10 +483,9 @@ function PlayerWrapper({
                         </div>
                     </div>
 
-                    {/* Centered hedgehog overlay */}
+                    {/* Centered loading overlay */}
                     <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                        <HedgehogDirector className="w-60 h-60" />
-                        <div className="mt-4 flex items-center gap-2">
+                        <div className="flex items-center gap-2">
                             <Spinner textColored />
                             <span className="text-secondary">Loading recordings...</span>
                         </div>

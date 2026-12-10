@@ -1,4 +1,4 @@
-import type { Series, YAxisConfig } from '@posthog/quill-charts'
+import type { Series, YAxisConfig } from '@hoggium/quill-charts'
 
 import type { DataFrame } from '../../../query/queryTypes'
 import { unitValuesFormatter } from './units'

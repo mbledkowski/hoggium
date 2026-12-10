@@ -1,6 +1,6 @@
 import { memo, useMemo } from 'react'
 
-import { Popover, PopoverContent, PopoverTrigger } from '@posthog/quill'
+import { Popover, PopoverContent, PopoverTrigger } from '@hoggium/quill'
 
 import { dayjs } from 'lib/dayjs'
 

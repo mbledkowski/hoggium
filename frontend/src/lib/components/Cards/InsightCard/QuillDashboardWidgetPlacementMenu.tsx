@@ -13,7 +13,7 @@ import {
     DropdownMenuSubContent,
     DropdownMenuSubTrigger,
     Skeleton,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import type { DashboardWidgetPlacementDestination } from 'lib/components/Cards/InsightCard/DashboardWidgetPlacementMenu'
 

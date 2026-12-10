@@ -1,5 +1,6 @@
 # ruff: noqa: T201 allow print statements
 
+import logging
 import datetime
 from textwrap import indent
 
@@ -23,6 +24,8 @@ from posthog.settings import CLICKHOUSE_DATABASE, CLICKHOUSE_HTTP_URL
 from posthog.settings.data_stores import CLICKHOUSE_MIGRATIONS_CLUSTER
 
 MIGRATIONS_PACKAGE_NAME = "posthog.clickhouse.migrations"
+MIGRATION_HISTORY_KEY = MIGRATIONS_PACKAGE_NAME
+logger = logging.getLogger(__name__)
 
 
 class _PerRequestPasswordAuth(AuthBase):
@@ -111,22 +114,27 @@ class Command(BaseCommand):
         elif options["fake"]:
             for migration_name, _ in self.get_migrations(database, options["upto"]):
                 print(f"Faked migration: {migration_name}")
-                database.insert(
-                    [
-                        MigrationHistory(
-                            package_name=MIGRATIONS_PACKAGE_NAME,
-                            module_name=migration_name,
-                            applied=datetime.date.today(),
-                        )
-                    ]
-                )
+                self._record_applied_migration(database, migration_name)
             print("Migrations done")
         else:
-            pending = [name for name, _ in self.get_migrations(database, options["upto"])]
-            if pending:
-                # infi checks `up_to` only after applying a migration, so it gets the last one to apply.
-                database.migrate(MIGRATIONS_PACKAGE_NAME, int(pending[-1][:4]), replicated=True)
+            for migration_name, operations in self.get_migrations(database, options["upto"]):
+                logger.info("Applying migration %s", migration_name)
+                for operation in operations:
+                    operation.apply(database)
+                self._record_applied_migration(database, migration_name)
             print("✅ Migration successful")
+
+    @staticmethod
+    def _record_applied_migration(database: Database, migration_name: str) -> None:
+        database.insert(
+            [
+                MigrationHistory(
+                    package_name=MIGRATION_HISTORY_KEY,
+                    module_name=migration_name,
+                    applied=datetime.date.today(),
+                )
+            ]
+        )
 
     def get_migrations(self, database, upto):
         modules = import_submodules(MIGRATIONS_PACKAGE_NAME)
@@ -140,8 +148,7 @@ class Command(BaseCommand):
 
     @cached(cache={})
     def get_applied_migrations(self, database) -> set[str]:
-        # The apply path reads this before infi's migrate runs, so on a fresh database the tracking tables don't exist yet.
-        return database._get_applied_migrations_and_create_tables(MIGRATIONS_PACKAGE_NAME, replicated=True)
+        return database._get_applied_migrations_and_create_tables(MIGRATION_HISTORY_KEY, replicated=True)
 
     def _create_database_if_not_exists(self, database: str, cluster: str, creds: ClickHouseCredentials) -> None:
         # MULTINODE_CLICKHOUSE: infi.clickhouse_orm creates the Distributed

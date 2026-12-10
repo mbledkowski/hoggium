@@ -191,7 +191,7 @@ def decode_slack_event_text(slack: SlackIntegration, integration: WorkspaceInteg
     handler can't drift back into the original mention-eating bug.
 
     Also decodes Slack's escaped entities, because this text feeds task titles and
-    descriptions that render in the PostHog UI, where an undecoded `&gt;` shows up
+    descriptions that render in the Hoggium UI, where an undecoded `&gt;` shows up
     literally.
     """
     bot_user_id = get_cached_bot_user_id(slack, integration)
@@ -417,7 +417,7 @@ def post_slack_thread_reply(
 ) -> Any:
     """Post a reply once confirmed the message it answers still exists.
 
-    The single funnel for every `@PostHog` reply. A deleted prompt has nobody left to
+    The single funnel for every `@Hoggium` reply. A deleted prompt has nobody left to
     answer, and replies to one were seen landing at channel level rather than in the
     thread. Returns ``None`` when nothing was posted.
 
@@ -533,9 +533,9 @@ def collect_thread_messages(
     for index, msg in enumerate(raw_messages):
         # Skip our own bot's posts to avoid loops where the agent ingests its own replies.
         # Never skip the thread root: the agent only ever posts as a reply, so msg 0 is
-        # always the originating message (e.g. a PostHog alert) that's the actual context
+        # always the originating message (e.g. a Hoggium alert) that's the actual context
         # for the task. Filtering it by bot_id breaks workspaces where the alerting Slack
-        # app and the `@PostHog` code app share an installation identity.
+        # app and the `@Hoggium` code app share an installation identity.
         if index > 0 and our_bot_id and msg.get("bot_id") == our_bot_id:
             continue
 
@@ -650,12 +650,12 @@ class RunFooter:
     # The project the thread's task belongs to, so a reader can tell which project's
     # data the answer was drawn from.
     project: str | None = None
-    # Whose plan pays for the run, for example "Your ChatGPT plan". Absent on PostHog credits.
+    # Whose plan pays for the run, for example "Your ChatGPT plan". Absent on Hoggium credits.
     plan: str | None = None
     # Whether the run shares charts as insight links instead of images, so reply analytics can
     # compare the two delivery modes. Not rendered.
     chart_links: bool = False
-    # What PostHog credits paid for the thread's task so far: model spend, plus sandbox compute
+    # What Hoggium credits paid for the thread's task so far: model spend, plus sandbox compute
     # once AI_CREDITS_COMPUTE_BILLED_ORIGINS bills the task's origin.
     thread_cost_usd: Decimal | None = None
     # Where the run's progress card lives, so the handler edits or deletes it without searching
@@ -720,7 +720,7 @@ _SLACK_USER_ID = re.compile(r"[UW][A-Z0-9]+")
 
 
 def _plan_label(state: dict[str, Any] | None, *, task_id: Any, integration_id: int | None) -> str | None:
-    """Whose plan pays for the run, or `None` on PostHog credits.
+    """Whose plan pays for the run, or `None` on Hoggium credits.
 
     The person who sent the turn reads "Your". When someone who joined the thread sent it, the
     reply mentions the thread creator, so everyone reading can see and reach whose plan pays.
@@ -755,7 +755,7 @@ def load_run_footer(
     written, so failing to describe the run must not cost the reader the answer.
 
     The task link is for everyone, since the task page enforces access itself. It is the
-    only link: the task page carries its own link into PostHog Desktop.
+    only link: the task page carries its own link into Hoggium Desktop.
 
     ``integration_id`` is the install the reply is posted through, and the workspace
     behind it is what the project segment is judged against. Required rather than
@@ -798,11 +798,11 @@ def load_run_footer(
 
 
 def _thread_cost(run: "TaskRunDTO") -> Decimal | None:
-    """What PostHog credits paid for the thread's task so far, or `None` when unknown or nothing.
+    """What Hoggium credits paid for the thread's task so far, or `None` when unknown or nothing.
 
-    Model spend counts per run, and only for the runs on PostHog credits: a thread can switch to
+    Model spend counts per run, and only for the runs on Hoggium credits: a thread can switch to
     someone's own plan and back between runs, and a plan pays for the models of its own runs. The
-    billed sandbox compute always counts, because PostHog credits pay for the sandbox whatever plan
+    billed sandbox compute always counts, because Hoggium credits pay for the sandbox whatever plan
     the models run on, and for a Slack task it is billed once AI_CREDITS_COMPUTE_BILLED_ORIGINS
     lists `slack`. The spend sums `$ai_generation` events, which arrive with a short delay, so the
     newest requests can be missing here. A later reply's total then includes them.
@@ -893,7 +893,7 @@ def _is_reply_footer_block(block: Any, app_id: str) -> bool:
 
     The optional session link opens it, and the Configure link to the posting app's own Home tab
     closes it. The segments between them (model, cost, plan, project) hold no link or mention.
-    Another app can only match by naming itself, so it cannot hide a PostHog-shaped block it
+    Another app can only match by naming itself, so it cannot hide a Hoggium-shaped block it
     did not post, and a context block with any other content is kept.
     """
     if not isinstance(block, dict) or block.get("type") != "context":
@@ -915,7 +915,7 @@ def _is_reply_footer_block(block: Any, app_id: str) -> bool:
 def _without_reply_footer(msg: dict[str, Any]) -> dict[str, Any]:
     """``msg`` without the run footer: session links and the model name tell the agent nothing about the thread.
 
-    Our own replies are skipped before this, except a thread root. A reply from another PostHog
+    Our own replies are skipped before this, except a thread root. A reply from another Hoggium
     app (another region, or a test app in the same channel) is not skipped and has the same footer.
     """
     bot_profile = msg.get("bot_profile")
@@ -1022,9 +1022,9 @@ def app_home_url(integration: WorkspaceIntegration, *, tab: str = "home") -> str
 
 
 def personal_integrations_url(team_id: int) -> str:
-    """Where someone connects their own GitHub, so @PostHog opens pull requests as them.
+    """Where someone connects their own GitHub, so @Hoggium opens pull requests as them.
 
-    Connecting requires an authenticated PostHog session, so every surface that asks for it
+    Connecting requires an authenticated Hoggium session, so every surface that asks for it
     deep-links to this settings page instead of starting an OAuth flow from Slack.
     """
     return _public_url(f"/project/{team_id}/settings/user-personal-integrations")
@@ -1036,7 +1036,7 @@ def ai_subscriptions_url(team_id: int) -> str:
 
 
 def project_web_url(team_id: int) -> str:
-    """Absolute ``/project/<id>`` base for links into this project's PostHog app."""
+    """Absolute ``/project/<id>`` base for links into this project's Hoggium app."""
     return _public_url(f"/project/{team_id}")
 
 
@@ -1055,7 +1055,7 @@ def _public_url(path: str) -> str:
 
 
 def viewer_has_code_access(integration: WorkspaceIntegration, slack_user_id: str | None) -> bool:
-    """Whether the Slack identity reading this can open a PostHog Code link.
+    """Whether the Slack identity reading this can open a Hoggium Code link.
 
     Asked about the reader rather than the task's creator: the two can differ, and a link
     is only useful to the person looking at it. Fail closed — an unlinked identity or a

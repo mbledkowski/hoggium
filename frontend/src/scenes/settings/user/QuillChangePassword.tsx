@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 import { Form } from 'kea-forms'
 
-import { Button, Input, Item, ItemContent, ItemDescription } from '@posthog/quill'
+import { Button, Input, Item, ItemContent, ItemDescription } from '@hoggium/quill'
 
 import PasswordStrength from 'lib/components/PasswordStrength'
 import { QuillSettingFormField } from 'scenes/settings/components/QuillSettingFormField'
@@ -87,7 +87,7 @@ export function QuillChangePassword(): JSX.Element {
                                 <ItemContent>
                                     <ItemDescription>
                                         We emailed a reset link to <span translate="no">{user?.email}</span>. Open it to
-                                        set a new password without your current one. Resetting signs you out of PostHog
+                                        set a new password without your current one. Resetting signs you out of Hoggium
                                         on every device.
                                     </ItemDescription>
                                 </ItemContent>

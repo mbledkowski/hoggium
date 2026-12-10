@@ -1,9 +1,9 @@
 import {
   type AgentsTab,
   useAgentsPageActions,
-} from "@posthog/ui/features/agents/agentsPageStore";
-import { leaveSettings } from "@posthog/ui/features/settings/hooks/useOpenSettings";
-import { TabStrip } from "@posthog/ui/primitives/TabStrip";
+} from "@hoggium/ui/features/agents/agentsPageStore";
+import { leaveSettings } from "@hoggium/ui/features/settings/hooks/useOpenSettings";
+import { TabStrip } from "@hoggium/ui/primitives/TabStrip";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 

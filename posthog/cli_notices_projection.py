@@ -1,6 +1,6 @@
 """Project CLI_NOTICES from posthog/cli_notices.py into hog/release/notices.generated.json.
 
-Every hog release copies the generated file into its manifest, and the PostHog API sends the same
+Every hog release copies the generated file into its manifest, and the Hoggium API sends the same
 list in a header, so one list reaches every hog both ways.
 
 Registered in `tools/hogli-commands/hogli_commands/projections.py`; run `hogli build:projections`.

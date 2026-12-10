@@ -8,7 +8,7 @@ import {
   PlayIcon,
   TrashIcon,
 } from "@phosphor-icons/react";
-import { hogFlowRequestDetail } from "@posthog/api-client/hogFlowLoops";
+import { hogFlowRequestDetail } from "@hoggium/api-client/hogFlowLoops";
 import {
   AlertDialog,
   AlertDialogClose,
@@ -22,23 +22,23 @@ import {
 } from "@posthog/quill";
 import { getCloudUrlFromRegion } from "@posthog/shared";
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
-import { UserAvatar } from "@posthog/ui/features/auth/UserAvatar";
-import { assertCloudUsageAvailable } from "@posthog/ui/features/billing/preflightCloudUsage";
-import { useChannelsLayout } from "@posthog/ui/features/canvas/hooks/useChannelsLayout";
-import { useOrgMembers } from "@posthog/ui/features/canvas/hooks/useOrgMembers";
-import { userDisplayName } from "@posthog/ui/features/canvas/utils/userDisplay";
-import type { LoopSchemas } from "@posthog/ui/features/loops/loopSchemas";
-import { useSetHeaderContent } from "@posthog/ui/hooks/useSetHeaderContent";
-import { TimezoneTimestamp } from "@posthog/ui/primitives/TimezoneTimestamp";
-import { systemTimezone } from "@posthog/ui/primitives/timezone";
-import { toast } from "@posthog/ui/primitives/toast";
+import { UserAvatar } from "@hoggium/ui/features/auth/UserAvatar";
+import { assertCloudUsageAvailable } from "@hoggium/ui/features/billing/preflightCloudUsage";
+import { useChannelsLayout } from "@hoggium/ui/features/canvas/hooks/useChannelsLayout";
+import { useOrgMembers } from "@hoggium/ui/features/canvas/hooks/useOrgMembers";
+import { userDisplayName } from "@hoggium/ui/features/canvas/utils/userDisplay";
+import type { LoopSchemas } from "@hoggium/ui/features/loops/loopSchemas";
+import { useSetHeaderContent } from "@hoggium/ui/hooks/useSetHeaderContent";
+import { TimezoneTimestamp } from "@hoggium/ui/primitives/TimezoneTimestamp";
+import { systemTimezone } from "@hoggium/ui/primitives/timezone";
+import { toast } from "@hoggium/ui/primitives/toast";
 import {
   navigateToLoops,
   navigateToSpaceLoops,
-} from "@posthog/ui/router/navigationBridge";
-import { getRouterOrNull } from "@posthog/ui/router/routerRef";
-import { track } from "@posthog/ui/shell/analytics";
-import { openExternalUrl } from "@posthog/ui/shell/openExternal";
+} from "@hoggium/ui/router/navigationBridge";
+import { getRouterOrNull } from "@hoggium/ui/router/routerRef";
+import { track } from "@hoggium/ui/shell/analytics";
+import { openExternalUrl } from "@hoggium/ui/shell/openExternal";
 import { Flex, Text } from "@radix-ui/themes";
 import type { ParsedHistoryState } from "@tanstack/history";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -609,7 +609,7 @@ function loopStatusBadgeVariant(
 /**
  * Shown in place of the configuration summary for an archived workflow. The
  * loop API has no archived state, so resuming from here would set the workflow
- * active instead of restoring it; restoring happens in PostHog.
+ * active instead of restoring it; restoring happens in Hoggium.
  */
 function LoopArchivedNotice({ workflowUrl }: { workflowUrl: string | null }) {
   return (
@@ -618,7 +618,7 @@ function LoopArchivedNotice({ workflowUrl }: { workflowUrl: string | null }) {
         This loop is archived
       </span>
       <span className="text-[12px] text-gray-11 leading-snug">
-        It no longer runs and can't be edited here. Restore it in PostHog to
+        It no longer runs and can't be edited here. Restore it in Hoggium to
         bring it back, or delete it here. Run history stays available.
       </span>
       {workflowUrl ? (
@@ -629,7 +629,7 @@ function LoopArchivedNotice({ workflowUrl }: { workflowUrl: string | null }) {
           onClick={() => openExternalUrl(workflowUrl)}
         >
           <ArrowSquareOutIcon size={14} />
-          Open in PostHog
+          Open in Hoggium
         </Button>
       ) : null}
     </div>

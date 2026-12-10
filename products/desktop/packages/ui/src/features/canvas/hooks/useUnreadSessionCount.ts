@@ -1,16 +1,16 @@
-import { countSessionsByChannel } from "@posthog/core/canvas/channelUnread";
+import { countSessionsByChannel } from "@hoggium/core/canvas/channelUnread";
 import {
   deriveTaskRunState,
   isTaskUnread,
   narrowFullTask,
-} from "@posthog/core/sidebar/buildSidebarData";
-import { taskActivityAt } from "@posthog/core/tasks/taskActivity";
+} from "@hoggium/core/sidebar/buildSidebarData";
+import { taskActivityAt } from "@hoggium/core/tasks/taskActivity";
 import { readPrUrls } from "@posthog/shared";
 import type { Task } from "@posthog/shared/domain-types";
-import { useArchivedTaskIds } from "@posthog/ui/features/archive/useArchivedTaskIds";
-import { taskDot } from "@posthog/ui/features/sidebar/components/items/taskStatusVocabulary";
-import { useTaskViewed } from "@posthog/ui/features/sidebar/useTaskViewed";
-import { useTasks } from "@posthog/ui/features/tasks/useTasks";
+import { useArchivedTaskIds } from "@hoggium/ui/features/archive/useArchivedTaskIds";
+import { taskDot } from "@hoggium/ui/features/sidebar/components/items/taskStatusVocabulary";
+import { useTaskViewed } from "@hoggium/ui/features/sidebar/useTaskViewed";
+import { useTasks } from "@hoggium/ui/features/tasks/useTasks";
 import { useMemo } from "react";
 
 /**

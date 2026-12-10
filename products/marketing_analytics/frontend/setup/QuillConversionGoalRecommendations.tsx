@@ -1,5 +1,3 @@
-import type { ReactNode } from 'react'
-
 import {
     Button,
     Card,
@@ -16,7 +14,8 @@ import {
     ItemDescription,
     Spinner,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
+import type { ReactNode } from 'react'
 
 import { TZLabel } from 'lib/components/TZLabel'
 
@@ -37,6 +36,7 @@ export function QuillConversionGoalRecommendations({
     scanDisabledReason,
     editDisabledReason,
     recommendationDisabledReason,
+    unavailableReason,
     headerAction,
     onConfigureGoals,
     onUseSuggestion,
@@ -59,6 +59,7 @@ export function QuillConversionGoalRecommendations({
 > & {
     editDisabledReason: string | null
     recommendationDisabledReason: string | null | undefined
+    unavailableReason: string | null
     headerAction?: ReactNode
     onConfigureGoals: () => void
     onUseSuggestion: (recommendation: ConversionRecommendationApi) => void
@@ -247,7 +248,10 @@ export function QuillConversionGoalRecommendations({
                         // `loading` hides the label, and a scan runs long enough that the label has to stay.
                         loading={stateLoading && !isAnalyzing}
                         disabledReason={
-                            editDisabledReason ?? scanDisabledReason ?? (isAnalyzing ? 'Scanning…' : undefined)
+                            unavailableReason ??
+                            editDisabledReason ??
+                            scanDisabledReason ??
+                            (isAnalyzing ? 'Scanning…' : undefined)
                         }
                         onClick={onScan}
                         data-attr="marketing-conversion-update-recommendations"

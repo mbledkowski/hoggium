@@ -1,4 +1,4 @@
-import { cn } from '@posthog/quill'
+import { cn } from '@hoggium/quill'
 
 import { ReleaseStage, STAGE_COLOR } from './releaseUtils'
 

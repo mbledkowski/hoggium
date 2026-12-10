@@ -119,7 +119,7 @@ def send_mcp_request_with_same_origin_redirect(
 
 def build_upstream_auth_headers(installation: MCPServerInstallation, *, borrowed: bool = False) -> dict[str, str]:
     """`borrowed` marks a caller other than the credential's owner. BorrowedCredentialRefused is raised when that
-    caller would act with a PostHog credential."""
+    caller would act with a Hoggium credential."""
     headers = _owner_auth_headers(installation)
     if borrowed and _is_posthog_connection(installation, headers):
         raise BorrowedCredentialRefused(BORROWED_POSTHOG_CREDENTIAL_DETAIL)
@@ -257,7 +257,7 @@ def _gateway_decision(policy_context: PolicyContext, tool: MCPServerInstallation
 
     approved via the caller's own scope (or a legacy per-installation approval)
     reads as a human having approved it; approved via team baseline/rule is
-    auto. needs_approval blocks at the proxy — approval happens in PostHog, not
+    auto. needs_approval blocks at the proxy — approval happens in Hoggium, not
     inline — and is recorded as pending."""
     resolved = policy_context.resolve(tool.tool_name, tool.annotations)
     if resolved.state == "do_not_use":

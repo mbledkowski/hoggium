@@ -30,7 +30,7 @@ jq --arg ignore "**/$STABLE_CHUNKS" \
     "$config" >posthog.json
 export HOG_NO_UPDATE_CHECK=1
 
-# Fails the script unless every symbol set reached PostHog and hog skipped only bundles whose map is
+# Fails the script unless every symbol set reached Hoggium and hog skipped only bundles whose map is
 # empty, so the image ships without maps only when error tracking holds each of them. hog exits 0
 # after skipping a map that is too large or unreadable, and --delete-after deletes those maps too.
 # esbuild writes an empty map for a chunk that only re-exports other chunks, which leaves nothing to

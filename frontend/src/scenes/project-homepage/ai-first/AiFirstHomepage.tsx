@@ -6,6 +6,7 @@ import { LemonSkeleton } from 'lib/lemon-ui/LemonSkeleton'
 import { runWhenIdle } from 'lib/utils/async'
 import { cn } from 'lib/utils/css-classes'
 import { lazyWithRetry } from 'lib/utils/retryImport'
+import { maxGlobalLogic } from 'scenes/max/maxGlobalLogic'
 import { maxLogic } from 'scenes/max/maxLogic'
 import { SceneContentFallback } from 'scenes/SceneContentFallback'
 import { urls } from 'scenes/urls'
@@ -19,7 +20,9 @@ import { HomepageSearchResults } from './HomepageSearchResults'
 import { HomepageThread } from './HomepageThread'
 
 const ChatHeader = lazyWithRetry(() =>
-    import('scenes/max/components/AiFirstMaxInstance').then((m) => ({ default: m.ChatHeader }))
+    import('scenes/max/components/AiFirstMaxInstance').then((m) => ({
+        default: m.ChatHeader,
+    }))
 )
 
 const PHASE_ORDER = ['idle', 'moving', 'separator', 'content'] as const
@@ -31,13 +34,16 @@ function phaseAtLeast(current: string, target: string): boolean {
 export function AiFirstHomepage(): JSX.Element {
     const { mode, animationPhase, query, threadStarted } = useValues(aiFirstHomepageLogic)
     const { conversationId } = useValues(maxLogic({ panelId: HOMEPAGE_TAB_ID }))
+    const { aiChatBackendAvailable } = useValues(maxGlobalLogic)
 
     useEffect(
         () =>
-            runWhenIdle(() => {
-                void import('scenes/max/components/AiFirstMaxInstance').catch(() => {})
-            }),
-        []
+            aiChatBackendAvailable
+                ? runWhenIdle(() => {
+                      void import('scenes/max/components/AiFirstMaxInstance').catch(() => {})
+                  })
+                : undefined,
+        [aiChatBackendAvailable]
     )
 
     const isIdle = mode === 'idle'
@@ -65,7 +71,7 @@ export function AiFirstHomepage(): JSX.Element {
                             : 'opacity-0 pointer-events-none invisible'
                     )}
                 >
-                    {isAi && (
+                    {isAi && aiChatBackendAvailable && (
                         <Suspense
                             fallback={
                                 <SceneContentFallback>
@@ -103,7 +109,7 @@ export function AiFirstHomepage(): JSX.Element {
                             isAi && isContent ? 'grow opacity-100 pt-12' : 'grow-0 opacity-0'
                         )}
                     >
-                        {isAi && threadStarted && <HomepageThread />}
+                        {isAi && aiChatBackendAvailable && threadStarted && <HomepageThread />}
                     </div>
 
                     {/* Top separator — hidden in search (flush to top edge) */}

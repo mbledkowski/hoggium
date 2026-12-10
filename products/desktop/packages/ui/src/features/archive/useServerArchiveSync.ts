@@ -1,14 +1,14 @@
 import {
   ARCHIVE_CLIENT,
   type ArchiveClient,
-} from "@posthog/core/archive/identifiers";
-import { pendingServerArchiveIds } from "@posthog/core/archive/serverArchiveSync";
-import { useService } from "@posthog/di/react";
-import { useServerArchiveSyncStore } from "@posthog/ui/features/archive/serverArchiveSyncStore";
-import { useArchivedTaskIds } from "@posthog/ui/features/archive/useArchivedTaskIds";
-import { useOptionalAuthenticatedClient } from "@posthog/ui/features/auth/authClient";
-import { taskKeys } from "@posthog/ui/features/tasks/taskKeys";
-import { logger } from "@posthog/ui/shell/logger";
+} from "@hoggium/core/archive/identifiers";
+import { pendingServerArchiveIds } from "@hoggium/core/archive/serverArchiveSync";
+import { useService } from "@hoggium/di/react";
+import { useServerArchiveSyncStore } from "@hoggium/ui/features/archive/serverArchiveSyncStore";
+import { useArchivedTaskIds } from "@hoggium/ui/features/archive/useArchivedTaskIds";
+import { useOptionalAuthenticatedClient } from "@hoggium/ui/features/auth/authClient";
+import { taskKeys } from "@hoggium/ui/features/tasks/taskKeys";
+import { logger } from "@hoggium/ui/shell/logger";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { useServerArchiveScope } from "./useServerArchiveScope";

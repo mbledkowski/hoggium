@@ -1,10 +1,11 @@
-import { useActions } from 'kea'
+import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@hoggium/quill'
+import { useActions, useValues } from 'kea'
 import { router } from 'kea-router'
 import posthog from 'posthog-js'
 
 import { IconBell, IconWarning } from '@posthog/icons'
-import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@posthog/quill'
 
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { urls } from 'scenes/urls'
 
 import { InsightShortId } from '~/types'
@@ -23,6 +24,7 @@ export function QuillInsightMonitorButton({
     canCreateAlert,
 }: QuillInsightMonitorButtonProps): JSX.Element {
     const { push } = useActions(router)
+    const { proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
 
     if (!canCreateAlert) {
         return <QuillInsightSubscribeButton insightShortId={insightShortId} />
@@ -49,7 +51,12 @@ export function QuillInsightMonitorButton({
                 </DropdownMenuItem>
                 <DropdownMenuItem
                     description="Send me a recurring report"
-                    onClick={() => open('subscriptions', urlForSubscriptions({ insightShortId }))}
+                    disabledReason={proprietaryFeaturesDisabledReason}
+                    onClick={() => {
+                        if (!proprietaryFeaturesDisabledReason) {
+                            open('subscriptions', urlForSubscriptions({ insightShortId }))
+                        }
+                    }}
                 >
                     <IconBell />
                     Subscriptions

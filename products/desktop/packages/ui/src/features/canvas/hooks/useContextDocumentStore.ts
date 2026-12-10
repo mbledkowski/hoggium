@@ -1,15 +1,15 @@
 import {
   ContextWikiConflictError,
   FolderInstructionsConflictError,
-} from "@posthog/api-client/posthog-client";
+} from "@hoggium/api-client/posthog-client";
 import {
   useFolderInstructions,
   useFolderInstructionsMutations,
-} from "@posthog/ui/features/canvas/hooks/useFolderInstructions";
+} from "@hoggium/ui/features/canvas/hooks/useFolderInstructions";
 import {
   useContextWikiPage,
   useContextWikiPageMutation,
-} from "@posthog/ui/features/context-wiki/hooks/useContextWiki";
+} from "@hoggium/ui/features/context-wiki/hooks/useContextWiki";
 import { useCallback } from "react";
 
 export interface ContextDocumentStore {

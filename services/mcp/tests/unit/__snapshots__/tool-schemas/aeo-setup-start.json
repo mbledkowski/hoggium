@@ -17,12 +17,12 @@
             "type": "string"
         },
         "domain": {
-            "description": "The project's site, for example example.com. It becomes the own brand, and PostHog reads it to suggest prompts and keywords. Required unless only_first_run is true.",
+            "description": "The project's site, for example example.com. It becomes the own brand, and Hoggium reads it to suggest prompts and keywords. Required unless only_first_run is true.",
             "maxLength": 200,
             "type": "string"
         },
         "engines": {
-            "description": "The engines to track, by id. Every other engine is turned off before any run. An engine that is not available yet may be chosen: it stays on and PostHog starts checking with it once it is available. Leave it out to keep the current engine settings.",
+            "description": "The engines to track, by id. Every other engine is turned off before any run. An engine that is not available yet may be chosen: it stays on and Hoggium starts checking with it once it is available. Leave it out to keep the current engine settings.",
             "items": {
                 "description": "An engine id from GET aeo_setup/context/.",
                 "maxLength": 64,
@@ -38,7 +38,7 @@
         },
         "prompt_count": {
             "default": 20,
-            "description": "How many prompts setup asks PostHog to suggest and save. One run makes this many checks per enabled engine, so it sets the cost of each run. Prompts past the project's max_active_prompts are saved paused.",
+            "description": "How many prompts setup asks Hoggium to suggest and save. One run makes this many checks per enabled engine, so it sets the cost of each run. Prompts past the project's max_active_prompts are saved paused.",
             "maximum": 50,
             "minimum": 1,
             "type": "number"

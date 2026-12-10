@@ -9,7 +9,7 @@ import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 import { captureScoutAction } from '../../../inboxAnalytics'
 import { SCOUT_AI_STARTER_QUESTIONS, scoutAiLogic } from '../../../logics/scoutAiLogic'
 
-/** A one-line question box under the scout header. The answer runs in the PostHog AI side panel. */
+/** A one-line question box under the scout header. The answer runs in the Hoggium AI side panel. */
 export function ScoutAskAiComposer({
     scoutId,
     skillName,

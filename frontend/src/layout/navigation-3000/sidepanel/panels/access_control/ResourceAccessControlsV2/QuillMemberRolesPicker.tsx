@@ -12,7 +12,7 @@ import {
     ComboboxList,
     ComboboxValue,
     useComboboxAnchor,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { organizationLogic } from 'scenes/organizationLogic'
 

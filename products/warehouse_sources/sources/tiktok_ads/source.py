@@ -132,12 +132,12 @@ class TikTokAdsSource(ResumableSource[TikTokAdsSourceConfig, TikTokAdsResumeConf
             label="TikTok Ads",
             caption=(
                 "Collect campaign data, ad performance, and advertising metrics from TikTok Ads. "
-                "Ensure you have granted PostHog access to your TikTok Ads account, learn how to do this in "
+                "Ensure you have granted Hoggium access to your TikTok Ads account, learn how to do this in "
                 "[the documentation](https://posthog.com/docs/cdp/sources/tiktok-ads).\n\n"
-                "If TikTok's authorization page rejects the connection before returning to PostHog, this is "
+                "If TikTok's authorization page rejects the connection before returning to Hoggium, this is "
                 "usually an account or region restriction on TikTok's side. Check that you have an admin role "
                 "in the TikTok Business Center you're connecting, and that TikTok Ads is available in your region. "
-                "If it still fails, copy the Log ID from TikTok's error page and contact support.\n\n"
+                "If it still fails, copy the Log ID from TikTok's error page and contact your instance administrator.\n\n"
                 "The creative_videos and creative_images tables additionally need creative asset access on the "
                 "advertiser account. If your advertiser hasn't granted it, leave those two tables unselected. "
                 "Every other table syncs without it."

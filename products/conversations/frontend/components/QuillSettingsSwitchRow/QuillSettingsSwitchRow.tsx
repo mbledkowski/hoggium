@@ -1,6 +1,6 @@
 import { useId } from 'react'
 
-import { Field, FieldContent, FieldDescription, FieldLabel, Switch } from '@posthog/quill'
+import { Field, FieldContent, FieldDescription, FieldLabel, Switch } from '@hoggium/quill'
 
 export function QuillSettingsSwitchRow({
     id,

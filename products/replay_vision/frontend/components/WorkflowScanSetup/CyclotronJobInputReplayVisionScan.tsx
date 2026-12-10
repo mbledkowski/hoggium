@@ -2,6 +2,7 @@ import { LemonInput, LemonInputSelect, LemonSelect, LemonTextArea } from '@posth
 
 import type { CustomInputRendererProps } from 'lib/components/CyclotronJob/customInputRenderers'
 
+import { useVisionSurfaceUnavailableReason } from '../../utils/useVisionSurfaceShown'
 import { ScannerPicker } from '../ScannerPicker/ScannerPicker'
 
 type ScanSetupType = 'monitor' | 'classifier' | 'scorer' | 'summarizer' | 'scanner'
@@ -29,6 +30,13 @@ export default function CyclotronJobInputReplayVisionScan({ value, onChange }: C
     const setup: ScanSetup = value && typeof value === 'object' ? value : { type: 'monitor' }
     const option = SETUP_OPTIONS.find((candidate) => candidate.value === setup.type) ?? SETUP_OPTIONS[0]
     const update = (changes: Partial<ScanSetup>): void => onChange({ ...setup, ...changes })
+    const unavailableReason = useVisionSurfaceUnavailableReason()
+
+    // A workflow saved elsewhere may still carry this step. It stays readable but cannot be set up here,
+    // and the scanner picker is never mounted, as it would request a scanner list this installation lacks.
+    if (unavailableReason) {
+        return <p className="m-0 text-sm text-secondary">{unavailableReason}</p>
+    }
 
     return (
         <div className="flex flex-col gap-2">

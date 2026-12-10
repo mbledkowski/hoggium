@@ -10,7 +10,7 @@ readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"
 authors = [
-    { name = "PostHog", email = "engineering@posthog.com" }
+    { name = "Hoggium", email = "engineering@posthog.com" }
 ]
 keywords = ["ownership", "codeowners", "owners.yaml", "monorepo", "code-review", "devex"]
 classifiers = [

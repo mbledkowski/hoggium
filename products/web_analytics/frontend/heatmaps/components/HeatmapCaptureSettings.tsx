@@ -8,11 +8,12 @@ import {
     LemonSegmentedButton,
     LemonSkeleton,
 } from '@posthog/lemon-ui'
-import { Button, Item, ItemActions, ItemContent, ItemDescription, Skeleton } from '@posthog/quill'
+import { Button, Item, ItemActions, ItemContent, ItemDescription, Skeleton } from '@hoggium/quill'
 
 import { RestrictionScope, useRestrictedArea } from 'lib/components/RestrictedArea'
 import { TeamMembershipLevel } from 'lib/constants'
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { teamLogic } from 'scenes/teamLogic'
 import { urls } from 'scenes/urls'
 
@@ -42,6 +43,7 @@ export function HeatmapCaptureSettings(): JSX.Element {
         minimumAccessLevel: TeamMembershipLevel.Admin,
     })
     const todayRailNav = useFeatureFlag('TODAY_RAIL_NAV')
+    const { proprietaryFeaturesAvailable, proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
 
     if (loadError) {
         if (todayRailNav) {
@@ -107,9 +109,16 @@ export function HeatmapCaptureSettings(): JSX.Element {
             </p>
 
             {!canCaptureAllUrls && (
-                <LemonBanner type="warning" action={{ children: 'Upgrade', to: urls.organizationBilling() }}>
-                    Your plan captures heatmaps on up to {captureUrlLimit} URLs. Pick the pages that matter most, or
-                    upgrade to capture every page.
+                <LemonBanner
+                    type="warning"
+                    action={
+                        proprietaryFeaturesAvailable
+                            ? { children: 'Upgrade', to: urls.organizationBilling() }
+                            : undefined
+                    }
+                >
+                    Your plan captures heatmaps on up to {captureUrlLimit} URLs. Pick the pages that matter most
+                    {proprietaryFeaturesAvailable ? ', or upgrade to capture every page' : ''}.
                 </LemonBanner>
             )}
 
@@ -138,7 +147,9 @@ export function HeatmapCaptureSettings(): JSX.Element {
                         {
                             value: 'all',
                             label: 'Allow all URLs',
-                            disabledReason: canCaptureAllUrls ? undefined : 'Upgrade to capture all pages',
+                            disabledReason: canCaptureAllUrls
+                                ? undefined
+                                : proprietaryFeaturesDisabledReason ?? 'Upgrade to capture all pages',
                         },
                     ]}
                 />

@@ -3,12 +3,10 @@ use std::{
     fs::OpenOptions,
     io::{Read, Seek, SeekFrom, Write},
     path::{Path, PathBuf},
-    time::Instant,
 };
 
 use anyhow::{Context, Result};
 use rayon::iter::{IntoParallelIterator, ParallelIterator};
-use serde_json::json;
 use tracing::{debug, info, warn};
 
 /// Sibling-JS size below which an empty sourcemap is treated as a harmless
@@ -32,7 +30,6 @@ use crate::{
         releases::Release,
         symbol_sets::{self, dedup_uploads_by_chunk_id, SymbolSetUpload},
     },
-    invocation_context::context,
     sourcemaps::{
         args::{
             FileSelectionArgs, ReleaseArgs, ReleaseMode, UploadConcurrencyArgs, UploadConflictArgs,
@@ -93,7 +90,6 @@ pub struct Args {
 
 pub fn upload_cmd(args: &Args) -> Result<()> {
     args.file_selection.validate()?;
-    context().capture_command_invoked("sourcemap_upload");
     upload(args, None)
 }
 
@@ -176,32 +172,13 @@ pub fn upload_pairs(
     let (empty_pairs, valid_pairs): (Vec<_>, Vec<_>) = pairs
         .into_iter()
         .partition(|pair| pair.sourcemap.is_empty());
-    let empty_skipped = empty_pairs.len();
-    let empty_skipped_suspect = report_empty_pairs(&empty_pairs);
+    report_empty_pairs(&empty_pairs);
 
     let uploads = prepare_uploads(valid_pairs, args.release_mode)?;
 
-    let file_count = uploads.len();
-    let total_bytes: usize = uploads.iter().map(|u| u.data.len()).sum();
-    context().capture_event(
-        "error_tracking_cli_sourcemaps_upload_started",
-        vec![
-            ("type", json!("plain")),
-            ("file_count", json!(file_count)),
-            ("total_bytes", json!(total_bytes)),
-            ("empty_skipped", json!(empty_skipped)),
-            (
-                "empty_skipped_wrapper",
-                json!(empty_skipped - empty_skipped_suspect),
-            ),
-            ("empty_skipped_suspect", json!(empty_skipped_suspect)),
-        ],
-    );
-
     let conflict = args.conflict.resolve(args.release_mode);
 
-    let started_at = Instant::now();
-    let (summary, upload_result) = symbol_sets::upload_with_retry_and_concurrency(
+    let (_summary, upload_result) = symbol_sets::upload_with_retry_and_concurrency(
         uploads,
         args.batch_size,
         args.release.skip_release_on_fail,
@@ -209,21 +186,6 @@ pub fn upload_pairs(
         conflict.skip_on_conflict,
         args.upload_concurrency.concurrency,
     );
-    let duration_ms = started_at.elapsed().as_millis();
-
-    let mut props = vec![
-        ("type", json!("plain")),
-        ("file_count", json!(file_count)),
-        ("total_bytes", json!(total_bytes)),
-        ("duration_ms", json!(duration_ms)),
-        ("success", json!(upload_result.is_ok())),
-    ];
-    props.extend(summary.telemetry_props());
-    if let Err(ref e) = upload_result {
-        props.push(("error", json!(format!("{:#}", e))));
-    }
-    context().capture_event("error_tracking_cli_sourcemaps_upload_finished", props);
-
     upload_result?;
 
     if args.delete_after {
@@ -275,14 +237,14 @@ fn select_uploadable_pairs(pairs: Vec<SourcePair>) -> Vec<SourcePair> {
             String::new()
         };
         warn!(
-            "Skipping {} source map pairs without a PostHog chunk ID or native debug ID: {}{}",
+            "Skipping {} source map pairs without a Hoggium chunk ID or native debug ID: {}{}",
             skipped.len(),
             listed_paths.join(", "),
             rest
         );
         for pair in skipped {
             debug!(
-                "Skipping {}: no PostHog chunk ID or native debug ID",
+                "Skipping {}: no Hoggium chunk ID or native debug ID",
                 pair.source.inner.path.display()
             );
         }

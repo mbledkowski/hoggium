@@ -2,7 +2,7 @@ import { LogicWrapper } from 'kea'
 import { Form, Field as KeaField } from 'kea-forms'
 import { ReactNode } from 'react'
 
-import { Button, Field, FieldError, FieldLabel, Input, Text } from '@posthog/quill'
+import { Button, Field, FieldError, FieldLabel, Input, Text } from '@hoggium/quill'
 
 import { QuillUrlPatternHint } from './QuillUrlPatternHint'
 

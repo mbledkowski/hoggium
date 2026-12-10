@@ -13,11 +13,11 @@ import type { UserBasic } from "@posthog/shared/domain-types";
 import {
   type ChannelActionItem,
   ChannelActionList,
-} from "@posthog/ui/features/canvas/components/channelActions";
-import { PresenceAvatars } from "@posthog/ui/features/canvas/components/PresenceAvatars";
-import type { Channel } from "@posthog/ui/features/canvas/hooks/useChannels";
-import { useSpaceOverview } from "@posthog/ui/features/canvas/hooks/useRecentSpaceTasks";
-import { DOT_TONE_VAR } from "@posthog/ui/features/sidebar/components/items/taskStatusVocabulary";
+} from "@hoggium/ui/features/canvas/components/channelActions";
+import { PresenceAvatars } from "@hoggium/ui/features/canvas/components/PresenceAvatars";
+import type { Channel } from "@hoggium/ui/features/canvas/hooks/useChannels";
+import { useSpaceOverview } from "@hoggium/ui/features/canvas/hooks/useRecentSpaceTasks";
+import { DOT_TONE_VAR } from "@hoggium/ui/features/sidebar/components/items/taskStatusVocabulary";
 
 /** What the card is about: the space that is being pointed at. */
 export interface SpacePreviewPayload {

@@ -10,7 +10,7 @@ import {
     ChatMessageHeader,
     Skeleton,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { TZLabel } from 'lib/components/TZLabel'
 
@@ -69,7 +69,7 @@ export function QuillTicketMessages({ messages, messagesLoading }: QuillTicketMe
                             <ChatBubble align={align} variant={fromCustomer ? 'default' : 'muted'}>
                                 <ChatBubbleContent>
                                     {/* Every message is untrusted, so remote images become click-to-open links
-                                        here as in the team's view. PostHog-hosted images still render inline. */}
+                                        here as in the team's view. Hoggium-hosted images still render inline. */}
                                     {message.richContent ? (
                                         <SupportRichContentPreview
                                             content={message.richContent as JSONContent}

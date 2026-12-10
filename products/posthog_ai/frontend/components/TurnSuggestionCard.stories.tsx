@@ -323,7 +323,7 @@ function mocks(): Parameters<typeof mswDecorator>[0] {
 }
 
 const meta: Meta<StoryArgs> = {
-    title: 'Products/PostHog AI/TurnSuggestionCard',
+    title: 'Products/Hoggium AI/TurnSuggestionCard',
     parameters: { mockDate: '2026-09-16', testOptions: { waitForLoadersToDisappear: true } },
     args: { kind: 'scout', expanded: true },
     decorators: [mswDecorator(mocks())],

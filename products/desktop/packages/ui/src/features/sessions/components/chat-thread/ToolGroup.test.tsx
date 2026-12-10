@@ -1,6 +1,6 @@
-import { ServiceProvider } from "@posthog/di/react";
+import { ServiceProvider } from "@hoggium/di/react";
 import { createPiToolCallRecord, posthogToolMeta } from "@posthog/shared";
-import type { ConversationItem } from "@posthog/ui/features/sessions/components/buildConversationItems";
+import type { ConversationItem } from "@hoggium/ui/features/sessions/components/buildConversationItems";
 import { Theme } from "@radix-ui/themes";
 import { render, screen } from "@testing-library/react";
 import { Container } from "inversify";
@@ -172,7 +172,7 @@ describe("ToolGroup", () => {
       expected: "posthog - Query trends",
     },
     {
-      name: "names a direct PostHog exec call while it is active",
+      name: "names a direct Hoggium exec call while it is active",
       items: [
         piToolItem("mcp-exec", "mcp_posthog_exec", {
           command: "call feature-flag-get-all",

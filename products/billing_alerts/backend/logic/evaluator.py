@@ -3,17 +3,14 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal, InvalidOperation
-from time import perf_counter
-from typing import Any
+from typing import TYPE_CHECKING, Any, NoReturn
 
 from django.utils import timezone
 
-from posthog.cloud_utils import get_cached_instance_license
-from posthog.models import Organization
-
 from products.billing_alerts.backend.models import BillingAlertConfiguration
 
-from ee.billing.billing_manager import BillingManager
+if TYPE_CHECKING:
+    from posthog.models import Organization
 
 # Billing period totals the evaluator reads for each supported metric. Both are
 # after-discount amounts so alerts fire on what the customer actually owes.
@@ -81,17 +78,17 @@ def expected_evaluation_date(alert: BillingAlertConfiguration, now: datetime | N
     return delayed_now.date() - timedelta(days=1)
 
 
+def _billing_unavailable() -> NoReturn:
+    raise BillingAlertEvaluationError("Billing alerts are unavailable on this installation.")
+
+
 def fetch_billing_data(
     alert: BillingAlertConfiguration,
     organization: Organization,
     *,
-    manager: BillingManager | None = None,
     now: datetime | None = None,
 ) -> tuple[dict[str, Any], int]:
-    manager = manager or BillingManager(get_cached_instance_license())
-    start = perf_counter()
-    response = manager.get_billing_status_for_alerts(organization)
-    return response, int((perf_counter() - start) * 1000)
+    _billing_unavailable()
 
 
 def _customer(billing_response: dict[str, Any]) -> dict[str, Any]:
@@ -113,7 +110,6 @@ def current_period_amount(alert: BillingAlertConfiguration, billing_response: di
 def evaluate_billing_alert(
     alert: BillingAlertConfiguration,
     *,
-    manager: BillingManager | None = None,
     now: datetime | None = None,
     billing_response: dict[str, Any] | None = None,
     query_duration_ms: int | None = None,
@@ -123,8 +119,7 @@ def evaluate_billing_alert(
     expected_date = expected_evaluation_date(alert, now)
 
     if billing_response is None:
-        organization = Organization.objects.get(id=alert.organization_id)
-        billing_response, query_duration_ms = fetch_billing_data(alert, organization, manager=manager, now=now)
+        _billing_unavailable()
 
     customer = _customer(billing_response)
     billing_period = customer.get("billing_period") or {}

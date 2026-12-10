@@ -2,7 +2,7 @@ import {
   ROOT_LOGGER,
   type RootLogger,
   type ScopedLogger,
-} from "@posthog/di/logger";
+} from "@hoggium/di/logger";
 import {
   type IPowerManager,
   POWER_MANAGER_SERVICE,

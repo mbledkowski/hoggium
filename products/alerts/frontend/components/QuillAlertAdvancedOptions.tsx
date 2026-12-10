@@ -1,6 +1,6 @@
 import { ReactNode } from 'react'
 
-import { Badge, Collapsible, CollapsibleContent, CollapsibleTrigger } from '@posthog/quill'
+import { Badge, Collapsible, CollapsibleContent, CollapsibleTrigger } from '@hoggium/quill'
 
 interface QuillAlertAdvancedOptionsProps {
     children: ReactNode

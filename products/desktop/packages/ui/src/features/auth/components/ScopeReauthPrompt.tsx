@@ -1,5 +1,5 @@
 import { ShieldWarning } from "@phosphor-icons/react";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
 import { Button, Dialog, Flex, Text } from "@radix-ui/themes";
 import { logger } from "../../../shell/logger";
 import { useAuthStateValue } from "../store";
@@ -42,7 +42,7 @@ export function ScopeReauthPrompt() {
           </Flex>
           <Dialog.Description>
             <Text color="gray" className="text-sm">
-              PostHog has been updated with new features that require additional
+              Hoggium has been updated with new features that require additional
               permissions. Please sign in again to continue.
             </Text>
           </Dialog.Description>

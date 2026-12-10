@@ -1,4 +1,4 @@
-import type { RecordingExport } from "@posthog/api-client/posthog-client";
+import type { RecordingExport } from "@hoggium/api-client/posthog-client";
 
 /**
  * Map a moment in the session onto a time in the rendered clip.

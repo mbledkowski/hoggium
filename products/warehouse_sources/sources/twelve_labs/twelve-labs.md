@@ -10,7 +10,7 @@ import SourceSetupIntro from "../\_snippets/source-setup-intro.mdx"
 import SyncModes from "../\_snippets/sync-modes.mdx"
 import TroubleshootingLink from "../\_snippets/dw-troubleshooting-link.mdx"
 
-Sync your [Twelve Labs](https://www.twelvelabs.io) video understanding library into PostHog. This
+Sync your [Twelve Labs](https://www.twelvelabs.io) video understanding library into Hoggium. This
 connector imports your assets, your indexes with the videos and indexed assets in each one, the video
 indexing tasks that track the upload and indexing lifecycle, your asynchronous analysis tasks, the
 transcriptions of your video and audio assets, and your knowledge stores with their items, item

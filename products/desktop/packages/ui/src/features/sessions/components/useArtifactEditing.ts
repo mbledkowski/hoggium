@@ -1,7 +1,7 @@
-import { runArtifactVersionKey } from "@posthog/core/canvas/runArtifactSchemas";
-import type { SessionService } from "@posthog/core/sessions/sessionService";
+import { runArtifactVersionKey } from "@hoggium/core/canvas/runArtifactSchemas";
+import type { SessionService } from "@hoggium/core/sessions/sessionService";
 import type { TaskRunArtifact } from "@posthog/shared";
-import { toast } from "@posthog/ui/primitives/toast";
+import { toast } from "@hoggium/ui/primitives/toast";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import {

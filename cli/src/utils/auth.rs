@@ -19,7 +19,7 @@ impl Token {
     pub fn get_host(&self) -> String {
         self.host
             .clone()
-            .unwrap_or("https://us.posthog.com".to_string())
+            .unwrap_or_else(|| crate::invocation_context::DEFAULT_HOST.to_string())
     }
 }
 

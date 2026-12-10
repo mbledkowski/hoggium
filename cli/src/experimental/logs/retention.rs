@@ -85,7 +85,7 @@ impl Expiry {
             Expiry::WithinRetention => None,
             Expiry::Unknown => Some(Confirmation {
                 summary: "Could not read this project's logs retention, so this run cannot tell \
-                          which records PostHog keeps. Records older than the retention are \
+                          which records Hoggium keeps. Records older than the retention are \
                           dropped when they arrive."
                     .to_string(),
                 prompt: "Import without a retention check?".to_string(),

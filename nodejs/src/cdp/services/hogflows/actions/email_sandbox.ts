@@ -81,7 +81,7 @@ export class SandboxEmailActionHandler implements ActionHandler {
         }
         const stepResult = await this.testClient.send({ ...options, action })
         if (mocked && stepResult.status === 'accepted') {
-            this.log(options, 'Mocked the send from the PostHog test sender')
+            this.log(options, 'Mocked the send from the Hoggium test sender')
         }
         return this.finish(options, stepResult)
     }
@@ -136,8 +136,8 @@ export class SandboxEmailActionHandler implements ActionHandler {
         this.log(
             options,
             stepResult.status === 'accepted'
-                ? 'The PostHog test sender accepted the email for delivery'
-                : `The PostHog test sender didn't send the email (${stepResult.status}): ${stepResult.reason}`
+                ? 'The Hoggium test sender accepted the email for delivery'
+                : `The Hoggium test sender didn't send the email (${stepResult.status}): ${stepResult.reason}`
         )
         return { result: stepResult, nextAction: findContinueAction(options.invocation) }
     }
@@ -153,7 +153,7 @@ export class SandboxEmailActionHandler implements ActionHandler {
             teamId: invocation.teamId,
             messageId: invocation.id,
             status: outcome === 'accepted' ? 'sent' : 'failed',
-            // The PostHog test sender adds no open or click tracking, so every email it sends is untracked.
+            // The Hoggium test sender adds no open or click tracking, so every email it sends is untracked.
             reason: outcome === 'accepted' ? 'untracked' : reason,
             messageCreatedAt: messageCreatedAtOf(invocation.state.event),
         })
@@ -173,7 +173,7 @@ const FAILURE_MESSAGES: Record<string, string> = {
 }
 
 function failureMessage(reason: string | undefined): string {
-    return (reason && FAILURE_MESSAGES[reason]) ?? `The PostHog test sender didn't send the email: ${reason}`
+    return (reason && FAILURE_MESSAGES[reason]) ?? `The Hoggium test sender didn't send the email: ${reason}`
 }
 
 function toStepResult({ outcome, reason, messageId }: SandboxEmailOutcome): SandboxEmailStepResult {

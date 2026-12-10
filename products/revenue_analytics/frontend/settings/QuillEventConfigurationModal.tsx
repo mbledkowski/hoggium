@@ -28,7 +28,7 @@ import {
     Separator,
     Switch,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { QuillCurrencyDropdown } from 'lib/components/BaseCurrency/QuillCurrencyDropdown'
 import { TaxonomicFilterGroupType } from 'lib/components/TaxonomicFilter/types'
@@ -120,7 +120,7 @@ export function QuillEventConfigurationModal({
                             <Item tone="info" size="sm">
                                 <ItemContent>
                                     <ItemDescription>
-                                        <strong>How it works:</strong> PostHog will track this event and use these
+                                        <strong>How it works:</strong> Hoggium will track this event and use these
                                         properties for revenue calculations. You can always modify these settings later.
                                     </ItemDescription>
                                 </ItemContent>

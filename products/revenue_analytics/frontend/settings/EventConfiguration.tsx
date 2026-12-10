@@ -133,7 +133,7 @@ export function EventConfiguration({
             description={
                 hideTitle
                     ? undefined
-                    : 'PostHog can display revenue data in our Revenue Analytics product from any event. You can configure as many events as you want, and specify the revenue property and currency for each event individually.'
+                    : 'Hoggium can display revenue data in our Revenue Analytics product from any event. You can configure as many events as you want, and specify the revenue property and currency for each event individually.'
             }
         >
             <div className="flex flex-col mb-1 items-end w-full">

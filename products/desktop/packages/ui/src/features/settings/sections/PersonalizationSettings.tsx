@@ -1,18 +1,18 @@
-import { buildPostHogUrl } from "@posthog/core/settings/posthogUrl";
+import { buildPostHogUrl } from "@hoggium/core/settings/posthogUrl";
 import { Switch, Textarea } from "@posthog/quill";
 import { ANALYTICS_EVENTS } from "@posthog/shared";
-import { useAuthStateValue } from "@posthog/ui/features/auth/store";
+import { useAuthStateValue } from "@hoggium/ui/features/auth/store";
 import {
   SettingsCard,
   SettingsCardRow,
   SettingsSection,
-} from "@posthog/ui/features/settings/components/SettingsCard";
+} from "@hoggium/ui/features/settings/components/SettingsCard";
 import {
   type SyncedCustomInstructions,
   useSettingsStore,
-} from "@posthog/ui/features/settings/settingsStore";
-import { useDebounce } from "@posthog/ui/primitives/hooks/useDebounce";
-import { track } from "@posthog/ui/shell/analytics";
+} from "@hoggium/ui/features/settings/settingsStore";
+import { useDebounce } from "@hoggium/ui/primitives/hooks/useDebounce";
+import { track } from "@hoggium/ui/shell/analytics";
 import { useCallback, useEffect, useState } from "react";
 
 const MAX_INSTRUCTIONS_LENGTH = 2000;

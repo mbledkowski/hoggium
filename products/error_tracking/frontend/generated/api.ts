@@ -5,7 +5,7 @@ import { apiMutator } from '../../../../frontend/src/lib/api-orval-mutator'
  *   hogli build:openapi
  * Questions or issues? #team-devex on Slack
  *
- * PostHog API - generated
+ * Hoggium API - generated
  * OpenAPI spec version: 1.0.0
  */
 import type {
@@ -1654,7 +1654,7 @@ export const getErrorTrackingSentryMigrationApplyCreateUrl = (projectId: string)
 }
 
 /**
- * Imports Sentry inbound filters and rate limits as PostHog suppression rules and rate limits.
+ * Imports Sentry inbound filters and rate limits as Hoggium suppression rules and rate limits.
  */
 export const errorTrackingSentryMigrationApplyCreate = async (
     projectId: string,
@@ -1674,7 +1674,7 @@ export const getErrorTrackingSentryMigrationPreviewCreateUrl = (projectId: strin
 }
 
 /**
- * Imports Sentry inbound filters and rate limits as PostHog suppression rules and rate limits.
+ * Imports Sentry inbound filters and rate limits as Hoggium suppression rules and rate limits.
  */
 export const errorTrackingSentryMigrationPreviewCreate = async (
     projectId: string,
@@ -1694,7 +1694,7 @@ export const getErrorTrackingSentryMigrationProjectsCreateUrl = (projectId: stri
 }
 
 /**
- * Imports Sentry inbound filters and rate limits as PostHog suppression rules and rate limits.
+ * Imports Sentry inbound filters and rate limits as Hoggium suppression rules and rate limits.
  */
 export const errorTrackingSentryMigrationProjectsCreate = async (
     projectId: string,

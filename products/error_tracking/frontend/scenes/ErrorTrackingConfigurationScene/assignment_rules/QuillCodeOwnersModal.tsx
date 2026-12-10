@@ -16,7 +16,7 @@ import {
     SelectTrigger,
     SelectValue,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { CodeEditor } from 'lib/monaco/CodeEditor'
 
@@ -135,7 +135,7 @@ function ConfigureStep(): JSX.Element {
         <>
             <StepHeader
                 title="Map unresolved code owners"
-                description="Match unresolved owners to a PostHog role or user."
+                description="Match unresolved owners to a Hoggium role or user."
             />
             <DialogBody>
                 <QuillCodeOwnersConfigureTable />
@@ -144,7 +144,7 @@ function ConfigureStep(): JSX.Element {
                 left={
                     mappingUnresolvedCount > 0 ? (
                         <Text size="xs" className="m-0 text-warning-foreground" render={<span />}>
-                            {mappingUnresolvedCount} owner{mappingUnresolvedCount === 1 ? '' : 's'} still need a PostHog
+                            {mappingUnresolvedCount} owner{mappingUnresolvedCount === 1 ? '' : 's'} still need a Hoggium
                             mapping.
                         </Text>
                     ) : (
@@ -199,7 +199,7 @@ function ImpactStep(): JSX.Element {
         <>
             <StepHeader
                 title="Review assignment rule impact"
-                description="Impact is grouped by the PostHog role or user that will receive the generated assignment rules."
+                description="Impact is grouped by the Hoggium role or user that will receive the generated assignment rules."
             />
             <DialogBody>
                 <CodeOwnersImpactTable />

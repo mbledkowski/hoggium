@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { IconRabbit, IconTortoise } from '@posthog/icons'
-import { Button, cn, DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@posthog/quill'
+import { Button, cn, DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@hoggium/quill'
 
 import { useFloatingContainer } from 'lib/hooks/useFloatingContainerContext'
 import { humanFriendlyDuration } from 'lib/utils/durations'

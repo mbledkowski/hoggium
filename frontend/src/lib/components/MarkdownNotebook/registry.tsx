@@ -180,7 +180,7 @@ export function getMarkdownNotebookDefaultRegistry(): NotebookComponentRegistry 
         makeDefinition({
             tagName: 'FeatureFlag',
             label: 'Feature flag',
-            category: 'PostHog',
+            category: 'Hoggium',
             icon: <IconFlag />,
             defaultProps: { id: '' },
             editableTitle: false,
@@ -189,7 +189,7 @@ export function getMarkdownNotebookDefaultRegistry(): NotebookComponentRegistry 
         makeDefinition({
             tagName: 'Experiment',
             label: 'Experiment',
-            category: 'PostHog',
+            category: 'Hoggium',
             icon: <IconFlask />,
             defaultProps: { id: '' },
             ViewComponent: SummaryView,
@@ -197,7 +197,7 @@ export function getMarkdownNotebookDefaultRegistry(): NotebookComponentRegistry 
         makeDefinition({
             tagName: 'Survey',
             label: 'Survey',
-            category: 'PostHog',
+            category: 'Hoggium',
             defaultProps: { id: '' },
             ViewComponent: SummaryView,
         }),
@@ -254,7 +254,7 @@ export function getMarkdownNotebookDefaultRegistry(): NotebookComponentRegistry 
             makeDefinition({
                 tagName,
                 label: splitTagName(tagName),
-                category: 'PostHog',
+                category: 'Hoggium',
                 defaultProps: { title: splitTagName(tagName) },
                 ViewComponent: SummaryView,
             })

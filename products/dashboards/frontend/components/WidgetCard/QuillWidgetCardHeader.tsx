@@ -1,6 +1,6 @@
 import clsx from 'clsx'
 
-import { CardDescription, CardTitle, Spinner } from '@posthog/quill'
+import { CardDescription, CardTitle, Spinner } from '@hoggium/quill'
 
 import { QuillCardMeta } from 'lib/components/Cards/QuillCardMeta'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'

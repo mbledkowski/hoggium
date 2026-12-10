@@ -14,7 +14,7 @@ import {
     FieldDescription,
     FieldLabel,
     Textarea,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { pluralize } from 'lib/utils/strings'
 

@@ -1,6 +1,6 @@
-# PostHog Hobby Installer
+# Hoggium Hobby Installer
 
-A TUI (Terminal User Interface) and CI-compatible installer for PostHog self-hosted hobby deployments. Built with Go using [Bubbletea](https://github.com/charmbracelet/bubbletea).
+A TUI (Terminal User Interface) and CI-compatible installer for Hoggium self-hosted hobby deployments. Built with Go using [Bubbletea](https://github.com/charmbracelet/bubbletea).
 
 ## Features
 
@@ -27,10 +27,10 @@ CI mode is automatically enabled when common CI environment variables are detect
 
 ```bash
 # Explicit CI mode
-./hobby-installer --ci --domain posthog.example.com
+./hobby-installer --ci --domain hoggium.example.com
 
 # With specific version
-./hobby-installer --ci --domain posthog.example.com --version latest
+./hobby-installer --ci --domain hoggium.example.com --version latest
 
 # Upgrade (domain read from existing .env)
 ./hobby-installer --ci
@@ -39,8 +39,8 @@ CI mode is automatically enabled when common CI environment variables are detect
 **Flags:**
 
 - `--ci` - Force non-interactive CI mode
-- `--domain` - Domain where PostHog will be accessible (required in CI mode unless already in `.env`)
-- `--version` - PostHog version to install (default: `latest`)
+- `--domain` - Domain where Hoggium will be accessible (required in CI mode unless already in `.env`)
+- `--version` - Hoggium version to install (default: `latest`)
 
 ## Building
 
@@ -127,7 +127,7 @@ Both `tui/` and `ci/` consume the same `core.GetChecks()` and `core.GetInstallSt
 ## Installation flow
 
 1. **Welcome** - Detect Install vs Upgrade mode
-2. **Version** - Select PostHog version (latest recommended)
+2. **Version** - Select Hoggium version (latest recommended)
 3. **Domain** - Enter domain for TLS certificate (skipped if already in `.env`)
 4. **Checks** - Verify system requirements
 5. **Install** - Clone the source, generate config, pull infrastructure images, build application images, and start the stack
@@ -161,31 +161,19 @@ Add `-f docker-compose.override.yml` when testing an override file that is not l
 On an Ubuntu server:
 
 ```bash
-# Download and run
-curl -L https://github.com/PostHog/posthog/releases/download/hobby-latest/posthog-hobby -o posthog-hobby
-chmod +x posthog-hobby
-./posthog-hobby
+# Build the installer from a Hoggium checkout
+cd bin/hobby-installer
+make build-linux
+cd ../..
+./bin/hobby-installer-linux
 ```
 
 For CI/automated deployments:
 
 ```bash
-curl -L https://github.com/PostHog/posthog/releases/download/hobby-latest/posthog-hobby -o posthog-hobby
-chmod +x posthog-hobby
-./posthog-hobby --ci --domain your-domain.com
+./bin/hobby-installer-linux --ci --domain your-domain.com
 ```
 
 ## Release process
 
-The hobby installer binary is automatically built and released when changes are pushed to `master` in the `bin/hobby-installer/` directory.
-
-The GitHub workflow (`.github/workflows/build-hobby-installer.yml`) does the following:
-
-1. Builds the Linux binary using `make build-linux`
-2. Creates a versioned release (e.g., `hobby-20260108-153045`) for history
-3. Updates the `hobby-latest` release with the new binary
-
-This means:
-
-- **Stable URL**: `https://github.com/PostHog/posthog/releases/download/hobby-latest/posthog-hobby` always points to the latest build
-- **Version history**: All previous builds are available at `https://github.com/PostHog/posthog/releases?q=hobby-&expanded=true`
+The hobby installer binary is built from source with `make build-linux`. No hosted release feed is required; build it from the checkout you intend to deploy.

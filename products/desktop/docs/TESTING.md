@@ -54,7 +54,7 @@ keep their own actions.
 Run the focus and submission checks with:
 
 ```bash
-pnpm --filter @posthog/ui test src/features/sessions/components/CommentComposer.integration.test.tsx
+pnpm --filter @hoggium/ui test src/features/sessions/components/CommentComposer.integration.test.tsx
 ```
 
 ## Continue a completed report chat

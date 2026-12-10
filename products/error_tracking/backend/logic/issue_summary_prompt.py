@@ -12,7 +12,7 @@ ISSUE_SUMMARY_PROMPT_VERSION = "v6"
 
 ISSUE_SUMMARY_SYSTEM_PROMPT = """\
 You summarise one error tracking issue for an engineer who is deciding what to do about it.
-You get the issue's stack trace, a few properties of a recent event, and facts that PostHog computed.
+You get the issue's stack trace, a few properties of a recent event, and facts that Hoggium computed.
 
 Rules:
 - Write plain English. One or two short sentences per field. No markdown.

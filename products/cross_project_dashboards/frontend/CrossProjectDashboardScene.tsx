@@ -1,10 +1,8 @@
 import { useActions, useValues } from 'kea'
 
-import * as chartPng from '@posthog/brand/hoggies/png/chart'
 import { IconPlus } from '@posthog/icons'
 import { LemonButton, LemonSelect, LemonSkeleton } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { DateFilter } from 'lib/components/DateFilter/DateFilter'
 import { NotFound } from 'lib/components/NotFound'
 import { ProductIntroduction } from 'lib/components/ProductIntroduction/ProductIntroduction'
@@ -28,8 +26,6 @@ import { crossProjectDashboardLogic } from './crossProjectDashboardLogic'
 import { CrossProjectDashboardRefreshAction } from './CrossProjectDashboardRefreshAction'
 import { openCrossProjectTileOverrideDialog } from './openCrossProjectTileOverrideDialog'
 import { QuillCrossProjectDashboardActions } from './QuillCrossProjectDashboardActions'
-
-const HedgehogChart = pngHoggie(chartPng)
 
 export const scene: SceneExport = {
     component: CrossProjectDashboardScene,
@@ -156,14 +152,11 @@ export function CrossProjectDashboardScene(): JSX.Element {
             ) : !dashboard ? (
                 <p>This dashboard is not available.</p>
             ) : tiles.length === 0 ? (
-                // Same illustration and layout as the empty single-project dashboard.
+                // Same layout as the empty single-project dashboard.
                 <ProductIntroduction
                     thingName="cross-project-insight"
                     titleOverride="Build your dashboard"
                     description="Add insights from any project you have access to. Each tile shows data from its own project."
-                    customHog={HedgehogChart}
-                    hogLayout="responsive"
-                    useMainContentContainerQueries
                     className="mt-2 mb-2 py-4 @min-[48rem]/main-content:py-14"
                     actionElementOverride={
                         <LemonButton

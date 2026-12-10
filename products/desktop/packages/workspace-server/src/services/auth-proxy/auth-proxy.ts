@@ -5,7 +5,7 @@ import {
   ROOT_LOGGER,
   type RootLogger,
   type ScopedLogger,
-} from "@posthog/di/logger";
+} from "@hoggium/di/logger";
 import { serializeError } from "@posthog/shared";
 import { inject, injectable, optional } from "inversify";
 import {
@@ -33,7 +33,7 @@ import {
 
 export { MAX_BODY_BYTES, PROXY_TIMEOUTS } from "./proxy-http";
 
-/** Forwards to a fixed upstream (the PostHog API host) under the user's credential. */
+/** Forwards to a fixed upstream (the Hoggium API host) under the user's credential. */
 interface ForwardTarget {
   kind: "forward";
   upstreamUrl: string;
@@ -349,7 +349,7 @@ export class AuthProxyService {
         });
         jsonError(res, 502, {
           type: "api_error",
-          message: "Unexpected redirect from the PostHog gateway",
+          message: "Unexpected redirect from the Hoggium gateway",
         });
         return;
       }
@@ -374,7 +374,7 @@ export class AuthProxyService {
         });
         jsonError(res, 504, {
           type: "timeout_error",
-          message: "PostHog gateway did not respond",
+          message: "Hoggium gateway did not respond",
         });
         return;
       }

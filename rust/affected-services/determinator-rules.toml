@@ -85,7 +85,6 @@ mark-changed = "all"
 globs = [
     "../manage.py",
     "../posthog/settings/**",
-    "../bin/download-mmdb",
     "../.github/workflows/ci-rust.yml",
     "../.github/actions/setup-protoc/**",
     "../.github/actions/setup-rust/**",

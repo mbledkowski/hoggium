@@ -12,10 +12,9 @@ import {
     dropScopeNotFoundExceptions,
     dropUnactionableNetworkExceptions,
 } from 'lib/utils/exceptionFilters'
-import { getAppContext, isHobbyDeployment } from 'lib/utils/getAppContext'
+import { getAppContext } from 'lib/utils/getAppContext'
 import { redactMetricVariableUrls } from 'lib/utils/metricVariableUrlRedaction'
 import { networkMetricName } from 'lib/utils/networkMetricName'
-import { isOAuthMode } from 'lib/utils/oauthClient'
 import { identifyInstanceInPostHog, identifyUserInPostHog } from 'lib/utils/posthogIdentity'
 import { redactSensitiveUrls } from 'lib/utils/sensitiveUrlRedaction'
 import { consumeMobileHandoff, installMobileHandoff } from 'lib/utils/webMobileHandoff'
@@ -35,7 +34,10 @@ const suppressPassiveTelemetryLastSeen: BeforeSendFn = (event) => {
             event.event === '$snapshot' ||
             event.event.startsWith('$ai_'))
     ) {
-        return { ...event, properties: { ...event.properties, $update_person_last_seen_at: false } }
+        return {
+            ...event,
+            properties: { ...event.properties, $update_person_last_seen_at: false },
+        }
     }
     return event
 }
@@ -73,23 +75,18 @@ export function withLastSeenFeatureFlags(
     if (!lastSeen || !distinctId || lastSeen.distinctId !== distinctId || !Object.keys(bootstrap.featureFlags).length) {
         return bootstrap
     }
-    return { ...bootstrap, featureFlags: { ...lastSeen.featureFlags, ...bootstrap.featureFlags } }
+    return {
+        ...bootstrap,
+        featureFlags: { ...lastSeen.featureFlags, ...bootstrap.featureFlags },
+    }
 }
 
 // pinned: analytics property name. Insights filter the framed pages by it.
 const stampEmbeddedPageFrame: BeforeSendFn = (event) =>
-    event && { ...event, properties: { ...event.properties, embedded_page_frame: true } }
-
-const dropExceptions: BeforeSendFn = (event) => (event?.event === '$exception' ? null : event)
-
-/**
- * Local development without self-capture sends its events to PostHog Cloud. Its crashes come from
- * dev-only state, for example a stale Vite prebundle, and file issues that no user can hit.
- * This reads the raw context because getAppContext() hides it in OAuth mode, which also runs locally.
- */
-function sendsLocalDevelopmentToCloud(): boolean {
-    return window.POSTHOG_APP_CONTEXT?.run_mode === 'LOCAL' && !window.JS_POSTHOG_SELF_CAPTURE
-}
+    event && {
+        ...event,
+        properties: { ...event.properties, embedded_page_frame: true },
+    }
 
 function readLastSeenFeatureFlags(): LastSeenFeatureFlags | null {
     try {
@@ -129,22 +126,20 @@ export function loadPostHogJS(): void {
     removeMobileHandoff?.()
     removeMobileHandoff = undefined
     if (window.JS_POSTHOG_API_KEY) {
+        // Self-capture only ever targets this instance. The bootstrap may omit the host while the
+        // key is set, and posthog-js would otherwise silently fall back to PostHog Cloud.
+        const instanceOrigin = window.POSTHOG_APP_CONTEXT?.preflight?.site_url || window.location.origin
         posthog.init(window.JS_POSTHOG_API_KEY, {
             opt_out_useragent_filter: window.location.hostname === 'localhost', // we ARE a bot when running in localhost, so we need to enable this opt-out
-            api_host: window.JS_POSTHOG_HOST,
-            ui_host: window.JS_POSTHOG_UI_HOST,
+            api_host: window.JS_POSTHOG_HOST || instanceOrigin,
+            ui_host: window.JS_POSTHOG_UI_HOST || instanceOrigin,
             defaults: 'latest',
             disable_capture_url_hashes: false,
             // Cookie reconciliation breaks the anonymous flag handoff and group persistence in this startup flow.
             cookieWinsOnConflict: false,
-            // Hobby static files use /static/<asset>.js, without a version directory.
-            ...(isHobbyDeployment() && window.JS_POSTHOG_SELF_CAPTURE
-                ? { strict_script_versioning: false as const }
-                : {}),
+            // Same-instance assets are served without a version directory.
+            ...(window.JS_POSTHOG_SELF_CAPTURE ? { strict_script_versioning: false as const } : {}),
             persistence: 'localStorage+cookie',
-            cookie_persisted_properties: [
-                'prod_interest', // posthog.com sets these based on what docs were browsed
-            ],
             bootstrap: window.POSTHOG_USER_IDENTITY_WITH_FLAGS
                 ? withLastSeenFeatureFlags(
                       window.POSTHOG_USER_IDENTITY_WITH_FLAGS,
@@ -166,7 +161,11 @@ export function loadPostHogJS(): void {
             error_tracking: {
                 __capturePostHogExceptions: true,
             },
-            metrics: { network: { name: networkMetricName }, flags: true, serviceName: 'posthog-app' },
+            metrics: {
+                network: { name: networkMetricName },
+                flags: true,
+                serviceName: 'posthog-app',
+            },
             before_send: [
                 dropScopeNotFoundExceptions,
                 dropHandledAuthGateExceptions,
@@ -182,7 +181,6 @@ export function loadPostHogJS(): void {
                 // A page in a frame counts its own pageviews, so its events say so and analysis can filter them.
                 // `register` would persist the property in storage the main window shares, so it is stamped per event.
                 ...(isEmbeddedPageFrame() ? [stampEmbeddedPageFrame] : []),
-                ...(sendsLocalDevelopmentToCloud() ? [dropExceptions] : []),
             ],
             loaded: (loadedInstance) => {
                 if (loadedInstance.sessionRecording) {
@@ -287,10 +285,9 @@ export function loadPostHogJS(): void {
                 captureJsonLd: false,
             },
             person_profiles: 'always',
-            // posthog-js patches fetch to add X-POSTHOG-* tracing headers to these hosts. In OAuth
-            // mode the app's own /api calls go cross-origin to one of them, where the cloud CORS
-            // allowlist rejects those headers — so disable the feature then.
-            tracing_headers: isOAuthMode() ? [] : ['eu.posthog.com', 'us.posthog.com'],
+            // This app never talks to upstream PostHog hosts; tracing headers would target them
+            // only if a deployment pointed its SDK elsewhere, which Hoggium does not do.
+            tracing_headers: [],
             __preview_disable_xhr_credentials: true,
             __preview_replay_sync_fetch: true,
             capture_performance: {
@@ -303,7 +300,10 @@ export function loadPostHogJS(): void {
 
         posthog.onFeatureFlags((_flags, variants, context) => {
             if (!context?.errorsLoading) {
-                writeLastSeenFeatureFlags({ distinctId: posthog.get_distinct_id(), featureFlags: variants })
+                writeLastSeenFeatureFlags({
+                    distinctId: posthog.get_distinct_id(),
+                    featureFlags: variants,
+                })
             }
 
             if (inStorybook() || !context?.errorsLoading) {

@@ -1,15 +1,15 @@
-import type { ResourceComment } from "@posthog/api-client/posthog-client";
+import type { ResourceComment } from "@hoggium/api-client/posthog-client";
 import {
   type CommentAnchor,
   commentAnchorSchema,
   type TextCommentAnchor,
-} from "@posthog/core/comments/anchors";
+} from "@hoggium/core/comments/anchors";
 import type { UserBasic } from "@posthog/shared/domain-types";
-import type { EditorSelection } from "@posthog/ui/features/code-editor/components/CodeMirrorEditor";
-import { SelectionCommentOverlay } from "@posthog/ui/features/code-editor/components/SelectionCommentOverlay";
-import { openExternalUrl } from "@posthog/ui/shell/openExternal";
-import { useThemeStore } from "@posthog/ui/shell/themeStore";
-import { parseHttpsUrl } from "@posthog/ui/utils/posthogLinks";
+import type { EditorSelection } from "@hoggium/ui/features/code-editor/components/CodeMirrorEditor";
+import { SelectionCommentOverlay } from "@hoggium/ui/features/code-editor/components/SelectionCommentOverlay";
+import { openExternalUrl } from "@hoggium/ui/shell/openExternal";
+import { useThemeStore } from "@hoggium/ui/shell/themeStore";
+import { parseHttpsUrl } from "@hoggium/ui/utils/posthogLinks";
 import { useCallback, useMemo, useRef, useState } from "react";
 import {
   selectionAnchor,

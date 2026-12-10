@@ -3,12 +3,12 @@ import type {
   ITaskDeletionWorkspaceClient,
   TaskDeletionFocusSession,
   TaskDeletionView,
-} from "@posthog/core/tasks/identifiers";
-import { pinnedTasksApi } from "@posthog/ui/features/sidebar/taskMetaApi";
-import { getAppViewSnapshot } from "@posthog/ui/router/useAppView";
-import { openTaskInput } from "@posthog/ui/router/useOpenTask";
+} from "@hoggium/core/tasks/identifiers";
+import { pinnedTasksApi } from "@hoggium/ui/features/sidebar/taskMetaApi";
+import { getAppViewSnapshot } from "@hoggium/ui/router/useAppView";
+import { openTaskInput } from "@hoggium/ui/router/useOpenTask";
 
-// Task deletion on web: the actual task delete goes through the PostHog API
+// Task deletion on web: the actual task delete goes through the Hoggium API
 // (client.deleteTask, passed into TaskDeletionService). These clients only
 // cover local-worktree cleanup + host UI. On the cloud-only host there are no
 // local worktrees, so the workspace client is inert (getAll -> {} means the

@@ -1,6 +1,6 @@
 import { useId } from 'react'
 
-import { Button, Field, FieldContent, FieldDescription, FieldLabel, RadioGroup, RadioGroupItem } from '@posthog/quill'
+import { Button, Field, FieldContent, FieldDescription, FieldLabel, RadioGroup, RadioGroupItem } from '@hoggium/quill'
 
 import { LemonRadioOption } from 'lib/lemon-ui/LemonRadio'
 

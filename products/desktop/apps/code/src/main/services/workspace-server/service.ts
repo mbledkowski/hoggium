@@ -4,7 +4,7 @@ import { createServer } from "node:net";
 import path from "node:path";
 import { TypedEventEmitter } from "@posthog/shared";
 import { POSTHOG_CODE_INTERNAL_CHILD_ENV } from "@posthog/shared/constants";
-import type { WorkspaceConnection } from "@posthog/workspace-client/client";
+import type { WorkspaceConnection } from "@hoggium/workspace-client/client";
 import { injectable } from "inversify";
 import { logger } from "../../utils/logger.js";
 

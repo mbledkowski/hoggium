@@ -1,23 +1,23 @@
-import type { ResourceComment } from "@posthog/api-client/posthog-client";
-import { commentTargetKey } from "@posthog/core/comments/anchors";
+import type { ResourceComment } from "@hoggium/api-client/posthog-client";
+import { commentTargetKey } from "@hoggium/core/comments/anchors";
 import type { PrConversationComment, PrReviewThread } from "@posthog/shared";
 import type { UserBasic } from "@posthog/shared/domain-types";
-import type { CommentSource } from "@posthog/ui/features/canvas/components/taskArtifactRows";
+import type { CommentSource } from "@hoggium/ui/features/canvas/components/taskArtifactRows";
 import {
   buildCommentThreads,
   readCommentContext,
-} from "@posthog/ui/features/sessions/components/commentViewTypes";
+} from "@hoggium/ui/features/sessions/components/commentViewTypes";
 
 export type CommentEntry = {
   id: string;
   authorName: string;
-  /** A PostHog author, whose avatar and hue are the ones they have app-wide. */
+  /** A Hoggium author, whose avatar and hue are the ones they have app-wide. */
   user: UserBasic | null;
   /** A GitHub author, who only comes with an avatar url. */
   avatarUrl: string | null;
   createdAt: string;
   body: string;
-  /** PostHog comments carry @mention markup; GitHub bodies are markdown. */
+  /** Hoggium comments carry @mention markup; GitHub bodies are markdown. */
   format: "mentions" | "markdown";
 };
 

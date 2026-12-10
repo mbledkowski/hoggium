@@ -1,5 +1,5 @@
 import { IconCommit } from '@posthog/icons'
-import { Badge } from '@posthog/quill'
+import { Badge } from '@hoggium/quill'
 
 import { ErrorTrackingRelease } from 'lib/components/Errors/types'
 import { QuillHoverCard } from 'lib/components/QuillHoverCard/QuillHoverCard'

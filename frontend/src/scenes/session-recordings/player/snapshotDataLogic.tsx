@@ -17,8 +17,8 @@ import {
 import { loaders } from 'kea-loaders'
 import posthog from 'posthog-js'
 
-import { keyForSource } from '@posthog/replay-shared'
-import { SnapshotSourceType, SnapshotStore, SourceLoadingState } from '@posthog/replay-shared'
+import { keyForSource } from '@hoggium/replay-shared'
+import { SnapshotSourceType, SnapshotStore, SourceLoadingState } from '@hoggium/replay-shared'
 
 import api, { ApiError, NotAReplayBlockError, RecordingDeletedError } from 'lib/api'
 import 'lib/dayjs'
@@ -103,12 +103,12 @@ export interface snapshotDataLogicActions {
         errorObject?: any
     }
     loadSnapshotSourcesSuccess: (
-        snapshotSources: import('@posthog/replay-shared').SessionRecordingSnapshotSource[],
+        snapshotSources: import('@hoggium/replay-shared').SessionRecordingSnapshotSource[],
         payload?: {
             breakpointLength: number | undefined
         }
     ) => {
-        snapshotSources: import('@posthog/replay-shared').SessionRecordingSnapshotSource[]
+        snapshotSources: import('@hoggium/replay-shared').SessionRecordingSnapshotSource[]
         payload?: {
             breakpointLength: number | undefined
         }
@@ -117,7 +117,7 @@ export interface snapshotDataLogicActions {
         value: true
     }
     loadSnapshotsForSource: (sources: Pick<SessionRecordingSnapshotSource, 'blob_key' | 'source'>[]) => {
-        sources: Pick<import('@posthog/replay-shared').SessionRecordingSnapshotSource, 'blob_key' | 'source'>[]
+        sources: Pick<import('@hoggium/replay-shared').SessionRecordingSnapshotSource, 'blob_key' | 'source'>[]
     }
     loadSnapshotsForSourceFailure: (
         error: string,
@@ -129,34 +129,34 @@ export interface snapshotDataLogicActions {
     loadSnapshotsForSourceSuccess: (
         snapshotsForSource:
             | {
-                  source: Pick<import('@posthog/replay-shared').SessionRecordingSnapshotSource, 'blob_key' | 'source'>
+                  source: Pick<import('@hoggium/replay-shared').SessionRecordingSnapshotSource, 'blob_key' | 'source'>
                   sources?: undefined
               }
             | {
                   source?: undefined
                   sources: Pick<
-                      import('@posthog/replay-shared').SessionRecordingSnapshotSource,
+                      import('@hoggium/replay-shared').SessionRecordingSnapshotSource,
                       'blob_key' | 'source'
                   >[]
               },
         payload?: {
-            sources: Pick<import('@posthog/replay-shared').SessionRecordingSnapshotSource, 'blob_key' | 'source'>[]
+            sources: Pick<import('@hoggium/replay-shared').SessionRecordingSnapshotSource, 'blob_key' | 'source'>[]
         }
     ) => {
         snapshotsForSource:
             | {
-                  source: Pick<import('@posthog/replay-shared').SessionRecordingSnapshotSource, 'blob_key' | 'source'>
+                  source: Pick<import('@hoggium/replay-shared').SessionRecordingSnapshotSource, 'blob_key' | 'source'>
                   sources?: undefined
               }
             | {
                   source?: undefined
                   sources: Pick<
-                      import('@posthog/replay-shared').SessionRecordingSnapshotSource,
+                      import('@hoggium/replay-shared').SessionRecordingSnapshotSource,
                       'blob_key' | 'source'
                   >[]
               }
         payload?: {
-            sources: Pick<import('@posthog/replay-shared').SessionRecordingSnapshotSource, 'blob_key' | 'source'>[]
+            sources: Pick<import('@hoggium/replay-shared').SessionRecordingSnapshotSource, 'blob_key' | 'source'>[]
         }
     }
     maybeStartPolling: () => {
@@ -181,7 +181,7 @@ export interface snapshotDataLogicActions {
         token: string | null
     }
     setSnapshots: (snapshots: RecordingSnapshot[]) => {
-        snapshots: import('@posthog/replay-shared').RecordingSnapshot[]
+        snapshots: import('@hoggium/replay-shared').RecordingSnapshot[]
     }
     setTargetTimestamp: (
         timestamp: number | null,

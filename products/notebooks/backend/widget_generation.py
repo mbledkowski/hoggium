@@ -146,7 +146,7 @@ class WidgetGenerationStepError(Exception):
             )
         if status_code in {401, 403}:
             return cls(
-                f"{step} couldn't authenticate with the AI service. Contact support.",
+                f"{step} couldn't authenticate with the AI service. Contact your instance administrator.",
                 f"{code_prefix}_authentication_failed",
                 status_code=status_code,
                 request_id=request_id,
@@ -160,7 +160,7 @@ class WidgetGenerationStepError(Exception):
             )
         if status_code in {400, 422}:
             return cls(
-                f"{step} failed because the AI service rejected the request. Try another model, and contact support if it keeps happening.",
+                f"{step} failed because the AI service rejected the request. Try another model, and contact your instance administrator if it keeps happening.",
                 f"{code_prefix}_request_rejected",
                 status_code=status_code,
                 request_id=request_id,
@@ -180,7 +180,7 @@ class WidgetGenerationStepError(Exception):
                 request_id=request_id,
             )
         return cls(
-            f"{step} failed while contacting the AI service. Try again, and contact support if it keeps happening.",
+            f"{step} failed while contacting the AI service. Try again, and contact your instance administrator if it keeps happening.",
             f"{code_prefix}_request_failed",
             status_code=status_code,
             request_id=request_id,
@@ -247,8 +247,8 @@ Before producing the source, privately plan the visual composition, implementati
 
 The source must:
 - Default-export one React component that takes no props. Do not import `react-dom` or call `createRoot`.
-- Use only static imports from `react`, `@posthog/quill`, `recharts`, `lucide-react`, `dayjs`, `d3`, `three`, or `framer-motion`. Do not import package subpaths.
-- Do not import `usePostHog` or any other analytics hook from `@posthog/quill`. Use React state and the provided `ph` bridge only.
+- Use only static imports from `react`, `@hoggium/quill`, `recharts`, `lucide-react`, `dayjs`, `d3`, `three`, or `framer-motion`. Do not import package subpaths.
+- Do not import `usePostHog` or any other analytics hook from `@hoggium/quill`. Use React state and the provided `ph` bridge only.
 - For live data use React's useEffect(() => ph.watchFrame("literal_name", setFrame, onError), []). Return the unsubscribe function from the effect. Each update contains the same frame shape as readFrame. Pass {{ onLoadingChange: setLoading }} as the fourth argument to show an updating indicator inside the widget while the affected query runs. Keep previous data visible. For a requested notebook variable control, use ph.watchInput(name, listener) and ph.setInput(name, typedValue). Only variables enabled by the editor are available. An undefined value means the input is unavailable; hide the control. Request a change when the user commits an edit (for a slider, on release). The notebook shows the proposed value for the editor to apply. Await the save and handle rejection.
 - For a one-time or paginated read, use `await ph.readFrame("literal_name", {{ offset, limit }})`, using one of {json.dumps(input_names)}.
 - Read only the available frames that help answer the request. Do not read every frame by default, and use none when the request does not need notebook data.
@@ -264,7 +264,7 @@ The source must:
 - Respond to container resizes with `ResizeObserver`. For HTML canvas or WebGL output, resize the renderer and update the camera or coordinate system without leaving whitespace.
 - Always provide controls for interacting with the visualization. For 3D output, support camera orbit, pan, and zoom with pointer and touch input, using only the allowed imports. For 2D output, provide controls for exploring or manipulating the data, such as filters, zoom, ranges, parameters, or series toggles.
 - Keep scene initialization stable. Update mutable camera, object, and interaction state without rebuilding the entire scene on every pointer movement or control change.
-- Be responsive and work in light and dark themes using PostHog theme tokens.
+- Be responsive and work in light and dark themes using Hoggium theme tokens.
 - Clean up timers, listeners, animation frames, Three.js resources, and renderers on unmount.
 - Keep fixed styling in Tailwind classes. Use inline styles only for runtime-computed values.
 
@@ -573,7 +573,7 @@ def generate_widget_source(
         try:
             stream = resolved_client.with_options(max_retries=0).messages.create(
                 model=model,
-                system="You are an expert widget engineer and technical artist. You generate secure, polished, self-contained React TypeScript widgets for PostHog notebooks.",
+                system="You are an expert widget engineer and technical artist. You generate secure, polished, self-contained React TypeScript widgets for Hoggium notebooks.",
                 messages=[{"role": "user", "content": request}],
                 output_config=WIDGET_SOURCE_OUTPUT_CONFIG,
                 temperature=WIDGET_MODEL_TEMPERATURE[model],

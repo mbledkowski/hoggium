@@ -1,10 +1,8 @@
 import { useActions, useValues } from 'kea'
 
-import * as moneyPng from '@posthog/brand/hoggies/png/money'
 import { IconArrowRight, IconCheckCircle, IconInfo } from '@posthog/icons'
 import { LemonButton, LemonCard, LemonInput, Link, Tooltip } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 import { featureFlagLogic } from 'lib/logic/featureFlagLogic'
 import { eventUsageLogic } from 'lib/utils/eventUsageLogic'
@@ -24,8 +22,6 @@ import { SourceIcon } from 'products/data_warehouse/frontend/shared/components/S
 
 import { marketingSourceConnectUrl } from '../components/marketingSourceConnectUrl'
 import { QuillSourceCatalog } from './QuillSourceCatalog'
-
-const HedgehogMoney = pngHoggie(moneyPng)
 
 const catalogConnectUrl = (sourceId: string): string =>
     marketingSourceConnectUrl(sourceId, 'marketing_analytics_source_catalog')
@@ -130,16 +126,13 @@ export function SourceCatalog({ onContinue, hasSources, onBack }: SourceCatalogP
         <LemonCard hoverEffect={false} className="w-full p-0 overflow-hidden">
             <div className="p-6 space-y-3">
                 {/* Header */}
-                <div className="flex items-start justify-between gap-4">
-                    <div className="min-w-0 flex-1">
-                        <h3 className="text-base font-semibold mb-0.5">Connect your marketing sources</h3>
-                        <p className="text-xs text-muted-alt">
-                            {hasSources
-                                ? `${totalConnected} source${totalConnected !== 1 ? 's' : ''} connected. Choose another platform to connect.`
-                                : 'Choose a platform to start importing spend data.'}
-                        </p>
-                    </div>
-                    <HedgehogMoney className="w-20 shrink-0" />
+                <div>
+                    <h3 className="text-base font-semibold mb-0.5">Connect your marketing sources</h3>
+                    <p className="text-xs text-muted-alt">
+                        {hasSources
+                            ? `${totalConnected} source${totalConnected !== 1 ? 's' : ''} connected. Choose another platform to connect.`
+                            : 'Choose a platform to start importing spend data.'}
+                    </p>
                 </div>
 
                 <LemonInput

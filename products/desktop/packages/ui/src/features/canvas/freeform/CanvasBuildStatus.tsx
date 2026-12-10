@@ -9,8 +9,8 @@ import {
   type CanvasBuildLifecycle,
   currentHeadBuildFailure,
   latestFinishedCanvasBuild,
-} from "@posthog/core/canvas/canvasBuildSchemas";
-import { useHostTRPC } from "@posthog/host-router/react";
+} from "@hoggium/core/canvas/canvasBuildSchemas";
+import { useHostTRPC } from "@hoggium/host-router/react";
 import {
   Button,
   Text,
@@ -20,8 +20,8 @@ import {
   TooltipTrigger,
 } from "@posthog/quill";
 import type { CanvasDiagnostic } from "@posthog/shared";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
-import { toast } from "@posthog/ui/primitives/toast";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
+import { toast } from "@hoggium/ui/primitives/toast";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 

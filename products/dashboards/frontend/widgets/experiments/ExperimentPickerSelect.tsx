@@ -5,6 +5,7 @@ import { useEffect, useMemo } from 'react'
 
 import { LemonInputSelect, type LemonInputSelectOption } from 'lib/lemon-ui/LemonInputSelect'
 import { ProfilePicture } from 'lib/lemon-ui/ProfilePicture'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { fullName } from 'lib/utils/strings'
 
 import type { ExperimentBasicApi } from 'products/experiments/frontend/generated/api.schemas'
@@ -50,16 +51,17 @@ export function ExperimentPickerSelect({
     fullWidth = false,
     dataAttr,
 }: ExperimentPickerSelectProps): JSX.Element {
+    const { proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const logic = experimentPickerLogic({ pickerKey })
     const { experimentOptions, experimentOptionsLoading, selectedExperiment, search } = useValues(logic)
     const { ensureOptionsLoaded, setSearch, ensureSelectedLoaded } = useActions(logic)
 
     // Resolve the selected label even when it falls outside the loaded/searched page.
     useEffect(() => {
-        if (value != null) {
+        if (value != null && !proprietaryFeaturesDisabledReason) {
             ensureSelectedLoaded(value)
         }
-    }, [value, ensureSelectedLoaded])
+    }, [value, ensureSelectedLoaded, proprietaryFeaturesDisabledReason])
 
     const options = useMemo((): LemonInputSelectOption[] => {
         const byId = new Map<number, ExperimentBasicApi>()
@@ -85,6 +87,7 @@ export function ExperimentPickerSelect({
             placeholder="Select an experiment"
             loading={experimentOptionsLoading}
             disabled={disabled}
+            disabledReason={proprietaryFeaturesDisabledReason}
             disableFiltering
             value={value != null ? [String(value)] : []}
             options={options}
@@ -93,9 +96,11 @@ export function ExperimentPickerSelect({
                     {search ? `No experiments matching "${search}"` : 'No experiments yet'}
                 </p>
             }
-            onFocus={() => ensureOptionsLoaded()}
-            onInputChange={(text) => setSearch(text)}
-            onChange={(values) => onChange(values.length > 0 ? Number(values[0]) : null)}
+            onFocus={() => !proprietaryFeaturesDisabledReason && ensureOptionsLoaded()}
+            onInputChange={(text) => !proprietaryFeaturesDisabledReason && setSearch(text)}
+            onChange={(values) =>
+                !proprietaryFeaturesDisabledReason && onChange(values.length > 0 ? Number(values[0]) : null)
+            }
             data-attr={dataAttr}
         />
     )

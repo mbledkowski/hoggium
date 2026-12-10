@@ -71,7 +71,7 @@ function onError(_context: Context, params: UpdateParams, error: unknown): never
     }
     throw new PostHogValidationError({
         ...error,
-        message: `PostHog API validation error. ${recoveryStep(`filters.${path}`)}`,
+        message: `Hoggium API validation error. ${recoveryStep(`filters.${path}`)}`,
     })
 }
 

@@ -2,13 +2,13 @@
 
 Notebooks can generate interactive widgets from instructions and the notebook's SQL and Python dataframe context.
 
-Generated widgets are in beta. Generation uses PostHog AI credits based on model token costs plus a 20% markup, including security review and retries.
+Generated widgets are in beta. Generation uses Hoggium AI credits based on model token costs plus a 20% markup, including security review and retries.
 The insert menu, notebook widget toolbar, generation dialog, and reusable widget page show a **BETA** label.
-Before generating, improving, or regenerating a widget, the form says "Generation uses PostHog AI credits".
+Before generating, improving, or regenerating a widget, the form says "Generation uses Hoggium AI credits".
 The ungenerated widget preview includes a model selector directly above **Generate widget**, synchronized with the model in the edit panel.
 The notebook edit panel and reusable widget page show the selected version's estimated generation charge as a small USD amount beside the version controls.
 The info tooltip explains that the estimate includes all model requests in that successful generation job.
-Costs come from recorded gateway usage and include the same markup as PostHog AI credit billing; final credits can differ because billing rounds aggregated usage.
+Costs come from recorded gateway usage and include the same markup as Hoggium AI credit billing; final credits can differ because billing rounds aggregated usage.
 Older versions and generations without available usage records do not show a cost.
 The estimate does not include separate failed or canceled generation jobs, or notebook compute.
 
@@ -64,9 +64,9 @@ Choose **Date range** on an input bound to a date variable and choose a second d
 
 In the notebook editor, inputs change the shared notebook variables. A widget becomes stale when one of its SQL or Python inputs, including upstream dependencies, becomes stale. A successful notebook run refreshes the widget's preview with the latest dataframe snapshots. If Run all fails or is interrupted after one of the widget's source cells succeeds, the preview still refreshes when all its inputs are current. Individual source-cell runs refresh the widget once its dependencies are current. This does not change the selected widget version or grant preview approval for generated code.
 
-PostHog AI and MCP agents use the `building-notebook-apps` skill to compose source cells, variables, widget generation or reusable-widget bindings, and the app layout. An open app picks up the agent's source edits after the current notebook load finishes, provided the notebook has no unsaved local edits. Agents must inspect actual results, verify controls with a different value, and report unfinished runs, generation, or preview approval. Static app text is explanatory; live totals and rates belong in calculated cells or dataframe-backed widgets.
+Hoggium AI and MCP agents use the `building-notebook-apps` skill to compose source cells, variables, widget generation or reusable-widget bindings, and the app layout. An open app picks up the agent's source edits after the current notebook load finishes, provided the notebook has no unsaved local edits. Agents must inspect actual results, verify controls with a different value, and report unfinished runs, generation, or preview approval. Static app text is explanatory; live totals and rates belong in calculated cells or dataframe-backed widgets.
 
-Python and connected SQL outputs initially show their saved results. **Run Python for me** and **Run query for me** evaluate the published source and its dependencies with the viewer’s current inputs. Apps created before release snapshots were available need to be published again to enable calculations. The Python sandbox is private to one execution and closes when it finishes. Connected queries use the viewer’s source permissions. Runs accept up to 20 cells, 500 source rows and 512 KiB per result. Native SQL uses each direct adapter’s read-only checks and accepts queries without notebook variable placeholders. PostgreSQL app queries also reject calls that change session settings or cancel other sessions. For PostgreSQL identifiers with accents or other Unicode characters, write the characters directly in double quotes, such as `"région"`. Organization-wide native grants are unavailable in viewer compute. Saved insights retain their published results. Private results stay available when switching app tabs. A Python cell can return its named dataframe or end with a dataframe expression. Use a SQL cell to supply data from PostHog to Python. A SQL output that depends on Python also offers **Run query for me**.
+Python and connected SQL outputs initially show their saved results. **Run Python for me** and **Run query for me** evaluate the published source and its dependencies with the viewer’s current inputs. Apps created before release snapshots were available need to be published again to enable calculations. The Python sandbox is private to one execution and closes when it finishes. Connected queries use the viewer’s source permissions. Runs accept up to 20 cells, 500 source rows and 512 KiB per result. Native SQL uses each direct adapter’s read-only checks and accepts queries without notebook variable placeholders. PostgreSQL app queries also reject calls that change session settings or cancel other sessions. For PostgreSQL identifiers with accents or other Unicode characters, write the characters directly in double quotes, such as `"région"`. Organization-wide native grants are unavailable in viewer compute. Saved insights retain their published results. Private results stay available when switching app tabs. A Python cell can return its named dataframe or end with a dataframe expression. Use a SQL cell to supply data from Hoggium to Python. A SQL output that depends on Python also offers **Run query for me**.
 
 ## Dashboard widgets
 
@@ -220,15 +220,15 @@ The notebook's inline **Ask AI** uses LangGraph and receives widget authoring in
 The bookmark toggle **Keep question with answer** is on by default, retaining the question and the submitting user's name above the answer. Turning it off saves `keepQuestion={false}` on that prompt.
 **Ask AI** is disabled until the organization approves AI data processing, including submission from saved prompt blocks.
 
-**BTW** opens a separate PostHog AI conversation for side questions in a sidebar beside the notebook.
+**BTW** opens a separate Hoggium AI conversation for side questions in a sidebar beside the notebook.
 When the notebook area is too narrow for both, the conversation opens in a modal.
 Resizing between these layouts keeps the conversation and any unsent question.
 It is the second option in the notebook's `/` menu, after **Ask AI**, and the last action in the text selection toolbar and a component block's **More actions** menu.
 The conversation receives a snapshot of the notebook and any selected content from when BTW was opened, including unsaved changes at that time.
 Later notebook edits do not update that snapshot; replies are not inserted into the notebook.
 The agent is instructed to answer without edits, but BTW does not enforce a separate read-only tool permission policy.
-Sent messages are saved in PostHog AI history separately from the notebook.
-Closing BTW or refreshing the page closes the panel; reopen the saved conversation from PostHog AI history.
+Sent messages are saved in Hoggium AI history separately from the notebook.
+Closing BTW or refreshing the page closes the panel; reopen the saved conversation from Hoggium AI history.
 It requires the same AI data processing consent as **Ask AI**.
 Inline notebook artifacts update the open notebook without saving a second copy, even when the tool requests a save.
 Full-notebook replacements preserve the retained question when **Keep question with answer** is on.
@@ -253,7 +253,7 @@ These responses wrap status, errors, and security findings as untrusted referenc
 
 In notebooks, the widget title's **More actions** (`…`) menu contains **Open reusable widget**, **View source**, the automated review result, and the selected build identifier. Running widgets show their preview without a source and review toolbar. Widgets that require approval still show the review gate before running.
 
-Generated widget source is arbitrary React and JavaScript. It is not a restricted widget schema, and PostHog does not claim to make it safe by parsing an AST, matching source text, or blocking selected syntax. JavaScript can construct equivalent behavior dynamically, so source-shape validation would create a false security boundary while breaking legitimate widgets.
+Generated widget source is arbitrary React and JavaScript. It is not a restricted widget schema, and Hoggium does not claim to make it safe by parsing an AST, matching source text, or blocking selected syntax. JavaScript can construct equivalent behavior dynamically, so source-shape validation would create a false security boundary while breaking legitimate widgets.
 
 The generated-code trust flow works as follows:
 
@@ -265,7 +265,7 @@ The generated-code trust flow works as follows:
 6. Builds with dataframe access or granted variables, reviews with findings, and legacy versions without a persisted review stop before execution and require exact-build consent.
 7. Canvas records a SHA-256 over the complete frozen artifact manifest. The hash covers artifact contents only, with no build or version id, so a build with different contents has a different hash and requires a new execution decision when gated. A build with identical contents keeps the same hash. Widgets with variable access also bind consent to the project, notebook, widget node, granted variable names and dataframe bindings. Changing a variable's value keeps the approval.
 
-Exact-build execution choices are stored in the browser, partitioned by PostHog user ID. Generated widgets are not rendered in publicly shared notebooks. This client-side consent state is a user-experience boundary; server authorization remains the data boundary.
+Exact-build execution choices are stored in the browser, partitioned by Hoggium user ID. Generated widgets are not rendered in publicly shared notebooks. This client-side consent state is a user-experience boundary; server authorization remains the data boundary.
 
 Ordinary `<Embed>` blocks accept absolute HTTP or HTTPS URLs.
 Public sharing removes invalid embed sources before serving notebook markdown.

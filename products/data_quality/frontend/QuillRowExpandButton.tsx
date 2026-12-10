@@ -1,5 +1,5 @@
 import { IconChevronRight } from '@posthog/icons'
-import { Button, cn } from '@posthog/quill'
+import { Button, cn } from '@hoggium/quill'
 
 export interface QuillRowExpandButtonProps {
     expanded: boolean

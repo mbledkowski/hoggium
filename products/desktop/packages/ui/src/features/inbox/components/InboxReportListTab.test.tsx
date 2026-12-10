@@ -9,7 +9,7 @@ const mocks = vi.hoisted(() => ({
   hasNextPage: false,
 }));
 
-vi.mock("@posthog/ui/features/inbox/hooks/useInboxAllReports", () => ({
+vi.mock("@hoggium/ui/features/inbox/hooks/useInboxAllReports", () => ({
   useInboxAllReports: () => ({
     scopedReports: mocks.reports,
     allReports: mocks.reports,
@@ -21,11 +21,11 @@ vi.mock("@posthog/ui/features/inbox/hooks/useInboxAllReports", () => ({
 }));
 
 // The filter bar owns its own data hooks; the empty state is what we assert on.
-vi.mock("@posthog/ui/features/inbox/components/InboxSearchFilterBar", () => ({
+vi.mock("@hoggium/ui/features/inbox/components/InboxSearchFilterBar", () => ({
   InboxSearchFilterBar: () => null,
 }));
 
-vi.mock("@posthog/ui/features/inbox/hooks/useInboxBulkActions", () => ({
+vi.mock("@hoggium/ui/features/inbox/hooks/useInboxBulkActions", () => ({
   buildSuppressDisabledReasonMap: () => new Map(),
   useInboxBulkActions: () => ({
     snoozeSelected: vi.fn(),
@@ -36,7 +36,7 @@ vi.mock("@posthog/ui/features/inbox/hooks/useInboxBulkActions", () => ({
   }),
 }));
 
-vi.mock("@posthog/ui/features/inbox/hooks/useInboxReportListSelection", () => ({
+vi.mock("@hoggium/ui/features/inbox/hooks/useInboxReportListSelection", () => ({
   useInboxReportListSelection: () => ({
     orderedSelectedIds: [],
     selectedCount: 0,
@@ -46,8 +46,8 @@ vi.mock("@posthog/ui/features/inbox/hooks/useInboxReportListSelection", () => ({
   }),
 }));
 
-import { InboxReportListTab } from "@posthog/ui/features/inbox/components/InboxReportListTab";
-import { useInboxSignalsFilterStore } from "@posthog/ui/features/inbox/stores/inboxSignalsFilterStore";
+import { InboxReportListTab } from "@hoggium/ui/features/inbox/components/InboxReportListTab";
+import { useInboxSignalsFilterStore } from "@hoggium/ui/features/inbox/stores/inboxSignalsFilterStore";
 
 const emptyState = {
   Icon: ReadCvLogoIcon,

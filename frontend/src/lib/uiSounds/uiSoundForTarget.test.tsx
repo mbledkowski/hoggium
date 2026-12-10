@@ -1,6 +1,6 @@
 import { cleanup, render } from '@testing-library/react'
 
-import { Button, Checkbox, Switch } from '@posthog/quill'
+import { Button, Checkbox, Switch } from '@hoggium/quill'
 
 import { LemonButton } from 'lib/lemon-ui/LemonButton'
 import { LemonCheckbox } from 'lib/lemon-ui/LemonCheckbox'

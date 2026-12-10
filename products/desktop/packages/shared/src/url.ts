@@ -1,3 +1,5 @@
+import { getCustomCloud } from "@posthog/agent-contracts";
+
 const SAFE_EXTERNAL_URL_SCHEMES: ReadonlySet<string> = new Set([
   "http:",
   "https:",
@@ -22,8 +24,33 @@ export function isSafeExternalUrl(url: string): boolean {
 }
 
 /**
+ * The configured instance's own origin, so links a canvas or agent builds to
+ * this deployment open as readily as upstream documentation links.
+ */
+export function isSafeInstanceUrl(url: string): boolean {
+  let parsed: URL;
+  let instance: URL;
+  try {
+    const custom = getCustomCloud();
+    if (!custom) return false;
+    parsed = new URL(url);
+    instance = new URL(custom.url);
+  } catch {
+    return false;
+  }
+  if (parsed.origin !== instance.origin) return false;
+  if (parsed.protocol === "https:") return true;
+  // A local instance is served over plain HTTP on a loopback host.
+  return (
+    instance.protocol === "http:" &&
+    (instance.hostname === "localhost" || instance.hostname === "127.0.0.1")
+  );
+}
+
+/**
  * Whether a URL from untrusted code (the freeform-canvas sandbox) may be
- * opened externally: absolute https URLs on posthog.com or a subdomain only.
+ * opened externally: absolute https URLs on posthog.com or a subdomain, or on
+ * the configured Hoggium instance.
  */
 export function isSafePostHogUrl(url: string): boolean {
   let parsed: URL;
@@ -32,6 +59,7 @@ export function isSafePostHogUrl(url: string): boolean {
   } catch {
     return false;
   }
+  if (isSafeInstanceUrl(url)) return true;
   return (
     parsed.protocol === "https:" &&
     (parsed.hostname === "posthog.com" ||

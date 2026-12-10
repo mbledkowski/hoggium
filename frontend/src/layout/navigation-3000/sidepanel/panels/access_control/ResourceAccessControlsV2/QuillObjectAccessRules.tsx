@@ -3,7 +3,7 @@ import { useActions, useValues } from 'kea'
 import { createContext, useContext } from 'react'
 
 import { IconPlus, IconTrash } from '@posthog/icons'
-import { Button, DataTable, Skeleton, Text, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Button, DataTable, Skeleton, Text, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 import { toSentenceCase } from 'lib/utils/strings'

@@ -1,4 +1,4 @@
-import { parseGitlabMergeRequestUrl } from "@posthog/core/git-interaction/prStatus";
+import { parseGitlabMergeRequestUrl } from "@hoggium/core/git-interaction/prStatus";
 import type { WorkspaceMode } from "@posthog/shared";
 import { MergeRequestBadgeLink } from "../../git-interaction/components/MergeRequestBadgeLink";
 import { PRBadgeLink } from "../../git-interaction/components/PRBadgeLink";

@@ -1,4 +1,4 @@
-// Smoke-tests the PostHog MCP server's 2026-07-28 stateless dialect using the
+// Smoke-tests the Hoggium MCP server's 2026-07-28 stateless dialect using the
 // official beta client SDK (@modelcontextprotocol/client v2). The version is
 // pinned so the SDK refuses to fall back to the legacy `initialize` handshake:
 // every request must carry `_meta` protocol identity and succeed statelessly.

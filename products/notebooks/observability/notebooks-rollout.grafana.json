@@ -549,7 +549,7 @@
                 "type": "prometheus",
                 "uid": "${datasource}"
             },
-            "description": "Time inside the MCP server per notebook tool dispatch, including its call to the PostHog API. Schema rejections are never timed, so this measures the calls that reached a handler.",
+            "description": "Time inside the MCP server per notebook tool dispatch, including its call to the Hoggium API. Schema rejections are never timed, so this measures the calls that reached a handler.",
             "fieldConfig": {
                 "defaults": {
                     "color": {
@@ -728,7 +728,7 @@
             },
             "id": 15,
             "options": {
-                "content": "**CLI mode is not on this dashboard.** `posthog-cli` and the MCP CLI run on the user's own machine and export no Prometheus metrics. Their tool calls reach PostHog events only. Use the `$mcp_tool_call` event, or the MCP analytics product, and filter to the notebook tools.\n\n**Confirm the scrape before reading zero as calm.** The `mcp_*` series come from the hono MCP server, a different deployment from the Django app behind every other panel here. Check that `mcp_http_requests_total` has data at all before concluding a notebook tool is unused.\n\n**Verify the `view` label.** The notebook API paths set no `name=` in `urls.py`, so Django derives the view name. Confirm the real values with `list_prometheus_label_values` before trusting any `view=~` regex on this dashboard.",
+                "content": "**CLI mode is not on this dashboard.** `posthog-cli` and the MCP CLI run on the user's own machine and export no Prometheus metrics. Their tool calls reach Hoggium events only. Use the `$mcp_tool_call` event, or the MCP analytics product, and filter to the notebook tools.\n\n**Confirm the scrape before reading zero as calm.** The `mcp_*` series come from the hono MCP server, a different deployment from the Django app behind every other panel here. Check that `mcp_http_requests_total` has data at all before concluding a notebook tool is unused.\n\n**Verify the `view` label.** The notebook API paths set no `name=` in `urls.py`, so Django derives the view name. Confirm the real values with `list_prometheus_label_values` before trusting any `view=~` regex on this dashboard.",
                 "mode": "markdown"
             },
             "title": "MCP blind spots \u2014 read before concluding a tool is healthy",
@@ -1793,7 +1793,7 @@
             },
             "id": 61,
             "options": {
-                "content": "- **No team, size, or cost.** The Modal labels name the app and the container, not the PostHog team or the compute preset. For cost, multiply sandbox-hours by the hourly price of the size in `compute_pricing.py`.\n- **Lifetimes are sampled.** Modal is scraped once a minute. A very short sandbox can miss every sample, and each lifetime is up to a minute short.\n- **No start rate.** These panels count sandboxes alive and sandboxes in a range. A start rate needs events from the notebooks code.\n- **One Grafana only.** Modal is scraped here and nowhere else, and the labels do not show which region started a sandbox.",
+                "content": "- **No team, size, or cost.** The Modal labels name the app and the container, not the Hoggium team or the compute preset. For cost, multiply sandbox-hours by the hourly price of the size in `compute_pricing.py`.\n- **Lifetimes are sampled.** Modal is scraped once a minute. A very short sandbox can miss every sample, and each lifetime is up to a minute short.\n- **No start rate.** These panels count sandboxes alive and sandboxes in a range. A start rate needs events from the notebooks code.\n- **One Grafana only.** Modal is scraped here and nowhere else, and the labels do not show which region started a sandbox.",
                 "mode": "markdown"
             },
             "title": "What the Modal series cannot show",

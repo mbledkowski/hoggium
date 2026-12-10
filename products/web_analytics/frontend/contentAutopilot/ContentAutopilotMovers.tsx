@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { Text, cn } from '@posthog/quill'
+import { Text, cn } from '@hoggium/quill'
 
 import { AiVisibilityBanner } from './AiVisibilityBanner'
 import { AiVisibilityCard } from './AiVisibilityCard'

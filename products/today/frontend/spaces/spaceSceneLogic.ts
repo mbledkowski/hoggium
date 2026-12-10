@@ -3,7 +3,7 @@ import { loaders } from 'kea-loaders'
 import { router, urlToAction } from 'kea-router'
 import posthog from 'posthog-js'
 
-import { toast } from '@posthog/quill'
+import { toast } from '@hoggium/quill'
 
 import { OrganizationMembershipLevel } from 'lib/constants'
 import { writeToClipboard } from 'lib/utils/writeToClipboard'
@@ -825,7 +825,7 @@ export const spaceSceneLogic = kea<spaceSceneLogicType>([
                         : 'loading',
             }),
         ],
-        // Like PostHog Desktop, a card names its repository only when it differs from the space's most used one.
+        // Like Hoggium Desktop, a card names its repository only when it differs from the space's most used one.
         // A tie goes to the repository of the most recently active session.
         dominantRepository: [
             (s) => [s.sessions],

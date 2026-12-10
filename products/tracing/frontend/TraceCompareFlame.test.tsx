@@ -2,7 +2,7 @@ import '@testing-library/jest-dom'
 
 import { cleanup, render } from '@testing-library/react'
 
-import { getChart } from '@posthog/quill-charts/testing'
+import { getChart } from '@hoggium/quill-charts/testing'
 
 import type { SpanTreeNode } from '~/queries/schema/schema-general'
 

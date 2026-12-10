@@ -69,7 +69,7 @@ lint:
 
 # Show help
 help:
-	@echo "PostHog Live TUI - Build Targets"
+	@echo "Hoggium Live TUI - Build Targets"
 	@echo ""
 	@echo "  make -f Makefile.tui build              Build for current platform"
 	@echo "  make -f Makefile.tui build-linux         Build Linux amd64 binary"

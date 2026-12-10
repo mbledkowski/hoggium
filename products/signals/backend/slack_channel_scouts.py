@@ -150,7 +150,7 @@ def build_slack_scout_definition(
     channel_lines = "\n".join(f"- #{channel.name}: `{channel.table_name}`" for channel in channels)
     header = f"""# Slack channel scout
 
-You read the messages people post in these Slack channels. The PostHog data warehouse syncs each channel into its own
+You read the messages people post in these Slack channels. The Hoggium data warehouse syncs each channel into its own
 table:
 
 {channel_lines}

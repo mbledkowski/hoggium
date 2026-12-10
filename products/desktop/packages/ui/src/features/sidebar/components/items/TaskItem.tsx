@@ -1,12 +1,12 @@
 import { Archive, GitPullRequest, PushPin } from "@phosphor-icons/react";
-import type { RunMode } from "@posthog/core/sidebar/buildSidebarData";
+import type { RunMode } from "@hoggium/core/sidebar/buildSidebarData";
 import { parseGithubUrl } from "@posthog/git/utils";
 import type { WorkspaceMode } from "@posthog/shared";
 import { formatRelativeTimeShort } from "@posthog/shared";
 import type { TaskRunStatus } from "@posthog/shared/domain-types";
-import { writeTaskDragData } from "@posthog/ui/features/sidebar/taskDrag";
-import { SESSION_ROW_ATTRIBUTE } from "@posthog/ui/features/sidebar/useMarqueeSelection";
-import { navigateToPullRequestView } from "@posthog/ui/router/navigationBridge";
+import { writeTaskDragData } from "@hoggium/ui/features/sidebar/taskDrag";
+import { SESSION_ROW_ATTRIBUTE } from "@hoggium/ui/features/sidebar/useMarqueeSelection";
+import { navigateToPullRequestView } from "@hoggium/ui/router/navigationBridge";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DotsCircleSpinner } from "../../../../primitives/DotsCircleSpinner";
 import { NestedButton } from "../../../../primitives/NestedButton";

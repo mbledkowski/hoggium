@@ -1,7 +1,5 @@
-import * as rocketPng from '@posthog/brand/hoggies/png/rocket'
 import { IconRocket } from '@posthog/icons'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import type { SceneProductEmptyState } from 'lib/components/ProductEmptyState/types'
 import { urls } from 'scenes/urls'
 
@@ -11,8 +9,6 @@ import { AccessControlLevel, AccessControlResourceType } from '~/types'
 import { EarlyAccessFeaturePreview } from './EarlyAccessFeaturePreview'
 import { earlyAccessFeaturesSetupLogic } from './earlyAccessFeaturesSetupLogic'
 
-const HedgehogRocket = pngHoggie(rocketPng)
-
 export const earlyAccessFeaturesEmptyState: SceneProductEmptyState = {
     statusLogic: earlyAccessFeaturesSetupLogic,
     config: {
@@ -21,7 +17,6 @@ export const earlyAccessFeaturesEmptyState: SceneProductEmptyState = {
         icon: <IconRocket />,
         accentColor: 'var(--color-product-early-access-features-light)',
         accentColorDark: 'var(--color-product-early-access-features-dark)',
-        hedgehog: HedgehogRocket,
         text: {
             'needs-setup': {
                 headline: 'Run beta programs without building your own',

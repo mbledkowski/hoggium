@@ -2,13 +2,13 @@ import { useValues } from 'kea'
 import posthog from 'posthog-js'
 import { useCallback, useMemo, type ErrorInfo } from 'react'
 
-import { TimeSeriesLineChart } from '@posthog/quill-charts'
+import { TimeSeriesLineChart } from '@hoggium/quill-charts'
 import type {
     ChartLegendConfig,
     PointClickData,
     TimeSeriesLineChartConfig,
     TooltipContext,
-} from '@posthog/quill-charts'
+} from '@hoggium/quill-charts'
 
 import { chartStyleCurve } from 'lib/charts/chartStyleAdapter'
 import { useChartConfig, useChartTheme, useDateRangeZoom } from 'lib/charts/hooks'

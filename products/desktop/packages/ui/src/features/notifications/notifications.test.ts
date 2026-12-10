@@ -4,8 +4,8 @@ import { describe, expect, it, vi } from "vitest";
 
 // Keep resolveSoundUrl real (the bus uses it to decide the native silent flag);
 // only stub the side-effecting player.
-vi.mock("@posthog/ui/utils/sounds", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@posthog/ui/utils/sounds")>()),
+vi.mock("@hoggium/ui/utils/sounds", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@hoggium/ui/utils/sounds")>()),
   playCompletionSound: vi.fn(),
 }));
 
@@ -14,13 +14,13 @@ const toastMock = vi.hoisted(() => ({
   error: vi.fn(),
   warning: vi.fn(),
 }));
-vi.mock("@posthog/ui/primitives/toast", () => ({ toast: toastMock }));
+vi.mock("@hoggium/ui/primitives/toast", () => ({ toast: toastMock }));
 
 import {
   clearCapturedLogs,
   formatCapturedLogs,
-} from "@posthog/ui/shell/logCapture";
-import { playCompletionSound } from "@posthog/ui/utils/sounds";
+} from "@hoggium/ui/shell/logCapture";
+import { playCompletionSound } from "@hoggium/ui/utils/sounds";
 import type {
   IActiveView,
   INotificationSettings,

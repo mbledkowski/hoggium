@@ -175,7 +175,9 @@ export function TimeSensitiveAuthenticationModal(): JSX.Element {
                             )}
 
                             {!passkeysAvailable && !totpAvailable && (
-                                <p className="text-muted">No 2FA methods available. Please contact support.</p>
+                                <p className="text-muted">
+                                    No 2FA methods available. Please contact your instance administrator.
+                                </p>
                             )}
                         </>
                     ) : null}

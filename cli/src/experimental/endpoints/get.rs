@@ -1,12 +1,10 @@
 use anyhow::Result;
 use colored::Colorize;
 
-use crate::invocation_context::context;
 
 use super::{data_freshness_seconds_to_schedule, fetch_endpoint, GetArgs};
 
 pub fn get_endpoint(args: &GetArgs) -> Result<()> {
-    context().capture_command_invoked("endpoints_get");
 
     let endpoint = fetch_endpoint(&args.name, args.debug)?;
 

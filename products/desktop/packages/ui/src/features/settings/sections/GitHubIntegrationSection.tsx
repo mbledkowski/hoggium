@@ -6,22 +6,22 @@ import {
 import {
   describeGithubConnectError,
   GITHUB_CONNECT_TIMEOUT_MESSAGE,
-} from "@posthog/core/integrations/connectErrors";
+} from "@hoggium/core/integrations/connectErrors";
 import {
   describeGithubRepoAccess,
   formatGithubAccountLabel,
-} from "@posthog/core/settings/githubRepoSummary";
+} from "@hoggium/core/settings/githubRepoSummary";
 import { Button, Text } from "@posthog/quill";
-import { useAuthStateValue } from "@posthog/ui/features/auth/store";
-import { useIsOrgAdmin } from "@posthog/ui/features/auth/useOrgRole";
-import { GithubInstallRequestsBanner } from "@posthog/ui/features/integrations/components/GithubInstallRequestsBanner";
-import { RequestIntegrationAccessForm } from "@posthog/ui/features/integrations/components/RequestIntegrationAccessForm";
-import { useIntegrationSelectors } from "@posthog/ui/features/integrations/store";
-import { useGithubConnect } from "@posthog/ui/features/integrations/useGithubUserConnect";
-import { useRepositoryIntegration } from "@posthog/ui/features/integrations/useIntegrations";
-import { openSettings } from "@posthog/ui/features/settings/hooks/useOpenSettings";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
-import { Tooltip } from "@posthog/ui/primitives/Tooltip";
+import { useAuthStateValue } from "@hoggium/ui/features/auth/store";
+import { useIsOrgAdmin } from "@hoggium/ui/features/auth/useOrgRole";
+import { GithubInstallRequestsBanner } from "@hoggium/ui/features/integrations/components/GithubInstallRequestsBanner";
+import { RequestIntegrationAccessForm } from "@hoggium/ui/features/integrations/components/RequestIntegrationAccessForm";
+import { useIntegrationSelectors } from "@hoggium/ui/features/integrations/store";
+import { useGithubConnect } from "@hoggium/ui/features/integrations/useGithubUserConnect";
+import { useRepositoryIntegration } from "@hoggium/ui/features/integrations/useIntegrations";
+import { openSettings } from "@hoggium/ui/features/settings/hooks/useOpenSettings";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
+import { Tooltip } from "@hoggium/ui/primitives/Tooltip";
 
 interface GitHubIntegrationSectionProps {
   hasGithubIntegration: boolean;

@@ -1,33 +1,33 @@
-import type { Schemas } from "@posthog/api-client";
+import type { Schemas } from "@hoggium/api-client";
 import {
   canApplyTitleFromPrompts,
   decideTitleGeneration,
   formatPromptsForTitleInput,
   isAutoTitleLocked,
   selectPromptsForTitle,
-} from "@posthog/core/sessions/chatTitle";
-import { extractUserPromptsFromEvents } from "@posthog/core/sessions/sessionEvents";
-import type { SessionService } from "@posthog/core/sessions/sessionService";
-import { SESSION_SERVICE } from "@posthog/core/sessions/sessionService";
-import { TITLE_GENERATOR_SERVICE } from "@posthog/core/sessions/titleGeneratorIdentifiers";
-import type { TitleGeneratorService } from "@posthog/core/sessions/titleGeneratorService";
-import { useService } from "@posthog/di/react";
+} from "@hoggium/core/sessions/chatTitle";
+import { extractUserPromptsFromEvents } from "@hoggium/core/sessions/sessionEvents";
+import type { SessionService } from "@hoggium/core/sessions/sessionService";
+import { SESSION_SERVICE } from "@hoggium/core/sessions/sessionService";
+import { TITLE_GENERATOR_SERVICE } from "@hoggium/core/sessions/titleGeneratorIdentifiers";
+import type { TitleGeneratorService } from "@hoggium/core/sessions/titleGeneratorService";
+import { useService } from "@hoggium/di/react";
 import type { Task } from "@posthog/shared/domain-types";
-import { useOptionalAuthenticatedClient } from "@posthog/ui/features/auth/authClient";
-import { useAuthStateValue } from "@posthog/ui/features/auth/store";
-import { useCurrentUser } from "@posthog/ui/features/auth/useCurrentUser";
-import { countUserPrompts } from "@posthog/ui/features/sessions/hooks/promptCount";
+import { useOptionalAuthenticatedClient } from "@hoggium/ui/features/auth/authClient";
+import { useAuthStateValue } from "@hoggium/ui/features/auth/store";
+import { useCurrentUser } from "@hoggium/ui/features/auth/useCurrentUser";
+import { countUserPrompts } from "@hoggium/ui/features/sessions/hooks/promptCount";
 import {
   sessionStoreSetters,
   useSessionStore,
-} from "@posthog/ui/features/sessions/sessionStore";
+} from "@hoggium/ui/features/sessions/sessionStore";
 import {
   type TitleGenerationEntry,
   titleGenerationStoreApi,
-} from "@posthog/ui/features/sessions/titleGenerationStore";
-import { taskKeys } from "@posthog/ui/features/tasks/taskKeys";
-import { logger } from "@posthog/ui/shell/logger";
-import { titleAttachmentStoreApi } from "@posthog/ui/shell/titleAttachmentStore";
+} from "@hoggium/ui/features/sessions/titleGenerationStore";
+import { taskKeys } from "@hoggium/ui/features/tasks/taskKeys";
+import { logger } from "@hoggium/ui/shell/logger";
+import { titleAttachmentStoreApi } from "@hoggium/ui/shell/titleAttachmentStore";
 import { type QueryClient, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 

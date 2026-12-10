@@ -1,7 +1,6 @@
+import { Button, Item, ItemActions, ItemContent, ItemDescription, Separator, Skeleton } from '@hoggium/quill'
 import { decode } from 'he'
 import { useActions, useValues } from 'kea'
-
-import { Button, Item, ItemActions, ItemContent, ItemDescription, Separator, Skeleton } from '@posthog/quill'
 
 import { NotFound } from 'lib/components/NotFound'
 import { IconKey } from 'lib/lemon-ui/icons'
@@ -34,7 +33,8 @@ export function QuillOAuthApplicationPage(): JSX.Element {
                 <Item tone="destructive" size="sm">
                     <ItemContent>
                         <ItemDescription>
-                            Couldn't load this application. Try again, and if it keeps happening contact support.
+                            Couldn't load this application. Try again, and if it keeps happening contact your instance
+                            administrator.
                         </ItemDescription>
                     </ItemContent>
                     <ItemActions>

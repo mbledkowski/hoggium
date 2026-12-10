@@ -1,6 +1,6 @@
 import { ReactNode } from 'react'
 
-import { Item, ItemContent } from '@posthog/quill'
+import { Item, ItemContent } from '@hoggium/quill'
 
 import { cn } from 'lib/utils/css-classes'
 

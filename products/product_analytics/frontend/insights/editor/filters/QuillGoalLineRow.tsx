@@ -1,6 +1,6 @@
 import { IconGear, IconTrash } from '@posthog/icons'
 import { LemonColorGlyph, LemonColorPicker } from '@posthog/lemon-ui'
-import { Button, Input, Popover, PopoverContent, PopoverTrigger } from '@posthog/quill'
+import { Button, Input, Popover, PopoverContent, PopoverTrigger } from '@hoggium/quill'
 
 import { getSeriesColorPalette } from 'lib/colors'
 import { QuillChartOptionSwitch } from 'lib/components/ChartOptions/QuillChartOptionSwitch'

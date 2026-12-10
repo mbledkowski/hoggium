@@ -1,7 +1,7 @@
 import { useValues } from 'kea'
 import { useId } from 'react'
 
-import { Badge, Spinner, Text, Tooltip, TooltipContent, TooltipTrigger, cn } from '@posthog/quill'
+import { Badge, Spinner, Text, Tooltip, TooltipContent, TooltipTrigger, cn } from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 import { urls } from 'scenes/urls'
@@ -31,7 +31,7 @@ interface SpaceFeedListRowProps {
     unread: boolean
 }
 
-/** A session as one compact row of the feed's list view, like PostHog Desktop's. */
+/** A session as one compact row of the feed's list view, like Hoggium Desktop's. */
 export function SpaceFeedListRow({ spaceId, task, pinned, unread }: SpaceFeedListRowProps): JSX.Element {
     const { renaming } = useValues(todaySessionMenuLogic)
     const { user } = useValues(userLogic)

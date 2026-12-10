@@ -10,7 +10,7 @@ interface GroupByParams {
     }
 }
 
-// Grouping by session is a documented use of logs-group-by, and PostHog session IDs join logs to replays.
+// Grouping by session is a documented use of logs-group-by, and Hoggium session IDs join logs to replays.
 const SESSION_ID_KEYS = new Set(['sessionid', 'session_id', '$session_id'])
 
 function dimensionKeys(params: GroupByParams): string[] {

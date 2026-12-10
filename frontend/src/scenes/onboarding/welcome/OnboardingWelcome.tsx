@@ -5,6 +5,7 @@ import { LemonButton, LemonCard } from '@posthog/lemon-ui'
 
 import { SceneExport } from 'scenes/sceneTypes'
 
+import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
 import { SceneContent } from '~/layout/scenes/components/SceneContent'
 
 import { ProjectTokenSnippet } from '../shared/ProjectTokenSnippet'
@@ -20,15 +21,18 @@ export const scene: SceneExport = {
 
 export function OnboardingWelcome(): JSX.Element {
     const { selection } = useValues(onboardingWelcomeLogic)
+    const { aiChatBackendAvailable } = useValues(aiShellLogic)
     const { selectAi, selectProduct } = useActions(onboardingWelcomeLogic)
 
     return (
         <SceneContent>
             <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
                 <div>
-                    <h1 className="m-0 text-2xl font-semibold">Welcome to PostHog</h1>
+                    <h1 className="m-0 text-2xl font-semibold">Welcome to Hoggium</h1>
                     <p className="m-0 mt-1 text-secondary">
-                        Tell PostHog AI what you want to do, or set up a product yourself.
+                        {aiChatBackendAvailable
+                            ? 'Tell Hoggium AI what you want to do, or set up a product yourself.'
+                            : 'Choose a product to get started.'}
                     </p>
                 </div>
                 <ProjectTokenSnippet />
@@ -41,15 +45,16 @@ export function OnboardingWelcome(): JSX.Element {
                 >
                     <LemonButton
                         className="@min-[56rem]/main-content:w-full"
-                        active={selection === 'ai'}
+                        active={aiChatBackendAvailable && selection === 'ai'}
+                        disabledReason={aiChatBackendAvailable ? undefined : AI_CHAT_UNAVAILABLE_REASON}
                         icon={<IconSparkles />}
                         onClick={() => selectAi()}
                         data-attr="onboarding-welcome-ai"
                     >
-                        Ask PostHog AI
+                        {aiChatBackendAvailable ? 'Ask Hoggium AI' : 'Hoggium AI unavailable'}
                     </LemonButton>
                     <div className="w-full px-2 pb-1 pt-3 text-xxs font-semibold uppercase tracking-wide text-tertiary">
-                        Or install a specific product
+                        {aiChatBackendAvailable ? 'Or install a specific product' : 'Install a product'}
                     </div>
                     {WELCOME_PRODUCTS.map(({ key, product }) => (
                         <WelcomeProductNavItem
@@ -62,7 +67,15 @@ export function OnboardingWelcome(): JSX.Element {
                     ))}
                 </nav>
                 <LemonCard hoverEffect={false} className="min-w-0 p-4">
-                    {selection === 'ai' ? <WelcomeAiPanel /> : <WelcomeProductPanel />}
+                    {selection === 'ai' ? (
+                        aiChatBackendAvailable ? (
+                            <WelcomeAiPanel />
+                        ) : (
+                            <p className="m-0 text-muted">Choose a product to see its setup instructions.</p>
+                        )
+                    ) : (
+                        <WelcomeProductPanel />
+                    )}
                 </LemonCard>
             </div>
         </SceneContent>

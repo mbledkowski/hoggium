@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { IconSparkles, IconX } from '@posthog/icons'
-import { Button, Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@posthog/quill'
+import { Button, Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@hoggium/quill'
 
 import { useOnMountEffect } from 'lib/hooks/useOnMountEffect'
 
@@ -24,7 +24,7 @@ export function QuillCatalogSetupBanner(): JSX.Element {
             <ItemContent className="min-w-60">
                 <ItemTitle>
                     {postHogAISetupAvailable
-                        ? 'Let PostHog AI draft your catalog'
+                        ? 'Let Hoggium AI draft your catalog'
                         : 'Draft your catalog with an AI agent'}
                 </ItemTitle>
                 <ItemDescription>

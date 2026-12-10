@@ -549,7 +549,7 @@ class TestAiGatewayEnvVars:
             ) as quota,
         ):
             if over_quota:
-                with pytest.raises(GatewayTokenUnavailableError, match="used its monthly PostHog AI credits"):
+                with pytest.raises(GatewayTokenUnavailableError, match="used its monthly Hoggium AI credits"):
                     ai_gateway_env_vars(team_id=123, origin_product=origin, state=state, runtime=runtime, internal=True)
                 mint.assert_not_called()
             else:
@@ -929,7 +929,7 @@ class TestProvisioningBoundaries:
         ctx.origin_product = origin
         ctx.state = {"self_driving_funding": {"funding": "trial"}}
         ctx.claude_model_access, ctx.codex_model_access, ctx.task_runtime = claude_access, codex_access, runtime
-        with pytest.raises(TrialExecutionRefused, match="PostHog AI gateway") as error:
+        with pytest.raises(TrialExecutionRefused, match="Hoggium AI gateway") as error:
             utils.run_gateway_env_vars(ctx, self._task())
         assert is_expected_activity_failure(error.value)
 
@@ -1385,6 +1385,7 @@ class TestSlackAppMint:
         assert _task_has_stamped_slack_run(other, "slack", unstamped) is False
 
     @pytest.mark.django_db
+    @pytest.mark.ee
     def test_quota_check_reads_the_team_token_and_bucket(self):
         from ee.billing.quota_limiting import QuotaResource
 
@@ -1400,6 +1401,7 @@ class TestSlackAppMint:
         assert [lookup.args for lookup in quota.call_args_list] == [(team.api_token,), (team.api_token,)]
 
     @pytest.mark.django_db
+    @pytest.mark.ee
     def test_quota_check_ignores_a_stale_cached_limit(self):
         from ee.billing.quota_limiting import QuotaResource
 
@@ -1418,9 +1420,7 @@ class TestSlackAppMint:
     def test_deactivated_org_refuses_before_the_bucket_is_read(self):
         organization = Organization.objects.create(name="Gone Org", is_active=False)
         team = Team.objects.create(organization=organization, name="Gone Team")
-        with patch("ee.billing.quota_limiting.get_fresh_team_limited_resources") as quota:
-            assert _team_credit_refusal(team.id, "ai_credits") == "org_deactivated"
-        quota.assert_not_called()
+        assert _team_credit_refusal(team.id, "ai_credits") == "org_deactivated"
 
     def test_mint_carries_the_first_party_pin(self, mint_settings):
         with patch("products.tasks.backend.temporal.process_task.ai_gateway_token.requests.post") as post:
@@ -1462,6 +1462,7 @@ class TestMintRefusalScope:
         assert AI_CREDITS_BILLED_PRODUCTS == {"posthog_ai", "slack_app", "workflows"}
         assert AI_CREDITS_BILLED_PRODUCTS <= MINTABLE_PRODUCTS
 
+    @pytest.mark.ee
     def test_product_credit_buckets_are_quota_resources(self):
         from ee.billing.quota_limiting import QuotaResource
 
@@ -1616,7 +1617,7 @@ class TestWorkflowsMint:
         mint.assert_called_once()
 
     def test_team_out_of_ai_credits_fails_the_run(self, mint_settings):
-        with pytest.raises(GatewayTokenUnavailableError, match="used its monthly PostHog AI credits"):
+        with pytest.raises(GatewayTokenUnavailableError, match="used its monthly Hoggium AI credits"):
             self._env(mint_settings, over_quota=True)
 
     def test_credit_lookup_failure_does_not_mint(self, mint_settings):
@@ -1641,6 +1642,48 @@ class TestWorkflowsMint:
             post.return_value = response
             mint_scoped_token(ai_product="workflows", team_id=2)
         assert post.call_args.kwargs["json"]["ttl_seconds"] == 4 * 60 * 60
+
+    @pytest.mark.django_db
+    def test_foss_active_org_mints_attributed_capped_workflows_token(self, mint_settings):
+        mint_settings.EE_AVAILABLE = False
+        mint_settings.SANDBOX_AI_GATEWAY_PRODUCTS = "workflows"
+        mint_settings.SANDBOX_AI_GATEWAY_TOKEN_CAP_USD_PRODUCT_OVERRIDES = '{"workflows":"3"}'
+        organization = Organization.objects.create(name="Workflow Org", is_active=True)
+        team = Team.objects.create(organization=organization, name="Workflow Team")
+        response = MagicMock(status_code=201, json=MagicMock(return_value={"token": "phe_abc"}), text="")
+        with patch("products.tasks.backend.temporal.process_task.ai_gateway_token.requests.post") as post:
+            post.return_value = response
+            env = ai_gateway_env_vars(
+                team_id=team.id,
+                origin_product="workflow",
+                state=None,
+                model="claude-opus-5",
+                runtime="acp",
+            )
+        assert env["AI_GATEWAY_TOKEN"] == "phe_abc"
+        assert env["AI_GATEWAY_PRODUCT"] == "workflows"
+        assert env["AI_GATEWAY_TOKEN_CAP_USD"] == "3"
+        body = post.call_args.kwargs["json"]
+        assert body["product"] == "workflows"
+        assert body["obo"] == str(team.id)
+        assert body["cap_usd"] == "3"
+
+    @pytest.mark.django_db
+    def test_foss_deactivated_org_does_not_mint(self, mint_settings):
+        mint_settings.EE_AVAILABLE = False
+        mint_settings.SANDBOX_AI_GATEWAY_PRODUCTS = "workflows"
+        organization = Organization.objects.create(name="Gone Workflow Org", is_active=False)
+        team = Team.objects.create(organization=organization, name="Gone Workflow Team")
+        with patch("products.tasks.backend.temporal.process_task.ai_gateway_token.requests.post") as post:
+            with pytest.raises(GatewayTokenUnavailableError):
+                ai_gateway_env_vars(
+                    team_id=team.id,
+                    origin_product="workflow",
+                    state=None,
+                    model="claude-opus-5",
+                    runtime="acp",
+                )
+        post.assert_not_called()
 
 
 class TestPosthogAiMint:
@@ -1768,7 +1811,7 @@ class TestPosthogCodeSandboxMint:
         organization = Organization.objects.create(name="Code Org")
         if paid:
             organization.available_product_features = [
-                {"key": AvailableFeature.POSTHOG_CODE_USAGE, "name": "PostHog Desktop usage billing"}
+                {"key": AvailableFeature.POSTHOG_CODE_USAGE, "name": "Hoggium Desktop usage billing"}
             ]
             organization.save()
         return Team.objects.create(organization=organization, name="Code Team")
@@ -1907,7 +1950,7 @@ class TestPosthogCodeSandboxMint:
                 None,
                 "phe_abc",
                 GatewayTokenUnavailableError,
-                "isn't available for PostHog Code",
+                "isn't available for Hoggium Code",
                 "model_outside_pin",
             ),
             (

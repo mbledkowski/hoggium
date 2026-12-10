@@ -36,12 +36,12 @@ from posthog.temporal.oauth import (
     WEBMCP_APP_CLIENT_ID,
 )
 
-# The MCP server's catch-all consumer, sent by every sandbox agent and by the agent PostHog
+# The MCP server's catch-all consumer, sent by every sandbox agent and by the agent Hoggium
 # Desktop hosts locally.
 _POSTHOG_CODE_CONSUMER = "posthog-code"
 
 AI_CLIENT_NAME = "Claude"
-# Not a PostHog address, so the staff CRM exclusion adds no organization group call of its own.
+# Not a Hoggium address, so the staff CRM exclusion adds no organization group call of its own.
 CUSTOMER_EMAIL = "owner@example.com"
 
 
@@ -442,7 +442,7 @@ class TestGetEventSource(SimpleTestCase):
 
     @parameterized.expand(
         [
-            # The agent PostHog Desktop hosts locally authenticates with the same consented token
+            # The agent Hoggium Desktop hosts locally authenticates with the same consented token
             # as the app around it, so the declared consumer is what tells them apart. A grant that
             # would otherwise read as the interactive app must not override it.
             ("local_agent_in_desktop", _POSTHOG_CODE_CONSUMER, "insight:read", True, EventSource.POSTHOG_CODE),

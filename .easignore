@@ -4,6 +4,7 @@
 # pruning a tracked file would break the remote build.
 .claude/worktrees/
 .posthog-dev/
+.hoggium-dev/
 .flox/
 node_modules/
 .vite/

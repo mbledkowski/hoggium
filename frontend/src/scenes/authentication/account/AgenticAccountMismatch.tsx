@@ -38,7 +38,7 @@ export function AgenticAccountMismatch(): JSX.Element {
                             {expectedEmail ? (
                                 <strong>{expectedEmail}</strong>
                             ) : (
-                                <span>a different PostHog account</span>
+                                <span>a different Hoggium account</span>
                             )}
                             <span>.</span>
                         </p>

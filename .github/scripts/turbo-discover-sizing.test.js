@@ -112,7 +112,7 @@ test('buildMatrix leaves a small product packed', () => {
 
     assert.equal(matrix.length, 1)
     assert.equal(matrix[0].group, 'small-one')
-    assert.deepEqual(matrix[0].legs, [{ filters: '--filter=@posthog/products-small-one', pytest_args: '' }])
+    assert.deepEqual(matrix[0].legs, [{ filters: '--filter=@hoggium/products-small-one', pytest_args: '' }])
 })
 
 test('a single-invocation entry keeps the pre-legs keys for unrebased branches', () => {
@@ -122,7 +122,7 @@ test('a single-invocation entry keeps the pre-legs keys for unrebased branches',
 
     const matrix = buildMatrix(['small-one'], union, true)
 
-    assert.equal(matrix[0].filters, '--filter=@posthog/products-small-one')
+    assert.equal(matrix[0].filters, '--filter=@hoggium/products-small-one')
     assert.equal(matrix[0].pytest_args, '')
 })
 
@@ -225,7 +225,7 @@ test("a split product's last shard absorbs a small product without leaking split
     assert.deepEqual(
         matrix
             .flatMap((entry) => entry.legs)
-            .filter((leg) => leg.filters === '--filter=@posthog/products-big-one')
+            .filter((leg) => leg.filters === '--filter=@hoggium/products-big-one')
             .map((leg) => leg.pytest_args),
         [
             '-- --splits 2 --group 1 --splitting-algorithm optimal_chunks --split-granularity file',
@@ -233,6 +233,6 @@ test("a split product's last shard absorbs a small product without leaking split
         ]
     )
     // The whole product runs in its own leg, so it never sees --splits/--group.
-    assert.equal(shared.legs[1].filters, '--filter=@posthog/products-small-one')
+    assert.equal(shared.legs[1].filters, '--filter=@hoggium/products-small-one')
     assert.equal(shared.legs[1].pytest_args, '')
 })

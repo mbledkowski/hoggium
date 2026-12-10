@@ -1,6 +1,6 @@
 import { ReactNode } from 'react'
 
-import { Badge, Button, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Badge, Button, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 const VISIBLE_TAGS = 4
 

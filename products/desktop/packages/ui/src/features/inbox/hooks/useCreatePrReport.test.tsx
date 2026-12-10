@@ -13,29 +13,29 @@ const mockTakeOver = vi.hoisted(() => vi.fn());
 const mockCheckPrerequisites = vi.hoisted(() => vi.fn());
 const mockTrackAction = vi.hoisted(() => vi.fn());
 
-vi.mock("@posthog/ui/features/inbox/hooks/useInboxCloudTaskRunner", () => ({
+vi.mock("@hoggium/ui/features/inbox/hooks/useInboxCloudTaskRunner", () => ({
   useInboxCloudTaskRunner: () => ({
     run: mockRun,
     isRunning: false,
     checkPrerequisites: mockCheckPrerequisites,
   }),
 }));
-vi.mock("@posthog/ui/features/inbox/hooks/useTakeOverReportClaim", () => ({
+vi.mock("@hoggium/ui/features/inbox/hooks/useTakeOverReportClaim", () => ({
   useTakeOverReportClaim: () => ({
     mutateAsync: mockTakeOver,
     isPending: false,
   }),
 }));
-vi.mock("@posthog/ui/features/inbox/hooks/useSignalTeamConfig", () => ({
+vi.mock("@hoggium/ui/features/inbox/hooks/useSignalTeamConfig", () => ({
   useSignalTeamConfig: () => ({ data: null }),
 }));
-vi.mock("@posthog/ui/features/auth/useMeQuery", () => ({
+vi.mock("@hoggium/ui/features/auth/useMeQuery", () => ({
   useMeQuery: () => ({ data: { uuid: "me" } }),
 }));
-vi.mock("@posthog/ui/features/auth/store", () => ({
+vi.mock("@hoggium/ui/features/auth/store", () => ({
   useAuthStateValue: () => null,
 }));
-vi.mock("@posthog/ui/primitives/toast", () => ({
+vi.mock("@hoggium/ui/primitives/toast", () => ({
   toast: { error: vi.fn() },
 }));
 

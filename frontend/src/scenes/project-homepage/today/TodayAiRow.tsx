@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { IconSparkles } from '@posthog/icons'
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import { retryImport } from 'lib/utils/retryImport'
 
@@ -27,7 +27,7 @@ export function TodayAiRow(): JSX.Element | null {
         return (
             <TodayPromptItem
                 icon={AI_ICON}
-                title="Turn on PostHog AI"
+                title="Turn on Hoggium AI"
                 meta="Get reports on what needs you, and fixes for them. You approve this for the whole organization."
                 dataAttr="today-ai-row"
                 actions={
@@ -54,7 +54,7 @@ export function TodayAiRow(): JSX.Element | null {
     return (
         <TodayPromptItem
             icon={AI_ICON}
-            title="PostHog AI is off"
+            title="Hoggium AI is off"
             meta={
                 aiAccessRequested
                     ? 'Request sent. Your organization admins can turn it on.'

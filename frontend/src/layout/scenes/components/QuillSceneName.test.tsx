@@ -2,7 +2,7 @@ import '@testing-library/jest-dom'
 
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 
-import { TooltipProvider } from '@posthog/quill'
+import { TooltipProvider } from '@hoggium/quill'
 
 import { QuillSceneName } from './QuillSceneName'
 

@@ -13,7 +13,7 @@ vi.mock("../../utils/logger.js", () => ({
   },
 }));
 
-import type { WorkspaceConnection } from "@posthog/workspace-client/client";
+import type { WorkspaceConnection } from "@hoggium/workspace-client/client";
 import {
   WorkspaceServerEvent,
   WorkspaceServerService,

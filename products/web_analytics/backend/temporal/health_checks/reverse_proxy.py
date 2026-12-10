@@ -36,9 +36,8 @@ class ReverseProxyCheck(RollupHealthCheck):
     remediation = Remediation(
         human="""
             Set up a reverse proxy that forwards a path on your own domain (e.g. https://ph.example.com or
-            https://example.com/ingest) to PostHog, then point your SDK's `api_host` at that proxy URL and
-            redeploy. PostHog supports several options (managed reverse proxy, Cloudflare, Vercel, AWS
-            CloudFront, nginx, etc.).
+            https://example.com/ingest) to Hoggium, then point your SDK's `api_host` at that proxy URL and
+            redeploy. You can use a reverse proxy such as nginx or a provider such as Cloudflare.
         """,
         agent="""
             Confirm traffic isn't proxied with `execute-sql` (check recent events'
@@ -67,7 +66,7 @@ class ReverseProxyCheck(RollupHealthCheck):
         summary = issue.payload.get("reason", "Ad blockers may affect tracking accuracy.")
         return SignalContent(
             description=(
-                "PostHog isn't receiving events through a reverse proxy for this project. "
+                "Hoggium isn't receiving events through a reverse proxy for this project. "
                 "Without one, ad blockers can silently drop a meaningful share of "
                 "`$pageview` events, undercounting traffic and skewing web analytics. "
                 "Recommend serving capture from a first-party domain via a reverse proxy."

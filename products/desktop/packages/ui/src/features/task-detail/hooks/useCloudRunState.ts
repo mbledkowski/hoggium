@@ -1,5 +1,5 @@
-import { deriveCloudRunState } from "@posthog/core/task-detail/cloudRunState";
-import { extractCloudToolChangedFiles } from "@posthog/core/task-detail/cloudToolChanges";
+import { deriveCloudRunState } from "@hoggium/core/task-detail/cloudRunState";
+import { extractCloudToolChangedFiles } from "@hoggium/core/task-detail/cloudToolChanges";
 import type { Task } from "@posthog/shared/domain-types";
 import { useMemo } from "react";
 import { shallow } from "zustand/shallow";

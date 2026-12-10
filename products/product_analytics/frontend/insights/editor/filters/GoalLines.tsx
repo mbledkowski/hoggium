@@ -2,7 +2,7 @@ import { useActions, useValues } from 'kea'
 
 import { IconPlus, IconPlusSmall } from '@posthog/icons'
 import { LemonButton } from '@posthog/lemon-ui'
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import { GoalLinesList } from 'lib/components/GoalLinesList'
 import { useQuillSurface } from 'lib/ui/QuillSurface/quillSurfaceContext'

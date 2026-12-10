@@ -1,6 +1,6 @@
 import { useValues } from 'kea'
 
-import { Skeleton } from '@posthog/quill'
+import { Skeleton } from '@hoggium/quill'
 
 import { formatBytes, formatPercent, formatUsd, parseDecimal } from '../WarehouseConsole/warehouseConsoleFormat'
 import { WarehouseStatStrip } from '../WarehouseConsole/WarehouseStatStrip'

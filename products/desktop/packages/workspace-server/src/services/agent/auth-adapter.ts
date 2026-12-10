@@ -3,10 +3,9 @@ import {
   type McpToolApprovals,
   sanitizeMcpServerName,
 } from "@posthog/agent/adapters/claude/mcp/tool-metadata";
-import {
-  isCustomCloudHost,
-  type McpServerConnection,
-  type McpToolPolicy,
+import type {
+  McpServerConnection,
+  McpToolPolicy,
 } from "@posthog/shared";
 import { POSTHOG_PROJECT_ID_HEADER } from "@posthog/shared/posthog-property-headers";
 import { inject, injectable } from "inversify";
@@ -26,22 +25,14 @@ import { AGENT_AUTH, AGENT_LOGGER } from "./identifiers";
 import type { AgentAuth, AgentLogger, AgentScopedLogger } from "./ports";
 import type { Credentials } from "./schemas";
 
-function isPostHogDevHost(apiHost: string): boolean {
-  try {
-    const host = new URL(apiHost).hostname.replace(/\.+$/, "").toLowerCase();
-    return host === "posthog.dev" || host.endsWith(".posthog.dev");
-  } catch {
-    return false;
-  }
-}
 
 /**
  * Names capabilities rather than describing the server, because the agent's tool search
- * reads this before the PostHog MCP has ever connected. Mirrors POSTHOG_MCP_DESCRIPTION
+ * reads this before the Hoggium MCP has ever connected. Mirrors POSTHOG_MCP_DESCRIPTION
  * in products/tasks, which does the same for cloud runs.
  */
 const POSTHOG_MCP_DESCRIPTION =
-  "Query and manage a PostHog project: events, insights, dashboards, SQL queries, " +
+  "Query and manage a Hoggium project: events, insights, dashboards, SQL queries, " +
   "feature flags, experiments, surveys, error tracking, session replay, logs, " +
   "LLM analytics, and the data warehouse.";
 
@@ -162,7 +153,7 @@ export class AgentAuthAdapter {
     // Kept beside the servers rather than on them: this list also goes to claude and
     // codex as ACP session params, whose McpServer schema doesn't declare a description.
     const serverDescriptions = new Map<McpServerConnection, string>();
-    const mcpUrl = this.getPostHogMcpUrl(credentials.apiHost);
+    const mcpUrl = this.getMcpUrl(credentials.apiHost);
     // Warm the token so authenticatedFetch() has something cached, but do not
     // bake it into the MCP config — the proxy injects a fresh one on every
     // forwarded request.
@@ -311,27 +302,19 @@ export class AgentAuthAdapter {
     return accessToken;
   }
 
-  private getPostHogMcpUrl(apiHost: string): string | null {
-    const overrideUrl = process.env.POSTHOG_MCP_URL;
+  private getMcpUrl(apiHost: string): string | null {
+    const overrideUrl = process.env.HOGGIUM_MCP_URL;
     if (overrideUrl) {
       return overrideUrl;
     }
-    // The Cloud MCP cannot read a token from another instance, and the proxy
-    // adds that token to every forwarded request. So a custom instance gets no
-    // PostHog MCP server unless POSTHOG_MCP_URL names one it can use. This
-    // check runs before the loopback branch, because a custom target may
-    // itself live on a loopback host.
-    if (isCustomCloudHost(apiHost)) {
-      return null;
-    }
+    // Hoggium runs no shared MCP server, and the proxy adds this instance's
+    // token to every forwarded request, so a remote default would leak it. A
+    // local instance may use the local MCP; anything else needs
+    // HOGGIUM_MCP_URL.
     if (apiHost.includes("localhost") || apiHost.includes("127.0.0.1")) {
       return "http://localhost:8787/mcp";
     }
-    // The credential guard sends a posthog.dev token only to posthog.dev hosts.
-    if (isPostHogDevHost(apiHost)) {
-      return "https://mcp.dev.posthog.dev/mcp";
-    }
-    return "https://mcp.posthog.com/mcp";
+    return null;
   }
 
   private getPostHogApiBaseUrl(apiHost: string): string {
@@ -345,7 +328,7 @@ export class AgentAuthAdapter {
   ): Promise<void> {
     const credentials = await this.getCurrentCredentials();
     if (!credentials) {
-      throw new Error("PostHog authentication is required");
+      throw new Error("Hoggium authentication is required");
     }
     await this.updateMcpToolApproval(
       credentials,

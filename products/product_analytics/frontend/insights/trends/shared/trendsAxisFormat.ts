@@ -1,5 +1,5 @@
-import type { YAxisConfig, YFormatterConfig } from '@posthog/quill-charts'
-import { DEFAULT_Y_AXIS_ID, normalizeAxisLabel } from '@posthog/quill-charts'
+import type { YAxisConfig, YFormatterConfig } from '@hoggium/quill-charts'
+import { DEFAULT_Y_AXIS_ID, normalizeAxisLabel } from '@hoggium/quill-charts'
 
 import { computeMagnitudeAxisIds } from './magnitudeAxisIds'
 import type { YFormatterFields } from './trendsChartDisplayOptions'

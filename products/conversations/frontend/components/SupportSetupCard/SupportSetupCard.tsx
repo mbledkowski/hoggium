@@ -30,7 +30,7 @@ const COPY: Record<ProductEmptyStateMode, { title: string; lead: string }> = {
 
 const WIDGET_ON_COPY = {
     title: 'The widget is on',
-    lead: 'It shows on pages that load the PostHog JavaScript SDK. You can connect more channels below.',
+    lead: 'It shows on pages that load the Hoggium JavaScript SDK. You can connect more channels below.',
 }
 
 interface SetupChannel {

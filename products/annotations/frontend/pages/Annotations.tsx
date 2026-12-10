@@ -2,7 +2,7 @@ import { useActions, useValues } from 'kea'
 
 import { IconPencil } from '@posthog/icons'
 import { LemonSelect, Link } from '@posthog/lemon-ui'
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import { LazyTextContent } from 'lib/components/RichContentEditor/LazyRichContent'
 import { Shortcut } from 'lib/components/Shortcuts/Shortcut'

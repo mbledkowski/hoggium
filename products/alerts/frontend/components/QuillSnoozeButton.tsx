@@ -10,7 +10,7 @@ import {
     PopoverContent,
     PopoverTrigger,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { dayjs } from 'lib/dayjs'
 import { formatDate } from 'lib/utils/datetime'

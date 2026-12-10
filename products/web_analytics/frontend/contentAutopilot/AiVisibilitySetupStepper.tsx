@@ -1,7 +1,7 @@
 import { Fragment } from 'react'
 
 import { IconCheck, IconChevronRight } from '@posthog/icons'
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import type { SetupWizardStep } from './contentAutopilotSetupLogic'
 

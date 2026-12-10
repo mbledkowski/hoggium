@@ -1,14 +1,14 @@
 import { Button, Switch } from "@posthog/quill";
-import { useMeQuery } from "@posthog/ui/features/auth/useMeQuery";
+import { useMeQuery } from "@hoggium/ui/features/auth/useMeQuery";
 import {
   SettingsCard,
   SettingsCardRow,
   SettingsSection,
-} from "@posthog/ui/features/settings/components/SettingsCard";
-import { useAuthenticatedMutation } from "@posthog/ui/hooks/useAuthenticatedMutation";
-import { useAuthenticatedQuery } from "@posthog/ui/hooks/useAuthenticatedQuery";
-import { toast } from "@posthog/ui/primitives/toast";
-import { openExternalUrl } from "@posthog/ui/shell/openExternal";
+} from "@hoggium/ui/features/settings/components/SettingsCard";
+import { useAuthenticatedMutation } from "@hoggium/ui/hooks/useAuthenticatedMutation";
+import { useAuthenticatedQuery } from "@hoggium/ui/hooks/useAuthenticatedQuery";
+import { toast } from "@hoggium/ui/primitives/toast";
+import { openExternalUrl } from "@hoggium/ui/shell/openExternal";
 import { useQueryClient } from "@tanstack/react-query";
 
 // Server-side, unlike the toggles above it: the DM is sent by a worker, so the preference has to
@@ -73,7 +73,7 @@ export function SlackCommentNotificationsSettings() {
   return (
     <SettingsSection
       label="Comment notifications"
-      description="Comment notifications can also reach you in Slack, so you hear about them when PostHog Code isn't open"
+      description="Comment notifications can also reach you in Slack, so you hear about them when Hoggium Code isn't open"
     >
       <SettingsCard>
         <SettingsCardRow
@@ -81,7 +81,7 @@ export function SlackCommentNotificationsSettings() {
           description={
             linked
               ? `Linked to ${links?.[0]?.slack_team_name ?? "Slack"}`
-              : "Only needed when your Slack email differs from your PostHog email; otherwise we find you by email"
+              : "Only needed when your Slack email differs from your Hoggium email; otherwise we find you by email"
           }
         >
           {linked ? (

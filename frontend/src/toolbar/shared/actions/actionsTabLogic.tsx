@@ -411,7 +411,7 @@ export const actionsTabLogic = kea<actionsTabLogicType>([
                 if (!values.automaticActionCreationEnabled) {
                     lemonToast.success('Action saved', {
                         button: {
-                            label: 'Open in PostHog',
+                            label: 'Open in Hoggium',
                             action: () => window.open(toolbarAppUrl(urls.action(response.id)), '_blank'),
                         },
                     })

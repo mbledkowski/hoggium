@@ -5,7 +5,7 @@ import { InsightVizNode, NodeKind } from '~/queries/schema/schema-general'
 import { SuggestionBanner } from './SuggestionBanner'
 
 const meta: Meta<typeof SuggestionBanner> = {
-    title: 'Scenes-App/Insights/PostHog AI suggestion',
+    title: 'Scenes-App/Insights/Hoggium AI suggestion',
     component: SuggestionBanner,
 }
 export default meta

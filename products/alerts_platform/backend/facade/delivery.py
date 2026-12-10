@@ -127,7 +127,7 @@ def add_late_image(request: AlertDeliveryRequest, late_detail: dict[str, Any]) -
 
 
 def team_flag_enabled(flag: str, team: Team) -> bool | None:
-    """Whether a PostHog feature flag is on for the team. None when the flag could not be evaluated."""
+    """Whether a Hoggium feature flag is on for the team. None when the flag could not be evaluated."""
     return team_flags.team_flag_enabled(flag, team)
 
 

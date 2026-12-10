@@ -1,5 +1,5 @@
-import { getAuthIdentity } from "@posthog/core/auth/authIdentity";
-import type { AuthState } from "@posthog/core/auth/schemas";
+import { getAuthIdentity } from "@hoggium/core/auth/authIdentity";
+import type { AuthState } from "@hoggium/core/auth/schemas";
 import { create } from "zustand";
 
 export { getAuthIdentity };

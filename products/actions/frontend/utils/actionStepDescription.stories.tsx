@@ -33,7 +33,7 @@ const VARIANTS: { label: string; step: ActionStepType }[] = [
     },
     {
         label: 'Autocapture — link (href) only',
-        step: { event: '$autocapture', href: 'https://posthog.com/pricing', href_matching: 'contains' },
+        step: { event: '$autocapture', href: 'https://example.com/pricing', href_matching: 'contains' },
     },
     {
         label: 'Autocapture — text + selector + property filter',
@@ -51,7 +51,7 @@ const VARIANTS: { label: string; step: ActionStepType }[] = [
     },
     {
         label: 'Page view — URL contains',
-        step: { event: '$pageview', url: 'posthog.com/pricing', url_matching: 'contains' },
+        step: { event: '$pageview', url: 'example.com/pricing', url_matching: 'contains' },
     },
     {
         label: 'Page view — URL matches regex',

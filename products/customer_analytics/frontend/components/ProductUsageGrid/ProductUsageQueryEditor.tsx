@@ -51,7 +51,7 @@ export function ProductUsageQueryEditor(): JSX.Element {
                     )}
                 </>
             ) : (
-                <p className="mb-0">Load the configured PostHog product usage rules for the filtered accounts.</p>
+                <p className="mb-0">Load the configured Hoggium product usage rules for the filtered accounts.</p>
             )}
             <ActivityQueryActions
                 loading={loading}

@@ -14,9 +14,9 @@ import {
     type TooltipContext,
     useAnimatedNumber,
     useHoverIntent,
-} from '@posthog/quill-charts'
-import type { ChartTheme } from '@posthog/quill-charts'
-import { Badge, cn, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@posthog/quill-primitives'
+} from '@hoggium/quill-charts'
+import type { ChartTheme } from '@hoggium/quill-charts'
+import { Badge, cn, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@hoggium/quill-primitives'
 
 export type { ChangeColor, MetricChange }
 

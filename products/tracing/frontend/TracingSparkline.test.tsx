@@ -1,6 +1,6 @@
 import { cleanup, render } from '@testing-library/react'
 
-import { clickAtIndex, getChart, setupJsdom, setupSyncRaf } from '@posthog/quill-charts/testing'
+import { clickAtIndex, getChart, setupJsdom, setupSyncRaf } from '@hoggium/quill-charts/testing'
 
 import { initKeaTests } from '~/test/init'
 

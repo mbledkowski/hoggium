@@ -1,12 +1,12 @@
-import { useService } from "@posthog/di/react";
+import { useService } from "@hoggium/di/react";
 import { cn } from "@posthog/quill";
 import type { Task } from "@posthog/shared/domain-types";
-import { useArchivedTaskIds } from "@posthog/ui/features/archive/useArchivedTaskIds";
-import { useCloudPrUrl } from "@posthog/ui/features/git-interaction/useCloudPrUrl";
-import { useTaskPrStatus } from "@posthog/ui/features/sidebar/useTaskPrStatus";
-import { useIsWiderThan } from "@posthog/ui/primitives/hooks/useObservedWidth";
-import { LoadingState } from "@posthog/ui/primitives/LoadingState";
-import { ResizeHandle } from "@posthog/ui/primitives/ResizeHandle";
+import { useArchivedTaskIds } from "@hoggium/ui/features/archive/useArchivedTaskIds";
+import { useCloudPrUrl } from "@hoggium/ui/features/git-interaction/useCloudPrUrl";
+import { useTaskPrStatus } from "@hoggium/ui/features/sidebar/useTaskPrStatus";
+import { useIsWiderThan } from "@hoggium/ui/primitives/hooks/useObservedWidth";
+import { LoadingState } from "@hoggium/ui/primitives/LoadingState";
+import { ResizeHandle } from "@hoggium/ui/primitives/ResizeHandle";
 import { Flex, Text } from "@radix-ui/themes";
 import {
   type ReactNode,

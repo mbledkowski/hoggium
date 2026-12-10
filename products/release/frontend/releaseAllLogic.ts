@@ -13,6 +13,7 @@ import {
 import { actionToUrl, router, urlToAction } from 'kea-router'
 
 import { featureFlagLogic } from 'lib/logic/featureFlagLogic'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import posthog from 'lib/posthog-typed'
 import { projectLogic } from 'scenes/projectLogic'
 import { urls } from 'scenes/urls'
@@ -220,6 +221,9 @@ async function fetchPage(
         }
     }
     if (type === 'experiment') {
+        if (!preflightLogic.values.proprietaryFeaturesAvailable) {
+            return { hasMore: false, tail: null, rows: [] }
+        }
         const page = await experimentsList(projectId, {
             search,
             created_by_id: owners,

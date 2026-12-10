@@ -1,7 +1,7 @@
 rules:
     - id: no-new-custom-admin-views
       message: |
-          New staff workflows go in the PostHog Admin console, not in custom Django admin views,
+          New staff workflows go in the Hoggium Admin console, not in custom Django admin views,
           URLs or template overrides. The console sits under /admin/console/, so the same staff
           check and OAuth step-up apply, and its pages do not break when Django changes admin
           internals. Add a Panel in products/<product>/backend/console.py; see
@@ -68,7 +68,7 @@ rules:
           Django admin stays for plain CRUD: a ModelAdmin declares fields, filters, inlines and
           permissions, and saving writes the row and nothing else. Overriding a save or delete hook,
           a page view or a response turns the admin page into a workflow, for example resetting a
-          status, notifying staff or starting a job. Put that workflow in a PostHog Admin console
+          status, notifying staff or starting a job. Put that workflow in a Hoggium Admin console
           operation instead; see posthog/admin/console/AGENTS.md.
           Pre-existing findings are grandfathered; only newly introduced findings block CI.
       languages: [python]
@@ -100,7 +100,7 @@ rules:
           confidence: HIGH
     - id: no-new-admin-url-routes
       message: |
-          New staff pages go in the PostHog Admin console, not in a view routed under /admin/ in a
+          New staff pages go in the Hoggium Admin console, not in a view routed under /admin/ in a
           URLconf. Such a view skips Django admin's staff check unless it adds its own, and staff
           do not find it from the console. Add a tool or a panel instead; see
           posthog/admin/console/AGENTS.md. Under /admin/, a URLconf only redirects old paths with
@@ -139,7 +139,7 @@ rules:
       message: |
           A changelist action stays in Django admin only when it writes fields of the selected rows,
           shows no page of its own and starts nothing. This action returns a page or a redirect, or
-          starts a task or a workflow, so it is a staff workflow. Make it a PostHog Admin console
+          starts a task or a workflow, so it is a staff workflow. Make it a Hoggium Admin console
           operation instead; see /extending-the-admin-console.
           Pre-existing findings are grandfathered; only newly introduced findings block CI.
       languages: [python]

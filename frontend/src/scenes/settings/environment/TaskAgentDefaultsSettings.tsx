@@ -2,7 +2,7 @@ import { useActions, useValues } from 'kea'
 import { useMemo } from 'react'
 
 import { LemonButton, LemonSelect } from '@posthog/lemon-ui'
-import { Text } from '@posthog/quill'
+import { Text } from '@hoggium/quill'
 
 import { RestrictionScope, useRestrictedArea } from 'lib/components/RestrictedArea'
 import { TeamMembershipLevel } from 'lib/constants'
@@ -59,7 +59,7 @@ function PreferenceEditor({
 
     // Grouped by harness off the same list the composer offers, so a model you can pick for a run is
     // always settable as a default and vice versa — including the Codex models that only Slack and
-    // PostHog Desktop drive today, and the retired one this level is already set to.
+    // Hoggium Desktop drive today, and the retired one this level is already set to.
     const offeredModels = useMemo(() => pickerModels(catalogue, draft.model), [catalogue, draft.model])
     const modelOptions = useMemo(() => {
         const groups = listRuntimeAdapters(offeredModels).map((adapter) => ({
@@ -219,7 +219,7 @@ export function TaskAgentMyPreferenceSettings(): JSX.Element {
 
     const resolvedDefaultsSummary = resolvedDefaults?.model ? (
         <>
-            {isPiDefault ? 'Runs you start in PostHog Desktop' : 'Runs you start'} without picking a model will use{' '}
+            {isPiDefault ? 'Runs you start in Hoggium Desktop' : 'Runs you start'} without picking a model will use{' '}
             <strong>
                 {isPiDefault ? `${PI_HARNESS_LABEL} · ` : ''}
                 {getModelLabel(catalogue, resolvedDefaults.model)}

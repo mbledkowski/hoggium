@@ -4,16 +4,16 @@ import {
   type ContextMenuOutcome,
   type DeleteOutcome,
   type RestoreOutcome,
-} from "@posthog/core/archive/archivedTasksController";
-import { useService } from "@posthog/di/react";
-import { useHostTRPC } from "@posthog/host-router/react";
+} from "@hoggium/core/archive/archivedTasksController";
+import { useService } from "@hoggium/di/react";
+import { useHostTRPC } from "@hoggium/host-router/react";
 import {
   forgetServerArchive,
   retryServerUnarchive,
-} from "@posthog/ui/features/archive/useServerArchiveSync";
-import { useOptionalAuthenticatedClient } from "@posthog/ui/features/auth/authClient";
-import { WORKSPACE_QUERY_KEY } from "@posthog/ui/features/workspace/identifiers";
-import { logger } from "@posthog/ui/shell/logger";
+} from "@hoggium/ui/features/archive/useServerArchiveSync";
+import { useOptionalAuthenticatedClient } from "@hoggium/ui/features/auth/authClient";
+import { WORKSPACE_QUERY_KEY } from "@hoggium/ui/features/workspace/identifiers";
+import { logger } from "@hoggium/ui/shell/logger";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 

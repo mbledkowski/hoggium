@@ -1,6 +1,6 @@
 """Baseline trigger evals for the ``instrument-feature-flags`` skill.
 
-The skill is authored in `PostHog/context-mill`, not here — see
+The skill is authored in `Hoggium/context-mill`, not here — see
 ``products/feature_flags/skills/README.md`` for the source-of-truth record. This
 suite grades whether its description fires on an explicit "put this behind a
 feature flag" request and stays quiet on a pure refactor.
@@ -124,7 +124,7 @@ async def eval_instrument_flags(ctx: EvalContext) -> None:
             name="explicit_flag_request",
             prompt=(
                 "In this repo, the pricing page marks one of the plans with a "
-                "'Most Popular' badge. Put that badge behind a PostHog feature "
+                "'Most Popular' badge. Put that badge behind a Hoggium feature "
                 "flag so we can roll it out gradually."
             ),
             setup=require_instrument_skill,

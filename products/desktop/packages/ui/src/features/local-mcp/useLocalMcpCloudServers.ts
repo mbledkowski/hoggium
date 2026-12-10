@@ -1,9 +1,9 @@
-import { LOCAL_MCP_IMPORT_SERVICE } from "@posthog/core/local-mcp/identifiers";
+import { LOCAL_MCP_IMPORT_SERVICE } from "@hoggium/core/local-mcp/identifiers";
 import type {
   LocalMcpCloudClassification,
   LocalMcpImportService,
-} from "@posthog/core/local-mcp/localMcpImport";
-import { useServiceOptional } from "@posthog/di/react";
+} from "@hoggium/core/local-mcp/localMcpImport";
+import { useServiceOptional } from "@hoggium/di/react";
 import { LOCAL_MCP_IMPORT_FLAG } from "@posthog/shared";
 import { useQuery } from "@tanstack/react-query";
 import { useFeatureFlag } from "../feature-flags/useFeatureFlag";

@@ -260,7 +260,7 @@ class ResaveCohortsTool(ConsoleTool):
                 form_class=ResyncStaticCohortsForm,
                 # The Django admin action sends staff here with the cohorts they picked.
                 form_initial={"cohorts": "\n".join(request.GET.getlist("cohort"))},
-                undo_hint="PostHog Admin cannot remove the added people. Remove them from the cohort in the app.",
+                undo_hint="Hoggium Admin cannot remove the added people. Remove them from the cohort in the app.",
             ),
         ]
 

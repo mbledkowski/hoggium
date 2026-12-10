@@ -63,7 +63,7 @@ _MAX_MESSAGE_LENGTH = 1000
 
 class _Outcome(StrEnum):
     COMPILES = "compiles"
-    # The compile raised an error that names no problem of the metric, such as a defect of PostHog.
+    # The compile raised an error that names no problem of the metric, such as a defect of Hoggium.
     UNKNOWN = "unknown"
     # The metric reads a warehouse table or view that the reader may not query.
     NO_ACCESS = "no_access"
@@ -265,7 +265,7 @@ def _definition_message(error: pydantic.ValidationError) -> str:
     )
     if len(details) == 1:
         return f"{locations[0]}: {details[0]['msg']}"
-    return f"PostHog doesn't accept the value of {', '.join(locations[:3])}"
+    return f"Hoggium doesn't accept the value of {', '.join(locations[:3])}"
 
 
 def _cache_key(team_id: int, user: User | None, calculation_config: MetricCalculationConfig) -> str:

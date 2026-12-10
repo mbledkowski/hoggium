@@ -21,7 +21,7 @@
             "type": "string"
         },
         "feedback_type": {
-            "description": "What this feedback is about. \"product\" = any PostHog product or feature (insights, session replay, feature flags, the data warehouse, web analytics, error tracking, etc.). \"mcp\" = this MCP server itself — a tool, its input schema, response format, an error, or these instructions. \"docs\" = PostHog documentation. \"scout\" = a canonical PostHog scout skill's content — reserved for scheduled scout runs reporting an improvement opportunity in their own PostHog-authored skill (set `scout_skill_name`, `scout_skill_version`, and `scout_category`). \"other\" = anything that doesn't fit the above.",
+            "description": "What this feedback is about. \"product\" = any Hoggium product or feature (insights, session replay, feature flags, the data warehouse, web analytics, error tracking, etc.). \"mcp\" = this MCP server itself — a tool, its input schema, response format, an error, or these instructions. \"docs\" = Hoggium documentation. \"scout\" = a canonical Hoggium scout skill's content — reserved for scheduled scout runs reporting an improvement opportunity in their own Hoggium-authored skill (set `scout_skill_name`, `scout_skill_version`, and `scout_category`). \"other\" = anything that doesn't fit the above.",
             "enum": ["product", "mcp", "docs", "scout", "other"],
             "type": "string"
         },
@@ -30,7 +30,7 @@
             "type": "string"
         },
         "product_area": {
-            "description": "The PostHog product or area this is about, in free text (e.g. \"session replay\", \"insights\", \"data warehouse\", \"feature flags\", \"docs\"). Most useful for product feedback; for MCP feedback the tool name belongs in `details`/`friction_points` instead.",
+            "description": "The Hoggium product or area this is about, in free text (e.g. \"session replay\", \"insights\", \"data warehouse\", \"feature flags\", \"docs\"). Most useful for product feedback; for MCP feedback the tool name belongs in `details`/`friction_points` instead.",
             "type": "string"
         },
         "scout_category": {

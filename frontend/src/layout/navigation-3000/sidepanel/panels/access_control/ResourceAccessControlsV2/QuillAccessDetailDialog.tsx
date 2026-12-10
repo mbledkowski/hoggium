@@ -16,7 +16,7 @@ import {
     EmptyMedia,
     EmptyTitle,
     Skeleton,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { accessControlsLogic } from './accessControlsLogic'
 import { QuillAccessControlDetail } from './QuillAccessControlDetail'

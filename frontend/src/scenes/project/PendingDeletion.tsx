@@ -1,13 +1,12 @@
 import { useActions, useValues } from 'kea'
 
-import { IconChevronDown } from '@posthog/icons'
+import { IconChevronDown, IconTrash } from '@posthog/icons'
 import { LemonButton, LemonCard } from '@posthog/lemon-ui'
 
 import { newAccountMenuLogic } from 'lib/components/Account/newAccountMenuLogic'
 import { OrgSwitcher } from 'lib/components/Account/OrgSwitcher'
 import { pendingInvitesLogic } from 'lib/components/Account/pendingInvitesLogic'
 import { ProjectSwitcher } from 'lib/components/Account/ProjectSwitcher'
-import { HogWelder } from 'lib/components/hedgehogs'
 import { dayjs } from 'lib/dayjs'
 import { Popover } from 'lib/lemon-ui/Popover/Popover'
 import { SupportModalButton } from 'scenes/authentication/shared/SupportModalButton'
@@ -35,7 +34,7 @@ export function ProjectPendingDeletion(): JSX.Element {
         <div className="max-w-[600px] mx-auto px-2 py-8">
             <LemonCard>
                 <div className="flex flex-col gap-4 items-center text-center">
-                    <HogWelder className="h-80" />
+                    <IconTrash className="text-6xl text-secondary my-4" />
                     <h3>
                         Disassembling {currentProject?.name ? `"${currentProject.name}"` : 'this project'} at the
                         circuit level
@@ -97,7 +96,7 @@ export function ProjectPendingDeletion(): JSX.Element {
                             </Popover>
                         )}
                     </div>
-                    <SupportModalButton kind="support" label="Contact support" />
+                    <SupportModalButton kind="support" label="Contact your instance administrator" />
                 </div>
             </LemonCard>
         </div>

@@ -1,4 +1,4 @@
-import { Card, CardContent, Heading, Progress, ProgressLabel, Text } from '@posthog/quill'
+import { Card, CardContent, Heading, Progress, ProgressLabel, Text } from '@hoggium/quill'
 
 import { ReleaseLifecycle } from './ReleaseLifecycle'
 import { ReleaseNextSteps } from './ReleaseNextSteps'

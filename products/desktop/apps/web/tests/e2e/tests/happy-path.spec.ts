@@ -25,7 +25,7 @@ test.describe("web host happy path", () => {
       .catch(() => {});
 
     await expect(
-      page.getByRole("button", { name: "Sign in with PostHog" }),
+      page.getByRole("button", { name: "Sign in with Hoggium" }),
     ).toBeVisible({ timeout: 30_000 });
     await expect(page.getByRole("button", { name: "Back" })).toHaveCount(0);
 

@@ -11,7 +11,7 @@ import {
     DialogFooter,
     DialogHeader,
     DialogTitle,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { warehouseSuggestionsLogic } from '../warehouseSuggestionsLogic'
 import { QuillSuggestionsCaughtUp } from './QuillSuggestionsCaughtUp'

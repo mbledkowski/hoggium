@@ -12,24 +12,24 @@ import {
   ItemTitle,
 } from "@posthog/quill";
 import { REGION_LABELS } from "@posthog/shared";
-import { useOptionalAuthenticatedClient } from "@posthog/ui/features/auth/authClient";
+import { useOptionalAuthenticatedClient } from "@hoggium/ui/features/auth/authClient";
 import {
   useAuthStateValue,
   useCurrentUser,
-} from "@posthog/ui/features/auth/authQueries";
-import { useLogoutMutation } from "@posthog/ui/features/auth/useAuthMutations";
-import { useClearGithubUserIntegrations } from "@posthog/ui/features/integrations/useClearGithubUserIntegrations";
-import { useOnboardingStore } from "@posthog/ui/features/onboarding/onboardingStore";
-import { openSettings } from "@posthog/ui/features/settings/hooks/useOpenSettings";
-import { useSettingsStore } from "@posthog/ui/features/settings/settingsStore";
-import { useSetupStore } from "@posthog/ui/features/setup/setupStore";
-import { useTourStore } from "@posthog/ui/features/tour/tourStore";
+} from "@hoggium/ui/features/auth/authQueries";
+import { useLogoutMutation } from "@hoggium/ui/features/auth/useAuthMutations";
+import { useClearGithubUserIntegrations } from "@hoggium/ui/features/integrations/useClearGithubUserIntegrations";
+import { useOnboardingStore } from "@hoggium/ui/features/onboarding/onboardingStore";
+import { openSettings } from "@hoggium/ui/features/settings/hooks/useOpenSettings";
+import { useSettingsStore } from "@hoggium/ui/features/settings/settingsStore";
+import { useSetupStore } from "@hoggium/ui/features/setup/setupStore";
+import { useTourStore } from "@hoggium/ui/features/tour/tourStore";
 import {
   RouterDevtools,
   toggleRouterDevtools,
-} from "@posthog/ui/router/RouterDevtools";
-import { useThemeStore } from "@posthog/ui/shell/themeStore";
-import { clearApplicationStorage } from "@posthog/ui/utils/clearStorage";
+} from "@hoggium/ui/router/RouterDevtools";
+import { useThemeStore } from "@hoggium/ui/shell/themeStore";
+import { clearApplicationStorage } from "@hoggium/ui/utils/clearStorage";
 import { Box, Flex, Switch, Text, Tooltip } from "@radix-ui/themes";
 import { trpcClient, useTRPC } from "@renderer/trpc/client";
 import { useQuery } from "@tanstack/react-query";

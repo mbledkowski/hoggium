@@ -1,5 +1,5 @@
 import { Skeleton } from "@posthog/quill";
-import { useWorkLayout } from "@posthog/ui/features/canvas/hooks/useWorkLayout";
+import { useWorkLayout } from "@hoggium/ui/features/canvas/hooks/useWorkLayout";
 import type { ReactElement } from "react";
 import { yieldToPaint } from "./yieldToPaint";
 

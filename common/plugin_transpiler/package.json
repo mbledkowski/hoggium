@@ -1,5 +1,5 @@
 {
-    "name": "@posthog/plugin-transpiler",
+    "name": "@hoggium/plugin-transpiler",
     "version": "1.0.0",
     "description": "Transpiles site apps TSX to browser JS via stdin/stdout",
     "license": "MIT",
@@ -12,7 +12,7 @@
     },
     "dependencies": {
         "@babel/standalone": "^7.23.2",
-        "@posthog/esbuilder": "workspace:*",
+        "@hoggium/esbuilder": "workspace:*",
         "@types/babel__standalone": "^7.1.6",
         "@types/node": "^26.6.6",
         "typescript": "catalog:"

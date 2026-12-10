@@ -83,7 +83,7 @@ RANK_INSTRUCTIONS = (
 )
 RANK_TRUE = "It reports a decision, an incident, a launch, a blocker, or asks the team for input."
 RANK_FALSE = (
-    "It is chat, a greeting, a status note, an automated post, a request to PostHog's Slack app, or a question one "
+    "It is chat, a greeting, a status note, an automated post, a request to Hoggium's Slack app, or a question one "
     "person already answered."
 )
 

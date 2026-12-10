@@ -7,6 +7,8 @@ import { DashboardLoadAction } from 'scenes/dashboard/dashboardLogic'
 import { maxGlobalLogic } from 'scenes/max/maxGlobalLogic'
 import { teamLogic } from 'scenes/teamLogic'
 
+import { AI_CHAT_UNAVAILABLE_REASON } from '~/layout/ai/aiShellLogic'
+
 import { useMcpToolApplyBack } from 'products/posthog_ai/frontend/api/logics'
 
 import { homeDashboardChoiceLogic } from './homeDashboardChoiceLogic'
@@ -35,7 +37,8 @@ export function HomeTabDashboard({
     const { dashboardMissing, dashboardEmpty, canEditDashboard } = useValues(logic)
     const { loadDashboard } = useActions(logic)
     const { currentTeamLoading } = useValues(teamLogic)
-    const { dataProcessingAccepted, dataProcessingApprovalDisabledReason } = useValues(maxGlobalLogic)
+    const { aiChatBackendAvailable, dataProcessingAccepted, dataProcessingApprovalDisabledReason } =
+        useValues(maxGlobalLogic)
     const { continueHomeDashboardWithAI, restorePostHogHome } = useActions(homeDashboardChoiceLogic)
 
     // A running AI response delivers only to the listener it claimed at send time. One listener for both the
@@ -69,11 +72,13 @@ export function HomeTabDashboard({
                         onResetToDefault={restorePostHogHome}
                         resetting={currentTeamLoading}
                         aiDisabledReason={
-                            !canEditDashboard
-                                ? DASHBOARD_CANNOT_EDIT_MESSAGE
-                                : !dataProcessingAccepted &&
-                                  (dataProcessingApprovalDisabledReason ??
-                                      'Approve AI data processing to use PostHog AI')
+                            !aiChatBackendAvailable
+                                ? AI_CHAT_UNAVAILABLE_REASON
+                                : !canEditDashboard
+                                  ? DASHBOARD_CANNOT_EDIT_MESSAGE
+                                  : !dataProcessingAccepted &&
+                                    (dataProcessingApprovalDisabledReason ??
+                                        'Approve AI data processing to use Hoggium AI')
                         }
                     />
                 </div>

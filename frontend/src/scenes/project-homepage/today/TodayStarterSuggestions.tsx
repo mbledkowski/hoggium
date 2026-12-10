@@ -3,7 +3,7 @@ import './Today.scss'
 import { useActions } from 'kea'
 
 import { IconBug, IconCode, IconPalette, IconTrending } from '@posthog/icons'
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import type { NewSessionSuggestionIcon } from 'products/today/frontend/spaces/newSessionSuggestionDefaults'
 

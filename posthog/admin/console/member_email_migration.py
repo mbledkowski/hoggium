@@ -206,7 +206,7 @@ class MemberEmailMigration:
         if user.pk in seen_users:
             return "Listed more than once"
         if user.is_staff:
-            return "PostHog staff account"
+            return "Hoggium staff account"
         if new_email is None:
             return "No new email given"
         if _domain(user.email) not in verified:

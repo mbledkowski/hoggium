@@ -8,7 +8,6 @@ import SignupRoleSelect from 'lib/components/SignupRoleSelect'
 import { LemonButton } from 'lib/lemon-ui/LemonButton'
 import { LemonField } from 'lib/lemon-ui/LemonField'
 import { LemonInput } from 'lib/lemon-ui/LemonInput/LemonInput'
-import { OtherRegionNotice } from 'scenes/authentication/auth/components/OtherRegionNotice'
 import { AuthBanner } from 'scenes/authentication/shared/authScene/AuthBanner'
 import { AuthCardTitle } from 'scenes/authentication/shared/authScene/AuthCardTitle'
 import { AUTH_NOTES } from 'scenes/authentication/shared/authScene/authNotes'
@@ -26,38 +25,20 @@ export const scene: SceneExport = {
 export function ConfirmOrganization(): JSX.Element {
     const { isConfirmOrganizationSubmitting, email, showNewOrgWarning } = useValues(confirmOrganizationLogic)
     const { setShowNewOrgWarning } = useActions(confirmOrganizationLogic)
-
     const footer = (
-        <>
-            <p className="AuthScene__terms mt-5 mb-0 text-xs leading-relaxed text-tertiary text-center">
-                <span>By creating an account, you agree to our</span>{' '}
-                <Link to="https://posthog.com/terms" target="_blank">
-                    Terms of Service
-                </Link>{' '}
-                <span>and</span>{' '}
-                <Link to="https://posthog.com/privacy" target="_blank">
-                    Privacy Policy
-                </Link>
-                <span>.</span>
-            </p>
-            <p className="AuthScene__terms mt-2 mb-0 text-xs leading-relaxed text-tertiary text-center">
-                <span>Have questions?</span>{' '}
-                <Link to="https://posthog.com/support" target="_blank">
-                    Visit support
-                </Link>{' '}
-                <span>or</span>{' '}
-                <Link to="https://posthog.com/docs" target="_blank">
-                    read our documentation
-                </Link>
-                <span>.</span>
-            </p>
-        </>
+        <p className="AuthScene__terms mt-5 mb-0 text-xs leading-relaxed text-tertiary text-center">
+            <span>Have questions?</span>{' '}
+            <Link to="https://posthog.com/docs" target="_blank">
+                Read our documentation
+            </Link>
+            <span>.</span>
+        </p>
     )
 
     return (
         <AuthScene notes={AUTH_NOTES.confirmOrganization.default}>
             <AuthSceneCard footer={footer} showPendingConnection>
-                <AuthCardTitle title="Create a new organization" sub="Your own corner of PostHog." />
+                <AuthCardTitle title="Create a new organization" sub="Your own corner of Hoggium." />
                 <Form
                     logic={confirmOrganizationLogic}
                     formKey="confirmOrganization"
@@ -93,7 +74,6 @@ export function ConfirmOrganization(): JSX.Element {
                     >
                         Create organization
                     </LemonButton>
-                    {email && <OtherRegionNotice email={email} reason="no_account" />}
                 </Form>
                 <div className="mt-4 text-center">
                     <button
@@ -112,7 +92,7 @@ export function ConfirmOrganization(): JSX.Element {
                             </p>
                             <ul className="m-0 pl-4 list-disc">
                                 <li>You're logging in with the wrong email address</li>
-                                <li>Your PostHog account is at a different URL</li>
+                                <li>Your Hoggium account is at a different URL</li>
                                 <li>You need an invitation from a colleague</li>
                             </ul>
                         </AuthBanner>

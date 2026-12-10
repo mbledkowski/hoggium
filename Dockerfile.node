@@ -1,7 +1,7 @@
 #
 # Dockerfile.node - nodejs Only
 #
-# This Dockerfile builds only the nodejs (Node.js app) without Django, frontend, or other PostHog components.
+# This Dockerfile builds only the nodejs (Node.js app) without Django, frontend, or other Hoggium components.
 # Use this for running standalone Node.js plugin server instances.
 #
 #
@@ -11,24 +11,17 @@
 FROM rust_node_toolchain AS nodejs-build
 
 # Compile and install system dependencies
-# Add Confluent's client repository for librdkafka 2.12.0
+# librdkafka comes from the distribution, not Confluent's apt repository. node-rdkafka builds
+# against the system headers (BUILD_LIBRDKAFKA=0) and only uses C API symbols that exist in the
+# 2.0.x headers this stage's Debian 12 ships; the runtime stage, Debian 13, carries 2.8.x under the
+# same `librdkafka.so.1` soname. Compile against the older headers, run on the newer library.
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends \
-    "wget" \
-    "gnupg" \
-    && \
-    mkdir -p /etc/apt/keyrings && \
-    wget -qO - https://packages.confluent.io/clients/deb/archive.key | gpg --dearmor -o /etc/apt/keyrings/confluent-clients.gpg && \
-    echo "deb [signed-by=/etc/apt/keyrings/confluent-clients.gpg] https://packages.confluent.io/clients/deb/ bookworm main" > /etc/apt/sources.list.d/confluent-clients.list && \
-    apt-get update && \
     apt-get install -y --no-install-recommends --allow-downgrades \
     "make" \
     "g++" \
     "gcc" \
     "python3" \
-    "librdkafka1=2.12.0-1.cflt~deb12" \
-    "librdkafka++1=2.12.0-1.cflt~deb12" \
-    "librdkafka-dev=2.12.0-1.cflt~deb12" \
+    "librdkafka-dev" \
     # libssl pinned to the 3.0 series (ABI-stable), not an exact version: Debian rotates
     # point releases out of the security archive, which breaks exact pins on uncached builds.
     "libssl-dev=3.0.*" \
@@ -54,7 +47,7 @@ COPY ./common/replay-shared/package.json ./common/replay-shared/
 COPY ./common/replay-headless/package.json ./common/replay-headless/
 SHELL ["/bin/bash", "-e", "-o", "pipefail", "-c"]
 
-# Use system librdkafka from Confluent (2.12.0) instead of bundled version
+# Use the system librdkafka from the distribution instead of the bundled version
 ENV BUILD_LIBRDKAFKA=0
 # Turbo sends usage events to telemetry.vercel.com on every run unless this is set.
 ENV TURBO_TELEMETRY_DISABLED=1
@@ -66,10 +59,10 @@ RUN rm -rf /usr/local/bin/yarn /usr/local/bin/yarnpkg /opt/yarn-v* && \
     npm install -g corepack@0.36.0
 RUN --mount=type=cache,id=pnpm,target=/tmp/pnpm-store-v24 \
     corepack enable && \
-    NODE_OPTIONS="--max-old-space-size=16384" CI=1 pnpm --filter=@posthog/nodejs... install --frozen-lockfile --store-dir /tmp/pnpm-store-v24 && \
-    NODE_OPTIONS="--max-old-space-size=16384" CI=1 pnpm --filter=@posthog/replay-headless... install --frozen-lockfile --store-dir /tmp/pnpm-store-v24 && \
-    NODE_OPTIONS="--max-old-space-size=16384" CI=1 pnpm --filter=@posthog/plugin-transpiler... install --frozen-lockfile --store-dir /tmp/pnpm-store-v24 && \
-    NODE_OPTIONS="--max-old-space-size=16384" bin/turbo --filter=@posthog/plugin-transpiler build
+    NODE_OPTIONS="--max-old-space-size=16384" CI=1 pnpm --filter=@hoggium/nodejs... install --frozen-lockfile --store-dir /tmp/pnpm-store-v24 && \
+    NODE_OPTIONS="--max-old-space-size=16384" CI=1 pnpm --filter=@hoggium/replay-headless... install --frozen-lockfile --store-dir /tmp/pnpm-store-v24 && \
+    NODE_OPTIONS="--max-old-space-size=16384" CI=1 pnpm --filter=@hoggium/plugin-transpiler... install --frozen-lockfile --store-dir /tmp/pnpm-store-v24 && \
+    NODE_OPTIONS="--max-old-space-size=16384" bin/turbo --filter=@hoggium/plugin-transpiler build
 
 # Build the nodejs services
 COPY ./nodejs/src/ ./nodejs/src/
@@ -82,18 +75,18 @@ COPY ./common/replay-headless/src/ ./common/replay-headless/src/
 COPY ./common/replay-headless/build.mjs ./common/replay-headless/
 
 # Build the rust hogvm napi addon (shadow execution of transformations)
-RUN NODE_OPTIONS="--max-old-space-size=16384" bin/turbo --filter=@posthog/hogvm-node build
+RUN NODE_OPTIONS="--max-old-space-size=16384" bin/turbo --filter=@hoggium/hogvm-node build
 
 # Build the session-replay anonymizer native addon
-RUN NODE_OPTIONS="--max-old-space-size=16384" bin/turbo --filter=@posthog/replay-anonymizer build
+RUN NODE_OPTIONS="--max-old-space-size=16384" bin/turbo --filter=@hoggium/replay-anonymizer build
 
 # Build the v4 AI research native addon (the URL policy of the v4 image fetcher)
-RUN NODE_OPTIONS="--max-old-space-size=16384" bin/turbo --filter=@posthog/ai-research-v4-native build
+RUN NODE_OPTIONS="--max-old-space-size=16384" bin/turbo --filter=@hoggium/ai-research-v4-native build
 
 # Build replay-headless (dependency of nodejs rasterizer code)
-RUN NODE_OPTIONS="--max-old-space-size=16384" bin/turbo --filter=@posthog/replay-headless build
+RUN NODE_OPTIONS="--max-old-space-size=16384" bin/turbo --filter=@hoggium/replay-headless build
 # Then build the nodejs services
-RUN NODE_OPTIONS="--max-old-space-size=16384" bin/turbo --filter=@posthog/nodejs build
+RUN NODE_OPTIONS="--max-old-space-size=16384" bin/turbo --filter=@hoggium/nodejs build
 
 # Record the Django and sqlx migrations this build reads, so the deploy-time schema check can wait for them
 # (nodejs/src/schema-check). Bind mounts give the generator the migration files without adding the
@@ -122,22 +115,15 @@ WORKDIR /code
 SHELL ["/bin/bash", "-e", "-o", "pipefail", "-c"]
 
 # Install runtime dependencies
-# Add Confluent's client repository for librdkafka runtime
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends \
-    "ca-certificates" \
-    "wget" \
-    "gnupg" \
-    && \
-    mkdir -p /etc/apt/keyrings && \
-    wget -qO - https://packages.confluent.io/clients/deb/archive.key | gpg --dearmor -o /etc/apt/keyrings/confluent-clients.gpg && \
-    # The bookworm repo, because Confluent publishes no 2.12.0 build for trixie. The runtime
-    # librdkafka must match the 2.12.0 headers that the build stage compiles node-rdkafka against.
-    echo "deb [signed-by=/etc/apt/keyrings/confluent-clients.gpg] https://packages.confluent.io/clients/deb/ bookworm main" > /etc/apt/sources.list.d/confluent-clients.list && \
-    apt-get update && \
     apt-get install -y --no-install-recommends --allow-downgrades \
-    "librdkafka1=2.12.0-1.cflt~deb12" \
-    "librdkafka++1=2.12.0-1.cflt~deb12" \
+    "ca-certificates" \
+    # librdkafka from the distribution, so the runtime library is the distro's own build rather
+    # than a third-party repository's. node-rdkafka links `librdkafka.so.1`, which this stage's
+    # Debian 13 provides at 2.8.x (a superset of the 2.0.x headers the build stage compiles
+    # against), plus `librdkafka++1`, which node-rdkafka's `-lrdkafka++` link line needs.
+    "librdkafka1" \
+    "librdkafka++1" \
     # libssl pinned to the 3.5 series (ABI-stable), not an exact version: Debian rotates
     # point releases out of the security archive, which breaks exact pins on uncached builds.
     "libssl3t64=3.5.*" \

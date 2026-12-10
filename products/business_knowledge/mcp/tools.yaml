@@ -1,6 +1,6 @@
 # MCP tool definitions. Tools are opt-in: an operation is exposed only when it has an entry here.
-# List operations without an entry: pnpm --filter=@posthog/mcp run scaffold-yaml -- --candidates --product business_knowledge
-# Add one: pnpm --filter=@posthog/mcp run scaffold-yaml -- --add <operationId> --product business_knowledge
+# List operations without an entry: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --candidates --product business_knowledge
+# Add one: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --add <operationId> --product business_knowledge
 # To keep an operation off on purpose, set enabled: false and give a disabled_reason.
 category: Business knowledge
 feature: business_knowledge
@@ -43,8 +43,8 @@ tools:
             Hybrid (semantic + full-text) search over the project's business knowledge base. Returns ranked chunks with
             document_id and ordinal. To drill down into surrounding context, pass them to the document-window tool as id
             and around_ordinal. Use for a question about the user's own company: its product, internal terms, policies,
-            decisions, or internal docs. Do not use it to answer a question from project data, or for how PostHog works
-            unless PostHog is the user's own company; use docs-search for PostHog. Each chunk has matched_by and
+            decisions, or internal docs. Do not use it to answer a question from project data, or for how Hoggium works
+            unless Hoggium is the user's own company. Each chunk has matched_by and
             similarity. Rely on chunks where matched_by is both or semantic. A result with only keyword and context
             chunks shares words with the query and may not answer it: read it before you use it, and say the knowledge
             base does not cover the question when it does not. Results are reranked for relevance by default; pass

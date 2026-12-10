@@ -559,7 +559,7 @@ class DuckLakeBackfillCatalog(Protocol):
 
 @frozen
 class DuckgresServerSummary:
-    """An organization's warehouse server as staff see it in PostHog Admin. No credentials."""
+    """An organization's warehouse server as staff see it in Hoggium Admin. No credentials."""
 
     server_id: UUID
     host: str
@@ -599,7 +599,7 @@ class StaffProvisionPreview:
 
 @frozen
 class ViewTranslationSummary:
-    """An organization's view translation jobs as staff see them in PostHog Admin."""
+    """An organization's view translation jobs as staff see them in Hoggium Admin."""
 
     latest_status: str
     total_count: int
@@ -810,7 +810,7 @@ class WarehouseLogin:
 
 @frozen
 class WarehouseLoginCredential:
-    """A login with its new password. The password is shown once and never stored in PostHog."""
+    """A login with its new password. The password is shown once and never stored in Hoggium."""
 
     login: WarehouseLogin
     password: str = field(repr=False)

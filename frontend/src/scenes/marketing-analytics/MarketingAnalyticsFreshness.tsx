@@ -1,5 +1,5 @@
 import { IconClock } from '@posthog/icons'
-import { Badge, Tooltip as QuillTooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Badge, Tooltip as QuillTooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import { TZLabel } from 'lib/components/TZLabel'
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'

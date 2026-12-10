@@ -1,12 +1,12 @@
-import type { UserGitHubIntegration } from "@posthog/api-client/posthog-client";
+import type { UserGitHubIntegration } from "@hoggium/api-client/posthog-client";
 import {
   branchPageSizeForOffset,
   computeNextBranchOffset,
   flattenBranchPages,
   type GithubBranchesPage,
-} from "@posthog/core/integrations/branches";
-import { combineGitlabProjects } from "@posthog/core/integrations/gitlabProjects";
-import { REPOSITORIES_SERVICE } from "@posthog/core/integrations/identifiers";
+} from "@hoggium/core/integrations/branches";
+import { combineGitlabProjects } from "@hoggium/core/integrations/gitlabProjects";
+import { REPOSITORIES_SERVICE } from "@hoggium/core/integrations/identifiers";
 import {
   combineGithubRepositories,
   combineUserGithubRepositories,
@@ -23,30 +23,30 @@ import {
   resolveEffectiveUserRepositoryMap,
   resolveUserRepositoryCacheAction,
   type UserRepositoryIntegrationRef,
-} from "@posthog/core/integrations/repositories";
-import type { RepositoriesService } from "@posthog/core/integrations/repositoriesService";
+} from "@hoggium/core/integrations/repositories";
+import type { RepositoriesService } from "@hoggium/core/integrations/repositoriesService";
 import {
   integrationKeys,
   type RepositoryRefetchKey,
   userGithubIntegrationKeys,
-} from "@posthog/core/integrations/repositoryKeys";
-import { useService } from "@posthog/di/react";
-import { useOptionalAuthenticatedClient } from "@posthog/ui/features/auth/authClient";
+} from "@hoggium/core/integrations/repositoryKeys";
+import { useService } from "@hoggium/di/react";
+import { useOptionalAuthenticatedClient } from "@hoggium/ui/features/auth/authClient";
 import {
   getAuthIdentity,
   useAuthStateValue,
-} from "@posthog/ui/features/auth/store";
-import { AUTH_SCOPED_QUERY_META } from "@posthog/ui/features/auth/useCurrentUser";
+} from "@hoggium/ui/features/auth/store";
+import { AUTH_SCOPED_QUERY_META } from "@hoggium/ui/features/auth/useCurrentUser";
 import {
   type Integration,
   useIntegrationSelectors,
   useIntegrationStore,
-} from "@posthog/ui/features/integrations/store";
-import { useSettingsStore } from "@posthog/ui/features/settings/settingsStore";
-import { useAuthenticatedInfiniteQuery } from "@posthog/ui/hooks/useAuthenticatedInfiniteQuery";
-import { useAuthenticatedQuery } from "@posthog/ui/hooks/useAuthenticatedQuery";
-import { useDebounce } from "@posthog/ui/primitives/hooks/useDebounce";
-import { logger } from "@posthog/ui/shell/logger";
+} from "@hoggium/ui/features/integrations/store";
+import { useSettingsStore } from "@hoggium/ui/features/settings/settingsStore";
+import { useAuthenticatedInfiniteQuery } from "@hoggium/ui/hooks/useAuthenticatedInfiniteQuery";
+import { useAuthenticatedQuery } from "@hoggium/ui/hooks/useAuthenticatedQuery";
+import { useDebounce } from "@hoggium/ui/primitives/hooks/useDebounce";
+import { logger } from "@hoggium/ui/shell/logger";
 import {
   type QueryClient,
   useQueries,
@@ -60,7 +60,7 @@ import {
   useState,
 } from "react";
 
-// Branch search hits a slow remote endpoint (GitHub via PostHog proxy). Debounce
+// Branch search hits a slow remote endpoint (GitHub via Hoggium proxy). Debounce
 // keystrokes so we fire at most one request per typing burst. Empty searches
 // skip the debounce so closing the picker (which resets search to "") clears
 // stale results immediately.

@@ -11,7 +11,7 @@ import {
     DropdownMenuRadioItem,
     DropdownMenuSeparator,
     DropdownMenuTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { Shortcut } from 'lib/components/Shortcuts/Shortcut'
 import type { ShortcutType } from 'lib/components/Shortcuts/shortcutLogic'

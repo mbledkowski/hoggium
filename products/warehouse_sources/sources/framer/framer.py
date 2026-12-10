@@ -111,7 +111,7 @@ def _tunnel_through_proxy(proxy: Proxy, host: str, port: int) -> socket.socket:
     except OSError as e:
         connection.close()
         raise FramerAPIError(
-            f"Could not reach Framer through the network proxy ({e}). Try again, and contact support if it keeps failing.",
+            f"Could not reach Framer through the network proxy ({e}). Try again, and contact your instance administrator if it keeps failing.",
             code="PROXY",
             retryable=True,
         ) from e
@@ -360,7 +360,7 @@ def validate_credentials(project: str, api_key: str, protocol_version: str) -> t
         if e.retryable:
             return (
                 False,
-                "PostHog couldn't reach Framer to check your project. This is usually temporary, so wait a moment and try again.",
+                "Hoggium couldn't reach Framer to check your project. This is usually temporary, so wait a moment and try again.",
             )
         return (
             False,

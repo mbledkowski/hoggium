@@ -1,4 +1,4 @@
-"""Tests for PostHog-specific hogli commands and hooks."""
+"""Tests for Hoggium-specific hogli commands and hooks."""
 
 from __future__ import annotations
 
@@ -12,7 +12,6 @@ from unittest.mock import patch
 from hogli.manifest import REPO_ROOT
 from hogli_commands.telemetry_props import (
     _AGENT_ENV_MARKERS,
-    _DEVBOX_ENV_MARKERS,
     _STANDARD_AGENT_ENV_VARS,
     RecordedRun,
     _detect_actor,
@@ -83,7 +82,7 @@ class TestDetectEnvironment:
         # to the framework's internal list of CI env vars.
         monkeypatch.setattr("hogli_commands.telemetry_props.is_ci", lambda: False)
         monkeypatch.setattr("hogli_commands.telemetry_props._HOGLAND_MARKER", tmp_path / "absent")
-        for var in ("HOGLI_ENVIRONMENT", *_DEVBOX_ENV_MARKERS):
+        for var in ("HOGLI_ENVIRONMENT",):
             monkeypatch.delenv(var, raising=False)
 
     @pytest.mark.parametrize(
@@ -91,26 +90,18 @@ class TestDetectEnvironment:
         [
             ({}, False, False, "local"),
             ({}, True, False, "ci"),
-            ({"CODER": "true"}, False, False, "devbox"),
-            ({"CODER_WORKSPACE_NAME": "raul-devbox"}, False, False, "devbox"),
             ({}, False, True, "hogland"),
-            ({"CODER": "true"}, False, True, "devbox"),
             ({"HOGLI_ENVIRONMENT": "sandbox"}, False, False, "sandbox"),
             ({"HOGLI_ENVIRONMENT": " Sandbox "}, False, False, "sandbox"),
             ({"HOGLI_ENVIRONMENT": "sandbox"}, True, False, "sandbox"),
-            ({"CODER": "true"}, True, False, "ci"),
         ],
         ids=[
             "local",
             "ci",
-            "coder",
-            "coder_workspace",
             "hogland",
-            "devbox_beats_hogland",
             "declared",
             "declared_normalized",
             "declared_beats_ci",
-            "ci_beats_devbox",
         ],
     )
     def test_classification(self, monkeypatch, tmp_path, env_vars, ci, hogland, expected) -> None:
@@ -263,7 +254,6 @@ class TestClassifyCommand:
             ("start:backend", [], "run-stack"),
             ("up", ["-d"], "run-stack"),
             ("docker:services:up", [], "run-stack"),
-            ("devbox:start", [], "devbox"),
             ("metabase:query", [], "other"),
             (None, [], "other"),
         ],

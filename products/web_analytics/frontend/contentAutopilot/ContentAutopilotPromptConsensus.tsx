@@ -1,6 +1,6 @@
 import clsx from 'clsx'
 
-import { Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import type { LemonTableColumn } from 'lib/lemon-ui/LemonTable'
 import { pluralize } from 'lib/utils/strings'

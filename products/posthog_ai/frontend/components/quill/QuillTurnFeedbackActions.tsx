@@ -2,7 +2,7 @@ import { useValues } from 'kea'
 import { useContext, useId } from 'react'
 
 import { IconThumbsDown, IconThumbsDownFilled, IconThumbsUp, IconThumbsUpFilled, IconX } from '@posthog/icons'
-import { Button, ChatMessageFooter, Input, Text } from '@posthog/quill-primitives'
+import { Button, ChatMessageFooter, Input, Text } from '@hoggium/quill-primitives'
 
 import { stripMarkdown } from 'lib/utils/markdown'
 
@@ -86,7 +86,7 @@ export function QuillTurnFeedbackActions({
                         >
                             <Input
                                 aria-labelledby={feedbackPromptId}
-                                placeholder="Help us improve PostHog AI…"
+                                placeholder="Help us improve Hoggium AI…"
                                 value={feedback}
                                 onChange={(event) => setFeedback(event.target.value)}
                                 autoFocus

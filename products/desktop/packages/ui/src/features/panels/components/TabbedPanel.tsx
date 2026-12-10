@@ -1,11 +1,11 @@
 import { useDroppable } from "@dnd-kit/react";
 import { Plus, SquareSplitHorizontalIcon, X } from "@phosphor-icons/react";
-import { useHostTRPCClient } from "@posthog/host-router/react";
-import { CONTENT_CHROME_RIGHT_VAR } from "@posthog/ui/features/navigation/rightPanelSide";
-import { PanelDropZones } from "@posthog/ui/features/panels/components/PanelDropZones";
-import type { SplitDirection } from "@posthog/ui/features/panels/panelLayoutStore";
-import type { PanelContent } from "@posthog/ui/features/panels/panelTypes";
-import { Tooltip } from "@posthog/ui/primitives/Tooltip";
+import { useHostTRPCClient } from "@hoggium/host-router/react";
+import { CONTENT_CHROME_RIGHT_VAR } from "@hoggium/ui/features/navigation/rightPanelSide";
+import { PanelDropZones } from "@hoggium/ui/features/panels/components/PanelDropZones";
+import type { SplitDirection } from "@hoggium/ui/features/panels/panelLayoutStore";
+import type { PanelContent } from "@hoggium/ui/features/panels/panelTypes";
+import { Tooltip } from "@hoggium/ui/primitives/Tooltip";
 import { Box, Flex } from "@radix-ui/themes";
 import type React from "react";
 import { forwardRef, useCallback, useEffect, useRef, useState } from "react";

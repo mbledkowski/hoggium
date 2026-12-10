@@ -317,10 +317,10 @@ describe('MessagingCtaChip', () => {
     )
 
     it('shows the copy its flag payload sets', () => {
-        const { renderChip, chip } = open('player_chip', { payload: { label: 'Email from PostHog?' } })
+        const { renderChip, chip } = open('player_chip', { payload: { label: 'Email from Hoggium?' } })
         renderChip()
 
-        expect(chip()?.textContent).toContain('Email from PostHog?')
+        expect(chip()?.textContent).toContain('Email from Hoggium?')
         expect(chip()?.textContent).not.toContain('From an email?')
     })
 

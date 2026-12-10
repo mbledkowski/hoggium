@@ -1,4 +1,4 @@
-import type { PointClickData, Series } from '@posthog/quill-charts'
+import type { PointClickData, Series } from '@hoggium/quill-charts'
 
 import { FunnelStepReference, type FunnelStepWithConversionMetrics } from '~/types'
 

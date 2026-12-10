@@ -128,7 +128,7 @@ def _publish_input(team_id: int, report_id: str, head_sha: str) -> PublishInput:
         report_id=report_id,
         head_sha=head_sha,
         run_index=1,
-        owner="PostHog",
+        owner="Hoggium",
         repo="posthog",
         pr_number=1,
         urgency_threshold="should_fix",
@@ -329,7 +329,7 @@ class TestPublishIdempotency(BaseTest):
                 False,
                 False,
                 _DRAFT_NOTE,
-                "Start a review in PostHog Review",
+                "Start a review in Hoggium Review",
                 False,
             ),
             (

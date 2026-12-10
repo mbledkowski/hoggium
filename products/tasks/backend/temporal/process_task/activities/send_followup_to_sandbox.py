@@ -33,6 +33,7 @@ from products.tasks.backend.logic.stream.redis_stream import publish_task_run_st
 from products.tasks.backend.metrics import observe_followup_denied_permission_stop, observe_followup_sandbox_stopped
 from products.tasks.backend.models import TaskRun
 from products.tasks.backend.redis import run_uses_dedicated_stream
+from products.tasks.backend.sandbox_turn_contract import STOP_REASON_END_TURN, TURN_COMPLETE_METHOD
 from products.tasks.backend.temporal.oauth import create_oauth_access_token_for_run
 from products.tasks.backend.temporal.process_task.sandbox_credentials import (
     apply_github_credentials_to_sandbox,
@@ -977,10 +978,6 @@ def _refresh_sandbox_github(
 
 
 def _get_stop_reason(result_data: dict[str, Any] | None) -> str:
-    # ee.hogai.sandbox owns the stop-reason marker. Deferred like _write_turn_complete so this module
-    # loads without the enterprise package.
-    from ee.hogai.sandbox import STOP_REASON_END_TURN
-
     if not isinstance(result_data, dict):
         return STOP_REASON_END_TURN
 
@@ -1003,11 +1000,6 @@ def _write_turn_complete(
 
     ``stop_reason`` defaults to the end-of-turn reason.
     """
-    # ee.hogai.sandbox owns the turn-event markers. Imported here, not at module level, so this module
-    # loads without the enterprise package; only workers with it register the activity (see
-    # temporal/__init__.py).
-    from ee.hogai.sandbox import STOP_REASON_END_TURN, TURN_COMPLETE_METHOD
-
     if stop_reason is None:
         stop_reason = STOP_REASON_END_TURN
 

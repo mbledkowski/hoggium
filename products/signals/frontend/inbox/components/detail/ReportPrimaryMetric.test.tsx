@@ -4,7 +4,7 @@ import '@testing-library/jest-dom'
 
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 
-import { ensureJsdom, getChart } from '@posthog/quill-charts/testing'
+import { ensureJsdom, getChart } from '@hoggium/quill-charts/testing'
 
 import { useMocks } from '~/mocks/jest'
 import { NodeKind } from '~/queries/schema/schema-general'

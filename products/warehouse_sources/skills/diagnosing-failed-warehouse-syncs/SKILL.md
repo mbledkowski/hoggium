@@ -143,7 +143,7 @@ The recovery action depends on root cause, not just status. Match the user's sit
   2. When the user confirms they are done, call `data-warehouse-stored-credentials-list` with the same `source_type`
      and take the newest `credential_id`.
   3. Call `external-data-sources-partial-update` with the source id and `{"payload": {"credential_id": "<id>"}}`.
-     Do not send `job_inputs` in the same call. PostHog replaces the source's connection details with the stored
+     Do not send `job_inputs` in the same call. Hoggium replaces the source's connection details with the stored
      ones and checks the connection before it saves. An SSH tunnel the user did not enter on the page is turned off.
      A failed update keeps the stored credential. When the connection check fails, get a new link so the user can
      enter correct details.
@@ -226,7 +226,7 @@ The recovery action depends on root cause, not just status. Match the user's sit
   5. If payloads are arriving but failing signature verification → the signing secret was rotated. Get the new
      one from the source's dashboard and call `update-webhook-inputs-create({id}, {inputs:
 {signing_secret: "..."}})`.
-- After any fix, check the source's webhook logs (on their side) to confirm PostHog is now responding 2xx.
+- After any fix, check the source's webhook logs (on their side) to confirm Hoggium is now responding 2xx.
 
 ### Step 5 — Confirm before destructive actions
 
@@ -241,7 +241,7 @@ resync" is rarely the right default.
 
 ### Step 6 — Offer a sync failure alert after the fix
 
-After the sync works again, offer to alert the user the next time it breaks, so they do not need to open PostHog to
+After the sync works again, offer to alert the user the next time it breaks, so they do not need to open Hoggium to
 find out. Offer it once, and do not create the alert unless the user agrees.
 
 1. Call `platform-alerts-list` with `source_kind=warehouse_source`. If an enabled alert already watches this source
@@ -302,10 +302,10 @@ Agent:
   `external-data-schemas-delete-data` + `external-data-schemas-reload` over `external-data-schemas-resync` + new schema entry — it keeps the configured sync_type / incremental_field
   / PK setup. `external-data-schemas-delete-data` turns syncing off, so set `should_sync: true` before the reload.
 - **A failure can belong to a destination, not the source.** Some projects sync a source to their own database as
-  well as to PostHog. When they do, `latest_error` is prefixed with the destination's name, e.g.
+  well as to Hoggium. When they do, `latest_error` is prefixed with the destination's name, e.g.
   `customer postgres: connection refused`. That is the customer's database refusing the write, not the source failing
   to extract — check their database and its credentials rather than the source's. Every destination shares one
-  lifecycle, so one unreachable destination holds up the whole sync, PostHog included.
+  lifecycle, so one unreachable destination holds up the whole sync, Hoggium included.
 - **Billing limits aren't technical failures.** Don't try to retry or reconfigure your way out. Route to billing.
 - **Webhook failures can hide behind a green status.** A webhook-type schema whose bulk fallback sync succeeded looks
   `Completed` even when the push channel is broken. When users say "my data is hours behind" on a webhook schema,

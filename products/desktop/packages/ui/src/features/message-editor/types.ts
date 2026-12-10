@@ -3,7 +3,7 @@ import type {
   EditorContent,
   FileAttachment,
   MentionChip,
-} from "@posthog/core/message-editor/content";
+} from "@hoggium/core/message-editor/content";
 import type {
   GithubRefKind,
   GithubRefState,

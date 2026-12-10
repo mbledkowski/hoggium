@@ -20,11 +20,10 @@ export function MCPHintActions({
     placement: MCPHintPlacement
     onMenuOpen?: () => void
 }): JSX.Element | null {
-    const { isCloudOrDev } = useValues(preflightLogic)
+    const { isCloudOrDev, mcpServerAvailable } = useValues(preflightLogic)
     const { reportAgentOpened } = useActions(mcpHintLogic)
 
-    // The PostHog MCP server only serves cloud and dev instances, so a self-hosted user has nothing to connect to.
-    if (!isCloudOrDev) {
+    if (!isCloudOrDev || !mcpServerAvailable) {
         return null
     }
 

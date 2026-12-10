@@ -54,7 +54,7 @@ export type EmailHealth = { bounce: HealthRate; complaint: HealthRate }
 const SANDBOX_ONLY_RATE: HealthRate = {
     value: '-',
     tag: null,
-    detail: 'All emails were sent from the PostHog test sender',
+    detail: 'All emails were sent from the Hoggium test sender',
 }
 
 function healthRate(kind: 'bounce' | 'complaint', count: number, sent: number, detail: string): HealthRate {

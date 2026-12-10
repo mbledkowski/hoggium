@@ -6,15 +6,15 @@ import {
   type ReportStatusCounts,
   type ReportStatusFilter,
   splitChannelReportSections,
-} from "@posthog/core/inbox/reportChannelScope";
+} from "@hoggium/core/inbox/reportChannelScope";
 import {
   buildSuggestedReviewerFilterParam,
   INBOX_DISMISSED_STATUS_FILTER,
-} from "@posthog/core/inbox/reportFiltering";
+} from "@hoggium/core/inbox/reportFiltering";
 import type { SignalReport, SignalReportPriority } from "@posthog/shared/types";
-import { useOptionalAuthenticatedClient } from "@posthog/ui/features/auth/authClient";
-import { useCurrentUser } from "@posthog/ui/features/auth/useCurrentUser";
-import { useInboxReportsInfinite } from "@posthog/ui/features/inbox/hooks/useInboxReports";
+import { useOptionalAuthenticatedClient } from "@hoggium/ui/features/auth/authClient";
+import { useCurrentUser } from "@hoggium/ui/features/auth/useCurrentUser";
+import { useInboxReportsInfinite } from "@hoggium/ui/features/inbox/hooks/useInboxReports";
 import { keepPreviousData } from "@tanstack/react-query";
 import { useMemo } from "react";
 

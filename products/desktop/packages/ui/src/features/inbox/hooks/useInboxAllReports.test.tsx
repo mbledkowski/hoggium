@@ -1,4 +1,4 @@
-import { INBOX_SCOPE_ENTIRE_PROJECT } from "@posthog/core/inbox/reportMembership";
+import { INBOX_SCOPE_ENTIRE_PROJECT } from "@hoggium/core/inbox/reportMembership";
 import type {
   SignalReport,
   SignalReportsQueryParams,
@@ -23,22 +23,22 @@ const filterMocks = vi.hoisted(() => ({
   sourceProductFilter: [] as string[],
 }));
 
-vi.mock("@posthog/ui/features/auth/authClient", () => ({
+vi.mock("@hoggium/ui/features/auth/authClient", () => ({
   useOptionalAuthenticatedClient: () => mockClient,
 }));
 
-vi.mock("@posthog/ui/features/auth/useCurrentUser", () => ({
+vi.mock("@hoggium/ui/features/auth/useCurrentUser", () => ({
   AUTH_SCOPED_QUERY_META: {},
   useCurrentUser: () => ({ data: { uuid: "user-1" } }),
 }));
 
-vi.mock("@posthog/ui/features/inbox/stores/inboxReviewerScopeStore", () => ({
+vi.mock("@hoggium/ui/features/inbox/stores/inboxReviewerScopeStore", () => ({
   useInboxReviewerScopeStore: (
     selector: (state: { scope: string }) => unknown,
   ) => selector({ scope: INBOX_SCOPE_ENTIRE_PROJECT }),
 }));
 
-vi.mock("@posthog/ui/features/inbox/stores/inboxSignalsFilterStore", () => ({
+vi.mock("@hoggium/ui/features/inbox/stores/inboxSignalsFilterStore", () => ({
   useInboxSignalsFilterStore: (selector: (state: unknown) => unknown) =>
     selector({
       searchQuery: "",

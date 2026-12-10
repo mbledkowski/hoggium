@@ -1,4 +1,4 @@
-import { assertCanvasCapability } from "@posthog/core/canvas/canvasCapabilities";
+import { assertCanvasCapability } from "@hoggium/core/canvas/canvasCapabilities";
 import type { CanvasCapabilities } from "@posthog/shared";
 import { QueryClient } from "@tanstack/react-query";
 import { afterEach, describe, expect, it, vi } from "vitest";

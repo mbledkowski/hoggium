@@ -3,9 +3,7 @@ from products.warehouse_sources.sources.sdk import IncrementalField, Incremental
 BASE_URL = "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/"
 API_DOCS_URL = "https://fiscaldata.treasury.gov/api-documentation/"
 PAGE_SIZE = 1000
-ACCESS_ERROR = (
-    "US Treasury Fiscal Data refused access. This public API needs no key. Try again later or contact support."
-)
+ACCESS_ERROR = "US Treasury Fiscal Data refused access. This public API needs no key. Try again later or contact your instance administrator."
 
 
 @frozen

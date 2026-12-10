@@ -1,6 +1,6 @@
 import { useValues } from 'kea'
 
-import { Text } from '@posthog/quill'
+import { Text } from '@hoggium/quill'
 
 import { useQuillSurface } from 'lib/ui/QuillSurface/quillSurfaceContext'
 import { insightLogic } from 'scenes/insights/insightLogic'

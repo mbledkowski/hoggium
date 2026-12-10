@@ -446,7 +446,7 @@ export const AIGenerationEvent: Story = {
                 $ai_input: [
                     {
                         content:
-                            "You are Max, PostHog's AI assistant. Be friendly, direct, and helpful. Use tools to analyze data and answer questions.",
+                            "You are Max, Hoggium's AI assistant. Be friendly, direct, and helpful. Use tools to analyze data and answer questions.",
                         role: 'system',
                     },
                     {

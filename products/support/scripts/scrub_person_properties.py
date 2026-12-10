@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Scrub person properties from every person that has them in a PostHog project.
+"""Scrub person properties from every person that has them in a Hoggium project.
 
 Finds all persons carrying any of the given properties, then removes those properties.
 
@@ -267,7 +267,7 @@ def scrub_via_api(
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Scrub person properties from every person that has them in a PostHog project.",
+        description="Scrub person properties from every person that has them in a Hoggium project.",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
     parser.add_argument("properties", nargs="+", help="Person property keys to scrub")

@@ -5,7 +5,7 @@ import type {
     ApiToolLibrary,
     ApiToolResult,
     ApiToolSummary,
-} from '@posthog/mcp/src/cli/library-types'
+} from '@hoggium/mcp/src/cli/library-types'
 
 import type { Context } from '@/core/context'
 import { EXIT_FAILURE, EXIT_NEEDS_PERSON, HogError } from '@/core/errors'
@@ -36,7 +36,7 @@ export interface ToolRow {
 }
 
 const SCOPES_HINT =
-    'If you logged in with `hog auth login`, run `hog auth add` with the scopes PostHog named. If you use a personal API key, add the scopes to it in PostHog under Settings > Personal API keys.'
+    'If you logged in with `hog auth login`, run `hog auth add` with the scopes Hoggium named. If you use a personal API key, add the scopes to it in Hoggium under Settings > Personal API keys.'
 
 // "Events & properties" becomes "events-properties".
 export function groupSlug(name: string): string {
@@ -94,7 +94,7 @@ export function findTool(library: ApiToolLibrary, name: string): ApiToolSummary 
     )
 }
 
-// PostHog refusing a field, or a missing endpoint, can mean the tool's definition is older than the
+// Hoggium refusing a field, or a missing endpoint, can mean the tool's definition is older than the
 // API, so those failures also say how to get newer definitions.
 export function withStaleToolsHint(error: ApiToolError, hogError: HogError): HogError {
     const stale =
@@ -199,7 +199,7 @@ export function toHogError(error: ApiToolError, tool?: string, credentials?: Cre
             return new HogError(
                 error.code,
                 error.message,
-                'An organization admin can allow AI data processing in PostHog under Organization settings.'
+                'An organization admin can allow AI data processing in Hoggium under Organization settings.'
             )
         case 'rate_limited':
             return new ApiError(429, error.code, error.message, { hint: 'Wait a minute, then run it again.' })
@@ -227,7 +227,7 @@ export function unwrap<T>(result: ApiToolResult<T>, tool?: string): T {
 
 const SCOPE_LOOKUP_MS = 10_000
 
-// What the credentials can reach. PostHog's key lookup only answers for a personal API key, so a
+// What the credentials can reach. Hoggium's key lookup only answers for a personal API key, so a
 // credential that knows its own access answers first.
 export async function credentialAccess(
     ctx: Context,

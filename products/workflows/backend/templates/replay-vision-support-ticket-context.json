@@ -54,7 +54,7 @@
         {
             "id": "trigger_node",
             "name": "Support ticket created",
-            "description": "Runs when a customer creates a support ticket from a session PostHog recorded.",
+            "description": "Runs when a customer creates a support ticket from a session Hoggium recorded.",
             "on_error": null,
             "created_at": 0,
             "updated_at": 0,
@@ -134,7 +134,7 @@
                         "templating": "hog"
                     },
                     "username": {
-                        "value": "PostHog",
+                        "value": "Hoggium",
                         "templating": "hog"
                     },
                     "blocks": {
@@ -153,7 +153,7 @@
                                         "type": "button",
                                         "text": {
                                             "type": "plain_text",
-                                            "text": "View person in PostHog"
+                                            "text": "View person in Hoggium"
                                         },
                                         "url": "{person.url}"
                                     }

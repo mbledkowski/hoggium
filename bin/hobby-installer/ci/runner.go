@@ -3,7 +3,7 @@ package ci
 import (
 	"fmt"
 
-	"github.com/posthog/posthog/bin/hobby-installer/core"
+	"github.com/mbledkowski/hoggium/bin/hobby-installer/core"
 )
 
 type Config struct {
@@ -13,12 +13,15 @@ type Config struct {
 }
 
 func Run(cfg Config) error {
-	isUpgrade := core.DirExists("posthog")
+	if err := core.RejectLegacyInstall(); err != nil {
+		return err
+	}
+	isUpgrade := core.ExistingInstall()
 
 	if isUpgrade {
-		fmt.Println("🔄 Upgrading PostHog")
+		fmt.Println("🔄 Upgrading Hoggium")
 	} else {
-		fmt.Println("🚀 Installing PostHog")
+		fmt.Println("🚀 Installing Hoggium")
 	}
 	fmt.Printf("   Version: %s\n", cfg.Version)
 	fmt.Printf("   Domain:  %s\n", cfg.Domain)
@@ -41,7 +44,7 @@ func Run(cfg Config) error {
 
 	fmt.Println()
 	fmt.Println("✅ Installation complete!")
-	fmt.Printf("   PostHog is running at: https://%s\n", cfg.Domain)
+	fmt.Printf("   Hoggium is running at: https://%s\n", cfg.Domain)
 	return nil
 }
 
@@ -80,7 +83,7 @@ func runChecks() error {
 }
 
 func runInstall(cfg core.InstallConfig) error {
-	fmt.Println("📦 Installing PostHog...")
+	fmt.Println("📦 Installing Hoggium...")
 
 	steps := core.GetInstallSteps()
 

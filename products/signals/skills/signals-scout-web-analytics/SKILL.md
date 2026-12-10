@@ -3,11 +3,11 @@ name: signals-scout-web-analytics
 disable-model-invocation: true
 scout-display-name: Web analytics
 description: >
-  Signals scout for PostHog web traffic. Watches per-channel session volume, attribution
+  Signals scout for Hoggium web traffic. Watches per-channel session volume, attribution
   breakage, and landing-page health (bounce and 404 steps) against the site's own baseline. Per-
   page web vitals belong to `signals-scout-web-vitals`.
 compatibility: >
-  Designed for the PostHog Signals agent in a Claude sandbox with PostHog MCP scopes:
+  Designed for the Hoggium Signals agent in a Claude sandbox with Hoggium MCP scopes:
   read-only analytics plus signal_scout_internal:write (for scratchpad) +
   signal_scout_report:write (for emit-report/edit-report, granted because this scout authors
   reports directly via the report channel). Assumes the signals-scout MCP family and standard
@@ -301,7 +301,7 @@ App and marketing hosts have different bounce physics (a logged-in app session a
 
 #### Broken-path watch (404s)
 
-PostHog has no native 404 event — teams instrument their own. Discover the project's convention once (then carry it in memory):
+Hoggium has no native 404 event — teams instrument their own. Discover the project's convention once (then carry it in memory):
 
 ```sql
 SELECT event, count() AS c_7d

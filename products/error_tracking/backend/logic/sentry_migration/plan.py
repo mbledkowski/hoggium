@@ -169,7 +169,7 @@ def _pattern_too_long_item(
         sentry_setting,
         glob,
         note=(
-            f"PostHog can import patterns of up to {MAX_PATTERN_LENGTH:,} characters, and this one has "
+            f"Hoggium can import patterns of up to {MAX_PATTERN_LENGTH:,} characters, and this one has "
             f"{len(glob):,}. Add a manual suppression rule with a shorter pattern."
         ),
     )
@@ -184,7 +184,7 @@ def _format_window(seconds: int) -> str:
 
 
 class SentryMigrationPlanner:
-    """Turns a Sentry project's configuration into the PostHog settings that do the same job."""
+    """Turns a Sentry project's configuration into the Hoggium settings that do the same job."""
 
     def __init__(
         self,
@@ -264,7 +264,7 @@ class SentryMigrationPlanner:
                 fit=SentryMigrationFit.UNSUPPORTED,
                 note=(
                     f"This becomes {value:,} exceptions per {_format_window(bucket_minutes * 60)}, which is more "
-                    "than a PostHog rate limit can hold."
+                    "than a Hoggium rate limit can hold."
                 ),
                 suppression_rule_filters=None,
                 rate_limit=None,
@@ -277,17 +277,17 @@ class SentryMigrationPlanner:
         exact = bucket_minutes * 60 == rate_limit.window_seconds
         if not exact:
             notes.append(
-                f"PostHog rate limits use 15, 30 or 60 minute windows, so this becomes "
+                f"Hoggium rate limits use 15, 30 or 60 minute windows, so this becomes "
                 f"{value:,} exceptions per {_format_window(bucket_minutes * 60)}."
             )
         limits_other_client_keys = client_key_count > 1
         if limits_other_client_keys:
             notes.append(
-                f'Sentry applied this limit only to the client key "{rate_limit.key_label}". PostHog applies it '
+                f'Sentry applied this limit only to the client key "{rate_limit.key_label}". Hoggium applies it '
                 "to the whole project, so it also limits exceptions sent with the project's other client keys."
             )
         if limited_key_count > 1:
-            notes.append("PostHog has one rate limit per project, so you can import only one of these keys.")
+            notes.append("Hoggium has one rate limit per project, so you can import only one of these keys.")
         current = self._project_rate_limit
         if current is not None and current != converted:
             notes.append(
@@ -326,7 +326,7 @@ class SentryMigrationPlanner:
             # don't line up by position and a rule can't pair a type with its own message.
             fit = SentryMigrationFit.PARTIAL
             note = (
-                "Sentry matched the type and the message of the same exception. PostHog checks them across the "
+                "Sentry matched the type and the message of the same exception. Hoggium checks them across the "
                 "whole exception chain, so a chained error can match the type in one exception and the message "
                 "in another."
             )
@@ -346,7 +346,7 @@ class SentryMigrationPlanner:
                     glob,
                     note=(
                         "Sentry matched this pattern against the exception type and message joined together, "
-                        'such as "TypeError: Failed to fetch". PostHog matches the type and the message one at '
+                        'such as "TypeError: Failed to fetch". Hoggium matches the type and the message one at '
                         "a time, so this rule would drop exceptions that Sentry kept. Add a manual suppression "
                         "rule for these exceptions."
                     ),
@@ -357,7 +357,7 @@ class SentryMigrationPlanner:
                 fit = SentryMigrationFit.PARTIAL
                 note = (
                     "Sentry matched this pattern against the exception type and message joined together. "
-                    "PostHog matches it against the type and the message one at a time."
+                    "Hoggium matches it against the type and the message one at a time."
                 )
         return self._suppression_item(
             item_id=_item_id("error_message", glob),
@@ -379,15 +379,15 @@ class SentryMigrationPlanner:
         if plus and app_version_glob and app_build_glob:
             leaves = [_glob_leaf("$app_version", app_version_glob), _glob_leaf("$app_build", app_build_glob)]
             notes = [
-                "PostHog compares this with the release version ($app_version) and build ($app_build) "
+                "Hoggium compares this with the release version ($app_version) and build ($app_build) "
                 "it finds for each exception."
             ]
         else:
             leaves = [_glob_leaf("$app_version", release_glob)]
-            notes = ["PostHog compares this with the release version it finds for each exception ($app_version)."]
+            notes = ["Hoggium compares this with the release version it finds for each exception ($app_version)."]
         drops_package = bool(separator) and package not in ("", "*")
         if drops_package:
-            notes.append(f"PostHog doesn't store the package name \"{package}\", so the rule doesn't check it.")
+            notes.append(f"Hoggium doesn't store the package name \"{package}\", so the rule doesn't check it.")
         return self._suppression_item(
             item_id=_item_id("release", glob),
             category=SentryMigrationCategory.RELEASE,
@@ -435,7 +435,7 @@ class SentryMigrationPlanner:
             sentry_value="On",
             fit=SentryMigrationFit.UNSUPPORTED,
             note=(
-                "PostHog has no automatic rule for browser extension errors yet. "
+                "Hoggium has no automatic rule for browser extension errors yet. "
                 "Add a manual suppression rule for the extension errors you see."
             ),
             suppression_rule_filters=None,
@@ -461,7 +461,7 @@ class SentryMigrationPlanner:
             sentry_value="On",
             built_in_key="web_crawlers",
             fit=SentryMigrationFit.PARTIAL,
-            compared_with_sentry=("Uses PostHog's own bot list, which PostHog keeps up to date",),
+            compared_with_sentry=("Uses Hoggium's own bot list, which Hoggium keeps up to date",),
         )
 
     def _legacy_browsers_item(self, subfilters: tuple[str, ...]) -> SentryMigrationItem:
@@ -504,7 +504,7 @@ class SentryMigrationPlanner:
             sentry_setting="IP address filter",
             sentry_value="On",
             fit=SentryMigrationFit.UNSUPPORTED,
-            note="PostHog suppression rules can't filter by IP address range, so you need to set this up another way.",
+            note="Hoggium suppression rules can't filter by IP address range, so you need to set this up another way.",
             suppression_rule_filters=None,
             rate_limit=None,
             built_in_filter=None,

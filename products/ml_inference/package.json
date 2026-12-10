@@ -1,5 +1,5 @@
 {
-    "name": "@posthog/products-ml-inference",
+    "name": "@hoggium/products-ml-inference",
     "scripts": {
         "backend:test": "pytest -c ../../pytest.ini --rootdir ../.. backend/tests -v --tb=short"
     },

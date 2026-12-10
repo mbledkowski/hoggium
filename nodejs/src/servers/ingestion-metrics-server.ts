@@ -94,13 +94,13 @@ export class IngestionMetricsServer implements NodeServer {
         this.producerRegistry = await createProducerRegistry(this.config.KAFKA_CLIENT_RACK).build(this.config)
         logger.info('👍', 'Kafka ready')
 
-        logger.info('🤔', 'Connecting to PostHog Redis...')
+        logger.info('🤔', 'Connecting to Hoggium Redis...')
         this.posthogRedisPool = createRedisPoolFromConfig({
             connection: createPosthogRedisConnectionConfig(this.config),
             poolMinSize: this.config.REDIS_POOL_MIN_SIZE,
             poolMaxSize: this.config.REDIS_POOL_MAX_SIZE,
         })
-        logger.info('👍', 'PostHog Redis ready')
+        logger.info('👍', 'Hoggium Redis ready')
 
         const teamManager = new TeamManager(this.postgres)
         const quotaLimiting = new QuotaLimiting(this.posthogRedisPool, teamManager)

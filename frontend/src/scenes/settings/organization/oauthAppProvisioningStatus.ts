@@ -13,7 +13,7 @@ import {
 export const PROVISIONING_STATUS_LABELS: Record<PartnerProvisioningStatusEnumApi, string> = {
     not_a_partner: 'Not a partner',
     in_review: 'In review',
-    waiting_for_staff: 'Waiting for PostHog staff',
+    waiting_for_staff: 'Waiting for Hoggium staff',
     changes_requested: 'Changes requested',
     declined: 'Declined',
     on: 'On',
@@ -34,21 +34,21 @@ export const PROVISIONING_STATUS_TAG_TYPES: Record<PartnerProvisioningStatusEnum
 
 // What the app's owners can expect next, for each status.
 export const PROVISIONING_STATUS_NEXT_STEPS: Record<PartnerProvisioningStatusEnumApi, string> = {
-    not_a_partner: 'This application signs people in with PostHog. It does not create accounts or provision resources.',
-    in_review: 'PostHog is reviewing this application. Most reviews finish within minutes.',
+    not_a_partner: 'This application signs people in with Hoggium. It does not create accounts or provision resources.',
+    in_review: 'Hoggium is reviewing this application. Most reviews finish within minutes.',
     waiting_for_staff:
-        'PostHog staff are reviewing this application, which can take longer. Send them a note if you can tell them more about it.',
+        'Hoggium staff are reviewing this application, which can take longer. Send them a note if you can tell them more about it.',
     changes_requested:
-        'PostHog staff need changes or more information before this application can provision. Answer below, and your note goes back to them.',
+        'Hoggium staff need changes or more information before this application can provision. Answer below, and your note goes back to them.',
     declined:
-        "PostHog didn't approve this application for provisioning. Once you've changed it, or if there's something staff should know, ask for another review below.",
+        "Hoggium didn't approve this application for provisioning. Once you've changed it, or if there's something staff should know, ask for another review below.",
     on: 'This application can create accounts and provision resources.',
-    off: 'Provisioning is off for this application. Contact support to turn it on.',
+    off: 'Provisioning is off for this application. Contact your instance administrator to turn it on.',
     blocked:
-        "PostHog blocked provisioning for this application. Registering again or asking for another review doesn't lift the block. Contact support if you think this is a mistake.",
+        "Hoggium blocked provisioning for this application. Registering again or asking for another review doesn't lift the block. Contact your instance administrator if you think this is a mistake.",
 }
 
-// The statuses where only PostHog can move the application forward, outside its review.
+// The statuses where only Hoggium can move the application forward, outside its review.
 export const PROVISIONING_STATUSES_NEEDING_SUPPORT = new Set<PartnerProvisioningStatusEnumApi>(['off', 'blocked'])
 
 export const PROVISIONING_STATUSES_TAKING_A_NOTE = new Set<PartnerProvisioningStatusEnumApi>([
@@ -105,7 +105,7 @@ export function reviewProgress(review: PartnerReviewApi): ReviewProgress {
     const steps: GuidedWizardStep<ReviewStep>[] = [
         { step: 'registered', label: 'Registered' },
         { step: 'automated_review', label: 'Automated review' },
-        ...(reachedStaff ? [{ step: 'staff_review' as const, label: 'PostHog staff review' }] : []),
+        ...(reachedStaff ? [{ step: 'staff_review' as const, label: 'Hoggium staff review' }] : []),
         { step: 'decision', label: DECISION_STEP_LABELS[review.status] ?? 'Decision' },
     ]
     const currentStep =
@@ -122,15 +122,15 @@ export function reviewProgress(review: PartnerReviewApi): ReviewProgress {
 const AUTOMATED_REVIEW_TITLES: Partial<Record<ProvisioningReviewStatusEnumApi, string>> = {
     accepted: 'The automated review approved the application',
     declined: 'The automated review declined the application',
-    needs_human: 'The automated review sent the application to PostHog staff',
+    needs_human: 'The automated review sent the application to Hoggium staff',
 }
 
 const STAFF_DECISION_TITLES: Partial<Record<ProvisioningReviewStatusEnumApi, string>> = {
-    accepted: 'PostHog staff approved the application',
-    declined: 'PostHog staff declined the application',
-    changes_requested: 'PostHog staff asked for changes',
-    rejected: 'PostHog staff blocked the application',
-    needs_human: 'PostHog staff reopened the review',
+    accepted: 'Hoggium staff approved the application',
+    declined: 'Hoggium staff declined the application',
+    changes_requested: 'Hoggium staff asked for changes',
+    rejected: 'Hoggium staff blocked the application',
+    needs_human: 'Hoggium staff reopened the review',
 }
 
 export function reviewEventTitle(event: PartnerReviewEventApi): string {
@@ -140,9 +140,9 @@ export function reviewEventTitle(event: PartnerReviewEventApi): string {
         case 'automated_review':
             return (event.status && AUTOMATED_REVIEW_TITLES[event.status]) || 'The automated review finished'
         case 'staff_decision':
-            return (event.status && STAFF_DECISION_TITLES[event.status]) || 'PostHog staff made a decision'
+            return (event.status && STAFF_DECISION_TITLES[event.status]) || 'Hoggium staff made a decision'
         case 'staff_message':
-            return 'PostHog staff changed their message'
+            return 'Hoggium staff changed their message'
         case 'partner_note':
             return event.author ? `Note from ${event.author}` : 'Note from your organization'
     }

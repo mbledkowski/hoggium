@@ -5,6 +5,7 @@ import { router, urlToAction } from 'kea-router'
 import { FEATURE_FLAGS } from 'lib/constants'
 import { lemonToast } from 'lib/lemon-ui/LemonToast/LemonToast'
 import { FeatureFlagsSet, featureFlagLogic } from 'lib/logic/featureFlagLogic'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import posthog from 'lib/posthog-typed'
 import { userHasAccess } from 'lib/utils/accessControlUtils'
 import { removeProjectIdIfPresent } from 'lib/utils/kea-router'
@@ -493,6 +494,9 @@ export const releaseLogic = kea<releaseLogicType>([
             [] as ExperimentBasicApi[],
             {
                 loadExperiments: async (_, breakpoint) => {
+                    if (!preflightLogic.values.proprietaryFeaturesAvailable) {
+                        return []
+                    }
                     const projectId = String(values.currentProjectId)
                     const flagsWithExperiments = values.flags.filter((flag) => flag.experiment_set?.length)
                     const listFor = async (flagIds: number[], archived: boolean): Promise<ExperimentBasicApi[]> =>
@@ -544,7 +548,9 @@ export const releaseLogic = kea<releaseLogicType>([
             0,
             {
                 loadExperimentCount: async () =>
-                    (await experimentsList(String(values.currentProjectId), { limit: 1 })).count ?? 0,
+                    preflightLogic.values.proprietaryFeaturesAvailable
+                        ? ((await experimentsList(String(values.currentProjectId), { limit: 1 })).count ?? 0)
+                        : 0,
             },
         ],
         earlyAccessFeatures: [

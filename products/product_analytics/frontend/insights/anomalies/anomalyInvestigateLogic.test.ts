@@ -105,7 +105,7 @@ describe('anomalyInvestigateLogic', () => {
             route: 'side-panel-task',
         },
         { name: 'legacy view, rail', flags: [FEATURE_FLAGS.TODAY_RAIL_NAV], route: 'ai-scene' },
-    ])('$name sends the investigation to PostHog AI', async ({ flags, route }) => {
+    ])('$name sends the investigation to Hoggium AI', async ({ flags, route }) => {
         setFlags(flags)
         const popupStorage = new Map<string, string>()
         const popup = {

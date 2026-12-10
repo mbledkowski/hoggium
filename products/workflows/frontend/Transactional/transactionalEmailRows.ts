@@ -24,7 +24,7 @@ interface RowFields {
     updated_at: string | null
 }
 
-/** One row of the Transactional emails list: a template designed in PostHog, or an email your code sends. */
+/** One row of the Transactional emails list: a template designed in Hoggium, or an email your code sends. */
 export type TransactionalEmailRow = RowFields &
     ({ source: 'posthog'; template: MessageTemplateApi } | { source: 'code'; codeEmail: CodeEmailApi })
 

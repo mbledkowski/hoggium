@@ -1,7 +1,7 @@
 import { useValues } from 'kea'
 
 import { IconLogomark } from '@posthog/icons'
-import { Chip, ChipClose } from '@posthog/quill'
+import { Chip, ChipClose } from '@hoggium/quill'
 
 import { EntityFilterInfo } from 'lib/components/EntityFilterInfo'
 import { PropertyFilterIcon } from 'lib/components/PropertyFilters/components/PropertyFilterIcon'

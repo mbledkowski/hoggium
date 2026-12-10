@@ -3,7 +3,7 @@ import { useState } from 'react'
 
 import { IconArrowRight } from '@posthog/icons'
 import { LemonInput, Link } from '@posthog/lemon-ui'
-import { Button, Text } from '@posthog/quill'
+import { Button, Text } from '@hoggium/quill'
 
 import { PathCleanFilterAddItemButton } from 'lib/components/PathCleanFilters/PathCleanFilterAddItemButton'
 import { parseAliasToReadable } from 'lib/components/PathCleanFilters/PathCleanFilterItem'

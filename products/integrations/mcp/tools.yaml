@@ -1,6 +1,6 @@
 # MCP tool definitions. Tools are opt-in: an operation is exposed only when it has an entry here.
-# List operations without an entry: pnpm --filter=@posthog/mcp run scaffold-yaml -- --candidates --product integrations
-# Add one: pnpm --filter=@posthog/mcp run scaffold-yaml -- --add <operationId> --product integrations
+# List operations without an entry: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --candidates --product integrations
+# Add one: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --add <operationId> --product integrations
 # To keep an operation off on purpose, set enabled: false and give a disabled_reason.
 category: Integrations
 feature: integrations
@@ -72,7 +72,7 @@ tools:
         description: >
             Build a signed URL that adds an email sender's DNS records at the domain's DNS host in one step. Call it
             with the sender's integration_id after integrations-domain-connect-check-retrieve says the domain is
-            supported. When PostHog confirms that neither the sending domain nor its organizational domain, such as
+            supported. When Hoggium confirms that neither the sending domain nor its organizational domain, such as
             example.com for mail.tx.example.com, has a DMARC record, the URL also adds the default policy v=DMARC1;
             p=none;, so tell the person before they approve; otherwise it leaves DMARC out. You cannot open this URL
             yourself: give it to the person you work with. They sign in at their DNS host and approve the records there;
@@ -332,12 +332,12 @@ tools:
             readOnly: false
             destructive: true
             idempotent: false
-        title: Send a raw API request to a connected PostHog project
+        title: Send a raw API request to a connected Hoggium project
         description: >
             Escape hatch for reaching a target API endpoint that has no tool of its own. For everything else use
-            posthog-connection-call, which runs a named PostHog tool in the connected project and needs no path, no
-            request shape and no project id. Send an API request to another PostHog project — another account,
-            organization, or cloud region (US/EU) — through a PostHog connection, and get that project's status and
+            posthog-connection-call, which runs a named Hoggium tool in the connected project and needs no path, no
+            request shape and no project id. Send an API request to another Hoggium project — another account,
+            organization, or cloud region (US/EU) — through a Hoggium connection, and get that project's status and
             response body back. Use it when work has to run in one specific project, such as querying a data warehouse
             source that is only reachable from one region; switch-project and switch-organization only move between
             projects your own API key already reaches. The server holds the connection's credentials, so you never see a

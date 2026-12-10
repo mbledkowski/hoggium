@@ -3,8 +3,8 @@ import type { Meta, StoryObj } from '@storybook/react'
 import {
     errorTrackingQueryResponse,
     errorTrackingTypeIssue,
-} from '@posthog/products-error-tracking/frontend/__mocks__/error_tracking_query'
-import { errorTrackingQuery } from '@posthog/products-error-tracking/frontend/queries'
+} from '@hoggium/products-error-tracking/frontend/__mocks__/error_tracking_query'
+import { errorTrackingQuery } from '@hoggium/products-error-tracking/frontend/queries'
 
 import { ErrorTrackingTile, TileId } from 'scenes/web-analytics/common'
 

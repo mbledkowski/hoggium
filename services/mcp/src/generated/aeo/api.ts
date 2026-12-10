@@ -3,7 +3,7 @@
  * MCP service uses these Zod schemas for generated tool handlers.
  * To regenerate: hogli build:openapi
  *
- * PostHog API - MCP 40 enabled ops
+ * Hoggium API - MCP 40 enabled ops
  * OpenAPI spec version: 1.0.0
  */
 import * as zod from 'zod'
@@ -380,7 +380,7 @@ export const AeoKeywordsReportQueryParams = () => zod.object({
 })
 
 /**
- * Suggests keywords to add to the project's keyword list. Requires AI data processing approved for the organization. PostHog ranks keywords from the site, the project's tracked prompts and topics, and the web searches the engines ran while answering them, and gives a reason for each. PostHog has no search-volume data: each suggestion only carries how many recent answers searched for it. Nothing is saved: add the keywords you keep with aeo_keywords create. Keywords already in the list and keywords that name the brand are left out. Fails with 400 when the list already holds 200 keywords. Returns a pending job right away; poll GET aeo_keywords/suggest/<id>/ until it completes, which takes up to a few minutes.
+ * Suggests keywords to add to the project's keyword list. Requires AI data processing approved for the organization. Hoggium ranks keywords from the site, the project's tracked prompts and topics, and the web searches the engines ran while answering them, and gives a reason for each. Hoggium has no search-volume data: each suggestion only carries how many recent answers searched for it. Nothing is saved: add the keywords you keep with aeo_keywords create. Keywords already in the list and keywords that name the brand are left out. Fails with 400 when the list already holds 200 keywords. Returns a pending job right away; poll GET aeo_keywords/suggest/<id>/ until it completes, which takes up to a few minutes.
  * @summary Suggest AEO keywords
  */
 export const AeoKeywordsSuggestParams = () => zod.object({
@@ -428,7 +428,7 @@ export const AeoKeywordsSuggestBody = () => zod.object({
 })
 
 /**
- * Gets a keyword suggestion job started with POST aeo_keywords/suggest/. status is pending while PostHog works, then completed with the suggestions or failed with an error. Jobs expire an hour after their last update.
+ * Gets a keyword suggestion job started with POST aeo_keywords/suggest/. status is pending while Hoggium works, then completed with the suggestions or failed with an error. Jobs expire an hour after their last update.
  * @summary Get AEO keyword suggestions
  */
 export const aeoKeywordsSuggestionRetrievePathJobIdRegExp = new RegExp('^[0-9a-f-]{36}$')
@@ -1006,7 +1006,7 @@ export const AeoPromptsRankingsQueryParams = () => zod.object({
 })
 
 /**
- * Suggests prompts to track for a site. Requires AI data processing approved for the organization. PostHog reads the site with web search and writes questions a buyer would ask an AI assistant, each labeled with a topic, a circle, a funnel stage and whether it names the brand. Nothing is saved: import the prompts you keep with bulk_import. Prompts the project already tracks are left out. Returns a pending job right away; poll GET aeo_prompts/suggest/<id>/ until it completes, which takes up to a few minutes.
+ * Suggests prompts to track for a site. Requires AI data processing approved for the organization. Hoggium reads the site with web search and writes questions a buyer would ask an AI assistant, each labeled with a topic, a circle, a funnel stage and whether it names the brand. Nothing is saved: import the prompts you keep with bulk_import. Prompts the project already tracks are left out. Returns a pending job right away; poll GET aeo_prompts/suggest/<id>/ until it completes, which takes up to a few minutes.
  * @summary Suggest AEO prompts
  */
 export const AeoPromptsSuggestParams = () => zod.object({
@@ -1068,7 +1068,7 @@ export const AeoPromptsSuggestBody = () => zod.object({
 })
 
 /**
- * Gets a prompt suggestion job started with POST aeo_prompts/suggest/. status is pending while PostHog works, then completed with the suggestions or failed with an error. Jobs expire an hour after their last update.
+ * Gets a prompt suggestion job started with POST aeo_prompts/suggest/. status is pending while Hoggium works, then completed with the suggestions or failed with an error. Jobs expire an hour after their last update.
  * @summary Get AEO prompt suggestions
  */
 export const aeoPromptsSuggestionRetrievePathJobIdRegExp = new RegExp('^[0-9a-f-]{36}$')
@@ -1174,7 +1174,7 @@ export const AeoPromptsTopicsRenameBody = () => zod.object({
 })
 
 /**
- * Sets up AI visibility tracking for the project in one job. Requires AI data processing approved for the organization. In order, it adds the site as the project's own brand; has PostHog suggest 20 prompts and saves them, with the competitors the model found saved as suggested competitors for a person to confirm; queues the first citation check run when run_first_check is set; and has PostHog suggest 20 keywords and saves them. With run_first_check the prompts are saved active and the first run uses the enabled engines; each check is a paid call to every enabled engine, and each engine keeps checking active prompts on its schedule. Prompts that would pass the project's max_active_prompts are saved paused. Without run_first_check, new prompts are saved paused, so nothing is checked or spent until they are turned on. A step the project already covers is skipped: an own brand exists, 10 or more unarchived prompts, 10 or more keywords, or any check already recorded. With engines, the chosen engines are turned on and every other one off before the job starts. Returns a pending job right away; poll GET aeo_setup/<id>/ until it completes, which takes a few minutes. Running it again only fills the gaps.
+ * Sets up AI visibility tracking for the project in one job. Requires AI data processing approved for the organization. In order, it adds the site as the project's own brand; has Hoggium suggest 20 prompts and saves them, with the competitors the model found saved as suggested competitors for a person to confirm; queues the first citation check run when run_first_check is set; and has Hoggium suggest 20 keywords and saves them. With run_first_check the prompts are saved active and the first run uses the enabled engines; each check is a paid call to every enabled engine, and each engine keeps checking active prompts on its schedule. Prompts that would pass the project's max_active_prompts are saved paused. Without run_first_check, new prompts are saved paused, so nothing is checked or spent until they are turned on. A step the project already covers is skipped: an own brand exists, 10 or more unarchived prompts, 10 or more keywords, or any check already recorded. With engines, the chosen engines are turned on and every other one off before the job starts. Returns a pending job right away; poll GET aeo_setup/<id>/ until it completes, which takes a few minutes. Running it again only fills the gaps.
  * @summary Set up AI visibility
  */
 export const AeoSetupCreateParams = () => zod.object({
@@ -1207,7 +1207,7 @@ export const AeoSetupCreateBody = () => zod.object({
         .max(aeoSetupCreateBodyDomainMax)
         .optional()
         .describe(
-            "The project's site, for example example.com. It becomes the own brand, and PostHog reads it to suggest prompts and keywords. Required unless only_first_run is true."
+            "The project's site, for example example.com. It becomes the own brand, and Hoggium reads it to suggest prompts and keywords. Required unless only_first_run is true."
         ),
     brand: zod
         .string()
@@ -1226,7 +1226,7 @@ export const AeoSetupCreateBody = () => zod.object({
         .max(aeoSetupCreateBodyEnginesMax)
         .optional()
         .describe(
-            'The engines to track, by id. Every other engine is turned off before any run. An engine that is not available yet may be chosen: it stays on and PostHog starts checking with it once it is available. Leave it out to keep the current engine settings.'
+            'The engines to track, by id. Every other engine is turned off before any run. An engine that is not available yet may be chosen: it stays on and Hoggium starts checking with it once it is available. Leave it out to keep the current engine settings.'
         ),
     run_first_check: zod
         .boolean()
@@ -1252,7 +1252,7 @@ export const AeoSetupCreateBody = () => zod.object({
         .max(aeoSetupCreateBodyPromptCountMax)
         .default(aeoSetupCreateBodyPromptCountDefault)
         .describe(
-            "How many prompts setup asks PostHog to suggest and save. One run makes this many checks per enabled engine, so it sets the cost of each run. Prompts past the project's max_active_prompts are saved paused."
+            "How many prompts setup asks Hoggium to suggest and save. One run makes this many checks per enabled engine, so it sets the cost of each run. Prompts past the project's max_active_prompts are saved paused."
         ),
 })
 
@@ -1287,7 +1287,7 @@ export const AeoSetupCancelParams = () => zod.object({
 })
 
 /**
- * Gets what PostHog already knows about the project for AI visibility setup: the domains it may be about, from its own brands, authorized URLs, recording domains and pageview hosts, and how many prompts, keywords and checks it has. Use the first website as the default domain for POST aeo_setup/.
+ * Gets what Hoggium already knows about the project for AI visibility setup: the domains it may be about, from its own brands, authorized URLs, recording domains and pageview hosts, and how many prompts, keywords and checks it has. Use the first website as the default domain for POST aeo_setup/.
  * @summary Get AEO setup context
  */
 export const AeoSetupContextParams = () => zod.object({

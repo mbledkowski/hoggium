@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { IconChevronDown, IconExternal, IconGear, IconPlusSmall } from '@posthog/icons'
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import { newAccountMenuLogic, openExternalProject } from 'lib/components/Account/newAccountMenuLogic'
 import { projectLogic } from 'scenes/projectLogic'

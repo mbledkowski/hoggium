@@ -3,6 +3,7 @@ import { loaders } from 'kea-loaders'
 
 import { FEATURE_FLAGS } from 'lib/constants'
 import { FeatureFlagsSet, featureFlagLogic } from 'lib/logic/featureFlagLogic'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import posthog from 'lib/posthog-typed'
 import { userLogic } from 'scenes/userLogic'
 
@@ -210,6 +211,10 @@ async function fetchHasExistingSubscription(subject: ExportNudgeSubject): Promis
 }
 
 export function lookUpExportNudge(subject: ExportNudgeSubject): ExportNudgeLookup {
+    // No subscription can be set up where the proprietary components are missing, so there is nothing to offer.
+    if (!preflightLogic.values.proprietaryFeaturesAvailable) {
+        return { status: 'ineligible' }
+    }
     const limitStatus = subscriptionLimitStatus()
     if (limitStatus !== 'within') {
         if (limitStatus === 'exceeded') {
@@ -231,6 +236,9 @@ export function lookUpExportNudge(subject: ExportNudgeSubject): ExportNudgeLooku
 
 /** Runs alongside the export, for a subject whose scene had not already loaded the answer. */
 export async function resolveExportNudgeEligibility(subject: ExportNudgeSubject): Promise<ExportNudgeCandidate | null> {
+    if (!preflightLogic.values.proprietaryFeaturesAvailable) {
+        return null
+    }
     const { values, asyncActions } = mountedExportNudgeLogic()
     if (!values.hasAvailableFeature(AvailableFeature.SUBSCRIPTIONS) && values.freeTierSubscriptionCount === null) {
         await asyncActions.loadFreeTierSubscriptionCount()

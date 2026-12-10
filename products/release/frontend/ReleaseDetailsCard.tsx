@@ -1,6 +1,6 @@
 import { useValues } from 'kea'
 
-import { Avatar, AvatarFallback, Card, CardContent, Text } from '@posthog/quill'
+import { Avatar, AvatarFallback, Card, CardContent, Text } from '@hoggium/quill'
 
 import { TZLabel } from 'lib/components/TZLabel'
 

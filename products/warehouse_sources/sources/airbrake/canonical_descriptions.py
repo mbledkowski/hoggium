@@ -53,10 +53,10 @@ CANONICAL_DESCRIPTIONS: CanonicalDescriptions = {
         },
     },
     "deploys": {
-        "description": "Deploys tracked per project. Airbrake's API returns no deploy identifier, so this table is full-refresh only; projectId is added by PostHog for joinability.",
+        "description": "Deploys tracked per project. Airbrake's API returns no deploy identifier, so this table is full-refresh only; projectId is added by Hoggium for joinability.",
         "docs_url": "https://docs.airbrake.io/docs/devops-tools/api/",
         "columns": {
-            "projectId": "Identifier of the project the deploy belongs to (added by PostHog; not returned by the Airbrake API).",
+            "projectId": "Identifier of the project the deploy belongs to (added by Hoggium; not returned by the Airbrake API).",
             "environment": "Environment the deploy targeted, e.g. production.",
             "username": "User who performed the deploy.",
             "email": "Email of the user who performed the deploy.",
@@ -85,7 +85,7 @@ CANONICAL_DESCRIPTIONS: CanonicalDescriptions = {
         "description": "Daily error volume per project. One row for each project and day.",
         "docs_url": "https://docs.airbrake.io/docs/devops-tools/api/",
         "columns": {
-            "projectId": "Identifier of the project (added by PostHog from the request).",
+            "projectId": "Identifier of the project (added by Hoggium from the request).",
             "time": "Start of the daily bucket, in UTC.",
             "accepted": "Number of notices Airbrake accepted in the bucket.",
             "limited": "Number of notices Airbrake rate-limited in the bucket.",
@@ -96,8 +96,8 @@ CANONICAL_DESCRIPTIONS: CanonicalDescriptions = {
         "description": "Hourly error volume per error group. One row for each group and hour.",
         "docs_url": "https://docs.airbrake.io/docs/devops-tools/api/",
         "columns": {
-            "projectId": "Identifier of the project the group belongs to (added by PostHog from the request).",
-            "groupId": "Identifier of the error group (added by PostHog from the request).",
+            "projectId": "Identifier of the project the group belongs to (added by Hoggium from the request).",
+            "groupId": "Identifier of the error group (added by Hoggium from the request).",
             "time": "Start of the hourly bucket, in UTC.",
             "accepted": "Number of the group's notices Airbrake accepted in the bucket.",
             "limited": "Number of the group's notices Airbrake rate-limited in the bucket.",

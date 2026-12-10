@@ -2,7 +2,7 @@ import './SearchPerformanceTable.scss'
 
 import { useMemo } from 'react'
 
-import { DataTable, type DataTableProps, Empty, EmptyDescription, EmptyHeader, Skeleton } from '@posthog/quill'
+import { DataTable, type DataTableProps, Empty, EmptyDescription, EmptyHeader, Skeleton } from '@hoggium/quill'
 
 import { QuillColumnHeaderTooltip } from 'scenes/web-analytics/tabs/marketing-analytics/frontend/components/common/QuillColumnHeaderTooltip'
 

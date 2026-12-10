@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { ToggleGroup, ToggleGroupItem } from '@posthog/quill'
+import { ToggleGroup, ToggleGroupItem } from '@hoggium/quill'
 
 import { AttentionFilter, modelsOverviewLogic } from './modelsOverviewLogic'
 import { ISSUE_KIND_ORDER, ISSUE_LABELS } from './overviewIssueCopy'

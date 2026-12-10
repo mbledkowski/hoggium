@@ -16,6 +16,7 @@ import { useThumbSurvey } from '@posthog/react/surveys'
 import api from 'lib/api'
 import { dayjs } from 'lib/dayjs'
 import { LemonMarkdown } from 'lib/lemon-ui/LemonMarkdown'
+import { preflightLogic, PROPRIETARY_FEATURE_UNAVAILABLE_REASON } from 'lib/logic/preflightLogic'
 import { maxGlobalLogic } from 'scenes/max/maxGlobalLogic'
 import { AIConsentPopoverWrapper } from 'scenes/settings/organization/AIConsentPopoverWrapper'
 import { surveyLogic } from 'scenes/surveys/surveyLogic'
@@ -45,6 +46,10 @@ export function OpenQuestionSummaryV2({
 }: OpenQuestionSummaryV2Props): JSX.Element | null {
     const { survey } = useValues(surveyLogic)
     const { dataProcessingAccepted, dataProcessingApprovalDisabledReason } = useValues(maxGlobalLogic)
+    const { isCloudOrDev } = useValues(preflightLogic)
+    // The summarize_responses endpoint answers only on PostHog Cloud and debug installs.
+    // False only once preflight has loaded, so the summary stays enabled until we know otherwise.
+    const responseSummaryUnavailable = isCloudOrDev === false
 
     const [summary, setSummary] = useState<SummaryData | null>(null)
     const [loading, setLoading] = useState(false)
@@ -84,7 +89,7 @@ export function OpenQuestionSummaryV2({
 
     // Auto-load summary when conditions are met
     useEffect(() => {
-        if (!shouldShowSummary || !dataProcessingAccepted) {
+        if (!shouldShowSummary || !dataProcessingAccepted || responseSummaryUnavailable) {
             return
         }
 
@@ -92,7 +97,7 @@ export function OpenQuestionSummaryV2({
         if (!summary && !loading && !error) {
             loadSummary(false)
         }
-    }, [shouldShowSummary, dataProcessingAccepted, summary, loading, error, loadSummary])
+    }, [shouldShowSummary, dataProcessingAccepted, responseSummaryUnavailable, summary, loading, error, loadSummary])
 
     const handleRegenerateClick = (): void => {
         if (!dataProcessingAccepted) {
@@ -120,6 +125,26 @@ export function OpenQuestionSummaryV2({
 
     if (!shouldShowSummary) {
         return null
+    }
+    if (responseSummaryUnavailable) {
+        return (
+            <div className="mb-2 border rounded p-4 bg-surface-primary">
+                <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                        <IconSparkles className="text-warning" />
+                        <span className="font-semibold">Response summary</span>
+                    </div>
+                    <LemonButton
+                        type="secondary"
+                        size="small"
+                        icon={<IconSparkles />}
+                        disabledReason={PROPRIETARY_FEATURE_UNAVAILABLE_REASON}
+                    >
+                        Generate summary
+                    </LemonButton>
+                </div>
+            </div>
+        )
     }
 
     if (loading && !summary) {

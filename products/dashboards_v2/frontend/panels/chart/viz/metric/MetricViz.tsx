@@ -1,7 +1,7 @@
 import './MetricViz.css'
 
-import { useResolvedChartTheme } from '@posthog/quill-charts'
-import { Metric, MetricDelta, MetricSparkline, MetricSubtitle, MetricValue } from '@posthog/quill-components/metric'
+import { useResolvedChartTheme } from '@hoggium/quill-charts'
+import { Metric, MetricDelta, MetricSparkline, MetricSubtitle, MetricValue } from '@hoggium/quill-components/metric'
 
 import type { DataFrame } from '../../../../query/queryTypes'
 import { latestValue } from '../../data/frameShapes'

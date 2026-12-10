@@ -116,7 +116,7 @@ export function InstanceConfigTab(): JSX.Element {
             {movedInstanceSettings.length > 0 && (
                 <LemonBanner type="warning" className="mb-4">
                     <p>
-                        These settings are now read only from environment variables. PostHog ignores the values stored
+                        These settings are now read only from environment variables. Hoggium ignores the values stored
                         for them here, so set each one as an environment variable:
                     </p>
                     <ul className="list-disc pl-4">

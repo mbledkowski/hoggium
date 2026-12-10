@@ -9,7 +9,7 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
     Button,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { featureFlagRequestListsLogic } from './featureFlagRequestListsLogic'
 import { FIRST_ALLOWED_IPS_COPY } from './firstAllowedIpsCopy'

@@ -1,4 +1,4 @@
-import { type DateTimeRange, type DateTimeValue, CUSTOM_RANGE } from '@posthog/quill'
+import { type DateTimeRange, type DateTimeValue, CUSTOM_RANGE } from '@hoggium/quill'
 
 import { type Dayjs, dayjs } from 'lib/dayjs'
 

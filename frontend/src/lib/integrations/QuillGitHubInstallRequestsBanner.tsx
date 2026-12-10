@@ -1,4 +1,4 @@
-import { Button, Item, ItemActions, ItemContent, ItemDescription } from '@posthog/quill'
+import { Button, Item, ItemActions, ItemContent, ItemDescription } from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 
@@ -41,7 +41,7 @@ export function QuillGitHubInstallRequestsBanner({
                 <Item key={request.id} tone="success" size="sm">
                     <ItemContent>
                         <ItemDescription>
-                            An organization owner approved the PostHog app for{' '}
+                            An organization owner approved the Hoggium app for{' '}
                             <strong>{request.account_login || request.github_login || 'your organization'}</strong>.
                             Finish connecting to start using it.
                         </ItemDescription>
@@ -75,7 +75,7 @@ export function QuillGitHubInstallRequestsBanner({
                                     (as <strong>{request.github_login}</strong>)
                                 </>
                             ) : null}{' '}
-                            to your organization owners. Once an owner approves the PostHog app, we'll finish connecting
+                            to your organization owners. Once an owner approves the Hoggium app, we'll finish connecting
                             here.
                             {variant === 'onboarding' && installUrl ? (
                                 <>

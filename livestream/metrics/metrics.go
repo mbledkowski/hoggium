@@ -23,7 +23,7 @@ var (
 	})
 	HandledEvents = promauto.NewCounter(prometheus.CounterOpts{
 		Name: "livestream_ph_events_total",
-		Help: "The total number of handled PostHog events, less than or equal to consumed",
+		Help: "The total number of handled Hoggium events, less than or equal to consumed",
 	})
 	EventsDroppedNoToken = promauto.NewCounter(prometheus.CounterOpts{
 		Name: "livestream_events_dropped_no_token_total",

@@ -18,7 +18,7 @@ import {
     SelectValue,
     Skeleton,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import {
     type ConversationTicket,
@@ -47,7 +47,7 @@ export function QuillTicketsList(): JSX.Element {
                     </IconStack>
                     <EmptyTitle>Support chat isn't available right now</EmptyTitle>
                     <EmptyDescription>
-                        An ad blocker or network policy can stop it from loading. You can still ask PostHog AI or the
+                        An ad blocker or network policy can stop it from loading. You can still ask Hoggium AI or the
                         community.
                     </EmptyDescription>
                 </EmptyHeader>

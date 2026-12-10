@@ -6,9 +6,9 @@ import {
   SelectValue,
   Text,
 } from "@posthog/quill";
-import { type CloudRegion, describeRegion } from "@posthog/shared";
-import { Tooltip } from "@posthog/ui/primitives/Tooltip";
-import { getSelectableRegions } from "./selectableRegions";
+import type { CloudRegion } from "@posthog/shared";
+import { Tooltip } from "@hoggium/ui/primitives/Tooltip";
+import { describeConnection, getSelectableRegions } from "./selectableRegions";
 
 interface RegionSelectProps {
   region: CloudRegion;
@@ -21,7 +21,7 @@ interface RegionSelectProps {
 }
 
 function RegionOptionLabel({ region }: { region: CloudRegion }) {
-  const { flag, hint, label } = describeRegion(region);
+  const { flag, hint, label } = describeConnection(region);
   return (
     <span className="flex min-w-0 items-center gap-2">
       <span className="shrink-0 leading-none">{flag}</span>
@@ -42,8 +42,8 @@ export function RegionSelect({
 
   return (
     <div className="flex items-center justify-center gap-2">
-      <Tooltip content="Where your PostHog data is stored. You can migrate later.">
-        <Text className="text-(--gray-11) text-xs">Data region</Text>
+      <Tooltip content="The Hoggium instance this app connects to.">
+        <Text className="text-(--gray-11) text-xs">Instance</Text>
       </Tooltip>
       <Select
         value={region}
@@ -52,14 +52,14 @@ export function RegionSelect({
         }
         items={offered.map((candidate) => ({
           value: candidate,
-          label: `${describeRegion(candidate).label} - ${describeRegion(candidate).hint}`,
+          label: `${describeConnection(candidate).label} - ${describeConnection(candidate).hint}`,
         }))}
       >
         {/* Fixed width so switching regions never reflows the row beneath the button. */}
         <SelectTrigger
           size="sm"
           disabled={disabled}
-          aria-label="Data region"
+          aria-label="Instance"
           className="w-[280px]"
         >
           <SelectValue>

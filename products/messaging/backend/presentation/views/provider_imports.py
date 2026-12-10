@@ -48,7 +48,7 @@ class ImportStepOptionSerializer(serializers.Serializer):
         help_text="Step key to send in `steps` when starting an import, for example `suppressions`."
     )
     label = serializers.CharField(help_text="Display name of the step.")  # type: ignore[assignment]  # field named `label` shadows DRF Field.label
-    description = serializers.CharField(help_text="What the step imports and where it lands in PostHog.")
+    description = serializers.CharField(help_text="What the step imports and where it lands in Hoggium.")
     needs = serializers.ListField(
         child=serializers.CharField(),
         help_text="Keys of the steps that must be selected too for this one to run, such as `contacts`. Often empty.",
@@ -80,10 +80,10 @@ class ImportProviderOptionSerializer(serializers.Serializer):
     label = serializers.CharField(help_text="Display name of the provider.")  # type: ignore[assignment]  # field named `label` shadows DRF Field.label
     steps = ImportStepOptionSerializer(many=True, help_text="What the provider can import, in the order the steps run.")
     retains_credentials = serializers.BooleanField(
-        help_text="Whether PostHog stores the API key for later imports. When false, PostHog deletes the key when the run ends, so each import needs it again."
+        help_text="Whether Hoggium stores the API key for later imports. When false, Hoggium deletes the key when the run ends, so each import needs it again."
     )
     api_key_label = serializers.CharField(help_text="Display name of the API key this provider asks for.")
-    api_key_help = serializers.CharField(help_text="What kind of key to create, and how PostHog handles it.")
+    api_key_help = serializers.CharField(help_text="What kind of key to create, and how Hoggium handles it.")
     api_key_url = serializers.URLField(
         allow_null=True, help_text="The page in the provider's app where the person can create the key."
     )
@@ -117,7 +117,7 @@ class ImportStepItemSerializer(serializers.Serializer):
         choices=ImportItemStatus.choices,
         help_text="`created` when the step made it, `skipped` when it already existed and stayed as it was, `failed` when it could not be made, `listed` when the step only reports it.",
     )
-    url = serializers.CharField(allow_null=True, help_text="Where to open the object in PostHog, as an app path.")
+    url = serializers.CharField(allow_null=True, help_text="Where to open the object in Hoggium, as an app path.")
     notes = serializers.ListField(
         child=serializers.CharField(), help_text="What to review, or what did not carry over exactly."
     )
@@ -132,7 +132,7 @@ class ImportStepProgressSerializer(serializers.Serializer):
     )
     processed = serializers.IntegerField(help_text="How many records the step read from the provider so far.")
     imported = serializers.IntegerField(
-        help_text="How many records the step added or updated in PostHog so far. Records that already existed and need no change may not count."
+        help_text="How many records the step added or updated in Hoggium so far. Records that already existed and need no change may not count."
     )
     warnings = serializers.ListField(
         child=serializers.CharField(), help_text="Problems with single records that did not fail the step."
@@ -192,7 +192,7 @@ class StartProviderImportSerializer(serializers.Serializer):
         required=False,
         write_only=True,
         max_length=512,
-        help_text="The provider's API key. For Customer.io, an App API key: leave it out to reuse the stored key. For Resend, a full access key. For Postmark, a server token or the account token. For SendGrid, a key with read access to the selected steps. For Mailgun, an account key that can read suppressions. For Mailchimp, a Marketing API key ending in its data center, such as -us21. PostHog deletes a Resend, Postmark, SendGrid, Mailgun or Mailchimp key when the run ends, so send it every time.",
+        help_text="The provider's API key. For Customer.io, an App API key: leave it out to reuse the stored key. For Resend, a full access key. For Postmark, a server token or the account token. For SendGrid, a key with read access to the selected steps. For Mailgun, an account key that can read suppressions. For Mailchimp, a Marketing API key ending in its data center, such as -us21. Hoggium deletes a Resend, Postmark, SendGrid, Mailgun or Mailchimp key when the run ends, so send it every time.",
     )
     settings = serializers.DictField(
         child=serializers.CharField(max_length=64),

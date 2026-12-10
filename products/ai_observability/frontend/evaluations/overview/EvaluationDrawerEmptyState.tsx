@@ -1,10 +1,8 @@
 import { useActions, useValues } from 'kea'
 
-import * as magnifyingGlassPng from '@posthog/brand/hoggies/png/magnifying-glass'
-import { IconCalendar, IconGear, IconPlay } from '@posthog/icons'
+import { IconCalendar, IconGear, IconPlay, IconSearch } from '@posthog/icons'
 import { LemonButton } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { getAccessControlDisabledReason } from 'lib/utils/accessControlUtils'
 import { urls } from 'scenes/urls'
 
@@ -17,8 +15,6 @@ import type { EvaluationStatusReason } from '../types'
 import { evaluationResultDrawerLogic } from './evaluationResultDrawerLogic'
 import { EvaluationRunOnPastDataButton } from './EvaluationRunOnPastDataButton'
 import { evaluationsOverviewLogic } from './evaluationsOverviewLogic'
-
-const HedgehogSearching = pngHoggie(magnifyingGlassPng)
 
 /** The range the "Widen the range" action switches to, and the length below which it offers to. */
 const WIDER_RANGE = '-30d'
@@ -59,7 +55,7 @@ export function EvaluationDrawerEmptyState({ row }: { row: EvaluationResultApi }
 
     return (
         <div className="flex flex-col items-center justify-center gap-3 text-center py-12 px-4">
-            <HedgehogSearching className="w-28 h-28" />
+            <IconSearch className="size-16" />
             <h3 className="mb-0 text-lg font-semibold">{title}</h3>
             <p className="mb-0 text-secondary max-w-md">{explanation}</p>
             <div className="flex flex-wrap justify-center gap-2 pt-1">

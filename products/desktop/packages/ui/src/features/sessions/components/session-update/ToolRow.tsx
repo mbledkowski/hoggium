@@ -5,7 +5,7 @@ import {
   ChatMarkerIcon,
   cn,
 } from "@posthog/quill";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
 import type { ReactNode } from "react";
 import { StatusIndicators, ToolTitle } from "./toolCallUtils";
 

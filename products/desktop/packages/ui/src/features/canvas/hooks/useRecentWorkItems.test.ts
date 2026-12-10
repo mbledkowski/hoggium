@@ -1,5 +1,5 @@
-import type { ChannelSessionFacts } from "@posthog/core/canvas/channelItems";
-import type { DashboardRecord } from "@posthog/core/canvas/dashboardSchemas";
+import type { ChannelSessionFacts } from "@hoggium/core/canvas/channelItems";
+import type { DashboardRecord } from "@hoggium/core/canvas/dashboardSchemas";
 import type { Task } from "@posthog/shared/domain-types";
 import { describe, expect, it } from "vitest";
 import {

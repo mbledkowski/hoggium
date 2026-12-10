@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 
-import { type ChartTheme, type TooltipContext } from '@posthog/quill-charts'
+import { type ChartTheme, type TooltipContext } from '@hoggium/quill-charts'
 
 import { LemonButton } from 'lib/lemon-ui/LemonButton'
 import { LemonModal } from 'lib/lemon-ui/LemonModal'

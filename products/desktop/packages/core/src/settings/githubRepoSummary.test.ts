@@ -11,13 +11,13 @@ describe("describeGithubRepoAccess", () => {
   it.each([
     [
       "all with total",
-      { selection: "all", total: 712, repos: ["a"], accountLabel: "PostHog" },
-      { kind: "all", label: "All repositories in PostHog (712)" },
+      { selection: "all", total: 712, repos: ["a"], accountLabel: "Hoggium" },
+      { kind: "all", label: "All repositories in Hoggium (712)" },
     ],
     [
       "all without total",
-      { selection: "all", total: null, repos: [], accountLabel: "PostHog" },
-      { kind: "all", label: "All repositories in PostHog" },
+      { selection: "all", total: null, repos: [], accountLabel: "Hoggium" },
+      { kind: "all", label: "All repositories in Hoggium" },
     ],
     [
       "selected repos",
@@ -46,7 +46,7 @@ describe("describeGithubRepoAccess", () => {
 
 describe("formatGithubAccountLabel", () => {
   it.each([
-    ["real name", { name: "PostHog", type: "Organization" }, "PostHog"],
+    ["real name", { name: "Hoggium", type: "Organization" }, "Hoggium"],
     ["blank name", { name: "  ", type: null }, "GitHub installation 152736578"],
     [
       "numeric placeholder",
@@ -98,7 +98,7 @@ describe("githubInstallationSettingsUrl", () => {
         installation_id: 42,
         account: { type: "Organization", name: "acme" },
       }),
-    ).toBe("https://github.com/apps/posthog");
+    ).toBe("https://github.com/settings/installations");
   });
 
   it("matches the organization account type case-insensitively", () => {
@@ -107,7 +107,7 @@ describe("githubInstallationSettingsUrl", () => {
         installation_id: 42,
         account: { type: "organization", name: "acme" },
       }),
-    ).toBe("https://github.com/apps/posthog");
+    ).toBe("https://github.com/settings/installations");
   });
 
   it("builds a user installation URL otherwise", () => {

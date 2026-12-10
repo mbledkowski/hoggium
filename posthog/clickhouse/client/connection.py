@@ -190,7 +190,7 @@ class ClickHouseUser(StrEnum):
     ALERTS_PLATFORM_TRACES = "alerts_platform_traces"
     # Exists on the logs cluster only. Snuffle connects as it for the platform's PromQL queries.
     ALERTS_PLATFORM_METRICS = "alerts_platform_metrics"
-    # Exists on the logs and metrics clusters only. PostHog's Snuffle proxy sends PromQL and LogQL
+    # Exists on the logs and metrics clusters only. Hoggium's Snuffle proxy sends PromQL and LogQL
     # requests as this user when the caller names none, so they keep their own concurrency budget.
     SNUFFLE = "snuffle"
     # The platform's own bookkeeping, shared by every source: its check history and the default

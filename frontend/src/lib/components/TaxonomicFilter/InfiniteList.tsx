@@ -912,7 +912,9 @@ function InfiniteListErrorState(): JSX.Element {
                     >
                         Try again
                     </LemonButton>
-                    <span className="text-center text-secondary italic">If it keeps happening, contact support.</span>
+                    <span className="text-center text-secondary italic">
+                        If it keeps happening, contact your instance administrator.
+                    </span>
                 </>
             )}
         </div>

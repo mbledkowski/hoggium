@@ -35,12 +35,18 @@ export const appScenes: Record<Scene | string, () => any> = {
     [Scene.Terminal]: () => import('./terminal/TerminalScene'),
     [Scene.ProjectFiles]: () => import('./project-files/ProjectFilesScene'),
     [Scene.DebugQuery]: () => import('./debug/DebugScene'),
-    [Scene.Error404]: () => ({ default: preloadedScenes[Scene.Error404].component }),
-    [Scene.ErrorNetwork]: () => ({ default: preloadedScenes[Scene.ErrorNetwork].component }),
+    [Scene.Error404]: () => ({
+        default: preloadedScenes[Scene.Error404].component,
+    }),
+    [Scene.ErrorNetwork]: () => ({
+        default: preloadedScenes[Scene.ErrorNetwork].component,
+    }),
     [Scene.ErrorProjectAccessDenied]: () => ({
         default: preloadedScenes[Scene.ErrorProjectAccessDenied].component,
     }),
-    [Scene.ErrorProjectUnavailable]: () => ({ default: preloadedScenes[Scene.ErrorProjectUnavailable].component }),
+    [Scene.ErrorProjectUnavailable]: () => ({
+        default: preloadedScenes[Scene.ErrorProjectUnavailable].component,
+    }),
     [Scene.EventDefinitionEdit]: () => import('./data-management/definition/DefinitionEdit'),
     [Scene.EventDefinition]: () => import('./data-management/definition/DefinitionView'),
     [Scene.Experiment]: () => import('./experiments/Experiment'),
@@ -64,7 +70,6 @@ export const appScenes: Record<Scene | string, () => any> = {
     [Scene.Login]: () => import('./authentication/auth/Auth'),
     [Scene.MarketingAnalytics]: () => import('./marketing-analytics/MarketingAnalyticsScene'),
     [Scene.Max]: () => import('./max/Max'),
-    [Scene.MoveToPostHogCloud]: () => import('./moveToPostHogCloud/MoveToPostHogCloud'),
     [Scene.NewTab]: () => import('./new-tab/NewTabScene'),
     [Scene.Notebook]: () => import('./notebooks/NotebookScene'),
     [Scene.Notebooks]: () => import('./notebooks/NotebooksScene'),

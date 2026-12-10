@@ -318,7 +318,7 @@ describe('hogFlowEditorLogic', () => {
         const status = {
             integration_id: 11,
             from_address: 'sandbox@example.com',
-            display_name: 'Acme via PostHog',
+            display_name: 'Acme via Hoggium',
             organization_blocked: false,
             adoption_enabled: true,
         }
@@ -356,7 +356,7 @@ describe('hogFlowEditorLogic', () => {
             expect(insertEmail()?.type).toEqual(expectedType)
         })
 
-        it('uses the PostHog test sender for a new email step when the team turns UTM tags on by default', () => {
+        it('uses the Hoggium test sender for a new email step when the team turns UTM tags on by default', () => {
             teamLogic.actions.loadCurrentTeamSuccess({
                 ...MOCK_DEFAULT_TEAM,
                 workflows_config: { email_utm_tags_enabled: true },
@@ -523,7 +523,7 @@ describe('hogFlowEditorLogic', () => {
             }).toDispatchActions(['provisionSandboxSender', 'provisionSandboxSenderFailed'])
 
             expect(sandboxSenderLogic.values.provisionError).toEqual(
-                "Couldn't set up the PostHog test sender. Try again, or choose your own sender."
+                "Couldn't set up the Hoggium test sender. Try again, or choose your own sender."
             )
         })
     })

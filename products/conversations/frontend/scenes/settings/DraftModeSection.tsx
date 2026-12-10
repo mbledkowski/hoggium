@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { LemonCard, LemonSwitch } from '@posthog/lemon-ui'
-import { Card, CardContent } from '@posthog/quill'
+import { Card, CardContent } from '@hoggium/quill'
 
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 

@@ -21,6 +21,7 @@ import posthog from 'posthog-js'
 import api from 'lib/api'
 import { scrollToFormError } from 'lib/forms/scrollToFormError'
 import { lemonToast } from 'lib/lemon-ui/LemonToast'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { removeProjectIdIfPresent } from 'lib/utils/kea-router'
 import { objectsEqual } from 'lib/utils/objects'
 import { recordingsQueryToUniversalFilters } from 'scenes/session-recordings/filters/recordingsQueryConversions'
@@ -801,6 +802,9 @@ export const replayScannerLogic: LogicWrapper<replayScannerLogicType> = kea<repl
             // experiment the viewer can't see. Fails soft: without the context the scanner still
             // edits normally.
             rebuildExperimentContext: async ({ linkedExperimentId }) => {
+                if (!preflightLogic.values.proprietaryFeaturesAvailable) {
+                    return
+                }
                 const scope = scannerExperimentScope(values.scanner)
                 if (!scope) {
                     // A card left over from earlier targeting would keep offering variants of an

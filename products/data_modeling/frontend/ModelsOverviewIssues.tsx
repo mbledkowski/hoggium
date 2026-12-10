@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { Button, DataTable, type DataTableProps, Heading, Skeleton, Text } from '@posthog/quill'
+import { Button, DataTable, type DataTableProps, Heading, Skeleton, Text } from '@hoggium/quill'
 
 import { TZLabel } from 'lib/components/TZLabel'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'

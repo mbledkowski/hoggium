@@ -66,7 +66,7 @@ AI_GATEWAY_CREDENTIAL_REFRESH_SECONDS = max(1, min(3600, GATEWAY_CREDENTIAL_SECR
 
 
 def ai_gateway_repo() -> Path:
-    """The local ``PostHog/ai-gateway`` clone, at the path ``bin/start-ai-gateway`` uses."""
+    """The local ``Hoggium/ai-gateway`` clone, at the path ``bin/start-ai-gateway`` uses."""
     override = os.environ.get("AI_GATEWAY_REPO")
     return (Path(override).expanduser() if override else Path.home() / "Development" / "ai-gateway").resolve()
 
@@ -79,14 +79,14 @@ def ensure_ai_gateway_binary() -> None:
     """Build the Go ai-gateway from the local clone, during preflight.
 
     The sandboxed agent's model calls go through the Go gateway, as they do in
-    production for PostHog AI runs. The build is incremental, so only the first
+    production for Hoggium AI runs. The build is incremental, so only the first
     one after a pull is slow.
     """
     repo = ai_gateway_repo()
     if not (repo / "cmd" / "gateway").is_dir():
         raise PreflightError(
-            f"No PostHog/ai-gateway clone at {repo}. The sandboxed agent's model calls go through it. "
-            f"Run `git clone git@github.com:PostHog/ai-gateway.git {repo}`, "
+            f"No Hoggium/ai-gateway clone at {repo}. The sandboxed agent's model calls go through it. "
+            f"Run `git clone git@github.com:Hoggium/ai-gateway.git {repo}`, "
             "or set AI_GATEWAY_REPO to the path of your clone."
         )
     if shutil.which("go") is None:
@@ -106,7 +106,7 @@ def ensure_ai_gateway_binary() -> None:
 
 
 def _ai_gateway_compose(*args: str) -> subprocess.CompletedProcess[str]:
-    # PostHog's dev env exports COMPOSE_PROJECT_NAME=posthog, which outranks the
+    # Hoggium's dev env exports COMPOSE_PROJECT_NAME=posthog, which outranks the
     # gateway compose file's own project name.
     return subprocess.run(
         ["docker", "compose", *args],

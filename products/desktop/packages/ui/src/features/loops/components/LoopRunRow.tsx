@@ -9,13 +9,13 @@ import {
 } from "@phosphor-icons/react";
 import { Button, cn } from "@posthog/quill";
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
-import type { LoopSchemas } from "@posthog/ui/features/loops/loopSchemas";
-import { StopCloudRunDialog } from "@posthog/ui/features/sessions/components/StopCloudRunDialog";
-import { Badge } from "@posthog/ui/primitives/Badge";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
-import { toast } from "@posthog/ui/primitives/toast";
-import { navigateToTaskDetail } from "@posthog/ui/router/navigationBridge";
-import { track } from "@posthog/ui/shell/analytics";
+import type { LoopSchemas } from "@hoggium/ui/features/loops/loopSchemas";
+import { StopCloudRunDialog } from "@hoggium/ui/features/sessions/components/StopCloudRunDialog";
+import { Badge } from "@hoggium/ui/primitives/Badge";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
+import { toast } from "@hoggium/ui/primitives/toast";
+import { navigateToTaskDetail } from "@hoggium/ui/router/navigationBridge";
+import { track } from "@hoggium/ui/shell/analytics";
 import { type ReactNode, useState } from "react";
 
 function statusColor(

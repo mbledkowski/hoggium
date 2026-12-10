@@ -1,9 +1,9 @@
-import { PROVISIONING_SERVICE } from "@posthog/core/provisioning/identifiers";
+import { PROVISIONING_SERVICE } from "@hoggium/core/provisioning/identifiers";
 import {
   ProvisioningEvent,
   type ProvisioningService,
-} from "@posthog/core/provisioning/provisioning";
-import { publicProcedure, router } from "@posthog/host-trpc/trpc";
+} from "@hoggium/core/provisioning/provisioning";
+import { publicProcedure, router } from "@hoggium/host-trpc/trpc";
 
 export const provisioningRouter = router({
   onOutput: publicProcedure.subscription(async function* (opts) {

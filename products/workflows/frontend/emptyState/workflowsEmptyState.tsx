@@ -1,7 +1,5 @@
-import * as workflowsPng from '@posthog/brand/hoggies/png/workflows'
 import { IconDecisionTree } from '@posthog/icons'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import type { SceneProductEmptyState } from 'lib/components/ProductEmptyState/types'
 import { Scene } from 'scenes/sceneTypes'
 
@@ -10,8 +8,6 @@ import { ProductKey } from '~/queries/schema/schema-general'
 import { WorkflowsPathChoice } from '../setupGuide/WorkflowsPathChoice'
 import { WorkflowsPreview } from './WorkflowsPreview'
 import { workflowsSetupLogic } from './workflowsSetupLogic'
-
-const HedgehogWorkflows = pngHoggie(workflowsPng)
 
 export const workflowsEmptyState: SceneProductEmptyState = {
     statusLogic: workflowsSetupLogic,
@@ -25,7 +21,6 @@ export const workflowsEmptyState: SceneProductEmptyState = {
         icon: <IconDecisionTree />,
         accentColor: 'var(--color-product-workflows-light)',
         accentColorDark: 'var(--color-product-workflows-dark)',
-        hedgehog: HedgehogWorkflows,
         text: {
             'needs-setup': {
                 headline: 'What do you want to build first?',

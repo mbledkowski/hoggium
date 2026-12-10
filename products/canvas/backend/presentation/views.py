@@ -296,7 +296,7 @@ def _authoring_task_rejection(outcome: str) -> Response | None:
     if outcome == "organization_deactivated":
         return Response(
             {
-                "detail": "Your organization has been deactivated. Contact PostHog support if you think this is a mistake."
+                "detail": "Your organization has been deactivated. Contact your administrator if you think this is a mistake."
             },
             status=status.HTTP_429_TOO_MANY_REQUESTS,
         )
@@ -326,14 +326,14 @@ class CanvasStateWriteThrottle(SimpleRateThrottle):
 
 
 class CanvasActionInvokeThrottle(CanvasStateWriteThrottle):
-    """Tighter than state writes: every invocation is a real PostHog write."""
+    """Tighter than state writes: every invocation is a real Hoggium write."""
 
     scope = "canvas_action_invoke"
     rate = "60/min"
 
 
 class CanvasToolInvokeThrottle(CanvasStateWriteThrottle):
-    """Shares the action ceiling: a tool call is a real PostHog read or write as the viewer."""
+    """Shares the action ceiling: a tool call is a real Hoggium read or write as the viewer."""
 
     scope = "canvas_tool_invoke"
     rate = "60/min"
@@ -489,7 +489,7 @@ class CanvasViewSet(CanvasAccessMixin, AccessControlViewSetMixin, viewsets.Gener
             and isinstance(request.user, User)
             and blocks_session_action(self.action, request.data if self.action == "partial_update" else None)
         ):
-            raise PermissionDenied("Create and edit canvases through the PostHog MCP server.")
+            raise PermissionDenied("Create and edit canvases through the Hoggium MCP server.")
 
     def get_throttles(self) -> list[BaseThrottle]:
         # On top of the defaults, not instead of them: the per-canvas key must
@@ -1934,7 +1934,7 @@ class CanvasViewSet(CanvasAccessMixin, AccessControlViewSetMixin, viewsets.Gener
     )
     @action(methods=["GET"], detail=False, url_path="actions")
     def actions(self, request: Request, *args: Any, **kwargs: Any) -> Response:
-        """List the action registry: every verb and PostHog MCP tool a canvas may declare and invoke."""
+        """List the action registry: every verb and Hoggium MCP tool a canvas may declare and invoke."""
         return Response(
             CanvasActionsResponseSerializer(
                 instance={"actions": canvas_api.list_actions(), "tools": canvas_api.list_tools()}
@@ -2011,7 +2011,7 @@ class CanvasViewSet(CanvasAccessMixin, AccessControlViewSetMixin, viewsets.Gener
                 description="The tool is not declared in the canvas's capabilities, canvas tools are off for the team, "
                 "or the caller is a sandbox or an impersonated session."
             ),
-            502: OpenApiResponse(description="The PostHog MCP server could not run the tool."),
+            502: OpenApiResponse(description="The Hoggium MCP server could not run the tool."),
             504: OpenApiResponse(
                 description="A tool that changes data did not answer in time. The change can still apply."
             ),
@@ -2019,7 +2019,7 @@ class CanvasViewSet(CanvasAccessMixin, AccessControlViewSetMixin, viewsets.Gener
     )
     @action(methods=["POST"], detail=True, url_path="tools/invoke")
     def invoke_tool(self, request: Request, *args: Any, **kwargs: Any) -> Response:
-        """Run one PostHog MCP tool as the viewer.
+        """Run one Hoggium MCP tool as the viewer.
 
         The canvas must declare the tool in capabilities.posthog.tools. The
         tool runs on the MCP server with a token minted for the viewer, so it

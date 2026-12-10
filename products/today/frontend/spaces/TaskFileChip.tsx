@@ -1,4 +1,4 @@
-import { Badge, cn } from '@posthog/quill'
+import { Badge, cn } from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 
@@ -13,7 +13,7 @@ interface TaskFileChipProps {
     onOpen: () => void
 }
 
-/** A file the agent handed back. It opens the session's Artifacts tab on that file, like PostHog Desktop. */
+/** A file the agent handed back. It opens the session's Artifacts tab on that file, like Hoggium Desktop. */
 export function TaskFileChip({ taskFile, onOpen }: TaskFileChipProps): JSX.Element {
     const { file, url } = taskFile
     return (

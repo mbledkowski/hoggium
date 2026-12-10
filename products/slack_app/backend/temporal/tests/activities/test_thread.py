@@ -36,10 +36,10 @@ class TestCollectThreadMessagesActivity(TestCase):
             patch("posthog.models.integration.SlackIntegration", return_value=slack),
             patch(
                 "products.slack_app.backend.services.slack_messages.get_slack_user_info",
-                return_value={"user": {"profile": {"display_name": "PostHog"}}},
+                return_value={"user": {"profile": {"display_name": "Hoggium"}}},
             ),
         ):
             messages = collect_posthog_code_thread_messages_activity(inputs, "D_ALICE", "999.1")
 
         assert slack.client.conversations_replies.call_args.kwargs["channel"] == "D_ALICE"
-        assert [(message.ts, message.user) for message in messages] == [("999.1", "PostHog")]
+        assert [(message.ts, message.user) for message in messages] == [("999.1", "Hoggium")]

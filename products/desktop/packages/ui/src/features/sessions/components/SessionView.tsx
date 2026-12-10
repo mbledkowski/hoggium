@@ -1,17 +1,17 @@
 import { Pause, Warning } from "@phosphor-icons/react";
-import type { FileAttachment } from "@posthog/core/message-editor/content";
-import { getCloudRuntimeOptions } from "@posthog/core/sessions/cloudRunOptions";
-import { hasSessionPromptEvent } from "@posthog/core/sessions/sessionEvents";
+import type { FileAttachment } from "@hoggium/core/message-editor/content";
+import { getCloudRuntimeOptions } from "@hoggium/core/sessions/cloudRunOptions";
+import { hasSessionPromptEvent } from "@hoggium/core/sessions/sessionEvents";
 import {
   createLatestPlanTracker,
   SESSION_SERVICE,
   type SessionService,
-} from "@posthog/core/sessions/sessionService";
+} from "@hoggium/core/sessions/sessionService";
 import {
   CONTEXT_WINDOW_OPTION_CATEGORY,
   FAST_MODE_OPTION_CATEGORY,
-} from "@posthog/core/task-detail/previewConfig";
-import { useService } from "@posthog/di/react";
+} from "@hoggium/core/task-detail/previewConfig";
+import { useService } from "@hoggium/di/react";
 import {
   type AcpMessage,
   FAST_MODE_FLAG,
@@ -21,50 +21,50 @@ import type { Task } from "@posthog/shared/domain-types";
 import {
   spendStopMessage,
   useSpendStop,
-} from "@posthog/ui/features/billing/useSpendStop";
-import { showOfflineToast } from "@posthog/ui/features/connectivity/connectivityToast";
-import { useFeatureFlag } from "@posthog/ui/features/feature-flags/useFeatureFlag";
-import { getCodeCommandInputError } from "@posthog/ui/features/message-editor/commands";
-import type { AttachmentUploadStatus } from "@posthog/ui/features/message-editor/components/AttachmentsBar";
+} from "@hoggium/ui/features/billing/useSpendStop";
+import { showOfflineToast } from "@hoggium/ui/features/connectivity/connectivityToast";
+import { useFeatureFlag } from "@hoggium/ui/features/feature-flags/useFeatureFlag";
+import { getCodeCommandInputError } from "@hoggium/ui/features/message-editor/commands";
+import type { AttachmentUploadStatus } from "@hoggium/ui/features/message-editor/components/AttachmentsBar";
 import {
   PromptInput,
   type EditorHandle as PromptInputHandle,
-} from "@posthog/ui/features/message-editor/components/PromptInput";
-import { useDraftStore } from "@posthog/ui/features/message-editor/draftStore";
-import { useAutoFocusOnTyping } from "@posthog/ui/features/message-editor/useAutoFocusOnTyping";
-import { resolveAndAttachDroppedFiles } from "@posthog/ui/features/message-editor/utils/persistFile";
-import { PermissionSelector } from "@posthog/ui/features/permissions/PermissionSelector";
-import { CloudStreamDisconnectedBanner } from "@posthog/ui/features/sessions/components/CloudSessionLifecycle";
-import { ComposerWidth } from "@posthog/ui/features/sessions/components/ComposerWidth";
-import { ContextUsageIndicator } from "@posthog/ui/features/sessions/components/ContextUsageIndicator";
-import { AcpChatThread } from "@posthog/ui/features/sessions/components/chat-thread/ChatThread";
-import type { PromptRecallHandler } from "@posthog/ui/features/sessions/components/chat-thread/composerPromptRecall";
+} from "@hoggium/ui/features/message-editor/components/PromptInput";
+import { useDraftStore } from "@hoggium/ui/features/message-editor/draftStore";
+import { useAutoFocusOnTyping } from "@hoggium/ui/features/message-editor/useAutoFocusOnTyping";
+import { resolveAndAttachDroppedFiles } from "@hoggium/ui/features/message-editor/utils/persistFile";
+import { PermissionSelector } from "@hoggium/ui/features/permissions/PermissionSelector";
+import { CloudStreamDisconnectedBanner } from "@hoggium/ui/features/sessions/components/CloudSessionLifecycle";
+import { ComposerWidth } from "@hoggium/ui/features/sessions/components/ComposerWidth";
+import { ContextUsageIndicator } from "@hoggium/ui/features/sessions/components/ContextUsageIndicator";
+import { AcpChatThread } from "@hoggium/ui/features/sessions/components/chat-thread/ChatThread";
+import type { PromptRecallHandler } from "@hoggium/ui/features/sessions/components/chat-thread/composerPromptRecall";
 import {
   copyFromContextMenu,
   getGithubRefUrlFromEventTarget,
-} from "@posthog/ui/features/sessions/components/copyContextTarget";
-import { DropZoneOverlay } from "@posthog/ui/features/sessions/components/DropZoneOverlay";
-import { ModelSwitchCacheDialog } from "@posthog/ui/features/sessions/components/ModelSwitchCacheDialog";
-import { PermissionDock } from "@posthog/ui/features/sessions/components/PermissionDock";
-import { PlanStatusBar } from "@posthog/ui/features/sessions/components/PlanStatusBar";
-import { QueuedMessagesDock } from "@posthog/ui/features/sessions/components/QueuedMessagesDock";
-import { ReasoningLevelSelector } from "@posthog/ui/features/sessions/components/ReasoningLevelSelector";
-import { RawLogsView } from "@posthog/ui/features/sessions/components/raw-logs/RawLogsView";
-import { SessionSummaryPanel } from "@posthog/ui/features/sessions/components/SessionSummaryPanel";
-import { SideQuestionCard } from "@posthog/ui/features/sessions/components/SideQuestionCard";
-import { SteerQueueToggle } from "@posthog/ui/features/sessions/components/SteerQueueToggle";
+} from "@hoggium/ui/features/sessions/components/copyContextTarget";
+import { DropZoneOverlay } from "@hoggium/ui/features/sessions/components/DropZoneOverlay";
+import { ModelSwitchCacheDialog } from "@hoggium/ui/features/sessions/components/ModelSwitchCacheDialog";
+import { PermissionDock } from "@hoggium/ui/features/sessions/components/PermissionDock";
+import { PlanStatusBar } from "@hoggium/ui/features/sessions/components/PlanStatusBar";
+import { QueuedMessagesDock } from "@hoggium/ui/features/sessions/components/QueuedMessagesDock";
+import { ReasoningLevelSelector } from "@hoggium/ui/features/sessions/components/ReasoningLevelSelector";
+import { RawLogsView } from "@hoggium/ui/features/sessions/components/raw-logs/RawLogsView";
+import { SessionSummaryPanel } from "@hoggium/ui/features/sessions/components/SessionSummaryPanel";
+import { SideQuestionCard } from "@hoggium/ui/features/sessions/components/SideQuestionCard";
+import { SteerQueueToggle } from "@hoggium/ui/features/sessions/components/SteerQueueToggle";
 import {
   isSubmittedContentUnchanged,
   shouldSubmitComposerOptimistically,
   submitComposerPrompt,
-} from "@posthog/ui/features/sessions/components/submitComposerPrompt";
-import { usePendingModelSwitch } from "@posthog/ui/features/sessions/components/usePendingModelSwitch";
-import { CHAT_CONTENT_MAX_WIDTH } from "@posthog/ui/features/sessions/constants";
-import { useAutoCompact } from "@posthog/ui/features/sessions/hooks/useAutoCompact";
-import { useContextUsage } from "@posthog/ui/features/sessions/hooks/useContextUsage";
-import { useCancelQueuedMessageEdit } from "@posthog/ui/features/sessions/hooks/useEditQueuedMessage";
-import { useSessionEventsResidency } from "@posthog/ui/features/sessions/hooks/useSessionEventsResidency";
-import { useToggleMessagingMode } from "@posthog/ui/features/sessions/hooks/useToggleMessagingMode";
+} from "@hoggium/ui/features/sessions/components/submitComposerPrompt";
+import { usePendingModelSwitch } from "@hoggium/ui/features/sessions/components/usePendingModelSwitch";
+import { CHAT_CONTENT_MAX_WIDTH } from "@hoggium/ui/features/sessions/constants";
+import { useAutoCompact } from "@hoggium/ui/features/sessions/hooks/useAutoCompact";
+import { useContextUsage } from "@hoggium/ui/features/sessions/hooks/useContextUsage";
+import { useCancelQueuedMessageEdit } from "@hoggium/ui/features/sessions/hooks/useEditQueuedMessage";
+import { useSessionEventsResidency } from "@hoggium/ui/features/sessions/hooks/useSessionEventsResidency";
+import { useToggleMessagingMode } from "@hoggium/ui/features/sessions/hooks/useToggleMessagingMode";
 import {
   useConfigOptionForTask,
   useModeConfigOptionForTask,
@@ -72,18 +72,18 @@ import {
   usePendingPermissionsForTask,
   useSessionSelector,
   useThoughtLevelConfigOptionForTask,
-} from "@posthog/ui/features/sessions/sessionStore";
+} from "@hoggium/ui/features/sessions/sessionStore";
 import {
   useSessionViewActions,
   useShowRawLogs,
-} from "@posthog/ui/features/sessions/sessionViewStore";
-import type { Plan } from "@posthog/ui/features/sessions/types";
-import { useSettingsStore } from "@posthog/ui/features/settings/settingsStore";
-import { useIsWorkspaceCloudRun } from "@posthog/ui/features/workspace/useWorkspace";
-import { useConnectivity } from "@posthog/ui/hooks/useConnectivity";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
-import { toast } from "@posthog/ui/primitives/toast";
-import { pendingTaskPromptStoreApi } from "@posthog/ui/shell/pendingTaskPromptStore";
+} from "@hoggium/ui/features/sessions/sessionViewStore";
+import type { Plan } from "@hoggium/ui/features/sessions/types";
+import { useSettingsStore } from "@hoggium/ui/features/settings/settingsStore";
+import { useIsWorkspaceCloudRun } from "@hoggium/ui/features/workspace/useWorkspace";
+import { useConnectivity } from "@hoggium/ui/hooks/useConnectivity";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
+import { toast } from "@hoggium/ui/primitives/toast";
+import { pendingTaskPromptStoreApi } from "@hoggium/ui/shell/pendingTaskPromptStore";
 import { Box, Button, ContextMenu, Flex, Text } from "@radix-ui/themes";
 import {
   type ReactNode,

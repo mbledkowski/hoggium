@@ -5,8 +5,8 @@ Calls to the Vercel REST API (`api.vercel.com`) that the Vercel Marketplace inte
 ## Identity
 
 The Vercel installation id (`icfg_...`), recorded as the `installation` label.
-Vercel issues one access token per installation, and several PostHog teams in one organization share that installation.
-A call made before PostHog knows the installation, such as an OAuth code exchange or an SSO token exchange, records no installation.
+Vercel issues one access token per installation, and several Hoggium teams in one organization share that installation.
+A call made before Hoggium knows the installation, such as an OAuth code exchange or an SSO token exchange, records no installation.
 
 ## Budget
 

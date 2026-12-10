@@ -1,4 +1,4 @@
-import { Badge, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@posthog/quill'
+import { Badge, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@hoggium/quill'
 
 import { RoleType } from '~/types'
 

@@ -1,7 +1,7 @@
 import { Plugs } from "@phosphor-icons/react";
-import { iconDomainFromServerUrl } from "@posthog/core/mcp-servers/iconDomain";
-import { useServerIcon } from "@posthog/ui/features/mcp-servers/hooks/useServerIcon";
-import { useThemeStore } from "@posthog/ui/shell/themeStore";
+import { iconDomainFromServerUrl } from "@hoggium/core/mcp-servers/iconDomain";
+import { useServerIcon } from "@hoggium/ui/features/mcp-servers/hooks/useServerIcon";
+import { useThemeStore } from "@hoggium/ui/shell/themeStore";
 import { Flex } from "@radix-ui/themes";
 import { type ReactNode, useState } from "react";
 

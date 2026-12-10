@@ -1,6 +1,3 @@
-import { useActions, useValues } from 'kea'
-
-import { IconBox, IconPlus, IconSearch } from '@posthog/icons'
 import {
     Button,
     Empty,
@@ -18,7 +15,10 @@ import {
     ItemTitle,
     Skeleton,
     Spinner,
-} from '@posthog/quill'
+} from '@hoggium/quill'
+import { useActions, useValues } from 'kea'
+
+import { IconBox, IconPlus, IconSearch } from '@posthog/icons'
 
 import { NotFound } from 'lib/components/NotFound'
 import { dayjs } from 'lib/dayjs'
@@ -150,7 +150,9 @@ function AnalyticsSpacesContent(): JSX.Element {
                     <Empty>
                         <EmptyHeader>
                             <EmptyTitle>Couldn’t load your collections</EmptyTitle>
-                            <EmptyDescription>Try again, and if it keeps happening contact support.</EmptyDescription>
+                            <EmptyDescription>
+                                Try again, and if it keeps happening contact your instance administrator.
+                            </EmptyDescription>
                         </EmptyHeader>
                         <EmptyContent>
                             <Button variant="outline" loading={spacesLoading} onClick={() => refreshSpaces()}>

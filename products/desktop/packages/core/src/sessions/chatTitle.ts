@@ -1,4 +1,4 @@
-import { xmlToPlainText } from "@posthog/core/message-editor/content";
+import { xmlToPlainText } from "@hoggium/core/message-editor/content";
 import type { Task } from "@posthog/shared/domain-types";
 
 export const REGENERATE_INTERVAL = 7;

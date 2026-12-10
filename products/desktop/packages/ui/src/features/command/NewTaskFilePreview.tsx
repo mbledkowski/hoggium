@@ -1,11 +1,11 @@
-import { CodeMirrorEditor } from "@posthog/ui/features/code-editor/components/CodeMirrorEditor";
+import { CodeMirrorEditor } from "@hoggium/ui/features/code-editor/components/CodeMirrorEditor";
 import {
   SelectionCommentOverlay,
   useSelectionComposer,
-} from "@posthog/ui/features/code-editor/components/SelectionCommentOverlay";
-import { useRepoFileContent } from "@posthog/ui/features/code-editor/hooks/useFileContent";
-import { useFileSearchStore } from "@posthog/ui/features/command/fileSearchStore";
-import { FileIcon } from "@posthog/ui/primitives/FileIcon";
+} from "@hoggium/ui/features/code-editor/components/SelectionCommentOverlay";
+import { useRepoFileContent } from "@hoggium/ui/features/code-editor/hooks/useFileContent";
+import { useFileSearchStore } from "@hoggium/ui/features/command/fileSearchStore";
+import { FileIcon } from "@hoggium/ui/primitives/FileIcon";
 import { Cross2Icon } from "@radix-ui/react-icons";
 import { Box, Flex, IconButton, Text } from "@radix-ui/themes";
 

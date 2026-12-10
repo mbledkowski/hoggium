@@ -1,22 +1,22 @@
-import { resolveInboxReportForRender } from "@posthog/core/inbox/inboxQuery";
+import { resolveInboxReportForRender } from "@hoggium/core/inbox/inboxQuery";
 import {
   isDismissedReport,
   isPullRequestReport,
   isReportTabReport,
-} from "@posthog/core/inbox/reportMembership";
+} from "@hoggium/core/inbox/reportMembership";
 import type { SignalReport } from "@posthog/shared/types";
-import { DetailBackLink } from "@posthog/ui/features/inbox/components/DetailBackLink";
+import { DetailBackLink } from "@hoggium/ui/features/inbox/components/DetailBackLink";
 import {
   asInboxBackTarget,
   type InboxListRoute,
   useInboxTriageOrigin,
-} from "@posthog/ui/features/inbox/hooks/useInboxBackTarget";
-import { useInboxReportById } from "@posthog/ui/features/inbox/hooks/useInboxReports";
+} from "@hoggium/ui/features/inbox/hooks/useInboxBackTarget";
+import { useInboxReportById } from "@hoggium/ui/features/inbox/hooks/useInboxReports";
 import {
   type InboxDetailTab,
   useReportOpenTracker,
-} from "@posthog/ui/features/inbox/hooks/useReportOpenTracker";
-import { LoadingState } from "@posthog/ui/primitives/LoadingState";
+} from "@hoggium/ui/features/inbox/hooks/useReportOpenTracker";
+import { LoadingState } from "@hoggium/ui/primitives/LoadingState";
 import { useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useEffect } from "react";
 

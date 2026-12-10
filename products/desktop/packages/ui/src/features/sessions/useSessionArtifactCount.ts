@@ -1,11 +1,11 @@
 import {
   getPostHogObjectArtifactMetadata,
   groupRunArtifactVersions,
-} from "@posthog/core/canvas/runArtifactSchemas";
+} from "@hoggium/core/canvas/runArtifactSchemas";
 import { mergePrUrls, readPrUrls, type TaskRunArtifact } from "@posthog/shared";
 import type { Task } from "@posthog/shared/domain-types";
-import { useSessionSelector } from "@posthog/ui/features/sessions/sessionStore";
-import { useRunArtifacts } from "@posthog/ui/features/sessions/useRunArtifacts";
+import { useSessionSelector } from "@hoggium/ui/features/sessions/sessionStore";
+import { useRunArtifacts } from "@hoggium/ui/features/sessions/useRunArtifacts";
 
 const NO_ARTIFACTS: TaskRunArtifact[] = [];
 

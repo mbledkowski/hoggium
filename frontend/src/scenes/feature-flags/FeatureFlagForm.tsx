@@ -12,6 +12,7 @@ import {
 } from '@dnd-kit/core'
 import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
+import { Button } from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
 import { Form, Group } from 'kea-forms'
 import { router } from 'kea-router'
@@ -49,7 +50,6 @@ import {
     Spinner,
     Tooltip,
 } from '@posthog/lemon-ui'
-import { Button } from '@posthog/quill'
 
 import { approvalsGateLogic } from 'lib/approvals/approvalsGateLogic'
 import { ObjectTags } from 'lib/components/ObjectTags/ObjectTags'
@@ -58,6 +58,7 @@ import { IconArrowDown, IconArrowUp, SortableDragIcon } from 'lib/lemon-ui/icons
 import { LemonDialog } from 'lib/lemon-ui/LemonDialog'
 import { LemonField } from 'lib/lemon-ui/LemonField'
 import 'lib/lemon-ui/Lettermark'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { alphabet } from 'lib/utils/strings'
 import { ApprovalActionKey } from 'scenes/approvals/utils'
 import { JSONEditorInput } from 'scenes/feature-flags/JSONEditorInput'
@@ -163,6 +164,7 @@ function SortableVariantHeader({
 }
 
 export function FeatureFlagForm({ id }: FeatureFlagLogicProps): JSX.Element {
+    const { proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const {
         props,
         featureFlag: loadedFeatureFlag,
@@ -1172,7 +1174,14 @@ export function FeatureFlagForm({ id }: FeatureFlagLogicProps): JSX.Element {
                                         <LemonBanner type="info">
                                             Release conditions are managed by the running experiment.{' '}
                                             <Link
-                                                to={urls.experiment(lockedByExperimentId, null, { tab: 'variants' })}
+                                                to={
+                                                    proprietaryFeaturesDisabledReason
+                                                        ? undefined
+                                                        : urls.experiment(lockedByExperimentId, null, {
+                                                              tab: 'variants',
+                                                          })
+                                                }
+                                                disabledReason={proprietaryFeaturesDisabledReason}
                                                 data-attr="feature-flag-form-experiment-release-conditions-link"
                                             >
                                                 Edit them in the experiment

@@ -3,6 +3,7 @@ import { loaders } from 'kea-loaders'
 
 import { productSetupStatusLogic } from 'lib/components/ProductEmptyState/productSetupStatusLogic'
 import type { ProductSetupStatus } from 'lib/components/ProductEmptyState/types'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { teamLogic } from 'scenes/teamLogic'
 
 import { ProductKey } from '~/queries/schema/schema-general'
@@ -89,6 +90,10 @@ export const experimentsSetupLogic = kea<experimentsSetupLogicType>([
         },
     })),
     afterMount(({ actions }) => {
-        actions.loadExperimentCount()
+        if (preflightLogic.values.proprietaryFeaturesAvailable) {
+            actions.loadExperimentCount()
+        } else {
+            actions.setDetectedStatus('unknown')
+        }
     }),
 ])

@@ -370,7 +370,7 @@ They let training later read the values the sweep saw, so a count that grows dur
 
 ### Overrides
 
-An owner can change serving without a training run or a Dagster launch, through the payload of the `inbox-ranking-overrides` feature flag in the internal PostHog project. The flag is inert by default. When the flag is off, the payload is empty, or the lookup fails, the sweep and the dag run as they do without the flag. The parser is `products/signals/backend/ranking/overrides.py`, and the sweep and the dag share it.
+An owner can change serving without a training run or a Dagster launch, through the payload of the `inbox-ranking-overrides` feature flag in the internal Hoggium project. The flag is inert by default. When the flag is off, the payload is empty, or the lookup fails, the sweep and the dag run as they do without the flag. The parser is `products/signals/backend/ranking/overrides.py`, and the sweep and the dag share it.
 
 Every key is optional, but no key applies without `expires_at`:
 
@@ -408,7 +408,7 @@ Both regions read the same flag, so one override applies everywhere, if the regi
 
 ### Auto-promotion interval
 
-An owner can change how often the automatic step promotes without a deploy, through the payload of the `inbox-ranking-auto-promotion` feature flag in the internal PostHog project. The payload sits on the flag's `true` value and holds one key:
+An owner can change how often the automatic step promotes without a deploy, through the payload of the `inbox-ranking-auto-promotion` feature flag in the internal Hoggium project. The payload sits on the flag's `true` value and holds one key:
 
 ```json
 { "interval_days": 1 }
@@ -444,10 +444,10 @@ The Today home sends the same client events as the Inbox, with `surface: 'today'
 The Today report page sends `Inbox report opened` once per visit, when the report loads.
 A click on a list row sends `open_method: 'click'` with the row's `list`, `rank` and `list_size`, and `source` (`list` or `more`).
 The previous / next control sends `source: 'step'`, with the position in the report queue as `rank` and the queue length as `list_size`, and no `list`.
-Every other visit (a shared URL, a PostHog AI link, a refresh, back / forward) sends `open_method: 'deeplink'` with a null `list`, `rank` and `list_size`.
+Every other visit (a shared URL, a Hoggium AI link, a refresh, back / forward) sends `open_method: 'deeplink'` with a null `list`, `rank` and `list_size`.
 Impressions, list-row opens and the `today report opened` event carry `ranker_id` from the list response the row came from, and the row's `personal_tier` and `personal_reason_shown`, as the Inbox events do.
 A step or a deep-link has no list row, so it sends a null `ranker_id` and `personal_tier`, and `personal_reason_shown: false`.
-`link_source` comes from the URL, and PostHog AI writes `link_source=today` on the Today report links it shows.
+`link_source` comes from the URL, and Hoggium AI writes `link_source=today` on the Today report links it shows.
 A list row opened in place sends `Inbox report action` with `action_type: 'expand_preview'`, `list` and `rank`.
 No head reads `expand_preview`, and it is not in `ACTION_TYPES`.
 Sample reports send no `Inbox` events.
@@ -553,7 +553,7 @@ Nothing here touches the prod bucket: the reader credential is read-only and the
 
 `multihead/` is an offline experiment and not a dag. It tests whether one shared network over the report vector, with or without the team's project vectors, beats the per-head XGBoost champion recipe of the `report_embeddings` family. It reads the disk cache the sync script fills, so sync with `INBOX_RANKING_SYNC_EMBEDDINGS=1` first. The dev stack does not need to be up.
 
-The network is PyTorch. torch is not a main dependency: it comes from the `inbox-ranking` dependency group, with the CPU-only wheels, together with `onnx` and `onnxruntime`. The group conflicts with the `sentiment` group, which takes the CUDA build of torch, so install one or the other. Only `Dockerfile.dagster-ml`, the image of the `signals_ml` code location, installs the group. Each master push publishes that image, and `container-images-cd.yml` sends its digest to PostHog/charts with the `restart_dagster_ml_code_location` dispatch. A failed build or dispatch does not block CD.
+The network is PyTorch. torch is not a main dependency: it comes from the `inbox-ranking` dependency group, with the CPU-only wheels, together with `onnx` and `onnxruntime`. The group conflicts with the `sentiment` group, which takes the CUDA build of torch, so install one or the other. Only `Dockerfile.dagster-ml`, the image of the `signals_ml` code location, installs the group. Each master push publishes that image, and `container-images-cd.yml` sends its digest to Hoggium/charts with the `restart_dagster_ml_code_location` dispatch. A failed build or dispatch does not block CD.
 
 ```bash
 uv sync --group inbox-ranking

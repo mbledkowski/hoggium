@@ -81,7 +81,7 @@ function useErrorTrackingApiMocks({
 }
 
 function issueFields(fingerprint: string): Record<string, any> {
-    return { name: 'TypeError', description: 'PostHog test alert', status: 'active', severity: 'high', fingerprint }
+    return { name: 'TypeError', description: 'Hoggium test alert', status: 'active', severity: 'high', fingerprint }
 }
 
 describe('SAMPLE_GLOBALS_CONTEXTS error-tracking', () => {

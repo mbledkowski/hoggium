@@ -3,5 +3,5 @@ export type {
   FocusResult,
   FocusSession,
   StashResult,
-} from "@posthog/workspace-server/services/focus/schemas";
-export type { FileWatcherEvent } from "@posthog/workspace-server/services/watcher/schemas";
+} from "@hoggium/workspace-server/services/focus/schemas";
+export type { FileWatcherEvent } from "@hoggium/workspace-server/services/watcher/schemas";

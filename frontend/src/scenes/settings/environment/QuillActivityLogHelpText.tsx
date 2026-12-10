@@ -1,5 +1,5 @@
 import { IconInfo } from '@posthog/icons'
-import { Button, Text, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Button, Text, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 export function QuillActivityLogHelpText({ text, help }: { text: string; help: string }): JSX.Element {
     return (

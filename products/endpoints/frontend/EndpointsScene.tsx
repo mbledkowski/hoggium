@@ -3,7 +3,7 @@ import { router } from 'kea-router'
 
 import { IconPlusSmall } from '@posthog/icons'
 import { LemonButton } from '@posthog/lemon-ui'
-import { Tabs, TabsList, TabsTrigger } from '@posthog/quill'
+import { Tabs, TabsList, TabsTrigger } from '@hoggium/quill'
 
 import { AccessControlAction } from 'lib/components/AccessControlAction'
 import { Shortcut } from 'lib/components/Shortcuts/Shortcut'

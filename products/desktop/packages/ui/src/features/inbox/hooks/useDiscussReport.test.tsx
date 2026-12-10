@@ -18,20 +18,20 @@ const resolveDefaultModel = vi.hoisted(() =>
 );
 const getSignalReportSignals = vi.hoisted(() => vi.fn());
 
-vi.mock("@posthog/ui/features/auth/store", () => ({
+vi.mock("@hoggium/ui/features/auth/store", () => ({
   useAuthStateValue: (sel: (s: { cloudRegion: string }) => unknown) =>
     sel({ cloudRegion: "us" }),
 }));
-vi.mock("@posthog/ui/features/auth/authClient", () => ({
+vi.mock("@hoggium/ui/features/auth/authClient", () => ({
   useOptionalAuthenticatedClient: () => ({ getSignalReportSignals }),
 }));
-vi.mock("@posthog/ui/features/auth/useCurrentUser", () => ({
+vi.mock("@hoggium/ui/features/auth/useCurrentUser", () => ({
   AUTH_SCOPED_QUERY_META: {},
 }));
-vi.mock("@posthog/ui/features/integrations/useIntegrations", () => ({
+vi.mock("@hoggium/ui/features/integrations/useIntegrations", () => ({
   useUserRepositoryIntegration: () => ({ getUserIntegrationIdForRepo }),
 }));
-vi.mock("@posthog/ui/features/settings/settingsStore", () => ({
+vi.mock("@hoggium/ui/features/settings/settingsStore", () => ({
   useSettingsStore: {
     getState: () => ({
       lastUsedAdapter: "claude",
@@ -43,23 +43,23 @@ vi.mock("@posthog/ui/features/settings/settingsStore", () => ({
 // The runner resolves two distinct services off the container (the task service
 // and the report model resolver); return the right shape per token so the model
 // resolver isn't silently `{ createTask }` (which would make every run blocked).
-vi.mock("@posthog/di/react", () => ({
+vi.mock("@hoggium/di/react", () => ({
   useService: (token: symbol) =>
     token.description === "posthog.core.inbox.reportModelResolver"
       ? { resolveDefaultModel }
       : { createTask },
 }));
-vi.mock("@posthog/ui/features/tasks/useTaskCrudMutations", () => ({
+vi.mock("@hoggium/ui/features/tasks/useTaskCrudMutations", () => ({
   useCreateTask: () => ({ invalidateTasks: vi.fn() }),
 }));
-vi.mock("@posthog/ui/router/useOpenTask", () => ({
+vi.mock("@hoggium/ui/router/useOpenTask", () => ({
   openTask,
 }));
-vi.mock("@posthog/ui/shell/analytics", () => ({ track: vi.fn() }));
-vi.mock("@posthog/ui/shell/logger", () => ({
+vi.mock("@hoggium/ui/shell/analytics", () => ({ track: vi.fn() }));
+vi.mock("@hoggium/ui/shell/logger", () => ({
   logger: { scope: () => ({ info: vi.fn(), error: vi.fn(), warn: vi.fn() }) },
 }));
-vi.mock("@posthog/ui/primitives/toast", () => ({
+vi.mock("@hoggium/ui/primitives/toast", () => ({
   toast: {
     error: toastError,
     loading: vi.fn(() => "toast-1"),

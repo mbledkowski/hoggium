@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { IconX } from '@posthog/icons'
-import { Button, cn } from '@posthog/quill'
+import { Button, cn } from '@hoggium/quill'
 
 import { QuillImportSourceStep } from './QuillImportSourceStep'
 import { QuillImportWizardStepper } from './QuillImportWizardStepper'

@@ -1,4 +1,4 @@
-import { Card, CardContent, Separator, Text } from '@posthog/quill'
+import { Card, CardContent, Separator, Text } from '@hoggium/quill'
 
 import { DraftModeSection } from '../../scenes/settings/DraftModeSection'
 import { ChannelStatusList } from '../ChannelStatusList/ChannelStatusList'
@@ -38,7 +38,7 @@ export function QuillGeneralSection({
                                         or anonymous visitors.
                                     </li>
                                     <li>
-                                        <strong>Email</strong> — forward customer emails to PostHog and reply directly
+                                        <strong>Email</strong> — forward customer emails to Hoggium and reply directly
                                         from the inbox.
                                     </li>
                                     <li>

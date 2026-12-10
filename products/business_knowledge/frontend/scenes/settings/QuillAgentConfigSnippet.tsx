@@ -1,5 +1,5 @@
 import { IconCopy } from '@posthog/icons'
-import { Button, Card } from '@posthog/quill'
+import { Button, Card } from '@hoggium/quill'
 
 import { CodeLine, Language } from 'lib/components/CodeSnippet'
 import { copyToClipboard } from 'lib/utils/copyToClipboard'

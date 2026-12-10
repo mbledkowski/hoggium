@@ -278,7 +278,7 @@ export interface todayReportLogicActions {
     setDraft: (draft: string) => {
         draft: string
     }
-    startWithPostHog: () => {
+    startWithHoggium: () => {
         value: true
     }
 }
@@ -357,7 +357,7 @@ export const todayReportLogic = kea<todayReportLogicType>([
         collapseEvidence: (signalId: string) => ({ signalId }),
         openComposer: true,
         setDraft: (draft: string) => ({ draft }),
-        startWithPostHog: true,
+        startWithHoggium: true,
         markOpened: (kind: TodayMarkKind) => ({ kind }),
         reportVisited: true,
     }),
@@ -581,7 +581,7 @@ export const todayReportLogic = kea<todayReportLogicType>([
                 }
             },
             reportVisited: () => {
-                // A visit with no click on Today is a deep-link: a shared URL, a PostHog AI link, a refresh,
+                // A visit with no click on Today is a deep-link: a shared URL, a Hoggium AI link, a refresh,
                 // or back / forward.
                 const context = values.reportOpenContext
                 const { pathname } = router.values.location
@@ -667,7 +667,7 @@ export const todayReportLogic = kea<todayReportLogicType>([
                 })
                 actions.askAi(question, 'report_page', report)
             },
-            startWithPostHog: () => {
+            startWithHoggium: () => {
                 const report = values.currentReport
                 if (!report) {
                     return

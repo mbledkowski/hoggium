@@ -73,7 +73,7 @@ function isWithinColdStart(config: SignalScoutConfig, now: Date): boolean {
 export function scoutPausedByLine(config: SignalScoutConfig): string | null {
     const on = config.status_changed_at ? dayjs(config.status_changed_at).format('MMM D, YYYY') : null
     if (config.status === 'paused_by_system') {
-        return on ? `Paused by PostHog · ${on}` : 'Paused by PostHog'
+        return on ? `Paused by Hoggium · ${on}` : 'Paused by Hoggium'
     }
     if (config.status === 'paused_by_user' || !config.enabled) {
         const actor = config.status_changed_by
@@ -88,7 +88,7 @@ export function scoutPausedByLine(config: SignalScoutConfig): string | null {
 
 /**
  * Who last turned this scout on and when, or null while it is off or was never switched. A seeded scout has no
- * `status_changed_at`, and a resume PostHog made, such as a probe after repeated failures, records no actor, so that
+ * `status_changed_at`, and a resume Hoggium made, such as a probe after repeated failures, records no actor, so that
  * line names no one.
  */
 export function scoutTurnedOnByLine(config: SignalScoutConfig): string | null {

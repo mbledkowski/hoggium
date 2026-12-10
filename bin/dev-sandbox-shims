@@ -63,7 +63,7 @@ if [ "$(uname -s)" = "Darwin" ]; then
     _ph_sandbox_run() {
         # Resolved per call: these functions outlive a `mise` shell leave and
         # a cd into another worktree, so a root captured at source time goes stale.
-        local project="${POSTHOG_DEV_ROOT:-}"
+        local project="${HOGGIUM_DEV_ROOT:-}"
         local tool="$1"
         shift
         if [ -n "$project" ] && _ph_sandbox_should_wrap "$tool" "$@"; then

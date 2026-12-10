@@ -35,9 +35,9 @@ def request_cap() -> str:
 
 def email_body_too_large() -> ExplainedRefusal:
     return ExplainedRefusal(
-        f"The request body is over {request_cap()}, so PostHog didn't send the email.",
+        f"The request body is over {request_cap()}, so Hoggium didn't send the email.",
         code="content_too_large",
-        why=f"PostHog reads at most {request_cap()} of request body, so it refused the email without reading it.",
+        why=f"Hoggium reads at most {request_cap()} of request body, so it refused the email without reading it.",
         fix=f"Keep the request under {request_cap()}. To send a large file, link to it from the email body.",
     )
 

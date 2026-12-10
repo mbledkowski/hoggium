@@ -6,12 +6,14 @@ import { IconChevronDown, IconInfo } from '@posthog/icons'
 import { LemonButton, LemonCheckbox, LemonSelect, LemonMenu, LemonInput } from '@posthog/lemon-ui'
 
 import { DateFilter } from 'lib/components/DateFilter/DateFilter'
+import { FeatureUnavailable } from 'lib/components/FeatureUnavailable/FeatureUnavailable'
 import { RestrictionScope, useRestrictedArea } from 'lib/components/RestrictedArea'
 import { LemonBanner } from 'lib/lemon-ui/LemonBanner'
 import { LemonInputSelect } from 'lib/lemon-ui/LemonInputSelect/LemonInputSelect'
 import { LemonLabel } from 'lib/lemon-ui/LemonLabel/LemonLabel'
 import { Tooltip } from 'lib/lemon-ui/Tooltip'
 import { billingLogic } from 'lib/logic/billing/billingLogic'
+import { preflightLogic, PROPRIETARY_FEATURE_UNAVAILABLE_REASON } from 'lib/logic/preflightLogic'
 import { getAccessControlDisabledReason } from 'lib/utils/accessControlUtils'
 
 import { AccessControlLevel, AccessControlResourceType } from '~/types'
@@ -21,13 +23,13 @@ import { BillingChart } from './BillingChart'
 import { BillingDataTable } from './BillingDataTable'
 import { BillingEarlyAccessBanner } from './BillingEarlyAccessBanner'
 import { BillingEmptyState } from './BillingEmptyState'
-import { BillingNoAccess } from './BillingNoAccess'
 import { billingUsageLogic } from './billingUsageLogic'
 import { TOP_PROJECTS_OPTIONS } from './constants'
 import type { BillingChartType } from './types'
 
 export function BillingUsage(): JSX.Element {
     const { minimumUsageSpendReadAccessLevel } = useValues(billingLogic)
+    const { proprietaryFeaturesAvailable, proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const restrictionReason = useRestrictedArea({
         minimumAccessLevel: minimumUsageSpendReadAccessLevel,
         scope: RestrictionScope.Organization,
@@ -67,8 +69,17 @@ export function BillingUsage(): JSX.Element {
         resetFilters,
     } = useActions(logic)
 
+    if (!proprietaryFeaturesAvailable) {
+        return (
+            <FeatureUnavailable
+                title="Usage"
+                reason={proprietaryFeaturesDisabledReason ?? PROPRIETARY_FEATURE_UNAVAILABLE_REASON}
+            />
+        )
+    }
+
     if (restrictionReason) {
-        return <BillingNoAccess title="Usage" reason={restrictionReason} />
+        return <FeatureUnavailable title="Usage" reason={restrictionReason} />
     }
 
     // Creating an export requires editor access to the export resource.
@@ -114,7 +125,9 @@ export function BillingUsage(): JSX.Element {
                                 className="w-50 h-10"
                                 value={(filters.team_ids || []).map(String)}
                                 onChange={(value) =>
-                                    setFilters({ team_ids: value.map(Number).filter((n) => !isNaN(n)) })
+                                    setFilters({
+                                        team_ids: value.map(Number).filter((n) => !isNaN(n)),
+                                    })
                                 }
                                 placeholder="All projects"
                                 options={teamOptions}
@@ -302,7 +315,7 @@ export function BillingUsage(): JSX.Element {
                 {showEmptyState && (
                     <BillingEmptyState
                         heading="We couldn't find any usage data for your current query."
-                        detail="Try adjusting the filters. If you think something is wrong, contact us!"
+                        detail="Try adjusting the filters. If you think something is wrong, contact your instance administrator!"
                     />
                 )}
             </div>

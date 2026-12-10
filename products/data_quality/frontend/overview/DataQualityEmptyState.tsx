@@ -1,11 +1,6 @@
-import * as scientistPng from '@posthog/brand/hoggies/png/scientist'
 import { LemonButton, LemonTag } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
-
 import { CHECK_STATUS_TAG_TYPES } from '../checksConstants'
-
-const HedgehogScientist = pngHoggie(scientistPng)
 
 const SETUP_STEPS = [
     'Pick a table, view, or metric.',
@@ -25,15 +20,12 @@ export function DataQualityEmptyState({ onAddCheck }: { onAddCheck: () => void }
             className="border rounded p-6 flex flex-col @min-[48rem]/main-content:flex-row gap-6 items-start"
         >
             <div className="flex-1 min-w-0 flex flex-col gap-4">
-                <div className="flex items-start gap-4">
-                    <HedgehogScientist className="w-24 shrink-0" />
-                    <div className="min-w-0">
-                        <h2 className="mb-1 text-xl leading-tight">No checks yet</h2>
-                        <p className="mb-0 text-secondary">
-                            A check tests one thing about your data and runs after each sync or materialization. It
-                            tells you when the data stops looking right, before someone reads a dashboard built on it.
-                        </p>
-                    </div>
+                <div className="min-w-0">
+                    <h2 className="mb-1 text-xl leading-tight">No checks yet</h2>
+                    <p className="mb-0 text-secondary">
+                        A check tests one thing about your data and runs after each sync or materialization. It tells
+                        you when the data stops looking right, before someone reads a dashboard built on it.
+                    </p>
                 </div>
                 <ol className="mb-0 list-decimal pl-5 flex flex-col gap-2 text-secondary">
                     {SETUP_STEPS.map((step) => (

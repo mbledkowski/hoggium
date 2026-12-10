@@ -1,6 +1,6 @@
 import { router } from 'kea-router'
 
-import { Button, Callout, CalloutActions, CalloutContent, CalloutDescription, CalloutTitle } from '@posthog/quill'
+import { Button, Callout, CalloutActions, CalloutContent, CalloutDescription, CalloutTitle } from '@hoggium/quill'
 
 import { urls } from 'scenes/urls'
 

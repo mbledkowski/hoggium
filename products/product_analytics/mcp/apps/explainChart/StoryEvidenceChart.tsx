@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 
-import { buildYTickFormatter, type ChartTheme, TimeSeriesBarChart, TimeSeriesLineChart } from '@posthog/quill-charts'
+import { buildYTickFormatter, type ChartTheme, TimeSeriesBarChart, TimeSeriesLineChart } from '@hoggium/quill-charts'
 
 import type { StoryEvidenceChartData } from './explainChartTypes'
 

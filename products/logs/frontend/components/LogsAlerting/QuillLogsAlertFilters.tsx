@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 import { useCallback } from 'react'
 
-import { Field, FieldError, FieldTitle, Heading } from '@posthog/quill'
+import { Field, FieldError, FieldTitle, Heading } from '@hoggium/quill'
 
 import { UniversalFiltersGroup } from '~/types'
 

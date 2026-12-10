@@ -8,16 +8,16 @@ import {
   makeTerminalCellValue,
   resizeCells,
   ZOOM_STEP,
-} from "@posthog/core/command-center/grid";
-import { electronStorage } from "@posthog/ui/shell/rendererStorage";
+} from "@hoggium/core/command-center/grid";
+import { electronStorage } from "@hoggium/ui/shell/rendererStorage";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
-export type { LayoutPreset } from "@posthog/core/command-center/grid";
+export type { LayoutPreset } from "@hoggium/core/command-center/grid";
 export {
   getCellSessionId,
   getGridDimensions,
-} from "@posthog/core/command-center/grid";
+} from "@hoggium/core/command-center/grid";
 
 export type CommandCenterPlacement = {
   kind: "task" | "canvas";

@@ -14,7 +14,6 @@ from products.subscriptions.backend.logic.subscription_utils import (
     _has_asset_failed,
     failed_asset_details,
     next_delivery_date_display,
-    subscription_support_url,
     summary_skipped_over_budget_message,
 )
 from products.subscriptions.backend.models.subscription import Subscription
@@ -107,13 +106,12 @@ def fit_to_teams_budget(text: str, budget: int) -> str:
 def _element_for_asset(asset: ExportedAsset, resource_url: str) -> dict[str, Any]:
     if _has_asset_failed(asset):
         details = failed_asset_details(asset)
-        support_url = subscription_support_url(resource_url)
         insight_name = strip_external_links_markdown(details.insight_name)
         error_text = strip_external_links_markdown(details.error_text)
         return teams_text_block(
             f"**{insight_name}**\n\n"
             f"There was an error generating your asset: {error_text}\n\n"
-            f"_If this issue persists, please [contact support]({support_url})._"
+            f"_If this issue persists, please contact your instance administrator._"
         )
 
     image_url = DEBUG_PLACEHOLDER_IMAGE_URL if settings.DEBUG else asset.get_subscription_delivery_content_url()
@@ -146,7 +144,7 @@ def build_teams_subscription_card(
 
     if is_new_subscription:
         title = (
-            f"This channel has been subscribed to {display_name} on PostHog! 🎉\n\n"
+            f"This channel has been subscribed to {display_name} on Hoggium! 🎉\n\n"
             f"This subscription is {subscription.summary}. "
             f"The next one will be sent on {next_delivery_date_display(subscription)}"
         )
@@ -186,13 +184,13 @@ def build_teams_subscription_card(
         body.append(
             teams_text_block(
                 f"Showing {shown} of {total_asset_count} insights. "
-                f"[View the rest in PostHog]({resource_info.url}?{TEAMS_UTM_TAGS})",
+                f"[View the rest in Hoggium]({resource_info.url}?{TEAMS_UTM_TAGS})",
                 is_subtle=True,
             )
         )
 
     actions = [
-        teams_open_url_action("View in PostHog", f"{resource_info.url}?{TEAMS_UTM_TAGS}"),
+        teams_open_url_action("View in Hoggium", f"{resource_info.url}?{TEAMS_UTM_TAGS}"),
         teams_open_url_action("Manage subscription", f"{subscription.url}?{TEAMS_UTM_TAGS}"),
     ]
     return teams_card_message(body, actions)

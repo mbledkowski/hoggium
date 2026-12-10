@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 const { logError } = vi.hoisted(() => ({ logError: vi.fn() }));
 
-vi.mock("@posthog/ui/shell/logger", () => ({
+vi.mock("@hoggium/ui/shell/logger", () => ({
   logger: {
     scope: () => ({
       error: logError,
@@ -33,7 +33,7 @@ describe("BootErrorScreen", () => {
     render(<BootErrorScreen error={new Error("kaboom")} />);
 
     expect(screen.getByRole("alert")).toBeInTheDocument();
-    expect(screen.getByText("PostHog failed to start")).toBeInTheDocument();
+    expect(screen.getByText("Hoggium failed to start")).toBeInTheDocument();
     expect(screen.getByText("kaboom")).toBeInTheDocument();
   });
 

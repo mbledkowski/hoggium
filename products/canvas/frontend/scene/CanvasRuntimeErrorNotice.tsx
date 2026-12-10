@@ -15,7 +15,7 @@ export function CanvasRuntimeErrorNotice(): JSX.Element | null {
             <CanvasStatusIssue
                 label="Runtime error"
                 title="The canvas threw an error"
-                description="Parts of the canvas may not work. Ask your agent to fix it with the PostHog MCP server."
+                description="Parts of the canvas may not work. Ask your agent to fix it with the Hoggium MCP server."
                 details={[runtimeError]}
                 dataAttr="canvas-runtime-error-details"
             />

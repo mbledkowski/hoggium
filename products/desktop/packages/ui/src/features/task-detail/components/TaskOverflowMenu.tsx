@@ -1,10 +1,10 @@
 import { DotsThree } from "@phosphor-icons/react";
-import { isTerminalStatus } from "@posthog/core/cloud-task/schemas";
+import { isTerminalStatus } from "@hoggium/core/cloud-task/schemas";
 import {
   SESSION_SERVICE,
   type SessionService,
-} from "@posthog/core/sessions/sessionService";
-import { useService } from "@posthog/di/react";
+} from "@hoggium/core/sessions/sessionService";
+import { useService } from "@hoggium/di/react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,12 +15,12 @@ import {
 } from "@posthog/quill";
 import { sessionSupportsSideQuestion } from "@posthog/shared";
 import type { Task } from "@posthog/shared/domain-types";
-import { TaskArchiveMenuItem } from "@posthog/ui/features/archive/TaskArchiveMenuItem";
-import { useTaskArchive } from "@posthog/ui/features/archive/useTaskArchive";
-import { StopCloudRunDialog } from "@posthog/ui/features/sessions/components/StopCloudRunDialog";
-import { startSessionSummary } from "@posthog/ui/features/sessions/sessionSummary";
-import { useSideQuestionStore } from "@posthog/ui/features/sessions/sideQuestionStore";
-import { useSessionSelector } from "@posthog/ui/features/sessions/useSession";
+import { TaskArchiveMenuItem } from "@hoggium/ui/features/archive/TaskArchiveMenuItem";
+import { useTaskArchive } from "@hoggium/ui/features/archive/useTaskArchive";
+import { StopCloudRunDialog } from "@hoggium/ui/features/sessions/components/StopCloudRunDialog";
+import { startSessionSummary } from "@hoggium/ui/features/sessions/sessionSummary";
+import { useSideQuestionStore } from "@hoggium/ui/features/sessions/sideQuestionStore";
+import { useSessionSelector } from "@hoggium/ui/features/sessions/useSession";
 import { useState } from "react";
 import { shallow } from "zustand/shallow";
 

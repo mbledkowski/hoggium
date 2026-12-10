@@ -52,7 +52,7 @@ class TestScoutReportDiscussionsAPI(APIBaseTest):
         task = Task.objects.create(
             team=team or self.team,
             title="Discuss report",
-            description=f"Let's discuss this PostHog Inbox report: https://example.com/r/{report.id}\n\nIs this expected?",
+            description=f"Let's discuss this Hoggium Inbox report: https://example.com/r/{report.id}\n\nIs this expected?",
             origin_product=Task.OriginProduct.SIGNAL_REPORT,
             created_by=created_by or self.user,
             channel=self.channel if in_channel else None,

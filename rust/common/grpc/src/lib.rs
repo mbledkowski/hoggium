@@ -1,4 +1,4 @@
-//! Serving middleware for PostHog gRPC servers.
+//! Serving middleware for Hoggium gRPC servers.
 //!
 //! `personhog-common` carries its own copy of this layer alongside personhog's routing
 //! contract. This crate holds the part that is not about personhog, so a service can take

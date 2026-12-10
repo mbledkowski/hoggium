@@ -78,7 +78,7 @@ describe('sentryMigrationSelection', () => {
             ['error_message:1', 'rate_limit:b'],
         ],
         ['deselects a selected item', ['rate_limit:a', 'error_message:1'], 'error_message:1', ['rate_limit:a']],
-        ['ignores an item already in PostHog', ['error_message:1'], 'error_message:2', ['error_message:1']],
+        ['ignores an item already in Hoggium', ['error_message:1'], 'error_message:2', ['error_message:1']],
         ['ignores an unsupported item', [], 'inbound_filter:blocked-ips', []],
     ])('%s', (_name, selected, toggled, expected) => {
         expect(toggleItemSelection(ITEMS, selected, toggled)).toEqual(expected)

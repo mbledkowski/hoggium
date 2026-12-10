@@ -1,7 +1,7 @@
 import type { ColumnDef } from '@tanstack/react-table'
 
 import { IconGear, IconPencil, IconTrash } from '@posthog/icons'
-import { Badge, Button, DataTable, Heading, Item, ItemContent, ItemDescription, Skeleton, Text } from '@posthog/quill'
+import { Badge, Button, DataTable, Heading, Item, ItemContent, ItemDescription, Skeleton, Text } from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 

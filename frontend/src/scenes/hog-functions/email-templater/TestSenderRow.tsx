@@ -22,7 +22,7 @@ export function TestSenderRow({
     return (
         <EmailHeaderRow label="From" className="py-1">
             <div className="flex-1 min-w-0" data-attr="workflow-email-test-sender">
-                <div className="truncate">PostHog test sender</div>
+                <div className="truncate">Hoggium test sender</div>
                 <div className="flex flex-wrap gap-x-3 mt-0.5 text-xs text-secondary">
                     <span className="min-w-0 truncate">{sandboxSenderHint(sandbox)}</span>
                     {unverified.length > 0 ? (

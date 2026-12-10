@@ -96,7 +96,7 @@ def _trends_frames(query: TrendsQuery, result: InsightResult) -> list[Frame] | N
 def _trends_series_name(
     series: Mapping[str, Any], query: TrendsQuery, action_names: Mapping[int, str], has_formula: bool
 ) -> str:
-    # With a breakdown, PostHog's label is the breakdown value, prefixed by the event when there are several series.
+    # With a breakdown, Hoggium's label is the breakdown value, prefixed by the event when there are several series.
     label = _readable_breakdown(series["label"])
     custom_name = series.get("custom_name")
     breakdown_value = series.get("breakdown_value")

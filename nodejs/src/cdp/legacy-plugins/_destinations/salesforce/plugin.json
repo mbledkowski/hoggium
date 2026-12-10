@@ -1,7 +1,7 @@
 {
     "name": "Salesforce Export Plugin",
     "url": "",
-    "description": "Relay PostHog events to Salesforce",
+    "description": "Relay Hoggium events to Salesforce",
     "main": "src/index.ts",
     "posthogVersion": ">= 1.27.0",
     "config": [

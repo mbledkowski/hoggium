@@ -621,7 +621,7 @@ class TestTask(TestCase):
 
     @parameterized.expand(
         [
-            ("granted", ["PostHog/pr-assets", "posthog/posthog"], ["posthog/posthog", "posthog/pr-assets"]),
+            ("granted", ["Hoggium/pr-assets", "posthog/posthog"], ["posthog/posthog", "posthog/pr-assets"]),
             ("nothing_granted", [], None),
         ]
     )
@@ -1289,7 +1289,7 @@ class TestTask(TestCase):
             self.captureOnCommitCallbacks(execute=True),
         ):
             task = Task.create_and_run(
-                team=self.team, title="PostHog AI", description="Repo-less", profile=profile, user_id=user.id
+                team=self.team, title="Hoggium AI", description="Repo-less", profile=profile, user_id=user.id
             )
 
         self.assertIsNone(task.github_integration)
@@ -1574,7 +1574,7 @@ class TestTaskSlug(TestCase):
             ("JonathanLab", "JON"),
             ("Test Team", "TES"),
             ("ABC", "ABC"),
-            ("PostHog", "POS"),
+            ("Hoggium", "POS"),
             ("my team", "MYT"),
             ("123test", "123"),
             ("test", "TES"),

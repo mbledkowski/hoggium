@@ -5,7 +5,7 @@ import { apiMutator } from '../../../../frontend/src/lib/api-orval-mutator'
  *   hogli build:openapi
  * Questions or issues? #team-devex on Slack
  *
- * PostHog API - generated
+ * Hoggium API - generated
  * OpenAPI spec version: 1.0.0
  */
 import type {
@@ -21,8 +21,6 @@ import type {
     LabelListResponseApi,
     ProductPushCampaignActiveRetrieveParams,
     ProductPushCampaignApi,
-    RescoreRequestApi,
-    RescoreResponseApi,
     RunRequestApi,
     SaveRequestApi,
     ScoringActivateRequestApi,
@@ -188,26 +186,6 @@ export const growthAiEnrichmentSaveCreate = async (
     })
 }
 
-export const getGrowthEnrichmentRescoreCreateUrl = () => {
-    return `/api/growth_enrichment/rescore/`
-}
-
-/**
- * Called by a PostHog realtime destination, not by API clients. Requires the X-PostHog-Webhook-Secret header to match the GROWTH_RESCORE_WEBHOOK_SECRET setting.
- * @summary Re-score an organization's ICP fit after its wizard AI-SDK stamp lands.
- */
-export const growthEnrichmentRescoreCreate = async (
-    rescoreRequestApi: RescoreRequestApi,
-    options?: RequestInit
-): Promise<RescoreResponseApi> => {
-    return apiMutator<RescoreResponseApi>(getGrowthEnrichmentRescoreCreateUrl(), {
-        ...options,
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...options?.headers },
-        body: JSON.stringify(rescoreRequestApi),
-    })
-}
-
 export const getGrowthEnrichmentScoringActivateCreateUrl = () => {
     return `/api/growth_enrichment_scoring/activate/`
 }
@@ -368,7 +346,7 @@ export const getSdkHealthReportRetrieveUrl = (projectId: string, params?: SdkHea
 }
 
 /**
- * Returns a pre-digested health assessment of the PostHog SDKs the project is using. Covers which SDKs are current vs outdated (smart-semver rules with grace periods and traffic-percentage thresholds), per-version breakdown, and a human-readable reason for each assessment. Use this to diagnose SDK version issues, surface upgrade recommendations, or check overall SDK health.
+ * Returns a pre-digested health assessment of the SDKs the project is using. Covers which SDKs are current vs outdated (smart-semver rules with grace periods and traffic-percentage thresholds), per-version breakdown, and a human-readable reason for each assessment. Use this to diagnose SDK version issues, surface upgrade recommendations, or check overall SDK health.
  * @summary Get SDK health report for a project
  */
 export const sdkHealthReportRetrieve = async (

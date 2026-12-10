@@ -2,7 +2,7 @@ import { useActions, useValues } from 'kea'
 import { useEffect } from 'react'
 
 import { IconClock, IconPencil, IconSparkles, IconUser } from '@posthog/icons'
-import { Badge, Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle, Skeleton, Text } from '@posthog/quill'
+import { Badge, Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle, Skeleton, Text } from '@hoggium/quill'
 
 import type { CanvasBuildApi } from '../../generated/api.schemas'
 import {

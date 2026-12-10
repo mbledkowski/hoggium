@@ -1,4 +1,5 @@
 import { FEATURE_FLAGS } from 'lib/constants'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 
 import { AvailableFeature } from '~/types'
 
@@ -15,10 +16,15 @@ interface FeaturePreviewWarning {
  */
 export const FEATURE_PREVIEW_WARNINGS: Record<string, FeaturePreviewWarning> = {
     [FEATURE_FLAGS.FEATURE_FLAG_NOTIFICATIONS]: {
-        resolve: (hasAvailableFeature) =>
-            hasAvailableFeature(AvailableFeature.AUDIT_LOGS)
+        resolve: (hasAvailableFeature) => {
+            const unavailableReason = preflightLogic.values.proprietaryFeaturesDisabledReason
+            if (unavailableReason) {
+                return unavailableReason
+            }
+            return hasAvailableFeature(AvailableFeature.AUDIT_LOGS)
                 ? null
-                : 'This feature requires the Enterprise plan or the Scale add-on. Enabling the preview will not unlock it on your current plan.',
+                : 'This feature requires the Enterprise plan or the Scale add-on. Enabling the preview will not unlock it on your current plan.'
+        },
     },
 }
 

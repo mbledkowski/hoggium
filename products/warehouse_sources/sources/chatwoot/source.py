@@ -89,7 +89,7 @@ class ChatwootSource(
             category=DataWarehouseSourceCategory.CUSTOMER_SUPPORT,
             label="Chatwoot",
             releaseStatus=ReleaseStatus.GA,
-            caption="""Sync conversations, messages, contacts, agents, and more from Chatwoot into the PostHog Data warehouse.
+            caption="""Sync conversations, messages, contacts, agents, and more from Chatwoot into the Hoggium Data warehouse.
 
 Copy your API access token from **Profile settings → Access token** in Chatwoot. Use an administrator's token: agent tokens only see their assigned inboxes, and only administrators can manage webhooks.
 
@@ -180,7 +180,7 @@ If automatic creation failed, note that only Chatwoot administrators can manage 
             # Chatwoot rejected a page/window combination as unprocessable. Page number and the
             # since/until window are deterministic (the resume bookmark replays the same request),
             # so retrying never changes the outcome.
-            "422 Client Error": "Chatwoot rejected a request while syncing this data. Please contact support if this persists.",
+            "422 Client Error": "Chatwoot rejected a request while syncing this data. Please contact your instance administrator if this persists.",
             # Cloudflare's origin TLS codes. The proxy reached the self-hosted server but the TLS
             # handshake (525) or the origin certificate (526) failed. This is a server or proxy
             # configuration fault that stays until someone fixes it, so retrying on every schedule
@@ -192,7 +192,7 @@ If automatic creation failed, note that only Chatwoot administrators can manage 
             INVALID_ACCOUNT_ID_ERROR: "The Chatwoot account ID must be a number (the number in your Chatwoot URL, e.g. app.chatwoot.com/app/accounts/1). Update the source configuration.",
             HOST_NOT_ALLOWED_ERROR: "The Chatwoot host is not allowed. Please use a publicly reachable instance URL.",
             HTTP_NOT_ALLOWED_ERROR: "The Chatwoot host must use HTTPS. Please update the instance URL to use https://.",
-            RESPONSE_TOO_LARGE_ERROR: "Chatwoot returned a response that was too large to process. Please contact support if this persists.",
+            RESPONSE_TOO_LARGE_ERROR: "Chatwoot returned a response that was too large to process. Please contact your instance administrator if this persists.",
             RESPONSE_TOO_SLOW_ERROR: "Chatwoot took too long to send a response. Check that the instance URL points at a healthy Chatwoot server, then try again.",
         }
 

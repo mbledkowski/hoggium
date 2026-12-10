@@ -13,7 +13,7 @@ from products.agent_transcripts.backend.facade.enums import SubmissionStatus, Tr
 from products.agent_transcripts.backend.models import AgentTranscriptSubmission
 
 TRANSCRIPT_FILENAME = "conversation.jsonl"
-TRANSCRIPT_BYTES = b'{"role": "user", "content": "set up PostHog in my Next.js app"}\n'
+TRANSCRIPT_BYTES = b'{"role": "user", "content": "set up Hoggium in my Next.js app"}\n'
 
 
 def stored_bytes(key: str | None) -> bytes | None:

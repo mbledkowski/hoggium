@@ -18,7 +18,7 @@ export function FixWithAgentButton({
     onRun?: () => void
 }): JSX.Element | null {
     const { githubIntegrations } = useValues(integrationsLogic)
-    // PostHog AI can't edit server code; PostHog Desktop needs a connected repo.
+    // Hoggium AI can't edit server code; Hoggium Desktop needs a connected repo.
     const excludeAgentKeys: AgentPromptDestination[] = resolveTeamGitHubIntegration(githubIntegrations)
         ? ['posthog-ai']
         : ['posthog-ai', 'posthog-code']

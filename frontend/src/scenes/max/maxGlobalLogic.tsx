@@ -3,13 +3,12 @@ import { loaders } from 'kea-loaders'
 import { router } from 'kea-router'
 import type { LocationChangedPayload } from 'kea-router/lib/types'
 
-import api from 'lib/api'
+import api, { ApiRequest } from 'lib/api'
 import { dayjs } from 'lib/dayjs'
 import { lemonToast } from 'lib/lemon-ui/LemonToast'
 import { featureFlagLogic } from 'lib/logic/featureFlagLogic'
 import { organizationLogic } from 'scenes/organizationLogic'
 import { sceneLogic } from 'scenes/sceneLogic'
-import { teamLogic } from 'scenes/teamLogic'
 import { urls } from 'scenes/urls'
 
 import { aiConsentLogic } from '~/layout/ai/aiConsentLogic'
@@ -18,7 +17,6 @@ import { aiShellLogic } from '~/layout/ai/aiShellLogic'
 import { sidePanelStateLogic } from '~/layout/navigation-3000/sidepanel/sidePanelStateLogic'
 import { Conversation, ConversationDetail, SidePanelTab } from '~/types'
 
-import { conversationsDestroy } from 'products/posthog_ai/frontend/generated/api'
 import { taskEventsLogic } from 'products/posthog_ai/frontend/logics/taskEventsLogic'
 import { tasksLogic } from 'products/posthog_ai/frontend/logics/tasksLogic'
 
@@ -87,6 +85,7 @@ export interface maxGlobalLogicValues {
     dataProcessingApprovalDisabledReason: string | null // aiConsentLogic
     dataProcessingDismissed: boolean // aiConsentLogic
     requestingAiAccess: boolean // aiConsentLogic
+    aiChatBackendAvailable: boolean // aiShellLogic
     effectivePhaiView: PhaiViewMode // aiShellLogic
     isAiAvailable: boolean // aiShellLogic
     isMaxAvailable: boolean // aiShellLogic
@@ -100,7 +99,6 @@ export interface maxGlobalLogicValues {
     sceneId: string | null // sceneLogic
     selectedTab: SidePanelTab | null // sidePanelStateLogic
     sidePanelOpen: boolean // sidePanelStateLogic
-    currentTeamIdStrict: number | string // teamLogic
     availableStaticTools: ToolRegistration[]
     conversationHistory: ConversationDetail[]
     conversationHistoryLoadedAt: number | null
@@ -190,6 +188,7 @@ export interface maxGlobalLogicActions {
         /** If true, the current thread will not be updated with the retrieved conversation. */
         doNotUpdateCurrentThread?: boolean
     }) => {
+        /** If true, the current thread will not be updated with the retrieved conversation. */
         doNotUpdateCurrentThread?: boolean
     }
     loadConversationHistoryFailure: (
@@ -202,11 +201,13 @@ export interface maxGlobalLogicActions {
     loadConversationHistorySuccess: (
         conversationHistory: ConversationDetail[],
         payload?: {
+            /** If true, the current thread will not be updated with the retrieved conversation. */
             doNotUpdateCurrentThread?: boolean
         }
     ) => {
         conversationHistory: ConversationDetail[]
         payload?: {
+            /** If true, the current thread will not be updated with the retrieved conversation. */
             doNotUpdateCurrentThread?: boolean
         }
     }
@@ -263,6 +264,7 @@ export const maxGlobalLogic = kea<maxGlobalLogicType>([
         values: [
             aiShellLogic,
             [
+                'aiChatBackendAvailable',
                 'effectivePhaiView',
                 'isAiAvailable',
                 'isMaxAvailable',
@@ -275,8 +277,6 @@ export const maxGlobalLogic = kea<maxGlobalLogicType>([
             ['currentOrganization'],
             sceneLogic,
             ['sceneId', 'sceneConfig'],
-            teamLogic,
-            ['currentTeamIdStrict'],
             featureFlagLogic,
             ['featureFlags'],
             sidePanelStateLogic,
@@ -320,6 +320,9 @@ export const maxGlobalLogic = kea<maxGlobalLogicType>([
                         doNotUpdateCurrentThread?: boolean
                     }
                 ) => {
+                    if (!values.aiChatBackendAvailable) {
+                        return []
+                    }
                     const response = await api.conversations.list()
                     return response.results.map((conversation) =>
                         mergeConversations(
@@ -330,6 +333,9 @@ export const maxGlobalLogic = kea<maxGlobalLogicType>([
                 },
 
                 loadConversation: async (conversationId: string) => {
+                    if (!values.aiChatBackendAvailable) {
+                        return values.conversationHistory
+                    }
                     const response = await api.conversations.get(conversationId)
                     if (!response) {
                         // The endpoint can return an empty body; a null in the history crashes consumers
@@ -401,7 +407,7 @@ export const maxGlobalLogic = kea<maxGlobalLogicType>([
         },
         deleteConversation: async ({ id }) => {
             try {
-                await conversationsDestroy(String(values.currentTeamIdStrict), id)
+                await new ApiRequest().conversation(id).delete()
                 if (values.currentConversationId === id) {
                     router.actions.push(urls.aiHistory())
                 }

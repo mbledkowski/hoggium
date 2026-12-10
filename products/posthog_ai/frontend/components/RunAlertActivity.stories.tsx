@@ -6,7 +6,7 @@ import { RunAlertActivity } from './RunAlertActivity'
 // binding), so each story is just `args`. `reconnecting` renders a live Spinner and drives the thread footer;
 // the failed kinds render inline in the thread for genuine agent failures.
 const meta: Meta<typeof RunAlertActivity> = {
-    title: 'Products/PostHog AI/RunAlertActivity',
+    title: 'Products/Hoggium AI/RunAlertActivity',
     component: RunAlertActivity,
     tags: ['autodocs'],
     render: (args) => (

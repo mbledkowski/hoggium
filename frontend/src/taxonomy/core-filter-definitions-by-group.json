@@ -178,7 +178,7 @@
             "label": "AI cache reporting exclusive (LLM)"
         },
         "$ai_cache_write_1h_token_price": {
-            "description": "The price per token written to the 1-hour prompt cache. Set this to override PostHog's cost calculation for 1-hour cache writes.",
+            "description": "The price per token written to the 1-hour prompt cache. Set this to override Hoggium's cost calculation for 1-hour cache writes.",
             "examples": [6e-6],
             "label": "AI 1-hour cache write token price (LLM)",
             "type": "Numeric"
@@ -200,7 +200,7 @@
             "label": "AI cost model source (LLM)"
         },
         "$ai_cost_passthrough": {
-            "description": "Set this to keep the reported total cost and skip PostHog's token-based estimate. Use it when the provider reports an authoritative cost, such as an LLM gateway. The input and output cost split is left unset.",
+            "description": "Set this to keep the reported total cost and skip Hoggium's token-based estimate. Use it when the provider reports an authoritative cost, such as an LLM gateway. The input and output cost split is left unset.",
             "examples": [true],
             "label": "AI cost passthrough (LLM)"
         },
@@ -255,7 +255,7 @@
             "label": "AI Evaluation Key ID (LLM)"
         },
         "$ai_evaluation_key_type": {
-            "description": "The type of API key used for the evaluation (byok = user's own key, posthog = PostHog default).",
+            "description": "The type of API key used for the evaluation (byok = user's own key, posthog = Hoggium default).",
             "examples": ["byok", "posthog"],
             "label": "AI Evaluation Key Type (LLM)"
         },
@@ -346,7 +346,7 @@
         },
         "$ai_git_repo": {
             "description": "The repository that AI interacted with, as owner/name.",
-            "examples": ["PostHog/posthog"],
+            "examples": ["owner/repo"],
             "label": "AI git repository"
         },
         "$ai_http_status": {
@@ -393,7 +393,7 @@
             "label": "AI Input State (LLM)"
         },
         "$ai_input_token_price": {
-            "description": "The price per input token used to compute the input cost. Set this to override PostHog's cost calculation.",
+            "description": "The price per input token used to compute the input cost. Set this to override Hoggium's cost calculation.",
             "examples": [3e-6],
             "label": "AI input token price (LLM)",
             "type": "Numeric"
@@ -476,7 +476,7 @@
             "label": "AI Output State (LLM)"
         },
         "$ai_output_token_price": {
-            "description": "The price per output token used to compute the output cost. Set this to override PostHog's cost calculation.",
+            "description": "The price per output token used to compute the output cost. Set this to override Hoggium's cost calculation.",
             "examples": [1.5e-5],
             "label": "AI output token price (LLM)",
             "type": "Numeric"
@@ -605,7 +605,7 @@
             "label": "AI Tagger Key ID (LLM)"
         },
         "$ai_tagger_key_type": {
-            "description": "The type of API key used for the tagger (byok = user's own key, posthog = PostHog default).",
+            "description": "The type of API key used for the tagger (byok = user's own key, posthog = Hoggium default).",
             "examples": ["byok", "posthog"],
             "label": "AI Tagger Key Type (LLM)"
         },
@@ -840,7 +840,7 @@
             "type": "String"
         },
         "$anomaly_source": {
-            "description": "Where the series comes from. `insight` is a saved insight, and `default` is a series PostHog scores without a saved insight.",
+            "description": "Where the series comes from. `insight` is a saved insight, and `default` is a series Hoggium scores without a saved insight.",
             "examples": ["insight", "default"],
             "label": "Anomaly source",
             "type": "String"
@@ -955,7 +955,7 @@
             "label": "Initial UTM term"
         },
         "$config_defaults": {
-            "description": "The version of the PostHog config defaults that were used when capturing the event.",
+            "description": "The version of the Hoggium config defaults that were used when capturing the event.",
             "label": "Config defaults",
             "type": "String",
             "used_for_debug": true
@@ -1297,11 +1297,11 @@
             "label": "Feature flag"
         },
         "$feature_flag_bootstrapped_payload": {
-            "description": "The payload value provided to the SDK at initialization via the bootstrap option, before evaluation against PostHog.",
+            "description": "The payload value provided to the SDK at initialization via the bootstrap option, before evaluation against Hoggium.",
             "label": "Feature flag bootstrapped payload"
         },
         "$feature_flag_bootstrapped_response": {
-            "description": "The response value provided to the SDK at initialization via the bootstrap option, before evaluation against PostHog.",
+            "description": "The response value provided to the SDK at initialization via the bootstrap option, before evaluation against Hoggium.",
             "label": "Feature flag bootstrapped response"
         },
         "$feature_flag_config_version": {
@@ -1330,7 +1330,7 @@
             "label": "Feature flag ID"
         },
         "$feature_flag_original_response": {
-            "description": "The original feature flag response from PostHog, before any local override was applied.",
+            "description": "The original feature flag response from Hoggium, before any local override was applied.",
             "label": "Feature flag original response"
         },
         "$feature_flag_payload": {
@@ -1354,7 +1354,7 @@
             "label": "Feature flag reason code"
         },
         "$feature_flag_request_id": {
-            "description": "The unique identifier for the request that retrieved this feature flag result.\n\nNote: Primarily used by PostHog support for debugging issues with feature flags.",
+            "description": "The unique identifier for the request that retrieved this feature flag result.\n\nNote: Primarily used by support staff for debugging issues with feature flags.",
             "examples": ["01234567-89ab-cdef-0123-456789abcdef"],
             "label": "Feature flag request ID"
         },
@@ -1701,7 +1701,7 @@
             "label": "MCP auth failure reason"
         },
         "$mcp_auth_method": {
-            "description": "Which credential the MCP request authenticated with, derived from the bearer token's prefix: oauth, personal_api_key, id_jag, none, or unknown. Stamped on every event by PostHog's own MCP server. Use it to tell an OAuth connector apart from an API-key connection \u2014 for example when a user works around a broken OAuth flow by switching to a personal API key.",
+            "description": "Which credential the MCP request authenticated with, derived from the bearer token's prefix: oauth, personal_api_key, id_jag, none, or unknown. Stamped on every event by Hoggium's own MCP server. Use it to tell an OAuth connector apart from an API-key connection \u2014 for example when a user works around a broken OAuth flow by switching to a personal API key.",
             "examples": ["oauth", "personal_api_key"],
             "label": "MCP auth method"
         },
@@ -1726,7 +1726,7 @@
             "label": "MCP client version"
         },
         "$mcp_consumer": {
-            "description": "The upstream surface that initiated the MCP request, supplied via the `x-posthog-mcp-consumer` header. 'posthog-code' is the catch-all every sandbox agent sends, so it covers Signals runs as well as PostHog Desktop; break down by `source` to separate them. 'slack' means it was triggered from Slack.",
+            "description": "The upstream surface that initiated the MCP request, supplied via the `x-posthog-mcp-consumer` header. 'posthog-code' is the catch-all every sandbox agent sends, so it covers Signals runs as well as Hoggium Desktop; break down by `source` to separate them. 'slack' means it was triggered from Slack.",
             "examples": ["posthog-code", "slack"],
             "label": "MCP consumer"
         },
@@ -1746,7 +1746,7 @@
             "label": "MCP error code"
         },
         "$mcp_error_field": {
-            "description": "Field path the PostHog API's error pointed at, with array indexes normalized to N so one failure mode groups to one value. Only set when the API error body names a field, such as validation failures.",
+            "description": "Field path the Hoggium API's error pointed at, with array indexes normalized to N so one failure mode groups to one value. Only set when the API error body names a field, such as validation failures.",
             "examples": ["actions__N__inputs__email", "query"],
             "label": "MCP error field"
         },
@@ -1755,13 +1755,13 @@
             "label": "MCP error message"
         },
         "$mcp_error_status": {
-            "description": "HTTP status code behind a failed MCP tool call (e.g. 429, 503). PostHog's own MCP server sets the status of the PostHog API request that failed. Servers using the MCP Analytics SDKs get the first status found on the thrown error or its cause chain. Only set when a status was found.",
+            "description": "HTTP status code behind a failed MCP tool call (e.g. 429, 503). Hoggium's own MCP server sets the status of the Hoggium API request that failed. Servers using the MCP Analytics SDKs get the first status found on the thrown error or its cause chain. Only set when a status was found.",
             "examples": [429, 500, 403],
             "label": "MCP error status",
             "type": "Numeric"
         },
         "$mcp_error_type": {
-            "description": "Failure category for an errored MCP tool call, for breaking failures down by reason. PostHog's server emits a semantic bucket (missing_context, validation, permission, timeout, rate_limited, api_4xx, api_5xx, internal); external servers using the SDK fall back to the thrown error's type. Only set when $mcp_is_error is true.",
+            "description": "Failure category for an errored MCP tool call, for breaking failures down by reason. Hoggium's server emits a semantic bucket (missing_context, validation, permission, timeout, rate_limited, api_4xx, api_5xx, internal); external servers using the SDK fall back to the thrown error's type. Only set when $mcp_is_error is true.",
             "examples": ["rate_limited", "validation", "timeout", "api_4xx"],
             "label": "MCP error type"
         },
@@ -1777,7 +1777,7 @@
         },
         "$mcp_exec_tool_call_description": {
             "description": "In single-exec mode, $mcp_tool_name is always 'exec' (the dispatcher), so the SDK's $mcp_tool_description is the dispatcher's static text on every call. This property carries the description of the inner tool the agent was actually invoking via 'call <tool> ...' \u2014 derived server-side by parsing the exec command and looking the inner tool up in our catalog. Only present when an exec call targets a recognized inner tool.",
-            "examples": ["Run a HogQL/SQL query against PostHog.", "List feature flags in the project."],
+            "examples": ["Run a HogQL/SQL query against Hoggium.", "List feature flags in the project."],
             "label": "MCP exec inner tool description"
         },
         "$mcp_exec_tool_call_name": {
@@ -1828,12 +1828,12 @@
             "label": "MCP feedback type"
         },
         "$mcp_input_aliases_used": {
-            "description": "Declared parameter aliases the call relied on, as `alias:canonical` (for example `experimentId:id`). Present only when the call did not send the canonical name and used one of its aliases instead. Both names come from the tool's own alias map. Recorded by the @posthog/mcp SDK helper. Measures how much traffic the alias layer rescues, and which spellings agents reach for.",
+            "description": "Declared parameter aliases the call relied on, as `alias:canonical` (for example `experimentId:id`). Present only when the call did not send the canonical name and used one of its aliases instead. Both names come from the tool's own alias map. Recorded by the @hoggium/mcp SDK helper. Measures how much traffic the alias layer rescues, and which spellings agents reach for.",
             "examples": ["experimentId:id", "flagKey:key"],
             "label": "MCP input aliases used"
         },
         "$mcp_input_keys": {
-            "description": "Top-level argument names the caller sent on a tool call, success or failure: every direct-mode call, `render-ui`, and an exec `call` (parsed from the command string). Exec discovery verbs (tools, search, info, schema) carry none, so rate against rows where it is set rather than every $mcp_tool_call. Recorded by the @posthog/mcp SDK helper: names the tool declares, including its aliases, capped at 20. Undeclared names become one `[redacted]` entry. Names only, never values. Group by it with $mcp_input_aliases_used to see how agents spell a parameter.",
+            "description": "Top-level argument names the caller sent on a tool call, success or failure: every direct-mode call, `render-ui`, and an exec `call` (parsed from the command string). Exec discovery verbs (tools, search, info, schema) carry none, so rate against rows where it is set rather than every $mcp_tool_call. Recorded by the @hoggium/mcp SDK helper: names the tool declares, including its aliases, capped at 20. Undeclared names become one `[redacted]` entry. Names only, never values. Group by it with $mcp_input_aliases_used to see how agents spell a parameter.",
             "examples": ["id", "experimentId", "filters, key, name"],
             "label": "MCP input keys"
         },
@@ -1851,7 +1851,7 @@
             "label": "MCP intent source"
         },
         "$mcp_interface": {
-            "description": "How the agent reached the tool. 'mcp' means an MCP server instrumented with the @posthog/mcp SDK. 'webmcp' means a tool a web page registered through WebMCP, captured by posthog-js in the browser. WebMCP events carry no transport or client properties, and their $mcp_server_name is the page's hostname. Older events omit this property.",
+            "description": "How the agent reached the tool. 'mcp' means an MCP server instrumented with the @hoggium/mcp SDK. 'webmcp' means a tool a web page registered through WebMCP, captured by posthog-js in the browser. WebMCP events carry no transport or client properties, and their $mcp_server_name is the page's hostname. Older events omit this property.",
             "examples": ["mcp", "webmcp"],
             "label": "MCP interface"
         },
@@ -1870,7 +1870,7 @@
             "label": "MCP model"
         },
         "$mcp_llm_model_missing_reason": {
-            "description": "Why PostHog's MCP server captured no model identifier. missing means llm_model was omitted; unknown means the agent explicitly reported unknown; invalid means the argument was blank or not a string; not_captured means a nonempty report was not captured by the analytics SDK; capture_error means analytics preparation failed. Only set when no model was captured. Older events and other MCP servers may omit this property.",
+            "description": "Why Hoggium's MCP server captured no model identifier. missing means llm_model was omitted; unknown means the agent explicitly reported unknown; invalid means the argument was blank or not a string; not_captured means a nonempty report was not captured by the analytics SDK; capture_error means analytics preparation failed. Only set when no model was captured. Older events and other MCP servers may omit this property.",
             "examples": ["missing", "unknown", "invalid", "not_captured", "capture_error"],
             "label": "MCP model missing reason"
         },
@@ -1880,7 +1880,7 @@
             "label": "MCP model source"
         },
         "$mcp_missing_scope": {
-            "description": "The API scope the PostHog API said was missing when it refused an MCP request. Only set on $mcp_auth_failed with reason insufficient_scope, and only when the API named a specific scope.",
+            "description": "The API scope the Hoggium API said was missing when it refused an MCP request. Only set on $mcp_auth_failed with reason insufficient_scope, and only when the API named a specific scope.",
             "examples": ["insight:read", "query:read"],
             "label": "MCP missing scope"
         },
@@ -1894,7 +1894,7 @@
             "label": "MCP OAuth client name"
         },
         "$mcp_organization_id": {
-            "description": "PostHog organization ID resolved for the authenticated MCP session.",
+            "description": "Hoggium organization ID resolved for the authenticated MCP session.",
             "label": "MCP organization ID"
         },
         "$mcp_parameters": {
@@ -1902,15 +1902,15 @@
             "label": "MCP parameters"
         },
         "$mcp_project_id": {
-            "description": "PostHog project (team) numeric ID for the active project on the MCP session.",
+            "description": "Hoggium project (team) numeric ID for the active project on the MCP session.",
             "label": "MCP project ID"
         },
         "$mcp_project_name": {
-            "description": "Display name of the active PostHog project on the MCP session.",
+            "description": "Display name of the active Hoggium project on the MCP session.",
             "label": "MCP project name"
         },
         "$mcp_project_uuid": {
-            "description": "PostHog project UUID for the active project on the MCP session.",
+            "description": "Hoggium project UUID for the active project on the MCP session.",
             "label": "MCP project UUID"
         },
         "$mcp_protocol_version": {
@@ -1923,7 +1923,7 @@
             "label": "MCP read-only"
         },
         "$mcp_region": {
-            "description": "The PostHog cloud region the MCP server routed the request to.",
+            "description": "The Hoggium cloud region the MCP server routed the request to.",
             "examples": ["us", "eu"],
             "label": "MCP region"
         },
@@ -1936,7 +1936,7 @@
             "label": "MCP response"
         },
         "$mcp_scope_preset": {
-            "description": "Which kind of caller minted the token behind an MCP request, worked out from its scope set. 'scout' is a Signals scout run, 'research' is a read-only report-research run, 'implementation' is a write-capable implementation run, 'sandbox' is any other server-minted run (a task started from the desktop app or the pipeline before the scratchpad scopes tell research and implementation apart), and 'user' is a person's own token. Stamped on every event by PostHog's own MCP server. Use it to split scratchpad and notes usage by caller, for example to measure scout scratchpad adoption apart from ordinary users.",
+            "description": "Which kind of caller minted the token behind an MCP request, worked out from its scope set. 'scout' is a Signals scout run, 'research' is a read-only report-research run, 'implementation' is a write-capable implementation run, 'sandbox' is any other server-minted run (a task started from the desktop app or the pipeline before the scratchpad scopes tell research and implementation apart), and 'user' is a person's own token. Stamped on every event by Hoggium's own MCP server. Use it to split scratchpad and notes usage by caller, for example to measure scout scratchpad adoption apart from ordinary users.",
             "examples": ["scout", "research", "implementation", "sandbox", "user"],
             "label": "MCP scope preset"
         },
@@ -1947,7 +1947,7 @@
         },
         "$mcp_server_name": {
             "description": "The advertised name of the MCP server that handled the request.",
-            "examples": ["PostHog"],
+            "examples": ["Hoggium"],
             "label": "MCP server name"
         },
         "$mcp_server_version": {
@@ -1979,14 +1979,14 @@
             "label": "MCP source"
         },
         "$mcp_tool_category": {
-            "description": "The product category the invoked tool belongs to \u2014 the grouping dimension the MCP analytics dashboard buckets tool calls by. Stamped server-side from the tool catalog (PostHog's server) or declared per tool (external servers). Omitted when the tool has no catalogued category (e.g. the `exec` dispatcher), which the dashboard buckets as 'Uncategorized'. Present on mcp_tool_call.",
+            "description": "The product category the invoked tool belongs to \u2014 the grouping dimension the MCP analytics dashboard buckets tool calls by. Stamped server-side from the tool catalog (Hoggium's server) or declared per tool (external servers). Omitted when the tool has no catalogued category (e.g. the `exec` dispatcher), which the dashboard buckets as 'Uncategorized'. Present on mcp_tool_call.",
             "examples": ["Error tracking", "Logs", "Feature flags", "Session replays"],
             "label": "MCP tool category"
         },
         "$mcp_tool_description": {
             "description": "The MCP tool's description as advertised to the agent at the time of the call. Useful when triaging errors to see what the agent thought the tool would do \u2014 descriptions change over time, so the value captured here is the version the agent actually saw. Only present on mcp_tool_call and the paired $exception event.",
             "examples": [
-                "Run a HogQL/SQL query against PostHog.",
+                "Run a HogQL/SQL query against Hoggium.",
                 "Fetch the trace referenced by an AI observability URL."
             ],
             "label": "MCP tool description"
@@ -2002,7 +2002,7 @@
             "label": "MCP transport"
         },
         "$mcp_validation_fields": {
-            "description": "Parameter paths the MCP server's own input schema rejected, as `path:code` (for example `id:invalid_type`). Names from the tool's schema, never caller values. Only set when the server rejected the input before calling PostHog.",
+            "description": "Parameter paths the MCP server's own input schema rejected, as `path:code` (for example `id:invalid_type`). Names from the tool's schema, never caller values. Only set when the server rejected the input before calling Hoggium.",
             "examples": ["id:invalid_type", "filters.groups:required"],
             "label": "MCP validation fields"
         },
@@ -2086,7 +2086,7 @@
             "system": true
         },
         "$pageview_id": {
-            "description": "PostHog's internal ID for matching events to a pageview.",
+            "description": "Hoggium's internal ID for matching events to a pageview.",
             "ignored_in_assistant": true,
             "label": "Pageview ID",
             "system": true
@@ -2231,7 +2231,7 @@
             "system": true
         },
         "$raw_user_agent": {
-            "description": "PostHog process information like browser, OS, and device type from the user agent string. This is the raw user agent string.",
+            "description": "Hoggium process information like browser, OS, and device type from the user agent string. This is the raw user agent string.",
             "examples": ["Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko)"],
             "label": "Raw user agent"
         },
@@ -2507,7 +2507,7 @@
             "label": "Copied content"
         },
         "$sent_at": {
-            "description": "Time the event was sent to PostHog. Used for correcting the event timestamp when the device clock is off.",
+            "description": "Time the event was sent to Hoggium. Used for correcting the event timestamp when the device clock is off.",
             "examples": ["2023-05-20T15:31:00Z"],
             "label": "Sent at"
         },
@@ -2606,7 +2606,7 @@
             "label": "Session entry Path name"
         },
         "$session_entry_ph_keyword": {
-            "description": "PostHog keyword tracking parameter. Captured at the start of the session and remains constant for the duration of the session.",
+            "description": "Hoggium keyword tracking parameter. Captured at the start of the session and remains constant for the duration of the session.",
             "ignored_in_assistant": true,
             "label": "Session entry ph_keyword"
         },
@@ -3040,7 +3040,7 @@
             "label": "Distinct ID"
         },
         "duration_ms": {
-            "description": "Older unprefixed variant of $mcp_duration_ms. Emitted on events from the pre-@posthog/mcp code paths; prefer $mcp_duration_ms for new dashboards.",
+            "description": "Older unprefixed variant of $mcp_duration_ms. Emitted on events from the pre-@hoggium/mcp code paths; prefer $mcp_duration_ms for new dashboards.",
             "label": "Duration (ms, unprefixed)",
             "type": "Numeric"
         },
@@ -3086,7 +3086,7 @@
             "label": "irclid"
         },
         "is_error": {
-            "description": "Older unprefixed variant of $mcp_is_error. Emitted on events from the pre-@posthog/mcp code paths; prefer $mcp_is_error for new dashboards.",
+            "description": "Older unprefixed variant of $mcp_is_error. Emitted on events from the pre-@hoggium/mcp code paths; prefer $mcp_is_error for new dashboards.",
             "label": "Is error (unprefixed)"
         },
         "li_fat_id": {
@@ -3094,7 +3094,7 @@
             "label": "li_fat_id"
         },
         "locally_evaluated": {
-            "description": "Whether the server SDK evaluated the feature flag locally, without a request to PostHog.",
+            "description": "Whether the server SDK evaluated the feature flag locally, without a request to Hoggium.",
             "examples": ["true", "false"],
             "label": "Locally evaluated"
         },
@@ -3103,32 +3103,32 @@
             "label": "mc_cid"
         },
         "mcp_client_name": {
-            "description": "Older unprefixed variant of $mcp_client_name. Emitted on events from the pre-@posthog/mcp code paths; prefer $mcp_client_name for new dashboards.",
+            "description": "Older unprefixed variant of $mcp_client_name. Emitted on events from the pre-@hoggium/mcp code paths; prefer $mcp_client_name for new dashboards.",
             "examples": ["claude-code", "codex-mcp-client"],
             "label": "MCP client name (unprefixed)"
         },
         "mcp_client_version": {
-            "description": "Older unprefixed variant of $mcp_client_version. Emitted on events from the pre-@posthog/mcp code paths; prefer $mcp_client_version for new dashboards.",
+            "description": "Older unprefixed variant of $mcp_client_version. Emitted on events from the pre-@hoggium/mcp code paths; prefer $mcp_client_version for new dashboards.",
             "label": "MCP client version (unprefixed)"
         },
         "mcp_consumer": {
-            "description": "Older unprefixed variant of $mcp_consumer. Emitted on events from the pre-@posthog/mcp code paths; prefer $mcp_consumer for new dashboards.",
+            "description": "Older unprefixed variant of $mcp_consumer. Emitted on events from the pre-@hoggium/mcp code paths; prefer $mcp_consumer for new dashboards.",
             "label": "MCP consumer (unprefixed)"
         },
         "mcp_conversation_id": {
-            "description": "Older unprefixed variant of $mcp_conversation_id. Emitted on events from the pre-@posthog/mcp code paths; prefer $mcp_conversation_id for new dashboards.",
+            "description": "Older unprefixed variant of $mcp_conversation_id. Emitted on events from the pre-@hoggium/mcp code paths; prefer $mcp_conversation_id for new dashboards.",
             "label": "MCP conversation ID (unprefixed)"
         },
         "mcp_mode": {
-            "description": "Older unprefixed variant of $mcp_mode. Emitted on events from the pre-@posthog/mcp code paths; prefer $mcp_mode for new dashboards.",
+            "description": "Older unprefixed variant of $mcp_mode. Emitted on events from the pre-@hoggium/mcp code paths; prefer $mcp_mode for new dashboards.",
             "label": "MCP mode (unprefixed)"
         },
         "mcp_oauth_client_name": {
-            "description": "Older unprefixed variant of $mcp_oauth_client_name. Emitted on events from the pre-@posthog/mcp code paths; prefer $mcp_oauth_client_name for new dashboards.",
+            "description": "Older unprefixed variant of $mcp_oauth_client_name. Emitted on events from the pre-@hoggium/mcp code paths; prefer $mcp_oauth_client_name for new dashboards.",
             "label": "MCP OAuth client name (unprefixed)"
         },
         "mcp_protocol_version": {
-            "description": "Older unprefixed variant of $mcp_protocol_version. Emitted on events from the pre-@posthog/mcp code paths; prefer $mcp_protocol_version for new dashboards.",
+            "description": "Older unprefixed variant of $mcp_protocol_version. Emitted on events from the pre-@hoggium/mcp code paths; prefer $mcp_protocol_version for new dashboards.",
             "label": "MCP protocol version (unprefixed)"
         },
         "mcp_runtime": {
@@ -3151,7 +3151,7 @@
             "label": "MCP session consumer"
         },
         "mcp_session_id": {
-            "description": "Older unprefixed variant of $mcp_session_id. Emitted on events from the pre-@posthog/mcp code paths; prefer $mcp_session_id for new dashboards.",
+            "description": "Older unprefixed variant of $mcp_session_id. Emitted on events from the pre-@hoggium/mcp code paths; prefer $mcp_session_id for new dashboards.",
             "label": "MCP session ID (unprefixed)"
         },
         "mcp_session_protocol_version": {
@@ -3165,16 +3165,16 @@
             "label": "MCP session vendor client"
         },
         "mcp_transport": {
-            "description": "Older unprefixed variant of $mcp_transport. Emitted on events from the pre-@posthog/mcp code paths; prefer $mcp_transport for new dashboards.",
+            "description": "Older unprefixed variant of $mcp_transport. Emitted on events from the pre-@hoggium/mcp code paths; prefer $mcp_transport for new dashboards.",
             "label": "MCP transport (unprefixed)"
         },
         "mcp_vendor_client": {
-            "description": "Older unprefixed variant of $mcp_vendor_client, stamped only by PostHog's hosted MCP server. Coalesce both keys when querying vendor identity directly; the harness resolution in MCP analytics already does.",
+            "description": "Older unprefixed variant of $mcp_vendor_client, stamped only by Hoggium's hosted MCP server. Coalesce both keys when querying vendor identity directly; the harness resolution in MCP analytics already does.",
             "examples": ["ClaudeCode", "ClaudeAI"],
             "label": "MCP vendor client (legacy)"
         },
         "mcp_version": {
-            "description": "Older unprefixed variant of $mcp_version. Emitted on events from the pre-@posthog/mcp code paths; prefer $mcp_version for new dashboards.",
+            "description": "Older unprefixed variant of $mcp_version. Emitted on events from the pre-@hoggium/mcp code paths; prefer $mcp_version for new dashboards.",
             "label": "MCP server version (unprefixed, internal)",
             "type": "Numeric"
         },
@@ -3218,7 +3218,7 @@
             "label": "Referrer application"
         },
         "resource_name": {
-            "description": "Older unprefixed variant of $mcp_resource_name. Emitted on events from the pre-@posthog/mcp code paths; prefer $mcp_resource_name for new dashboards.",
+            "description": "Older unprefixed variant of $mcp_resource_name. Emitted on events from the pre-@hoggium/mcp code paths; prefer $mcp_resource_name for new dashboards.",
             "label": "Resource name (unprefixed)"
         },
         "revenue": {
@@ -3255,7 +3255,7 @@
             "label": "Token"
         },
         "tool_name": {
-            "description": "Older unprefixed variant of $mcp_tool_name. Emitted on events from the pre-@posthog/mcp code paths; prefer $mcp_tool_name for new dashboards.",
+            "description": "Older unprefixed variant of $mcp_tool_name. Emitted on events from the pre-@hoggium/mcp code paths; prefer $mcp_tool_name for new dashboards.",
             "label": "Tool name (unprefixed)"
         },
         "ttclid": {
@@ -3481,11 +3481,11 @@
         },
         "$feature_enrollment_update": {
             "description": "When a user enrolls with a feature.",
-            "description_llm": "When a user opts in or out of a beta feature. This event is specific to the PostHog Early Access Features product, and is only relevant if the project is using this product.",
+            "description_llm": "When a user opts in or out of a beta feature. This event is specific to the Hoggium Early Access Features product, and is only relevant if the project is using this product.",
             "label": "Feature enrollment"
         },
         "$feature_flag_called": {
-            "description": "Sent by PostHog SDKs each time a feature flag is evaluated.",
+            "description": "Sent by the SDKs each time a feature flag is evaluated.",
             "examples": ["beta-feature"],
             "hidden_in_query_builders": true,
             "ignored_in_assistant": true,
@@ -3513,7 +3513,7 @@
             "label": "Identify"
         },
         "$mcp_auth_failed": {
-            "description": "Fires when an MCP request is refused before a session is established, because the credential was rejected or lacked a required scope. Emitted by PostHog's own MCP server rather than the SDK, so it is absent for customer-instrumented servers. Carries `$mcp_auth_failure_reason`, `$mcp_auth_method`, and the client identity, so connectors stuck re-authorizing are visible instead of appearing as an absence of traffic. Not a tool-call failure: it never sets `$mcp_is_error`.",
+            "description": "Fires when an MCP request is refused before a session is established, because the credential was rejected or lacked a required scope. Emitted by Hoggium's own MCP server rather than the SDK, so it is absent for customer-instrumented servers. Carries `$mcp_auth_failure_reason`, `$mcp_auth_method`, and the client identity, so connectors stuck re-authorizing are visible instead of appearing as an absence of traffic. Not a tool-call failure: it never sets `$mcp_is_error`.",
             "label": "MCP auth failed",
             "primary_property": "$mcp_auth_failure_reason"
         },
@@ -3553,7 +3553,7 @@
             "label": "MCP resources listed"
         },
         "$mcp_tool_call": {
-            "description": "Fires every time an MCP server tool is invoked via @posthog/mcp. Includes the tool name, wall-clock duration, error state, and (when the client supplied a context argument) the agent's stated intent. Canonical replacement for the legacy `mcp_tool_call`.",
+            "description": "Fires every time an MCP server tool is invoked via @hoggium/mcp. Includes the tool name, wall-clock duration, error state, and (when the client supplied a context argument) the agent's stated intent. Canonical replacement for the legacy `mcp_tool_call`.",
             "label": "MCP tool call",
             "primary_property": "$mcp_tool_name"
         },
@@ -3606,7 +3606,7 @@
             "label": "Inbox report ready"
         },
         "$slack_message_received": {
-            "description": "Fires when a message is posted in a Slack channel PostHog is connected to.",
+            "description": "Fires when a message is posted in a Slack channel Hoggium is connected to.",
             "label": "Slack message received"
         },
         "$snapshot": {
@@ -3684,7 +3684,7 @@
             "primary_property": "url"
         },
         "mcp feedback submitted": {
-            "description": "Fires when feedback is submitted through the MCP server's feedback tool \u2014 about any PostHog product, the MCP server itself, or the docs.",
+            "description": "Fires when feedback is submitted through the MCP server's feedback tool \u2014 about any Hoggium product, the MCP server itself, or the docs.",
             "label": "MCP feedback submitted"
         },
         "mcp init": {
@@ -3721,12 +3721,12 @@
             "label": "MCP initialize (legacy)"
         },
         "mcp_mcpcat:identify": {
-            "description": "LEGACY \u2014 do not use. Identify event from the retired mcpcat library. Superseded by the canonical `$identify` emitted by @posthog/mcp. Query this only for historical data before 2026-06-16.",
+            "description": "LEGACY \u2014 do not use. Identify event from the retired mcpcat library. Superseded by the canonical `$identify` emitted by @hoggium/mcp. Query this only for historical data before 2026-06-16.",
             "ignored_in_assistant": true,
             "label": "MCP identify \u2014 mcpcat (legacy)"
         },
         "mcp_posthog:identify": {
-            "description": "LEGACY \u2014 do not use. Identify event from PostHog's retired in-tree MCP analytics path. Superseded by the canonical `$identify` emitted by @posthog/mcp. Query this only for historical data before 2026-06-16.",
+            "description": "LEGACY \u2014 do not use. Identify event from Hoggium's retired in-tree MCP analytics path. Superseded by the canonical `$identify` emitted by @hoggium/mcp. Query this only for historical data before 2026-06-16.",
             "ignored_in_assistant": true,
             "label": "MCP identify \u2014 in-tree (legacy)"
         },
@@ -3756,7 +3756,7 @@
             "label": "MCP tool call (legacy)"
         },
         "mcp_tool_called": {
-            "description": "LEGACY \u2014 do not use. Tool-call event from PostHog's retired in-tree MCP analytics path. Superseded by `$mcp_tool_call`. Query this only for historical data before 2026-06-16.",
+            "description": "LEGACY \u2014 do not use. Tool-call event from Hoggium's retired in-tree MCP analytics path. Superseded by `$mcp_tool_call`. Query this only for historical data before 2026-06-16.",
             "ignored_in_assistant": true,
             "label": "MCP tool called \u2014 in-tree (legacy)"
         },
@@ -3766,7 +3766,7 @@
             "label": "MCP tools listed (legacy)"
         },
         "posthog_identify": {
-            "description": "LEGACY \u2014 do not use. Superseded by the canonical `$identify` emitted by @posthog/mcp, which covers all MCP traffic from 2026-06-16 on. Query this only for historical data before that date.",
+            "description": "LEGACY \u2014 do not use. Superseded by the canonical `$identify` emitted by @hoggium/mcp, which covers all MCP traffic from 2026-06-16 on. Query this only for historical data before that date.",
             "ignored_in_assistant": true,
             "label": "MCP identify (legacy)"
         }
@@ -3809,7 +3809,7 @@
             "label": "MCP auth failure reason"
         },
         "$mcp_auth_method": {
-            "description": "Which credential the MCP request authenticated with, derived from the bearer token's prefix: oauth, personal_api_key, id_jag, none, or unknown. Stamped on every event by PostHog's own MCP server. Use it to tell an OAuth connector apart from an API-key connection \u2014 for example when a user works around a broken OAuth flow by switching to a personal API key.",
+            "description": "Which credential the MCP request authenticated with, derived from the bearer token's prefix: oauth, personal_api_key, id_jag, none, or unknown. Stamped on every event by Hoggium's own MCP server. Use it to tell an OAuth connector apart from an API-key connection \u2014 for example when a user works around a broken OAuth flow by switching to a personal API key.",
             "examples": ["oauth", "personal_api_key"],
             "label": "MCP auth method"
         },
@@ -3834,7 +3834,7 @@
             "label": "MCP client version"
         },
         "$mcp_consumer": {
-            "description": "The upstream surface that initiated the MCP request, supplied via the `x-posthog-mcp-consumer` header. 'posthog-code' is the catch-all every sandbox agent sends, so it covers Signals runs as well as PostHog Desktop; break down by `source` to separate them. 'slack' means it was triggered from Slack.",
+            "description": "The upstream surface that initiated the MCP request, supplied via the `x-posthog-mcp-consumer` header. 'posthog-code' is the catch-all every sandbox agent sends, so it covers Signals runs as well as Hoggium Desktop; break down by `source` to separate them. 'slack' means it was triggered from Slack.",
             "examples": ["posthog-code", "slack"],
             "label": "MCP consumer"
         },
@@ -3854,7 +3854,7 @@
             "label": "MCP error code"
         },
         "$mcp_error_field": {
-            "description": "Field path the PostHog API's error pointed at, with array indexes normalized to N so one failure mode groups to one value. Only set when the API error body names a field, such as validation failures.",
+            "description": "Field path the Hoggium API's error pointed at, with array indexes normalized to N so one failure mode groups to one value. Only set when the API error body names a field, such as validation failures.",
             "examples": ["actions__N__inputs__email", "query"],
             "label": "MCP error field"
         },
@@ -3863,13 +3863,13 @@
             "label": "MCP error message"
         },
         "$mcp_error_status": {
-            "description": "HTTP status code behind a failed MCP tool call (e.g. 429, 503). PostHog's own MCP server sets the status of the PostHog API request that failed. Servers using the MCP Analytics SDKs get the first status found on the thrown error or its cause chain. Only set when a status was found.",
+            "description": "HTTP status code behind a failed MCP tool call (e.g. 429, 503). Hoggium's own MCP server sets the status of the Hoggium API request that failed. Servers using the MCP Analytics SDKs get the first status found on the thrown error or its cause chain. Only set when a status was found.",
             "examples": [429, 500, 403],
             "label": "MCP error status",
             "type": "Numeric"
         },
         "$mcp_error_type": {
-            "description": "Failure category for an errored MCP tool call, for breaking failures down by reason. PostHog's server emits a semantic bucket (missing_context, validation, permission, timeout, rate_limited, api_4xx, api_5xx, internal); external servers using the SDK fall back to the thrown error's type. Only set when $mcp_is_error is true.",
+            "description": "Failure category for an errored MCP tool call, for breaking failures down by reason. Hoggium's server emits a semantic bucket (missing_context, validation, permission, timeout, rate_limited, api_4xx, api_5xx, internal); external servers using the SDK fall back to the thrown error's type. Only set when $mcp_is_error is true.",
             "examples": ["rate_limited", "validation", "timeout", "api_4xx"],
             "label": "MCP error type"
         },
@@ -3885,7 +3885,7 @@
         },
         "$mcp_exec_tool_call_description": {
             "description": "In single-exec mode, $mcp_tool_name is always 'exec' (the dispatcher), so the SDK's $mcp_tool_description is the dispatcher's static text on every call. This property carries the description of the inner tool the agent was actually invoking via 'call <tool> ...' \u2014 derived server-side by parsing the exec command and looking the inner tool up in our catalog. Only present when an exec call targets a recognized inner tool.",
-            "examples": ["Run a HogQL/SQL query against PostHog.", "List feature flags in the project."],
+            "examples": ["Run a HogQL/SQL query against Hoggium.", "List feature flags in the project."],
             "label": "MCP exec inner tool description"
         },
         "$mcp_exec_tool_call_name": {
@@ -3936,12 +3936,12 @@
             "label": "MCP feedback type"
         },
         "$mcp_input_aliases_used": {
-            "description": "Declared parameter aliases the call relied on, as `alias:canonical` (for example `experimentId:id`). Present only when the call did not send the canonical name and used one of its aliases instead. Both names come from the tool's own alias map. Recorded by the @posthog/mcp SDK helper. Measures how much traffic the alias layer rescues, and which spellings agents reach for.",
+            "description": "Declared parameter aliases the call relied on, as `alias:canonical` (for example `experimentId:id`). Present only when the call did not send the canonical name and used one of its aliases instead. Both names come from the tool's own alias map. Recorded by the @hoggium/mcp SDK helper. Measures how much traffic the alias layer rescues, and which spellings agents reach for.",
             "examples": ["experimentId:id", "flagKey:key"],
             "label": "MCP input aliases used"
         },
         "$mcp_input_keys": {
-            "description": "Top-level argument names the caller sent on a tool call, success or failure: every direct-mode call, `render-ui`, and an exec `call` (parsed from the command string). Exec discovery verbs (tools, search, info, schema) carry none, so rate against rows where it is set rather than every $mcp_tool_call. Recorded by the @posthog/mcp SDK helper: names the tool declares, including its aliases, capped at 20. Undeclared names become one `[redacted]` entry. Names only, never values. Group by it with $mcp_input_aliases_used to see how agents spell a parameter.",
+            "description": "Top-level argument names the caller sent on a tool call, success or failure: every direct-mode call, `render-ui`, and an exec `call` (parsed from the command string). Exec discovery verbs (tools, search, info, schema) carry none, so rate against rows where it is set rather than every $mcp_tool_call. Recorded by the @hoggium/mcp SDK helper: names the tool declares, including its aliases, capped at 20. Undeclared names become one `[redacted]` entry. Names only, never values. Group by it with $mcp_input_aliases_used to see how agents spell a parameter.",
             "examples": ["id", "experimentId", "filters, key, name"],
             "label": "MCP input keys"
         },
@@ -3959,7 +3959,7 @@
             "label": "MCP intent source"
         },
         "$mcp_interface": {
-            "description": "How the agent reached the tool. 'mcp' means an MCP server instrumented with the @posthog/mcp SDK. 'webmcp' means a tool a web page registered through WebMCP, captured by posthog-js in the browser. WebMCP events carry no transport or client properties, and their $mcp_server_name is the page's hostname. Older events omit this property.",
+            "description": "How the agent reached the tool. 'mcp' means an MCP server instrumented with the @hoggium/mcp SDK. 'webmcp' means a tool a web page registered through WebMCP, captured by posthog-js in the browser. WebMCP events carry no transport or client properties, and their $mcp_server_name is the page's hostname. Older events omit this property.",
             "examples": ["mcp", "webmcp"],
             "label": "MCP interface"
         },
@@ -3978,7 +3978,7 @@
             "label": "MCP model"
         },
         "$mcp_llm_model_missing_reason": {
-            "description": "Why PostHog's MCP server captured no model identifier. missing means llm_model was omitted; unknown means the agent explicitly reported unknown; invalid means the argument was blank or not a string; not_captured means a nonempty report was not captured by the analytics SDK; capture_error means analytics preparation failed. Only set when no model was captured. Older events and other MCP servers may omit this property.",
+            "description": "Why Hoggium's MCP server captured no model identifier. missing means llm_model was omitted; unknown means the agent explicitly reported unknown; invalid means the argument was blank or not a string; not_captured means a nonempty report was not captured by the analytics SDK; capture_error means analytics preparation failed. Only set when no model was captured. Older events and other MCP servers may omit this property.",
             "examples": ["missing", "unknown", "invalid", "not_captured", "capture_error"],
             "label": "MCP model missing reason"
         },
@@ -3988,7 +3988,7 @@
             "label": "MCP model source"
         },
         "$mcp_missing_scope": {
-            "description": "The API scope the PostHog API said was missing when it refused an MCP request. Only set on $mcp_auth_failed with reason insufficient_scope, and only when the API named a specific scope.",
+            "description": "The API scope the Hoggium API said was missing when it refused an MCP request. Only set on $mcp_auth_failed with reason insufficient_scope, and only when the API named a specific scope.",
             "examples": ["insight:read", "query:read"],
             "label": "MCP missing scope"
         },
@@ -4002,7 +4002,7 @@
             "label": "MCP OAuth client name"
         },
         "$mcp_organization_id": {
-            "description": "PostHog organization ID resolved for the authenticated MCP session.",
+            "description": "Hoggium organization ID resolved for the authenticated MCP session.",
             "label": "MCP organization ID"
         },
         "$mcp_parameters": {
@@ -4010,15 +4010,15 @@
             "label": "MCP parameters"
         },
         "$mcp_project_id": {
-            "description": "PostHog project (team) numeric ID for the active project on the MCP session.",
+            "description": "Hoggium project (team) numeric ID for the active project on the MCP session.",
             "label": "MCP project ID"
         },
         "$mcp_project_name": {
-            "description": "Display name of the active PostHog project on the MCP session.",
+            "description": "Display name of the active Hoggium project on the MCP session.",
             "label": "MCP project name"
         },
         "$mcp_project_uuid": {
-            "description": "PostHog project UUID for the active project on the MCP session.",
+            "description": "Hoggium project UUID for the active project on the MCP session.",
             "label": "MCP project UUID"
         },
         "$mcp_protocol_version": {
@@ -4031,7 +4031,7 @@
             "label": "MCP read-only"
         },
         "$mcp_region": {
-            "description": "The PostHog cloud region the MCP server routed the request to.",
+            "description": "The Hoggium cloud region the MCP server routed the request to.",
             "examples": ["us", "eu"],
             "label": "MCP region"
         },
@@ -4044,7 +4044,7 @@
             "label": "MCP response"
         },
         "$mcp_scope_preset": {
-            "description": "Which kind of caller minted the token behind an MCP request, worked out from its scope set. 'scout' is a Signals scout run, 'research' is a read-only report-research run, 'implementation' is a write-capable implementation run, 'sandbox' is any other server-minted run (a task started from the desktop app or the pipeline before the scratchpad scopes tell research and implementation apart), and 'user' is a person's own token. Stamped on every event by PostHog's own MCP server. Use it to split scratchpad and notes usage by caller, for example to measure scout scratchpad adoption apart from ordinary users.",
+            "description": "Which kind of caller minted the token behind an MCP request, worked out from its scope set. 'scout' is a Signals scout run, 'research' is a read-only report-research run, 'implementation' is a write-capable implementation run, 'sandbox' is any other server-minted run (a task started from the desktop app or the pipeline before the scratchpad scopes tell research and implementation apart), and 'user' is a person's own token. Stamped on every event by Hoggium's own MCP server. Use it to split scratchpad and notes usage by caller, for example to measure scout scratchpad adoption apart from ordinary users.",
             "examples": ["scout", "research", "implementation", "sandbox", "user"],
             "label": "MCP scope preset"
         },
@@ -4055,7 +4055,7 @@
         },
         "$mcp_server_name": {
             "description": "The advertised name of the MCP server that handled the request.",
-            "examples": ["PostHog"],
+            "examples": ["Hoggium"],
             "label": "MCP server name"
         },
         "$mcp_server_version": {
@@ -4087,14 +4087,14 @@
             "label": "MCP source"
         },
         "$mcp_tool_category": {
-            "description": "The product category the invoked tool belongs to \u2014 the grouping dimension the MCP analytics dashboard buckets tool calls by. Stamped server-side from the tool catalog (PostHog's server) or declared per tool (external servers). Omitted when the tool has no catalogued category (e.g. the `exec` dispatcher), which the dashboard buckets as 'Uncategorized'. Present on mcp_tool_call.",
+            "description": "The product category the invoked tool belongs to \u2014 the grouping dimension the MCP analytics dashboard buckets tool calls by. Stamped server-side from the tool catalog (Hoggium's server) or declared per tool (external servers). Omitted when the tool has no catalogued category (e.g. the `exec` dispatcher), which the dashboard buckets as 'Uncategorized'. Present on mcp_tool_call.",
             "examples": ["Error tracking", "Logs", "Feature flags", "Session replays"],
             "label": "MCP tool category"
         },
         "$mcp_tool_description": {
             "description": "The MCP tool's description as advertised to the agent at the time of the call. Useful when triaging errors to see what the agent thought the tool would do \u2014 descriptions change over time, so the value captured here is the version the agent actually saw. Only present on mcp_tool_call and the paired $exception event.",
             "examples": [
-                "Run a HogQL/SQL query against PostHog.",
+                "Run a HogQL/SQL query against Hoggium.",
                 "Fetch the trace referenced by an AI observability URL."
             ],
             "label": "MCP tool description"
@@ -4110,7 +4110,7 @@
             "label": "MCP transport"
         },
         "$mcp_validation_fields": {
-            "description": "Parameter paths the MCP server's own input schema rejected, as `path:code` (for example `id:invalid_type`). Names from the tool's schema, never caller values. Only set when the server rejected the input before calling PostHog.",
+            "description": "Parameter paths the MCP server's own input schema rejected, as `path:code` (for example `id:invalid_type`). Names from the tool's schema, never caller values. Only set when the server rejected the input before calling Hoggium.",
             "examples": ["id:invalid_type", "filters.groups:required"],
             "label": "MCP validation fields"
         },
@@ -4268,7 +4268,7 @@
             "label": "AI cache reporting exclusive (LLM)"
         },
         "$ai_cache_write_1h_token_price": {
-            "description": "The price per token written to the 1-hour prompt cache. Set this to override PostHog's cost calculation for 1-hour cache writes.",
+            "description": "The price per token written to the 1-hour prompt cache. Set this to override Hoggium's cost calculation for 1-hour cache writes.",
             "examples": [6e-6],
             "label": "AI 1-hour cache write token price (LLM)",
             "type": "Numeric"
@@ -4290,7 +4290,7 @@
             "label": "AI cost model source (LLM)"
         },
         "$ai_cost_passthrough": {
-            "description": "Set this to keep the reported total cost and skip PostHog's token-based estimate. Use it when the provider reports an authoritative cost, such as an LLM gateway. The input and output cost split is left unset.",
+            "description": "Set this to keep the reported total cost and skip Hoggium's token-based estimate. Use it when the provider reports an authoritative cost, such as an LLM gateway. The input and output cost split is left unset.",
             "examples": [true],
             "label": "AI cost passthrough (LLM)"
         },
@@ -4345,7 +4345,7 @@
             "label": "AI Evaluation Key ID (LLM)"
         },
         "$ai_evaluation_key_type": {
-            "description": "The type of API key used for the evaluation (byok = user's own key, posthog = PostHog default).",
+            "description": "The type of API key used for the evaluation (byok = user's own key, posthog = Hoggium default).",
             "examples": ["byok", "posthog"],
             "label": "AI Evaluation Key Type (LLM)"
         },
@@ -4436,7 +4436,7 @@
         },
         "$ai_git_repo": {
             "description": "The repository that AI interacted with, as owner/name.",
-            "examples": ["PostHog/posthog"],
+            "examples": ["owner/repo"],
             "label": "AI git repository"
         },
         "$ai_http_status": {
@@ -4483,7 +4483,7 @@
             "label": "AI Input State (LLM)"
         },
         "$ai_input_token_price": {
-            "description": "The price per input token used to compute the input cost. Set this to override PostHog's cost calculation.",
+            "description": "The price per input token used to compute the input cost. Set this to override Hoggium's cost calculation.",
             "examples": [3e-6],
             "label": "AI input token price (LLM)",
             "type": "Numeric"
@@ -4566,7 +4566,7 @@
             "label": "AI Output State (LLM)"
         },
         "$ai_output_token_price": {
-            "description": "The price per output token used to compute the output cost. Set this to override PostHog's cost calculation.",
+            "description": "The price per output token used to compute the output cost. Set this to override Hoggium's cost calculation.",
             "examples": [1.5e-5],
             "label": "AI output token price (LLM)",
             "type": "Numeric"
@@ -4695,7 +4695,7 @@
             "label": "AI Tagger Key ID (LLM)"
         },
         "$ai_tagger_key_type": {
-            "description": "The type of API key used for the tagger (byok = user's own key, posthog = PostHog default).",
+            "description": "The type of API key used for the tagger (byok = user's own key, posthog = Hoggium default).",
             "examples": ["byok", "posthog"],
             "label": "AI Tagger Key Type (LLM)"
         },
@@ -4930,7 +4930,7 @@
             "type": "String"
         },
         "$anomaly_source": {
-            "description": "Where the series comes from. `insight` is a saved insight, and `default` is a series PostHog scores without a saved insight.",
+            "description": "Where the series comes from. `insight` is a saved insight, and `default` is a series Hoggium scores without a saved insight.",
             "examples": ["insight", "default"],
             "label": "Anomaly source",
             "type": "String"
@@ -5045,7 +5045,7 @@
             "label": "Initial UTM term"
         },
         "$config_defaults": {
-            "description": "The version of the PostHog config defaults that were used when capturing the event.",
+            "description": "The version of the Hoggium config defaults that were used when capturing the event.",
             "label": "Config defaults",
             "type": "String",
             "used_for_debug": true
@@ -5382,7 +5382,7 @@
             "label": "External click URL"
         },
         "$fbc": {
-            "description": "The Facebook click ID in the format Meta's Conversions API expects, built when PostHog saw the fbclid so it carries the time of the ad click. Equivalent to the `_fbc` cookie the Meta pixel sets.",
+            "description": "The Facebook click ID in the format Meta's Conversions API expects, built when Hoggium saw the fbclid so it carries the time of the ad click. Equivalent to the `_fbc` cookie the Meta pixel sets.",
             "examples": ["fb.1.1735689600000.IwAR2xY9zAbCdEf"],
             "label": "Facebook click ID (fbc)",
             "type": "String"
@@ -5399,11 +5399,11 @@
             "label": "Feature flag"
         },
         "$feature_flag_bootstrapped_payload": {
-            "description": "The payload value provided to the SDK at initialization via the bootstrap option, before evaluation against PostHog.",
+            "description": "The payload value provided to the SDK at initialization via the bootstrap option, before evaluation against Hoggium.",
             "label": "Feature flag bootstrapped payload"
         },
         "$feature_flag_bootstrapped_response": {
-            "description": "The response value provided to the SDK at initialization via the bootstrap option, before evaluation against PostHog.",
+            "description": "The response value provided to the SDK at initialization via the bootstrap option, before evaluation against Hoggium.",
             "label": "Feature flag bootstrapped response"
         },
         "$feature_flag_config_version": {
@@ -5432,7 +5432,7 @@
             "label": "Feature flag ID"
         },
         "$feature_flag_original_response": {
-            "description": "The original feature flag response from PostHog, before any local override was applied.",
+            "description": "The original feature flag response from Hoggium, before any local override was applied.",
             "label": "Feature flag original response"
         },
         "$feature_flag_payload": {
@@ -5456,7 +5456,7 @@
             "label": "Feature flag reason code"
         },
         "$feature_flag_request_id": {
-            "description": "The unique identifier for the request that retrieved this feature flag result.\n\nNote: Primarily used by PostHog support for debugging issues with feature flags.",
+            "description": "The unique identifier for the request that retrieved this feature flag result.\n\nNote: Primarily used by support staff for debugging issues with feature flags.",
             "examples": ["01234567-89ab-cdef-0123-456789abcdef"],
             "label": "Feature flag request ID"
         },
@@ -5907,7 +5907,7 @@
             "label": "Initial qclid"
         },
         "$initial_raw_user_agent": {
-            "description": "PostHog process information like browser, OS, and device type from the user agent string. This is the raw user agent string. Data from the first time this user was seen.",
+            "description": "Hoggium process information like browser, OS, and device type from the user agent string. This is the raw user agent string. Data from the first time this user was seen.",
             "examples": ["Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko)"],
             "label": "Initial raw user agent"
         },
@@ -6123,7 +6123,7 @@
             "label": "MCP auth failure reason"
         },
         "$mcp_auth_method": {
-            "description": "Which credential the MCP request authenticated with, derived from the bearer token's prefix: oauth, personal_api_key, id_jag, none, or unknown. Stamped on every event by PostHog's own MCP server. Use it to tell an OAuth connector apart from an API-key connection \u2014 for example when a user works around a broken OAuth flow by switching to a personal API key.",
+            "description": "Which credential the MCP request authenticated with, derived from the bearer token's prefix: oauth, personal_api_key, id_jag, none, or unknown. Stamped on every event by Hoggium's own MCP server. Use it to tell an OAuth connector apart from an API-key connection \u2014 for example when a user works around a broken OAuth flow by switching to a personal API key.",
             "examples": ["oauth", "personal_api_key"],
             "label": "MCP auth method"
         },
@@ -6148,7 +6148,7 @@
             "label": "MCP client version"
         },
         "$mcp_consumer": {
-            "description": "The upstream surface that initiated the MCP request, supplied via the `x-posthog-mcp-consumer` header. 'posthog-code' is the catch-all every sandbox agent sends, so it covers Signals runs as well as PostHog Desktop; break down by `source` to separate them. 'slack' means it was triggered from Slack.",
+            "description": "The upstream surface that initiated the MCP request, supplied via the `x-posthog-mcp-consumer` header. 'posthog-code' is the catch-all every sandbox agent sends, so it covers Signals runs as well as Hoggium Desktop; break down by `source` to separate them. 'slack' means it was triggered from Slack.",
             "examples": ["posthog-code", "slack"],
             "label": "MCP consumer"
         },
@@ -6168,7 +6168,7 @@
             "label": "MCP error code"
         },
         "$mcp_error_field": {
-            "description": "Field path the PostHog API's error pointed at, with array indexes normalized to N so one failure mode groups to one value. Only set when the API error body names a field, such as validation failures.",
+            "description": "Field path the Hoggium API's error pointed at, with array indexes normalized to N so one failure mode groups to one value. Only set when the API error body names a field, such as validation failures.",
             "examples": ["actions__N__inputs__email", "query"],
             "label": "MCP error field"
         },
@@ -6177,13 +6177,13 @@
             "label": "MCP error message"
         },
         "$mcp_error_status": {
-            "description": "HTTP status code behind a failed MCP tool call (e.g. 429, 503). PostHog's own MCP server sets the status of the PostHog API request that failed. Servers using the MCP Analytics SDKs get the first status found on the thrown error or its cause chain. Only set when a status was found.",
+            "description": "HTTP status code behind a failed MCP tool call (e.g. 429, 503). Hoggium's own MCP server sets the status of the Hoggium API request that failed. Servers using the MCP Analytics SDKs get the first status found on the thrown error or its cause chain. Only set when a status was found.",
             "examples": [429, 500, 403],
             "label": "MCP error status",
             "type": "Numeric"
         },
         "$mcp_error_type": {
-            "description": "Failure category for an errored MCP tool call, for breaking failures down by reason. PostHog's server emits a semantic bucket (missing_context, validation, permission, timeout, rate_limited, api_4xx, api_5xx, internal); external servers using the SDK fall back to the thrown error's type. Only set when $mcp_is_error is true.",
+            "description": "Failure category for an errored MCP tool call, for breaking failures down by reason. Hoggium's server emits a semantic bucket (missing_context, validation, permission, timeout, rate_limited, api_4xx, api_5xx, internal); external servers using the SDK fall back to the thrown error's type. Only set when $mcp_is_error is true.",
             "examples": ["rate_limited", "validation", "timeout", "api_4xx"],
             "label": "MCP error type"
         },
@@ -6199,7 +6199,7 @@
         },
         "$mcp_exec_tool_call_description": {
             "description": "In single-exec mode, $mcp_tool_name is always 'exec' (the dispatcher), so the SDK's $mcp_tool_description is the dispatcher's static text on every call. This property carries the description of the inner tool the agent was actually invoking via 'call <tool> ...' \u2014 derived server-side by parsing the exec command and looking the inner tool up in our catalog. Only present when an exec call targets a recognized inner tool.",
-            "examples": ["Run a HogQL/SQL query against PostHog.", "List feature flags in the project."],
+            "examples": ["Run a HogQL/SQL query against Hoggium.", "List feature flags in the project."],
             "label": "MCP exec inner tool description"
         },
         "$mcp_exec_tool_call_name": {
@@ -6250,12 +6250,12 @@
             "label": "MCP feedback type"
         },
         "$mcp_input_aliases_used": {
-            "description": "Declared parameter aliases the call relied on, as `alias:canonical` (for example `experimentId:id`). Present only when the call did not send the canonical name and used one of its aliases instead. Both names come from the tool's own alias map. Recorded by the @posthog/mcp SDK helper. Measures how much traffic the alias layer rescues, and which spellings agents reach for.",
+            "description": "Declared parameter aliases the call relied on, as `alias:canonical` (for example `experimentId:id`). Present only when the call did not send the canonical name and used one of its aliases instead. Both names come from the tool's own alias map. Recorded by the @hoggium/mcp SDK helper. Measures how much traffic the alias layer rescues, and which spellings agents reach for.",
             "examples": ["experimentId:id", "flagKey:key"],
             "label": "MCP input aliases used"
         },
         "$mcp_input_keys": {
-            "description": "Top-level argument names the caller sent on a tool call, success or failure: every direct-mode call, `render-ui`, and an exec `call` (parsed from the command string). Exec discovery verbs (tools, search, info, schema) carry none, so rate against rows where it is set rather than every $mcp_tool_call. Recorded by the @posthog/mcp SDK helper: names the tool declares, including its aliases, capped at 20. Undeclared names become one `[redacted]` entry. Names only, never values. Group by it with $mcp_input_aliases_used to see how agents spell a parameter.",
+            "description": "Top-level argument names the caller sent on a tool call, success or failure: every direct-mode call, `render-ui`, and an exec `call` (parsed from the command string). Exec discovery verbs (tools, search, info, schema) carry none, so rate against rows where it is set rather than every $mcp_tool_call. Recorded by the @hoggium/mcp SDK helper: names the tool declares, including its aliases, capped at 20. Undeclared names become one `[redacted]` entry. Names only, never values. Group by it with $mcp_input_aliases_used to see how agents spell a parameter.",
             "examples": ["id", "experimentId", "filters, key, name"],
             "label": "MCP input keys"
         },
@@ -6273,7 +6273,7 @@
             "label": "MCP intent source"
         },
         "$mcp_interface": {
-            "description": "How the agent reached the tool. 'mcp' means an MCP server instrumented with the @posthog/mcp SDK. 'webmcp' means a tool a web page registered through WebMCP, captured by posthog-js in the browser. WebMCP events carry no transport or client properties, and their $mcp_server_name is the page's hostname. Older events omit this property.",
+            "description": "How the agent reached the tool. 'mcp' means an MCP server instrumented with the @hoggium/mcp SDK. 'webmcp' means a tool a web page registered through WebMCP, captured by posthog-js in the browser. WebMCP events carry no transport or client properties, and their $mcp_server_name is the page's hostname. Older events omit this property.",
             "examples": ["mcp", "webmcp"],
             "label": "MCP interface"
         },
@@ -6292,7 +6292,7 @@
             "label": "MCP model"
         },
         "$mcp_llm_model_missing_reason": {
-            "description": "Why PostHog's MCP server captured no model identifier. missing means llm_model was omitted; unknown means the agent explicitly reported unknown; invalid means the argument was blank or not a string; not_captured means a nonempty report was not captured by the analytics SDK; capture_error means analytics preparation failed. Only set when no model was captured. Older events and other MCP servers may omit this property.",
+            "description": "Why Hoggium's MCP server captured no model identifier. missing means llm_model was omitted; unknown means the agent explicitly reported unknown; invalid means the argument was blank or not a string; not_captured means a nonempty report was not captured by the analytics SDK; capture_error means analytics preparation failed. Only set when no model was captured. Older events and other MCP servers may omit this property.",
             "examples": ["missing", "unknown", "invalid", "not_captured", "capture_error"],
             "label": "MCP model missing reason"
         },
@@ -6302,7 +6302,7 @@
             "label": "MCP model source"
         },
         "$mcp_missing_scope": {
-            "description": "The API scope the PostHog API said was missing when it refused an MCP request. Only set on $mcp_auth_failed with reason insufficient_scope, and only when the API named a specific scope.",
+            "description": "The API scope the Hoggium API said was missing when it refused an MCP request. Only set on $mcp_auth_failed with reason insufficient_scope, and only when the API named a specific scope.",
             "examples": ["insight:read", "query:read"],
             "label": "MCP missing scope"
         },
@@ -6316,7 +6316,7 @@
             "label": "MCP OAuth client name"
         },
         "$mcp_organization_id": {
-            "description": "PostHog organization ID resolved for the authenticated MCP session.",
+            "description": "Hoggium organization ID resolved for the authenticated MCP session.",
             "label": "MCP organization ID"
         },
         "$mcp_parameters": {
@@ -6324,15 +6324,15 @@
             "label": "MCP parameters"
         },
         "$mcp_project_id": {
-            "description": "PostHog project (team) numeric ID for the active project on the MCP session.",
+            "description": "Hoggium project (team) numeric ID for the active project on the MCP session.",
             "label": "MCP project ID"
         },
         "$mcp_project_name": {
-            "description": "Display name of the active PostHog project on the MCP session.",
+            "description": "Display name of the active Hoggium project on the MCP session.",
             "label": "MCP project name"
         },
         "$mcp_project_uuid": {
-            "description": "PostHog project UUID for the active project on the MCP session.",
+            "description": "Hoggium project UUID for the active project on the MCP session.",
             "label": "MCP project UUID"
         },
         "$mcp_protocol_version": {
@@ -6345,7 +6345,7 @@
             "label": "MCP read-only"
         },
         "$mcp_region": {
-            "description": "The PostHog cloud region the MCP server routed the request to.",
+            "description": "The Hoggium cloud region the MCP server routed the request to.",
             "examples": ["us", "eu"],
             "label": "MCP region"
         },
@@ -6358,7 +6358,7 @@
             "label": "MCP response"
         },
         "$mcp_scope_preset": {
-            "description": "Which kind of caller minted the token behind an MCP request, worked out from its scope set. 'scout' is a Signals scout run, 'research' is a read-only report-research run, 'implementation' is a write-capable implementation run, 'sandbox' is any other server-minted run (a task started from the desktop app or the pipeline before the scratchpad scopes tell research and implementation apart), and 'user' is a person's own token. Stamped on every event by PostHog's own MCP server. Use it to split scratchpad and notes usage by caller, for example to measure scout scratchpad adoption apart from ordinary users.",
+            "description": "Which kind of caller minted the token behind an MCP request, worked out from its scope set. 'scout' is a Signals scout run, 'research' is a read-only report-research run, 'implementation' is a write-capable implementation run, 'sandbox' is any other server-minted run (a task started from the desktop app or the pipeline before the scratchpad scopes tell research and implementation apart), and 'user' is a person's own token. Stamped on every event by Hoggium's own MCP server. Use it to split scratchpad and notes usage by caller, for example to measure scout scratchpad adoption apart from ordinary users.",
             "examples": ["scout", "research", "implementation", "sandbox", "user"],
             "label": "MCP scope preset"
         },
@@ -6369,7 +6369,7 @@
         },
         "$mcp_server_name": {
             "description": "The advertised name of the MCP server that handled the request.",
-            "examples": ["PostHog"],
+            "examples": ["Hoggium"],
             "label": "MCP server name"
         },
         "$mcp_server_version": {
@@ -6401,14 +6401,14 @@
             "label": "MCP source"
         },
         "$mcp_tool_category": {
-            "description": "The product category the invoked tool belongs to \u2014 the grouping dimension the MCP analytics dashboard buckets tool calls by. Stamped server-side from the tool catalog (PostHog's server) or declared per tool (external servers). Omitted when the tool has no catalogued category (e.g. the `exec` dispatcher), which the dashboard buckets as 'Uncategorized'. Present on mcp_tool_call.",
+            "description": "The product category the invoked tool belongs to \u2014 the grouping dimension the MCP analytics dashboard buckets tool calls by. Stamped server-side from the tool catalog (Hoggium's server) or declared per tool (external servers). Omitted when the tool has no catalogued category (e.g. the `exec` dispatcher), which the dashboard buckets as 'Uncategorized'. Present on mcp_tool_call.",
             "examples": ["Error tracking", "Logs", "Feature flags", "Session replays"],
             "label": "MCP tool category"
         },
         "$mcp_tool_description": {
             "description": "The MCP tool's description as advertised to the agent at the time of the call. Useful when triaging errors to see what the agent thought the tool would do \u2014 descriptions change over time, so the value captured here is the version the agent actually saw. Only present on mcp_tool_call and the paired $exception event.",
             "examples": [
-                "Run a HogQL/SQL query against PostHog.",
+                "Run a HogQL/SQL query against Hoggium.",
                 "Fetch the trace referenced by an AI observability URL."
             ],
             "label": "MCP tool description"
@@ -6424,7 +6424,7 @@
             "label": "MCP transport"
         },
         "$mcp_validation_fields": {
-            "description": "Parameter paths the MCP server's own input schema rejected, as `path:code` (for example `id:invalid_type`). Names from the tool's schema, never caller values. Only set when the server rejected the input before calling PostHog.",
+            "description": "Parameter paths the MCP server's own input schema rejected, as `path:code` (for example `id:invalid_type`). Names from the tool's schema, never caller values. Only set when the server rejected the input before calling Hoggium.",
             "examples": ["id:invalid_type", "filters.groups:required"],
             "label": "MCP validation fields"
         },
@@ -6508,7 +6508,7 @@
             "system": true
         },
         "$pageview_id": {
-            "description": "PostHog's internal ID for matching events to a pageview.",
+            "description": "Hoggium's internal ID for matching events to a pageview.",
             "ignored_in_assistant": true,
             "label": "Pageview ID",
             "system": true
@@ -6663,7 +6663,7 @@
             "system": true
         },
         "$raw_user_agent": {
-            "description": "PostHog process information like browser, OS, and device type from the user agent string. This is the raw user agent string. Data from the last time this user was seen.",
+            "description": "Hoggium process information like browser, OS, and device type from the user agent string. This is the raw user agent string. Data from the last time this user was seen.",
             "examples": ["Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko)"],
             "label": "Latest raw user agent"
         },
@@ -6939,7 +6939,7 @@
             "label": "Copied content"
         },
         "$sent_at": {
-            "description": "Time the event was sent to PostHog. Used for correcting the event timestamp when the device clock is off.",
+            "description": "Time the event was sent to Hoggium. Used for correcting the event timestamp when the device clock is off.",
             "examples": ["2023-05-20T15:31:00Z"],
             "label": "Sent at"
         },
@@ -7038,7 +7038,7 @@
             "label": "Session entry Path name"
         },
         "$session_entry_ph_keyword": {
-            "description": "PostHog keyword tracking parameter. Captured at the start of the session and remains constant for the duration of the session.",
+            "description": "Hoggium keyword tracking parameter. Captured at the start of the session and remains constant for the duration of the session.",
             "ignored_in_assistant": true,
             "label": "Session entry ph_keyword"
         },
@@ -7457,13 +7457,13 @@
             "label": "Distinct ID"
         },
         "duration_ms": {
-            "description": "Older unprefixed variant of $mcp_duration_ms. Emitted on events from the pre-@posthog/mcp code paths; prefer $mcp_duration_ms for new dashboards.",
+            "description": "Older unprefixed variant of $mcp_duration_ms. Emitted on events from the pre-@hoggium/mcp code paths; prefer $mcp_duration_ms for new dashboards.",
             "label": "Duration (ms, unprefixed)",
             "type": "Numeric"
         },
         "email": {
             "description": "The email address of the user.",
-            "examples": ["johnny.appleseed@icloud.com", "sales@posthog.com", "test@example.com"],
+            "examples": ["johnny.appleseed@icloud.com", "jane.doe@example.com", "test@example.com"],
             "label": "Email address",
             "type": "String"
         },
@@ -7509,7 +7509,7 @@
             "label": "Latest irclid"
         },
         "is_error": {
-            "description": "Older unprefixed variant of $mcp_is_error. Emitted on events from the pre-@posthog/mcp code paths; prefer $mcp_is_error for new dashboards.",
+            "description": "Older unprefixed variant of $mcp_is_error. Emitted on events from the pre-@hoggium/mcp code paths; prefer $mcp_is_error for new dashboards.",
             "label": "Is error (unprefixed)"
         },
         "li_fat_id": {
@@ -7517,7 +7517,7 @@
             "label": "Latest li_fat_id"
         },
         "locally_evaluated": {
-            "description": "Whether the server SDK evaluated the feature flag locally, without a request to PostHog.",
+            "description": "Whether the server SDK evaluated the feature flag locally, without a request to Hoggium.",
             "examples": ["true", "false"],
             "label": "Locally evaluated"
         },
@@ -7526,32 +7526,32 @@
             "label": "Latest mc_cid"
         },
         "mcp_client_name": {
-            "description": "Older unprefixed variant of $mcp_client_name. Emitted on events from the pre-@posthog/mcp code paths; prefer $mcp_client_name for new dashboards.",
+            "description": "Older unprefixed variant of $mcp_client_name. Emitted on events from the pre-@hoggium/mcp code paths; prefer $mcp_client_name for new dashboards.",
             "examples": ["claude-code", "codex-mcp-client"],
             "label": "MCP client name (unprefixed)"
         },
         "mcp_client_version": {
-            "description": "Older unprefixed variant of $mcp_client_version. Emitted on events from the pre-@posthog/mcp code paths; prefer $mcp_client_version for new dashboards.",
+            "description": "Older unprefixed variant of $mcp_client_version. Emitted on events from the pre-@hoggium/mcp code paths; prefer $mcp_client_version for new dashboards.",
             "label": "MCP client version (unprefixed)"
         },
         "mcp_consumer": {
-            "description": "Older unprefixed variant of $mcp_consumer. Emitted on events from the pre-@posthog/mcp code paths; prefer $mcp_consumer for new dashboards.",
+            "description": "Older unprefixed variant of $mcp_consumer. Emitted on events from the pre-@hoggium/mcp code paths; prefer $mcp_consumer for new dashboards.",
             "label": "MCP consumer (unprefixed)"
         },
         "mcp_conversation_id": {
-            "description": "Older unprefixed variant of $mcp_conversation_id. Emitted on events from the pre-@posthog/mcp code paths; prefer $mcp_conversation_id for new dashboards.",
+            "description": "Older unprefixed variant of $mcp_conversation_id. Emitted on events from the pre-@hoggium/mcp code paths; prefer $mcp_conversation_id for new dashboards.",
             "label": "MCP conversation ID (unprefixed)"
         },
         "mcp_mode": {
-            "description": "Older unprefixed variant of $mcp_mode. Emitted on events from the pre-@posthog/mcp code paths; prefer $mcp_mode for new dashboards.",
+            "description": "Older unprefixed variant of $mcp_mode. Emitted on events from the pre-@hoggium/mcp code paths; prefer $mcp_mode for new dashboards.",
             "label": "MCP mode (unprefixed)"
         },
         "mcp_oauth_client_name": {
-            "description": "Older unprefixed variant of $mcp_oauth_client_name. Emitted on events from the pre-@posthog/mcp code paths; prefer $mcp_oauth_client_name for new dashboards.",
+            "description": "Older unprefixed variant of $mcp_oauth_client_name. Emitted on events from the pre-@hoggium/mcp code paths; prefer $mcp_oauth_client_name for new dashboards.",
             "label": "MCP OAuth client name (unprefixed)"
         },
         "mcp_protocol_version": {
-            "description": "Older unprefixed variant of $mcp_protocol_version. Emitted on events from the pre-@posthog/mcp code paths; prefer $mcp_protocol_version for new dashboards.",
+            "description": "Older unprefixed variant of $mcp_protocol_version. Emitted on events from the pre-@hoggium/mcp code paths; prefer $mcp_protocol_version for new dashboards.",
             "label": "MCP protocol version (unprefixed)"
         },
         "mcp_runtime": {
@@ -7574,7 +7574,7 @@
             "label": "MCP session consumer"
         },
         "mcp_session_id": {
-            "description": "Older unprefixed variant of $mcp_session_id. Emitted on events from the pre-@posthog/mcp code paths; prefer $mcp_session_id for new dashboards.",
+            "description": "Older unprefixed variant of $mcp_session_id. Emitted on events from the pre-@hoggium/mcp code paths; prefer $mcp_session_id for new dashboards.",
             "label": "MCP session ID (unprefixed)"
         },
         "mcp_session_protocol_version": {
@@ -7588,16 +7588,16 @@
             "label": "MCP session vendor client"
         },
         "mcp_transport": {
-            "description": "Older unprefixed variant of $mcp_transport. Emitted on events from the pre-@posthog/mcp code paths; prefer $mcp_transport for new dashboards.",
+            "description": "Older unprefixed variant of $mcp_transport. Emitted on events from the pre-@hoggium/mcp code paths; prefer $mcp_transport for new dashboards.",
             "label": "MCP transport (unprefixed)"
         },
         "mcp_vendor_client": {
-            "description": "Older unprefixed variant of $mcp_vendor_client, stamped only by PostHog's hosted MCP server. Coalesce both keys when querying vendor identity directly; the harness resolution in MCP analytics already does.",
+            "description": "Older unprefixed variant of $mcp_vendor_client, stamped only by Hoggium's hosted MCP server. Coalesce both keys when querying vendor identity directly; the harness resolution in MCP analytics already does.",
             "examples": ["ClaudeCode", "ClaudeAI"],
             "label": "MCP vendor client (legacy)"
         },
         "mcp_version": {
-            "description": "Older unprefixed variant of $mcp_version. Emitted on events from the pre-@posthog/mcp code paths; prefer $mcp_version for new dashboards.",
+            "description": "Older unprefixed variant of $mcp_version. Emitted on events from the pre-@hoggium/mcp code paths; prefer $mcp_version for new dashboards.",
             "label": "MCP server version (unprefixed, internal)",
             "type": "Numeric"
         },
@@ -7641,7 +7641,7 @@
             "label": "Referrer application"
         },
         "resource_name": {
-            "description": "Older unprefixed variant of $mcp_resource_name. Emitted on events from the pre-@posthog/mcp code paths; prefer $mcp_resource_name for new dashboards.",
+            "description": "Older unprefixed variant of $mcp_resource_name. Emitted on events from the pre-@hoggium/mcp code paths; prefer $mcp_resource_name for new dashboards.",
             "label": "Resource name (unprefixed)"
         },
         "revenue": {
@@ -7678,7 +7678,7 @@
             "label": "Token"
         },
         "tool_name": {
-            "description": "Older unprefixed variant of $mcp_tool_name. Emitted on events from the pre-@posthog/mcp code paths; prefer $mcp_tool_name for new dashboards.",
+            "description": "Older unprefixed variant of $mcp_tool_name. Emitted on events from the pre-@hoggium/mcp code paths; prefer $mcp_tool_name for new dashboards.",
             "label": "Tool name (unprefixed)"
         },
         "ttclid": {
@@ -8111,7 +8111,7 @@
             "type": "Numeric"
         },
         "$session_duration": {
-            "description": "The duration of the session being tracked. Learn more about how PostHog tracks sessions in [our documentation](https://posthog.com/docs/user-guides/sessions).\n\nNote: If the duration is formatted as a single number (not `HH:MM:SS`), it's in seconds.",
+            "description": "The duration of the session being tracked. Learn more about how Hoggium tracks sessions in [our documentation](https://posthog.com/docs/user-guides/sessions).\n\nNote: If the duration is formatted as a single number (not `HH:MM:SS`), it's in seconds.",
             "examples": [30, 146, 2],
             "label": "Session duration",
             "type": "Numeric"

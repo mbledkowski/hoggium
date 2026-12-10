@@ -1,8 +1,7 @@
 import { useActions, useValues } from 'kea'
 import { type ReactNode, useMemo } from 'react'
 
-import * as greekPng from '@posthog/brand/hoggies/png/greek'
-import { IconClock } from '@posthog/icons'
+import { IconClock, IconClockRewind } from '@posthog/icons'
 import {
     LemonButton,
     LemonCollapse,
@@ -14,7 +13,6 @@ import {
     Tooltip,
 } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import PropertyFiltersDisplay from 'lib/components/PropertyFilters/components/PropertyFiltersDisplay'
 import { TZLabel } from 'lib/components/TZLabel'
 import { dayjs } from 'lib/dayjs'
@@ -33,8 +31,6 @@ import {
 import { HogFlowBatchJob } from './hogflows/types'
 import { renderWorkflowLogMessage } from './logs/log-utils'
 import { workflowLogic } from './workflowLogic'
-
-const HedgehogGreek = pngHoggie(greekPng)
 
 const STATUS_TAG_TYPE: Record<HogFlowBatchJob['status'], 'success' | 'danger' | 'warning' | 'default'> = {
     completed: 'success',
@@ -223,7 +219,7 @@ export function WorkflowBatchInvocations({ id }: { id: string }): JSX.Element {
             <div className="flex flex-col gap-4">
                 <UpcomingOccurrences />
                 <div className="flex flex-col bg-surface-primary rounded px-4 py-8 items-center text-center mx-auto">
-                    <HedgehogGreek width="100" height="100" className="mb-4" />
+                    <IconClockRewind className="text-4xl text-muted mb-3" />
                     <h2 className="text-xl leading-tight">No batch workflow jobs have been run yet</h2>
                     <p className="text-sm text-balance text-tertiary">
                         Once a batch workflow job is triggered, its invocations will appear here.

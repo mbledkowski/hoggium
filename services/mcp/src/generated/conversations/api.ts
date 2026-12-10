@@ -3,7 +3,7 @@
  * MCP service uses these Zod schemas for generated tool handlers.
  * To regenerate: hogli build:openapi
  *
- * PostHog API - MCP 16 enabled ops
+ * Hoggium API - MCP 16 enabled ops
  * OpenAPI spec version: 1.0.0
  */
 import * as zod from 'zod'
@@ -420,7 +420,7 @@ export const ConversationsTicketsComposeCreateBody = () => zod.object({
         .string()
         .max(conversationsTicketsComposeCreateBodyRecipientDistinctIdMax)
         .optional()
-        .describe('PostHog distinct_id to link the ticket to a person. Falls back to recipient_email.'),
+        .describe('Hoggium distinct_id to link the ticket to a person. Falls back to recipient_email.'),
     email_subject: zod
         .string()
         .max(conversationsTicketsComposeCreateBodyEmailSubjectMax)

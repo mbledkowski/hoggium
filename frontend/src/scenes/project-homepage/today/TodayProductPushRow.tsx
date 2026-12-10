@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { IconLightBulb } from '@posthog/icons'
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import { NAV_PANEL_PLACEMENT } from 'lib/components/NavPanelAdvertisement/navPanelAdShared'
 import { navPanelAdvertisementLogic } from 'lib/components/NavPanelAdvertisement/NavPanelAdvertisementLogic'

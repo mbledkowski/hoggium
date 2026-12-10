@@ -41,7 +41,7 @@ class TrialExecutionRefused(TrialRefused, NonReportableError):
     def __init__(self) -> None:
         super().__init__(
             "accounted_execution_required",
-            detail="Self-driving trials require the PostHog AI gateway. Choose Claude Code or Codex with PostHog model access to start this run.",
+            detail="Self-driving trials require the Hoggium AI gateway. Choose Claude Code or Codex with Hoggium model access to start this run.",
         )
 
 

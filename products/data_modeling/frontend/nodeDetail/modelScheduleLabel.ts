@@ -22,7 +22,7 @@ export function modelScheduleLabel({
         return 'Managed by endpoint'
     }
     if (modeDisabledReason(savedQuery?.sync_frequency_bounds)) {
-        return 'Managed by PostHog'
+        return 'Managed by Hoggium'
     }
     if (!savedQuery) {
         return savedQueryError ? 'Schedule unavailable' : null

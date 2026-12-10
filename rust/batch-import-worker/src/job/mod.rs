@@ -65,9 +65,9 @@ fn decide_on_error(
         };
         let display_msg = match current_date_range {
             Some(dr) => format!(
-                "PostHog can't import from this URL. Use a different source URL. (Date range: {dr})"
+                "Hoggium can't import from this URL. Use a different source URL. (Date range: {dr})"
             ),
-            None => "PostHog can't import from this URL. Use a different source URL.".to_string(),
+            None => "Hoggium can't import from this URL. Use a different source URL.".to_string(),
         };
         ErrorHandlingDecision::Pause {
             error_msg,

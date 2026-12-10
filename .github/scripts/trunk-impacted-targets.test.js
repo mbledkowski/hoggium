@@ -132,7 +132,7 @@ const WORKSPACE_CONTEXT = {
 test('a universal tripwire claims every known target', () => {
     const tripwireFiles = [
         // Runs in backend, frontend, nodejs, and rust CI alike.
-        'bin/download-mmdb',
+        'bin/ci-wait-for-docker',
         // Trees that steer what every suite runs or what it runs against: the
         // Depot mirror of an action every workflow uses, the toolchain, and the
         // markdownlint config every tree's prose obeys.
@@ -682,7 +682,7 @@ test('the hobby scripts and their smoke test share one lane', () => {
         assert.deepEqual(computeTargets([file], CONTEXT), ['hobby'], file)
     }
     // A bin file read across language families keeps the old radius.
-    assert.deepEqual(computeTargets(['bin/download-mmdb'], CONTEXT), EVERYTHING)
+    assert.deepEqual(computeTargets(['bin/ci-wait-for-docker'], CONTEXT), EVERYTHING)
 })
 
 // The bot, report, and sync workflows gate no required check, so a break costs
@@ -885,14 +885,14 @@ const NODE_CONTEXT = {
             [`${RASTERIZER_DIR}/capture/player.ts`, new Set([RASTERIZER_LANE])],
         ]),
         packageLanes: new Map([
-            ['@posthog/replay-headless', new Set([RASTERIZER_LANE])],
-            ['@posthog/hogvm', new Set([CDP_LANE, 'node:ingestion'])],
+            ['@hoggium/replay-headless', new Set([RASTERIZER_LANE])],
+            ['@hoggium/hogvm', new Set([CDP_LANE, 'node:ingestion'])],
         ]),
     },
     nodeWorkspaceDependencies: new Map([
-        ['common/hogvm/typescript', new Set(['@posthog/hogvm'])],
-        ['common/replay-headless', new Set(['@posthog/replay-headless'])],
-        ['common/replay-shared', new Set(['@posthog/replay-headless'])],
+        ['common/hogvm/typescript', new Set(['@hoggium/hogvm'])],
+        ['common/replay-headless', new Set(['@hoggium/replay-headless'])],
+        ['common/replay-shared', new Set(['@hoggium/replay-headless'])],
     ]),
 }
 
@@ -947,12 +947,12 @@ test('the node lane map follows imports in both directions and fails closed', ()
         'nodejs/src/common/types.ts': "import type { HogFunction } from '../cdp/types'\nexport type T = HogFunction\n",
         'nodejs/src/cdp/types.ts': 'export type HogFunction = {}\n',
         'nodejs/src/cdp/executor.ts':
-            "import { config } from '~/common/config'\nimport { exec } from '@posthog/hogvm'\n",
+            "import { config } from '~/common/config'\nimport { exec } from '@hoggium/hogvm'\n",
         'nodejs/src/ingestion/step.ts': "import type { T } from '~/common/types'\nimport fs from 'node:fs'\n",
         'nodejs/src/cdp/executor.test.ts': "import { seed } from '~/tests/helpers/seed'\n",
         'nodejs/tests/helpers/seed.ts': "import { rows } from '~/ingestion/rows'\n",
         'nodejs/src/ingestion/rows.ts': 'export const rows = []\n',
-        [`${RASTERIZER_DIR}/player.ts`]: "import { Player } from '@posthog/replay-headless/protocol'\n",
+        [`${RASTERIZER_DIR}/player.ts`]: "import { Player } from '@hoggium/replay-headless/protocol'\n",
         [`${RASTERIZER_DIR}/__tests__/guard.test.ts`]: "const script = `require('./missing-in-child-process')`\n",
         'nodejs/src/servers/cdp-server.ts':
             "import { run } from '../cdp/executor'\nimport express from 'ultimate-express'\n",
@@ -972,13 +972,13 @@ test('the node lane map follows imports in both directions and fails closed', ()
     assert.deepEqual(lanesOf('nodejs/src/ingestion/rows.ts'), [CDP_LANE, 'node:ingestion'].sort())
     assert.deepEqual(lanesOf(`${RASTERIZER_DIR}/player.ts`), [RASTERIZER_LANE])
     assert.deepEqual(lanesOf('nodejs/src/servers/cdp-server.ts'), [])
-    assert.deepEqual([...map.packageLanes.get('@posthog/replay-headless')], [RASTERIZER_LANE])
-    assert.deepEqual([...map.packageLanes.get('@posthog/hogvm')], [CDP_LANE])
+    assert.deepEqual([...map.packageLanes.get('@hoggium/replay-headless')], [RASTERIZER_LANE])
+    assert.deepEqual([...map.packageLanes.get('@hoggium/hogvm')], [CDP_LANE])
     assert.deepEqual([...map.packageLanes.get('kafka-client')].sort(), [CDP_LANE, 'node:ingestion'].sort())
     assert.deepEqual([...map.packageLanes.get('ultimate-express')].sort(), ALL_NODE_LANES)
     assert.deepEqual([...map.packageLanes.keys()].sort(), [
-        '@posthog/hogvm',
-        '@posthog/replay-headless',
+        '@hoggium/hogvm',
+        '@hoggium/replay-headless',
         'kafka-client',
         'ultimate-express',
     ])
@@ -1005,7 +1005,7 @@ function lockfile({ rootDeps, nodeDeps, headlessDeps, snapshots, packages, overr
         '',
         '  nodejs:',
         '    dependencies:',
-        "      '@posthog/replay-headless':",
+        "      '@hoggium/replay-headless':",
         '        specifier: workspace:*',
         '        version: link:../common/replay-headless',
         '      tiny-lib:',
@@ -1108,7 +1108,7 @@ test('a JS lockfile change claims the node lanes whose dependencies it moved', (
     const nodeLaneMap = {
         fileLanes: new Map(),
         packageLanes: new Map([
-            ['@posthog/replay-headless', new Set([RASTERIZER_LANE])],
+            ['@hoggium/replay-headless', new Set([RASTERIZER_LANE])],
             ['kafka-client', new Set([CDP_LANE, 'node:ingestion'])],
             ['left-pad', new Set([CDP_LANE])],
         ]),
@@ -1984,7 +1984,7 @@ test('a warehouse source vendor claims only the vendor lane, which every vendor 
         'products/conftest.py',
         'posthog/test/repo_invariants/test_dataclass_defaults.py',
         'mypy.ini',
-        'bin/download-mmdb',
+        'bin/docker',
     ]
     for (const file of readers) {
         assert.equal(computeTargets([file], context).includes(vendorLane), true, file)
@@ -2485,7 +2485,7 @@ test('a non-markdown skill file still claims both halves', () => {
     assert.equal(script.includes('fe:product:beta'), true)
 })
 
-// docs/onboarding is the @posthog/docs-onboarding workspace package that
+// docs/onboarding is the @hoggium/docs-onboarding workspace package that
 // frontend/package.json depends on, so its sources compile into the app. On the
 // old docs lane it was disjoint from fe:core and could merge in parallel with
 // the frontend PR that consumes it.

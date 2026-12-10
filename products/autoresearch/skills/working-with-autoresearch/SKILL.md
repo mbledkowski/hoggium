@@ -4,7 +4,7 @@ metadata:
   audience: customer
   feature_flag: autoresearch
 description: >
-  Use PostHog Autoresearch, agent-driven predictive models: ask "who will do X in the next N days?",
+  Use Hoggium Autoresearch, agent-driven predictive models: ask "who will do X in the next N days?",
   let an agent train a model, then score people daily into a person property and
   `autoresearch_prediction` events. Use when a user wants to predict churn, activity, return,
   feature adoption, conversion or any event or action per person; create or validate a model from a
@@ -21,8 +21,8 @@ description: >
 Autoresearch answers one standing question per model: **who in a population will do a target within a horizon?**
 For example, "which active users will open a report in the next 7 days?".
 
-1. The user names a **target** (an event or a PostHog action), a **population** and a **horizon** in days.
-2. A training agent runs in a PostHog sandbox. It writes feature SQL and a model, scores each experiment on a holdout set, keeps what improves holdout AUC and discards the rest.
+1. The user names a **target** (an event or a Hoggium action), a **population** and a **horizon** in days.
+2. A training agent runs in a Hoggium sandbox. It writes feature SQL and a model, scores each experiment on a holdout set, keeps what improves holdout AUC and discards the rest.
 3. The server picks the **champion** from the kept experiments. The agent proposes; the backend decides.
 4. Every cadence (daily by default, at 02:00 UTC), the champion scores the inference population.
    Each scored person gets an `autoresearch_prediction` event with their probability.
@@ -33,7 +33,7 @@ For example, "which active users will open a report in the next 7 days?".
    With `research_interval_days` null the model trains only when someone asks. A champion that cannot score still gets a short rescue run.
    `training_phase` and `next_research_at` on `posthog:autoresearch-retrieve` say where the model is.
 
-In the PostHog UI the entity is a **model**. The API and tools call it a **pipeline**. Use "model" when you talk to people.
+In the Hoggium UI the entity is a **model**. The API and tools call it a **pipeline**. Use "model" when you talk to people.
 
 Autoresearch is behind the `autoresearch` feature flag.
 If the `autoresearch-*` tools are missing, the project probably does not have access yet.
@@ -97,8 +97,8 @@ A healthy run can show 0 iterations while its experiments are already recorded, 
 
 ## Bring your own agent
 
-An agent outside PostHog (on a laptop, for example) can train a model for an existing pipeline.
+An agent outside Hoggium (on a laptop, for example) can train a model for an existing pipeline.
 It opens a run with `posthog:autoresearch-training-runs-create`, records each experiment with `posthog:autoresearch-training-runs-iterations-create`, uploads its bundle with `posthog:autoresearch-training-runs-artifacts-upload-create`, and finishes with `posthog:autoresearch-training-runs-complete-create`.
-It pulls training data with `posthog:execute-sql`, because `posthog:autoresearch-materialize-features` writes only into a PostHog sandbox.
+It pulls training data with `posthog:execute-sql`, because `posthog:autoresearch-materialize-features` writes only into a Hoggium sandbox.
 Read `posthog:autoresearch-training-runs-history` first to reuse what earlier runs on the same target learned.
 The iteration tool's description is the contract for valid feature SQL: read it in full before the first iteration.

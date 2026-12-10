@@ -320,7 +320,9 @@ export const supportSetupCardLogic = kea<supportSetupCardLogicType>([
             router.actions.push(urls.supportTicketDetail(testTicket.ticket_number))
         },
         sendTestTicketFailure: () => {
-            lemonToast.error('Could not send the test ticket. Try again, and contact support if it keeps failing.')
+            lemonToast.error(
+                'Could not send the test ticket. Try again, and contact your instance administrator if it keeps failing.'
+            )
         },
     })),
 ])

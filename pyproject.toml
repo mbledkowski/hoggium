@@ -1,7 +1,7 @@
 
 
 [project]
-name = "posthog"
+name = "hoggium"
 version = "0.0.0"
 requires-python = "==3.14.10" # Pin full version to control Python upgrades explicitly
 # Prefer ~= (compat) over >= (floor). Only pin exact versions (==) when necessary.
@@ -355,7 +355,7 @@ hogli = { workspace = true }
 owners-yaml = { workspace = true }
 personhog-proto = { workspace = true }
 infi-clickhouse-orm = { git = "https://github.com/PostHog/infi.clickhouse_orm", rev = "fa20b806e32cf748dfee3545d8926b9c36aff789" }
-# pytest-split: pinned to PostHog's fork (immutable tag) for the order-preserving
+# pytest-split: pinned to Hoggium's fork (immutable tag) for the order-preserving
 # optimal_chunks split. Fork: PostHog/pytest-split (of jerry-git/pytest-split).
 # Base future upstream rebases on the pinned tag so local fixes survive.
 # Cut the next v0.11.0-posthog.N tag and bump this pin.
@@ -576,7 +576,7 @@ check_untyped_defs = true
 django_settings_module = "posthog.settings"
 
 [tool.pyright]
-venvPath = ".posthog-dev"
+venvPath = ".hoggium-dev"
 venv = "venv"
 pythonVersion = "3.14"
 

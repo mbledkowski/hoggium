@@ -15,7 +15,7 @@ import {
     TooltipTrigger,
     badgeVariants,
     cn,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 import { urls } from 'scenes/urls'
@@ -103,7 +103,7 @@ export function SpaceFeedCard({ spaceId, task, pinned, unread, repository }: Spa
                     </div>
                 ) : (
                     <div className="flex min-w-0 flex-1 items-baseline gap-1.5">
-                        {/* Nudged down so the icon sits on the title's baseline, like PostHog Desktop's feed cards. */}
+                        {/* Nudged down so the icon sits on the title's baseline, like Hoggium Desktop's feed cards. */}
                         <SpaceFeedSelectCheckbox
                             spaceId={spaceId}
                             sessionId={task.id}

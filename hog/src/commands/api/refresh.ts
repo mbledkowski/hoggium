@@ -35,8 +35,8 @@ export default defineCommand({
                 needs_newer_hog: 'Update hog to get the newest tools.',
                 pinned: 'Unset HOG_API_CATALOG to download the catalog.',
                 insecure_tls: 'Turn TLS verification back on to download the catalog.',
-                plain_http: 'Use the https address of this PostHog instance to download the catalog.',
-                not_served: 'Update this PostHog instance to serve the newest tools to hog.',
+                plain_http: 'Use the https address of this Hoggium instance to download the catalog.',
+                not_served: 'Update this Hoggium instance to serve the newest tools to hog.',
             }
             throw new HogError(
                 'catalog_not_used',
@@ -104,11 +104,4 @@ export default defineCommand({
         out.json(result)
     },
 
-    telemetry: ({ result }) => ({
-        status: result.status,
-        tool_count: result.tools,
-        added_count: result.added.length,
-        removed_count: result.removed.length,
-        dropped_count: result.dropped.length,
-    }),
 })

@@ -1,5 +1,5 @@
 import type { RpcExtensionUIResponse } from "@posthog/agent/pi/types";
-import type { PiExtensionDialogRequest } from "@posthog/core/pi-runtime/piExtensionStore";
+import type { PiExtensionDialogRequest } from "@hoggium/core/pi-runtime/piExtensionStore";
 
 export function buildPiExtensionResponse(
   request: PiExtensionDialogRequest,

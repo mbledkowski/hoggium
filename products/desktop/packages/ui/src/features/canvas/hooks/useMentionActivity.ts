@@ -2,9 +2,9 @@ import {
   type MentionActivityItem,
   mergeTaskMentions,
   toMentionActivityItems,
-} from "@posthog/core/canvas/mentionActivity";
+} from "@hoggium/core/canvas/mentionActivity";
 import type { TaskMention } from "@posthog/shared/domain-types";
-import { useAuthenticatedQuery } from "@posthog/ui/hooks/useAuthenticatedQuery";
+import { useAuthenticatedQuery } from "@hoggium/ui/hooks/useAuthenticatedQuery";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
 

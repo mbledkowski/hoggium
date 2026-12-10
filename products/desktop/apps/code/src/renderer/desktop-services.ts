@@ -1,22 +1,22 @@
-import { codexCloudAccountModule } from "@posthog/core/integrations/codexCloudAccount.module";
+import { codexCloudAccountModule } from "@hoggium/core/integrations/codexCloudAccount.module";
 import {
   CODEX_CLOUD_ACCOUNT_HOST,
   type CodexCloudAccountHost,
-} from "@posthog/core/integrations/codexCloudAccountService";
+} from "@hoggium/core/integrations/codexCloudAccountService";
 import { SETTINGS_BACKUP_FILES } from "@posthog/platform/settings-backup-files";
-import { CLAUDE_SUBSCRIPTION_TOKEN_SETTINGS } from "@posthog/ui/features/settings/claudeSubscriptionTokenSettings";
+import { CLAUDE_SUBSCRIPTION_TOKEN_SETTINGS } from "@hoggium/ui/features/settings/claudeSubscriptionTokenSettings";
 // Desktop host service bindings live here as features move into packages.
 // Importing the renderer container performs today's existing bindings.
 import "@renderer/di/container";
 import {
   setPosthogApiClientAppVersion,
   setPosthogApiClientLogger,
-} from "@posthog/api-client/posthog-client";
-import { archiveModule } from "@posthog/core/archive/archive.module";
+} from "@hoggium/api-client/posthog-client";
+import { archiveModule } from "@hoggium/core/archive/archive.module";
 import {
   ARCHIVE_CLIENT,
   type ArchiveClient,
-} from "@posthog/core/archive/identifiers";
+} from "@hoggium/core/archive/identifiers";
 import {
   AUTORESEARCH_GATE,
   AUTORESEARCH_SESSION_CLIENT,
@@ -24,15 +24,15 @@ import {
   type AutoresearchGate,
   type AutoresearchSessionClient,
   type AutoresearchStorageClient,
-} from "@posthog/core/autoresearch/identifiers";
+} from "@hoggium/core/autoresearch/identifiers";
 import {
   LINEAR_OAUTH_FLOW,
   type LinearOAuthFlow,
   REPORT_MODEL_RESOLVER,
   type ReportModelResolver,
-} from "@posthog/core/inbox/identifiers";
-import { selectModelFromOptions } from "@posthog/core/inbox/reportTaskCreation";
-import { GitProviderService } from "@posthog/core/integrations/gitProviderService";
+} from "@hoggium/core/inbox/identifiers";
+import { selectModelFromOptions } from "@hoggium/core/inbox/reportTaskCreation";
+import { GitProviderService } from "@hoggium/core/integrations/gitProviderService";
 import {
   GIT_PROVIDER_SERVICE,
   GITHUB_CONNECT_CLIENT as INTEGRATIONS_GITHUB_CONNECT_CLIENT,
@@ -40,25 +40,25 @@ import {
   REPOSITORIES_CLIENT,
   REPOSITORIES_SERVICE,
   type RepositoriesClient,
-} from "@posthog/core/integrations/identifiers";
-import { RepositoriesService } from "@posthog/core/integrations/repositoriesService";
+} from "@hoggium/core/integrations/identifiers";
+import { RepositoriesService } from "@hoggium/core/integrations/repositoriesService";
 import {
   GITHUB_CONNECT_CLIENT,
   type GithubConnectClient,
-} from "@posthog/core/onboarding/identifiers";
+} from "@hoggium/core/onboarding/identifiers";
 import {
   SESSION_SERVICE,
   type SessionService,
-} from "@posthog/core/sessions/sessionService";
-import { SETUP_STORE } from "@posthog/core/setup/identifiers";
+} from "@hoggium/core/sessions/sessionService";
+import { SETUP_STORE } from "@hoggium/core/setup/identifiers";
 import {
   SPEECH_SETTINGS_PROVIDER,
   SPEECH_USER_NAME_PROVIDER,
   type SpeechSettingsProvider,
   type UserNameProvider,
-} from "@posthog/core/speech/identifiers";
-import { resolveService } from "@posthog/di/container";
-import { ROOT_LOGGER, type RootLogger } from "@posthog/di/logger";
+} from "@hoggium/core/speech/identifiers";
+import { resolveService } from "@hoggium/di/container";
+import { ROOT_LOGGER, type RootLogger } from "@hoggium/di/logger";
 import { DISK_CACHE_IMAGES } from "@posthog/platform/disk-cache";
 import {
   HOST_CAPABILITIES,
@@ -78,24 +78,24 @@ import {
 import {
   AUTH_SIDE_EFFECTS,
   type IAuthSideEffects,
-} from "@posthog/ui/features/auth/identifiers";
-import { authKeys } from "@posthog/ui/features/auth/useCurrentUser";
-import { useThreadPanelStore } from "@posthog/ui/features/canvas/stores/threadPanelStore";
+} from "@hoggium/ui/features/auth/identifiers";
+import { authKeys } from "@hoggium/ui/features/auth/useCurrentUser";
+import { useThreadPanelStore } from "@hoggium/ui/features/canvas/stores/threadPanelStore";
 import {
   FEATURE_FLAGS,
   type FeatureFlags,
-} from "@posthog/ui/features/feature-flags/identifiers";
+} from "@hoggium/ui/features/feature-flags/identifiers";
 import {
   FILE_WATCHER_CLIENT,
   type FileWatcherClient,
-} from "@posthog/ui/features/file-watcher/identifiers";
-import { GIT_CACHE_KEY_PROVIDER } from "@posthog/ui/features/git-interaction/gitCacheProvider";
+} from "@hoggium/ui/features/file-watcher/identifiers";
+import { GIT_CACHE_KEY_PROVIDER } from "@hoggium/ui/features/git-interaction/gitCacheProvider";
 import {
   UiGithubConnectClient,
   UiRepositoriesClient,
-} from "@posthog/ui/features/integrations/integrationsClientImpl";
-import { NAVIGATION_TASK_BINDER } from "@posthog/ui/features/navigation/taskBinder";
-import { navigationTaskBinder } from "@posthog/ui/features/navigation/taskBinderImpl";
+} from "@hoggium/ui/features/integrations/integrationsClientImpl";
+import { NAVIGATION_TASK_BINDER } from "@hoggium/ui/features/navigation/taskBinder";
+import { navigationTaskBinder } from "@hoggium/ui/features/navigation/taskBinderImpl";
 import {
   ACTIVE_VIEW_PROVIDER,
   type IActiveView,
@@ -103,37 +103,37 @@ import {
   type ISpeechNotifySettings,
   NOTIFICATION_SETTINGS_PROVIDER,
   SPEECH_NOTIFY_SETTINGS,
-} from "@posthog/ui/features/notifications/identifiers";
-import { resolveActiveNotificationTarget } from "@posthog/ui/features/notifications/routeNotification";
-import { OnboardingGithubConnectClient } from "@posthog/ui/features/onboarding/githubConnectClientImpl";
+} from "@hoggium/ui/features/notifications/identifiers";
+import { resolveActiveNotificationTarget } from "@hoggium/ui/features/notifications/routeNotification";
+import { OnboardingGithubConnectClient } from "@hoggium/ui/features/onboarding/githubConnectClientImpl";
 import {
   AGENT_PROMPT_SENDER,
   type AgentPromptSender,
-} from "@posthog/ui/features/sessions/agentPromptSender";
+} from "@hoggium/ui/features/sessions/agentPromptSender";
 import {
   notificationsPaused,
   useSettingsStore,
-} from "@posthog/ui/features/settings/settingsStore";
+} from "@hoggium/ui/features/settings/settingsStore";
 import {
   type ISpeechKeyStore,
   SPEECH_KEY_STORE,
-} from "@posthog/ui/features/settings/speechKeyStore";
-import { getCurrentMatches } from "@posthog/ui/router/navigationBridge";
-import { HEDGEHOG_MODE_HOST } from "@posthog/ui/shell/hedgehogModeHost";
-import { posthogFeatureFlags } from "@posthog/ui/shell/posthogAnalyticsImpl";
-import type { ImperativeQueryClient } from "@posthog/ui/shell/queryClient";
-import { IMPERATIVE_QUERY_CLIENT } from "@posthog/ui/shell/queryClient";
+} from "@hoggium/ui/features/settings/speechKeyStore";
+import { getCurrentMatches } from "@hoggium/ui/router/navigationBridge";
+import { HEDGEHOG_MODE_HOST } from "@hoggium/ui/shell/hedgehogModeHost";
+import { posthogFeatureFlags } from "@hoggium/ui/shell/posthogAnalyticsImpl";
+import type { ImperativeQueryClient } from "@hoggium/ui/shell/queryClient";
+import { IMPERATIVE_QUERY_CLIENT } from "@hoggium/ui/shell/queryClient";
 import {
   FILE_PATH_RESOLVER,
   type FilePathResolver,
-} from "@posthog/ui/utils/getFilePath";
+} from "@hoggium/ui/utils/getFilePath";
 import {
   isSpeechSupported,
   playAudioBase64,
   speakSystemVoice,
   stopSpeech,
-} from "@posthog/ui/utils/speech";
-import { ELEVENLABS_API_KEY_STORE_KEY } from "@posthog/workspace-server/services/speech/identifiers";
+} from "@hoggium/ui/utils/speech";
+import { ELEVENLABS_API_KEY_STORE_KEY } from "@hoggium/workspace-server/services/speech/identifiers";
 import { container } from "@renderer/di/container";
 import { RendererAuthSideEffects } from "@renderer/platform-adapters/auth-side-effects";
 import { desktopDiskCacheImages } from "@renderer/platform-adapters/desktop-disk-cache-images";

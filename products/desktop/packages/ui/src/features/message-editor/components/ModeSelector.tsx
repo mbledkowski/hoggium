@@ -13,8 +13,8 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@posthog/quill";
-import { flattenSelectOptions } from "@posthog/ui/features/sessions/sessionStore";
-import { useRetainedConfigOption } from "@posthog/ui/features/sessions/useRetainedConfigOption";
+import { flattenSelectOptions } from "@hoggium/ui/features/sessions/sessionStore";
+import { useRetainedConfigOption } from "@hoggium/ui/features/sessions/useRetainedConfigOption";
 import { useRef, useState } from "react";
 
 interface ModeSelectorProps {

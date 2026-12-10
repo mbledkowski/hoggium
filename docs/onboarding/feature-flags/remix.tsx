@@ -31,7 +31,7 @@ export const getRemixSteps = (ctx: OnboardingComponentsContext): StepDefinition[
             content: (
                 <>
                     <Markdown>
-                        Use `posthog-node` to evaluate feature flags on the server. Initialize PostHog in your API route
+                        Use `posthog-node` to evaluate feature flags on the server. Initialize the SDK in your API route
                         or loader:
                     </Markdown>
                     <CodeBlock
@@ -62,7 +62,7 @@ export const getRemixSteps = (ctx: OnboardingComponentsContext): StepDefinition[
             content: (
                 <Markdown>
                     Experiments run on top of our feature flags. Once you've implemented the flag in your code, you run
-                    an experiment by creating a new experiment in the PostHog dashboard.
+                    an experiment by creating a new experiment in the Hoggium dashboard.
                 </Markdown>
             ),
         },

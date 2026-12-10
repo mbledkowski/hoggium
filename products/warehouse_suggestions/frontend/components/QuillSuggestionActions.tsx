@@ -10,7 +10,7 @@ import {
     DropdownMenuContent,
     DropdownMenuItem,
     DropdownMenuTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import type { WarehouseSuggestionApi } from '../generated/api.schemas'
 import { notNowCondition } from '../suggestionCopy'

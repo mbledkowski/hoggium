@@ -22,7 +22,7 @@ export const getLangChainSteps = (ctx: OnboardingComponentsContext): StepDefinit
                         </Markdown>
                     </CalloutBox>
 
-                    <Markdown>Install the PostHog SDK and LangChain with OpenAI.</Markdown>
+                    <Markdown>Install the SDK and LangChain with OpenAI.</Markdown>
 
                     <CodeBlock
                         blocks={[
@@ -46,13 +46,13 @@ export const getLangChainSteps = (ctx: OnboardingComponentsContext): StepDefinit
             ),
         },
         {
-            title: 'Configure PostHog',
+            title: 'Configure Hoggium',
             badge: 'required',
             content: (
                 <>
                     <Markdown>
                         {dedent`
-                        Create a PostHog client once, then build a callback handler for each request or
+                        Create a client once, then build a callback handler for each request or
                         conversation. \`distinct_id\` ties each call to a user, and \`$ai_session_id\` groups calls in one conversation.
                     `}
                     </Markdown>
@@ -198,7 +198,7 @@ export const getLangChainSteps = (ctx: OnboardingComponentsContext): StepDefinit
                     </Blockquote>
 
                     <Markdown>
-                        PostHog automatically captures an `$ai_generation` event along with these properties:
+                        Hoggium automatically captures an `$ai_generation` event along with these properties:
                     </Markdown>
 
                     {NotableGenerationProperties && <NotableGenerationProperties />}
@@ -208,7 +208,7 @@ export const getLangChainSteps = (ctx: OnboardingComponentsContext): StepDefinit
                             The handler also builds a trace hierarchy automatically based on how you structure your
                             agent. Pass the same \`$ai_session_id\` to every handler you construct for a
                             conversation, to group its calls into one session. Pass \`trace_id\`/\`traceId\` too, to
-                            control the top-level trace ID instead of letting PostHog generate one.
+                            control the top-level trace ID instead of letting Hoggium generate one.
                         `}
                     </Markdown>
                 </>

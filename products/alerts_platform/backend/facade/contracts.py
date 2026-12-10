@@ -1574,13 +1574,13 @@ class SourceConfigSpec:
     native_create: Callable[[int], bool] | None = None
     # For a kind with `native`: what `mirror` refuses for an alert with a source row.
     native_edit_guard: NativeEditGuard | None = None
-    # A PostHog feature flag a project needs, beside `platform-alerts`, to create alerts of this kind.
+    # A Hoggium feature flag a project needs, beside `platform-alerts`, to create alerts of this kind.
     # A new kind names its own flag, so it opens on its own schedule while the others stay generally
     # available.
     rollout_flag: str | None = None
     # The most recent checks an alert of the kind may look back over, up to `MAX_SOURCE_EVALUATION_PERIODS`.
     max_evaluation_periods: int = MAX_EVALUATION_PERIODS
-    # A PostHog feature flag that opens every API action on this kind in place of `platform-alerts`.
+    # A Hoggium feature flag that opens every API action on this kind in place of `platform-alerts`.
     # The source product can then release its alerts on its own flag, while `platform-alerts` keeps
     # the other kinds and the platform's own pages closed.
     access_flag: str | None = None

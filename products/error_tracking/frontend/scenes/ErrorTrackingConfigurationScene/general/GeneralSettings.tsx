@@ -1,5 +1,5 @@
 import { Link } from '@posthog/lemon-ui'
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import { FEATURE_SUPPORT } from 'lib/components/SupportedPlatforms/featureSupport'
 import { QuillSupportedPlatforms } from 'lib/components/SupportedPlatforms/QuillSupportedPlatforms'

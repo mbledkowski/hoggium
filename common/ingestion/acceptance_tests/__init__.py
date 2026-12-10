@@ -1,1 +1,1 @@
-# PostHog Ingestion Acceptance Tests
+# Hoggium Ingestion Acceptance Tests

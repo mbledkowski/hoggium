@@ -2,13 +2,13 @@ import { Folder, Warning } from "@phosphor-icons/react";
 import {
   WORKSPACE_SETUP_SAGA,
   type WorkspaceSetupSaga,
-} from "@posthog/core/task-detail/workspaceSetupSaga";
-import { WORKSPACE_SETUP_SERVICE } from "@posthog/core/workspace/identifiers";
-import type { WorkspaceSetupService } from "@posthog/core/workspace/WorkspaceSetupService";
-import { useService } from "@posthog/di/react";
+} from "@hoggium/core/task-detail/workspaceSetupSaga";
+import { WORKSPACE_SETUP_SERVICE } from "@hoggium/core/workspace/identifiers";
+import type { WorkspaceSetupService } from "@hoggium/core/workspace/WorkspaceSetupService";
+import { useService } from "@hoggium/di/react";
 import { getTaskRepository } from "@posthog/shared";
 import type { Task } from "@posthog/shared/domain-types";
-import { LoadingState } from "@posthog/ui/primitives/LoadingState";
+import { LoadingState } from "@hoggium/ui/primitives/LoadingState";
 import { Box, Button, Code, Flex, Text } from "@radix-ui/themes";
 import { useCallback, useMemo, useState } from "react";
 import { FolderPicker } from "../../folder-picker/FolderPicker";

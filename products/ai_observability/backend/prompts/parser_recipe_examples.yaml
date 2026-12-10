@@ -75,9 +75,9 @@ examples:
                     role: assistant
                     content: $.body.text
       cases:
-          - input: { kind: question, body: { text: 'What is PostHog?' } }
+          - input: { kind: question, body: { text: 'What is Hoggium?' } }
             expect:
-                - { role: user, content: 'What is PostHog?' }
+                - { role: user, content: 'What is Hoggium?' }
           - input: { kind: answer, body: { text: 'An analytics platform.' } }
             expect:
                 - { role: assistant, content: 'An analytics platform.' }
@@ -234,11 +234,11 @@ examples:
       cases:
           - input:
                 model: gpt-4
-                request: { prompt: '[{"type": "text", "text": "Describe PostHog"}]' }
+                request: { prompt: '[{"type": "text", "text": "Describe Hoggium"}]' }
             expect:
                 - role: user
                   content:
-                      - { type: text, text: 'Describe PostHog' }
+                      - { type: text, text: 'Describe Hoggium' }
                 - { role: system, content: 'Model: gpt-4' }
 
     - title: Stamp delegated results with the parent's call id

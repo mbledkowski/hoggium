@@ -14,7 +14,7 @@
 
 ## How to test changes
 
-### PostHog App Changes (Backend/Frontend)
+### Hoggium App Changes (Backend/Frontend)
 
 - Run the app locally following the [local development guide](https://posthog.com/handbook/engineering/developing-locally)
 - Write tests for logic changes, especially in `surveyLogic.tsx` or `surveysLogic.tsx`
@@ -83,7 +83,7 @@ rm -rf node_modules .next && pnpm install && pnpm dev
 
 Changes are picked up automatically via `package:watch`.
 
-#### Option 2: Main PostHog repo
+#### Option 2: Main Hoggium repo
 
 1. Update `frontend/package.json` to use your local build:
 
@@ -132,7 +132,7 @@ cp /path/to/posthog-js/packages/browser/dist/array.full.js /path/to/posthog/fron
 
 ```html
 <!-- keep this project config script as-is -->
-<!-- PostHog JavaScript -->
+<!-- Hoggium JavaScript -->
 <script nonce="{{ request.csp_nonce }}">
   // Project config from Django and helper functions
   const survey = {{ survey_data | safe }};
@@ -144,7 +144,7 @@ cp /path/to/posthog-js/packages/browser/dist/array.full.js /path/to/posthog/fron
 <script src="/static/array.full.js" nonce="{{ request.csp_nonce }}"></script>
 
 <script nonce="{{ request.csp_nonce }}">
-  // Load PostHog from CDN
+  // Load Hoggium from CDN
   !function (t, e) ...; // remove/comment this line!
 </script>
 ```
@@ -307,4 +307,4 @@ select * from posthog_survey
  where id = '{survey_id}'
 ```
 
-Access postgres directly, check the [runbook](http://runbooks/postgres#accessing-postgres) (internal PostHog link).
+Access postgres directly, check the [runbook](http://runbooks/postgres#accessing-postgres) (internal Hoggium link).

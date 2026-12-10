@@ -1,4 +1,4 @@
-import type { TourDefinition } from "@posthog/core/tour/types";
+import type { TourDefinition } from "@hoggium/core/tour/types";
 
 export interface TourState {
   completedTourIds: string[];

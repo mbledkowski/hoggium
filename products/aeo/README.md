@@ -16,7 +16,7 @@ Everything is built from existing machinery:
 ## Agent access
 
 Every API operation of this product has an MCP tool in `mcp/tools.yaml`, so agents can do what the app does.
-`posthog/test/repo_invariants/test_aeo_mcp_tools.py` fails when an operation has no entry. Add one with `pnpm --filter=@posthog/mcp run scaffold-yaml -- --add <operationId> --product aeo`, or record why it stays off with `enabled: false` and a `disabled_reason`.
+`posthog/test/repo_invariants/test_aeo_mcp_tools.py` fails when an operation has no entry. Add one with `pnpm --filter=@hoggium/mcp run scaffold-yaml -- --add <operationId> --product aeo`, or record why it stays off with `enabled: false` and a `disabled_reason`.
 Enable a tool for a new route only after the route is deployed, so MCP never serves a tool that returns 404.
 
 ## Setup
@@ -35,7 +35,7 @@ Environment (all default empty — the runner is a no-op until configured):
 The scheduled tasks cover the teams with active prompts whose organization is active, not pending deletion, and approved AI data processing.
 The API, MCP tools and page are gated per user by the `web-analytics-content-autopilot` flag, which the early-access feature controls, so only those users can add or turn on prompts.
 The `aeo-citation-tracking` feature flag picks which organizations get scheduled runs, evaluated per organization group.
-PostHog pays for every engine call, so each project can keep at most `AEOTeamConfig.max_active_prompts` prompts turned on (100 by default).
+Hoggium pays for every engine call, so each project can keep at most `AEOTeamConfig.max_active_prompts` prompts turned on (100 by default).
 A change that would turn on more is refused with a 400, and setup saves the prompts past the limit paused.
 Prompts already on when the limit was added, or when it was lowered, stay on.
 Staff raise the limit for one project with `python manage.py set_aeo_prompt_limit --team-id <id> --max-active-prompts <n>`.
@@ -92,7 +92,7 @@ curl -X POST "$HOST/api/projects/<id>/aeo_prompts/bulk_import/" \
 - New prompts are saved turned on. An import that would take the project past its limit on active prompts is refused whole, and nothing is saved.
 - A re-import matches prompts by the normalized text of their current version. It updates the topic, merges the new evidence into the stored evidence (an omitted `external_visibility` keeps its value), and keeps each prompt's on/off state. A new text creates a prompt with version 1.
 - A re-import of an archived prompt's text leaves it archived and counts it as `skipped`.
-- The same operations are PostHog MCP tools (`products/aeo/mcp/tools.yaml`), gated by the same flag: `aeo-prompts-list`, `aeo-prompts-get`, `aeo-prompts-update`, `aeo-prompts-archive`, `aeo-prompts-versions-list`, `aeo-prompts-import`, `aeo-prompts-topics-list`, `aeo-prompts-checks-list`, `aeo-prompts-stats-get`, `aeo-prompts-overview-get` and `aeo-prompts-citations-list`.
+- The same operations are Hoggium MCP tools (`products/aeo/mcp/tools.yaml`), gated by the same flag: `aeo-prompts-list`, `aeo-prompts-get`, `aeo-prompts-update`, `aeo-prompts-archive`, `aeo-prompts-versions-list`, `aeo-prompts-import`, `aeo-prompts-topics-list`, `aeo-prompts-checks-list`, `aeo-prompts-stats-get`, `aeo-prompts-overview-get` and `aeo-prompts-citations-list`.
 - `external_visibility` (0-100) is the share of answers that mention the brand, as reported by the tool the set came from. It is kept in the prompt's evidence to benchmark against our own rates.
 - A prompt is branded when its text names the brand: a brand name from `brand.py` (the registrable name of one of the project's own domains) as a word, case ignored.
   Each check stores it as `prompt_branded` for the prompt as it ran, and the reconcile after an own-brand change rewrites it across the whole history. The prompt list computes it when read. Without an own brand every prompt is non-branded.
@@ -190,7 +190,7 @@ AI_GATEWAY_API_KEY=phs_fake
 Two sets check that answers are read correctly and that an agent answers AI visibility questions correctly.
 
 - **Answer parsing.** Each file in `backend/test/answer_fixtures/` holds one engine's response body and what it must produce: the cited and retrieved URLs in order, the searches, the stored check fields, and each brand's mentions and citation position. `backend/test/test_answer_parsing.py` runs every file through the engine, `build_check_fields` and the brand matcher. It is an ordinary test, so it runs in CI. The bodies are synthetic. Add a file to cover a new response shape.
-- **MCP questions.** `evals/eval_mcp_aeo_questions.py` asks questions such as "which competitors show up more often than us" through the PostHog MCP. Each case's seeder writes a designed check history into the case team and computes the answer key from it with the reads the tools use. `backend/test/test_eval_seeders.py` pins every answer key. The suite calls real models, so it runs by hand only: `hogli evals eval_mcp_aeo_questions`.
+- **MCP questions.** `evals/eval_mcp_aeo_questions.py` asks questions such as "which competitors show up more often than us" through the Hoggium MCP. Each case's seeder writes a designed check history into the case team and computes the answer key from it with the reads the tools use. `backend/test/test_eval_seeders.py` pins every answer key. The suite calls real models, so it runs by hand only: `hogli evals eval_mcp_aeo_questions`.
 
 ## The table
 

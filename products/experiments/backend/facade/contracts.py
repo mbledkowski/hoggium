@@ -177,7 +177,7 @@ class ExperimentFlagVariantSplit:
 
 @frozen
 class ExperimentAssistantContext:
-    """What PostHog AI reads to describe an experiment and its results."""
+    """What Hoggium AI reads to describe an experiment and its results."""
 
     id: int
     # With `id`, the fields that an object access check reads.
@@ -432,8 +432,8 @@ class ExperimentHealthValueKey(LabeledStrEnum):
         "shipped_variant",
         "The key of the variant that the feature flag serves to everyone, or null when it serves more than one",
     )
-    FLAG_LAST_CALLED_AT = "flag_last_called_at", "When PostHog last recorded a call of the feature flag"
-    FLAG_CALLED = "flag_called", "Whether PostHog has recorded a call of the feature flag"
+    FLAG_LAST_CALLED_AT = "flag_last_called_at", "When Hoggium last recorded a call of the feature flag"
+    FLAG_CALLED = "flag_called", "Whether Hoggium has recorded a call of the feature flag"
     SINCE_START_HOURS = (
         "since_start_hours",
         "Hours since the experiment's start date, which can be earlier than the launch",
@@ -444,21 +444,21 @@ class ExperimentHealthValueKey(LabeledStrEnum):
     )
     EVENTS_BILLING_LIMIT_REACHED = (
         "events_billing_limit_reached",
-        "Whether the organization reached its billing limit for product analytics, so that PostHog drops the "
+        "Whether the organization reached its billing limit for product analytics, so that Hoggium drops the "
         "project's product analytics events",
     )
     EVENTS_BILLING_LIMIT_ENDS_AT = (
         "events_billing_limit_ends_at",
-        "When PostHog stops dropping the project's product analytics events, unless the limit lifts earlier",
+        "When Hoggium stops dropping the project's product analytics events, unless the limit lifts earlier",
     )
     FEATURE_FLAGS_BILLING_LIMIT_REACHED = (
         "feature_flags_billing_limit_reached",
-        "Whether the organization reached its billing limit for feature flags, so that PostHog returns no flags to "
+        "Whether the organization reached its billing limit for feature flags, so that Hoggium returns no flags to "
         "the project's flag requests",
     )
     FEATURE_FLAGS_BILLING_LIMIT_ENDS_AT = (
         "feature_flags_billing_limit_ends_at",
-        "When PostHog returns flags to the project's flag requests again, unless the limit lifts earlier",
+        "When Hoggium returns flags to the project's flag requests again, unless the limit lifts earlier",
     )
     METRIC_NAME = "metric_name", "The name of a metric"
     METRIC_ROLE = "metric_role", "Whether a metric is primary or secondary"
@@ -557,7 +557,7 @@ class ExperimentHealthValueKey(LabeledStrEnum):
     EVENT = "event", "The name of an event that the check looked up"
     EVENT_RECEIVED = (
         "event_received",
-        "Whether the project has received the event. Null when PostHog keeps no record of the event name",
+        "Whether the project has received the event. Null when Hoggium keeps no record of the event name",
     )
     INVALID_METRIC_COUNT = "invalid_metric_count", "Metrics whose query doesn't compile, so every calculation fails"
     UNCHECKED_METRIC_COUNT = (
@@ -2105,7 +2105,7 @@ UNSET = Unset()
 @frozen
 class TeamExperimentsSettingsUpdate:
     """The settings that an update changes. UNSET leaves a setting as it is. Precomputation is not here, because
-    PostHog manages it."""
+    Hoggium manages it."""
 
     experiment_recalculation_times: tuple[str, ...] | None | Unset = UNSET
     default_experiment_confidence_level: Decimal | None | Unset = UNSET
@@ -2209,7 +2209,7 @@ class StaffTeamExperimentCounts:
 
 @frozen
 class StaffExperiment:
-    """An experiment as PostHog Admin shows it to staff."""
+    """An experiment as Hoggium Admin shows it to staff."""
 
     id: int
     name: str
@@ -2252,7 +2252,7 @@ class StaffRecalculationFailure:
 
 @frozen
 class StaffRecalculation:
-    """A metrics recalculation run as PostHog Admin shows it to staff."""
+    """A metrics recalculation run as Hoggium Admin shows it to staff."""
 
     id: str
     experiment_id: int

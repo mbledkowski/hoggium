@@ -3,10 +3,12 @@ import { router } from 'kea-router'
 import { searchListsLogic } from 'lib/components/Search/searchListsLogic'
 import { FEATURE_FLAGS } from 'lib/constants'
 import { featureFlagLogic } from 'lib/logic/featureFlagLogic'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 
 import { todayShellLogic } from '~/layout/today/todayShellLogic'
 import type { SettingSectionId } from '~/scenes/settings/types'
 import { initKeaTests } from '~/test/init'
+import type { PreflightStatus } from '~/types'
 
 import { commandKSearchLogic } from './commandKSearchLogic'
 import type { RemoteResults } from './commandKSources'
@@ -26,13 +28,17 @@ describe('commandKSearchLogic', () => {
         [false, []],
         [true, ['Home', 'Chats', 'Analytics', 'People', 'Products', 'Settings']],
     ])('with the new navigation set to %s, lists its sidebar sections', (enabled, names) => {
-        featureFlagLogic.actions.setFeatureFlags([], { [FEATURE_FLAGS.TODAY_RAIL_NAV]: enabled })
+        featureFlagLogic.actions.setFeatureFlags([], {
+            [FEATURE_FLAGS.TODAY_RAIL_NAV]: enabled,
+        })
 
         expect(logic.values.localLists.sidebar.map((item) => item.name)).toEqual(names)
     })
 
     it('opens the sidebar section of a sidebar row', () => {
-        featureFlagLogic.actions.setFeatureFlags([], { [FEATURE_FLAGS.TODAY_RAIL_NAV]: true })
+        featureFlagLogic.actions.setFeatureFlags([], {
+            [FEATURE_FLAGS.TODAY_RAIL_NAV]: true,
+        })
         const shell = todayShellLogic()
         shell.mount()
 
@@ -43,6 +49,19 @@ describe('commandKSearchLogic', () => {
         shell.unmount()
     })
 
+    it('keeps a search query without offering the AI shortcut when the chat backend is unavailable', () => {
+        logic.actions.inputChanged('revenue', 7, false)
+        expect(logic.values.tabAsksAi).toBe(true)
+
+        preflightLogic.actions.loadPreflightSuccess({
+            ai_chat_available: false,
+        } as PreflightStatus)
+
+        expect(logic.values.tabAsksAi).toBe(false)
+        expect(logic.values.selectableRows.some((row) => row.kind === 'ask-ai')).toBe(false)
+        expect(logic.values.localQuery).toBe('revenue')
+    })
+
     test.each([
         ['typing', (): void => logic.actions.inputChanged('revenue', 7, false)],
         ['clearing the input', (): void => logic.actions.clearQuery()],
@@ -51,7 +70,12 @@ describe('commandKSearchLogic', () => {
         logic.actions.setChipsAndText([{ key: 'is', value: 'dashboard', label: 'Dashboard', negated: false }], 'rev', 3)
         logic.actions.setHighlightedKey('recents/dashboard:1')
         logic.actions.activateRow(
-            { kind: 'expand', key: 'group-settings/expand', group: 'settings', label: 'Show all 11 settings' },
+            {
+                kind: 'expand',
+                key: 'group-settings/expand',
+                group: 'settings',
+                label: 'Show all 11 settings',
+            },
             false,
             'enter'
         )
@@ -148,7 +172,12 @@ describe('commandKSearchLogic', () => {
         logic.actions.inputChanged('revenue', 7, false)
 
         logic.actions.activateRow(
-            { kind: 'scope', key: 'group-insight/see-all', type: 'insight', label: 'See all insights' },
+            {
+                kind: 'scope',
+                key: 'group-insight/see-all',
+                type: 'insight',
+                label: 'See all insights',
+            },
             false,
             'click'
         )
@@ -190,7 +219,10 @@ describe('commandKSearchLogic', () => {
         logic.actions.activateRow(renderedRow!, false, 'click')
 
         const revealed = logic.values.selectableRows[index]
-        expect(revealed).toMatchObject({ kind: 'item', item: { category: 'settings' } })
+        expect(revealed).toMatchObject({
+            kind: 'item',
+            item: { category: 'settings' },
+        })
         expect(logic.values.highlightedKey).toBe(revealed.key)
     })
 

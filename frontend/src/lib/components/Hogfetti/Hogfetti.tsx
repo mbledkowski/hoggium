@@ -1,41 +1,7 @@
 import React, { useCallback, useState } from 'react'
 
+import { LOGOMARK_COLOR_URL } from 'lib/brand'
 import { useOnMountEffect } from 'lib/hooks/useOnMountEffect'
-
-import chartHog from './hogs/chart.png'
-import coffeeRunHog from './hogs/coffee-run.png'
-import drManhattanHog from './hogs/dr-manhattan.png'
-import experimentHog from './hogs/experiment.png'
-import explorerHog from './hogs/explorer.png'
-import heartHog from './hogs/heart.png'
-import mailboxHog from './hogs/mailbox.png'
-import noirHog from './hogs/noir.png'
-import partyHog from './hogs/party.png'
-import reporterHog from './hogs/reporter.png'
-import rocketHog from './hogs/rocket.png'
-import shockedHog from './hogs/shocked.png'
-import starHog from './hogs/star.png'
-import successHog from './hogs/success.png'
-import surveyHog from './hogs/survey.png'
-
-// Confetti hogs are vendored from @posthog/brand, downscaled to 64x64 so this animation stays self-contained and lightweight.
-const images: string[] = [
-    shockedHog,
-    successHog,
-    explorerHog,
-    coffeeRunHog,
-    rocketHog,
-    drManhattanHog,
-    heartHog,
-    starHog,
-    chartHog,
-    noirHog,
-    mailboxHog,
-    surveyHog,
-    experimentHog,
-    partyHog,
-    reporterHog,
-]
 
 interface Particle {
     x: number
@@ -43,7 +9,6 @@ interface Particle {
     vx: number
     vy: number
     size: number
-    imageIndex: number
     opacity: number
 }
 
@@ -61,7 +26,10 @@ interface HogfettiHook {
 
 export const useHogfetti = (options: HogfettiOptions = {}): HogfettiHook => {
     const [particleSets, setParticleSets] = useState<Particle[][]>([])
-    const [dimensions, setDimensions] = useState({ width: window.innerWidth, height: window.innerHeight })
+    const [dimensions, setDimensions] = useState({
+        width: window.innerWidth,
+        height: window.innerHeight,
+    })
 
     useOnMountEffect(() => {
         const handleResize = (): void => {
@@ -83,7 +51,6 @@ export const useHogfetti = (options: HogfettiOptions = {}): HogfettiHook => {
             vx: Math.cos(angle) * velocity,
             vy: Math.sin(angle) * velocity,
             size: Math.random() * (maxSize - 20) + 20,
-            imageIndex: Math.floor(Math.random() * images.length),
             opacity: 1,
         }
     }
@@ -124,24 +91,21 @@ export const useHogfetti = (options: HogfettiOptions = {}): HogfettiHook => {
             // eslint-disable-next-line react/forbid-dom-props
             <div className="Hogfetti fixed top-0 left-0 w-full h-full pointer-events-none" style={{ zIndex: 9999 }}>
                 {particleSets.flatMap((set, setIndex) =>
-                    set.map((particle, particleIndex) => {
-                        const hogSrc = images[particle.imageIndex]
-                        return (
-                            <div
-                                key={`${setIndex}-${particleIndex}`}
-                                className="absolute"
-                                // eslint-disable-next-line react/forbid-dom-props
-                                style={{
-                                    left: `${particle.x}px`,
-                                    top: `${particle.y}px`,
-                                    opacity: particle.opacity,
-                                    transition: 'opacity 0.1s linear',
-                                }}
-                            >
-                                <img src={hogSrc} width={particle.size} height={particle.size} alt="" />
-                            </div>
-                        )
-                    })
+                    set.map((particle, particleIndex) => (
+                        <div
+                            key={`${setIndex}-${particleIndex}`}
+                            className="absolute"
+                            // eslint-disable-next-line react/forbid-dom-props
+                            style={{
+                                left: `${particle.x}px`,
+                                top: `${particle.y}px`,
+                                opacity: particle.opacity,
+                                transition: 'opacity 0.1s linear',
+                            }}
+                        >
+                            <img src={LOGOMARK_COLOR_URL} width={particle.size} height={particle.size} alt="" />
+                        </div>
+                    ))
                 )}
             </div>
         )

@@ -1,7 +1,7 @@
 # credentials-service
 
-Serves PostHog's **platform integration credentials** — the OAuth app client ids/secrets and API
-keys PostHog itself owns, as opposed to a customer's — over HTTP, so they stop being injected as
+Serves Hoggium's **platform integration credentials** — the OAuth app client ids/secrets and API
+keys Hoggium itself owns, as opposed to a customer's — over HTTP, so they stop being injected as
 environment variables into every pod that might need one. Today those keys are duplicated across
 the Django stack and each temporal worker's chart values, and adding one means a `PostHog/charts`
 PR plus knowing in advance which pods need which key.
@@ -243,7 +243,7 @@ credentials-service-secrets
 applies to a whole secret version, so with everything in one secret, rotating Google — or adding
 an unrelated key — would consume the slot Stripe's in-flight rotation was using and end its
 overlap silently. A sibling key is unaffected by edits to anything else, and it is the convention
-PostHog already uses for rotatable keys (`SECRET_KEY_FALLBACKS`), so the rotation guard in
+Hoggium already uses for rotatable keys (`SECRET_KEY_FALLBACKS`), so the rotation guard in
 `PostHog/secrets` grades these automatically.
 
 Starting a rotation means writing the new value into the sibling, leaving the live one in place:
@@ -354,7 +354,7 @@ The migration runner is a separate bundle in the same image. Run it as a Kuberne
 ```bash
 node credentials-service-migrate.mjs            # apply every pending migration
 node credentials-service-migrate.mjs down 1     # revert the last migration
-pnpm --filter @posthog/credentials-service migrate   # the same, from source, in local development
+pnpm --filter @hoggium/credentials-service migrate   # the same, from source, in local development
 ```
 
 It reads `CREDENTIALS_SERVICE_MIGRATE_DATABASE_URL` and the `migrations/` directory relative to the working directory.
@@ -612,10 +612,10 @@ KMS and an in-cluster capture host are the only direct egress. An external captu
 ## Local development
 
 ```bash
-pnpm --filter @posthog/credentials-service dev                # tsx watch, pretty logs
-pnpm --filter @posthog/credentials-service typecheck
-pnpm --filter @posthog/credentials-service test:unit
-pnpm --filter @posthog/credentials-service test:integration   # real server on a temp mount, Postgres in Docker
+pnpm --filter @hoggium/credentials-service dev                # tsx watch, pretty logs
+pnpm --filter @hoggium/credentials-service typecheck
+pnpm --filter @hoggium/credentials-service test:unit
+pnpm --filter @hoggium/credentials-service test:integration   # real server on a temp mount, Postgres in Docker
 ```
 
 The integration suite boots a real `CredentialsServer` against a temp-dir mount and a real

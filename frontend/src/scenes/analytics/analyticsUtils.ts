@@ -42,7 +42,7 @@ export const ANALYTICS_TYPES: AnalyticsTypeInfo[] = [
         type: 'insight',
         label: 'Insight',
         pluralLabel: 'Insights',
-        description: 'A chart built on your PostHog data, like a trend or a funnel, for a one-off analysis',
+        description: 'A chart built on your Hoggium data, like a trend or a funnel, for a one-off analysis',
         color: 'var(--color-product-product-analytics-light)',
     },
     {
@@ -54,7 +54,7 @@ export const ANALYTICS_TYPES: AnalyticsTypeInfo[] = [
     },
 ]
 
-/** The types the web app creates. Canvases are made with the PostHog MCP server, so they are left out. */
+/** The types the web app creates. Canvases are made with the Hoggium MCP server, so they are left out. */
 export type CreatableAnalyticsType = Exclude<AnalyticsType, 'canvas'>
 
 export const CREATABLE_ANALYTICS_TYPES = ANALYTICS_TYPES.filter(
@@ -199,7 +199,7 @@ export function fileSystemEntryToAnalytics(
 // pane only, so the Products list leaves them out.
 export const FROM_POSTHOG_ICON_TYPES = ['web_analytics', 'marketing_analytics', 'mcp_analytics'] as const
 
-// The order By PostHog lists its pages in, after Product analytics. Each is a page of the Products tab.
+// The order By Hoggium lists its pages in, after Product analytics. Each is a page of the Products tab.
 const BY_POSTHOG_ICON_TYPES = [
     'web_analytics',
     'marketing_analytics',

@@ -52,7 +52,7 @@ class CircleSoSource(ResumableSource[CircleSoSourceConfig, CircleSoResumeConfig]
             keywords=["circle", "community", "courses", "membership"],
             label="Circle (circle.so)",
             releaseStatus=ReleaseStatus.BETA,
-            caption="""Enter your Circle Admin API token to sync your community members, spaces, posts, comments, events, courses, and payments into the PostHog Data warehouse.
+            caption="""Enter your Circle Admin API token to sync your community members, spaces, posts, comments, events, courses, and payments into the Hoggium Data warehouse.
 
 Create a token under **Settings > Developers > Tokens** in Circle and pick the **Admin V2** type. The Admin API is available on the Business plan and above.
 

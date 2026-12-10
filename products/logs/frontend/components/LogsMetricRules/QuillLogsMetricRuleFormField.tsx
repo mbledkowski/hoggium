@@ -1,7 +1,7 @@
 import { Field as KeaField } from 'kea-forms'
 import type { ReactElement, ReactNode } from 'react'
 
-import { Field, FieldDescription, FieldError, FieldLabel } from '@posthog/quill'
+import { Field, FieldDescription, FieldError, FieldLabel } from '@hoggium/quill'
 
 import type { LogsMetricRuleFormType } from './logsMetricRuleFormLogic'
 

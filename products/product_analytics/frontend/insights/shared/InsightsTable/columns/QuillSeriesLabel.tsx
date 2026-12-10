@@ -1,6 +1,6 @@
 import { ReactNode } from 'react'
 
-import { Badge, Button, Tooltip, TooltipContent, TooltipTrigger, cn } from '@posthog/quill'
+import { Badge, Button, Tooltip, TooltipContent, TooltipTrigger, cn } from '@hoggium/quill'
 
 import { EntityFilterInfo } from 'lib/components/EntityFilterInfo'
 import { PropertyKeyInfo } from 'lib/components/PropertyKeyInfo'

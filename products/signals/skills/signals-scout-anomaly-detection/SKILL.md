@@ -8,7 +8,7 @@ description: >
   elsewhere it watches the most-viewed dashboards and insights against each insight's own
   seasonality-matched baseline.
 compatibility: >
-  Runs as the PostHog Signals scout in a Claude sandbox with read-only analytics scopes
+  Runs as the Hoggium Signals scout in a Claude sandbox with read-only analytics scopes
   plus signal_scout_internal:write (scratchpad), signal_scout_report:write (the report
   channel — emit_report / edit_report), and notebook:write (the notebook write-up behind
   each report). Assumes the signals-scout MCP tool family plus the dashboard/insight,
@@ -196,7 +196,7 @@ When your run prompt has a `# Structured output` section, record one record for 
 - `verdict`, `artifact_kind`, `interesting`, `report_id`, and `reason`, as the schema describes.
 - `subject`: `insight:<short_id>:<bucket date>`.
 
-Record a rejected candidate too. The records are how PostHog measures the precision of each mode. When the section is absent, skip this step.
+Record a rejected candidate too. The records are how Hoggium measures the precision of each mode. When the section is absent, skip this step.
 
 ## Source liveness (both modes)
 
@@ -232,7 +232,7 @@ Direct (read-only):
 
 - `anomaly-search` — scored mode: which series of the project's saved trends insights were flagged in a date range, and `scoring_enabled` with `scored_history_ready`, which together pick the mode on a run with no `<precheck_result>` block.
 - `anomaly-insight-get` — scored mode: the full scored history of one insight, every series with each bucket's value, score, flag and detector `details`.
-- `alert-simulate` — legacy mode only, the primary scorer: run PostHog's statistical anomaly detectors on a saved insight's series (no alert required); returns per-point scores + triggered dates. Never with the AI detector (`llm`).
+- `alert-simulate` — legacy mode only, the primary scorer: run Hoggium's statistical anomaly detectors on a saved insight's series (no alert required); returns per-point scores + triggered dates. Never with the AI detector (`llm`).
 - `insights-trending-retrieve` — legacy mode: most-viewed insights (discovery / explore).
 - `insight-get` — an insight's query definition, events, filters (read before SQL).
 - `insight-query` — run one saved insight; use `filters_override` to set the time window.

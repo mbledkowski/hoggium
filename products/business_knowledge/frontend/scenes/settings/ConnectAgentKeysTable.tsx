@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { LemonTable, LemonTag, Link } from '@posthog/lemon-ui'
-import { Badge, Button, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Text } from '@posthog/quill'
+import { Badge, Button, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Text } from '@hoggium/quill'
 
 import { TZLabel } from 'lib/components/TZLabel'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'

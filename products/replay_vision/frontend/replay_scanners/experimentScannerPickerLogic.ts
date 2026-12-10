@@ -1,6 +1,7 @@
 import { MakeLogicType, actions, connect, kea, listeners, path, reducers } from 'kea'
 import { loaders } from 'kea-loaders'
 
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { teamLogic } from 'scenes/teamLogic'
 
 import { experimentsList } from 'products/experiments/frontend/generated/api'
@@ -87,6 +88,9 @@ export const experimentScannerPickerLogic = kea<experimentScannerPickerLogicType
                     { debounce }: { debounce: boolean } = { debounce: false },
                     breakpoint
                 ): Promise<ExperimentBasicApi[]> => {
+                    if (!preflightLogic.values.proprietaryFeaturesAvailable) {
+                        return []
+                    }
                     if (debounce) {
                         await breakpoint(SEARCH_DEBOUNCE_MS)
                     }

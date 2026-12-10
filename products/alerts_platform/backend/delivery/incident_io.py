@@ -61,7 +61,7 @@ def incident_io_body(message: AlertMessage) -> dict[str, Any]:
         "status": _STATUSES[message.incident_action],
         "deduplication_key": dedup_key(message),
         "source_url": message.alert_url,
-        # incident.io alert routes filter and pick escalation paths on these, so they carry the labels PostHog
+        # incident.io alert routes filter and pick escalation paths on these, so they carry the labels Hoggium
         # routes match on. The platform's own keys come last, so a label with the same name cannot replace them.
         "metadata": {
             **message.labels,

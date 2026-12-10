@@ -1,5 +1,5 @@
 import { IconWrench } from '@posthog/icons'
-import { Button, cn } from '@posthog/quill-primitives'
+import { Button, cn } from '@hoggium/quill-primitives'
 
 import type { ToolInvocation } from '../../types/streamTypes'
 import { resolveToolCall } from '../../utils/toolResolver'
@@ -12,7 +12,7 @@ import { ThreadMarker } from './ThreadMarker'
 function describeCall(call: ToolInvocation): { name: string; detail?: string; icon: JSX.Element } {
     const resolved = resolveToolCall(call)
     const { displayName, icon } = lookupToolRenderer(resolved.resolvedKey, !!resolved.innerToolName)
-    // The PostHog MCP asks the agent for a one-sentence `context` on every call, and its `exec` title says nothing.
+    // The Hoggium MCP asks the agent for a one-sentence `context` on every call, and its `exec` title says nothing.
     const intent = typeof call.input.context === 'string' ? call.input.context.trim() : ''
     if (intent || resolved.innerToolName || !call.title) {
         return { name: displayName, detail: intent || undefined, icon }

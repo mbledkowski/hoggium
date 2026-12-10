@@ -101,7 +101,7 @@ describe("parseGithubUrl", () => {
       // Deep links resolve to the underlying repo
       [
         "https://github.com/PostHog/code/blob/main/README.md",
-        "PostHog",
+        "Hoggium",
         "code",
       ],
       ["https://github.com/PostHog/code/tree/main", "PostHog", "code"],
@@ -110,7 +110,7 @@ describe("parseGithubUrl", () => {
       ["https://github.com/PostHog/code/actions", "PostHog", "code"],
       [
         "https://github.com/PostHog/code/releases/tag/v1.0.0",
-        "PostHog",
+        "Hoggium",
         "code",
       ],
       // Mixed-case host (case in path is preserved)
@@ -122,7 +122,7 @@ describe("parseGithubUrl", () => {
       ["https://github.com/PostHog/code#readme", "PostHog", "code"],
       // Special characters
       ["https://github.com/post-hog/my-cool-repo", "post-hog", "my-cool-repo"],
-      ["https://github.com/PostHog/dotted.repo", "PostHog", "dotted.repo"],
+      ["https://github.com/PostHog/dotted.repo", "Hoggium", "dotted.repo"],
       ["https://github.com/Post_Hog/repo_name", "Post_Hog", "repo_name"],
       ["https://github.com/123/456", "123", "456"],
     ])("parses %s", (url, owner, repo) => {
@@ -134,7 +134,7 @@ describe("parseGithubUrl", () => {
     it.each([
       [
         "https://github.com/PostHog/posthog/issues/57021",
-        "PostHog",
+        "Hoggium",
         "posthog",
         57021,
       ],
@@ -142,20 +142,20 @@ describe("parseGithubUrl", () => {
       ["  https://github.com/PostHog/code/issues/7\n", "PostHog", "code", 7],
       [
         "https://github.com/PostHog/code/issues/42?foo=bar",
-        "PostHog",
+        "Hoggium",
         "code",
         42,
       ],
       [
         "https://github.com/PostHog/code/issues/42#issuecomment-1",
-        "PostHog",
+        "Hoggium",
         "code",
         42,
       ],
       ["https://GITHUB.COM/PostHog/code/issues/42", "PostHog", "code", 42],
       [
         "https://github.com/PostHog/code/issues/999999",
-        "PostHog",
+        "Hoggium",
         "code",
         999999,
       ],
@@ -178,7 +178,7 @@ describe("parseGithubUrl", () => {
       ["https://github.com/PostHog/code/pull/42/files", "PostHog", "code", 42],
       [
         "https://github.com/PostHog/code/pull/42/commits/abc123",
-        "PostHog",
+        "Hoggium",
         "code",
         42,
       ],
@@ -186,13 +186,13 @@ describe("parseGithubUrl", () => {
       // Query strings + fragments
       [
         "https://github.com/PostHog/code/pull/42?diff=split",
-        "PostHog",
+        "Hoggium",
         "code",
         42,
       ],
       [
         "https://github.com/PostHog/code/pull/42#discussion_r123",
-        "PostHog",
+        "Hoggium",
         "code",
         42,
       ],
@@ -205,7 +205,7 @@ describe("parseGithubUrl", () => {
       ],
       [
         "https://github.com/PostHog/code/pull/999999",
-        "PostHog",
+        "Hoggium",
         "code",
         999999,
       ],
@@ -224,7 +224,7 @@ describe("parseGithubUrl", () => {
       undefined,
       // Non-URL strings
       "not-a-url",
-      "PostHog",
+      "Hoggium",
       // Wrong host
       "https://gitlab.com/PostHog/code.git",
       "https://example.com/PostHog/code.git",

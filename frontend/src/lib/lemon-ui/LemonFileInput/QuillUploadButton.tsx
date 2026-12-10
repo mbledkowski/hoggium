@@ -1,5 +1,5 @@
 import { IconUpload } from '@posthog/icons'
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 export function QuillUploadButton({
     label,

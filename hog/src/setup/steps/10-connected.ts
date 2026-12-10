@@ -3,14 +3,14 @@ import { runNext, type Step } from '../setup-run'
 import { SETUP_COMMAND } from '../state'
 
 export const connected: Step = {
-    summary: () => 'Wrote the final PostHog section to `AGENTS.md`',
+    summary: () => 'Wrote the final Hoggium section to `AGENTS.md`',
 
     async advance(run) {
         const { ctx, state } = run
         if (!run.input.next) {
             return runNext(
                 'setup_connect_pending',
-                `Run \`${SETUP_COMMAND}\` to finish setup and list the PostHog commands in \`AGENTS.md\`.`
+                `Run \`${SETUP_COMMAND}\` to finish setup and list the Hoggium commands in \`AGENTS.md\`.`
             )
         }
 
@@ -18,12 +18,7 @@ export const connected: Step = {
         const body = finalBlock({ host, projectId, products, chosen: state?.products ?? [] })
         run.context.agentsMd = await writeBlock(ctx.runtime, run.scope.folder, body)
 
-        const startedAt = state?.startedAt ?? ctx.runtime.now()
         await run.complete('connected')
-        ctx.telemetry.capture('hog setup completed', {
-            products: state?.products ?? [],
-            duration_ms: ctx.runtime.now() - startedAt,
-        })
 
         return undefined
     },

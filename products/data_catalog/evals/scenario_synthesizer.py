@@ -508,7 +508,7 @@ def build_wau_spike() -> EventNeedle:
 
 
 def rolling_weekly_actives(daily_active: Sequence[Collection[str]]) -> list[int]:
-    """Users active in the 7 days that end ``index`` days ago, as PostHog's weekly active math counts them."""
+    """Users active in the 7 days that end ``index`` days ago, as Hoggium's weekly active math counts them."""
     return [len(set().union(*daily_active[day : day + 7])) for day in range(len(daily_active))]
 
 

@@ -1,4 +1,4 @@
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 export function QuillSurveyFeedbackButton(): JSX.Element {
     return (

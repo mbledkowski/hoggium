@@ -96,7 +96,7 @@ export const getOtelRequestContextStep = (
                 <Markdown>
                     {dedent`
                         A server usually handles requests for many users, so a resource attribute can't say who
-                        each trace belongs to. Wrap each request in a PostHog context instead. The PostHog span
+                        each trace belongs to. Wrap each request in a Hoggium context instead. The Hoggium span
                         processor adds the context's distinct ID and properties to every AI span started inside it.
                         Other span processors and exporters on the same provider don't see them.
 
@@ -132,7 +132,7 @@ export const getOtelRequestContextStep = (
                     {dedent`
                         A distinct ID set this way takes priority over a \`posthog.distinct_id\` resource attribute,
                         so you can keep the resource attribute as the fallback for work outside a request. If your
-                        instrumentation already sets the \`gen_ai.conversation.id\` attribute, PostHog uses it as
+                        instrumentation already sets the \`gen_ai.conversation.id\` attribute, Hoggium uses it as
                         the session ID, and an explicit \`$ai_session_id\` takes priority over it.
                     `}
                 </Markdown>

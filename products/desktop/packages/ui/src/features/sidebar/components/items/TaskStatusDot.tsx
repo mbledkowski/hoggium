@@ -15,8 +15,8 @@ import {
   type TaskStatusInput,
   TONE_ICON_VAR,
   taskBadges,
-} from "@posthog/ui/features/sidebar/components/items/taskStatusVocabulary";
-import { DotsCircleSpinner } from "@posthog/ui/primitives/DotsCircleSpinner";
+} from "@hoggium/ui/features/sidebar/components/items/taskStatusVocabulary";
+import { DotsCircleSpinner } from "@hoggium/ui/primitives/DotsCircleSpinner";
 import type { ReactElement, ReactNode } from "react";
 
 const DOT_SIZE = 8;

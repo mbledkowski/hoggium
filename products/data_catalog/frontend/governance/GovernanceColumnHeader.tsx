@@ -1,5 +1,5 @@
 import { IconInfo } from '@posthog/icons'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 /** A column title with an explanation on hover. The trigger is a span, because a sortable header is already a button. */
 export function GovernanceColumnHeader({ label, tooltip }: { label: string; tooltip: string }): JSX.Element {

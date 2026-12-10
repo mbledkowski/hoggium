@@ -1,5 +1,5 @@
-import { TooltipFooter, TooltipSurface, TooltipSwatch } from '@posthog/quill-charts'
-import type { ScatterPointDatum } from '@posthog/quill-charts'
+import { TooltipFooter, TooltipSurface, TooltipSwatch } from '@hoggium/quill-charts'
+import type { ScatterPointDatum } from '@hoggium/quill-charts'
 
 import { formatLLMCost, formatLLMLatency } from '../utils'
 import type { ItemMetrics } from './clusterMetricsLoader'

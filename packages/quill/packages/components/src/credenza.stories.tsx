@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react'
 
-import { Button, Field, FieldDescription, FieldLabel, Input } from '@posthog/quill-primitives'
+import { Button, Field, FieldDescription, FieldLabel, Input } from '@hoggium/quill-primitives'
 
 import {
     Credenza,

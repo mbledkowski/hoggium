@@ -3,7 +3,7 @@ import { useActions, useValues } from 'kea'
 import { useMemo } from 'react'
 
 import { IconCheckCircle, IconChip, IconClock, IconLaptop, IconLock, IconPencil, IconTrash } from '@posthog/icons'
-import { Button, DataTable, Empty, EmptyHeader, EmptyTitle, Skeleton, Text } from '@posthog/quill'
+import { Button, DataTable, Empty, EmptyHeader, EmptyTitle, Skeleton, Text } from '@hoggium/quill'
 
 import { IconLink, IconSync } from 'lib/lemon-ui/icons'
 import { humanFriendlyDetailedTime } from 'lib/utils/datetime'

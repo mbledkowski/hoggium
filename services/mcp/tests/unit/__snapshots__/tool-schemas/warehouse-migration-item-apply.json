@@ -2,18 +2,18 @@
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "properties": {
         "credential_id": {
-            "description": "Stored credential from the source connect page, for the item's PostHog source type.",
+            "description": "Stored credential from the source connect page, for the item's Hoggium source type.",
             "type": "string"
         },
         "destination_ids": {
-            "description": "Destinations to write the new source to. Omit to write to the PostHog warehouse.",
+            "description": "Destinations to write the new source to. Omit to write to the Hoggium warehouse.",
             "items": {
                 "type": "string"
             },
             "type": "array"
         },
         "item_id": {
-            "description": "The migration item to create a PostHog source for.",
+            "description": "The migration item to create a Hoggium source for.",
             "type": "string"
         },
         "prefix": {
@@ -34,7 +34,7 @@
                                 "type": "null"
                             }
                         ],
-                        "description": "The PostHog table to sync it as. Null leaves the table out."
+                        "description": "The Hoggium table to sync it as. Null leaves the table out."
                     },
                     "vendor_table": {
                         "description": "A Fivetran table from the item: a planned table's `vendor_table`, or one of `unmatched_tables`.",

@@ -2,7 +2,7 @@
 
 This runs inside the webhook request, so it reads only the payload: no database, no GitHub API.
 Every check here is a cheap filter that drops noise before a task is queued. None of them is the
-authority on who may run a command. The task re-checks the commenter against GitHub and PostHog
+authority on who may run a command. The task re-checks the commenter against GitHub and Hoggium
 before anything runs (see ``comments.py`` and ``logic/dispatcher.py``).
 """
 
@@ -123,7 +123,7 @@ def _app_slug(comment: Mapping[str, object]) -> str | None:
     """The slug of the GitHub App that posted the comment with the commenter's token.
 
     Blank when the commenter posted it themselves. None when an app posted it but names no slug,
-    because the channel needs the slug to drop PostHog's own apps.
+    because the channel needs the slug to drop Hoggium's own apps.
     """
     app = comment.get("performed_via_github_app")
     if not app:

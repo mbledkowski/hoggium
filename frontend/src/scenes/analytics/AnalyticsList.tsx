@@ -1,17 +1,3 @@
-import { useActions, useValues } from 'kea'
-import { ReactNode, useEffect, useMemo, useState } from 'react'
-import { useInView } from 'react-intersection-observer'
-
-import {
-    IconChevronDown,
-    IconFolder,
-    IconFolderPlus,
-    IconList,
-    IconPerson,
-    IconPlus,
-    IconSearch,
-    IconTrash,
-} from '@posthog/icons'
 import {
     Button,
     Card,
@@ -27,7 +13,21 @@ import {
     EmptyMedia,
     EmptyTitle,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
+import { useActions, useValues } from 'kea'
+import { ReactNode, useEffect, useMemo, useState } from 'react'
+import { useInView } from 'react-intersection-observer'
+
+import {
+    IconChevronDown,
+    IconFolder,
+    IconFolderPlus,
+    IconList,
+    IconPerson,
+    IconPlus,
+    IconSearch,
+    IconTrash,
+} from '@posthog/icons'
 
 import { NotFound } from 'lib/components/NotFound'
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
@@ -144,7 +144,9 @@ function AnalyticsListContent(): JSX.Element {
                 <Empty>
                     <EmptyHeader>
                         <EmptyTitle>Couldn’t load your analytics</EmptyTitle>
-                        <EmptyDescription>Try again, and if it keeps happening contact support.</EmptyDescription>
+                        <EmptyDescription>
+                            Try again, and if it keeps happening contact your instance administrator.
+                        </EmptyDescription>
                     </EmptyHeader>
                     <EmptyContent>
                         <Button

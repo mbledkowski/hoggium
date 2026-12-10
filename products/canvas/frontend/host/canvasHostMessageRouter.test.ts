@@ -124,7 +124,7 @@ describe('createCanvasHostMessageRouter', () => {
     test.each([
         ['an unknown method', { type: 'data-request', id: 'r1', method: 'deleteProject', payload: {} }],
         ['a non-allowlisted navigation', { type: 'navigate', nav: { target: 'settings' } }],
-        ['a non-PostHog external URL', { type: 'open-external', url: 'https://evil.example.com' }],
+        ['a non-Hoggium external URL', { type: 'open-external', url: 'https://evil.example.com' }],
         ['another channel', { type: 'ready', channel: 'other' }],
     ])('the schema drops %s', (_, message) => {
         expect(canvasToHostMessageSchema.safeParse({ channel: 'posthog-canvas', ...message }).success).toBe(false)

@@ -1,14 +1,9 @@
-import * as xRayPng from '@posthog/brand/hoggies/png/x-ray'
 import { IconEye } from '@posthog/icons'
 import { LemonCard, LemonSwitch } from '@posthog/lemon-ui'
-
-import { pngHoggie } from 'lib/brand/hoggies'
 
 import { VisionDocsLink } from 'products/replay_vision/frontend/components/DocsLink'
 
 import type { ReplayVisionScannerOptionProps } from './types'
-
-const HedgehogXRay = pngHoggie(xRayPng)
 
 export function ReplayVisionScannerCard({
     checked,
@@ -19,8 +14,7 @@ export function ReplayVisionScannerCard({
     const title = 'Compare what users do in each variant'
 
     return (
-        <LemonCard hoverEffect={false} className="@container flex items-start gap-4 p-4">
-            <HedgehogXRay className="hidden @md:block w-20 shrink-0" />
+        <LemonCard hoverEffect={false} className="p-4">
             <div className="flex min-w-0 flex-1 flex-col gap-2">
                 <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">

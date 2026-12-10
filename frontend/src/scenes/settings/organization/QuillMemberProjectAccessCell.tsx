@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { Badge, Button, Skeleton, Text } from '@posthog/quill'
+import { Badge, Button, Skeleton, Text } from '@hoggium/quill'
 
 import { projectDataFreshnessLogic } from 'lib/components/Account/projectDataFreshnessLogic'
 

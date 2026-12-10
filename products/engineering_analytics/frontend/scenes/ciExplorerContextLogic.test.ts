@@ -34,7 +34,7 @@ const mockContext = engineeringAnalyticsCiTimingContext as jest.MockedFunction<
 const mockRuns = engineeringAnalyticsPrRuns as jest.MockedFunction<typeof engineeringAnalyticsPrRuns>
 const mockJobs = engineeringAnalyticsWorkflowJobs as jest.MockedFunction<typeof engineeringAnalyticsWorkflowJobs>
 
-const PROPS = { repoOwner: 'PostHog', repoName: 'posthog', number: 10, sourceId: null }
+const PROPS = { repoOwner: 'Hoggium', repoName: 'posthog', number: 10, sourceId: null }
 const WORKFLOW = 'github_actions:42:1'
 const LINT = `${WORKFLOW}/Lint`
 const BUILD = `${WORKFLOW}/Build`

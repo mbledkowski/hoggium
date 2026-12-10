@@ -65,7 +65,7 @@ export function WarehouseDestinationDetail({
                         icon={<IconPencil />}
                         onClick={() => onEdit(destination)}
                         disabledReason={
-                            destination.is_posthog_warehouse ? 'The PostHog warehouse is managed for you' : undefined
+                            destination.is_posthog_warehouse ? 'The Hoggium warehouse is managed for you' : undefined
                         }
                         data-attr="warehouse-destination-detail-edit"
                     >
@@ -88,7 +88,7 @@ export function WarehouseDestinationDetail({
             {destination.status === 'paused' && (
                 <LemonBanner type="error">
                     <div className="flex flex-col gap-1 min-w-0 break-words">
-                        <span>PostHog paused this destination after repeated errors with its settings.</span>
+                        <span>Hoggium paused this destination after repeated errors with its settings.</span>
                         {destination.latest_error ? <span>{destination.latest_error}</span> : null}
                         <span>Edit the settings and save them to resume syncing.</span>
                     </div>

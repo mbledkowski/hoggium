@@ -21,7 +21,7 @@ export interface TodayContextPanelOffset {
 }
 
 /**
- * Where the PostHog AI button sits along the bottom edge of the scene. The user drags it between these, like the
+ * Where the Hoggium AI button sits along the bottom edge of the scene. The user drags it between these, like the
  * toolbar. The top edge is left out because the scene header and its actions sit there. The values double as the
  * floating card's alignment to the button.
  */
@@ -175,7 +175,7 @@ export type todayContextPanelLogicType = MakeLogicType<
 
 /**
  * The context panel outside the scene: a floating card over the main content, or docked in the side panel.
- * Both show the same panel, so only one of them is open at a time. PostHog AI is the panel's home tab.
+ * Both show the same panel, so only one of them is open at a time. Hoggium AI is the panel's home tab.
  */
 export const todayContextPanelLogic = kea<todayContextPanelLogicType>([
     path(['layout', 'today', 'todayContextPanelLogic']),
@@ -283,7 +283,7 @@ export const todayContextPanelLogic = kea<todayContextPanelLogicType>([
                 floatingOpen ? { tab: floatingActiveTab, offset: floatingOffset } : null,
         ],
         /**
-         * The button sinks away while docked, until the user undocks, and where the scene has no PostHog AI. The
+         * The button sinks away while docked, until the user undocks, and where the scene has no Hoggium AI. The
          * open card hangs off it, so it shows for as long as the card is open.
          */
         launcherHidden: [
@@ -293,7 +293,7 @@ export const todayContextPanelLogic = kea<todayContextPanelLogicType>([
         ],
         panelTabs: [
             (s) => [s.enabledTabs],
-            // Discussion goes first and PostHog AI last, each only where the scene offers it. Canvas scenes bring
+            // Discussion goes first and Hoggium AI last, each only where the scene offers it. Canvas scenes bring
             // their own chat.
             (enabledTabs: SidePanelTab[]): SidePanelTab[] => [
                 ...(enabledTabs.includes(SidePanelTab.Discussion) ? [SidePanelTab.Discussion] : []),
@@ -302,7 +302,7 @@ export const todayContextPanelLogic = kea<todayContextPanelLogicType>([
             ],
         ],
         /**
-         * A tab the scene no longer offers falls back to PostHog AI, like the docked panel closing on navigation.
+         * A tab the scene no longer offers falls back to Hoggium AI, like the docked panel closing on navigation.
          * Checked against every enabled tab, so an undocked tab the top bar leaves out stays open.
          */
         floatingActiveTab: [
@@ -327,7 +327,7 @@ export const todayContextPanelLogic = kea<todayContextPanelLogicType>([
                 docked && selectedTab ? selectedTab : floatingActiveTab,
         ],
         fullScreenUrl: [
-            // PostHog AI's URL comes from the chat logic, which the header reads only while the panel is open.
+            // Hoggium AI's URL comes from the chat logic, which the header reads only while the panel is open.
             (s) => [s.activeTab, s.selectedNotebook, s.canAccessTickets, s.myTicketsUrl],
             (
                 activeTab: SidePanelTab,

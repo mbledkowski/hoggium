@@ -34,7 +34,9 @@ logger = structlog.get_logger(__name__)
 # Generic, user-safe message stored in `latest_error` and returned to admins. Raw
 # exception strings can carry internal hostnames, query details, or secrets from
 # failing requests, so the real error is logged server-side instead.
-WORKFLOW_START_FAILED_MESSAGE = "Failed to start the import. Please try again or contact support if it persists."
+WORKFLOW_START_FAILED_MESSAGE = (
+    "Failed to start the import. Please try again or contact your instance administrator if it persists."
+)
 
 
 class ZendeskImportStartSerializer(serializers.Serializer):

@@ -1,7 +1,7 @@
 import { ReactNode, useLayoutEffect, useRef, useState } from 'react'
 
 import { IconChevronLeft, IconChevronRight } from '@posthog/icons'
-import { Badge, Button, Separator, Text, cn } from '@posthog/quill'
+import { Badge, Button, Separator, Text, cn } from '@hoggium/quill'
 
 export interface ChartOptionPage {
     key: string

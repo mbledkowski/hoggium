@@ -9,6 +9,7 @@ import { ApiError } from 'lib/api-error'
 import { FEATURE_FLAGS } from 'lib/constants'
 import { integrationsLogic } from 'lib/integrations/integrationsLogic'
 import { type FeatureFlagsSet, featureFlagLogic, revokePostHogAIAccess } from 'lib/logic/featureFlagLogic'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { uuid } from 'lib/utils/dom'
 import { removeProjectIdIfPresent } from 'lib/utils/kea-router'
 import { projectLogic } from 'scenes/projectLogic'
@@ -560,7 +561,7 @@ export type taskTrackerSceneLogicType = MakeLogicType<
 
 /**
  * The server refused 2.0 to a page that still shows it, such as one rendered before a flag outage.
- * Classic PostHog AI takes over for the rest of the session, with the user's message as its draft.
+ * Classic Hoggium AI takes over for the rest of the session, with the user's message as its draft.
  */
 function moveToClassicPostHogAI(featureFlags: FeatureFlagsSet, message: string, panelId: string | undefined): void {
     revokePostHogAIAccess()
@@ -1117,6 +1118,9 @@ export const taskTrackerSceneLogic = kea<taskTrackerSceneLogicType>([
             }
         },
         submitNewTask: async () => {
+            if (!preflightLogic.values.proprietaryFeaturesAvailable) {
+                return
+            }
             if (cache.submittingTask && !cache.submittingTask.isDisposed) {
                 return
             }
@@ -1278,7 +1282,7 @@ export const taskTrackerSceneLogic = kea<taskTrackerSceneLogicType>([
                     title: '',
                     description,
                     origin_product: TaskOriginProductEnumApi.PosthogAi,
-                    // PostHog AI can run without a repo; null means the task is not scoped to any repository.
+                    // Hoggium AI can run without a repo; null means the task is not scoped to any repository.
                     repository: repositoryConfig.repository ?? null,
                     // The backend rejects a GitLab integration sent together with a GitHub one.
                     ...(gitlabIntegrationId
@@ -1585,7 +1589,7 @@ export const taskTrackerSceneLogic = kea<taskTrackerSceneLogicType>([
                 actions.clearActiveCreation()
             }
         }
-        // Only the list and composer fall back to classic PostHog AI. Inbox task links need no 2.0 access.
+        // Only the list and composer fall back to classic Hoggium AI. Inbox task links need no 2.0 access.
         const redirectedWithoutAccess = (taskId?: string): boolean => {
             if (props.panelId || values.featureFlags[FEATURE_FLAGS.PHAI_SANDBOX_MODE] || (taskId && taskId !== 'new')) {
                 return false

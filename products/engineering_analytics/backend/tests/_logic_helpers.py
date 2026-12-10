@@ -153,7 +153,7 @@ def _header(
         "alice",
         "https://avatars/alice",
         is_bot,
-        "PostHog",
+        "Hoggium",
         "posthog",
     )
 
@@ -174,7 +174,7 @@ def _run_detail(
         1,
         10,
         None,
-        "PostHog",
+        "Hoggium",
         "posthog",
         False,
         "github_actions",

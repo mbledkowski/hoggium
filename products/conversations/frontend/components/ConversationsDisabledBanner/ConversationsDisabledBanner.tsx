@@ -1,13 +1,9 @@
 import posthog from 'posthog-js'
 
-import * as superheroPng from '@posthog/brand/hoggies/png/superhero'
 import { IconOpenSidebar } from '@posthog/icons'
 import { LemonBanner, LemonButton } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { urls } from 'scenes/urls'
-
-const HedgehogSuperhero = pngHoggie(superheroPng)
 
 type SupportActivationButtonProps = {
     source: 'support_empty_state' | 'dashboard_widget'
@@ -54,13 +50,10 @@ export function ConversationsDisabledBanner(): JSX.Element {
     return (
         <LemonBanner type="info" hideIcon={true}>
             <div className="flex gap-8 p-8 lg:flex-row justify-center flex-wrap">
-                <div className="hidden lg:flex justify-center items-center w-full lg:w-50">
-                    <HedgehogSuperhero className="h-[200px] w-[200px]" />
-                </div>
                 <div className="flex flex-col gap-2 flex-shrink max-w-180">
                     <h2 className="text-lg font-semibold">Welcome to Support</h2>
                     <p className="font-normal">
-                        Support lets you manage customer conversations directly inside PostHog. Enable the conversations
+                        Support lets you manage customer conversations directly inside Hoggium. Enable the conversations
                         API to get started.
                     </p>
                     <ul className="list-disc list-inside font-normal space-y-2">

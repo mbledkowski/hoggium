@@ -1,13 +1,13 @@
-// The tool catalog bundle `pnpm --filter @posthog/mcp build:cli:library` writes. Its contract lives
+// The tool catalog bundle `pnpm --filter @hoggium/mcp build:cli:library` writes. Its contract lives
 // in a file with no imports, so hog type-checks without compiling the MCP sources.
-declare module '@posthog/mcp/dist/cli-library.mjs' {
+declare module '@hoggium/mcp/dist/cli-library.mjs' {
     export function createApiToolLibrary(
-        options?: import('@posthog/mcp/src/cli/library-types').ApiToolLibraryOptions
-    ): import('@posthog/mcp/src/cli/library-types').ApiToolLibrary
+        options?: import('@hoggium/mcp/src/cli/library-types').ApiToolLibraryOptions
+    ): import('@hoggium/mcp/src/cli/library-types').ApiToolLibrary
 }
 
-declare module '@posthog/mcp/dist/cli-skills.mjs' {
+declare module '@hoggium/mcp/dist/cli-skills.mjs' {
     export function createSkillsLibrary(
-        options: import('@posthog/mcp/src/cli/library-types').SkillsLibraryOptions
-    ): import('@posthog/mcp/src/cli/library-types').SkillsLibrary
+        options: import('@hoggium/mcp/src/cli/library-types').SkillsLibraryOptions
+    ): import('@hoggium/mcp/src/cli/library-types').SkillsLibrary
 }

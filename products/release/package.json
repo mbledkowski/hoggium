@@ -1,5 +1,5 @@
 {
-    "name": "@posthog/products-release",
+    "name": "@hoggium/products-release",
     "scripts": {
         "backend:test": "pytest -c ../../pytest.ini --rootdir ../.. backend/tests -v --tb=short"
     },
@@ -8,8 +8,8 @@
     },
     "peerDependencies": {
         "@posthog/icons": "catalog:",
-        "@posthog/quill": "workspace:*",
-        "@posthog/quill-charts": "workspace:*",
+        "@hoggium/quill": "workspace:*",
+        "@hoggium/quill-charts": "workspace:*",
         "@tanstack/react-table": "^8.21.3",
         "@types/react": "catalog:",
         "kea": "catalog:",

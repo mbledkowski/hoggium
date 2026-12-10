@@ -1,12 +1,13 @@
 import os
 from datetime import datetime
 from functools import partial
-from typing import Literal, cast
+from typing import Any, Literal, cast
 
 import pytest
 from posthog.test.base import APIBaseTest, QueryMatchingTest, snapshot_postgres_queries
 from unittest.mock import Mock, patch
 
+from django.conf import settings
 from django.test import SimpleTestCase, override_settings
 from django.utils import timezone
 
@@ -82,7 +83,7 @@ class TestPreflight(APIBaseTest, QueryMatchingTest):
     def instance_preferences(self, **kwargs):
         return {"debug_queries": False, "disable_paid_fs": False, **kwargs}
 
-    def preflight_dict(self, options=None):
+    def preflight_dict(self, options: dict[str, Any] | None = None) -> dict[str, Any]:
         if options is None:
             options = {}
         return {
@@ -111,8 +112,14 @@ class TestPreflight(APIBaseTest, QueryMatchingTest):
             "email_service_available": False,
             "slack_service": {"available": False, "client_id": None},
             "object_storage": False,
+            "image_exports_available": False,
+            "heatmap_screenshots_available": False,
+            "map_tiles_url": None,
+            "map_glyphs_url": None,
             "public_egress_ip_addresses": [],
             "wizard_cloud_run_available": False,
+            "ai_chat_available": settings.EE_AVAILABLE,
+            "proprietary_features_available": settings.EE_AVAILABLE,
             **options,
         }
 
@@ -138,7 +145,6 @@ class TestPreflight(APIBaseTest, QueryMatchingTest):
             "is_test": True,
             **options,
         }
-
         return self.preflight_dict(preflight)
 
     def test_preflight_request_unauthenticated(self):
@@ -160,14 +166,27 @@ class TestPreflight(APIBaseTest, QueryMatchingTest):
             with self.settings(
                 INSTANCE_PREFERENCES=self.instance_preferences(debug_queries=True),
                 OBJECT_STORAGE_ENABLED=False,
+                MCP_SERVER_URL="https://localhost:8787/mcp",
             ):
                 response = self.client.get("/_preflight/")
                 assert response.status_code == status.HTTP_200_OK
                 response = response.json()
                 available_timezones = cast(dict, response).pop("available_timezones")
 
-                assert response == self.preflight_authenticated_dict()
+                assert response == self.preflight_authenticated_dict({"webmcp_available": True})
                 assert {"Europe/Moscow": 3, "UTC": 0}.items() <= available_timezones.items()
+
+            with self.settings(
+                INSTANCE_PREFERENCES=self.instance_preferences(debug_queries=True),
+                OBJECT_STORAGE_ENABLED=False,
+                MCP_SERVER_URL="",
+            ):
+                response = self.client.get("/_preflight/")
+                assert response.status_code == status.HTTP_200_OK
+                response = response.json()
+                response.pop("available_timezones")
+
+                assert response == self.preflight_authenticated_dict({"webmcp_available": False})
 
     @patch("posthog.storage.object_storage._client")
     def test_preflight_request_with_object_storage_available(self, patched_s3_client):
@@ -197,6 +216,21 @@ class TestPreflight(APIBaseTest, QueryMatchingTest):
 
         assert response.status_code == status.HTTP_200_OK
         assert response.json() == self.preflight_dict({"wizard_cloud_run_available": True})
+
+    def test_preflight_request_with_map_urls(self) -> None:
+        self.client.logout()
+        tiles_url = "https://tiles.example.com/{z}/{x}/{y}.pmtiles"
+        glyphs_url = "https://tiles.example.com/glyphs/{fontstack}/{range}.pbf"
+        with self.is_cloud(False):
+            with self.settings(
+                OBJECT_STORAGE_ENABLED=False,
+                MAP_TILES_URL=tiles_url,
+                MAP_GLYPHS_URL=glyphs_url,
+            ):
+                response = self.client.get("/_preflight/")
+
+        assert response.status_code == status.HTTP_200_OK
+        assert response.json() == self.preflight_dict({"map_tiles_url": tiles_url, "map_glyphs_url": glyphs_url})
 
     @pytest.mark.ee
     def test_cloud_preflight_request_unauthenticated(self):

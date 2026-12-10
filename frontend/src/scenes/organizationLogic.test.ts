@@ -90,8 +90,7 @@ describe('organizationLogic', () => {
 
     describe('projectCreationForbiddenReason', () => {
         const ADMIN_ONLY = 'You need to be an organization admin or above to create new projects.'
-        const SELF_HOSTED =
-            'Self-hosted PostHog includes one project per organization. Move to PostHog Cloud to use more projects.'
+        const SELF_HOSTED = 'Self-hosted Hoggium includes one project per organization.'
 
         test.each([
             [

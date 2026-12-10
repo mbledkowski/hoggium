@@ -8,7 +8,7 @@ import type {
   IAuthSessionStore,
   IAuthTokenCipher,
   PersistAuthSessionRecord,
-} from "@posthog/core/auth/identifiers";
+} from "@hoggium/core/auth/identifiers";
 import type { IPowerManager } from "@posthog/platform/power-manager";
 import type { CloudRegion } from "@posthog/shared";
 import { readJson, removeKeyStrict, writeJsonStrict } from "./web-local-store";

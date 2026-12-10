@@ -57,10 +57,10 @@ class ExperimentSavedMetricAdmin(admin.ModelAdmin):
             )
         return ""
 
-    @admin.display(description="PostHog Admin")
+    @admin.display(description="Hoggium Admin")
     def console_link(self, saved_metric: ExperimentSavedMetric):
         return format_html(
-            '<a href="{}?saved_metric={}">Legacy engine migration: now in PostHog Admin &#8599;</a>',
+            '<a href="{}?saved_metric={}">Legacy engine migration: now in Hoggium Admin &#8599;</a>',
             reverse("admin_console_tool", kwargs={"tool_key": "experiments"}),
             saved_metric.pk,
         )

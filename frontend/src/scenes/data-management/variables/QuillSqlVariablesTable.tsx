@@ -24,7 +24,7 @@ import {
     Tooltip,
     TooltipContent,
     TooltipTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { QuillTableSkeleton } from 'lib/components/QuillTableSkeleton/QuillTableSkeleton'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'

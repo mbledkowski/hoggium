@@ -49,7 +49,7 @@ function NotCheckedYet(): JSX.Element {
     const horizon = pluralize(pipeline?.horizon_days ?? 0, 'day')
     return (
         <EmptyTab icon={<IconGraph />} title="Not checked against real outcomes yet" cta={<ScoreNowButton />}>
-            PostHog checks each prediction against what people really did, {horizon} after the prediction.{' '}
+            Hoggium checks each prediction against what people really did, {horizon} after the prediction.{' '}
             {!firstCheck
                 ? `Score the model to start. The first check comes ${horizon} after the first scoring run.`
                 : firstCheck.isAfter(dayjs())
@@ -86,7 +86,8 @@ export function OnlinePerformanceTab(): JSX.Element {
                     'data-attr': 'autoresearch-model-accuracy-retry',
                 }}
             >
-                Couldn't load this model's accuracy. Try again, and if it keeps happening contact support.
+                Couldn't load this model's accuracy. Try again, and if it keeps happening contact your instance
+                administrator.
             </LemonBanner>
         )
     }

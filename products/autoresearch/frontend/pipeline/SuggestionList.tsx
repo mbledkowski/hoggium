@@ -41,7 +41,7 @@ export function SuggestionList(): JSX.Element {
                 'data-attr': 'autoresearch-model-suggestions-retry',
             }}
         >
-            Couldn't load the suggestions. Try again, and if it keeps happening contact support.
+            Couldn't load the suggestions. Try again, and if it keeps happening contact your instance administrator.
         </LemonBanner>
     ) : suggestions.length === 0 ? (
         <div className="text-muted text-sm">No suggestions yet. Send one above to steer the next run.</div>

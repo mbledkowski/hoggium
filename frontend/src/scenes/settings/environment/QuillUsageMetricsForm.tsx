@@ -1,7 +1,7 @@
 import { useValues } from 'kea'
 import { Form } from 'kea-forms'
 
-import { FieldDescription, Input } from '@posthog/quill'
+import { FieldDescription, Input } from '@hoggium/quill'
 
 import { TaxonomicFilterGroupType } from 'lib/components/TaxonomicFilter/types'
 import { TaxonomicStringPopover } from 'lib/components/TaxonomicPopover/TaxonomicPopover'

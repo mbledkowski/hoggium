@@ -19,7 +19,7 @@ class Command(BaseCommand):
         campaign_key = f"canary_email_{uuid.uuid4()}"
         message = EmailMessage(
             campaign_key=campaign_key,
-            subject="This is a test email of your PostHog instance",
+            subject="This is a test email from your Hoggium instance",
             template_name="canary_email",
             template_context={"site_url": settings.SITE_URL},
         )

@@ -1,6 +1,6 @@
 """Register a prepared data import generation in a hoglake catalog through the organization's Trino catalog.
 
-The table lives in the team's namespace, `team_<id>`, under the name PostHog gives the import in HogQL. When the
+The table lives in the team's namespace, `team_<id>`, under the name Hoggium gives the import in HogQL. When the
 generation has the table's columns, one `add_files` call with `replace => true` ends the table's files and adds the
 generation's files in one hoglake commit, so readers see the old rows or the new rows, never a mix.
 
@@ -38,7 +38,7 @@ LOGGER = structlog.get_logger(__name__)
 
 _HOGLAKE_IDENTIFIER = re.compile(r"^[A-Za-z_][A-Za-z0-9_-]{0,127}$")
 # The Delta writer's partition column. The hoglake add_files procedure registers files only into an unpartitioned
-# table or one partitioned by day, so this bucket column, which PostHog adds to spread a table's files, is left out.
+# table or one partitioned by day, so this bucket column, which Hoggium adds to spread a table's files, is left out.
 DROPPABLE_HIVE_PARTITION_COLUMNS = frozenset({"_ph_partition_key"})
 # The hoglake add_files procedure refuses a call with more files. A replacement must be one call to stay atomic, so a
 # larger generation is refused instead of split.
@@ -52,7 +52,7 @@ def hoglake_import_table_name(name: str) -> str:
         raise ApplicationError(f"Table name '{name}' is not a valid hoglake identifier", non_retryable=True)
     if table in SHARED_TABLES:
         raise ApplicationError(
-            f"Table name '{name}' is reserved for PostHog's own {table} table in the team namespace",
+            f"Table name '{name}' is reserved for Hoggium's own {table} table in the team namespace",
             non_retryable=True,
         )
     return table

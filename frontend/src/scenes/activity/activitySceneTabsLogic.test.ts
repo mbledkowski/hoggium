@@ -1,9 +1,10 @@
 import { MOCK_DEFAULT_TEAM } from 'lib/api.mock'
 
+import { PROPRIETARY_FEATURE_UNAVAILABLE_REASON, preflightLogic } from 'lib/logic/preflightLogic'
 import { teamLogic } from 'scenes/teamLogic'
 
 import { initKeaTests } from '~/test/init'
-import { ActivityTab } from '~/types'
+import { ActivityTab, PreflightStatus } from '~/types'
 
 import { ActivitySceneTabKey, activitySceneTabsLogic } from './activitySceneTabsLogic'
 
@@ -27,6 +28,16 @@ describe('activitySceneTabsLogic', () => {
             : ['persons', 'cohorts', 'groups-0']
 
         expect(activitySceneTabsLogic.values.tabsForKey(activeKey).map((tab) => tab.key)).toEqual(expected)
+    })
+
+    it('keeps the groups tab visible but disabled when proprietary features are unavailable', () => {
+        preflightLogic.actions.loadPreflightSuccess({ proprietary_features_available: false } as PreflightStatus)
+
+        const tabs = activitySceneTabsLogic.values.tabsForKey('persons')
+        expect(tabs.map((tab) => tab.key)).toEqual(['persons', 'cohorts', 'groups-0'])
+        const groupsTab = tabs.find((tab) => tab.key === 'groups-0')
+        expect(groupsTab?.disabledReason).toBe(PROPRIETARY_FEATURE_UNAVAILABLE_REASON)
+        expect(groupsTab?.link).toBeUndefined()
     })
 
     it.each([

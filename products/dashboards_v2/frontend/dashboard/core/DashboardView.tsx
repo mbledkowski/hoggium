@@ -25,7 +25,7 @@ import {
     EmptyTitle,
     IconStack,
     IconStackItem,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { getJSHeapMemory } from 'lib/utils/dom'
 

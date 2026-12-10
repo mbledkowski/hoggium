@@ -1,4 +1,4 @@
-import { useServiceOptional } from "@posthog/di/react";
+import { useServiceOptional } from "@hoggium/di/react";
 import {
   HOST_CAPABILITIES,
   type HostCapabilities,

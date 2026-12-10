@@ -246,7 +246,7 @@ def selection_flag(run: TaskRun, actor: User) -> FlagDecision:
         return FlagDecision()
     if result is None or result.variant not in ("shadow", "control", "treatment"):
         return FlagDecision()
-    # Only the default model is cleared for customer data, so a payload picks the model for PostHog's own orgs only.
+    # Only the default model is cleared for customer data, so a payload picks the model for Hoggium's own orgs only.
     internal = str(run.team.organization_id) in settings.POSTHOG_INTERNAL_ORG_IDS
     return FlagDecision(
         mode=result.variant, model=payload_model(result.payload) if internal else DEFAULT_DECISION_MODEL
@@ -528,7 +528,7 @@ class ContextSelector:
     ) -> None:
         scored = scored or []
         # The gateway drops System One inputs and answers from its events, so this is the only record of decisions.
-        # The event goes to PostHog's own analytics, so it carries no customer-written names.
+        # The event goes to Hoggium's own analytics, so it carries no customer-written names.
         privacy_mode: bool | None
         if not scored:
             privacy_mode = None

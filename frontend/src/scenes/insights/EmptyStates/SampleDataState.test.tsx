@@ -2,7 +2,7 @@ import '@testing-library/jest-dom'
 
 import { cleanup, render, waitFor } from '@testing-library/react'
 
-import { getChart, getChartTooltip, hoverAtIndex, setupJsdom, setupSyncRaf } from '@posthog/quill-charts/testing'
+import { getChart, getChartTooltip, hoverAtIndex, setupJsdom, setupSyncRaf } from '@hoggium/quill-charts/testing'
 
 import { useMocks } from '~/mocks/jest'
 import { initKeaTests } from '~/test/init'

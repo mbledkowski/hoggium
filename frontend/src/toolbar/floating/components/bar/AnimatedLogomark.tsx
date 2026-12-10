@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react'
 
-import { Logo as BrandLogo } from '@posthog/brand/logo'
-import type { LogomarkHandle } from '@posthog/brand/logo'
+import { Logomark, type LogomarkHandle } from 'lib/brand'
 
 export interface AnimatedLogomarkProps {
     /** Jump continuously (e.g. during toolbar loading states). */
@@ -74,13 +73,10 @@ export function AnimatedLogomark({ animate, animateOnce, className }: AnimatedLo
     }, [animate, shouldAnimateOnce, jump])
 
     // `mono` renders a single `currentColor` fill, so the toolbar's own per-theme text color drives
-    // the mark. It also avoids the gradient variant's `fill="url(#…)"` references, which don't resolve
-    // inside the toolbar's shadow DOM on host pages (they'd leave only the head visible).
-    // `overflow: visible` lets the hop escape the svg box (the package adds it only for its own jump
-    // props, not for imperative jumps); the wrapping div carries `.Toolbar__logomark` for sizing.
+    // the mark. The wrapping div carries `.Toolbar__logomark` for sizing.
     return (
         <div className={className}>
-            <BrandLogo.Logomark ref={markRef} variant="mono" style={{ overflow: 'visible' }} />
+            <Logomark ref={markRef} variant="mono" />
         </div>
     )
 }

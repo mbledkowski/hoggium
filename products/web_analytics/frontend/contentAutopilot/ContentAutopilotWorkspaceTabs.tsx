@@ -1,4 +1,4 @@
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@posthog/quill'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@hoggium/quill'
 
 import type { ContentAutopilotWorkspaceTab } from './contentAutopilotLogic'
 

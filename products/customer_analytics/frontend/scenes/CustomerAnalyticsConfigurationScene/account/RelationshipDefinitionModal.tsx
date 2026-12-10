@@ -12,7 +12,7 @@ import {
     DialogTitle,
     Input,
     Textarea,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 import { LemonField } from 'lib/lemon-ui/LemonField'

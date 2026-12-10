@@ -13,7 +13,6 @@ use super::{
 };
 
 pub fn run_endpoint(args: &RunArgs) -> Result<()> {
-    context().capture_command_invoked("endpoints_run");
 
     let client = &context().client;
 

@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 
-import { Button, Card, DataTable, DataTableProps, Empty, EmptyHeader, EmptyTitle, Text } from '@posthog/quill'
+import { Button, Card, DataTable, DataTableProps, Empty, EmptyHeader, EmptyTitle, Text } from '@hoggium/quill'
 
 import { QuillTableSkeleton } from 'lib/components/QuillTableSkeleton/QuillTableSkeleton'
 import { TZLabel } from 'lib/components/TZLabel'

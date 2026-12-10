@@ -1,4 +1,4 @@
-import { sessionStoreSetters } from "@posthog/core/sessions/sessionStore";
+import { sessionStoreSetters } from "@hoggium/core/sessions/sessionStore";
 import type { AcpMessage, AgentSession } from "@posthog/shared";
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";

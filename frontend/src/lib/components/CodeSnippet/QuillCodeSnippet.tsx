@@ -1,5 +1,5 @@
 import { IconCollapse, IconCopy, IconExpand } from '@posthog/icons'
-import { Button, Card, cn } from '@posthog/quill'
+import { Button, Card, cn } from '@hoggium/quill'
 
 export function QuillCodeSnippet({
     children,

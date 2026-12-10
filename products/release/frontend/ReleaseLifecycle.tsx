@@ -1,5 +1,5 @@
 import { IconCheck } from '@posthog/icons'
-import { Text, cn } from '@posthog/quill'
+import { Text, cn } from '@hoggium/quill'
 
 import { TZLabel } from 'lib/components/TZLabel'
 

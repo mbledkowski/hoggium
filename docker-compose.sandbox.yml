@@ -1,6 +1,6 @@
 #
 # Self-contained compose file for isolated dev sandboxes.
-# Each sandbox is a complete PostHog stack with its own infra.
+# Each sandbox is a complete Hoggium stack with its own infra.
 #
 # Extends service definitions from docker-compose.base.yml to stay in sync
 # with image versions, healthchecks, and environment defaults.
@@ -316,29 +316,20 @@ services:
             file: docker-compose.base.yml
             service: zookeeper
 
+    kafka-legacy-check:
+        extends:
+            file: docker-compose.base.yml
+            service: kafka-legacy-check
+
     kafka:
         extends:
             file: docker-compose.base.yml
             service: kafka
-        # Lighter resources than dev (1 core, 1G RAM vs 2 cores, 3G)
-        command:
-            - redpanda
-            - start
-            - --kafka-addr internal://0.0.0.0:9092,external://0.0.0.0:19092
-            - --advertise-kafka-addr internal://kafka:9092,external://localhost:19092
-            - --pandaproxy-addr internal://0.0.0.0:8082,external://0.0.0.0:18082
-            - --advertise-pandaproxy-addr internal://kafka:8082,external://localhost:18082
-            - --schema-registry-addr internal://0.0.0.0:8081,external://0.0.0.0:18081
-            - --rpc-addr kafka:33145
-            - --advertise-rpc-addr kafka:33145
-            - --mode dev-container
-            - --smp 1
-            - --memory 1G
-            - --reserve-memory 200M
-            - --overprovisioned
-            - --set redpanda.empty_seed_starts_cluster=false
-            - --seeds kafka:33145
-            - --set redpanda.auto_create_topics_enabled=true
+        # The sandbox runs whole stacks side by side, so it publishes no broker port: everything
+        # reaches the broker over the compose network as kafka:9092.
+        environment:
+            # A sandbox runs on a laptop next to other stacks, so keep the broker's heap small.
+            KAFKA_HEAP_OPTS: '-Xms256m -Xmx512m'
 
     objectstorage:
         extends:
@@ -352,11 +343,6 @@ services:
         command: ['server', '-s3', '-s3.port=8333', '-filer', '-dir=/data']
         volumes:
             - seaweedfs-data:/data
-
-    elasticsearch:
-        extends:
-            file: docker-compose.base.yml
-            service: elasticsearch
 
     temporal:
         extends:
@@ -520,30 +506,18 @@ services:
             start_period: 5s
 
     kafka-init:
-        image: docker.io/redpandadata/redpanda:v25.1.9
-        entrypoint: /bin/sh
-        restart: 'no'
-        command:
-            - -ec
-            - |
-                TOPICS=$$(grep -vE '^[[:space:]]*#|^[[:space:]]*$$' /kafka-config/topics.txt)
-                EXISTING=$$(rpk topic list --brokers kafka:9092 | awk '{print $$1}')
-                for topic in $$TOPICS; do
-                    if echo "$$EXISTING" | grep -qx "$$topic"; then
-                        continue
-                    fi
-                    rpk topic create "$$topic" --brokers kafka:9092 -p 1 -r 1
-                done
+        extends:
+            file: docker-compose.base.yml
+            service: kafka-init
+        # The sandbox's checkout lives in its workspace volume, not next to the compose file, so
+        # repoint the one mount the base definition declares.
         volumes:
             - type: volume
               source: workspace
-              target: /kafka-config
+              target: /kafka
               read_only: true
               volume:
                   subpath: docker/kafka
-        depends_on:
-            kafka:
-                condition: service_healthy
 
     redis-cluster:
         image: redis:7.2
@@ -581,7 +555,10 @@ volumes:
     # with it. Populated by bin/sandbox before `compose up`.
     workspace:
     postgres-data:
+    kafka-data:
     redpanda-data:
+        labels:
+            io.hoggium.kafka-guard: 'true'
     clickhouse-data:
     seaweedfs-data:
     redis-cluster-data:

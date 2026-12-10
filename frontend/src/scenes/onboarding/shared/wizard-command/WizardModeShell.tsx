@@ -1,7 +1,6 @@
 import type { ComponentType, ReactNode } from 'react'
 
 import { cn } from 'lib/utils/css-classes'
-import { AnimatedWizardHog } from 'scenes/onboarding/shared/AnimatedWizardHog'
 
 import androidImage from '../logos/android.svg'
 import angularImage from '../logos/angular.svg'
@@ -90,16 +89,13 @@ export function WizardFrameworkBadges({ items = WIZARD_FRAMEWORKS }: { items?: W
  */
 export function WizardModeShell({
     children,
-    hogCastKey = 0,
     'data-attr': dataAttr,
 }: {
     children: ReactNode
-    hogCastKey?: number
     'data-attr'?: string
 }): JSX.Element {
     return (
-        <div className="flex gap-6" data-attr={dataAttr}>
-            <AnimatedWizardHog castKey={hogCastKey} className="w-28 h-28 hidden sm:block shrink-0 self-center" />
+        <div className="flex" data-attr={dataAttr}>
             <div className="flex-1 flex flex-col justify-center gap-3 min-w-0">{children}</div>
         </div>
     )

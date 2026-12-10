@@ -1,12 +1,12 @@
 # Products
 
-Each product in PostHog is a **vertical slice**: it contains its backend (Django app), frontend (React/TypeScript), and optionally shared code.
+Each product in Hoggium is a **vertical slice**: it contains its backend (Django app), frontend (React/TypeScript), and optionally shared code.
 This structure ensures product features are self-contained and can evolve independently.
 
 The **entire product folder** (`products/<product_name>/`) is treated as a **Turborepo package**.
 Backend and frontend are sub-parts of that package.
 
-This is the (future) home for all PostHog products ([RFC](https://github.com/PostHog/product-internal/pull/703)).
+This is the (future) home for all Hoggium products ([RFC](https://github.com/PostHog/product-internal/pull/703)).
 
 For the detailed architecture rationale (frozen dataclasses, facades, isolated testing), see [architecture.md](./architecture.md).
 
@@ -205,7 +205,7 @@ A change that makes a product stop passing the level fails `hogli product:lint -
   - NOTE: we don't copy imports into `products.tsx`. If you add new icons, update the imports manually in `frontend/src/products.tsx`. It only needs to be done once.
   - NOTE: if you want to add a link to the old pre-project-tree navbar, do so manually in `frontend/src/layout/navigation-3000/navigationLogic.tsx`
 - Create a `package.json` file:
-  - Keep the package name as `@posthog/products-your-product-name`. Include `@posthog/products-` in the name.
+  - Keep the package name as `@hoggium/products-your-product-name`. Include `@hoggium/products-` in the name.
   - Update the global `frontend/package.json`: add your new npm package under `dependencies`.
   - If your scenes are linked up with the right paths, things should just work.
   - Each scene can either export a React component as its default export, or define a `export const scene: SceneExport = { logic, component }` object to export both a logic and a component. This way the logic stays mounted when you move away from the page. This is useful if you don't want to reload everything each time the scene is loaded.
@@ -270,7 +270,7 @@ Locally (`DEBUG=1`), it auto-connects to `posthog_visual_review` on localhost. I
 
 ### Team scoping (required)
 
-Every model that stores tenant data **must** have a `team_id` field. This is PostHog's primary tenant isolation boundary — without it, there's no way to enforce that one team can't see another's data.
+Every model that stores tenant data **must** have a `team_id` field. This is Hoggium's primary tenant isolation boundary — without it, there's no way to enforce that one team can't see another's data.
 
 For product databases, use `ProductTeamModel` as your base class. It provides `team_id` plus a fail-closed manager that raises `TeamScopeError` when queries run without team context. See `posthog/models/scoping/README.md` for the full API.
 
@@ -322,7 +322,7 @@ Products use Turborepo for selective testing. Only tests affected by your change
 pnpm turbo run backend:test
 
 # Run specific product tests
-pnpm turbo run backend:test --filter=@posthog/products-visual_review
+pnpm turbo run backend:test --filter=@hoggium/products-visual-review
 
 # Dry-run to see what would execute
 pnpm turbo run backend:test --dry-run=json

@@ -1,7 +1,7 @@
 /**
- * PostHog Design System — Data-visualization tokens
+ * Hoggium Design System — Data-visualization tokens
  *
- * Two kinds of token live here, both consumed by `@posthog/quill-charts`
+ * Two kinds of token live here, both consumed by `@hoggium/quill-charts`
  * (charts ship no CSS — they read these vars into a `ChartTheme` at runtime):
  *
  *  1. A **categorical palette** (`--data-color-1..N`) — an ordered, qualitative
@@ -15,7 +15,7 @@
  *     existing semantic tokens so they flip with light/dark automatically and
  *     need no separate dark block.
  *
- * Var names match the PostHog app's historical `--data-color-*` /
+ * Var names match the Hoggium app's historical `--data-color-*` /
  * `--color-graph-*` so the app can drop its local definitions and inherit
  * these instead.
  */

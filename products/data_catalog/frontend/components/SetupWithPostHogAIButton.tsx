@@ -27,7 +27,7 @@ export function SetupWithPostHogAIButton({
                 // pinned: data-attr values feed autocapture dashboards
                 data-attr={`data-catalog-setup-with-ai-${source}`}
             >
-                Set up with PostHog AI
+                Set up with Hoggium AI
             </LemonButton>
         </AIConsentPopoverWrapper>
     )

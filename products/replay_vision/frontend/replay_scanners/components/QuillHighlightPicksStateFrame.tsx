@@ -4,7 +4,7 @@ import { cn } from 'lib/utils/css-classes'
 
 interface QuillHighlightPicksStateFrameProps {
     size: 'small' | 'large'
-    image: ComponentType<{ className?: string }>
+    icon: ComponentType<{ className?: string }>
     title: ReactNode
     body: ReactNode
     children?: ReactNode
@@ -14,7 +14,7 @@ interface QuillHighlightPicksStateFrameProps {
 
 export function QuillHighlightPicksStateFrame({
     size,
-    image: Image,
+    icon: Icon,
     title,
     body,
     children,
@@ -31,7 +31,7 @@ export function QuillHighlightPicksStateFrame({
             )}
             data-attr={dataAttr}
         >
-            <Image className={large ? 'h-48 w-48' : 'h-24 w-24'} />
+            <Icon className="text-muted text-4xl mb-4" />
             <span className={cn('font-semibold text-foreground', large ? 'text-lg' : 'text-sm')}>{title}</span>
             <span className="max-w-lg">{body}</span>
             {children && <div className="mt-1 flex w-full max-w-xs flex-col items-stretch gap-2">{children}</div>}

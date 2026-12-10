@@ -1,7 +1,7 @@
 import { PreviewCard } from '@base-ui/react/preview-card'
 import { ReactNode, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
-import { Card, Skeleton } from '@posthog/quill'
+import { Card, Skeleton } from '@hoggium/quill'
 import { PostHogErrorBoundary } from '@posthog/react'
 
 import { lazyWithRetry } from 'lib/utils/retryImport'
@@ -79,7 +79,7 @@ function TodayPreviewPositioner({
 }
 
 /**
- * One hover card for every row in the sidebar, like PostHog Desktop. The rows are only triggers on a shared handle,
+ * One hover card for every row in the sidebar, like Hoggium Desktop. The rows are only triggers on a shared handle,
  * and Base UI skips the open delay when the pointer moves to another trigger of an open card,
  * so sliding down the list swaps the card's contents instead of waiting again on every row.
  */

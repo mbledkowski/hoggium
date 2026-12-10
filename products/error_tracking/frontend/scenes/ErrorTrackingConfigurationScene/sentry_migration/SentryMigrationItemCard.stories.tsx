@@ -64,7 +64,7 @@ const RATE_LIMIT: SentryMigrationItemApi = {
     sentry_setting: 'Rate limit on client key "Default"',
     sentry_value: '100 events per 1 minute',
     fit: 'partial',
-    note: 'PostHog rate limits use 15, 30 or 60 minute windows, so this becomes 1,500 exceptions per 15 minutes.',
+    note: 'Hoggium rate limits use 15, 30 or 60 minute windows, so this becomes 1,500 exceptions per 15 minutes.',
     suppression_rule_filters: null,
     rate_limit: { value: 1500, bucket_size_minutes: 15 },
     built_in_filter: null,
@@ -78,7 +78,7 @@ const RATE_LIMIT_TOO_LARGE: SentryMigrationItemApi = {
     sentry_setting: 'Rate limit on client key "Backend"',
     sentry_value: '3,000,000 events per 1 second',
     fit: 'unsupported',
-    note: 'This becomes 2,700,000,000 exceptions per 15 minutes, which is more than a PostHog rate limit can hold.',
+    note: 'This becomes 2,700,000,000 exceptions per 15 minutes, which is more than a Hoggium rate limit can hold.',
     suppression_rule_filters: null,
     rate_limit: null,
     built_in_filter: null,
@@ -86,7 +86,7 @@ const RATE_LIMIT_TOO_LARGE: SentryMigrationItemApi = {
     limits_other_client_keys: false,
 }
 
-/** A manual rule, an automatic rule that is already on, a rate limit, and a rate limit PostHog can't hold. */
+/** A manual rule, an automatic rule that is already on, a rate limit, and a rate limit Hoggium can't hold. */
 export const Variants: Story = {
     render: () => (
         <div className="w-160 rounded border bg-surface-primary divide-y">
@@ -101,7 +101,7 @@ export const Variants: Story = {
             <SentryMigrationItemCard
                 item={RATE_LIMIT_TOO_LARGE}
                 selected={false}
-                disabledReason="PostHog can't import this setting"
+                disabledReason="Hoggium can't import this setting"
                 onToggle={() => {}}
             />
         </div>
@@ -124,7 +124,7 @@ export const QuillVariants: Story = {
             <QuillSentryMigrationItemCard
                 item={RATE_LIMIT_TOO_LARGE}
                 selected={false}
-                disabledReason="PostHog can't import this setting"
+                disabledReason="Hoggium can't import this setting"
                 onToggle={() => {}}
             />
         </div>

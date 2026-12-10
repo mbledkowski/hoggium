@@ -42,7 +42,7 @@ class TestPRStatusAPI(APIBaseTest):
         # Stored with other casing than the URL, because triggers store whatever casing they carried.
         return ReviewReport.objects.for_team(self.team.id).create(
             team_id=self.team.id,
-            repository="posthog/PostHog",
+            repository="posthog/Hoggium",
             pr_number=5,
             pr_url=PR_URL,
             head_branch="feat",
@@ -392,7 +392,7 @@ class TestPRStatusAPI(APIBaseTest):
 
         assert body["state"] == "resolving"
         mock_probe.assert_not_called()
-        assert body["repository"] == "posthog/PostHog"
+        assert body["repository"] == "posthog/Hoggium"
         assert body["latest_review"] == {
             "id": str(report.id),
             "review_mode": "full",

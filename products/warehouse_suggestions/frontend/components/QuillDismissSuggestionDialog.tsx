@@ -10,7 +10,7 @@ import {
     DialogHeader,
     DialogTitle,
     FieldGroup,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { DISMISS_REASON_LEGEND, dismissReasonChoices } from '../dismissReasons'
 import type { WarehouseSuggestionDismissalReasonEnumApi } from '../generated/api.schemas'

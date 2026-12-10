@@ -4,7 +4,7 @@ import { cn } from 'lib/utils/css-classes'
 
 interface HighlightPicksStateFrameProps {
     size: 'small' | 'large'
-    image: ComponentType<{ className?: string }>
+    icon: ComponentType<{ className?: string }>
     title: ReactNode
     body: ReactNode
     children?: ReactNode
@@ -14,7 +14,7 @@ interface HighlightPicksStateFrameProps {
 
 export function HighlightPicksStateFrame({
     size,
-    image: Image,
+    icon: Icon,
     title,
     body,
     children,
@@ -30,7 +30,7 @@ export function HighlightPicksStateFrame({
             )}
             data-attr={dataAttr}
         >
-            <Image className={large ? 'h-48 w-48' : 'h-24 w-24'} />
+            <Icon className="text-4xl text-muted mb-3" />
             <span className={cn('font-semibold text-default', large ? 'text-lg' : 'text-sm')}>{title}</span>
             <span className="max-w-lg">{body}</span>
             {children && <div className="mt-1 flex w-full max-w-xs flex-col items-stretch gap-2">{children}</div>}

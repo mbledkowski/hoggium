@@ -1,4 +1,4 @@
-import { resolveServiceOptional } from "@posthog/di/container";
+import { resolveServiceOptional } from "@hoggium/di/container";
 
 export interface FilePathResolver {
   resolve(file: File): string | undefined;

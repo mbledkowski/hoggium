@@ -138,7 +138,7 @@ describe('markdownNotebookV2', () => {
                     type: NotebookNodeType.Image,
                     attrs: {
                         src: 'https://res.cloudinary.com/demo/image/upload/posthog.png',
-                        alt: 'PostHog engineering',
+                        alt: 'Hoggium engineering',
                     },
                 },
             ],

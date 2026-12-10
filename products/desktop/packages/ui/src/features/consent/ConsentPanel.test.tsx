@@ -3,41 +3,33 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { acceptBetaTerms, approveAiDataProcessing, track, writeText } =
-  vi.hoisted(() => ({
-    acceptBetaTerms: vi.fn(),
-    approveAiDataProcessing: vi.fn(),
-    track: vi.fn(),
-    writeText: vi.fn(),
-  }));
+const { approveAiDataProcessing, track } = vi.hoisted(() => ({
+  approveAiDataProcessing: vi.fn(),
+  track: vi.fn(),
+}));
 
-vi.mock("@posthog/ui/features/auth/authClient", () => ({
+vi.mock("@hoggium/ui/features/auth/authClient", () => ({
   useAuthenticatedClient: () => ({
-    acceptDesktopBetaTerms: acceptBetaTerms,
     approveAiDataProcessing,
   }),
 }));
 
-vi.mock("@posthog/ui/features/auth/useCurrentUser", () => ({
+vi.mock("@hoggium/ui/features/auth/useCurrentUser", () => ({
   authKeys: { currentUsers: () => ["auth", "current-user"] },
   useCurrentUser: () => ({
     data: { organization: { id: "org-id", name: "Example Org" } },
   }),
 }));
 
-vi.mock("@posthog/ui/shell/analytics", () => ({ track }));
+vi.mock("@hoggium/ui/shell/analytics", () => ({ track }));
 
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
 import { ConsentPanel } from "./ConsentPanel";
 
 function renderPanel(
   needsAiConsent: boolean,
-  needsBetaTerms: boolean,
   isAdmin = true,
-  requirements?: {
-    needsAiConsent: boolean;
-    needsBetaTerms: boolean;
-  },
+  requirements?: { needsAiConsent: boolean },
   retry = vi.fn().mockResolvedValue(undefined),
 ) {
   const queryClient = new QueryClient({
@@ -50,8 +42,7 @@ function renderPanel(
           status: "resolved",
           organizationId: "org-id",
           needsAiConsent,
-          needsBetaTerms,
-          satisfied: !needsAiConsent && !needsBetaTerms,
+          satisfied: !needsAiConsent,
           retry,
         }}
         requirements={requirements}
@@ -63,108 +54,63 @@ function renderPanel(
 
 describe("ConsentPanel", () => {
   beforeEach(() => {
-    acceptBetaTerms.mockReset();
     approveAiDataProcessing.mockReset();
     track.mockReset();
-    writeText.mockReset();
-    writeText.mockResolvedValue(undefined);
   });
 
-  it("shows and accepts only the outstanding beta terms", async () => {
-    acceptBetaTerms.mockResolvedValue(undefined);
-    const user = userEvent.setup();
-    renderPanel(false, true);
-
-    expect(
-      screen.queryByRole("button", { name: "Approve AI data processing" }),
-    ).not.toBeInTheDocument();
-    expect(screen.getByText("PostHog Desktop beta terms")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Accept beta terms" }));
-
-    await waitFor(() =>
-      expect(acceptBetaTerms).toHaveBeenCalledExactlyOnceWith(),
-    );
-    expect(approveAiDataProcessing).not.toHaveBeenCalled();
-  });
-
-  it("presents separate actions and keeps legal detail optional", async () => {
-    const user = userEvent.setup();
-    renderPanel(true, true);
-
-    expect(
-      screen.getByRole("button", { name: "Approve AI data processing" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Accept beta terms" }),
-    ).toBeInTheDocument();
-    const details = screen.getAllByRole("button", { name: "Details" });
-    expect(details[0]).toHaveAttribute("aria-expanded", "false");
-    await user.click(details[0]);
-    expect(details[0]).toHaveAttribute("aria-expanded", "true");
-  });
-
-  it("keeps each decision visible and marks it accepted", () => {
-    renderPanel(false, false, true, {
-      needsAiConsent: true,
-      needsBetaTerms: true,
-    });
-
-    expect(screen.getAllByRole("button", { name: "Accepted" })).toHaveLength(2);
-  });
-
-  it("keeps one failed decision recoverable without retrying the other", async () => {
+  it("lets an admin approve AI data processing", async () => {
     approveAiDataProcessing.mockResolvedValue(undefined);
-    acceptBetaTerms.mockRejectedValue(new Error("reauth required"));
     const user = userEvent.setup();
-    renderPanel(true, true);
+    renderPanel(true);
 
     await user.click(
       screen.getByRole("button", { name: "Approve AI data processing" }),
     );
-    await user.click(screen.getByRole("button", { name: "Accept beta terms" }));
-
-    expect(await screen.findByRole("alert")).toBeInTheDocument();
-    expect(approveAiDataProcessing).toHaveBeenCalledExactlyOnceWith("org-id");
-    expect(acceptBetaTerms).toHaveBeenCalledExactlyOnceWith();
-  });
-
-  it("gives members admin links and a refresh action", async () => {
-    const retry = vi.fn().mockResolvedValue(undefined);
-    const user = userEvent.setup();
-    Object.defineProperty(navigator, "clipboard", {
-      configurable: true,
-      value: { writeText },
-    });
-    renderPanel(true, true, false, undefined, retry);
-
-    expect(screen.queryByText("Accept beta terms")).not.toBeInTheDocument();
-    const copyButtons = screen.getAllByRole("button", { name: "Copy link" });
-
-    await user.click(copyButtons[0]);
-    await user.click(copyButtons[1]);
 
     await waitFor(() =>
-      expect(writeText).toHaveBeenNthCalledWith(
-        1,
-        "https://app.posthog.com/settings/organization-details#organization-ai-consent",
-      ),
+      expect(approveAiDataProcessing).toHaveBeenCalledExactlyOnceWith("org-id"),
     );
-    expect(writeText).toHaveBeenNthCalledWith(
-      2,
-      "https://app.posthog.com/settings/organization-details#organization-desktop-beta-terms",
+    expect(track).toHaveBeenCalledWith(
+      ANALYTICS_EVENTS.AI_CONSENT_GRANTED_INAPP,
     );
-    expect(track).toHaveBeenNthCalledWith(
-      1,
-      ANALYTICS_EVENTS.CONSENT_ADMIN_LINK_COPIED,
-      { consent_type: "ai", success: true },
-    );
-    expect(track).toHaveBeenNthCalledWith(
-      2,
-      ANALYTICS_EVENTS.CONSENT_ADMIN_LINK_COPIED,
-      { consent_type: "desktop_beta_terms", success: true },
+  });
+
+  it("keeps a failed decision recoverable", async () => {
+    approveAiDataProcessing.mockRejectedValue(new Error("reauth required"));
+    const user = userEvent.setup();
+    renderPanel(true);
+
+    await user.click(
+      screen.getByRole("button", { name: "Approve AI data processing" }),
     );
 
-    await user.click(screen.getByRole("button", { name: "Refresh" }));
-    expect(retry).toHaveBeenCalledOnce();
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Approve AI data processing" }),
+    ).toBeEnabled();
+  });
+
+  it("tells members to ask an admin", () => {
+    renderPanel(true, false);
+
+    expect(
+      screen.queryByRole("button", { name: "Approve AI data processing" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Ask an organization admin to approve AI data processing.",
+      ),
+    ).toBeVisible();
+  });
+
+  it("marks the approved decision accepted", () => {
+    renderPanel(false, true, { needsAiConsent: true });
+
+    // Quill keeps a disabled button focusable, so the state is aria-disabled
+    // rather than the native attribute.
+    expect(screen.getByRole("button", { name: "Accepted" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
   });
 });

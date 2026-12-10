@@ -4,7 +4,7 @@
  *   hogli build:openapi
  * Questions or issues? #team-devex on Slack
  *
- * PostHog API - generated
+ * Hoggium API - generated
  * OpenAPI spec version: 1.0.0
  */
 import * as zod from 'zod'
@@ -2815,7 +2815,7 @@ export const LlmAnalyticsClusteringConfigSetEventFiltersCreateBody = /* @__PURE_
     event_filters: zod
         .array(zod.record(zod.string(), zod.unknown()))
         .describe(
-            'PostHog property filters to save for automated clustering jobs. Pass an empty array to clear filters.'
+            'Hoggium property filters to save for automated clustering jobs. Pass an empty array to clear filters.'
         ),
 })
 
@@ -2832,7 +2832,7 @@ export const LlmAnalyticsClusteringJobsCreateBody = /* @__PURE__ */ zod.object({
     event_filters: zod
         .array(zod.record(zod.string(), zod.unknown()))
         .optional()
-        .describe('PostHog property filters that scope this clustering job. Empty array means no filters.'),
+        .describe('Hoggium property filters that scope this clustering job. Empty array means no filters.'),
     enabled: zod.boolean().optional(),
 })
 
@@ -2849,7 +2849,7 @@ export const LlmAnalyticsClusteringJobsUpdateBody = /* @__PURE__ */ zod.object({
     event_filters: zod
         .array(zod.record(zod.string(), zod.unknown()))
         .optional()
-        .describe('PostHog property filters that scope this clustering job. Empty array means no filters.'),
+        .describe('Hoggium property filters that scope this clustering job. Empty array means no filters.'),
     enabled: zod.boolean().optional(),
 })
 
@@ -2867,7 +2867,7 @@ export const LlmAnalyticsClusteringJobsPartialUpdateBody = /* @__PURE__ */ zod.o
     event_filters: zod
         .array(zod.record(zod.string(), zod.unknown()))
         .optional()
-        .describe('PostHog property filters that scope this clustering job. Empty array means no filters.'),
+        .describe('Hoggium property filters that scope this clustering job. Empty array means no filters.'),
     enabled: zod.boolean().optional(),
 })
 
@@ -2991,7 +2991,7 @@ export const LlmAnalyticsClusteringRunsCreateBody = /* @__PURE__ */ zod
         event_filters: zod
             .array(zod.record(zod.string(), zod.unknown()))
             .optional()
-            .describe('Property filters to scope which traces are included in clustering (PostHog standard format)'),
+            .describe('Property filters to scope which traces are included in clustering (Hoggium standard format)'),
         clustering_job_id: zod
             .uuid()
             .nullish()

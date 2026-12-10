@@ -21,7 +21,7 @@ import { QuestionInput } from './QuestionInput'
 import { QuillQuestionInput } from './QuillQuestionInput'
 
 jest.mock(
-    '@posthog/hogvm',
+    '@hoggium/hogvm',
     () => ({
         exec: jest.fn(),
         execAsync: jest.fn(),

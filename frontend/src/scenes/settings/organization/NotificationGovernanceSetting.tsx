@@ -1,9 +1,11 @@
+import { Text } from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
 
 import { LemonBanner, LemonButton, LemonDialog, Spinner } from '@posthog/lemon-ui'
 
 import { PayGateMini } from 'lib/components/PayGateMini/PayGateMini'
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
+import { PROPRIETARY_FEATURE_UNAVAILABLE_REASON, preflightLogic } from 'lib/logic/preflightLogic'
 import { pluralize } from 'lib/utils/strings'
 import { userLogic } from 'scenes/userLogic'
 
@@ -16,10 +18,24 @@ import { QuillMemberNotifications } from './QuillMemberNotifications'
 
 export function NotificationGovernanceSetting(): JSX.Element {
     const { hasAvailableFeature } = useValues(userLogic)
+    const { proprietaryFeaturesAvailable, proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
+    const todayRailNav = useFeatureFlag('TODAY_RAIL_NAV')
     // PayGateMini falls through to its children when billing carries no metadata for the feature,
     // so the entitlement is checked here too. Otherwise the list below mounts and its first
     // request comes back as a payment prompt.
     const entitled = hasAvailableFeature(AvailableFeature.MEMBER_GOVERNANCE)
+
+    if (!proprietaryFeaturesAvailable) {
+        return todayRailNav ? (
+            <Text size="xs" variant="muted" render={<p className="m-0" />}>
+                {proprietaryFeaturesDisabledReason ?? PROPRIETARY_FEATURE_UNAVAILABLE_REASON}
+            </Text>
+        ) : (
+            <p className="text-sm text-secondary">
+                {proprietaryFeaturesDisabledReason ?? PROPRIETARY_FEATURE_UNAVAILABLE_REASON}
+            </p>
+        )
+    }
 
     return (
         <PayGateMini feature={AvailableFeature.MEMBER_GOVERNANCE} featureDetail="organization-member-notifications">
@@ -58,7 +74,7 @@ function MemberNotifications(): JSX.Element {
                 action={{ children: 'Try again', onClick: loadMembers }}
                 data-attr="notification-governance-load-failed"
             >
-                Couldn't load your members. Try again, and if it keeps happening contact support.
+                Couldn't load your members. Try again, and if it keeps happening contact your instance administrator.
             </LemonBanner>
         )
     }

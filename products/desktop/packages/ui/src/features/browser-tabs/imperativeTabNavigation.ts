@@ -6,7 +6,7 @@ import {
   setWindowActiveTab,
   type TabIdentity,
 } from "@posthog/shared";
-import { getRouterOrNull } from "@posthog/ui/router/routerRef";
+import { getRouterOrNull } from "@hoggium/ui/router/routerRef";
 import type { BrowserTabsClient } from "./browserTabsClient";
 import { pushTabHistoryEntry } from "./tabHistory";
 import {

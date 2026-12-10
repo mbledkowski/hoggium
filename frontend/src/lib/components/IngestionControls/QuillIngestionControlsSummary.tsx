@@ -1,5 +1,5 @@
 import { IconCheck, IconCircleDashed } from '@posthog/icons'
-import { Button, Heading, Item, ItemContent, Text } from '@posthog/quill'
+import { Button, Heading, Item, ItemContent, Text } from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 

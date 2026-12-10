@@ -1,9 +1,9 @@
-import { humanizeReportTitle } from "@posthog/core/inbox/reportPresentation";
+import { humanizeReportTitle } from "@hoggium/core/inbox/reportPresentation";
 import { Avatar, AvatarFallback } from "@posthog/quill";
 import { formatRelativeAge } from "@posthog/shared";
 import type { SignalReport } from "@posthog/shared/types";
-import { ActivityRowSurface } from "@posthog/ui/features/canvas/components/ActivityRowSurface";
-import { useOpenInboxReport } from "@posthog/ui/features/inbox/hooks/useOpenInboxReport";
+import { ActivityRowSurface } from "@hoggium/ui/features/canvas/components/ActivityRowSurface";
+import { useOpenInboxReport } from "@hoggium/ui/features/inbox/hooks/useOpenInboxReport";
 import { type ReactElement, useState } from "react";
 
 interface InboxActivityRowProps {

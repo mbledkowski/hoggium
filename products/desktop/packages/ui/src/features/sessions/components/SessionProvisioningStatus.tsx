@@ -1,6 +1,6 @@
 import { CaretDown } from "@phosphor-icons/react";
 import { Button, cn } from "@posthog/quill";
-import { useProvisioningStore } from "@posthog/ui/features/provisioning/store";
+import { useProvisioningStore } from "@hoggium/ui/features/provisioning/store";
 import { useEffect, useRef, useState } from "react";
 import { SessionStartupStatus, startupLabel } from "./SessionStartupStatus";
 

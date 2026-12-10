@@ -38,11 +38,11 @@ export function WorkflowSuggestionEvidence({ evidence }: { evidence: Record<stri
                     <Tooltip
                         title={
                             measured.target.metric === CONVERSION_RATE_LABEL
-                                ? "PostHog read this workflow's metrics itself when the suggestion was filed."
-                                : "PostHog read this step's metrics itself when the suggestion was filed."
+                                ? "Hoggium read this workflow's metrics itself when the suggestion was filed."
+                                : "Hoggium read this step's metrics itself when the suggestion was filed."
                         }
                     >
-                        <LemonTag type="success">Measured by PostHog</LemonTag>
+                        <LemonTag type="success">Measured by Hoggium</LemonTag>
                     </Tooltip>
                     {measured.target.below_minimum_sample && (
                         <Tooltip
@@ -66,7 +66,7 @@ export function WorkflowSuggestionEvidence({ evidence }: { evidence: Record<stri
                 {evidenceDisagrees(evidence, measured) && (
                     <span className="text-warning">
                         This suggestion claimed {current ?? 'no value'}
-                        {sample !== null ? ` on ${sample}` : ''}, which is not what PostHog measured. Read its reasoning
+                        {sample !== null ? ` on ${sample}` : ''}, which is not what Hoggium measured. Read its reasoning
                         with that in mind.
                     </span>
                 )}
@@ -86,7 +86,7 @@ export function WorkflowSuggestionEvidence({ evidence }: { evidence: Record<stri
                     {window ? ` over ${window}` : ''}
                     {sample !== null ? ` (${sample} observations)` : ''}
                 </span>
-                <Tooltip title="These numbers came from the producer. PostHog could not read the step's metrics when this was filed, so check them on the Metrics tab before deciding.">
+                <Tooltip title="These numbers came from the producer. Hoggium could not read the step's metrics when this was filed, so check them on the Metrics tab before deciding.">
                     <LemonTag type="warning">Unverified</LemonTag>
                 </Tooltip>
                 {sample === null && (

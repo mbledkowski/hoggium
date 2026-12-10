@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { IconPin, IconPinFilled } from '@posthog/icons'
-import { DropdownMenuItem } from '@posthog/quill'
+import { DropdownMenuItem } from '@hoggium/quill'
 
 import { PinTarget, pinTargetKey, sidebarPinsLogic } from '~/layout/today/sidebar/sidebarPinsLogic'
 

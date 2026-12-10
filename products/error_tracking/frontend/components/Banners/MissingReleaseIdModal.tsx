@@ -1,14 +1,11 @@
 import { useActions, useValues } from 'kea'
 
-import * as handClaspPng from '@posthog/brand/hoggies/png/hand-clasp'
+import { IconWarning } from '@posthog/icons'
 import { LemonButton, LemonModal } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { ErrorTrackingRuntime } from 'lib/components/Errors/types'
 
 import { missingReleaseIdModalLogic } from './missingReleaseIdModalLogic'
-
-const HedgehogHandClasp = pngHoggie(handClaspPng)
 
 interface SdkRequirement {
     packageName: string
@@ -34,7 +31,7 @@ export function MissingReleaseIdModal({ eventId, runtime }: MissingReleaseIdModa
     return (
         <LemonModal isOpen={isModalOpen} onClose={closeModal} simple width={480}>
             <div className="flex flex-col items-center gap-2.5 p-6 text-center">
-                <HedgehogHandClasp className="block w-auto mx-auto h-28" />
+                <IconWarning className="size-16 text-warning" />
                 <h2 className="m-0 text-2xl font-bold">Update your SDK to attach releases</h2>
                 <p className="m-0 text-secondary text-pretty">
                     We recently changed how releases work. The CLI now injects a release id into your build, and the SDK
@@ -51,7 +48,7 @@ export function MissingReleaseIdModal({ eventId, runtime }: MissingReleaseIdModa
                             later, then deploy again.
                         </>
                     ) : (
-                        <>Update your PostHog SDK to the latest version, then deploy again.</>
+                        <>Update your SDK to the latest version, then deploy again.</>
                     )}
                 </p>
                 <LemonButton

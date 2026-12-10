@@ -31,7 +31,7 @@ import { TodayAnalyticsRecordPreview } from './TodayAnalyticsRecordPreview'
 import { resolveSidebarTarget } from './todayAnalyticsSidebarTargets'
 
 /**
- * The Analytics sub-nav, drawn from the person's layout: sections of links, buttons, metrics and the lists PostHog
+ * The Analytics sub-nav, drawn from the person's layout: sections of links, buttons, metrics and the lists Hoggium
  * fills. The default layout is one more layout, so it draws the same way.
  */
 export function TodayAnalyticsSidebar(): JSX.Element {
@@ -211,7 +211,7 @@ export function TodayAnalyticsSidebar(): JSX.Element {
                     'destinations and briefly explain why. My stated goal takes priority over inferred interests. If ' +
                     'recent activity is unavailable, ask what matters now. Prefer removing, reordering, ' +
                     'and reusing existing links. Do not offer a checklist of things to add or add shortcuts that duplicate ' +
-                    'Pinned, Recents, or By PostHog. Only add live metrics if I ask for them. Keep the menu compact and ' +
+                    'Pinned, Recents, or By Hoggium. Only add live metrics if I ask for them. Keep the menu compact and ' +
                     'use the supported navigation controls. After saving, briefly explain what changed and how to undo it.',
                 event: 'analytics sidebar customize clicked',
             }}

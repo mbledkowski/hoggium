@@ -1,4 +1,4 @@
-"""App Home tab + edit modal renderers for the PostHog Slack app.
+"""App Home tab + edit modal renderers for the Hoggium Slack app.
 
 The Home tab is the user-facing control panel for the integration. For this
 first iteration it carries one card — the AI preferences picker that feeds
@@ -300,7 +300,7 @@ def _runtime_adapter_options() -> tuple[tuple[str, str], ...]:
 
 @dataclass(frozen=True)
 class ProjectChoice:
-    """One PostHog project the user can route their @PostHog mentions to."""
+    """One Hoggium project the user can route their @Hoggium mentions to."""
 
     team_id: int
     label: str
@@ -330,7 +330,7 @@ class TaskItem:
     """One row on the Tasks card."""
 
     title: str
-    # The desktop link is `None` for a viewer without PostHog Desktop access, matching
+    # The desktop link is `None` for a viewer without Hoggium Desktop access, matching
     # the reply footer. The web link is always present: the task page enforces access
     # itself, so at worst it asks the viewer to sign in. Stated at every construction
     # rather than defaulted, so a row can't lose its links by omission and render as
@@ -439,8 +439,8 @@ class GitHubAccount:
 class GitHubState:
     """Inputs the renderer needs to draw the GitHub half of the accounts card.
 
-    ``user_resolved`` is False when we couldn't tell which PostHog user is
-    behind this Slack identity — the card then asks them to link PostHog first
+    ``user_resolved`` is False when we couldn't tell which Hoggium user is
+    behind this Slack identity — the card then asks them to link Hoggium first
     instead of claiming they have no GitHub connection.
 
     ``credentials_usable`` carries the same judgment the task flow gates on,
@@ -464,7 +464,7 @@ class OwnPlanState:
 
 @dataclass(frozen=True)
 class RunDefaultsState:
-    """The central PostHog default a Slack run resolves to; only a model named in
+    """The central Hoggium default a Slack run resolves to; only a model named in
     the mention sits above it, and Slack's hardcoded floor below. The card reads
     it so what it names is what a mention would actually launch on."""
 
@@ -481,7 +481,7 @@ class RunDefaultsState:
 
     @property
     def source_label(self) -> str:
-        return "Your PostHog default" if self.source == "user" else "The project default"
+        return "Your Hoggium default" if self.source == "user" else "The project default"
 
 
 def render_home_view(
@@ -600,7 +600,7 @@ def _web_settings_block(url: str) -> dict:
         "type": "section",
         "text": {
             "type": "mrkdwn",
-            "text": "*More settings in PostHog*\nSettings for each channel, emoji reactions and more.",
+            "text": "*More settings in Hoggium*\nSettings for each channel, emoji reactions and more.",
         },
         "accessory": {"type": "button", "url": url, "text": {"type": "plain_text", "text": "Open settings"}},
     }
@@ -675,7 +675,7 @@ def _static_select(
 
 def _header_blocks() -> list[dict]:
     return [
-        {"type": "header", "text": {"type": "plain_text", "text": "PostHog in Slack"}},
+        {"type": "header", "text": {"type": "plain_text", "text": "Hoggium in Slack"}},
         {
             "type": "context",
             "elements": [{"type": "mrkdwn", "text": "Manage your projects, replies, and connected accounts."}],
@@ -684,7 +684,7 @@ def _header_blocks() -> list[dict]:
 
 
 def _no_project_access_blocks(account_settings_url: str | None = None) -> list[dict]:
-    """Shown when the viewer can't reach any PostHog project connected to this workspace.
+    """Shown when the viewer can't reach any Hoggium project connected to this workspace.
 
     Covers three causes that look identical from Slack: no project is connected yet, one
     is but the viewer isn't a member of its organization, or they are a member under an
@@ -693,20 +693,20 @@ def _no_project_access_blocks(account_settings_url: str | None = None) -> list[d
 
     The signed account-link URL is deliberately absent. Landing here means nobody could
     be identified, which is also what a Slack Connect guest from another company looks
-    like, so the remedy points at PostHog's own settings behind a login instead.
+    like, so the remedy points at Hoggium's own settings behind a login instead.
     """
     site_url = (settings.SITE_URL or "").rstrip("/")
     blocks: list[dict] = [
         _section_title(
             "No project to show yet",
-            "This Slack workspace isn't connected to a PostHog project you can see, "
-            "so there's nothing to set up here and @PostHog mentions won't run.",
+            "This Slack workspace isn't connected to a Hoggium project you can see, "
+            "so there's nothing to set up here and @Hoggium mentions won't run.",
         ),
         {
             "type": "section",
             "text": {
                 "type": "mrkdwn",
-                "text": ("Connect a project in PostHog, or ask an admin to add you to one that's already connected."),
+                "text": ("Connect a project in Hoggium, or ask an admin to add you to one that's already connected."),
             },
         },
         {
@@ -714,9 +714,9 @@ def _no_project_access_blocks(account_settings_url: str | None = None) -> list[d
             "text": {
                 "type": "mrkdwn",
                 "text": (
-                    "If you already belong to one, check that your PostHog account uses the same email "
+                    "If you already belong to one, check that your Hoggium account uses the same email "
                     "address as your Slack profile. When the two differ, link them from Personal "
-                    "integrations in PostHog and this tab will find you."
+                    "integrations in Hoggium and this tab will find you."
                 ),
             },
         },
@@ -727,7 +727,7 @@ def _no_project_access_blocks(account_settings_url: str | None = None) -> list[d
             {
                 "type": "button",
                 "url": f"{site_url}/settings/project-integrations",
-                "text": {"type": "plain_text", "text": "Connect PostHog to Slack", "emoji": True},
+                "text": {"type": "plain_text", "text": "Connect Hoggium to Slack", "emoji": True},
                 "style": "primary",
             }
         )
@@ -747,7 +747,7 @@ def _no_project_access_blocks(account_settings_url: str | None = None) -> list[d
 def _active_model_blocks(run_defaults: RunDefaultsState) -> list[dict]:
     """Headline that shows which model handles this viewer's mentions, and why.
 
-    Two rungs, in resolution order: the central PostHog default (personal or
+    Two rungs, in resolution order: the central Hoggium default (personal or
     project), else Slack's own floor.
     """
     if run_defaults.model:
@@ -770,7 +770,7 @@ def _active_model_blocks(run_defaults: RunDefaultsState) -> list[dict]:
     source_text = source_label
     if run_defaults.settings_url:
         source_text += (
-            f" · <{run_defaults.settings_url}|Task agent defaults> also apply to PostHog Desktop and the task composer."
+            f" · <{run_defaults.settings_url}|Task agent defaults> also apply to Hoggium Desktop and the task composer."
         )
     blocks.append({"type": "context", "elements": [{"type": "mrkdwn", "text": source_text}]})
     return blocks
@@ -910,11 +910,11 @@ def _account_row(text: str, buttons: list[dict], *, connected: bool) -> list[dic
 
 def _posthog_account_text(account_state: AccountState) -> str:
     if account_state.linked_email:
-        text = f"*PostHog*\nConnected as {escape_slack_mrkdwn(account_state.linked_email)}"
+        text = f"*Hoggium*\nConnected as {escape_slack_mrkdwn(account_state.linked_email)}"
         if account_state.relink_url:
             text += ". This link is missing permissions added since you connected. Link again to get them."
         return text
-    return "*PostHog*\nNot connected. Link your Slack identity so @PostHog knows it's you without matching on email."
+    return "*Hoggium*\nNot connected. Link your Slack identity so @Hoggium knows it's you without matching on email."
 
 
 def _posthog_account_buttons(account_state: AccountState) -> list[dict]:
@@ -927,12 +927,12 @@ def _posthog_account_buttons(account_state: AccountState) -> list[dict]:
                 "action_id": ACTION_UNLINK_ACCOUNT,
                 "text": {"type": "plain_text", "text": "Disconnect", "emoji": True},
                 "confirm": {
-                    "title": {"type": "plain_text", "text": "Disconnect your PostHog account?"},
+                    "title": {"type": "plain_text", "text": "Disconnect your Hoggium account?"},
                     "text": {
                         "type": "mrkdwn",
                         "text": (
-                            "@PostHog will fall back to matching your Slack email against PostHog users until you link "
-                            "again. PostHog tasks also lose the Slack access that came with the link."
+                            "@Hoggium will fall back to matching your Slack email against Hoggium users until you link "
+                            "again. Hoggium tasks also lose the Slack access that came with the link."
                         ),
                     },
                     "confirm": {"type": "plain_text", "text": "Disconnect"},
@@ -947,7 +947,7 @@ def _posthog_account_buttons(account_state: AccountState) -> list[dict]:
             "type": "button",
             "action_id": ACTION_CONNECT_ACCOUNT,
             "url": account_state.link_url,
-            "text": {"type": "plain_text", "text": "Connect to PostHog", "emoji": True},
+            "text": {"type": "plain_text", "text": "Connect to Hoggium", "emoji": True},
             "style": "primary",
         }
     ]
@@ -965,14 +965,14 @@ def _relink_button(url: str) -> dict:
 
 def _github_account_text(github_state: GitHubState) -> str:
     if not github_state.user_resolved:
-        return "*GitHub*\nLink your PostHog account first, so we know whose GitHub to look up."
+        return "*GitHub*\nLink your Hoggium account first, so we know whose GitHub to look up."
     if not github_state.accounts:
-        return "*GitHub*\nNot connected. Connect it so @PostHog opens pull requests as you."
+        return "*GitHub*\nNot connected. Connect it so @Hoggium opens pull requests as you."
     status = "Connected as" if github_state.credentials_usable else "Access expired:"
     listed = "\n".join(f"{status} {account.label}" for account in github_state.accounts)
     if github_state.credentials_usable:
         return f"*GitHub*\n{listed}"
-    return f"*GitHub*\n{listed}\nYour access has expired. Reconnect it, or @PostHog can't open pull requests as you."
+    return f"*GitHub*\n{listed}\nYour access has expired. Reconnect it, or @Hoggium can't open pull requests as you."
 
 
 def _github_account_button(github_state: GitHubState) -> dict | None:
@@ -1021,7 +1021,7 @@ def _personal_section_blocks(run_defaults: RunDefaultsState) -> list[dict]:
                     "title": {"type": "plain_text", "text": "Clear your personal default?"},
                     "text": {
                         "type": "mrkdwn",
-                        "text": "This clears your task agent default, which the composer and PostHog "
+                        "text": "This clears your task agent default, which the composer and Hoggium "
                         "Desktop use too. You'll inherit the project default until you set a new one.",
                     },
                     "confirm": {"type": "plain_text", "text": "Reset"},
@@ -1059,7 +1059,7 @@ def _auto_model_choice_blocks(enabled: bool) -> list[dict]:
 
 def _feature_tips_section_blocks(enabled: bool) -> list[dict]:
     option = {
-        "text": {"type": "mrkdwn", "text": "*Show tips about PostHog features*"},
+        "text": {"type": "mrkdwn", "text": "*Show tips about Hoggium features*"},
         "description": {"type": "mrkdwn", "text": "Only you see these tips. At most one a day, under an answer."},
         "value": FEATURE_TIPS_VALUE,
     }
@@ -1123,7 +1123,7 @@ def _own_plan_blocks(state: OwnPlanState) -> list[dict]:
         )
         text = "Your Codex tasks use your ChatGPT plan, also when other people join your thread."
     else:
-        text = f"<{state.settings_url}|Connect your ChatGPT plan> in PostHog to use it for Codex tasks you start here."
+        text = f"<{state.settings_url}|Connect your ChatGPT plan> in Hoggium to use it for Codex tasks you start here."
     blocks.append({"type": "context", "elements": [{"type": "mrkdwn", "text": text}]})
     return blocks
 
@@ -1150,7 +1150,7 @@ def _untagged_mode_section_blocks(
     subtitle: str,
     note: str,
 ) -> list[dict]:
-    """One picker for what PostHog does with a kind of message nobody tagged it in.
+    """One picker for what Hoggium does with a kind of message nobody tagged it in.
 
     Both pickers ask until the viewer picks, so nothing reaches the agent or the
     channel on a default.
@@ -1180,7 +1180,7 @@ def _untagged_followups_section_blocks(mode: UntaggedFollowupMode) -> list[dict]
         action_id=ACTION_SET_UNTAGGED_FOLLOWUP_MODE,
         labels=UNTAGGED_FOLLOWUP_MODE_LABELS,
         title="Thread follow-ups",
-        subtitle="Replies without @PostHog in threads you start.",
+        subtitle="Replies without @Hoggium in threads you start.",
         note="Includes your replies.",
     )
 
@@ -1191,7 +1191,7 @@ def _untagged_questions_section_blocks(mode: UntaggedFollowupMode) -> list[dict]
         action_id=ACTION_SET_UNTAGGED_QUESTION_MODE,
         labels=UNTAGGED_QUESTION_MODE_LABELS,
         title="Questions in channels",
-        subtitle="Your channel questions without @PostHog, when your data can answer.",
+        subtitle="Your channel questions without @Hoggium, when your data can answer.",
         note="Does not change thread follow-ups.",
     )
 
@@ -1204,7 +1204,7 @@ def _multiplayer_section_blocks(mode: ThreadJoinMode | None) -> list[dict]:
         ThreadJoinMode.ASK_PER_THREAD: "Ask once per thread",
     }
     return [
-        _section_title("Who can join your threads", "When other people mention @PostHog in a thread you started."),
+        _section_title("Who can join your threads", "When other people mention @Hoggium in a thread you started."),
         {
             "type": "actions",
             "elements": [
@@ -1233,7 +1233,7 @@ def _channel_welcome_section_blocks(mode: ChannelWelcomeMode) -> list[dict]:
             "type": "section",
             "text": {
                 "type": "mrkdwn",
-                "text": "*Channel welcome*\nWhere PostHog sends a welcome when added to a channel.",
+                "text": "*Channel welcome*\nWhere Hoggium sends a welcome when added to a channel.",
             },
         },
         {
@@ -1278,7 +1278,7 @@ def _tasks_section_blocks(state: TasksState) -> list[dict]:
         empty_text = (
             "No tasks match the current filters."
             if state.has_any_tasks
-            else "Mention @PostHog in any channel to start a task."
+            else "Mention @Hoggium in any channel to start a task."
         )
         blocks.append({"type": "section", "text": {"type": "mrkdwn", "text": f"_{empty_text}_"}})
         return blocks
@@ -1672,7 +1672,7 @@ def render_edit_modal(
             "elements": [
                 {
                     "type": "mrkdwn",
-                    "text": "Pick the runtime and model that should handle PostHog Slack requests for you.",
+                    "text": "Pick the runtime and model that should handle Hoggium Slack requests for you.",
                 }
             ],
         },
@@ -1883,7 +1883,7 @@ def handle_ai_preferences_block_action(payload: dict, action: dict) -> HttpRespo
         return HttpResponse(status=200)
 
     if action_id == ACTION_SET_AUTO_MODEL_CHOICE:
-        # The router runs as a PostHog user, so a viewer with no linked user cannot turn it on.
+        # The router runs as a Hoggium user, so a viewer with no linked user cannot turn it on.
         if _auto_model_choice_offered(integration, slack_user_id):
             enabled = any(
                 option.get("value") == AUTO_MODEL_CHOICE_VALUE for option in action.get("selected_options") or []
@@ -1996,7 +1996,7 @@ def handle_app_home_view_submission(payload: dict) -> HttpResponse | JsonRespons
 
     integration = _resolve_interaction_integration(slack_team_id, slack_user_id)
     if integration is None:
-        return _modal_error_response("This Slack workspace is no longer connected to PostHog.")
+        return _modal_error_response("This Slack workspace is no longer connected to Hoggium.")
 
     runtime_adapter, model, reasoning_effort = parse_modal_submission(view)
 
@@ -2198,7 +2198,7 @@ def _routed_project_integration(
 def _personal_preference_target(
     integration: WorkspaceIntegration, slack_user_id: str
 ) -> tuple[User, WorkspaceIntegration]:
-    """The PostHog user behind this viewer and the project whose central config
+    """The Hoggium user behind this viewer and the project whose central config
     they edit — the one their mentions route to, restricted to this user's own
     access via `resolve_from_candidates(user=...)`.
 
@@ -2210,7 +2210,7 @@ def _personal_preference_target(
     user = _resolve_home_user(integration, slack_user_id)
     if user is None:
         raise ValidationError(
-            "Link your PostHog account first. You can do that from the Linked accounts card on the Home tab."
+            "Link your Hoggium account first. You can do that from the Linked accounts card on the Home tab."
         )
     result = resolve_from_candidates(
         _workspace_integrations(integration.integration_id),
@@ -2239,7 +2239,7 @@ def _apply_personal_preferences(
     """Persist the modal's triple as the viewer's central tasks preference.
 
     The central per-(user, project) config — the same store the web composer,
-    PostHog Desktop, and the MCP config tools edit — is the only place a model
+    Hoggium Desktop, and the MCP config tools edit — is the only place a model
     preference lives.
 
     Raises `ValidationError` when the viewer has no authorized target project
@@ -2445,7 +2445,7 @@ _TASKS_PAGE_SIZE = 10
 _TASKS_MAX_TOTAL = 100
 # Tasks fall off the Home tab once their Slack thread has been quiet for two
 # weeks. Keeps the list tight and avoids dragging in stale work that the user
-# already moved past in the PostHog UI.
+# already moved past in the Hoggium UI.
 _TASKS_RECENT_WINDOW = timedelta(days=14)
 
 
@@ -2458,7 +2458,7 @@ def _resolve_tasks_state(
     selected_status: str | None = None,
     page: int = 0,
 ) -> TasksState:
-    """List tasks the calling Slack user started via @PostHog mentions.
+    """List tasks the calling Slack user started via @Hoggium mentions.
 
     Scoped to teams the user can access in the workspace. The `Task` ORM
     query lives here rather than behind a new facade method because the
@@ -2603,7 +2603,7 @@ def _format_relative(when: datetime | None, *, now: datetime) -> str:
 def _resolve_run_defaults_state(
     integration: WorkspaceIntegration, slack_user_id: str, *, accessible: Sequence[WorkspaceIntegration]
 ) -> RunDefaultsState:
-    """The PostHog default this person's Slack runs fall back to, plus where to change it.
+    """The Hoggium default this person's Slack runs fall back to, plus where to change it.
 
     Resolves the viewer through the same cascade the run path uses (`_resolve_home_user`),
     so an unlinked but email-matched identity reflects its own personal default rather than
@@ -2679,7 +2679,7 @@ def _auto_model_choice_offered(integration: WorkspaceIntegration, slack_user_id:
 
 
 def linked_posthog_user(integration: WorkspaceIntegration, slack_user_id: str) -> User | None:
-    """The PostHog user this Slack user linked, the check behind "Connected as" on the Home tab."""
+    """The Hoggium user this Slack user linked, the check behind "Connected as" on the Home tab."""
     slack_team_id = integration.integration_id
     return find_linked_posthog_user(
         slack_user_id=slack_user_id,
@@ -2751,7 +2751,7 @@ def _resolve_daily_focus_state(integration: WorkspaceIntegration, slack_user_id:
 
 
 def _resolve_home_user(integration: WorkspaceIntegration, slack_user_id: str) -> User | None:
-    """Identify the PostHog user behind this Slack identity.
+    """Identify the Hoggium user behind this Slack identity.
 
     Mirrors the event-path cascade in `resolve_posthog_user_from_event`: the
     OAuth link wins, otherwise we match the cached Slack profile email against
@@ -2796,7 +2796,7 @@ def _resolve_github_state(integration: WorkspaceIntegration, slack_user_id: str)
     `should_block_task_for_missing_user_github` gates on, so the card and the
     task flow never disagree about whether a connection works.
 
-    Connecting GitHub needs an authenticated PostHog session, so the button
+    Connecting GitHub needs an authenticated Hoggium session, so the button
     deep-links to Personal integrations settings — the same target the
     in-thread "Connect GitHub" prompt uses.
     """
@@ -2841,12 +2841,12 @@ def _github_account_from_row(row: UserIntegration) -> GitHubAccount:
 
 
 def _workspace_integrations(slack_team_id: str) -> list[WorkspaceIntegration]:
-    """Every PostHog project this Slack workspace is connected to."""
+    """Every Hoggium project this Slack workspace is connected to."""
     return workspace_integrations(slack_team_id)
 
 
 def _accessible_integrations(integration: WorkspaceIntegration, slack_user_id: str) -> list[WorkspaceIntegration]:
-    """The workspace's projects this Slack user can actually reach in PostHog.
+    """The workspace's projects this Slack user can actually reach in Hoggium.
 
     Resolved once per publish and handed to every card: it costs a `UserPermissions`
     build plus three queries, and all three cards want the same answer. It is also the
@@ -2874,7 +2874,7 @@ def _resolve_stats_state(
     Admin-only: every other card on the tab renders for any viewer.
 
     Scoped to the projects this admin can already reach: being a Slack workspace admin
-    says nothing about PostHog org membership, so the card must never widen what its
+    says nothing about Hoggium org membership, so the card must never widen what its
     viewer could otherwise see.
     """
     if not is_admin:
@@ -2951,7 +2951,7 @@ def _filter_accessible_integrations(
     """The candidates this Slack identity can reach.
 
     `views.publish` answers whoever opens the tab, including a Slack Connect guest with no
-    PostHog account, so a viewer this cannot resolve must reach no project at all.
+    Hoggium account, so a viewer this cannot resolve must reach no project at all.
 
     `_apply_project_pick` gates on this too, so an unidentified viewer also cannot save a
     default for any team in the workspace.
@@ -3004,7 +3004,7 @@ def _apply_project_pick(
     )
 
 
-# One Slack identity can hold several PostHog links in a multi-organization workspace. Bounded, so a slow Slack
+# One Slack identity can hold several Hoggium links in a multi-organization workspace. Bounded, so a slow Slack
 # cannot pile up threads across clicks.
 _REVOKE_EXECUTOR = concurrent.futures.ThreadPoolExecutor(max_workers=4, thread_name_prefix="slack-unlink-revoke")
 REVOKE_BUDGET_SECONDS = 2.0
@@ -3078,7 +3078,7 @@ def _post_ephemeral_admin_only(slack: SlackIntegration, payload: dict) -> None:
     slack_user_id = (payload.get("user") or {}).get("id", "")
     if not slack_user_id:
         return
-    text = "Only Slack workspace admins can change PostHog workspace settings."
+    text = "Only Slack workspace admins can change Hoggium workspace settings."
     channel = (payload.get("channel") or {}).get("id") or (payload.get("container") or {}).get("channel_id")
     try:
         if channel:

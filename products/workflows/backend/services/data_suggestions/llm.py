@@ -76,7 +76,7 @@ def invoke_structured(
             model=model,
             user=user,
             team=team,
-            # PostHog covers these calls, so they do not count toward the customer's AI credits. The gateway still
+            # Hoggium covers these calls, so they do not count toward the customer's AI credits. The gateway still
             # refuses them once the team has used up its credits.
             billable=False,
             inject_context=False,

@@ -119,9 +119,7 @@ export function ProductEmptyState({ config: baseConfig, mode, preview = false }:
     const showWizard = !!wizard && isCloudOrDev
 
     const manualUrl = config.manualSetupUrl ?? config.docsUrl
-    const Hedgehog = config.hedgehog
     const Preview = config.Preview
-    const hedgehogBeside = config.hedgehogPlacement === 'beside'
 
     const primaryAction = resolvePrimaryAction(config.primaryAction, mode)
     // Safe to call unconditionally: it answers with a loading reason until the team lands, and
@@ -208,8 +206,7 @@ export function ProductEmptyState({ config: baseConfig, mode, preview = false }:
     return (
         // Breakpoints key off our own width, not the viewport: the sidebar, the side panel, and
         // the scene padding all eat into it, so a viewport breakpoint fires long after the copy
-        // has already been squeezed. Two containers because the two decisions read different
-        // widths - the preview watches the whole surface, the hedgehog watches the copy column.
+        // has already been squeezed.
         <div
             // Frozen selector used by Playwright to detect the setup screen.
             data-attr="product-empty-state"
@@ -228,41 +225,9 @@ export function ProductEmptyState({ config: baseConfig, mode, preview = false }:
                 // preview rather than squeezing both into columns too narrow to read.
                 className="grid w-full flex-1 grid-cols-1 items-stretch gap-10 @min-[64rem]/product-empty-state:grid-cols-[minmax(0,1fr)_40%] min-h-[calc(100vh-var(--breadcrumbs-height-full,0px)-var(--scene-padding,1rem)-4rem)]"
             >
-                <div
-                    className={cn(
-                        '@container/product-empty-state-copy mx-auto flex w-full min-w-0 justify-center gap-8 px-6',
-                        // Widening the column to seat the illustration beside the copy is only
-                        // worth it once the preview is up in its own column, so it stays capped
-                        // while the two are stacked.
-                        hedgehogBeside
-                            ? 'max-w-[36rem] items-center @min-[64rem]/product-empty-state:max-w-[56rem]'
-                            : 'max-w-[36rem]'
-                    )}
-                >
-                    {Hedgehog && hedgehogBeside ? (
-                        // At this width the illustration still leaves the copy 32rem, about what
-                        // an `above` empty state gives it. Below it the column drops the wide
-                        // illustration and falls back to the small one above the product name.
-                        // `beside` renders this pair, and the container query puts exactly one of
-                        // the two in `display: none`, so both must load eagerly.
-                        <Hedgehog
-                            className="hidden w-72 shrink-0 @min-[52rem]/product-empty-state-copy:block"
-                            loading="eager"
-                        />
-                    ) : null}
+                <div className="mx-auto flex w-full max-w-[36rem] min-w-0 justify-center gap-8 px-6">
                     <div className="flex min-w-0 max-w-[36rem] flex-col justify-center gap-4">
                         <div className="flex flex-col items-start gap-3">
-                            {Hedgehog ? (
-                                <Hedgehog
-                                    className={cn(
-                                        'shrink-0',
-                                        // `beside` artwork is wide rather than square, so it needs
-                                        // more width than an `above` hedgehog to stay legible here.
-                                        hedgehogBeside ? 'w-48 @min-[52rem]/product-empty-state-copy:hidden' : 'w-32'
-                                    )}
-                                    loading={hedgehogBeside ? 'eager' : 'lazy'}
-                                />
-                            ) : null}
                             <div className="inline-flex items-center gap-2.5 text-4xl font-bold [&_svg]:text-[2.25rem]">
                                 <span className={ACCENT_TEXT}>{config.icon}</span>
                                 <span>{config.productName}</span>

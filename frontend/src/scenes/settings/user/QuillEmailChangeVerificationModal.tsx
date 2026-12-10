@@ -1,16 +1,13 @@
+import { Button, Dialog, DialogContent, DialogDescription, DialogTitle, Text } from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
 
-import * as magnifyingGlassPng from '@posthog/brand/hoggies/png/magnifying-glass'
-import { Button, Dialog, DialogContent, DialogDescription, DialogTitle, Text } from '@posthog/quill'
+import { IconLetter } from '@posthog/icons'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { isValidVerificationCode } from 'scenes/authentication/shared/verificationCode'
 import { VerificationCodeInput } from 'scenes/authentication/shared/VerificationCodeInput'
 import { userLogic } from 'scenes/userLogic'
 
 import { MAX_RESENDS, emailChangeVerificationLogic } from './emailChangeVerificationLogic'
-
-const HedgehogMagnifyingGlass = pngHoggie(magnifyingGlassPng)
 
 export function QuillEmailChangeVerificationModal({
     onSubmit,
@@ -44,7 +41,7 @@ export function QuillEmailChangeVerificationModal({
                         onSubmit()
                     }}
                 >
-                    <HedgehogMagnifyingGlass className="block w-auto mx-auto h-28" />
+                    <IconLetter className="size-8 text-secondary" />
                     <DialogTitle className="m-0">Check your inbox</DialogTitle>
                     <DialogDescription className="m-0 text-pretty">
                         We emailed a 6-digit code to <strong>{user?.pending_email}</strong>. Enter it below to verify
@@ -89,7 +86,7 @@ export function QuillEmailChangeVerificationModal({
                         </Button>
                     ) : (
                         <Button onClick={onContactSupport} data-attr="email-change-verification-contact-support">
-                            Still not seeing it? Contact support
+                            Still not seeing it? Contact your instance administrator
                         </Button>
                     )}
                 </form>

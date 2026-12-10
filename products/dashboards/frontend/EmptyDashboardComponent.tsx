@@ -1,9 +1,7 @@
 import { useActions, useValues } from 'kea'
 
-import * as chartPng from '@posthog/brand/hoggies/png/chart'
 import { IconChevronDown, IconCode, IconPlus } from '@posthog/icons'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { AccessControlAction } from 'lib/components/AccessControlAction'
 import { ProductIntroduction } from 'lib/components/ProductIntroduction/ProductIntroduction'
 import { LemonButton } from 'lib/lemon-ui/LemonButton'
@@ -20,6 +18,7 @@ import { dashboardLogic } from 'scenes/dashboard/dashboardLogic'
 import { maxGlobalLogic } from 'scenes/max/maxGlobalLogic'
 import { urls } from 'scenes/urls'
 
+import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
 import { sidePanelStateLogic } from '~/layout/navigation-3000/sidepanel/sidePanelStateLogic'
 import { AccessControlLevel, AccessControlResourceType, DashboardType, SidePanelTab } from '~/types'
 
@@ -28,14 +27,13 @@ import { DashboardLoadingState } from './components/DashboardLoadingState/Dashbo
 import { DashboardAiPromptComposer } from './DashboardAiPromptComposer'
 import { getAddTileMenuItems } from './DashboardHeaderActions'
 
-const HedgehogChart = pngHoggie(chartPng)
-
 const BASE_TEXT = 'Add a chart from your library, or start with a question about what matters to your product.'
 
 function DashboardEmptyActions({
     canEdit,
     dashboard,
     aiDisabledReason,
+    aiChatBackendAvailable,
     onAddInsight,
     onAddText,
     onAddImage,
@@ -46,6 +44,7 @@ function DashboardEmptyActions({
     canEdit: boolean
     dashboard: DashboardType | null | undefined
     aiDisabledReason: string | false
+    aiChatBackendAvailable: boolean
     onAddInsight: () => void
     onAddText: () => void
     onAddImage: () => void
@@ -67,6 +66,11 @@ function DashboardEmptyActions({
                     disabledReason={chipDisabledReason}
                     onOpenAiWithPrompt={onOpenAiWithPrompt}
                 />
+            )}
+            {!aiChatBackendAvailable && (
+                <LemonButton type="secondary" disabledReason={AI_CHAT_UNAVAILABLE_REASON}>
+                    Build with Hoggium AI (unavailable)
+                </LemonButton>
             )}
             <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 @min-[48rem]/main-content:justify-start">
                 {dashboard && (
@@ -147,9 +151,11 @@ function EmptyDashboardContent({ canEdit }: { canEdit: boolean }): JSX.Element {
 
     const { openSidePanel } = useActions(sidePanelStateLogic)
     const { dataProcessingAccepted, dataProcessingApprovalDisabledReason } = useValues(maxGlobalLogic)
-    const aiDisabledReason =
-        !dataProcessingAccepted &&
-        (dataProcessingApprovalDisabledReason ?? 'Approve AI data processing to use PostHog AI')
+    const { aiChatBackendAvailable } = useValues(aiShellLogic)
+    const aiDisabledReason = !aiChatBackendAvailable
+        ? AI_CHAT_UNAVAILABLE_REASON
+        : !dataProcessingAccepted &&
+          (dataProcessingApprovalDisabledReason ?? 'Approve AI data processing to use Hoggium AI')
 
     const onOpenAiWithPrompt = (prompt: string): void => {
         const trimmed = prompt.trim()
@@ -164,11 +170,8 @@ function EmptyDashboardContent({ canEdit }: { canEdit: boolean }): JSX.Element {
         <ProductIntroduction
             thingName="insight"
             titleOverride="Build your dashboard"
-            description={dataProcessingAccepted ? BASE_TEXT : 'Add a chart from your library.'}
+            description={aiDisabledReason ? 'Add a chart from your library.' : BASE_TEXT}
             isEmpty={true}
-            customHog={HedgehogChart}
-            hogLayout="responsive"
-            useMainContentContainerQueries={true}
             className="mt-2 mb-2 py-4 @min-[48rem]/main-content:py-14"
             contentClassName="[&>div:last-child]:!mt-4"
             actionElementOverride={
@@ -176,6 +179,7 @@ function EmptyDashboardContent({ canEdit }: { canEdit: boolean }): JSX.Element {
                     canEdit={canEdit}
                     dashboard={dashboard}
                     aiDisabledReason={aiDisabledReason}
+                    aiChatBackendAvailable={aiChatBackendAvailable}
                     onAddInsight={showAddInsightToDashboardModal}
                     onAddText={openTextTileModal}
                     onAddImage={openImageTileModal}

@@ -1,11 +1,11 @@
-import { TEAM_SKILLS_SERVICE } from "@posthog/core/skills/identifiers";
+import { TEAM_SKILLS_SERVICE } from "@hoggium/core/skills/identifiers";
 import {
   markInstalledTeamSkills,
   type TeamSkillsService,
-} from "@posthog/core/skills/teamSkillsService";
-import { useService } from "@posthog/di/react";
+} from "@hoggium/core/skills/teamSkillsService";
+import { useService } from "@hoggium/di/react";
 import type { SkillInfo } from "@posthog/shared";
-import { useAuthenticatedQuery } from "@posthog/ui/hooks/useAuthenticatedQuery";
+import { useAuthenticatedQuery } from "@hoggium/ui/hooks/useAuthenticatedQuery";
 import { useMemo } from "react";
 
 export const teamSkillsKeys = {

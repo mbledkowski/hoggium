@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 
 import { IconCommit, IconGitBranch, IconGitRepository, IconShare } from '@posthog/icons'
-import { Button, Separator, Text, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Button, Separator, Text, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import { ErrorTrackingRelease, ReleaseGitMetadata } from 'lib/components/Errors/types'
 import { GitMetadataParser } from 'lib/components/Git/gitMetadataParser'

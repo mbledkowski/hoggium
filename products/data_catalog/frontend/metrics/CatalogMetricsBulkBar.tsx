@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 import { useState } from 'react'
 
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import { metricCount } from '../common'
 import { CatalogBulkBar } from '../components/CatalogBulkBar'

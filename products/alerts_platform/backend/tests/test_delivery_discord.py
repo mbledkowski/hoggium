@@ -87,7 +87,7 @@ class TestDiscordTransport(SimpleTestCase):
 
     @parameterized.expand(
         [
-            # Discord rejected the body PostHog built, which the owner cannot fix.
+            # Discord rejected the body Hoggium built, which the owner cannot fix.
             ("invalid body", 400, False),
             ("bad token", 401, True),
             ("deleted webhook", 404, True),

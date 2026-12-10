@@ -6,7 +6,7 @@
 -- materialize path), so `lc_product = 'notebooks'` is the one filter that scopes
 -- everything below.
 --
--- Run these through the internal Metabase against "PostHog ClickHouse PROD <REGION>
+-- Run these through the internal Metabase against "Hoggium ClickHouse PROD <REGION>
 -- Data Tier" (see the querying-production-databases-via-metabase skill):
 --   hogli metabase:login --region us
 --   hogli metabase:databases --region us

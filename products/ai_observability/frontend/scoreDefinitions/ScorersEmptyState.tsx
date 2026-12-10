@@ -1,10 +1,8 @@
 import { useActions } from 'kea'
 
-import * as organizedPng from '@posthog/brand/hoggies/png/organized'
 import { IconBook, IconListCheck } from '@posthog/icons'
 import { LemonButton } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { ProductEmptyState } from 'lib/components/ProductEmptyState/ProductEmptyState'
 import type { ProductEmptyStateConfig } from 'lib/components/ProductEmptyState/types'
 import { urls } from 'scenes/urls'
@@ -15,15 +13,12 @@ import { AccessControlLevel, AccessControlResourceType } from '~/types'
 import { ScorersPreview } from '../emptyState/ScorersPreview'
 import { aiObservabilityScoreDefinitionsLogic } from './aiObservabilityScoreDefinitionsLogic'
 
-const HedgehogOrganized = pngHoggie(organizedPng)
-
 const scorersEmptyState: ProductEmptyStateConfig = {
     productKey: ProductKey.LLM_EVALUATIONS,
     productName: 'Scorers',
     icon: <IconListCheck />,
     accentColor: 'var(--color-product-llm-evaluations-light)',
     accentColorDark: 'var(--color-product-llm-analytics-dark)',
-    hedgehog: HedgehogOrganized,
     text: {
         'needs-setup': {
             headline: 'Define how you measure agent quality',

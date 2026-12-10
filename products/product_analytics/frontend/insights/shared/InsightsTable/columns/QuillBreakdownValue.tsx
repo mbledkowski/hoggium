@@ -1,7 +1,7 @@
 import { ReactNode } from 'react'
 
 import { IconExternal } from '@posthog/icons'
-import { Badge, Button } from '@posthog/quill'
+import { Badge, Button } from '@hoggium/quill'
 
 import { parseAliasToReadable } from 'lib/components/PathCleanFilters/PathCleanFilterItem'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'

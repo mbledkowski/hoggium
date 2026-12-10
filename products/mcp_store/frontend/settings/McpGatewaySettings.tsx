@@ -11,7 +11,7 @@ import {
     TabsList,
     TabsTrigger,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 

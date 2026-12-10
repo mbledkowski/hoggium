@@ -340,7 +340,7 @@ export function HogFlowFunctionConfiguration({
                 engagementEventsEnabled ? (
                     <div className="flex items-center gap-1.5 mt-2 text-xs text-muted-alt">
                         <IconCheck className="text-success text-base" />
-                        <span>Email engagement is being captured as PostHog events.</span>
+                        <span>Email engagement is being captured as Hoggium events.</span>
                         <Link
                             to={urls.settings('environment-workflows', 'workflows-engagement-events')}
                             target="_blank"

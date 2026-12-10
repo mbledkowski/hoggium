@@ -236,7 +236,7 @@ export const OAuthAuthorize = (): JSX.Element => {
             <OAuthAuthorizeLayout>
                 <OAuthAuthorizeError
                     title="Create an organization to continue"
-                    description={`${appName} needs access to a PostHog organization, and your account doesn't belong to one yet. Create one here and PostHog adds a project to it. If your team already uses PostHog, ask an admin to invite you instead.`}
+                    description={`${appName} needs access to a Hoggium organization, and your account doesn't belong to one yet. Create one here and Hoggium adds a project to it. If your team already uses Hoggium, ask an admin to invite you instead.`}
                     action={
                         <div className="w-full flex flex-col items-center gap-2">
                             <div className="w-full text-left" data-attr="oauth-authorize-create-organization">
@@ -328,7 +328,7 @@ export const OAuthAuthorize = (): JSX.Element => {
                                     <IconWarning className="text-warning shrink-0" />
                                     <span>
                                         <strong>Unverified application.</strong> This application has not been verified
-                                        by PostHog. Only continue if you recognize and trust this application.
+                                        by Hoggium. Only continue if you recognize and trust this application.
                                     </span>
                                 </div>
                             )}
@@ -337,7 +337,7 @@ export const OAuthAuthorize = (): JSX.Element => {
                                 <LemonBanner type="info">
                                     <strong>No permissions requested.</strong>{' '}
                                     {isMcpResource
-                                        ? "This application didn't request specific permissions. Showing all permissions the PostHog MCP server supports."
+                                        ? "This application didn't request specific permissions. Showing all permissions the Hoggium MCP server supports."
                                         : "This application didn't request specific permissions, so everything it can access is selected below. Change anything you don't want to grant."}
                                 </LemonBanner>
                             )}

@@ -1,10 +1,10 @@
-import type { ChannelTaskRecord } from "@posthog/core/canvas/channelTaskSchemas";
-import { useHostTRPC } from "@posthog/host-router/react";
+import type { ChannelTaskRecord } from "@hoggium/core/canvas/channelTaskSchemas";
+import { useHostTRPC } from "@hoggium/host-router/react";
 import type { Task } from "@posthog/shared/domain-types";
-import { AUTH_SCOPED_QUERY_META } from "@posthog/ui/features/auth/useCurrentUser";
-import { channelFeedQueryRoot } from "@posthog/ui/features/canvas/hooks/useChannelFeed";
-import { useFilingTasksStore } from "@posthog/ui/features/canvas/stores/filingTasksStore";
-import { taskKeys } from "@posthog/ui/features/tasks/taskKeys";
+import { AUTH_SCOPED_QUERY_META } from "@hoggium/ui/features/auth/useCurrentUser";
+import { channelFeedQueryRoot } from "@hoggium/ui/features/canvas/hooks/useChannelFeed";
+import { useFilingTasksStore } from "@hoggium/ui/features/canvas/stores/filingTasksStore";
+import { taskKeys } from "@hoggium/ui/features/tasks/taskKeys";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   SPACE_QUERY_GC_TIME_MS,

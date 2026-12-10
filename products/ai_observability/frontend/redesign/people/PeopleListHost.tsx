@@ -182,7 +182,7 @@ export function PeopleListHost(): JSX.Element {
                     errorState={
                         <ListErrorState
                             title="Couldn't load people"
-                            description="Try again. If it keeps happening, contact support."
+                            description="Try again. If it keeps happening, contact your instance administrator."
                             retry={{ onClick: reload, 'data-attr': `${DATA_ATTR}-retry` }}
                         />
                     }

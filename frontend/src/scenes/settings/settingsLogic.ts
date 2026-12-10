@@ -87,8 +87,8 @@ export interface settingsLogicValues {
     organizationIntegrations: IntegrationType[] | null // organizationIntegrationsLogic
     currentOrganization: OrganizationType | null // organizationLogic
     isAdminOrOwner: boolean | null // organizationLogic
-    isCloudOrDev: boolean | undefined // preflightLogic
     preflight: PreflightStatus | null // preflightLogic
+    proprietaryFeaturesAvailable: boolean // preflightLogic
     currentTeam: TeamPublicType | TeamType | null // teamLogic
     hasAvailableFeature: (feature: AvailableFeature, currentUsage?: number) => boolean // userLogic
     user: UserType | null // userLogic
@@ -171,7 +171,6 @@ export interface settingsLogicMeta {
         levels: (sections: SettingSection[]) => SettingLevelId[]
         sections: (
             featureFlags: FeatureFlagsSet,
-            isCloudOrDev: boolean | undefined,
             currentTeam: TeamPublicType | TeamType | null,
             currentOrganization: OrganizationType | null,
             organizationIntegrations: IntegrationType[] | null,
@@ -225,7 +224,8 @@ export interface settingsLogicMeta {
             preflight: PreflightStatus | null,
             currentTeam: TeamPublicType | TeamType | null,
             isAdminOrOwner: boolean | null,
-            user: UserType | null
+            user: UserType | null,
+            proprietaryFeaturesAvailable: boolean
         ) => GlobalSearchFuse
         searchResults: (searchTerm: string, globalSearchIndex: GlobalSearchFuse) => SearchResultGroup[]
         filteredLevels: (
@@ -269,7 +269,7 @@ export const settingsLogic = kea<settingsLogicType>([
             userLogic,
             ['hasAvailableFeature', 'user'],
             preflightLogic,
-            ['preflight', 'isCloudOrDev'],
+            ['preflight', 'proprietaryFeaturesAvailable'],
             teamLogic,
             ['currentTeam'],
             organizationLogic,
@@ -455,7 +455,6 @@ export const settingsLogic = kea<settingsLogicType>([
         sections: [
             (s) => [
                 s.featureFlags,
-                s.isCloudOrDev,
                 s.currentTeam,
                 s.currentOrganization,
                 s.organizationIntegrations,
@@ -466,7 +465,6 @@ export const settingsLogic = kea<settingsLogicType>([
             ],
             (
                 featureFlags: FeatureFlagsSet,
-                isCloudOrDev: boolean | undefined,
                 currentTeam: null | import('../../types').TeamPublicType | import('../../types').TeamType,
                 currentOrganization: null | import('../../types').OrganizationType,
                 organizationIntegrations: import('../../types').IntegrationType[] | null,
@@ -481,7 +479,6 @@ export const settingsLogic = kea<settingsLogicType>([
                         : SETTINGS_MAP,
                     {
                         featureFlags,
-                        isCloudOrDev,
                         realm: preflight?.realm,
                         currentTeam,
                         currentOrganization,
@@ -676,14 +673,15 @@ export const settingsLogic = kea<settingsLogicType>([
         isSearching: [(s) => [s.searchTerm], (searchTerm: string): boolean => searchTerm.trim().length > 0],
 
         globalSearchIndex: [
-            (s) => [s.sections, s.doesMatchFlags, s.preflight, s.currentTeam, s.isAdminOrOwner, s.user],
+            (s) => [s.sections, s.doesMatchFlags, s.preflight, s.currentTeam, s.isAdminOrOwner, s.user, s.proprietaryFeaturesAvailable],
             (
                 sections: SettingSection[],
                 doesMatchFlags: (flagDefinition: Pick<Setting, 'flag'>) => boolean,
                 preflight: null | import('../../types').PreflightStatus,
                 currentTeam: null | import('../../types').TeamPublicType | import('../../types').TeamType,
                 isAdminOrOwner: boolean | null,
-                user: UserType | null
+                user: UserType | null,
+                proprietaryFeaturesAvailable: boolean
             ): GlobalSearchFuse => {
                 const isSettingVisible = (setting: Setting): boolean => {
                     if (!doesMatchFlags(setting)) {
@@ -701,7 +699,12 @@ export const settingsLogic = kea<settingsLogicType>([
                     return !setting.allowForTeam || setting.allowForTeam(currentTeam)
                 }
 
-                return createSettingsSearchFuse(buildSettingsSearchIndex(sections, isSettingVisible))
+                return createSettingsSearchFuse(
+                    buildSettingsSearchIndex(
+                        sections.filter((section) => !section.proprietaryOnly || proprietaryFeaturesAvailable),
+                        isSettingVisible
+                    )
+                )
             },
         ],
 

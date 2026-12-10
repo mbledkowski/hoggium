@@ -12,7 +12,7 @@ import {
     TableHead,
     TableHeader,
     TableRow,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { PathCleaningFilter } from '~/types'
 

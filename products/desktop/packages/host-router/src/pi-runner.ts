@@ -2,11 +2,11 @@ import type {
   PiResumeInput,
   PiRunInput,
   PiRunner,
-} from "@posthog/core/pi-runtime/piRunner";
+} from "@hoggium/core/pi-runtime/piRunner";
 import {
   HOST_TRPC_CLIENT,
   type HostTrpcClient,
-} from "@posthog/host-router/client";
+} from "@hoggium/host-router/client";
 import { inject, injectable } from "inversify";
 
 @injectable()

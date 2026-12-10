@@ -131,7 +131,7 @@ def transition_delivery_key(message: AlertMessage) -> str:
     return f"alert-platform-{hashlib.sha256('|'.join(parts).encode()).hexdigest()[:32]}"
 
 
-DELIVERY_TEST_NOTE: Final = "Test alert from PostHog. No action is needed."
+DELIVERY_TEST_NOTE: Final = "Test alert from Hoggium. No action is needed."
 DELIVERY_TEST_LABEL: Final = "posthog_delivery_test"
 
 

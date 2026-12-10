@@ -13,7 +13,7 @@ import {
     SelectTrigger,
     SelectValue,
     Skeleton,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { TZLabel } from 'lib/components/TZLabel'
 import { dayjs } from 'lib/dayjs'

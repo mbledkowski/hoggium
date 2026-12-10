@@ -31,7 +31,7 @@ export function ReportStartMonitoringPrompt({ report }: { report: SignalReport }
                         captureInboxReportAction({ report, actionType: 'monitor', surface: 'detail_pane' })
                         changeReportState('monitoring')
                     }}
-                    tooltip="PostHog watches to make sure the fix works"
+                    tooltip="Hoggium watches to make sure the fix works"
                     className="self-start @[22rem]:self-auto"
                     data-attr="inbox-report-start-monitoring"
                 >

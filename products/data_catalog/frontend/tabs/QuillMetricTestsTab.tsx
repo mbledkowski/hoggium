@@ -1,6 +1,6 @@
 import { useValues } from 'kea'
 
-import { Spinner } from '@posthog/quill'
+import { Spinner } from '@hoggium/quill'
 
 import { dataQualityChecksLogic } from 'products/data_quality/frontend/dataQualityChecksLogic'
 import { QuillMetricChecksPanel } from 'products/data_quality/frontend/QuillMetricChecksPanel'

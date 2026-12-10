@@ -6,10 +6,10 @@ self-reported identity signals; resolving them to a label is a two-step,
 query-time computation:
 
   1. Resolve a normalized token from the strongest available signal, over exactly
-     three properties — the ones the `@posthog/mcp` / `posthog.mcp` SDK schemas can
+     three properties — the ones the `@hoggium/mcp` / `posthog.mcp` SDK schemas can
      emit: the x-anthropic-client vendor header (`$mcp_vendor_client`, with the
      legacy server-stamped `mcp_vendor_client` as a fallback for historical rows),
-     then Claude Code's User-Agent surface, then the PostHog Wizard User-Agent, then the
+     then Claude Code's User-Agent surface, then the Hoggium Wizard User-Agent, then the
      User-Agents in `_UA_FIRST_PRODUCTS`, then the clientInfo.name (`$mcp_client_name`),
      then the generic User-Agent product token (`$mcp_client_user_agent`) — `HARNESS_TOKEN_SQL`.
   2. Bucket that token into a customer label — `harness_label_sql` when the result must
@@ -50,7 +50,7 @@ _UA_TOKEN = f"trim(concat({_UA_PRODUCT}, ' ', extract(toString(properties.$mcp_c
 
 # The x-anthropic-client vendor header, coalesced across both wire keys it is
 # captured under: `$mcp_vendor_client` (the SDK name) and the unprefixed
-# `mcp_vendor_client` (PostHog's own server). The unprefixed arm is load-bearing,
+# `mcp_vendor_client` (Hoggium's own server). The unprefixed arm is load-bearing,
 # not cosmetic: rows carrying only it often self-report a wrong clientInfo.name
 # (Claude Code as "Anthropic/ClaudeAI"), so without it they misattribute.
 _VENDOR = (
@@ -200,14 +200,14 @@ def _label_multi_if(token_col: str, fallback_sql: str, custom_rules: Sequence[Cu
         {token_col} = 'opencode', 'opencode',
         startsWith({token_col}, 'kiro'), 'Kiro',
         startsWith({token_col}, 'desktop-commander'), 'Desktop Commander',
-        -- PostHog's own CLI (`services/mcp/src/cli/context.ts` hard-codes this name).
+        -- Hoggium's own CLI (`services/mcp/src/cli/context.ts` hard-codes this name).
         -- It is a wrapper, not a terminal client: agents are told to shell out to it by
         -- the AGENTS.md snippet it installs, and it forwards no identity for whoever
         -- invoked it, so these calls can only ever be attributed to the CLI itself.
-        {token_col} = 'posthog-cli', 'PostHog CLI',
-        {token_col} = 'posthog-wizard', 'PostHog Wizard',
-        {token_col} = 'posthog-webmcp', 'PostHog WebMCP',
-        {token_col} = 'posthog-harness-mcp', 'PostHog Harness',
+        {token_col} = 'posthog-cli', 'Hoggium CLI',
+        {token_col} = 'posthog-wizard', 'Hoggium Wizard',
+        {token_col} = 'posthog-webmcp', 'Hoggium WebMCP',
+        {token_col} = 'posthog-harness-mcp', 'Hoggium Harness',
         startsWith({token_col}, 'devin'), 'Devin',
         startsWith({token_col}, 'amp-'), 'Amp',
         startsWith({token_col}, 'copilot-cli'), 'Copilot CLI',
@@ -267,10 +267,10 @@ HARNESS_LABELS: tuple[str, ...] = (
     "opencode",
     "Kiro",
     "Desktop Commander",
-    "PostHog CLI",
-    "PostHog Wizard",
-    "PostHog WebMCP",
-    "PostHog Harness",
+    "Hoggium CLI",
+    "Hoggium Wizard",
+    "Hoggium WebMCP",
+    "Hoggium Harness",
     "Devin",
     "Amp",
     "Copilot CLI",
@@ -291,4 +291,4 @@ HARNESS_LABELS: tuple[str, ...] = (
 
 # Client names the classifier keeps as they are, but that the frontend shows with a brand mark
 # (`HARNESS_BY_LABEL` in harnessRegistry.ts). A frontend test pins that map to these two tuples.
-MARKED_CLIENT_NAMES: tuple[str, ...] = ("PostHog AI", "Slack")
+MARKED_CLIENT_NAMES: tuple[str, ...] = ("Hoggium AI", "Slack")

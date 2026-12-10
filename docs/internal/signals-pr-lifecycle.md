@@ -12,7 +12,7 @@ On the Self-driving **Monitoring** tab, a collapsible right-side **Pull requests
 
 ## Report completion
 
-Implementations started in the app send each pull request link to the report's saved Slack notification threads when task output or an opened GitHub webhook records the PR. Each output callback queues one batch of at most 50 valid PR URLs. A new report thread or report merge also queues existing implementation PRs after commit. Delivery follows implementation associations after report merges and excludes deleted reports. Delivery runs on a worker after commit, with bounded Slack timeouts and retries with backoff for transient failures. Rate-limit retries honor Slack's Retry-After header. Tasks with a Slack conversation mapping for the PR's run keep their existing notification path for that destination. Saved-thread delivery reserves only that run's primary PR for the mapped sender. Secondary PR links also reach the mapped destination. Both senders record successful delivery by Slack destination and PR URL, so a follow-up run does not cause an older batch to repeat a message. A mapping from an earlier run does not suppress an app rerun's notification. Mapped PR cards accept HTTPS GitHub PR URLs from the task's repositories or HTTPS GitLab merge request URLs from its connected project. GitLab repository comparisons ignore case. When a task starts without a repository, the sender verifies its PR through the run's authenticated GitHub connection. Each report thread records the PR URLs it receives, so retries skip successful sends. Personal channels require a saved reviewer with current project and Inbox access. Shared personal channels remain eligible while at least one saved reviewer has access. Direct messages require a saved PostHog recipient or linked Slack account with that access, plus Slack eligibility. Legacy channel threads without saved recipient scope receive updates only when they match the configured project channel or identify a scout report. The assignment side-effect gate applies to enrolled reports. Saved integrations can belong to another environment in the report's project. Disconnected workspaces do not receive updates. Report messages without a saved destination or an identifiable DM recipient cannot receive these updates.
+Implementations started in the app send each pull request link to the report's saved Slack notification threads when task output or an opened GitHub webhook records the PR. Each output callback queues one batch of at most 50 valid PR URLs. A new report thread or report merge also queues existing implementation PRs after commit. Delivery follows implementation associations after report merges and excludes deleted reports. Delivery runs on a worker after commit, with bounded Slack timeouts and retries with backoff for transient failures. Rate-limit retries honor Slack's Retry-After header. Tasks with a Slack conversation mapping for the PR's run keep their existing notification path for that destination. Saved-thread delivery reserves only that run's primary PR for the mapped sender. Secondary PR links also reach the mapped destination. Both senders record successful delivery by Slack destination and PR URL, so a follow-up run does not cause an older batch to repeat a message. A mapping from an earlier run does not suppress an app rerun's notification. Mapped PR cards accept HTTPS GitHub PR URLs from the task's repositories or HTTPS GitLab merge request URLs from its connected project. GitLab repository comparisons ignore case. When a task starts without a repository, the sender verifies its PR through the run's authenticated GitHub connection. Each report thread records the PR URLs it receives, so retries skip successful sends. Personal channels require a saved reviewer with current project and Inbox access. Shared personal channels remain eligible while at least one saved reviewer has access. Direct messages require a saved Hoggium recipient or linked Slack account with that access, plus Slack eligibility. Legacy channel threads without saved recipient scope receive updates only when they match the configured project channel or identify a scout report. The assignment side-effect gate applies to enrolled reports. Saved integrations can belong to another environment in the report's project. Disconnected workspaces do not receive updates. Report messages without a saved destination or an identifiable DM recipient cannot receive these updates.
 
 The inbox includes Closed reports in All statuses. The Closed filter appears when the project has closed reports, or when it is selected.
 
@@ -135,7 +135,7 @@ Protected research runs require analytics access before a person can resume or w
 
 ## Monitoring metric definitions
 
-A report enters Monitoring manually from the **Follow-up checks** section of the report detail, which asks "Fix already implemented?" above the checks and offers **Start monitoring now**, with the tooltip “PostHog watches to make sure the fix works”. The section and its prompt are hidden until follow-up checks have loaded and when none are set. The implementation-completion service remains responsible for selecting applicable checks and deciding whether entry creates a Monitoring attempt or resolves directly.
+A report enters Monitoring manually from the **Follow-up checks** section of the report detail, which asks "Fix already implemented?" above the checks and offers **Start monitoring now**, with the tooltip “Hoggium watches to make sure the fix works”. The section and its prompt are hidden until follow-up checks have loaded and when none are set. The implementation-completion service remains responsible for selecting applicable checks and deciding whether entry creates a Monitoring attempt or resolves directly.
 
 **Resolve** on a Monitoring report resolves it manually and cancels its remaining pending and active follow-up checks in the same transaction. Historical terminal checks and other reports' checks are preserved. Results already in flight cannot revive canceled checks. Its reasons are **Verified manually**, **No action needed**, **Was already fixed before this report**, and **Something else…**. The `verified_manually` reason is separate from `fixed_outside_posthog`, requires an enabled Monitoring period, and is preserved with caller attribution. A separate attributed log entry records that automatic verification and an evidence amendment were not performed, preserving the full 4,000-character limit for the user's feedback note.
 
@@ -287,7 +287,7 @@ For reports built from GitHub issues, the issue repository is a default when it 
 With multiple permitted candidates, selection can choose another repository based on code ownership, applicable routing rules, or past wrong-repository corrections.
 Matching paths can be vendored, generated, or mirrored copies; ownership evidence takes precedence over the source default.
 If the evidence otherwise leaves candidates equally plausible, selection prefers the issue repository.
-Selection sandboxes use read-only GitHub credentials and read-only PostHog scopes to inspect repositories and query the cache.
+Selection sandboxes use read-only GitHub credentials and read-only Hoggium scopes to inspect repositories and query the cache.
 
 The selector checks cached source visibility before the single-candidate shortcut or the agent runs, including when the source is not eligible.
 If the source is not confirmed public, the permitted destinations are the eligible source itself and eligible repositories confirmed private.
@@ -346,7 +346,7 @@ Research without a repository preserves structured agent startup failures and cl
 
 A saved repository is reused before checking GitHub availability. A data-only fallback leaves that selection and its recorded context unchanged, so a transient failure cannot replace a reviewer's pinned target.
 
-The report remains readable and supports discussion, assignment, resolution, and eligible monitoring. Implement offers prompts for the customer's own agents even without GitHub access, including while access checks are pending or have failed. Choosing Implement with PostHog requires usable repository access and opens the GitHub connection flow when access is missing. Both report details and triage use these choices, with retry available after temporary failures. The access check probes GitHub directly, and any installation that confirms access enables PostHog implementation without waiting for other installations. Report controls use the server's canonical project eligibility. Authorization returns to the report; existing installations can be linked without leaving it. Recovery tracking records the report, surface, retry, and outcome. GitHub access improves research by connecting project data to code; opening pull requests is optional. Connecting or repairing GitHub does not enable automatic implementation; the user must opt in separately. Previous blocked reports are not automatically rerun.
+The report remains readable and supports discussion, assignment, resolution, and eligible monitoring. Implement offers prompts for the customer's own agents even without GitHub access, including while access checks are pending or have failed. Choosing Implement with Hoggium requires usable repository access and opens the GitHub connection flow when access is missing. Both report details and triage use these choices, with retry available after temporary failures. The access check probes GitHub directly, and any installation that confirms access enables Hoggium implementation without waiting for other installations. Report controls use the server's canonical project eligibility. Authorization returns to the report; existing installations can be linked without leaving it. Recovery tracking records the report, surface, retry, and outcome. GitHub access improves research by connecting project data to code; opening pull requests is optional. Connecting or repairing GitHub does not enable automatic implementation; the user must opt in separately. Previous blocked reports are not automatically rerun.
 
 Report access checks share pending and recent results by project, installation, and repository for up to 30 seconds. Explicit retries invalidate the project cache. A pending request is canceled when its last report reader leaves or after 30 seconds, allowing stalled checks to be retried; temporary failures are not cached. The backend still checks live access before creating an implementation task.
 
@@ -354,7 +354,7 @@ When a report has no selected repository, Implement first lets the backend resol
 
 Client-side repository access probes apply only after the server confirms pilot eligibility. Unknown eligibility, including a pending or failed onboarding request, leaves the implementation action available for reports with a selected repository; the backend remains responsible for checking repository access.
 
-Outside the pilot, Implement with PostHog opens the same GitHub connection flow when the project has no GitHub installation, or only installations marked unavailable. Reports reach such projects without onboarding, for example from Replay Vision scanners, scanner scouts, and scout findings, because those sources need no `SignalSourceConfig`. Report tasks push only with the project's own GitHub integration, so without one the backend refuses the task. The check reads only the project's integration list and does not probe repositories.
+Outside the pilot, Implement with Hoggium opens the same GitHub connection flow when the project has no GitHub installation, or only installations marked unavailable. Reports reach such projects without onboarding, for example from Replay Vision scanners, scanner scouts, and scout findings, because those sources need no `SignalSourceConfig`. Report tasks push only with the project's own GitHub integration, so without one the backend refuses the task. The check reads only the project's integration list and does not probe repositories.
 
 Disable the flag to remove pilot activation and restore legacy behavior on subsequent research passes. Running passes finish with their recorded decision. Reports and saved source/scout settings remain intact; fleet dispatch still applies its ordinary enrollment and exclusion gates.
 
@@ -398,7 +398,7 @@ Keep the selection flag disabled until the trial confirms suitable assignments a
 
 When a project member adds a reviewer, the report shows "Added by" and that member's name as the reason above the reviewer. The name comes from the authenticated author of the artefact that added the reviewer, not from the editable reason. If the author is unavailable, the report shows the generic "Added by teammate" badge instead.
 
-Shared Slack notification settings belong to the project selected in PostHog.
+Shared Slack notification settings belong to the project selected in Hoggium.
 Project members with Inbox editor access can change these settings; admin access is not required.
 API callers also need `inbox:write`.
 The team channel has its own minimum priority, separate from each reviewer's personal notification setting.
@@ -422,7 +422,7 @@ The agent uses the clicking member's project access and can ask them to select a
 Implementation requires task editor access and claims the report's implementation slot before creating a task.
 Slack implementations use manual AI billing, including when a discussion becomes an implementation.
 The button remains available if startup fails. Slack removes it after startup succeeds.
-Review in PostHog opens the report page.
+Review in Hoggium opens the report page.
 
 When an implementation pull request has one assignee, the worker requests that person's review, even when another person or team request exists.
 This makes the owner's work visible in both GitHub assignment and review-request lists.
@@ -445,7 +445,7 @@ There is no separate assignment table, operation ledger, or writer service.
 The product goal is for human feedback to improve the next relevant assignment, including when another research or scout producer makes it.
 The shared write rules protect corrections on the current report. Existing notes, activity, and reviewer memory provide evidence for later selections.
 Research reads recent corrections. Eligible reviewer edits also send notes to the scouts that touched the report or hold the affected routing memory.
-The notes include members without GitHub accounts, identified by their PostHog user UUID.
+The notes include members without GitHub accounts, identified by their Hoggium user UUID.
 Repeat delivery is suppressed only for the same report and the latest action for that identity.
 A correction on another report, or a reversal, remains separate evidence.
 Scouts search relevant notes across producers before selection, through `scout-notes-list` without a `skill_name` filter.
@@ -605,9 +605,9 @@ The live trial remains pending; automated delivery tests do not establish resear
 
 ### Identity and organization changes
 
-`resolve_reviewers.py` maps linked PostHog and GitHub identities in both directions. The existing `scout-members-list` tool
+`resolve_reviewers.py` maps linked Hoggium and GitHub identities in both directions. The existing `scout-members-list` tool
 exposes project members and known GitHub accounts to agents. Personal GitHub integrations and GitHub OAuth provide identity links;
-some existing lookup paths also use the GitHub App installer identity. Report recipients can use PostHog user UUIDs without GitHub accounts.
+some existing lookup paths also use the GitHub App installer identity. Report recipients can use Hoggium user UUIDs without GitHub accounts.
 
 The PR worker uses current personal GitHub integrations and OAuth links. Before assigning a linked account, it verifies the stable GitHub user ID against the repository collaborator record.
 The provenance record stores the link source, verification time, and a 30-day expiry. An expired proof is refreshed on the next reassessment trigger.
@@ -758,17 +758,17 @@ Missing data, failed checks, and inconclusive results do not establish that the 
 
 The web report's Runs section lists linked tasks newest first, regardless of their purpose, using each task's first association with the report. Repository-selection tasks remain hidden.
 
-When a report has a linked task run, the View task button opens it in the PostHog AI sidebar.
+When a report has a linked task run, the View task button opens it in the Hoggium AI sidebar.
 The button fits its label, including when it appears below the Solution section.
 
-Trial-funded background runs require the PostHog AI gateway.
+Trial-funded background runs require the Hoggium AI gateway.
 The free trial does not add an enabled-scout count limit or pause scouts when it starts.
 Scouts keep the standard project count limit, and setup permits up to five selections.
 Trial spend and report limits still apply.
 Eligible free-trial scout runs use GPT-5.6 Luna on the Flex queue.
 Pi scouts, including the first-report DeepSeek arm, use the scoped gateway path and retain trial spend accounting.
 They cannot start without a scoped gateway token; a transient mint failure retries provisioning without falling back to unaccounted execution.
-Pi runs outside scouts and own-subscription model access are refused before a run is created, with instructions to choose Claude Code or Codex with PostHog model access.
+Pi runs outside scouts and own-subscription model access are refused before a run is created, with instructions to choose Claude Code or Codex with Hoggium model access.
 The check uses the effective runtime and model access after defaults are applied, including for a prepared trial admission.
 The provisioning guard also treats this refusal as an expected failure, so an incompatible run already queued before the admission check fails without reporting an exception to error tracking.
 Other funding modes keep their existing runtime and model access rules.

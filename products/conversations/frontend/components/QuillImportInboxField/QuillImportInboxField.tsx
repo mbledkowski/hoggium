@@ -9,7 +9,7 @@ import {
     SelectItem,
     SelectTrigger,
     SelectValue,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 export function QuillImportInboxField({
     label,

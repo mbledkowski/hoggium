@@ -1,4 +1,4 @@
-import { Button, Field, FieldDescription, FieldLabel, Input } from '@posthog/quill'
+import { Button, Field, FieldDescription, FieldLabel, Input } from '@hoggium/quill'
 
 import { trustedRelaySenderSaveState } from '../TrustedRelaySenderSettings/trustedRelaySenderSaveState'
 import { TrustedRelaySenderSettingsProps } from '../TrustedRelaySenderSettings/TrustedRelaySenderSettings'
@@ -25,7 +25,7 @@ export function QuillTrustedRelaySenderSettings({
         <Field>
             <FieldLabel htmlFor={inputId}>Trusted relay sender</FieldLabel>
             <FieldDescription>
-                Enter the exact From address used by your email relay. PostHog will identify the customer from
+                Enter the exact From address used by your email relay. Hoggium will identify the customer from
                 X-PostHog-Requester or Reply-To only for authenticated email from this address. Clear the field to
                 disable this behavior.
             </FieldDescription>

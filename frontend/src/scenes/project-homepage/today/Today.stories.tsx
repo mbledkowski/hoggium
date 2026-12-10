@@ -5,7 +5,7 @@ import { fireEvent, waitFor, within } from '@testing-library/dom'
 import userEvent from '@testing-library/user-event'
 import { ReactNode } from 'react'
 
-import { Card } from '@posthog/quill'
+import { Card } from '@hoggium/quill'
 
 import { FEATURE_FLAGS } from 'lib/constants'
 import { dayjs } from 'lib/dayjs'
@@ -1851,7 +1851,7 @@ export const HomeWithComposer: Story = {
     },
 }
 
-// Without PostHog AI 2.0, the home composer opens a chat instead of starting a task.
+// Without Hoggium AI 2.0, the home composer opens a chat instead of starting a task.
 export const HomeWithLegacyComposer: Story = {
     decorators: [keepNumbers([])],
     parameters: {

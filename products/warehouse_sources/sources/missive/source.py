@@ -106,7 +106,7 @@ class MissiveSource(ResumableSource[MissiveSourceConfig, MissiveResumeConfig]):
 
 Create the token in Missive under **Preferences > API**. Only organizations on the Missive Productive plan can create tokens.
 
-Missive tokens are personal, so PostHog syncs the conversations, contacts and other data that the token's owner can see.""",
+Missive tokens are personal, so Hoggium syncs the conversations, contacts and other data that the token's owner can see.""",
             releaseStatus=ReleaseStatus.BETA,
             docsUrl="https://posthog.com/docs/cdp/sources/missive",
             iconPath="/static/warehouse-sources/missive/icon.png",

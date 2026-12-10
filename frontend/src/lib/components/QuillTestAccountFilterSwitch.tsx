@@ -1,7 +1,7 @@
 import { useValues } from 'kea'
 
 import { IconExternal, IconGear } from '@posthog/icons'
-import { Button, Field, FieldLabel, Switch } from '@posthog/quill'
+import { Button, Field, FieldLabel, Switch } from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 import { teamLogic } from 'scenes/teamLogic'

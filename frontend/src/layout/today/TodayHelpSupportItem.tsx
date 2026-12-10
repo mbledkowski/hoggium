@@ -1,6 +1,8 @@
 import { useActions, useValues } from 'kea'
 
-import { DropdownMenuItem } from '@posthog/quill'
+import { DropdownMenuItem } from '@hoggium/quill'
+
+import { preflightLogic } from 'lib/logic/preflightLogic'
 
 import { SidePanelTab } from '~/types'
 
@@ -14,17 +16,19 @@ import { TodaySupportTicketsSummary } from './TodaySupportTicketsSummary'
 export function TodayHelpSupportItem(): JSX.Element {
     const { activeTab, docked, floatingOpen } = useValues(todayContextPanelLogic)
     const { togglePanelTab } = useActions(todayContextPanelLogic)
+    const { proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
 
     const supportOpen = (docked || floatingOpen) && activeTab === SidePanelTab.Support
 
     return (
         <DropdownMenuItem
             onClick={() => {
-                if (!supportOpen) {
+                if (!supportOpen && !proprietaryFeaturesDisabledReason) {
                     togglePanelTab(SidePanelTab.Support)
                 }
             }}
-            description={<TodaySupportTicketsSummary />}
+            disabledReason={proprietaryFeaturesDisabledReason}
+            description={proprietaryFeaturesDisabledReason ? undefined : <TodaySupportTicketsSummary />}
             // pinned: matches the classic help menu's Support item, so autocapture data stays continuous
             data-attr="more-menu-support-button"
         >

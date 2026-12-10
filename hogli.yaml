@@ -1,5 +1,5 @@
 config:
-    description: Unified developer experience for the PostHog monorepo.
+    description: Unified developer experience for the Hoggium monorepo.
     commands_dir: tools/hogli-commands/hogli_commands
     # Imported once at startup to register precheck handlers, telemetry property
     # hooks, and post-command hooks. Keep these modules cheap to import — heavy
@@ -32,16 +32,7 @@ config:
             file: .env.local
             marker: 'op://'
             wrap: [op, run, --env-file, '{file}', --]
-    telemetry:
-        # Write-only project token for PostHog's internal hogli project.
-        # It cannot read data; safe to commit. Standalone hogli users get a blank
-        # default and telemetry stays disabled unless they set their own key.
-        api_key: phc_JYFXrbqdzueOYb0wFUTnCglFKZuC4xRXBW790ewdcvn
-        host: https://us.i.posthog.com
-
 metadata:
-    devbox:
-        coder_url: https://coder.dev.posthog.dev
     categories:
         - key: devenv
           title: Intent-based dev environment
@@ -64,7 +55,7 @@ metadata:
         - key: docker
           title: Docker-based service orchestration
         - key: deploy
-          title: Deploy PostHog to remote instances
+          title: Deploy Hoggium to remote instances
         - key: auth
           title: Authenticate to internal services
         - key: tools
@@ -72,11 +63,9 @@ metadata:
         - key: desktop
           title: Desktop app (products/desktop)
         - key: devex
-          title: Developer experience feedback
+          title: Developer experience
         - key: utilities
           title: Git worktrees and admin
-        - key: devbox
-          title: Remote development environment (devbox)
         - key: environment
           title: Environment and shell
     services:
@@ -96,7 +85,7 @@ metadata:
         clickhouse:
             name: ClickHouse
             about: Analytics database used for metrics, events, and funnel analysis throughout
-                PostHog.
+                Hoggium.
         postgresql:
             name: PostgreSQL
             about: Primary relational database for application data, authentication, and
@@ -129,11 +118,11 @@ metadata:
                 Kafka (then ClickHouse). Runs as IngestionGeneralServer.
         django:
             name: Django
-            about: Python web framework powering PostHog's backend API, admin interface,
+            about: Python web framework powering Hoggium's backend API, admin interface,
                 and business logic.
         frontend:
             name: Frontend
-            about: React-based web application providing PostHog's user interface. Built
+            about: React-based web application providing Hoggium's user interface. Built
                 with TypeScript, Vite, and Kea for state management.
         mprocs:
             name: mprocs
@@ -141,143 +130,7 @@ metadata:
                 output and easy process management.
         phrocs:
             name: phrocs
-            about: PostHog's custom process runner (replaces mprocs).
-devbox:
-    devbox:
-        click: hogli_commands.devbox.cli:devbox_help
-        description: Show available devbox commands
-    devbox:setup:
-        click: hogli_commands.devbox.cli:devbox_setup
-        description: Install and configure local access to Coder devboxes
-    devbox:doctor:
-        click: hogli_commands.devbox.cli:devbox_doctor
-        description: Diagnose devbox prerequisites and setup (read-only)
-    devbox:start:
-        click: hogli_commands.devbox.cli:devbox_start
-        description: Start or create your remote devbox
-    devbox:clone:
-        click: hogli_commands.devbox.cli:devbox_clone
-        description: Clone a running devbox into a new one (carries full disk state)
-    devbox:stop:
-        click: hogli_commands.devbox.cli:devbox_stop
-        description: Stop your devbox (preserves disk, stops billing)
-    devbox:restart:
-        click: hogli_commands.devbox.cli:devbox_restart
-        description: Restart your devbox
-    devbox:update:
-        click: hogli_commands.devbox.cli:devbox_update
-        description: Update devbox to the latest template
-    devbox:list:
-        click: hogli_commands.devbox.cli:devbox_list
-        description: List your devboxes
-    devbox:ssh:
-        click: hogli_commands.devbox.cli:devbox_ssh
-        description: SSH into your devbox
-    devbox:exec:
-        click: hogli_commands.devbox.cli:devbox_remote_exec
-        description: Run a command inside your devbox (non-interactive)
-        untracked: true
-    devbox:claude:login:
-        click: hogli_commands.devbox.cli:devbox_claude_login
-        description: Log in to Claude Code on your devbox
-    devbox:claude:status:
-        click: hogli_commands.devbox.cli:devbox_claude_status
-        description: Show which Claude Code account your devbox uses
-    devbox:claude:logout:
-        click: hogli_commands.devbox.cli:devbox_claude_logout
-        description: Log out of Claude Code on your devbox
-    devbox:open:
-        click: hogli_commands.devbox.cli:devbox_open
-        description: Open devbox in browser, VS Code, or Cursor
-    devbox:logs:
-        click: hogli_commands.devbox.cli:devbox_logs
-        description: Tail devbox build and agent logs
-        untracked: true
-    devbox:destroy:
-        click: hogli_commands.devbox.cli:devbox_destroy
-        description: Destroy your devbox and its data
-    devbox:status:
-        click: hogli_commands.devbox.cli:devbox_status
-        description: Show devbox status
-    devbox:forward:
-        click: hogli_commands.devbox.cli:devbox_forward
-        description: Forward PostHog UI to localhost
-    devbox:users:
-        click: hogli_commands.devbox.cli:devbox_users
-        description: List Coder users (for devbox sharing)
-    devbox:share:
-        click: hogli_commands.devbox.cli:devbox_share
-        description: Share your devbox with other users
-    devbox:unshare:
-        click: hogli_commands.devbox.cli:devbox_unshare
-        description: Revoke access to your devbox from other users
-    devbox:cleanup:disk:
-        click: hogli_commands.devbox.cli:devbox_cleanup_disk
-        description: Free disk space by cleaning caches and build artifacts
-    devbox:sync:
-        click: hogli_commands.devbox.sync:cmd_sync
-        description: Mirror your local PostHog checkout to a devbox
-    devbox:worktree:
-        click: hogli_commands.devbox.worktree:devbox_worktree
-        description: Give this worktree its own devbox and sync mirror
-    devbox:worktree:prune:
-        click: hogli_commands.devbox.worktree:devbox_worktree_prune
-        description: Stop or delete the devboxes of worktrees that t3code, herdr or git already removed
-    devbox:worktree:teardown:
-        click: hogli_commands.devbox.worktree:devbox_worktree_teardown
-        description: Stop the sync mirror and the devbox of this worktree before a tool removes it
-    devbox:worktree:auto:
-        click: hogli_commands.devbox.worktree:devbox_worktree_auto
-        description: Start devbox:worktree in the background for a new worktree, if auto-provisioning is on
-        hidden: true
-    devbox:secret:list:
-        click: hogli_commands.devbox.cli:devbox_secret_list
-        description: List your Coder user secrets
-    devbox:secret:set:
-        click: hogli_commands.devbox.cli:devbox_secret_set
-        description: Create or replace a Coder user secret
-    devbox:secret:rm:
-        click: hogli_commands.devbox.cli:devbox_secret_rm
-        description: Delete a Coder user secret
-    devbox:secrets:push:
-        click: hogli_commands.devbox.secrets_lend:devbox_secrets_push
-        description: Lend 1Password secrets to your devbox, in memory and for a limited time
-    devbox:secrets:status:
-        click: hogli_commands.devbox.secrets_lend:devbox_secrets_status
-        description: Show which secrets your devbox holds and for how long
-    devbox:secrets:clear:
-        click: hogli_commands.devbox.secrets_lend:devbox_secrets_clear
-        description: Remove lent secrets from your devbox now
-    devbox:gh:login:
-        click: hogli_commands.devbox.gh_login:devbox_gh_login
-        description: Log the GitHub CLI in on your devbox, for gh and git
-    devbox:gh:status:
-        click: hogli_commands.devbox.gh_login:devbox_gh_status
-        description: Show which GitHub account the GitHub CLI on your devbox uses
-    devbox:gh:logout:
-        click: hogli_commands.devbox.gh_login:devbox_gh_logout
-        description: Log the GitHub CLI out on your devbox
-    devbox:trunk:login:
-        click: hogli_commands.devbox.trunk_login:devbox_trunk_login
-        description: Log the Trunk CLI in on your devbox, for the merge queue
-    devbox:trunk:status:
-        click: hogli_commands.devbox.trunk_login:devbox_trunk_status
-        description: Show which Trunk account the Trunk CLI on your devbox uses
-    devbox:trunk:logout:
-        click: hogli_commands.devbox.trunk_login:devbox_trunk_logout
-        description: Log the Trunk CLI out on your devbox
-    devbox:dotfiles:
-        click: hogli_commands.devbox.dotfiles:devbox_dotfiles
-        description: Apply your dotfiles repo on your devbox again
-    devbox:check:
-        click: hogli_commands.devbox.box_checks:devbox_check
-        description: Show which logins and other per-box setup your devbox is missing
-    devbox:config:show:
-        click: hogli_commands.devbox.cli:devbox_config_show
-        description: Show saved devbox setup configuration
-    devbox:config:rm:
-        click: hogli_commands.devbox.cli:devbox_config_rm
-        description: Clear saved devbox configuration items
+            about: Hoggium's custom process runner (replaces mprocs).
 devenv:
     dev:setup:
         click: hogli_commands.devenv.cli:dev_setup
@@ -305,11 +158,11 @@ devenv:
 core:
     quickstart:
         click: hogli_commands.quickstart:quickstart
-        description: Show getting started with PostHog development
+        description: Show getting started with Hoggium development
     categories:
         description: Show all available commands grouped by category
     dev:up:
-        description: Start full PostHog dev stack via mprocs
+        description: Start full Hoggium dev stack via mprocs
         hidden: true
     dev:demo-data:
         cmd: python manage.py generate_demo_data
@@ -442,7 +295,7 @@ start:
         description: 'Start the fake AI gateway for AI visibility on :8080, so setup and the engines run with no gateway token'
         hidden: true
     start:agent-proxy:
-        cmd: pnpm --filter @posthog/agent-proxy dev
+        cmd: pnpm --filter @hoggium/agent-proxy dev
         description: Run the agent-proxy Node service for task-run live streaming with auto-reload
         services:
             - redis
@@ -497,7 +350,7 @@ start:
 deploy:
     deploy:hobby:
         bin_script: deploy-hobby
-        description: Interactive installer for single-instance PostHog deployment on remote
+        description: Interactive installer for single-instance Hoggium deployment on remote
             server
     deploy:upgrade-hobby:
         bin_script: upgrade-hobby
@@ -527,12 +380,12 @@ build:
         click: hogli_commands.build:build
         description: Run code generation pipelines (smart change detection by default)
     build:frontend:
-        cmd: pnpm --filter=@posthog/frontend build
+        cmd: pnpm --filter=@hoggium/frontend build
         description: Build frontend packages and run TypeScript compilation
         services:
             - frontend
     build:schema-json:
-        cmd: pnpm --filter=@posthog/frontend run schema:build:json
+        cmd: pnpm --filter=@hoggium/frontend run schema:build:json
         description: Generate schema.json from frontend
     build:schema-python:
         bin_script: build-schema-python.sh
@@ -573,27 +426,27 @@ build:
     build:widget-types:
         steps:
             - cmd: python products/dashboards/scripts/build_widget_types.py
-            - cmd: pnpm --filter=@posthog/frontend exec node
+            - cmd: pnpm --filter=@hoggium/frontend exec node
                   ../products/dashboards/frontend/bin/generate-widget-config-zod.mjs
         description: Generate dashboard widget config codegen artifacts (enum preflight, Zod)
     build:openapi-types:
-        cmd: pnpm --filter=@posthog/frontend run openapi:types
+        cmd: pnpm --filter=@hoggium/frontend run openapi:types
         description: Generate TypeScript API types from the backend OpenAPI schema
     build:openapi-mcp-types:
-        cmd: pnpm --filter=@posthog/mcp run generate-mcp-types
+        cmd: pnpm --filter=@hoggium/mcp run generate-mcp-types
         description: Generate full TypeScript type namespace for MCP from OpenAPI schema
     build:openapi-mcp:
-        cmd: pnpm --filter=@posthog/mcp run generate-orval-schemas
+        cmd: pnpm --filter=@hoggium/mcp run generate-orval-schemas
         description: Generate Orval Zod schemas for MCP tool handlers
     build:openapi-mcp-tools:
-        cmd: pnpm --filter=@posthog/mcp run generate-tools
+        cmd: pnpm --filter=@hoggium/mcp run generate-tools
         description: Generate MCP tool handlers from YAML definitions + Orval schemas
     build:openapi-cli-agent-scopes:
-        cmd: pnpm --filter=@posthog/mcp run generate-cli-agent-scopes
+        cmd: pnpm --filter=@hoggium/mcp run generate-cli-agent-scopes
         description: Generate the CLI `agent` login use-case scope list from the MCP
             tool definitions (must run after build:openapi-mcp-tools)
     build:openapi-webmcp-exec-tool:
-        cmd: pnpm --filter=@posthog/mcp run generate-webmcp-exec-tool && pnpm exec oxfmt
+        cmd: pnpm --filter=@hoggium/mcp run generate-webmcp-exec-tool && pnpm exec oxfmt
             products/webmcp/frontend/execTool.generated.ts
         description: Render the MCP exec tool that WebMCP registers in the browser
             (must run after build:openapi-mcp-tools)
@@ -603,7 +456,7 @@ build:
             schema. Locally, warns and skips when the desktop toolchain is not
             installed. In CI, a skipped regen fails
     build:openapi-exec-docs:
-        cmd: pnpm --filter=@posthog/mcp run generate-exec-docs
+        cmd: pnpm --filter=@hoggium/mcp run generate-exec-docs
         description: Render the MCP exec tool's command reference into the markdown
             fragment posthog.com embeds in the tools reference page
     build:openapi:
@@ -662,7 +515,7 @@ build:
         cmd: pnpm grammar:build
         description: Generate HogQL grammar definitions (C++)
     build:products:
-        cmd: pnpm --filter=@posthog/frontend run build:products
+        cmd: pnpm --filter=@hoggium/frontend run build:products
         description: Build products manifest from TypeScript/JSX files
     build:skills:
         cmd: python -m products.posthog_ai.scripts.build_skills
@@ -876,13 +729,13 @@ tests:
         cmd: pytest
         description: Run Python test suite
     test:js:
-        cmd: pnpm --filter=@posthog/frontend test
+        cmd: pnpm --filter=@hoggium/frontend test
         description: Run JavaScript test suite
     test:e2e:
         bin_script: e2e-test-runner
         description: Set up test databases and run Playwright E2E tests
     test:workflows:
-        cmd: pnpm --filter @posthog/workflow-plan test
+        cmd: pnpm --filter @hoggium/workflow-plan test
         description: Check which jobs of .github/workflows run per PR/push/schedule scenario against the pinned expectations
     test:quarantine:
         click: hogli_commands.quarantine.cli:quarantine
@@ -897,7 +750,7 @@ tests:
         needs_secrets: true
 quality:
     lint:
-        cmd: ./bin/ruff.sh check . && pnpm --filter=@posthog/frontend run lint
+        cmd: ./bin/ruff.sh check . && pnpm --filter=@hoggium/frontend run lint
         description: Run Python and JS/TS linting
     format:
         cmd: pnpm format
@@ -976,18 +829,18 @@ quality:
         click: hogli_commands.migration_deletions:cmd_lint_migration_deletions
         description: Block deleting historical Django migration files
     format:mcp:
-        cmd: pnpm run --filter @posthog/mcp format
+        cmd: pnpm run --filter @hoggium/mcp format
         description: Format MCP files
 auth:
     posthog:login:
         click: hogli_commands.posthog_auth_cli:posthog_login
-        description: Sign hogli in to PostHog in your browser (no API key to mint)
+        description: Sign hogli in to Hoggium in your browser (no API key to mint)
     posthog:status:
         click: hogli_commands.posthog_auth_cli:posthog_status
-        description: Show hogli's cached PostHog credential (host, scopes, expiry)
+        description: Show hogli's cached Hoggium credential (host, scopes, expiry)
     posthog:logout:
         click: hogli_commands.posthog_auth_cli:posthog_logout
-        description: Revoke and forget hogli's cached PostHog credential
+        description: Revoke and forget hogli's cached Hoggium credential
     metabase:login:
         click: hogli_commands.metabase:metabase_login
         description: Log in to Metabase via SSO and cache the session cookie
@@ -996,7 +849,7 @@ auth:
         description: Print the cached Metabase cookie header
     gateway:token:
         click: hogli_commands.gateway:gateway_token
-        description: Get a short-lived AI gateway token for PostHog staff, approved in your browser
+        description: Get a short-lived AI gateway token for Hoggium staff, approved in your browser
     gateway:status:
         click: hogli_commands.gateway:gateway_status
         description: Show how much budget a developer mode token has left (reads the token from stdin or env)
@@ -1012,10 +865,10 @@ tools:
         description: Quick health check for your dev environment
     doctor:disk:
         click: hogli_commands.doctor:doctor_disk
-        description: Interactive disk space cleanup for common PostHog dev bloat
+        description: Interactive disk space cleanup for common Hoggium dev bloat
     doctor:zombies:
         click: hogli_commands.doctor:doctor_zombies
-        description: Find and kill orphaned PostHog dev processes
+        description: Find and kill orphaned Hoggium dev processes
     doctor:ports:
         click: hogli_commands.doctor:doctor_ports
         description: Pre-flight check for host ports the dev stack needs
@@ -1057,9 +910,6 @@ tools:
         bin_script: temporal-recording-rasterizer-worker
         description: Start recording rasterizer Temporal worker (Puppeteer + Chromium)
         hidden: true
-    tool:download-mmdb:
-        bin_script: download-mmdb
-        description: Download and cache GeoLite2 MaxMind database with retry logic
     tool:download-sentiment-model:
         bin_script: download-sentiment-model
         description: Download and export sentiment ONNX model for local AI observability
@@ -1155,14 +1005,11 @@ tools:
         bin_script: frontend-exclude-filter
         description: Emit the dorny paths-filter excluding Node-only product workspaces (from pnpm-workspace.yaml) for frontend/storybook CI gating
         hidden: true
-    ci:insights:
-        click: hogli_commands.ci_insights:ci_insights
-        description: What's broken in CI right now, from engineering analytics (search/view subcommands)
     ci:preflight:
         click: hogli_commands.ci_preflight:ci_preflight
         description: Catch deterministic CI failures reachable from your diff before you push (advisory; --fix, --strict)
     ci:plan:
-        cmd: pnpm --filter @posthog/workflow-plan --silent plan
+        cmd: pnpm --filter @hoggium/workflow-plan --silent plan
         description: Show which jobs (or --steps <job>) of a workflow file run on a draft, ready, or fork PR, the merge queue, a master push, schedule, and dispatch
 desktop:
     desktop:dev:
@@ -1204,15 +1051,9 @@ owners:
         click: owners_yaml.cli:cmd_fmt
         description: Dry-run oracle showing how the owners.yaml layout differs from canonical placement (never writes)
 devex:
-    devex:feedback:
-        click: hogli_commands.feedback:devex_feedback
-        description: Send feedback about the dev experience to the devex team (humans and agents)
     git:signing-key:
         click: hogli_commands.git_signing:signing_key
         description: Set up commit signing with a Secure Enclave key (macOS 26 or later) and register it on GitHub
-    agent:usage:
-        click: hogli_commands.agent_usage:cmd_agent_usage
-        description: Show agent LLM token spend per pull request, from engineering analytics
 utilities:
     nuke:
         steps:
@@ -1221,7 +1062,7 @@ utilities:
             - name: node_modules
               cmd: rm -rf **/node_modules
             - name: python venvs
-              cmd: rm -rf .venv .posthog-dev/venv
+              cmd: rm -rf .venv .hoggium-dev/venv
             - name: rust builds
               cmd: cd rust && cargo clean && find . -name 'index.node' -type f -delete
             - name: dev environment bootstrap
@@ -1231,7 +1072,7 @@ utilities:
         prompt: true
     worktrees:clean:
         click: hogli_commands.worktrees:worktrees_clean
-        description: Clear out unused Claude Code / Codex / PostHog Desktop / phw worktrees by age
+        description: Clear out unused Claude Code / Codex / Hoggium Desktop / phw worktrees by age
     watch:
         click: hogli_commands.watch:watch
         description: Background housekeeping (daily worktree cleanup, ClickHouse idle stop); --ensure clickhouse starts it on demand
@@ -1241,9 +1082,9 @@ utilities:
     pr:upload-video:
         click: hogli_commands.upload_video:upload_video
         description: Attach demo video(s) to the PR description, or upload to PostHog/pr-assets and print a link
-    utilities:posthog-worktree:
-        bin_script: posthog-worktree
-        description: Manage isolated git worktrees for PostHog development
+    utilities:hoggium-worktree:
+        bin_script: hoggium-worktree
+        description: Manage isolated git worktrees for Hoggium development
         hidden: true
     utilities:phw:
         bin_script: phw
@@ -1256,10 +1097,6 @@ utilities:
     utilities:dump-hogvmrs-stl:
         bin_script: dump_hogvmrs_stl
         description: Generate Rust HogVM standard library definitions for error tracking
-        hidden: true
-    utilities:hobby-ci:
-        bin_script: hobby-ci.py
-        description: DigitalOcean CI automation for Hobby deployment testing
         hidden: true
     utilities:install-hogli-completion:
         bin_script: install-hogli-completion
@@ -1379,10 +1216,6 @@ environment:
         bin_script: semgrep_ratchet.py
         description: 'Compare semgrep findings per file with a checked-in baseline'
         hidden: true
-    devbox:worktree:hook:
-        bin_script: devbox-worktree-hook
-        description: 'Start or stop the devbox of this worktree from an app create or remove hook'
-        hidden: true
     migrate:clickhouse:with:prod:grants:
         bin_script: migrate-clickhouse-with-prod-grants
         description: 'Apply ClickHouse migrations, running recent ones with the prod migrations user grants'
@@ -1398,4 +1231,8 @@ environment:
     sync:upstream:
         bin_script: sync-upstream
         description: 'TODO: add description for sync-upstream'
+        hidden: true
+    hobby:smoke:
+        bin_script: hobby-smoke.py
+        description: 'TODO: add description for hobby-smoke.py'
         hidden: true

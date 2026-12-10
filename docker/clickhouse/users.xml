@@ -217,7 +217,8 @@
             <grants>
                 <query>GRANT SELECT ON default.*</query>
                 <query>GRANT SELECT ON posthog.*</query>
-                <query>GRANT SELECT ON posthog_test.*</query>
+                <query>GRANT SELECT ON hoggium.*</query>
+                <query>GRANT SELECT ON hoggium_test.*</query>
             </grants>
         </dict_reader>
         <signals>

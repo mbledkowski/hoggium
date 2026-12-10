@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { IconUpload } from '@posthog/icons'
-import { Button, Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle, cn } from '@posthog/quill'
+import { Button, Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle, cn } from '@hoggium/quill'
 
 import { LemonFileInput } from 'lib/lemon-ui/LemonFileInput'
 

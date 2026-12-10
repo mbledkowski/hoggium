@@ -188,7 +188,7 @@ function telemetryText(
         return { text: rewriteLogql(filled.text), filled: filled.unfilled.length === 0 }
     }
     for (const name of metricsqlFunctions(filled.text)) {
-        reasons.push(`${refId} uses the MetricsQL function ${name}(), which PostHog may not run.`)
+        reasons.push(`${refId} uses the MetricsQL function ${name}(), which Hoggium may not run.`)
     }
     promqlMetrics(filled.text)
         .filter((name) => !name.startsWith('$'))
@@ -237,7 +237,7 @@ function unrunnableQuery(
         ) ?? ''
     const language = own(DATASOURCE_NAMES, type ?? '') ?? type ?? 'an unknown datasource'
     converter.report.query(false)
-    reasons.push(`${refId} queries ${language}, which PostHog can't run.`)
+    reasons.push(`${refId} queries ${language}, which Hoggium can't run.`)
     return { language: /sql/i.test(language) ? 'sql' : '', text: `-- ${refId} · ${language}\n${text}` }
 }
 
@@ -364,7 +364,7 @@ function convertPanel(panel: Json, converter: Converter, top: number): Tile {
         return done(notePanel(title, `**Not supported yet:** ${inline(panel.type)}`, original), 'unsupported')
     }
     if (targets.length === 0) {
-        const heading = `**Not supported yet:** this ${inline(panel.type)} panel has no query PostHog can run.`
+        const heading = `**Not supported yet:** this ${inline(panel.type)} panel has no query Hoggium can run.`
         return done(notePanel(title, heading, skipped), 'unsupported')
     }
     if (viz.lossy) {

@@ -1,8 +1,8 @@
 import { useMemo } from 'react'
 
-import { Empty, EmptyDescription, EmptyHeader, ToggleGroup, ToggleGroupItem } from '@posthog/quill'
-import { TimeSeriesBarChart } from '@posthog/quill-charts'
-import type { Series, TimeSeriesBarChartConfig } from '@posthog/quill-charts'
+import { Empty, EmptyDescription, EmptyHeader, ToggleGroup, ToggleGroupItem } from '@hoggium/quill'
+import { TimeSeriesBarChart } from '@hoggium/quill-charts'
+import type { Series, TimeSeriesBarChartConfig } from '@hoggium/quill-charts'
 
 import { useChartTheme } from 'lib/charts/hooks'
 import { getColorVar } from 'lib/colors'

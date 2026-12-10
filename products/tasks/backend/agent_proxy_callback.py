@@ -27,9 +27,8 @@ from products.tasks.backend.presentation.serializers import (
     AgentProxyCallbackResponseSerializer,
     TaskRunErrorResponseSerializer,
 )
+from products.tasks.backend.sandbox_turn_contract import PI_RUNTIME_ERROR_MESSAGE
 from products.tasks.backend.turn_completed import dispatch_turn_completed
-
-from ee.hogai.sandbox import PI_RUNTIME_ERROR_MESSAGE
 
 if TYPE_CHECKING:
     from products.tasks.backend.logic.services.connection_token import SandboxEventIngestTokenPayload
@@ -95,6 +94,8 @@ class CallbackRequest:
         token = authorization[len("Bearer ") :].strip()
         if not token:
             raise CallbackRejected(401, "Missing authorization bearer token")
+        if not (settings.SANDBOX_JWT_PUBLIC_KEY or settings.SANDBOX_JWT_PRIVATE_KEY):
+            raise CallbackRejected(503, "Sandbox JWT verification is not configured")
         try:
             claims = validate_sandbox_event_ingest_token(token)
         except PyJWTError as exc:

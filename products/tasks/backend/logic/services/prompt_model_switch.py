@@ -1,4 +1,4 @@
-"""The model or reasoning effort that a PostHog AI message asks its run to use, such as "use opus for this".
+"""The model or reasoning effort that a Hoggium AI message asks its run to use, such as "use opus for this".
 
 A new or resumed run reads it before the run exists, so any harness is open. A live run reads it
 before the agent gets the follow-up, and stays on its harness, because the harness process is
@@ -42,8 +42,8 @@ logger = structlog.get_logger(__name__)
 # long enough for the second request to reuse it, rather than pay for a second classifier call.
 _CACHE_TTL_SECONDS = 120
 _NO_SWITCH = "none"
-# A PostHog AI run mints its gateway token under this product, so a model outside its pin fails the run.
-# The catalogue lists the wider PostHog Code set, and a new run has no stamped pin to check yet.
+# A Hoggium AI run mints its gateway token under this product, so a model outside its pin fails the run.
+# The catalogue lists the wider Hoggium Code set, and a new run has no stamped pin to check yet.
 _GATEWAY_PRODUCT = "posthog_ai"
 
 
@@ -83,7 +83,7 @@ def requested_model_switch(
     run_state: Mapping[str, Any] | None = None,
 ) -> ModelOverride | None:
     """The switch a message asks for, or ``None``. ``runtime_adapter`` limits the answer to the models of one harness."""
-    from products.posthog_ai.backend.turn_suggestions.transcript import (  # noqa: PLC0415 — keeps PostHog AI off the tasks import path
+    from products.posthog_ai.backend.turn_suggestions.transcript import (  # noqa: PLC0415 — keeps Hoggium AI off the tasks import path
         strip_context_blocks,
     )
 

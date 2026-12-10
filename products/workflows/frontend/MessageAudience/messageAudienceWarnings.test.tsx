@@ -31,12 +31,12 @@ const SUSPENDED = 'Email sending is suspended for this project. Workflow and bro
 const LIST_MATCHING = '"Signups" is still matching people. You can launch when it finishes.'
 const NO_SENDER = 'Set up an email sender before sending'
 const TEST_SENDER_FOR_WORKFLOW =
-    "You don't have a verified email sender yet. You can send a test from the PostHog test sender to verified members of your organization. To email your users, set up your own domain."
+    "You don't have a verified email sender yet. You can send a test from the Hoggium test sender to verified members of your organization. To email your users, set up your own domain."
 
 const testSender = {
     integration_id: null,
     from_address: 'test@example.com',
-    display_name: 'Example via PostHog',
+    display_name: 'Example via Hoggium',
     organization_blocked: false,
     adoption_enabled: true,
 }

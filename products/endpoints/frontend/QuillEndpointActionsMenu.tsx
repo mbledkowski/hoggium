@@ -9,7 +9,7 @@ import {
     DropdownMenuItem,
     DropdownMenuSeparator,
     DropdownMenuTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { AccessControlAction } from 'lib/components/AccessControlAction'
 import { urls } from 'scenes/urls'

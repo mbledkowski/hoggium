@@ -1,6 +1,6 @@
 import { type ReactElement, type ReactNode } from 'react'
 
-import { Text } from '@posthog/quill'
+import { Text } from '@hoggium/quill'
 
 import type { StoryChapter, StoryEvidence } from './explainChartTypes'
 import { StoryEvidenceList } from './StoryEvidenceList'

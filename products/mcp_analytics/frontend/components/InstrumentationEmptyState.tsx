@@ -1,4 +1,4 @@
-import { Button, Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '@posthog/quill-primitives'
+import { Button, Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '@hoggium/quill-primitives'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 

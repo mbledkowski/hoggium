@@ -1,4 +1,4 @@
-import { Button, Item, ItemContent, ItemDescription } from '@posthog/quill'
+import { Button, Item, ItemContent, ItemDescription } from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 

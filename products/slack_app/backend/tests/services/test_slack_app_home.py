@@ -447,7 +447,7 @@ class TestRenderHomeView:
         text_blob = " ".join(block["text"]["text"] for block in view["blocks"] if block.get("type") == "section")
         # Friendly label rather than raw model id; source attribution visible.
         assert "Claude Opus 4.7" in text_blob
-        assert "Your PostHog default" in _all_text(view)
+        assert "Your Hoggium default" in _all_text(view)
 
     def _every_card_view(self, *, auto_model_choice: bool = False) -> dict:
         return render_home_view(
@@ -675,7 +675,7 @@ class TestAutoModelChoiceToggle:
         [
             (True, True, True),
             (True, False, False),
-            # The router runs as a PostHog user, so a viewer with no linked user must not opt in.
+            # The router runs as a Hoggium user, so a viewer with no linked user must not opt in.
             (False, True, None),
         ],
     )
@@ -901,7 +901,7 @@ class TestDailyFocusControls:
 
 class TestUnlinkAccount:
     def test_unlink_revokes_and_deletes_every_link_of_the_slack_identity(self, slack_integration, link_user):
-        # One Slack identity, two PostHog accounts in the organization, both linked to it.
+        # One Slack identity, two Hoggium accounts in the organization, both linked to it.
         for email in ("first@example.com", "second@example.com"):
             user = User.objects.create_and_join(slack_integration.team.organization, email, None)
             link_user(user, slack_user_id="U001", slack_team_id=SLACK_WORKSPACE_ID)
@@ -957,7 +957,7 @@ class TestLinkedAccountsCard:
     def _rows(self, view: dict) -> list[tuple[str, dict | None]]:
         rows = []
         for index, block in enumerate(view["blocks"]):
-            if block.get("type") == "section" and block["text"]["text"].startswith(("*PostHog*", "*GitHub*")):
+            if block.get("type") == "section" and block["text"]["text"].startswith(("*Hoggium*", "*GitHub*")):
                 text = block["text"]["text"] + "\n" + _all_text(view["blocks"][index + 1])
                 following = view["blocks"][index + 2] if index + 2 < len(view["blocks"]) else {}
                 button = following["elements"][0] if following.get("type") == "actions" else None
@@ -992,10 +992,10 @@ class TestLinkedAccountsCard:
         )
         text, button = self._row(view, "*GitHub*")
         if expected_button is None:
-            # Without a resolved PostHog user we can't say anything about their
+            # Without a resolved Hoggium user we can't say anything about their
             # GitHub, so the row points at account linking instead.
             assert button is None
-            assert "Link your PostHog account first" in _all_text(view)
+            assert "Link your Hoggium account first" in _all_text(view)
             return
         assert button is not None
         assert button["text"]["text"] == expected_button
@@ -1011,7 +1011,7 @@ class TestLinkedAccountsCard:
                 user_resolved=True,
                 accounts=(
                     GitHubAccount(installation_id="1", login="octocat", account_name="octocat"),
-                    GitHubAccount(installation_id="2", login="octocat", account_name="PostHog"),
+                    GitHubAccount(installation_id="2", login="octocat", account_name="Hoggium"),
                 ),
                 credentials_usable=True,
                 settings_url="https://app/settings",
@@ -1020,13 +1020,13 @@ class TestLinkedAccountsCard:
         text, _button = self._row(view, "*GitHub*")
         assert "`octocat`" in text
         # Installation on an org the login differs from names both sides.
-        assert "`octocat` on *PostHog*" in text
+        assert "`octocat` on *Hoggium*" in text
 
     def test_a_link_that_cannot_read_messages_gets_a_link_again_button_next_to_disconnect(self):
         view = self._view(
             account_state=AccountState(enabled=True, linked_email="user@posthog.com", relink_url="https://app/link")
         )
-        text, button = self._row(view, "*PostHog*")
+        text, button = self._row(view, "*Hoggium*")
         assert "This link is missing permissions added since you connected" in text
         assert button is not None and button["url"] == "https://app/link"
         assert ACTION_UNLINK_ACCOUNT in _action_ids(view)
@@ -1037,8 +1037,8 @@ class TestLinkedAccountsCard:
             github_state=GitHubState(user_resolved=True, settings_url="https://app/settings"),
         )
         rows = self._rows(view)
-        assert [text.split("\n")[0] for text, _ in rows] == ["*PostHog*", "*GitHub*"]
-        # Disconnect belongs to the PostHog row, Connect GitHub to its own.
+        assert [text.split("\n")[0] for text, _ in rows] == ["*Hoggium*", "*GitHub*"]
+        # Disconnect belongs to the Hoggium row, Connect GitHub to its own.
         assert rows[0][1] is not None and rows[0][1]["action_id"] == ACTION_UNLINK_ACCOUNT
         assert rows[1][1] is not None and rows[1][1]["text"]["text"] == "Connect GitHub"
 
@@ -1100,7 +1100,7 @@ class TestTasksCard:
         view = render_home_view(**self._kwargs(tasks_state=TasksState()))
         text = _all_text(view)
         assert "*Tasks*" in text
-        assert "Mention @PostHog" in text
+        assert "Mention @Hoggium" in text
 
     @pytest.mark.parametrize(
         "status,label,image",
@@ -1808,7 +1808,7 @@ class TestResetProjectPersonal:
 class TestSetProjectWorkspace:
     """The workspace default is one setting for everyone in the Slack workspace.
 
-    Slack's admin flag gates the control upstream and says nothing about PostHog, so
+    Slack's admin flag gates the control upstream and says nothing about Hoggium, so
     these cover the second gate: the clicker must reach the project they picked. Every
     case arrives as a `block_actions` payload, which is what a view Slack published
     before access was removed replays.
@@ -1871,7 +1871,7 @@ class TestPersonalSubmit:
     def test_unmapped_viewer_submit_is_refused_with_a_link_prompt(
         self, slack_integration, mock_slack_client, flag_on, admin_user
     ):
-        # No PostHog user maps to U001, so there is nowhere to store the
+        # No Hoggium user maps to U001, so there is nowhere to store the
         # preference — the modal must say so instead of writing a Slack pin.
         payload = _view_submission_payload(
             callback_id=EDIT_MODAL_PERSONAL_CALLBACK_ID,
@@ -1883,7 +1883,7 @@ class TestPersonalSubmit:
         response = handle_app_home_view_submission(payload)
         body = json.loads(response.content)
         assert body["response_action"] == "errors"
-        assert "Link your PostHog account" in str(body["errors"])
+        assert "Link your Hoggium account" in str(body["errors"])
         assert not SlackSettings.objects.filter(slack_user_id="U001").exists()
 
     def test_multi_project_viewer_without_a_routing_default_is_asked_to_pick(
@@ -2116,10 +2116,10 @@ class TestInteractionResolvesTheViewersIntegration:
 
 
 class TestNoProjectAccessCard:
-    """What someone sees when no PostHog project connected here is visible to them.
+    """What someone sees when no Hoggium project connected here is visible to them.
 
     Without this the tab draws its normal cards against nothing: no project picker, and a
-    Tasks card inviting them to mention @PostHog — which won't run either, for the same
+    Tasks card inviting them to mention @Hoggium — which won't run either, for the same
     reason. The regression to catch is a card reappearing in that state.
     """
 
@@ -2178,7 +2178,7 @@ class TestNoProjectAccessCard:
 
 
 class TestUnidentifiedViewerProjectList:
-    """What the tab lists for a Slack user it cannot map to a PostHog account.
+    """What the tab lists for a Slack user it cannot map to a Hoggium account.
 
     The regression to catch is the list widening again. A Slack workspace can connect
     several organizations, so reaching any candidate publishes the project and

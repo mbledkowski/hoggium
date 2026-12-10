@@ -1,8 +1,8 @@
-import type { GithubConnectService } from "@posthog/core/onboarding/githubConnectService";
-import { GITHUB_CONNECT_SERVICE } from "@posthog/core/onboarding/identifiers";
-import { useService } from "@posthog/di/react";
-import { invalidateGithubQueries } from "@posthog/ui/features/integrations/useGithubUserConnect";
-import { toast } from "@posthog/ui/primitives/toast";
+import type { GithubConnectService } from "@hoggium/core/onboarding/githubConnectService";
+import { GITHUB_CONNECT_SERVICE } from "@hoggium/core/onboarding/identifiers";
+import { useService } from "@hoggium/di/react";
+import { invalidateGithubQueries } from "@hoggium/ui/features/integrations/useGithubUserConnect";
+import { toast } from "@hoggium/ui/primitives/toast";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 interface DisconnectVariables {

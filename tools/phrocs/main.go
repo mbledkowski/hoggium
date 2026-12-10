@@ -1,4 +1,4 @@
-// phrocs is a PostHog-branded dev process runner built with Bubble Tea.
+// phrocs is a Hoggium-branded dev process runner built with Bubble Tea.
 //
 // It is a drop-in replacement for mprocs: it reads the same YAML config
 // that `hogli dev:generate` produces and renders a customisable TUI with a
@@ -62,7 +62,7 @@ type parsedArgs struct {
 }
 
 func printUsage() {
-	fmt.Println(`phrocs — PostHog dev process runner
+	fmt.Println(`phrocs — Hoggium dev process runner
 
 Usage:
   phrocs [--config PATH] [--debug]          interactive TUI (default)

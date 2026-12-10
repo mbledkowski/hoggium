@@ -3,18 +3,17 @@ import { renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { OrgConsent } from "./useOrgConsent";
 
-vi.mock("@posthog/ui/shell/analytics", () => ({
+vi.mock("@hoggium/ui/shell/analytics", () => ({
   track: vi.fn(),
 }));
 
-import { track } from "@posthog/ui/shell/analytics";
+import { track } from "@hoggium/ui/shell/analytics";
 import { useConsentAnalytics } from "./consentAnalytics";
 
 const blockedConsent: OrgConsent = {
   status: "resolved",
   organizationId: "org-id",
-  needsAiConsent: false,
-  needsBetaTerms: true,
+  needsAiConsent: true,
   satisfied: false,
   retry: vi.fn(),
 };
@@ -38,8 +37,7 @@ describe("useConsentAnalytics", () => {
         ANALYTICS_EVENTS.AI_CONSENT_GATE_SHOWN,
         {
           is_org_admin: isAdmin,
-          outstanding_ai_consent: false,
-          outstanding_beta_terms: true,
+          outstanding_ai_consent: true,
           surface: "standalone_gate",
         },
       );

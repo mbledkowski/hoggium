@@ -1,6 +1,6 @@
 import type { AgentConversationEvent } from "@posthog/shared";
-import type { BuildResult } from "@posthog/ui/features/sessions/components/buildConversationItems";
-import { createIncrementalAgentConversationBuilder } from "@posthog/ui/features/sessions/components/incrementalConversationItems";
+import type { BuildResult } from "@hoggium/ui/features/sessions/components/buildConversationItems";
+import { createIncrementalAgentConversationBuilder } from "@hoggium/ui/features/sessions/components/incrementalConversationItems";
 import { useRef } from "react";
 
 export function useAgentConversationItems(

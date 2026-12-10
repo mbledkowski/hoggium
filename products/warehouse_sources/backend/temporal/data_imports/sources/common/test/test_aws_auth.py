@@ -77,7 +77,7 @@ def session(suffix: str, expires_in: dt.timedelta = dt.timedelta(hours=1)) -> di
 
 
 def chain(customer: Any) -> list[Any]:
-    """STS answers for one assume: PostHog's role, the random external ID probe, then the customer's role."""
+    """STS answers for one assume: Hoggium's role, the random external ID probe, then the customer's role."""
     return [session("OURS"), sts_error("AccessDenied"), customer]
 
 

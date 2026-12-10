@@ -1,4 +1,4 @@
-// Values that several specs share, so a change to PostHog's refresh policy is one edit.
+// Values that several specs share, so a change to Hoggium's refresh policy is one edit.
 
 import type { RefreshSpec } from './schema'
 

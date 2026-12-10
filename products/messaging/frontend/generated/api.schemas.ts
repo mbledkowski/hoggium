@@ -4,7 +4,7 @@
  *   hogli build:openapi
  * Questions or issues? #team-devex on Slack
  *
- * PostHog API - generated
+ * Hoggium API - generated
  * OpenAPI spec version: 1.0.0
  */
 /**
@@ -13,12 +13,12 @@
 export type SendEmailApiMessageData = { [key: string]: unknown }
 
 /**
- * What PostHog tracks for the email your code rendered. `true` tracks opens and clicks and captures engagement events. `false` turns off all of it, now and for any kind of tracking added later. An object sets each kind on its own, and a kind it leaves out keeps its default. Without `clicks`, PostHog follows the matched template's `click_tracking_enabled` setting (unless the send marks `sensitive: true` on a non-sensitive template), and otherwise tracks clicks only when the email is not sensitive. Pass `tracking: true` or `tracking: { clicks: true }` to opt a sensitive email into click tracking, or `tracking: { clicks: false }` to keep links direct even if its matched template opted in. Click tracking on a sensitive email, with the project's workflow link tagging on, can also put the workflow run tag on its links to the sender's domain without a query. A link with `data-ph-no-track` keeps its own address, so an app link still opens the app. Click tracking needs open tracking. A project whose admin turned engagement capture off captures nothing, whatever the send says. The object form needs a JSON body.
+ * What Hoggium tracks for the email your code rendered. `true` tracks opens and clicks and captures engagement events. `false` turns off all of it, now and for any kind of tracking added later. An object sets each kind on its own, and a kind it leaves out keeps its default. Without `clicks`, Hoggium follows the matched template's `click_tracking_enabled` setting (unless the send marks `sensitive: true` on a non-sensitive template), and otherwise tracks clicks only when the email is not sensitive. Pass `tracking: true` or `tracking: { clicks: true }` to opt a sensitive email into click tracking, or `tracking: { clicks: false }` to keep links direct even if its matched template opted in. Click tracking on a sensitive email, with the project's workflow link tagging on, can also put the workflow run tag on its links to the sender's domain without a query. A link with `data-ph-no-track` keeps its own address, so an app link still opens the app. Click tracking needs open tracking. A project whose admin turned engagement capture off captures nothing, whatever the send says. The object form needs a JSON body.
  */
 export type SendEmailApiTracking =
     | boolean
     | {
-          /** Whether PostHog adds its open pixel to the email. Defaults to true. */
+          /** Whether Hoggium adds its open pixel to the email. Defaults to true. */
           opens?: boolean
           /** Whether the email's links go through a redirect that counts clicks. When omitted, follows the matched template's `click_tracking_enabled` setting (unless the send marks `sensitive: true` on a non-sensitive template), and otherwise defaults to false on sensitive emails and true on others. Pass `false` to keep links direct even if the matched template opted in. Needs `opens`. A link with `data-ph-no-track` keeps its own address. */
           clicks?: boolean
@@ -27,13 +27,13 @@ export type SendEmailApiTracking =
       }
 
 /**
- * Extra headers for the email your code rendered, as an object of name and value: up to 8 of `In-Reply-To`, `References`, `List-Unsubscribe`, `List-Unsubscribe-Post`, `List-Id` and your own `X-` headers. `X-PostHog-` and `X-SES-` are reserved. A header PostHog sets itself, such as the `List-Unsubscribe` of a marketing email, keeps PostHog's value.
+ * Extra headers for the email your code rendered, as an object of name and value: up to 8 of `In-Reply-To`, `References`, `List-Unsubscribe`, `List-Unsubscribe-Post`, `List-Id` and your own `X-` headers. `X-PostHog-` and `X-SES-` are reserved. A header Hoggium sets itself, such as the `List-Unsubscribe` of a marketing email, keeps Hoggium's value.
  * @nullable
  */
 export type SendEmailApiHeaders = { [key: string]: string } | null
 
 /**
- * Tags for the email your code rendered, as an object of name and value, such as `{"plan": "pro"}`: up to 10, each a name of 1 to 64 and a value of 1 to 256 letters, numbers, `_` and `-`, with the name starting with a letter or digit. Needs a JSON body. PostHog adds them as `$email_tags` to the email's sent, delivered, opened, clicked and bounced events. Break down by one with `properties.$email_tags.plan`.
+ * Tags for the email your code rendered, as an object of name and value, such as `{"plan": "pro"}`: up to 10, each a name of 1 to 64 and a value of 1 to 256 letters, numbers, `_` and `-`, with the name starting with a letter or digit. Needs a JSON body. Hoggium adds them as `$email_tags` to the email's sent, delivered, opened, clicked and bounced events. Break down by one with `properties.$email_tags.plan`.
  * @nullable
  */
 export type SendEmailApiTags = { [key: string]: string } | null
@@ -69,7 +69,7 @@ export interface SendEmailApi {
     /** ID of the email template to send. The template must be made transactional first. Send either `template_id` or `template_key`. */
     template_id?: string
     /**
-     * Names an email whose content your code rendered, such as `order-shipped`, so its metrics, logs and status group under it. Letters, numbers, hyphens (-) and underscores (_) only, at most 256 characters. Send it with `subject` and `html` or `text`. PostHog sends the content as is and never stores it as a template.
+     * Names an email whose content your code rendered, such as `order-shipped`, so its metrics, logs and status group under it. Letters, numbers, hyphens (-) and underscores (_) only, at most 256 characters. Send it with `subject` and `html` or `text`. Hoggium sends the content as is and never stores it as a template.
      * @maxLength 256
      * @pattern ^[a-zA-Z0-9_-]+$
      */
@@ -84,10 +84,10 @@ export interface SendEmailApi {
     subject?: string
     /** HTML body of the email your code rendered, at most 5 MiB as UTF-8. */
     html?: string
-    /** Plain text body of the email your code rendered, at most 5 MiB as UTF-8. Without it, PostHog derives the text from `html`. */
+    /** Plain text body of the email your code rendered, at most 5 MiB as UTF-8. Without it, Hoggium derives the text from `html`. */
     text?: string
     /**
-     * Addresses replies to the email your code rendered go to. The PostHog test sender ignores them and says so in the response's `warnings`.
+     * Addresses replies to the email your code rendered go to. The Hoggium test sender ignores them and says so in the response's `warnings`.
      * @maxItems 10
      */
     reply_to?: string[]
@@ -106,24 +106,24 @@ export interface SendEmailApi {
      * @deprecated
      */
     capture_engagement?: boolean
-    /** What PostHog tracks for the email your code rendered. `true` tracks opens and clicks and captures engagement events. `false` turns off all of it, now and for any kind of tracking added later. An object sets each kind on its own, and a kind it leaves out keeps its default. Without `clicks`, PostHog follows the matched template's `click_tracking_enabled` setting (unless the send marks `sensitive: true` on a non-sensitive template), and otherwise tracks clicks only when the email is not sensitive. Pass `tracking: true` or `tracking: { clicks: true }` to opt a sensitive email into click tracking, or `tracking: { clicks: false }` to keep links direct even if its matched template opted in. Click tracking on a sensitive email, with the project's workflow link tagging on, can also put the workflow run tag on its links to the sender's domain without a query. A link with `data-ph-no-track` keeps its own address, so an app link still opens the app. Click tracking needs open tracking. A project whose admin turned engagement capture off captures nothing, whatever the send says. The object form needs a JSON body. */
+    /** What Hoggium tracks for the email your code rendered. `true` tracks opens and clicks and captures engagement events. `false` turns off all of it, now and for any kind of tracking added later. An object sets each kind on its own, and a kind it leaves out keeps its default. Without `clicks`, Hoggium follows the matched template's `click_tracking_enabled` setting (unless the send marks `sensitive: true` on a non-sensitive template), and otherwise tracks clicks only when the email is not sensitive. Pass `tracking: true` or `tracking: { clicks: true }` to opt a sensitive email into click tracking, or `tracking: { clicks: false }` to keep links direct even if its matched template opted in. Click tracking on a sensitive email, with the project's workflow link tagging on, can also put the workflow run tag on its links to the sender's domain without a query. A link with `data-ph-no-track` keeps its own address, so an app link still opens the app. Click tracking needs open tracking. A project whose admin turned engagement capture off captures nothing, whatever the send says. The object form needs a JSON body. */
     tracking?: SendEmailApiTracking
     /**
-     * Extra headers for the email your code rendered, as an object of name and value: up to 8 of `In-Reply-To`, `References`, `List-Unsubscribe`, `List-Unsubscribe-Post`, `List-Id` and your own `X-` headers. `X-PostHog-` and `X-SES-` are reserved. A header PostHog sets itself, such as the `List-Unsubscribe` of a marketing email, keeps PostHog's value.
+     * Extra headers for the email your code rendered, as an object of name and value: up to 8 of `In-Reply-To`, `References`, `List-Unsubscribe`, `List-Unsubscribe-Post`, `List-Id` and your own `X-` headers. `X-PostHog-` and `X-SES-` are reserved. A header Hoggium sets itself, such as the `List-Unsubscribe` of a marketing email, keeps Hoggium's value.
      * @nullable
      */
     headers?: SendEmailApiHeaders
     /**
-     * Tags for the email your code rendered, as an object of name and value, such as `{"plan": "pro"}`: up to 10, each a name of 1 to 64 and a value of 1 to 256 letters, numbers, `_` and `-`, with the name starting with a letter or digit. Needs a JSON body. PostHog adds them as `$email_tags` to the email's sent, delivered, opened, clicked and bounced events. Break down by one with `properties.$email_tags.plan`.
+     * Tags for the email your code rendered, as an object of name and value, such as `{"plan": "pro"}`: up to 10, each a name of 1 to 64 and a value of 1 to 256 letters, numbers, `_` and `-`, with the name starting with a letter or digit. Needs a JSON body. Hoggium adds them as `$email_tags` to the email's sent, delivered, opened, clicked and bounced events. Break down by one with `properties.$email_tags.plan`.
      * @nullable
      */
     tags?: SendEmailApiTags
     /**
-     * When to send the email, as `YYYY-MM-DDThh:mm:ss.sss` followed by a UTC offset, such as `2026-11-20T09:00:00Z` or `2026-11-20T10:00:00+01:00`. Seconds and their fraction are optional. PostHog holds the email until then, at most 7 days after the request, and rounds a finer time up to the next millisecond. A time that has passed sends the email now. Leave it out or send null to send now. Send it once: a JSON body that repeats it keeps the last value, and a form body that repeats it gets a 400. Scheduling is on only in some projects so far, and a project without it refuses a time with a 400.
+     * When to send the email, as `YYYY-MM-DDThh:mm:ss.sss` followed by a UTC offset, such as `2026-11-20T09:00:00Z` or `2026-11-20T10:00:00+01:00`. Seconds and their fraction are optional. Hoggium holds the email until then, at most 7 days after the request, and rounds a finer time up to the next millisecond. A time that has passed sends the email now. Leave it out or send null to send now. Send it once: a JSON body that repeats it keeps the last value, and a form body that repeats it gets a 400. Scheduling is on only in some projects so far, and a project without it refuses a time with a 400.
      * @nullable
      */
     scheduled_at?: string | null
-    /** Mark the email as sensitive when it carries login links, reset tokens, or codes. Sensitive emails leave the subject off engagement events, turn click tracking off by default (unless the matched sensitive template opted in or `tracking` enables clicks), record only the site address of a clicked link when click tracking is on, and keep the content out of logs. With click tracking and the project's workflow link tagging on, a link to the sender's domain without a query can also get the workflow run tag, so its clicks can count as sessions, and PostHog adds no run tag to a link with a query. Pass `tracking: { clicks: false }` to keep links direct even on a sensitive template that opted in. Defaults to the matched template's setting, or true when no template matches. It can't be false when the matched template is sensitive. */
+    /** Mark the email as sensitive when it carries login links, reset tokens, or codes. Sensitive emails leave the subject off engagement events, turn click tracking off by default (unless the matched sensitive template opted in or `tracking` enables clicks), record only the site address of a clicked link when click tracking is on, and keep the content out of logs. With click tracking and the project's workflow link tagging on, a link to the sender's domain without a query can also get the workflow run tag, so its clicks can count as sessions, and Hoggium adds no run tag to a link with a query. Pass `tracking: { clicks: false }` to keep links direct even on a sensitive template that opted in. Defaults to the matched template's setting, or true when no template matches. It can't be false when the matched template is sensitive. */
     sensitive?: boolean
     /**
      * Key of one of the project's message categories, such as `newsletter`, for the email your code rendered. A marketing category skips recipients who opted out of it or of all marketing email, fills `{{ unsubscribe_url }}` with the recipient's preferences link, and adds List-Unsubscribe headers. A marketing email can't have `cc` or `bcc`. A send with `template_id` ignores this field and uses the template's own category. Categories on emails your code rendered are on only in some projects so far, and a project without them refuses this field with a 400.
@@ -131,14 +131,14 @@ export interface SendEmailApi {
      */
     category?: string
     /**
-     * Sender of the email your code rendered, as `security@example.com` or `Example <security@example.com>`, on a verified domain of the project. Without it, the email goes out from the project's default sender, or from its only verified sender when it has no default. A project with no verified sending domain can send from the PostHog test sender only when PostHog offers that sender to its organization, and then only to members of the organization. That sender ignores this field and says so in the response's `warnings`.
+     * Sender of the email your code rendered, as `security@example.com` or `Example <security@example.com>`, on a verified domain of the project. Without it, the email goes out from the project's default sender, or from its only verified sender when it has no default. A project with no verified sending domain can send from the Hoggium test sender only when Hoggium offers that sender to its organization, and then only to members of the organization. That sender ignores this field and says so in the response's `warnings`.
      * @maxLength 1024
      */
     from?: string
 }
 
 /**
- * * `sandbox_sender` - Sent from the PostHog test sender
+ * * `sandbox_sender` - Sent from the Hoggium test sender
  */
 export type SendWarningCodeEnumApi = (typeof SendWarningCodeEnumApi)[keyof typeof SendWarningCodeEnumApi]
 
@@ -147,15 +147,15 @@ export const SendWarningCodeEnumApi = {
 } as const
 
 export interface SendWarningApi {
-    /** What the warning is about. `sandbox_sender`: the email goes out from the PostHog test sender because the project has no verified sending domain, so it only reaches members of the organization.
+    /** What the warning is about. `sandbox_sender`: the email goes out from the Hoggium test sender because the project has no verified sending domain, so it only reaches members of the organization.
      *
-     * * `sandbox_sender` - Sent from the PostHog test sender */
+     * * `sandbox_sender` - Sent from the Hoggium test sender */
     code: SendWarningCodeEnumApi
     /** What happened and what to do next, in words a person can read. */
     message: string
     /** Absolute URL of the page where the project verifies a sending domain: the page of its unverified sender when it has one, otherwise the page that adds a new one. */
     setup_url: string
-    /** The next step for an AI agent that made the send: what to tell the user, and which PostHog MCP tool starts the domain setup. */
+    /** The next step for an AI agent that made the send: what to tell the user, and which Hoggium MCP tool starts the domain setup. */
     agent_action: string
 }
 
@@ -213,7 +213,7 @@ export const EmailSendStatusEnumApi = {
 export interface EmailStatusApi {
     /** The `message_id` that the send returned. */
     id: string
-    /** What happened to the email. `scheduled` means it waits for the time it was scheduled for. `queued` means it waits to go out. `sent` means PostHog handed it to the email provider. `failed` means it was not sent, and `reason` says why. A rerun of the send can still move it to `sent`. `delivered` means the recipient's mail server accepted it. `bounced` and `complained` come later from the recipient's mail provider.
+    /** What happened to the email. `scheduled` means it waits for the time it was scheduled for. `queued` means it waits to go out. `sent` means Hoggium handed it to the email provider. `failed` means it was not sent, and `reason` says why. A rerun of the send can still move it to `sent`. `delivered` means the recipient's mail server accepted it. `bounced` and `complained` come later from the recipient's mail provider.
      *
      * * `scheduled` - Scheduled
      * * `queued` - Queued
@@ -223,7 +223,7 @@ export interface EmailStatusApi {
      * * `bounced` - Bounced
      * * `complained` - Complained */
     status: EmailSendStatusEnumApi
-    /** When PostHog accepted the send. */
+    /** When Hoggium accepted the send. */
     created_at: string
     /** When the email reached its current status. */
     status_at: string
@@ -236,7 +236,7 @@ export interface EmailStatusApi {
 
 export interface AttachmentUploadFileApi {
     /**
-     * SHA-256 of the file's bytes, as 64 lowercase hex characters. PostHog stores the file under it.
+     * SHA-256 of the file's bytes, as 64 lowercase hex characters. Hoggium stores the file under it.
      * @pattern ^[0-9a-f]{64}$
      */
     sha256: string
@@ -276,14 +276,14 @@ export type AttachmentUploadSlotApiHeaders = { [key: string]: string }
 export interface AttachmentUploadSlotApi {
     /** SHA-256 of the file, as sent. */
     sha256: string
-    /** `present` when PostHog already has the file and nothing needs uploading, `upload` when the file must be uploaded to `url` before the send.
+    /** `present` when Hoggium already has the file and nothing needs uploading, `upload` when the file must be uploaded to `url` before the send.
      *
      * * `present` - Present
      * * `upload` - Upload */
     status: AttachmentUploadStatusEnumApi
-    /** For a `present` file: when PostHog deletes it unless a send uses it before then. */
+    /** For a `present` file: when Hoggium deletes it unless a send uses it before then. */
     expires_at?: string
-    /** For an `upload` file: where to send the file's bytes, without your PostHog API key. */
+    /** For an `upload` file: where to send the file's bytes, without your Hoggium API key. */
     url?: string
     /** For an `upload` file: the HTTP method, `PUT`. */
     method?: string
@@ -352,7 +352,7 @@ export interface MessageCategoryApi {
      */
     key: string
     /**
-     * Display name of the category, shown in the PostHog app.
+     * Display name of the category, shown in the Hoggium app.
      * @maxLength 128
      */
     name: string
@@ -396,7 +396,7 @@ export interface PatchedMessageCategoryApi {
      */
     key?: string
     /**
-     * Display name of the category, shown in the PostHog app.
+     * Display name of the category, shown in the Hoggium app.
      * @maxLength 128
      */
     name?: string
@@ -520,7 +520,7 @@ export interface RemoveOptOutRequestApi {
 }
 
 export interface WebhookUrlApi {
-    /** URL to register in Customer.io so it posts subscription changes to PostHog. */
+    /** URL to register in Customer.io so it posts subscription changes to Hoggium. */
     url: string
 }
 
@@ -613,7 +613,7 @@ export interface ImportStepItemApi {
      * * `listed` - Listed */
     status: ImportItemStatusEnumApi
     /**
-     * Where to open the object in PostHog, as an app path.
+     * Where to open the object in Hoggium, as an app path.
      * @nullable
      */
     url: string | null
@@ -635,7 +635,7 @@ export interface ImportStepProgressApi {
     status: ImportStepStatusEnumApi
     /** How many records the step read from the provider so far. */
     processed: number
-    /** How many records the step added or updated in PostHog so far. Records that already existed and need no change may not count. */
+    /** How many records the step added or updated in Hoggium so far. Records that already existed and need no change may not count. */
     imported: number
     /** Problems with single records that did not fail the step. */
     warnings: string[]
@@ -725,7 +725,7 @@ export interface StartProviderImportApi {
      */
     steps: string[]
     /**
-     * The provider's API key. For Customer.io, an App API key: leave it out to reuse the stored key. For Resend, a full access key. For Postmark, a server token or the account token. For SendGrid, a key with read access to the selected steps. For Mailgun, an account key that can read suppressions. For Mailchimp, a Marketing API key ending in its data center, such as -us21. PostHog deletes a Resend, Postmark, SendGrid, Mailgun or Mailchimp key when the run ends, so send it every time.
+     * The provider's API key. For Customer.io, an App API key: leave it out to reuse the stored key. For Resend, a full access key. For Postmark, a server token or the account token. For SendGrid, a key with read access to the selected steps. For Mailgun, an account key that can read suppressions. For Mailchimp, a Marketing API key ending in its data center, such as -us21. Hoggium deletes a Resend, Postmark, SendGrid, Mailgun or Mailchimp key when the run ends, so send it every time.
      * @maxLength 512
      */
     api_key?: string
@@ -738,7 +738,7 @@ export interface ImportStepOptionApi {
     key: string
     /** Display name of the step. */
     label: string
-    /** What the step imports and where it lands in PostHog. */
+    /** What the step imports and where it lands in Hoggium. */
     description: string
     /** Keys of the steps that must be selected too for this one to run, such as `contacts`. Often empty. */
     needs: string[]
@@ -783,11 +783,11 @@ export interface ImportProviderOptionApi {
     label: string
     /** What the provider can import, in the order the steps run. */
     steps: ImportStepOptionApi[]
-    /** Whether PostHog stores the API key for later imports. When false, PostHog deletes the key when the run ends, so each import needs it again. */
+    /** Whether Hoggium stores the API key for later imports. When false, Hoggium deletes the key when the run ends, so each import needs it again. */
     retains_credentials: boolean
     /** Display name of the API key this provider asks for. */
     api_key_label: string
-    /** What kind of key to create, and how PostHog handles it. */
+    /** What kind of key to create, and how Hoggium handles it. */
     api_key_help: string
     /**
      * The page in the provider's app where the person can create the key.
@@ -1105,7 +1105,7 @@ export type EmailTemplateApiDesignBody = {
 }
 
 /**
- * Design JSON for PostHog's visual email editor — the authoring surface and source of truth. The server renders the sent email from it, and it opens as editable blocks in the editor. Full schema in the designing-email-templates skill.
+ * Design JSON for Hoggium's visual email editor — the authoring surface and source of truth. The server renders the sent email from it, and it opens as editable blocks in the editor. Full schema in the designing-email-templates skill.
  */
 export type EmailTemplateApiDesign = {
     /** Highest htmlID suffix per element type, e.g. {"u_row": 1, "u_content_text": 2}. */
@@ -1125,7 +1125,7 @@ export interface EmailTemplateApi {
     preheader?: string
     /** Rendered email body — derived from the design at save time. The visual editor's save path supplies it directly; omit it otherwise. */
     html?: string
-    /** Design JSON for PostHog's visual email editor — the authoring surface and source of truth. The server renders the sent email from it, and it opens as editable blocks in the editor. Full schema in the designing-email-templates skill. */
+    /** Design JSON for Hoggium's visual email editor — the authoring surface and source of truth. The server renders the sent email from it, and it opens as editable blocks in the editor. Full schema in the designing-email-templates skill. */
     design?: EmailTemplateApiDesign
     /** The sender a transactional template sends from. A template made transactional without one gets the sender it was made transactional with. */
     from?: EmailTemplateSenderApi
@@ -1268,7 +1268,7 @@ export interface MessageTemplateApi {
     message_category?: string | null
     /** Soft-delete flag. Set true to remove the template from the library. */
     deleted?: boolean
-    /** For emails that carry login codes, reset links or other secrets. PostHog keeps no copy of each sent email's body or filled-in subject, turns click tracking off by default, and records only the site address when click tracking is on. With click tracking and the project's workflow link tagging on, a link to the sender's domain without a query can also get the workflow run tag, so its clicks can count as sessions. PostHog adds no run tag to a link with a query. Can change at any time. */
+    /** For emails that carry login codes, reset links or other secrets. Hoggium keeps no copy of each sent email's body or filled-in subject, turns click tracking off by default, and records only the site address when click tracking is on. With click tracking and the project's workflow link tagging on, a link to the sender's domain without a query can also get the workflow run tag, so its clicks can count as sessions. Hoggium adds no run tag to a link with a query. Can change at any time. */
     sensitive?: boolean
     /**
      * Whether links in emails sent from this template are rewritten to count clicks. Null uses the default: off when `sensitive` is true, on when `sensitive` is false. Set true to opt a sensitive template into click tracking, or false to turn click tracking off. Changing `sensitive` resets this to null unless `click_tracking_enabled` is sent in the same request.
@@ -1327,7 +1327,7 @@ export interface PatchedMessageTemplateApi {
     message_category?: string | null
     /** Soft-delete flag. Set true to remove the template from the library. */
     deleted?: boolean
-    /** For emails that carry login codes, reset links or other secrets. PostHog keeps no copy of each sent email's body or filled-in subject, turns click tracking off by default, and records only the site address when click tracking is on. With click tracking and the project's workflow link tagging on, a link to the sender's domain without a query can also get the workflow run tag, so its clicks can count as sessions. PostHog adds no run tag to a link with a query. Can change at any time. */
+    /** For emails that carry login codes, reset links or other secrets. Hoggium keeps no copy of each sent email's body or filled-in subject, turns click tracking off by default, and records only the site address when click tracking is on. With click tracking and the project's workflow link tagging on, a link to the sender's domain without a query can also get the workflow run tag, so its clicks can count as sessions. Hoggium adds no run tag to a link with a query. Can change at any time. */
     sensitive?: boolean
     /**
      * Whether links in emails sent from this template are rewritten to count clicks. Null uses the default: off when `sensitive` is true, on when `sensitive` is false. Set true to opt a sensitive template into click tracking, or false to turn click tracking off. Changing `sensitive` resets this to null unless `click_tracking_enabled` is sent in the same request.
@@ -1473,14 +1473,14 @@ export interface CodeEmailApi {
     description: string
     /** Tags for organizing transactional emails. */
     tags: string[]
-    /** True when PostHog keeps no copy of each sent email's body, turns click tracking off by default, and records only the site address of a clicked link when click tracking is on. */
+    /** True when Hoggium keeps no copy of each sent email's body, turns click tracking off by default, and records only the site address of a clicked link when click tracking is on. */
     sensitive: boolean
     /**
      * A link to the file in your repository that sends this email. Null when unlinked.
      * @nullable
      */
     source_url: string | null
-    /** How `source_url` was set: `manual` when a person linked or unlinked it, `detected` when PostHog found the file in a connected GitHub repository. Setting `source_url` makes it `manual`. Null when no link was ever set or cleared.
+    /** How `source_url` was set: `manual` when a person linked or unlinked it, `detected` when Hoggium found the file in a connected GitHub repository. Setting `source_url` makes it `manual`. Null when no link was ever set or cleared.
      *
      * * `manual` - Manual
      * * `detected` - Detected from GitHub */
@@ -1705,7 +1705,7 @@ export interface TransactionalEmailLogDetailApi {
     action_id: string
     /** True when the template is marked sensitive, so no rendered body or subject values are kept. */
     sensitive: boolean
-    /** What PostHog tracked for this email, in the terms of the send request's `tracking` option. Each kind reads true until the email's sent status arrives, and for an email sent before PostHog recorded it. */
+    /** What Hoggium tracked for this email, in the terms of the send request's `tracking` option. Each kind reads true until the email's sent status arrives, and for an email sent before Hoggium recorded it. */
     tracking: TransactionalEmailTrackingApi
 }
 
@@ -1792,7 +1792,7 @@ export interface TransactionalEmailConversionsApi {
 }
 
 export interface TransactionalEmailImpactApi {
-    /** Sends that left PostHog, including those that bounced. */
+    /** Sends that left Hoggium, including those that bounced. */
     sent: number
     /** Sends the recipient's mail server accepted. */
     delivered: number

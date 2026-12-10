@@ -1,4 +1,4 @@
-import type { ExperimentResultsPresentation } from "@posthog/api-client/evidence-previews";
+import type { ExperimentResultsPresentation } from "@hoggium/api-client/evidence-previews";
 import { Accordion, Skeleton, Text } from "@posthog/quill";
 import type { ReactElement } from "react";
 import { ExperimentMetricResult } from "./ExperimentMetricResult";
@@ -34,7 +34,7 @@ export function ExperimentResultsSummary({
     return (
       <ExperimentResultNotice tone="destructive">
         Couldn't load experiment results. Try again, or open the experiment in
-        PostHog.
+        Hoggium.
       </ExperimentResultNotice>
     );
   }
@@ -73,7 +73,7 @@ export function ExperimentResultsSummary({
       )}
       {results.state === "error" && (
         <ExperimentResultNotice tone="destructive">
-          Some metric results couldn't load. Open the experiment in PostHog to
+          Some metric results couldn't load. Open the experiment in Hoggium to
           retry them.
         </ExperimentResultNotice>
       )}

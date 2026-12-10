@@ -4,7 +4,7 @@
 # Please take a look at https://posthog.com/docs/self-host/deploy/hobby
 # for more info.
 #
-# PostHog has sunset support for self-hosted K8s deployments.
+# Hoggium has sunset support for self-hosted K8s deployments.
 # See: https://posthog.com/blog/sunsetting-helm-support-posthog
 #
 
@@ -28,9 +28,21 @@ x-hypercache-s3: &hypercache-s3
 
 # Hobby runs one temporal-django-worker, and a worker polls one task queue. The services that
 # start workflows and the worker that runs them collapse every Temporal task queue onto that
-# one queue, so workflows on other queues (exports, PostHog AI, replay, batch exports) still run.
+# one queue, so workflows on other queues (exports, Hoggium AI, replay, batch exports) still run.
 x-single-temporal-queue: &single-temporal-queue
     TEMPORAL_USE_SINGLE_TASK_QUEUE: 'true'
+
+# Image exports and heatmap screenshots render in the bundled page renderers (page-export and
+# page-screenshot), which have no published port. These URLs name them, so the application
+# authenticates with PAGE_RENDERER_TOKEN alone. Point either URL at a browserless-compatible service
+# of your own in .env to switch that feature to it, or set it blank (BROWSERLESS_CDP_URL=) to turn it
+# off. PAGE_EXPORT_SITE_URL is where the export renderer loads the exporter page from: the proxy's
+# unpublished HTTP listener.
+x-page-renderers: &page-renderers
+    BROWSERLESS_CDP_URL: ${BROWSERLESS_CDP_URL-ws://page-export:3000}
+    HEATMAP_BROWSERLESS_URL: ${HEATMAP_BROWSERLESS_URL-http://page-screenshot:3000}
+    PAGE_EXPORT_SITE_URL: ${PAGE_EXPORT_SITE_URL-http://proxy:8000}
+    PAGE_RENDERER_TOKEN: ${PAGE_RENDERER_TOKEN:-}
 
 # Batch exports are off unless .env turns them on, because their destination SDKs cost the Temporal
 # worker memory that a small host needs. The services that start exports must agree with the worker,
@@ -68,7 +80,7 @@ x-instance-config: &instance-config
     GROWTH_RESCORE_WEBHOOK_SECRET: ${GROWTH_RESCORE_WEBHOOK_SECRET:-}
     REDIRECT_APP_TO_US: ${REDIRECT_APP_TO_US:-}
 
-# The Node consumers default to a short fetch.wait.max.ms, so on an idle install Redpanda spends its
+# The Node consumers default to a short fetch.wait.max.ms, so on an idle install the broker spends its
 # CPU answering empty fetches. A fetch still returns as soon as data arrives, because fetch.min.bytes
 # stays at 1, so a longer wait only cuts the polling while there is nothing to read.
 x-slow-idle-kafka-fetch: &slow-idle-kafka-fetch
@@ -84,29 +96,29 @@ x-personhog-tables: &personhog-tables
     LIFECYCLE_OP_PERSON_TABLE: 'lifecycle_op_person'
     PERSON_PUBLISH_OUTBOX_TABLE: 'person_publish_outbox'
 
-# Hobby builds every PostHog application image from the checkout that the installer puts in ./posthog,
-# instead of pulling PostHog's own container images. To pull prebuilt Django and/or Node images from
-# a mirror instead, set REGISTRY_URL (with POSTHOG_APP_TAG) and/or NODE_IMAGES_REGISTRY_URL
-# (with POSTHOG_NODE_TAG) in .env; the installers copy docker-compose.mirror-app.yml and/or
+# Hobby builds every Hoggium application image from the checkout that the installer puts in ./hoggium,
+# instead of pulling Hoggium's own container images. To pull prebuilt Django and/or Node images from
+# a mirror instead, set REGISTRY_URL (with HOGGIUM_APP_TAG) and/or NODE_IMAGES_REGISTRY_URL
+# (with HOGGIUM_NODE_TAG) in .env; the installers copy docker-compose.mirror-app.yml and/or
 # docker-compose.mirror-node.yml (which clear `build:` on the mirrored services so `pull` fetches them
 # and `build` never rebuilds or overwrites the mirrored tags) and persist COMPOSE_FILE in .env so
 # standalone docker-compose commands apply the same overlays automatically. The Rust, livestream and
 # migration images have no registry override and always build from source.
 x-app-build: &app-build
-    context: ./posthog
+    context: ./hoggium
     dockerfile: Dockerfile
 
 x-node-build: &node-build
-    context: ./posthog
+    context: ./hoggium
     dockerfile: Dockerfile.node
 
 # rust/Dockerfile reads the top-level proto/ through this named context, which the base file points
 # at its own ./proto. Here it has to be the checkout's copy.
 x-rust-build: &rust-build
-    context: ./posthog/rust
+    context: ./hoggium/rust
     dockerfile: Dockerfile
     additional_contexts:
-        posthog_proto: ./posthog/proto
+        posthog_proto: ./hoggium/proto
 
 services:
     rust-node-toolchain:
@@ -114,7 +126,7 @@ services:
             file: docker-compose.base.yml
             service: rust-node-toolchain
         build:
-            context: ./posthog/tools/rust-node-container
+            context: ./hoggium/tools/rust-node-container
 
     db:
         extends:
@@ -125,6 +137,10 @@ services:
         logging: *default-logging
         volumes:
             - postgres-data:/var/lib/postgresql/data
+            # The base file mounts these from the Compose directory, which in an install is not
+            # the checkout. Mounting the same container paths here replaces them.
+            - ./hoggium/docker/postgres-init-scripts:/docker-entrypoint-initdb.d
+            - ./hoggium/products:/products:ro
 
     redis7:
         extends:
@@ -152,14 +168,14 @@ services:
             - kafka
             - zookeeper
         volumes:
-            - ./posthog/posthog/idl:/idl
-            - ./posthog/docker/clickhouse/docker-entrypoint-initdb.d:/docker-entrypoint-initdb.d
-            - ./posthog/docker/clickhouse/config.xml:/etc/clickhouse-server/config.xml
-            - ./posthog/docker/clickhouse/config.d/default.xml:/etc/clickhouse-server/config.d/default.xml
-            - ./posthog/docker/clickhouse/config.d/hobby.xml:/etc/clickhouse-server/config.d/hobby.xml
-            - ./posthog/docker/clickhouse/users.xml:/etc/clickhouse-server/users.xml
-            - ./posthog/docker/clickhouse/user_defined_function.xml:/etc/clickhouse-server/user_defined_function.xml
-            - ./posthog/posthog/user_scripts:/var/lib/clickhouse/user_scripts
+            - ./hoggium/posthog/idl:/idl
+            - ./hoggium/docker/clickhouse/docker-entrypoint-initdb.d:/docker-entrypoint-initdb.d
+            - ./hoggium/docker/clickhouse/config.xml:/etc/clickhouse-server/config.xml
+            - ./hoggium/docker/clickhouse/config.d/default.xml:/etc/clickhouse-server/config.d/default.xml
+            - ./hoggium/docker/clickhouse/config.d/hobby.xml:/etc/clickhouse-server/config.d/hobby.xml
+            - ./hoggium/docker/clickhouse/users.xml:/etc/clickhouse-server/users.xml
+            - ./hoggium/docker/clickhouse/user_defined_function.xml:/etc/clickhouse-server/user_defined_function.xml
+            - ./hoggium/posthog/user_scripts:/var/lib/clickhouse/user_scripts
             - clickhouse-data:/var/lib/clickhouse
 
     zookeeper:
@@ -175,14 +191,22 @@ services:
             - zookeeper-datalog:/datalog
             - zookeeper-data:/data
             - zookeeper-logs:/logs
+    kafka-legacy-check:
+        extends:
+            file: docker-compose.base.yml
+            service: kafka-legacy-check
+
     kafka:
         extends:
             file: docker-compose.base.yml
             service: kafka
         restart: unless-stopped
         logging: *default-logging
-        depends_on:
-            - zookeeper
+        environment:
+            # Broker defaults for the topics created below and for internal topics: a Hobby host
+            # keeps at most 24 hours or 1 GiB per partition, whichever limit it reaches first.
+            KAFKA_LOG_RETENTION_MS: '86400000'
+            KAFKA_LOG_RETENTION_BYTES: '1073741824'
 
     worker:
         extends:
@@ -192,9 +216,15 @@ services:
         # Hobby runs one worker, so the scheduler runs inside it and shares its memory.
         command: ./bin/docker-worker-celery --with-embedded-scheduler
         logging: *default-logging
+        volumes:
+            # Django GEOIP_PATH is BASE_DIR/share (/code/share), as on web. The new-device login email
+            # task runs here: it looks the country up to build the same device fingerprint web caches.
+            - ./share:/code/share:ro
         networks:
-            - default
-            - browserless
+            default: {}
+            # The renderers have no address on the default network.
+            page-export: {}
+            heatmap-ingress: {}
         environment:
             # Each Celery pool process loads all of Django. Celery starts one per CPU by default,
             # which is more memory than a small host has. Raise it in .env on a larger host.
@@ -205,7 +235,7 @@ services:
             # leave behind in it.
             CELERY_MAX_TASKS_PER_CHILD: ${CELERY_MAX_TASKS_PER_CHILD:-1000}
             SITE_URL: https://$DOMAIN
-            SECRET_KEY: $POSTHOG_SECRET
+            SECRET_KEY: $HOGGIUM_SECRET
             OPT_OUT_CAPTURE: 'true'
             OBJECT_STORAGE_ACCESS_KEY_ID: ${OBJECT_STORAGE_ACCESS_KEY_ID:?}
             OBJECT_STORAGE_SECRET_ACCESS_KEY: ${OBJECT_STORAGE_SECRET_ACCESS_KEY:?}
@@ -216,18 +246,18 @@ services:
             SESSION_RECORDING_V2_S3_SECRET_ACCESS_KEY: 'any'
             OBJECT_STORAGE_ENABLED: true
             RECORDING_API_URL: http://recording-api:6738
-            INTERNAL_API_SECRET: ${INTERNAL_API_SECRET:-$POSTHOG_SECRET}
+            INTERNAL_API_SECRET: ${INTERNAL_API_SECRET:-$HOGGIUM_SECRET}
             RECORDING_API_JWT_SECRET: ${RECORDING_API_JWT_SECRET:-}
             ENCRYPTION_SALT_KEYS: $ENCRYPTION_SALT_KEYS
             POSTHOG_SKIP_MIGRATION_CHECKS: '1'
             PERSONHOG_ADDR: 'personhog-router:50052'
             PERSONHOG_ENABLED: 'true'
-            BROWSERLESS_CDP_URL: 'ws://browserless:3000'
-            BROWSERLESS_TOKEN: ${BROWSERLESS_SECRET:-$POSTHOG_SECRET}
-            HEATMAP_BROWSERLESS_URL: 'http://browserless:3000'
-            HEATMAP_BROWSERLESS_TOKEN: ${BROWSERLESS_SECRET:-$POSTHOG_SECRET}
+            # Only for a browserless-compatible service of your own. Left unset they stay out of the
+            # container's environment, so the bundled renderers fall back to PAGE_RENDERER_TOKEN.
+            BROWSERLESS_TOKEN:
+            HEATMAP_BROWSERLESS_TOKEN:
             HEATMAP_BROWSERLESS_SCREENSHOT_COOKIES_ENABLED: ${HEATMAP_BROWSERLESS_SCREENSHOT_COOKIES_ENABLED:-false}
-            <<: [*single-temporal-queue, *batch-exports, *instance-config]
+            <<: [*single-temporal-queue, *batch-exports, *instance-config, *page-renderers]
             # Point Django at the Rust feature-flags container; the setting
             # otherwise defaults to localhost:3001.
             FEATURE_FLAGS_SERVICE_URL: 'http://feature-flags:3001'
@@ -241,12 +271,12 @@ services:
             # (native port 9000, user "default", empty password).
             CLICKHOUSE_LOGS_CLUSTER_HOST: 'clickhouse'
             CLICKHOUSE_LOGS_CLUSTER_SECURE: 'false'
-            # AI provider keys for PostHog's AI features. Blank unless set in .env.
+            # AI provider keys for Hoggium's AI features. Blank unless set in .env.
             ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
             OPENAI_API_KEY: ${OPENAI_API_KEY:-}
             OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://api.openai.com/v1}
             OPENAI_MODEL: ${OPENAI_MODEL:-gpt-6-luna}
-        image: ${REGISTRY_URL:-hoggium-local/app}:${POSTHOG_APP_TAG:-local}
+        image: ${REGISTRY_URL:-hoggium-local/app}:${HOGGIUM_APP_TAG:-local}
         pull_policy: ${HOBBY_APP_PULL_POLICY:-build}
         build: *app-build
         depends_on:
@@ -262,8 +292,13 @@ services:
                 condition: service_started
             personhog-router:
                 condition: service_started
-            browserless:
+            # Start after the renderers when they start, but stay up without them: they are optional.
+            page-export:
                 condition: service_started
+                required: false
+            page-screenshot:
+                condition: service_started
+                required: false
     web:
         extends:
             file: docker-compose.base.yml
@@ -273,7 +308,9 @@ services:
         logging: *default-logging
         volumes:
             - ./compose:/compose
-        image: ${REGISTRY_URL:-hoggium-local/app}:${POSTHOG_APP_TAG:-local}
+            # Django GEOIP_PATH is BASE_DIR/share (/code/share); Node/Rust use ./share:/share.
+            - ./share:/code/share:ro
+        image: ${REGISTRY_URL:-hoggium-local/app}:${HOGGIUM_APP_TAG:-local}
         pull_policy: ${HOBBY_APP_PULL_POLICY:-build}
         build: *app-build
         environment:
@@ -296,7 +333,7 @@ services:
             FLAGS_BILLING_COUNTERS_ENABLED: 'false'
             SITE_URL: https://$DOMAIN
             LIVESTREAM_HOST: 'https://${DOMAIN}/livestream'
-            SECRET_KEY: $POSTHOG_SECRET
+            SECRET_KEY: $HOGGIUM_SECRET
             OBJECT_STORAGE_ACCESS_KEY_ID: ${OBJECT_STORAGE_ACCESS_KEY_ID:?}
             OBJECT_STORAGE_SECRET_ACCESS_KEY: ${OBJECT_STORAGE_SECRET_ACCESS_KEY:?}
             SESSION_RECORDING_V2_S3_ACCESS_KEY_ID: 'any'
@@ -306,7 +343,7 @@ services:
             SESSION_RECORDING_V2_S3_ENDPOINT: http://seaweedfs:8333
             OBJECT_STORAGE_ENABLED: true
             RECORDING_API_URL: http://recording-api:6738
-            INTERNAL_API_SECRET: ${INTERNAL_API_SECRET:-$POSTHOG_SECRET}
+            INTERNAL_API_SECRET: ${INTERNAL_API_SECRET:-$HOGGIUM_SECRET}
             RECORDING_API_JWT_SECRET: ${RECORDING_API_JWT_SECRET:-}
             ENCRYPTION_SALT_KEYS: $ENCRYPTION_SALT_KEYS
             OTEL_SERVICE_NAME: 'posthog'
@@ -319,7 +356,7 @@ services:
             DEPLOYMENT: 'hobby'
             PERSONHOG_ADDR: 'personhog-router:50052'
             PERSONHOG_ENABLED: 'true'
-            <<: [*single-temporal-queue, *batch-exports, *instance-config]
+            <<: [*single-temporal-queue, *batch-exports, *instance-config, *page-renderers]
             # Point Django at the Rust feature-flags container; the setting
             # otherwise defaults to localhost:3001.
             FEATURE_FLAGS_SERVICE_URL: 'http://feature-flags:3001'
@@ -333,7 +370,7 @@ services:
             # (native port 9000, user "default", empty password).
             CLICKHOUSE_LOGS_CLUSTER_HOST: 'clickhouse'
             CLICKHOUSE_LOGS_CLUSTER_SECURE: 'false'
-            # AI provider keys for PostHog's AI features. Blank unless set in .env.
+            # AI provider keys for Hoggium's AI features. Blank unless set in .env.
             ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
             OPENAI_API_KEY: ${OPENAI_API_KEY:-}
             OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://api.openai.com/v1}
@@ -354,16 +391,16 @@ services:
         restart: unless-stopped
         # The same image serves all Node workers. An install that mirrors images sets
         # NODE_IMAGES_REGISTRY_URL in .env to the mirror's repository for it.
-        image: ${NODE_IMAGES_REGISTRY_URL:-hoggium-local/node}:${POSTHOG_NODE_TAG:-local}
+        image: ${NODE_IMAGES_REGISTRY_URL:-hoggium-local/node}:${HOGGIUM_NODE_TAG:-local}
         pull_policy: ${HOBBY_APP_PULL_POLICY:-build}
         build: *node-build
         logging: *default-logging
         environment:
             <<: *slow-idle-kafka-fetch
             SITE_URL: https://$DOMAIN
-            SECRET_KEY: $POSTHOG_SECRET
+            SECRET_KEY: $HOGGIUM_SECRET
             # Django's TEMPORAL_SECRET_KEY defaults to SECRET_KEY, so the evaluation scheduler must encrypt with the same value.
-            TEMPORAL_SECRET_KEY: $POSTHOG_SECRET
+            TEMPORAL_SECRET_KEY: $HOGGIUM_SECRET
             OBJECT_STORAGE_ACCESS_KEY_ID: ${OBJECT_STORAGE_ACCESS_KEY_ID:?}
             OBJECT_STORAGE_SECRET_ACCESS_KEY: ${OBJECT_STORAGE_SECRET_ACCESS_KEY:?}
             OBJECT_STORAGE_ENDPOINT: http://objectstorage:19000
@@ -426,7 +463,7 @@ services:
         image: hoggium-local/sqlx-migrate:local
         pull_policy: build
         build:
-            context: ./posthog/rust
+            context: ./hoggium/rust
             dockerfile: Dockerfile.sqlx-migrate
         restart: 'no'
         logging: *default-logging
@@ -442,7 +479,7 @@ services:
             file: docker-compose.base.yml
             service: ingestion-general
         restart: unless-stopped
-        image: ${NODE_IMAGES_REGISTRY_URL:-hoggium-local/node}:${POSTHOG_NODE_TAG:-local}
+        image: ${NODE_IMAGES_REGISTRY_URL:-hoggium-local/node}:${HOGGIUM_NODE_TAG:-local}
         pull_policy: ${HOBBY_APP_PULL_POLICY:-build}
         build: *node-build
         logging: *default-logging
@@ -457,7 +494,7 @@ services:
             # The combined-mode AI consumer reads persons through PersonHog
             PERSONHOG_ADDR: 'personhog-router:50052'
             PERSONHOG_ENABLED: 'true'
-        # The GeoIP transformation reads the MMDB that deploy-hobby downloads to ./share.
+        # The GeoIP transformation reads an operator-supplied MMDB from ./share.
         volumes:
             - ./share:/share:ro
         depends_on:
@@ -484,7 +521,7 @@ services:
             file: docker-compose.base.yml
             service: ingestion-sessionreplay
         restart: unless-stopped
-        image: ${NODE_IMAGES_REGISTRY_URL:-hoggium-local/node}:${POSTHOG_NODE_TAG:-local}
+        image: ${NODE_IMAGES_REGISTRY_URL:-hoggium-local/node}:${HOGGIUM_NODE_TAG:-local}
         pull_policy: ${HOBBY_APP_PULL_POLICY:-build}
         build: *node-build
         logging: *default-logging
@@ -506,7 +543,7 @@ services:
             file: docker-compose.base.yml
             service: recording-api
         restart: unless-stopped
-        image: ${NODE_IMAGES_REGISTRY_URL:-hoggium-local/node}:${POSTHOG_NODE_TAG:-local}
+        image: ${NODE_IMAGES_REGISTRY_URL:-hoggium-local/node}:${HOGGIUM_NODE_TAG:-local}
         pull_policy: ${HOBBY_APP_PULL_POLICY:-build}
         build: *node-build
         logging: *default-logging
@@ -525,7 +562,7 @@ services:
             # this service verifies it. The recording routes accept no other credential, so this
             # service refuses to start without the key.
             RECORDING_API_JWT_SECRET: ${RECORDING_API_JWT_SECRET:-}
-            INTERNAL_API_SECRET: ${INTERNAL_API_SECRET:-$POSTHOG_SECRET}
+            INTERNAL_API_SECRET: ${INTERNAL_API_SECRET:-$HOGGIUM_SECRET}
         depends_on:
             - db
             - redis7
@@ -537,7 +574,7 @@ services:
             file: docker-compose.base.yml
             service: ingestion-error-tracking
         restart: unless-stopped
-        image: ${NODE_IMAGES_REGISTRY_URL:-hoggium-local/node}:${POSTHOG_NODE_TAG:-local}
+        image: ${NODE_IMAGES_REGISTRY_URL:-hoggium-local/node}:${HOGGIUM_NODE_TAG:-local}
         pull_policy: ${HOBBY_APP_PULL_POLICY:-build}
         build: *node-build
         logging: *default-logging
@@ -548,7 +585,7 @@ services:
             # Exception ingestion reads persons through PersonHog and refuses to start without it.
             PERSONHOG_ADDR: 'personhog-router:50052'
             PERSONHOG_ENABLED: 'true'
-        # The GeoIP transformation reads the MMDB that deploy-hobby downloads to ./share.
+        # The GeoIP transformation reads an operator-supplied MMDB from ./share.
         volumes:
             - ./share:/share:ro
         depends_on:
@@ -570,7 +607,7 @@ services:
             file: docker-compose.base.yml
             service: ingestion-logs
         restart: unless-stopped
-        image: ${NODE_IMAGES_REGISTRY_URL:-hoggium-local/node}:${POSTHOG_NODE_TAG:-local}
+        image: ${NODE_IMAGES_REGISTRY_URL:-hoggium-local/node}:${HOGGIUM_NODE_TAG:-local}
         pull_policy: ${HOBBY_APP_PULL_POLICY:-build}
         build: *node-build
         logging: *default-logging
@@ -587,7 +624,7 @@ services:
             file: docker-compose.base.yml
             service: ingestion-traces
         restart: unless-stopped
-        image: ${NODE_IMAGES_REGISTRY_URL:-hoggium-local/node}:${POSTHOG_NODE_TAG:-local}
+        image: ${NODE_IMAGES_REGISTRY_URL:-hoggium-local/node}:${HOGGIUM_NODE_TAG:-local}
         pull_policy: ${HOBBY_APP_PULL_POLICY:-build}
         build: *node-build
         logging: *default-logging
@@ -607,12 +644,26 @@ services:
         ports:
             - '80:80'
             - '443:443'
+        networks:
+            default: {}
+            # Only the export renderer shares this network with the proxy, for the listener below.
+            # The heatmap renderer has no route to the app.
+            page-export:
+                aliases:
+                    - proxy
         volumes:
             - caddy-data:/data
             - caddy-config:/config
         environment:
             CADDY_TLS_BLOCK: $TLS_BLOCK
             CADDY_HOST: '$DOMAIN, http://, https://'
+            # An unpublished plain-HTTP copy of the site's default route, for the export renderer:
+            # on an install using local_certs the public listener presents a certificate that
+            # Chromium does not trust.
+            CADDY_EXTRA_CONFIG: |
+                http://:8000 {
+                    reverse_proxy web:8000
+                }
         depends_on:
             - web
             - livestream
@@ -648,13 +699,17 @@ services:
             - /bin/sh
             - -c
             - |
+                rm -f /tmp/objectstorage-ready
                 (
                     while true; do
-                        printf 's3.configure -user=posthog -delete -apply\ns3.configure -access_key=%s -secret_key=%s -user=posthog -actions=Admin -apply\ns3.bucket.create -name posthog\ns3.bucket.create -name ai-blobs\ns3.configure -access_key=object_storage_root_user -user=posthog -delete -apply\n' \
+                        printf 's3.configure -user=posthog -delete -apply\ns3.configure -access_key=%s -secret_key=%s -user=posthog -actions=Admin -apply\ns3.bucket.create -name posthog\ns3.bucket.create -name hoggium\ns3.bucket.create -name ai-blobs\ns3.configure -access_key=object_storage_root_user -user=posthog -delete -apply\n' \
                                 "$$OBJECT_STORAGE_ACCESS_KEY_ID" "$$OBJECT_STORAGE_SECRET_ACCESS_KEY" \
                                 | /usr/bin/weed shell -master=localhost:19001 >/dev/null 2>&1 || true
                         IDENTITY=$$(echo 's3.configure -user=posthog' | /usr/bin/weed shell -master=localhost:19001 2>/dev/null || true)
-                        if echo 's3.bucket.list' | /usr/bin/weed shell -master=localhost:19001 2>/dev/null | grep -q ai-blobs \
+                        BUCKETS=$$(echo 's3.bucket.list' | /usr/bin/weed shell -master=localhost:19001 2>/dev/null || true)
+                        if echo "$$BUCKETS" | grep -q '^[[:space:]]*posthog[[:space:]]' \
+                                && echo "$$BUCKETS" | grep -q '^[[:space:]]*hoggium[[:space:]]' \
+                                && echo "$$BUCKETS" | grep -q ai-blobs \
                                 && [ "$$(echo "$$IDENTITY" | grep -c '"accessKey"')" -eq 1 ] \
                                 && echo "$$IDENTITY" | grep '"accessKey"' | grep -qF -- "\"$$OBJECT_STORAGE_ACCESS_KEY_ID\"" \
                                 && ! echo "$$IDENTITY" | grep -q object_storage_root_user; then
@@ -701,32 +756,17 @@ services:
             retries: 30
             start_period: 10s
 
-    browserless:
-        # Renders image exports and heatmap screenshots (no browser ships in the PostHog image).
-        image: ghcr.io/browserless/chromium:v2.51.2
-        restart: unless-stopped
-        logging: *default-logging
-        # Browserless loads pages from outside this install, such as heatmap screenshot URLs.
-        # Keep it off the default network so those pages cannot reach the databases and other
-        # internal services. Only the services that call browserless join this network.
-        networks:
-            - browserless
-        environment:
-            TOKEN: ${BROWSERLESS_SECRET:-$POSTHOG_SECRET}
-            LOG_LEVEL: warn
-            DEBUG: '-*'
-
     # Temporal containers
     temporal:
         extends:
             file: docker-compose.base.yml
-            service: temporal-sql-visibility
+            service: temporal
         restart: unless-stopped
         logging: *default-logging
         ports:
             - '127.0.0.1:7233:7233'
         volumes:
-            - ./posthog/docker/temporal/dynamicconfig:/etc/temporal/config/dynamicconfig
+            - ./hoggium/docker/temporal/dynamicconfig:/etc/temporal/config/dynamicconfig
     temporal-admin-tools:
         extends:
             file: docker-compose.base.yml
@@ -754,27 +794,30 @@ services:
             service: temporal-django-worker
         logging: *default-logging
         networks:
-            - default
-            - browserless
+            default: {}
+            # The renderers have no address on the default network.
+            page-export: {}
+            heatmap-ingress: {}
         volumes:
             - ./compose:/compose
-        image: ${REGISTRY_URL:-hoggium-local/app}:${POSTHOG_APP_TAG:-local}
+            - ./share:/code/share:ro
+        image: ${REGISTRY_URL:-hoggium-local/app}:${HOGGIUM_APP_TAG:-local}
         pull_policy: ${HOBBY_APP_PULL_POLICY:-build}
         build: *app-build
         environment:
             SITE_URL: https://$DOMAIN
-            SECRET_KEY: $POSTHOG_SECRET
+            SECRET_KEY: $HOGGIUM_SECRET
             OPT_OUT_CAPTURE: 'true'
-            BROWSERLESS_CDP_URL: 'ws://browserless:3000'
-            BROWSERLESS_TOKEN: ${BROWSERLESS_SECRET:-$POSTHOG_SECRET}
-            HEATMAP_BROWSERLESS_URL: 'http://browserless:3000'
-            HEATMAP_BROWSERLESS_TOKEN: ${BROWSERLESS_SECRET:-$POSTHOG_SECRET}
+            # Only for a browserless-compatible service of your own. Left unset they stay out of the
+            # container's environment, so the bundled renderers fall back to PAGE_RENDERER_TOKEN.
+            BROWSERLESS_TOKEN:
+            HEATMAP_BROWSERLESS_TOKEN:
             HEATMAP_BROWSERLESS_SCREENSHOT_COOKIES_ENABLED: ${HEATMAP_BROWSERLESS_SCREENSHOT_COOKIES_ENABLED:-false}
             # This worker runs the recording deletion Temporal activities, which call
             # recording-api. Without the URL and RECORDING_API_JWT_SECRET, those activities fail
             # with a configuration error.
             RECORDING_API_URL: http://recording-api:6738
-            INTERNAL_API_SECRET: ${INTERNAL_API_SECRET:-$POSTHOG_SECRET}
+            INTERNAL_API_SECRET: ${INTERNAL_API_SECRET:-$HOGGIUM_SECRET}
             RECORDING_API_JWT_SECRET: ${RECORDING_API_JWT_SECRET:-}
             # .env.services, which the base worker loads, carries the dev object storage keys.
             # Exports and the other activities here need the install's own keys.
@@ -782,7 +825,7 @@ services:
             OBJECT_STORAGE_SECRET_ACCESS_KEY: ${OBJECT_STORAGE_SECRET_ACCESS_KEY:?}
             PERSONHOG_ADDR: 'personhog-router:50052'
             PERSONHOG_ENABLED: 'true'
-            <<: [*single-temporal-queue, *batch-exports, *instance-config]
+            <<: [*single-temporal-queue, *batch-exports, *instance-config, *page-renderers]
             # The worker imports only the data warehouse sources that this install has, because
             # importing every source's vendor SDK costs memory that a small host needs.
             TEMPORAL_PRELOAD_ALL_DATA_IMPORT_SOURCES: ${TEMPORAL_PRELOAD_ALL_DATA_IMPORT_SOURCES:-false}
@@ -801,21 +844,34 @@ services:
             # Workload.LOGS.
             CLICKHOUSE_LOGS_CLUSTER_HOST: 'clickhouse'
             CLICKHOUSE_LOGS_CLUSTER_SECURE: 'false'
-            # AI provider keys for PostHog's AI features. Blank unless set in .env.
+            # AI provider keys for Hoggium's AI features. Blank unless set in .env.
             ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
             OPENAI_API_KEY: ${OPENAI_API_KEY:-}
             OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://api.openai.com/v1}
             OPENAI_MODEL: ${OPENAI_MODEL:-gpt-6-luna}
         depends_on:
-            - db
-            - redis7
-            - clickhouse
-            - kafka
-            - objectstorage
-            - seaweedfs
-            - temporal
-            - browserless
-            - personhog-router
+            db:
+                condition: service_started
+            redis7:
+                condition: service_started
+            clickhouse:
+                condition: service_started
+            kafka:
+                condition: service_started
+            objectstorage:
+                condition: service_started
+            seaweedfs:
+                condition: service_started
+            temporal:
+                condition: service_started
+            personhog-router:
+                condition: service_started
+            page-export:
+                condition: service_started
+                required: false
+            page-screenshot:
+                condition: service_started
+                required: false
 
     capture:
         restart: unless-stopped
@@ -899,11 +955,11 @@ services:
         image: hoggium-local/livestream:local
         pull_policy: build
         build:
-            context: ./posthog/livestream
+            context: ./hoggium/livestream
         environment:
-            - LIVESTREAM_JWT_SECRET=${POSTHOG_SECRET}
+            - LIVESTREAM_JWT_SECRET=${HOGGIUM_SECRET}
         volumes:
-            - ./posthog/docker/livestream/configs-hobby.yml:/configs/configs.yml
+            - ./hoggium/docker/livestream/configs-hobby.yml:/configs/configs.yml
 
     personhog-replica:
         restart: unless-stopped
@@ -1127,7 +1183,7 @@ services:
             <<: *hypercache-s3
             # Shared secret for authenticated Django → flags calls (flag test evaluation);
             # must match INTERNAL_REQUEST_TOKEN on web and worker. The installers generate it.
-            # Never fall back to POSTHOG_SECRET: this container faces the internet, and that
+            # Never fall back to HOGGIUM_SECRET: this container faces the internet, and that
             # value is Django's SECRET_KEY.
             INTERNAL_REQUEST_TOKEN: ${INTERNAL_REQUEST_TOKEN:-}
             # Only PostHog Cloud reads and deletes the flag request counters, so here they would
@@ -1158,71 +1214,17 @@ services:
                 condition: service_healthy
 
     kafka-init:
-        image: docker.io/redpandadata/redpanda:v25.1.9
-        entrypoint: /bin/sh
+        extends:
+            file: docker-compose.base.yml
+            service: kafka-init
         logging: *default-logging
-        command:
-            - -c
-            - |
-                set -x
-                echo "Waiting for Kafka broker to accept connections..."
-                TIMEOUT=60
-                ELAPSED=0
-                # Use rpk topic list as the readiness check - it's a simple operation
-                # that confirms the broker is accepting Kafka protocol requests
-                until rpk topic list --brokers kafka:9092 2>/dev/null; do
-                    echo "Kafka broker not ready yet (elapsed: $${ELAPSED}s)..."
-                    sleep 2
-                    ELAPSED=$$((ELAPSED + 2))
-                    if [ $$ELAPSED -ge $$TIMEOUT ]; then
-                        echo "Timeout waiting for Kafka broker after $${TIMEOUT}s"
-                        echo "Final attempt to list topics:"
-                        rpk topic list --brokers kafka:9092 || true
-                        exit 1
-                    fi
-                done
-                # Cluster defaults reach every topic without its own retention override, the
-                # ones created below included. Redpanda ignores retention passed to
-                # `redpanda start` once a cluster exists, so set it here on every start.
-                # retention_bytes is per partition and each topic below has one partition, so a
-                # topic keeps at most 1 GiB or 24 hours of data, whichever limit it reaches first.
-                rpk cluster config set log_retention_ms 86400000 -X admin.hosts=kafka:9644 \
-                    || echo "WARNING: could not set log_retention_ms, topics keep the Redpanda default"
-                rpk cluster config set retention_bytes 1073741824 -X admin.hosts=kafka:9644 \
-                    || echo "WARNING: could not set retention_bytes, topics have no size limit"
-                echo "Kafka broker is accepting requests, creating topics..."
-                # The topic list is docker/kafka/topics.txt, mounted below, shared with
-                # docker-compose.dev.yml so the two stacks cannot drift apart. That header
-                # explains what needs pre-creating.
-                # Note: $$ escapes $ for docker-compose variable substitution
-                # The PersonHog changelog's partition count must equal the one in
-                # personhog-etcd-init's seed, or the leader refuses to start.
-                TOPICS="$$(grep -vE '^[[:space:]]*#|^[[:space:]]*$$' /topics.txt) personhog_updates personhog_changelog_relay_dlq"
-                for topic in $$TOPICS; do
-                    if rpk topic create "$$topic" --brokers kafka:9092 -p 1 -r 1 2>&1; then
-                        echo "Topic $$topic created successfully"
-                    else
-                        if rpk topic list --brokers kafka:9092 | awk '{print $$1}' | grep -qx "$$topic"; then
-                            echo "Topic $$topic already exists, continuing"
-                        else
-                            echo "Failed to create topic $$topic"
-                            exit 1
-                        fi
-                    fi
-                done
-                # The PersonHog leader keys personhog_updates by person and needs `compact` to keep
-                # the latest state per person. Set it after the loop so installs whose topic
-                # already exists get it too. Services that read the topic wait for kafka-init.
-                rpk topic alter-config personhog_updates --set cleanup.policy=compact,delete --brokers kafka:9092 \
-                    || echo "WARNING: could not set cleanup.policy on personhog_updates"
-                echo "Final topic list:"
-                rpk topic list --brokers kafka:9092
-                echo "Topics ready"
+        environment:
+            # Hobby's changelog relay parks undeliverable records here; dev runs no relay.
+            RELAY_DLQ_TOPIC: personhog_changelog_relay_dlq
         volumes:
-            - ./posthog/docker/kafka/topics.txt:/topics.txt:ro
-        depends_on:
-            kafka:
-                condition: service_healthy
+            # The checkout sits beside the compose files, not where they live, so this is the
+            # checkout's copy of the topic list rather than the repo-root path base declares.
+            - ./hoggium/docker/kafka:/kafka:ro
 
     cymbal:
         image: hoggium-local/cymbal:local
@@ -1253,7 +1255,7 @@ services:
             # Processing offloads all symbol resolution to cymbal-resolution over gRPC. Both are
             # mandatory: startup aborts when either is empty, so omitting them crash-loops cymbal.
             CYMBAL_REMOTE_RESOLUTION_HOST: 'cymbal-resolution'
-            INTERNAL_API_SECRET: $POSTHOG_SECRET
+            INTERNAL_API_SECRET: $HOGGIUM_SECRET
         depends_on:
             kafka-init:
                 condition: service_completed_successfully
@@ -1287,7 +1289,7 @@ services:
             OBJECT_STORAGE_ENDPOINT: 'http://seaweedfs:8333'
             OBJECT_STORAGE_FORCE_PATH_STYLE: 'true'
             DATABASE_URL: 'postgres://posthog:posthog@db:5432/posthog'
-            INTERNAL_API_SECRET: $POSTHOG_SECRET
+            INTERNAL_API_SECRET: $HOGGIUM_SECRET
             RUST_LOG: 'info'
         depends_on:
             seaweedfs:
@@ -1295,9 +1297,52 @@ services:
             db:
                 condition: service_healthy
 
+    # Bundled page renderers and their egress proxy; docker-compose.base.yml describes the setup.
+    page-export:
+        extends:
+            file: docker-compose.base.yml
+            service: page-export
+        environment:
+            # The exporter page sits on this renderer's own internal network, which Smokescreen
+            # does not let it reach.
+            RENDERER_PROXY_BYPASS: proxy
+        restart: unless-stopped
+        logging: *default-logging
+        image: hoggium-local/page-renderer:local
+        pull_policy: build
+        build:
+            context: ./hoggium/services/page-renderer
+        security_opt:
+            - seccomp=./hoggium/services/page-renderer/seccomp-profile.json
+
+    page-screenshot:
+        extends:
+            file: docker-compose.base.yml
+            service: page-screenshot
+        restart: unless-stopped
+        logging: *default-logging
+        image: hoggium-local/page-renderer:local
+        pull_policy: build
+        build:
+            context: ./hoggium/services/page-renderer
+        security_opt:
+            - seccomp=./hoggium/services/page-renderer/seccomp-profile.json
+
+    page-screenshot-egress:
+        extends:
+            file: docker-compose.base.yml
+            service: page-screenshot-egress
+        restart: unless-stopped
+        logging: *default-logging
+
 networks:
     otel_network:
-    browserless:
+    page-export:
+        internal: true
+    heatmap-ingress:
+        internal: true
+    renderer-egress:
+        driver: bridge
 
 volumes:
     zookeeper-data:
@@ -1310,5 +1355,8 @@ volumes:
     caddy-data:
     caddy-config:
     redis7-data:
+    kafka-data:
     redpanda-data:
+        labels:
+            io.hoggium.kafka-guard: 'true'
     etcd-data:

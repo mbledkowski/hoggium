@@ -1,6 +1,6 @@
 # MCP tool definitions. Tools are opt-in: an operation is exposed only when it has an entry here.
-# List operations without an entry: pnpm --filter=@posthog/mcp run scaffold-yaml -- --candidates --product warehouse_suggestions
-# Add one: pnpm --filter=@posthog/mcp run scaffold-yaml -- --add <operationId> --product warehouse_suggestions
+# List operations without an entry: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --candidates --product warehouse_suggestions
+# Add one: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --add <operationId> --product warehouse_suggestions
 # To keep an operation off on purpose, set enabled: false and give a disabled_reason.
 category: Warehouse suggestions
 feature: warehouse_suggestions
@@ -95,9 +95,9 @@ tools:
             Get one warehouse suggestion by id, with the `evidence` behind it. Evidence counts reads between
             `evidence_window_start` and `evidence_window_end`. `human_requests` is the queries people ran on the view or
             table, `human_users` the distinct people, `human_days` the days with such reads, and `requests_by_surface`
-            those queries per place, such as sql_editor, dashboard or mcp. `background_requests` is the queries PostHog
+            those queries per place, such as sql_editor, dashboard or mcp. `background_requests` is the queries Hoggium
             ran on its own, such as cache warming and alerts. `last_read_at` is the latest read of any kind, background
-            included. `days_with_data` is how many days of the window PostHog has read history for, not how active this
+            included. `days_with_data` is how many days of the window Hoggium has read history for, not how active this
             project is. A field is missing when the subject had no reads. Use these counts and the numbers in `payload`
             to explain to the user why a view or table should be certified, deprecated, materialized or unmaterialized
             before accepting.

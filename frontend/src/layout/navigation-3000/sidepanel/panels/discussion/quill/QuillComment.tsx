@@ -13,7 +13,7 @@ import {
     ThreadItemHeader,
     ThreadItemTimestamp,
     cn,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { commentsLogic } from 'lib/components/Comments/commentsLogic'
 import { getCommentAuthorName, getCommentText } from 'lib/components/Comments/commentUtils'

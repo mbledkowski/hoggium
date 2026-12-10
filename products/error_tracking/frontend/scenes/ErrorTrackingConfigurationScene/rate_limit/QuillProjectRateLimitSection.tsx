@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 import { Form } from 'kea-forms'
 
-import { Skeleton, Text } from '@posthog/quill'
+import { Skeleton, Text } from '@hoggium/quill'
 
 import { QuillConfigurationSubsection } from '../QuillConfigurationSubsection'
 import { QuillRateLimitChartToolbar } from './QuillRateLimitChartToolbar'

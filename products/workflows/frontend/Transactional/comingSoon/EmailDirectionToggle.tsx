@@ -37,7 +37,7 @@ export function EmailDirectionToggle(): JSX.Element {
                         ),
                         tooltip: hasRecordedInterest
                             ? 'You asked for receiving email. Click to add or change your note.'
-                            : 'Coming soon: receiving email in PostHog, such as replies to what you send, shown in this log. Click to tell us you want this.',
+                            : 'Coming soon: receiving email in Hoggium, such as replies to what you send, shown in this log. Click to tell us you want this.',
                         'data-attr': 'transactional-receiving-coming-soon',
                     },
                 ]}

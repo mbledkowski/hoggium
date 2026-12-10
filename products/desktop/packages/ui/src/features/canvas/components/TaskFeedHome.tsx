@@ -6,16 +6,16 @@ import {
 import { Button, Heading, Skeleton, Text } from "@posthog/quill";
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
 import type { Task } from "@posthog/shared/domain-types";
-import { ChannelFeedView } from "@posthog/ui/features/canvas/components/ChannelFeedView";
-import { FeedQueryHighlight } from "@posthog/ui/features/canvas/components/FeedQueryInput";
-import { SavedSearchSwitcher } from "@posthog/ui/features/canvas/components/SavedSearchSwitcher";
-import { useProjectTaskFeed } from "@posthog/ui/features/canvas/hooks/useProjectTaskFeeds";
-import { useSavedSearchActions } from "@posthog/ui/features/canvas/hooks/useSavedSearchActions";
-import { useTaskFeedResults } from "@posthog/ui/features/canvas/hooks/useTaskFeedResults";
-import type { ThreadPanelTab } from "@posthog/ui/features/canvas/stores/threadPanelStore";
-import { openRightPanelSide } from "@posthog/ui/features/navigation/rightPanelSide";
-import { openTask } from "@posthog/ui/router/useOpenTask";
-import { track } from "@posthog/ui/shell/analytics";
+import { ChannelFeedView } from "@hoggium/ui/features/canvas/components/ChannelFeedView";
+import { FeedQueryHighlight } from "@hoggium/ui/features/canvas/components/FeedQueryInput";
+import { SavedSearchSwitcher } from "@hoggium/ui/features/canvas/components/SavedSearchSwitcher";
+import { useProjectTaskFeed } from "@hoggium/ui/features/canvas/hooks/useProjectTaskFeeds";
+import { useSavedSearchActions } from "@hoggium/ui/features/canvas/hooks/useSavedSearchActions";
+import { useTaskFeedResults } from "@hoggium/ui/features/canvas/hooks/useTaskFeedResults";
+import type { ThreadPanelTab } from "@hoggium/ui/features/canvas/stores/threadPanelStore";
+import { openRightPanelSide } from "@hoggium/ui/features/navigation/rightPanelSide";
+import { openTask } from "@hoggium/ui/router/useOpenTask";
+import { track } from "@hoggium/ui/shell/analytics";
 import { useCallback, useEffect } from "react";
 
 export function TaskFeedHome({ feedId }: { feedId: string }) {

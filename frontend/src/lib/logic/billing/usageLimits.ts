@@ -35,8 +35,8 @@ export function getUsageLimitConsequence(productName: string): string {
     if (productName === 'Feature flags & Experiments') {
         return 'feature flags will not evaluate'
     }
-    if (productName === 'PostHog AI') {
-        return 'PostHog AI will be unavailable'
+    if (productName === 'Hoggium AI' || productName === 'Hoggium AI') {
+        return 'Hoggium AI will be unavailable'
     }
     if (productName === 'Self-driving inbox') {
         return 'self-driving agents will be paused'

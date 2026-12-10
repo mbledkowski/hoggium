@@ -141,7 +141,7 @@ class MailchimpClient:
                 raise MailchimpAPIError(f"Couldn't reach Mailchimp ({type(e).__name__}).") from None
             if response.status_code == 429:
                 if waits >= self._max_rate_limit_waits:
-                    raise MailchimpRateLimited("Mailchimp asked PostHog to slow down.", status_code=429)
+                    raise MailchimpRateLimited("Mailchimp asked Hoggium to slow down.", status_code=429)
                 waits += 1
                 time.sleep(_retry_after_seconds(response) or min(2**waits, MAX_WAIT_SECONDS))
                 continue

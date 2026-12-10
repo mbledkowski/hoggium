@@ -22,7 +22,7 @@ use std::io::Write;
 use uuid::Uuid;
 
 const SEAWEEDFS_ENDPOINT: &str = "http://localhost:8333";
-const TEST_BUCKET: &str = "posthog";
+const TEST_BUCKET: &str = "hoggium";
 
 fn seaweedfs_store() -> Arc<dyn ObjectStore> {
     let store = AmazonS3Builder::new()

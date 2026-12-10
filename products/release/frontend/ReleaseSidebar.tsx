@@ -4,6 +4,7 @@ import { useState } from 'react'
 
 import { IconCalendar, IconFlag, IconList } from '@posthog/icons'
 
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { removeProjectIdIfPresent } from 'lib/utils/kea-router'
 import { urls } from 'scenes/urls'
 
@@ -29,6 +30,7 @@ const RELEASE_TYPES = Object.keys(RELEASE_ALL_TYPE_INFO)
 const RECENTS_LIMIT = 6
 
 export function ReleaseSidebar(): JSX.Element {
+    const { proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const { rows, flagCount, experimentCount, earlyAccessCount, dataLoading, releasesEnabled } = useValues(releaseLogic)
     const { shortcutData, pinnedShortcutIds } = useValues(sidebarPinsLogic)
     const { recents } = useValues(recentItemsModel)
@@ -144,6 +146,7 @@ export function ReleaseSidebar(): JSX.Element {
                     meta={RELEASE_ALL_TYPE_INFO[type].label}
                     icon={releaseSidebarIcon(type)}
                     to={entry.href ?? '#'}
+                    disabledReason={type === 'experiment' ? proprietaryFeaturesDisabledReason : undefined}
                     active={!!entry.href && path === removeProjectIdIfPresent(entry.href)}
                     action={
                         <SidebarPinButton
@@ -197,6 +200,9 @@ export function ReleaseSidebar(): JSX.Element {
                                 meta={item.count === undefined ? undefined : String(item.count)}
                                 icon={item.icon}
                                 to={item.to}
+                                disabledReason={
+                                    item.key === 'experiments' ? proprietaryFeaturesDisabledReason : undefined
+                                }
                                 active={item.active}
                                 dataAttr={`release-sidebar-${item.key}`}
                             />

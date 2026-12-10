@@ -39,7 +39,7 @@ export function ScoutInstructionsVersionLine({
         file: selectedFilePath ?? undefined,
         version: skill.is_latest ? undefined : skill.version,
     })
-    // A canonical scout's skill is re-synced from PostHog's copy, which would overwrite an edit, so only custom scouts offer Edit.
+    // A canonical scout's skill is re-synced from Hoggium's copy, which would overwrite an edit, so only custom scouts offer Edit.
     const canEdit = config.scout_origin === 'custom'
 
     const { skillOpened } = useActions(scoutDetailActionsLogic({ skillName: config.skill_name }))

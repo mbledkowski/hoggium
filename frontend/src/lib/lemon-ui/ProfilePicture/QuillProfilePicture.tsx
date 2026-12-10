@@ -1,6 +1,6 @@
 import React from 'react'
 
-import { Avatar, AvatarFallback, AvatarImage, cn } from '@posthog/quill'
+import { Avatar, AvatarFallback, cn } from '@hoggium/quill'
 
 import { IconRobot } from '../icons'
 
@@ -18,12 +18,8 @@ const AVATAR_SIZES: Record<ProfilePictureSize, { size: 'xs' | 'sm' | 'default' |
 
 export interface QuillProfilePictureProps {
     nameAndEmail: string | undefined
-    gravatarUrl: string | undefined
-    /** The user's hedgehog avatar, rendered in place of their initial or gravatar. */
-    hedgehogAvatar: React.ReactNode
     size: ProfilePictureSize
     type: 'person' | 'bot' | 'system'
-    title?: string
     className?: string
     /** Shown beside the picture when set. */
     displayName?: string
@@ -31,7 +27,7 @@ export interface QuillProfilePictureProps {
 
 export const QuillProfilePicture = React.forwardRef<HTMLSpanElement, QuillProfilePictureProps>(
     function QuillProfilePicture(
-        { nameAndEmail, gravatarUrl, hedgehogAvatar, size, type, title, className, displayName },
+        { nameAndEmail, size, type, className, displayName },
         ref
     ) {
         const avatarSize = AVATAR_SIZES[size]
@@ -39,20 +35,7 @@ export const QuillProfilePicture = React.forwardRef<HTMLSpanElement, QuillProfil
 
         const avatar = (
             <Avatar ref={ref} size={avatarSize.size} className={cn('ph-no-capture', avatarSize.className, className)}>
-                {hedgehogAvatar ? (
-                    hedgehogAvatar
-                ) : (
-                    <>
-                        {gravatarUrl && (
-                            <AvatarImage
-                                src={gravatarUrl}
-                                title={title || `This is the Gravatar for ${nameAndEmail}`}
-                                alt=""
-                            />
-                        )}
-                        <AvatarFallback>{type === 'bot' ? <IconRobot /> : initial}</AvatarFallback>
-                    </>
-                )}
+                <AvatarFallback>{type === 'bot' ? <IconRobot /> : initial}</AvatarFallback>
             </Avatar>
         )
 

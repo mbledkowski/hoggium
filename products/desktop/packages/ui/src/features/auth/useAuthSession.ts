@@ -1,11 +1,11 @@
-import { useHostTRPCClient } from "@posthog/host-router/react";
-import { USAGE_QUERY_KEY } from "@posthog/ui/features/billing/useUsage";
+import { useHostTRPCClient } from "@hoggium/host-router/react";
+import { USAGE_QUERY_KEY } from "@hoggium/ui/features/billing/useUsage";
 import {
   identifyUser,
   resetUser,
   setUserGroups,
-} from "@posthog/ui/shell/analytics";
-import { logger } from "@posthog/ui/shell/logger";
+} from "@hoggium/ui/shell/analytics";
+import { logger } from "@hoggium/ui/shell/logger";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { useOptionalAuthenticatedClient } from "./authClient";

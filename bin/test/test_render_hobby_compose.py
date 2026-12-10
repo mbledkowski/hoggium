@@ -15,10 +15,10 @@ class TestRenderHobbyCompose(unittest.TestCase):
         renderer = Path(__file__).resolve().parents[1] / "helpers" / "render-hobby-compose.sh"
         deployment = {
             "DOMAIN": "example.com",
-            "POSTHOG_SECRET": "example-secret",
+            "HOGGIUM_SECRET": "example-secret",
             "ENCRYPTION_SALT_KEYS": "example-salt",
-            "REGISTRY_URL": "example/posthog",
-            "POSTHOG_APP_TAG": "example-tag",
+            "REGISTRY_URL": "example/hoggium",
+            "HOGGIUM_APP_TAG": "example-tag",
             "TLS_BLOCK": "tls internal",
         }
         container_script = """TIMEOUT=60
@@ -101,9 +101,9 @@ printf '%s\n' "$${ELAPSED}s"
             "OBJECT_STORAGE_ACCESS_KEY_ID": "install-access-key",
             "OBJECT_STORAGE_SECRET_ACCESS_KEY": "install-secret-key",
             "REGISTRY_URL": "registry.example.com/hoggium",
-            "POSTHOG_APP_TAG": "v1.2.3",
+            "HOGGIUM_APP_TAG": "v1.2.3",
             "NODE_IMAGES_REGISTRY_URL": "registry.example.com/hoggium-node",
-            "POSTHOG_NODE_TAG": "v1.2.3",
+            "HOGGIUM_NODE_TAG": "v1.2.3",
         }
 
         def load_services(*files: Path, env: dict[str, str]) -> dict:
@@ -185,19 +185,29 @@ printf '%s\n' "$${ELAPSED}s"
                 "\n".join(
                     [
                         "DOMAIN=example.com",
-                        "POSTHOG_SECRET=secret",
+                        "HOGGIUM_SECRET=secret",
                         "ENCRYPTION_SALT_KEYS=0123456789abcdef0123456789abcdef",
                         "OBJECT_STORAGE_ACCESS_KEY_ID=install-access-key",
                         "OBJECT_STORAGE_SECRET_ACCESS_KEY=install-secret-key",
                         "REGISTRY_URL=ghcr.io/mbledkowski/hoggium",
-                        "POSTHOG_APP_TAG=v1.2.3",
+                        "HOGGIUM_APP_TAG=v1.2.3",
                         "NODE_IMAGES_REGISTRY_URL=ghcr.io/mbledkowski/hoggium-node",
-                        "POSTHOG_NODE_TAG=v1.2.3",
+                        "HOGGIUM_NODE_TAG=v1.2.3",
                         "COMPOSE_FILE=docker-compose.yml:docker-compose.mirror-app.yml:docker-compose.mirror-node.yml:docker-compose.override.yml",
                     ]
                 )
                 + "\n"
             )
+            # The installer clones the source checkout beside the Compose files it copies.
+            (install_dir / "hoggium").symlink_to(repo_root, target_is_directory=True)
+            checkout = repo_root.resolve()
+
+            def assert_from_checkout(path: str, what: str, service: str) -> None:
+                resolved = Path(path).resolve()
+                self.assertTrue(
+                    resolved.exists() and resolved.is_relative_to(checkout),
+                    f"{service} {what} must come from ./hoggium, got {path}",
+                )
 
             for cmd_prefix in compose_bins:
                 with self.subTest(compose_cmd=" ".join(cmd_prefix)):
@@ -224,6 +234,43 @@ printf '%s\n' "$${ELAPSED}s"
                     )
                     self.assertIn("build", services["capture"])
 
+                    # Without the mirror overlays, every local build and checkout-owned mount reads
+                    # from the checkout beside the Compose files, including the mounts that the base
+                    # file defines from its own directory.
+                    default = subprocess.run(
+                        [*cmd_prefix, "-f", "docker-compose.yml", "config", "--format", "json"],
+                        cwd=install_dir,
+                        text=True,
+                        capture_output=True,
+                        env={"PATH": os.environ["PATH"]},
+                    )
+                    self.assertEqual(default.returncode, 0, default.stderr)
+                    default_services = json.loads(default.stdout)["services"]
+                    for name in ("web", "plugins", "capture", "livestream", "rust-node-toolchain"):
+                        self.assertIn("build", default_services[name], f"{name} must build without the mirrors")
+                    for name, service in default_services.items():
+                        build = service.get("build") or {}
+                        context = build.get("context")
+                        if context:
+                            assert_from_checkout(context, "build context", name)
+                            assert_from_checkout(str(Path(context) / build["dockerfile"]), "Dockerfile", name)
+                        for named in (build.get("additional_contexts") or {}).values():
+                            if not named.startswith("service:"):
+                                assert_from_checkout(named, "additional context", name)
+                        for volume in service.get("volumes", []):
+                            if volume["type"] != "bind":
+                                continue
+                            # Django reads the operator's GeoIP file from /code/share, the other services from /share.
+                            install_dir_mounts = {"/compose": "compose", "/share": "share", "/code/share": "share"}
+                            if volume["target"] in install_dir_mounts:
+                                self.assertEqual(
+                                    Path(volume["source"]).resolve(),
+                                    (install_dir / install_dir_mounts[volume["target"]]).resolve(),
+                                    f"{name} {volume['target']} must stay in the install directory",
+                                )
+                            else:
+                                assert_from_checkout(volume["source"], volume["target"], name)
+
     def test_upgrade_hobby_shell_precedence_and_compose_file_persistence(self) -> None:
         repo_root = Path(__file__).resolve().parents[2]
         upgrade_script = repo_root / "bin" / "upgrade-hobby"
@@ -232,11 +279,14 @@ printf '%s\n' "$${ELAPSED}s"
             initial_env: str,
             extra_env: dict[str, str] | None = None,
             create_override: bool = False,
+            expected_refusal: str | None = None,
+            is_fresh: bool = False,
+            ambient_project: str | None = None,
         ) -> tuple[dict[str, str], list[str], Path]:
             tmp = Path(tempfile.mkdtemp(prefix="upgrade-hobby-test-"))
             self.addCleanup(shutil.rmtree, tmp, True)
             install_dir = tmp / "install"
-            checkout_dir = install_dir / "posthog"
+            checkout_dir = install_dir / "hoggium"
             (checkout_dir / "bin" / "helpers").mkdir(parents=True)
             (install_dir / "share").mkdir()
             (install_dir / "compose").mkdir()
@@ -255,10 +305,16 @@ printf '%s\n' "$${ELAPSED}s"
                 repo_root / "bin" / "helpers" / "render-hobby-compose.sh",
                 checkout_dir / "bin" / "helpers" / "render-hobby-compose.sh",
             )
+            shutil.copy(
+                repo_root / "bin" / "helpers" / "check-hobby-service-migration.sh",
+                checkout_dir / "bin" / "helpers" / "check-hobby-service-migration.sh",
+            )
             if create_override:
                 (install_dir / "docker-compose.override.yml").write_text(
                     "services:\n  web:\n    labels:\n      com.example.user: 'yes'\n"
                 )
+            if not is_fresh:
+                (install_dir / "docker-compose.yml").write_text("services: {}\n")
             (install_dir / ".env").write_text(initial_env)
 
             mock_bin = tmp / "bin"
@@ -272,13 +328,32 @@ printf '%s\n' "$${ELAPSED}s"
 
             write_mock(
                 "docker",
-                """
+                f"""
+echo "docker $*" >> "{log_file}"
+if [ "$1" = "ps" ]; then
+    [ "${{MOCK_DOCKER_UNAVAILABLE:-}}" != "1" ] || exit 1
+    case "$*" in
+        *com.docker.compose.service=kafka*) printf '%s\\n' "${{MOCK_KAFKA_IMAGE:-}}" ;;
+        *com.docker.compose.service=elasticsearch*) printf '%s\\n' "${{MOCK_ELASTICSEARCH:-}}" ;;
+        *com.docker.compose.project=*) printf '%s\\n' "${{MOCK_ANY_CONTAINER:-}}" ;;
+    esac
+    exit 0
+fi
 if [ "$1" = "volume" ] && [ "$2" = "ls" ]; then
+    if [ "$3" = "--format" ]; then
+        [ "${{MOCK_REDPANDA_VOLUME:-}}" != "1" ] || printf '%s\\n' "${{MOCK_REDPANDA_VOLUME_NAME:-hoggium-hobby_redpanda-data}}"
+        [ "${{MOCK_ANY_VOLUME:-}}" != "1" ] || printf '%s\\n' "${{MOCK_VOLUME_PREFIX:-hoggium-hobby}}_postgres-data"
+        exit 0
+    fi
     if [ "$3" = "-q" ]; then
         printf 'clickhouse-data\\npostgres-data\\n'
     else
         printf 'DRIVER VOLUME NAME\\nlocal clickhouse-data\\nlocal postgres-data\\n'
     fi
+    exit 0
+fi
+if [ "$1" = "volume" ] && [ "$2" = "inspect" ]; then
+    printf '%s\\n' "${{MOCK_REDPANDA_VOLUME_LABEL:-}}"
     exit 0
 fi
 if [ "$1" = "info" ]; then
@@ -317,6 +392,16 @@ if [ "$1" = "remote" ] && [ "$2" = "get-url" ]; then
     echo "https://github.com/mbledkowski/hoggium.git"
     exit 0
 fi
+if [ "$1" = "show" ]; then
+    case "$2" in
+        *:bin/helpers/check-hobby-service-migration.sh)
+            cat bin/helpers/check-hobby-service-migration.sh
+            exit $?
+            ;;
+    esac
+    cat docker-compose.base.yml docker-compose.hobby.yml
+    exit 0
+fi
 exit 0
 """,
             )
@@ -332,13 +417,13 @@ exec "$@"
             )
             write_mock("df", "printf 'Use%%\\n10%%\\n'\n")
             write_mock("curl", "exit 0\n")
-            write_mock("brotli", "exit 0\n")
 
             run_env = {
                 "PATH": f"{mock_bin}:{os.environ['PATH']}",
                 "HOME": str(tmp),
-                "SKIP_ASYNC_MIGRATIONS_GUARD": "1",
             }
+            if ambient_project is not None:
+                run_env["COMPOSE_PROJECT_NAME"] = ambient_project
             if extra_env:
                 run_env.update(extra_env)
 
@@ -350,6 +435,19 @@ exec "$@"
                 capture_output=True,
                 env=run_env,
             )
+            if expected_refusal is not None:
+                self.assertEqual(res.returncode, 1, res.stdout + res.stderr)
+                self.assertIn(expected_refusal, res.stdout + res.stderr)
+                # Non-mutation: a refusal must leave .env and the installed Compose file untouched.
+                self.assertEqual((install_dir / ".env").read_text(), initial_env)
+                if is_fresh:
+                    self.assertFalse((install_dir / "docker-compose.yml").exists())
+                else:
+                    self.assertEqual((install_dir / "docker-compose.yml").read_text(), "services: {}\n")
+                calls = log_file.read_text().splitlines() if log_file.exists() else []
+                self.assertFalse(any(" stop" in call for call in calls))
+                self.assertFalse(any(" pull" in call or " build" in call for call in calls))
+                return {}, calls, install_dir
             self.assertEqual(res.returncode, 0, f"stdout:\n{res.stdout}\nstderr:\n{res.stderr}")
 
             env_map: dict[str, str] = {}
@@ -362,33 +460,103 @@ exec "$@"
 
         base_env = (
             "DOMAIN=example.com\n"
-            "POSTHOG_SECRET=secret\n"
+            "COMPOSE_PROJECT_NAME=hoggium-hobby\n"
+            "HOGGIUM_SECRET=secret\n"
             "ENCRYPTION_SALT_KEYS=0123456789abcdef0123456789abcdef\n"
             "CDP_SEALED_STATE_KEYS=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n"
-            "BROWSERLESS_SECRET=b\n"
             "INTERNAL_REQUEST_TOKEN=i\n"
             "RECORDING_API_JWT_SECRET=r\n"
+            "BROWSERLESS_CDP_URL=https://renderer.example.com\n"
+            "BROWSERLESS_TOKEN=renderer-token\n"
+            "HEATMAP_BROWSERLESS_URL=wss://renderer.example.com/heatmap\n"
+            "HEATMAP_BROWSERLESS_TOKEN=heatmap-token\n"
+            "HEATMAP_BROWSERLESS_SCREENSHOT_COOKIES_ENABLED=false\n"
             "OBJECT_STORAGE_ACCESS_KEY_ID=key123\n"
             "OBJECT_STORAGE_SECRET_ACCESS_KEY=sec123\n"
-            "OBJECT_STORAGE_MINIO_REMOVED=1\n"
             'CADDY_HOST="example.com, http://, https://"\n'
             "CADDY_TLS_BLOCK=\n"
             "BATCH_EXPORTS_ENABLED=false\n"
         )
 
+        for state, refusal in (
+            ({"MOCK_KAFKA_IMAGE": "docker.io/redpandadata/redpanda:v25.1.9"}, "This install ran Redpanda"),
+            ({"MOCK_REDPANDA_VOLUME": "1"}, "This install ran Redpanda"),
+            ({"MOCK_ELASTICSEARCH": "container-id (Exited)"}, "This install still has an Elasticsearch container"),
+            ({"MOCK_DOCKER_UNAVAILABLE": "1"}, "Could not ask Docker"),
+        ):
+            with self.subTest(state=state):
+                run_upgrade_scenario(base_env, extra_env=state, expected_refusal=refusal)
+        run_upgrade_scenario(
+            base_env.replace("COMPOSE_PROJECT_NAME=hoggium-hobby\n", ""),
+            expected_refusal="Cannot determine the existing Compose project",
+            ambient_project="ambient-other",
+        )
+
+        # A custom installed project is inspected (never the ambient one) and refused without
+        # mutating .env: the Redpanda volume is looked up under the installed project name.
+        custom_env = base_env.replace("COMPOSE_PROJECT_NAME=hoggium-hobby", "COMPOSE_PROJECT_NAME=custom-hobby")
+        _, custom_calls, _ = run_upgrade_scenario(
+            custom_env,
+            extra_env={"MOCK_REDPANDA_VOLUME": "1", "MOCK_REDPANDA_VOLUME_NAME": "custom-hobby_redpanda-data"},
+            expected_refusal="This install ran Redpanda",
+            ambient_project="ambient-other",
+        )
+        self.assertTrue(
+            any("label=com.docker.compose.project=custom-hobby" in call for call in custom_calls),
+            f"helper must inspect the installed project, got: {custom_calls}",
+        )
+        self.assertFalse(any("label=com.docker.compose.project=ambient-other" in call for call in custom_calls))
+
+        run_upgrade_scenario(
+            base_env,
+            extra_env={"MOCK_ANY_CONTAINER": "existing-image"},
+            expected_refusal="already exists on this Docker host",
+            is_fresh=True,
+            ambient_project="ambient-other",
+        )
+
+        # A custom installed project is preserved through a successful upgrade (not rewritten
+        # to the fresh-install default), and the ambient project is ignored.
+        env_map, _, _ = run_upgrade_scenario(
+            custom_env,
+            extra_env={
+                "MOCK_REDPANDA_VOLUME": "1",
+                "MOCK_REDPANDA_VOLUME_NAME": "custom-hobby_redpanda-data",
+                "MOCK_REDPANDA_VOLUME_LABEL": "true",
+            },
+            ambient_project="ambient-other",
+        )
+        self.assertEqual(env_map["COMPOSE_PROJECT_NAME"], "custom-hobby")
+
         env_map, calls, install_dir = run_upgrade_scenario(
             base_env
             + "REGISTRY_URL='ghcr.io/mbledkowski/hoggium'\n"
             + 'NODE_IMAGES_REGISTRY_URL="ghcr.io/mbledkowski/hoggium-node"\n'
-            + "POSTHOG_APP_TAG=old-app\n"
-            + "POSTHOG_NODE_TAG=old-node\n",
-            extra_env={"POSTHOG_APP_TAG": "new-app", "POSTHOG_NODE_TAG": "new-node"},
+            + "HOGGIUM_APP_TAG=old-app\n"
+            + "HOGGIUM_NODE_TAG=old-node\n",
+            extra_env={
+                "HOGGIUM_APP_TAG": "new-app",
+                "HOGGIUM_NODE_TAG": "new-node",
+                "MOCK_KAFKA_IMAGE": "apache/kafka:4.1.2",
+                "MOCK_REDPANDA_VOLUME": "1",
+                "MOCK_REDPANDA_VOLUME_LABEL": "true",
+            },
             create_override=True,
         )
         self.assertEqual(env_map["REGISTRY_URL"], "ghcr.io/mbledkowski/hoggium")
         self.assertEqual(env_map["NODE_IMAGES_REGISTRY_URL"], "ghcr.io/mbledkowski/hoggium-node")
-        self.assertEqual(env_map["POSTHOG_APP_TAG"], "new-app")
-        self.assertEqual(env_map["POSTHOG_NODE_TAG"], "new-node")
+        self.assertEqual(env_map["HOGGIUM_APP_TAG"], "new-app")
+        self.assertEqual(env_map["HOGGIUM_NODE_TAG"], "new-node")
+        self.assertEqual(env_map["COMPOSE_PROJECT_NAME"], "hoggium-hobby")
+        self.assertRegex(env_map["PAGE_RENDERER_TOKEN"], r"^[a-f0-9]{64}$")
+        for key, value in {
+            "BROWSERLESS_CDP_URL": "https://renderer.example.com",
+            "BROWSERLESS_TOKEN": "renderer-token",
+            "HEATMAP_BROWSERLESS_URL": "wss://renderer.example.com/heatmap",
+            "HEATMAP_BROWSERLESS_TOKEN": "heatmap-token",
+            "HEATMAP_BROWSERLESS_SCREENSHOT_COOKIES_ENABLED": "false",
+        }.items():
+            self.assertEqual(env_map[key], value)
         self.assertEqual(
             env_map["COMPOSE_FILE"],
             "docker-compose.yml:docker-compose.mirror-app.yml:docker-compose.mirror-node.yml:docker-compose.override.yml",
@@ -422,44 +590,33 @@ exec "$@"
             base_env
             + "REGISTRY_URL=ghcr.io/mbledkowski/hoggium\n"
             + "NODE_IMAGES_REGISTRY_URL=ghcr.io/mbledkowski/hoggium-node\n"
-            + "POSTHOG_APP_TAG=local\n"
-            + "POSTHOG_NODE_TAG=local\n",
+            + "HOGGIUM_APP_TAG=local\n"
+            + "HOGGIUM_NODE_TAG=local\n",
         )
-        self.assertEqual(env_map["POSTHOG_APP_TAG"], "latest")
-        self.assertEqual(env_map["POSTHOG_NODE_TAG"], "latest")
+        self.assertEqual(env_map["HOGGIUM_APP_TAG"], "latest")
+        self.assertEqual(env_map["HOGGIUM_NODE_TAG"], "latest")
 
         env_map, _, _ = run_upgrade_scenario(
             base_env
             + "REGISTRY_URL=ghcr.io/mbledkowski/hoggium\n"
             + "NODE_IMAGES_REGISTRY_URL=ghcr.io/mbledkowski/hoggium-node\n"
-            + "POSTHOG_APP_TAG=1.0.0-build20261202\n"
-            + "POSTHOG_NODE_TAG=1.0.0-build20261202\n",
+            + "HOGGIUM_APP_TAG=1.0.0-build20261202\n"
+            + "HOGGIUM_NODE_TAG=1.0.0-build20261202\n",
         )
-        self.assertEqual(env_map["POSTHOG_APP_TAG"], "1.0.0-build20261202")
-        self.assertEqual(env_map["POSTHOG_NODE_TAG"], "1.0.0-build20261202")
+        self.assertEqual(env_map["HOGGIUM_APP_TAG"], "1.0.0-build20261202")
+        self.assertEqual(env_map["HOGGIUM_NODE_TAG"], "1.0.0-build20261202")
 
         env_map, _, _ = run_upgrade_scenario(
-            base_env
-            + "REGISTRY_URL='GHCR.IO/PostHog/posthog'\n"
-            + 'NODE_IMAGES_REGISTRY_URL="GHCR.IO/POSTHOG/POSTHOG-NODE"\n'
-            + "COMPOSE_FILE=docker-compose.yml:docker-compose.mirror-app.yml:docker-compose.custom.yml\n",
+            base_env + "REGISTRY_URL=ghcr.io/mbledkowski/hoggium\n" + "HOGGIUM_APP_TAG=local\n",
+            extra_env={"HOGGIUM_APP_TAG": "v4.0.0"},
         )
-        self.assertEqual(env_map["REGISTRY_URL"], "hoggium-local/app")
-        self.assertEqual(env_map["NODE_IMAGES_REGISTRY_URL"], "hoggium-local/node")
-        self.assertEqual(env_map["POSTHOG_APP_TAG"], "local")
-        self.assertEqual(env_map["COMPOSE_FILE"], "docker-compose.yml:docker-compose.custom.yml")
-
-        env_map, _, _ = run_upgrade_scenario(
-            base_env + "REGISTRY_URL=ghcr.io/mbledkowski/hoggium\n" + "POSTHOG_APP_TAG=local\n",
-            extra_env={"POSTHOG_APP_TAG": "v4.0.0"},
-        )
-        self.assertEqual(env_map["POSTHOG_APP_TAG"], "v4.0.0")
+        self.assertEqual(env_map["HOGGIUM_APP_TAG"], "v4.0.0")
         self.assertEqual(env_map["COMPOSE_FILE"], "docker-compose.yml:docker-compose.mirror-app.yml")
 
         env_map, _, _ = run_upgrade_scenario(
             base_env
             + "REGISTRY_URL=hoggium-local/app\n"
-            + "POSTHOG_APP_TAG=local\n"
+            + "HOGGIUM_APP_TAG=local\n"
             + "COMPOSE_FILE=docker-compose.yml:docker-compose.mirror-app.yml\n",
         )
         self.assertNotIn("COMPOSE_FILE", env_map)
@@ -482,7 +639,6 @@ exec "$@"
                 "set -euo pipefail\n"
                 + helpers
                 + "\n"
-                + "migrate_legacy_registries\n"
                 + "sync_compose_file_env 1 1\n"
                 + 'printf "APP=%s\\nNODE=%s\\nCF=%s\\nARGS=%s\\n" '
                 + '"$(read_env_value REGISTRY_URL)" '
@@ -503,26 +659,135 @@ exec "$@"
                 "-f docker-compose.yml -f docker-compose.mirror-app.yml -f docker-compose.mirror-node.yml -f docker-compose.override.yml",
             )
 
-            (install_dir / ".env").write_text(
-                "REGISTRY_URL='DOCKER.IO/PostHog/posthog'\n"
-                "NODE_IMAGES_REGISTRY_URL='GHCR.IO/PostHog/posthog-node'\n"
-                "COMPOSE_FILE=docker-compose.yml:docker-compose.mirror-app.yml:docker-compose.mirror-node.yml\n"
-            )
-            script_legacy = (
-                "set -euo pipefail\n"
-                + helpers
-                + "\n"
-                + "migrate_legacy_registries\n"
-                + "sync_compose_file_env 0 0\n"
-                + 'printf "APP=%s\\nNODE=%s\\nCF=%s\\n" '
-                + '"$(read_env_value REGISTRY_URL)" '
-                + '"$(read_env_value NODE_IMAGES_REGISTRY_URL)" '
-                + '"$(read_env_value COMPOSE_FILE)"\n'
-            )
-            res2 = subprocess.run(
-                ["bash", "-c", script_legacy], cwd=install_dir, text=True, capture_output=True, check=True
-            )
-            kv2 = dict(line.split("=", 1) for line in res2.stdout.strip().splitlines())
-            self.assertEqual(kv2["APP"], "hoggium-local/app")
-            self.assertEqual(kv2["NODE"], "hoggium-local/node")
-            self.assertEqual(kv2["CF"], "")
+    def test_standalone_compose_files_include_legacy_guard(self) -> None:
+        repo_root = Path(__file__).resolve().parents[2]
+        env = {
+            "PATH": os.environ["PATH"],
+            "OBJECT_STORAGE_ACCESS_KEY_ID": "key",
+            "OBJECT_STORAGE_SECRET_ACCESS_KEY": "secret",
+            "SANDBOX_CLAUDE_AUTH": os.devnull,
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            install_dir = Path(tmp)
+            shutil.copy(repo_root / "docker-compose.base.yml", install_dir / "docker-compose.base.yml")
+            shutil.copy(repo_root / "docker-compose.hobby.yml", install_dir / "docker-compose.yml")
+            shutil.copy(repo_root / ".env.services", install_dir / ".env.services")
+            files = [install_dir / "docker-compose.yml"] + [
+                repo_root / f"docker-compose.{name}.yml"
+                for name in ("hobby", "dev", "dev-full", "sandbox", "multinode-clickhouse")
+            ]
+            for compose in files:
+                with self.subTest(compose=str(compose)):
+                    result = subprocess.run(
+                        [
+                            "docker",
+                            "compose",
+                            "-f",
+                            str(compose),
+                            "--env-file",
+                            os.devnull,
+                            "config",
+                            "--format",
+                            "json",
+                        ],
+                        text=True,
+                        capture_output=True,
+                        env=env,
+                    )
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    config = json.loads(result.stdout)
+                    self.assertEqual(config["volumes"]["redpanda-data"]["labels"]["io.hoggium.kafka-guard"], "true")
+                    self.assertEqual(
+                        config["services"]["kafka"]["depends_on"]["kafka-legacy-check"]["condition"],
+                        "service_completed_successfully",
+                    )
+                    self.assertIn("kafka-legacy-check", config["services"])
+
+    def test_kafka_legacy_check_guards_fresh_and_redpanda_data(self) -> None:
+        repo_root = Path(__file__).resolve().parents[2]
+        docker_compose = shutil.which("docker")
+        if docker_compose is None:
+            self.skipTest("docker is not available")
+        rendered = subprocess.run(
+            [
+                docker_compose,
+                "compose",
+                "-f",
+                "docker-compose.base.yml",
+                "config",
+                "--no-consistency",
+                "--format",
+                "json",
+            ],
+            cwd=repo_root,
+            text=True,
+            capture_output=True,
+            env={"PATH": os.environ["PATH"], "HOME": os.environ.get("HOME", "/tmp")},
+        )
+        self.assertEqual(rendered.returncode, 0, rendered.stderr)
+        config = json.loads(rendered.stdout)
+        services = config["services"]
+        self.assertIn("kafka-legacy-check", services)
+        check = services["kafka-legacy-check"]
+        check_volumes = {volume["source"]: volume for volume in check["volumes"]}
+        # Both broker data volumes are inspected read-only, never written or discarded.
+        self.assertEqual(set(check_volumes), {"kafka-data", "redpanda-data"})
+        self.assertTrue(all(volume.get("read_only") for volume in check_volumes.values()))
+        self.assertIn("redpanda-data", config["volumes"])
+        # Kafka cannot start (and so cannot format a fresh volume) until the check passes.
+        self.assertEqual(
+            services["kafka"]["depends_on"]["kafka-legacy-check"]["condition"],
+            "service_completed_successfully",
+        )
+        shell, flags, script = check["command"]
+        script = script.replace("$$", "$")
+        self.assertIn("e", flags)
+        with tempfile.TemporaryDirectory() as tmp:
+            legacy = Path(tmp) / "legacy"
+            kafka_data = Path(tmp) / "kafka-data"
+            legacy.mkdir()
+            kafka_data.mkdir()
+            local_script = script.replace("/redpanda-data", str(legacy)).replace("/kafka-data", str(kafka_data))
+            syntax = subprocess.run(["sh", "-n"], input=local_script, text=True, capture_output=True)
+            self.assertEqual(syntax.returncode, 0, syntax.stderr)
+            fresh = subprocess.run([shell, flags, local_script], text=True, capture_output=True)
+            self.assertEqual(fresh.returncode, 0, fresh.stderr)
+            (legacy / "redpanda").mkdir()
+            refused = subprocess.run([shell, flags, local_script], text=True, capture_output=True)
+            self.assertNotEqual(refused.returncode, 0)
+            self.assertIn("Refusing to start Kafka", refused.stdout + refused.stderr)
+            (legacy / "redpanda").rmdir()
+            (kafka_data / "redpanda").mkdir()
+            refused = subprocess.run([shell, flags, local_script], text=True, capture_output=True)
+            self.assertNotEqual(refused.returncode, 0)
+            self.assertIn("kafka-data volume contains Redpanda data", refused.stdout)
+            (kafka_data / "redpanda").rmdir()
+            legacy.rmdir()
+            unreadable = subprocess.run([shell, flags, local_script], text=True, capture_output=True)
+            self.assertNotEqual(unreadable.returncode, 0)
+
+    def test_installers_refuse_a_legacy_installation_before_acting(self) -> None:
+        repo_root = Path(__file__).resolve().parents[2]
+        for script_name in ("deploy-hobby", "upgrade-hobby"):
+            with self.subTest(script=script_name), tempfile.TemporaryDirectory() as tmp:
+                install_dir = Path(tmp)
+                (install_dir / "posthog").mkdir()
+                (install_dir / ".env").write_text("POSTHOG_SECRET=old\n")
+                marker = install_dir / "sudo-called"
+                mock_bin = install_dir / "bin"
+                mock_bin.mkdir()
+                sudo = mock_bin / "sudo"
+                sudo.write_text(f"#!/usr/bin/env bash\ntouch {marker}\nexit 0\n")
+                sudo.chmod(0o755)
+
+                result = subprocess.run(
+                    ["bash", str(repo_root / "bin" / script_name)],
+                    cwd=install_dir,
+                    text=True,
+                    capture_output=True,
+                    env={"PATH": f"{mock_bin}:{os.environ['PATH']}"},
+                )
+
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("Existing installations are not upgraded in place", result.stderr)
+                self.assertFalse(marker.exists(), "the installer must not run sudo before refusing")

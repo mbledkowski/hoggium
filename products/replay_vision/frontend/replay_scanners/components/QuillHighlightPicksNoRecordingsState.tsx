@@ -1,9 +1,8 @@
+import { Button } from '@hoggium/quill'
 import { useActions, useMountedLogic } from 'kea'
 
-import * as directorPng from '@posthog/brand/hoggies/png/director'
-import { Button } from '@posthog/quill'
+import { IconVideoCamera } from '@posthog/icons'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 import { urls } from 'scenes/urls'
 
@@ -13,14 +12,12 @@ import { OnboardingStepKey } from '~/types'
 import { highlightPicksLogic } from '../highlightPicksLogic'
 import { QuillHighlightPicksStateFrame } from './QuillHighlightPicksStateFrame'
 
-const HedgehogDirector = pngHoggie(directorPng)
-
 export function QuillHighlightPicksNoRecordingsState({ size }: { size: 'small' | 'large' }): JSX.Element {
     const { emptyStateAction } = useActions(useMountedLogic(highlightPicksLogic))
     return (
         <QuillHighlightPicksStateFrame
             size={size}
-            image={HedgehogDirector}
+            icon={IconVideoCamera}
             title="No recordings to scan yet"
             body="Scanners watch recordings, so there is nothing for them to see until sessions arrive. Highlights show up once recording starts."
             dataAttr="vision-highlight-picks-no-recordings"

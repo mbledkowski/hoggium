@@ -1,8 +1,10 @@
+import { Button, PopoverTrigger, Tooltip, TooltipContent, TooltipTrigger, cn } from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
 import { useEffect, useRef, useState } from 'react'
 
 import { IconSparkles, IconX } from '@posthog/icons'
-import { Button, PopoverTrigger, Tooltip, TooltipContent, TooltipTrigger, cn } from '@posthog/quill'
+
+import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
 
 import { TodayLauncherAlign, todayContextPanelLogic } from './todayContextPanelLogic'
 
@@ -36,6 +38,7 @@ function nearestAlign(host: DOMRect, centerX: number): TodayLauncherAlign {
 
 export function TodayContextPanelLauncher(): JSX.Element {
     const { launcherAlign, launcherHidden, floatingOpen } = useValues(todayContextPanelLogic)
+    const { aiChatBackendAvailable } = useValues(aiShellLogic)
     const { setLauncherAlign, hideLauncher } = useActions(todayContextPanelLogic)
     const hostRef = useRef<HTMLDivElement>(null)
     // Set when a press turned into a drag, so the click that ends it doesn't also open the panel.
@@ -97,7 +100,7 @@ export function TodayContextPanelLauncher(): JSX.Element {
 
     return (
         // Stays mounted while docked, so the button can sink away and rise back with the panel. Scenes without
-        // PostHog AI, like a canvas, hide it but keep the host for other undocked tabs.
+        // Hoggium AI, like a canvas, hide it but keep the host for other undocked tabs.
         <div
             ref={hostRef}
             data-quill
@@ -140,11 +143,17 @@ export function TodayContextPanelLauncher(): JSX.Element {
                         delay={0}
                         render={
                             <PopoverTrigger
+                                disabled={!aiChatBackendAvailable}
                                 render={
                                     <Button
                                         variant="outline"
                                         size="default"
-                                        aria-label="Ask PostHog AI"
+                                        disabled={!aiChatBackendAvailable}
+                                        aria-label={
+                                            aiChatBackendAvailable
+                                                ? 'Ask Hoggium AI'
+                                                : `Ask Hoggium AI. ${AI_CHAT_UNAVAILABLE_REASON}`
+                                        }
                                         className="w-24 justify-center rounded-full"
                                         data-attr="today-ai-chat-button"
                                     />
@@ -154,7 +163,11 @@ export function TodayContextPanelLauncher(): JSX.Element {
                     >
                         <IconSparkles />
                     </TooltipTrigger>
-                    {!drag && <TooltipContent side="top">Ask PostHog AI</TooltipContent>}
+                    {!drag && (
+                        <TooltipContent side="top">
+                            {aiChatBackendAvailable ? 'Ask Hoggium AI' : AI_CHAT_UNAVAILABLE_REASON}
+                        </TooltipContent>
+                    )}
                 </Tooltip>
                 {/* Hiding the button while its card is open would leave the card without an anchor. */}
                 {!floatingOpen && (

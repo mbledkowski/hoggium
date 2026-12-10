@@ -1,12 +1,12 @@
-import { useService } from "@posthog/di/react";
-import { useHostTRPC } from "@posthog/host-router/react";
-import { useAuthStateValue } from "@posthog/ui/features/auth/store";
+import { useService } from "@hoggium/di/react";
+import { useHostTRPC } from "@hoggium/host-router/react";
+import { useAuthStateValue } from "@hoggium/ui/features/auth/store";
 import {
   BROWSER_TABS_CLIENT,
   type BrowserTabsClient,
-} from "@posthog/ui/features/browser-tabs/browserTabsClient";
-import { focusOrOpenBrowserTab } from "@posthog/ui/features/browser-tabs/imperativeTabNavigation";
-import { navigateToLoopDetail } from "@posthog/ui/router/navigationBridge";
+} from "@hoggium/ui/features/browser-tabs/browserTabsClient";
+import { focusOrOpenBrowserTab } from "@hoggium/ui/features/browser-tabs/imperativeTabNavigation";
+import { navigateToLoopDetail } from "@hoggium/ui/router/navigationBridge";
 import { useQuery } from "@tanstack/react-query";
 import { useSubscription } from "@trpc/tanstack-react-query";
 import { useCallback, useEffect } from "react";

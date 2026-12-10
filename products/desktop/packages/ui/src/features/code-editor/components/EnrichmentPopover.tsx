@@ -3,7 +3,7 @@ import {
   compactNumber,
   relativeTime,
   stalenessLabel,
-} from "@posthog/core/code-editor/enrichmentPresenters";
+} from "@hoggium/core/code-editor/enrichmentPresenters";
 import { Badge, Button, Card } from "@posthog/quill";
 import type { SerializedEvent, SerializedFlag } from "@posthog/shared";
 import {
@@ -12,7 +12,7 @@ import {
   flagUrl,
   flagUrlByKey,
   type LinkOverrides,
-} from "@posthog/ui/utils/posthogLinks";
+} from "@hoggium/ui/utils/posthogLinks";
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { openExternalUrl } from "../../../shell/openExternal";

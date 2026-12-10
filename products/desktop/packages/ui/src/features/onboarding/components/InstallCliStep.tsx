@@ -10,27 +10,27 @@ import {
   Play,
   Warning,
 } from "@phosphor-icons/react";
-import { useHostTRPC, useHostTRPCClient } from "@posthog/host-router/react";
+import { useHostTRPC, useHostTRPCClient } from "@hoggium/host-router/react";
 import { EXTERNAL_LINKS } from "@posthog/shared";
 import {
   ANALYTICS_EVENTS,
   type OnboardingStepCompletedProperties,
 } from "@posthog/shared/analytics-events";
-import { hoggiePng } from "@posthog/shared/hoggies";
+import { hoggiePng } from "@hoggium/ui/primitives/hoggies";
 import {
   CliCheckPanel,
   InstalledBadge,
-} from "@posthog/ui/features/onboarding/components/CliCheckPanel";
-import { OptionalBadge } from "@posthog/ui/features/onboarding/components/OptionalBadge";
-import { StepActions } from "@posthog/ui/features/onboarding/components/StepActions";
-import { Terminal } from "@posthog/ui/features/terminal/Terminal";
-import { terminalManager } from "@posthog/ui/features/terminal/TerminalManager";
-import { OnboardingHogTip } from "@posthog/ui/primitives/OnboardingHogTip";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
-import { Tooltip } from "@posthog/ui/primitives/Tooltip";
-import { track } from "@posthog/ui/shell/analytics";
-import { openExternalUrl } from "@posthog/ui/shell/openExternal";
-import { isMac } from "@posthog/ui/utils/platform";
+} from "@hoggium/ui/features/onboarding/components/CliCheckPanel";
+import { OptionalBadge } from "@hoggium/ui/features/onboarding/components/OptionalBadge";
+import { StepActions } from "@hoggium/ui/features/onboarding/components/StepActions";
+import { Terminal } from "@hoggium/ui/features/terminal/Terminal";
+import { terminalManager } from "@hoggium/ui/features/terminal/TerminalManager";
+import { OnboardingHogTip } from "@hoggium/ui/primitives/OnboardingHogTip";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
+import { Tooltip } from "@hoggium/ui/primitives/Tooltip";
+import { track } from "@hoggium/ui/shell/analytics";
+import { openExternalUrl } from "@hoggium/ui/shell/openExternal";
+import { isMac } from "@hoggium/ui/utils/platform";
 import { Box, Button, Flex, IconButton, Text } from "@radix-ui/themes";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";

@@ -1,7 +1,7 @@
 import type { Task } from "@posthog/shared/domain-types";
-import { useTaskStatusInput } from "@posthog/ui/features/canvas/hooks/useChannelTaskStatus";
-import { TaskStatusDot } from "@posthog/ui/features/sidebar/components/items/TaskStatusDot";
-import { taskDot } from "@posthog/ui/features/sidebar/components/items/taskStatusVocabulary";
+import { useTaskStatusInput } from "@hoggium/ui/features/canvas/hooks/useChannelTaskStatus";
+import { TaskStatusDot } from "@hoggium/ui/features/sidebar/components/items/TaskStatusDot";
+import { taskDot } from "@hoggium/ui/features/sidebar/components/items/taskStatusVocabulary";
 
 /**
  * A session tab wears the session list's status dot. Same vocabulary as the row

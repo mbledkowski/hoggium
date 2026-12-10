@@ -12,7 +12,7 @@ export function ImportSourceStep(): JSX.Element {
         <>
             <ImportWizardStepHeading
                 title="Which tool are you moving from?"
-                description="PostHog reads that tool's settings and shows what each one becomes before you import anything."
+                description="Hoggium reads that tool's settings and shows what each one becomes before you import anything."
             />
             <WizardCard
                 icon={<img src="/static/services/sentry.png" alt="" className="size-8" />}

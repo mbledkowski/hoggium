@@ -1,12 +1,12 @@
-"""Clean up unused agent and phw worktrees (Claude Code, Codex, PostHog Desktop, phw).
+"""Clean up unused agent and phw worktrees (Claude Code, Codex, Hoggium Desktop, phw).
 
 These tools each create throwaway git worktrees that accumulate over time. A
-single PostHog worktree carries multi-GB `node_modules`, Python venvs, and Rust
+single Hoggium worktree carries multi-GB `node_modules`, Python venvs, and Rust
 build artifacts, so stale ones are by far the largest reclaimable disk on a dev
 machine. This command finds them, filters by age, and either removes the whole
 worktree or just its dependencies and build output (keeping the code).
 
-The discovery roots and dependency patterns are PostHog-specific, but the age
+The discovery roots and dependency patterns are Hoggium-specific, but the age
 logic and deletion modes are generic.
 
 Safety: age is a staleness heuristic, not a "no unsaved work" guarantee — edits
@@ -36,9 +36,8 @@ import fcntl
 import shutil
 import itertools
 import subprocess
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Sequence
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import AbstractContextManager, nullcontext
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
@@ -54,24 +53,6 @@ from .cargo_targets import (
     unused_legacy_cargo_target,
     worktrees_running_cargo,
 )
-from .devbox import herdr, hogland, mutagen
-from .devbox.coder import (
-    delete_workspace,
-    ensure_runtime_ready,
-    extract_workspace_label,
-    fetch_user_workspaces,
-    get_workspace,
-    get_workspace_status,
-    stop_workspace,
-)
-from .devbox.config import (
-    WorktreeBoxRecord,
-    forget_worktree_boxes,
-    load_worktree_boxes,
-    read_worktree_id,
-    saved_worktree_box_cleanup,
-    worktree_prune_lock,
-)
 from .disk_usage import NO_USAGE, DiskUsage, measure_disk_usage
 from .doctor import _format_size
 
@@ -79,10 +60,10 @@ WORKTREE_SOURCES = ("claude", "claude-scratchpad", "codex", "posthog-code", "phw
 
 
 # Roots that hold agent-created worktrees, keyed by the tool that owns them.
-# Claude Code nests worktrees under the repo. The Codex app and PostHog Desktop
+# Claude Code nests worktrees under the repo. The Codex app and Hoggium Desktop
 # keep them in the home directory as <id>/<repo>, and Claude Code agents make
 # throwaway ones in their scratchpad. Returned as (source, root). The phw root
-# must match WORKTREE_BASE in bin/posthog-worktree, including its
+# must match WORKTREE_BASE in bin/hoggium-worktree, including its
 # POSTHOG_WORKTREE_BASE override.
 def _worktree_roots(repo_root: Path) -> list[tuple[str, Path]]:
     phw_base = os.environ.get("POSTHOG_WORKTREE_BASE") or str(Path.home() / ".worktrees" / "posthog")
@@ -239,31 +220,9 @@ class Worktree:
         return self.dirty or (self.unpushed > 0 and self.squash_merged is None) or self.state_unknown
 
 
-@dataclass(frozen=True)
-class WorktreeBox:
-    """A registered devbox paired with the worktree it was set up for.
-
-    ``worktree_path`` is the registry key, which `git worktree move` leaves
-    behind. ``current_path`` carries where the checkout is now, so a move does
-    not hide the box from cleanup or strand its registry entry.
-    """
-
-    worktree_path: Path
-    record: WorktreeBoxRecord
-    current_path: Path | None = None
-
-    @property
-    def workspace(self) -> str:
-        return self.record.workspace
-
-    @property
-    def checkout_path(self) -> Path:
-        return self.current_path or self.worktree_path
-
-
 @click.command(
     name="worktrees:clean",
-    help="Clear out unused Claude Code / Codex / PostHog Desktop / phw worktrees by age",
+    help="Clear out unused Claude Code / Codex / Hoggium Desktop / phw worktrees by age",
 )
 @click.option(
     "--before",
@@ -310,29 +269,13 @@ class WorktreeBox:
     "Default: yes for --mode deps and build, ask for --mode full. deps and build still remove nothing from an "
     "orphan, because git cannot check what its branch tracks.",
 )
-@click.option(
-    "--stop-boxes",
-    is_flag=True,
-    help="In --mode full, also stop the devbox that `hogli devbox:worktree` set up for each removed worktree.",
-)
-@click.option(
-    "--delete-boxes",
-    is_flag=True,
-    help="In --mode full, also delete the devbox that `hogli devbox:worktree` set up for each removed worktree, "
-    "including its disk.",
-)
-@click.option(
-    "--keep-boxes",
-    is_flag=True,
-    help="Leave devboxes alone, overriding the action saved with `hogli devbox:worktree --on-clean`.",
-)
 @click.option("--dry-run", is_flag=True, help="Show what would be removed without deleting.")
 @click.option("--yes", "-y", is_flag=True, help="Skip the confirmation prompt.")
 @click.option(
     "--unattended",
     is_flag=True,
     help="For a scheduler: once a day, remove worktrees idle for 14 days, then strip deps and build output from worktrees "
-    "idle for 7 days. Implies --yes and --keep-boxes.",
+    "idle for 7 days. Implies --yes.",
 )
 @click.option("--skip-hand-made", is_flag=True, hidden=True)
 @click.pass_context
@@ -344,9 +287,6 @@ def worktrees_clean(
     repo: str | None,
     include_dirty: bool,
     orphans: str | None,
-    stop_boxes: bool,
-    delete_boxes: bool,
-    keep_boxes: bool,
     dry_run: bool,
     yes: bool,
     unattended: bool,
@@ -355,18 +295,14 @@ def worktrees_clean(
     """Find and clean up stale agent worktrees by age and deletion mode."""
 
     if unattended:
-        if before is not None or mode is not None or include_dirty or stop_boxes or delete_boxes:
-            raise click.UsageError(
-                "--unattended cannot be combined with --before, --mode, --include-dirty, --stop-boxes or --delete-boxes."
-            )
+        if before is not None or mode is not None or include_dirty:
+            raise click.UsageError("--unattended cannot be combined with --before, --mode or --include-dirty.")
         lock = _unattended_lock(dry_run)
         if lock is None:
             click.echo("Skipped: an unattended run is in progress or happened in the last 24 hours.")
             return
         for age, tier in _UNATTENDED_SCHEDULE:
             click.echo(f"--- {datetime.now():%Y-%m-%d %H:%M} --mode {tier} --before {age}")
-            # A saved `--on-clean delete` default must not delete devboxes from a
-            # background run that nobody watches.
             ctx.invoke(
                 worktrees_clean,
                 before=age,
@@ -378,7 +314,6 @@ def worktrees_clean(
                 orphans=orphans,
                 dry_run=dry_run,
                 yes=True,
-                keep_boxes=True,
             )
         return
 
@@ -397,22 +332,12 @@ def worktrees_clean(
         )
 
     mode = _parse_mode(mode)
-    box_action = _resolve_box_action(stop_boxes, delete_boxes, keep_boxes, mode)
     orphan_policy = _resolve_orphan_policy(orphans, mode)
     repo_root = _resolve_repo(repo)
     repo_common = _git_common_dir(repo_root)
     cutoff, cutoff_label = _parse_cutoff(before)
 
     selected_sources = {s.lower() for s in sources} if sources else None
-    if box_action:
-        with _prune_lock_if(not dry_run) as holds_lock:
-            if holds_lock:
-                pending = _boxes_of_removed_worktrees(load_worktree_boxes(), repo_root, repo_common, selected_sources)
-                _clean_boxes_of_removed_worktrees(pending, box_action, cutoff, dry_run, yes)
-            else:
-                click.echo(
-                    "A devbox prune is still running, so the devboxes of worktrees removed earlier were left for the next run.\n"
-                )
     # ~/.cargo/target belongs to no single worktree or repository, so a run narrowed by --source or --repo leaves it alone.
     if mode != "full" and selected_sources is None and repo is None:
         _clean_legacy_cargo_target(cutoff, dry_run, yes)
@@ -439,7 +364,7 @@ def worktrees_clean(
         resolved = _resolve(path)
         if resolved in protected:
             continue
-        # PostHog Desktop worktrees live outside the repo and the home root is
+        # Hoggium Desktop worktrees live outside the repo and the home root is
         # shared across repos, so only act on worktrees owned by this repo.
         if not _belongs_to_repo(resolved, repo_root, repo_common):
             continue
@@ -525,21 +450,11 @@ def worktrees_clean(
             "such as the pnpm or uv store, so deleting it frees nothing."
         )
 
-    registered_boxes = _match_worktree_boxes(stale, load_worktree_boxes()) if mode == "full" else []
-    boxes = registered_boxes if box_action else []
-    if boxes:
-        click.echo(f"\nWould {box_action} {len(boxes)} devbox(es) set up for these worktrees:")
-        for box in boxes:
-            click.echo(f"  {box.workspace}  {_display_path(box.checkout_path)}")
-
     if dry_run:
         click.echo("[DRY-RUN] Nothing deleted.")
         return
 
-    box_prompt = f" and {box_action} {len(boxes)} devbox(es)" if boxes else ""
-    if not yes and not click.confirm(
-        f"\nProceed to {action} these {len(stale)} worktree(s){box_prompt}?", default=False
-    ):
+    if not yes and not click.confirm(f"\nProceed to {action} these {len(stale)} worktree(s)?", default=False):
         click.echo("Aborted.")
         return
 
@@ -551,391 +466,20 @@ def worktrees_clean(
         click.echo("Nothing left to remove.")
         return
 
-    _remove_worktrees_and_their_boxes(stale, mode, repo_root, registered_boxes, box_action)
+    _remove_worktrees(stale, mode, repo_root)
 
 
-def _prune_lock_if(needed: bool) -> AbstractContextManager[bool]:
-    return worktree_prune_lock(_PRUNE_LOCK_TIMEOUT_SECONDS) if needed else nullcontext(True)
-
-
-def _remove_worktrees_and_their_boxes(
-    stale: list[Worktree], mode: str, repo_root: Path, registered_boxes: list[WorktreeBox], box_action: str | None
-) -> None:
-    with _prune_lock_if(bool(registered_boxes)) as holds_lock:
-        if not holds_lock:
-            click.echo("A devbox prune is still running, so nothing was removed. Run this again in a few minutes.")
-            return
-        reap = _execute(
-            stale,
-            mode,
-            repo_root,
-            before_remove=lambda wt: _stop_worktree_mirrors(
-                [box for box in registered_boxes if box.current_path == wt.path]
-            ),
-        )
-        _add_reclaimed_properties(reap.reclaimed_bytes, reap.removed)
-        if reap.reclaimed_bytes >= 0:
-            summary = f"\n✓ Done. Reclaimed ~{_format_size(reap.reclaimed_bytes)} of disk across {reap.removed}/{len(stale)} worktree(s)."
-        else:
-            summary = (
-                f"\n✓ Done. Removed {reap.removed}/{len(stale)} worktree(s) (reclaimed space could not be measured)."
-            )
-        failed = reap.failed
-        if failed:
-            summary += f" {failed} could not be fully removed (see warnings above)."
-        click.echo(summary)
-
-        removed_boxes = [box for box in registered_boxes if not box.checkout_path.exists()]
-        if box_action and removed_boxes:
-            _clean_worktree_boxes(removed_boxes, box_action)
-        elif removed_boxes:
-            # A box left alone on purpose must not look like a failed cleanup to a later run.
-            forget_worktree_boxes({box.worktree_path: box.record for box in removed_boxes})
-            names = " ".join(box.workspace for box in removed_boxes)
-            click.echo(f"Left these devboxes as they are. worktrees:clean no longer tracks them: {names}")
-
-
-def _resolve_box_action(stop_boxes: bool, delete_boxes: bool, keep_boxes: bool, mode: str) -> str | None:
-    if sum([stop_boxes, delete_boxes, keep_boxes]) > 1:
-        raise click.UsageError("Pass at most one of --stop-boxes, --delete-boxes, --keep-boxes.")
-    if (stop_boxes or delete_boxes) and mode != "full":
-        raise click.UsageError(
-            f"--stop-boxes and --delete-boxes need --mode full, because --mode {mode} keeps the worktree."
-        )
-    if keep_boxes or mode != "full":
-        return None
-    if stop_boxes:
-        return "stop"
-    if delete_boxes:
-        return "delete"
-    return saved_worktree_box_cleanup()
-
-
-def _boxes_of_removed_worktrees(
-    registry: dict[str, WorktreeBoxRecord],
-    repo_root: Path,
-    repo_common: Path | None,
-    selected_sources: set[str] | None,
-) -> list[WorktreeBox]:
-    """Registered boxes whose worktree is gone, limited to the selected repo and sources.
-
-    The admin directory in the shared git dir survives a `git worktree move`,
-    and Claude Code deletes a worktree's folder without it. So a worktree
-    counts as removed when its admin directory is gone, or when `git worktree
-    prune` would delete that directory. A record without a worktree ID cannot
-    tell its admin directory from a reused one, so any directory at that path
-    counts as its own.
-    """
-    if repo_common is None:
-        return []
-    boxes: list[WorktreeBox] = []
-    for path, record in registry.items():
-        admin_dir = Path(record.git_dir)
-        admin_dir_is_its_own = record.tracks_worktree(admin_dir) if record.worktree_id else admin_dir.exists()
-        worktree_is_live = admin_dir_is_its_own and not _git_would_prune(admin_dir)
-        if (
-            _holds_a_worktree(Path(path))
-            or worktree_is_live
-            or _resolve(admin_dir.parent.parent) != _resolve(repo_common)
-        ):
-            continue
-        if selected_sources is not None and _source_under(_resolve(Path(path)), repo_root) not in selected_sources:
-            continue
-        boxes.append(WorktreeBox(worktree_path=Path(path), record=record))
-    return boxes
-
-
-def _holds_a_worktree(path: Path) -> bool:
-    admin_dir = _gitdir_for(path)
-    return admin_dir is not None and admin_dir.is_dir() and not _git_would_prune(admin_dir)
-
-
-def _git_would_prune(admin_dir: Path) -> bool:
-    """`git worktree prune`'s rule: the worktree is not locked, and its `gitdir` file is missing or names a missing path."""
-    if (admin_dir / "locked").exists():
-        return False
-    try:
-        checkout_git_file = Path((admin_dir / "gitdir").read_text().strip())
-    except OSError:
-        return True
-    return not (admin_dir / checkout_git_file).exists()
-
-
-def prune_boxes_of_removed_worktrees(
-    repo_root: Path, box_action: str, worktree_path: Path | None, dry_run: bool
-) -> list[WorktreeBox]:
-    """Act on the boxes of this repo's worktrees that another tool already removed, or only the one at *worktree_path*.
-
-    `worktrees:clean` covers worktrees it removes itself. t3code and herdr remove
-    their own, so their boxes are found here by the same rule.
-    """
-    boxes = _boxes_of_removed_worktrees(load_worktree_boxes(), repo_root, _git_common_dir(repo_root), None)
-    if worktree_path is not None:
-        boxes = [box for box in boxes if _resolve(box.worktree_path) == _resolve(worktree_path)]
-    if not boxes:
-        return []
-    click.echo(f"{len(boxes)} devbox(es) belong to worktrees that were already removed:")
-    for box in boxes:
-        click.echo(f"  {box.workspace}  {_display_path(box.worktree_path)}")
-    if dry_run:
-        click.echo(f"[DRY-RUN] Would {box_action} them.")
+def _remove_worktrees(stale: list[Worktree], mode: str, repo_root: Path) -> None:
+    reap = _execute(stale, mode, repo_root)
+    _add_reclaimed_properties(reap.reclaimed_bytes, reap.removed)
+    if reap.reclaimed_bytes >= 0:
+        summary = f"\n✓ Done. Reclaimed ~{_format_size(reap.reclaimed_bytes)} of disk across {reap.removed}/{len(stale)} worktree(s)."
     else:
-        _clean_worktree_boxes(boxes, box_action, require_removed=True)
-    return boxes
-
-
-def teardown_worktree_box(
-    worktree_path: Path,
-    git_dir: Path,
-    box_action: str,
-    dry_run: bool,
-    keep_record: bool = False,
-    act_on_box: Callable[[WorktreeBox, str], None] | None = None,
-) -> WorktreeBox | None:
-    """Stop the mirror and act on the box of the worktree at *worktree_path*, which a tool is about to remove.
-
-    The mirror stops first, while the files still exist, for the reason in
-    `_stop_worktree_mirrors`. The record is found by the ID in *git_dir*, so a
-    moved worktree still finds its box, and a record saved for an earlier
-    worktree at the same path does not match. *keep_record* keeps the record
-    of a stopped box, for a tool that keeps the worktree and can restore it.
-    *act_on_box* replaces the box action, so a caller can move it out of a
-    tool's hook time limit.
-    """
-    worktree_id = read_worktree_id(git_dir)
-    match = next(
-        (
-            (Path(path), record)
-            for path, record in load_worktree_boxes().items()
-            if worktree_id is not None and record.worktree_id == worktree_id
-        ),
-        None,
-    )
-    if match is None:
-        return None
-    box = WorktreeBox(worktree_path=match[0], record=match[1], current_path=worktree_path)
-    if dry_run:
-        click.echo(f"[DRY-RUN] Would stop the sync mirror and {box_action} {box.workspace}.")
-        return box
-    _stop_worktree_mirrors([box])
-    if act_on_box is None:
-        _clean_worktree_boxes([box], box_action, keep_stopped_records=keep_record)
-    else:
-        act_on_box(box, box_action)
-    return box
-
-
-def clean_registered_box(worktree_path: Path, worktree_id: str, box_action: str, keep_record: bool) -> None:
-    """Act on the box registered for *worktree_path*, if the worktree with *worktree_id* still holds it.
-
-    A worktree recreated at the same path can take the box over before this
-    runs, and its record then carries its own ID.
-    """
-    record = load_worktree_boxes().get(str(worktree_path))
-    if record is not None and record.worktree_id == worktree_id:
-        _clean_worktree_boxes(
-            [WorktreeBox(worktree_path=worktree_path, record=record)], box_action, keep_stopped_records=keep_record
-        )
-
-
-def _clean_boxes_of_removed_worktrees(
-    boxes: list[WorktreeBox], box_action: str, cutoff: float, dry_run: bool, yes: bool
-) -> None:
-    """Act on the boxes of removed worktrees that have been idle since *cutoff*.
-
-    The worktree is gone, so the box's own last use stands in for its age.
-    """
-    if not boxes:
-        return
-    click.echo(f"{len(boxes)} devbox(es) belong to worktrees that were already removed:")
-    for box in boxes:
-        click.echo(f"  {box.workspace}  {_display_path(box.worktree_path)}")
-    if dry_run:
-        which = "them" if cutoff == float("inf") else "the ones not used since the cutoff"
-        click.echo(f"[DRY-RUN] Would {box_action} {which}.\n")
-        return
-    if yes or click.confirm(f"{box_action.capitalize()} them now?", default=False):
-        _clean_worktree_boxes(boxes, box_action, idle_before=cutoff, require_removed=True)
-    click.echo()
-
-
-def _match_worktree_boxes(worktrees: list[Worktree], registry: dict[str, WorktreeBoxRecord]) -> list[WorktreeBox]:
-    """Pair each worktree with the devbox registered for it.
-
-    The match uses the ID that `devbox:worktree` stored in the worktree's admin
-    directory. `git worktree move` carries that directory over, so a moved
-    worktree still matches. A worktree recreated at a reused path gets a new,
-    empty admin directory, so it never matches its predecessor's box.
-    """
-    registry_by_worktree_id = {
-        record.worktree_id: (Path(path), record) for path, record in registry.items() if record.worktree_id
-    }
-    boxes: list[WorktreeBox] = []
-    for wt in worktrees:
-        git_dir = _gitdir_for(wt.path)
-        worktree_id = read_worktree_id(git_dir) if git_dir is not None else None
-        match = registry_by_worktree_id.get(worktree_id) if worktree_id is not None else None
-        if match is not None:
-            boxes.append(WorktreeBox(worktree_path=match[0], record=match[1], current_path=wt.path))
-    return boxes
-
-
-def _stop_worktree_mirrors(boxes: list[WorktreeBox]) -> None:
-    """Stop the sync mirrors before their worktrees go away.
-
-    A mirror that still runs while the local files disappear copies the
-    deletions to the devbox, which would empty the checkout that `--stop-boxes`
-    and `--keep-boxes` exist to keep.
-    """
-    for box in boxes:
-        try:
-            mutagen.sync_terminate(mutagen.workspace_label_selector(box.workspace))
-        except SystemExit:
-            click.echo(f"  ⚠️  could not stop the sync mirror for {box.workspace}; its devbox copy may lose files.")
-
-
-def _box_last_used(workspace: Mapping[str, object]) -> float | None:
-    last_used = workspace.get("last_used_at")
-    if not isinstance(last_used, str):
-        return None
-    try:
-        return datetime.fromisoformat(last_used).timestamp()
-    except ValueError:
-        return None
-
-
-def _clean_worktree_boxes(
-    boxes: list[WorktreeBox],
-    box_action: str,
-    idle_before: float = float("inf"),
-    keep_stopped_records: bool = False,
-    require_removed: bool = False,
-) -> None:
-    """Stop or delete *boxes* and forget their records.
-
-    With *keep_stopped_records*, a box that ends up stopped keeps its record, so
-    the worktree can start it again when a tool restores it. With
-    *require_removed*, a box whose worktree came back while the provider was
-    listed is left alone, because the new worktree may have taken the box over.
-    """
-    hogland_boxes = [box for box in boxes if box.record.provider == "hogland"]
-    coder_boxes = [box for box in boxes if box.record.provider != "hogland"]
-    if hogland_boxes:
-        _clean_hogland_boxes(hogland_boxes, box_action, idle_before, keep_stopped_records, require_removed)
-    if coder_boxes:
-        _clean_coder_boxes(coder_boxes, box_action, idle_before, keep_stopped_records, require_removed)
-
-
-def _worktree_came_back(box: WorktreeBox) -> bool:
-    return _holds_a_worktree(box.worktree_path) or load_worktree_boxes().get(str(box.worktree_path)) != box.record
-
-
-def _ready_to_act_on(
-    box: WorktreeBox,
-    listed: Mapping[str, object],
-    idle_before: float,
-    require_removed: bool,
-    handled: dict[Path, WorktreeBoxRecord],
-) -> bool:
-    if not box.record.owns(listed):
-        click.echo(f"  {box.workspace} was recreated after this worktree set it up, so it was left alone.")
-        handled[box.worktree_path] = box.record
-        return False
-    last_used = _box_last_used(listed)
-    if idle_before != float("inf") and (last_used is None or last_used >= idle_before):
-        click.echo(f"  {box.workspace} was used after the cutoff, or its last use is unknown, so it was left alone.")
-        return False
-    if require_removed and _worktree_came_back(box):
-        click.echo(f"  {box.workspace} belongs to a worktree at {box.worktree_path} again, so it was left alone.")
-        return False
-    try:
-        mutagen.sync_terminate(mutagen.workspace_label_selector(box.workspace))
-    except SystemExit:
-        click.echo(f"  ⚠️  could not remove the sync mirror for {box.workspace}; continuing.")
-    return True
-
-
-def _clean_hogland_boxes(
-    boxes: list[WorktreeBox], box_action: str, idle_before: float, keep_stopped_records: bool, require_removed: bool
-) -> None:
-    try:
-        hogland.ensure_cli()
-        devboxes = hogland.fetch_devboxes()
-    except SystemExit:
-        names = " ".join(box.workspace for box in boxes)
-        click.echo(f"  ⚠️  could not reach Hogland, so these devboxes were left as they are: {names}")
-        return
-    handled: dict[Path, WorktreeBoxRecord] = {}
-    for box in boxes:
-        devbox = get_workspace(box.workspace, devboxes)
-        if devbox is None:
-            click.echo(f"  {box.workspace} no longer exists.")
-            hogland.forget_ssh_entry(box.workspace)
-            handled[box.worktree_path] = box.record
-            continue
-        if not _ready_to_act_on(box, devbox, idle_before, require_removed, handled):
-            continue
-        try:
-            if box_action == "delete":
-                click.echo(f"Deleting Hogland devbox {box.workspace}...")
-                hogland.delete(box.workspace)
-                hogland.forget_ssh_entry(box.workspace)
-            elif devbox["status"] == "running":
-                click.echo(f"Hibernating Hogland devbox {box.workspace}...")
-                hogland.hibernate(box.workspace)
-            else:
-                click.echo(f"  {box.workspace} is already {devbox['status']}.")
-        except SystemExit:
-            command = "delete" if box_action == "delete" else "hibernate"
-            click.echo(f"  ⚠️  could not {box_action} {box.workspace}. Run `hogland devbox {command} {box.workspace}`.")
-            continue
-        if box_action == "delete" or not keep_stopped_records:
-            handled[box.worktree_path] = box.record
-    forget_worktree_boxes(handled)
-
-
-def _clean_coder_boxes(
-    boxes: list[WorktreeBox], box_action: str, idle_before: float, keep_stopped_records: bool, require_removed: bool
-) -> None:
-    try:
-        ensure_runtime_ready()
-    except SystemExit:
-        names = " ".join(box.workspace for box in boxes)
-        click.echo(f"  ⚠️  could not reach Coder, so these devboxes were left as they are: {names}")
-        return
-
-    workspaces = fetch_user_workspaces()
-    if workspaces is None:
-        names = " ".join(box.workspace for box in boxes)
-        click.echo(f"  ⚠️  could not list your devboxes, so these were left as they are: {names}")
-        return
-    handled: dict[Path, WorktreeBoxRecord] = {}
-    for box in boxes:
-        workspace = get_workspace(box.workspace, workspaces)
-        if workspace is None:
-            click.echo(f"  {box.workspace} no longer exists.")
-            handled[box.worktree_path] = box.record
-            continue
-        if not _ready_to_act_on(box, workspace, idle_before, require_removed, handled):
-            continue
-        try:
-            if box_action == "delete":
-                click.echo(f"Deleting devbox {box.workspace}...")
-                delete_workspace(box.workspace)
-                herdr.forget_machine(box.workspace)
-            elif get_workspace_status(workspace) != "stopped":
-                click.echo(f"Stopping devbox {box.workspace}...")
-                stop_workspace(box.workspace)
-            else:
-                click.echo(f"  {box.workspace} is already stopped.")
-        except SystemExit:
-            command = "devbox:destroy" if box_action == "delete" else "devbox:stop"
-            label = extract_workspace_label(box.workspace) or ""
-            click.echo(f"  ⚠️  could not {box_action} {box.workspace}. Run `hogli {command} {label}`.")
-            continue
-        if box_action == "delete" or not keep_stopped_records:
-            handled[box.worktree_path] = box.record
-    forget_worktree_boxes(handled)
+        summary = f"\n✓ Done. Removed {reap.removed}/{len(stale)} worktree(s) (reclaimed space could not be measured)."
+    failed = reap.failed
+    if failed:
+        summary += f" {failed} could not be fully removed (see warnings above)."
+    click.echo(summary)
 
 
 def _resolve_orphan_policy(explicit: str | None, mode: str) -> str:
@@ -1116,7 +660,7 @@ def _parse_cutoff(value: str) -> tuple[float, str]:
 def _discover_worktrees(root: Path, max_depth: int = 2) -> list[Path]:
     """Find worktree directories under *root* (a dir containing a .git entry).
 
-    Depth 1 covers Claude/Codex (root/<name>); depth 2 covers PostHog Desktop
+    Depth 1 covers Claude/Codex (root/<name>); depth 2 covers Hoggium Desktop
     (root/<id>/posthog). Found worktrees are not descended into.
     """
 
@@ -1230,7 +774,7 @@ def _leftover_worktree_dirs(repo_root: Path, selected_sources: set[str] | None, 
         else:
             candidates = [child / repo_root.name for child in _child_dirs(root)]
         for candidate in candidates:
-            if _holds_only_dev_caches(candidate) and _newest_mtime([candidate, candidate / ".posthog-dev"]) < cutoff:
+            if _holds_only_dev_caches(candidate) and _newest_mtime([candidate, candidate / ".hoggium-dev"]) < cutoff:
                 leftovers.append(candidate)
     return leftovers
 
@@ -1247,7 +791,7 @@ def _holds_only_dev_caches(directory: Path) -> bool:
         if directory.is_symlink() or not directory.is_dir():
             return False
         top_entries = list(directory.iterdir())
-        if len(top_entries) != 1 or top_entries[0].name != ".posthog-dev":
+        if len(top_entries) != 1 or top_entries[0].name != ".hoggium-dev":
             return False
         dev_dir = top_entries[0]
         if dev_dir.is_symlink() or not dev_dir.is_dir():
@@ -1272,7 +816,7 @@ def _clean_leftover_worktree_dirs(leftovers: list[Path], dry_run: bool, yes: boo
         return
     size = measure_disk_usage(leftovers).freeable_bytes
     click.echo(
-        f"{len(leftovers)} folder(s) of removed worktrees hold only .posthog-dev caches ({_format_size(size)} to free), "
+        f"{len(leftovers)} folder(s) of removed worktrees hold only .hoggium-dev caches ({_format_size(size)} to free), "
         "because Go's read-only module cache stopped their removal:"
     )
     for leftover in leftovers[:5]:
@@ -1366,7 +910,7 @@ def _belongs_to_repo(resolved_path: Path, repo_root: Path, repo_common: Path | N
     """Whether a worktree is owned by *repo_root*.
 
     Worktrees physically inside the repo always belong to it. For out-of-repo
-    worktrees (PostHog Desktop's home root is shared across repos), confirm via the
+    worktrees (Hoggium Desktop's home root is shared across repos), confirm via the
     gitdir's commondir pointing back at this repo's common git directory. A
     dangling pointer we can't attribute is treated as not ours, so we never
     delete another repo's worktree.
@@ -1799,7 +1343,7 @@ def _collect_artifacts(worktree: Path, kinds: frozenset[str]) -> list[_Artifact]
             child = parent / name
             if (child / ".git").exists():
                 continue
-            if name == ".posthog-dev":
+            if name == ".hoggium-dev":
                 if not child.is_symlink():
                     for cache_child, rule_kinds in DEV_CACHE_ARTIFACTS.items():
                         candidate = child / cache_child
@@ -1943,12 +1487,8 @@ def _execute(
     worktrees: list[Worktree],
     mode: str,
     repo_root: Path,
-    before_remove: Callable[[Worktree], None] = lambda wt: None,
 ) -> _ReapResult:
     """Delete the selected worktrees (or their deps).
-
-    ``before_remove`` runs for each worktree that passed the final in-use check,
-    so a worktree kept at the last moment keeps its sync mirror too.
 
     The reclaimed figure is measured from actual filesystem free space before/after,
     so it reflects what was genuinely freed — hardlinked (pnpm store) and
@@ -1973,7 +1513,6 @@ def _execute(
         if _in_use(_resolve(wt.path), busy):
             click.echo(f"  skipped {_display_path(wt.path)}: a running process now has it as its working directory")
             continue
-        before_remove(wt)
         if mode != "full":
             # Git can start tracking a path while the prompt waits, so only paths that git still approves now go.
             still_approved = set(_git_approved_artifacts(wt.path, _collect_artifacts(wt.path, _artifact_kinds(mode))))
@@ -2118,7 +1657,7 @@ def _holds_git_entry(directory: Path) -> bool:
 
 
 def _cleanup_empty_parent(path: Path) -> None:
-    """Remove a now-empty parent (e.g. PostHog Desktop's <id>/ after <id>/posthog)."""
+    """Remove a now-empty parent (e.g. Hoggium Desktop's <id>/ after <id>/posthog)."""
 
     parent = path.parent
     try:

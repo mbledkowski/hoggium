@@ -1,6 +1,6 @@
-import type { ActivityEntry } from "@posthog/core/setup/setupState";
-import type { StaleFlagPayload } from "@posthog/core/setup/suggestions";
-import type { DiscoveredTask } from "@posthog/core/setup/types";
+import type { ActivityEntry } from "@hoggium/core/setup/setupState";
+import type { StaleFlagPayload } from "@hoggium/core/setup/suggestions";
+import type { DiscoveredTask } from "@hoggium/core/setup/types";
 
 export type DiscoverySignalSource =
   | "structured_output"
@@ -16,7 +16,7 @@ export type DiscoveryFailureReason =
 /**
  * Host capabilities the setup discovery/enrichment orchestration needs.
  *
- * The desktop adapter wraps trpc (agent/enrichment), the authenticated PostHog
+ * The desktop adapter wraps trpc (agent/enrichment), the authenticated Hoggium
  * API client (task runs), analytics, and build/env flags. The interface speaks
  * product intent so the orchestration stays host-agnostic: no trpc, no Electron,
  * no analytics taxonomy, no `import.meta.env` inside the package.
@@ -87,7 +87,7 @@ export const SETUP_RUN_SERVICE = Symbol.for("posthog.core.setupRunService");
 /**
  * Host-supplied window onto the setup zustand store. Inverts the store
  * coupling so the core orchestration writes UI state through a narrow
- * interface instead of importing `@posthog/ui`. The apps composition binds
+ * interface instead of importing `@hoggium/ui`. The apps composition binds
  * this to a delegate over `useSetupStore.getState()`.
  */
 export interface ISetupStore {

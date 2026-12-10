@@ -1,11 +1,11 @@
 {
-    "name": "@posthog/products-logs",
+    "name": "@hoggium/products-logs",
     "scripts": {
         "backend:test": "pytest -c ../../pytest.ini --rootdir ../.. backend/ skills/ -v --tb=short"
     },
     "dependencies": {
-        "@posthog/quill": "workspace:*",
-        "@posthog/quill-charts": "workspace:*",
+        "@hoggium/quill": "workspace:*",
+        "@hoggium/quill-charts": "workspace:*",
         "kea": "catalog:",
         "kea-forms": "catalog:",
         "kea-loaders": "catalog:",
@@ -24,7 +24,7 @@
         "@dnd-kit/utilities": "*",
         "@posthog/brand": "catalog:",
         "@posthog/icons": "catalog:",
-        "@posthog/products-error-tracking": "workspace:*",
+        "@hoggium/products-error-tracking": "workspace:*",
         "@storybook/react": "catalog:",
         "@testing-library/jest-dom": "*",
         "@testing-library/react": "*",

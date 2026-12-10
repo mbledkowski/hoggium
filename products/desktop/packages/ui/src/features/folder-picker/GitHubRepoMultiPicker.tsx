@@ -12,7 +12,7 @@ import {
   ComboboxValue,
   Text,
 } from "@posthog/quill";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
 import { useRef } from "react";
 
 interface GitHubRepoMultiPickerProps {

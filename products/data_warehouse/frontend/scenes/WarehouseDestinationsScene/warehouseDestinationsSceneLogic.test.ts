@@ -18,7 +18,7 @@ const REDSHIFT = {
     integration: 1,
     is_posthog_warehouse: false,
     status: 'failing',
-    latest_error: 'PostHog could not deliver data to this destination. The next sync will try again.',
+    latest_error: 'Hoggium could not deliver data to this destination. The next sync will try again.',
     latest_error_at: '2026-11-17T09:00:00Z',
     synced_sources: [],
 } as unknown as ExternalDataDestinationApi

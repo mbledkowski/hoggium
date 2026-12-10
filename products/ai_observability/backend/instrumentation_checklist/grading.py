@@ -173,7 +173,7 @@ def _user_identity(stats: ChecklistStats) -> _CheckInputs:
         ),
         ok_detail="AI events are attributed to identified users.",
         pending_detail=(
-            "Waiting for your first generation from a PostHog SDK. Generations sent over OpenTelemetry are not "
+            "Waiting for your first generation from an SDK. Generations sent over OpenTelemetry are not "
             "counted, because we cannot tell whether they are identified."
         ),
         docs_url=INSTALLATION_DOCS_URL,
@@ -245,6 +245,6 @@ def agent_prompt(checks: Sequence[GradedCheck]) -> str | None:
         return None
     items = "\n".join(f"- {check.title}: {check.detail} Docs: {check.docs_url}" for check in warnings)
     return (
-        "My PostHog AI observability setup is missing some instrumentation. Fix each item below in this "
+        "My Hoggium AI observability setup is missing some instrumentation. Fix each item below in this "
         f"codebase, following the linked docs.\n\n{items}"
     )

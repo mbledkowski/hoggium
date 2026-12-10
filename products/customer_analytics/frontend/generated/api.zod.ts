@@ -4,7 +4,7 @@
  *   hogli build:openapi
  * Questions or issues? #team-devex on Slack
  *
- * PostHog API - generated
+ * Hoggium API - generated
  * OpenAPI spec version: 1.0.0
  */
 import * as zod from 'zod'
@@ -450,7 +450,7 @@ export const AccountsNotebooksPartialUpdateBody = /* @__PURE__ */ zod
 export const AccountsRelationshipsCreateBody = /* @__PURE__ */ zod
     .object({
         definition: zod.uuid().describe('Id of the relationship definition to assign.'),
-        user: zod.number().describe("PostHog user id of the assignee. Must be a member of the account's organization."),
+        user: zod.number().describe("Hoggium user id of the assignee. Must be a member of the account's organization."),
     })
     .describe('Input for assigning a user to an account relationship.')
 
@@ -642,7 +642,7 @@ export const AnnouncementsCreateBody = /* @__PURE__ */ zod.object({
         .describe('\* `bot` - SupportHog\n\* `user` - The person who created it')
         .default(announcementsCreateBodySendAsDefault)
         .describe(
-            "Slack identity the message is posted under: 'bot' posts as SupportHog, 'user' posts under the Slack name and avatar of the person sending it (matched by their PostHog email).\n\n\* `bot` - SupportHog\n\* `user` - The person who created it"
+            "Slack identity the message is posted under: 'bot' posts as SupportHog, 'user' posts under the Slack name and avatar of the person sending it (matched by their Hoggium email).\n\n\* `bot` - SupportHog\n\* `user` - The person who created it"
         ),
     channels: zod
         .array(zod.string())
@@ -1166,7 +1166,7 @@ export const CustomerTasksCreateBody = /* @__PURE__ */ zod.object({
     account_id: zod.uuid().nullish().describe('UUID of a visible account, or null for an accountless task.'),
     name: zod.string().max(customerTasksCreateBodyNameMax).describe('Task name.'),
     description: zod.string().nullish().describe('Task description, or null to leave it empty.'),
-    assigned_to_id: zod.number().nullish().describe('PostHog user ID to assign, or null to leave unassigned.'),
+    assigned_to_id: zod.number().nullish().describe('Hoggium user ID to assign, or null to leave unassigned.'),
     due_at: zod.iso.datetime({ offset: true }).nullish().describe('ISO 8601 deadline, or null for no deadline.'),
     status: zod
         .enum(['open', 'in_progress', 'completed', 'canceled'])
@@ -1869,164 +1869,6 @@ export const FeatureRequestsUpdateEvidenceCreateBody = /* @__PURE__ */ zod.objec
         .min(1)
         .describe('Request version loaded by the editor. Stale versions return 409 Conflict.'),
     evidence_id: zod.uuid().describe('Evidence item to replace.'),
-})
-
-export const groupsTypesMetricsCreateBodyNameMax = 255
-
-export const groupsTypesMetricsCreateBodyFormatDefault = `numeric`
-export const groupsTypesMetricsCreateBodyIntervalDefault = 7
-export const groupsTypesMetricsCreateBodyDisplayDefault = `number`
-export const groupsTypesMetricsCreateBodyMathDefault = `count`
-export const groupsTypesMetricsCreateBodyMathPropertyMax = 255
-
-export const GroupsTypesMetricsCreateBody = /* @__PURE__ */ zod.object({
-    name: zod
-        .string()
-        .max(groupsTypesMetricsCreateBodyNameMax)
-        .describe('Name of the usage metric. Must be unique per group type within the project.'),
-    format: zod
-        .enum(['numeric', 'currency'])
-        .describe('\* `numeric` - numeric\n\* `currency` - currency')
-        .default(groupsTypesMetricsCreateBodyFormatDefault)
-        .describe(
-            'How the metric value is formatted in the UI. One of `numeric` or `currency`.\n\n\* `numeric` - numeric\n\* `currency` - currency'
-        ),
-    interval: zod
-        .number()
-        .default(groupsTypesMetricsCreateBodyIntervalDefault)
-        .describe('Rolling time window in days used to compute the metric. Defaults to 7.'),
-    display: zod
-        .enum(['number', 'sparkline'])
-        .describe('\* `number` - number\n\* `sparkline` - sparkline')
-        .default(groupsTypesMetricsCreateBodyDisplayDefault)
-        .describe(
-            'Visual representation in the UI. One of `number` or `sparkline`.\n\n\* `number` - number\n\* `sparkline` - sparkline'
-        ),
-    filters: zod
-        .record(zod.string(), zod.unknown())
-        .describe(
-            'Filter definition for the metric. Two shapes are accepted, discriminated by an optional `source` key.\n\n\*\*Events\*\* (default, when `source` is missing or `\"events\"`): HogFunction filter shape — `events: [...]`, optional `actions: [...]`, `properties: [...]`, `filter_test_accounts: bool`.\n\n\*\*Data warehouse\*\* (`source: \"data_warehouse\"`): `table_name` (synced DW table), `timestamp_field` (timestamp column or HogQL expression), `key_field` (column whose value matches the entity key). Currently DW metrics only render on group profiles — person profiles are not yet supported.'
-        ),
-    math: zod
-        .enum(['count', 'sum'])
-        .describe('\* `count` - count\n\* `sum` - sum')
-        .default(groupsTypesMetricsCreateBodyMathDefault)
-        .describe(
-            'Aggregation function. `count` counts matching events; `sum` sums the value of `math_property` on matching events.\n\n\* `count` - count\n\* `sum` - sum'
-        ),
-    math_property: zod
-        .string()
-        .max(groupsTypesMetricsCreateBodyMathPropertyMax)
-        .nullish()
-        .describe(
-            'Required when `math` is `sum`; must be empty when `math` is `count`. For events metrics this is an event property name. For data warehouse metrics this is the column name (or HogQL expression) to sum on the DW table.'
-        ),
-})
-
-export const groupsTypesMetricsUpdateBodyNameMax = 255
-
-export const groupsTypesMetricsUpdateBodyFormatDefault = `numeric`
-export const groupsTypesMetricsUpdateBodyIntervalDefault = 7
-export const groupsTypesMetricsUpdateBodyDisplayDefault = `number`
-export const groupsTypesMetricsUpdateBodyMathDefault = `count`
-export const groupsTypesMetricsUpdateBodyMathPropertyMax = 255
-
-export const GroupsTypesMetricsUpdateBody = /* @__PURE__ */ zod.object({
-    name: zod
-        .string()
-        .max(groupsTypesMetricsUpdateBodyNameMax)
-        .describe('Name of the usage metric. Must be unique per group type within the project.'),
-    format: zod
-        .enum(['numeric', 'currency'])
-        .describe('\* `numeric` - numeric\n\* `currency` - currency')
-        .default(groupsTypesMetricsUpdateBodyFormatDefault)
-        .describe(
-            'How the metric value is formatted in the UI. One of `numeric` or `currency`.\n\n\* `numeric` - numeric\n\* `currency` - currency'
-        ),
-    interval: zod
-        .number()
-        .default(groupsTypesMetricsUpdateBodyIntervalDefault)
-        .describe('Rolling time window in days used to compute the metric. Defaults to 7.'),
-    display: zod
-        .enum(['number', 'sparkline'])
-        .describe('\* `number` - number\n\* `sparkline` - sparkline')
-        .default(groupsTypesMetricsUpdateBodyDisplayDefault)
-        .describe(
-            'Visual representation in the UI. One of `number` or `sparkline`.\n\n\* `number` - number\n\* `sparkline` - sparkline'
-        ),
-    filters: zod
-        .record(zod.string(), zod.unknown())
-        .describe(
-            'Filter definition for the metric. Two shapes are accepted, discriminated by an optional `source` key.\n\n\*\*Events\*\* (default, when `source` is missing or `\"events\"`): HogFunction filter shape — `events: [...]`, optional `actions: [...]`, `properties: [...]`, `filter_test_accounts: bool`.\n\n\*\*Data warehouse\*\* (`source: \"data_warehouse\"`): `table_name` (synced DW table), `timestamp_field` (timestamp column or HogQL expression), `key_field` (column whose value matches the entity key). Currently DW metrics only render on group profiles — person profiles are not yet supported.'
-        ),
-    math: zod
-        .enum(['count', 'sum'])
-        .describe('\* `count` - count\n\* `sum` - sum')
-        .default(groupsTypesMetricsUpdateBodyMathDefault)
-        .describe(
-            'Aggregation function. `count` counts matching events; `sum` sums the value of `math_property` on matching events.\n\n\* `count` - count\n\* `sum` - sum'
-        ),
-    math_property: zod
-        .string()
-        .max(groupsTypesMetricsUpdateBodyMathPropertyMax)
-        .nullish()
-        .describe(
-            'Required when `math` is `sum`; must be empty when `math` is `count`. For events metrics this is an event property name. For data warehouse metrics this is the column name (or HogQL expression) to sum on the DW table.'
-        ),
-})
-
-export const groupsTypesMetricsPartialUpdateBodyNameMax = 255
-
-export const groupsTypesMetricsPartialUpdateBodyFormatDefault = `numeric`
-export const groupsTypesMetricsPartialUpdateBodyIntervalDefault = 7
-export const groupsTypesMetricsPartialUpdateBodyDisplayDefault = `number`
-export const groupsTypesMetricsPartialUpdateBodyMathDefault = `count`
-export const groupsTypesMetricsPartialUpdateBodyMathPropertyMax = 255
-
-export const GroupsTypesMetricsPartialUpdateBody = /* @__PURE__ */ zod.object({
-    name: zod
-        .string()
-        .max(groupsTypesMetricsPartialUpdateBodyNameMax)
-        .optional()
-        .describe('Name of the usage metric. Must be unique per group type within the project.'),
-    format: zod
-        .enum(['numeric', 'currency'])
-        .describe('\* `numeric` - numeric\n\* `currency` - currency')
-        .default(groupsTypesMetricsPartialUpdateBodyFormatDefault)
-        .describe(
-            'How the metric value is formatted in the UI. One of `numeric` or `currency`.\n\n\* `numeric` - numeric\n\* `currency` - currency'
-        ),
-    interval: zod
-        .number()
-        .default(groupsTypesMetricsPartialUpdateBodyIntervalDefault)
-        .describe('Rolling time window in days used to compute the metric. Defaults to 7.'),
-    display: zod
-        .enum(['number', 'sparkline'])
-        .describe('\* `number` - number\n\* `sparkline` - sparkline')
-        .default(groupsTypesMetricsPartialUpdateBodyDisplayDefault)
-        .describe(
-            'Visual representation in the UI. One of `number` or `sparkline`.\n\n\* `number` - number\n\* `sparkline` - sparkline'
-        ),
-    filters: zod
-        .record(zod.string(), zod.unknown())
-        .optional()
-        .describe(
-            'Filter definition for the metric. Two shapes are accepted, discriminated by an optional `source` key.\n\n\*\*Events\*\* (default, when `source` is missing or `\"events\"`): HogFunction filter shape — `events: [...]`, optional `actions: [...]`, `properties: [...]`, `filter_test_accounts: bool`.\n\n\*\*Data warehouse\*\* (`source: \"data_warehouse\"`): `table_name` (synced DW table), `timestamp_field` (timestamp column or HogQL expression), `key_field` (column whose value matches the entity key). Currently DW metrics only render on group profiles — person profiles are not yet supported.'
-        ),
-    math: zod
-        .enum(['count', 'sum'])
-        .describe('\* `count` - count\n\* `sum` - sum')
-        .default(groupsTypesMetricsPartialUpdateBodyMathDefault)
-        .describe(
-            'Aggregation function. `count` counts matching events; `sum` sums the value of `math_property` on matching events.\n\n\* `count` - count\n\* `sum` - sum'
-        ),
-    math_property: zod
-        .string()
-        .max(groupsTypesMetricsPartialUpdateBodyMathPropertyMax)
-        .nullish()
-        .describe(
-            'Required when `math` is `sum`; must be empty when `math` is `count`. For events metrics this is an event property name. For data warehouse metrics this is the column name (or HogQL expression) to sum on the DW table.'
-        ),
 })
 
 /**

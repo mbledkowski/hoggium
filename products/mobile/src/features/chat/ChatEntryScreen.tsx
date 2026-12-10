@@ -88,17 +88,7 @@ export function ChatEntryScreen({ conversationId, ...props }: ChatEntryScreenPro
                 </ScreenBlur>
             </View>
         )
-    return scope.host === 'https://us.posthog.com' && scope.projectId === 2 ? (
-        <ChatScreen
-            key={generation}
-            {...props}
-            initialTaskId={undefined}
-            initialRunId={undefined}
-            initialReportId={undefined}
-            initialObject={null}
-            onNewChat={restart}
-        />
-    ) : (
+    return (
         <ClassicChatScreen
             key={generation}
             source={props.source}

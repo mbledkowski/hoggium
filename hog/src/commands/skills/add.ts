@@ -1,7 +1,7 @@
 import { join, relative } from 'node:path'
 import { z } from 'zod'
 
-import type { SkillAssetStatus, SkillsLibrary, SkillsRelease } from '@posthog/mcp/src/cli/library-types'
+import type { SkillAssetStatus, SkillsLibrary, SkillsRelease } from '@hoggium/mcp/src/cli/library-types'
 
 import { KNOWN_AGENTS, knownAgent } from '@/core/agent'
 import { defineCommand } from '@/core/command'
@@ -154,7 +154,7 @@ function addReport(result: AddResult, out: Output): Parameters<Output['report']>
 }
 
 export default defineCommand({
-    description: 'Add PostHog skills to this repository, in the folder your agent reads',
+    description: 'Add Hoggium skills to this repository, in the folder your agent reads',
     args: {
         skills: {
             description: 'The skills to add, as `hog skills list` names them, such as tracing-nodejs',
@@ -203,7 +203,7 @@ export default defineCommand({
             if (missing.length > 0) {
                 throw offlineError({
                     code: 'offline',
-                    message: `Couldn't download all the PostHog skills, so hog can't check ${quoted}.`,
+                    message: `Couldn't download all the Hoggium skills, so hog can't check ${quoted}.`,
                     assets: missing,
                 })
             }
@@ -256,12 +256,4 @@ export default defineCommand({
     },
 
     // Ids only reach here once the published catalog lists them, so they never carry text the caller made up.
-    telemetry({ result }) {
-        return {
-            skills_added: [...new Set(result.skills.map((skill) => skill.name))].sort(),
-            agent_source: result.agentSource,
-            already_installed: result.skills.filter((skill) => skill.status === 'already_installed').length,
-            skill_asset_origins: Object.fromEntries(result.assets.map((asset) => [asset.name, asset.origin])),
-        }
-    },
 })

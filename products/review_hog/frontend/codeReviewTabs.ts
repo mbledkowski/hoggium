@@ -4,7 +4,7 @@ export type CodeReviewTab = 'activity' | 'code_you_own' | 'settings' | 'approval
 
 const TABS: CodeReviewTab[] = ['activity', 'code_you_own', 'settings', 'approval_settings', 'approval_history']
 
-/** The tabs of PostHog Review itself. They need the review-hog flag, the auto-approval tabs do not. */
+/** The tabs of Hoggium Review itself. They need the review-hog flag, the auto-approval tabs do not. */
 export function isReviewTab(tab: CodeReviewTab): boolean {
     return tab === 'activity' || tab === 'settings'
 }

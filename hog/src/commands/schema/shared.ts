@@ -30,7 +30,7 @@ export const LANGUAGE_INFO: Record<Language, LanguageInfo> = {
         name: 'TypeScript',
         defaultFile: 'posthog-typed.ts',
         nextSteps: (file) => [
-            `Import PostHog from the generated module: import posthog from './${file}'`,
+            `Import the SDK from the generated module: import posthog from './${file}'`,
             "Known events get autocomplete and type checks: posthog.capture('event_name', { property: 'value' })",
             "captureRaw() skips the type checks: posthog.captureRaw('dynamic_event_name', { whatever: 'data' })",
         ],
@@ -45,7 +45,7 @@ export const LANGUAGE_INFO: Record<Language, LanguageInfo> = {
         defaultFile: 'posthog_typed.py',
         nextSteps: (file) => [
             `Import the typed client from ${file}: from posthog_typed import PosthogTyped`,
-            'Create it like the PostHog client: client = PosthogTyped("<project token>", host="<host>")',
+            'Create it like the client: client = PosthogTyped("<project token>", host="<host>")',
             'Capture typed events: client.capture_event_name(required_property="value", distinct_id="user_123")',
         ],
     },
@@ -59,7 +59,7 @@ const GO_IMPORT_PATHS: Record<GoSdk, string> = {
 
 function goNextSteps(file: string, sdk: GoSdk): string[] {
     return [
-        `Install the PostHog Go SDK if you have not yet: go get ${GO_IMPORT_PATHS[sdk]}`,
+        `Install the Go SDK if you have not yet: go get ${GO_IMPORT_PATHS[sdk]}`,
         ...(sdk === 'posthog-go'
             ? [
                   'hog reads go.mod to pick the posthog-go version. On 2.x, add it to go.mod or pull with --sdk posthog-go-v2',
@@ -78,7 +78,7 @@ interface LanguageSdks {
     recordsDefault: boolean
     // Reads the choice from the project, searching up from the module's folder.
     detect?: (runtime: Pick<Runtime, 'exists' | 'readFile'>, folder: string) => Promise<SchemaSdk | undefined>
-    // The error when an older PostHog can't generate a choice. The default needs none.
+    // The error when an older Hoggium can't generate a choice. The default needs none.
     unsupported: Partial<Record<SchemaSdk, [message: string, hint: string]>>
     // The module a choice writes, where it differs from the language's own.
     info: Partial<Record<SchemaSdk, LanguageInfo>>
@@ -92,8 +92,8 @@ export const LANGUAGE_SDKS: Partial<Record<Language, LanguageSdks>> = {
         recordsDefault: true,
         unsupported: {
             none: [
-                'This PostHog instance cannot generate TypeScript types without an SDK yet.',
-                'Update PostHog, or pull without --sdk none.',
+                'This Hoggium instance cannot generate TypeScript types without an SDK yet.',
+                'Update Hoggium, or pull without --sdk none.',
             ],
         },
         info: {
@@ -102,12 +102,12 @@ export const LANGUAGE_SDKS: Partial<Record<Language, LanguageSdks>> = {
                 defaultFile: 'posthog-events.ts',
                 nextSteps: (file) => [
                     `Import the event types, with no SDK dependency: import type { EventName, EventProperties } from './${file}'`,
-                    'Use them to type the calls to any PostHog SDK, such as posthog-react-native: function track<K extends EventName>(event: K, properties: EventProperties<K>) { posthog.capture(event, properties) }',
+                    'Use them to type the calls to any SDK, such as posthog-react-native: function track<K extends EventName>(event: K, properties: EventProperties<K>) { posthog.capture(event, properties) }',
                 ],
             },
         },
         prompt: {
-            message: 'Which PostHog SDK does this app use?',
+            message: 'Which the SDK does this app use?',
             options: [
                 { value: 'posthog-js', label: 'posthog-js: hog wraps it so capture() checks your events' },
                 { value: 'none', label: 'Another SDK, such as posthog-react-native: hog writes only the event types' },
@@ -120,8 +120,8 @@ export const LANGUAGE_SDKS: Partial<Record<Language, LanguageSdks>> = {
         detect: goModSdk,
         unsupported: {
             'posthog-go-v2': [
-                'This PostHog instance cannot generate Go for posthog-go 2.x yet.',
-                'Update PostHog, or pull with --sdk posthog-go.',
+                'This Hoggium instance cannot generate Go for posthog-go 2.x yet.',
+                'Update Hoggium, or pull with --sdk posthog-go.',
             ],
         },
         info: {
@@ -224,12 +224,12 @@ export async function fetchDefinitions(
     language: Language,
     sdk: SchemaSdk | undefined
 ): Promise<Definitions> {
-    // Only a choice that an older PostHog cannot generate goes in the query, so the default still works there.
+    // Only a choice that an older Hoggium cannot generate goes in the query, so the default still works there.
     const unsupported = sdk !== undefined ? LANGUAGE_SDKS[language]?.unsupported[sdk] : undefined
     const query = new URLSearchParams(sdk !== undefined && unsupported ? { sdk } : {})
     const path = query.size > 0 ? `event_definitions/${language}/?${query}` : `event_definitions/${language}/`
     const definitions = await (await ctx.posthog()).get(path, Definitions)
-    // An older PostHog ignores the query and sends the default module without `sdk`.
+    // An older Hoggium ignores the query and sends the default module without `sdk`.
     if (unsupported && definitions.sdk !== sdk) {
         throw new HogError('sdk_unsupported', ...unsupported)
     }

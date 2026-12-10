@@ -8,7 +8,10 @@
   // "@posthog/canvas-sdk" is platform-provided rather than CDN-pinned, and the
   // blob holding it only exists inside this document. Keep this ahead of the
   // bootstrap module: a map added after module loading starts is ignored.
-  var canvasImportMap = {"imports":{"react":"https://esm.sh/react@19.0.0","react-dom":"https://esm.sh/react-dom@19.0.0?external=react","react-dom/client":"https://esm.sh/react-dom@19.0.0/client?external=react","@posthog/quill":"https://esm.sh/@posthog/quill@0.3.0-beta.18?external=react,react-dom&deps=@base-ui/react@1.6.0","recharts":"https://esm.sh/recharts@2.15.0?external=react,react-dom","lucide-react":"https://esm.sh/lucide-react@1.21.0?external=react","dayjs":"https://esm.sh/dayjs@1.11.13","d3":"https://esm.sh/d3@7.9.0","three":"https://esm.sh/three@0.179.1","framer-motion":"https://esm.sh/framer-motion@12.23.12?external=react,react-dom&deps=motion-dom@12.23.12,motion-utils@12.23.6","zod":"https://esm.sh/zod@3.25.76","@tanstack/react-table":"https://esm.sh/@tanstack/react-table@8.21.3?external=react,react-dom","@tanstack/react-virtual":"https://esm.sh/@tanstack/react-virtual@3.14.9?external=react,react-dom","react-hook-form":"https://esm.sh/react-hook-form@7.85.0?external=react","lodash-es":"https://esm.sh/lodash-es@4.18.1","react-markdown":"https://esm.sh/react-markdown@10.1.0?external=react","papaparse":"https://esm.sh/papaparse@5.6.0","react/jsx-runtime":"https://esm.sh/react@19.0.0/jsx-runtime","react/jsx-dev-runtime":"https://esm.sh/react@19.0.0/jsx-dev-runtime"}};
+  var canvasImportMap = {"imports":{"react":"https://esm.sh/react@19.0.0","react-dom":"https://esm.sh/react-dom@19.0.0?external=react","react-dom/client":"https://esm.sh/react-dom@19.0.0/client?external=react","@hoggium/quill":"https://esm.sh/@posthog/quill@0.3.0-beta.18?external=react,react-dom&deps=@base-ui/react@1.6.0","recharts":"https://esm.sh/recharts@2.15.0?external=react,react-dom","lucide-react":"https://esm.sh/lucide-react@1.21.0?external=react","dayjs":"https://esm.sh/dayjs@1.11.13","d3":"https://esm.sh/d3@7.9.0","three":"https://esm.sh/three@0.179.1","framer-motion":"https://esm.sh/framer-motion@12.23.12?external=react,react-dom&deps=motion-dom@12.23.12,motion-utils@12.23.6","zod":"https://esm.sh/zod@3.25.76","@tanstack/react-table":"https://esm.sh/@tanstack/react-table@8.21.3?external=react,react-dom","@tanstack/react-virtual":"https://esm.sh/@tanstack/react-virtual@3.14.9?external=react,react-dom","react-hook-form":"https://esm.sh/react-hook-form@7.85.0?external=react","lodash-es":"https://esm.sh/lodash-es@4.18.1","react-markdown":"https://esm.sh/react-markdown@10.1.0?external=react","papaparse":"https://esm.sh/papaparse@5.6.0","react/jsx-runtime":"https://esm.sh/react@19.0.0/jsx-runtime","react/jsx-dev-runtime":"https://esm.sh/react@19.0.0/jsx-dev-runtime"}};
+  // TODO(canvas): @posthog/quill is the upstream package; replace with a Hoggium-owned quill deployment/package.
+  canvasImportMap.imports["@posthog/quill"] = canvasImportMap.imports["@hoggium/quill"];
+
   canvasImportMap.imports["@posthog/canvas-sdk"] =
     URL.createObjectURL(new Blob(["export const ph = globalThis.ph\nexport default globalThis.ph\n\nexport function editable(name, props, params) {\n    const schema = params || {}\n    const values = {}\n    for (const key of Object.keys(schema)) {\n        const value = props ? props[key] : undefined\n        if (value === undefined || typeof value === 'function') {\n            continue\n        }\n        if (value !== null && typeof value === 'object' && !Array.isArray(value)) {\n            continue\n        }\n        values[key] = value\n    }\n    const attributes = {\n        'data-ph-block': name,\n        'data-ph-params': JSON.stringify(schema),\n        'data-ph-props': JSON.stringify(values),\n    }\n    if (props && props['data-ph-src']) {\n        attributes['data-ph-src'] = props['data-ph-src']\n    }\n    if (props && props.blockId) {\n        attributes['data-ph-block-id'] = props.blockId\n    }\n    return attributes\n}\n"], { type: "text/javascript" }));
   var canvasImportMapTag = document.createElement("script");
@@ -20,7 +23,7 @@
 <style type="text/tailwindcss">
 @import "tailwindcss";
 /* Drive `dark:` off the `.dark` class the host toggles (not prefers-color-scheme),
-   so the canvas follows the user's PostHog theme even when it differs from the OS. */
+   so the canvas follows the user's Hoggium theme even when it differs from the OS. */
 @custom-variant dark (&:where(.dark, .dark *));
 @theme inline {
   --color-border: var(--border);
@@ -91,7 +94,7 @@
       else if (!portOnly) parent.postMessage(message, "*");
     };
 
-    // --- data shim: the ONLY way canvas code reaches PostHog. No token here. ---
+    // --- data shim: the ONLY way canvas code reaches Hoggium. No token here. ---
     const pending = new Map();
     let reqSeq = 0;
     // The host caps how many requests run at once and queues the rest. Past
@@ -173,14 +176,14 @@
           call("stateSet", { key, value: value === undefined ? null : value, scope: (opts && opts.scope) || "user" }),
         list: (opts) => call("stateList", { scope: opts && opts.scope }),
       },
-      // Write into PostHog as the viewer. Every verb must be declared in
+      // Write into Hoggium as the viewer. Every verb must be declared in
       // capabilities.posthog.actions; wire invocations to explicit user
       // gestures (a button), never to load or render:
       // `ph.actions.invoke("tasks.create", { title, description })`.
       actions: {
         invoke: (verb, payload) => call("actionInvoke", { verb, payload: payload ?? {} }),
       },
-      // Run a PostHog MCP tool as the viewer. Every tool must be declared in
+      // Run a Hoggium MCP tool as the viewer. Every tool must be declared in
       // capabilities.posthog.tools. `read` takes read-only tools and may run on
       // load; `call` changes data, so wire it to a click (the host confirms):
       // `ph.tools.call("feature-flag-enable", { id })`.
@@ -208,7 +211,7 @@
       agent: {
         request: (prompt) => call("agentRequest", { prompt }),
       },
-      // Brokered by the host: PostHog and GitHub PR HTTPS URLs, rate-limited, and
+      // Brokered by the host: Hoggium and GitHub PR HTTPS URLs, rate-limited, and
       // ignored while the canvas is unfocused (no auto-opens on load).
       openExternal: (url) => post({ type: "open-external", url }),
       // Navigate the host app. Fire-and-forget: the host validates the intent
@@ -797,7 +800,7 @@
 	return build(entry, []);
 };
     const installCanvasEditing = function installCanvasEditing(post, labels) {
-	const PRIMARY = "#f54e00";
+	const PRIMARY = "#e6313a";
 	let enabled = false;
 	let rev = 0;
 	let hovered = null;
@@ -816,9 +819,9 @@
 	const label = document.createElement("div");
 	const line = document.createElement("div");
 	const openBox = document.createElement("div");
-	openBox.style.cssText = `position:fixed;left:0;top:0;border:1px dashed rgba(245,78,0,.55);border-radius:12px;opacity:0;transition:opacity 120ms ease;`;
-	hoverBox.style.cssText = `position:fixed;left:0;top:0;border:1px solid rgba(245,78,0,.45);border-radius:8px;opacity:0;transition:opacity 100ms ease;`;
-	selectBox.style.cssText = `position:fixed;left:0;top:0;border:1.5px solid ${PRIMARY};border-radius:10px;opacity:0;box-shadow:0 0 0 3px rgba(245,78,0,.08);transition:opacity 120ms ease;`;
+	openBox.style.cssText = `position:fixed;left:0;top:0;border:1px dashed rgba(230,49,58,.55);border-radius:12px;opacity:0;transition:opacity 120ms ease;`;
+	hoverBox.style.cssText = `position:fixed;left:0;top:0;border:1px solid rgba(230,49,58,.45);border-radius:8px;opacity:0;transition:opacity 100ms ease;`;
+	selectBox.style.cssText = `position:fixed;left:0;top:0;border:1.5px solid ${PRIMARY};border-radius:10px;opacity:0;box-shadow:0 0 0 3px rgba(230,49,58,.08);transition:opacity 120ms ease;`;
 	label.style.cssText = `position:fixed;left:0;top:0;background:${PRIMARY};color:#fff;font:600 10.5px/18px system-ui,sans-serif;padding:0 7px;border-radius:5px 5px 0 0;opacity:0;white-space:nowrap;transition:opacity 120ms ease;`;
 	line.style.cssText = `position:fixed;left:0;top:0;background:${PRIMARY};border-radius:99px;opacity:0;transition:opacity 120ms ease,transform 110ms ${EASE_OUT};`;
 	const emptyHint = document.createElement("div");

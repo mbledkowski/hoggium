@@ -5,10 +5,10 @@ import {
   dismiss as dismissMachine,
   startTour as startTourMachine,
   type TourEvent,
-} from "@posthog/core/tour/tourMachine";
-import { getRegisteredTours, getTour } from "@posthog/core/tour/tourRegistry";
+} from "@hoggium/core/tour/tourMachine";
+import { getRegisteredTours, getTour } from "@hoggium/core/tour/tourRegistry";
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
-import { track } from "@posthog/ui/shell/analytics";
+import { track } from "@hoggium/ui/shell/analytics";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 

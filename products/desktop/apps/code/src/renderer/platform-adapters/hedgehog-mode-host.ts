@@ -3,7 +3,7 @@ import type {
   HedgehogModeHandle,
   HedgehogModeHost,
   HedgehogModeMountOptions,
-} from "@posthog/ui/shell/hedgehogModeHost";
+} from "@hoggium/ui/shell/hedgehogModeHost";
 
 export class RendererHedgehogModeHost implements HedgehogModeHost {
   async mount(

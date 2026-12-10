@@ -1,5 +1,5 @@
 import { IconNotebook } from '@posthog/icons'
-import { ChatTask } from '@posthog/quill'
+import { ChatTask } from '@hoggium/quill'
 
 import { Activity } from 'products/posthog_ai/frontend/api/primitives'
 

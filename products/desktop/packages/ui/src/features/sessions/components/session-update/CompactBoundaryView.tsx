@@ -1,5 +1,5 @@
 import { ChatMarker, ChatMarkerContent } from "@posthog/quill";
-import type { CompactBoundaryMetadata } from "@posthog/ui/features/sessions/types";
+import type { CompactBoundaryMetadata } from "@hoggium/ui/features/sessions/types";
 
 interface CompactBoundaryDisplayMetadata {
   trigger?: "manual" | "auto";

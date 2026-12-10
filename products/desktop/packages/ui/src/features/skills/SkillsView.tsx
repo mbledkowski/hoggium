@@ -4,7 +4,7 @@ import {
   LightbulbIcon,
   PlusIcon,
 } from "@phosphor-icons/react";
-import { analyzeSkills } from "@posthog/core/skills/analyzeSkills";
+import { analyzeSkills } from "@hoggium/core/skills/analyzeSkills";
 import {
   Button,
   DropdownMenu,

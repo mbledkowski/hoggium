@@ -48,7 +48,8 @@ export function OAuthApplicationScene(): JSX.Element {
                     type="error"
                     action={{ children: 'Try again', onClick: loadApplication, loading: applicationLoading }}
                 >
-                    Couldn't load this application. Try again, and if it keeps happening contact support.
+                    Couldn't load this application. Try again, and if it keeps happening contact your instance
+                    administrator.
                 </LemonBanner>
             ) : !application ? (
                 <div className="max-w-200 flex flex-col gap-3">

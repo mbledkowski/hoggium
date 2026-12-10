@@ -1,6 +1,6 @@
 import { useActions } from 'kea'
 
-import { ResizeGrip, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { ResizeGrip, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import { ResizerLogicProps, resizerLogic } from 'lib/lemon-ui/Resizer/resizerLogic'
 

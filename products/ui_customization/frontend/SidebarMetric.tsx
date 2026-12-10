@@ -8,7 +8,7 @@ import {
     MetricSparkline,
     MetricTitle,
     MetricValue,
-} from '@posthog/quill-components/metric'
+} from '@hoggium/quill-components/metric'
 
 import { useChartTheme } from 'lib/charts/hooks'
 

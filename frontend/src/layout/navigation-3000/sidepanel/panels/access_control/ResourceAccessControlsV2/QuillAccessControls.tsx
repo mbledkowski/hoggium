@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { Tabs, TabsList, TabsTrigger, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Tabs, TabsList, TabsTrigger, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import { accessControlsLogic } from './accessControlsLogic'
 import { AccessControlTabContainer } from './AccessControlTabContainer'

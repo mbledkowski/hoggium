@@ -340,7 +340,7 @@ describe('humanizeActivity', () => {
             isSystem: true,
             jobType: 'scheduled_event_definition_deletion',
             action: 'Deleted the event definition after its ingestion was stopped',
-            description: 'PostHog deleted event definition spam_event after its ingestion was stopped',
+            description: 'Hoggium deleted event definition spam_event after its ingestion was stopped',
         },
         {
             activity: 'deleted',
@@ -389,7 +389,7 @@ describe('humanizeActivity', () => {
     it.each([
         [ActivityScope.SCORE_DEFINITION, false, 'Project key example-key-id', false],
         [ActivityScope.TRACE_REVIEW, true, 'Project key example-key-id', false],
-        [ActivityScope.PERSON, true, 'PostHog', true],
+        [ActivityScope.PERSON, true, 'Hoggium', true],
     ] as const)('renders the project-key actor for %s', (scope, storedAsSystem, expectedName, displayedAsSystem) => {
         const logItem = makeLogItem({
             scope,
@@ -421,11 +421,11 @@ describe('humanizeActivity', () => {
                 'A user',
             ],
             ['falls back to the placeholder when there is no user', {}, 'A user'],
-            ['renders system activity as PostHog', { is_system: true }, 'PostHog'],
+            ['renders system activity as Hoggium', { is_system: true }, 'Hoggium'],
             [
                 'falls back to email for impersonated actors with a blank name',
                 { was_impersonated: true, user: { first_name: '', last_name: '', email: 'ada@posthog.com' } },
-                'PostHog Support (as ada@posthog.com)',
+                'Staff (as ada@posthog.com)',
             ],
         ])('%s', (_name, overrides: Partial<ActivityLogItem>, expected: string) => {
             expect(userNameForLogItem(makeLogItem(overrides))).toEqual(expected)

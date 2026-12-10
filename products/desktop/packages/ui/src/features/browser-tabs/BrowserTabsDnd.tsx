@@ -1,14 +1,14 @@
 import { type DragDropEvents, DragDropProvider } from "@dnd-kit/react";
-import { browserTabsStore } from "@posthog/core/browser-tabs/browserTabsStore";
-import { useService } from "@posthog/di/react";
+import { browserTabsStore } from "@hoggium/core/browser-tabs/browserTabsStore";
+import { useService } from "@hoggium/di/react";
 import { primaryWindow, setTabOrder } from "@posthog/shared";
-import { isTileDropData } from "@posthog/ui/features/tab-tiling/TileDropZones";
+import { isTileDropData } from "@hoggium/ui/features/tab-tiling/TileDropZones";
 import {
   tileBeside,
   untileTracked,
-} from "@posthog/ui/features/tab-tiling/tileActions";
-import { isTileTabDragData } from "@posthog/ui/features/tab-tiling/tileDrag";
-import { useTileLayoutStore } from "@posthog/ui/features/tab-tiling/tileLayoutStore";
+} from "@hoggium/ui/features/tab-tiling/tileActions";
+import { isTileTabDragData } from "@hoggium/ui/features/tab-tiling/tileDrag";
+import { useTileLayoutStore } from "@hoggium/ui/features/tab-tiling/tileLayoutStore";
 import { type ReactNode, useRef } from "react";
 import {
   BROWSER_TABS_CLIENT,

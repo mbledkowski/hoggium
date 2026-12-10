@@ -1,6 +1,6 @@
 import { useCallback, useContext, useMemo, useRef } from 'react'
 
-import { type TimeSeriesLineChartConfig, useResolvedChartTheme } from '@posthog/quill-charts'
+import { type TimeSeriesLineChartConfig, useResolvedChartTheme } from '@hoggium/quill-charts'
 
 import { dayjs } from 'lib/dayjs'
 
@@ -53,7 +53,7 @@ function bucketEnd(start: number, interval: string | null | undefined, timezone?
 
 /**
  * The dragged buckets as a time range. Each label is a bucket's start, so the range ends where the last bucket ends.
- * Date labels give an inclusive last day, as PostHog reads a date `to` through the end of that day.
+ * Date labels give an inclusive last day, as Hoggium reads a date `to` through the end of that day.
  */
 export function zoomedTimeRange(
     labels: string[],

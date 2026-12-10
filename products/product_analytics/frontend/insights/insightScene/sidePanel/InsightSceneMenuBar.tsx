@@ -1,3 +1,4 @@
+import { Button } from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
 import { router } from 'kea-router'
 
@@ -17,10 +18,10 @@ import {
     IconTrash,
     IconWarning,
 } from '@posthog/icons'
-import { Button } from '@posthog/quill'
 
 import { AccessControlAction } from 'lib/components/AccessControlAction'
 import { exportsLogic } from 'lib/components/ExportButton/exportsLogic'
+import { getExportRendererDisabledReason } from 'lib/components/ExportButton/exportStatus'
 import { metalyticsLogic } from 'lib/components/Metalytics/metalyticsLogic'
 import { openSaveAsCohortDialog } from 'lib/components/openSaveAsCohortDialog'
 import { captureImageLogic } from 'lib/components/Scenes/InsightOrDashboard/captureImageLogic'
@@ -125,7 +126,7 @@ function InsightSceneMenuBarInner({ insightLogicProps }: { insightLogicProps: In
     const { isCapturing: isCapturingImage } = useValues(captureImageLogic)
 
     const { user, hasAvailableFeature } = useValues(userLogic)
-    const { preflight } = useValues(preflightLogic)
+    const { preflight, proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const { openSidePanel } = useActions(sidePanelStateLogic)
     const { instanceId: metalyticsInstanceId } = useValues(metalyticsLogic)
 
@@ -157,7 +158,9 @@ function InsightSceneMenuBarInner({ insightLogicProps }: { insightLogicProps: In
         : insightDataError
           ? 'The insight has no results to capture'
           : undefined
-    const pngExportDisabledReason = canCaptureImage ? captureDisabledReason : exportAssetAccessControlDisabledReason
+    const pngExportDisabledReason = canCaptureImage
+        ? captureDisabledReason
+        : (exportAssetAccessControlDisabledReason ?? getExportRendererDisabledReason(preflight, ExporterFormat.PNG))
     const showCohort =
         hogQL != null &&
         (isDataTableNode(query) || isDataVisualizationNode(query) || isHogQLQuery(query) || isEventsQuery(query))
@@ -269,9 +272,12 @@ function InsightSceneMenuBarInner({ insightLogicProps }: { insightLogicProps: In
                                     )}
                                     {isSavedInsight && (
                                         <SceneMenuBarItem
-                                            onClick={() =>
-                                                push(urlForSubscriptions({ insightShortId: insight.short_id }))
-                                            }
+                                            disabledReason={proprietaryFeaturesDisabledReason}
+                                            onClick={() => {
+                                                if (!proprietaryFeaturesDisabledReason) {
+                                                    push(urlForSubscriptions({ insightShortId: insight.short_id }))
+                                                }
+                                            }}
                                             data-attr={`${RESOURCE_TYPE}-menubar-subscribe`}
                                         >
                                             <IconBell />

@@ -1,6 +1,6 @@
 import { useValues } from 'kea'
 
-import { TableCell, TableHead, TableRow } from '@posthog/quill'
+import { TableCell, TableHead, TableRow } from '@hoggium/quill'
 
 import { capitalizeFirstLetter } from 'lib/utils/strings'
 import { insightLogic } from 'scenes/insights/insightLogic'

@@ -136,7 +136,7 @@ receivers:
 {{- end }}
 
 processors:
-    # Shed load instead of buffering unbounded memory when PostHog is unreachable.
+    # Shed load instead of buffering unbounded memory when Hoggium is unreachable.
     memory_limiter:
         check_interval: 1s
         limit_mib: 512
@@ -154,7 +154,7 @@ processors:
 
 exporters:
     otlphttp:
-        # The otlphttp exporter appends /v1/metrics to `endpoint`, but PostHog's
+        # The otlphttp exporter appends /v1/metrics to `endpoint`, but Hoggium's
         # public ingest route is /i/v1/metrics, so pin the per-signal path.
         metrics_endpoint: '{{ .Values.posthog.host }}{{ .Values.posthog.ingestPath | default "/i/v1/metrics" }}'
         compression: gzip

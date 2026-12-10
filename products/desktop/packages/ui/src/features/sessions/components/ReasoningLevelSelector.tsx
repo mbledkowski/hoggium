@@ -33,18 +33,18 @@ import {
   EFFORT_LEVEL_LABELS,
   FAST_MODE_DOCS_URLS,
 } from "@posthog/shared/domain-types";
-import { useFeatureFlag } from "@posthog/ui/features/feature-flags/useFeatureFlag";
+import { useFeatureFlag } from "@hoggium/ui/features/feature-flags/useFeatureFlag";
 import {
   type AgentHarness,
   HarnessSubmenu,
-} from "@posthog/ui/features/sessions/components/HarnessSubmenu";
-import { ModelSelectList } from "@posthog/ui/features/sessions/components/ModelSelectList";
-import { SubscriptionSubmenu } from "@posthog/ui/features/sessions/components/SubscriptionSubmenu";
-import { shortModelLabel } from "@posthog/ui/features/sessions/components/shortModelLabel";
-import type { WorkspaceModeForAccess } from "@posthog/ui/features/settings/adapterSubscription";
-import type { AgentAdapter } from "@posthog/ui/features/settings/settingsStore";
-import { AnimatedHeight } from "@posthog/ui/primitives/AnimatedHeight";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
+} from "@hoggium/ui/features/sessions/components/HarnessSubmenu";
+import { ModelSelectList } from "@hoggium/ui/features/sessions/components/ModelSelectList";
+import { SubscriptionSubmenu } from "@hoggium/ui/features/sessions/components/SubscriptionSubmenu";
+import { shortModelLabel } from "@hoggium/ui/features/sessions/components/shortModelLabel";
+import type { WorkspaceModeForAccess } from "@hoggium/ui/features/settings/adapterSubscription";
+import type { AgentAdapter } from "@hoggium/ui/features/settings/settingsStore";
+import { AnimatedHeight } from "@hoggium/ui/primitives/AnimatedHeight";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
 import { AnimatePresence, motion } from "framer-motion";
 import { useRef, useState } from "react";
 import { flattenSelectOptions } from "../sessionStore";
@@ -204,7 +204,7 @@ export function ReasoningLevelSelector({
     adapter === "claude" && modelAccess === "own-subscription";
   const unavailableReason = (modelId: string): string | undefined =>
     onOwnSubscription && !isAnthropicModelId(modelId)
-      ? "Anthropic billing cannot run this model. Change billing to PostHog to use it."
+      ? "Anthropic billing cannot run this model. Change billing to Hoggium to use it."
       : undefined;
 
   const handleHarnessSelect = (harness: AgentHarness) => {

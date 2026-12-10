@@ -17,12 +17,10 @@ import type { DeepPartial, DeepPartialMap, FieldName, ValidationErrorType } from
 import { loaders } from 'kea-loaders'
 import { actionToUrl, router, urlToAction } from 'kea-router'
 import posthog from 'posthog-js'
-import { Editor, EmailEditorProps, EditorRef as _EditorRef } from 'react-email-editor'
 
 import { LemonDialog } from '@posthog/lemon-ui'
 
 import api from 'lib/api'
-import { FEATURE_FLAGS } from 'lib/constants'
 import { lemonToast } from 'lib/lemon-ui/LemonToast'
 import { FeatureFlagsSet, featureFlagLogic } from 'lib/logic/featureFlagLogic'
 import { preflightLogic } from 'lib/logic/preflightLogic'
@@ -30,7 +28,7 @@ import { withTimeout } from 'lib/utils/async'
 import { objectsEqual } from 'lib/utils/objects'
 import { teamLogic } from 'scenes/teamLogic'
 
-import { PreflightStatus, PropertyDefinition, PropertyDefinitionType, Realm } from '~/types'
+import { PreflightStatus, PropertyDefinition, PropertyDefinitionType } from '~/types'
 
 import { messagingTemplatesList } from 'products/messaging/frontend/generated/api'
 import type { MessageTemplateApi } from 'products/messaging/frontend/generated/api.schemas'
@@ -48,13 +46,12 @@ import type { EmailDocumentConversion } from 'products/workflows/frontend/EmailD
 import { NEW_TEMPLATE } from 'products/workflows/frontend/TemplateLibrary/constants'
 import { MessageTemplate } from 'products/workflows/frontend/TemplateLibrary/types'
 
-import { registerEmailMediaLibrary } from './emailMediaLibrary'
 import { senderFrom } from './emailSenderFields'
 import type { EmailFieldErrors, EmailTemplate } from './types'
 
 export type { EmailTemplate }
 
-export type UnlayerMergeTags = NonNullable<EmailEditorProps['options']>['mergeTags']
+export type UnlayerMergeTags = Record<string, { name: string; value: string; sample?: string }>
 
 /**
  * email: basic email editor with free-text fields, used for configuring email platform realtime destinations
@@ -133,10 +130,11 @@ export const EMAIL_TYPE_SUPPORTED_FIELDS: Record<EmailTemplaterType, EmailMetaFi
     ],
 }
 
-// Helping kea-typegen navigate the exported type
-export interface EditorRef extends _EditorRef {}
+/** The slice of an email editor the templater logic drives, shared by the native editor adapter. */
+export type EmailEditorRef = { editor?: Record<string, any> | null }
+type Editor = NonNullable<EmailEditorRef['editor']>
 
-type JSONTemplate = Parameters<Editor['loadDesign']>[0]
+type JSONTemplate = Record<string, any>
 
 const EDITOR_READ_TIMEOUT_MS = 5000
 
@@ -336,7 +334,7 @@ function plainTextForEdit(
  * document also keeps that text from now on, so later edits to the email don't rewrite it.
  */
 function newEditorKeepsHtml(
-    values: { usesDocumentEditor: boolean; isEmailEditorReady: boolean; emailEditorRef: EditorRef | null },
+    values: { usesDocumentEditor: boolean; isEmailEditorReady: boolean; emailEditorRef: EmailEditorRef | null },
     markOwnText: boolean
 ): boolean {
     const editor = values.emailEditorRef?.editor
@@ -505,8 +503,7 @@ export interface emailTemplaterLogicValues {
     documentEditorOffered: boolean
     emailConversion: EmailDocumentConversion | null
     emailConversionPending: boolean
-    emailEditorRef: EditorRef | null
-    emailMediaLibraryEnabled: boolean
+    emailEditorRef: EmailEditorRef | null
     emailTemplate: EmailTemplate
     emailTemplateAllErrors: Record<string, any>
     emailTemplateChanged: boolean
@@ -529,18 +526,11 @@ export interface emailTemplaterLogicValues {
     needsEmailConversion: boolean
     personPropertyDefinitions: PropertyDefinition[]
     personPropertyDefinitionsLoading: boolean
-    prefersOldEmailEditor: boolean
     revealedAdvancedFields: EmailMetaFieldKey[]
     showEmailTemplateErrors: boolean
     templates: MessageTemplateApi[]
     templatesLoading: boolean
     templatingEngine: 'hog' | 'liquid'
-    unlayerEditorProjectId: 275430 | undefined
-    unlayerEditorUser:
-        | {
-              id: string
-          }
-        | undefined
     usesDocumentEditor: boolean
     visibleFields: EmailMetaField[]
 }
@@ -629,8 +619,8 @@ export interface emailTemplaterLogicActions {
     setEmailConversion: (conversion: EmailDocumentConversion | null) => {
         conversion: EmailDocumentConversion | null
     }
-    setEmailEditorRef: (emailEditorRef: EditorRef | null) => {
-        emailEditorRef: EditorRef | null
+    setEmailEditorRef: (emailEditorRef: EmailEditorRef | null) => {
+        emailEditorRef: EmailEditorRef | null
     }
     setEmailTemplateManualErrors: (errors: Record<string, any>) => {
         errors: Record<string, any>
@@ -656,9 +646,6 @@ export interface emailTemplaterLogicActions {
     }
     setLatestEditUnsaved: (unsaved: boolean) => {
         unsaved: boolean
-    }
-    setPrefersOldEmailEditor: (prefersOld: boolean) => {
-        prefersOld: boolean
     }
     setTemplatingEngine: (templating: 'hog' | 'liquid') => {
         templating: 'hog' | 'liquid'
@@ -693,29 +680,13 @@ export interface emailTemplaterLogicMeta {
             arg: EmailTemplaterType,
             arg2: Record<string, any> | undefined
         ) => UnlayerMergeTags
-        unlayerEditorProjectId: (preflight: PreflightStatus | null) => 275430 | undefined
-        emailMediaLibraryEnabled: (arg: EmailTemplaterType, unlayerEditorProjectId: 275430 | undefined) => boolean
-        unlayerEditorUser: (
-            emailMediaLibraryEnabled: boolean,
-            currentProjectId: number | string
-        ) =>
-            | {
-                  id: string
-              }
-            | undefined
-        documentEditorOffered: (featureFlags: FeatureFlagsSet, arg: EmailTemplaterType) => boolean
-        needsEmailConversion: (
-            documentEditorOffered: boolean,
-            prefersOldEmailEditor: boolean,
-            arg: EmailTemplate | null
-        ) => boolean
+        needsEmailConversion: (documentEditorOffered: boolean, arg: EmailTemplate | null) => boolean
         emailConversionPending: (
             needsEmailConversion: boolean,
             emailConversion: EmailDocumentConversion | null
         ) => boolean
         usesDocumentEditor: (
             documentEditorOffered: boolean,
-            prefersOldEmailEditor: boolean,
             convertedEmailDocument: EmailDocument | null,
             arg: EmailTemplate | null
         ) => boolean
@@ -749,7 +720,7 @@ export const emailTemplaterLogic = kea<emailTemplaterLogicType>([
         ],
     })),
     actions({
-        setEmailEditorRef: (emailEditorRef: EditorRef | null) => ({ emailEditorRef }),
+        setEmailEditorRef: (emailEditorRef: EmailEditorRef | null) => ({ emailEditorRef }),
         onEmailEditorReady: true,
         setIsModalOpen: (isModalOpen: boolean) => ({ isModalOpen }),
         setIsSaveTemplateModalOpen: (isOpen: boolean) => ({ isOpen }),
@@ -768,7 +739,6 @@ export const emailTemplaterLogic = kea<emailTemplaterLogicType>([
         hideAdvancedField: (key: EmailMetaFieldKey) => ({ key }),
         setEmailConversion: (conversion: EmailDocumentConversion | null) => ({ conversion }),
         runEmailConversion: true,
-        setPrefersOldEmailEditor: (prefersOld: boolean) => ({ prefersOld }),
         clearConvertedEmailDocument: true,
         emailSwitched: true,
     }),
@@ -779,7 +749,6 @@ export const emailTemplaterLogic = kea<emailTemplaterLogicType>([
             {
                 setEmailConversion: (_, { conversion }) => conversion?.document ?? null,
                 clearConvertedEmailDocument: () => null,
-                setPrefersOldEmailEditor: () => null,
                 emailSwitched: () => null,
             },
         ],
@@ -787,19 +756,12 @@ export const emailTemplaterLogic = kea<emailTemplaterLogicType>([
             null as EmailDocumentConversion | null,
             {
                 setEmailConversion: (_, { conversion }) => conversion,
-                setPrefersOldEmailEditor: () => null,
                 clearConvertedEmailDocument: () => null,
                 emailSwitched: () => null,
             },
         ],
-        // pinned: stored in people's browsers, renaming sends everyone who chose the old editor back to the new one
-        prefersOldEmailEditor: [
-            false,
-            { persist: true, storageKey: 'workflows-email-prefers-old-editor' },
-            { setPrefersOldEmailEditor: (_, { prefersOld }) => prefersOld },
-        ],
         emailEditorRef: [
-            null as EditorRef | null,
+            null as EmailEditorRef | null,
             {
                 setEmailEditorRef: (_, { emailEditorRef }) => emailEditorRef,
                 emailSwitched: () => null,
@@ -920,45 +882,12 @@ export const emailTemplaterLogic = kea<emailTemplaterLogicType>([
                 variables: Record<string, any> | undefined
             ): UnlayerMergeTags => buildMergeTags(personPropertyDefinitions, type, variables),
         ],
-        unlayerEditorProjectId: [
-            (s) => [s.preflight],
-            (preflight: PreflightStatus | null) => {
-                if (preflight?.realm === Realm.Cloud || preflight?.is_debug) {
-                    return 275430
-                }
-            },
-        ],
-        emailMediaLibraryEnabled: [
-            (s) => [(_, props: EmailTemplaterLogicProps) => props.type, s.unlayerEditorProjectId],
-            (type: EmailTemplaterType, unlayerEditorProjectId: number | undefined) =>
-                // The Uploads tab needs a paid Unlayer project, and only the native editor loads one.
-                type !== 'email' && !!unlayerEditorProjectId,
-        ],
-        unlayerEditorUser: [
-            (s) => [s.emailMediaLibraryEnabled, s.currentProjectId],
-            (emailMediaLibraryEnabled: boolean, currentProjectId: number | string): { id: string } | undefined =>
-                // Unlayer hides the Uploads tab until it can identify the end user. The library is
-                // shared by the whole project, so the project is the user it sees.
-                emailMediaLibraryEnabled ? { id: `project-${currentProjectId}` } : undefined,
-        ],
-        documentEditorOffered: [
-            (s) => [s.featureFlags, (_, props: EmailTemplaterLogicProps) => props.type],
-            (featureFlags: Record<string, any>, type: EmailTemplaterType): boolean =>
-                !!featureFlags[FEATURE_FLAGS.WORKFLOWS_EMAIL_DOCUMENT_EDITOR] && type !== 'email',
-        ],
+        // The native editor is the only email editor this fork ships; every email type opens it.
+        documentEditorOffered: [() => [], (): boolean => true],
         needsEmailConversion: [
-            (s) => [
-                s.documentEditorOffered,
-                s.prefersOldEmailEditor,
-                (_, props: EmailTemplaterLogicProps) => props.value,
-            ],
-            (
-                documentEditorOffered: boolean,
-                prefersOldEmailEditor: boolean,
-                value: EmailTemplate | null | undefined
-            ): boolean =>
+            (s) => [s.documentEditorOffered, (_, props: EmailTemplaterLogicProps) => props.value],
+            (documentEditorOffered: boolean, value: EmailTemplate | null | undefined): boolean =>
                 documentEditorOffered &&
-                !prefersOldEmailEditor &&
                 !isBlankEmail(value) &&
                 !isUntouchedNewTemplate(value) &&
                 !emailDocumentFromValue(value).document,
@@ -972,18 +901,15 @@ export const emailTemplaterLogic = kea<emailTemplaterLogicType>([
         usesDocumentEditor: [
             (s) => [
                 s.documentEditorOffered,
-                s.prefersOldEmailEditor,
                 s.convertedEmailDocument,
                 (_, props: EmailTemplaterLogicProps) => props.value,
             ],
             (
                 documentEditorOffered: boolean,
-                prefersOldEmailEditor: boolean,
                 convertedEmailDocument: EmailDocument | null,
                 value: EmailTemplate | null | undefined
             ): boolean =>
                 documentEditorOffered &&
-                !prefersOldEmailEditor &&
                 (!!convertedEmailDocument ||
                     isBlankEmail(value) ||
                     isUntouchedNewTemplate(value) ||
@@ -1124,17 +1050,7 @@ export const emailTemplaterLogic = kea<emailTemplaterLogicType>([
         [featureFlagLogic.actionTypes.setFeatureFlags]: () => {
             actions.runEmailConversion()
         },
-        setPrefersOldEmailEditor: ({ prefersOld }) => {
-            cache.lastConvertedHtml = undefined
-            if (!prefersOld) {
-                actions.runEmailConversion()
-            }
-        },
         onEmailEditorReady: () => {
-            const editor = values.emailEditorRef?.editor
-            if (editor && values.emailMediaLibraryEnabled) {
-                registerEmailMediaLibrary(editor, String(values.currentProjectId))
-            }
             // Listeners must attach before loadDesign so the initial design:loaded is heard and
             // rebaselines - otherwise the load echo is indistinguishable from a user edit.
             if (props.layout === 'inline' || props.liveChanges) {

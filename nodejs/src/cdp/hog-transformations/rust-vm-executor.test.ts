@@ -9,7 +9,7 @@ import {
     rustVmProgramRegistrations,
 } from './rust-vm-executor'
 
-jest.mock('@posthog/hogvm-node', () => ({
+jest.mock('@hoggium/hogvm-node', () => ({
     init: jest.fn(),
     executeSync: jest.fn(),
     executeBatch: jest.fn(),
@@ -19,8 +19,8 @@ jest.mock('@posthog/hogvm-node', () => ({
     executeRegisteredBatch: jest.fn(),
 }))
 
-const mockHogvmNode = jest.mocked(jest.requireMock<typeof import('@posthog/hogvm-node')>('@posthog/hogvm-node'))
-const realHogvmNode = jest.requireActual<typeof import('@posthog/hogvm-node')>('@posthog/hogvm-node')
+const mockHogvmNode = jest.mocked(jest.requireMock<typeof import('@hoggium/hogvm-node')>('@hoggium/hogvm-node'))
+const realHogvmNode = jest.requireActual<typeof import('@hoggium/hogvm-node')>('@hoggium/hogvm-node')
 
 const rustResult = (overrides: Partial<ReturnType<typeof mockHogvmNode.executeSync>> = {}) => ({
     result: { properties: { a: 1 } },

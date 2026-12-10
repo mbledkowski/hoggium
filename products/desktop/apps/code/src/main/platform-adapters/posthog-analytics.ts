@@ -19,12 +19,14 @@ class PosthogNodeAnalytics implements IAnalytics {
     const apiKey = process.env.VITE_POSTHOG_API_KEY;
     const apiHost = process.env.VITE_POSTHOG_API_HOST;
 
-    if (!apiKey) {
+    // Hoggium has no built-in analytics destination: both the key and the host
+    // come from the operator, and without them nothing is sent.
+    if (!apiKey || !apiHost) {
       return;
     }
 
     this.client = new PostHog(apiKey, {
-      host: apiHost || "https://internal-c.posthog.com",
+      host: apiHost,
       enableExceptionAutocapture: true,
     });
 

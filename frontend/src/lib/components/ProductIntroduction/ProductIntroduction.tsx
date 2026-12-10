@@ -1,13 +1,7 @@
-import * as construction from '@posthog/brand/hoggies/png/construction-2'
-import * as magnifyingGlass from '@posthog/brand/hoggies/png/magnifying-glass'
 import { IconOpenSidebar, IconPlus } from '@posthog/icons'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { LemonButton } from 'lib/lemon-ui/LemonButton'
 import { cn } from 'lib/utils/css-classes'
-
-const HedgehogConstruction2 = pngHoggie(construction)
-const HedgehogMagnifyingGlass = pngHoggie(magnifyingGlass)
 
 /**
  * Inline empty panel for one part of a surface: a tab or sub-list, a widget tile, a notebook
@@ -83,8 +77,6 @@ export const ProductIntroduction = ({
     const isVerticalHogLayout = hogLayout === 'vertical'
     const isResponsiveHogLayout = hogLayout === 'responsive'
 
-    const HogComponent = CustomHog ? CustomHog : actionable ? HedgehogConstruction2 : HedgehogMagnifyingGlass
-
     return (
         <div
             className={cn(
@@ -105,31 +97,33 @@ export const ProductIntroduction = ({
                           : 'flex-row items-center gap-8'
                 )}
             >
-                <div
-                    className={cn(
-                        isVerticalHogLayout && 'w-full flex justify-center',
-                        isResponsiveHogLayout &&
-                            (useMainContentContainerQueries
-                                ? 'w-full @min-[48rem]/main-content:w-auto flex justify-center'
-                                : 'w-full md:w-auto flex justify-center')
-                    )}
-                >
+                {CustomHog ? (
                     <div
                         className={cn(
-                            'mx-auto',
-                            isVerticalHogLayout
-                                ? 'block w-56 sm:w-60 lg:w-70 mb-4'
-                                : isResponsiveHogLayout
-                                  ? useMainContentContainerQueries
-                                      ? 'block w-56 sm:w-60 lg:w-70 mb-4 @min-[48rem]/main-content:mb-0'
-                                      : 'block w-56 sm:w-60 lg:w-70 mb-4 md:mb-0'
-                                  : 'w-60 lg:w-70 mb-4 hidden md:block',
-                            hogClassName
+                            isVerticalHogLayout && 'w-full flex justify-center',
+                            isResponsiveHogLayout &&
+                                (useMainContentContainerQueries
+                                    ? 'w-full @min-[48rem]/main-content:w-auto flex justify-center'
+                                    : 'w-full md:w-auto flex justify-center')
                         )}
                     >
-                        <HogComponent className="w-full h-full" />
+                        <div
+                            className={cn(
+                                'mx-auto',
+                                isVerticalHogLayout
+                                    ? 'block w-56 sm:w-60 lg:w-70 mb-4'
+                                    : isResponsiveHogLayout
+                                      ? useMainContentContainerQueries
+                                          ? 'block w-56 sm:w-60 lg:w-70 mb-4 @min-[48rem]/main-content:mb-0'
+                                          : 'block w-56 sm:w-60 lg:w-70 mb-4 md:mb-0'
+                                      : 'w-60 lg:w-70 mb-4 hidden md:block',
+                                hogClassName
+                            )}
+                        >
+                            <CustomHog className="w-full h-full" />
+                        </div>
                     </div>
-                </div>
+                ) : null}
                 <div
                     className={cn(
                         'flex-shrink max-w-140',

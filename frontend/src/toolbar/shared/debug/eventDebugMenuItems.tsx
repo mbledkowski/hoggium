@@ -43,7 +43,7 @@ export function eventTypeMenuItems(
 ): LemonMenuItem[] {
     return [
         checkableMenuItem(
-            'PostHog events',
+            'Hoggium events',
             counts['posthog'],
             <IconLogomark />,
             selectedEventTypes.includes('posthog'),
@@ -73,10 +73,10 @@ export function hidePropertiesMenuItems(
     setHidePostHogFlags: (hide: boolean) => void
 ): LemonMenuItem[] {
     return [
-        checkableMenuItem('Hide PostHog properties', null, null, hidePostHogProperties, () =>
+        checkableMenuItem('Hide Hoggium properties', null, null, hidePostHogProperties, () =>
             setHidePostHogProperties(!hidePostHogProperties)
         ),
-        checkableMenuItem('Hide PostHog flags', null, null, hidePostHogFlags, () =>
+        checkableMenuItem('Hide Hoggium flags', null, null, hidePostHogFlags, () =>
             setHidePostHogFlags(!hidePostHogFlags)
         ),
     ]

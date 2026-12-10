@@ -934,7 +934,7 @@ def _run_per_alert_queries(cohort: _AlertCohort) -> _CohortQueryResult:
 
 def _is_alert_filter_error(exc: Exception) -> bool:
     # HogQL rejects the alert's own filters with a QueryError, which the user sees and fixes, so it is not a
-    # PostHog error. ClickHouse errors classified as invalid_query (UNKNOWN_FUNCTION, TYPE_MISMATCH) can come from
+    # Hoggium error. ClickHouse errors classified as invalid_query (UNKNOWN_FUNCTION, TYPE_MISMATCH) can come from
     # a regression in the generated query, so they still go to error tracking.
     return isinstance(exc, QueryError)
 

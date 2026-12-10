@@ -71,7 +71,7 @@ The time range follows its own order: the chart's `timeOverride`, then the picke
 
 ## Analytics queries
 
-`filters/analytics/` is the set for PostHog's own event queries:
+`filters/analytics/` is the set for Hoggium's own event queries:
 
 - `analyticsFilterKinds({ timezone })` gives the time, property and breakdown kinds, with the common web properties featured. Pass the project's timezone, and keep the result stable between renders.
 - `analyticsPropertyFilters(filters)` turns applied property and select filters into `properties` entries for a `QuerySchema` node.

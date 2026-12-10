@@ -1,6 +1,6 @@
 """Count the direct runs of a team's catalog metrics in a usage scan window.
 
-The run event lands in PostHog's own telemetry project, not in the team's project, so the query
+The run event lands in Hoggium's own telemetry project, not in the team's project, so the query
 runs on the telemetry team and filters on the analyzed team's project group. Only runs from agent
 surfaces count, because the section answers how agents use the catalog. A person who runs a metric
 in the web app or through the API is not an agent run.

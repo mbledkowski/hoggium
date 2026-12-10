@@ -4,7 +4,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { Provider } from 'kea'
 import posthog from 'posthog-js'
 
-import { getChart, setupChartTests } from '@posthog/quill-charts/testing'
+import { getChart, setupChartTests } from '@hoggium/quill-charts/testing'
 
 import { FEATURE_FLAGS } from 'lib/constants'
 import { featureFlagLogic } from 'lib/logic/featureFlagLogic'

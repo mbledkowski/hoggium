@@ -3,7 +3,7 @@ import { useActions, useValues } from 'kea'
 import { createContext, memo, useContext, useEffect, useMemo, useState } from 'react'
 
 import { IconChevronRight } from '@posthog/icons'
-import { DataTable, Text, cn } from '@posthog/quill'
+import { DataTable, Text, cn } from '@hoggium/quill'
 
 import { useResizeObserver } from 'lib/hooks/useResizeObserver'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'

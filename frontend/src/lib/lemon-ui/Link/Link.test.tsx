@@ -94,4 +94,26 @@ describe('Link', () => {
         fireEvent.click(screen.getByText(text), init)
         expect(onClick).toHaveBeenCalledTimes(expectedCalls)
     })
+    it('does not navigate or take focus when disabled with a reason', () => {
+        const unmountRouter = router.mount()
+        const push = jest.spyOn(router.actions, 'push').mockImplementation(() => {})
+        const onClick = jest.fn()
+        render(
+            <Link to="/insights/1" disabledReason="This feature is unavailable on this installation" onClick={onClick}>
+                gated
+            </Link>
+        )
+
+        const anchor = screen.getByText('gated').closest('a')!
+        expect(anchor).toHaveAttribute('aria-disabled', 'true')
+        expect(anchor).not.toHaveAttribute('href')
+        expect(anchor).toHaveAttribute('tabindex', '-1')
+
+        fireEvent.click(anchor)
+        expect(push).not.toHaveBeenCalled()
+        expect(onClick).not.toHaveBeenCalled()
+
+        push.mockRestore()
+        unmountRouter()
+    })
 })

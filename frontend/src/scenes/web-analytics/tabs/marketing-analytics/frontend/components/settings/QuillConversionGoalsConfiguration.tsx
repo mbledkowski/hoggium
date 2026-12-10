@@ -14,7 +14,7 @@ import {
     ItemContent,
     ItemDescription,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 import { QUERY_TYPES_METADATA } from 'scenes/saved-insights/insightTypesMetadata'

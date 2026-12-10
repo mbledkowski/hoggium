@@ -12,13 +12,14 @@ import { cn } from 'lib/utils/css-classes'
 import { UseMaxToolOptions, useMaxTool } from 'scenes/max/useMaxTool'
 import { sceneLogic } from 'scenes/sceneLogic'
 
+import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
 import { sidePanelLogic } from '~/layout/navigation-3000/sidepanel/sidePanelLogic'
 import { sidePanelStateLogic } from '~/layout/navigation-3000/sidepanel/sidePanelStateLogic'
 import { todayShellLogic } from '~/layout/today/todayShellLogic'
 import { SidePanelTab } from '~/types'
 
 /**
- * The click on the PostHog AI button is the only proof the handler ran. Every route into the
+ * The click on the Hoggium AI button is the only proof the handler ran. Every route into the
  * panel captures `sidebar opened` afterwards, so a click without that follow-up event marks a
  * click that never reached `openSidePanel`. Scene id is read off `sceneLogic` without
  * subscribing so capture never triggers a re-render.
@@ -49,6 +50,7 @@ export function SceneTitlePanelButton({
     const { featureFlags } = useValues(featureFlagLogic)
     const sceneMenuBarEnabled = !!featureFlags[FEATURE_FLAGS.SCENE_MENU_BAR]
     const { todayRailEnabled, phoneLayout } = useValues(todayShellLogic)
+    const { aiChatBackendAvailable } = useValues(aiShellLogic)
 
     if (sidePanelOpen || (todayRailEnabled && phoneLayout)) {
         return null
@@ -59,9 +61,14 @@ export function SceneTitlePanelButton({
             {!sceneMenuBarEnabled && !todayRailEnabled && (
                 <ButtonPrimitive
                     className={cn(buttonClassName, maxButtonLabel && 'w-auto px-2')}
+                    disabled={!aiChatBackendAvailable}
+                    disabledReasons={!aiChatBackendAvailable ? { [AI_CHAT_UNAVAILABLE_REASON]: true } : undefined}
                     onClick={(e) => {
                         e.stopPropagation()
                         e.preventDefault()
+                        if (!aiChatBackendAvailable) {
+                            return
+                        }
                         captureSceneAiButtonClicked(maxToolProps?.identifier ?? null)
                         if (openMax) {
                             openMax()
@@ -72,7 +79,7 @@ export function SceneTitlePanelButton({
                     tooltip={
                         definition ? (
                             <>
-                                Open PostHog AI
+                                Open Hoggium AI
                                 <br />
                                 <div className="flex items-center">
                                     {definition.icon || <IconWrench />}
@@ -80,7 +87,7 @@ export function SceneTitlePanelButton({
                                 </div>
                             </>
                         ) : (
-                            'Open PostHog AI'
+                            'Open Hoggium AI'
                         )
                     }
                     tooltipPlacement="bottom-end"
@@ -89,7 +96,13 @@ export function SceneTitlePanelButton({
                     data-attr="open-context-panel-ai-button"
                 >
                     <div className="relative">
-                        <IconSparkles className="text-ai group-hover/button-primitive:animate-hue-rotate" />
+                        <IconSparkles
+                            className={cn(
+                                aiChatBackendAvailable
+                                    ? 'text-ai group-hover/button-primitive:animate-hue-rotate'
+                                    : 'text-tertiary'
+                            )}
+                        />
                         {maxToolProps && (
                             <IconBrackets className="absolute size-2.5 top-0 -right-1 text-black dark:text-white" />
                         )}

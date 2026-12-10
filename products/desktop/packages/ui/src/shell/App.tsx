@@ -1,53 +1,52 @@
-import { getAuthIdentity } from "@posthog/core/auth/authIdentity";
+import { getAuthIdentity } from "@hoggium/core/auth/authIdentity";
 import { ToastProvider } from "@posthog/quill";
-import { EXTERNAL_LINKS, isNotAuthenticatedError } from "@posthog/shared";
-import { useOptionalAuthenticatedClient } from "@posthog/ui/features/auth/authClient";
-import { useAuthStateValue } from "@posthog/ui/features/auth/authQueries";
-import { AuthScreen } from "@posthog/ui/features/auth/components/AuthScreen";
-import { DesktopAccessScreen } from "@posthog/ui/features/auth/components/DesktopAccessScreen";
-import { ScopeReauthPrompt } from "@posthog/ui/features/auth/components/ScopeReauthPrompt";
+import { isNotAuthenticatedError } from "@posthog/shared";
+import { useOptionalAuthenticatedClient } from "@hoggium/ui/features/auth/authClient";
+import { useAuthStateValue } from "@hoggium/ui/features/auth/authQueries";
+import { AuthScreen } from "@hoggium/ui/features/auth/components/AuthScreen";
+import { DesktopAccessScreen } from "@hoggium/ui/features/auth/components/DesktopAccessScreen";
+import { ScopeReauthPrompt } from "@hoggium/ui/features/auth/components/ScopeReauthPrompt";
 import {
   useLogoutMutation,
   useRetryDesktopAccessMutation,
   useSelectProjectMutation,
   useSwitchOrgMutation,
-} from "@posthog/ui/features/auth/useAuthMutations";
-import { useAuthSession } from "@posthog/ui/features/auth/useAuthSession";
-import { useIsOrgAdmin } from "@posthog/ui/features/auth/useOrgRole";
-import { CanvasGenerationToaster } from "@posthog/ui/features/canvas/freeform/useCanvasGenerationToasts";
-import { useChannelsLayout } from "@posthog/ui/features/canvas/hooks/useChannelsLayout";
-import { showChannelList } from "@posthog/ui/features/canvas/stores/channelPaneStore";
-import { useSpaceTreeStore } from "@posthog/ui/features/canvas/stores/spaceTreeStore";
-import { ConnectivityBanner } from "@posthog/ui/features/connectivity/ConnectivityBanner";
-import { ConsentScreen } from "@posthog/ui/features/consent/ConsentScreen";
-import { useConsentAnalytics } from "@posthog/ui/features/consent/consentAnalytics";
-import { useOrgConsent } from "@posthog/ui/features/consent/useOrgConsent";
-import { FeedbackHost } from "@posthog/ui/features/feedback/FeedbackHost";
-import { AddDirectoryDialog } from "@posthog/ui/features/folder-picker/AddDirectoryDialog";
-import { NewLoopDialog } from "@posthog/ui/features/loops/components/NewLoopDialog";
-import { ErrorDetailsDialog } from "@posthog/ui/features/notifications/ErrorDetailsDialog";
-import { OnboardingFlow } from "@posthog/ui/features/onboarding/components/OnboardingFlow";
-import { useOnboardingStore } from "@posthog/ui/features/onboarding/onboardingStore";
-import { SettingsDialog } from "@posthog/ui/features/settings/SettingsDialog";
-import { UpdateBanner } from "@posthog/ui/features/sidebar/components/UpdateBanner";
-import { PendingPromptRecovery } from "@posthog/ui/features/task-detail/components/PendingPromptRecovery";
-import { UpdateAvailableModal } from "@posthog/ui/features/updates/UpdateAvailableModal";
-import { router } from "@posthog/ui/router/router";
-import { AppLoadingScreen } from "@posthog/ui/shell/AppLoadingScreen";
+} from "@hoggium/ui/features/auth/useAuthMutations";
+import { useAuthSession } from "@hoggium/ui/features/auth/useAuthSession";
+import { useIsOrgAdmin } from "@hoggium/ui/features/auth/useOrgRole";
+import { CanvasGenerationToaster } from "@hoggium/ui/features/canvas/freeform/useCanvasGenerationToasts";
+import { useChannelsLayout } from "@hoggium/ui/features/canvas/hooks/useChannelsLayout";
+import { showChannelList } from "@hoggium/ui/features/canvas/stores/channelPaneStore";
+import { useSpaceTreeStore } from "@hoggium/ui/features/canvas/stores/spaceTreeStore";
+import { ConnectivityBanner } from "@hoggium/ui/features/connectivity/ConnectivityBanner";
+import { ConsentScreen } from "@hoggium/ui/features/consent/ConsentScreen";
+import { useConsentAnalytics } from "@hoggium/ui/features/consent/consentAnalytics";
+import { useOrgConsent } from "@hoggium/ui/features/consent/useOrgConsent";
+import { FeedbackHost } from "@hoggium/ui/features/feedback/FeedbackHost";
+import { AddDirectoryDialog } from "@hoggium/ui/features/folder-picker/AddDirectoryDialog";
+import { NewLoopDialog } from "@hoggium/ui/features/loops/components/NewLoopDialog";
+import { ErrorDetailsDialog } from "@hoggium/ui/features/notifications/ErrorDetailsDialog";
+import { OnboardingFlow } from "@hoggium/ui/features/onboarding/components/OnboardingFlow";
+import { useOnboardingStore } from "@hoggium/ui/features/onboarding/onboardingStore";
+import { SettingsDialog } from "@hoggium/ui/features/settings/SettingsDialog";
+import { UpdateBanner } from "@hoggium/ui/features/sidebar/components/UpdateBanner";
+import { PendingPromptRecovery } from "@hoggium/ui/features/task-detail/components/PendingPromptRecovery";
+import { UpdateAvailableModal } from "@hoggium/ui/features/updates/UpdateAvailableModal";
+import { router } from "@hoggium/ui/router/router";
+import { AppLoadingScreen } from "@hoggium/ui/shell/AppLoadingScreen";
 import {
   isBackgroundAccessRecheck,
   nextLastAllowedProjectId,
-} from "@posthog/ui/shell/desktopAccessGate";
-import { ErrorBoundary } from "@posthog/ui/shell/ErrorBoundary";
-import { ensureSession } from "@posthog/ui/shell/firstRun";
-import { logger } from "@posthog/ui/shell/logger";
-import { openExternalUrl } from "@posthog/ui/shell/openExternal";
+} from "@hoggium/ui/shell/desktopAccessGate";
+import { ErrorBoundary } from "@hoggium/ui/shell/ErrorBoundary";
+import { ensureSession } from "@hoggium/ui/shell/firstRun";
+import { logger } from "@hoggium/ui/shell/logger";
 import {
   rememberStartupLocation,
   resolveStartupLocation,
-} from "@posthog/ui/shell/startupLocation";
-import { useAppLoadingGateTelemetry } from "@posthog/ui/shell/useAppLoadingGateTelemetry";
-import { useAppVisibilityWatchdog } from "@posthog/ui/shell/useAppVisibilityWatchdog";
+} from "@hoggium/ui/shell/startupLocation";
+import { useAppLoadingGateTelemetry } from "@hoggium/ui/shell/useAppLoadingGateTelemetry";
+import { useAppVisibilityWatchdog } from "@hoggium/ui/shell/useAppVisibilityWatchdog";
 import { RouterProvider } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "framer-motion";
 import { type ReactNode, useEffect, useRef, useState } from "react";
@@ -263,9 +262,7 @@ function App({ devToolbar }: AppProps) {
           initial={{ opacity: 1 }}
           className="h-full"
         >
-          <OnboardingFlow
-            onOpenSupport={() => openExternalUrl(EXTERNAL_LINKS.discord)}
-          />
+          <OnboardingFlow />
         </motion.div>
       );
     }
@@ -273,9 +270,7 @@ function App({ devToolbar }: AppProps) {
     if (activeScreen === "auth") {
       return (
         <motion.div key="auth" initial={{ opacity: 1 }} className="h-full">
-          <AuthScreen
-            onOpenSupport={() => openExternalUrl(EXTERNAL_LINKS.talkToHuman)}
-          />
+          <AuthScreen />
         </motion.div>
       );
     }
@@ -306,7 +301,6 @@ function App({ devToolbar }: AppProps) {
             }
             onRetry={() => retryDesktopAccessMutation.mutate()}
             onLogout={() => logoutMutation.mutate()}
-            onOpenSupport={() => openExternalUrl(EXTERNAL_LINKS.talkToHuman)}
           />
         </motion.div>
       );
@@ -317,7 +311,6 @@ function App({ devToolbar }: AppProps) {
         <motion.div key="consent" initial={{ opacity: 1 }} className="h-full">
           <ConsentScreen
             banner={<UpdateBanner variant="compact" />}
-            onOpenSupport={() => openExternalUrl(EXTERNAL_LINKS.discord)}
             settingsDialog={<SettingsDialog />}
           />
         </motion.div>

@@ -11,9 +11,9 @@ import type { SignalReport } from "@posthog/shared/types";
 import {
   DismissReportDialog,
   type DismissReportDialogResult,
-} from "@posthog/ui/features/inbox/components/DismissReportDialog";
-import { useInboxBulkActions } from "@posthog/ui/features/inbox/hooks/useInboxBulkActions";
-import { Button } from "@posthog/ui/primitives/Button";
+} from "@hoggium/ui/features/inbox/components/DismissReportDialog";
+import { useInboxBulkActions } from "@hoggium/ui/features/inbox/hooks/useInboxBulkActions";
+import { Button } from "@hoggium/ui/primitives/Button";
 import { AlertDialog, Flex, Text } from "@radix-ui/themes";
 import { useCallback, useState } from "react";
 

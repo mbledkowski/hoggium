@@ -8,6 +8,7 @@ import { TZLabel } from 'lib/components/TZLabel'
 import { FEATURE_FLAGS, TeamMembershipLevel } from 'lib/constants'
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 import { featureFlagLogic } from 'lib/logic/featureFlagLogic'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { getAccessControlDisabledReason } from 'lib/utils/accessControlUtils'
 import { teamLogic } from 'scenes/teamLogic'
 import { userLogic } from 'scenes/userLogic'
@@ -34,15 +35,22 @@ export function ConversionGoalRecommendations({
     const { currentTeamId, currentTeamLoading } = useValues(teamLogic)
     const { isSaving } = useValues(conversionGoalFormLogic({ projectId: currentTeamId ?? -1 }))
     const editDisabledReason =
-        useRestrictedArea({ scope: RestrictionScope.Project, minimumAccessLevel: TeamMembershipLevel.Admin }) ??
-        getAccessControlDisabledReason(AccessControlResourceType.MarketingAnalytics, AccessControlLevel.Editor)
+        useRestrictedArea({
+            scope: RestrictionScope.Project,
+            minimumAccessLevel: TeamMembershipLevel.Admin,
+        }) ?? getAccessControlDisabledReason(AccessControlResourceType.MarketingAnalytics, AccessControlLevel.Editor)
     const { user } = useValues(userLogic)
     const { featureFlags } = useValues(featureFlagLogic)
+    const { proprietaryFeaturesAvailable, proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const enabled = !!featureFlags[FEATURE_FLAGS.MARKETING_ANALYTICS_CONVERSION_SETUP_AI]
+    const generationDisabledReason = proprietaryFeaturesAvailable
+        ? undefined
+        : (proprietaryFeaturesDisabledReason ?? 'AI conversion setup is not available on this instance.')
     const logic = conversionRecommendationsLogic({
         projectId: currentTeamId ?? -1,
         enabled,
         userId: user?.uuid,
+        generationDisabledReason,
     })
     const {
         state,
@@ -90,6 +98,7 @@ export function ConversionGoalRecommendations({
                 scanDisabledReason={scanDisabledReason}
                 editDisabledReason={editDisabledReason}
                 recommendationDisabledReason={recommendationDisabledReason}
+                unavailableReason={generationDisabledReason ?? null}
                 headerAction={headerAction}
                 onConfigureGoals={onConfigureGoals}
                 onUseSuggestion={onUseSuggestion}
@@ -273,7 +282,7 @@ export function ConversionGoalRecommendations({
                         type="secondary"
                         size="small"
                         loading={isAnalyzing || stateLoading}
-                        disabledReason={editDisabledReason ?? scanDisabledReason}
+                        disabledReason={generationDisabledReason ?? editDisabledReason ?? scanDisabledReason}
                         onClick={() => requestAnalysis(true)}
                         data-attr="marketing-conversion-update-recommendations"
                     >

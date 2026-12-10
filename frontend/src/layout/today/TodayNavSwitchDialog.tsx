@@ -11,12 +11,10 @@ import {
     DialogTitle,
     Highlight,
     useReducedMotion,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { useHogfetti } from 'lib/components/Hogfetti/Hogfetti'
 import { OLD_NAV_SUNSET, navSwitchLogic } from 'lib/components/NavSwitch/navSwitchLogic'
-
-import conspiracyBoardHog from 'public/hedgehog/conspiracy-board-hog.png'
 
 import { clickPoint } from './todayTourGeometry'
 import { todayTourLogic } from './todayTourLogic'
@@ -73,28 +71,19 @@ export function TodayNavSwitchDialog(): JSX.Element {
                     ) : (
                         <DialogHeader className="items-center gap-2 pt-6 text-center">
                             <DialogTitle className="text-xl tracking-tight">
-                                PostHog is{' '}
+                                Hoggium is{' '}
                                 <Highlight animate delay={200}>
                                     changing
                                 </Highlight>
                             </DialogTitle>
                             <DialogDescription className="text-sm">
-                                We've thought long and hard about how you use PostHog and it's time for a change.
+                                We've thought long and hard about how you use Hoggium and it's time for a change.
                                 <br />
                                 It's all about framing.
                             </DialogDescription>
                         </DialogHeader>
                     )}
                     <div className="flex flex-col items-center gap-6 px-6 pb-6 text-center">
-                        {/* No `@posthog/brand` hoggie has this art yet, so it ships as a local, size-optimized PNG. */}
-                        <img
-                            src={conspiracyBoardHog}
-                            alt=""
-                            width={720}
-                            height={407}
-                            decoding="async"
-                            className="h-auto w-full"
-                        />
                         {tourJustCompleted ? (
                             <p className="m-0 text-sm text-balance text-muted-foreground">
                                 Feedback is welcome. We're listening.

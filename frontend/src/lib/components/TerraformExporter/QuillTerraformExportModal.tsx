@@ -17,7 +17,7 @@ import {
     ItemTitle,
     Skeleton,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { CodeSnippet, Language } from '~/lib/components/CodeSnippet/CodeSnippet'
 import { LinkPrimitive } from '~/lib/lemon-ui/Link'

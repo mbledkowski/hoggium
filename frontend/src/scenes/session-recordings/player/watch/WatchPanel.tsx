@@ -1,8 +1,8 @@
+import { Button } from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
 import { useState } from 'react'
 
 import { IconChevronDown } from '@posthog/icons'
-import { Button } from '@posthog/quill'
 
 import { cn } from 'lib/utils/css-classes'
 import { playerSettingsLogic } from 'scenes/session-recordings/player/playerSettingsLogic'
@@ -11,7 +11,10 @@ import { isFeedReplayLayout } from 'scenes/session-recordings/playlist/replayLay
 import { aiConsentLogic } from '~/layout/ai/aiConsentLogic'
 
 import { QuillSummarizeRecordingBar } from 'products/replay_vision/frontend/components/QuillSummarizeRecordingBar'
-import { useVisionSurfaceShown } from 'products/replay_vision/frontend/utils/useVisionSurfaceShown'
+import {
+    useVisionSurfaceAvailable,
+    useVisionSurfaceShown,
+} from 'products/replay_vision/frontend/utils/useVisionSurfaceShown'
 
 import { sessionRecordingPlayerLogic } from '../sessionRecordingPlayerLogic'
 import { OverviewHint } from './OverviewHint'
@@ -26,6 +29,7 @@ export const WATCH_PANEL_COLLAPSED_SIZE = '2.5rem'
 export function WatchPanel({ stacked = false }: { stacked?: boolean }): JSX.Element | null {
     const { sessionRecordingId, isFullScreen } = useValues(sessionRecordingPlayerLogic)
     const vision = useVisionSurfaceShown()
+    const visionAvailable = useVisionSurfaceAvailable()
     const { debugMode, watchDebugDock, watchPanelCollapsed, replayLayout, overviewHintShown } =
         useValues(playerSettingsLogic)
     const { setWatchPanelCollapsed } = useActions(playerSettingsLogic)
@@ -84,7 +88,7 @@ export function WatchPanel({ stacked = false }: { stacked?: boolean }): JSX.Elem
             data-attr="watch-panel"
         >
             <RecordingTitleBlock stacked={stacked} hideProperties={feed} actions={actions} trailingActions={toggle} />
-            {vision && dataProcessingAccepted ? (
+            {visionAvailable && dataProcessingAccepted ? (
                 <WatchPanelSectionsWithObservations
                     sessionId={sessionRecordingId}
                     debug={debugDocked}

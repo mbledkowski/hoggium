@@ -17,7 +17,7 @@ import {
     Tooltip,
     TooltipContent,
     TooltipTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { QuillTableSkeleton } from 'lib/components/QuillTableSkeleton/QuillTableSkeleton'
 import { LazyTextContent } from 'lib/components/RichContentEditor/LazyRichContent'

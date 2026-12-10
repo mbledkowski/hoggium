@@ -49,7 +49,7 @@ def _person_has_min_version(person: "Person | None", min_version: int | None) ->
 
 @dataclass
 class CapturedEvent:
-    """An event retrieved from the PostHog API."""
+    """An event retrieved from the Hoggium API."""
 
     uuid: str
     event: str
@@ -60,7 +60,7 @@ class CapturedEvent:
 
 @dataclass
 class Person:
-    """A person retrieved from the PostHog API."""
+    """A person retrieved from the Hoggium API."""
 
     id: str
     properties: dict[str, Any]

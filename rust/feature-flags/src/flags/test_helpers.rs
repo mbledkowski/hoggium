@@ -72,15 +72,15 @@ pub fn payload_with_unparseable_flag(team_id: TeamId) -> serde_json::Value {
 }
 
 /// Generate the Django-compatible hypercache key for tests
-/// Format: posthog:1:cache/teams/{team_id}/feature_flags/flags.json
-/// The "posthog:1:" prefix matches Django's cache versioning
+/// Format: hoggium:1:cache/teams/{team_id}/feature_flags/flags.json
+/// The "hoggium:1:" prefix matches Django's cache versioning
 pub fn hypercache_test_key(team_id: TeamId) -> String {
-    format!("posthog:1:cache/teams/{team_id}/feature_flags/flags.json")
+    format!("hoggium:1:cache/teams/{team_id}/feature_flags/flags.json")
 }
 
 /// Test-only helper to read feature flags directly from Redis (hypercache format)
 ///
-/// Reads from hypercache key format: posthog:1:cache/teams/{team_id}/feature_flags/flags.json
+/// Reads from hypercache key format: hoggium:1:cache/teams/{team_id}/feature_flags/flags.json
 /// Uses Django-compatible key format with version prefix.
 /// Expects Pickle(JSON) format matching what Django writes.
 /// Useful for testing cache behavior and verifying cache contents.
@@ -141,7 +141,7 @@ pub async fn get_flags_from_redis(
 /// Test-only helper to write feature flags to hypercache (the new cache format)
 ///
 /// Writes flags in Django-compatible format: Pickle(JSON)
-/// at key: posthog:1:cache/teams/{team_id}/feature_flags/flags.json
+/// at key: hoggium:1:cache/teams/{team_id}/feature_flags/flags.json
 ///
 /// This helper writes uncompressed Pickle(JSON) to match small payloads from Django
 /// (data < 512 bytes). For larger payloads, Django writes Zstd(Pickle(JSON)), but

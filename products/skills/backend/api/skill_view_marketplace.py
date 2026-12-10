@@ -91,7 +91,7 @@ class SkillMarketplaceActionsMixin(SkillAccessMixin):
         # ID-JAG token would outlive the token and the identity provider's control over it.
         if isinstance(request.successful_authenticator, IDJagAccessTokenAuthentication):
             return Response(
-                {"detail": "Sign in to PostHog to create or rotate the skill store install command."},
+                {"detail": "Sign in to Hoggium to create or rotate the skill store install command."},
                 status=status.HTTP_403_FORBIDDEN,
             )
 

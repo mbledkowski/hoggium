@@ -4,7 +4,7 @@ import { router } from 'kea-router'
 import { useMemo, useState } from 'react'
 
 import { IconFlag } from '@posthog/icons'
-import { Badge, Button, Card, DataTable, Text } from '@posthog/quill'
+import { Badge, Button, Card, DataTable, Text } from '@hoggium/quill'
 
 import { TZLabel } from 'lib/components/TZLabel'
 import { useResizeObserver } from 'lib/hooks/useResizeObserver'

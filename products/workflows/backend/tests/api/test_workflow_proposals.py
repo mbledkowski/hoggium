@@ -1735,7 +1735,7 @@ class TestWorkflowProposals(APIBaseTest):
 
     @parameterized.expand(
         [
-            ("too_few_settled_runs", 19, 25, "email_1", "20 settled runs in the window. PostHog counts 19"),
+            ("too_few_settled_runs", 19, 25, "email_1", "20 settled runs in the window. Hoggium counts 19"),
             ("too_few_sends_of_the_email_step", 25, 19, "email_1", "20 sends of this email step"),
             ("untracked_sends_still_count", 20, 20, "email_1", None),
             ("no_step_named", 20, 0, None, None),

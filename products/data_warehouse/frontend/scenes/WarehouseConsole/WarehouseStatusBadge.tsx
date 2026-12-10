@@ -1,4 +1,4 @@
-import { Badge } from '@posthog/quill'
+import { Badge } from '@hoggium/quill'
 
 type BadgeVariant = 'default' | 'info' | 'destructive' | 'warning' | 'success'
 

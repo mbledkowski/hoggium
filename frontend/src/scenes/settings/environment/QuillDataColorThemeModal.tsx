@@ -22,7 +22,7 @@ import {
     TableHeader,
     TableRow,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { dataColorThemesModalLogic } from './dataColorThemeModalLogic'
 

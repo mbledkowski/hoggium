@@ -1,4 +1,4 @@
-import { formatBulkArchiveWarning } from "@posthog/core/sidebar/selection";
+import { formatBulkArchiveWarning } from "@hoggium/core/sidebar/selection";
 import type {
   ContextMenuAction,
   ContextMenuItem,

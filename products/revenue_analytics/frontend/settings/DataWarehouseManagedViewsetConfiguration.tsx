@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { LemonBanner, lemonToast } from '@posthog/lemon-ui'
-import { Item, ItemContent, ItemDescription } from '@posthog/quill'
+import { Item, ItemContent, ItemDescription } from '@hoggium/quill'
 
 import api from 'lib/api'
 import { useQuillSurface } from 'lib/ui/QuillSurface/quillSurfaceContext'

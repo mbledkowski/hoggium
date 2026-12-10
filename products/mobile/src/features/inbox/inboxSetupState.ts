@@ -1,6 +1,6 @@
 import type { InboxStatusApi } from '@/api/inboxStatus'
 import type { ProjectScope } from '@/api/reports'
-import { appScheme, isInternalBuild, isLoopbackHost } from '@/lib/environment'
+import { appScheme, isLoopbackHost } from '@/lib/environment'
 
 export type InboxEmptyKind =
     | 'not_started'
@@ -28,7 +28,7 @@ export function inboxSetupUrl(scope: ProjectScope | null, kind: InboxEmptyKind |
         const host = new URL(scope.host)
         if (
             (host.protocol !== 'https:' &&
-                !(isInternalBuild && host.protocol === 'http:' && isLoopbackHost(host.hostname))) ||
+                !(host.protocol === 'http:' && isLoopbackHost(host.hostname))) ||
             host.username ||
             host.password
         )
@@ -43,7 +43,7 @@ export function inboxSetupUrl(scope: ProjectScope | null, kind: InboxEmptyKind |
                     : 'inbox/settings'
         const url = new URL(`/project/${scope.projectId}/${path}`, host.origin)
         if (path === 'inbox/activate') url.searchParams.set('mobile_return', appScheme)
-        url.searchParams.set('utm_source', 'posthog_mobile')
+        url.searchParams.set('utm_source', 'hoggium_mobile')
         if (kind === 'ai_disabled') url.hash = 'organization-ai-consent'
         return url.toString()
     } catch {

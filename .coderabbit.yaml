@@ -46,7 +46,7 @@ reviews:
     review_details: false
 
     auto_review:
-        # CodeRabbit is retired on this repository in favor of PostHog Review.
+        # CodeRabbit is retired on this repository in favor of Hoggium Review.
         # The rest of this file is kept so a deliberate
         # re-enable restores the tuned setup rather than the vendor defaults.
         enabled: false
@@ -87,11 +87,11 @@ reviews:
               Example: the `learn` cli forms (`learn -s`, `learn posthog:`, `learn project:`), `--no-skills`.
 
     pre_merge_checks:
-        # PostHog documents selectively and does not enforce docstring coverage.
+        # Hoggium documents selectively and does not enforce docstring coverage.
         docstrings:
             mode: 'off'
 
-        # PostHog already validates Conventional Commit titles in GitHub Actions.
+        # Hoggium already validates Conventional Commit titles in GitHub Actions.
         title:
             mode: 'off'
 
@@ -99,7 +99,7 @@ reviews:
         description:
             mode: 'warning'
 
-        # PostHog does not consistently link issues to PRs.
+        # Hoggium does not consistently link issues to PRs.
         issue_assessment:
             mode: 'off'
 

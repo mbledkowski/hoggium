@@ -3,17 +3,17 @@ import {
   ANALYTICS_EVENTS,
   type SidebarNavItem,
 } from "@posthog/shared/analytics-events";
-import { useOpenBrowserTab } from "@posthog/ui/features/browser-tabs/useOpenBrowserTab";
-import { useActivityFilterStore } from "@posthog/ui/features/canvas/stores/activityFilterStore";
-import { useCommandCenterActiveCount } from "@posthog/ui/features/command-center/useCommandCenterActiveCount";
-import { useContextLayerFlag } from "@posthog/ui/features/feature-flags/useContextLayerFlag";
-import { useFeatureFlag } from "@posthog/ui/features/feature-flags/useFeatureFlag";
-import { useInboxDecisionCount } from "@posthog/ui/features/inbox/hooks/useInboxDecisionCount";
-import { openSettings } from "@posthog/ui/features/settings/hooks/useOpenSettings";
+import { useOpenBrowserTab } from "@hoggium/ui/features/browser-tabs/useOpenBrowserTab";
+import { useActivityFilterStore } from "@hoggium/ui/features/canvas/stores/activityFilterStore";
+import { useCommandCenterActiveCount } from "@hoggium/ui/features/command-center/useCommandCenterActiveCount";
+import { useContextLayerFlag } from "@hoggium/ui/features/feature-flags/useContextLayerFlag";
+import { useFeatureFlag } from "@hoggium/ui/features/feature-flags/useFeatureFlag";
+import { useInboxDecisionCount } from "@hoggium/ui/features/inbox/hooks/useInboxDecisionCount";
+import { openSettings } from "@hoggium/ui/features/settings/hooks/useOpenSettings";
 import {
   NAV_ITEMS,
   type NavItemId,
-} from "@posthog/ui/features/sidebar/constants";
+} from "@hoggium/ui/features/sidebar/constants";
 import {
   navigateToActivity,
   navigateToCommandCenter,
@@ -21,14 +21,14 @@ import {
   navigateToInbox,
   navigateToLoops,
   navigateToSpacesContext,
-} from "@posthog/ui/router/navigationBridge";
+} from "@hoggium/ui/router/navigationBridge";
 import {
   useAppView,
   useReportSourceNavType,
-} from "@posthog/ui/router/useAppView";
-import { openTaskInput } from "@posthog/ui/router/useOpenTask";
-import { track } from "@posthog/ui/shell/analytics";
-import { useCommandMenuStore } from "@posthog/ui/shell/commandMenuStore";
+} from "@hoggium/ui/router/useAppView";
+import { openTaskInput } from "@hoggium/ui/router/useOpenTask";
+import { track } from "@hoggium/ui/shell/analytics";
+import { useCommandMenuStore } from "@hoggium/ui/shell/commandMenuStore";
 import { Box, Flex } from "@radix-ui/themes";
 import { useRouterState } from "@tanstack/react-router";
 import type { MouseEventHandler, ReactNode } from "react";

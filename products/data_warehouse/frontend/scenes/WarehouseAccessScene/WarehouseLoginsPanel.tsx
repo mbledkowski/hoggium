@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 import posthog from 'posthog-js'
 
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import { WarehouseSection } from '../WarehouseConsole/WarehouseSection'
 import { WarehouseDeleteLoginDialog } from './WarehouseDeleteLoginDialog'

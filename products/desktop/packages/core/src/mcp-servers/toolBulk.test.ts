@@ -1,4 +1,4 @@
-import type { McpInstallationTool } from "@posthog/api-client/types";
+import type { McpInstallationTool } from "@hoggium/api-client/types";
 import { describe, expect, it, vi } from "vitest";
 import { dispatchBulkApproval } from "./toolBulk";
 

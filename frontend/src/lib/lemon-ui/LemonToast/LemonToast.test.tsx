@@ -20,6 +20,7 @@ describe('LemonToast', () => {
 
     afterEach(() => {
         resetGetHelpAction()
+        window.POSTHOG_APP_CONTEXT = undefined
         jest.restoreAllMocks()
     })
 
@@ -56,6 +57,35 @@ describe('LemonToast', () => {
         )
     })
 
+    it('shows no get help button when proprietary features are unavailable', async () => {
+        window.POSTHOG_APP_CONTEXT = { preflight: { proprietary_features_available: false } } as unknown as NonNullable<typeof window.POSTHOG_APP_CONTEXT> // partial: only preflight read
+        render(<ToastContainer />)
+
+        act(() => {
+            lemonToast.error('Something broke')
+        })
+
+        const message = await screen.findByText('Something broke')
+        const toast = message.closest('[data-attr="error-toast"]')
+        expect(toast).not.toBeNull()
+        if (!(toast instanceof HTMLElement)) {
+            throw new Error('toast not found')
+        }
+        expect(within(toast).queryByText('Get help')).not.toBeInTheDocument()
+    })
+
+    it('does not open support options when proprietary features are unavailable', () => {
+        window.POSTHOG_APP_CONTEXT = { preflight: { proprietary_features_available: false } } as unknown as NonNullable<typeof window.POSTHOG_APP_CONTEXT> // partial: only preflight read
+        const windowOpen = jest.spyOn(window, 'open').mockImplementation(() => null)
+
+        const { container } = render(
+            <ToastContent type="error" message="Load experiment failed" button={GET_HELP_BUTTON} />
+        )
+        fireEvent.click(within(container).getByText('Get help'))
+
+        expect(windowOpen).not.toHaveBeenCalled()
+    })
+
     // The copy button reads the rendered message out of the DOM, so it copies whatever sits inside the
     // message element. Widening that element to cover the action button would silently append "Get help"
     // to every error someone pastes elsewhere.
@@ -83,7 +113,7 @@ describe('LemonToast', () => {
 
     // Wiring guard for the error toast path: the message must go through the trusted-only
     // renderDetailWithLinks (URL linked in place, prose untouched), not a linkify-everything helper.
-    it('links a PostHog URL in place without changing the message text', () => {
+    it('links a Hoggium URL in place without changing the message text', () => {
         const { container } = render(
             <>{withClickableUrls('Visit https://posthog.com/docs to fix this, then retry.')}</>
         )

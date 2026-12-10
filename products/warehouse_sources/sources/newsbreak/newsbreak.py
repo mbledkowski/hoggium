@@ -43,7 +43,7 @@ NO_ORGANIZATIONS_ERROR = (
 INVALID_TIMEZONE_ERROR = (
     "The report time zone is not valid. Use an IANA time zone name, such as UTC or America/New_York."
 )
-UNREACHABLE_ERROR = "PostHog couldn't reach NewsBreak to check your access token. Wait a few minutes, then try again."
+UNREACHABLE_ERROR = "Hoggium couldn't reach NewsBreak to check your access token. Wait a few minutes, then try again."
 
 # Codes NewsBreak sends in the `code` field of the body. https://advertising-api.newsbreak.com/hc/en-us/articles/37869109014541
 CODE_OK = 0
@@ -357,7 +357,7 @@ def _report_rows(
             data = client.post(
                 "/reports/getIntegratedReport",
                 {
-                    "name": f"PostHog {config.name}",
+                    "name": f"Hoggium {config.name}",
                     "timezone": tz.key,
                     "dateRange": "FIXED",
                     "startDate": start.isoformat(),

@@ -31,7 +31,6 @@ const meta = {
     onSelectProject: fn(),
     onRetry: fn(),
     onLogout: fn(),
-    onOpenSupport: fn(),
   },
 } satisfies Meta<typeof DesktopAccessScreen>;
 

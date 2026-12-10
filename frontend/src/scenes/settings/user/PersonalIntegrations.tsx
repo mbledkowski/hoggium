@@ -3,7 +3,7 @@ import posthog from 'posthog-js'
 
 import { IconGithub, IconPlus, IconRefresh, IconTrash } from '@posthog/icons'
 import { LemonBanner, LemonButton, LemonDialog, LemonSkeleton, LemonTag } from '@posthog/lemon-ui'
-import { Badge, Button, Item, ItemActions, ItemContent, ItemDescription, Skeleton, Text } from '@posthog/quill'
+import { Badge, Button, Item, ItemActions, ItemContent, ItemDescription, Skeleton, Text } from '@hoggium/quill'
 
 import { TZLabel } from 'lib/components/TZLabel'
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
@@ -53,7 +53,7 @@ function GitHubInstallationRow({ integration }: { integration: PersonalGitHubInt
             description: (
                 <>
                     <LemonBanner type="warning" className="my-4 text-balance">
-                        Any PostHog Desktop agent runs <em>currently in progress</em> will be unable to push commits or
+                        Any Hoggium Desktop agent runs <em>currently in progress</em> will be unable to push commits or
                         open pull requests on GitHub.
                     </LemonBanner>
                     <p>
@@ -133,7 +133,7 @@ function GitHubInstallationRow({ integration }: { integration: PersonalGitHubInt
                     <Item tone="destructive" size="sm">
                         <ItemContent>
                             <ItemDescription>
-                                The PostHog app was removed from GitHub. Disconnect this installation, then connect
+                                The Hoggium app was removed from GitHub. Disconnect this installation, then connect
                                 again if you still need it.
                             </ItemDescription>
                         </ItemContent>
@@ -153,7 +153,7 @@ function GitHubInstallationRow({ integration }: { integration: PersonalGitHubInt
                                         />
                                     </>
                                 ) : null}
-                                . Reconnect to let PostHog read your repos and open pull requests as you again.
+                                . Reconnect to let Hoggium read your repos and open pull requests as you again.
                             </ItemDescription>
                         </ItemContent>
                         <ItemActions>
@@ -207,7 +207,7 @@ function GitHubInstallationRow({ integration }: { integration: PersonalGitHubInt
                 <div className="mt-1">{repoSummary}</div>
                 {installationUnavailable ? (
                     <LemonBanner type="error" className="mt-2">
-                        The PostHog app was removed from GitHub. Disconnect this installation, then connect again if you
+                        The Hoggium app was removed from GitHub. Disconnect this installation, then connect again if you
                         still need it.
                     </LemonBanner>
                 ) : null}
@@ -231,7 +231,7 @@ function GitHubInstallationRow({ integration }: { integration: PersonalGitHubInt
                                 <TZLabel time={integration.needs_reauthorization_at} className="align-baseline" />
                             </>
                         ) : null}
-                        . Reconnect to let PostHog read your repos and open pull requests as you again.
+                        . Reconnect to let Hoggium read your repos and open pull requests as you again.
                     </LemonBanner>
                 ) : null}
             </div>
@@ -258,8 +258,8 @@ function SlackLinkRow({ integration }: { integration: PersonalSlackIntegration }
             title: `Unlink ${integration.slack_team_name || 'this Slack workspace'}?`,
             description: (
                 <p>
-                    PostHog will go back to matching you by email. If your Slack email doesn't match any PostHog account
-                    in the organization, mentions won't route to you until you link again. PostHog tasks also lose the
+                    Hoggium will go back to matching you by email. If your Slack email doesn't match any Hoggium account
+                    in the organization, mentions won't route to you until you link again. Hoggium tasks also lose the
                     Slack access that came with this link.
                 </p>
             ),
@@ -386,7 +386,7 @@ export function PersonalGitHubIntegrations(): JSX.Element {
                     isEmpty={integrations.length === 0}
                     emptyIcon={<IconGithub />}
                     emptyTitle="No GitHub installations connected yet"
-                    emptyDescription="Connect to let PostHog access your repos, attribute commits, open pull requests, and assign issues as you. You can add multiple installations for different accounts or organizations."
+                    emptyDescription="Connect to let Hoggium access your repos, attribute commits, open pull requests, and assign issues as you. You can add multiple installations for different accounts or organizations."
                     footer={
                         <>
                             <Button
@@ -423,7 +423,7 @@ export function PersonalGitHubIntegrations(): JSX.Element {
                         <IconGithub className="text-3xl mb-2 opacity-40" />
                         <p className="mb-1">No GitHub installations connected yet</p>
                         <p className="text-xs text-muted text-balance">
-                            Connect to let PostHog access your repos, attribute commits, open pull requests, and assign
+                            Connect to let Hoggium access your repos, attribute commits, open pull requests, and assign
                             issues as you. You can add multiple installations for different accounts or organizations.
                         </p>
                     </div>
@@ -464,7 +464,7 @@ function openSlackWorkspacePicker(
             <div className="deprecated-space-y-2">
                 <p className="text-sm text-secondary">
                     Your organizations are connected to multiple Slack workspaces. Pick the one you want to bind your
-                    PostHog identity to.
+                    Hoggium identity to.
                 </p>
                 <div className="divide-y rounded border">
                     {workspaces.map((workspace) => (
@@ -526,7 +526,7 @@ export function PersonalSlackIntegrations(): JSX.Element {
                 isEmpty={slackIntegrations.length === 0}
                 emptyIcon={<IconSlack />}
                 emptyTitle="No Slack account linked"
-                emptyDescription="Link your Slack identity so @PostHog mentions route to you even when your Slack email and PostHog email don't match."
+                emptyDescription="Link your Slack identity so @Hoggium mentions route to you even when your Slack email and Hoggium email don't match."
                 footer={
                     linkableSlackWorkspacesLoading || hasLinkableWorkspaces ? (
                         <>
@@ -540,8 +540,8 @@ export function PersonalSlackIntegrations(): JSX.Element {
                                 {slackIntegrations.length === 0 ? 'Link my Slack account' : 'Link another workspace'}
                             </Button>
                             <Text size="xs" variant="muted" render={<span className="m-0 text-balance" />}>
-                                You'll be redirected to Slack to authorize this PostHog account. The link binds your
-                                Slack user id to your PostHog account — no Slack token is kept after the redirect.
+                                You'll be redirected to Slack to authorize this Hoggium account. The link binds your
+                                Slack user id to your Hoggium account — no Slack token is kept after the redirect.
                             </Text>
                         </>
                     ) : null
@@ -563,8 +563,8 @@ export function PersonalSlackIntegrations(): JSX.Element {
                     <IconSlack className="text-3xl mb-2 opacity-40" />
                     <p className="mb-1">No Slack account linked</p>
                     <p className="text-xs text-muted text-balance">
-                        Link your Slack identity so @PostHog mentions route to you even when your Slack email and
-                        PostHog email don't match.
+                        Link your Slack identity so @Hoggium mentions route to you even when your Slack email and
+                        Hoggium email don't match.
                     </p>
                 </div>
             ) : (
@@ -588,8 +588,8 @@ export function PersonalSlackIntegrations(): JSX.Element {
                         {slackIntegrations.length === 0 ? 'Link my Slack account' : 'Link another workspace'}
                     </LemonButton>
                     <span className="text-xs text-secondary text-balance">
-                        You'll be redirected to Slack to authorize this PostHog account. The link binds your Slack user
-                        id to your PostHog account — no Slack token is kept after the redirect.
+                        You'll be redirected to Slack to authorize this Hoggium account. The link binds your Slack user
+                        id to your Hoggium account — no Slack token is kept after the redirect.
                     </span>
                 </div>
             )}

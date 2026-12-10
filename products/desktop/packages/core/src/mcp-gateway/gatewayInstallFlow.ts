@@ -1,4 +1,4 @@
-import type { McpServerInstallation } from "@posthog/api-client/types";
+import type { McpServerInstallation } from "@hoggium/api-client/types";
 import type {
   IOAuthCallback,
   OAuthCallbackResult,

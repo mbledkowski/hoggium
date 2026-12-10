@@ -9,7 +9,7 @@ export const getAstroInstallSteps = (ctx: OnboardingComponentsContext): StepDefi
 
     return [
         {
-            title: 'Create the PostHog component',
+            title: 'Create the Hoggium component',
             badge: 'required',
             content: (
                 <>
@@ -28,7 +28,7 @@ export const getAstroInstallSteps = (ctx: OnboardingComponentsContext): StepDefi
                         ]}
                     />
                     <Markdown>
-                        In this file, add your PostHog web snippet. Be sure to include the `is:inline` directive to
+                        In this file, add your Hoggium web snippet. Be sure to include the `is:inline` directive to
                         prevent Astro from processing it:
                     </Markdown>
                     <CodeBlock

@@ -1,6 +1,6 @@
 import { Fragment } from 'react'
 
-import { TableCell, TableRow, cn } from '@posthog/quill'
+import { TableCell, TableRow, cn } from '@hoggium/quill'
 
 import type { LemonTableProps } from 'lib/lemon-ui/LemonTable'
 

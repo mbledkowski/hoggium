@@ -1,7 +1,3 @@
-import { useActions, useValues } from 'kea'
-import { useRef } from 'react'
-
-import { IconChevronDown, IconSparkles } from '@posthog/icons'
 import {
     Button,
     ButtonGroup,
@@ -13,7 +9,13 @@ import {
     Separator,
     Text,
     Textarea,
-} from '@posthog/quill'
+} from '@hoggium/quill'
+import { useActions, useValues } from 'kea'
+import { useRef } from 'react'
+
+import { IconChevronDown, IconSparkles } from '@posthog/icons'
+
+import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
 
 import { REPORT_DISCUSSION_QUESTION_MAX_LENGTH } from '../../inboxTaskKickoffLogic'
 import { reportQuickAskLogic } from '../../logics/reportQuickAskLogic'
@@ -29,6 +31,8 @@ export function QuillDiscussReportButton({
 }): JSX.Element {
     const logic = reportQuickAskLogic({ report, reportUrl })
     const { isDiscussing, disabledReason, placeholder, suggestions, question, isOpen, prActions } = useValues(logic)
+    const { aiChatBackendAvailable } = useValues(aiShellLogic)
+    const unavailableReason = aiChatBackendAvailable ? undefined : AI_CHAT_UNAVAILABLE_REASON
     const { setQuestion, setOpen, fillFromSuggestion, submit, openInSidebar, startPrAction } = useActions(logic)
     const textAreaRef = useRef<HTMLTextAreaElement>(null)
 
@@ -37,14 +41,14 @@ export function QuillDiscussReportButton({
             <Button
                 variant="outline"
                 loading={isDiscussing}
-                disabledReason={disabledReason}
-                tooltip="Ask PostHog AI about this report in the sidebar"
+                disabledReason={unavailableReason ?? disabledReason}
+                tooltip="Ask Hoggium AI about this report in the sidebar"
                 onClick={openInSidebar}
             >
                 <IconSparkles />
                 Ask AI
             </Button>
-            <Popover open={isOpen} onOpenChange={setOpen}>
+            <Popover open={isOpen && aiChatBackendAvailable} onOpenChange={setOpen}>
                 <PopoverTrigger
                     render={
                         <Button
@@ -52,6 +56,7 @@ export function QuillDiscussReportButton({
                             size="icon"
                             aria-label="Quick ask and more AI actions"
                             tooltip="Quick ask and more AI actions"
+                            disabledReason={unavailableReason}
                             data-attr="inbox-report-ask-ai-actions"
                         />
                     }
@@ -88,25 +93,35 @@ export function QuillDiscussReportButton({
                                 value={question}
                                 onChange={(event) => setQuestion(event.target.value)}
                                 onKeyDown={(event) => {
+                                    if (!aiChatBackendAvailable) {
+                                        return
+                                    }
                                     if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
                                         event.preventDefault()
                                         submit()
                                     }
                                 }}
-                                aria-label="Question for PostHog AI"
+                                aria-label="Question for Hoggium AI"
                                 placeholder={placeholder}
                                 maxLength={REPORT_DISCUSSION_QUESTION_MAX_LENGTH}
                                 rows={3}
+                                disabled={!aiChatBackendAvailable}
                                 autoFocus={suggestions.length === 0}
                             />
-                            <FieldDescription>Enter to ask, Shift + Enter for a new line</FieldDescription>
+                            <FieldDescription>
+                                {aiChatBackendAvailable
+                                    ? 'Enter to ask, Shift + Enter for a new line'
+                                    : AI_CHAT_UNAVAILABLE_REASON}
+                            </FieldDescription>
                         </Field>
                         <div className="flex justify-end">
                             <Button
                                 variant="primary"
                                 loading={isDiscussing}
                                 disabledReason={
-                                    disabledReason ?? (question.trim() ? undefined : 'Enter a question first')
+                                    unavailableReason ??
+                                    disabledReason ??
+                                    (question.trim() ? undefined : 'Enter a question first')
                                 }
                                 tooltip="AI works on it in the background. The sidebar stays as it is."
                                 onClick={submit}

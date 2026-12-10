@@ -92,7 +92,6 @@ ActivityScope = Literal[
     "ErrorTrackingIssue",
     "DataWarehouseExpression",
     "DataWarehouseSavedQuery",
-    "LegalDocument",
     "Organization",
     "OrganizationDomain",
     "OrganizationIPRestrictions",
@@ -543,7 +542,7 @@ activity_visibility_restrictions: list[dict[str, Any]] = [
         "allow_staff": True,
     },
     {
-        # Redis TTL edits from PostHog Admin carry the staff reason, and the row lands on the acting
+        # Redis TTL edits from Hoggium Admin carry the staff reason, and the row lands on the acting
         # staff user's current organization, which has no relation to the edited key.
         "scope": "Admin",
         "activities": ["ttl_updated", "ttl_removed"],
@@ -1061,7 +1060,7 @@ def log_activity(
     strict: bool = False,
     # The actor belongs to an organization other than the row's, and the row's organization must
     # not learn who acted. The row stores no user, no impersonation flag and nothing the request
-    # recorded. `is_system=False` keeps it from reading as a change that PostHog made.
+    # recorded. `is_system=False` keeps it from reading as a change that Hoggium made.
     external_actor: bool = False,
 ) -> ActivityLog | None:
     credential: ActivityCredential | None

@@ -25,7 +25,7 @@ posthog_main_repo() {
 
 # Echo the first venv that exists under the root given as $1, or nothing.
 posthog_find_venv() {
-    for _ph_venv in "$1/.posthog-dev/venv" "$1/.venv" "$1/env"; do
+    for _ph_venv in "$1/.hoggium-dev/venv" "$1/.venv" "$1/env"; do
         if [ -d "$_ph_venv" ]; then
             echo "$_ph_venv"
             return 0

@@ -88,7 +88,7 @@ export function SlackAppChannelSettingsForm({
                     />
                 </LemonField.Pure>
             ) : null}
-            <LemonField.Pure label="Default project" help="The project PostHog uses when someone tags it here.">
+            <LemonField.Pure label="Default project" help="The project Hoggium uses when someone tags it here.">
                 <LemonSelect
                     fullWidth
                     value={draft.default_integration_id ?? INHERIT}
@@ -116,7 +116,7 @@ export function SlackAppChannelSettingsForm({
             </LemonField.Pure>
             <LemonField.Pure
                 label="Questions without a tag"
-                help="What PostHog does with a question in this channel that doesn't tag it, when it can answer it. Answer automatically applies only to people who haven't picked their own setting."
+                help="What Hoggium does with a question in this channel that doesn't tag it, when it can answer it. Answer automatically applies only to people who haven't picked their own setting."
             >
                 <LemonSelect
                     fullWidth

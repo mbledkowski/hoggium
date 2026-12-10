@@ -1,19 +1,19 @@
 import type {
   ArtifactPayload,
   CommentEventPayload,
-} from "@posthog/core/canvas/activityEvents";
+} from "@hoggium/core/canvas/activityEvents";
 import {
   type GroupedActivityRow,
   groupActivityRows,
-} from "@posthog/core/canvas/activityGrouping";
+} from "@hoggium/core/canvas/activityGrouping";
 import {
   buildActivityTimeline,
   type UserMessageLike,
-} from "@posthog/core/canvas/activityTimeline";
-import type { ThreadTimelineRow } from "@posthog/core/canvas/threadTimeline";
-import { commentScopeFromWire } from "@posthog/core/comments/anchors";
-import { DEFAULT_TAB_IDS } from "@posthog/core/panels/panelConstants";
-import { findTabInTree } from "@posthog/core/panels/panelTree";
+} from "@hoggium/core/canvas/activityTimeline";
+import type { ThreadTimelineRow } from "@hoggium/core/canvas/threadTimeline";
+import { commentScopeFromWire } from "@hoggium/core/comments/anchors";
+import { DEFAULT_TAB_IDS } from "@hoggium/core/panels/panelConstants";
+import { findTabInTree } from "@hoggium/core/panels/panelTree";
 import {
   Collapsible,
   CollapsibleContent,
@@ -40,19 +40,19 @@ import {
   RunStatusRow,
   ThreadReplyRow,
   TimelineRow,
-} from "@posthog/ui/features/canvas/components/activityRows";
-import { MentionText } from "@posthog/ui/features/canvas/components/MentionText";
-import { ThreadArtifactCard } from "@posthog/ui/features/canvas/components/ThreadPanel";
-import { userDisplayName } from "@posthog/ui/features/canvas/utils/userDisplay";
-import { usePanelLayoutStore } from "@posthog/ui/features/panels/panelLayoutStore";
-import { useCommentNavigationStore } from "@posthog/ui/features/sessions/commentNavigationStore";
-import type { buildConversationItems } from "@posthog/ui/features/sessions/components/buildConversationItems";
-import { INJECTED_BLOCK_PRESENTATION } from "@posthog/ui/features/sessions/components/session-update/injectedBlocks";
-import { splitUserMessage } from "@posthog/ui/features/sessions/components/session-update/userMessageDisplay";
+} from "@hoggium/ui/features/canvas/components/activityRows";
+import { MentionText } from "@hoggium/ui/features/canvas/components/MentionText";
+import { ThreadArtifactCard } from "@hoggium/ui/features/canvas/components/ThreadPanel";
+import { userDisplayName } from "@hoggium/ui/features/canvas/utils/userDisplay";
+import { usePanelLayoutStore } from "@hoggium/ui/features/panels/panelLayoutStore";
+import { useCommentNavigationStore } from "@hoggium/ui/features/sessions/commentNavigationStore";
+import type { buildConversationItems } from "@hoggium/ui/features/sessions/components/buildConversationItems";
+import { INJECTED_BLOCK_PRESENTATION } from "@hoggium/ui/features/sessions/components/session-update/injectedBlocks";
+import { splitUserMessage } from "@hoggium/ui/features/sessions/components/session-update/userMessageDisplay";
 import {
   useHasTranscriptListener,
   useThreadNavigationStore,
-} from "@posthog/ui/features/sessions/threadNavigationStore";
+} from "@hoggium/ui/features/sessions/threadNavigationStore";
 import { Fragment, useMemo } from "react";
 
 type ConversationItem = ReturnType<

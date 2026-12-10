@@ -77,7 +77,7 @@ class StatementWindow:
 class WiseStatementTooLargeError(RESTClientNonRetryableError):
     def __init__(self) -> None:
         super().__init__(
-            "Wise returned too much statement data for this interval. Contact support for help syncing this balance."
+            "Wise returned too much statement data for this interval. Contact your instance administrator for help syncing this balance."
         )
 
 

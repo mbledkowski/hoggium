@@ -6,7 +6,7 @@ import type {
   McpGatewayServer,
   McpGatewayYourConnection,
   McpResolvedToolPolicy,
-} from "@posthog/api-client/posthog-client";
+} from "@hoggium/api-client/posthog-client";
 import { formatRelativeTimeShort, getLocalDayDiff } from "@posthog/shared";
 
 /** The rail lists the servers the caller has connected, under the rail search. */

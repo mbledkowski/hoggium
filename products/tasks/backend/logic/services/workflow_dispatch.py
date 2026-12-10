@@ -313,7 +313,7 @@ def materialize_due_scheduled_task_runs(batch_size: int) -> int:
             completed_at=now,
             error_message=(
                 "Couldn't start this scheduled task because its configuration is incomplete. "
-                "Create a new scheduled task, and contact support if this keeps happening."
+                "Create a new scheduled task, and contact your instance administrator if this keeps happening."
             ),
             updated_at=now,
         )

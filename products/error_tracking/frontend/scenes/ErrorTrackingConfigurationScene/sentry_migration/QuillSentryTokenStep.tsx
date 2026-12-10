@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { Button, Field, FieldDescription, FieldLabel, Input } from '@posthog/quill'
+import { Button, Field, FieldDescription, FieldLabel, Input } from '@hoggium/quill'
 
 import { errorTrackingEditAccessDisabledReason } from '../../../utils'
 import { QuillImportWizardStepHeading } from './QuillImportWizardStepHeading'
@@ -43,7 +43,7 @@ export function QuillSentryTokenStep(): JSX.Element {
                         data-attr="error-tracking-sentry-migration-token"
                     />
                     <FieldDescription>
-                        PostHog uses the token only to read your Sentry settings from{' '}
+                        Hoggium uses the token only to read your Sentry settings from{' '}
                         <span translate="no">{baseUrl}</span> and doesn't store it.
                     </FieldDescription>
                 </Field>

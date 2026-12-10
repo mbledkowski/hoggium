@@ -1,5 +1,3 @@
-import { type ReactElement, type ReactNode, useMemo } from 'react'
-
 // Thin adapter over Quill's `DataTable`: keeps the ergonomic
 // `key`/`header`/`render`/`align`/`sortable` column shape (and default cell
 // formatting) that list views read declaratively, and maps it onto Quill's
@@ -12,7 +10,8 @@ import {
     Empty,
     EmptyDescription,
     EmptyHeader,
-} from '@posthog/quill'
+} from '@hoggium/quill'
+import { type ReactElement, type ReactNode, useMemo } from 'react'
 
 export interface DataTableColumn<T> {
     key: string

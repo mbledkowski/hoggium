@@ -193,7 +193,7 @@ export type todayAiChatLogicType = MakeLogicType<
     todayAiChatLogicMeta
 >
 
-/** The context panel's PostHog AI chat: which chat is open, its recent chats, and moving it to full screen. */
+/** The context panel's Hoggium AI chat: which chat is open, its recent chats, and moving it to full screen. */
 export const todayAiChatLogic = kea<todayAiChatLogicType>([
     path(['layout', 'today', 'todayAiChatLogic']),
     connect(() => ({
@@ -263,7 +263,7 @@ export const todayAiChatLogic = kea<todayAiChatLogicType>([
                 legacyChatTitle: string | null
             ): string => {
                 if (effectivePhaiView === 'legacy') {
-                    return legacyChatTitle || 'PostHog AI'
+                    return legacyChatTitle || 'Hoggium AI'
                 }
                 if (!activeItemId) {
                     return 'New chat'

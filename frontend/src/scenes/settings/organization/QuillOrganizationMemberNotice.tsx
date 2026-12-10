@@ -16,7 +16,7 @@ import {
     Label,
     Text,
     Textarea,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { useRestrictedArea } from 'lib/components/RestrictedArea'
 import { OrganizationMembershipLevel } from 'lib/constants'

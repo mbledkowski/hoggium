@@ -17,7 +17,7 @@ import {
     Item,
     ItemContent,
     ItemDescription,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { INCREMENTAL_CHECK_LOADING } from 'scenes/data-warehouse/editor/IncrementalConfigFields'
 import { QuillIncrementalConfigOptions } from 'scenes/data-warehouse/editor/QuillIncrementalConfigOptions'

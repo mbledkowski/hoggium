@@ -1,23 +1,23 @@
 import type {
   CanvasApplicationService,
   CanvasGenerationGateway,
-} from "@posthog/core/canvas/canvasApplicationService";
-import { CANVAS_APPLICATION_SERVICE } from "@posthog/core/canvas/identifiers";
-import { useService } from "@posthog/di/react";
-import { useHostTRPC } from "@posthog/host-router/react";
+} from "@hoggium/core/canvas/canvasApplicationService";
+import { CANVAS_APPLICATION_SERVICE } from "@hoggium/core/canvas/identifiers";
+import { useService } from "@hoggium/di/react";
+import { useHostTRPC } from "@hoggium/host-router/react";
 import type { Adapter, WorkspaceMode } from "@posthog/shared";
-import { useAuthStateValue } from "@posthog/ui/features/auth/store";
-import { useChannelTaskMutations } from "@posthog/ui/features/canvas/hooks/useChannelTasks";
-import { useDashboardMutations } from "@posthog/ui/features/canvas/hooks/useDashboards";
-import { useFolderInstructions } from "@posthog/ui/features/canvas/hooks/useFolderInstructions";
-import { useCanvasGenerationTrackerStore } from "@posthog/ui/features/canvas/stores/canvasGenerationTrackerStore";
-import { toastError } from "@posthog/ui/features/notifications/errorDetails";
-import { useCreateTask } from "@posthog/ui/features/tasks/useTaskCrudMutations";
-import { toast } from "@posthog/ui/primitives/toast";
+import { useAuthStateValue } from "@hoggium/ui/features/auth/store";
+import { useChannelTaskMutations } from "@hoggium/ui/features/canvas/hooks/useChannelTasks";
+import { useDashboardMutations } from "@hoggium/ui/features/canvas/hooks/useDashboards";
+import { useFolderInstructions } from "@hoggium/ui/features/canvas/hooks/useFolderInstructions";
+import { useCanvasGenerationTrackerStore } from "@hoggium/ui/features/canvas/stores/canvasGenerationTrackerStore";
+import { toastError } from "@hoggium/ui/features/notifications/errorDetails";
+import { useCreateTask } from "@hoggium/ui/features/tasks/useTaskCrudMutations";
+import { toast } from "@hoggium/ui/primitives/toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useState } from "react";
 
-// Thin mutation adapter over CanvasApplicationService (@posthog/core), which
+// Thin mutation adapter over CanvasApplicationService (@hoggium/core), which
 // owns the generation orchestration: model resolution, the skills-routing
 // prompt, task creation, channel filing, generation-task recording, and
 // auto-naming. This hook contributes only presentation state — the isStarting

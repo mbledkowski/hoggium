@@ -335,7 +335,7 @@ export function ExposureCriteriaModal({ onSave, metricDataSources }: ExposureCri
                             'Users exposed to multiple variants will be excluded from the analysis (recommended).'}
                     </div>
                 </div>
-                {/* Test account filters read PostHog person and event properties, which warehouse rows do not have */}
+                {/* Test account filters read Hoggium person and event properties, which warehouse rows do not have */}
                 {!warehouseExposure && (
                     <TestAccountFilterSwitch
                         checked={hasFilters && resolveFilterTestAccounts(exposureCriteria)}

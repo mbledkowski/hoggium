@@ -11,7 +11,7 @@ import { DebugLogsMenu } from './DebugLogsMenu'
 // default mock user is staff, so the `Staff` stories render the trigger; `NonStaff` overrides the user to
 // show the other branch, where the whole component collapses to null.
 const meta: Meta<typeof DebugLogsMenu> = {
-    title: 'Products/PostHog AI/DebugLogsMenu',
+    title: 'Products/Hoggium AI/DebugLogsMenu',
     component: DebugLogsMenu,
     tags: ['autodocs'],
 }

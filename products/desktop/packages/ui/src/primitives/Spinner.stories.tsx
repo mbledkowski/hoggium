@@ -1,5 +1,5 @@
 import { Button } from "@posthog/quill";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 const meta = {

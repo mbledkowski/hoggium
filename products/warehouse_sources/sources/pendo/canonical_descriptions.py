@@ -270,7 +270,7 @@ CANONICAL_DESCRIPTIONS: CanonicalDescriptions = {
         "description": "Raw guide events, such as a guide being seen, advanced, dismissed or snoozed. Rows have no Pendo id, so id is a hash of the event fields.",
         "docs_url": "https://engageapi.pendo.io/#7b6aa7b0-117d-478b-942b-c339196e636d",
         "columns": {
-            "id": "Hash of the event's fields, added by PostHog because Pendo events have no id.",
+            "id": "Hash of the event's fields, added by Hoggium because Pendo events have no id.",
             "day": "Start of the day the event was requested for, in the subscription's timezone, as a Unix timestamp in milliseconds.",
             "type": "The guide event type, such as guideSeen, guideActivity, guideAdvanced, guideDismissed, guideTimeout or guideSnoozed.",
             "guideId": "ID of the guide the event is associated with.",
@@ -292,7 +292,7 @@ CANONICAL_DESCRIPTIONS: CanonicalDescriptions = {
         "description": "Raw poll responses submitted through Pendo guides, including NPS responses. Rows have no Pendo id, so id is a hash of the event fields.",
         "docs_url": "https://engageapi.pendo.io/#a6ff15d6-f989-4c11-b7a7-1de0f1577306",
         "columns": {
-            "id": "Hash of the event's fields, added by PostHog because Pendo events have no id.",
+            "id": "Hash of the event's fields, added by Hoggium because Pendo events have no id.",
             "day": "Start of the day the event was requested for, in the subscription's timezone, as a Unix timestamp in milliseconds.",
             "guideId": "ID of the guide that holds the poll.",
             "guideStepId": "ID of the guide step that holds the poll.",

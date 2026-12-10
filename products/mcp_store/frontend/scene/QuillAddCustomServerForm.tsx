@@ -20,7 +20,7 @@ import {
     SelectTrigger,
     SelectValue,
     Textarea,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import type { McpInstallationScope } from '../mcpStoreLogic'
 import { mcpStoreLogic } from '../mcpStoreLogic'
@@ -186,7 +186,7 @@ export function QuillAddCustomServerForm({
                                         <QuillMcpFormField
                                             name="client_id"
                                             label="OAuth client ID"
-                                            description="Leave blank to let PostHog register a client for you via Dynamic Client Registration."
+                                            description="Leave blank to let Hoggium register a client for you via Dynamic Client Registration."
                                         >
                                             {({ id, value, onChange }) => (
                                                 <Input

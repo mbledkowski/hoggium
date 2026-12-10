@@ -16,7 +16,7 @@ import {
     type ValueLabelsConfig,
     type XAxisConfig,
     type YAxisConfig,
-} from '@posthog/quill-charts'
+} from '@hoggium/quill-charts'
 
 import { chartStyleCurve } from 'lib/charts/chartStyleAdapter'
 import type { DataColorTheme } from 'lib/colors'

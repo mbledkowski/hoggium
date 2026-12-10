@@ -14,7 +14,7 @@ import {
     Popover,
     PopoverContent,
     PopoverTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { ActionContextMenu, hasMenuActions } from '../../menu/ActionContextMenu'
 import type { MenuAction } from '../../menu/menuAction'

@@ -3,12 +3,12 @@
 PYTHON ?= uv run python
 
 help:
-	@echo "traffic-sim — verify PostHog instrumentation by driving a real browser"
+	@echo "traffic-sim — verify Hoggium instrumentation by driving a real browser"
 	@echo ""
 	@echo "Targets:"
 	@echo "  make new-user URL=...        Run new-user scenario (override VISITS, INTERVAL)"
 	@echo "  make returning-user URL=...  Run returning-user scenario (override PAGE_VIEWS, INTERVAL)"
-	@echo "  make check-loading URL=...   Inspect how PostHog loads on URL(s)"
+	@echo "  make check-loading URL=...   Inspect how Hoggium loads on URL(s)"
 	@echo "  make test                    Run unit tests (no network)"
 	@echo "  make test-integration        Run integration test (spawns local fixture page)"
 	@echo "  make mcp-server              Start the MCP server in stdio mode"
@@ -19,7 +19,7 @@ help:
 	@echo "  VISITS=10                 Override new-user visit count"
 	@echo "  PAGE_VIEWS=5              Override returning-user page-view count"
 	@echo "  INTERVAL=60               Override seconds between visits"
-	@echo "  POSTHOG_HOST=https://...  Override PostHog ingestion host"
+	@echo "  POSTHOG_HOST=https://...  Override Hoggium ingestion host"
 
 VISITS ?= 3
 PAGE_VIEWS ?= 3

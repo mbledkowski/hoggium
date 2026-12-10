@@ -1,6 +1,6 @@
 # MCP tool definitions. Tools are opt-in: an operation is exposed only when it has an entry here.
-# List operations without an entry: pnpm --filter=@posthog/mcp run scaffold-yaml -- --candidates --product marketing_analytics
-# Add one: pnpm --filter=@posthog/mcp run scaffold-yaml -- --add <operationId> --product marketing_analytics
+# List operations without an entry: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --candidates --product marketing_analytics
+# Add one: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --add <operationId> --product marketing_analytics
 # To keep an operation off on purpose, set enabled: false and give a disabled_reason.
 category: Marketing analytics
 feature: marketing_analytics
@@ -54,7 +54,7 @@ tools:
             Add one conversion goal to the project. Everything goes inside a single `goal` object — fields sent at the
             top level are rejected. Required inside it: conversion_goal_name, schema_map naming the fields that hold
             utm_campaign, utm_source, the timestamp and the distinct id, and conversion_goal_id (assigned by the server,
-            so send an empty string). Also send kind (EventsNode for a PostHog event, ActionsNode for an action,
+            so send an empty string). Also send kind (EventsNode for a Hoggium event, ActionsNode for an action,
             DataWarehouseNode for an external table) and its target: `event` for EventsNode, `id` for ActionsNode, and
             `id` + table_name + id_field + timestamp_field + distinct_id_field for DataWarehouseNode. Omitting math
             counts conversions; set it to sum with math_property to total a value. Unknown fields are rejected. Existing
@@ -76,7 +76,7 @@ tools:
         description: >
             List the platform-side health of every native marketing integration: connected/not, last sync time and
             status, last error, rows synced, and schema-mapping coverage. This is the platform → data-warehouse side
-            only. For PostHog-events-side health (UTM matching), call marketing-analytics-diagnose.
+            only. For Hoggium-events-side health (UTM matching), call marketing-analytics-diagnose.
         feature_flag: marketing-analytics-mcp
     marketing-analytics-delete-conversion-goal:
         operation: marketing_analytics_conversion_goals_delete_destroy

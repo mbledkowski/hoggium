@@ -1,14 +1,14 @@
 import { useMemo, useState } from 'react'
 
-import { SankeyChart, useSankeyLayout } from '@posthog/quill-charts'
+import { SankeyChart, useSankeyLayout } from '@hoggium/quill-charts'
 import type {
     SankeyChartConfig,
     SankeyHighlight,
     SankeyLinkInput,
     SankeyNodeInput,
     SankeyTooltipContext,
-} from '@posthog/quill-charts'
-import { Skeleton } from '@posthog/quill-primitives'
+} from '@hoggium/quill-charts'
+import { Skeleton } from '@hoggium/quill-primitives'
 
 import { useChartTheme } from 'lib/charts/hooks'
 

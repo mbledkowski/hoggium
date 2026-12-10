@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { Button, DataTable, type DataTableProps, Skeleton, Text } from '@posthog/quill'
+import { Button, DataTable, type DataTableProps, Skeleton, Text } from '@hoggium/quill'
 
 import type { QueryHistoryRowApi } from 'products/data_warehouse/frontend/generated/api.schemas'
 

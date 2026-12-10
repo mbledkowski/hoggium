@@ -2,16 +2,16 @@ import { expect, test } from '@playwright-utils/workspace-test-base'
 import { APIRequestContext, APIResponse } from '@playwright/test'
 
 /**
- * The organization billing API through a running PostHog with a billing service behind it.
+ * The organization billing API through a running Hoggium with a billing service behind it.
  *
- * Billing's own routes have their own live suite in the billing repo. This one covers what PostHog
+ * Billing's own routes have their own live suite in the billing repo. This one covers what Hoggium
  * adds on top: the token it mints for a real organization, the shapes it serves, the parameters it
  * validates, the links it builds and the access it computes from roles and flags.
  *
  * CI has no billing behind the dev stack, so the suite only runs when asked:
  *
  *   RUN_BILLING_E2E=1 BASE_URL=http://localhost:8010 \
- *     pnpm --filter=@posthog/playwright exec playwright test products/billing/frontend/e2e/organization-billing-api.spec.ts
+ *     pnpm --filter=@hoggium/playwright exec playwright test products/billing/frontend/e2e/organization-billing-api.spec.ts
  *
  * The first half uses a fresh workspace, which billing creates a customer for on first sight. The
  * second half needs an organization with seeded invoices and documents, from the billing repo's
@@ -31,7 +31,7 @@ function billing(request: APIRequestContext, organizationId: string, key: string
 }
 
 test.describe('Organization billing API', () => {
-    test.skip(!process.env.RUN_BILLING_E2E, 'needs a billing service behind PostHog; set RUN_BILLING_E2E=1')
+    test.skip(!process.env.RUN_BILLING_E2E, 'needs a billing service behind Hoggium; set RUN_BILLING_E2E=1')
 
     test.describe('a fresh organization', () => {
         test('every read answers for a customer billing has never seen', async ({ request, playwrightSetup }) => {

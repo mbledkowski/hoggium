@@ -13,7 +13,7 @@ import {
     Tooltip,
     TooltipContent,
     TooltipTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { humanFriendlyNumber } from 'lib/utils/numbers'
 import { pluralize } from 'lib/utils/strings'
@@ -75,7 +75,7 @@ const COLUMNS: DataTableProps<SourceRow, unknown>['columns'] = [
         header: () => (
             <GovernanceColumnHeader
                 label="Usage"
-                tooltip="Metrics count the runs by agents. Tables count the agent sessions that found a connected source or a view through its description and then queried it. PostHog tables such as events stay out. Both cover the whole scan window. Hover a metric to split its runs by agent."
+                tooltip="Metrics count the runs by agents. Tables count the agent sessions that found a connected source or a view through its description and then queried it. Hoggium tables such as events stay out. Both cover the whole scan window. Hover a metric to split its runs by agent."
             />
         ),
         meta: { align: 'right' },

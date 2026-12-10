@@ -181,6 +181,7 @@ export function EditAlertModal(props: AlertModalProps): JSX.Element {
         alertForm,
         isAlertFormSubmitting,
         alertFormChanged,
+        intervalSaveBlockedReason,
         alertFormHasErrors,
         alertFormValidationErrors,
         alertFormSubmitAttempted,
@@ -571,6 +572,7 @@ export function EditAlertModal(props: AlertModalProps): JSX.Element {
                             isSubmitting={isAlertFormSubmitting}
                             hasChanges={alertFormChanged}
                             hasPendingChanges={hasPendingNotifications}
+                            saveBlockedReason={intervalSaveBlockedReason}
                             onSubmitAttempted={setAlertFormSubmitAttempted}
                             leadingActions={leadingActions}
                             trailingActions={<AlertEnabledAction alertForm={alertForm} />}

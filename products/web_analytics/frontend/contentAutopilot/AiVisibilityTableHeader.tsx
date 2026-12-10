@@ -1,4 +1,4 @@
-import { TableHead, TableHeader, TableRow } from '@posthog/quill'
+import { TableHead, TableHeader, TableRow } from '@hoggium/quill'
 
 import type { LemonTableColumnGroup } from 'lib/lemon-ui/LemonTable'
 import { type Sorting, getNextSorting } from 'lib/lemon-ui/LemonTable/sorting'

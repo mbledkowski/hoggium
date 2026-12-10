@@ -1,17 +1,17 @@
-import type { BrowserTabsClient } from "@posthog/ui/features/browser-tabs/browserTabsClient";
+import type { BrowserTabsClient } from "@hoggium/ui/features/browser-tabs/browserTabsClient";
 import {
   type BrowserTabDestination,
   findTabForDestination,
   openInNewBrowserTabSync,
-} from "@posthog/ui/features/browser-tabs/imperativeTabNavigation";
-import { readMirror } from "@posthog/ui/features/browser-tabs/tabsSync";
-import { readCanvasDragDetail } from "@posthog/ui/features/canvas/canvasDrag";
-import { useCurrentChannelStore } from "@posthog/ui/features/canvas/stores/currentChannelStore";
+} from "@hoggium/ui/features/browser-tabs/imperativeTabNavigation";
+import { readMirror } from "@hoggium/ui/features/browser-tabs/tabsSync";
+import { readCanvasDragDetail } from "@hoggium/ui/features/canvas/canvasDrag";
+import { useCurrentChannelStore } from "@hoggium/ui/features/canvas/stores/currentChannelStore";
 import {
   consumeTaskDrop,
   readTaskDragData,
-} from "@posthog/ui/features/sidebar/taskDrag";
-import { getCachedTask } from "@posthog/ui/features/tasks/queries";
+} from "@hoggium/ui/features/sidebar/taskDrag";
+import { getCachedTask } from "@hoggium/ui/features/tasks/queries";
 import { tileBeside } from "./tileActions";
 import { useTileLayoutStore } from "./tileLayoutStore";
 import {

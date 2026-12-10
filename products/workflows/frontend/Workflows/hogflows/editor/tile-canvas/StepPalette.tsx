@@ -1,8 +1,12 @@
+import { useValues } from 'kea'
 import { KeyboardEvent, RefObject, useEffect, useId, useMemo, useRef, useState } from 'react'
 
 import { LemonInput } from '@posthog/lemon-ui'
 
+import { preflightLogic } from 'lib/logic/preflightLogic'
+
 import type { CreateActionType } from '../../hogFlowEditorLogic'
+import { stepUnavailableReason } from '../../workflowStepCatalog'
 import { StepPaletteRow } from './StepPaletteRow'
 import { filterPaletteItems, PaletteItem, PaletteSection } from './tileCanvasModel'
 import type { CanvasCommand } from './useCanvasCommands'
@@ -67,6 +71,7 @@ export function StepPalette({
     onDragEnd: () => void
     onClose: () => void
 }): JSX.Element {
+    const { preflight } = useValues(preflightLogic)
     const [query, setQuery] = useState(initialQuery)
     const [activeIndex, setActiveIndex] = useState(0)
     const rootRef = useRef<HTMLDivElement>(null)
@@ -75,7 +80,10 @@ export function StepPalette({
     const dragFrameRef = useRef<number | null>(null)
     const listId = useId()
     const optionId = (index: number): string => `${listId}-option-${index}`
-    const items = useMemo(() => filterPaletteItems(query, sections, commands), [query, sections, commands])
+    const items = useMemo(
+        () => filterPaletteItems(query, sections, commands, (step) => stepUnavailableReason(step, preflight)),
+        [query, sections, commands, preflight]
+    )
     useComboboxInput(inputRef, listId, items.length ? optionId(activeIndex) : undefined)
     useCloseOnPointerOutside(rootRef, trigger, onClose)
 
@@ -93,7 +101,7 @@ export function StepPalette({
     }, [activeIndex])
 
     const choose = (item: PaletteItem<CanvasCommand> | undefined): void => {
-        if (!item) {
+        if (!item || (item.kind === 'step' && item.unavailableReason)) {
             return
         }
         onClose()

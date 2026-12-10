@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 import { parseOrThrow, type ParseFailure } from '@/core/schema'
 
-// What each prefix PostHog issues means, from posthog/models/utils.py. Project secret API keys and
+// What each prefix Hoggium issues means, from posthog/models/utils.py. Project secret API keys and
 // team secret tokens share `phs_`, so hog can't tell them apart.
 const KNOWN_PREFIXES: Record<string, string> = {
     phx_: 'a personal API key',
@@ -30,7 +30,7 @@ function prefixedToken(prefix: string, name: string): z.ZodString {
     })
 }
 
-// PostHog also accepts a custom project token, with or without the prefix and with any characters,
+// Hoggium also accepts a custom project token, with or without the prefix and with any characters,
 // so only an empty token or one with another kind's prefix fails.
 function projectTokenError(value: string): string | undefined {
     if (value === '' || value === 'phc_') {
@@ -62,7 +62,7 @@ function jwt(name: string): z.ZodString {
     })
 }
 
-// A workload token is a JWT, which has no PostHog prefix.
+// A workload token is a JWT, which has no Hoggium prefix.
 export const WorkloadTokenSchema = jwt('a workload token').brand<'WorkloadToken'>()
 export const ProviderIdTokenSchema = jwt('an OIDC token').brand<'ProviderIdToken'>()
 
@@ -78,18 +78,23 @@ export type ProviderIdToken = z.output<typeof ProviderIdTokenSchema>
 export type BearerToken = PersonalApiKey | OAuthAccessToken | WorkloadToken
 
 const LOG_IN_AGAIN = 'Run `hog auth login` to log in again.'
-const PROJECT_SETTINGS = 'Copy it again from your project settings: https://app.posthog.com/settings/project-details'
+const PROJECT_SETTINGS =
+    'Copy it again from your project settings in Hoggium, at /settings/project-details on your Hoggium host'
 
 export function parsePersonalApiKey(raw: unknown, failure?: Partial<ParseFailure>): PersonalApiKey {
     return parseOrThrow(PersonalApiKeySchema, raw, {
         code: 'invalid_personal_api_key',
-        hint: 'Create a personal API key in PostHog: https://app.posthog.com/settings/user-api-keys',
+        hint: 'Create a personal API key in Hoggium, at /settings/user-api-keys on your Hoggium host',
         ...failure,
     })
 }
 
 export function parseProjectToken(raw: unknown, failure?: Partial<ParseFailure>): ProjectToken {
-    return parseOrThrow(ProjectTokenSchema, raw, { code: 'invalid_project_token', hint: PROJECT_SETTINGS, ...failure })
+    return parseOrThrow(ProjectTokenSchema, raw, {
+        code: 'invalid_project_token',
+        hint: PROJECT_SETTINGS,
+        ...failure,
+    })
 }
 
 export function parseProjectSecretApiKey(raw: unknown, failure?: Partial<ParseFailure>): ProjectSecretApiKey {
@@ -125,9 +130,15 @@ export function parseOAuthRefreshToken(raw: unknown, failure?: Partial<ParseFail
 }
 
 export function parseWorkloadToken(raw: unknown, failure?: Partial<ParseFailure>): WorkloadToken {
-    return parseOrThrow(WorkloadTokenSchema, raw, { code: 'invalid_workload_token', ...failure })
+    return parseOrThrow(WorkloadTokenSchema, raw, {
+        code: 'invalid_workload_token',
+        ...failure,
+    })
 }
 
 export function parseProviderIdToken(raw: unknown, failure?: Partial<ParseFailure>): ProviderIdToken {
-    return parseOrThrow(ProviderIdTokenSchema, raw, { code: 'invalid_oidc_token', ...failure })
+    return parseOrThrow(ProviderIdTokenSchema, raw, {
+        code: 'invalid_oidc_token',
+        ...failure,
+    })
 }

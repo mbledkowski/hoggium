@@ -6,6 +6,7 @@ import { IconPlusSmall, IconRefresh } from '@posthog/icons'
 import { ProductIntroduction } from 'lib/components/ProductIntroduction/ProductIntroduction'
 import { RestrictionScope, useRestrictedArea } from 'lib/components/RestrictedArea'
 import { TeamMembershipLevel } from 'lib/constants'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { useAttachedLogic } from 'lib/logic/scenes/useAttachedLogic'
 import { eventUsageLogic } from 'lib/utils/eventUsageLogic'
 import { UsageMetricsConfig, UsageMetricsModal } from 'scenes/settings/environment/UsageMetricsConfig'
@@ -60,15 +61,19 @@ const Component = ({ attributes }: NotebookNodeProps<NotebookNodeUsageMetricsAtt
         scope: RestrictionScope.Project,
         minimumAccessLevel: TeamMembershipLevel.Admin,
     })
+    const { proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
 
     useEffect(() => {
         const removeMenuItem = getCustomerProfileRemoveMenuItem(NotebookNodeType.UsageMetrics)
         const addMetricMenuItem = {
             label: 'Add metric',
             sideIcon: <IconPlusSmall />,
-            disabledReason: restrictedReason ?? undefined,
+            disabledReason: proprietaryFeaturesDisabledReason ?? restrictedReason ?? undefined,
             'data-attr': 'usage-metrics-node-add-metric',
             onClick: () => {
+                if (proprietaryFeaturesDisabledReason) {
+                    return
+                }
                 reportUsageMetricsCreateButtonClicked()
                 openModal()
             },
@@ -84,7 +89,7 @@ const Component = ({ attributes }: NotebookNodeProps<NotebookNodeUsageMetricsAtt
         }
         setMenuItems([addMetricMenuItem, refreshMenuItem])
         // oxlint-disable-next-line exhaustive-deps
-    }, [restrictedReason])
+    }, [restrictedReason, proprietaryFeaturesDisabledReason])
 
     if (!expanded) {
         return null
@@ -127,6 +132,7 @@ const Component = ({ attributes }: NotebookNodeProps<NotebookNodeUsageMetricsAtt
 
 function UsageMetricsEmptyState(): JSX.Element {
     const { openModal } = useActions(usageMetricsConfigLogic)
+    const { proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const restrictedReason = useRestrictedArea({
         scope: RestrictionScope.Project,
         minimumAccessLevel: TeamMembershipLevel.Admin,
@@ -137,8 +143,12 @@ function UsageMetricsEmptyState(): JSX.Element {
             description="Once created, usage metrics will be displayed here."
             isEmpty={true}
             className="border-none"
-            action={() => openModal()}
-            disabledReason={restrictedReason ?? undefined}
+            action={() => {
+                if (!proprietaryFeaturesDisabledReason) {
+                    openModal()
+                }
+            }}
+            disabledReason={proprietaryFeaturesDisabledReason ?? restrictedReason ?? undefined}
         />
     )
 }

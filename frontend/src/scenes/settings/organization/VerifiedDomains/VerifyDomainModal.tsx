@@ -13,7 +13,7 @@ import {
     Field,
     FieldLabel,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { CopyToClipboardInline } from 'lib/components/CopyToClipboard'
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'

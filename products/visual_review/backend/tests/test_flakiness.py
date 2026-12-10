@@ -120,7 +120,7 @@ class TestFlakinessOverview(VisualReviewTeamScopedTestMixin, APIBaseTest):
         self.repo = Repo.objects.create(
             team_id=self.team.id,
             repo_external_id=4242,
-            repo_full_name="PostHog/flaky",
+            repo_full_name="Hoggium/flaky",
         )
         # The universe run: newest completed master run, so its snapshots decide
         # which baseline each identifier is scored against. It is also a run
@@ -319,7 +319,7 @@ class TestFlakinessOverview(VisualReviewTeamScopedTestMixin, APIBaseTest):
         ]
     )
     def test_a_signed_off_default_branch_failure_is_not_a_flake(self, _name: str, review_state: str):
-        # PostHog's own default-branch runs are observe and carry no approvals, but
+        # Hoggium's own default-branch runs are observe and carry no approvals, but
         # `purpose` defaults to review, so a repo whose CI omits the flag can land an
         # approved snapshot on master. Counting it would hold a quarantine open over
         # a change somebody already accepted.

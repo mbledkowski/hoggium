@@ -12,9 +12,9 @@ import {
   TASK_MODELS_FETCH_TIMEOUT_MS,
   taskModelsUrl,
 } from "@posthog/agent/gateway-models";
-import type { AuthService } from "@posthog/core/auth/auth";
-import { AUTH_SERVICE } from "@posthog/core/auth/auth.module";
-import { resolveService } from "@posthog/di/container";
+import type { AuthService } from "@hoggium/core/auth/auth";
+import { AUTH_SERVICE } from "@hoggium/core/auth/auth.module";
+import { resolveService } from "@hoggium/di/container";
 import { type Adapter, buildCloudTaskConfigOptions } from "@posthog/shared";
 
 export async function fetchWebTaskModelRows(): Promise<GatewayModelRow[]> {

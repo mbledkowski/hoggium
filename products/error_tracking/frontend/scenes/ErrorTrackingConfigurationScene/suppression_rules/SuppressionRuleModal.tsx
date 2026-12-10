@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { LemonSlider } from '@posthog/lemon-ui'
-import { Field, FieldDescription, FieldLabel, Slider, Text } from '@posthog/quill'
+import { Field, FieldDescription, FieldLabel, Slider, Text } from '@hoggium/quill'
 
 import { TaxonomicFilterGroupType } from 'lib/components/TaxonomicFilter/types'
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'

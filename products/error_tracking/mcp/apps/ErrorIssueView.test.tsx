@@ -21,7 +21,7 @@ jest.mock(
 )
 
 jest.mock(
-    '@posthog/quill',
+    '@hoggium/quill',
     () => ({
         Badge: ({ children }: { children: ReactElement }): ReactElement => <span>{children}</span>,
         Button: ({ children }: { children: ReactElement }): ReactElement => <span>{children}</span>,

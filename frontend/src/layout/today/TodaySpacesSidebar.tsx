@@ -1,8 +1,8 @@
+import { Button, Skeleton, Text, TooltipProvider, cn } from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
 import { Fragment } from 'react'
 
-import { Button, Skeleton, Text, TooltipProvider, cn } from '@posthog/quill'
-
+import { aiShellLogic } from '~/layout/ai/aiShellLogic'
 import { SidebarPinnedList } from '~/layout/today/sidebar/SidebarPinnedList'
 import { sessionPinKey } from '~/layout/today/sidebar/sidebarPinsLogic'
 import { SidebarSearchList } from '~/layout/today/sidebar/SidebarSearchList'
@@ -54,6 +54,7 @@ export function TodaySpacesSidebar(): JSX.Element {
         setPhoneSection,
     } = useActions(todaySpacesLogic)
     const { phoneLayout } = useValues(todayShellLogic)
+    const { aiChatBackendAvailable } = useValues(aiShellLogic)
     const { selectedSessionIds } = useValues(todaySessionSelectionLogic)
     const { toggleSessionSelection, selectSessionRange, clearSelection } = useActions(todaySessionSelectionLogic)
     const pinnedIds = new Set(pinnedItems.map((item) => item.id))
@@ -176,7 +177,10 @@ export function TodaySpacesSidebar(): JSX.Element {
     const pinnedRows = (
         <SidebarPinnedList
             pane="spaces"
-            pins={shownPinnedItems.map((item) => ({ key: sessionPinKey(item.id), item }))}
+            pins={shownPinnedItems.map((item) => ({
+                key: sessionPinKey(item.id),
+                item,
+            }))}
             searching={recentQuery.trim() !== ''}
             renderPin={({ item }) => renderItem(item, 'pinned', 'today-pinned-session', true)}
             reorderable={false}
@@ -187,10 +191,14 @@ export function TodaySpacesSidebar(): JSX.Element {
         recentState === 'loading' ? (
             loadingRows('Loading recent')
         ) : recentState === 'error' ? (
-            loadError('Recent chats didn’t load.', loadRecentTasks, 'today-recent-retry')
+            loadError(
+                aiChatBackendAvailable ? 'Recent chats didn’t load.' : 'Recent tasks didn’t load.',
+                loadRecentTasks,
+                'today-recent-retry'
+            )
         ) : recentState === 'empty' ? (
             <Text size="xs" variant="muted" className="px-2 py-1">
-                Chats you start show up here. Start one with New chat.
+                {aiChatBackendAvailable ? 'Chats you start show up here. Start one with New chat.' : 'No recent tasks.'}
             </Text>
         ) : recentState === 'no-matches' ? (
             <>

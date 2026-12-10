@@ -49,7 +49,7 @@ export interface MetricSceneActionsInput {
 }
 
 export const DRIFT_APPROVE_DISABLED = 'This metric has drifted from its source insight. Refresh it first.'
-export const MAX_UNAVAILABLE_REASON = 'PostHog AI is not available on this instance'
+export const MAX_UNAVAILABLE_REASON = 'Hoggium AI is not available on this instance'
 export const NO_RUNNABLE_DEFINITION_REASON = 'This metric has no runnable definition yet'
 export const WORKING_REASON = 'Working'
 export const RUNNING_REASON = 'The metric is running'

@@ -7,22 +7,22 @@ import {
   readAutonomy,
   serializeContextDocument,
   withAutonomy,
-} from "@posthog/core/canvas/contextDocument";
-import { spaceFilesFolder } from "@posthog/core/canvas/contextFiles";
+} from "@hoggium/core/canvas/contextDocument";
+import { spaceFilesFolder } from "@hoggium/core/canvas/contextFiles";
 import { Button, cn, Text } from "@posthog/quill";
 import { SPACE_SETUP_FLAG } from "@posthog/shared";
-import { CreateChannelModal } from "@posthog/ui/features/canvas/components/CreateChannelModal";
+import { CreateChannelModal } from "@hoggium/ui/features/canvas/components/CreateChannelModal";
 import {
   buildGoalMeasurePrompt,
   GOAL_MEASURE_AGENT,
   goalMeasureTaskTitle,
-} from "@posthog/ui/features/canvas/contextPrompt";
-import { goalMeasureTasks } from "@posthog/ui/features/canvas/goalMeasureTasks";
-import { useChannelFeed } from "@posthog/ui/features/canvas/hooks/useChannelFeed";
-import type { ContextDocumentStore } from "@posthog/ui/features/canvas/hooks/useContextDocumentStore";
-import { useGenerateContext } from "@posthog/ui/features/canvas/hooks/useGenerateContext";
-import { useFeatureFlag } from "@posthog/ui/features/feature-flags/useFeatureFlag";
-import { LoadingState } from "@posthog/ui/primitives/LoadingState";
+} from "@hoggium/ui/features/canvas/contextPrompt";
+import { goalMeasureTasks } from "@hoggium/ui/features/canvas/goalMeasureTasks";
+import { useChannelFeed } from "@hoggium/ui/features/canvas/hooks/useChannelFeed";
+import type { ContextDocumentStore } from "@hoggium/ui/features/canvas/hooks/useContextDocumentStore";
+import { useGenerateContext } from "@hoggium/ui/features/canvas/hooks/useGenerateContext";
+import { useFeatureFlag } from "@hoggium/ui/features/feature-flags/useFeatureFlag";
+import { LoadingState } from "@hoggium/ui/primitives/LoadingState";
 import {
   PageHeader,
   PageHeaderActions,
@@ -30,10 +30,10 @@ import {
   PageHeaderHeading,
   PageHeaderTitle,
   PageHeaderTitleRow,
-} from "@posthog/ui/primitives/PageHeader";
-import { RelativeTimestamp } from "@posthog/ui/primitives/RelativeTimestamp";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
-import { navigateToChannelTask } from "@posthog/ui/router/navigationBridge";
+} from "@hoggium/ui/primitives/PageHeader";
+import { RelativeTimestamp } from "@hoggium/ui/primitives/RelativeTimestamp";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
+import { navigateToChannelTask } from "@hoggium/ui/router/navigationBridge";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AutonomySection } from "./AutonomySection";
 import { ContextEmptyHero } from "./ContextEmptyHero";

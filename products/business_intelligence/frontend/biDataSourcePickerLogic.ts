@@ -147,7 +147,7 @@ export const biDataSourcePickerLogic: LogicWrapper<biDataSourcePickerLogicType> 
                 for (const table of tables) {
                     const group =
                         table.type === 'posthog'
-                            ? 'PostHog'
+                            ? 'Hoggium'
                             : table.type === 'view'
                               ? 'Views'
                               : table.type === 'system'

@@ -70,7 +70,7 @@ def _enforce_caller_may_grant_billing_read(request: Request, organization: Organ
     if "billing:read" not in scopes:
         return
     if not EE_AVAILABLE:
-        raise PermissionDenied("The billing:read scope needs PostHog's enterprise billing, which this instance lacks.")
+        raise PermissionDenied("The billing:read scope needs Hoggium's enterprise billing, which this instance lacks.")
     user = request.user if isinstance(request.user, User) else None
     grants = effective_billing_grants(
         organization=organization, user=user, authenticator=getattr(request, "successful_authenticator", None)
@@ -100,7 +100,7 @@ def _enforce_caller_may_grant_business_knowledge_read(request: Request, team: Te
 
 ID_JAG_CANNOT_ISSUE_KEYS = (
     "ID-JAG tokens can't create or roll project secret API keys, because a key outlives the token. "
-    "Sign in to PostHog with OAuth to manage keys."
+    "Sign in to Hoggium with OAuth to manage keys."
 )
 
 

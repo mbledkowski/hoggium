@@ -6,6 +6,8 @@ import { LemonBanner, LemonButton, LemonMenu, LemonSelect, LemonTag, Popover } f
 
 import { IconClipboardEdit } from 'lib/lemon-ui/icons'
 
+import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
+
 import { terminalLogic } from './terminalLogic'
 
 const examples = [
@@ -24,8 +26,14 @@ const examples = [
             'busybox',
         ],
     },
-    { title: 'Optional tools', commands: ['node --version', 'pi --help', 'nyancat', 'doom'] },
-    { title: 'PostHog tools', commands: ['ph tools', 'ph tools notebook', 'ph help notebooks-retrieve', 'ph refresh'] },
+    {
+        title: 'Optional tools',
+        commands: ['node --version', 'pi --help', 'nyancat', 'doom'],
+    },
+    {
+        title: 'Hoggium tools',
+        commands: ['ph tools', 'ph tools notebook', 'ph help notebooks-retrieve', 'ph refresh'],
+    },
     {
         title: 'Edit and organize',
         commands: [
@@ -42,7 +50,7 @@ const examples = [
             'ph notebooks-list --limit 10 | jq .',
             "grep -r -n 'revenue' /posthog/files",
             "find /posthog/files -name '*.md' | wc -l",
-            'jq -n \'{hello: "PostHog"}\'',
+            'jq -n \'{hello: "Hoggium"}\'',
             'less /posthog/README.txt',
             'ls -la /tmp',
         ],
@@ -57,6 +65,7 @@ export function TerminalView({
     onClose?: () => void
 }): JSX.Element {
     const { status, error, saveError, hasSelection, pasting, clipboardError } = useValues(terminalLogic)
+    const { aiChatBackendAvailable } = useValues(aiShellLogic)
     const { start, stop, attach, detach, insertCommand, copy, paste } = useActions(terminalLogic)
     const container = useRef<HTMLDivElement>(null)
     const [infoOpen, setInfoOpen] = useState(false)
@@ -88,7 +97,7 @@ export function TerminalView({
                             options: [
                                 {
                                     value: 'posthog-linux-wasm',
-                                    label: 'PostHog Linux WASM (in-browser, experimental)',
+                                    label: 'Hoggium Linux WASM (in-browser, experimental)',
                                 },
                             ],
                         },
@@ -136,7 +145,16 @@ export function TerminalView({
                     items={examples.map(({ title, commands }) => ({
                         title,
                         items: commands.map((command) => ({
-                            label: <code className="whitespace-normal break-words">{command}</code>,
+                            label: (
+                                <code className="whitespace-normal break-words">
+                                    {command}
+                                    {command === 'pi --help' && !aiChatBackendAvailable && ' (Hoggium AI unavailable)'}
+                                </code>
+                            ),
+                            disabledReason:
+                                command === 'pi --help' && !aiChatBackendAvailable
+                                    ? AI_CHAT_UNAVAILABLE_REASON
+                                    : undefined,
                             onClick: () => insertCommand(command),
                         })),
                     }))}
@@ -170,12 +188,12 @@ export function TerminalView({
                         <div className="flex max-w-80 flex-col items-start gap-3 p-1 text-sm">
                             <LemonTag type="warning">Experiment</LemonTag>
                             <p className="mb-0">
-                                Linux in your browser, with your PostHog project mounted at <code>/posthog</code>. The
+                                Linux in your browser, with your Hoggium project mounted at <code>/posthog</code>. The
                                 first start downloads Linux and bundled tools.
                             </p>
                             <p className="mb-0">
                                 Commands and file edits can change real data. Local files and unsaved edits disappear
-                                when you reload PostHog or stop Linux.
+                                when you reload Hoggium or stop Linux.
                             </p>
                             <p className="mb-0">
                                 Choose an example to insert it, then press Enter. Tab completes paths and ph commands.

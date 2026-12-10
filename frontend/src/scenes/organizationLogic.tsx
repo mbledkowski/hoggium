@@ -23,8 +23,7 @@ import { userLogic } from './userLogic'
 /** Mirrors `PROJECT_LIMIT_WITHOUT_FEATURE` in `posthog/project_creation_limits.py`. */
 const PROJECT_LIMIT_WITHOUT_FEATURE = 1
 
-const SELF_HOSTED_PROJECT_LIMIT_MESSAGE =
-    'Self-hosted PostHog includes one project per organization. Move to PostHog Cloud to use more projects.'
+const SELF_HOSTED_PROJECT_LIMIT_MESSAGE = 'Self-hosted Hoggium includes one project per organization.'
 
 /** Mirrors `ALLOWED_WHILE_BLOCKED` in `posthog/middleware.py`. Change one and change the other. */
 const ALLOWED_WHILE_BLOCKED: Record<string, string[]> = {

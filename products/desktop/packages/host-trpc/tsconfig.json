@@ -1,4 +1,4 @@
 {
-  "extends": "@posthog/tsconfig/node-package.json",
+  "extends": "@hoggium/tsconfig/node-package.json",
   "include": ["src/**/*"]
 }

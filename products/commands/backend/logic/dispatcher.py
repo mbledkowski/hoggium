@@ -10,12 +10,12 @@ Every command passes the same steps, in this order, before its handler runs:
    A request a GitHub App posted for the requester runs only a command that accepts that, with
    no argument the app may not pass.
 3. The command's product names the projects it acts in, out of the rolled-out candidates: for
-   ``review``, the project that owns the repository in PostHog Review. Membership and access are
+   ``review``, the project that owns the repository in Hoggium Review. Membership and access are
    checked only there, and the requester's linked accounts must include a member of one of them.
    With several linked accounts, the member the channel lists first acts.
 4. The command accepts the kind of subject, and the subject allows the command: for a pull request,
    it is open, and the command allows forks if the head is a fork.
-5. The account has the access the command declares on the project, in PostHog access control.
+5. The account has the access the command declares on the project, in Hoggium access control.
 """
 
 from typing import Any, Protocol
@@ -76,7 +76,7 @@ class CommandChannel(Protocol):
         ...
 
     def linked_users(self) -> list[User]:
-        """The active PostHog users the requester may act as, the channel's first choice first."""
+        """The active Hoggium users the requester may act as, the channel's first choice first."""
         ...
 
     def reply(self, message: str) -> None: ...
@@ -121,7 +121,7 @@ class CommandDispatcher:
         return self._run(command, admission)
 
     def _runnable_command(self, spec: CommandSpec[Any] | None) -> Invocation[Any] | Answer:
-        """The command to run, or the answer to a request that needs no PostHog account: help, and
+        """The command to run, or the answer to a request that needs no Hoggium account: help, and
         requests with no runnable command."""
         request = self._channel.request
         if request.ambiguous:
@@ -145,7 +145,7 @@ class CommandDispatcher:
                 outcome="app_not_accepted",
                 message=(
                     f"`{MENTION} {spec.declaration.verb}` can't be run by a GitHub App on someone's behalf. "
-                    "Type it yourself or use the PostHog MCP."
+                    "Type it yourself or use the Hoggium MCP."
                 ),
             )
         invocation = spec.parse(request.argument)
@@ -158,7 +158,7 @@ class CommandDispatcher:
                     outcome="app_argument_refused",
                     message=(
                         f"A GitHub App can't pass `{refused}` on someone's behalf. "
-                        "Type the command yourself or use the PostHog MCP."
+                        "Type the command yourself or use the Hoggium MCP."
                     ),
                 )
         return invocation
@@ -179,7 +179,7 @@ class CommandDispatcher:
         requester = resolve_requester(users, team_ids, call_site="command")
         if not isinstance(requester, Requester):
             if requester.reason == "refused":
-                return Answer(outcome="account_refused", message="I can't run commands for your PostHog account.")
+                return Answer(outcome="account_refused", message="I can't run commands for your Hoggium account.")
             return Answer(outcome="unlinked", message=self._channel.unlinked_message)
         members = requester.members
         if not members:
@@ -195,7 +195,7 @@ class CommandDispatcher:
             if not members:
                 return Answer(
                     outcome="access_denied",
-                    message=f"You need {access.level} access to {access.resource} in PostHog to use `{declaration.verb}`.",
+                    message=f"You need {access.level} access to {access.resource} in Hoggium to use `{declaration.verb}`.",
                 )
         return CommandContext(request=request, subject=subject, members=members, follow_up=self._channel.follow_up)
 
@@ -209,7 +209,7 @@ class CommandDispatcher:
                 return context.outcome
             outcome = command.run(context)
         except GitHubRateLimitError:
-            self._channel.reply("GitHub is limiting how fast PostHog can work right now. Try again in a few minutes.")
+            self._channel.reply("GitHub is limiting how fast Hoggium can work right now. Try again in a few minutes.")
             return "failed"
         except Exception as error:
             capture_exception(error)

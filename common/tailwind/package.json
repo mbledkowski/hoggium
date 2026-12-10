@@ -1,5 +1,5 @@
 {
-    "name": "@posthog/tailwind",
+    "name": "@hoggium/tailwind",
     "exports": {
         "./tailwind.css": "./tailwind.css",
         "./tailwind.config.js": "./tailwind.config.js",

@@ -44,10 +44,10 @@ describe('materializationRunActionState', () => {
         ['the run list failed to load', { jobsLoaded: false, jobsError: true }, {}, undefined],
         ['a run is in progress', { latestJobStatus: 'Running' }, {}, 'Materialization is currently running'],
         [
-            'PostHog manages the view',
+            'Hoggium manages the view',
             {},
             { managed_viewset_kind: 'revenue_analytics' },
-            'PostHog manages this view. Turn the managed viewset off to delete it.',
+            'Hoggium manages this view. Turn the managed viewset off to delete it.',
         ],
         [
             'an endpoint owns the view',

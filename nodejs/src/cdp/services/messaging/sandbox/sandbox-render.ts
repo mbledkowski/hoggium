@@ -28,7 +28,7 @@ export function deliveredAddressReader(
         }
         if (authorization.reason === 'authorization_unavailable') {
             throw new SandboxRecipientUnavailableError(
-                'Could not read the address the PostHog test sender delivers this email to'
+                'Could not read the address the Hoggium test sender delivers this email to'
             )
         }
         return canonicalRecipient(recipient)
@@ -60,7 +60,7 @@ export async function renderSandboxEmail(
     const parsed = SandboxRenderedEmailSchema.safeParse(globals.inputs.email)
     if (!parsed.success) {
         throw new SandboxRenderError(
-            'The rendered email from the PostHog test sender is missing a recipient, subject, or content'
+            'The rendered email from the Hoggium test sender is missing a recipient, subject, or content'
         )
     }
     return parsed.data
@@ -79,7 +79,7 @@ export function logRenderFailure({ action, result }: ActionHandlerOptions<Sandbo
     result.logs.push({
         level: 'error',
         timestamp: DateTime.now(),
-        message: `${actionIdForLogging(action)} Email from the PostHog test sender failed to render: ${error instanceof Error ? error.message : String(error)}`,
+        message: `${actionIdForLogging(action)} Email from the Hoggium test sender failed to render: ${error instanceof Error ? error.message : String(error)}`,
     })
 }
 

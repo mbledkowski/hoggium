@@ -10,7 +10,7 @@ import {
     AlertDialogTitle,
     Button,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { CountedPaginatedResponse } from 'lib/api'
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'

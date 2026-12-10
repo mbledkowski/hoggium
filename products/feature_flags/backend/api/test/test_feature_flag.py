@@ -2462,7 +2462,7 @@ class TestFeatureFlag(APIBaseTest, ClickhouseTestMixin):
             {
                 "type": "server_error",
                 "code": "remote_config_decrypt_failed",
-                "detail": "Failed to decrypt the remote config payload. Please contact support if the problem persists.",
+                "detail": "Failed to decrypt the remote config payload. Please contact your instance administrator if the problem persists.",
                 "attr": None,
             },
         )

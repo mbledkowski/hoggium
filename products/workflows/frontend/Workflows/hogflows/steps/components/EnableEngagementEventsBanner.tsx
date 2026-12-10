@@ -25,7 +25,7 @@ export function EnableEngagementEventsBanner(): JSX.Element {
             <div className="flex flex-col gap-2">
                 <span className="text-xs">
                     Email engagement (sends, opens, clicks, bounces) is recorded as workflow metrics. You can also
-                    capture these as standard PostHog events for use in insights and funnels. They count toward your
+                    capture these as standard Hoggium events for use in insights and funnels. They count toward your
                     event usage and are billed like any other event.
                 </span>
                 <div className="flex items-center gap-2">

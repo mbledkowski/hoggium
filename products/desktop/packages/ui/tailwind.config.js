@@ -24,19 +24,10 @@ module.exports = {
         },
       },
       colors: {
-        posthog: {
-          orange: "#f54d00",
-          yellow: "#f8be2a",
-          50: "#fef2f2",
-          100: "#fee2e2",
-          200: "#fecaca",
-          300: "#fca5a5",
-          400: "#f87171",
-          500: "#ef4444",
-          600: "#dc2626",
-          700: "#b91c1c",
-          800: "#991b1b",
-          900: "#7f1d1d",
+        hoggium: {
+          red: "#e6313a",
+          green: "#168a53",
+          purple: "#803cb0",
         },
       },
       // radix-themes-tw replaces Tailwind's lineHeight scale with `{ 1: var(--line-height-1), … 9: var(--line-height-9) }`,

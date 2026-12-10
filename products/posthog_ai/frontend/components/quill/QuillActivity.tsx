@@ -1,4 +1,4 @@
-import { cn } from '@posthog/quill-primitives'
+import { cn } from '@hoggium/quill-primitives'
 
 import { ActivitySubsteps } from '../ActivitySubsteps'
 import type { ActivityProps } from '../activityTypes'
@@ -63,7 +63,7 @@ export function QuillActivity({
                 </span>
                 {subtitle && <span className="min-w-0 truncate">{subtitle}</span>}
             </ThreadMarker>
-            {/* Product widgets (charts, tables, diffs) keep PostHog's own colours inside the quill thread. */}
+            {/* Product widgets (charts, tables, diffs) keep Hoggium's own colours inside the quill thread. */}
             {children && (
                 <div className="my-2 min-w-0 ps-5" data-not-quill>
                     {children}

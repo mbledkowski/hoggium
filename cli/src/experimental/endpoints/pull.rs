@@ -6,7 +6,6 @@ use anyhow::{Context, Result};
 use colored::Colorize;
 use inquire::Confirm;
 
-use crate::invocation_context::context;
 
 use super::{
     fetch_all_endpoints, format_change_summary, get_local_schedule, get_remote_schedule,
@@ -37,17 +36,16 @@ fn is_yaml_file_path(path: &str) -> bool {
 }
 
 pub fn pull_endpoints(args: &PullArgs) -> Result<()> {
-    context().capture_command_invoked("endpoints_pull");
 
     crate::safe_println!();
-    crate::safe_println!("Fetching endpoints from PostHog...");
+    crate::safe_println!("Fetching endpoints from Hoggium...");
     crate::safe_println!();
 
     // Fetch all remote endpoints
     let remote_list = fetch_all_endpoints(args.debug)?;
 
     if remote_list.results.is_empty() {
-        crate::safe_println!("No endpoints found in PostHog.");
+        crate::safe_println!("No endpoints found in Hoggium.");
         return Ok(());
     }
 
@@ -68,7 +66,7 @@ pub fn pull_endpoints(args: &PullArgs) -> Result<()> {
         // Check for missing endpoints
         for name in &args.names {
             if !remote_list.results.iter().any(|e| &e.name == name) {
-                crate::safe_println!("{} Endpoint '{}' not found in PostHog", "⚠".yellow(), name);
+                crate::safe_println!("{} Endpoint '{}' not found in Hoggium", "⚠".yellow(), name);
             }
         }
 

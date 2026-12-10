@@ -1,4 +1,4 @@
-import { Text } from '@posthog/quill'
+import { Text } from '@hoggium/quill'
 
 import { QuillMatchTypeTag } from 'lib/components/IngestionControls/QuillMatchTypeTag'
 

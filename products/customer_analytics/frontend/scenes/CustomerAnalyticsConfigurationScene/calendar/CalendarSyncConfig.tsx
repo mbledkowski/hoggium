@@ -14,7 +14,7 @@ import {
     SelectTrigger,
     SelectValue,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import api from 'lib/api'
 import { RestrictionScope, useRestrictedArea } from 'lib/components/RestrictedArea'
@@ -110,7 +110,7 @@ export function CalendarSyncConfig(): JSX.Element {
                 <Item tone="warning" size="sm" className="flex-wrap">
                     <ItemContent>
                         <ItemDescription>
-                            Reconnect your Google account to let PostHog sync customer email as well as calendar
+                            Reconnect your Google account to let Hoggium sync customer email as well as calendar
                             meetings.
                         </ItemDescription>
                     </ItemContent>
@@ -136,7 +136,7 @@ export function CalendarSyncConfig(): JSX.Element {
                         'data-attr': 'reconnect-google-account',
                     }}
                 >
-                    Reconnect your Google account to let PostHog sync customer email as well as calendar meetings.
+                    Reconnect your Google account to let Hoggium sync customer email as well as calendar meetings.
                 </LemonBanner>
             )}
             <div className="flex">

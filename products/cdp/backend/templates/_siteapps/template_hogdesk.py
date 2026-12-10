@@ -7,7 +7,7 @@ template: HogFunctionTemplateDC = HogFunctionTemplateDC(
     id="template-hogdesk",
     name="HogDesk",
     description="HogDesk bug reporter",
-    icon_url="https://raw.githubusercontent.com/PostHog/bug-report-app/refs/heads/main/logo.png",
+    icon_url="https://raw.githubusercontent.com/Hoggium/bug-report-app/refs/heads/main/logo.png",
     category=["Custom"],
     code_language="javascript",
     code="""
@@ -301,7 +301,7 @@ function createShadow(styleSheet: string): ShadowRoot {
         {
             "key": "domains",
             "label": "Domains",
-            "description": 'Comma separated list of domains to activate on. Leave blank to enable all. For example: "localhost,app.posthog.com"',
+            "description": 'Comma separated list of domains to activate on. Leave blank to enable all. For example: "localhost,app.example.com"',
             "type": "string",
             "default": "",
         },
@@ -359,7 +359,7 @@ function createShadow(styleSheet: string): ShadowRoot {
         {
             "key": "footerHTML",
             "label": "Footer HTML",
-            "description": "HTML to show in the footer of the bug widget. For example: \"More questions? <a href='https://posthog.com/questions'>Ask us anything</a>\"",
+            "description": "HTML to show in the footer of the bug widget. For example: \"More questions? <a href='https://example.com/contact'>Contact us</a>\"",
             "type": "string",
             "default": "<strong class='bolded'>Have a specific issue?</strong> Contact support directly!",
         },

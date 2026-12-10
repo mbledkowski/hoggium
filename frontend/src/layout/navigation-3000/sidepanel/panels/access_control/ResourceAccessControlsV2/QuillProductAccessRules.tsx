@@ -2,7 +2,7 @@ import type { CellContext } from '@tanstack/react-table'
 import { useActions, useValues } from 'kea'
 import { createContext, useContext } from 'react'
 
-import { Button, DataTable } from '@posthog/quill'
+import { Button, DataTable } from '@hoggium/quill'
 
 import { APIScopeObject, AccessControlLevel } from '~/types'
 

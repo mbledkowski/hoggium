@@ -7,8 +7,8 @@ import { readFile as fsReadFile, stat as fsStat } from "node:fs/promises";
 import { join } from "node:path";
 import { TypedContainer } from "@inversifyjs/strongly-typed";
 import { DEFAULT_GATEWAY_MODEL } from "@posthog/agent/gateway-models";
-import { AuthService } from "@posthog/core/auth/auth";
-import { AUTH_SERVICE } from "@posthog/core/auth/auth.module";
+import { AuthService } from "@hoggium/core/auth/auth";
+import { AUTH_SERVICE } from "@hoggium/core/auth/auth.module";
 import {
   AUTH_CONNECTIVITY,
   AUTH_FETCH,
@@ -18,39 +18,39 @@ import {
   AUTH_SESSION_STORE,
   AUTH_TOKEN_CIPHER,
   AUTH_TOKEN_OVERRIDE,
-} from "@posthog/core/auth/identifiers";
-import { canvasCoreModule } from "@posthog/core/canvas/canvas.module";
-import { cloudTaskModule } from "@posthog/core/cloud-task/cloud-task.module";
+} from "@hoggium/core/auth/identifiers";
+import { canvasCoreModule } from "@hoggium/core/canvas/canvas.module";
+import { cloudTaskModule } from "@hoggium/core/cloud-task/cloud-task.module";
 import {
   CLAUDE_SUBSCRIPTION_TOKEN_STORE,
   CLOUD_TASK_AUTH,
   CLOUD_TASK_SERVICE,
   MCP_RELAY_EXECUTOR,
-} from "@posthog/core/cloud-task/identifiers";
-import { contextMenuCoreModule } from "@posthog/core/context-menu/context-menu.module";
+} from "@hoggium/core/cloud-task/identifiers";
+import { contextMenuCoreModule } from "@hoggium/core/context-menu/context-menu.module";
 import {
   CONTEXT_MENU_CONTROLLER,
   CONTEXT_MENU_EXTERNAL_APPS_SERVICE,
-} from "@posthog/core/context-menu/identifiers";
-import { CUSTOM_CLOUD_STORE } from "@posthog/core/custom-cloud/identifiers";
-import { feedbackCoreModule } from "@posthog/core/feedback/feedback.module";
-import { FocusHostService } from "@posthog/core/focus/focus-service";
-import { FocusServiceEvent } from "@posthog/core/focus/identifiers";
-import { gitHostModule } from "@posthog/core/git/git-host.module";
+} from "@hoggium/core/context-menu/identifiers";
+import { CUSTOM_CLOUD_STORE } from "@hoggium/core/custom-cloud/identifiers";
+import { feedbackCoreModule } from "@hoggium/core/feedback/feedback.module";
+import { FocusHostService } from "@hoggium/core/focus/focus-service";
+import { FocusServiceEvent } from "@hoggium/core/focus/identifiers";
+import { gitHostModule } from "@hoggium/core/git/git-host.module";
 import type {
   GitWorkspaceLookup,
   HostGitWorkspaceClient,
-} from "@posthog/core/git/host-git";
+} from "@hoggium/core/git/host-git";
 import {
   GIT_AGENT_SERVICE,
   GIT_WORKSPACE_CLIENT,
   GIT_WORKSPACE_LOOKUP,
-} from "@posthog/core/git/identifiers";
-import { gitPrModule } from "@posthog/core/git-pr/git-pr.module";
-import { GIT_DIFF_SOURCE } from "@posthog/core/git-pr/identifiers";
-import { integrationsModule } from "@posthog/core/integrations/integrations.module";
-import { CanvasLinkService } from "@posthog/core/links/canvas-link";
-import { ChannelLinkService } from "@posthog/core/links/channel-link";
+} from "@hoggium/core/git/identifiers";
+import { gitPrModule } from "@hoggium/core/git-pr/git-pr.module";
+import { GIT_DIFF_SOURCE } from "@hoggium/core/git-pr/identifiers";
+import { integrationsModule } from "@hoggium/core/integrations/integrations.module";
+import { CanvasLinkService } from "@hoggium/core/links/canvas-link";
+import { ChannelLinkService } from "@hoggium/core/links/channel-link";
 import {
   CANVAS_LINK_SERVICE,
   CHANNEL_LINK_SERVICE,
@@ -60,54 +60,54 @@ import {
   OPEN_TARGET_LINK_SERVICE,
   SCOUT_LINK_SERVICE,
   TASK_LINK_SERVICE,
-} from "@posthog/core/links/identifiers";
-import { InboxLinkService } from "@posthog/core/links/inbox-link";
-import { LoopLinkService } from "@posthog/core/links/loop-link";
-import { NewTaskLinkService } from "@posthog/core/links/new-task-link";
-import { OpenTargetLinkService } from "@posthog/core/links/open-target-link";
-import { ScoutLinkService } from "@posthog/core/links/scout-link";
-import { TaskLinkService } from "@posthog/core/links/task-link";
-import type { GatewayTokenService } from "@posthog/core/llm-gateway/gateway-token";
+} from "@hoggium/core/links/identifiers";
+import { InboxLinkService } from "@hoggium/core/links/inbox-link";
+import { LoopLinkService } from "@hoggium/core/links/loop-link";
+import { NewTaskLinkService } from "@hoggium/core/links/new-task-link";
+import { OpenTargetLinkService } from "@hoggium/core/links/open-target-link";
+import { ScoutLinkService } from "@hoggium/core/links/scout-link";
+import { TaskLinkService } from "@hoggium/core/links/task-link";
+import type { GatewayTokenService } from "@hoggium/core/llm-gateway/gateway-token";
 import {
   GATEWAY_TOKEN_HOST,
   GATEWAY_TOKEN_SERVICE,
   LLM_GATEWAY_HOST,
   LLM_GATEWAY_SERVICE,
-} from "@posthog/core/llm-gateway/identifiers";
+} from "@hoggium/core/llm-gateway/identifiers";
 import {
   desktopUsageUrl,
   type LlmGatewayService,
-} from "@posthog/core/llm-gateway/llm-gateway";
-import { llmGatewayModule } from "@posthog/core/llm-gateway/llm-gateway.module";
-import { MCP_APPS_SERVICE } from "@posthog/core/mcp-apps/identifiers";
-import { mcpAppsModule } from "@posthog/core/mcp-apps/mcp-apps.module";
-import { NOTIFICATION_SERVICE } from "@posthog/core/notification/identifiers";
-import { NotificationService } from "@posthog/core/notification/notification";
+} from "@hoggium/core/llm-gateway/llm-gateway";
+import { llmGatewayModule } from "@hoggium/core/llm-gateway/llm-gateway.module";
+import { MCP_APPS_SERVICE } from "@hoggium/core/mcp-apps/identifiers";
+import { mcpAppsModule } from "@hoggium/core/mcp-apps/mcp-apps.module";
+import { NOTIFICATION_SERVICE } from "@hoggium/core/notification/identifiers";
+import { NotificationService } from "@hoggium/core/notification/notification";
 import {
   OAUTH_HOST,
   type OAuthCallbackReceiver,
-} from "@posthog/core/oauth/identifiers";
-import { oauthModule } from "@posthog/core/oauth/oauth.module";
-import { PROVISIONING_SERVICE } from "@posthog/core/provisioning/identifiers";
-import { ProvisioningService } from "@posthog/core/provisioning/provisioning";
-import { SLEEP_SERVICE } from "@posthog/core/sleep/identifiers";
-import { SleepService } from "@posthog/core/sleep/sleep";
-import { UI_AUTH } from "@posthog/core/ui/identifiers";
-import { uiModule } from "@posthog/core/ui/ui.module";
+} from "@hoggium/core/oauth/identifiers";
+import { oauthModule } from "@hoggium/core/oauth/oauth.module";
+import { PROVISIONING_SERVICE } from "@hoggium/core/provisioning/identifiers";
+import { ProvisioningService } from "@hoggium/core/provisioning/provisioning";
+import { SLEEP_SERVICE } from "@hoggium/core/sleep/identifiers";
+import { SleepService } from "@hoggium/core/sleep/sleep";
+import { UI_AUTH } from "@hoggium/core/ui/identifiers";
+import { uiModule } from "@hoggium/core/ui/ui.module";
 import {
   UPDATE_LIFECYCLE_SERVICE,
   UPDATES_SERVICE,
-} from "@posthog/core/updates/identifiers";
-import { updatesCoreModule } from "@posthog/core/updates/updates.module";
-import { USAGE_HOST } from "@posthog/core/usage/identifiers";
-import { usageMonitorModule } from "@posthog/core/usage/usage-monitor.module";
-import { ROOT_LOGGER, type RootLogger } from "@posthog/di/logger";
+} from "@hoggium/core/updates/identifiers";
+import { updatesCoreModule } from "@hoggium/core/updates/updates.module";
+import { USAGE_HOST } from "@hoggium/core/usage/identifiers";
+import { usageMonitorModule } from "@hoggium/core/usage/usage-monitor.module";
+import { ROOT_LOGGER, type RootLogger } from "@hoggium/di/logger";
 import { listFilesContainingText } from "@posthog/git/queries";
-import { CONNECTIVITY_CLIENT } from "@posthog/host-router/ports/connectivity-client";
+import { CONNECTIVITY_CLIENT } from "@hoggium/host-router/ports/connectivity-client";
 import {
   GIT_PR_STATUS_PROVIDER,
   type IGitPrStatus,
-} from "@posthog/host-router/ports/git-pr-status";
+} from "@hoggium/host-router/ports/git-pr-status";
 import { ANALYTICS_SERVICE } from "@posthog/platform/analytics";
 import { APP_LIFECYCLE_SERVICE } from "@posthog/platform/app-lifecycle";
 import { APP_META_SERVICE } from "@posthog/platform/app-meta";
@@ -132,8 +132,8 @@ import { STORAGE_PATHS_SERVICE } from "@posthog/platform/storage-paths";
 import { UPDATER_SERVICE } from "@posthog/platform/updater";
 import { URL_LAUNCHER_SERVICE } from "@posthog/platform/url-launcher";
 import { WORKSPACE_SETTINGS_SERVICE } from "@posthog/platform/workspace-settings";
-import type { WorkspaceClient } from "@posthog/workspace-client/client";
-import { databaseModule } from "@posthog/workspace-server/db/db.module";
+import type { WorkspaceClient } from "@hoggium/workspace-client/client";
+import { databaseModule } from "@hoggium/workspace-server/db/db.module";
 import {
   ARCHIVE_REPOSITORY,
   AUTH_PREFERENCE_REPOSITORY,
@@ -144,15 +144,15 @@ import {
   SUSPENSION_REPOSITORY,
   WORKSPACE_REPOSITORY,
   WORKTREE_REPOSITORY,
-} from "@posthog/workspace-server/db/identifiers";
-import { repositoriesModule } from "@posthog/workspace-server/db/repositories.module";
+} from "@hoggium/workspace-server/db/identifiers";
+import { repositoriesModule } from "@hoggium/workspace-server/db/repositories.module";
 import {
   CONNECTIVITY_SERVICE as WS_CONNECTIVITY_SERVICE,
   GIT_SERVICE as WS_GIT_SERVICE,
-} from "@posthog/workspace-server/di/tokens";
-import { additionalDirectoriesModule } from "@posthog/workspace-server/services/additional-directories/additional-directories.module";
-import type { AgentService } from "@posthog/workspace-server/services/agent/agent";
-import { agentModule } from "@posthog/workspace-server/services/agent/agent.module";
+} from "@hoggium/workspace-server/di/tokens";
+import { additionalDirectoriesModule } from "@hoggium/workspace-server/services/additional-directories/additional-directories.module";
+import type { AgentService } from "@hoggium/workspace-server/services/agent/agent";
+import { agentModule } from "@hoggium/workspace-server/services/agent/agent.module";
 import {
   AGENT_AUTH,
   AGENT_LOGGER,
@@ -160,87 +160,87 @@ import {
   AGENT_REPO_FILES,
   AGENT_SERVICE,
   AGENT_SLEEP_COORDINATOR,
-} from "@posthog/workspace-server/services/agent/identifiers";
-import { AgentServiceEvent } from "@posthog/workspace-server/services/agent/schemas";
-import { archiveModule } from "@posthog/workspace-server/services/archive/archive.module";
+} from "@hoggium/workspace-server/services/agent/identifiers";
+import { AgentServiceEvent } from "@hoggium/workspace-server/services/agent/schemas";
+import { archiveModule } from "@hoggium/workspace-server/services/archive/archive.module";
 import {
   ARCHIVE_FILE_WATCHER,
   ARCHIVE_SESSION_CANCELLER,
-} from "@posthog/workspace-server/services/archive/identifiers";
-import { authProxyModule } from "@posthog/workspace-server/services/auth-proxy/auth-proxy.module";
+} from "@hoggium/workspace-server/services/archive/identifiers";
+import { authProxyModule } from "@hoggium/workspace-server/services/auth-proxy/auth-proxy.module";
 import {
   AUTH_PROXY_AUTH,
   GATEWAY_CREDENTIAL_SOURCE,
-} from "@posthog/workspace-server/services/auth-proxy/identifiers";
-import { browserTabsModule } from "@posthog/workspace-server/services/browser-tabs/browser-tabs.module";
-import { claudeCliSessionsModule } from "@posthog/workspace-server/services/claude-cli-sessions/claude-cli-sessions.module";
-import { ConnectivityService } from "@posthog/workspace-server/services/connectivity/service";
-import { enrichmentModule } from "@posthog/workspace-server/services/enrichment/enrichment.module";
+} from "@hoggium/workspace-server/services/auth-proxy/identifiers";
+import { browserTabsModule } from "@hoggium/workspace-server/services/browser-tabs/browser-tabs.module";
+import { claudeCliSessionsModule } from "@hoggium/workspace-server/services/claude-cli-sessions/claude-cli-sessions.module";
+import { ConnectivityService } from "@hoggium/workspace-server/services/connectivity/service";
+import { enrichmentModule } from "@hoggium/workspace-server/services/enrichment/enrichment.module";
 import {
   ENRICHMENT_AUTH,
   ENRICHMENT_FILE_READER,
-} from "@posthog/workspace-server/services/enrichment/identifiers";
-import { externalAppsModule } from "@posthog/workspace-server/services/external-apps/external-apps.module";
+} from "@hoggium/workspace-server/services/enrichment/identifiers";
+import { externalAppsModule } from "@hoggium/workspace-server/services/external-apps/external-apps.module";
 import {
   EXTERNAL_APPS_SERVICE,
   EXTERNAL_APPS_STORE,
-} from "@posthog/workspace-server/services/external-apps/identifiers";
-import type { ExternalAppsPreferences } from "@posthog/workspace-server/services/external-apps/types";
-import { foldersModule } from "@posthog/workspace-server/services/folders/folders.module";
-import { GitService } from "@posthog/workspace-server/services/git/service";
-import { TaskPrStatusService } from "@posthog/workspace-server/services/git/task-pr-status";
-import { LOGS_SERVICE } from "@posthog/workspace-server/services/local-logs/identifiers";
-import { localMcpModule } from "@posthog/workspace-server/services/local-mcp/local-mcp.module";
-import { mcpCallbackModule } from "@posthog/workspace-server/services/mcp-callback/mcp-callback.module";
-import { MCP_PROXY_AUTH } from "@posthog/workspace-server/services/mcp-proxy/identifiers";
-import { mcpProxyModule } from "@posthog/workspace-server/services/mcp-proxy/mcp-proxy.module";
-import { MCP_RELAY_SERVICE } from "@posthog/workspace-server/services/mcp-relay/identifiers";
-import { mcpRelayModule } from "@posthog/workspace-server/services/mcp-relay/mcp-relay.module";
-import { OAUTH_CALLBACK_SERVER } from "@posthog/workspace-server/services/oauth-callback/identifiers";
-import { oauthCallbackModule } from "@posthog/workspace-server/services/oauth-callback/oauth-callback.module";
-import { osModule } from "@posthog/workspace-server/services/os/os.module";
+} from "@hoggium/workspace-server/services/external-apps/identifiers";
+import type { ExternalAppsPreferences } from "@hoggium/workspace-server/services/external-apps/types";
+import { foldersModule } from "@hoggium/workspace-server/services/folders/folders.module";
+import { GitService } from "@hoggium/workspace-server/services/git/service";
+import { TaskPrStatusService } from "@hoggium/workspace-server/services/git/task-pr-status";
+import { LOGS_SERVICE } from "@hoggium/workspace-server/services/local-logs/identifiers";
+import { localMcpModule } from "@hoggium/workspace-server/services/local-mcp/local-mcp.module";
+import { mcpCallbackModule } from "@hoggium/workspace-server/services/mcp-callback/mcp-callback.module";
+import { MCP_PROXY_AUTH } from "@hoggium/workspace-server/services/mcp-proxy/identifiers";
+import { mcpProxyModule } from "@hoggium/workspace-server/services/mcp-proxy/mcp-proxy.module";
+import { MCP_RELAY_SERVICE } from "@hoggium/workspace-server/services/mcp-relay/identifiers";
+import { mcpRelayModule } from "@hoggium/workspace-server/services/mcp-relay/mcp-relay.module";
+import { OAUTH_CALLBACK_SERVER } from "@hoggium/workspace-server/services/oauth-callback/identifiers";
+import { oauthCallbackModule } from "@hoggium/workspace-server/services/oauth-callback/oauth-callback.module";
+import { osModule } from "@hoggium/workspace-server/services/os/os.module";
 import {
   PI_RPC_CLIENT_FACTORY,
   PI_RUNTIME_FACTORY,
   PI_SESSION_SERVICE,
-} from "@posthog/workspace-server/services/pi-session/identifiers";
-import type { PiSessionService } from "@posthog/workspace-server/services/pi-session/pi-session";
-import { piSessionModule } from "@posthog/workspace-server/services/pi-session/pi-session.module";
-import { POSTHOG_PLUGIN_SERVICE } from "@posthog/workspace-server/services/posthog-plugin/identifiers";
-import { posthogPluginModule } from "@posthog/workspace-server/services/posthog-plugin/posthog-plugin.module";
-import { PROCESS_TRACKING_SERVICE } from "@posthog/workspace-server/services/process-tracking/identifiers";
-import { processTrackingModule } from "@posthog/workspace-server/services/process-tracking/process-tracking.module";
-import { releaseFeedModule } from "@posthog/workspace-server/services/release-feed/release-feed.module";
-import { SECURE_STORE_SERVICE } from "@posthog/workspace-server/services/secure-store/identifiers";
-import { shellModule } from "@posthog/workspace-server/services/shell/shell.module";
-import { skillsModule } from "@posthog/workspace-server/services/skills/skills.module";
-import { skillsMarketplaceModule } from "@posthog/workspace-server/services/skills-marketplace/skills-marketplace.module";
-import { SPEECH_SYNTHESIZER_SERVICE } from "@posthog/workspace-server/services/speech/identifiers";
+} from "@hoggium/workspace-server/services/pi-session/identifiers";
+import type { PiSessionService } from "@hoggium/workspace-server/services/pi-session/pi-session";
+import { piSessionModule } from "@hoggium/workspace-server/services/pi-session/pi-session.module";
+import { POSTHOG_PLUGIN_SERVICE } from "@hoggium/workspace-server/services/posthog-plugin/identifiers";
+import { posthogPluginModule } from "@hoggium/workspace-server/services/posthog-plugin/posthog-plugin.module";
+import { PROCESS_TRACKING_SERVICE } from "@hoggium/workspace-server/services/process-tracking/identifiers";
+import { processTrackingModule } from "@hoggium/workspace-server/services/process-tracking/process-tracking.module";
+import { releaseFeedModule } from "@hoggium/workspace-server/services/release-feed/release-feed.module";
+import { SECURE_STORE_SERVICE } from "@hoggium/workspace-server/services/secure-store/identifiers";
+import { shellModule } from "@hoggium/workspace-server/services/shell/shell.module";
+import { skillsModule } from "@hoggium/workspace-server/services/skills/skills.module";
+import { skillsMarketplaceModule } from "@hoggium/workspace-server/services/skills-marketplace/skills-marketplace.module";
+import { SPEECH_SYNTHESIZER_SERVICE } from "@hoggium/workspace-server/services/speech/identifiers";
 import {
   SUSPENSION_FILE_WATCHER,
   SUSPENSION_SERVICE,
   SUSPENSION_SESSION_CANCELLER,
-} from "@posthog/workspace-server/services/suspension/identifiers";
-import { suspensionModule } from "@posthog/workspace-server/services/suspension/suspension.module";
-import { FileWatcherEventKind } from "@posthog/workspace-server/services/watcher/schemas";
-import { WATCHER_REGISTRY_SERVICE } from "@posthog/workspace-server/services/watcher-registry/identifiers";
-import { watcherRegistryModule } from "@posthog/workspace-server/services/watcher-registry/watcher-registry.module";
+} from "@hoggium/workspace-server/services/suspension/identifiers";
+import { suspensionModule } from "@hoggium/workspace-server/services/suspension/suspension.module";
+import { FileWatcherEventKind } from "@hoggium/workspace-server/services/watcher/schemas";
+import { WATCHER_REGISTRY_SERVICE } from "@hoggium/workspace-server/services/watcher-registry/identifiers";
+import { watcherRegistryModule } from "@hoggium/workspace-server/services/watcher-registry/watcher-registry.module";
 import {
   WORKSPACE_AGENT,
   WORKSPACE_FILE_WATCHER,
   WORKSPACE_FOCUS,
   WORKSPACE_PROVISIONING,
   WORKSPACE_SERVICE,
-} from "@posthog/workspace-server/services/workspace/identifiers";
+} from "@hoggium/workspace-server/services/workspace/identifiers";
 import type {
   WorkspaceAgent,
   WorkspaceFileWatcher,
   WorkspaceFocus,
   WorkspaceProvisioning,
-} from "@posthog/workspace-server/services/workspace/ports";
-import type { WorkspaceService } from "@posthog/workspace-server/services/workspace/workspace";
-import { workspaceModule } from "@posthog/workspace-server/services/workspace/workspace.module";
-import { workspaceMetadataModule } from "@posthog/workspace-server/services/workspace-metadata/workspace-metadata.module";
+} from "@hoggium/workspace-server/services/workspace/ports";
+import type { WorkspaceService } from "@hoggium/workspace-server/services/workspace/workspace";
+import { workspaceModule } from "@hoggium/workspace-server/services/workspace/workspace.module";
+import { workspaceMetadataModule } from "@hoggium/workspace-server/services/workspace-metadata/workspace-metadata.module";
 import ExternalAppsStoreImpl from "electron-store";
 import type { FileWatcherBridge } from "../index";
 import { DesktopPiRpcClientFactory } from "../platform-adapters/desktop-pi-rpc-client-factory";
@@ -434,7 +434,7 @@ container
 container
   .bind(AUTH_FETCH_EXTRA_ORIGINS)
   .toConstantValue(
-    [process.env.POSTHOG_MCP_URL, process.env.POSTHOG_PROXY_BASE_URL].filter(
+    [process.env.HOGGIUM_MCP_URL, process.env.POSTHOG_PROXY_BASE_URL].filter(
       (value): value is string => Boolean(value),
     ),
   );
@@ -845,7 +845,7 @@ container.bind(MAIN_DISCORD_PRESENCE_SERVICE).to(DiscordPresenceService);
 container.bind(MAIN_MISSION_CONTROL_SERVICE).to(MissionControlService);
 
 // Canvas / dashboards (project-bluebird). The host-agnostic dashboard services
-// live in @posthog/core (bound via canvasCoreModule) and resolve through
+// live in @hoggium/core (bound via canvasCoreModule) and resolve through
 // ctx.container in the host-router routers.
 container.load(canvasCoreModule);
 

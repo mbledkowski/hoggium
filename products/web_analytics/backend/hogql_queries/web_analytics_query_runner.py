@@ -126,7 +126,7 @@ SESSION_RESTRICTION_MAX_MATCHING_SHARE = 0.5
 # Turns on the sessionFilterGlobalJoin modifier for a team. A modifier set on the query itself wins.
 SESSION_FILTER_GLOBAL_JOIN_FEATURE_FLAG_KEY = "web-analytics-session-filter-global-join"
 
-# Property filter types that resolve only to PostHog's built-in tables: events, sessions, persons,
+# Property filter types that resolve only to Hoggium's built-in tables: events, sessions, persons,
 # elements and the cohort membership tables. A person property joined in from the warehouse has its
 # own type, `data_warehouse_person_property`, so a plain person filter never reads the warehouse.
 _POSTHOG_TABLE_PROPERTY_TYPES = frozenset({"event", "session", "person", "cohort", "element"})

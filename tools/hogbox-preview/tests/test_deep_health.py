@@ -355,7 +355,7 @@ class DeepHealthTest(unittest.TestCase):
         self.assertIn("/api/environments/@current/query/", script)
         self.assertIn("/api/projects/@current/hog_function_templates/template-slack/", script)
         self.assertIn("HogQLQuery", script)
-        self.assertIn("test@posthog.com", script)
+        self.assertIn("test@example.com", script)
 
     def test_raises_with_body_and_logs_on_500(self):
         # Probe fails at the projects step with a 500 + body.

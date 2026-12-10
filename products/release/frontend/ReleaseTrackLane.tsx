@@ -1,7 +1,7 @@
 import { useActions, useMountedLogic, useSelector } from 'kea'
 import { useEffect, useMemo } from 'react'
 
-import { cn } from '@posthog/quill'
+import { cn } from '@hoggium/quill'
 
 import { dayjs } from 'lib/dayjs'
 

@@ -10,7 +10,7 @@ import search from './search'
 import tools from './tools'
 
 export default defineGroup({
-    description: 'Browse and call the PostHog API through the tools the PostHog MCP server offers',
+    description: 'Browse and call the Hoggium API through the tools the Hoggium MCP server offers',
     commands: {
         groups,
         tools,

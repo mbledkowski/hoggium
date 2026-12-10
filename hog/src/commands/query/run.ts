@@ -121,7 +121,7 @@ export default defineCommand({
     scopes: ['query:read'],
     notes: [
         'Prints a table in a terminal. Agents and pipes get one JSON object: `columns` with the name and ClickHouse type of each, `rows` as arrays in column order, and `hasMore`.',
-        'When `hasMore` is true, PostHog cut the results off, and `hint` says how to get the rest. --raw prints the full response.',
+        'When `hasMore` is true, Hoggium cut the results off, and `hint` says how to get the rest. --raw prints the full response.',
         `Agents and pipes wait up to a minute. A query still running then returns \`status\` "running", its \`queryId\`, and in \`next\` the \`hog query run --wait <query-id>\` command that waits for it again. It exits with code ${EXIT_PENDING}.`,
         'A person at a terminal and a CI job wait until the query finishes. So does a query that joins a run another caller named with an ID beyond letters, digits, `_` and `-`, because hog never prints such an ID.',
     ].join('\n'),
@@ -173,7 +173,7 @@ export default defineCommand({
         if (result.status === 'running') {
             out.report({
                 status: 'partial',
-                result: 'The query is still running in PostHog',
+                result: 'The query is still running in Hoggium',
                 notes: [`Run ${out.style(result.next, 'bold')} to wait for the results.`],
             })
             return
@@ -196,7 +196,7 @@ export default defineCommand({
             out.json(
                 {
                     ...result,
-                    hint: `The query is still running in PostHog. Run \`${result.next}\` to wait for the results.`,
+                    hint: `The query is still running in Hoggium. Run \`${result.next}\` to wait for the results.`,
                 },
                 { first: ['status', 'queryId', 'next'] }
             )
@@ -209,11 +209,4 @@ export default defineCommand({
         )
     },
 
-    telemetry: ({ options, result }) => ({
-        query_status: result.status,
-        resumed: options.wait !== undefined,
-        ...(result.status === 'done'
-            ? { row_count: result.rows.length, column_count: result.columns.length, has_more: result.hasMore }
-            : {}),
-    }),
 })

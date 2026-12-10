@@ -35,7 +35,7 @@ export const getRobloxSteps = (ctx: OnboardingComponentsContext): StepDefinition
                         code={dedent`
                             "ReplicatedStorage": {
                                 "$className": "ReplicatedStorage",
-                                "PostHog": { "$path": "Packages/PostHog" }
+                                "Hoggium": { "$path": "Packages/Hoggium" }
                             }
                         `}
                     />
@@ -48,20 +48,20 @@ export const getRobloxSteps = (ctx: OnboardingComponentsContext): StepDefinition
             ),
         },
         {
-            title: 'Configure PostHog',
+            title: 'Configure Hoggium',
             badge: 'required',
             content: (
                 <>
                     <Markdown>
                         {dedent`
-                            Initialize PostHog once from a server \`Script\`. Exception autocapture is enabled by default.
+                            Initialize the SDK once from a server \`Script\`. Exception autocapture is enabled by default.
                         `}
                     </Markdown>
                     <CodeBlock
                         language="lua"
                         code={dedent`
                             local ReplicatedStorage = game:GetService("ReplicatedStorage")
-                            local PostHog = require(ReplicatedStorage:WaitForChild("PostHog"))
+                            local Hoggium = require(ReplicatedStorage:WaitForChild("Hoggium"))
 
                             PostHog:Init({
                                 apiKey = "<ph_project_token>",

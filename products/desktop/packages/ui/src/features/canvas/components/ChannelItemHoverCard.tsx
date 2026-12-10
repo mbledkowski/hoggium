@@ -1,16 +1,16 @@
 import { PreviewCard } from "@base-ui/react/preview-card";
-import type { ChannelItemModel } from "@posthog/core/canvas/channelItems";
+import type { ChannelItemModel } from "@hoggium/core/canvas/channelItems";
 import { Card } from "@posthog/quill";
 import {
   ChannelItemPreview,
   type ChannelItemPreviewPayload,
-} from "@posthog/ui/features/canvas/components/ChannelItemPreview";
+} from "@hoggium/ui/features/canvas/components/ChannelItemPreview";
 import {
   SpacePreview,
   type SpacePreviewPayload,
-} from "@posthog/ui/features/canvas/components/SpacePreview";
-import type { TaskRowMenuProps } from "@posthog/ui/features/canvas/components/TaskRowMenu";
-import { useIsPinDragging } from "@posthog/ui/features/sidebar/pinDragStore";
+} from "@hoggium/ui/features/canvas/components/SpacePreview";
+import type { TaskRowMenuProps } from "@hoggium/ui/features/canvas/components/TaskRowMenu";
+import { useIsPinDragging } from "@hoggium/ui/features/sidebar/pinDragStore";
 import {
   createContext,
   type ReactNode,

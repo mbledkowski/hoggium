@@ -1,7 +1,7 @@
 import {
   GitCommitDialog,
   GitPushDialog,
-} from "@posthog/ui/features/git-interaction/components/GitInteractionDialogs";
+} from "@hoggium/ui/features/git-interaction/components/GitInteractionDialogs";
 import { Flex } from "@radix-ui/themes";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 

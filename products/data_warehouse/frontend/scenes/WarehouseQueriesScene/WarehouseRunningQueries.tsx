@@ -13,7 +13,7 @@ import {
     type DataTableProps,
     Skeleton,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { formatBytes, formatDuration } from '../WarehouseConsole/warehouseConsoleFormat'
 import { WarehouseResourceError } from '../WarehouseConsole/WarehouseResourceError'

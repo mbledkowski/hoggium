@@ -1,5 +1,5 @@
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
-import { track } from "@posthog/ui/shell/analytics";
+import { track } from "@hoggium/ui/shell/analytics";
 
 // Where a canvas create was triggered from, for analytics.
 export type CreateSurface = "dashboards_grid";

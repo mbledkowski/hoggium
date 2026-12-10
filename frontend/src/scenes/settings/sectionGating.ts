@@ -5,7 +5,6 @@ import { SettingSection, SettingSectionId, UnavailableSection } from '~/scenes/s
  * navigation filter and the unavailable-section explanation stay in step.
  */
 export const ADMIN_ONLY_SECTION_IDS: SettingSectionId[] = [
-    'organization-legal-documents',
     'environment-trusted-workloads',
     'organization-oauth-apps',
     'organization-service-accounts',

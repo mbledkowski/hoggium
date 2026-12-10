@@ -1,7 +1,7 @@
-import { useHostTRPCClient } from "@posthog/host-router/react";
-import { useAuthStateValue } from "@posthog/ui/features/auth/store";
-import { useHandleOpenTask } from "@posthog/ui/features/deep-links/useHandleOpenTask";
-import { logger } from "@posthog/ui/shell/logger";
+import { useHostTRPCClient } from "@hoggium/host-router/react";
+import { useAuthStateValue } from "@hoggium/ui/features/auth/store";
+import { useHandleOpenTask } from "@hoggium/ui/features/deep-links/useHandleOpenTask";
+import { logger } from "@hoggium/ui/shell/logger";
 import { useEffect, useRef } from "react";
 
 const log = logger.scope("task-deep-link");

@@ -1,4 +1,4 @@
-import type { PostHogObjectKind } from "@posthog/core/message-editor/content";
+import type { PostHogObjectKind } from "@hoggium/core/message-editor/content";
 import type { UploadableSkillSource } from "@posthog/shared";
 import { mergeAttributes, Node } from "@tiptap/core";
 import { ReactNodeViewRenderer } from "@tiptap/react";

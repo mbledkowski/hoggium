@@ -1,5 +1,5 @@
 //! deltalite -- a purpose-built streaming partition upsert on top of the `deltalake`
-//! crate, replacing delta-rs's SQL MERGE for PostHog's warehouse-sync incremental path.
+//! crate, replacing delta-rs's SQL MERGE for Hoggium's warehouse-sync incremental path.
 //!
 //! Storage and protocol (log, checkpoints, Parquet encoding, S3 conditional-put
 //! commits, conflict resolution) all come from `deltalake`; output files go through

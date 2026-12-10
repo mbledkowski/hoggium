@@ -113,7 +113,7 @@ export function WizardPushStep(): JSX.Element {
 
                 <div className="flex flex-col gap-2">
                     <StepTitle index={2} done={deviceRegistered}>
-                        Turn on push in the PostHog SDK
+                        Turn on push in the SDK
                     </StepTitle>
                     <div className="ps-7 flex flex-col gap-2">
                         <span className="text-secondary text-sm">

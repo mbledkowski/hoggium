@@ -9,8 +9,8 @@ const DOT_CLASS: Record<ScoutGroupKey, string> = {
     working: 'bg-success',
     watching: 'bg-secondary',
     // Outlined rather than filled: a dry-run scout is running, but nothing reaches the inbox.
-    dry_run: 'border border-dashed border-brand-blue',
-    settling_in: 'bg-brand-blue',
+    dry_run: 'border border-dashed border-blue-600',
+    settling_in: 'bg-blue-600',
     off: 'border border-secondary',
 }
 

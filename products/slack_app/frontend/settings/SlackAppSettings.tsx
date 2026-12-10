@@ -23,7 +23,7 @@ export function SlackAppSettings(): JSX.Element {
                 type="info"
                 action={{ children: 'Go to integrations', to: urls.settings('environment-integrations') }}
             >
-                Connect Slack to this project to change how PostHog works in Slack.
+                Connect Slack to this project to change how Hoggium works in Slack.
             </LemonBanner>
         )
     }

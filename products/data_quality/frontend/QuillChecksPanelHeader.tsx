@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { IconPlus } from '@posthog/icons'
-import { Badge, Button, Heading, Text } from '@posthog/quill'
+import { Badge, Button, Heading, Text } from '@hoggium/quill'
 
 import { HEALTH_BADGE_VARIANTS } from './checkBadgeVariants'
 import { HEALTH_LABELS } from './checksConstants'

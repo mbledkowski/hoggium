@@ -2,7 +2,7 @@ import {
   dailyReportLimitFieldValue,
   describeDailyReportLimit,
   parseDailyReportLimit,
-} from "@posthog/core/inbox/dailyReportLimit";
+} from "@hoggium/core/inbox/dailyReportLimit";
 import { Button, Input, Text } from "@posthog/quill";
 import type { SignalTeamConfig } from "@posthog/shared/types";
 import { useState } from "react";

@@ -1,7 +1,7 @@
 import type { CellContext, ColumnDef } from '@tanstack/react-table'
 
 import { IconInfo } from '@posthog/icons'
-import { Text, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Text, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import { getAccessControlTooltip } from 'lib/utils/accessControlUtils'
 

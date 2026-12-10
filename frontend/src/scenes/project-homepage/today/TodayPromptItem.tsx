@@ -2,7 +2,7 @@ import './Today.scss'
 
 import type { ReactNode } from 'react'
 
-import { IconStack, IconStackItem } from '@posthog/quill'
+import { IconStack, IconStackItem } from '@hoggium/quill'
 
 import type { TodayRowIcon } from './todayRowIcons'
 

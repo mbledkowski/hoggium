@@ -22,7 +22,7 @@ SCHEMA_MODULES = ("posthog.schema", "posthog.schema_enums")
 
 
 def _product_name(rel_path: Path) -> str | None:
-    # hyphenated to match @posthog/products-<name>
+    # hyphenated to match @hoggium/products-<name>
     parts = rel_path.parts
     if not parts:
         return None

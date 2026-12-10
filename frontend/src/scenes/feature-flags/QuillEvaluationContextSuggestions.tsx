@@ -1,5 +1,5 @@
 import { IconUndo } from '@posthog/icons'
-import { Chip, ChipClose, Heading, Text } from '@posthog/quill'
+import { Chip, ChipClose, Heading, Text } from '@hoggium/quill'
 
 export function QuillEvaluationContextSuggestions({
     availableContexts,

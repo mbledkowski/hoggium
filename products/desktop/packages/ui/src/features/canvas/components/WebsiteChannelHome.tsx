@@ -2,64 +2,64 @@ import {
   buildChannelItems,
   channelItemSources,
   DEFAULT_CHANNEL_ITEM_FILTERS,
-} from "@posthog/core/canvas/channelItems";
-import { isPersonalChannel } from "@posthog/core/canvas/channelName";
-import { insertTaskDedup } from "@posthog/core/tasks/taskDelete";
+} from "@hoggium/core/canvas/channelItems";
+import { isPersonalChannel } from "@hoggium/core/canvas/channelName";
+import { insertTaskDedup } from "@hoggium/core/tasks/taskDelete";
 import { cn } from "@posthog/quill";
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
 import type { Task } from "@posthog/shared/domain-types";
 import { isTerminalStatus } from "@posthog/shared/domain-types";
-import { useArchivedTaskIds } from "@posthog/ui/features/archive/useArchivedTaskIds";
-import { useOptionalAuthenticatedClient } from "@posthog/ui/features/auth/authClient";
-import { useCurrentUser } from "@posthog/ui/features/auth/useCurrentUser";
-import { CHANNEL_TASK_SUGGESTIONS } from "@posthog/ui/features/canvas/channelTaskSuggestions";
+import { useArchivedTaskIds } from "@hoggium/ui/features/archive/useArchivedTaskIds";
+import { useOptionalAuthenticatedClient } from "@hoggium/ui/features/auth/authClient";
+import { useCurrentUser } from "@hoggium/ui/features/auth/useCurrentUser";
+import { CHANNEL_TASK_SUGGESTIONS } from "@hoggium/ui/features/canvas/channelTaskSuggestions";
 import {
   ChannelFeedView,
   type PendingKickoff,
-} from "@posthog/ui/features/canvas/components/ChannelFeedView";
-import { ChannelHeader } from "@posthog/ui/features/canvas/components/ChannelHeader";
+} from "@hoggium/ui/features/canvas/components/ChannelFeedView";
+import { ChannelHeader } from "@hoggium/ui/features/canvas/components/ChannelHeader";
 import {
   ChannelHomeComposer,
   type ChannelHomeComposerHandle,
-} from "@posthog/ui/features/canvas/components/ChannelHomeComposer";
+} from "@hoggium/ui/features/canvas/components/ChannelHomeComposer";
 import {
   ChannelIntro,
   type ContextMdState,
-} from "@posthog/ui/features/canvas/components/ChannelIntro";
-import { CreateChannelModal } from "@posthog/ui/features/canvas/components/CreateChannelModal";
-import { ThreadSidebar } from "@posthog/ui/features/canvas/components/ThreadSidebar";
-import { SpaceActivityControls } from "@posthog/ui/features/canvas/components/work/SpaceActivityControls";
-import { useSpacePullRequests } from "@posthog/ui/features/canvas/components/work/useSpacePullRequests";
-import { CONTEXT_MD_TASK_TITLE_PREFIX } from "@posthog/ui/features/canvas/contextPrompt";
+} from "@hoggium/ui/features/canvas/components/ChannelIntro";
+import { CreateChannelModal } from "@hoggium/ui/features/canvas/components/CreateChannelModal";
+import { ThreadSidebar } from "@hoggium/ui/features/canvas/components/ThreadSidebar";
+import { SpaceActivityControls } from "@hoggium/ui/features/canvas/components/work/SpaceActivityControls";
+import { useSpacePullRequests } from "@hoggium/ui/features/canvas/components/work/useSpacePullRequests";
+import { CONTEXT_MD_TASK_TITLE_PREFIX } from "@hoggium/ui/features/canvas/contextPrompt";
 import {
   channelFeedQueryKey,
   useChannelFeed,
-} from "@posthog/ui/features/canvas/hooks/useChannelFeed";
-import { useChannelFeedMessages } from "@posthog/ui/features/canvas/hooks/useChannelFeedMessages";
-import { useChannelSessionFacts } from "@posthog/ui/features/canvas/hooks/useChannelItems";
+} from "@hoggium/ui/features/canvas/hooks/useChannelFeed";
+import { useChannelFeedMessages } from "@hoggium/ui/features/canvas/hooks/useChannelFeedMessages";
+import { useChannelSessionFacts } from "@hoggium/ui/features/canvas/hooks/useChannelItems";
 import {
   DEFAULT_CHANNEL_REPORTS_FILTERS,
   useChannelReports,
-} from "@posthog/ui/features/canvas/hooks/useChannelReports";
-import { useChannelsLayout } from "@posthog/ui/features/canvas/hooks/useChannelsLayout";
-import { useChannelTaskMutations } from "@posthog/ui/features/canvas/hooks/useChannelTasks";
-import { useDashboards } from "@posthog/ui/features/canvas/hooks/useDashboards";
-import { useFolderInstructions } from "@posthog/ui/features/canvas/hooks/useFolderInstructions";
-import { useTaskChannels } from "@posthog/ui/features/canvas/hooks/useTaskChannels";
-import { useChannelIntroStore } from "@posthog/ui/features/canvas/stores/channelIntroStore";
-import { useSpaceActivityViewStore } from "@posthog/ui/features/canvas/stores/spaceActivityViewStore";
+} from "@hoggium/ui/features/canvas/hooks/useChannelReports";
+import { useChannelsLayout } from "@hoggium/ui/features/canvas/hooks/useChannelsLayout";
+import { useChannelTaskMutations } from "@hoggium/ui/features/canvas/hooks/useChannelTasks";
+import { useDashboards } from "@hoggium/ui/features/canvas/hooks/useDashboards";
+import { useFolderInstructions } from "@hoggium/ui/features/canvas/hooks/useFolderInstructions";
+import { useTaskChannels } from "@hoggium/ui/features/canvas/hooks/useTaskChannels";
+import { useChannelIntroStore } from "@hoggium/ui/features/canvas/stores/channelIntroStore";
+import { useSpaceActivityViewStore } from "@hoggium/ui/features/canvas/stores/spaceActivityViewStore";
 import {
   type ThreadPanelTab,
   useThreadPanelStore,
-} from "@posthog/ui/features/canvas/stores/threadPanelStore";
-import { openRightPanelSide } from "@posthog/ui/features/navigation/rightPanelSide";
-import { usePinnedTasks } from "@posthog/ui/features/sidebar/usePinnedTasks";
-import { SuggestedPromptCard } from "@posthog/ui/features/task-detail/components/SuggestedPromptCard";
-import { taskDetailQuery } from "@posthog/ui/features/tasks/queries";
-import { useSetHeaderContent } from "@posthog/ui/hooks/useSetHeaderContent";
-import { toast } from "@posthog/ui/primitives/toast";
-import { navigateToChannelReportDetail } from "@posthog/ui/router/navigationBridge";
-import { track } from "@posthog/ui/shell/analytics";
+} from "@hoggium/ui/features/canvas/stores/threadPanelStore";
+import { openRightPanelSide } from "@hoggium/ui/features/navigation/rightPanelSide";
+import { usePinnedTasks } from "@hoggium/ui/features/sidebar/usePinnedTasks";
+import { SuggestedPromptCard } from "@hoggium/ui/features/task-detail/components/SuggestedPromptCard";
+import { taskDetailQuery } from "@hoggium/ui/features/tasks/queries";
+import { useSetHeaderContent } from "@hoggium/ui/hooks/useSetHeaderContent";
+import { toast } from "@hoggium/ui/primitives/toast";
+import { navigateToChannelReportDetail } from "@hoggium/ui/router/navigationBridge";
+import { track } from "@hoggium/ui/shell/analytics";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import {
@@ -139,7 +139,7 @@ export function WebsiteChannelHome({
   // Marking this channel read lives in ChannelHeader (rendered by every channel
   // surface), so opening Artifacts or CONTEXT.md counts as reading it too.
 
-  // Durable "PostHog agent" rows (CONTEXT.md being built, …). The old chat
+  // Durable "Hoggium agent" rows (CONTEXT.md being built, …). The old chat
   // feed also injected a synthetic "joined" opener here; the newest-first feed
   // drops it — the intro header already attributes the channel's creation, and
   // the opener would dangle at the bottom as the oldest entry.

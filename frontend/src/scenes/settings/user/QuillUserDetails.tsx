@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 import { Form } from 'kea-forms'
 
-import { Button, Input, Text } from '@posthog/quill'
+import { Button, Input, Text } from '@hoggium/quill'
 
 import { QuillSettingFormField } from 'scenes/settings/components/QuillSettingFormField'
 import { emailChangeVerificationLogic } from 'scenes/settings/user/emailChangeVerificationLogic'

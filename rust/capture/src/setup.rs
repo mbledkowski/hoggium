@@ -197,7 +197,7 @@ pub async fn build_components(
     });
 
     // add new "scoped" quota limiters here as new quota tracking buckets are added
-    // to PostHog! Here a "scoped" limiter is one that should be INDEPENDENT of the
+    // to Hoggium! Here a "scoped" limiter is one that should be INDEPENDENT of the
     // global billing limiter applied here to every event batch. You must supply the
     // QuotaResource type and a predicate function that will match events to be limited
     let quota_limiter =

@@ -1,7 +1,5 @@
-import * as experimentPng from '@posthog/brand/hoggies/png/experiment'
 import { IconFlask } from '@posthog/icons'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import type { SceneProductEmptyState } from 'lib/components/ProductEmptyState/types'
 import { urls } from 'scenes/urls'
 
@@ -11,8 +9,6 @@ import { AccessControlLevel, AccessControlResourceType } from '~/types'
 import { ExperimentPreview } from './ExperimentPreview'
 import { experimentsSetupLogic } from './experimentsSetupLogic'
 
-const HedgehogExperiment = pngHoggie(experimentPng)
-
 export const experimentsEmptyState: SceneProductEmptyState = {
     statusLogic: experimentsSetupLogic,
     config: {
@@ -20,7 +16,6 @@ export const experimentsEmptyState: SceneProductEmptyState = {
         productName: 'Experiments',
         icon: <IconFlask />,
         accentColor: 'var(--color-product-experiments-light)',
-        hedgehog: HedgehogExperiment,
         text: {
             'needs-setup': {
                 headline: 'Test changes on real users before you commit',

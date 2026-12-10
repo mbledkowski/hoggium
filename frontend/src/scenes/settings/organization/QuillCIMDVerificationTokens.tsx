@@ -27,7 +27,7 @@ import {
     ItemDescription,
     Skeleton,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { CodeSnippet, Language } from 'lib/components/CodeSnippet'
 import { IconKey } from 'lib/lemon-ui/icons'
@@ -181,7 +181,7 @@ export function QuillCIMDVerificationTokens({
                 <Item tone="warning" size="sm">
                     <ItemContent>
                         <ItemDescription>
-                            Verification tokens are created in another PostHog region. Create the token from your
+                            Verification tokens are created in another Hoggium region. Create the token from your
                             organization at{' '}
                             <Button
                                 variant="link"

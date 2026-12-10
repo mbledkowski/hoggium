@@ -2,7 +2,7 @@
 name: setting-up-an-email-domain
 metadata:
   audience: customer
-description: 'Set up a custom sending domain for PostHog Workflows email end to end: create the email sender, get its DNS records, publish them through Domain Connect or your own DNS tools, and verify until the domain can send. Use when asked to set up, connect, verify, or fix an email sender or sending domain for workflows, broadcasts, or campaigns, or when DNS records for SPF, DKIM, DMARC, or MAIL FROM are missing.'
+description: 'Set up a custom sending domain for Hoggium Workflows email end to end: create the email sender, get its DNS records, publish them through Domain Connect or your own DNS tools, and verify until the domain can send. Use when asked to set up, connect, verify, or fix an email sender or sending domain for workflows, broadcasts, or campaigns, or when DNS records for SPF, DKIM, DMARC, or MAIL FROM are missing.'
 ---
 
 # Setting up an email domain
@@ -14,7 +14,7 @@ Your job is to get from "I want to send email" to a verified sender with as litt
 ## Tools
 
 The update and both Domain Connect tools exist only when the project has the email from code feature enabled.
-Without them, publish the records by hand, and tell the person to rename the sender or change its MAIL FROM in PostHog.
+Without them, publish the records by hand, and tell the person to rename the sender or change its MAIL FROM in Hoggium.
 If `integrations-email-create` or `integrations-email-status-retrieve` is missing, stop and tell the person the tools are not available to them yet.
 Do not fall back to `integrations-create` or other integration tools.
 
@@ -31,7 +31,7 @@ Do not fall back to `integrations-create` or other integration tools.
 Listing, reading the status, checking and creating need project membership.
 Verifying, updating and the Domain Connect URL need project admin access, so a member can create a sender but not verify it.
 A 403 with "You don't have sufficient permissions in the project" means the person must ask a project admin; do not retry.
-A 403 with "This action is not available to API keys or OAuth tokens in this project" means the feature is off for this project: do not retry, publish the records by hand, and tell the person they can finish the step in PostHog.
+A 403 with "This action is not available to API keys or OAuth tokens in this project" means the feature is off for this project: do not retry, publish the records by hand, and tell the person they can finish the step in Hoggium.
 
 ## Workflow
 
@@ -43,7 +43,7 @@ Accept the root domain if they prefer it.
 
 If they only give a domain, default the sender to `hello@<domain>` with the company name as the display name.
 Tell them the display name can change later, but the address cannot: a different address needs a new sender.
-Free mailbox domains such as gmail.com are rejected, and so is a domain another PostHog organization has already verified; relay that error and suggest contacting support for the second case.
+Free mailbox domains such as gmail.com are rejected, and so is a domain another Hoggium organization has already verified; relay that error and suggest contacting support for the second case.
 If another organization has only started setting up the domain, the records of your sender include an `organization` TXT record that proves your organization owns the domain.
 
 Check `integrations-list` with `kind=email` first; each sender's `display_name` is its address.
@@ -79,7 +79,7 @@ Pick the first path that works:
    Call `integrations-domain-connect-check-retrieve` with the sending domain.
    If `supported` is true, call `integrations-domain-connect-apply-url-create` with the `integration_id`.
    You cannot approve it yourself. Give the URL to the person and say what will happen: they sign in at their DNS host (for example Cloudflare), review the records and approve. Nothing changes until they approve.
-   When PostHog confirms that neither the sending domain nor its organizational domain, such as `example.com` for `mail.tx.example.com`, has a `_dmarc` record, the URL also adds the default policy `v=DMARC1; p=none;`: tell the person before they approve. Otherwise it leaves DMARC out and keeps the existing policy.
+   When Hoggium confirms that neither the sending domain nor its organizational domain, such as `example.com` for `mail.tx.example.com`, has a `_dmarc` record, the URL also adds the default policy `v=DMARC1; p=none;`: tell the person before they approve. Otherwise it leaves DMARC out and keeps the existing policy.
    The URL never adds an `organization` TXT record. After the person approves, call `integrations-email-status-retrieve` with `refresh=true`.
    Publish any record other than DMARC that is still `pending`, such as an `organization` TXT record, through path 2 or 3, but first confirm at the DNS host that the record is missing.
    A lookup can lag behind the approval, and a second SPF record breaks SPF.
@@ -99,8 +99,8 @@ DMARC is the domain owner's policy, so never add, change or delete a `_dmarc` re
 If the DMARC record shows as `verified`, the domain already has a policy; keep it.
 If it is `pending`, tell the person and let them decide: give them the suggested record, and the `_dmarc` records you can see at the sending domain and every parent up to its organizational domain, such as `_dmarc.tx.example.com` and `_dmarc.example.com` for `mail.tx.example.com`.
 Tell them to add the suggested record only after they confirm at their DNS host that the sending domain has no `v=DMARC1` record, since a second policy at the same name makes receivers ignore both, and that a policy at a parent name is one they want to replace for this sender.
-If the sending domain has a `_dmarc` record PostHog cannot read, name that record and leave the repair and the policy choice to them.
-A `pending` DMARC record can mean no policy exists, the lookup timed out, or an existing record has a form PostHog cannot read, such as no `p=` tag right after `v=DMARC1;`.
+If the sending domain has a `_dmarc` record Hoggium cannot read, name that record and leave the repair and the policy choice to them.
+A `pending` DMARC record can mean no policy exists, the lookup timed out, or an existing record has a form Hoggium cannot read, such as no `p=` tag right after `v=DMARC1;`.
 
 ### 5. Poll, then verify once
 
@@ -115,7 +115,7 @@ Call `integrations-email-status-retrieve` with `refresh=true` after the records 
 After about 15 minutes without `verified`, stop polling and call `integrations-email-verify-create` once, since it also starts any setup the email provider is missing, such as DKIM.
 If it returns `success`, the sender can send. Call `integrations-email-status-retrieve` with `refresh=true` once more, publish any record other than DMARC it still lists as `pending`, and name it to the person, then go to step 6.
 Otherwise call `integrations-email-status-retrieve` with `refresh=true` and publish any record other than DMARC it lists as `pending`, as in step 4; leave a `pending` DMARC record to the person, as step 4 says.
-Then tell the person the sender is not verified yet: name each record still `pending` and the exact name it must be published at, since a record under the wrong name never resolves, and say they can ask you to check again later or verify the sender in PostHog.
+Then tell the person the sender is not verified yet: name each record still `pending` and the exact name it must be published at, since a record under the wrong name never resolves, and say they can ask you to check again later or verify the sender in Hoggium.
 
 ### 6. Wrap up
 

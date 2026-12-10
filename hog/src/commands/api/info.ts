@@ -61,5 +61,4 @@ export default defineCommand({
         out.notes({ notes: [out.style(`Run \`hog api schema ${result.name} <field>\` to see a nested field.`, 'dim')] })
     },
 
-    telemetry: ({ args }) => ({ tool: args.tool }),
 })

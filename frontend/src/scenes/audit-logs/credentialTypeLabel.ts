@@ -20,11 +20,11 @@ const CREDENTIAL_TYPE_LABELS: Record<ActivityLogCredentialTypeEnumApi, string> =
     gateway_agent: 'MCP gateway agent',
     export_renderer: 'Export',
     webhook: 'Webhook',
-    internal_jwt: 'PostHog service',
-    service_jwt: 'PostHog service',
-    internal_api_secret: 'PostHog service',
-    cross_region_signature: 'PostHog service',
-    billing_service: 'PostHog billing',
+    internal_jwt: 'Hoggium service',
+    service_jwt: 'Hoggium service',
+    internal_api_secret: 'Hoggium service',
+    cross_region_signature: 'Hoggium service',
+    billing_service: 'Hoggium billing',
     unattributed: 'Unknown',
 }
 

@@ -13,8 +13,8 @@ import {
     type TimeSeriesLineChartConfig,
     createXAxisTickCallback,
     legendItemsFromSeries,
-} from '@posthog/quill-charts'
-import { Button, Toggle, ToggleGroup, ToggleGroupItem } from '@posthog/quill-primitives'
+} from '@hoggium/quill-charts'
+import { Button, Toggle, ToggleGroup, ToggleGroupItem } from '@hoggium/quill-primitives'
 
 import { useChartConfig } from 'lib/charts/hooks'
 import { formatPercentage } from 'lib/utils/numbers'

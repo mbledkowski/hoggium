@@ -1,4 +1,4 @@
-"""What the @PostHog bot needs an install to have granted, and whether a given install has it.
+"""What the @Hoggium bot needs an install to have granted, and whether a given install has it.
 
 The scope set is the Slack app's own contract with a workspace, so it lives with the app. No
 product outside slack_app reads it: the follow-up invite resolves readiness itself, and the
@@ -51,5 +51,5 @@ def has_scopes(integration: IntegrationRecord, required: Iterable[str]) -> bool:
 
 
 def bot_is_ready(integration: IntegrationRecord) -> bool:
-    """True when the install has every scope the @PostHog bot needs to answer mentions."""
+    """True when the install has every scope the @Hoggium bot needs to answer mentions."""
     return has_scopes(integration, REQUIRED_SLACK_SCOPES)

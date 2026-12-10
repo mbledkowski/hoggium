@@ -69,7 +69,7 @@ const PRODUCTS: [key: string, label: string][] = [
     ['pipelines', 'Data pipelines'],
     ['llm', 'AI observability'],
     ['mcpa', 'MCP analytics'],
-    ['ai', 'PostHog AI'],
+    ['ai', 'Hoggium AI'],
     ['support', 'Support'],
     ['sd', 'Self-driving'],
     ['semantic', 'Semantic layer'],

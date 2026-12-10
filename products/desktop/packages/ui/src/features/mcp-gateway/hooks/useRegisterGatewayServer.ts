@@ -1,15 +1,15 @@
-import type { McpGatewayServer } from "@posthog/api-client/posthog-client";
-import type { GatewayInstallRequest } from "@posthog/core/mcp-gateway/gatewayAddServer";
-import { registerGatewayServerWithOAuth } from "@posthog/core/mcp-gateway/gatewayInstallFlow";
-import { discoverGatewayTools } from "@posthog/core/mcp-gateway/gatewayToolDiscovery";
-import { useHostTRPCClient } from "@posthog/host-router/react";
-import { gatewayKeys } from "@posthog/ui/features/mcp-gateway/hooks/gatewayKeys";
+import type { McpGatewayServer } from "@hoggium/api-client/posthog-client";
+import type { GatewayInstallRequest } from "@hoggium/core/mcp-gateway/gatewayAddServer";
+import { registerGatewayServerWithOAuth } from "@hoggium/core/mcp-gateway/gatewayInstallFlow";
+import { discoverGatewayTools } from "@hoggium/core/mcp-gateway/gatewayToolDiscovery";
+import { useHostTRPCClient } from "@hoggium/host-router/react";
+import { gatewayKeys } from "@hoggium/ui/features/mcp-gateway/hooks/gatewayKeys";
 import {
   createOAuthCallback,
   mcpKeys,
-} from "@posthog/ui/features/mcp-server-manager/useMcpConnect";
-import { useAuthenticatedMutation } from "@posthog/ui/hooks/useAuthenticatedMutation";
-import { toast } from "@posthog/ui/primitives/toast";
+} from "@hoggium/ui/features/mcp-server-manager/useMcpConnect";
+import { useAuthenticatedMutation } from "@hoggium/ui/hooks/useAuthenticatedMutation";
+import { toast } from "@hoggium/ui/primitives/toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
 

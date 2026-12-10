@@ -239,11 +239,11 @@ function describePlanFloorClamp(logItem: ActivityLogItem, viewName: JSX.Element)
             <>Slowed sync frequency to {after} to match your organization's plan</>,
             viewName,
             undefined,
-            <>PostHog</>
+            <>Hoggium</>
         ),
         description: (
             <>
-                PostHog changed sync frequency from <strong>{before}</strong> to <strong>{after}</strong> on {viewName},
+                Hoggium changed sync frequency from <strong>{before}</strong> to <strong>{after}</strong> on {viewName},
                 the fastest your organization's plan allowed
             </>
         ),

@@ -5,7 +5,7 @@ import { apiMutator } from '../../../../frontend/src/lib/api-orval-mutator'
  *   hogli build:openapi
  * Questions or issues? #team-devex on Slack
  *
- * PostHog API - generated
+ * Hoggium API - generated
  * OpenAPI spec version: 1.0.0
  */
 import type {
@@ -1096,7 +1096,7 @@ export const getBillingInvoicesContentRetrieveUrl = (organizationId: string, inv
 }
 
 /**
- * The invoice document, streamed from the billing provider by PostHog under the same access
+ * The invoice document, streamed from the billing provider by Hoggium under the same access
  * check as the list. The provider's own link never reaches the client.
  * @summary Download an invoice as PDF
  */

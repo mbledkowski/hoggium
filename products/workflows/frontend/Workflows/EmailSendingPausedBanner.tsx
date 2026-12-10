@@ -28,10 +28,10 @@ export function EmailSendingPausedBanner({
         return (
             <LemonBanner type="error" className="shrink-0" data-attr={`${subject}-email-paused-banner`}>
                 {pause.pausedByStaff
-                    ? `PostHog staff paused email sending for this ${subject} to protect delivery for everyone.`
+                    ? `Hoggium staff paused email sending for this ${subject} to protect delivery for everyone.`
                     : `Email sending for this ${subject} was paused again soon after it was resumed.`}{' '}
-                {effect} {pause.reason} Remove old or bought addresses from the audience, then contact support to get
-                sending re-enabled.
+                {effect} {pause.reason} Remove old or bought addresses from the audience, then contact your instance
+                administrator to get sending re-enabled.
             </LemonBanner>
         )
     }

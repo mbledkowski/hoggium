@@ -69,4 +69,4 @@ class TestIsHeatmapUrlAllowed(SimpleTestCase):
 
         assert allowed is expected_allowed
         if not expected_allowed:
-            assert reason == "Screenshot heatmap URL must use the PostHog instance origin"
+            assert reason == "Screenshot heatmap URL must use the Hoggium instance origin"

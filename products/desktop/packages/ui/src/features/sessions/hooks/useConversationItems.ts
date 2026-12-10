@@ -2,9 +2,9 @@ import type { AcpMessage } from "@posthog/shared";
 import type {
   BuildConversationOptions,
   BuildResult,
-} from "@posthog/ui/features/sessions/components/buildConversationItems";
-import { createIncrementalConversationBuilder } from "@posthog/ui/features/sessions/components/incrementalConversationItems";
-import { logger } from "@posthog/ui/shell/logger";
+} from "@hoggium/ui/features/sessions/components/buildConversationItems";
+import { createIncrementalConversationBuilder } from "@hoggium/ui/features/sessions/components/incrementalConversationItems";
+import { logger } from "@hoggium/ui/shell/logger";
 import { useRef } from "react";
 
 const log = logger.scope("transcript");

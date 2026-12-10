@@ -1,5 +1,5 @@
 developer_instructions = """
-Run commands that depend on PostHog's development environment from the repository
+Run commands that depend on Hoggium's development environment from the repository
 root through `.codex/with-mise <command> [args...]`.
 This includes hogli, Python and uv, Node.js and pnpm, Rust and Go, and local-stack
 commands. Basic filesystem, Git, and GitHub commands can run directly. Never use

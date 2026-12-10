@@ -28,7 +28,7 @@ import {
     TooltipContent,
     TooltipTrigger,
     useComboboxAnchor,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { QuillPersonAvatar } from 'lib/components/QuillPersonAvatar/QuillPersonAvatar'
 

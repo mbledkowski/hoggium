@@ -81,7 +81,7 @@ export function classifyRefreshFailure(refresh: RefreshSpec, status: number, bod
  * reconnect. A secret the service cannot read or a key file with a bad token URI never reached
  * the provider, so no retry can fix it. `invalid_grant` needs an unbroken streak, so one stray
  * `invalid_grant` in a 5xx outage cannot end a working grant. Other reasons never go terminal,
- * so a fix on PostHog's side lets every row recover.
+ * so a fix on Hoggium's side lets every row recover.
  */
 export function isTerminalFailure(
     refresh: RefreshSpec,

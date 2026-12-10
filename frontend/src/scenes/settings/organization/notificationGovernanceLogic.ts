@@ -364,7 +364,9 @@ export const notificationGovernanceLogic = kea<notificationGovernanceLogicType>(
                 })
             } catch (error) {
                 actions.saveChangesFailure()
-                lemonToast.error("Couldn't save the changes. Try again, and if it keeps happening contact support.")
+                lemonToast.error(
+                    "Couldn't save the changes. Try again, and if it keeps happening contact your instance administrator."
+                )
                 throw error
             }
             actions.saveChangesSuccess()

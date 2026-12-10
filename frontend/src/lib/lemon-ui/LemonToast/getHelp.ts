@@ -1,8 +1,11 @@
+import { getAppContext } from 'lib/utils/getAppContext'
+
 export type GetHelpAction = () => void
 
 /**
  * Where people without in-app support end up: self-hosted instances, the toolbar, the exporter.
- * The docs page lists the channels open to each plan; posthog.com/support sells the support product.
+ * The docs page lists the channels open to each plan.
+ * Only offered when proprietary features are available on this installation.
  */
 export function openSupportOptions(utmCampaign: string = 'error-toast'): void {
     // `noopener` because window.open, unlike an <a target="_blank">, leaves window.opener reachable
@@ -31,6 +34,19 @@ export function resetGetHelpAction(): void {
     getHelpAction = openSupportOptions
 }
 
+/** Whether the "Get help" action has anywhere to send the person on this installation. */
+export function isGetHelpAvailable(): boolean {
+    const preflight = getAppContext()?.preflight
+    // Absent before preflight loads / outside the app: keep today's behavior.
+    if (!preflight) {
+        return true
+    }
+    return preflight.proprietary_features_available !== false
+}
+
 export function getHelp(): void {
+    if (!isGetHelpAvailable()) {
+        return
+    }
     getHelpAction()
 }

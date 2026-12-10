@@ -54,7 +54,7 @@ describe('trinoCombinedStatus', () => {
             input: status('ready', 'failed'),
             expected: {
                 state: 'failed',
-                message: 'Query engine setup failed. Contact support.',
+                message: 'Query engine setup failed. Contact your instance administrator.',
                 readyAt: null,
                 inProgress: false,
             },
@@ -64,7 +64,7 @@ describe('trinoCombinedStatus', () => {
             input: status('ready', 'not_enabled'),
             expected: {
                 state: 'not_enabled',
-                message: "The query engine isn't set up for this warehouse yet. Contact support.",
+                message: "The query engine isn't set up for this warehouse yet. Contact your instance administrator.",
                 readyAt: null,
                 inProgress: false,
             },

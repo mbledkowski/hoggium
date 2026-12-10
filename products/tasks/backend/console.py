@@ -91,7 +91,7 @@ class AgentReleasePipelineTool(ConsoleTool):
 
 def revoke_beta_terms(request: HttpRequest, obj: Model, form: forms.Form | None) -> HttpResponse | None:
     revoke_desktop_beta_terms(obj.pk, cast(User, request.user))
-    messages.success(request, "Revoked the PostHog Desktop beta terms. An organization admin can accept them again.")
+    messages.success(request, "Revoked the Hoggium Desktop beta terms. An organization admin can accept them again.")
     return None
 
 
@@ -99,7 +99,7 @@ def revoke_beta_terms(request: HttpRequest, obj: Model, form: forms.Form | None)
 class PostHogDesktopPanel(Panel):
     record = "organization"
     key = "posthog-desktop"
-    title = "PostHog Desktop"
+    title = "Hoggium Desktop"
     owner = AGENT_INFRASTRUCTURE
 
     def facts(self, obj: Model) -> list[Fact]:
@@ -117,7 +117,7 @@ class PostHogDesktopPanel(Panel):
                 handler=revoke_beta_terms,
                 danger=True,
                 form_class=ReasonForm,
-                description="Removes the organization's acceptance of the PostHog Desktop beta terms.",
+                description="Removes the organization's acceptance of the Hoggium Desktop beta terms.",
                 undo_hint="An organization admin can accept the terms again in organization settings.",
             )
         ]

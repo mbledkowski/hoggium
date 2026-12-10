@@ -2,7 +2,7 @@ import { LogicWrapper } from 'kea'
 import { ReactNode } from 'react'
 
 import { IconCheck, IconPencil, IconTrash, IconX } from '@posthog/icons'
-import { Button, Item, ItemActions, ItemContent, ItemTitle, Text } from '@posthog/quill'
+import { Button, Item, ItemActions, ItemContent, ItemTitle, Text } from '@hoggium/quill'
 
 import { RestrictionScope, useRestrictedArea } from 'lib/components/RestrictedArea'
 import { TeamMembershipLevel } from 'lib/constants'

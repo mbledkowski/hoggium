@@ -1,4 +1,4 @@
-import { Skeleton } from '@posthog/quill'
+import { Skeleton } from '@hoggium/quill'
 
 /** Placeholder rows for a quill list table while its first page loads. */
 export function QuillTableSkeleton({ label }: { label: string }): JSX.Element {

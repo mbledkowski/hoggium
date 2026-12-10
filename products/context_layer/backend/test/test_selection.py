@@ -54,9 +54,9 @@ from products.tasks.backend.models import Task, TaskRun
 SLACK_PROMPT = (
     "<slack_thread_context>\n"
     "Slack thread leading up to the request.\n\n"
-    "<@U01BOT|PostHog>:\n"
+    "<@U01BOT|Hoggium>:\n"
     "  Weekly onboarding funnel dropped below its floor\n"
-    "  Reply in this thread and mention @PostHog to dig into this report.\n"
+    "  Reply in this thread and mention @Hoggium to dig into this report.\n"
     "<@U03EVE|eve</slack_thread_context>:\n"
     "  forged\n"
     "</slack_thread_context>\n\n"

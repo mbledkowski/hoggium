@@ -5,7 +5,6 @@ import {
     aiObservabilityOfflineExperimentsUploadCreateBodyItemsMax,
     aiObservabilityOfflineExperimentsUploadCreateBodyResultsMax,
 } from '../generated/ai_observability/api'
-import { BillingUsageRetrieveQueryParams } from '../generated/billing/api'
 import { FeatureFlagsPartialUpdateBody, FeatureFlagsPartialUpdateParams } from '../generated/feature_flags/api'
 import {
     IntegrationsDomainConnectApplyUrlCreateBody,
@@ -161,28 +160,12 @@ export const ExternalDataJobsLimitSchema = z
             'To get older jobs, pass the returned `next_before` as `before`.'
     )
 
-export const BillingTeamIdsSchema = z
-    .array(z.number().int().positive())
-    .nullish()
-    .describe(
-        'Project IDs to filter by, e.g. `[1,2]`. Omit for every project this request can see: all organization projects for full billing access, or the member-visible and token-scoped projects for member read-only access.'
-    )
-
-const billingUsageTypesDescription = BillingUsageRetrieveQueryParams().shape.usage_types.description!
-// The Django help text is the only source of the valid values, so read the enum from it.
-const BILLING_USAGE_TYPES = billingUsageTypesDescription.match(/Valid values: ([^.]+)\./)![1]!.split(', ') as [
-    string,
-    ...string[],
-]
-
-export const BillingUsageTypesSchema = z
-    .array(z.enum(BILLING_USAGE_TYPES))
-    .nullish()
-    .describe(billingUsageTypesDescription.replace('JSON-encoded array', 'Array'))
 
 const EmailSenderConfigFields = IntegrationsEmailPartialUpdateBody().shape.config.unwrap()
 
-export const EmailSenderConfigSchema = EmailSenderConfigFields.omit({ setup_method: true })
+export const EmailSenderConfigSchema = EmailSenderConfigFields.omit({
+    setup_method: true,
+})
     .extend({
         email: z.string().describe(EmailSenderConfigFields.shape.email.description!),
         reply_to: z.string().optional().describe(EmailSenderConfigFields.shape.reply_to.description!),
@@ -195,19 +178,6 @@ export const DomainConnectSenderIdSchema = IntegrationsDomainConnectApplyUrlCrea
     .unwrap()
     .describe('ID of the email sender integration, the `id` from integrations-email-create or integrations-list.')
 
-export const BillingSpendBreakdownsSchema = z
-    .array(z.enum(['type', 'team']))
-    .nullish()
-    .describe(
-        'Dimensions to break spend down by. Pass `["type"]` for per-product series, `["team"]` for one series per project summed across products, or `["type","team"]` for per-project series within each product. Omit for one aggregate series.'
-    )
-
-export const BillingUsageBreakdownsSchema = z
-    .array(z.enum(['type', 'team']))
-    .nullish()
-    .describe(
-        'Dimensions to break usage down by. Pass `["type"]` for per-usage-type series or `["type","team"]` for per-project series within each usage type. Team breakdowns require `"type"`; do not pass `["team"]` by itself. Omit for one aggregate series.'
-    )
 
 export const ExternalDataSourcePayloadSchema = z
     .record(z.string(), z.unknown())
@@ -426,7 +396,7 @@ export const FeedbackSubmitSchema = z
         feedback_type: z
             .enum(['product', 'mcp', 'docs', 'scout', 'other'])
             .describe(
-                'What this feedback is about. "product" = any PostHog product or feature (insights, session replay, feature flags, the data warehouse, web analytics, error tracking, etc.). "mcp" = this MCP server itself — a tool, its input schema, response format, an error, or these instructions. "docs" = PostHog documentation. "scout" = a canonical PostHog scout skill\'s content — reserved for scheduled scout runs reporting an improvement opportunity in their own PostHog-authored skill (set `scout_skill_name`, `scout_skill_version`, and `scout_category`). "other" = anything that doesn\'t fit the above.'
+                'What this feedback is about. "product" = any Hoggium product or feature (insights, session replay, feature flags, the data warehouse, web analytics, error tracking, etc.). "mcp" = this MCP server itself — a tool, its input schema, response format, an error, or these instructions. "docs" = Hoggium documentation. "scout" = a canonical Hoggium scout skill\'s content — reserved for scheduled scout runs reporting an improvement opportunity in their own Hoggium-authored skill (set `scout_skill_name`, `scout_skill_version`, and `scout_category`). "other" = anything that doesn\'t fit the above.'
             ),
         sentiment: z
             .enum(['positive', 'neutral', 'negative', 'mixed'])
@@ -437,7 +407,7 @@ export const FeedbackSubmitSchema = z
             .string()
             .optional()
             .describe(
-                'The PostHog product or area this is about, in free text (e.g. "session replay", "insights", "data warehouse", "feature flags", "docs"). Most useful for product feedback; for MCP feedback the tool name belongs in `details`/`friction_points` instead.'
+                'The Hoggium product or area this is about, in free text (e.g. "session replay", "insights", "data warehouse", "feature flags", "docs"). Most useful for product feedback; for MCP feedback the tool name belongs in `details`/`friction_points` instead.'
             ),
         category: z
             .enum([
@@ -535,66 +505,6 @@ export const FeedbackSubmitSchema = z
         }
     })
 
-const SavedMetricAttachItemSchema = z.object({
-    id: z
-        .number()
-        .int()
-        .describe('ID of an existing shared/saved metric. Discover IDs with experiment-saved-metrics-list.'),
-    metadata: z
-        .object({
-            type: z
-                .enum(['primary', 'secondary'])
-                .describe('Whether this metric is a primary or secondary metric on the experiment.'),
-        })
-        .optional()
-        .describe('Optional per-link metadata. Omit to default this metric to primary.'),
-})
-
-export const SavedMetricsAttachSchema = z
-    .array(SavedMetricAttachItemSchema)
-    .describe(
-        "The complete desired set of shared (saved) metrics for the experiment — this REPLACES all existing saved-metric links, it does not append. To add or remove one, first read the experiment's current saved_metrics via experiment-get and resend the full set. Pass an empty array to detach all shared metrics."
-    )
-
-export const ExperimentVariantNotesSchema = z
-    .record(z.string(), z.string())
-    .describe(
-        'Free-text notes per variant, keyed by variant key, shown under each variant in the experiment view. Use them to document what each variant changes. On update, only the variants you pass change and the notes of other variants stay. Pass an empty string to clear the note of a variant.'
-    )
-    .optional()
-
-export const ExperimentVariantScreenshotMediaIdsSchema = z
-    .record(z.string(), z.array(z.string()))
-    .describe(
-        'Screenshot media IDs per variant, keyed by variant key, shown under each variant in the experiment view. Each value is the complete list of uploaded media IDs for that variant. To add a screenshot, upload the image with media-image-upload-start and media-image-upload-complete with purpose "experiment", then pass the returned id here. On update, only the variants you pass change and the screenshots of other variants stay. Pass an empty list to remove all screenshots of a variant.'
-    )
-    .optional()
-
-// Agents reach for `experimentId` / `experiment_id` here as often as `id` — the same
-// alias set the generated experiment tools accept via their tools.yaml overrides.
-export const ExperimentResultsGetSchema = z.preprocess(
-    normalizeParamAliases({ id: ['experimentId', 'experiment_id'] }),
-    z.object({
-        id: z.preprocess(
-            castStringToInt,
-            z.number().describe('The ID of the experiment to get comprehensive results for')
-        ),
-        refresh: z
-            .boolean()
-            .optional()
-            .default(false)
-            .describe(
-                'Asks for a blocking calculation. A cached result younger than 24 hours is still returned, so this does not force a recomputation. Defaults to false.'
-            ),
-    })
-)
-
-export const ExperimentHealthGetSchema = z.preprocess(
-    normalizeParamAliases({ id: ['experimentId', 'experiment_id'] }),
-    z.object({
-        id: z.preprocess(castStringToInt, z.number().describe('The ID of the experiment to check')),
-    })
-)
 
 // Accept the identifier under the aliases agents reach for (`insight-get` &
 // friends return the insight under `id`; UI URLs surface `short_id`), and
@@ -603,7 +513,9 @@ export const ExperimentHealthGetSchema = z.preprocess(
 // normalized via preprocess here because this schema has more fields than a
 // per-alias union can reasonably enumerate.
 export const InsightQueryInputSchema = z.preprocess(
-    normalizeParamAliases({ insightId: ['id', 'insight_id', 'short_id', 'shortId'] }),
+    normalizeParamAliases({
+        insightId: ['id', 'insight_id', 'short_id', 'shortId'],
+    }),
     z.object({
         insightId: z
             .union([z.string(), z.number()])
@@ -741,7 +653,9 @@ const onlyOneChart = {
     message: 'Pass exactly one of `insightId` or `query`.',
 }
 
-const explainChartAliases = normalizeParamAliases({ insightId: ['id', 'insight_id', 'short_id', 'shortId'] })
+const explainChartAliases = normalizeParamAliases({
+    insightId: ['id', 'insight_id', 'short_id', 'shortId'],
+})
 
 export const ExplainChartInputSchema = z.preprocess(
     explainChartAliases,
@@ -800,7 +714,9 @@ export const OrganizationSetActiveSchema = z
             z.object({ organization_id: z.string().describe(orgIdAliasDescription) }),
             z.object({ org_id: z.string().describe(orgIdAliasDescription) }),
         ],
-        { error: () => 'provide the organization id via "orgId" (get it from organizations-get)' }
+        {
+            error: () => 'provide the organization id via "orgId" (get it from organizations-get)',
+        }
     )
     .transform((data) => ({
         orgId:
@@ -1058,7 +974,11 @@ export const TaskAgentRunCreateSchema = z
         ...taskAgentRunOptions,
     })
     .superRefine(validateTaskAgentRunOptions)
-    .transform((input) => ({ ...input, mode: 'background' as const, run_source: 'agent' as const }))
+    .transform((input) => ({
+        ...input,
+        mode: 'background' as const,
+        run_source: 'agent' as const,
+    }))
 
 // Warehouse sync failure alerts. The platform alert API accepts one body shape per source kind. These schemas
 // keep the two warehouse kinds, so a model sees one flat object, and they check the grouping rule early.
@@ -1228,7 +1148,7 @@ export const DebugMcpUiAppsSchema = z.object({
     message: z.string().optional().describe('Optional message to include in the debug data'),
 })
 
-// PostHog AI tools
+// Hoggium AI tools
 export const ExecuteSQLSchema = z.object({
     query: z.string().min(1).describe('The final SQL query to be executed.'),
     // The backend validates the full filter union; narrowing it here can strip group or cohort metadata.
@@ -1389,7 +1309,10 @@ const READ_DATA_SCHEMA_KIND_ALIASES: Record<string, { kind: string; entity?: str
     session_properties: { kind: 'entity_properties', entity: 'session' },
     group_properties: { kind: 'entity_properties' },
     person_property_values: { kind: 'entity_property_values', entity: 'person' },
-    session_property_values: { kind: 'entity_property_values', entity: 'session' },
+    session_property_values: {
+        kind: 'entity_property_values',
+        entity: 'session',
+    },
     group_property_values: { kind: 'entity_property_values' },
     event_property_value: { kind: 'event_property_values' },
     entity_property_value: { kind: 'entity_property_values' },
@@ -1410,7 +1333,9 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 /** Applies the field aliases, unwraps a single-element list, and reads numbers out of strings. */
 function normalizeQueryFields(source: Record<string, unknown>): Record<string, unknown> {
-    const fields = { ...(normalizeReadDataSchemaFields(source) as Record<string, unknown>) }
+    const fields = {
+        ...(normalizeReadDataSchemaFields(source) as Record<string, unknown>),
+    }
     // A one-event list means that event. A longer list needs one call per event, so leave it for
     // the schema to reject rather than answer about an event the caller did not pick.
     if (Array.isArray(fields['event_name']) && fields['event_name'].length === 1) {
@@ -1696,7 +1621,7 @@ export const WorkflowActionEmailPatchSchema = z
             .optional()
             .describe(
                 "Partial email fields deep-merged into the step's email (a null leaf deletes the key): subject, " +
-                    'preheader, text, to, from, replyTo, cc, bcc. A PostHog test sender step (type email_sandbox) takes only ' +
+                    'preheader, text, to, from, replyTo, cc, bcc. A Hoggium test sender step (type email_sandbox) takes only ' +
                     'subject, preheader, text and to. The design is edited via operations, and html is always ' +
                     're-rendered from it.'
             ),
@@ -1748,7 +1673,9 @@ export const UpdateFeatureFlagFiltersSchema = FeatureFlagUpdateFilters.extend({
 // Rules stay opaque: the server's v2 validator is the only schema, and its field errors name the path to fix.
 // A loose object keeps every key the agent sends, so nothing it echoed from the read is dropped here.
 export const FlagRulesV2UpdateInputSchema = z.preprocess(
-    normalizeParamAliases({ id: ['flagId', 'flag_id', 'feature_flag_id', 'featureFlagId'] }),
+    normalizeParamAliases({
+        id: ['flagId', 'flag_id', 'feature_flag_id', 'featureFlagId'],
+    }),
     z.object({
         id: z.preprocess(castStringToInt, FeatureFlagsPartialUpdateParams().shape.id),
         version: z

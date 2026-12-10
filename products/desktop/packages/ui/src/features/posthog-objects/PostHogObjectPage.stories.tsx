@@ -1,12 +1,12 @@
 import {
   ANONYMOUS_AUTH_STATE,
   useAuthStore,
-} from "@posthog/ui/features/auth/store";
-import { PostHogObjectPage } from "@posthog/ui/features/posthog-objects/PostHogObjectPage";
+} from "@hoggium/ui/features/auth/store";
+import { PostHogObjectPage } from "@hoggium/ui/features/posthog-objects/PostHogObjectPage";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 const meta: Meta<typeof PostHogObjectPage> = {
-  title: "Features/PostHog objects/PostHogObjectPage",
+  title: "Features/Hoggium objects/PostHogObjectPage",
   component: PostHogObjectPage,
   parameters: { layout: "fullscreen" },
   decorators: [

@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 
 import { IconPlus, IconPlusSmall, IconTrash } from '@posthog/icons'
 import { LemonButton, LemonInput } from '@posthog/lemon-ui'
-import { Button, Input } from '@posthog/quill'
+import { Button, Input } from '@hoggium/quill'
 
 import { useQuillSurface } from 'lib/ui/QuillSurface/quillSurfaceContext'
 import { objectsEqual } from 'lib/utils/objects'

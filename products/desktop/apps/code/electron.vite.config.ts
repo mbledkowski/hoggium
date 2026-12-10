@@ -117,8 +117,20 @@ export default defineConfig(({ mode }) => {
         "process.env.SKILLS_ZIP_URL": JSON.stringify(SKILLS_ZIP_URL),
         "process.env.CONTEXT_MILL_ZIP_URL":
           JSON.stringify(CONTEXT_MILL_ZIP_URL),
+        "import.meta.env.HOGGIUM_INSTANCE_URL": JSON.stringify(
+          env.HOGGIUM_INSTANCE_URL || "",
+        ),
+        "import.meta.env.HOGGIUM_OAUTH_CLIENT_ID": JSON.stringify(
+          env.HOGGIUM_OAUTH_CLIENT_ID || "",
+        ),
+        "import.meta.env.HOGGIUM_GATEWAY_URL": JSON.stringify(
+          env.HOGGIUM_GATEWAY_URL || "",
+        ),
+        "import.meta.env.HOGGIUM_UPDATE_FEED_URL": JSON.stringify(
+          env.HOGGIUM_UPDATE_FEED_URL || "",
+        ),
         ...createForceDevModeDefine(),
-        ...createCustomCloudDefine(isDev),
+        ...createCustomCloudDefine(),
       },
       resolve: {
         alias: mainAliases,
@@ -140,7 +152,7 @@ export default defineConfig(({ mode }) => {
           input: {
             bootstrap: path.resolve(__dirname, "src/main/bootstrap.ts"),
             "workspace-server": require.resolve(
-              "@posthog/workspace-server/serve",
+              "@hoggium/workspace-server/serve",
             ),
           },
           output: {
@@ -234,7 +246,10 @@ export default defineConfig(({ mode }) => {
       envDir: path.resolve(__dirname, "../.."),
       define: {
         ...createForceDevModeDefine(),
-        ...createCustomCloudDefine(isDev),
+        ...createCustomCloudDefine(),
+        "import.meta.env.HOGGIUM_DOWNLOAD_URL": JSON.stringify(
+          env.HOGGIUM_DOWNLOAD_URL || "",
+        ),
         __APP_VERSION__: JSON.stringify(pkg.version),
       },
       resolve: {

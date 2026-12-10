@@ -1,7 +1,7 @@
-import { parseActivityEvent } from "@posthog/core/canvas/activityEvents";
-import { groupActivityRows } from "@posthog/core/canvas/activityGrouping";
-import type { ActivityRow } from "@posthog/core/canvas/activityTimeline";
-import type { ThreadMessageLike } from "@posthog/core/canvas/threadTimeline";
+import { parseActivityEvent } from "@hoggium/core/canvas/activityEvents";
+import { groupActivityRows } from "@hoggium/core/canvas/activityGrouping";
+import type { ActivityRow } from "@hoggium/core/canvas/activityTimeline";
+import type { ThreadMessageLike } from "@hoggium/core/canvas/threadTimeline";
 import { describe, expect, it } from "vitest";
 
 let nextId = 0;

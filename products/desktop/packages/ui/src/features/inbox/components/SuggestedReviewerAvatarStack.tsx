@@ -1,5 +1,5 @@
-import { toSuggestedReviewerWriteContent } from "@posthog/core/inbox/artefacts";
-import { selectSuggestedReviewersArtefact } from "@posthog/core/inbox/reportArtefacts";
+import { toSuggestedReviewerWriteContent } from "@hoggium/core/inbox/artefacts";
+import { selectSuggestedReviewersArtefact } from "@hoggium/core/inbox/reportArtefacts";
 import {
   Button,
   Popover,
@@ -12,18 +12,18 @@ import type {
   SignalReportArtefactsResponse,
   SuggestedReviewer,
 } from "@posthog/shared/types";
-import { useOptionalAuthenticatedClient } from "@posthog/ui/features/auth/authClient";
-import { useCurrentUser } from "@posthog/ui/features/auth/useCurrentUser";
-import { SuggestedReviewersList } from "@posthog/ui/features/inbox/components/SuggestedReviewersList";
-import { SuggestedReviewerAvatar } from "@posthog/ui/features/inbox/components/utils/SuggestedReviewerAvatar";
+import { useOptionalAuthenticatedClient } from "@hoggium/ui/features/auth/authClient";
+import { useCurrentUser } from "@hoggium/ui/features/auth/useCurrentUser";
+import { SuggestedReviewersList } from "@hoggium/ui/features/inbox/components/SuggestedReviewersList";
+import { SuggestedReviewerAvatar } from "@hoggium/ui/features/inbox/components/utils/SuggestedReviewerAvatar";
 import {
   useInboxReportArtefacts,
   useUpdateSuggestedReviewers,
-} from "@posthog/ui/features/inbox/hooks/useInboxReports";
+} from "@hoggium/ui/features/inbox/hooks/useInboxReports";
 import {
   useReportActionResultTracker,
   useReportActionTracker,
-} from "@posthog/ui/features/inbox/hooks/useReportActionTracker";
+} from "@hoggium/ui/features/inbox/hooks/useReportActionTracker";
 
 const MAX_VISIBLE = 4;
 // Keep this stable because autocapture insights and UI tests can depend on it.
@@ -62,7 +62,7 @@ export function SuggestedReviewerAvatarStack({
   );
   const allReviewers = reviewerArtefact?.content ?? [];
   // The stack draws GitHub profile avatars, so it can only show reviewers who have a login. A
-  // reviewer identified by PostHog user alone still routes the report and belongs in the list;
+  // reviewer identified by Hoggium user alone still routes the report and belongs in the list;
   // they just have no avatar to draw here yet.
   const reviewers = allReviewers.filter(
     (reviewer): reviewer is SuggestedReviewer & { github_login: string } =>

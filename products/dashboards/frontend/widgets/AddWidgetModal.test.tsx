@@ -74,7 +74,7 @@ describe('AddWidgetModal', () => {
         renderAddWidgetModal()
 
         expect(
-            screen.getByText(/Bring context from your different PostHog products into one dashboard/i)
+            screen.getByText(/Bring context from your different Hoggium products into one dashboard/i)
         ).toBeInTheDocument()
         expect(screen.getByText('Error tracking', { selector: 'h5' })).toBeInTheDocument()
         expect(screen.getByLabelText('Top issues')).toBeInTheDocument()

@@ -495,7 +495,7 @@ describe('cohortEditLogic', () => {
             const retryButton = retryButtons[0]
 
             // Verify contact support link is shown as secondary option
-            expect(screen.getByText('contact support')).toBeInTheDocument()
+            expect(screen.getByText('contact your instance administrator')).toBeInTheDocument()
 
             // Get the logic instance and verify clicking retry triggers submitCohort
             logic = cohortEditLogic({ id: cohortId })
@@ -595,7 +595,7 @@ describe('cohortEditLogic', () => {
 
             await screen.findByText(/Calculation failed:/)
             expect(screen.getByText(/reading too much data/)).toBeInTheDocument()
-            expect(screen.getByText('contact support')).toBeInTheDocument()
+            expect(screen.getByText('contact your instance administrator')).toBeInTheDocument()
             // The edit form does not resend the source query, so a Retry would not repopulate.
             expect(screen.queryByText('Retry')).not.toBeInTheDocument()
         })

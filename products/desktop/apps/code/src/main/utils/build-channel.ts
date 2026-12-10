@@ -10,8 +10,8 @@ export function isTestChannelBuild(): boolean {
   return buildChannel() === TEST_CHANNEL;
 }
 
-// A release build has no way to edit a custom target, so it must not read or
-// write one either.
+// Every build, release included, holds one operator-supplied instance target:
+// a Hoggium install has no hosted default to fall back to.
 export function isCustomCloudBuild(): boolean {
-  return process.env.POSTHOG_CODE_IS_DEV === "true" || isTestChannelBuild();
+  return true;
 }

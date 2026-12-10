@@ -1,5 +1,5 @@
 import { FunnelSimple as FunnelSimpleIcon } from "@phosphor-icons/react";
-import type { ReportStatusFilter } from "@posthog/core/inbox/reportChannelScope";
+import type { ReportStatusFilter } from "@hoggium/core/inbox/reportChannelScope";
 import {
   Button,
   DropdownMenu,
@@ -15,8 +15,8 @@ import {
   Input,
 } from "@posthog/quill";
 import type { SignalReportPriority } from "@posthog/shared/types";
-import { cnHeaderButton } from "@posthog/ui/features/canvas/components/channelHeaderButton";
-import type { ChannelReportsFilters } from "@posthog/ui/features/canvas/hooks/useChannelReports";
+import { cnHeaderButton } from "@hoggium/ui/features/canvas/components/channelHeaderButton";
+import type { ChannelReportsFilters } from "@hoggium/ui/features/canvas/hooks/useChannelReports";
 
 const PRIORITIES: SignalReportPriority[] = ["P0", "P1", "P2", "P3", "P4"];
 

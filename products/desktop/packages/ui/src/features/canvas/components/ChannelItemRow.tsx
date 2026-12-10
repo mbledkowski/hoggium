@@ -1,4 +1,4 @@
-import type { ChannelItemModel } from "@posthog/core/canvas/channelItems";
+import type { ChannelItemModel } from "@hoggium/core/canvas/channelItems";
 import {
   AlertDialog,
   AlertDialogClose,
@@ -17,44 +17,44 @@ import {
   TooltipTrigger,
 } from "@posthog/quill";
 import { formatRelativeTimeShort } from "@posthog/shared";
-import { useCurrentUser } from "@posthog/ui/features/auth/useCurrentUser";
-import { writeCanvasDragData } from "@posthog/ui/features/canvas/canvasDrag";
-import { ChannelItemHoverCard } from "@posthog/ui/features/canvas/components/ChannelItemHoverCard";
-import { RowPresence } from "@posthog/ui/features/canvas/components/ChannelItemPresence";
-import { iconForTemplate } from "@posthog/ui/features/canvas/components/canvasTemplateIcon";
+import { useCurrentUser } from "@hoggium/ui/features/auth/useCurrentUser";
+import { writeCanvasDragData } from "@hoggium/ui/features/canvas/canvasDrag";
+import { ChannelItemHoverCard } from "@hoggium/ui/features/canvas/components/ChannelItemHoverCard";
+import { RowPresence } from "@hoggium/ui/features/canvas/components/ChannelItemPresence";
+import { iconForTemplate } from "@hoggium/ui/features/canvas/components/canvasTemplateIcon";
 import {
   type TaskRowBulkMenu,
   TaskRowContextMenu,
   type TaskRowMenuProps,
-} from "@posthog/ui/features/canvas/components/TaskRowMenu";
-import { WorkRowSurface } from "@posthog/ui/features/canvas/components/WorkRowSurface";
-import { useChannelItemMetadata } from "@posthog/ui/features/canvas/hooks/useChannelItemFacts";
-import { useChannelTaskStatus } from "@posthog/ui/features/canvas/hooks/useChannelTaskStatus";
-import { useIsCanvasPendingDelete } from "@posthog/ui/features/canvas/stores/pendingCanvasDeleteStore";
-import { useArchivingTasksStore } from "@posthog/ui/features/sidebar/archivingTasksStore";
-import { InlineEditInput } from "@posthog/ui/features/sidebar/components/items/TaskItem";
+} from "@hoggium/ui/features/canvas/components/TaskRowMenu";
+import { WorkRowSurface } from "@hoggium/ui/features/canvas/components/WorkRowSurface";
+import { useChannelItemMetadata } from "@hoggium/ui/features/canvas/hooks/useChannelItemFacts";
+import { useChannelTaskStatus } from "@hoggium/ui/features/canvas/hooks/useChannelTaskStatus";
+import { useIsCanvasPendingDelete } from "@hoggium/ui/features/canvas/stores/pendingCanvasDeleteStore";
+import { useArchivingTasksStore } from "@hoggium/ui/features/sidebar/archivingTasksStore";
+import { InlineEditInput } from "@hoggium/ui/features/sidebar/components/items/TaskItem";
 import {
   PinnedBadge,
   ROW_BADGE_CLASS,
   TaskBadgeStack,
   TaskStatusDot,
   TaskStatusTooltips,
-} from "@posthog/ui/features/sidebar/components/items/TaskStatusDot";
-import type { TaskStatusInput } from "@posthog/ui/features/sidebar/components/items/taskStatusVocabulary";
+} from "@hoggium/ui/features/sidebar/components/items/TaskStatusDot";
+import type { TaskStatusInput } from "@hoggium/ui/features/sidebar/components/items/taskStatusVocabulary";
 import {
   type TaskDot,
   taskDot,
-} from "@posthog/ui/features/sidebar/components/items/taskStatusVocabulary";
-import { SidebarItem } from "@posthog/ui/features/sidebar/components/SidebarItem";
-import { writeTaskDragData } from "@posthog/ui/features/sidebar/taskDrag";
-import { SESSION_ROW_ATTRIBUTE } from "@posthog/ui/features/sidebar/useMarqueeSelection";
-import { HandoffTaskDialog } from "@posthog/ui/features/task-detail/components/HandoffTaskDialog";
-import { useMountedOnceOpened } from "@posthog/ui/hooks/useMountedOnceOpened";
-import { DotsCircleSpinner } from "@posthog/ui/primitives/DotsCircleSpinner";
+} from "@hoggium/ui/features/sidebar/components/items/taskStatusVocabulary";
+import { SidebarItem } from "@hoggium/ui/features/sidebar/components/SidebarItem";
+import { writeTaskDragData } from "@hoggium/ui/features/sidebar/taskDrag";
+import { SESSION_ROW_ATTRIBUTE } from "@hoggium/ui/features/sidebar/useMarqueeSelection";
+import { HandoffTaskDialog } from "@hoggium/ui/features/task-detail/components/HandoffTaskDialog";
+import { useMountedOnceOpened } from "@hoggium/ui/hooks/useMountedOnceOpened";
+import { DotsCircleSpinner } from "@hoggium/ui/primitives/DotsCircleSpinner";
 import {
   OverflowTickerText,
   useOverflowTickerReveal,
-} from "@posthog/ui/primitives/OverflowTickerText";
+} from "@hoggium/ui/primitives/OverflowTickerText";
 import {
   type DragEvent,
   type ReactNode,

@@ -1,6 +1,6 @@
 import { useActions, useMountedLogic, useValues } from 'kea'
 
-import { Badge, Button, Chip, ChipClose, ChipGroup, Skeleton, Text } from '@posthog/quill'
+import { Badge, Button, Chip, ChipClose, ChipGroup, Skeleton, Text } from '@hoggium/quill'
 
 import { GitHubRepositoryCombobox } from 'lib/integrations/GitHubRepositoryCombobox'
 import { integrationsLogic } from 'lib/integrations/integrationsLogic'
@@ -39,7 +39,7 @@ export function QuillGithubReposSetting({ onDisconnect }: { onDisconnect: () => 
                         nativeButton={false}
                         render={<LinkPrimitive to={urls.settings('project-integrations')} />}
                     >
-                        Install the PostHog GitHub App
+                        Install the Hoggium GitHub App
                     </Button>
                     , then come back here to choose repositories.
                 </Text>

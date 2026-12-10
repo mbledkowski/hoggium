@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 
 import { IconCalendar } from '@posthog/icons'
 import { LemonSelect, Tooltip } from '@posthog/lemon-ui'
-import { Text } from '@posthog/quill'
+import { Text } from '@hoggium/quill'
 
 import { DateFilter } from 'lib/components/DateFilter/DateFilter'
 import { PropertyFilters } from 'lib/components/PropertyFilters/PropertyFilters'

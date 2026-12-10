@@ -1411,7 +1411,7 @@ export const QueryDatabase = ({
                     )
                 }
                 if (item.record?.type === 'source-folder' && item.record?.sourceType === 'System') {
-                    return 'Query PostHog project metadata, such as saved insights, dashboards, and feature flags, plus query logs and schema information.'
+                    return 'Query Hoggium project metadata, such as saved insights, dashboards, and feature flags, plus query logs and schema information.'
                 }
                 if (item.record?.type === 'field-traverser') {
                     const traversalChain = formatTraversalChain(item.record?.field?.chain)

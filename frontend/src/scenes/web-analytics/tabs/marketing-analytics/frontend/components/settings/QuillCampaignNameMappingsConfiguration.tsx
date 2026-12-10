@@ -21,7 +21,7 @@ import {
     Tooltip,
     TooltipContent,
     TooltipTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { MatchField } from '~/queries/schema/schema-general'
 

@@ -9,7 +9,7 @@ import {
     DropdownMenuTrigger,
     ThreadItemAction,
     ThreadItemActions,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { commentsLogic } from 'lib/components/Comments/commentsLogic'
 import { scopeSyncsToSlack } from 'lib/components/Comments/commentUtils'

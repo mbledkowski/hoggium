@@ -77,9 +77,7 @@ def validate_personal_api_key_scopes(
                     only_evaluate_locally=False,
                     send_feature_flag_events=False,
                 ):
-                    raise serializers.ValidationError(
-                        "LLM gateway scope is not available. Contact support to enable this feature."
-                    )
+                    raise serializers.ValidationError("The LLM gateway scope is not available on this installation.")
 
 
 class _KeepExpiry(Enum):

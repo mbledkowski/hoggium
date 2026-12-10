@@ -68,7 +68,7 @@ and registry path.
   "current", and several of these repos have long-lived unmerged branches. When you need the
   shipped state, read it explicitly from the remote ref — `git show origin/main:<path>` or
   `git show origin/master:<path>` — rather than whatever the working tree happens to be on.
-  Trunk is `master` for `posthog` and `posthog.com`, `main` for the others.
+  The default branch is `main` for this fork and `master` for upstream PostHog checkouts.
 - Never modify a checkout you were only asked to read, and never switch its branch: these are
   working checkouts that frequently hold uncommitted work.
 - Grep for symbols rather than trusting remembered line numbers; this area moves fast.

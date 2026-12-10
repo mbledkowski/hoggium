@@ -17,7 +17,7 @@ export function SentryLocationStep(): JSX.Element {
         <>
             <ImportWizardStepHeading
                 title="Where does your Sentry run?"
-                description="PostHog reads your Sentry settings from this address."
+                description="Hoggium reads your Sentry settings from this address."
             />
             <div className="flex flex-col gap-3">
                 <WizardCard

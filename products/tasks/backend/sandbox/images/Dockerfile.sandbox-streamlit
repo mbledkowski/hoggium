@@ -46,7 +46,7 @@ COPY --chown=streamlit:streamlit products/tasks/backend/sandbox/images/streamlit
 COPY products/tasks/backend/sandbox/images/streamlit_auth_proxy.py /usr/local/bin/streamlit_auth_proxy.py
 
 # In-sandbox shim. The shim talks to the local proxy on 127.0.0.1:8181, which
-# mediates the actual HogQL hop to PostHog using a token loaded from disk at
+# mediates the actual HogQL hop to Hoggium using a token loaded from disk at
 # proxy startup. The user code never sees a bearer token.
 COPY products/tasks/backend/sandbox/images/posthog_apps /usr/local/lib/python3.11/site-packages/posthog_apps
 

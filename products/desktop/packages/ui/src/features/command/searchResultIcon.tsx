@@ -1,11 +1,11 @@
 import { GitPullRequestIcon } from "@phosphor-icons/react";
 import type { Task, TaskSearchResult } from "@posthog/shared/domain-types";
-import { iconForTemplate } from "@posthog/ui/features/canvas/components/canvasTemplateIcon";
-import { channelGlyph } from "@posthog/ui/features/canvas/components/channelGlyph";
-import { TaskCommandIcon } from "@posthog/ui/features/command/TaskCommandIcon";
-import { TaskIcon } from "@posthog/ui/features/sidebar/components/items/TaskIcon";
-import { FileIcon } from "@posthog/ui/primitives/FileIcon";
-import { SlackMark } from "@posthog/ui/primitives/SlackMark";
+import { iconForTemplate } from "@hoggium/ui/features/canvas/components/canvasTemplateIcon";
+import { channelGlyph } from "@hoggium/ui/features/canvas/components/channelGlyph";
+import { TaskCommandIcon } from "@hoggium/ui/features/command/TaskCommandIcon";
+import { TaskIcon } from "@hoggium/ui/features/sidebar/components/items/TaskIcon";
+import { FileIcon } from "@hoggium/ui/primitives/FileIcon";
+import { SlackMark } from "@hoggium/ui/primitives/SlackMark";
 import type { ReactNode } from "react";
 
 const ICON_SIZE = 12;

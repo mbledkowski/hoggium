@@ -1,4 +1,4 @@
-import { resolveServiceOptional } from "@posthog/di/container";
+import { resolveServiceOptional } from "@hoggium/di/container";
 import {
   DISK_CACHE_IMAGES,
   type IDiskCacheImages,

@@ -2,7 +2,7 @@ import { useActions, useMountedLogic, useValues } from 'kea'
 
 import { IconPullRequest, IconRefresh } from '@posthog/icons'
 import { LemonButton, LemonSkeleton, LemonTabs, Link, Tooltip } from '@posthog/lemon-ui'
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import { TZLabel } from 'lib/components/TZLabel'
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'

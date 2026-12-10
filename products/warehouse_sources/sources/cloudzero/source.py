@@ -138,7 +138,7 @@ class CloudzeroSource(ResumableSource[CloudzeroSourceConfig, CloudzeroResumeConf
             category=DataWarehouseSourceCategory.FINANCE___ACCOUNTING,
             label="CloudZero",
             caption=(
-                "Enter your CloudZero API key. Grant it `billing:read_dimensions` so PostHog can check "
+                "Enter your CloudZero API key. Grant it `billing:read_dimensions` so Hoggium can check "
                 "the connection, then add a scope for each table you want to sync: `billing:read_costs` "
                 "for costs, `budgets:read_budgets` for budgets, `insights:read_insights` for insights, "
                 "`insights:read_insights` plus `insights:read_insight_comments` for insight comments, "

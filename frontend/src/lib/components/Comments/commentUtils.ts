@@ -74,7 +74,7 @@ export function isViewingRecording(recordingId: string): boolean {
     return sessionRecordingId === recordingId
 }
 
-// Comments that came in from a synced Slack thread have no PostHog author; their Slack identity
+// Comments that came in from a synced Slack thread have no Hoggium author; their Slack identity
 // rides in item_context.
 export function getCommentAuthorName(comment: CommentType): string {
     if (comment.created_by) {

@@ -1,15 +1,17 @@
-import { TEAM_SKILLS_SERVICE } from "@posthog/core/skills/identifiers";
-import type { TeamSkillsService } from "@posthog/core/skills/teamSkillsService";
-import { resolveService } from "@posthog/di/container";
+import { TEAM_SKILLS_SERVICE } from "@hoggium/core/skills/identifiers";
+import type { TeamSkillsService } from "@hoggium/core/skills/teamSkillsService";
+import { resolveService } from "@hoggium/di/container";
+import { analyticsRouter } from "@hoggium/host-router/routers/analytics.router";
+import { authRouter } from "@hoggium/host-router/routers/auth.router";
+import { canvasDataRouter } from "@hoggium/host-router/routers/canvas-data.router";
+import { canvasTemplatesRouter } from "@hoggium/host-router/routers/canvas-templates.router";
+import { channelTasksRouter } from "@hoggium/host-router/routers/channel-tasks.router";
+import { cloudTaskRouter } from "@hoggium/host-router/routers/cloud-task.router";
+import { customCloudRouter } from "@hoggium/host-router/routers/custom-cloud.router";
+import { dashboardsRouter } from "@hoggium/host-router/routers/dashboards.router";
+import { publicProcedure, router } from "@hoggium/host-trpc/trpc";
+import { getAuthenticatedClient } from "@hoggium/ui/features/auth/authClientImperative";
 import { resolvePosthogPiModelCatalog } from "@posthog/harness/extensions/posthog-provider/model-catalog";
-import { analyticsRouter } from "@posthog/host-router/routers/analytics.router";
-import { authRouter } from "@posthog/host-router/routers/auth.router";
-import { canvasDataRouter } from "@posthog/host-router/routers/canvas-data.router";
-import { canvasTemplatesRouter } from "@posthog/host-router/routers/canvas-templates.router";
-import { channelTasksRouter } from "@posthog/host-router/routers/channel-tasks.router";
-import { cloudTaskRouter } from "@posthog/host-router/routers/cloud-task.router";
-import { dashboardsRouter } from "@posthog/host-router/routers/dashboards.router";
-import { publicProcedure, router } from "@posthog/host-trpc/trpc";
 import {
   CLOUD_REGIONS,
   type CloudRegion,
@@ -17,7 +19,6 @@ import {
   tabsSnapshotSchema,
   tabViewStateSchema,
 } from "@posthog/shared";
-import { getAuthenticatedClient } from "@posthog/ui/features/auth/authClientImperative";
 import { z } from "zod";
 import {
   fetchWebTaskModelRows,
@@ -77,7 +78,7 @@ const deepLinkStubRouter = router({
   onOpenLoop: neverEmit,
 });
 
-// Slack/GitHub connect. Desktop opens the PostHog integration authorize URL in
+// Slack/GitHub connect. Desktop opens the Hoggium integration authorize URL in
 // the system browser and relays the result back through a posthog-code:// deep
 // link (captured by the main process). The browser has no URL scheme, but it
 // doesn't need one: the third-party (Slack/GitHub) OAuth code exchange happens
@@ -86,7 +87,7 @@ const deepLinkStubRouter = router({
 // opens the same authorize URL in a new tab, and the connect hooks (useSlack/
 // GitHubConnect) refetch the integrations list on window-focus while
 // "connecting" — returning to the app surfaces the connection. connect_from is
-// "posthog_web" (not "posthog_code") so PostHog doesn't try to bounce the popup
+// "posthog_web" (not "posthog_code") so Hoggium doesn't try to bounce the popup
 // through the desktop deep link. The callback procedures stay inert (there is no
 // deep-link callback on web); the app-wide callback hooks consume the null / see
 // streams that never emit, as before.
@@ -511,12 +512,15 @@ export const webHostRouter = router({
   browserTabs: browserTabsRouter,
   // Canvas / Channels: real host-router routers over the host-agnostic canvas
   // core services (bound via canvasCoreModule in web-container), which reach the
-  // PostHog canvases + task_channels APIs through authenticatedFetch — no Node
+  // Hoggium canvases + task_channels APIs through authenticatedFetch — no Node
   // backend.
   canvasData: canvasDataRouter,
   canvasTemplates: canvasTemplatesRouter,
   channelTasks: channelTasksRouter,
   cloudTask: cloudTaskRouter,
+  // Real router: web-container.ts advertises the customCloud capability, so
+  // useCustomCloud reads and writes the instance target through it.
+  customCloud: customCloudRouter,
   dashboards: dashboardsRouter,
   deepLink: deepLinkStubRouter,
   folders: foldersStubRouter,

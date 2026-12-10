@@ -10,7 +10,7 @@ import {
     ChatMessageContent,
     ChatMessageFooter,
     cn,
-} from '@posthog/quill-primitives'
+} from '@hoggium/quill-primitives'
 
 import { MarkdownMessage } from '../../messages/MarkdownMessage'
 import type { ThreadItem } from '../../types/streamTypes'

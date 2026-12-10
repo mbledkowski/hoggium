@@ -11,7 +11,7 @@ import {
     ItemContent,
     ItemDescription,
     Skeleton,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { LemonMarkdown } from 'lib/lemon-ui/LemonMarkdown'
 

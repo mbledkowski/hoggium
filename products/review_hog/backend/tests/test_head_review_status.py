@@ -230,7 +230,7 @@ class TestHeadReviewStatus(BaseTest):
 
         active, pending = queued_heads
         with patch(_QUEUE, return_value=QueuedReviewHeads(active=tuple(active), pending=tuple(pending))):
-            status = HeadReviewStatusLookup(self.team.id, "posthog/PostHog", 5, HEAD).status()
+            status = HeadReviewStatusLookup(self.team.id, "posthog/Hoggium", 5, HEAD).status()
 
         if expected is None:
             assert status is None
@@ -244,7 +244,7 @@ class TestHeadReviewStatus(BaseTest):
         # A lost registration in AppConfig.ready() would leave stamphog without this reviewer, silently.
         assert review_evidence_for_stamphog in get_review_evidence_providers()
         Integration.objects.create(
-            team=self.team, kind="github", integration_id="1001", config={"account": {"name": "PostHog"}}
+            team=self.team, kind="github", integration_id="1001", config={"account": {"name": "Hoggium"}}
         )
         if owned:
             ReviewInstallationClaim.objects.for_team(self.team.id).create(
@@ -264,7 +264,7 @@ class TestHeadReviewStatus(BaseTest):
                 evidence.base_ref,
                 evidence.base_sha,
                 evidence.skipped_paths,
-            ) == (ReviewEvidenceState.COMPLETED, "PostHog Review", "Standard", "main", "b" * 40, ("pnpm-lock.yaml",))
+            ) == (ReviewEvidenceState.COMPLETED, "Hoggium Review", "Standard", "main", "b" * 40, ("pnpm-lock.yaml",))
         else:
             assert evidence is None
 

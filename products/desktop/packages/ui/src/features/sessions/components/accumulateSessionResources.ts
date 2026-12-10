@@ -2,7 +2,7 @@ import {
   isNotification,
   POSTHOG_NOTIFICATIONS,
 } from "@posthog/agent/acp-extensions";
-import { createAppendOnlyTracker } from "@posthog/core/sessions/appendOnlyTracker";
+import { createAppendOnlyTracker } from "@hoggium/core/sessions/appendOnlyTracker";
 import type { PostHogProductId } from "@posthog/shared";
 import { type AcpMessage, isJsonRpcNotification } from "@posthog/shared";
 
@@ -12,7 +12,7 @@ export interface ResourceProduct {
 }
 
 /**
- * Accumulate the de-duplicated, first-seen-ordered list of PostHog products
+ * Accumulate the de-duplicated, first-seen-ordered list of Hoggium products
  * used across the whole session, from its `_posthog/resources_used`
  * notifications. Works for both live streaming and log replay, since both feed
  * the same `events` array. A product used on several turns appears once.

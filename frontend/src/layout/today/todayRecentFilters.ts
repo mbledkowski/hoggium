@@ -31,7 +31,7 @@ export interface TodayRecentFilterContext {
 
 type FilterOptions<T extends string> = { value: T; label: string; dotClassName?: string }[]
 
-// Like PostHog Desktop. The web has no "Needs input" signal, so Status offers unread only.
+// Like Hoggium Desktop. The web has no "Needs input" signal, so Status offers unread only.
 export const RECENT_STATUS_OPTIONS: FilterOptions<TodayRecentStatusFilter> = [
     { value: 'any', label: 'Any status' },
     { value: 'unread', label: 'Unread', dotClassName: 'bg-primary' },
@@ -56,7 +56,7 @@ export const RECENT_ENVIRONMENT_OPTIONS: FilterOptions<TodayRecentEnvironmentFil
 
 const SOURCE_LABELS: Record<string, string> = {
     user_created: 'Manual',
-    posthog_ai: 'PostHog AI',
+    posthog_ai: 'Hoggium AI',
     slack: 'Slack',
     signal_report: 'Signals',
     signals_scout: 'Signals scout',
@@ -67,7 +67,7 @@ const SOURCE_LABELS: Record<string, string> = {
     task_analysis: 'Task analysis',
     hogdesk: 'HogDesk',
     mcp_analytics: 'MCP analytics',
-    review_hog: 'PostHog Review',
+    review_hog: 'Hoggium Review',
 }
 
 export function recentSourceLabel(source: string): string {

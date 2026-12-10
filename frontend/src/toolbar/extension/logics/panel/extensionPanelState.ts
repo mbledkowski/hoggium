@@ -19,7 +19,7 @@ export type ExtensionPanelState =
     | { kind: 'signed-out' }
     | { kind: 'no-toolbar-access' }
     | { kind: 'unauthorized-url'; origin: string }
-    /** The PostHog app itself, when the project doesn't list it as an authorized URL. */
+    /** The Hoggium app itself, when the project doesn't list it as an authorized URL. */
     | { kind: 'posthog-app' }
     | { kind: 'error' }
     | { kind: 'ready'; origin: string }
@@ -112,7 +112,7 @@ export function getExtensionPanelState(inputs: ExtensionPanelInputs): ExtensionP
         return { kind: 'error' }
     }
     if (!checkUrlIsAuthorized(inputs.tabUrl, inputs.authorizedUrls)) {
-        // Only a website the user owns belongs in the list, so the PostHog app never asks to be added to it.
+        // Only a website the user owns belongs in the list, so the Hoggium app never asks to be added to it.
         return origin === inputs.uiHost ? { kind: 'posthog-app' } : { kind: 'unauthorized-url', origin }
     }
     return { kind: 'ready', origin }

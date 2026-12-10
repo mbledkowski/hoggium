@@ -1,6 +1,6 @@
 import { ReactNode } from 'react'
 
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 export const AiVisibilitySetupWizardFooter = ({
     onBack,

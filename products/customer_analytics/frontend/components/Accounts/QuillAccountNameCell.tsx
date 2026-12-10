@@ -1,4 +1,4 @@
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import { CopyToClipboardInline } from 'lib/components/CopyToClipboard'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'

@@ -31,7 +31,7 @@ export function TraceMetricSamples({ traceId, spanId, dateFrom, dateTo }: TraceM
         return (
             <LemonBanner type="error">
                 Couldn't load the metrics for this trace. Close and reopen the trace to retry, and if it keeps happening
-                contact support.
+                contact your instance administrator.
             </LemonBanner>
         )
     }

@@ -35,6 +35,6 @@ class TestMCPTools(SimpleTestCase):
         missing = sorted(operations - configured)
         assert not missing, (
             f"AI visibility API operations without an MCP tool entry: {missing}. Agents should reach every feature "
-            "through MCP, so add one with `pnpm --filter=@posthog/mcp run scaffold-yaml -- --add <operationId> "
+            "through MCP, so add one with `pnpm --filter=@hoggium/mcp run scaffold-yaml -- --add <operationId> "
             "--product aeo`, or record why it stays off with `enabled: false` and a `disabled_reason`."
         )

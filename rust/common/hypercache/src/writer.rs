@@ -14,7 +14,7 @@ const HYPERCACHE_OPERATION_COUNTER_NAME: &str = "posthog_hypercache_operation";
 /// HyperCache always writes Redis values in Pickle format for Django compatibility.
 pub(crate) const REDIS_FORMAT: RedisValueFormat = RedisValueFormat::Pickle;
 
-/// Multi-tier cache writer for PostHog, matching Django's HyperCache write behavior.
+/// Multi-tier cache writer for Hoggium, matching Django's HyperCache write behavior.
 ///
 /// Writes to Redis (primary, pickle-serialized, optionally zstd-compressed) and S3 (fallback, raw JSON).
 /// Uses the same key generation as `HyperCacheReader` via shared `HyperCacheConfig`.
@@ -351,9 +351,9 @@ mod tests {
         let json_data = r#"{"flags":[{"id":1}]}"#;
 
         let mut redis = MockRedisClient::new();
-        redis.set_ret("posthog:1:cache/teams/123/feature_flags/flags.json", Ok(()));
+        redis.set_ret("hoggium:1:cache/teams/123/feature_flags/flags.json", Ok(()));
         redis.del_ret(
-            "posthog:1:cache/teams/123/feature_flags/flags.json:etag",
+            "hoggium:1:cache/teams/123/feature_flags/flags.json:etag",
             Ok(()),
         );
 
@@ -391,7 +391,7 @@ mod tests {
             .expect("expected del call for etag key");
         assert_eq!(
             etag_del.key,
-            "posthog:1:cache/teams/123/feature_flags/flags.json:etag"
+            "hoggium:1:cache/teams/123/feature_flags/flags.json:etag"
         );
         // No expiry tracking when `expiry_sorted_set_key` is None.
         assert!(calls.iter().all(|c| c.op != "zadd"));
@@ -443,9 +443,9 @@ mod tests {
         let json_data = r#"{"flags":[]}"#;
 
         let mut redis = MockRedisClient::new();
-        redis.set_ret("posthog:1:cache/teams/123/feature_flags/flags.json", Ok(()));
+        redis.set_ret("hoggium:1:cache/teams/123/feature_flags/flags.json", Ok(()));
         redis.del_ret(
-            "posthog:1:cache/teams/123/feature_flags/flags.json:etag",
+            "hoggium:1:cache/teams/123/feature_flags/flags.json:etag",
             Ok(()),
         );
 
@@ -471,9 +471,9 @@ mod tests {
         let key = KeyType::int(123);
 
         let mut redis = MockRedisClient::new();
-        redis.set_ret("posthog:1:cache/teams/123/feature_flags/flags.json", Ok(()));
+        redis.set_ret("hoggium:1:cache/teams/123/feature_flags/flags.json", Ok(()));
         redis.del_ret(
-            "posthog:1:cache/teams/123/feature_flags/flags.json:etag",
+            "hoggium:1:cache/teams/123/feature_flags/flags.json:etag",
             Ok(()),
         );
 
@@ -504,9 +504,9 @@ mod tests {
     async fn test_set_s3_key_format() {
         let key = KeyType::int(789);
         let mut redis = MockRedisClient::new();
-        redis.set_ret("posthog:1:cache/teams/789/feature_flags/flags.json", Ok(()));
+        redis.set_ret("hoggium:1:cache/teams/789/feature_flags/flags.json", Ok(()));
         redis.del_ret(
-            "posthog:1:cache/teams/789/feature_flags/flags.json:etag",
+            "hoggium:1:cache/teams/789/feature_flags/flags.json:etag",
             Ok(()),
         );
 
@@ -528,9 +528,9 @@ mod tests {
 
         let mut redis = MockRedisClient::new();
         // Pipeline uses set_ret for both keys
-        redis.set_ret("posthog:1:cache/teams/123/feature_flags/flags.json", Ok(()));
+        redis.set_ret("hoggium:1:cache/teams/123/feature_flags/flags.json", Ok(()));
         redis.set_ret(
-            "posthog:1:cache/teams/123/feature_flags/flags.json:etag",
+            "hoggium:1:cache/teams/123/feature_flags/flags.json:etag",
             Ok(()),
         );
 
@@ -547,9 +547,9 @@ mod tests {
         let json_data = r#"{"flags":[]}"#;
 
         let mut redis = MockRedisClient::new();
-        redis.set_ret("posthog:1:cache/teams/123/feature_flags/flags.json", Ok(()));
+        redis.set_ret("hoggium:1:cache/teams/123/feature_flags/flags.json", Ok(()));
         redis.set_ret(
-            "posthog:1:cache/teams/123/feature_flags/flags.json:etag",
+            "hoggium:1:cache/teams/123/feature_flags/flags.json:etag",
             Ok(()),
         );
 
@@ -576,9 +576,9 @@ mod tests {
         let json_data = r#"{"test":"data"}"#;
 
         let mut redis = MockRedisClient::new();
-        redis.set_ret("posthog:1:cache/teams/1/feature_flags/flags.json", Ok(()));
+        redis.set_ret("hoggium:1:cache/teams/1/feature_flags/flags.json", Ok(()));
         redis.set_ret(
-            "posthog:1:cache/teams/1/feature_flags/flags.json:etag",
+            "hoggium:1:cache/teams/1/feature_flags/flags.json:etag",
             Ok(()),
         );
 
@@ -596,9 +596,9 @@ mod tests {
         let key = KeyType::int(123);
 
         let mut redis = MockRedisClient::new();
-        redis.set_ret("posthog:1:cache/teams/123/feature_flags/flags.json", Ok(()));
+        redis.set_ret("hoggium:1:cache/teams/123/feature_flags/flags.json", Ok(()));
         redis.del_ret(
-            "posthog:1:cache/teams/123/feature_flags/flags.json:etag",
+            "hoggium:1:cache/teams/123/feature_flags/flags.json:etag",
             Ok(()),
         );
 
@@ -630,7 +630,7 @@ mod tests {
             .expect("expected del call for etag key");
         assert_eq!(
             etag_del.key,
-            "posthog:1:cache/teams/123/feature_flags/flags.json:etag"
+            "hoggium:1:cache/teams/123/feature_flags/flags.json:etag"
         );
     }
 
@@ -640,9 +640,9 @@ mod tests {
         let key = KeyType::int(123);
 
         let mut redis = MockRedisClient::new();
-        redis.del_ret("posthog:1:cache/teams/123/feature_flags/flags.json", Ok(()));
+        redis.del_ret("hoggium:1:cache/teams/123/feature_flags/flags.json", Ok(()));
         redis.del_ret(
-            "posthog:1:cache/teams/123/feature_flags/flags.json:etag",
+            "hoggium:1:cache/teams/123/feature_flags/flags.json:etag",
             Ok(()),
         );
 
@@ -666,7 +666,7 @@ mod tests {
             .expect("expected del call for etag key");
         assert_eq!(
             etag_del.key,
-            "posthog:1:cache/teams/123/feature_flags/flags.json:etag"
+            "hoggium:1:cache/teams/123/feature_flags/flags.json:etag"
         );
     }
 
@@ -677,7 +677,7 @@ mod tests {
 
         let mut redis = MockRedisClient::new();
         redis.set_ret(
-            "posthog:1:cache/teams/123/feature_flags/flags.json",
+            "hoggium:1:cache/teams/123/feature_flags/flags.json",
             Err(common_redis::CustomRedisError::Timeout),
         );
 
@@ -693,7 +693,7 @@ mod tests {
         let key = KeyType::int(123);
 
         let mut redis = MockRedisClient::new();
-        redis.set_ret("posthog:1:cache/teams/123/feature_flags/flags.json", Ok(()));
+        redis.set_ret("hoggium:1:cache/teams/123/feature_flags/flags.json", Ok(()));
 
         let mut s3 = MockS3Client::new();
         s3.expect_put_string().returning(|_, _, _| {
@@ -713,7 +713,7 @@ mod tests {
 
         let mut redis = MockRedisClient::new();
         redis.set_ret(
-            "posthog:1:cache/teams/123/feature_flags/flags.json",
+            "hoggium:1:cache/teams/123/feature_flags/flags.json",
             Err(common_redis::CustomRedisError::Timeout),
         );
 
@@ -734,9 +734,9 @@ mod tests {
         let key = KeyType::int(123);
 
         let mut redis = MockRedisClient::new();
-        redis.set_ret("posthog:1:cache/teams/123/feature_flags/flags.json", Ok(()));
+        redis.set_ret("hoggium:1:cache/teams/123/feature_flags/flags.json", Ok(()));
         redis.set_ret(
-            "posthog:1:cache/teams/123/feature_flags/flags.json:etag",
+            "hoggium:1:cache/teams/123/feature_flags/flags.json:etag",
             Err(common_redis::CustomRedisError::Timeout),
         );
 

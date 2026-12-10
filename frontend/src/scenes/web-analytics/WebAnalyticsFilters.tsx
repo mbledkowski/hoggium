@@ -5,7 +5,7 @@ import { useMemo, useState } from 'react'
 
 import { IconFilter, IconGlobe, IconPhone, IconPlus } from '@posthog/icons'
 import { LemonBanner, LemonButton, LemonDivider, LemonInput, LemonSelect, Popover, Tooltip } from '@posthog/lemon-ui'
-import { Button, SelectTriggerIcon } from '@posthog/quill'
+import { Button, SelectTriggerIcon } from '@hoggium/quill'
 
 import { AuthorizedUrlListType, authorizedUrlListLogic } from 'lib/components/AuthorizedUrlList/authorizedUrlListLogic'
 import { COMPARE_ALL_TIME_DISABLED_REASON, CompareFilter } from 'lib/components/CompareFilter/CompareFilter'
@@ -182,7 +182,7 @@ const WebAnalyticsAIFilters = ({ children }: { children: JSX.Element }): JSX.Ele
         },
     })
 
-    // Register the tool so PostHog AI can still drive web analytics filters, but render no button:
+    // Register the tool so Hoggium AI can still drive web analytics filters, but render no button:
     // the deprecated floating MaxTool "+" cluttered the filter bar. The scene's other tools
     // (web_analytics_doctor, assess_heatmap, summarize_website_interactions) also register hook-only.
     useMaxTool({

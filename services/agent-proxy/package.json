@@ -1,7 +1,7 @@
 {
-    "name": "@posthog/agent-proxy",
+    "name": "@hoggium/agent-proxy",
     "version": "1.0.0",
-    "description": "PostHog agent-proxy SSE streaming service",
+    "description": "Hoggium agent-proxy SSE streaming service",
     "license": "MIT",
     "author": "PostHog Inc.",
     "type": "module",

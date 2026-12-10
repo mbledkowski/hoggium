@@ -1,6 +1,6 @@
 # Monorepo Layout
 
-High-level structure of the PostHog monorepo.
+High-level structure of the Hoggium monorepo.
 
 ## Directory structure
 
@@ -39,7 +39,7 @@ tools/                 # Developer/CI tooling
   hogli-commands/      # PostHog-specific hogli commands (consumed via hogli.yaml)
 
 cli/                   # posthog-cli v0: the Rust CLI for symbol uploads and agent API tools, being replaced by hog/
-hog/                   # hog v1: the TypeScript PostHog CLI, successor to cli/
+hog/                   # hog v1: the TypeScript Hoggium CLI, successor to cli/
 
 devenv/                # Developer environment config (intent map, process model)
 ```
@@ -69,7 +69,7 @@ User-facing features with their own backend (Django app) and frontend (React). E
 
 See [products/README.md](/products/README.md) for how to create products. For new isolated products, see [products/architecture.md](/products/architecture.md) for design principles (DTOs, facades, isolation rules).
 
-One exception to the Django-plus-React shape: `products/desktop/` is the PostHog desktop app (Electron, plus a web host), imported from the PostHog/code repo. It is a nested standalone pnpm workspace with its own lockfile, Node version and Biome toolchain, deliberately excluded from the root pnpm workspace, with its own `desktop-*` CI. Its `AGENTS.md` covers the architecture. Day to day, drive it through `hogli desktop:*` commands, or `cd products/desktop` and use pnpm directly.
+One exception to the Django-plus-React shape: `products/desktop/` is the Hoggium desktop app (Electron, plus a web host), imported from the PostHog/code repo. It is a nested standalone pnpm workspace with its own lockfile, Node version and Biome toolchain, deliberately excluded from the root pnpm workspace, with its own `desktop-*` CI. Its `AGENTS.md` covers the architecture. Day to day, drive it through `hogli desktop:*` commands, or `cd products/desktop` and use pnpm directly.
 
 The agent runtime the desktop app bundles is a second nested workspace at `packages/agent/` (`@posthog/agent` plus `agent-contracts`, `enricher`, `git` and `harness`), because cloud task sandboxes boot the published agent without the desktop app.
 Desktop depends on it through `link:` paths, since turbo rejects a workspace member outside its root.

@@ -1,7 +1,7 @@
-import { INBOX_ACTIONABLE_REPORT_STATUS_FILTER } from "@posthog/core/inbox/reportFiltering";
-import type { ReportImplementationState } from "@posthog/core/inbox/reportImplementation";
+import { INBOX_ACTIONABLE_REPORT_STATUS_FILTER } from "@hoggium/core/inbox/reportFiltering";
+import type { ReportImplementationState } from "@hoggium/core/inbox/reportImplementation";
 import type { SignalReport } from "@posthog/shared/types";
-import { useInboxSignalsFilterStore } from "@posthog/ui/features/inbox/stores/inboxSignalsFilterStore";
+import { useInboxSignalsFilterStore } from "@hoggium/ui/features/inbox/stores/inboxSignalsFilterStore";
 import { render, renderHook, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
@@ -44,7 +44,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock(
-  "@posthog/ui/features/inbox/hooks/useReportImplementationStates",
+  "@hoggium/ui/features/inbox/hooks/useReportImplementationStates",
   () => ({
     useReportImplementationStates: () => ({
       states: mocks.implementationStates,
@@ -59,7 +59,7 @@ vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => mocks.navigate,
 }));
 
-vi.mock("@posthog/ui/features/inbox/hooks/useInboxAllReports", () => ({
+vi.mock("@hoggium/ui/features/inbox/hooks/useInboxAllReports", () => ({
   useInboxAllReports: (options: {
     applySourceFilter?: boolean;
     applySearchFilter?: boolean;
@@ -116,19 +116,19 @@ vi.mock("@posthog/ui/features/inbox/hooks/useInboxAllReports", () => ({
   },
 }));
 
-vi.mock("@posthog/ui/features/inbox/hooks/useSelfDrivingSetupStatus", () => ({
+vi.mock("@hoggium/ui/features/inbox/hooks/useSelfDrivingSetupStatus", () => ({
   useSelfDrivingSetupStatus: () => ({
     isLoading: mocks.setupStatusLoading,
     isConfigured: mocks.setupConfigured,
   }),
 }));
 
-vi.mock("@posthog/ui/features/inbox/hooks/useTrackReportsInboxViewed", () => ({
+vi.mock("@hoggium/ui/features/inbox/hooks/useTrackReportsInboxViewed", () => ({
   useTrackReportsInboxViewed: () => undefined,
 }));
 
 vi.mock(
-  "@posthog/ui/features/inbox/hooks/useInboxReportDetailPrefetch",
+  "@hoggium/ui/features/inbox/hooks/useInboxReportDetailPrefetch",
   () => ({
     useInboxReportDetailPrefetch: () => ({
       prefetch: mocks.prefetchRoute,
@@ -141,30 +141,30 @@ vi.mock(
   }),
 );
 
-vi.mock("@posthog/ui/router/navigationBridge", () => ({
+vi.mock("@hoggium/ui/router/navigationBridge", () => ({
   navigateToSettings: mocks.navigateToSettings,
   navigateToInboxReportDetail: mocks.navigateToInboxReportDetail,
 }));
 
 vi.mock(
-  "@posthog/ui/features/inbox/components/SuggestedReviewerAvatarStack",
+  "@hoggium/ui/features/inbox/components/SuggestedReviewerAvatarStack",
   () => ({ SuggestedReviewerAvatarStack: () => null }),
 );
 
 vi.mock(
-  "@posthog/ui/features/inbox/components/utils/SignalReportPriorityBadge",
+  "@hoggium/ui/features/inbox/components/utils/SignalReportPriorityBadge",
   () => ({ SignalReportPriorityBadge: () => null }),
 );
 
-vi.mock("@posthog/ui/features/inbox/components/ReportRestoreButton", () => ({
+vi.mock("@hoggium/ui/features/inbox/components/ReportRestoreButton", () => ({
   ReportRestoreButton: () => null,
 }));
 
-vi.mock("@posthog/ui/features/inbox/components/InboxReportContextMenu", () => ({
+vi.mock("@hoggium/ui/features/inbox/components/InboxReportContextMenu", () => ({
   InboxReportContextMenu: ({ children }: { children: ReactNode }) => children,
 }));
 
-vi.mock("@posthog/ui/features/inbox/components/ReportTriageFocus", () => ({
+vi.mock("@hoggium/ui/features/inbox/components/ReportTriageFocus", () => ({
   ReportTriageFocus: (props: {
     initialReportId?: string;
     reports: SignalReport[];
@@ -175,15 +175,15 @@ vi.mock("@posthog/ui/features/inbox/components/ReportTriageFocus", () => ({
   },
 }));
 
-vi.mock("@posthog/ui/features/inbox/components/InboxReportFilters", () => ({
+vi.mock("@hoggium/ui/features/inbox/components/InboxReportFilters", () => ({
   InboxReportFilters: () => null,
 }));
 
-vi.mock("@posthog/ui/features/inbox/components/InboxScopeSelect", () => ({
+vi.mock("@hoggium/ui/features/inbox/components/InboxScopeSelect", () => ({
   InboxScopeSelect: () => null,
 }));
 
-vi.mock("@posthog/ui/features/canvas/hooks/useChannelsLayout", () => ({
+vi.mock("@hoggium/ui/features/canvas/hooks/useChannelsLayout", () => ({
   useChannelsLayout: () => false,
 }));
 

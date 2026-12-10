@@ -1,7 +1,7 @@
-import type { SessionService } from "@posthog/core/sessions/sessionService";
+import type { SessionService } from "@hoggium/core/sessions/sessionService";
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
-import { fireSideQuestion } from "@posthog/ui/features/sessions/sideQuestionStore";
-import { track } from "@posthog/ui/shell/analytics";
+import { fireSideQuestion } from "@hoggium/ui/features/sessions/sideQuestionStore";
+import { track } from "@hoggium/ui/shell/analytics";
 
 export const SESSION_SUMMARY_LABEL = "Session summary";
 

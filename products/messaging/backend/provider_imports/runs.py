@@ -294,7 +294,7 @@ def record_people_import(team_id: int, run_id: UUID, step: str, outcome: Mapping
         if not_sent:
             progress.update(
                 status=ImportStepStatus.FAILED.value,
-                last_error=f"{not_sent:,} {'contact' if not_sent == 1 else 'contacts'} didn't reach PostHog, so their "
+                last_error=f"{not_sent:,} {'contact' if not_sent == 1 else 'contacts'} didn't reach Hoggium, so their "
                 "people weren't created or updated. Import again to retry.",
                 error_class=PEOPLE_IMPORT_FAILED_CLASS,
             )

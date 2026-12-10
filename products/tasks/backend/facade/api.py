@@ -1543,7 +1543,7 @@ def get_task_creator_ids(task_ids: Iterable[str | UUID], team_ids: Iterable[int]
 
 
 def task_exempt_from_code_access(task_id: str | UUID, team_id: int) -> bool:
-    """Whether this task's cloud runs are entitled outside PostHog Desktop.
+    """Whether this task's cloud runs are entitled outside Hoggium Desktop.
 
     The run/command endpoints gate on Desktop access (``code_access_required_response``) but
     also serve the generally-available Inbox, whose tasks must run without the waitlist. Only
@@ -1829,7 +1829,7 @@ def get_active_wizard_cloud_run(team_id: int) -> contracts.WizardCloudRunDTO | N
     The drop flow starts the wizard cloud run server-side (``create_wizard_cloud_run``),
     so a freshly-signed-in user has no client-side handle. Returns the most recent run
     across the team's onboarding (``ORIGIN_PRODUCT == ONBOARDING``) tasks that's still
-    running, or completed within the last day (so we can show "PostHog is wired up" +
+    running, or completed within the last day (so we can show "Hoggium is wired up" +
     the PR); otherwise ``None``. Team-scoped.
     """
     onboarding_task_ids = Task.objects.filter(
@@ -2488,11 +2488,11 @@ def create_wizard_cloud_run(
 ) -> contracts.CreatedTaskDTO:
     """Create + run a cloud setup-wizard task.
 
-    The workflow runs the published wizard in the sandbox (it integrates PostHog), then the agent
+    The workflow runs the published wizard in the sandbox (it integrates Hoggium), then the agent
     commits the changes, opens a PR on the user's repo, and keeps it green — it never implements
-    PostHog itself (see the wizard PR agent prompt). The wizard authenticates with its own scoped
+    Hoggium itself (see the wizard PR agent prompt). The wizard authenticates with its own scoped
     token (see ``create_wizard_oauth_access_token``), independent of the agent's sandbox token, so
-    the agent runs with read-only PostHog scopes.``wizard_config`` marks the run so the workflow runs the wizard pre-agent step.
+    the agent runs with read-only Hoggium scopes.``wizard_config`` marks the run so the workflow runs the wizard pre-agent step.
 
     ``user_id`` is the person going through onboarding; it becomes the task's ``created_by`` so the
     run is explicitly attributed to them.
@@ -2503,13 +2503,13 @@ def create_wizard_cloud_run(
 
     The model is pinned rather than left to the agent's default because these runs bill to nobody:
     they route to the unbilled ``onboarding`` gateway product, whose model allowlist is narrow, and
-    PostHog absorbs the cost. Keep the pin inside that allowlist or the run fails at the gateway.
+    Hoggium absorbs the cost. Keep the pin inside that allowlist or the run fails at the gateway.
     """
     head_branch = generate_wizard_head_branch()
     prompt = build_wizard_pr_agent_prompt(head_branch)
     return create_and_run_task(
         team=team,
-        title="Set up PostHog",
+        title="Set up Hoggium",
         description=prompt,
         profile=WIZARD,
         user_id=user_id,
@@ -3017,7 +3017,7 @@ def revoke_desktop_beta_terms(organization_id: UUID, user: User) -> contracts.De
                         Change(
                             type="Organization",
                             action="revoked",
-                            field="PostHog Desktop beta terms",
+                            field="Hoggium Desktop beta terms",
                             before={
                                 "accepted_by_user_id": acceptance.accepted_by_user_id,
                                 "accepted_at": acceptance.accepted_at.isoformat(),
@@ -4013,6 +4013,9 @@ def _refresh_self_driving_quota_for_pr(run: TaskRun, old_pr_url: str | None) -> 
     Never raises: the callers signal workflow completion and run other PR side effects right after,
     and a refresh hiccup must not abort those or turn an already-committed run write into a 500.
     """
+    if not settings.EE_AVAILABLE:
+        return
+
     try:
         if old_pr_url or (run.state or {}).get("billing_product") == "posthog_ai":
             return
@@ -4769,7 +4772,7 @@ def _delete_task_session_object(task_session_id: UUID, object_storage_key: str) 
 
 
 def get_run_plan(state: dict[str, Any] | None) -> contracts.RunPlan | None:
-    """The plan a run bills to, or `None` for a run on PostHog credits."""
+    """The plan a run bills to, or `None` for a run on Hoggium credits."""
     try:
         access = resolve_model_access(state or {})
     except InvalidModelAccess:
@@ -4780,7 +4783,7 @@ def get_run_plan(state: dict[str, Any] | None) -> contracts.RunPlan | None:
 
 
 def ensure_subscription_owner(state: dict[str, Any] | None, actor_user_id: int | None) -> None:
-    """Refuse anyone but the owner of the plan a run bills to. A run on PostHog credits allows everyone."""
+    """Refuse anyone but the owner of the plan a run bills to. A run on Hoggium credits allows everyone."""
     run_state = state or {}
     for adapter, plan_name in SUBSCRIPTION_PLAN_NAMES.items():
         if (
@@ -5866,7 +5869,7 @@ def read_task_run_artifact(
 
 
 def analyze_task_run(run_id: str | UUID, task_id: str | UUID, team_id: int, *, user_id: int) -> tuple[str, bool] | None:
-    """Create (or return the existing) PostHog-funded analysis task for a run.
+    """Create (or return the existing) Hoggium-funded analysis task for a run.
 
     Returns ``(analysis_task_id, created)``, or ``None`` when the run is not visible.
     Raises ``TaskAnalysisError`` with a caller-safe message when the run cannot be analyzed
@@ -6766,7 +6769,7 @@ def is_hogland_sandbox_url(sandbox_url: str | None) -> bool:
     return _is_hogland_sandbox_url(sandbox_url)
 
 
-# Relay control verbs whose outcome PostHog AI funnels track. Captured here (gated on
+# Relay control verbs whose outcome Hoggium AI funnels track. Captured here (gated on
 # origin_product) so the generic relay stays product-agnostic while the conversation layer stops
 # firing them as the renderer drives permission/cancel through `runs/{run}/command/`.
 _POSTHOG_AI_RELAY_TELEMETRY_METHODS: frozenset[str] = frozenset({"cancel", "permission_response"})
@@ -6781,12 +6784,12 @@ def capture_relay_command_telemetry(
     params: dict | None,
     success: bool,
 ) -> None:
-    """Emit PostHog AI control-verb telemetry for a relayed agent command.
+    """Emit Hoggium AI control-verb telemetry for a relayed agent command.
 
     Preserves the ``task_run_cancelled`` / ``permission_responded`` funnels once the renderer moves
     permission/cancel onto the generic relay. ``conversation_id`` is intentionally null (the relay
     has no conversation); ``TaskRun.capture_event`` stamps ``origin_product``/``run_id`` so
-    generic-task usage stays out of the PostHog AI funnels. Mirrors the old conversation-layer
+    generic-task usage stays out of the Hoggium AI funnels. Mirrors the old conversation-layer
     semantics: a cancel is recorded only when it actually reached the agent, while a permission
     response is recorded with its forward ``success`` either way.
     """
@@ -7769,7 +7772,7 @@ def get_conversation_task_dtos(
 
 
 def task_analysis_enabled(team: Team, user: User) -> bool:
-    """Rollout gate for the PostHog-funded analysis endpoint, fail-closed like the Pi gates."""
+    """Rollout gate for the Hoggium-funded analysis endpoint, fail-closed like the Pi gates."""
     distinct_id = user.distinct_id or f"user_{user.id}"
     organization_id = str(team.organization_id)
     try:
@@ -7981,7 +7984,7 @@ def _task_sources_q(sources: list[str]) -> Q:
                 client_provenance__in=[TaskClientProvenance.POSTHOG_MOBILE, TaskClientProvenance.POSTHOG_WEB]
             )
         elif source == TaskClientProvenance.POSTHOG_WEB:
-            # PostHog AI runs in the web app, so the desktop app shows its tasks as web tasks too.
+            # Hoggium AI runs in the web app, so the desktop app shows its tasks as web tasks too.
             matches |= (user_created & Q(client_provenance=source)) | Q(origin_product=Task.OriginProduct.POSTHOG_AI)
         elif source in TaskClientProvenance.values:
             matches |= user_created & Q(client_provenance=source)
@@ -8718,7 +8721,7 @@ def create_task(
         Task.OriginProduct.USER_CREATED,
         Task.OriginProduct.POSTHOG_AI,
     ):
-        raise ValidationError({"warm_run_id": "Only supported for user-created and PostHog AI tasks."})
+        raise ValidationError({"warm_run_id": "Only supported for user-created and Hoggium AI tasks."})
     pending_user_message = (validated_data.pop("pending_user_message", None) or "").strip() or None
     pending_user_artifact_ids = validated_data.pop("pending_user_artifact_ids", None) or []
     warm_auto_publish = validated_data.pop("auto_publish", None)
@@ -9897,7 +9900,7 @@ def _attach_staged_artifacts_to_run(
 REPORT_WARM_RUN_NOT_ACTIVATED = "This sandbox is waiting for the report's Ask AI question. Send it from the report."
 REPORT_IMPLEMENTATION_REPOSITORY_UNRESOLVED = (
     "Couldn't tell which GitHub repository this report is about, so there is nowhere to open a PR. "
-    "Name the repository in the instructions for the PostHog agent (for example, owner/repo) and try again."
+    "Name the repository in the instructions for the Hoggium agent (for example, owner/repo) and try again."
 )
 
 
@@ -10794,7 +10797,7 @@ def run_task(
             error=contracts.TaskValidationError(
                 kind="validation_error",
                 code="invalid_input",
-                detail="Scheduled runs must use the PostHog gateway.",
+                detail="Scheduled runs must use the Hoggium gateway.",
                 attr="codex_model_access" if codex_model_access == "own-subscription" else "claude_model_access",
             )
         )
@@ -12349,7 +12352,7 @@ def task_can_publish_channel_instructions(task_id: str | UUID, team_id: int) -> 
 
 
 def mcp_tool_allowlist_for_task(task_id: str | UUID) -> list[str] | None:
-    """The PostHog MCP tools a run picked at dispatch, or None when the run is not narrowed.
+    """The Hoggium MCP tools a run picked at dispatch, or None when the run is not narrowed.
 
     Scoped by task rather than by team, because the caller's authority here is a run token
     minted for exactly this task. A malformed snapshot reads as an empty list, so callers fail

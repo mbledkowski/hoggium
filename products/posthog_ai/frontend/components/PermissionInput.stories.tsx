@@ -23,7 +23,7 @@ const request: PermissionRequestRecord = {
 }
 
 const meta: Meta<typeof PermissionInput> = {
-    title: 'Products/PostHog AI/PermissionInput',
+    title: 'Products/Hoggium AI/PermissionInput',
     component: PermissionInput,
     args: { streamKey: 'synthetic-preview', request },
     decorators: [

@@ -192,7 +192,7 @@ async fn the_repeated_aggregate_is_computed_once() {
         "the rendered text is meant to name the aggregate three times"
     );
 
-    // The compose stack's ClickHouse carries no PostHog schema, so the scan is re-pointed at an
+    // The compose stack's ClickHouse carries no Hoggium schema, so the scan is re-pointed at an
     // inline source with the columns it reads. Folding a repeated aggregate is the analyzer's
     // doing and does not depend on where the rows come from.
     let explained = sql.replace("FROM person AS ", &format!("FROM {PERSON_SOURCE} AS "));

@@ -1,3 +1,4 @@
+/* oxlint-disable react-hooks/rules-of-hooks -- useMocks is a test helper, not a React hook */
 import { MOCK_DEFAULT_TEAM } from 'lib/api.mock'
 
 import '@testing-library/jest-dom'
@@ -8,10 +9,12 @@ import posthog from 'posthog-js'
 
 import { FEATURE_FLAGS } from 'lib/constants'
 import { featureFlagLogic } from 'lib/logic/featureFlagLogic'
+import { PROPRIETARY_FEATURE_UNAVAILABLE_REASON, preflightLogic } from 'lib/logic/preflightLogic'
 
+import preflightJson from '~/mocks/fixtures/_preflight.json'
 import { useMocks } from '~/mocks/jest'
 import { initKeaTests } from '~/test/init'
-import { AccessControlLevel, AccessControlResourceType, AppContext, TeamType } from '~/types'
+import { AccessControlLevel, AccessControlResourceType, AppContext, PreflightStatus, TeamType } from '~/types'
 
 import type { TransactionalEmailImpactApi } from 'products/messaging/frontend/generated/api.schemas'
 import type {
@@ -28,7 +31,10 @@ import { EmailImpactTab } from './EmailImpactTab'
 const WORKFLOW_ID = '0192c3a4-5b6c-7d8e-9f01-23456789abcd'
 const NOW = new Date('2026-11-28T12:00:00Z')
 const LANDINGS = [
-    { session_id: 'session-recording', first_pageview_at: '2026-11-28T00:00:00Z' },
+    {
+        session_id: 'session-recording',
+        first_pageview_at: '2026-11-28T00:00:00Z',
+    },
     { session_id: 'session-a', first_pageview_at: '2026-11-26T10:00:00Z' },
     { session_id: 'session-b', first_pageview_at: '2026-11-26T10:00:00Z' },
 ]
@@ -139,7 +145,12 @@ function ended(
         sessions: done.sessions.map((session, index) =>
             endStates[index] === 'succeeded' || endStates[index] === undefined
                 ? session
-                : { ...session, scan_outcome: 'started', state: endStates[index], scanner_result: null }
+                : {
+                      ...session,
+                      scan_outcome: 'started',
+                      state: endStates[index],
+                      scanner_result: null,
+                  }
         ),
     }
 }
@@ -150,6 +161,7 @@ describe('AfterClickingCard', () => {
     let sendCapReached: boolean
     let linkTrackingOn: boolean
     let captured: string[]
+    let sessionLists: number
 
     beforeEach(() => {
         jest.useFakeTimers({ now: NOW, advanceTimers: true })
@@ -161,6 +173,7 @@ describe('AfterClickingCard', () => {
         failedSessionLists = 0
         sendCapReached = false
         linkTrackingOn = true
+        sessionLists = 0
         vision = {
             bodies: [],
             scansByKey: new Map(),
@@ -185,6 +198,7 @@ describe('AfterClickingCard', () => {
                     { ...IMPACT, link_tagging_enabled: linkTrackingOn },
                 ],
                 '/api/projects/:team_id/transactional_email_log/impact_sessions/': ({ request }) => {
+                    sessionLists += 1
                     const query = new URL(request.url).searchParams
                     const bounds: Record<string, number> = {}
                     for (const attr of ['date_from', 'date_to', 'landed_before']) {
@@ -218,7 +232,10 @@ describe('AfterClickingCard', () => {
                     }))
                     return [
                         200,
-                        { sessions: sessions.slice(0, 200), has_more: sessions.length > 200 || sendCapReached },
+                        {
+                            sessions: sessions.slice(0, 200),
+                            has_more: sessions.length > 200 || sendCapReached,
+                        },
                     ]
                 },
                 '/api/projects/:team_id/vision/quota/': async () => {
@@ -249,7 +266,10 @@ describe('AfterClickingCard', () => {
                         200,
                         {
                             ...REPLAY_ON,
-                            workflows_config: { ...REPLAY_ON.workflows_config, ...patch.workflows_config },
+                            workflows_config: {
+                                ...REPLAY_ON.workflows_config,
+                                ...patch.workflows_config,
+                            },
                         },
                     ]
                 },
@@ -297,19 +317,37 @@ describe('AfterClickingCard', () => {
     afterEach(() => {
         cleanup()
         jest.useRealTimers()
-        Object.defineProperty(document, 'hidden', { value: false, configurable: true })
+        Object.defineProperty(document, 'hidden', {
+            value: false,
+            configurable: true,
+        })
     })
 
     function setPageHidden(hidden: boolean): void {
-        Object.defineProperty(document, 'hidden', { value: hidden, configurable: true })
+        Object.defineProperty(document, 'hidden', {
+            value: hidden,
+            configurable: true,
+        })
         document.dispatchEvent(new Event('visibilitychange'))
     }
 
     function renderTab(
         team: typeof MOCK_DEFAULT_TEAM,
-        { replayVision = true, scannerAccess = AccessControlLevel.Editor } = {}
+        { replayVision = true, visionAvailable = true, scannerAccess = AccessControlLevel.Editor } = {}
     ): void {
+        const preflight = {
+            ...preflightJson,
+            is_debug: true,
+            cloud: false,
+            proprietary_features_available: visionAvailable,
+        } as unknown as PreflightStatus
+        useMocks({
+            get: {
+                '/_preflight': preflight,
+            },
+        })
         initKeaTests(true, team)
+        preflightLogic.actions.loadPreflightSuccess(preflight)
         window.POSTHOG_APP_CONTEXT = {
             ...window.POSTHOG_APP_CONTEXT,
             resource_access_control: {
@@ -351,21 +389,88 @@ describe('AfterClickingCard', () => {
         await userEvent.click(await screen.findByText(label))
     }
 
+    const UNAVAILABLE_COPY = PROPRIETARY_FEATURE_UNAVAILABLE_REASON
+
     test.each([
-        { replay: false, replayVision: false, shows: REPLAY_OFF_COPY },
-        { replay: true, replayVision: false, shows: null },
-        { replay: false, replayVision: true, shows: REPLAY_OFF_COPY },
-        { replay: true, replayVision: true, shows: READY },
+        {
+            replay: false,
+            replayVision: false,
+            available: true,
+            title: 'Session replay is off',
+            scan: null,
+        },
+        {
+            replay: true,
+            replayVision: false,
+            available: true,
+            title: null,
+            scan: null,
+        },
+        {
+            replay: false,
+            replayVision: true,
+            available: true,
+            title: 'Session replay is off',
+            scan: null,
+        },
+        {
+            replay: true,
+            replayVision: true,
+            available: true,
+            title: READY,
+            scan: 'enabled',
+        },
+        {
+            replay: false,
+            replayVision: false,
+            available: false,
+            title: 'Replay vision is unavailable',
+            scan: null,
+        },
+        {
+            replay: false,
+            replayVision: true,
+            available: false,
+            title: 'Replay vision is unavailable',
+            scan: null,
+        },
+        {
+            replay: true,
+            replayVision: true,
+            available: false,
+            title: 'Ask Replay vision about these sessions',
+            scan: 'disabled',
+        },
     ])(
-        'shows what the card can do with session replay on: $replay and Replay vision on: $replayVision',
-        async ({ replay, replayVision, shows }) => {
-            renderTab({ ...MOCK_DEFAULT_TEAM, session_recording_opt_in: replay }, { replayVision })
+        'shows the card with session replay on: $replay, Replay vision on: $replayVision and available: $available',
+        async ({ replay, replayVision, available, title, scan }) => {
+            renderTab(
+                { ...MOCK_DEFAULT_TEAM, session_recording_opt_in: replay },
+                { replayVision, visionAvailable: available }
+            )
 
             await screen.findByText('Sent')
-            if (shows) {
-                await screen.findByText(shows)
+            if (title) {
+                // The card waits for the impact, so an absent title means nothing only once it has loaded.
+                await screen.findByText(title)
             }
-            expect(screen.queryByText('What people did after clicking') !== null).toBe(shows !== null)
+            expect(screen.queryByText('What people did after clicking') !== null).toBe(title !== null)
+            expect(screen.queryByText(title ?? 'What people did after clicking') !== null).toBe(title !== null)
+            expect(screen.queryByText(REPLAY_OFF_COPY) !== null).toBe(available && replay === false)
+            expect(screen.queryByText(UNAVAILABLE_COPY) !== null).toBe(!available)
+            expect(screen.queryByText('Turn on session replay') !== null).toBe(available && replay === false)
+            expect(screen.queryByText('Scan sessions') !== null).toBe(scan !== null)
+            if (scan === 'disabled') {
+                const button = screen.getByText('Scan sessions').closest('button') as HTMLButtonElement
+                expect(button).toHaveAttribute('aria-disabled', 'true')
+                await userEvent.hover(button)
+                await waitFor(() => expect(screen.queryAllByText(UNAVAILABLE_COPY)).toHaveLength(2))
+            }
+            if (!available) {
+                expect(sessionLists).toBe(0)
+                expect(vision.quotaAnswers).toBe(0)
+                expect(vision.bodies).toHaveLength(0)
+            }
         }
     )
 
@@ -386,7 +491,11 @@ describe('AfterClickingCard', () => {
     })
 
     test.each([
-        { endStates: ['failed', 'lost'] as RequestSessionStateEnumApi[], failed: '2 sessions', skips: null },
+        {
+            endStates: ['failed', 'lost'] as RequestSessionStateEnumApi[],
+            failed: '2 sessions',
+            skips: null,
+        },
         {
             endStates: ['failed'] as RequestSessionStateEnumApi[],
             failed: '1 session',
@@ -575,7 +684,10 @@ describe('AfterClickingCard', () => {
     })
 
     test.each([
-        { pollFailure: [502, {}] as [number, Record<string, string>], shows: /progress couldn't load/ },
+        {
+            pollFailure: [502, {}] as [number, Record<string, string>],
+            shows: /progress couldn't load/,
+        },
         {
             pollFailure: [403, { detail: 'You no longer have access to these recordings.' }] as [
                 number,
@@ -584,7 +696,10 @@ describe('AfterClickingCard', () => {
             shows: /no longer have access/,
         },
     ])('resumes the same scan after a poll fails with $pollFailure.0', async ({ pollFailure, shows }) => {
-        jest.useFakeTimers({ now: NOW, doNotFake: ['queueMicrotask', 'nextTick', 'setImmediate'] })
+        jest.useFakeTimers({
+            now: NOW,
+            doNotFake: ['queueMicrotask', 'nextTick', 'setImmediate'],
+        })
         vision.startsRunning = true
         vision.failedPolls = 1
         vision.pollFailure = pollFailure
@@ -603,7 +718,10 @@ describe('AfterClickingCard', () => {
     })
 
     it('sends one poll when the tab hides and shows while a poll is in flight', async () => {
-        jest.useFakeTimers({ now: NOW, doNotFake: ['queueMicrotask', 'nextTick', 'setImmediate'] })
+        jest.useFakeTimers({
+            now: NOW,
+            doNotFake: ['queueMicrotask', 'nextTick', 'setImmediate'],
+        })
         vision.startsRunning = true
         let releasePoll = (): void => {}
         vision.pollGate = new Promise((resolve) => {
@@ -661,7 +779,10 @@ describe('AfterClickingCard', () => {
     it('lists the sessions once link tracking turns on', async () => {
         linkTrackingOn = false
         const trackingOff = { email_workflow_run_link_tag_enabled: false }
-        renderTab({ ...REPLAY_ON, workflows_config: { ...REPLAY_ON.workflows_config, ...trackingOff } })
+        renderTab({
+            ...REPLAY_ON,
+            workflows_config: { ...REPLAY_ON.workflows_config, ...trackingOff },
+        })
         expect(await screen.findByText('No sessions to scan yet')).toBeInTheDocument()
 
         await userEvent.click(await screen.findByText('Turn on for project'))
@@ -670,7 +791,11 @@ describe('AfterClickingCard', () => {
     })
 
     test.each([
-        { case: 'a scanner viewer', team: REPLAY_ON, scannerAccess: AccessControlLevel.Viewer },
+        {
+            case: 'a scanner viewer',
+            team: REPLAY_ON,
+            scannerAccess: AccessControlLevel.Viewer,
+        },
         {
             case: 'another environment of the project',
             team: { ...REPLAY_ON, id: 998, project_id: REPLAY_ON.id },

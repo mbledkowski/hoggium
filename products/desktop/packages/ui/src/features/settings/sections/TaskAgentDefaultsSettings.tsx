@@ -1,8 +1,8 @@
 import { ArrowSquareOut } from "@phosphor-icons/react";
 import type { PiThinkingLevel } from "@posthog/agent/pi/types";
-import type { TaskRunPreferences } from "@posthog/api-client/posthog-client";
-import { buildPostHogUrl } from "@posthog/core/settings/posthogUrl";
-import { syntheticPiModelSelection } from "@posthog/core/task-detail/configOptions";
+import type { TaskRunPreferences } from "@hoggium/api-client/posthog-client";
+import { buildPostHogUrl } from "@hoggium/core/settings/posthogUrl";
+import { syntheticPiModelSelection } from "@hoggium/core/task-detail/configOptions";
 import { Button } from "@posthog/quill";
 import {
   type Adapter,
@@ -11,22 +11,22 @@ import {
   PI_RUNTIME,
 } from "@posthog/shared";
 import { EFFORT_LEVEL_LABELS } from "@posthog/shared/domain-types";
-import { useAuthStateValue } from "@posthog/ui/features/auth/store";
-import { useFeatureFlag } from "@posthog/ui/features/feature-flags/useFeatureFlag";
-import { PiModelSelector } from "@posthog/ui/features/pi-sessions/PiSessionControls";
-import { usePiModelCatalog } from "@posthog/ui/features/pi-sessions/usePiModelCatalog";
-import type { AgentHarness } from "@posthog/ui/features/sessions/components/HarnessSubmenu";
-import { ReasoningLevelSelector } from "@posthog/ui/features/sessions/components/ReasoningLevelSelector";
+import { useAuthStateValue } from "@hoggium/ui/features/auth/store";
+import { useFeatureFlag } from "@hoggium/ui/features/feature-flags/useFeatureFlag";
+import { PiModelSelector } from "@hoggium/ui/features/pi-sessions/PiSessionControls";
+import { usePiModelCatalog } from "@hoggium/ui/features/pi-sessions/usePiModelCatalog";
+import type { AgentHarness } from "@hoggium/ui/features/sessions/components/HarnessSubmenu";
+import { ReasoningLevelSelector } from "@hoggium/ui/features/sessions/components/ReasoningLevelSelector";
 import {
   SettingsCard,
   SettingsCardRow,
-} from "@posthog/ui/features/settings/components/SettingsCard";
-import { useTaskAgentDefaults } from "@posthog/ui/features/settings/hooks/useTaskAgentDefaults";
-import { usePreviewConfig } from "@posthog/ui/features/task-detail/hooks/usePreviewConfig";
+} from "@hoggium/ui/features/settings/components/SettingsCard";
+import { useTaskAgentDefaults } from "@hoggium/ui/features/settings/hooks/useTaskAgentDefaults";
+import { usePreviewConfig } from "@hoggium/ui/features/task-detail/hooks/usePreviewConfig";
 import { Text } from "@radix-ui/themes";
 import { useEffect, useRef, useState } from "react";
 
-/** The tasks settings page in PostHog, where the project default is set. */
+/** The tasks settings page in Hoggium, where the project default is set. */
 const POSTHOG_SETTINGS_PATH = "/settings/environment-task-agents";
 
 const INHERIT_PROJECT_DEFAULT = "Use project default";
@@ -276,7 +276,7 @@ function MyDefaultPicker({
  *
  * Both levels are shown because only seeing the resolved answer leaves "why this
  * model" unanswerable. The project default is read-only here: it is admin-gated in
- * PostHog, so this links out rather than offering a control that would be refused.
+ * Hoggium, so this links out rather than offering a control that would be refused.
  */
 export function TaskAgentDefaultsSettings() {
   const cloudRegion = useAuthStateValue((state) => state.cloudRegion);
@@ -307,7 +307,7 @@ export function TaskAgentDefaultsSettings() {
   if (!isAuthenticated) {
     return (
       <Text className="text-(--gray-11) text-sm">
-        Sign in to PostHog to see the defaults this project runs with.
+        Sign in to Hoggium to see the defaults this project runs with.
       </Text>
     );
   }
@@ -342,7 +342,7 @@ export function TaskAgentDefaultsSettings() {
 
         <SettingsCardRow
           label="My default"
-          description="Overrides the project default for your own runs, everywhere in PostHog — not just this app."
+          description="Overrides the project default for your own runs, everywhere in Hoggium — not just this app."
         >
           {/* Deliberately not disabled while saving: the write is debounced and the pick
               already shows, so toggling the control would just make it blink. */}

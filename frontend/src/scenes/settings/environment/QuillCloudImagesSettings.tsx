@@ -17,7 +17,7 @@ import {
     Tooltip,
     TooltipContent,
     TooltipTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { LemonMenuItems } from 'lib/lemon-ui/LemonMenu/LemonMenu'
 import { QuillMenuItems } from 'scenes/session-recordings/playlist/QuillMenuItems'

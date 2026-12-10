@@ -11,8 +11,8 @@ if ! command -v stripe &> /dev/null; then
     exit 1
 fi
 
-# Generate (or reuse) PostHog OAuth tokens for the Stripe App.
-echo "Generating PostHog OAuth tokens for team ${TEAM_ID}..."
+# Generate (or reuse) Hoggium OAuth tokens for the Stripe App.
+echo "Generating Hoggium OAuth tokens for team ${TEAM_ID}..."
 python "$REPO_ROOT/manage.py" generate_stripe_app_tokens --team-id="$TEAM_ID"
 
 cd "$REPO_ROOT/services/stripe-app"

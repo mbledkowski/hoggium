@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 import { useEffect } from 'react'
 
-import { Skeleton, Text } from '@posthog/quill'
+import { Skeleton, Text } from '@hoggium/quill'
 
 import { TodayGlance } from '~/layout/today/TodayGlance'
 import { todayObjectGlanceLogic } from '~/layout/today/todayObjectGlanceLogic'

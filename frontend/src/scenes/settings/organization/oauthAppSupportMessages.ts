@@ -17,13 +17,13 @@ export function reviewSupportMessage(app: OrganizationOAuthApplicationApi): stri
 
 export function verificationRequestMessage(app: OrganizationOAuthApplicationApi): string {
     return [
-        'We would like PostHog to verify our OAuth application.',
+        'We would like Hoggium to verify our OAuth application.',
         '',
         `Application: ${app.name}`,
         `Client ID: ${app.client_id}`,
         '',
         "Our product's website:",
-        'What the application does with PostHog:',
+        'What the application does with Hoggium:',
         'A contact for security questions:',
         '',
     ].join('\n')

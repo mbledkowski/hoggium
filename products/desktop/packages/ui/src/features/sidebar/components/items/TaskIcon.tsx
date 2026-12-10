@@ -17,8 +17,8 @@ import {
   PushPin,
   WarningCircle,
 } from "@phosphor-icons/react";
-import type { RunMode } from "@posthog/core/sidebar/buildSidebarData";
-import { runStatusForDisplay } from "@posthog/core/tasks/taskStatusPresentation";
+import type { RunMode } from "@hoggium/core/sidebar/buildSidebarData";
+import { runStatusForDisplay } from "@hoggium/core/tasks/taskStatusPresentation";
 import type { WorkspaceMode } from "@posthog/shared";
 import {
   isTerminalStatus,

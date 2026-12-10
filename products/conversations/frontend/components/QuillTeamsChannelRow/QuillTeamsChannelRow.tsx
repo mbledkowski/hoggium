@@ -10,7 +10,7 @@ import {
     Tooltip,
     TooltipContent,
     TooltipTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 export interface QuillTeamsChannelPair {
     team_id: string
@@ -43,7 +43,7 @@ export function QuillTeamsChannelRow({
                                 Shared · polled
                             </TooltipTrigger>
                             <TooltipContent className="max-w-80">
-                                Shared channels don't push messages to bots, so PostHog polls them via Microsoft Graph
+                                Shared channels don't push messages to bots, so Hoggium polls them via Microsoft Graph
                                 every minute to pick up new messages.
                             </TooltipContent>
                         </Tooltip>

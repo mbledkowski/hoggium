@@ -13,7 +13,7 @@ export function XAAManagedConfig({
     return (
         <div className="space-y-4">
             <LemonBanner type="warning">
-                {applicationName} manages this configuration through enterprise-managed auth. PostHog trusts{' '}
+                {applicationName} manages this configuration through enterprise-managed auth. Hoggium trusts{' '}
                 {applicationName} to sign in any member of this organization whose email is on a verified domain,
                 without that member approving the connection. You can't edit it here. To change it, set it up again from{' '}
                 {applicationName}. To stop trusting {applicationName}, delete this configuration.

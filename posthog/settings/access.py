@@ -78,7 +78,7 @@ SECRET_KEY: str = os.getenv("SECRET_KEY", DEFAULT_SECRET_KEY)
 
 SECRET_KEY_FALLBACKS: list[str] = get_list(os.getenv("SECRET_KEY_FALLBACKS", ""))
 
-# Dedicated key for signing PostHog-issued JWTs (posthog.jwt), so JWT signing can move off
+# Dedicated key for signing Hoggium-issued JWTs (posthog.jwt), so JWT signing can move off
 # SECRET_KEY. Defaults to SECRET_KEY, so deployments keep working until they provision a
 # separate key; once set, add the old key to JWT_SIGNING_KEY_FALLBACKS so tokens already in
 # flight keep validating until they expire. An empty value coalesces back to SECRET_KEY —
@@ -141,7 +141,7 @@ TASKS_AGENT_PROXY_CORS_ORIGINS: list[str] = [
 TASKS_AGENT_PROXY_INGEST_URL: str | None = os.getenv("TASKS_AGENT_PROXY_INGEST_URL") or None
 
 # Browser-facing base URL of the agent-proxy for the live-stream read leg, per environment (e.g.
-# https://agent-proxy.us.posthog.com). The stream_token endpoint returns it to clients when this is
+# https://agent-proxy.example.com). The stream_token endpoint returns it to clients when this is
 # set; unset means clients read from Django.
 TASKS_AGENT_PROXY_PUBLIC_URL: str | None = os.getenv("TASKS_AGENT_PROXY_PUBLIC_URL") or None
 

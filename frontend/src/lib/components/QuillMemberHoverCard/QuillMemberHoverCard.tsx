@@ -1,9 +1,8 @@
 import { ReactNode } from 'react'
 
-import { Avatar, AvatarFallback, AvatarImage, Text } from '@posthog/quill'
+import { Avatar, AvatarFallback, Text } from '@hoggium/quill'
 
 import { QuillHoverCard } from 'lib/components/QuillHoverCard/QuillHoverCard'
-import { gravatarUrl } from 'lib/utils/gravatar'
 
 import { UserBasicType } from '~/types'
 
@@ -27,7 +26,6 @@ export function QuillMemberHoverCard({ user, children }: QuillMemberHoverCardPro
             content={
                 <>
                     <Avatar size="lg">
-                        {user.email && <AvatarImage src={gravatarUrl(user.email)} alt="" />}
                         <AvatarFallback>{name.slice(0, 1)}</AvatarFallback>
                     </Avatar>
                     <div className="ph-no-capture flex min-w-0 flex-col">

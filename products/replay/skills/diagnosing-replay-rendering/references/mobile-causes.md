@@ -61,7 +61,7 @@ The Meta `href` is the screen or route name, which often names the screen with t
 | SDK     | Cause and fix                                                                                                                                                                                          |
 | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Flutter | `PostHogWidget` mounted before `Posthog().setup()` finished, so touches record but screens do not. Call `WidgetsFlutterBinding.ensureInitialized(); await Posthog().setup(config);` before `runApp()`. |
-| Any     | The first screen never reached PostHog (app closed, offline). No fix for that recording.                                                                                                               |
+| Any     | The first screen never reached Hoggium (app closed, offline). No fix for that recording.                                                                                                               |
 
 ## Flutter web shows a white page
 

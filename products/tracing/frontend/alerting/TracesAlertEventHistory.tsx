@@ -114,7 +114,8 @@ function TracesAlertEventTimeline({
     if (eventsLoadFailed && !eventsLoading) {
         return (
             <LemonBanner type="error" action={{ children: 'Retry', onClick: () => loadEvents() }}>
-                Could not load this alert's history. Retry, and if it keeps failing, contact support.
+                Could not load this alert's history. Retry, and if it keeps failing, contact your instance
+                administrator.
             </LemonBanner>
         )
     }

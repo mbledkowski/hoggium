@@ -45,6 +45,16 @@ const AI_STEP_TEMPLATE_IDS = new Set([
     'template-posthog-replay-vision',
 ])
 
+// The AI steps that only the proprietary components can run.
+const PROPRIETARY_ONLY_STEP_TEMPLATE_IDS = new Set(['template-posthog-replay-vision'])
+
+/** Whether the template runs a step that needs the proprietary components, such as Replay Vision. */
+export function templateNeedsProprietaryFeatures(template: Pick<HogFlowTemplate, 'actions'>): boolean {
+    return (template.actions ?? []).some(
+        (action) => 'template_id' in action.config && PROPRIETARY_ONLY_STEP_TEMPLATE_IDS.has(action.config.template_id)
+    )
+}
+
 const AI_TAG = 'ai'
 
 /**

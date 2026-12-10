@@ -14,8 +14,7 @@ export const getGoogleTagManagerInstallSteps = (ctx: OnboardingComponentsContext
             content: (
                 <>
                     <Markdown>
-                        Google Tag Manager (GTM) lets you manage tracking scripts without code changes. You can add
-                        PostHog to your site using a custom HTML tag.
+                        Google Tag Manager (GTM) lets you manage tracking scripts without code changes. You can add the SDK to your site using a custom HTML tag.
                     </Markdown>
                     <Markdown>
                         {`1. Log into your Google Tag Manager account and open your container.
@@ -48,11 +47,11 @@ export const getGoogleTagManagerInstallSteps = (ctx: OnboardingComponentsContext
             content: (
                 <>
                     <Markdown>
-                        {`1. Under **Triggering**, select **All Pages** to load PostHog on every page.
+                        {`1. Under **Triggering**, select **All Pages** to load the SDK on every page.
 2. Save the tag, then click **Submit** to publish your changes.`}
                     </Markdown>
                     <Markdown>
-                        Once published, PostHog will automatically capture pageviews, clicks, and other events on your
+                        Once published, Hoggium will automatically capture pageviews, clicks, and other events on your
                         site.
                     </Markdown>
                 </>

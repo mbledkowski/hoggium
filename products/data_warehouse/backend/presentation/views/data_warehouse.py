@@ -156,7 +156,7 @@ def _managed_warehouse_monitoring_error_response(upstream_response: Response) ->
         )
     if upstream_status == status.HTTP_501_NOT_IMPLEMENTED:
         return Response(
-            {"error": "Warehouse monitoring isn't configured. Contact support."},
+            {"error": "Warehouse monitoring isn't configured. Contact your instance administrator."},
             status=status.HTTP_501_NOT_IMPLEMENTED,
         )
     if upstream_status == status.HTTP_504_GATEWAY_TIMEOUT:
@@ -166,7 +166,7 @@ def _managed_warehouse_monitoring_error_response(upstream_response: Response) ->
         )
     return Response(
         {
-            "error": "Couldn't load warehouse monitoring data. Refresh the page, and contact support if it keeps happening."
+            "error": "Couldn't load warehouse monitoring data. Refresh the page, and contact your instance administrator if it keeps happening."
         },
         status=status.HTTP_502_BAD_GATEWAY,
     )
@@ -1304,7 +1304,7 @@ class DataWarehouseViewSet(TeamAndOrgViewSetMixin, viewsets.ViewSet):
                     "status": serializers.CharField(
                         help_text="Provisioning lifecycle message, e.g. 'provisioning started'"
                     ),
-                    "org": serializers.CharField(help_text="duckgres org identifier (the PostHog organization id)"),
+                    "org": serializers.CharField(help_text="duckgres org identifier (the Hoggium organization id)"),
                     "username": serializers.CharField(help_text="Root database username"),
                     "password": serializers.CharField(
                         help_text="Root database password — returned only here at provision time and on reset-password"
@@ -1376,7 +1376,7 @@ class DataWarehouseViewSet(TeamAndOrgViewSetMixin, viewsets.ViewSet):
                     "status": serializers.CharField(
                         help_text="Deprovisioning lifecycle message, e.g. 'deprovisioning started'"
                     ),
-                    "org": serializers.CharField(help_text="duckgres org identifier (the PostHog organization id)"),
+                    "org": serializers.CharField(help_text="duckgres org identifier (the Hoggium organization id)"),
                 },
             )
         },
@@ -1399,7 +1399,7 @@ class DataWarehouseViewSet(TeamAndOrgViewSetMixin, viewsets.ViewSet):
                     ),
                     "org": serializers.CharField(
                         required=False,
-                        help_text="duckgres org identifier (the PostHog organization id)",
+                        help_text="duckgres org identifier (the Hoggium organization id)",
                     ),
                 },
             )
@@ -1424,7 +1424,7 @@ class DataWarehouseViewSet(TeamAndOrgViewSetMixin, viewsets.ViewSet):
             200: inline_serializer(
                 "WarehouseStatusResponse",
                 fields={
-                    "org_id": serializers.CharField(help_text="duckgres org identifier (the PostHog organization id)"),
+                    "org_id": serializers.CharField(help_text="duckgres org identifier (the Hoggium organization id)"),
                     "state": serializers.ChoiceField(
                         choices=["pending", "provisioning", "ready", "failed", "deleting", "deleted"],
                         help_text="Overall provisioning lifecycle state",

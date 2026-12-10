@@ -277,7 +277,7 @@ class EventDefinitionSerializer(QueryUsageFieldMixin, TaggedItemSerializerMixin,
         allow_blank=False,
         max_length=400,
         help_text=(
-            "Name of a single property on this event that PostHog UIs should display alongside the event "
+            "Name of a single property on this event that Hoggium UIs should display alongside the event "
             "(for example `$pathname` on `$pageview`). When set, surfaces like the session replay inspector "
             "show the property's value next to the event name without the user having to open the event."
         ),
@@ -508,7 +508,7 @@ class GeneratedDefinitionsSerializer(serializers.Serializer):
     sdk = serializers.ChoiceField(
         choices=TypeScriptSDK.choices,
         required=False,
-        help_text="TypeScript only: the SDK the module wraps. Clients check it to detect a PostHog that ignores `sdk`.",
+        help_text="TypeScript only: the SDK the module wraps. Clients check it to detect a Hoggium that ignores `sdk`.",
     )
 
 
@@ -516,7 +516,7 @@ class GeneratedGolangDefinitionsSerializer(GeneratedDefinitionsSerializer):
     sdk = serializers.ChoiceField(
         choices=GoSDK.choices,
         required=False,
-        help_text="The posthog-go major the package imports. Clients check it to detect a PostHog that ignores `sdk`.",
+        help_text="The posthog-go major the package imports. Clients check it to detect a Hoggium that ignores `sdk`.",
     )
 
 
@@ -853,7 +853,7 @@ class EventDefinitionViewSet(
                 location=OpenApiParameter.QUERY,
                 required=False,
                 description=(
-                    "When true, keep only verified events and core PostHog events. When false, keep the rest "
+                    "When true, keep only verified events and core Hoggium events. When false, keep the rest "
                     "(Enterprise only)."
                 ),
             ),
@@ -1106,7 +1106,7 @@ class EventDefinitionViewSet(
         # enterprise serializer under the same flag. `verified` isn't a separately-licensed feature,
         # so there's no stricter per-license check to make here without diverging from that path.
         if not EE_AVAILABLE:
-            raise serializers.ValidationError("Verifying event definitions requires an enterprise license.")
+            raise serializers.ValidationError("Verifying events is not available on this installation.")
 
         serializer = EventDefinitionBulkUpdateVerifiedRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -1187,7 +1187,7 @@ class EventDefinitionViewSet(
         hidden and verified); unhiding cancels a scheduled delete.
         """
         if not EE_AVAILABLE:
-            raise serializers.ValidationError("Hiding event definitions requires an enterprise license.")
+            raise serializers.ValidationError("Hiding events is not available on this installation.")
         if not self._bulk_hide_enabled(cast(User, request.user)):
             raise exceptions.PermissionDenied(
                 "Bulk hide isn't turned on for this project yet. Hide events one at a time from each event's page."
@@ -1288,14 +1288,14 @@ class EventDefinitionViewSet(
         """
         # `hidden` and `verified` live on the enterprise extension, as in bulk_update_verified.
         if not EE_AVAILABLE:
-            raise serializers.ValidationError("Stopping ingestion of an event requires an enterprise license.")
+            raise serializers.ValidationError("Stopping ingestion of an event is not available on this installation.")
 
         from ee.models.event_definition import EnterpriseEventDefinition
 
         # EE_AVAILABLE is checked above, so get_object returns an EnterpriseEventDefinition.
         instance = cast(EnterpriseEventDefinition, self.get_object())
         if instance.name.startswith("$"):
-            raise serializers.ValidationError("PostHog events can't be dropped from here.")
+            raise serializers.ValidationError("Hoggium events can't be dropped from here.")
 
         user = cast(User, request.user)
         teams = list(Team.objects.filter(project_id=self.project_id))

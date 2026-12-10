@@ -69,7 +69,7 @@ describe('pullRequestDetailLogic', () => {
             mockRuns.mockResolvedValue([run])
             mockJobs.mockResolvedValue([job])
             logic = pullRequestDetailLogic({
-                repoOwner: 'PostHog',
+                repoOwner: 'Hoggium',
                 repoName: 'posthog',
                 number: 10,
                 sourceId: null,

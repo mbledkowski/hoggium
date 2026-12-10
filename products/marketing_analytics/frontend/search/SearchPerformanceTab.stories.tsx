@@ -1167,7 +1167,7 @@ export const PostHogConversionsLoading: Story = {
     },
     play: async ({ canvasElement }) => {
         await showPostHogConversionColumns(canvasElement)
-        await expect(within(canvasElement).findByText('Loading PostHog conversions…')).resolves.toBeVisible()
+        await expect(within(canvasElement).findByText('Loading Hoggium conversions…')).resolves.toBeVisible()
     },
 }
 
@@ -1188,7 +1188,7 @@ export const PostHogConversionsError: Story = {
     play: async ({ canvasElement }) => {
         await showPostHogConversionColumns(canvasElement)
         await expect(
-            within(canvasElement).findByText('Could not load PostHog conversions. Your search data is still available.')
+            within(canvasElement).findByText('Could not load Hoggium conversions. Your search data is still available.')
         ).resolves.toBeVisible()
         await expect(within(canvasElement).findByText('00000000-0000-4000-8000-000000000000')).resolves.toBeVisible()
     },

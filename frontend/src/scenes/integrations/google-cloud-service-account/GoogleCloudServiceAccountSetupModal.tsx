@@ -58,7 +58,7 @@ export const GoogleCloudServiceAccountSetupModal = (
                         <>
                             <LemonBanner type="warning">
                                 A service account JSON key file contains long-lived credentials. It is preferable to let
-                                PostHog impersonate your service account to avoid creating, exchanging, and storing
+                                Hoggium impersonate your service account to avoid creating, exchanging, and storing
                                 long-lived credentials.
                             </LemonBanner>
                             <LemonField
@@ -106,7 +106,7 @@ export const GoogleCloudServiceAccountSetupModal = (
                                     <p className="m-0 text-secondary">
                                         {isCloud ? (
                                             <>
-                                                Assign PostHog's service account:{' '}
+                                                Assign Hoggium's service account:{' '}
                                                 <code>
                                                     posthog-batch-exports@posthog-external.iam.gserviceaccount.com
                                                 </code>
@@ -127,8 +127,8 @@ export const GoogleCloudServiceAccountSetupModal = (
                                                 <>
                                                     <p className="m-0">
                                                         If your Google Cloud organization restricts access to external
-                                                        identities, you may need an exception to grant PostHog access.
-                                                        PostHog's organization principal set is:
+                                                        identities, you may need an exception to grant Hoggium access.
+                                                        Hoggium's organization principal set is:
                                                     </p>
                                                     <code className="break-all" translate="no">
                                                         is:principalSet://cloudresourcemanager.googleapis.com/organizations/777310081778

@@ -9,6 +9,8 @@ import { Link } from 'lib/lemon-ui/Link/Link'
 import posthog from 'lib/posthog-typed'
 import { cn } from 'lib/utils/css-classes'
 
+import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
+
 import { HarnessLogo } from '../dashboard/harness'
 import type { FirstLookChip } from './firstLookCopy'
 import { mcpFirstLookLogic } from './mcpFirstLookLogic'
@@ -43,6 +45,7 @@ function Chip({ chip }: { chip: FirstLookChip }): JSX.Element {
  */
 export function MCPAnalyticsFirstLook(): JSX.Element | null {
     const { shouldShow, headline, chips, editorPrompt, editorExpanded, eventProperties } = useValues(mcpFirstLookLogic)
+    const { aiChatBackendAvailable } = useValues(aiShellLogic)
     const { dismiss, dismissAndAskMax, toggleEditor } = useActions(mcpFirstLookLogic)
 
     // Fire once when the card first becomes visible — for replay filtering + impact.
@@ -79,8 +82,13 @@ export function MCPAnalyticsFirstLook(): JSX.Element | null {
                     </div>
                 )}
                 <div className="flex flex-wrap items-center gap-2">
-                    <LemonButton type="primary" icon={<IconSparkles />} onClick={dismissAndAskMax}>
-                        Ask PostHog AI
+                    <LemonButton
+                        type="primary"
+                        icon={<IconSparkles />}
+                        onClick={dismissAndAskMax}
+                        disabledReason={aiChatBackendAvailable ? undefined : AI_CHAT_UNAVAILABLE_REASON}
+                    >
+                        Ask Hoggium AI
                     </LemonButton>
                     <LemonButton
                         type="tertiary"
@@ -95,7 +103,7 @@ export function MCPAnalyticsFirstLook(): JSX.Element | null {
                 {editorExpanded && (
                     <div className="flex flex-col gap-2 rounded border border-border bg-surface-primary p-3">
                         <p className="m-0 text-xs text-muted">
-                            {editorPrompt.label}, or any agent with the PostHog MCP installed:
+                            {editorPrompt.label}, or any agent with the Hoggium MCP installed:
                         </p>
                         <div className="flex items-start gap-2 rounded bg-surface-secondary px-2.5 py-1.5">
                             <span className="flex-1 font-mono text-xs text-primary">{editorPrompt.prompt}</span>
@@ -106,7 +114,7 @@ export function MCPAnalyticsFirstLook(): JSX.Element | null {
                             />
                         </div>
                         <p className="m-0 text-xs text-muted">
-                            Needs the PostHog MCP in your editor.{' '}
+                            Needs the Hoggium MCP in your editor.{' '}
                             <Link to="https://posthog.com/docs/model-context-protocol" target="_blank">
                                 Set it up
                             </Link>

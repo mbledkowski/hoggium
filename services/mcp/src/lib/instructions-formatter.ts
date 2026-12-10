@@ -114,7 +114,7 @@ const REPLAY_VISION =
 
 const ENDPOINT_CREATE_TOOL = 'endpoint-create'
 const ENDPOINTS_ROUTING =
-    'When the user wants PostHog data in code, a script, a scheduled job, a backend, or a customer-facing feature, offer to save the query as an endpoint, even if they never say "endpoint". Create it with `endpoint-create` only after they agree, then give them its run URL. Do not write code that calls `/api/projects/:id/query/`, which is for one-off exploration. Use variables for values the caller changes, and materialization for heavy or frequent aggregates. Raw-data exports belong on batch exports.'
+    'When the user wants Hoggium data in code, a script, a scheduled job, a backend, or a customer-facing feature, offer to save the query as an endpoint, even if they never say "endpoint". Create it with `endpoint-create` only after they agree, then give them its run URL. Do not write code that calls `/api/projects/:id/query/`, which is for one-off exploration. Use variables for values the caller changes, and materialization for heavy or frequent aggregates. Raw-data exports belong on batch exports.'
 
 const BUSINESS_KNOWLEDGE_SEARCH_TOOL = 'business-knowledge-documents-search'
 const BUSINESS_KNOWLEDGE_REPO_SEARCH_TOOL = 'business-knowledge-repositories-search'
@@ -285,7 +285,7 @@ export class InstructionsFormatter {
         const searchLines = [
             ...(documentSearch ? [businessKnowledgeSearchLine(opts.execSyntax)] : []),
             ...(repoSearch ? [businessKnowledgeRepoSearchLine(opts.execSyntax, documentSearch)] : []),
-            `- PostHog features, SDKs, setup, or pricing: ${
+            `- Hoggium features, SDKs, setup, or pricing: ${
                 opts.execSyntax ? 'run `call docs-search <json_input>`' : 'call the `docs-search` tool'
             }.`,
         ]
@@ -326,7 +326,7 @@ export class InstructionsFormatter {
                 : 'call the `learn` tool with `learn -s "<task keywords>"`',
             skill_store_note: execSyntax
                 ? ''
-                : ' Find and load skills with `learn`, not with `skill-list` or `skill-get`: those manage the skills your team stores and do not hold the built-in PostHog skills.',
+                : ' Find and load skills with `learn`, not with `skill-list` or `skill-get`: those manage the skills your team stores and do not hold the built-in Hoggium skills.',
         })
     }
 
@@ -340,7 +340,7 @@ export class InstructionsFormatter {
                 ? [
                       formatPrompt(EXPLAIN_CHART, {
                           explain_chart_link_line: ctx.tools.some(({ name }) => name === 'explain-chart-save')
-                              ? 'Where the conversation cannot show the chart explanation, call `explain-chart-save` with the same arguments and give the person the link it returns, which opens it beside the chart in PostHog.'
+                              ? 'Where the conversation cannot show the chart explanation, call `explain-chart-save` with the same arguments and give the person the link it returns, which opens it beside the chart in Hoggium.'
                               : '',
                       }),
                   ]
@@ -416,7 +416,7 @@ export class InstructionsFormatter {
     /** Build the top-level description of the `posthog:exec` tool. Lives in the
      *  uncapped top-level `description`, so the skills text costs no schema budget.
      *  Project clarification and the skills mandate lead the description to reach
-     *  an agent before its first tool call, and agents that answer PostHog-behavior
+     *  an agent before its first tool call, and agents that answer Hoggium-behavior
      *  questions by cloning the public repo never make a call for the gate to catch. */
     buildExecToolDescription(
         opts: {
@@ -528,14 +528,14 @@ export class InstructionsFormatter {
         entries.push({
             id: 'urls',
             title: 'URL patterns',
-            description: 'Load before writing any PostHog app link or URL.',
+            description: 'Load before writing any Hoggium app link or URL.',
             content: this.compose([URL_PATTERNS], ctx, { compact: false }),
         })
 
         entries.push({
             id: 'feedback',
             title: 'Feedback',
-            description: 'Send feedback about PostHog.',
+            description: 'Send feedback about Hoggium.',
             content: this.compose([AGENT_FEEDBACK], ctx, { compact: false }),
         })
 

@@ -65,7 +65,7 @@ export function WorkflowSandboxSenderBanner({ id }: { id: string }): JSX.Element
     }
 
     const restriction =
-        'This live workflow has email steps on the PostHog test sender. Those steps reach only verified members of your organization, and everyone else is skipped.'
+        'This live workflow has email steps on the Hoggium test sender. Those steps reach only verified members of your organization, and everyone else is skipped.'
 
     const { nextStep, action } = nextStepFor(integrations)
 

@@ -7,7 +7,7 @@ the "View query" verification dialog every ad-hoc data card must carry, and card
 first build: keep the wiring, replace the sample metrics and the layout with what the user asked
 for. Ideally swap the inline `ph.query` typed nodes for saved insights loaded with
 `ph.loadInsight(shortId, { dateRange })` (see the `querying-canvas-data` skill) — then replace the
-"View query" dialog with a "View in PostHog" button calling `ph.openExternal(insightUrl)`, the URL
+"View query" dialog with a "View in Hoggium" button calling `ph.openExternal(insightUrl)`, the URL
 minted at authoring time by the `generate-app-url` MCP tool (`/insights/{id}`), so viewers verify
 the numbers on the real insight with their own permissions applied.
 
@@ -36,14 +36,14 @@ import {
   PopoverTrigger,
   quickRanges,
   SkeletonText,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 import { RefreshCw } from 'lucide-react'
 import { editable, ph } from '@posthog/canvas-sdk'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 
 // One builder per query feeds both the ph.query call and its "View query"
 // dialog, so the query a viewer inspects is exactly the one that ran. Typed
-// query nodes are computed by PostHog's own runner so the numbers match the
+// query nodes are computed by Hoggium's own runner so the numbers match the
 // UI exactly. `event: null` = all events (works on any project).
 const totalEventsQuery = (dateRange) => ({
   kind: 'TrendsQuery',
@@ -101,7 +101,7 @@ function CardError({ message, onRetry }) {
 
 // Every ad-hoc ph.query card carries a verification affordance showing the
 // exact query that ran. A card backed by a saved insight instead renders a
-// "View in PostHog" Button calling ph.openExternal(insightUrl) — the URL
+// "View in Hoggium" Button calling ph.openExternal(insightUrl) — the URL
 // minted by the generate-app-url MCP tool, never hand-built.
 function ViewQueryDialog({ query }) {
   return (
@@ -285,6 +285,6 @@ export default function Canvas() {
 }
 ```
 
-Note: reach PostHog through `import { ph } from "@posthog/canvas-sdk"`, a platform-provided module
+Note: reach Hoggium through `import { ph } from "@posthog/canvas-sdk"`, a platform-provided module
 that needs no `dependencies` entry. The host also injects the same object as the `window.ph`
 global. Never initialize it, and do not import or initialize posthog-js.

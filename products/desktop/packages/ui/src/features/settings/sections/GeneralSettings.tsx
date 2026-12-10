@@ -1,4 +1,4 @@
-import { useHostTRPC } from "@posthog/host-router/react";
+import { useHostTRPC } from "@hoggium/host-router/react";
 import { Switch } from "@posthog/quill";
 import { ANALYTICS_EVENTS } from "@posthog/shared";
 import {
@@ -9,16 +9,16 @@ import {
 import {
   ReasoningLevelDropdown,
   type ReasoningLevelOption,
-} from "@posthog/ui/features/sessions/components/ReasoningLevelDropdown";
+} from "@hoggium/ui/features/sessions/components/ReasoningLevelDropdown";
 import {
   SettingsCard,
   SettingsCardRow,
   SettingsSection,
-} from "@posthog/ui/features/settings/components/SettingsCard";
-import { SettingsSegmented } from "@posthog/ui/features/settings/components/SettingsSegmented";
-import { SettingsSelect } from "@posthog/ui/features/settings/components/SettingsSelect";
-import { AccountSection } from "@posthog/ui/features/settings/sections/AccountSettings";
-import { UpdatesSection } from "@posthog/ui/features/settings/sections/UpdatesSettings";
+} from "@hoggium/ui/features/settings/components/SettingsCard";
+import { SettingsSegmented } from "@hoggium/ui/features/settings/components/SettingsSegmented";
+import { SettingsSelect } from "@hoggium/ui/features/settings/components/SettingsSelect";
+import { AccountSection } from "@hoggium/ui/features/settings/sections/AccountSettings";
+import { UpdatesSection } from "@hoggium/ui/features/settings/sections/UpdatesSettings";
 import {
   type AutoConvertLongText,
   type DefaultInitialTaskMode,
@@ -27,9 +27,9 @@ import {
   type DiffOpenMode,
   type SendMessagesWith,
   useSettingsStore,
-} from "@posthog/ui/features/settings/settingsStore";
-import { track } from "@posthog/ui/shell/analytics";
-import { useHostCapabilities } from "@posthog/ui/shell/useHostCapabilities";
+} from "@hoggium/ui/features/settings/settingsStore";
+import { track } from "@hoggium/ui/shell/analytics";
+import { useHostCapabilities } from "@hoggium/ui/shell/useHostCapabilities";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect } from "react";
 

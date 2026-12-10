@@ -1,9 +1,9 @@
 {% extends "admin_console/base.html" %}
 {% block title %}
     {% if result %}
-        {{ result.operation_label }} · {{ result.target.title }} · PostHog Admin
+        {{ result.operation_label }} · {{ result.target.title }} · Hoggium Admin
     {% else %}
-        Result · PostHog Admin
+        Result · Hoggium Admin
     {% endif %}
 {% endblock %}
 {% block content %}
@@ -29,7 +29,7 @@
     {% elif state == "unreadable" %}
         <h1 class="mt-1.5 mb-1 text-[22px] font-extrabold">Result could not be read</h1>
         <p class="m-0 max-w-3xl text-muted-foreground">
-            PostHog was updated while this result was stored, so it cannot be shown. The operation ran. Open the record or tool page to see the current state.
+            Hoggium was updated while this result was stored, so it cannot be shown. The operation ran. Open the record or tool page to see the current state.
         </p>
     {% else %}
         <h1 class="mt-1.5 mb-1 text-[22px] font-extrabold">Result already shown</h1>

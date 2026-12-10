@@ -1,13 +1,13 @@
 {
-    "name": "@posthog/products-workflows",
+    "name": "@hoggium/products-workflows",
     "scripts": {
         "backend:test": "pytest -c ../../pytest.ini --rootdir ../.. backend/ skills/ -v --tb=short"
     },
     "dependencies": {
-        "@posthog/quill": "workspace:*",
-        "@posthog/quill-charts": "workspace:*",
-        "@posthog/quill-components": "workspace:*",
-        "@posthog/quill-primitives": "workspace:*",
+        "@hoggium/quill": "workspace:*",
+        "@hoggium/quill-charts": "workspace:*",
+        "@hoggium/quill-components": "workspace:*",
+        "@hoggium/quill-primitives": "workspace:*",
         "kea": "catalog:",
         "kea-forms": "catalog:",
         "kea-loaders": "catalog:",

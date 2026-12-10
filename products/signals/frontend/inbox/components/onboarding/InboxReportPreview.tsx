@@ -323,7 +323,7 @@ export function InboxReportPreview(_: { mode: ProductEmptyStateMode }): JSX.Elem
             </div>
             <p className="mt-3 mb-0 text-xs">
                 <Link to="https://posthog.com/docs/self-driving/from-our-inbox" target="_blank">
-                    See reports generated for PostHog
+                    See reports generated for Hoggium
                 </Link>
             </p>
         </div>

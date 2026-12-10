@@ -13,7 +13,7 @@ import { QuillSettingSwitch } from 'scenes/settings/components/QuillSettingSwitc
 import { OrganizationSecuritySettingGate } from './OrganizationSecuritySettingGate'
 
 const MCP_READ_ONLY_HELP =
-    "When enabled, anyone connecting to this organization through the PostHog MCP can read data but can't change it. This applies to every member, including admins. Each member's permissions still apply separately via access control. Using PostHog in the app or calling the API directly is not affected."
+    "When enabled, anyone connecting to this organization through the Hoggium MCP can read data but can't change it. This applies to every member, including admins. Each member's permissions still apply separately via access control. Using Hoggium in the app or calling the API directly is not affected."
 
 export function OrganizationMCPAccess(): JSX.Element {
     const { currentOrganization, currentOrganizationLoading } = useValues(organizationLogic)

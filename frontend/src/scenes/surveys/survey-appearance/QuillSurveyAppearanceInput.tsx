@@ -1,7 +1,7 @@
 import { useValues } from 'kea'
 import { useId } from 'react'
 
-import { Field, FieldDescription, FieldError, FieldLabel, Input } from '@posthog/quill'
+import { Field, FieldDescription, FieldError, FieldLabel, Input } from '@hoggium/quill'
 
 import { surveysLogic } from 'scenes/surveys/surveysLogic'
 import { QuillColorInput } from 'scenes/surveys/wizard/QuillColorInput'

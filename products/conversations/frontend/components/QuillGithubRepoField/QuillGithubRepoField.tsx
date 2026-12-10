@@ -15,7 +15,7 @@ import {
     FieldLabel,
     Spinner,
     useComboboxAnchor,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 export function QuillGithubRepoField({
     repoNames,

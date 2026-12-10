@@ -79,7 +79,7 @@ class LinkPost:
     link: PullRequestLink
     # How many links of the post are handled. With more than one, each thread reply names its pull request.
     link_count: int
-    # The PostHog accounts of the person who posted, the one the Slack app resolved for them first.
+    # The Hoggium accounts of the person who posted, the one the Slack app resolved for them first.
     user_ids: tuple[int, ...]
 
 

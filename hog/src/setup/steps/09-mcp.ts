@@ -1,4 +1,12 @@
-import { checkMcpServer, detectedMcpAgent, MCP_CLIENTS, whereFor, type McpServerCheck } from '@/commands/mcp/clients'
+import {
+    checkMcpServer,
+    detectedMcpAgent,
+    instanceMcpUrl,
+    MCP_CLIENTS,
+    whereFor,
+    type McpServerCheck,
+} from '@/commands/mcp/clients'
+import { DEFAULT_HOST, parseHost } from '@/posthog/host'
 import { findGitRoot } from '@/core/paths'
 
 import type { McpContext } from '../result'
@@ -12,7 +20,8 @@ async function mcpContext(run: SetupRun): Promise<McpContext> {
     }
 
     const root = (await findGitRoot(runtime))?.root ?? runtime.cwd()
-    const check = await checkMcpServer(agent, whereFor(runtime, root)).catch(
+    const ours = instanceMcpUrl(parseHost(run.context.host ?? DEFAULT_HOST))
+    const check = await checkMcpServer(agent, whereFor(runtime, root), ours).catch(
         (): McpServerCheck => ({ status: 'missing' })
     )
     if (check.status === 'foreign') {
@@ -35,8 +44,8 @@ export const mcp: Step = {
     summary: (run) => {
         const found = run.context.mcp
         return found?.agent && found.configured
-            ? `${MCP_CLIENTS[found.agent].name} has the PostHog MCP server`
-            : 'Checked for the PostHog MCP server'
+            ? `${MCP_CLIENTS[found.agent].name} has the Hoggium MCP server`
+            : 'Checked for the Hoggium MCP server'
     },
 
     async advance(run) {

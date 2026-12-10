@@ -1,7 +1,7 @@
-import { LLM_GATEWAY_SERVICE } from "@posthog/core/llm-gateway/identifiers";
-import type { LlmGatewayService } from "@posthog/core/llm-gateway/llm-gateway";
-import { promptInput, promptOutput } from "@posthog/core/llm-gateway/schemas";
-import { publicProcedure, router } from "@posthog/host-trpc/trpc";
+import { LLM_GATEWAY_SERVICE } from "@hoggium/core/llm-gateway/identifiers";
+import type { LlmGatewayService } from "@hoggium/core/llm-gateway/llm-gateway";
+import { promptInput, promptOutput } from "@hoggium/core/llm-gateway/schemas";
+import { publicProcedure, router } from "@hoggium/host-trpc/trpc";
 
 export const llmGatewayRouter = router({
   prompt: publicProcedure

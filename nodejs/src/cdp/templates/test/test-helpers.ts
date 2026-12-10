@@ -20,6 +20,7 @@ import { HogInputsService } from '../../services/hog-inputs.service'
 import { EmailService } from '../../services/messaging/email.service'
 import { EmailTrackingCodeSigner } from '../../services/messaging/helpers/tracking-code'
 import { RecipientTokensService } from '../../services/messaging/recipient-tokens.service'
+import { selfLoopIngestHosts } from '../../services/self-loop-guard'
 import {
     CyclotronJobInvocationHogFunction,
     CyclotronJobInvocationResult,
@@ -236,6 +237,7 @@ export class TemplateTester {
                 fetchBackoffMaxMs: config.CDP_FETCH_BACKOFF_MAX_MS,
                 siteUrl: config.SITE_URL,
                 internalApiBaseUrl: config.INTERNAL_API_BASE_URL,
+                ingestHosts: selfLoopIngestHosts(config.SITE_URL, config.CAPTURE_INTERNAL_URL),
             },
             {
                 teamManager: this.mockTeamManager as any,

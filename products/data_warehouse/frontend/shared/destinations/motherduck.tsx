@@ -30,7 +30,7 @@ export const motherduckDefinition: WarehouseDestinationDefinition = {
                     name="schema"
                     label="Schema"
                     className="flex-1"
-                    help="PostHog creates the schema if it does not exist."
+                    help="Hoggium creates the schema if it does not exist."
                 >
                     <LemonInput placeholder="main" disabled={!isNew} data-attr="warehouse-destination-schema" />
                 </LemonField>

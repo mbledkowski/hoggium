@@ -1,9 +1,9 @@
 import { DotsThree, GameController, Pause, Play } from "@phosphor-icons/react";
-import { SettingsSection } from "@posthog/ui/features/settings/components/SettingsCard";
-import { SettingsSegmented } from "@posthog/ui/features/settings/components/SettingsSegmented";
+import { SettingsSection } from "@hoggium/ui/features/settings/components/SettingsCard";
+import { SettingsSegmented } from "@hoggium/ui/features/settings/components/SettingsSegmented";
 import { Flex, Text } from "@radix-ui/themes";
 import { useEffect, useState } from "react";
-import posthogIcon from "../../auth/assets/posthog-icon.svg";
+import posthogIcon from "../../../assets/brand/hoggium-logo-color.svg";
 
 interface DiscordPresencePreviewProps {
   /** Mirrors the "Show task title" toggle. */
@@ -116,7 +116,7 @@ export function DiscordPresencePreview({
 
           <Flex direction="column" className="min-w-0 gap-0">
             <Text className="font-bold text-[15px] text-foreground">
-              PostHog
+              Hoggium
             </Text>
             <Text truncate className="text-[13px] text-foreground">
               {details}

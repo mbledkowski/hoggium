@@ -338,11 +338,15 @@ function getFilesRecursive(dir: string): string[] {
   return files;
 }
 
-export const SKILLS_ZIP_URL =
-  "https://github.com/PostHog/posthog/releases/download/agent-skills-latest/skills.zip";
+// Hoggium ships no hosted skills bundle. An operator that maintains one sets
+// these URLs, and the build leaves the shipped plugins alone otherwise.
+export const SKILLS_ZIP_URL = (
+  process.env.HOGGIUM_SKILLS_ZIP_URL ?? ""
+).trim();
 
-export const CONTEXT_MILL_ZIP_URL =
-  "https://github.com/PostHog/context-mill/releases/latest/download/skills-mcp-resources.zip";
+export const CONTEXT_MILL_ZIP_URL = (
+  process.env.HOGGIUM_CONTEXT_MILL_ZIP_URL ?? ""
+).trim();
 
 const execFileAsync = promisify(execFile);
 
@@ -351,6 +355,7 @@ const execFileAsync = promisify(execFile);
  * Returns true on success, false on failure (non-fatal).
  */
 async function downloadAndExtractSkills(targetDir: string): Promise<boolean> {
+  if (SKILLS_ZIP_URL.length === 0) return false;
   try {
     const tempDir = join(tmpdir(), `posthog-code-vite-skills-${Date.now()}`);
     await mkdir(tempDir, { recursive: true });
@@ -447,6 +452,7 @@ async function findSkillsDirInExtract(
 async function downloadAndExtractContextMillSkills(
   targetDir: string,
 ): Promise<boolean> {
+  if (CONTEXT_MILL_ZIP_URL.length === 0) return false;
   try {
     const tempDir = join(tmpdir(), `posthog-code-vite-cm-skills-${Date.now()}`);
     await mkdir(tempDir, { recursive: true });

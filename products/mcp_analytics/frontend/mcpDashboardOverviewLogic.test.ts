@@ -164,10 +164,10 @@ describe('mcpDashboardOverviewLogic', () => {
             'opencode',
             'Kiro',
             'Desktop Commander',
-            'PostHog CLI',
-            'PostHog Wizard',
-            'PostHog WebMCP',
-            'PostHog Harness',
+            'Hoggium CLI',
+            'Hoggium Wizard',
+            'Hoggium WebMCP',
+            'Hoggium Harness',
             'Devin',
             'Amp',
             'Copilot CLI',
@@ -192,7 +192,7 @@ describe('mcpDashboardOverviewLogic', () => {
         it('HARNESS_BY_LABEL has no key the backend does not reserve', () => {
             // Mirrors MARKED_CLIENT_NAMES in mcp_harness.py. The backend rejects custom harness names
             // in both lists, because a custom harness with one of these names would lose its icon.
-            const MARKED_CLIENT_NAMES = ['PostHog AI', 'Slack']
+            const MARKED_CLIENT_NAMES = ['Hoggium AI', 'Slack']
             expect(Object.keys(HARNESS_BY_LABEL).sort()).toEqual(
                 [...EXPECTED_HARNESS_LABELS, ...MARKED_CLIENT_NAMES].sort()
             )
@@ -216,7 +216,7 @@ describe('mcpDashboardOverviewLogic', () => {
             'Antigravity',
             'Anthropic API',
             'Kiro',
-            'PostHog CLI',
+            'Hoggium CLI',
             'Poke',
             'Desktop Commander',
         ])('resolves a brand mark for the %s category', (category) => {

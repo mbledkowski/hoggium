@@ -4,7 +4,7 @@
  *   hogli build:openapi
  * Questions or issues? #team-devex on Slack
  *
- * PostHog API - generated
+ * Hoggium API - generated
  * OpenAPI spec version: 1.0.0
  */
 /**
@@ -92,7 +92,7 @@ export interface OrganizationExternalProjectLinkApi {
     readonly id: string
     /** Name shown for the project in the project switcher. */
     readonly name: string
-    /** Full URL of the project on the other PostHog instance. */
+    /** Full URL of the project on the other Hoggium instance. */
     readonly url: string
 }
 
@@ -148,7 +148,7 @@ export interface OrganizationApi {
     members_can_see_org_members?: boolean
     allow_publicly_shared_resources?: boolean
     /**
-     * When True, requests through the PostHog MCP server can read but not change this organization's data.
+     * When True, requests through the Hoggium MCP server can read but not change this organization's data.
      * @nullable
      */
     read_only_mcp_access?: boolean | null
@@ -163,7 +163,7 @@ export interface OrganizationApi {
      */
     readonly is_ai_data_processing_locked: boolean | null
     /**
-     * When True, this organization allows its data to be used to train PostHog AI models.
+     * When True, this organization allows its data to be used to train Hoggium AI models.
      * @nullable
      */
     is_ai_training_opted_in?: boolean | null
@@ -177,8 +177,6 @@ export interface OrganizationApi {
      * @nullable
      */
     readonly is_ai_training_cta_shown: boolean | null
-    /** Whether the organization has a countersigned Business Associate Agreement on file. When true, AI training stays opted out and cannot be changed. */
-    readonly has_signed_baa: boolean
     /** Default setting for 'Discard client IP data' for new projects in this organization. */
     default_anonymize_ips?: boolean
     /**
@@ -219,7 +217,7 @@ export interface OrganizationApi {
      * @nullable
      */
     readonly ip_restrictions_warning: string | null
-    /** Projects on other PostHog instances, such as another cloud region, shown in the project switcher. Set by PostHog staff. */
+    /** Projects on other Hoggium instances, such as another cloud region, shown in the project switcher. Set by Hoggium staff. */
     readonly external_project_links: readonly OrganizationExternalProjectLinkApi[]
 }
 
@@ -284,7 +282,7 @@ export interface PatchedOrganizationApi {
     members_can_see_org_members?: boolean
     allow_publicly_shared_resources?: boolean
     /**
-     * When True, requests through the PostHog MCP server can read but not change this organization's data.
+     * When True, requests through the Hoggium MCP server can read but not change this organization's data.
      * @nullable
      */
     read_only_mcp_access?: boolean | null
@@ -299,7 +297,7 @@ export interface PatchedOrganizationApi {
      */
     readonly is_ai_data_processing_locked?: boolean | null
     /**
-     * When True, this organization allows its data to be used to train PostHog AI models.
+     * When True, this organization allows its data to be used to train Hoggium AI models.
      * @nullable
      */
     is_ai_training_opted_in?: boolean | null
@@ -313,8 +311,6 @@ export interface PatchedOrganizationApi {
      * @nullable
      */
     readonly is_ai_training_cta_shown?: boolean | null
-    /** Whether the organization has a countersigned Business Associate Agreement on file. When true, AI training stays opted out and cannot be changed. */
-    readonly has_signed_baa?: boolean
     /** Default setting for 'Discard client IP data' for new projects in this organization. */
     default_anonymize_ips?: boolean
     /**
@@ -355,7 +351,7 @@ export interface PatchedOrganizationApi {
      * @nullable
      */
     readonly ip_restrictions_warning?: string | null
-    /** Projects on other PostHog instances, such as another cloud region, shown in the project switcher. Set by PostHog staff. */
+    /** Projects on other Hoggium instances, such as another cloud region, shown in the project switcher. Set by Hoggium staff. */
     readonly external_project_links?: readonly OrganizationExternalProjectLinkApi[]
 }
 
@@ -583,7 +579,7 @@ export interface MemberOffboardingResourceApi {
     /** Whether all active public links require a password. */
     password_protected: boolean
     /**
-     * Project-scoped path to open the resource in PostHog.
+     * Project-scoped path to open the resource in Hoggium.
      * @nullable
      */
     url: string | null
@@ -1063,7 +1059,7 @@ export interface ActivityLogApi {
     client?: string | null
     /** @nullable */
     ip_address?: string | null
-    /** Kind of credential that authenticated the request that made the change. 'unattributed' means the request recorded no credential. Null for changes made outside a request, such as background jobs, and for entries recorded before PostHog stored the credential.
+    /** Kind of credential that authenticated the request that made the change. 'unattributed' means the request recorded no credential. Null for changes made outside a request, such as background jobs, and for entries recorded before Hoggium stored the credential.
      *
      * * `session` - session
      * * `personal_api_key` - personal_api_key
@@ -1498,14 +1494,14 @@ export interface PinnedSceneTabApi {
 export interface PinnedSceneTabsApi {
     /** Ordered list of pinned navigation tabs shown in the sidebar for the authenticated user within the current team. Send the full list to replace the existing pins; omit to leave them unchanged. */
     tabs?: PinnedSceneTabApi[]
-    /** Tab descriptor for the user's chosen home page — the destination opened when they click the PostHog logo or hit `/`. Set to a tab descriptor to pick a homepage, send `null` or `{}` to clear it and fall back to the project default. */
+    /** Tab descriptor for the user's chosen home page — the destination opened when they click the Hoggium logo or hit `/`. Set to a tab descriptor to pick a homepage, send `null` or `{}` to clear it and fall back to the project default. */
     homepage?: PinnedSceneTabApi | null
 }
 
 export interface PatchedPinnedSceneTabsApi {
     /** Ordered list of pinned navigation tabs shown in the sidebar for the authenticated user within the current team. Send the full list to replace the existing pins; omit to leave them unchanged. */
     tabs?: PinnedSceneTabApi[]
-    /** Tab descriptor for the user's chosen home page — the destination opened when they click the PostHog logo or hit `/`. Set to a tab descriptor to pick a homepage, send `null` or `{}` to clear it and fall back to the project default. */
+    /** Tab descriptor for the user's chosen home page — the destination opened when they click the Hoggium logo or hit `/`. Set to a tab descriptor to pick a homepage, send `null` or `{}` to clear it and fall back to the project default. */
     homepage?: PinnedSceneTabApi | null
 }
 
@@ -1652,7 +1648,6 @@ export type ActivityLogListParams = {
      * * `ErrorTrackingIssue` - ErrorTrackingIssue
      * * `DataWarehouseExpression` - DataWarehouseExpression
      * * `DataWarehouseSavedQuery` - DataWarehouseSavedQuery
-     * * `LegalDocument` - LegalDocument
      * * `Organization` - Organization
      * * `OrganizationDomain` - OrganizationDomain
      * * `OrganizationIPRestrictions` - OrganizationIPRestrictions
@@ -1780,7 +1775,6 @@ export const ActivityLogListScope = {
     ErrorTrackingIssue: 'ErrorTrackingIssue',
     DataWarehouseExpression: 'DataWarehouseExpression',
     DataWarehouseSavedQuery: 'DataWarehouseSavedQuery',
-    LegalDocument: 'LegalDocument',
     Organization: 'Organization',
     OrganizationDomain: 'OrganizationDomain',
     OrganizationIPRestrictions: 'OrganizationIPRestrictions',
@@ -1895,7 +1889,6 @@ export const ActivityLogListScope = {
  * * `ErrorTrackingIssue` - ErrorTrackingIssue
  * * `DataWarehouseExpression` - DataWarehouseExpression
  * * `DataWarehouseSavedQuery` - DataWarehouseSavedQuery
- * * `LegalDocument` - LegalDocument
  * * `Organization` - Organization
  * * `OrganizationDomain` - OrganizationDomain
  * * `OrganizationIPRestrictions` - OrganizationIPRestrictions
@@ -2011,7 +2004,6 @@ export const ActivityLogListScopesItem = {
     ErrorTrackingIssue: 'ErrorTrackingIssue',
     DataWarehouseExpression: 'DataWarehouseExpression',
     DataWarehouseSavedQuery: 'DataWarehouseSavedQuery',
-    LegalDocument: 'LegalDocument',
     Organization: 'Organization',
     OrganizationDomain: 'OrganizationDomain',
     OrganizationIPRestrictions: 'OrganizationIPRestrictions',
@@ -2155,7 +2147,7 @@ export type AdvancedActivityLogsListParams = {
      */
     page_size?: number
     /**
-     * Response format. Set to ocsf to return Open Cybersecurity Schema Framework events for ingestion into a security tool. Omit for the default PostHog format.
+     * Response format. Set to ocsf to return Open Cybersecurity Schema Framework events for ingestion into a security tool. Omit for the default Hoggium format.
      *
      * * `ocsf` - ocsf
      * @minLength 1

@@ -10,7 +10,7 @@ import {
     ComboboxItem,
     ComboboxList,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import type { AccountPropertySelectionProps } from './AccountPropertySelection'
 import {

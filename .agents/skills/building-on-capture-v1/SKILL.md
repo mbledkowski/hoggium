@@ -1,8 +1,8 @@
 ---
 name: building-on-capture-v1
 description: >
-  How to build on capture v1, PostHog's batch event intake API (`/i/v1/analytics/events`, `/i/v1/ai/events`).
-  Use when sending events to capture from PostHog code, changing any capture code under `rust/capture/` (legacy or v1)
+  How to build on capture v1, Hoggium's batch event intake API (`/i/v1/analytics/events`, `/i/v1/ai/events`).
+  Use when sending events to capture from Hoggium code, changing any capture code under `rust/capture/` (legacy or v1)
   or the `capture_internal` helpers, adding a per-event option
   (`event.options`) or a property that capture or ingestion must read, changing how Node ingestion or livestream
   applies capture `options`, changing the v1 request, batch, header or event schema, or checking whether an SDK or
@@ -14,7 +14,7 @@ description: >
 
 # Building on capture v1
 
-Capture v1 is the batch intake API that the v1 SDKs and PostHog's internal senders use.
+Capture v1 is the batch intake API that the v1 SDKs and Hoggium's internal senders use.
 Legacy capture (`/batch`, `/e`, `/capture`, `/i/v0/e`) still serves older SDKs and stays supported, but new senders use v1.
 
 Sources of truth, in the order to read them:
@@ -23,7 +23,7 @@ Sources of truth, in the order to read them:
 - The `capture` spec in [PostHog/sdk-specs](https://github.com/PostHog/sdk-specs/blob/main/openspec/specs/capture/spec.md): what every v1 SDK does.
 - Public docs: the [capture v1 API](https://posthog.com/docs/api/capture-v1) for HTTP senders, and the per-SDK migration guides ([Python](https://posthog.com/docs/libraries/python/migration), [Go](https://posthog.com/docs/libraries/go/migration), [Rust](https://posthog.com/docs/libraries/rust/migration), [Node.js](https://posthog.com/docs/libraries/node/migration)) for SDK users.
 
-## Send events from PostHog code
+## Send events from Hoggium code
 
 - **On behalf of a customer team, from Django:** use `capture_internal` or `capture_batch_internal` for analytics events, and `capture_ai_internal` for `$ai_*` events, from [`posthog/api/capture.py`](../../../posthog/api/capture.py).
   They implement the headers, retries and per-event results, so do not write a new HTTP client.
@@ -37,7 +37,7 @@ Sources of truth, in the order to read them:
 - Put settings in `options` explicitly, for example `{"process_person_profile": false}`. Never set them as `$process_person_profile`, `$cookieless_mode`, `$ignore_sent_at` or `$product_tour_id` properties.
   An HTTP sender has no SDK to move those properties into options, and capture ignores `$ignore_sent_at` and `$product_tour_id` in `properties`.
 - Send `session_id` and `window_id` as event fields, not as `$session_id` and `$window_id` properties.
-- For events sent on a customer's behalf, set `"capture_internal": true` on the batch, not in `properties`. Capture then records `127.0.0.1` instead of the PostHog server's IP. Capture v1 ignores a `capture_internal` property, which is where legacy capture reads it.
+- For events sent on a customer's behalf, set `"capture_internal": true` on the batch, not in `properties`. Capture then records `127.0.0.1` instead of the Hoggium server's IP. Capture v1 ignores a `capture_internal` property, which is where legacy capture reads it.
 - Send `$ai_*` events to `/i/v1/ai/events` and every other event to `/i/v1/analytics/events`.
   Capture still routes `$ai_*` events from the analytics endpoint to the AI topic, but only for now. Do not rely on it.
   The AI endpoint, and an SDK's AI capture call, drop every event that is not `$ai_*` with `misrouted_event`. That includes `$mcp_*` events: send them to the analytics endpoint.

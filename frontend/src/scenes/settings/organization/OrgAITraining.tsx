@@ -12,20 +12,12 @@ import { AI_TRAINING_URL } from './aiTrainingConstants'
 import { ORG_ADMIN_REQUIRED_TOOLTIP } from './organizationSettingsConstants'
 import { QuillOrganizationAITrainingOptOut } from './QuillOrganizationAITrainingOptOut'
 
-function AITrainingDescription({ hasSignedBaa, isLocked }: { hasSignedBaa: boolean; isLocked: boolean }): JSX.Element {
-    if (hasSignedBaa) {
-        return (
-            <p className="mb-2 text-sm text-secondary">
-                You are opted out of internal AI training because you have a signed BAA with PostHog.
-            </p>
-        )
-    }
-
+function AITrainingDescription({ isLocked }: { isLocked: boolean }): JSX.Element {
     if (isLocked) {
         return (
             <p className="mb-2 text-sm text-secondary">
                 Your organization's internal AI training preference is fixed by your contract and cannot be changed.
-                Please contact us if you need to discuss this.
+                Please contact your instance administrator if you need to discuss this.
             </p>
         )
     }
@@ -33,8 +25,8 @@ function AITrainingDescription({ hasSignedBaa, isLocked }: { hasSignedBaa: boole
     return (
         <div className="mb-2 text-sm text-secondary">
             <p>
-                Enable PostHog to use anonymized aggregated data to train AI features that benefit all PostHog
-                customers. <strong>Your and your customers' data stays with PostHog.</strong>
+                Enable Hoggium to use anonymized aggregated data to train AI features that benefit all Hoggium
+                customers. <strong>Your and your customers' data stays with Hoggium.</strong>
             </p>
             <p className="mt-2">Opting out means that you cannot access certain AI features.</p>
         </div>
@@ -47,18 +39,15 @@ export function OrganizationAITrainingOptOut(): JSX.Element {
 
     const restrictionReason = useRestrictedArea({ minimumAccessLevel: OrganizationMembershipLevel.Admin })
     const todayRailNav = useFeatureFlag('TODAY_RAIL_NAV')
-    const hasSignedBaa = !!currentOrganization?.has_signed_baa
     const isLocked = !!currentOrganization?.is_ai_training_locked
 
-    const disabledReason = hasSignedBaa
-        ? 'Organizations with a signed BAA stay opted out of AI training. Contact us if this needs to change.'
-        : isLocked
-          ? 'Please contact us to change this setting.'
-          : restrictionReason
-            ? ORG_ADMIN_REQUIRED_TOOLTIP
-            : undefined
+    const disabledReason = isLocked
+        ? 'Please contact your instance administrator to change this setting.'
+        : restrictionReason
+          ? ORG_ADMIN_REQUIRED_TOOLTIP
+          : undefined
 
-    const checked = !hasSignedBaa && !!currentOrganization?.is_ai_training_opted_in
+    const checked = !!currentOrganization?.is_ai_training_opted_in
 
     const handleChange = (value: boolean): void => {
         updateOrganization({ is_ai_training_opted_in: value })
@@ -67,7 +56,6 @@ export function OrganizationAITrainingOptOut(): JSX.Element {
     if (todayRailNav) {
         return (
             <QuillOrganizationAITrainingOptOut
-                hasSignedBaa={hasSignedBaa}
                 isLocked={isLocked}
                 checked={checked}
                 loading={currentOrganizationLoading}
@@ -79,7 +67,7 @@ export function OrganizationAITrainingOptOut(): JSX.Element {
 
     return (
         <div className="max-w-160">
-            <AITrainingDescription hasSignedBaa={hasSignedBaa} isLocked={isLocked} />
+            <AITrainingDescription isLocked={isLocked} />
             <div className="my-4">
                 <LemonSwitch
                     label="Enable AI training on anonymized data"

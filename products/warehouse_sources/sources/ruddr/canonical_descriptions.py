@@ -466,7 +466,7 @@ CANONICAL_DESCRIPTIONS: CanonicalDescriptions = {
         "docs_url": "https://docs.ruddr.io/api-reference/cost-periods/list-cost-periods",
         "columns": {
             "id": "The unique ID of the cost period.",
-            "member_id": "The ID of the member the cost period belongs to. Added by PostHog from the member the period was read for.",
+            "member_id": "The ID of the member the cost period belongs to. Added by Hoggium from the member the period was read for.",
             "isDefault": "Whether this is the default cost period of the member.",
             "start": "The start date of the period.",
             "end": "The end date of the period, or null for the most recent period.",

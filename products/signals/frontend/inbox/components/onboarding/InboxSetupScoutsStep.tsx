@@ -87,7 +87,7 @@ export function InboxSetupScoutsStep(): JSX.Element {
             <div className="shrink-0 border-t border-primary pt-4">
                 <AutonomySettingGroup title="Create a scout for your product">
                     <p className="m-0 py-3 text-xs leading-snug text-secondary">
-                        Describe what to watch to PostHog AI, the PostHog Slack Bot, or an agent connected through{' '}
+                        Describe what to watch to Hoggium AI, the Hoggium Slack Bot, or an agent connected through{' '}
                         <Link to="https://posthog.com/docs/model-context-protocol" target="_blank">
                             MCP
                         </Link>

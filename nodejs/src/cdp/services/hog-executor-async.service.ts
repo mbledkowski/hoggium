@@ -42,12 +42,13 @@ import {
 import { EmailService } from './messaging/email.service'
 import { PushNotificationService } from './messaging/push-notification.service'
 import { RecipientTokensService, preferencesTokenSourceForInvocation } from './messaging/recipient-tokens.service'
+import type { IngestHosts } from './self-loop-guard'
 import {
     SELF_LOOP_MAX_DEPTH,
     canCarrySelfLoopDepth,
     getSelfLoopDepth,
     injectSelfLoopDepth,
-    isPostHogIngestUrl,
+    isInstanceIngestUrl,
     isSelfReferentialIngestFetch,
     selfLoopGuardCounter,
 } from './self-loop-guard'
@@ -59,6 +60,9 @@ export interface HogExecutorAsyncConfig {
     fetchBackoffMaxMs: number
     siteUrl: string
     internalApiBaseUrl: string
+    // Hostnames of this instance's own ingestion endpoints (see `selfLoopIngestHosts`). Empty
+    // disables the self-loop guard, which is logged at startup.
+    ingestHosts: IngestHosts
 }
 
 /**
@@ -100,7 +104,14 @@ export class HogExecutorAsyncService {
         public readonly hogExecutor: HogExecutorService,
         private config: HogExecutorAsyncConfig,
         private deps: HogExecutorAsyncDependencies
-    ) {}
+    ) {
+        if (this.config.ingestHosts.size === 0) {
+            logger.warn(
+                '🦔',
+                '[HogExecutor] Self-loop guard disabled: neither SITE_URL nor CAPTURE_INTERNAL_URL names a host'
+            )
+        }
+    }
 
     @instrumented('hog-executor.executeWithAsyncFunctions')
     async executeWithAsyncFunctions(
@@ -439,7 +450,7 @@ export class HogExecutorAsyncService {
         // nothing, and the whole block fails open - the guard must never break a destination
         // it was only meant to protect. It runs after the secret headers merge, where a capture v1
         // token may sit, and before signing, because the signatures cover the body it rewrites.
-        if (isPostHogIngestUrl(params.url)) {
+        if (isInstanceIngestUrl(params.url, this.config.ingestHosts)) {
             try {
                 const team = await this.deps.teamManager.getTeam(invocation.teamId)
                 if (
@@ -449,6 +460,7 @@ export class HogExecutorAsyncService {
                         body: params.body,
                         headers: signedHeaders,
                         team,
+                        ingestHosts: this.config.ingestHosts,
                     })
                 ) {
                     // Depth is counted per function id, so this destination is bounded only
@@ -462,17 +474,17 @@ export class HogExecutorAsyncService {
                         selfLoopGuardCounter.inc({ mode: 'enforce', action: 'blocked' })
                         addLog(
                             'error',
-                            `Refusing to fetch a PostHog ingestion endpoint using this project's own API key - this destination's event-forwarding loop has already repeated ${SELF_LOOP_MAX_DEPTH} times. To capture an event back into this project use the 'postHogCapture' helper, or to enrich incoming events use a transformation.`
+                            `Refusing to fetch this instance's ingestion endpoint using this project's own API key - this destination's event-forwarding loop has already repeated ${SELF_LOOP_MAX_DEPTH} times. To capture an event back into this project use the 'postHogCapture' helper, or to enrich incoming events use a transformation.`
                         )
                         result.error = new Error('Self-referential event-forwarding loop blocked at max depth')
                         result.finished = true
                         return result
                     }
-                    if (!canCarrySelfLoopDepth(params.url, params.body)) {
+                    if (!canCarrySelfLoopDepth(params.url, params.body, this.config.ingestHosts)) {
                         selfLoopGuardCounter.inc({ mode: 'enforce', action: 'blocked_uncountable' })
                         addLog(
                             'error',
-                            `Refusing to fetch a PostHog ingestion endpoint using this project's own API key, because the request body is not a batch of JSON event objects and this destination's event-forwarding loop cannot be counted. Send every event in 'batch' as a JSON object, or use the 'postHogCapture' helper to capture an event back into this project.`
+                            `Refusing to fetch this instance's ingestion endpoint using this project's own API key, because the request body is not a batch of JSON event objects and this destination's event-forwarding loop cannot be counted. Send every event in 'batch' as a JSON object, or use the 'postHogCapture' helper to capture an event back into this project.`
                         )
                         result.error = new Error(
                             'Self-referential ingest fetch blocked because its loop cannot be counted'

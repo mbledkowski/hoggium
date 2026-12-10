@@ -1,6 +1,6 @@
 import { useId } from 'react'
 
-import { Field, Switch } from '@posthog/quill'
+import { Field, Switch } from '@hoggium/quill'
 
 import type { ChartOptionSwitchProps } from './ChartOptionSwitch'
 import { QuillChartOptionLabel } from './QuillChartOptionLabel'

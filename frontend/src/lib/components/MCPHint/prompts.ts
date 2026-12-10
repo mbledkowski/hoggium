@@ -30,7 +30,7 @@ export type SurfacePrompts = {
 }
 
 const AI_OBSERVABILITY_EVALUATION_PROMPT =
-    "Use the connected PostHog MCP server and this project's AI observability data to inspect recent traces. Identify and rank real failure modes, with an example trace for each. Recommend one evaluation per failure mode, and say whether it should return pass/fail, a score, or categories. If this project has no AI provider key, still create the LLM judges and tell me how to add a key so they can run. Ask which ones I want before creating anything. Create them disabled, test each on a few recent generations, show me the results, and ask me once whether to enable them. Enable the ones I approve."
+    "Use the connected MCP server and this project's AI observability data to inspect recent traces. Identify and rank real failure modes, with an example trace for each. Recommend one evaluation per failure mode, and say whether it should return pass/fail, a score, or categories. If this project has no AI provider key, still create the LLM judges and tell me how to add a key so they can run. Ask which ones I want before creating anything. Create them disabled, test each on a few recent generations, show me the results, and ask me once whether to enable them. Enable the ones I approve."
 
 export const FALLBACK_PROMPTS: Record<SurfaceKey, SurfacePrompts> = {
     'feature_flags.create': {
@@ -229,7 +229,7 @@ const PROMPT_OVERRIDES: Record<TailoredRole, Partial<Record<SurfaceKey, SurfaceP
             toast: '"Connect Stripe and sync invoices and subscriptions daily"',
             examples: [
                 '"Connect Stripe and sync invoices and subscriptions daily"',
-                '"Import Stripe charges so I can track MRR in PostHog"',
+                '"Import Stripe charges so I can track MRR in Hoggium"',
                 '"Set up Stripe to see revenue next to product usage"',
             ],
         },
@@ -521,7 +521,7 @@ export interface ResolveOptions {
 }
 
 function buildSqlExamplesFromEvents(topEvents: string[]): string[] {
-    // Filter out PostHog-internal events (lead with `$`) so we surface the user's own product events,
+    // Filter out Hoggium-internal events (lead with `$`) so we surface the user's own product events,
     // also be conservative to avoid surface events that look like SQL injection vectors.
     const owned = topEvents
         .filter((name) => name && !name.startsWith('$') && /^[A-Za-z0-9_.:-]{1,80}$/.test(name))
@@ -567,7 +567,7 @@ export function formatDerivedToastPrompt(prompt: string): string {
 
 /**
  * Turns a displayed example into the prompt an external agent receives. The agent may not have the
- * PostHog MCP server yet, so the prompt tells it to ask for the install instead of guessing.
+ * Hoggium MCP server yet, so the prompt tells it to ask for the install instead of guessing.
  */
 export function stripDisplayQuotes(example: string): string {
     return example.trim().replace(/^["']|["']$/g, '')

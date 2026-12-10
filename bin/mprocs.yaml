@@ -12,7 +12,7 @@ procs:
     info:
         shell: |
             echo ''
-            printf '\033[38;2;245;78;0m\033[1m  PostHog Dev Environment\033[0m\n'
+            printf '\033[38;2;245;78;0m\033[1m  Hoggium Dev Environment\033[0m\n'
             printf '\033[38;5;245m  ─────────────────────────────────────\033[0m\n'
             echo ''
             if [ -f devenv/news.txt ]; then
@@ -36,7 +36,7 @@ procs:
 
     backend:
         sandbox: true
-        shell: 'bin/wait-for-docker && ./bin/start-backend'
+        shell: 'bin/wait-for-docker objectstorage && ./bin/start-backend'
         autorestart: true
         ready_pattern: 'Listening at'
         groups:
@@ -536,7 +536,7 @@ procs:
     personhog-leader:
         shell: |-
             bin/wait-for-docker && \
-            until docker exec posthog-kafka-1 rpk topic describe personhog_updates --brokers kafka:9092 2>/dev/null | grep -q 'cleanup.policy.*compact'; do echo 'waiting for kafka-init to create personhog_updates'; sleep 2; done && \
+            until docker exec posthog-kafka-1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --describe --topic personhog_updates 2>/dev/null | grep -q 'cleanup.policy=compact'; do echo 'waiting for kafka-init to create personhog_updates'; sleep 2; done && \
             bin/start-rust-service personhog-leader
         capability: personhog
         ready_pattern: 'Starting gRPC server on *'
@@ -547,7 +547,7 @@ procs:
     personhog-writer:
         shell: |-
             bin/wait-for-docker && \
-            until docker exec posthog-kafka-1 rpk topic describe personhog_updates --brokers kafka:9092 2>/dev/null | grep -q 'cleanup.policy.*compact'; do echo 'waiting for kafka-init to create personhog_updates'; sleep 2; done && \
+            until docker exec posthog-kafka-1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --describe --topic personhog_updates 2>/dev/null | grep -q 'cleanup.policy=compact'; do echo 'waiting for kafka-init to create personhog_updates'; sleep 2; done && \
             bin/start-rust-service personhog-writer
         capability: personhog
         ready_pattern: 'Metrics server listening on *'
@@ -579,7 +579,7 @@ procs:
             tech: Rust
 
     agent-proxy:
-        shell: 'bin/wait-for-docker --only redis7 && pnpm --filter @posthog/agent-proxy dev'
+        shell: 'bin/wait-for-docker --only redis7 && pnpm --filter @hoggium/agent-proxy dev'
         capability: agent_proxy
         ready_pattern: 'server:started'
         groups:
@@ -739,7 +739,7 @@ procs:
         sandbox: true
         # dev-open-when-ready is peeled out to run unsandboxed (it opens the browser
         # once :6006 is up — a path the sandbox denies); the rest stays sandboxed.
-        shell: 'bin/dev-open-when-ready http://localhost:6006 && pnpm --filter=@posthog/storybook install && pnpm run storybook'
+        shell: 'bin/dev-open-when-ready http://localhost:6006 && pnpm --filter=@hoggium/storybook install && pnpm run storybook'
         autostart: false
         ready_pattern: 'Storybook *'
         groups:

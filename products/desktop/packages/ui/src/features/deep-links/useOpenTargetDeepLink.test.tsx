@@ -26,12 +26,12 @@ const focusOrOpenBrowserTab = vi.hoisted(() =>
   vi.fn().mockResolvedValue("opened"),
 );
 
-vi.mock("@posthog/ui/features/browser-tabs/imperativeTabNavigation", () => ({
+vi.mock("@hoggium/ui/features/browser-tabs/imperativeTabNavigation", () => ({
   focusOrOpenBrowserTab,
 }));
-vi.mock("@posthog/di/react", () => ({ useService: () => ({ openTask }) }));
+vi.mock("@hoggium/di/react", () => ({ useService: () => ({ openTask }) }));
 
-vi.mock("@posthog/host-router/react", () => ({
+vi.mock("@hoggium/host-router/react", () => ({
   useHostTRPCClient: () => ({
     deepLink: {
       getPendingOpenTarget: { query: getPendingOpenTarget },
@@ -39,19 +39,19 @@ vi.mock("@posthog/host-router/react", () => ({
     },
   }),
 }));
-vi.mock("@posthog/ui/router/navigationBridge", () => ({
+vi.mock("@hoggium/ui/router/navigationBridge", () => ({
   navigateToChannelDashboard,
   setOpenTargetHandler: vi.fn(),
 }));
-vi.mock("@posthog/ui/router/useOpenTask", () => ({ openTask: routerOpenTask }));
-vi.mock("@posthog/ui/features/sidebar/useTaskViewed", () => ({
+vi.mock("@hoggium/ui/router/useOpenTask", () => ({ openTask: routerOpenTask }));
+vi.mock("@hoggium/ui/features/sidebar/useTaskViewed", () => ({
   useTaskViewed: () => ({ markAsViewed }),
 }));
-vi.mock("@posthog/ui/shell/logger", () => ({
+vi.mock("@hoggium/ui/shell/logger", () => ({
   logger: { scope: () => ({ info: vi.fn(), error: vi.fn(), warn: vi.fn() }) },
 }));
-vi.mock("@posthog/ui/primitives/toast", () => ({ toast: { error: vi.fn() } }));
-vi.mock("@posthog/ui/features/feature-flags/useFeatureFlag", () => ({
+vi.mock("@hoggium/ui/primitives/toast", () => ({ toast: { error: vi.fn() } }));
+vi.mock("@hoggium/ui/features/feature-flags/useFeatureFlag", () => ({
   useFeatureFlag: () => false,
 }));
 

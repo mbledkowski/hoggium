@@ -1,5 +1,5 @@
-import { MarkdownRenderer } from "@posthog/ui/features/editor/components/MarkdownRenderer";
-import { MermaidDiagram } from "@posthog/ui/primitives/MermaidDiagram";
+import { MarkdownRenderer } from "@hoggium/ui/features/editor/components/MarkdownRenderer";
+import { MermaidDiagram } from "@hoggium/ui/primitives/MermaidDiagram";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 const meta = {
@@ -25,14 +25,14 @@ const FLOWCHART = `flowchart LR
   Kafka --> Ingestion[Ingestion pipeline]
   Ingestion --> ClickHouse[(ClickHouse)]
   Ingestion --> Postgres[(Postgres)]
-  ClickHouse --> App[PostHog app]`;
+  ClickHouse --> App[Hoggium app]`;
 
 const SEQUENCE = `sequenceDiagram
   participant App as Desktop app
   participant Agent
   participant PostHog
   App->>Agent: Start task
-  Agent->>PostHog: Query insights
+  Agent->>Hoggium: Query insights
   PostHog-->>Agent: Results
   Agent-->>App: Report with diagram`;
 

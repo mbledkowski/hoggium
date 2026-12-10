@@ -346,7 +346,7 @@ describe('Error Display', () => {
 
     it.each([
         ['a frame that used no symbol set', {}, [UNRESOLVED_FRAME], false],
-        ['a symbol set PostHog fetched from the web', {}, [FETCHED_SET], false],
+        ['a symbol set Hoggium fetched from the web', {}, [FETCHED_SET], false],
         ['a symbol set uploaded with a release', {}, [UPLOADED_SET_WITH_RELEASE], false],
         ['a release id reported by the SDK', { $release_id: 'release-id' }, [UPLOADED_SET], false],
         [

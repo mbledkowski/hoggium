@@ -346,7 +346,7 @@ export function signupGenericError(e: unknown): { code?: string; detail?: string
     if (e instanceof NetworkError) {
         return {
             code: SIGNUP_NETWORK_ERROR_CODE,
-            detail: "We couldn't reach PostHog. Check your connection and try again. Your details are still filled in.",
+            detail: "We couldn't reach Hoggium. Check your connection and try again. Your details are still filled in.",
         }
     }
     const error = e as Record<string, any>
@@ -534,7 +534,7 @@ export const signupLogic = kea<signupLogicType>([
                 name: '',
                 organization_name: '',
                 role_at_organization: '',
-                // The partner that started the OAuth connection is where this person heard about PostHog
+                // The partner that started the OAuth connection is where this person heard about Hoggium
                 referral_source: readPendingOAuthConnection()?.clientName ?? '',
                 referral_source_ai_prompt: '',
                 referral_source_influencer: '',
@@ -813,17 +813,7 @@ export const signupLogic = kea<signupLogicType>([
         },
     })),
     urlToAction(({ actions, values }) => ({
-        '/signup': (_, { email, maintenanceRedirect }) => {
-            const redirectUrl = maintenanceSignupRedirectUrl(values.preflight, values.featureFlags, email)
-            if (redirectUrl) {
-                window.location.href = redirectUrl
-            }
-            const region = maintenanceSignupRegion(values.preflight, values.featureFlags)
-            if (maintenanceRedirect && region) {
-                lemonToast.info(
-                    `You've been redirected to signup on our ${region.toUpperCase()} instance while we perform maintenance on our other instance.`
-                )
-            }
+        '/signup': (_, { email }) => {
             // Outside demo mode, `authLogic` puts `?email=` into the shared email field
             if (email && values.preflight?.demo) {
                 // In demo mode no password is needed, so we can log in right away

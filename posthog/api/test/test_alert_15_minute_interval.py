@@ -58,7 +58,7 @@ class TestAlert15MinuteInterval(APIBaseTest):
     def test_create_every_15_minutes_rejected_without_billing_entitlement(self) -> None:
         response = self.client.post(f"/api/projects/{self.team.id}/alerts", self._creation_request())
         assert response.status_code == status.HTTP_400_BAD_REQUEST
-        assert "Boost, Scale, or Enterprise" in str(response.json())
+        assert "15-minute alert intervals are not available on this installation." in str(response.json())
 
     def test_create_every_15_minutes_succeeds_with_entitlement(self) -> None:
         self._enable_high_frequency_alerts()
@@ -92,7 +92,7 @@ class TestAlert15MinuteInterval(APIBaseTest):
             {"name": "still 15 min"},
         )
         assert response.status_code == status.HTTP_400_BAD_REQUEST
-        assert "Boost, Scale, or Enterprise" in str(response.json())
+        assert "15-minute alert intervals are not available on this installation." in str(response.json())
 
 
 class TestAlert15MinuteScheduling:

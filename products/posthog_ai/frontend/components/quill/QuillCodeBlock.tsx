@@ -1,4 +1,4 @@
-import { Card, ScrollArea, cn } from '@posthog/quill-primitives'
+import { Card, ScrollArea, cn } from '@hoggium/quill-primitives'
 
 import { CodeLine, type Language } from 'lib/components/CodeSnippet'
 

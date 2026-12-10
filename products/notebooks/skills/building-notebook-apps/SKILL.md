@@ -3,7 +3,7 @@ name: building-notebook-apps
 metadata:
   audience: customer
   feature_flag: notebook-app-builder
-description: Build or edit an interactive app from a PostHog notebook. Use when someone asks to build an app, turn analysis into an app, arrange notebook outputs into a presentation, add app controls or widgets, or publish an app layout.
+description: Build or edit an interactive app from a Hoggium notebook. Use when someone asks to build an app, turn analysis into an app, arrange notebook outputs into a presentation, add app controls or widgets, or publish an app layout.
 ---
 
 # Build a notebook app

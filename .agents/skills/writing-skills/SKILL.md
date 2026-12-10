@@ -1,18 +1,18 @@
 ---
 name: writing-skills
-description: 'Guide for writing PostHog agent skills — job-to-be-done templates that teach agents how to use MCP tools to achieve a goal. Use when adding new product functionality that agents should know how to work with, creating a new skill, or updating existing skills in products/*/skills/ or .agents/skills/.'
+description: 'Guide for writing Hoggium agent skills — job-to-be-done templates that teach agents how to use MCP tools to achieve a goal. Use when adding new product functionality that agents should know how to work with, creating a new skill, or updating existing skills in products/*/skills/ or .agents/skills/.'
 ---
 
-# Writing skills for PostHog agents
+# Writing skills for Hoggium agents
 
 Read the full guide at [docs/published/handbook/engineering/ai/writing-skills.md](../../../docs/published/handbook/engineering/ai/writing-skills.md).
 
 ## Choose a location
 
-- Use `products/<product>/skills/` for work through PostHog tools, APIs, or customer code. These skills are published.
-- Use `.agents/skills/` for work that requires a checkout of the PostHog repository. These skills stay in the repository.
-- A skill that only PostHog staff can use still goes in `products/<product>/skills/` when it needs no checkout. Mark it `audience: internal`, as the next section describes.
-- For mixed skills, keep customer diagnosis published and move PostHog development steps into an existing internal skill or reference.
+- Use `products/<product>/skills/` for work through Hoggium tools, APIs, or customer code. These skills are published.
+- Use `.agents/skills/` for work that requires a checkout of the Hoggium repository. These skills stay in the repository.
+- A skill that only Hoggium staff can use still goes in `products/<product>/skills/` when it needs no checkout. Mark it `audience: internal`, as the next section describes.
+- For mixed skills, keep customer diagnosis published and move Hoggium development steps into an existing internal skill or reference.
 - Published workflows must not depend on internal skill files.
 
 `hogli lint:skills` checks both locations. The scaffold, build, and sync commands below apply to published product skills.
@@ -26,14 +26,14 @@ metadata:
   audience: customer
 ```
 
-- `customer`: a customer's agent can follow the skill with only what a customer has: no staff access, no PostHog checkout, and no tool or product that customers cannot use.
+- `customer`: a customer's agent can follow the skill with only what a customer has: no staff access, no Hoggium checkout, and no tool or product that customers cannot use.
 - `scout`: the instructions that a scheduled scout run follows.
-- `internal`: any other PostHog job, or staff.
+- `internal`: any other Hoggium job, or staff.
 
 The MCP `learn` command serves `customer` and `scout` skills. Two optional fields under `metadata` limit who gets a served skill:
 
 - `feature_flag: <flag>`: only callers with that flag. Set it when the product's MCP tools need the flag.
-- `consumers: slack`: only the PostHog-run agents you name (`slack`, `posthog_ai`), separated by commas.
+- `consumers: slack`: only the Hoggium-run agents you name (`slack`, `posthog_ai`), separated by commas.
 
 When a header changes who gets a skill, run `hogli lint:skills -- --fix` and commit [`services/mcp/src/generated/served-skills.json`](../../../services/mcp/src/generated/served-skills.json). CODEOWNERS requires a review from `team-context-and-mcp` for that file.
 
@@ -51,7 +51,7 @@ hogli lint:skills
 # 4. Build to verify
 hogli build:skills
 
-# 5. Test locally with PostHog Desktop or a coding agent
+# 5. Test locally with Hoggium Desktop or a coding agent
 hogli sync:skill -- --name <skill-name>
 
 # 6. Delete the test skill (optional)

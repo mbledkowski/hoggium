@@ -1,6 +1,6 @@
 import { ChangeEvent } from 'react'
 
-import { Field, FieldLabel, Textarea } from '@posthog/quill'
+import { Field, FieldLabel, Textarea } from '@hoggium/quill'
 
 import { DISMISS_NOTE_LABEL, DISMISS_NOTE_MAX_LENGTH, DISMISS_NOTE_PLACEHOLDER } from '../dismissReasons'
 

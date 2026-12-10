@@ -148,7 +148,7 @@ class ExternalDataSourceAdmin(admin.ModelAdmin):
     @admin.display(description="Schemas")
     def schemas_link(self, obj: ExternalDataSource) -> SafeString:
         return format_html(
-            '<a href="{}?source={}">Schemas of this source: now in PostHog Admin &#8599;</a>',
+            '<a href="{}?source={}">Schemas of this source: now in Hoggium Admin &#8599;</a>',
             reverse("admin_console_tool", kwargs={"tool_key": "warehouse-sources"}),
             obj.pk,
         )

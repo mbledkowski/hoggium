@@ -14,7 +14,7 @@ describe('GitHubInstallationLink', () => {
         const installations: GitHubAvailableInstallationApi[] = [
             {
                 installation_id: '101',
-                account_name: 'PostHog',
+                account_name: 'Hoggium',
                 account_type: 'Organization',
                 source_team_id: 1,
                 source_team_name: 'Website',
@@ -31,10 +31,10 @@ describe('GitHubInstallationLink', () => {
         render(<GitHubInstallationLink installations={installations} loading={false} onLink={onLink} />)
 
         expect(screen.getAllByText('Choose an account')).toHaveLength(1)
-        expect(screen.queryByText('PostHog')).not.toBeInTheDocument()
+        expect(screen.queryByText('Hoggium')).not.toBeInTheDocument()
 
         await user.click(screen.getByText('Choose an account'))
-        await user.click(await screen.findByText('PostHog'))
+        await user.click(await screen.findByText('Hoggium'))
 
         expect(onLink).toHaveBeenCalledWith('101')
     })
@@ -48,7 +48,7 @@ describe('GitHubInstallationLink', () => {
         const installations: GitHubAvailableInstallationApi[] = [
             {
                 installation_id: '303',
-                account_name: 'PostHog',
+                account_name: 'Hoggium',
                 account_type: 'Organization',
                 source_team_id: null,
                 source_team_name: null,

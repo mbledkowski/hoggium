@@ -1,7 +1,7 @@
 import type {
   GatewayTokenHost,
   GatewayTokenOverride,
-} from "@posthog/core/llm-gateway/identifiers";
+} from "@hoggium/core/llm-gateway/identifiers";
 import { validateAiGatewayUrl } from "@posthog/shared";
 
 const URL_VAR = "POSTHOG_CODE_AI_GATEWAY_URL";

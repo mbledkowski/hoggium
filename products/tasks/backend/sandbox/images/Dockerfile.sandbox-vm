@@ -1,7 +1,7 @@
 # Dockerfile for the VM sandbox image (Docker-in-Docker capable).
 #
 # Layers a working Docker engine on top of the base sandbox image so a Modal VM
-# sandbox (real Linux kernel) can run nested containers — e.g. the PostHog dev
+# sandbox (real Linux kernel) can run nested containers — e.g. the Hoggium dev
 # stack via `hogli`. This image only functions under the Modal VM runtime;
 # dockerd cannot run under the default gVisor sandbox, so sandboxes created from
 # it are always provisioned with vm_runtime.

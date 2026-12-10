@@ -1,10 +1,10 @@
-import type { AuthService } from "@posthog/core/auth/auth";
-import { AUTH_SERVICE } from "@posthog/core/auth/auth.module";
+import type { AuthService } from "@hoggium/core/auth/auth";
+import { AUTH_SERVICE } from "@hoggium/core/auth/auth.module";
 import {
   ROOT_LOGGER,
   type RootLogger,
   type ScopedLogger,
-} from "@posthog/di/logger";
+} from "@hoggium/di/logger";
 import { inject, injectable } from "inversify";
 import type {
   CanvasCaptureConfig,
@@ -203,7 +203,7 @@ export class CanvasDataService {
     const { apiHost } = await this.authService.getValidAccessToken();
     const projectId = this.authService.getState().currentProjectId;
     if (projectId == null) {
-      throw new Error("No PostHog project selected");
+      throw new Error("No Hoggium project selected");
     }
     const [publicKey, distinctId] = await Promise.all([
       this.getProjectToken(apiHost, projectId),
@@ -216,7 +216,7 @@ export class CanvasDataService {
     const { apiHost } = await this.authService.getValidAccessToken();
     const projectId = this.authService.getState().currentProjectId;
     if (projectId == null) {
-      throw new Error("No PostHog project selected");
+      throw new Error("No Hoggium project selected");
     }
 
     const apiKey = await this.getProjectToken(apiHost, projectId);

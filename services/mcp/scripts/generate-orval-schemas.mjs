@@ -1,4 +1,10 @@
 #!/usr/bin/env node
+import {
+    applyNestedExclusions,
+    filterSchemaByOperationIds,
+    preprocessSchema,
+    runOrvalParallel,
+} from '@hoggium/openapi-codegen'
 /**
  * Generates Orval Zod schemas for MCP tool handlers.
  *
@@ -17,13 +23,6 @@ import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parse as parseYaml } from 'yaml'
-
-import {
-    applyNestedExclusions,
-    filterSchemaByOperationIds,
-    preprocessSchema,
-    runOrvalParallel,
-} from '@posthog/openapi-codegen'
 
 import { discoverDefinitions, modulesWithStrictBodies, resolveSchemaPath } from './lib/definitions.mjs'
 import { lazifyZodSchemas } from './lib/lazy-zod-schemas.mjs'

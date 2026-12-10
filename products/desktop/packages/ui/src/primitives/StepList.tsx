@@ -5,8 +5,8 @@ import {
   XCircle,
 } from "@phosphor-icons/react";
 import { Button, Text } from "@posthog/quill";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
-import { openExternalUrl } from "@posthog/ui/shell/openExternal";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
+import { openExternalUrl } from "@hoggium/ui/shell/openExternal";
 
 export type StepStatus = "pending" | "in_progress" | "completed" | "failed";
 

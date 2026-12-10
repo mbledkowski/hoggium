@@ -4,7 +4,7 @@ from products.customer_analytics.backend.facade.enums import CustomPropertyOptio
 
 DEFAULT_ACTIVITY_EVENT = {"kind": "EventsNode", "event": "$pageview", "name": "$pageview"}
 
-# Mirrors frontend `SLACK_ARCHIVES_ORIGIN` in accountLinksLogic.ts. PostHog-internal: hardcodes our
+# Mirrors frontend `SLACK_ARCHIVES_ORIGIN` in accountLinksLogic.ts. Hoggium-internal: hardcodes our
 # own workspace, so Slack links are wrong for any other team. Replace with the per-team workspace
 # URL (from the conversations bot's auth.test) before GA — see COMPROMISES.md.
 SLACK_ARCHIVES_ORIGIN = "https://posthog.slack.com/archives"
@@ -16,7 +16,7 @@ CUSTOMER_ANALYTICS_TRACK_RULES_FLAG = "customer-analytics-track-rules"
 CUSTOMER_ANALYTICS_CUSTOMER_TASKS_FLAG = "customer-analytics-customer-tasks"
 CUSTOMER_TASK_MAX_TAGS = 100
 # Mirrors frontend `FEATURE_FLAGS.CUSTOMER_ANALYTICS_PRODUCT_USAGE`. Gates BookActivityMatrixQuery, whose product
-# rules describe PostHog's own app, so v1 is released to project 2 only.
+# rules describe Hoggium's own app, so v1 is released to project 2 only.
 CUSTOMER_ANALYTICS_PRODUCT_USAGE_FLAG = "customer-analytics-product-usage"
 
 # Mirrors frontend `FEATURE_FLAGS.WAREHOUSE_PERSON_PROPERTIES`. Gates the whole warehouse -> person
@@ -25,8 +25,8 @@ CUSTOMER_ANALYTICS_PRODUCT_USAGE_FLAG = "customer-analytics-product-usage"
 WAREHOUSE_PERSON_PROPERTIES_FLAG = "warehouse-person-properties"
 
 # Mirrors frontend `BILLING_INSIGHT_SHORT_IDS` in accountBillingLogic.ts. These saved insights read
-# warehouse-synced billing data to report an account's PostHog consumption (events ingested, rows
-# synced, recordings, etc.) and spend (MRR, per-product cost). PostHog-internal: they only resolve
+# warehouse-synced billing data to report an account's Hoggium consumption (events ingested, rows
+# synced, recordings, etc.) and spend (MRR, per-product cost). Hoggium-internal: they only resolve
 # in environments where the billing warehouse data exists; elsewhere the agent's lookup falls back.
 BILLING_USAGE_INSIGHT_SHORT_IDS = ["fiJDsKLp"]
 BILLING_SPEND_INSIGHT_SHORT_IDS = ["o4I9sdFE", "Tjo4bsux"]
@@ -53,7 +53,7 @@ CUSTOM_PROPERTY_OPTION_COLORS = CustomPropertyOptionColor.values
 MAX_ANNOUNCEMENT_CHANNELS = 500
 
 # Base URL for constructed Slack message permalinks (<origin>/<channel_id>/p<ts>) in account
-# channel summaries. Hardcodes PostHog's workspace — pre-GA compromise, see COMPROMISES.md.
+# channel summaries. Hardcodes Hoggium's workspace — pre-GA compromise, see COMPROMISES.md.
 # Mirrors the frontend's SLACK_ARCHIVES_ORIGIN in accountLinksLogic.ts.
 SLACK_ARCHIVES_ORIGIN = "https://posthog.slack.com/archives"
 

@@ -30,15 +30,11 @@ func main() {
 
 	config, err := configs.LoadConfig()
 	if err != nil {
-		// TODO capture error to PostHog
+		// TODO capture error to Hoggium
 		log.Fatalf("Failed to load config: %v", err)
 	}
 
-	geolocator, err := geo.NewMaxMindGeoLocator(config.MMDB.Path)
-	if err != nil {
-		// TODO capture error to PostHog
-		log.Fatalf("Failed to open MMDB: %v", err)
-	}
+	geolocator := geo.OpenOptionalMaxMindGeoLocator(config.MMDB.Path)
 
 	// Setup context for graceful shutdown
 	ctx, cancel := context.WithCancel(context.Background())
@@ -333,7 +329,7 @@ func createSessionRecordingConsumer(
 
 func createEventConsumer(
 	consumerConfig configs.ConsumerConfig,
-	geolocator *geo.MaxMindLocator,
+	geolocator geo.GeoLocator,
 	phEventChan chan events.PostHogEvent,
 	statsChan chan events.CountEvent,
 	parallelism int,

@@ -10,7 +10,7 @@ import {
     DialogHeader,
     DialogTitle,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { twoFactorLogic } from 'scenes/authentication/two-factor-setup/twoFactorLogic'
 

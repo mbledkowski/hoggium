@@ -79,7 +79,7 @@ def _oauth_accounts_cache_key(team_id: int, integration_id: int) -> str:
     return f"@dwh/google_ads/{team_id}/{integration_id}/oauth_accounts"
 
 
-# The connected Google login granted PostHog an OAuth token without the adwords scope, so
+# The connected Google login granted Hoggium an OAuth token without the adwords scope, so
 # nothing it asks for will be authorized. The wizard and the sync both surface this, and
 # reconnecting is the only fix, so both paths read from one string.
 _SCOPE_INSUFFICIENT_ERROR = (
@@ -307,7 +307,7 @@ class GoogleAdsSource(
             keywords=["adwords"],
             label="Google Ads",
             caption=(
-                "When Google asks what PostHog can access, allow Google Ads access. Without it, PostHog can't "
+                "When Google asks what Hoggium can access, allow Google Ads access. Without it, Hoggium can't "
                 "list your Google Ads accounts. See [the docs](https://posthog.com/docs/cdp/sources/google-ads) "
                 "for the full setup."
             ),
@@ -611,7 +611,7 @@ class GoogleAdsSource(
             if "PERMISSION_DENIED" in error_message or "caller does not have permission" in error_message:
                 return (
                     False,
-                    "PostHog doesn't have permission to access this Google Ads account. Verify the "
+                    "Hoggium doesn't have permission to access this Google Ads account. Verify the "
                     "customer ID (and manager account, if using an MCC) is accessible to the connected "
                     "Google login, then reconnect your Google Ads account.",
                 )

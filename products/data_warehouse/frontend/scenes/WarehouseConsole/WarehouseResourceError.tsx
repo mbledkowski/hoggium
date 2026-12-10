@@ -1,4 +1,4 @@
-import { Button, Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@posthog/quill'
+import { Button, Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@hoggium/quill'
 
 /** The error state of one section: it says what failed and offers a retry. */
 export function WarehouseResourceError({

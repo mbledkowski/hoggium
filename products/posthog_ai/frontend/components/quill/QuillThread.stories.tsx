@@ -249,7 +249,7 @@ function Fixture({ streamKey, entries, skin }: FixtureProps): JSX.Element {
 }
 
 const meta: Meta<FixtureProps> = {
-    title: 'Products/PostHog AI/ThreadView/Quill',
+    title: 'Products/Hoggium AI/ThreadView/Quill',
     parameters: { mockDate: '2024-03-11T14:05:00Z' },
     args: { streamKey: 'example-quill-completed', entries: COMPLETED_TURN, skin: 'quill' },
     render: (props) => <Fixture {...props} />,

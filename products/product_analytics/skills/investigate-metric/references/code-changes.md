@@ -10,7 +10,7 @@ Call `posthog:change-feed-list` with `date_from` and `date_to` around the start 
 Start the window a little before the first moved bucket. On a daily chart, start a day or two before it.
 It returns feature flag and experiment edits, error tracking releases and annotations, newest first.
 
-- Deploy annotations are often hidden from charts and from the annotations list in PostHog, so the user has probably not seen them. The change feed returns them.
+- Deploy annotations are often hidden from charts and from the annotations list in Hoggium, so the user has probably not seen them. The change feed returns them.
 - Deploys and releases can fill the page. When `has_more` is true, narrow the window, or set `kinds` to `["feature_flag", "experiment"]` for configuration edits only.
 - When the tool does not exist, use the flag, experiment and annotation tools from step 2.3. `posthog:annotations-list` also returns hidden annotations, but it has no date filter.
 
@@ -24,7 +24,7 @@ Note what you found. It decides how you read a candidate change below.
 ## Merged pull requests
 
 `posthog:pull-requests` exists only where a GitHub source is connected.
-Where PostHog tools run through `exec`, run `info pull-requests` before you decide it is missing.
+Where Hoggium tools run through `exec`, run `info pull-requests` before you decide it is missing.
 Start with a small page. The default page holds up to 1,000 rows, which is too large to read inline:
 
 - `state: "merged"`, with `date_from` and `date_to` set to the same window as the change feed.

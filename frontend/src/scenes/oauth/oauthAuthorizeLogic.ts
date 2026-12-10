@@ -139,7 +139,7 @@ const SENSITIVE_ACTION_REQUIRED_REAUTH = 'sensitive_action_required_reauth'
 export function oauthReauthenticationPrompt(appName: string): ReauthenticationPrompt {
     return {
         title: `Confirm it's you to connect ${appName}`,
-        description: `Connecting ${appName} gives it lasting access to your PostHog account. Sign in again to confirm it's you.`,
+        description: `Connecting ${appName} gives it lasting access to your Hoggium account. Sign in again to confirm it's you.`,
     }
 }
 
@@ -187,7 +187,7 @@ const oauthAuthorize = async (
             error?.detail ||
             describeOAuthError(error?.data) ||
             error?.message ||
-            'PostHog could not authorize the application.'
+            'Hoggium could not authorize the application.'
         lemonToast.error(detail)
         throw error
     }

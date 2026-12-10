@@ -1,5 +1,5 @@
 import { Badge } from "@posthog/quill";
-import { LoopIcon } from "@posthog/ui/primitives/LoopIcon";
+import { LoopIcon } from "@hoggium/ui/primitives/LoopIcon";
 import type { MouseEventHandler } from "react";
 import { SidebarItem } from "../SidebarItem";
 

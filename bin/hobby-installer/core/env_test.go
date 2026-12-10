@@ -10,10 +10,10 @@ import (
 func TestDedicatedSecretsAreGeneratedAndKept(t *testing.T) {
 	for _, key := range []string{
 		"INTERNAL_REQUEST_TOKEN",
-		"BROWSERLESS_SECRET",
 		"RECORDING_API_JWT_SECRET",
 		"OBJECT_STORAGE_ACCESS_KEY_ID",
 		"OBJECT_STORAGE_SECRET_ACCESS_KEY",
+		"PAGE_RENDERER_TOKEN",
 		"CDP_SEALED_STATE_KEYS",
 	} {
 		cases := []struct {
@@ -22,10 +22,10 @@ func TestDedicatedSecretsAreGeneratedAndKept(t *testing.T) {
 			wantValue string
 		}{
 			{name: "fresh install generates it"},
-			{name: "upgrade adds it when missing", existing: "POSTHOG_SECRET=s3cret\nDOMAIN=example.com\n"},
+			{name: "upgrade adds it when missing", existing: "HOGGIUM_SECRET=s3cret\nDOMAIN=example.com\n"},
 			{
 				name:      "upgrade keeps an existing value",
-				existing:  "POSTHOG_SECRET=s3cret\nDOMAIN=example.com\n" + key + "=keep-me\n",
+				existing:  "HOGGIUM_SECRET=s3cret\nDOMAIN=example.com\n" + key + "=keep-me\n",
 				wantValue: "keep-me",
 			},
 		}
@@ -55,7 +55,7 @@ func TestDedicatedSecretsAreGeneratedAndKept(t *testing.T) {
 				if tc.wantValue != "" && value != tc.wantValue {
 					t.Fatalf("%s = %q, want %q", key, value, tc.wantValue)
 				}
-				if value == "" || value == ReadEnvValue("POSTHOG_SECRET") {
+				if value == "" || value == ReadEnvValue("HOGGIUM_SECRET") {
 					t.Fatalf("%s = %q, want a value of its own", key, value)
 				}
 				// The node service builds a Fernet key from it, which takes exactly 32 characters.
@@ -69,7 +69,7 @@ func TestDedicatedSecretsAreGeneratedAndKept(t *testing.T) {
 
 func TestUpgradeRestrictsEnvToOwner(t *testing.T) {
 	t.Chdir(t.TempDir())
-	if err := os.WriteFile(".env", []byte("POSTHOG_SECRET=s3cret\nDOMAIN=example.com\n"), 0644); err != nil {
+	if err := os.WriteFile(".env", []byte("HOGGIUM_SECRET=s3cret\nDOMAIN=example.com\n"), 0644); err != nil {
 		t.Fatal(err)
 	}
 	// os.WriteFile applies the umask, so set the mode of an older install explicitly.
@@ -92,7 +92,7 @@ func TestUpgradeRestrictsEnvToOwner(t *testing.T) {
 
 func TestUpgradeReplacesSharedObjectStorageKeys(t *testing.T) {
 	t.Chdir(t.TempDir())
-	existing := "POSTHOG_SECRET=s3cret\nDOMAIN=example.com\n" +
+	existing := "HOGGIUM_SECRET=s3cret\nDOMAIN=example.com\n" +
 		"OBJECT_STORAGE_ACCESS_KEY_ID=object_storage_root_user\n" +
 		"OBJECT_STORAGE_SECRET_ACCESS_KEY=\"object_storage_root_password\"\n"
 	if err := os.WriteFile(".env", []byte(existing), 0600); err != nil {
@@ -129,40 +129,40 @@ func TestUpdateEnvForUpgradeCaddyKeys(t *testing.T) {
 	}{
 		{
 			name: "backfills caddy keys from domain and tls block",
-			env:  "DOMAIN=posthog.example.com\nTLS_BLOCK=\"acme_ca https://acme.example.com/directory\"\n",
+			env:  "DOMAIN=hoggium.example.com\nTLS_BLOCK=\"acme_ca https://acme.example.com/directory\"\n",
 			want: []string{
-				`CADDY_HOST="posthog.example.com, http://, https://"`,
+				`CADDY_HOST="hoggium.example.com, http://, https://"`,
 				`CADDY_TLS_BLOCK="acme_ca https://acme.example.com/directory"`,
 			},
 		},
 		{
 			name:    "keeps existing caddy host",
-			env:     "DOMAIN=posthog.example.com\nCADDY_HOST=\"custom.example.com\"\n",
+			env:     "DOMAIN=hoggium.example.com\nCADDY_HOST=\"custom.example.com\"\n",
 			want:    []string{`CADDY_HOST="custom.example.com"`},
-			notWant: []string{"posthog.example.com, http://"},
+			notWant: []string{"hoggium.example.com, http://"},
 		},
 		{
 			name: "replaces blank caddy keys",
-			env:  "DOMAIN=posthog.example.com\nTLS_BLOCK=internal\nCADDY_HOST=\nCADDY_TLS_BLOCK=\"\"\n",
+			env:  "DOMAIN=hoggium.example.com\nTLS_BLOCK=internal\nCADDY_HOST=\nCADDY_TLS_BLOCK=\"\"\n",
 			want: []string{
-				`CADDY_HOST="posthog.example.com, http://, https://"`,
+				`CADDY_HOST="hoggium.example.com, http://, https://"`,
 				`CADDY_TLS_BLOCK="internal"`,
 			},
 			notWant: []string{"CADDY_HOST=\n", "CADDY_TLS_BLOCK=\"\"\n"},
 		},
 		{
 			name: "replaces quoted empty caddy host without trailing newline",
-			env:  "DOMAIN=posthog.example.com\nCADDY_HOST=''",
-			want: []string{`CADDY_HOST="posthog.example.com, http://, https://"`},
+			env:  "DOMAIN=hoggium.example.com\nCADDY_HOST=''",
+			want: []string{`CADDY_HOST="hoggium.example.com, http://, https://"`},
 		},
 		{
 			name: "replaces the effective blank duplicate",
-			env:  "DOMAIN=posthog.example.com\nCADDY_HOST=custom.example.com\nCADDY_HOST=\n",
-			want: []string{`CADDY_HOST="posthog.example.com, http://, https://"`},
+			env:  "DOMAIN=hoggium.example.com\nCADDY_HOST=custom.example.com\nCADDY_HOST=\n",
+			want: []string{`CADDY_HOST="hoggium.example.com, http://, https://"`},
 		},
 		{
 			name: "keeps the effective custom duplicate",
-			env:  "DOMAIN=posthog.example.com\nCADDY_HOST=\nCADDY_HOST=custom.example.com\n",
+			env:  "DOMAIN=hoggium.example.com\nCADDY_HOST=\nCADDY_HOST=custom.example.com\n",
 			want: []string{`CADDY_HOST=custom.example.com`},
 		},
 		{
@@ -259,7 +259,7 @@ func TestEnvHasKeyCountsAnEmptyValueAsSet(t *testing.T) {
 	}
 }
 
-func TestUpgradeMigratesLegacyRegistriesAndPreservesMirrors(t *testing.T) {
+func TestUpgradePreservesMirrors(t *testing.T) {
 	tests := []struct {
 		name            string
 		env             string
@@ -275,32 +275,8 @@ func TestUpgradeMigratesLegacyRegistriesAndPreservesMirrors(t *testing.T) {
 		wantNodeMirror  bool
 	}{
 		{
-			name:       "unquoted official docker hub registry migrates and persists local tag",
-			env:        "POSTHOG_SECRET=s3cret\nDOMAIN=example.com\nREGISTRY_URL=posthog/posthog\n",
-			wantAppReg: DefaultAppRegistry,
-			wantAppTag: "local",
-		},
-		{
-			name:       "single-quoted official registry migrates and keeps explicit tag",
-			env:        "POSTHOG_SECRET=s3cret\nDOMAIN=example.com\nREGISTRY_URL='posthog/posthog'\nPOSTHOG_APP_TAG=abc123\n",
-			wantAppReg: DefaultAppRegistry,
-			wantAppTag: "abc123",
-		},
-		{
-			name:       "double-quoted docker.io official registry migrates",
-			env:        "POSTHOG_SECRET=s3cret\nDOMAIN=example.com\nREGISTRY_URL=\"docker.io/posthog/posthog\"\n",
-			wantAppReg: DefaultAppRegistry,
-			wantAppTag: "local",
-		},
-		{
-			name:        "old official node registry migrates and clears stale COMPOSE_FILE",
-			env:         "POSTHOG_SECRET=s3cret\nDOMAIN=example.com\nNODE_IMAGES_REGISTRY_URL='ghcr.io/posthog/posthog-node'\nCOMPOSE_FILE=docker-compose.yml:docker-compose.mirror-node.yml\n",
-			wantNodeReg: DefaultNodeRegistry,
-			wantAppTag:  "local",
-		},
-		{
 			name:            "intentional fork GHCR app and node mirrors are preserved and persist COMPOSE_FILE",
-			env:             "POSTHOG_SECRET=s3cret\nDOMAIN=example.com\nREGISTRY_URL='ghcr.io/mbledkowski/hoggium'\nNODE_IMAGES_REGISTRY_URL=\"ghcr.io/mbledkowski/hoggium-node\"\n",
+			env:             "HOGGIUM_SECRET=s3cret\nDOMAIN=example.com\nREGISTRY_URL='ghcr.io/mbledkowski/hoggium'\nNODE_IMAGES_REGISTRY_URL=\"ghcr.io/mbledkowski/hoggium-node\"\n",
 			wantAppReg:      "ghcr.io/mbledkowski/hoggium",
 			wantNodeReg:     "ghcr.io/mbledkowski/hoggium-node",
 			wantAppTag:      "latest",
@@ -311,7 +287,7 @@ func TestUpgradeMigratesLegacyRegistriesAndPreservesMirrors(t *testing.T) {
 		},
 		{
 			name:            "implicit Go default version preserves pinned mirror tags",
-			env:             "POSTHOG_SECRET=s3cret\nDOMAIN=example.com\nREGISTRY_URL=ghcr.io/mbledkowski/hoggium\nPOSTHOG_APP_TAG=1.0.0-build20261202\nNODE_IMAGES_REGISTRY_URL=ghcr.io/mbledkowski/hoggium-node\nPOSTHOG_NODE_TAG=1.0.0-build20261202\n",
+			env:             "HOGGIUM_SECRET=s3cret\nDOMAIN=example.com\nREGISTRY_URL=ghcr.io/mbledkowski/hoggium\nHOGGIUM_APP_TAG=1.0.0-build20261202\nNODE_IMAGES_REGISTRY_URL=ghcr.io/mbledkowski/hoggium-node\nHOGGIUM_NODE_TAG=1.0.0-build20261202\n",
 			opts:            UpgradeEnvOptions{Version: "latest", VersionExplicit: false},
 			wantAppReg:      "ghcr.io/mbledkowski/hoggium",
 			wantNodeReg:     "ghcr.io/mbledkowski/hoggium-node",
@@ -322,10 +298,10 @@ func TestUpgradeMigratesLegacyRegistriesAndPreservesMirrors(t *testing.T) {
 			wantNodeMirror:  true,
 		},
 		{
-			name:            "explicit version flag and POSTHOG_NODE_TAG env update and persist mirror tags",
-			env:             "POSTHOG_SECRET=s3cret\nDOMAIN=example.com\nREGISTRY_URL=ghcr.io/mbledkowski/hoggium\nPOSTHOG_APP_TAG=old-sha\nNODE_IMAGES_REGISTRY_URL=ghcr.io/mbledkowski/hoggium-node\nPOSTHOG_NODE_TAG=old-sha\n",
+			name:            "explicit version flag and HOGGIUM_NODE_TAG env update and persist mirror tags",
+			env:             "HOGGIUM_SECRET=s3cret\nDOMAIN=example.com\nREGISTRY_URL=ghcr.io/mbledkowski/hoggium\nHOGGIUM_APP_TAG=old-sha\nNODE_IMAGES_REGISTRY_URL=ghcr.io/mbledkowski/hoggium-node\nHOGGIUM_NODE_TAG=old-sha\n",
 			opts:            UpgradeEnvOptions{Version: "new-sha", VersionExplicit: true},
-			callerEnv:       map[string]string{"POSTHOG_NODE_TAG": "new-node-sha"},
+			callerEnv:       map[string]string{"HOGGIUM_NODE_TAG": "new-node-sha"},
 			wantAppReg:      "ghcr.io/mbledkowski/hoggium",
 			wantNodeReg:     "ghcr.io/mbledkowski/hoggium-node",
 			wantAppTag:      "new-sha",
@@ -335,10 +311,10 @@ func TestUpgradeMigratesLegacyRegistriesAndPreservesMirrors(t *testing.T) {
 			wantNodeMirror:  true,
 		},
 		{
-			name:            "explicit POSTHOG_APP_TAG env updates mirror tag when CLI version is implicit",
-			env:             "POSTHOG_SECRET=s3cret\nDOMAIN=example.com\nREGISTRY_URL=registry.example.com/hoggium\nPOSTHOG_APP_TAG=v1.0.0\n",
+			name:            "explicit HOGGIUM_APP_TAG env updates mirror tag when CLI version is implicit",
+			env:             "HOGGIUM_SECRET=s3cret\nDOMAIN=example.com\nREGISTRY_URL=registry.example.com/hoggium\nHOGGIUM_APP_TAG=v1.0.0\n",
 			opts:            UpgradeEnvOptions{Version: "latest", VersionExplicit: false},
-			callerEnv:       map[string]string{"POSTHOG_APP_TAG": "v2.0.0"},
+			callerEnv:       map[string]string{"HOGGIUM_APP_TAG": "v2.0.0"},
 			wantAppReg:      "registry.example.com/hoggium",
 			wantAppTag:      "v2.0.0",
 			wantComposeFile: "docker-compose.yml:docker-compose.mirror-app.yml",
@@ -346,7 +322,7 @@ func TestUpgradeMigratesLegacyRegistriesAndPreservesMirrors(t *testing.T) {
 		},
 		{
 			name:            "source local default transitions to latest when switching to mirror",
-			env:             "POSTHOG_SECRET=s3cret\nDOMAIN=example.com\nREGISTRY_URL=registry.example.com/hoggium\nPOSTHOG_APP_TAG=local\nNODE_IMAGES_REGISTRY_URL=registry.example.com/hoggium-node\nPOSTHOG_NODE_TAG=local\n",
+			env:             "HOGGIUM_SECRET=s3cret\nDOMAIN=example.com\nREGISTRY_URL=registry.example.com/hoggium\nHOGGIUM_APP_TAG=local\nNODE_IMAGES_REGISTRY_URL=registry.example.com/hoggium-node\nHOGGIUM_NODE_TAG=local\n",
 			opts:            UpgradeEnvOptions{Version: "latest", VersionExplicit: false},
 			wantAppReg:      "registry.example.com/hoggium",
 			wantNodeReg:     "registry.example.com/hoggium-node",
@@ -358,9 +334,9 @@ func TestUpgradeMigratesLegacyRegistriesAndPreservesMirrors(t *testing.T) {
 		},
 		{
 			name:            "source local default transitions to selected tag when explicitly provided",
-			env:             "POSTHOG_SECRET=s3cret\nDOMAIN=example.com\nREGISTRY_URL=registry.example.com/hoggium\nPOSTHOG_APP_TAG=local\nNODE_IMAGES_REGISTRY_URL=registry.example.com/hoggium-node\nPOSTHOG_NODE_TAG=local\n",
+			env:             "HOGGIUM_SECRET=s3cret\nDOMAIN=example.com\nREGISTRY_URL=registry.example.com/hoggium\nHOGGIUM_APP_TAG=local\nNODE_IMAGES_REGISTRY_URL=registry.example.com/hoggium-node\nHOGGIUM_NODE_TAG=local\n",
 			opts:            UpgradeEnvOptions{Version: "v3.1.0", VersionExplicit: true},
-			callerEnv:       map[string]string{"POSTHOG_NODE_TAG": "v3.1.0"},
+			callerEnv:       map[string]string{"HOGGIUM_NODE_TAG": "v3.1.0"},
 			wantAppReg:      "registry.example.com/hoggium",
 			wantNodeReg:     "registry.example.com/hoggium-node",
 			wantAppTag:      "v3.1.0",
@@ -371,7 +347,7 @@ func TestUpgradeMigratesLegacyRegistriesAndPreservesMirrors(t *testing.T) {
 		},
 		{
 			name:            "existing docker-compose.override.yml is preserved in persisted COMPOSE_FILE",
-			env:             "POSTHOG_SECRET=s3cret\nDOMAIN=example.com\nREGISTRY_URL=registry.example.com/hoggium\nPOSTHOG_APP_TAG=v2.0.0\n",
+			env:             "HOGGIUM_SECRET=s3cret\nDOMAIN=example.com\nREGISTRY_URL=registry.example.com/hoggium\nHOGGIUM_APP_TAG=v2.0.0\n",
 			createOverride:  true,
 			wantAppReg:      "registry.example.com/hoggium",
 			wantAppTag:      "v2.0.0",
@@ -380,7 +356,7 @@ func TestUpgradeMigratesLegacyRegistriesAndPreservesMirrors(t *testing.T) {
 		},
 		{
 			name:            "custom COMPOSE_FILE entries survive switching between mirror and source",
-			env:             "POSTHOG_SECRET=s3cret\nDOMAIN=example.com\nREGISTRY_URL=hoggium-local/app\nPOSTHOG_APP_TAG=local\nCOMPOSE_FILE=docker-compose.yml:docker-compose.mirror-app.yml:docker-compose.custom.yml\n",
+			env:             "HOGGIUM_SECRET=s3cret\nDOMAIN=example.com\nREGISTRY_URL=hoggium-local/app\nHOGGIUM_APP_TAG=local\nCOMPOSE_FILE=docker-compose.yml:docker-compose.mirror-app.yml:docker-compose.custom.yml\n",
 			wantAppReg:      DefaultAppRegistry,
 			wantAppTag:      "local",
 			wantComposeFile: "docker-compose.yml:docker-compose.custom.yml",
@@ -392,8 +368,8 @@ func TestUpgradeMigratesLegacyRegistriesAndPreservesMirrors(t *testing.T) {
 			t.Chdir(t.TempDir())
 			t.Setenv("REGISTRY_URL", "")
 			t.Setenv("NODE_IMAGES_REGISTRY_URL", "")
-			t.Setenv("POSTHOG_APP_TAG", "")
-			t.Setenv("POSTHOG_NODE_TAG", "")
+			t.Setenv("HOGGIUM_APP_TAG", "")
+			t.Setenv("HOGGIUM_NODE_TAG", "")
 			t.Setenv("COMPOSE_FILE", "")
 			for k, v := range tt.callerEnv {
 				t.Setenv(k, v)
@@ -429,16 +405,19 @@ func TestUpgradeMigratesLegacyRegistriesAndPreservesMirrors(t *testing.T) {
 			if got := ReadEnvValue("NODE_IMAGES_REGISTRY_URL"); got != tt.wantNodeReg {
 				t.Errorf("NODE_IMAGES_REGISTRY_URL = %q, want %q", got, tt.wantNodeReg)
 			}
-			if got := ReadEnvValue("POSTHOG_APP_TAG"); got != tt.wantAppTag {
-				t.Errorf("POSTHOG_APP_TAG = %q, want %q", got, tt.wantAppTag)
+			if got := ReadEnvValue("HOGGIUM_APP_TAG"); got != tt.wantAppTag {
+				t.Errorf("HOGGIUM_APP_TAG = %q, want %q", got, tt.wantAppTag)
 			}
 			if tt.wantNodeTag != "" {
-				if got := ReadEnvValue("POSTHOG_NODE_TAG"); got != tt.wantNodeTag {
-					t.Errorf("POSTHOG_NODE_TAG = %q, want %q", got, tt.wantNodeTag)
+				if got := ReadEnvValue("HOGGIUM_NODE_TAG"); got != tt.wantNodeTag {
+					t.Errorf("HOGGIUM_NODE_TAG = %q, want %q", got, tt.wantNodeTag)
 				}
 			}
 			if got := ReadEnvValue("COMPOSE_FILE"); got != tt.wantComposeFile {
 				t.Errorf("COMPOSE_FILE = %q, want %q", got, tt.wantComposeFile)
+			}
+			if got := ReadEnvValue("COMPOSE_PROJECT_NAME"); got != ComposeProjectName {
+				t.Errorf("COMPOSE_PROJECT_NAME = %q, want %q", got, ComposeProjectName)
 			}
 			if got := IsAppMirrored(); got != tt.wantAppMirror {
 				t.Errorf("IsAppMirrored() = %v, want %v", got, tt.wantAppMirror)
@@ -450,11 +429,39 @@ func TestUpgradeMigratesLegacyRegistriesAndPreservesMirrors(t *testing.T) {
 	}
 }
 
+func TestUpgradePreservesCustomComposeProject(t *testing.T) {
+	t.Chdir(t.TempDir())
+	t.Setenv("REGISTRY_URL", "")
+	t.Setenv("NODE_IMAGES_REGISTRY_URL", "")
+	t.Setenv("HOGGIUM_APP_TAG", "")
+	t.Setenv("HOGGIUM_NODE_TAG", "")
+	t.Setenv("COMPOSE_FILE", "")
+	// An ambient project must not leak into the upgrade either.
+	t.Setenv("COMPOSE_PROJECT_NAME", "ambient-other")
+	existing := "HOGGIUM_SECRET=s3cret\nDOMAIN=example.com\nCOMPOSE_PROJECT_NAME=custom-hobby\n"
+	if err := os.WriteFile(".env", []byte(existing), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := UpdateEnvForUpgrade(""); err != nil {
+		t.Fatal(err)
+	}
+	if got := ReadEnvValue("COMPOSE_PROJECT_NAME"); got != "custom-hobby" {
+		t.Fatalf("COMPOSE_PROJECT_NAME = %q, want custom-hobby (installed identity preserved)", got)
+	}
+	data, err := os.ReadFile(".env")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n := strings.Count(string(data), "COMPOSE_PROJECT_NAME="); n != 1 {
+		t.Fatalf(".env has %d COMPOSE_PROJECT_NAME lines, want 1:\n%s", n, data)
+	}
+}
+
 func TestFreshMirrorInstallPersistsComposeFile(t *testing.T) {
 	t.Chdir(t.TempDir())
 	t.Setenv("REGISTRY_URL", "ghcr.io/mbledkowski/hoggium")
 	t.Setenv("NODE_IMAGES_REGISTRY_URL", "ghcr.io/mbledkowski/hoggium-node")
-	t.Setenv("POSTHOG_NODE_TAG", "")
+	t.Setenv("HOGGIUM_NODE_TAG", "")
 	if err := os.WriteFile("docker-compose.override.yml", []byte("services: {}\n"), 0600); err != nil {
 		t.Fatal(err)
 	}
@@ -470,5 +477,8 @@ func TestFreshMirrorInstallPersistsComposeFile(t *testing.T) {
 	want := "docker-compose.yml:docker-compose.mirror-app.yml:docker-compose.mirror-node.yml:docker-compose.override.yml"
 	if got := ReadEnvValue("COMPOSE_FILE"); got != want {
 		t.Fatalf("COMPOSE_FILE = %q, want %q", got, want)
+	}
+	if got := ReadEnvValue("COMPOSE_PROJECT_NAME"); got != ComposeProjectName {
+		t.Fatalf("COMPOSE_PROJECT_NAME = %q, want %q", got, ComposeProjectName)
 	}
 }

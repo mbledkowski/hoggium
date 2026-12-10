@@ -1,6 +1,6 @@
 import { useValues } from 'kea'
 
-import { Text } from '@posthog/quill'
+import { Text } from '@hoggium/quill'
 
 import { WarehouseSection } from '../WarehouseConsole/WarehouseSection'
 import { warehouseStorageLogic } from './warehouseStorageLogic'

@@ -1,6 +1,6 @@
 import { type ReactElement } from 'react'
 
-import { Badge, Text, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Badge, Text, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import type { StoryConfidence } from './explainChartTypes'
 import { StoryMarkedText } from './StoryMarkedText'

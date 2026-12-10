@@ -1,4 +1,4 @@
-"""Run the Trino compile check for one team in batches, and report each row as a PostHog event.
+"""Run the Trino compile check for one team in batches, and report each row as a Hoggium event.
 
 Each batch runs in its own Celery task and enqueues the next batch with the ids that are still to check, so a
 deploy that replaces the worker loses at most the batch in progress, and the broker delivers that batch again.

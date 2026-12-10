@@ -1,5 +1,3 @@
-import { colors } from '@posthog/brand/colors'
-
 import { cn } from 'lib/utils/css-classes'
 
 import type { MCPWrappedRushHourCardApi } from '../../generated/api.schemas'
@@ -49,7 +47,7 @@ export function RushHourCard({ card }: { card: MCPWrappedRushHourCardApi }): JSX
                                     // The busiest hour is yellow, so it stands out from the white cells.
                                     style={{
                                         background: isPeak
-                                            ? colors.yellow.core
+                                            ? '#eab308'
                                             : `rgb(255 255 255 / ${0.08 + (level / 100) * 0.92})`,
                                     }}
                                 />

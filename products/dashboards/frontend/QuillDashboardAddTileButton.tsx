@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { IconPlus } from '@posthog/icons'
-import { Button, DropdownMenu, DropdownMenuTrigger } from '@posthog/quill'
+import { Button, DropdownMenu, DropdownMenuTrigger } from '@hoggium/quill'
 
 import { getAccessControlDisabledReason } from 'lib/utils/accessControlUtils'
 import { reportDashboardAddMenuOpened } from 'scenes/dashboard/dashboardEvents'

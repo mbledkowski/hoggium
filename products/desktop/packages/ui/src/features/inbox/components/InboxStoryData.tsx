@@ -1,8 +1,8 @@
-import { inboxReportKeys } from "@posthog/core/inbox/inboxQuery";
+import { inboxReportKeys } from "@hoggium/core/inbox/inboxQuery";
 import type { SignalReport } from "@posthog/shared/types";
-import { inboxStoryImplementations } from "@posthog/ui/features/inbox/components/inboxStoryFixtures";
-import type { ReportTaskData } from "@posthog/ui/features/inbox/hooks/useReportTasks";
-import { taskDetailQuery } from "@posthog/ui/features/tasks/queries";
+import { inboxStoryImplementations } from "@hoggium/ui/features/inbox/components/inboxStoryFixtures";
+import type { ReportTaskData } from "@hoggium/ui/features/inbox/hooks/useReportTasks";
+import { taskDetailQuery } from "@hoggium/ui/features/tasks/queries";
 import { useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useEffect, useState } from "react";
 

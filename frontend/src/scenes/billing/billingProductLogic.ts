@@ -61,7 +61,7 @@ type UnsubscribeReason = {
 
 export const UNSUBSCRIBE_REASONS: UnsubscribeReason[] = [
     { reason: 'Too expensive', question: 'What will you be using instead?' },
-    { reason: 'Not getting enough value', question: 'What prevented you from getting more value out of PostHog?' },
+    { reason: 'Not getting enough value', question: 'What prevented you from getting more value out of Hoggium?' },
     { reason: 'Not using the product', question: 'Why are you not using the product?' },
     { reason: 'Found a better alternative', question: 'What service will you be moving to?' },
     { reason: 'Poor customer support', question: 'Please provide details on your support experience.' },
@@ -1465,7 +1465,9 @@ export const billingProductLogic = kea<billingProductLogicType>([
                 await breakpoint(400)
                 window.location.reload()
             } catch {
-                lemonToast.error('There was an error activating your trial. Please try again or contact support.')
+                lemonToast.error(
+                    'There was an error activating your trial. Please try again or contact your instance administrator.'
+                )
                 actions.setTrialLoading(false)
                 actions.loadBilling()
             }
@@ -1481,7 +1483,9 @@ export const billingProductLogic = kea<billingProductLogicType>([
                 await breakpoint(1000)
                 window.location.reload()
             } catch {
-                lemonToast.error('There was an error cancelling your trial. Please try again or contact support.')
+                lemonToast.error(
+                    'There was an error cancelling your trial. Please try again or contact your instance administrator.'
+                )
                 actions.setTrialLoading(false)
                 actions.loadBilling()
             }
@@ -1502,7 +1506,7 @@ export const billingProductLogic = kea<billingProductLogicType>([
             } catch (error) {
                 console.error(error)
                 lemonToast.error(
-                    'There was an error removing your billing limit for next period. Please try again or contact support.'
+                    'There was an error removing your billing limit for next period. Please try again or contact your instance administrator.'
                 )
             } finally {
                 actions.setRemovingBillingLimitNextPeriod(false)

@@ -1,4 +1,4 @@
-import type { TooltipConfig } from '@posthog/quill-charts'
+import type { TooltipConfig } from '@hoggium/quill-charts'
 
 import { buildStickinessBarTimeSeriesConfig } from './stickinessBarChartTransforms'
 

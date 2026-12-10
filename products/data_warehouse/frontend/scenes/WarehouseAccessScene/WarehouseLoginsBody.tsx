@@ -13,7 +13,7 @@ import {
     TableHead,
     TableHeader,
     TableRow,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { orderLogins } from './orderLogins'
 import { WarehouseLoginRow } from './WarehouseLoginRow'

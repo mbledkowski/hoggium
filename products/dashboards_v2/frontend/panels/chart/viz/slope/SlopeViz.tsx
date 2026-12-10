@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 
-import { SlopeChart } from '@posthog/quill-charts'
+import { SlopeChart } from '@hoggium/quill-charts'
 
 import type { DataFrame } from '../../../../query/queryTypes'
 import { slopeFromFrames } from '../../data/frameShapes'

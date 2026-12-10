@@ -1,5 +1,5 @@
-import { publicProcedure, router } from "@posthog/host-trpc/trpc";
-import { SUSPENSION_SERVICE } from "@posthog/workspace-server/services/suspension/identifiers";
+import { publicProcedure, router } from "@hoggium/host-trpc/trpc";
+import { SUSPENSION_SERVICE } from "@hoggium/workspace-server/services/suspension/identifiers";
 import {
   listSuspendedTasksOutput,
   restoreTaskInput,
@@ -9,8 +9,8 @@ import {
   suspendTaskOutput,
   suspensionSettingsOutput,
   updateSuspensionSettingsInput,
-} from "@posthog/workspace-server/services/suspension/schemas";
-import type { SuspensionService } from "@posthog/workspace-server/services/suspension/suspension";
+} from "@hoggium/workspace-server/services/suspension/schemas";
+import type { SuspensionService } from "@hoggium/workspace-server/services/suspension/suspension";
 
 export const suspensionRouter = router({
   suspend: publicProcedure

@@ -5,35 +5,35 @@ import { GitBranch, Trash, Wrench } from "@phosphor-icons/react";
 import {
   findGroupFolder,
   groupTasksByRelativeDate,
-} from "@posthog/core/sidebar/groupTasks";
-import { mostRecentRunEnvironment } from "@posthog/core/sidebar/runEnvironment";
+} from "@hoggium/core/sidebar/groupTasks";
+import { mostRecentRunEnvironment } from "@hoggium/core/sidebar/runEnvironment";
 import type {
   TaskData,
   TaskGroup,
-} from "@posthog/core/sidebar/sidebarData.types";
+} from "@hoggium/core/sidebar/sidebarData.types";
 import { cn, MenuLabel, Text } from "@posthog/quill";
-import { hoggiePng } from "@posthog/shared/hoggies";
-import { useFilingTasksStore } from "@posthog/ui/features/canvas/stores/filingTasksStore";
-import { useFolders } from "@posthog/ui/features/folders/useFolders";
-import { useSettingsStore } from "@posthog/ui/features/settings/settingsStore";
-import { DragBatchLabel } from "@posthog/ui/features/sidebar/components/DragBatchLabel";
-import { DraggableFolder } from "@posthog/ui/features/sidebar/components/DraggableFolder";
-import { GroupWorktreesSection } from "@posthog/ui/features/sidebar/components/GroupWorktreesSection";
-import { taskMetadata } from "@posthog/ui/features/sidebar/components/ListItemMetadata";
-import { SidebarSection } from "@posthog/ui/features/sidebar/components/SidebarSection";
-import { TaskRow } from "@posthog/ui/features/sidebar/components/TaskRow";
-import { useSidebarStore } from "@posthog/ui/features/sidebar/sidebarStore";
+import { hoggiePng } from "@hoggium/ui/primitives/hoggies";
+import { useFilingTasksStore } from "@hoggium/ui/features/canvas/stores/filingTasksStore";
+import { useFolders } from "@hoggium/ui/features/folders/useFolders";
+import { useSettingsStore } from "@hoggium/ui/features/settings/settingsStore";
+import { DragBatchLabel } from "@hoggium/ui/features/sidebar/components/DragBatchLabel";
+import { DraggableFolder } from "@hoggium/ui/features/sidebar/components/DraggableFolder";
+import { GroupWorktreesSection } from "@hoggium/ui/features/sidebar/components/GroupWorktreesSection";
+import { taskMetadata } from "@hoggium/ui/features/sidebar/components/ListItemMetadata";
+import { SidebarSection } from "@hoggium/ui/features/sidebar/components/SidebarSection";
+import { TaskRow } from "@hoggium/ui/features/sidebar/components/TaskRow";
+import { useSidebarStore } from "@hoggium/ui/features/sidebar/sidebarStore";
 import {
   dragSiblingCandidates,
   taskDragSiblings,
-} from "@posthog/ui/features/sidebar/taskDrag";
+} from "@hoggium/ui/features/sidebar/taskDrag";
 import {
   getPinnedInsertionIndex,
   type TaskTimestampKey,
-} from "@posthog/ui/features/sidebar/taskListDragAndDrop";
-import { usePinDrag } from "@posthog/ui/features/sidebar/usePinDrag";
-import { useAppView } from "@posthog/ui/router/useAppView";
-import { openTaskInput } from "@posthog/ui/router/useOpenTask";
+} from "@hoggium/ui/features/sidebar/taskListDragAndDrop";
+import { usePinDrag } from "@hoggium/ui/features/sidebar/usePinDrag";
+import { useAppView } from "@hoggium/ui/router/useAppView";
+import { openTaskInput } from "@hoggium/ui/router/useOpenTask";
 import {
   AnimatePresence,
   LayoutGroup,

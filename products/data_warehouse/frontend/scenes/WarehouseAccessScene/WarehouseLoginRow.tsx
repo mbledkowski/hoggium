@@ -10,7 +10,7 @@ import {
     DropdownMenuTrigger,
     TableCell,
     TableRow,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import type { WarehouseLoginApi } from 'products/data_warehouse/frontend/generated/api.schemas'
 

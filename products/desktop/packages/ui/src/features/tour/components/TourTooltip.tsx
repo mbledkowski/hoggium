@@ -1,6 +1,6 @@
-import { calculateTooltipPlacement } from "@posthog/core/tour/calculateTooltipPlacement";
-import type { TooltipPlacement, TourStep } from "@posthog/core/tour/types";
-import { useThemeStore } from "@posthog/ui/shell/themeStore";
+import { calculateTooltipPlacement } from "@hoggium/core/tour/calculateTooltipPlacement";
+import type { TooltipPlacement, TourStep } from "@hoggium/core/tour/types";
+import { useThemeStore } from "@hoggium/ui/shell/themeStore";
 import { Button, Flex, Text, Theme } from "@radix-ui/themes";
 import { AnimatePresence, motion, useAnimationControls } from "framer-motion";
 import { useEffect } from "react";
@@ -206,7 +206,7 @@ export function TourTooltip({
   return createPortal(
     <Theme
       appearance={isDarkMode ? "dark" : "light"}
-      accentColor={isDarkMode ? "yellow" : "orange"}
+      accentColor={isDarkMode ? "purple" : "ruby"}
       grayColor="slate"
       panelBackground="solid"
       radius="medium"

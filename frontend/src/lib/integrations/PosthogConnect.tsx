@@ -1,10 +1,10 @@
+import { Badge, Button, Skeleton } from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
 import { combineUrl } from 'kea-router'
 import { useMemo, useState } from 'react'
 
 import { IconLogomark, IconPlus, IconTrash } from '@posthog/icons'
 import { LemonButton, LemonDialog, LemonInput, LemonModal, LemonSelect, LemonSkeleton } from '@posthog/lemon-ui'
-import { Badge, Button, Skeleton } from '@posthog/quill'
 
 import api from 'lib/api'
 import { ScopeAccessRow } from 'lib/components/ScopeAccessRow/ScopeAccessRow'
@@ -65,11 +65,11 @@ function PosthogConnectionRow({ integration }: { integration: IntegrationType })
 
     const handleDisconnect = (): void => {
         LemonDialog.open({
-            title: 'Disconnect this PostHog connection?',
+            title: 'Disconnect this project connection?',
             description: (
                 <p>
-                    PostHog will no longer be able to act in that project on your behalf. Anything using this connection
-                    (for example dispatched tasks) will stop working.
+                    This instance will no longer be able to act in that project on your behalf. Anything using this
+                    connection (for example dispatched tasks) will stop working.
                 </p>
             ),
             primaryButton: {
@@ -85,7 +85,7 @@ function PosthogConnectionRow({ integration }: { integration: IntegrationType })
         return (
             <QuillIntegrationRow
                 icon={<IconLogomark />}
-                title={integration.display_name || 'PostHog'}
+                title={integration.display_name || 'Project connection'}
                 badges={<Badge>{`${region} region`}</Badge>}
                 meta={
                     integration.created_at ? (
@@ -120,7 +120,7 @@ function PosthogConnectionRow({ integration }: { integration: IntegrationType })
             </div>
             <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
-                    <span className="font-semibold">{integration.display_name || 'PostHog'}</span>
+                    <span className="font-semibold">{integration.display_name || 'Project connection'}</span>
                     <span className="text-xs text-muted bg-surface-secondary px-1.5 py-0.5 rounded">
                         {region} region
                     </span>
@@ -231,8 +231,8 @@ function ConnectModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => voi
         <LemonModal
             isOpen={isOpen}
             onClose={onClose}
-            title="Connect a PostHog project"
-            description="You'll be sent to the target PostHog to sign in and approve the access below."
+            title="Connect a project"
+            description="You'll be sent to the target instance to sign in and approve the access below."
             width={560}
             footer={
                 <LemonButton
@@ -251,7 +251,7 @@ function ConnectModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => voi
         >
             <div className="flex flex-col gap-2 h-[60vh]">
                 <div className="flex flex-col gap-1">
-                    <label className="font-semibold">PostHog region</label>
+                    <label className="font-semibold">Region</label>
                     <LemonSelect<PosthogConnectRegion>
                         value={region}
                         onChange={(value) => setRegion(value ?? 'EU')}
@@ -319,12 +319,12 @@ export function PersonalPosthogConnections(): JSX.Element {
                 <QuillIntegrationList
                     isEmpty={connections.length === 0}
                     emptyIcon={<IconLogomark />}
-                    emptyTitle="No PostHog projects connected yet"
-                    emptyDescription="Connect another PostHog project to act in it through its API, for example to dispatch tasks that must run there."
+                    emptyTitle="No projects connected yet"
+                    emptyDescription="Connect another project to act in it through its API, for example to dispatch tasks that must run there."
                     footer={
                         <Button variant="outline" onClick={openModal}>
                             <IconPlus />
-                            {connections.length === 0 ? 'Connect a PostHog project' : 'Connect another project'}
+                            {connections.length === 0 ? 'Connect a project' : 'Connect another project'}
                         </Button>
                     }
                 >
@@ -342,10 +342,10 @@ export function PersonalPosthogConnections(): JSX.Element {
             <div className="divide-y rounded border bg-surface-primary">
                 {connections.length === 0 ? (
                     <div className="px-4 py-6 text-center">
-                        <p className="mb-1">No PostHog projects connected yet</p>
+                        <p className="mb-1">No projects connected yet</p>
                         <p className="text-muted text-sm mb-0">
-                            Connect another PostHog project to act in it through its API, for example to dispatch tasks
-                            that must run there.
+                            Connect another project to act in it through its API, for example to dispatch tasks that
+                            must run there.
                         </p>
                     </div>
                 ) : (
@@ -355,7 +355,7 @@ export function PersonalPosthogConnections(): JSX.Element {
                 )}
                 <div className="p-2">
                     <LemonButton type="secondary" icon={<IconPlus />} onClick={openModal}>
-                        {connections.length === 0 ? 'Connect a PostHog project' : 'Connect another project'}
+                        {connections.length === 0 ? 'Connect a project' : 'Connect another project'}
                     </LemonButton>
                 </div>
             </div>

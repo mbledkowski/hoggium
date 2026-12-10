@@ -25,7 +25,7 @@ _TITLE_LIMIT = 120
 _LEADING_MENTIONS = re.compile(r"^(?:\s*<@[A-Z0-9]+(?:\|[^>]*)?>)+")
 
 _SEED_UNAVAILABLE = (
-    "I couldn't set that up. You don't seem to have a PostHog account matching your Slack email, "
+    "I couldn't set that up. You don't seem to have a Hoggium account matching your Slack email, "
     "or your projects have no connected repo."
 )
 
@@ -180,7 +180,7 @@ def start_fork(payload: dict[str, Any], *, target_channel: str | None = None) ->
         _refuse(integration, "no_slack_mcp", slack_user_id=slack_user_id, destination=destination)
         _ephemeral(
             slack,
-            "To fork a thread, connect the Slack MCP server in PostHog first. It lets me read the thread "
+            "To fork a thread, connect the Slack MCP server in Hoggium first. It lets me read the thread "
             f"with your Slack access. <{project_web_url(integration.team_id)}/mcp-servers|Connect it here>, "
             "then fork again.",
             **reply_to,
@@ -204,8 +204,8 @@ def start_fork(payload: dict[str, Any], *, target_channel: str | None = None) ->
             slack,
             SHARED_CHANNELS_TURNED_OFF_MESSAGE
             if access == SharedChannelAccess.TURNED_OFF
-            else "This is a Slack Connect channel that hasn't been approved for PostHog yet. "
-            "`@PostHog` in the channel to approve it first, then fork.",
+            else "This is a Slack Connect channel that hasn't been approved for Hoggium yet. "
+            "`@Hoggium` in the channel to approve it first, then fork.",
             **reply_to,
         )
         return
@@ -286,7 +286,7 @@ def start_fork(payload: dict[str, Any], *, target_channel: str | None = None) ->
     if seed is None:
         _refuse(integration, "seed_post_failed", slack_user_id=slack_user_id, destination=destination)
         failure = (
-            f"I couldn't post in <#{target_channel}>. Invite `@PostHog` to that channel, then fork again."
+            f"I couldn't post in <#{target_channel}>. Invite `@Hoggium` to that channel, then fork again."
             if target_channel
             else "I couldn't open a DM. Check that you allow DMs from apps, then try again."
         )
@@ -339,7 +339,7 @@ def start_fork(payload: dict[str, Any], *, target_channel: str | None = None) ->
         confirmation = f":thread: Forked to <#{target_channel}>. Only you can see this."
     else:
         confirmation = (
-            ":envelope_with_arrow: Forked to your DMs. Check your messages with PostHog. Only you can see this."
+            ":envelope_with_arrow: Forked to your DMs. Check your messages with Hoggium. Only you can see this."
         )
     _ephemeral(slack, confirmation, **reply_to)
 
@@ -443,7 +443,7 @@ def _fork_title(root: dict[str, Any]) -> str:
     )
 
     text = slack_message_to_text(root)
-    # A thread that opens with "@PostHog do X" is named after the ask, not the tag. The
+    # A thread that opens with "@Hoggium do X" is named after the ask, not the tag. The
     # seed message would otherwise repeat the mention as a chip in front of the title.
     lines = (_LEADING_MENTIONS.sub("", line).strip() for line in text.splitlines())
     # A link token is mostly URL, so truncating it would cut the readable label off the title.

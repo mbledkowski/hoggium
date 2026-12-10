@@ -34,7 +34,7 @@ class TestErrorTrackingEvalSeeders(ClickhouseTestMixin, APIBaseTest):
     @time_machine.travel("2026-05-22T12:00:00Z", tick=False)
     def test_error_tracking_seeded_events_survive_person_filters(self) -> None:
         test_users_cohort = get_or_create_internal_test_users_cohort(
-            self.team, initiating_user_email="eval-master-seed@posthog.test"
+            self.team, initiating_user_email="eval-master-seed@hoggium.test"
         )
         self.team.test_account_filters = [
             {"key": "id", "type": "cohort", "value": test_users_cohort.pk, "operator": "not_in"}

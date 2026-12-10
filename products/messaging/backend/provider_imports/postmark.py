@@ -4,7 +4,7 @@ Postmark has no read-only token. A server token reads one server. An account tok
 lists each server's tokens, which the import uses and never stores. The run keeps the token it was given only until it
 ends, and a new import asks for it again.
 
-Suppressions belong to a message stream in Postmark and to the whole project in PostHog, so each address takes its
+Suppressions belong to a message stream in Postmark and to the whole project in Hoggium, so each address takes its
 strongest reason across every stream. A suppression dump has no pages, so a step reads all of them, sorts by address,
 and saves a batch at a time. The last saved address is where a retried step continues.
 """
@@ -71,8 +71,8 @@ from products.messaging.backend.services.postmark_client import (
 
 # The token check runs on the request path, so it gets a short timeout and doesn't wait out a rate limit.
 CREDENTIAL_CHECK_TIMEOUT_SECONDS = 10
-MISSING_TOKEN_MESSAGE = "Enter your Postmark token. PostHog doesn't keep it between imports."
-EXPIRED_TOKEN_MESSAGE = "PostHog deleted the Postmark token when this import ended. Start a new import."
+MISSING_TOKEN_MESSAGE = "Enter your Postmark token. Hoggium doesn't keep it between imports."
+EXPIRED_TOKEN_MESSAGE = "Hoggium deleted the Postmark token when this import ended. Start a new import."
 INVALID_TOKEN_MESSAGE = (
     "Postmark rejected this token. Copy a server token from your server's API Tokens tab, or the account token from "
     "your account's API Tokens page, and check that it's still active."
@@ -81,24 +81,22 @@ TOO_LITTLE_ACCESS_MESSAGE = (
     "This token can't read all of your Postmark data. Ask your account owner or an account admin for a token with "
     "access to this server, or for the account token."
 )
-RATE_LIMITED_MESSAGE = "Postmark kept asking PostHog to slow down. Import again later."
+RATE_LIMITED_MESSAGE = "Postmark kept asking Hoggium to slow down. Import again later."
 # Postmark's own value for testing sends. It reads no real data.
 TEST_TOKEN = "POSTMARK_API_TEST"
 IMPORT_TAG = "imported-from-postmark"
 SUPPRESSION_BATCH_SIZE = 500
 # Postmark sends each list whole, so the import holds every address at once. This keeps that within a worker's memory.
 MAX_SUPPRESSED_ADDRESSES = 500_000
-TOO_MANY_SUPPRESSIONS_MESSAGE = (
-    "This Postmark account has more suppressed addresses than PostHog can import at once. Contact support to import it."
-)
+TOO_MANY_SUPPRESSIONS_MESSAGE = "This Postmark account has more suppressed addresses than Hoggium can import at once. Contact your instance administrator to import it."
 # Sending by key caps it at 256 characters, the longest tag value SES takes.
 TEMPLATE_KEY_MAX_LENGTH = 256
 TEMPLATE_KEY_PATTERN = re.compile(rf"[A-Za-z0-9_-]{{1,{TEMPLATE_KEY_MAX_LENGTH}}}")
 CATEGORY_KEY_PREFIX = "postmark_"
-# The stream every server has for broadcasts. Mail on it is plain marketing email in PostHog, with no category.
+# The stream every server has for broadcasts. Mail on it is plain marketing email in Hoggium, with no category.
 DEFAULT_BROADCAST_STREAM = "broadcast"
 SENDING_STREAM_TYPES = {"Transactional", "Broadcasts"}
-# The label PostHog uses for a sender's MAIL FROM subdomain unless the person picks another.
+# The label Hoggium uses for a sender's MAIL FROM subdomain unless the person picks another.
 MAIL_FROM_DEFAULT = "feedback"
 _REASON_RANK = {"HardBounce": 3, "SpamComplaint": 2, "ManualSuppression": 1}
 _REASON_TEXT = {
@@ -115,26 +113,26 @@ class PostmarkImportProvider(ImportProvider):
     feature_flag = "workflows-postmark-import"
     api_key_label = "Postmark server or account token"
     api_key_help = (
-        "Postmark has no read-only tokens. PostHog only reads from your account, deletes the token as soon as the "
+        "Postmark has no read-only tokens. Hoggium only reads from your account, deletes the token as soon as the "
         "import ends, and asks for it again next time. A server token imports one server. The account token imports "
         "every live server and also lists your domains and senders."
     )
     api_key_url = "https://account.postmarkapp.com/api_tokens"
     not_imported = (
         "Postmark has no automations or contact lists to import. Domains, senders and webhooks are listed so you can "
-        "set them up again in PostHog, but they aren't copied. Inbound streams, SMTP settings, send history, stats "
+        "set them up again in Hoggium, but they aren't copied. Inbound streams, SMTP settings, send history, stats "
         "and tokens stay in Postmark."
     )
     next_steps = (
-        "Add each sending domain in PostHog and publish its DNS records. PostHog signs mail with its own keys, so "
+        "Add each sending domain in Hoggium and publish its DNS records. Hoggium signs mail with its own keys, so "
         "this needs new records. Leave your Postmark records in place, because both tools can sign mail for one domain "
         "while you move.",
         "Open each template with notes and fix what they mention, choose a sender, then send yourself a test.",
-        "Make a template transactional and change your app to send it through PostHog. Start with a low-risk email "
+        "Make a template transactional and change your app to send it through Hoggium. Start with a low-risk email "
         "and move the rest one at a time.",
         "If you send a lot of email, move it over several days. Mailbox providers slow down mail from a sender "
         "whose volume jumps.",
-        "Point your webhooks at their PostHog replacements, or rebuild them as workflows.",
+        "Point your webhooks at their Hoggium replacements, or rebuild them as workflows.",
         "Once nothing sends through Postmark, remove its DNS records and revoke the token you used for this import.",
     )
     steps = (
@@ -149,7 +147,7 @@ class PostmarkImportProvider(ImportProvider):
                 ("servers", "Servers read"),
                 ("streams", "Message streams read"),
                 ("categories_created", "New categories"),
-                ("categories_present", "Categories already in PostHog, left as they are"),
+                ("categories_present", "Categories already in Hoggium, left as they are"),
                 ("servers_skipped", "Servers skipped"),
             ),
         ),
@@ -165,11 +163,11 @@ class PostmarkImportProvider(ImportProvider):
                 ("complained", "Spam complaints, which block marketing email only"),
                 ("manual", "Added by your team or Postmark, which block marketing email only"),
                 ("unsubscribed", "Unsubscribed, now opted out of all marketing email"),
-                ("already_present", "Already in PostHog, left as they are"),
+                ("already_present", "Already in Hoggium, left as they are"),
                 ("invalid", "Skipped because the address or reason isn't valid"),
                 (
                     "transactional_block_lost",
-                    "Blocked on a transactional stream in Postmark for a reason other than a hard bounce. PostHog "
+                    "Blocked on a transactional stream in Postmark for a reason other than a hard bounce. Hoggium "
                     "still sends them transactional email.",
                 ),
             ),
@@ -178,14 +176,14 @@ class PostmarkImportProvider(ImportProvider):
             key="templates",
             label="Templates",
             description=(
-                "Copies each template into your PostHog library with its alias as the key, with its layout copied into "
+                "Copies each template into your Hoggium library with its alias as the key, with its layout copied into "
                 "it and notes on anything to review. Postmark templates don't name a sender, so choose one on each. "
                 "Templates you already have here stay as they are."
             ),
             count_labels=(
                 ("created", "New templates"),
                 ("needs_review", "New templates to review"),
-                ("already_present", "Already in PostHog, left as they are"),
+                ("already_present", "Already in Hoggium, left as they are"),
                 ("layouts", "Layouts read"),
                 ("unreadable", "Templates Postmark no longer has"),
             ),
@@ -194,11 +192,11 @@ class PostmarkImportProvider(ImportProvider):
             key="domains",
             label="Sending domains and senders (account token only)",
             description=(
-                "Lists your Postmark domains and sender signatures and which can already send from PostHog. PostHog "
+                "Lists your Postmark domains and sender signatures and which can already send from Hoggium. Hoggium "
                 "signs mail with its own keys, so each one needs new DNS records. A server token skips this step."
             ),
             count_labels=(
-                ("ready", "Ready to send from PostHog"),
+                ("ready", "Ready to send from Hoggium"),
                 ("needs_setup", "Need new DNS records"),
                 ("senders", "Sender signatures"),
             ),
@@ -380,7 +378,7 @@ def _save_streams(
 def _server_notes(server: PostmarkServer) -> tuple[str, ...]:
     notes: list[str] = []
     if server.settings.get("SmtpApiActivated"):
-        notes.append("PostHog has no SMTP service, so an app that sends over SMTP needs to change to the send API.")
+        notes.append("Hoggium has no SMTP service, so an app that sends over SMTP needs to change to the send API.")
     if server.settings.get("TrackOpens") or server.settings.get("TrackLinks") not in (None, "None"):
         notes.append("Postmark tracks opens or clicks on this server. Check the tracking setting on each email.")
     if server.delivery_type == "Sandbox":
@@ -391,16 +389,16 @@ def _server_notes(server: PostmarkServer) -> tuple[str, ...]:
 def _stream_notes(stream: dict[str, Any]) -> tuple[str, ...]:
     stream_type = stream.get("MessageStreamType")
     if stream.get("ArchivedAt"):
-        return ("This stream is archived in Postmark, so PostHog doesn't read it.",)
+        return ("This stream is archived in Postmark, so Hoggium doesn't read it.",)
     if stream_type == "Inbound":
-        return ("Inbound email stays in Postmark, because PostHog can't receive email.",)
+        return ("Inbound email stays in Postmark, because Hoggium can't receive email.",)
     if stream_type == "Transactional":
         return (
-            "Mail on this stream becomes a transactional template in PostHog, which only a hard bounce blocks. "
+            "Mail on this stream becomes a transactional template in Hoggium, which only a hard bounce blocks. "
             "Postmark also blocks spam complaints and manual entries on this stream.",
         )
     if stream.get("ID") == DEFAULT_BROADCAST_STREAM:
-        return ("Mail on this stream becomes marketing email in PostHog.",)
+        return ("Mail on this stream becomes marketing email in Hoggium.",)
     return ("Choose this stream's new category on the marketing email that used it.",)
 
 
@@ -629,7 +627,7 @@ def _alias_shadowed(client: PostmarkClient, template: dict[str, Any]) -> bool:
 
 
 def _template_key(template: dict[str, Any], shadowed: frozenset[int]) -> tuple[str, tuple[str, ...]]:
-    """The key and any note about it. Postmark allows a `.` in an alias, and PostHog's keys don't."""
+    """The key and any note about it. Postmark allows a `.` in an alias, and Hoggium's keys don't."""
     alias = str(template.get("Alias") or "").strip()
     if not alias:
         return f"postmark-{template.get('TemplateId')}"[:TEMPLATE_KEY_MAX_LENGTH], ()
@@ -640,7 +638,7 @@ def _template_key(template: dict[str, Any], shadowed: frozenset[int]) -> tuple[s
         # The template whose alias is the key keeps it, whichever of the two an import reads first.
         suffix = f"-{template['TemplateId']}"
         key = _with_suffix(key, suffix)
-    return key, (f"PostHog keys can't contain every character in the alias {alias}, so the key is {key}.",)
+    return key, (f"Hoggium keys can't contain every character in the alias {alias}, so the key is {key}.",)
 
 
 def _with_suffix(key: str, suffix: str) -> str:
@@ -686,7 +684,7 @@ def _save_templates(
                     label=name,
                     status="skipped",
                     notes=(
-                        f"A template with the key {key} is already in PostHog, or was deleted there, so it stays as it is.",
+                        f"A template with the key {key} is already in Hoggium, or was deleted there, so it stays as it is.",
                     ),
                 )
             )
@@ -719,7 +717,7 @@ def _save_templates(
         ImportItem(
             label=f"{row.get('Name') or row.get('Alias')} (layout)",
             status="listed",
-            notes=("PostHog has no layouts. Each template that uses this one has its own copy.",),
+            notes=("Hoggium has no layouts. Each template that uses this one has its own copy.",),
         )
         for row in layout_rows
     ]
@@ -780,7 +778,7 @@ def _save_needs_account_token() -> SavedPage:
         imported=0,
         warnings=(
             "Skipped, because a server token can't read domains or sender signatures. To list them, import this step "
-            "again with the account token, or add your domains in PostHog by hand.",
+            "again with the account token, or add your domains in Hoggium by hand.",
         ),
         skipped=True,
     )
@@ -805,7 +803,7 @@ def _save_domains(context: ImportContext, domains: list[dict[str, Any]]) -> Save
             notes.append(
                 "Waiting for DNS. Check the records on this domain's page."
                 if senders
-                else "Add this domain in PostHog to get its DNS records."
+                else "Add this domain in Hoggium to get its DNS records."
             )
         notes += _dns_notes(domain)
         counts["ready" if ready else "needs_setup"] += 1
@@ -827,7 +825,7 @@ def _dns_notes(domain: dict[str, Any]) -> list[str]:
     return_path = str(domain.get("ReturnPathDomain") or "")
     if return_path.split(".")[0].lower() == MAIL_FROM_DEFAULT:
         notes.append(
-            f"Postmark already uses {return_path} for bounces. Choose a different MAIL FROM subdomain in PostHog, or "
+            f"Postmark already uses {return_path} for bounces. Choose a different MAIL FROM subdomain in Hoggium, or "
             "both tools will share one DNS name and one of them will break."
         )
     elif return_path:
@@ -843,13 +841,13 @@ def _save_senders(context: ImportContext, signatures: list[dict[str, Any]]) -> S
         sender = senders.get(address.lower())
         notes: list[str] = []
         if sender is None:
-            notes.append("Add this address as a sender in PostHog.")
+            notes.append("Add this address as a sender in Hoggium.")
         elif not sender.config.get("verified"):
-            notes.append("This address is a PostHog sender but isn't verified yet.")
+            notes.append("This address is a Hoggium sender but isn't verified yet.")
         if signature.get("Confirmed") is False:
             notes.append("This signature isn't confirmed in Postmark, so it can't send there.")
         if reply_to := signature.get("ReplyToEmailAddress"):
-            notes.append(f"Postmark sends replies to {reply_to}. Set this reply-to on each email in PostHog.")
+            notes.append(f"Postmark sends replies to {reply_to}. Set this reply-to on each email in Hoggium.")
         items.append(
             ImportItem(
                 label=f"{signature.get('Name') or address} <{address}>" if signature.get("Name") else address,

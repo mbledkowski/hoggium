@@ -193,7 +193,7 @@ describe('accountSqlQueryEditorLogic', () => {
         expect(editor.values.queryInput).toEqual(query)
         const selectedValue = getConnectionSelectorValue(false, editor.values.selectedConnectionId)
         const connectionOptions = getConnectionSelectOptions(
-            [{ options: [{ value: POSTHOG_WAREHOUSE, label: 'PostHog (ClickHouse)' }] }],
+            [{ options: [{ value: POSTHOG_WAREHOUSE, label: 'Hoggium (ClickHouse)' }] }],
             [],
             false,
             editor.values.selectedConnectionId,

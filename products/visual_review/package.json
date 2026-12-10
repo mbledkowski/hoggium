@@ -1,5 +1,5 @@
 {
-    "name": "@posthog/products-visual-review",
+    "name": "@hoggium/products-visual-review",
     "scripts": {
         "backend:test": "pytest -c ../../pytest.ini --rootdir ../.. backend/tests -v --tb=short",
         "backend:test:unit": "pytest -c ../../pytest.ini --rootdir ../.. backend/tests -v -m 'not integration' --tb=short",
@@ -7,7 +7,7 @@
         "backend:lint": "ruff check --config ../../pyproject.toml backend && ruff format --config ../../pyproject.toml --check backend"
     },
     "dependencies": {
-        "@posthog/quill": "workspace:*",
+        "@hoggium/quill": "workspace:*",
         "kea": "catalog:",
         "kea-loaders": "catalog:",
         "kea-router": "catalog:",

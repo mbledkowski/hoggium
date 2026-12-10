@@ -1,5 +1,5 @@
 import { IconSparkles } from '@posthog/icons'
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import { AIConsentPopoverWrapper } from 'scenes/settings/organization/AIConsentPopoverWrapper'
 
@@ -27,7 +27,7 @@ export function QuillSetupWithPostHogAIButton({
                 data-attr={`data-catalog-setup-with-ai-${source}`}
             >
                 <IconSparkles />
-                Set up with PostHog AI
+                Set up with Hoggium AI
             </Button>
         </AIConsentPopoverWrapper>
     )

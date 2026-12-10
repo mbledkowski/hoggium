@@ -132,7 +132,7 @@ class CleanupResult:
 
 @click.command(
     name="doctor:disk",
-    help="Interactive disk space cleanup for common PostHog dev bloat",
+    help="Interactive disk space cleanup for common Hoggium dev bloat",
 )
 @click.option("--dry-run", is_flag=True, help="Show what would be cleaned without deleting")
 @click.option("--yes", "-y", is_flag=True, help="Auto-confirm all cleanup operations")
@@ -193,7 +193,7 @@ def doctor_disk(
             "No terminal to answer the prompts. Pass --dry-run to preview, or --yes to clean every selected area."
         )
 
-    click.echo("🔍 PostHog Disk Space Cleanup\n")
+    click.echo("🔍 Hoggium Disk Space Cleanup\n")
 
     if dry_run:
         click.echo("🚀 Running in DRY-RUN mode - no files will be deleted\n")
@@ -1094,7 +1094,7 @@ def _collect_python_cache_dirs(repo_root: Path) -> Iterable[CleanupItem]:
     seen: set[Path] = set()
     for pattern in PYTHON_CACHE_PATTERNS:
         for cache_dir in repo_root.glob(f"**/{pattern}"):
-            if any(part in {".git", "node_modules", ".posthog-dev"} for part in cache_dir.parts):
+            if any(part in {".git", "node_modules", ".hoggium-dev", ".posthog-dev"} for part in cache_dir.parts):
                 continue
             try:
                 resolved = cache_dir.resolve()
@@ -1341,7 +1341,7 @@ def _find_cargo_workspaces(repo_root: Path) -> list[Path]:
     for cargo_toml in repo_root.glob("**/Cargo.toml"):
         workspace_dir = cargo_toml.parent
 
-        if any(part in {".git", "node_modules", ".posthog-dev"} for part in workspace_dir.parts):
+        if any(part in {".git", "node_modules", ".hoggium-dev", ".posthog-dev"} for part in workspace_dir.parts):
             continue
 
         try:
@@ -1455,10 +1455,10 @@ def _format_size(bytes_size: float) -> str:
 
 
 # ---------------------------------------------------------------------------
-# doctor:zombies — find and kill orphaned PostHog dev processes
+# doctor:zombies — find and kill orphaned Hoggium dev processes
 # ---------------------------------------------------------------------------
 
-# Executable basenames that should never be reported as PostHog dev processes.
+# Executable basenames that should never be reported as Hoggium dev processes.
 # Matched against the first token's basename only (not the full args string)
 # to avoid false positives from directory names like "/Users/x/code/github/...".
 _EXCLUDED_EXECUTABLES: frozenset[str] = frozenset(
@@ -1496,7 +1496,7 @@ _EXCLUDED_EXECUTABLES: frozenset[str] = frozenset(
 
 @dataclass
 class DevProcess:
-    """A detected PostHog dev process."""
+    """A detected Hoggium dev process."""
 
     pid: int
     ppid: int
@@ -1512,24 +1512,24 @@ class DevProcess:
 
 @click.command(
     name="doctor:zombies",
-    help="Find and kill orphaned PostHog dev processes",
+    help="Find and kill orphaned Hoggium dev processes",
 )
 @click.option("--dry-run", is_flag=True, help="Show what would be killed without killing")
 @click.option("--yes", "-y", is_flag=True, help="Auto-confirm kill of all orphaned processes")
 @click.option("--all", "include_all", is_flag=True, help="Include processes under an active phrocs, not just orphans")
 def doctor_zombies(dry_run: bool, yes: bool, include_all: bool) -> None:
-    """Find and kill orphaned PostHog dev processes left behind after an unclean shutdown."""
+    """Find and kill orphaned Hoggium dev processes left behind after an unclean shutdown."""
 
     def _record() -> None:
         if not dry_run:
             hints.record_check_run("doctor:zombies")
 
-    click.echo("Scanning for orphaned PostHog dev processes...\n")
+    click.echo("Scanning for orphaned Hoggium dev processes...\n")
 
     processes = _scan_posthog_processes(REPO_ROOT)
 
     if not processes:
-        click.echo("No PostHog dev processes found. Nothing to clean up.")
+        click.echo("No Hoggium dev processes found. Nothing to clean up.")
         _record()
         return
 
@@ -1598,7 +1598,7 @@ def doctor_zombies(dry_run: bool, yes: bool, include_all: bool) -> None:
 
 
 def _scan_posthog_processes(repo_root: Path) -> list[DevProcess]:
-    """Find all processes related to the PostHog repo."""
+    """Find all processes related to the Hoggium repo."""
 
     result = subprocess.run(
         ["ps", "-eo", "pid=,ppid=,pcpu=,rss=,lstart=,args="],
@@ -1834,7 +1834,7 @@ def _is_excluded(args: str) -> bool:
 
 
 def _has_known_executable(args: str) -> bool:
-    """Check if the command starts with a known PostHog dev executable."""
+    """Check if the command starts with a known Hoggium dev executable."""
 
     known = ("python", "node", "celery", "granian", "uvicorn", "dagster", "cargo", "air", "tsx", "esbuild", "pnpm")
     first_word = args.split()[0].rsplit("/", 1)[-1] if args else ""
@@ -1898,7 +1898,7 @@ def _display_process_table(processes: list[DevProcess], heading: str, repo_root:
 
 # Patterns for cleaning up command lines for display
 _MISE_INSTALL_BIN_RE = re.compile(r"\S*mise/installs/[^/]+/[^/]+/bin/([^\s]+)")
-_DEV_VENV_BIN_RE = re.compile(r"\S*\.posthog-dev/venv/bin/([^\s]+)")
+_DEV_VENV_BIN_RE = re.compile(r"\S*\.(?:posthog|hoggium)-dev/venv/bin/([^\s]+)")
 _NODE_MODULES_BIN_RE = re.compile(r"\S*node_modules/\.bin/(?:\.\./)?([^/]+)/dist/cli\.mjs")
 _NODE_MODULES_PKG_RE = re.compile(r"\S*node_modules/\.pnpm/[^/]+/node_modules/([^/]+)/dist/\S+")
 _TSX_LOADER_RE = re.compile(r"\s*--(?:require|import)\s+(?:file://)?\S*tsx/dist/\S+")
@@ -2139,7 +2139,7 @@ def _scan_unheld_via_lsof(unheld: Sequence[tuple[int, str]]) -> list[PortHolder]
     """One lsof pass for plain-process listeners on ports with no docker holder.
 
     Report only — killing arbitrary pids from a startup check is out of
-    bounds (`doctor:zombies` already handles orphaned PostHog processes).
+    bounds (`doctor:zombies` already handles orphaned Hoggium processes).
     """
     if shutil.which("lsof") is None:
         return [PortHolder(port=p, name=n) for p, n in unheld]
@@ -2195,7 +2195,7 @@ def _containers_for_service(service: str) -> list[tuple[str, str]]:
 
 def _posthog_shaped_projects(candidates: set[str]) -> set[str]:
     """Of the candidate foreign projects, keep only ones that look like a
-    PostHog dev stack: a clickhouse container in any state (a partial stack
+    Hoggium dev stack: a clickhouse container in any state (a partial stack
     may hold ports while its clickhouse is stopped). An unrelated project
     that happens to hold postgres/redis ports gets reported, not torn down.
     """
@@ -2223,11 +2223,11 @@ def _confirm_stack_teardown(stack: str, timeout: float = 30.0) -> bool:
     help="Pre-flight check for host ports the dev stack needs",
 )
 @click.option(
-    "--yes", "-y", is_flag=True, help="Auto-confirm teardown of any foreign PostHog stack found holding a port"
+    "--yes", "-y", is_flag=True, help="Auto-confirm teardown of any foreign Hoggium stack found holding a port"
 )
 def doctor_ports(yes: bool) -> None:
     """Report what's holding the dev stack's host ports, and in a TTY, offer
-    to tear down a stale foreign PostHog stack. Fail-open: never blocks
+    to tear down a stale foreign Hoggium stack. Fail-open: never blocks
     `bin/start`, non-interactive callers only ever see suggested commands.
     """
     if shutil.which("docker") is None:
@@ -2662,7 +2662,7 @@ def _check_disk(repo_root: Path) -> CheckResult:
         )
 
     # Python caches — depth-limited instead of repo_root.glob("**/{pattern}")
-    _SKIP_PARTS = {".git", "node_modules", ".venv", "venv", ".posthog-dev"}
+    _SKIP_PARTS = {".git", "node_modules", ".venv", "venv", ".hoggium-dev", ".posthog-dev"}
     seen: set[Path] = set()
     for pattern in PYTHON_CACHE_PATTERNS:
         for depth in ("*", "*/*", "*/*/*"):
@@ -3469,7 +3469,7 @@ def _toolchain_info(repo_root: Path) -> list[tuple[str, str]]:
     pairs.append(("pnpm", _run_output(["pnpm", "--version"]) or "not found"))
 
     mise_version = _run_output(["mise", "--version"])
-    if os.environ.get("POSTHOG_DEV_ACTIVE") == "1":
+    if os.environ.get("HOGGIUM_DEV_ACTIVE") == "1":
         pairs.append(("mise", f"active — {mise_version}" if mise_version else "active"))
     elif mise_version:
         pairs.append(("mise", f"not active ({mise_version} on PATH)"))

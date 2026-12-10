@@ -1,6 +1,6 @@
 import { ArrowLeft, Warning } from "@phosphor-icons/react";
-import { useAppView } from "@posthog/ui/router/useAppView";
-import { openTaskInput } from "@posthog/ui/router/useOpenTask";
+import { useAppView } from "@hoggium/ui/router/useAppView";
+import { openTaskInput } from "@hoggium/ui/router/useOpenTask";
 import {
   Box,
   Button,
@@ -126,7 +126,7 @@ export function FolderSettingsView() {
                     Option 2: Remove the repository
                   </Text>
                   <Text color="gray" className="text-[13px]">
-                    This will remove the repository from PostHog, including all
+                    This will remove the repository from Hoggium, including all
                     associated tasks and their workspaces. This action cannot be
                     undone.
                   </Text>
@@ -199,7 +199,7 @@ export function FolderSettingsView() {
                     Remove repository
                   </Text>
                   <Text color="gray" className="text-[13px]">
-                    This will remove the repository from PostHog, including all
+                    This will remove the repository from Hoggium, including all
                     associated tasks and their workspaces. This action cannot be
                     undone.
                   </Text>

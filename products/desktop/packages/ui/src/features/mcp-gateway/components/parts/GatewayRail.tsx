@@ -10,15 +10,15 @@ import {
 import type {
   McpGatewayServer,
   McpRecommendedServer,
-} from "@posthog/api-client/posthog-client";
+} from "@hoggium/api-client/posthog-client";
 import {
   formatAgo,
   type GatewayRailStatus,
   getGatewayRailStatus,
   railConnectedServers,
-} from "@posthog/core/mcp-gateway/gatewayServers";
-import type { GatewayRoute } from "@posthog/ui/features/mcp-gateway/gatewayRoute";
-import { ServerIcon } from "@posthog/ui/features/mcp-servers/components/parts/icons";
+} from "@hoggium/core/mcp-gateway/gatewayServers";
+import type { GatewayRoute } from "@hoggium/ui/features/mcp-gateway/gatewayRoute";
+import { ServerIcon } from "@hoggium/ui/features/mcp-servers/components/parts/icons";
 import {
   Flex,
   IconButton,

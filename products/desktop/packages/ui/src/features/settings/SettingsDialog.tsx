@@ -1,10 +1,10 @@
-import { SettingsDialogFrame } from "@posthog/ui/features/settings/components/SettingsDialogFrame";
-import { SettingsPanel } from "@posthog/ui/features/settings/components/SettingsPanel";
-import { useSettingsPageStore } from "@posthog/ui/features/settings/stores/settingsPageStore";
+import { SettingsDialogFrame } from "@hoggium/ui/features/settings/components/SettingsDialogFrame";
+import { SettingsPanel } from "@hoggium/ui/features/settings/components/SettingsPanel";
+import { useSettingsPageStore } from "@hoggium/ui/features/settings/stores/settingsPageStore";
 import {
   type SettingsCategory,
   settingsPageRevealsApp,
-} from "@posthog/ui/features/settings/types";
+} from "@hoggium/ui/features/settings/types";
 import { useEffect, useState } from "react";
 
 /**

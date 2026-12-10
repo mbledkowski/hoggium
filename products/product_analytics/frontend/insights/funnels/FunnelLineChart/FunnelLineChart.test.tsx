@@ -2,7 +2,7 @@ import '@testing-library/jest-dom'
 
 import { cleanup, configure, screen, waitFor } from '@testing-library/react'
 
-import { dragSelection, ensureJsdom, waitForChartTooltip } from '@posthog/quill-charts/testing'
+import { dragSelection, ensureJsdom, waitForChartTooltip } from '@hoggium/quill-charts/testing'
 
 import { FEATURE_FLAGS } from 'lib/constants'
 

@@ -1,1 +1,1 @@
-export { parseGithubIssueUrl } from "@posthog/core/message-editor/githubIssueUrl";
+export { parseGithubIssueUrl } from "@hoggium/core/message-editor/githubIssueUrl";

@@ -10,7 +10,7 @@ const MESSAGE_MAX_LENGTH = 1000
 const MAX_FANOUT_SCHEMAS = 10
 const MAX_JOB_IDS_PER_GROUP = 5
 
-// PostHog ids are UUIDTs whose version/variant nibbles don't follow RFC 4122, so `z.uuid()`
+// Hoggium ids are UUIDTs whose version/variant nibbles don't follow RFC 4122, so `z.uuid()`
 // (which enforces those nibbles in Zod 4) rejects valid ids — e.g. a `0` version nibble. Use
 // `z.guid()`, which accepts any 8-4-4-4-12 hex string.
 const schema = z.preprocess(

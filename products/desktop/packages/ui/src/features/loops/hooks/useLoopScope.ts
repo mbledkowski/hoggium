@@ -1,5 +1,5 @@
-import { useChannels } from "@posthog/ui/features/canvas/hooks/useChannels";
-import type { LoopSchemas } from "@posthog/ui/features/loops/loopSchemas";
+import { useChannels } from "@hoggium/ui/features/canvas/hooks/useChannels";
+import type { LoopSchemas } from "@hoggium/ui/features/loops/loopSchemas";
 import { useMemo } from "react";
 import { type LoopScope, resolveLoopScope } from "../loopScopes";
 

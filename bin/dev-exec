@@ -18,7 +18,7 @@ if [[ ! -f .env && -f .env.example ]]; then
     cp .env.example .env
 fi
 exec mise exec -- bash -c '
-    if [[ "${POSTHOG_DEV_ACTIVE:-}" != 1 || "${POSTHOG_DEV_ROOT:-}" != "$2" ]]; then
+    if [[ "${HOGGIUM_DEV_ACTIVE:-}" != 1 || "${HOGGIUM_DEV_ROOT:-}" != "$2" ]]; then
         echo "Run mise trust and mise install in the repository first." >&2
         exit 1
     fi

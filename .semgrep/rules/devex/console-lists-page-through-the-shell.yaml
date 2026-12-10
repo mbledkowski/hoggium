@@ -1,7 +1,7 @@
 rules:
     - id: console-lists-page-through-the-shell
       message: |
-          A PostHog Admin list builds its pager with the shell's helpers, not with `Paging(...)`.
+          A Hoggium Admin list builds its pager with the shell's helpers, not with `Paging(...)`.
           A hand-built pager picks its own page links, summary text and clamping, so lists drift
           apart, and a page number past the end shows an empty page.
 

@@ -1,7 +1,7 @@
 import type { MutableRefObject, ReactNode } from 'react'
 
 import { IconX } from '@posthog/icons'
-import { Button, Heading, ItemGroup, Popover, PopoverContent, Text } from '@posthog/quill'
+import { Button, Heading, ItemGroup, Popover, PopoverContent, Text } from '@hoggium/quill'
 
 import { isInsideOpenPopover } from 'lib/lemon-ui/Popover/Popover'
 

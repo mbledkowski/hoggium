@@ -1,4 +1,4 @@
-import type { AutoresearchRun } from "@posthog/core/autoresearch/schemas";
+import type { AutoresearchRun } from "@hoggium/core/autoresearch/schemas";
 import type { AcpMessage } from "@posthog/shared";
 import { Theme } from "@radix-ui/themes";
 import { render, screen, within } from "@testing-library/react";

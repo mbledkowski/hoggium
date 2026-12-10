@@ -9,7 +9,7 @@ import {
     DropdownMenuLabel,
     DropdownMenuTrigger,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { TagIcon } from 'lib/components/TagIcon'
 import { pluralize } from 'lib/utils/strings'

@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 import posthog from 'posthog-js'
 
-import { Button, Empty, EmptyDescription, EmptyHeader, EmptyTitle, Skeleton } from '@posthog/quill'
+import { Button, Empty, EmptyDescription, EmptyHeader, EmptyTitle, Skeleton } from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 import { urls } from 'scenes/urls'

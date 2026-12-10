@@ -22,7 +22,7 @@ export function MaxMemorySettings(): JSX.Element {
     })
     const todayRailNav = useQuillSurface()
 
-    const placeholder = `What should PostHog AI know about ${
+    const placeholder = `What should Hoggium AI know about ${
         currentProject ? currentProject.name : 'your company or this product'
     }?`
     const saveDisabledReason =
@@ -58,7 +58,7 @@ export function MaxMemorySettings(): JSX.Element {
             className="w-full deprecated-space-y-4"
         >
             <p className="max-w-160 text-sm text-secondary mb-4">
-                When memory exceeds 5,000 characters, only the first and last 2,500 characters are visible to PostHog
+                When memory exceeds 5,000 characters, only the first and last 2,500 characters are visible to Hoggium
                 AI. The maximum memory size is {CORE_MEMORY_MAX_CHARACTERS.toLocaleString()} characters.
             </p>
             {currentProjectLoading || isLoading ? (
@@ -72,7 +72,7 @@ export function MaxMemorySettings(): JSX.Element {
                     action={{ children: 'Retry', onClick: () => loadCoreMemory() }}
                     className="max-w-160"
                 >
-                    Could not load PostHog AI's memory. This does not mean your memory is empty. Your saved memory is
+                    Could not load Hoggium AI's memory. This does not mean your memory is empty. Your saved memory is
                     safe. {coreMemoryLoadError}
                 </LemonBanner>
             ) : (
@@ -92,7 +92,7 @@ export function MaxMemorySettings(): JSX.Element {
                             {CORE_MEMORY_MAX_CHARACTERS.toLocaleString()} characters.
                         </LemonBanner>
                     )}
-                    <LemonField name="text" label="PostHog AI's memory">
+                    <LemonField name="text" label="Hoggium AI's memory">
                         <LemonTextArea
                             id="product-description-textarea" // Slightly dirty ID for .focus() elsewhere
                             placeholder={placeholder}

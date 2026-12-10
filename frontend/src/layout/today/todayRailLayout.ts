@@ -2,7 +2,7 @@ import type { TodayRailPane } from './todayShellLogic'
 
 /** Always first on the rail and always shown, so there is one fixed way home. */
 export const TODAY_RAIL_LOCKED_PANE: TodayRailPane = 'home'
-/** Off the rail until a person turns them on: the PostHog AI button in the top bar is the main way into chats. */
+/** Off the rail until a person turns them on: the Hoggium AI button in the top bar is the main way into chats. */
 export const TODAY_RAIL_DEFAULT_HIDDEN: TodayRailPane[] = ['spaces']
 /** Pinned to the foot of the rail, outside the list a person arranges. */
 export const TODAY_RAIL_FOOT_PANE: TodayRailPane = 'products'

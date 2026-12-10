@@ -1,7 +1,7 @@
 import { PreviewCard } from '@base-ui/react/preview-card'
 import { ReactNode, Suspense } from 'react'
 
-import { Card, Skeleton } from '@posthog/quill'
+import { Card, Skeleton } from '@hoggium/quill'
 
 import { lazyWithRetry } from 'lib/utils/retryImport'
 

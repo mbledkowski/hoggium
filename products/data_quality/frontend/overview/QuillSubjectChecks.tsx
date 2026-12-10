@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Text, cn } from '@posthog/quill'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Text, cn } from '@hoggium/quill'
 
 import { checkDisplayName } from '../checksConstants'
 import { NARROW_ONLY, WIDE_ONLY_CELL } from '../checkTableLayout'

@@ -8,7 +8,7 @@ import {
     DropdownMenuItem,
     DropdownMenuSeparator,
     DropdownMenuTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { releaseLogic } from './releaseLogic'
 import { ReleaseRow } from './releaseUtils'

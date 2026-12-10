@@ -1,11 +1,11 @@
-import type { ExternalDataSource } from "@posthog/api-client/posthog-client";
+import type { ExternalDataSource } from "@hoggium/api-client/posthog-client";
 import {
   buildGithubRepositoriesPatch,
   effectiveGithubSourceRepos,
   GITHUB_ISSUES_SYNC_TYPE,
   githubIssuesSchemasToEnable,
   githubSourceIntegrationId,
-} from "@posthog/core/integrations/githubSourceRepos";
+} from "@hoggium/core/integrations/githubSourceRepos";
 import {
   Button,
   Dialog,
@@ -17,14 +17,14 @@ import {
   DialogTitle,
   Text,
 } from "@posthog/quill";
-import { useOptionalAuthenticatedClient } from "@posthog/ui/features/auth/authClient";
-import { useAuthStateValue } from "@posthog/ui/features/auth/store";
-import { GitHubRepoMultiPicker } from "@posthog/ui/features/folder-picker/GitHubRepoMultiPicker";
+import { useOptionalAuthenticatedClient } from "@hoggium/ui/features/auth/authClient";
+import { useAuthStateValue } from "@hoggium/ui/features/auth/store";
+import { GitHubRepoMultiPicker } from "@hoggium/ui/features/folder-picker/GitHubRepoMultiPicker";
 import {
   useGithubRepositories,
   useRepositoryIntegration,
-} from "@posthog/ui/features/integrations/useIntegrations";
-import { toast } from "@posthog/ui/primitives/toast";
+} from "@hoggium/ui/features/integrations/useIntegrations";
+import { toast } from "@hoggium/ui/primitives/toast";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
@@ -160,9 +160,9 @@ export function GitHubSourceRepositoriesDialog({
                   : "No repositories selected"}
               </Text>
               <Text size="xs" variant="muted">
-                This source connects with a personal access token, so PostHog
+                This source connects with a personal access token, so Hoggium
                 can't tell which repositories the token reaches. Change them
-                from Data pipelines in PostHog.
+                from Data pipelines in Hoggium.
               </Text>
             </div>
           ) : (

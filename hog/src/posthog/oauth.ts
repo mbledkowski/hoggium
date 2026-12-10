@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto'
 import { z } from 'zod'
 
-import type { ApiKeyAccess } from '@posthog/mcp/src/cli/library-types'
+import type { ApiKeyAccess } from '@hoggium/mcp/src/cli/library-types'
 
 import { HogError } from '@/core/errors'
 import { withFileLock } from '@/core/file-lock'
@@ -22,8 +22,9 @@ import {
     type OAuthRefreshToken,
 } from './tokens'
 
-// hog's CIMD client ID: the URL of its client metadata document, which PostHog fetches.
-export const HOG_CLIENT_ID = 'https://posthog.com/.well-known/oauth/hog/client-metadata.json'
+// hog's client ID: a public device client that this instance provisions for itself, so a login
+// never depends on fetching metadata from another host.
+export const HOG_CLIENT_ID = 'hoggium-cli'
 
 const REQUEST_TIMEOUT_MS = 30_000
 // Refresh this long before the access token expires, so it doesn't expire during a command.
@@ -89,7 +90,7 @@ interface OAuthLoginFields {
 
 // Serializes the processes that renew or remove the login to one host and project.
 export function withLoginLock<T>(runtime: Runtime, target: LoginTarget, work: () => Promise<T>): Promise<T> {
-    // By origin, so `https://eu.posthog.com/` and `https://eu.posthog.com` take the same lock.
+    // By origin, so two spellings of one host take the same lock.
     const name = createHash('sha256').update(itemName(target.host, target.projectId)).digest('hex').slice(0, 16)
     return withFileLock(runtime, `refresh-${name}.lock`, work)
 }
@@ -129,7 +130,7 @@ export class OAuthLogin implements AccessKey {
         if (refreshToken === undefined) {
             throw new HogError(
                 'unexpected_response',
-                'PostHog answered without a refresh token.',
+                'Hoggium answered without a refresh token.',
                 'Run `hog auth login` to log in again.'
             )
         }
@@ -163,7 +164,7 @@ export class OAuthLogin implements AccessKey {
         return this.expiresAt - runtime.now() > REFRESH_MARGIN_MS
     }
 
-    // When PostHog rotates refresh tokens, it revokes the whole login if a rotated refresh token is
+    // When Hoggium rotates refresh tokens, it revokes the whole login if a rotated refresh token is
     // used again, so two hog processes must never refresh at once: the refresh runs under a lock
     // file, and re-reads the stored login inside it to pick up a token another process just stored.
     async fresh(runtime: Runtime, storage: AccessKeyStorage, rejectedToken?: string): Promise<AccessKey> {
@@ -196,7 +197,7 @@ export class OAuthLogin implements AccessKey {
                 return current
             }
             const renewed = await current.refresh(runtime).catch((error: unknown) => {
-                // A lost answer may hide a rotation that already happened. PostHog takes the old
+                // A lost answer may hide a rotation that already happened. Hoggium takes the old
                 // refresh token again during its grace period, so one retry recovers the new tokens.
                 if (error instanceof HogError && error.code === 'network_error') {
                     return current.refresh(runtime)
@@ -206,7 +207,7 @@ export class OAuthLogin implements AccessKey {
             try {
                 await storage.save(renewed)
             } catch {
-                // PostHog already replaced the refresh token, so a lost write ends the login once the
+                // Hoggium already replaced the refresh token, so a lost write ends the login once the
                 // grace period passes. One more try covers a keychain that failed for a moment.
                 await storage.save(renewed)
             }
@@ -214,7 +215,7 @@ export class OAuthLogin implements AccessKey {
         })
     }
 
-    // PostHog issued this login moments ago, so there is nothing to check.
+    // Hoggium issued this login moments ago, so there is nothing to check.
     async verify(): Promise<OAuthLogin> {
         return this
     }
@@ -228,7 +229,7 @@ export class OAuthLogin implements AccessKey {
         if (response.ok) {
             const body = parseOrThrow(TokenResponse, response.json, {
                 code: 'unexpected_response',
-                context: "PostHog's answer to the renewal isn't what hog expects.",
+                context: "Hoggium's answer to the renewal isn't what hog expects.",
                 hint: 'Run `hog auth login` to log in again.',
             })
             return OAuthLogin.fromTokens(runtime, body, this)
@@ -242,7 +243,7 @@ export class OAuthLogin implements AccessKey {
         }
         throw new HogError(
             'refresh_failed',
-            `PostHog didn't renew your login: it answered with HTTP ${response.status}.`,
+            `Hoggium didn't renew your login: it answered with HTTP ${response.status}.`,
             'Run the command again. If it keeps failing, run `hog auth login`.'
         )
     }
@@ -252,7 +253,7 @@ export class OAuthLogin implements AccessKey {
             kind: 'oauth',
             scopes: this.scopes,
             expiresAt: this.expiresAt,
-            rejected: 'PostHog rejected the token. Someone may have revoked it.',
+            rejected: 'Hoggium rejected the token. Someone may have revoked it.',
             fix: 'hog auth login',
             provider: null,
         }
@@ -263,7 +264,7 @@ export class OAuthLogin implements AccessKey {
         return { scopes: this.scopes, scopedTeams: [Number(this.projectId)], scopedOrganizations: [] }
     }
 
-    // Revoking the refresh token ends this login: PostHog revokes its access tokens with it.
+    // Revoking the refresh token ends this login: Hoggium revokes its access tokens with it.
     async logout(runtime: Runtime): Promise<LogoutOutcome> {
         let revoked = false
         try {

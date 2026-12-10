@@ -5,7 +5,7 @@ import {
   piSubagentToolDetailsSchema,
   piWorkflowToolDetailsSchema,
 } from "@posthog/shared";
-import type { Step } from "@posthog/ui/primitives/StepList";
+import type { Step } from "@hoggium/ui/primitives/StepList";
 
 const TASK_PREVIEW_LENGTH = 160;
 

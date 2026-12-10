@@ -381,7 +381,7 @@ export const SyncMethodForm = forwardRef<SyncMethodFormHandle, SyncMethodFormPro
             <>
                 <p className="mb-2">
                     Optionally, select one or more columns to use as the primary key for deduplication. If not set,
-                    PostHog will attempt to auto-detect the primary key from the source.
+                    Hoggium will attempt to auto-detect the primary key from the source.
                 </p>
                 <LemonInputSelect
                     mode="multiple"

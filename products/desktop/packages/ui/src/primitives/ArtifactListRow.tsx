@@ -1,5 +1,5 @@
 import { cn } from "@posthog/quill";
-import { cardOpenProps } from "@posthog/ui/primitives/ArtifactCard";
+import { cardOpenProps } from "@hoggium/ui/primitives/ArtifactCard";
 import type { ReactNode } from "react";
 
 export function ArtifactListRow({

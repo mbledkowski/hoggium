@@ -11,7 +11,7 @@ import {
     AlertDialogTitle,
     AlertDialogTrigger,
     Button,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { warehouseProvisioningLogic } from '../DataOpsScene/tabs/warehouseProvisioningLogic'
 import { WarehouseSection } from '../WarehouseConsole/WarehouseSection'

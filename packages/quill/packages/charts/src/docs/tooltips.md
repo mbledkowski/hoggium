@@ -72,4 +72,4 @@ For a chart mounted through `renderChart`, `chart.waitForTooltip()` returns a st
 For a chart rendered anywhere else (a product scene), `await chart.hoverTooltip(i)` reads a rendered `DefaultTooltip` through its `data-attr="hog-chart-tooltip-*"` hooks: `label()`, `rows()`, `value(seriesLabel)`, `swatchColors()`, `total()`, `clickRow(seriesLabel)`.
 For a custom tooltip, read `tooltip.element`, or wrap a portal element from `waitForChartTooltip()` with `createChartTooltipAccessor(el)`.
 Those attributes are a testing contract; keep the accessor and the component in sync.
-All helpers come from `@posthog/quill-charts/testing`.
+All helpers come from `@hoggium/quill-charts/testing`.

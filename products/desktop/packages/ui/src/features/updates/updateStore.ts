@@ -2,13 +2,13 @@ import {
   getUpdateUiStatus,
   type UpdateUiStatus,
   updateStore,
-} from "@posthog/core/updates/updateStore";
-import { useService } from "@posthog/di/react";
+} from "@hoggium/core/updates/updateStore";
+import { useService } from "@hoggium/di/react";
 import {
   UPDATES_CLIENT,
   type UpdatesClient,
-} from "@posthog/ui/features/updates/updatesClient";
-import { logger } from "@posthog/ui/shell/logger";
+} from "@hoggium/ui/features/updates/updatesClient";
+import { logger } from "@hoggium/ui/shell/logger";
 import { useStore } from "zustand";
 
 const log = logger.scope("update-store");

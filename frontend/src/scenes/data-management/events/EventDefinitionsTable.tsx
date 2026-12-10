@@ -14,6 +14,7 @@ import { EVENT_DEFINITIONS_PER_PAGE } from 'lib/constants'
 import { LemonBanner } from 'lib/lemon-ui/LemonBanner'
 import { LemonMenu } from 'lib/lemon-ui/LemonMenu'
 import { LemonTable, LemonTableColumn, LemonTableColumns } from 'lib/lemon-ui/LemonTable'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { cn } from 'lib/utils/css-classes'
 import { DefinitionQueryUsageCell } from 'scenes/data-management/definition/usage/DefinitionQueryUsageCell'
 import { DefinitionsSceneTabs } from 'scenes/data-management/DefinitionsSceneTabs'
@@ -39,7 +40,7 @@ const eventTypeOptions: LemonSelectOptions<EventDefinitionType> = [
     },
     {
         value: EventDefinitionType.EventPostHog,
-        label: 'PostHog events',
+        label: 'Hoggium events',
         'data-attr': 'event-type-option-event-posthog',
     },
 ]
@@ -57,6 +58,7 @@ export function EventDefinitionsTable(): JSX.Element {
     } = useValues(eventDefinitionsTableLogic)
     const { loadEventDefinitions, setFilters, applyBulkTagUpdates, bulkUpdateVerified, bulkUpdateHidden } =
         useActions(eventDefinitionsTableLogic)
+    const { proprietaryFeaturesAvailable, proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
     const [isBulkTagsModalOpen, setIsBulkTagsModalOpen] = useState(false)
 
@@ -163,7 +165,7 @@ export function EventDefinitionsTable(): JSX.Element {
                     {filters.event_type === 'event_custom'
                         ? 'custom '
                         : filters.event_type === 'event_posthog'
-                          ? 'PostHog '
+                          ? 'Hoggium '
                           : ''}
                     event usage statistics?{' '}
                     <Link
@@ -306,7 +308,7 @@ export function EventDefinitionsTable(): JSX.Element {
                                             },
                                         ],
                                     },
-                                    showVerifiedFilter && {
+                                    (showVerifiedFilter || !proprietaryFeaturesAvailable) && {
                                         items: [
                                             {
                                                 label: 'Verify',
@@ -316,6 +318,7 @@ export function EventDefinitionsTable(): JSX.Element {
                                                         verified: true,
                                                         onSuccess: ctx.clearSelection,
                                                     }),
+                                                disabledReason: proprietaryFeaturesDisabledReason,
                                                 'data-attr': 'event-definitions-bulk-edit-verify',
                                             },
                                             {
@@ -326,11 +329,12 @@ export function EventDefinitionsTable(): JSX.Element {
                                                         verified: false,
                                                         onSuccess: ctx.clearSelection,
                                                     }),
+                                                disabledReason: proprietaryFeaturesDisabledReason,
                                                 'data-attr': 'event-definitions-bulk-edit-unverify',
                                             },
                                         ],
                                     },
-                                    showBulkHide && {
+                                    (showBulkHide || !proprietaryFeaturesAvailable) && {
                                         items: [
                                             {
                                                 label: 'Hide',
@@ -340,6 +344,7 @@ export function EventDefinitionsTable(): JSX.Element {
                                                         hidden: true,
                                                         onSuccess: ctx.clearSelection,
                                                     }),
+                                                disabledReason: proprietaryFeaturesDisabledReason,
                                                 'data-attr': 'event-definitions-bulk-edit-hide',
                                             },
                                             {
@@ -350,6 +355,7 @@ export function EventDefinitionsTable(): JSX.Element {
                                                         hidden: false,
                                                         onSuccess: ctx.clearSelection,
                                                     }),
+                                                disabledReason: proprietaryFeaturesDisabledReason,
                                                 'data-attr': 'event-definitions-bulk-edit-unhide',
                                             },
                                         ],

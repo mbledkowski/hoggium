@@ -41,7 +41,7 @@ Docs: https://posthog.com/docs/session-replay/canvas-recording
 
 **Fix:**
 
-- Allow the PostHog app origin (`https://us.posthog.com` or `https://eu.posthog.com`) in the asset host's CORS rules.
+- Allow the Hoggium app origin (`https://us.posthog.com` or `https://eu.posthog.com`) in the asset host's CORS rules.
 - Add `crossorigin="anonymous"` to `<link>` stylesheet tags, with an `Access-Control-Allow-Origin` header on the asset host. Without it, the browser does not let the recorder read `cssRules`, so it cannot inline them.
 - For styles that change per deploy, keep old asset versions available, or make sure the recorder can inline them (same-origin or CORS-enabled).
 - Intranet or VPN-only asset hosts cannot be reached from the player. Inlining is the only fix.
@@ -57,7 +57,7 @@ Docs: https://posthog.com/docs/session-replay/troubleshooting#ensure-your-websit
 The class is usually `ph-no-capture`, or matches `blockClass` / `blockSelector` in `$session_options` or `$posthog_config`.
 
 **Fix:** this is privacy blocking working as configured. Remove the class or narrow the selector if the content is safe to record.
-`ph-no-capture` blocks the element for every PostHog instance on the page.
+`ph-no-capture` blocks the element for every Hoggium instance on the page.
 To hide text but keep layout, use masking (`ph-mask`, `maskTextSelector`) instead of blocking.
 Docs: https://posthog.com/docs/session-replay/privacy
 
@@ -90,7 +90,7 @@ The player re-creates the `<video>` or `<audio>` element with the same `src`, an
 | Cause                                                                                            | Fix                                                                                            |
 | ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
 | Signed or expiring URL (`Expires=`, `Signature=`, `Key-Pair-Id=`, `X-Amz-Expires` in the `src`). | None for old recordings. Longer-lived URLs help future ones.                                   |
-| Media behind auth or CORS.                                                                       | Allow the PostHog app origin on the media host.                                                |
+| Media behind auth or CORS.                                                                       | Allow the Hoggium app origin on the media host.                                                |
 | `blob:` or `MediaSource` URL.                                                                    | Not replayable. The blob only existed in the user's tab.                                       |
 | The viewer hears audio.                                                                          | Block the element: `ph-no-capture`, or `session_recording: { blockSelector: 'audio, video' }`. |
 
@@ -103,7 +103,7 @@ The CSS that hides them lives in the extension and is not recorded, so they show
 The `chrome-extension-stripped` custom event means the player already removed known extensions.
 
 **Fix:** none on the customer side. Tell the user it is the end user's extension, not their app.
-If it hides the app in many recordings, report it to PostHog support so the player can strip it.
+If it hides the app in many recordings, report it to the support team so the player can strip it.
 
 ## Element looks frozen or out of date
 
@@ -137,7 +137,7 @@ Docs: https://posthog.com/tutorials/single-page-app-pageviews
 ## Player bugs
 
 The data is fine and the player draws it wrong.
-PostHog fixes these, and the fixes repair existing recordings.
+Hoggium fixes these, and the fixes repair existing recordings.
 Do not send the customer to change their SDK for these.
 
 Signs:

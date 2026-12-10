@@ -1,6 +1,6 @@
 # Devex semgrep rules
 
-Devex / hygiene rules for the PostHog codebase. Run by the `semgrep-devex` job in `ci-security.yaml` in four passes:
+Devex / hygiene rules for the Hoggium codebase. Run by the `semgrep-devex` job in `ci-security.yaml` in four passes:
 
 1. **Warnings (informational, master pushes only)** — `semgrep --severity=WARNING` runs all `severity: WARNING` rules over the whole tree. Findings appear in the CI run output but the step does not fail. Use this mode when a rule has a non-zero backlog of existing violations — the list shows up in CI without blocking master while the codebase is cleaned up. The backlog is a property of the tree rather than of a diff, and a pull request is gated by pass 3, so this scan runs on master pushes. It includes the `authorization-through-sdk` migration backlog.
 2. **Errors (blocking)** — `semgrep --severity=ERROR --error` runs all `severity: ERROR` rules and fails CI on any finding. Use this mode for hard regression guards: patterns that should never appear, or migration-style rules whose backlog has been cleaned up. On a pull request this scans only the files the PR changes, the way every other semgrep job does; a push to master scans the whole tree. A pull request that edits a devex rule scans the whole tree too, because an edited rule can match code the PR does not touch.

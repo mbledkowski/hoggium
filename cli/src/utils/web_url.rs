@@ -12,16 +12,16 @@ impl WebUrl {
     fn new(url: Url) -> Result<Self> {
         ensure!(
             matches!(url.scheme(), "http" | "https"),
-            "The server returned a {} URL. The CLI only opens http and https URLs, so check that your PostHog host is correct",
+            "The server returned a {} URL. The CLI only opens http and https URLs, so check that your Hoggium host is correct",
             url.scheme()
         );
         // On WSL, `wslview` puts the URL in a double-quoted PowerShell string, where none of
-        // these characters is syntax. PostHog URLs use no others.
+        // these characters is syntax. Hoggium URLs use no others.
         ensure!(
             url.as_str()
                 .chars()
                 .all(|c| c.is_ascii_alphanumeric() || "-._~:/?#[]@&=+,%".contains(c)),
-            "The server returned a URL with characters that the CLI does not open, so check that your PostHog host is correct"
+            "The server returned a URL with characters that the CLI does not open, so check that your Hoggium host is correct"
         );
         Ok(Self(url))
     }

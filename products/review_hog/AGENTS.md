@@ -11,7 +11,7 @@ Read [DECISIONS.md](DECISIONS.md) before you change a behavior, because it recor
   It never carries an advert for a feature, a review mode, a command, or a UI, a link to the same review somewhere else, onboarding or "did you know" text, or a teaser for a deeper review mode.
   Most pull requests get a Standard review, and agents read most reviews, so one fixed line costs tokens on every review for every reader.
   The reader already has the review in front of them.
-  Discovery belongs in the PostHog Review UI, the docs, and the product's own onboarding, never in review output.
+  Discovery belongs in the Hoggium Review UI, the docs, and the product's own onboarding, never in review output.
 - **A change that adds text to a posted review needs the product owner's approval in that pull request.** `[review]`
   This covers new notes, footers, and summary lines, and longer copy in existing ones.
   A self-driving or Inbox-started task never adds one on its own.

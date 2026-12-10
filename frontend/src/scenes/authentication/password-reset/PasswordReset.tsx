@@ -7,7 +7,7 @@ import { router } from 'kea-router'
 import { useEffect } from 'react'
 
 import { IconCheckCircle } from '@posthog/icons'
-import { LemonButton, LemonDivider, LemonInput, Link } from '@posthog/lemon-ui'
+import { LemonButton, LemonDivider, LemonInput } from '@posthog/lemon-ui'
 
 import { CodeSnippet, Language } from 'lib/components/CodeSnippet'
 import { IconErrorOutline } from 'lib/lemon-ui/icons'
@@ -108,11 +108,8 @@ function EmailUnavailable(): JSX.Element {
                 <p>
                     <ul>
                         <li>
-                            Password reset is unavailable because email service is not configured.{' '}
-                            <Link to="https://posthog.com/docs/self-host/configure/email?utm_medium=in-product&utm_campaign=password-reset">
-                                Read the docs
-                            </Link>{' '}
-                            on how to set this up.
+                            Password reset is unavailable because email service is not configured. Ask your
+                            administrator to configure an SMTP service.
                         </li>
                         <li>To reset the password manually, run the following command in your instance.</li>
                     </ul>
@@ -192,7 +189,7 @@ function ResetThrottled(): JSX.Element {
     return (
         <div className="text-center text-sm text-secondary">
             There have been too many reset requests for the email <b>{requestPasswordReset?.email || 'you typed'}</b>.
-            Please try again later or contact support if you think this has been a mistake.
+            Please try again later or contact your instance administrator if you think this has been a mistake.
             <div className="mt-4">
                 <LemonButton
                     type="primary"

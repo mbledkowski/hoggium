@@ -4,7 +4,7 @@ from django.test import SimpleTestCase
 
 from parameterized import parameterized
 
-from posthog.geoip import _lookup_location, get_geoip_location, get_geoip_properties
+from posthog.geoip import _lookup_location, get_geoip_location, get_geoip_properties, is_geoip_available
 
 
 class TestGeoipLocation(SimpleTestCase):
@@ -74,3 +74,9 @@ class TestGeoipLocation(SimpleTestCase):
         first["latitude"] = 0.0
 
         self.assertEqual(get_geoip_location("8.8.8.8"), {"latitude": 40.7, "longitude": -74.0, "country_code": "US"})
+
+    def test_returns_empty_and_unavailable_without_database(self):
+        with patch("posthog.geoip.geoip", None):
+            self.assertFalse(is_geoip_available())
+            self.assertEqual(get_geoip_properties("216.160.83.56"), {})
+            self.assertEqual(get_geoip_location("216.160.83.56"), {})

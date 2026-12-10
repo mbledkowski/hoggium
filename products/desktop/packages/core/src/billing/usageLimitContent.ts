@@ -59,7 +59,7 @@ export function usageLimitContent(args: {
       return {
         title: "Organization usage limit reached",
         description:
-          "Your organization has reached its PostHog Desktop credit limit. Contact an organization administrator to change the limit.",
+          "Your organization has reached its Hoggium Desktop credit limit. Contact an organization administrator to change the limit.",
         actionLabel: null,
         dismissLabel: "Got it",
       };
@@ -77,7 +77,7 @@ export function usageLimitContent(args: {
     return {
       title: "Organization usage limit reached",
       description:
-        "Your organization has reached its PostHog Desktop credit limit. Change the limit in Plan & usage to keep going.",
+        "Your organization has reached its Hoggium Desktop credit limit. Change the limit in Plan & usage to keep going.",
       actionLabel: "Open Plan & usage",
       dismissLabel: "Got it",
     };

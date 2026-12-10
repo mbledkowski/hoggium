@@ -1,6 +1,6 @@
 import { InfoIcon, PlusIcon, UsersThreeIcon } from "@phosphor-icons/react";
-import { toSuggestedReviewerWriteContent } from "@posthog/core/inbox/artefacts";
-import { selectSuggestedReviewersArtefact } from "@posthog/core/inbox/reportArtefacts";
+import { toSuggestedReviewerWriteContent } from "@hoggium/core/inbox/artefacts";
+import { selectSuggestedReviewersArtefact } from "@hoggium/core/inbox/reportArtefacts";
 import {
   Button,
   Popover,
@@ -11,18 +11,18 @@ import {
   TooltipTrigger,
 } from "@posthog/quill";
 import type { SignalReport, SuggestedReviewer } from "@posthog/shared/types";
-import { DetailSection } from "@posthog/ui/features/inbox/components/DetailSection";
-import { ReviewerSearchList } from "@posthog/ui/features/inbox/components/ReviewerSearchList";
-import { SuggestedReviewersList } from "@posthog/ui/features/inbox/components/SuggestedReviewersList";
+import { DetailSection } from "@hoggium/ui/features/inbox/components/DetailSection";
+import { ReviewerSearchList } from "@hoggium/ui/features/inbox/components/ReviewerSearchList";
+import { SuggestedReviewersList } from "@hoggium/ui/features/inbox/components/SuggestedReviewersList";
 import {
   useInboxReportArtefacts,
   useUpdateSuggestedReviewers,
-} from "@posthog/ui/features/inbox/hooks/useInboxReports";
+} from "@hoggium/ui/features/inbox/hooks/useInboxReports";
 import {
   useReportActionResultTracker,
   useReportActionTracker,
-} from "@posthog/ui/features/inbox/hooks/useReportActionTracker";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
+} from "@hoggium/ui/features/inbox/hooks/useReportActionTracker";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
 import { useMemo, useState } from "react";
 
 export function ReportReviewersSection({ report }: { report: SignalReport }) {
@@ -119,7 +119,7 @@ export function ReportReviewersSectionView({
             <InfoIcon size={12} />
           </TooltipTrigger>
           <TooltipContent side="top" className="max-w-80">
-            PostHog uses these suggestions to route the report. Add reviewers on
+            Hoggium uses these suggestions to route the report. Add reviewers on
             the pull request to request a GitHub review.
           </TooltipContent>
         </Tooltip>

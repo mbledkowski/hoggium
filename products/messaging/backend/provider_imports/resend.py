@@ -92,8 +92,8 @@ from products.workflows.backend.facade.writes import defer_hog_flow_reloads
 
 # The key check runs on the request path, so it gets a short timeout and doesn't wait out a rate limit or retry.
 CREDENTIAL_CHECK_TIMEOUT_SECONDS = 10
-MISSING_KEY_MESSAGE = "Enter your Resend API key. PostHog doesn't keep it between imports."
-EXPIRED_KEY_MESSAGE = "PostHog deleted the Resend API key when this import ended. Start a new import."
+MISSING_KEY_MESSAGE = "Enter your Resend API key. Hoggium doesn't keep it between imports."
+EXPIRED_KEY_MESSAGE = "Hoggium deleted the Resend API key when this import ended. Start a new import."
 INVALID_KEY_MESSAGE = (
     "Resend rejected this API key. Check that you copied all of it and that it's still active on your Resend "
     "API keys page."
@@ -101,7 +101,7 @@ INVALID_KEY_MESSAGE = (
 SENDING_ONLY_KEY_MESSAGE = (
     "This Resend API key can only send email, so it can't read your data. Create a key with full access and try again."
 )
-RATE_LIMITED_MESSAGE = "Resend kept asking PostHog to slow down. Import again later."
+RATE_LIMITED_MESSAGE = "Resend kept asking Hoggium to slow down. Import again later."
 # Each segment becomes its own cohort, and the contacts step saves them all in one transaction.
 MAX_SEGMENTS = 500
 TOO_MANY_SEGMENTS_MESSAGE = (
@@ -112,7 +112,7 @@ TOPIC_KEY_PREFIX = "resend_"
 # Sending by key caps it at 256 characters, the longest tag value SES takes.
 TEMPLATE_KEY_PATTERN = re.compile(r"[A-Za-z0-9_-]{1,256}")
 IMPORT_TAG = "imported-from-resend"
-# The label PostHog uses for a sender's MAIL FROM subdomain unless the person picks another.
+# The label Hoggium uses for a sender's MAIL FROM subdomain unless the person picks another.
 MAIL_FROM_DEFAULT = "feedback"
 
 _SUPPRESSION_ORIGINS: dict[str, tuple[SuppressionSource, str]] = {
@@ -135,18 +135,18 @@ class ResendImportProvider(ImportProvider):
     )
     api_key_label = "Resend API key"
     api_key_help = (
-        "Resend has no read-only keys, so this needs a key with full access. PostHog only reads from your account, "
+        "Resend has no read-only keys, so this needs a key with full access. Hoggium only reads from your account, "
         "deletes the key as soon as the import ends, and asks for it again next time. Delete the key in Resend "
         "afterward if you'd like."
     )
     api_key_url = "https://resend.com/api-keys"
     not_imported = "API keys, webhooks, send history and stats stay in Resend, so rebuild what you need."
     next_steps = (
-        "Add each sending domain in PostHog and publish its DNS records. PostHog signs mail with its own keys, so "
+        "Add each sending domain in Hoggium and publish its DNS records. Hoggium signs mail with its own keys, so "
         "this needs new records. Leave your Resend records in place, because both tools can sign mail for one domain "
         "while you move.",
         "Open each template with notes and fix what they mention, then send yourself a test.",
-        "Make a template transactional and change your app to send it through PostHog. Start with a low-risk email "
+        "Make a template transactional and change your app to send it through Hoggium. Start with a low-risk email "
         "and move the rest one at a time.",
         "If you send a lot of email, move it over several days. Mailbox providers slow down mail from a sender "
         "whose volume jumps.",
@@ -159,19 +159,19 @@ class ResendImportProvider(ImportProvider):
             description="Creates a marketing message category for each Resend topic.",
             count_labels=(
                 ("created", "New categories"),
-                ("already_present", "Already in PostHog, left as they are"),
+                ("already_present", "Already in Hoggium, left as they are"),
                 ("private", "Private topics, left in Resend"),
             ),
         ),
         ImportStepSpec(
             key="suppressions",
             label="Suppression list",
-            description="Adds every address on your Resend suppression list to your PostHog suppression list.",
+            description="Adds every address on your Resend suppression list to your Hoggium suppression list.",
             count_labels=(
                 ("bounced", "Hard bounces, which block all email"),
                 ("complained", "Spam complaints, which block marketing email only. Resend blocks all email to them."),
                 ("manual", "Added by your team, which block marketing email only. Resend blocks all email to them."),
-                ("already_present", "Already in PostHog, left as they are"),
+                ("already_present", "Already in Hoggium, left as they are"),
                 ("invalid", "Skipped because the address isn't valid"),
             ),
         ),
@@ -184,7 +184,7 @@ class ResendImportProvider(ImportProvider):
             ),
             count_labels=(
                 ("opted_out", "Newly opted out"),
-                ("already_present", "Already in PostHog, left as they are"),
+                ("already_present", "Already in Hoggium, left as they are"),
                 ("subscribed", "Still subscribed, not imported"),
             ),
         ),
@@ -192,13 +192,13 @@ class ResendImportProvider(ImportProvider):
             key="templates",
             label="Templates",
             description=(
-                "Copies each template into your PostHog library with its alias as the key, and notes anything to "
+                "Copies each template into your Hoggium library with its alias as the key, and notes anything to "
                 "review. Templates you already have here stay as they are."
             ),
             count_labels=(
                 ("created", "New templates"),
                 ("needs_review", "New templates to review"),
-                ("already_present", "Already in PostHog, left as they are"),
+                ("already_present", "Already in Hoggium, left as they are"),
             ),
         ),
         ImportStepSpec(
@@ -218,17 +218,17 @@ class ResendImportProvider(ImportProvider):
             key="domains",
             label="Sending domains",
             description=(
-                "Lists your Resend domains and which of them can already send from PostHog. Domains can't be copied, "
-                "because PostHog signs mail with its own keys, so each one needs new DNS records."
+                "Lists your Resend domains and which of them can already send from Hoggium. Domains can't be copied, "
+                "because Hoggium signs mail with its own keys, so each one needs new DNS records."
             ),
-            count_labels=(("ready", "Ready to send from PostHog"), ("needs_setup", "Need new DNS records")),
+            count_labels=(("ready", "Ready to send from Hoggium"), ("needs_setup", "Need new DNS records")),
         ),
         ImportStepSpec(
             key="topic_opt_outs",
             label="Topic preferences",
             description=(
                 "Opts contacts out of each topic they left in Resend. Resend only shares this one contact at a "
-                "time, so PostHog reads up to about 25,000 contacts an hour."
+                "time, so Hoggium reads up to about 25,000 contacts an hour."
             ),
             count_labels=(("opted_out", "People with a new topic opt-out"), ("contacts", "Contacts checked")),
             total_from=("opt_outs",),
@@ -239,8 +239,8 @@ class ResendImportProvider(ImportProvider):
             key="contacts",
             label="Contacts",
             description=(
-                "Matches each contact to a person in PostHog by email and fills in their first and last name where "
-                "PostHog has none. Fills a cohort with all your contacts and one with each segment's contacts. "
+                "Matches each contact to a person in Hoggium by email and fills in their first and last name where "
+                "Hoggium has none. Fills a cohort with all your contacts and one with each segment's contacts. "
                 "Needs Suppression list, Unsubscribed contacts and Topic "
                 "preferences selected too, so no one who left in Resend gets marketing email."
             ),
@@ -255,9 +255,9 @@ class ResendImportProvider(ImportProvider):
             key="contact_properties",
             label="Contact properties",
             description=(
-                "Copies each contact's custom properties, such as a plan or company, to their person where PostHog "
+                "Copies each contact's custom properties, such as a plan or company, to their person where Hoggium "
                 "has no value yet. Needs Contacts selected too. Resend only shares these one contact at a time, so "
-                "PostHog reads up to about 25,000 contacts an hour."
+                "Hoggium reads up to about 25,000 contacts an hour."
             ),
             count_labels=(("people", "People with properties sent"), ("contacts", "Contacts checked")),
             total_from=("contacts", "opt_outs"),
@@ -361,7 +361,7 @@ def _fetch_topics(
 
 
 def _save_topics(context: ImportContext, topics: list[dict[str, Any]]) -> SavedPage:
-    # The PostHog preferences page lists every category, so a private topic would show to every recipient.
+    # The Hoggium preferences page lists every category, so a private topic would show to every recipient.
     private = [topic for topic in topics if topic.get("visibility") == "private"]
     public = [topic for topic in topics if topic.get("visibility") != "private"]
     categories = [category for category in map(_to_category, public) if category]
@@ -376,15 +376,15 @@ def _save_topics(context: ImportContext, topics: list[dict[str, Any]]) -> SavedP
                     "Resend sends these only to people who opted in",
                     [topic for topic in public if topic.get("default_subscription") == "opt_out"],
                     "Your Resend contacts keep their choice once Topic preferences finishes. Until then, and for people "
-                    "you add later, PostHog sends these to everyone who hasn't opted out."
+                    "you add later, Hoggium sends these to everyone who hasn't opted out."
                     if "topic_opt_outs" in context.steps
-                    else "PostHog sends them to everyone who hasn't opted out, so import Topic preferences too to keep "
+                    else "Hoggium sends them to everyone who hasn't opted out, so import Topic preferences too to keep "
                     "your contacts' choices.",
                 ),
                 _named(
                     "Private in Resend, so not imported",
                     private,
-                    "PostHog shows every category on the preferences page, so create one yourself if your recipients "
+                    "Hoggium shows every category on the preferences page, so create one yourself if your recipients "
                     "may see it.",
                 ),
             )
@@ -658,7 +658,7 @@ def _read_topic_choices(client: ResendClient, contact: dict[str, Any]) -> list[d
 
 
 def _emails_opted_out_of_all(team_id: int, contacts: list[dict[str, Any]]) -> set[str]:
-    """Who already left every topic, so their topic choices aren't worth a request. Reads what PostHog stored, because
+    """Who already left every topic, so their topic choices aren't worth a request. Reads what Hoggium stored, because
     the step that stores it may not have run."""
     unsubscribed = [
         email
@@ -749,7 +749,7 @@ def _save_templates(context: ImportContext, templates: list[dict[str, Any]]) -> 
                     notes=(
                         f"Your app already sends email under the key {key}, so this template wasn't imported."
                         if key in code_keys
-                        else f"A template with the key {key} is already in PostHog, or was deleted there, so it stays as it is.",
+                        else f"A template with the key {key} is already in Hoggium, or was deleted there, so it stays as it is.",
                     ),
                 )
             )
@@ -787,7 +787,7 @@ def _senders(team_id: int) -> dict[str, IntegrationRecord]:
 
 @frozen
 class _Sender:
-    """A Resend `from` header matched to the team's PostHog senders. Resend's address and display name have `{{` and
+    """A Resend `from` header matched to the team's Hoggium senders. Resend's address and display name have `{{` and
     `{%` escaped, so they print as text in an email."""
 
     address: str
@@ -840,12 +840,12 @@ def _email_content(
     if not sender.raw_address:
         sender_notes = ("Resend has no sender for this template. Choose one before you send it.",)
     elif sender.record is None:
-        sender_notes = (f"{sender.raw_address} isn't a PostHog sender yet. Add it, then choose it on this {target}.",)
+        sender_notes = (f"{sender.raw_address} isn't a Hoggium sender yet. Add it, then choose it on this {target}.",)
     else:
         email["from"] = {"integrationId": sender.record.id, "email": sender.address, "name": sender.name}
         if not sender.verified:
             sender_notes = (
-                f"{sender.raw_address} isn't verified in PostHog yet, so this {target} can't send until it is.",
+                f"{sender.raw_address} isn't verified in Hoggium yet, so this {target} can't send until it is.",
             )
     return _EmailContent(email=email, subject_notes=subject_notes, sender_notes=sender_notes, sender=sender)
 
@@ -1011,18 +1011,18 @@ def _step_email(config: dict[str, Any], senders: Mapping[str, IntegrationRecord]
     notes: list[str] = []
     if subject.unsupported_tags:
         notes.append(
-            f"PostHog can't convert {', '.join(subject.unsupported_tags)} in this step's subject, so it appears as "
+            f"Hoggium can't convert {', '.join(subject.unsupported_tags)} in this step's subject, so it appears as "
             "plain text. Rewrite it in Liquid."
         )
     reply_to = config.get("reply_to")
     sender = _resolve_sender(config.get("from"), senders)
     if sender.raw_address and sender.record is None:
         notes.append(
-            f"This step sends from {sender.raw_address}, which isn't a PostHog sender yet. Add it, then choose it here."
+            f"This step sends from {sender.raw_address}, which isn't a Hoggium sender yet. Add it, then choose it here."
         )
     elif sender.record is not None and not sender.verified:
         notes.append(
-            f"This step sends from {sender.raw_address}, which isn't verified in PostHog yet, so it can't send until "
+            f"This step sends from {sender.raw_address}, which isn't verified in Hoggium yet, so it can't send until "
             "it is."
         )
     return ImportedStepEmail(
@@ -1063,12 +1063,12 @@ def _save_domains(context: ImportContext, domains: list[dict[str, Any]]) -> Save
             notes.append(
                 "Waiting for DNS. Check the records on this domain's page."
                 if senders
-                else "Add this domain in PostHog to get its DNS records."
+                else "Add this domain in Hoggium to get its DNS records."
             )
         if _uses_mail_from_label(domain, MAIL_FROM_DEFAULT):
             notes.append(
                 f"Resend already uses the {MAIL_FROM_DEFAULT} subdomain here. Choose a different MAIL FROM subdomain "
-                "in PostHog, or both tools will share one MX record and one of them will break."
+                "in Hoggium, or both tools will share one MX record and one of them will break."
             )
         counts["ready" if ready else "needs_setup"] += 1
         items.append(

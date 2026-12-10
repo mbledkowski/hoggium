@@ -1,7 +1,7 @@
 # Remote in-app announcements
 
 Broad in-app announcements are **remote content, not code**. They live in the
-JSON payload of the `posthog-desktop-announcements` feature flag (PostHog
+JSON payload of the `posthog-desktop-announcements` feature flag (Hoggium
 project 2) and render through `packages/ui/src/features/announcements/`.
 Publishing, changing, or retiring an announcement means editing that flag
 payload — never adding a component. The employee-gated editor is
@@ -37,11 +37,10 @@ the What's New changelog and the update modals.
   [PostHog/brand](https://brand.posthog.com/hoggies). Variants are
   file-name-suffixed (`wizard-3`, `dadd-ai-1`), so the metadata slug alone is
   not always a valid name; the admin editor's picker lists exactly the valid
-  ones. Both the app and the editor bundle the whole hoggie set of the
-  installed release and resolve a name through `hoggiePng`
-  (`packages/shared/src/hoggies.ts`), so a hero needs no network and a name the
-  release does not ship falls back to the kind default (`megaphone`, or
-  `level-up` for a required update). Banners never render a hero.
+  ones. The app bundles one mark and shows it for any slug: both it and the
+  editor resolve a name through `hoggiePng`
+  (`packages/ui/src/primitives/hoggies.ts`), so a hero needs no network.
+  Banners never render a hero.
 
 ## The two kinds
 

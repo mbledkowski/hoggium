@@ -28,8 +28,8 @@ const ALL_APPS = discoverApps()
  * generates stub HTML that loads the built JS+CSS from static assets.
  *
  * Environment variables:
- * - POSTHOG_UI_APPS_TOKEN: PostHog API token for analytics (optional)
- * - POSTHOG_MCP_APPS_ANALYTICS_BASE_URL: PostHog base URL for analytics
+ * - POSTHOG_UI_APPS_TOKEN: Hoggium API token for analytics (optional)
+ * - POSTHOG_MCP_APPS_ANALYTICS_BASE_URL: Hoggium base URL for analytics
  */
 export default defineConfig({
     plugins: [react()],
@@ -39,8 +39,8 @@ export default defineConfig({
             { find: '@posthog/mcp-ui', replacement: resolve(__dirname, 'src/ui-apps/lib') },
             // Resolve Quill explicitly so files imported via the `products` alias
             // (which live outside this package's node_modules tree) can find it.
-            // Match exact import (`@posthog/quill`) -> dist/index.js, but leave
-            // subpath imports (`@posthog/quill/tokens.css`, etc.) to fall through
+            // Match exact import (`@hoggium/quill`) -> dist/index.js, but leave
+            // subpath imports (`@hoggium/quill/tokens.css`, etc.) to fall through
             // to the package's exports map.
             {
                 find: /^@posthog\/quill$/,

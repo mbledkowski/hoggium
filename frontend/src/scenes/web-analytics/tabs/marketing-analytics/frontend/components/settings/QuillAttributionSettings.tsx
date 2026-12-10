@@ -16,7 +16,7 @@ import {
     Tooltip,
     TooltipContent,
     TooltipTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { AttributionMode } from '~/queries/schema/schema-general'
 

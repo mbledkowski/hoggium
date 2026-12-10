@@ -1,8 +1,8 @@
-import { publishedCanvasBuild } from "@posthog/core/canvas/canvasBuildSchemas";
+import { publishedCanvasBuild } from "@hoggium/core/canvas/canvasBuildSchemas";
 import { Text } from "@posthog/quill";
-import { BuiltCanvas } from "@posthog/ui/features/canvas/freeform/BuiltCanvas";
-import { useCanvasBuilds } from "@posthog/ui/features/canvas/hooks/useCanvasBuilds";
-import { useInView } from "@posthog/ui/primitives/hooks/useInView";
+import { BuiltCanvas } from "@hoggium/ui/features/canvas/freeform/BuiltCanvas";
+import { useCanvasBuilds } from "@hoggium/ui/features/canvas/hooks/useCanvasBuilds";
+import { useInView } from "@hoggium/ui/primitives/hooks/useInView";
 import { useCallback, useEffect, useState } from "react";
 
 const LAYOUT_WIDTH = 1200;

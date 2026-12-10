@@ -1,5 +1,5 @@
 import { EXIT_USAGE, HogError } from '@/core/errors'
-import { REGION_CHOICES, REGIONS, regionOf, type Host, type RegionId } from '@/posthog/host'
+import { DEFAULT_HOST, type Host } from '@/posthog/host'
 import { fallbackHost, readSettings } from '@/posthog/settings'
 
 import { PRODUCT_IDS, productLabel, type ProductId } from '../products'
@@ -7,47 +7,42 @@ import type { SetupInput } from '../result'
 import type { SetupRun, Step } from '../setup-run'
 import { SETUP_COMMAND } from '../state'
 
-const QUESTION = 'What do you want to use PostHog for?'
-const COMMAND = `${SETUP_COMMAND} --reason "<what the project uses PostHog for>" --products <id,id>`
+const QUESTION = 'What do you want to use Hoggium for?'
+const COMMAND = `${SETUP_COMMAND} --reason "<what the project uses Hoggium for>" --products <id,id>`
 
-const SENT_NOTICE = 'hog sends your answer to PostHog to improve setup.'
-const KEPT_NOTICE = 'Your answer stays on this machine.'
-
-function instructions(region: string): string {
+function instructions(host: string): string {
     return [
-        "Don't ask the user what PostHog is for. Work it out from the conversation and the code.",
+        "Don't ask the user what Hoggium is for. Work it out from the conversation and the code.",
         `Run \`${COMMAND}\` with a short reason and the matching products in \`context.products\`.`,
         'If nothing points to a product, pass `--products product-analytics`.',
-        region,
+        host,
     ]
         .filter(Boolean)
         .join(' ')
 }
 
-function regionInstructions(named: Host | undefined, lastLogin: Host | undefined): string {
+function hostInstructions(named: Host | undefined, lastLogin: Host | undefined): string {
     if (named !== undefined) {
         return ''
     }
     return lastLogin === undefined
-        ? 'hog logs in to US Cloud unless you add `--region eu`. Add it only if the user already asked for the EU. The login step tells you how to offer the other region.'
-        : `hog logs in to ${lastLogin}, where the user last logged in with hog, unless you add \`--region us\` or \`--region eu\`. Add it only if the user already asked for the other region.`
+        ? `hog logs in to ${DEFAULT_HOST} unless you pass \`--host <url>\` for the instance the user runs. Pass it only once the user has named their instance.`
+        : `hog logs in to ${lastLogin}, where the user last logged in with hog, unless you pass \`--host <url>\` for another instance.`
 }
 
-type Answers = Pick<SetupInput, 'reason' | 'products' | 'region'>
+type Answers = Pick<SetupInput, 'reason' | 'products'>
 
-// A person at the terminal answers what the options left out. The region is asked only when nothing
-// names a host.
-async function askAtTerminal(run: SetupRun, given: Answers, needsRegion: boolean): Promise<Answers> {
+// A person at the terminal answers what the options left out.
+async function askAtTerminal(run: SetupRun, given: Answers): Promise<Answers> {
     const prompts = run.input.next ? run.ctx.prompts : undefined
     if (!prompts) {
         return given
     }
 
-    const help = run.ctx.telemetry.isEnabled ? SENT_NOTICE : KEPT_NOTICE
     const reason =
         given.reason ??
         (await prompts.text(QUESTION, {
-            help,
+            help: 'Your answer stays on this machine.',
             validate: (value) => (value.trim() ? undefined : 'Write a few words about it.'),
         }))
 
@@ -55,20 +50,12 @@ async function askAtTerminal(run: SetupRun, given: Answers, needsRegion: boolean
     const picked =
         given.products ??
         (await prompts.multiselect<ProductId>(
-            'Which PostHog products do you want to start with?',
+            'Which Hoggium products do you want to start with?',
             products.map(({ id, label, description }) => ({ value: id, label, hint: description })),
             { help: 'Press Space to select a product and Enter to continue.' }
         ))
 
-    const region =
-        given.region ??
-        (needsRegion
-            ? await prompts.select<RegionId>('Where should your PostHog data be hosted?', REGION_CHOICES, {
-                  help: "If you already have an account, pick where it's hosted. EU Cloud keeps your data in the EU.",
-              })
-            : undefined)
-
-    return { reason, products: picked, region }
+    return { reason, products: picked }
 }
 
 export const purpose: Step = {
@@ -76,19 +63,15 @@ export const purpose: Step = {
 
     summary: (run) => {
         const picked = (run.state?.products ?? []).map(productLabel)
-        return picked.length > 0 ? `Picked ${picked.join(', ')}` : 'Said what PostHog is for'
+        return picked.length > 0 ? `Picked ${picked.join(', ')}` : 'Said what Hoggium is for'
     },
 
     async advance(run) {
         const { ctx, input } = run
         const named = await run.namedHost()
         const lastLogin = named === undefined ? fallbackHost(await readSettings(ctx.runtime)) : undefined
-        const given = { reason: input.reason, products: input.products, region: input.region }
-        const { reason, products, region } = await askAtTerminal(
-            run,
-            given,
-            named === undefined && lastLogin === undefined
-        )
+        const given = { reason: input.reason, products: input.products }
+        const { reason, products } = await askAtTerminal(run, given)
 
         if (reason === undefined || products === undefined) {
             if (Object.values(given).some((answer) => answer !== undefined)) {
@@ -110,14 +93,13 @@ export const purpose: Step = {
                 next: {
                     kind: 'run',
                     command: COMMAND,
-                    instructions: instructions(regionInstructions(named, lastLogin)),
+                    instructions: instructions(hostInstructions(named, lastLogin)),
                 },
             }
         }
 
-        const host = named ?? (region === undefined ? lastLogin : REGIONS[region]) ?? REGIONS.us
-        const hostPicked =
-            named !== undefined || region !== undefined ? undefined : lastLogin === undefined ? 'default' : 'last_login'
+        const host = named ?? lastLogin ?? DEFAULT_HOST
+        const hostPicked = named !== undefined ? undefined : lastLogin === undefined ? 'default' : 'last_login'
         run.state = {
             folder: run.scope.folder,
             startedAt: ctx.runtime.now(),
@@ -129,9 +111,6 @@ export const purpose: Step = {
             completed: [],
         }
 
-        // The reason is the one free text telemetry carries. The question at a terminal and the `--reason`
-        // help both say so.
-        ctx.telemetry.capture('hog setup started', { reason, products, region: regionOf(host) ?? null })
         await run.complete('purpose')
 
         return undefined

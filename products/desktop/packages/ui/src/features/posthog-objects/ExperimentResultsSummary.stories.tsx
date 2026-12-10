@@ -1,5 +1,5 @@
-import type { ExperimentResultsPresentation } from "@posthog/api-client/evidence-previews";
-import { ExperimentResultsSummary } from "@posthog/ui/features/posthog-objects/ExperimentResultsSummary";
+import type { ExperimentResultsPresentation } from "@hoggium/api-client/evidence-previews";
+import { ExperimentResultsSummary } from "@hoggium/ui/features/posthog-objects/ExperimentResultsSummary";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 const results: ExperimentResultsPresentation = {
@@ -99,7 +99,7 @@ const manyResults: ExperimentResultsPresentation = {
 };
 
 const meta: Meta<typeof ExperimentResultsSummary> = {
-  title: "Features/PostHog objects/ExperimentResultsSummary",
+  title: "Features/Hoggium objects/ExperimentResultsSummary",
   component: ExperimentResultsSummary,
   decorators: [
     (Story) => (

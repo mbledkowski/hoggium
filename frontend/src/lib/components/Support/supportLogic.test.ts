@@ -2,12 +2,13 @@ import { router } from 'kea-router'
 import { expectLogic } from 'kea-test-utils'
 import posthog from 'posthog-js'
 
-import { EMAIL_SUPPORT_BUTTON, lemonToast } from 'lib/lemon-ui/LemonToast/LemonToast'
+import { GET_HELP_BUTTON, lemonToast } from 'lib/lemon-ui/LemonToast/LemonToast'
 
 import { sidePanelStateLogic } from '~/layout/navigation-3000/sidepanel/sidePanelStateLogic'
 import { initKeaTests } from '~/test/init'
 import { AppContext, SidePanelTab } from '~/types'
 
+import { registerToastGetHelp } from './registerToastGetHelp'
 import {
     CONVERSATIONS_MESSAGE_MAX_LENGTH,
     SUPPORT_MESSAGE_PREVIEW_MAX_LENGTH,
@@ -409,7 +410,7 @@ describe('supportLogic', () => {
             expect(sendMessage).toHaveBeenCalledWith('Help!', { name: 'Jane', email: 'jane@example.com' }, true)
         })
 
-        // The PostHog AI handovers submit through a plain onClick rather than a form submit, so they
+        // The Hoggium AI handovers submit through a plain onClick rather than a form submit, so they
         // never run the validator above — the address has to be checked on the path every caller shares
         it.each([
             ['a malformed address', 'Jane'],
@@ -428,16 +429,24 @@ describe('supportLogic', () => {
     })
 
     describe('warnIfMessageTooLong', () => {
-        it('offers the email fallback on the too-long toast, like the other send-failure paths', () => {
-            const errorToast = jest.spyOn(lemonToast, 'error').mockReturnValue('' as never)
+        it.each([false, true])(
+            'offers the in-app Get help action only when proprietary features are available=%s',
+            (available) => {
+                const previousContext = window.POSTHOG_APP_CONTEXT
+                window.POSTHOG_APP_CONTEXT = {
+                    ...previousContext,
+                    preflight: { proprietary_features_available: available } as any,
+                } as any
+                registerToastGetHelp()
+                const errorToast = jest.spyOn(lemonToast, 'error').mockReturnValue('' as never)
 
-            const blocked = warnIfMessageTooLong('a'.repeat(CONVERSATIONS_MESSAGE_MAX_LENGTH + 1))
+                warnIfMessageTooLong('a'.repeat(CONVERSATIONS_MESSAGE_MAX_LENGTH + 1))
 
-            expect(blocked).toBe(true)
-            expect(errorToast).toHaveBeenCalledTimes(1)
-            expect(errorToast.mock.calls[0][1]).toMatchObject({ button: EMAIL_SUPPORT_BUTTON })
+                expect(errorToast.mock.calls[0][1]?.button).toEqual(available ? GET_HELP_BUTTON : undefined)
 
-            errorToast.mockRestore()
-        })
+                errorToast.mockRestore()
+                window.POSTHOG_APP_CONTEXT = previousContext
+            }
+        )
     })
 })

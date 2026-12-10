@@ -79,7 +79,7 @@ describe('forwardUrls', () => {
         {
             name: 'falls back to the first repo when the last one is gone',
             repos: [first],
-            last: 'PostHog/gone',
+            last: 'Hoggium/gone',
             expected: 'first',
         },
         { name: 'falls back to the first repo with no history', repos: [first, second], last: null, expected: 'first' },

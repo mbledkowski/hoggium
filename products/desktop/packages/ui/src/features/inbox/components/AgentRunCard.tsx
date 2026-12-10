@@ -1,4 +1,4 @@
-import { deriveHeadline } from "@posthog/core/inbox/reportPresentation";
+import { deriveHeadline } from "@hoggium/core/inbox/reportPresentation";
 import {
   formatRelativeTimeLong,
   type ReportRunVariant,
@@ -9,10 +9,10 @@ import {
   InboxMetaRow,
   InboxMetaSeparator,
   InboxMetaText,
-} from "@posthog/ui/features/inbox/components/InboxMetaRow";
-import { InboxMetaSourceStack } from "@posthog/ui/features/inbox/components/InboxMetaSourceStack";
-import { InboxBadge } from "@posthog/ui/features/inbox/components/utils/InboxBadge";
-import { hasKnownSourceProduct } from "@posthog/ui/features/inbox/components/utils/source-product-icons";
+} from "@hoggium/ui/features/inbox/components/InboxMetaRow";
+import { InboxMetaSourceStack } from "@hoggium/ui/features/inbox/components/InboxMetaSourceStack";
+import { InboxBadge } from "@hoggium/ui/features/inbox/components/utils/InboxBadge";
+import { hasKnownSourceProduct } from "@hoggium/ui/features/inbox/components/utils/source-product-icons";
 import { useNavigate } from "@tanstack/react-router";
 
 export const RUN_VARIANT_TIMESTAMP_LABEL: Record<ReportRunVariant, string> = {

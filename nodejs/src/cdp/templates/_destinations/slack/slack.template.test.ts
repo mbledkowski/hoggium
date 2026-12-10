@@ -9,7 +9,7 @@ describe('slack template', () => {
     const commonInputs = {
         slack_workspace: { access_token: 'xoxb-1234' },
         icon_emoji: ':hedgehog:',
-        username: 'PostHog',
+        username: 'Hoggium',
         channel: 'channel',
         blocks: [],
         text: 'hello',
@@ -36,7 +36,7 @@ describe('slack template', () => {
             'post a new message',
             {},
             'https://slack.com/api/chat.postMessage',
-            { channel: 'channel', icon_emoji: ':hedgehog:', username: 'PostHog', blocks: [], text: 'hello' },
+            { channel: 'channel', icon_emoji: ':hedgehog:', username: 'Hoggium', blocks: [], text: 'hello' },
         ],
         [
             // Slack refuses chat.update calls that carry thread_ts, and the edited message keeps its bot name

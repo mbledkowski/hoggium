@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { IconRefresh, IconSearch } from '@posthog/icons'
-import { Button, InputGroup, InputGroupAddon, InputGroupInput } from '@posthog/quill'
+import { Button, InputGroup, InputGroupAddon, InputGroupInput } from '@hoggium/quill'
 
 import { dataQualityOverviewLogic } from 'products/data_quality/frontend/overview/dataQualityOverviewLogic'
 

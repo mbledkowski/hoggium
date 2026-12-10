@@ -1,7 +1,7 @@
 import { useActions } from 'kea'
 import { useEffect, useRef } from 'react'
 
-import { Button, Heading, ScrollArea, Skeleton, Text } from '@posthog/quill'
+import { Button, Heading, ScrollArea, Skeleton, Text } from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 

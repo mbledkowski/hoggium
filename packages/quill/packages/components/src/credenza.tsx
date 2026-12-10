@@ -19,7 +19,7 @@ import {
     DrawerHeader,
     DrawerTitle,
     createDrawerHandle,
-} from '@posthog/quill-primitives'
+} from '@hoggium/quill-primitives'
 
 import { useMediaQuery } from './use-media-query'
 

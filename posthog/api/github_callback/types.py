@@ -155,8 +155,8 @@ def github_oauth_redirect_uri() -> str:
 
 
 def github_app_install_url_shareable() -> str:
-    """The App's install page with no PostHog state attached, safe to hand to a GitHub org owner
-    who has no PostHog session to resume."""
+    """The App's install page with no Hoggium state attached, safe to hand to a GitHub org owner
+    who has no Hoggium session to resume."""
     app_slug = settings.GITHUB_APP_SLUG
     if not app_slug:
         raise ApiValidationError("GitHub App is not configured on this instance (missing GITHUB_APP_SLUG).")

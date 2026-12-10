@@ -1,7 +1,7 @@
 import { useValues } from 'kea'
 
 import { LemonBanner, LemonCollapse } from '@posthog/lemon-ui'
-import { Callout, CalloutContent, CalloutDescription, CalloutIcon } from '@posthog/quill'
+import { Callout, CalloutContent, CalloutDescription, CalloutIcon } from '@hoggium/quill'
 
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 import { LinkedHogFunctions } from 'scenes/hog-functions/list/LinkedHogFunctions'

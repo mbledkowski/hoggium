@@ -70,9 +70,6 @@
             {% else %}
                 <div class="quill-empty flex w-full min-w-0 flex-col items-center justify-center gap-4 py-10"
                      data-slot="empty">
-                    <div class="quill-empty__media quill-empty__media--variant-default flex shrink-0 items-center justify-center">
-                        <img class="w-28" src="/static/admin-console/hoggies/asleep.png" alt="" />
-                    </div>
                     <div class="quill-empty__content flex flex-col items-center gap-1">
                         <div class="quill-empty__title" data-slot="empty-title">Nothing matches "{{ query }}"</div>
                         <div class="quill-empty__description" data-slot="empty-description">
@@ -106,12 +103,7 @@
                                     {% endfor %}
                                 </ul>
                             {% else %}
-                                <div class="flex items-center gap-3">
-                                    <img class="w-16"
-                                         src="/static/admin-console/hoggies/desk-wizard.png"
-                                         alt="" />
-                                    <p class="m-0 text-muted-foreground">Records you open show up here, so you can get back to them quickly.</p>
-                                </div>
+                                <p class="m-0 text-muted-foreground">Records you open show up here, so you can get back to them quickly.</p>
                             {% endif %}
                         </div>
                     </section>
@@ -128,13 +120,6 @@
                                 <ul class="m-0 p-0 list-none flex flex-col">
                                     {% for recent_tool in recent_tools %}
                                         <li class="flex items-center gap-2 py-1.5 border-b border-border last:border-b-0 min-w-0">
-                                            {% if recent_tool.owner %}
-                                                <img class="size-[18px] shrink-0"
-                                                     src="/static/admin-console/crests/{{ recent_tool.owner.crest }}.svg"
-                                                     alt="" />
-                                            {% else %}
-                                                <span class="size-[18px] shrink-0"></span>
-                                            {% endif %}
                                             <a class="min-w-0 truncate font-semibold text-foreground underline decoration-border underline-offset-2 hover:decoration-current"
                                                href="{% url 'admin_console_tool' tool_key=recent_tool.key %}">{{ recent_tool.title }}</a>
                                         </li>

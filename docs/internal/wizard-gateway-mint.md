@@ -31,7 +31,7 @@ Django posts to `{WIZARD_GATEWAY_URL}/v1/tokens` with
 | `allowed_efforts` | Reasoning efforts this token may declare                           |
 | `system_prompt`   | The operator prompt text, sent only when the prompt flag is usable |
 
-The pins come from two flags in the PostHog internal project,
+The pins come from two flags in the Hoggium internal project,
 read once per mint request after authentication.
 
 - `wizard-ai-gateway-system-prompt` is read from local evaluation only, so the read adds no network time to the mint.

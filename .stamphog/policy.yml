@@ -135,7 +135,7 @@ deny:
         exempt_author_teams:
             - 'team-context-and-mcp'
 deny_exceptions:
-    # Connector code does OAuth and talks to the Stripe API without touching PostHog's auth system
+    # Connector code does OAuth and talks to the Stripe API without touching Hoggium's auth system
     # or its billing.
     auth:
         - path_prefixes:

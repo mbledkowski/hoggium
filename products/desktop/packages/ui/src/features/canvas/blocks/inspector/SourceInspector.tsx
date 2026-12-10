@@ -10,18 +10,18 @@ import {
   type BlockPropsRecord,
   type BlockPropValue,
   blockDefinition,
-} from "@posthog/core/canvas/blockLibrary/blockDefinitions";
+} from "@hoggium/core/canvas/blockLibrary/blockDefinitions";
 import {
   builderSql,
   SQL_BLOCK_TYPES,
   SQL_COLUMN_HINTS,
-} from "@posthog/core/canvas/blockLibrary/blockSql";
+} from "@hoggium/core/canvas/blockLibrary/blockSql";
 import type {
   ParamSchema,
   ParamSpec,
-} from "@posthog/core/canvas/blockLibrary/params";
+} from "@hoggium/core/canvas/blockLibrary/params";
 import { Button, Slider } from "@posthog/quill";
-import type { CanvasEditSelection } from "@posthog/ui/features/canvas/blocks/canvasSourceStore";
+import type { CanvasEditSelection } from "@hoggium/ui/features/canvas/blocks/canvasSourceStore";
 import {
   ControlNote,
   DraftInput,
@@ -32,13 +32,13 @@ import {
   type MathValue,
   OptionSelect,
   Segmented,
-} from "@posthog/ui/features/canvas/blocks/inspector/fields";
+} from "@hoggium/ui/features/canvas/blocks/inspector/fields";
 import {
   EventPicker,
   InsightPicker,
   PropertyPicker,
-} from "@posthog/ui/features/canvas/blocks/inspector/Pickers";
-import { SqlEditor } from "@posthog/ui/features/canvas/components/context/SqlEditor";
+} from "@hoggium/ui/features/canvas/blocks/inspector/Pickers";
+import { SqlEditor } from "@hoggium/ui/features/canvas/components/context/SqlEditor";
 import { type ReactNode, useEffect, useState } from "react";
 
 type Change = (props: BlockPropsRecord) => void;

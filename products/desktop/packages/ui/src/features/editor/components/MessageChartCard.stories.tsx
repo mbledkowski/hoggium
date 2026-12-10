@@ -1,7 +1,7 @@
-import { chartHeadlineStat } from "@posthog/core/inbox/reportCharts";
-import { MarkdownRenderer } from "@posthog/ui/features/editor/components/MarkdownRenderer";
-import { MessageChartCard } from "@posthog/ui/features/editor/components/MessageChartCard";
-import { ReportChartCardView } from "@posthog/ui/features/inbox/components/detail/ReportChartCard";
+import { chartHeadlineStat } from "@hoggium/core/inbox/reportCharts";
+import { MarkdownRenderer } from "@hoggium/ui/features/editor/components/MarkdownRenderer";
+import { MessageChartCard } from "@hoggium/ui/features/editor/components/MessageChartCard";
+import { ReportChartCardView } from "@hoggium/ui/features/inbox/components/detail/ReportChartCard";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 const meta: Meta<typeof MessageChartCard> = {
@@ -18,7 +18,7 @@ type Story = StoryObj<typeof MessageChartCard>;
 /**
  * What a resolved chart card looks like: the query ran and came back as a
  * single series, so the header carries the headline value and step change.
- * (Storybook has no PostHog session, so the live-query stories below show
+ * (Storybook has no Hoggium session, so the live-query stories below show
  * the loading state instead.)
  */
 export const ResolvedCard: Story = {

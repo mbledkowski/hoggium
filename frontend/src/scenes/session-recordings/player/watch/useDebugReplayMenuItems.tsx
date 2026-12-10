@@ -12,7 +12,7 @@ import { useAttachedContext } from 'products/posthog_ai/frontend/api/logics'
 
 import { QuillDebugReplayPromptModal } from './QuillDebugReplayPromptModal'
 
-const PREPARING = 'Loading the recording data for PostHog AI'
+const PREPARING = 'Loading the recording data for Hoggium AI'
 
 export function useDebugReplayMenuItems(enabled: boolean): { items: LemonMenuItems; modal: JSX.Element | null } {
     const { sessionRecordingId, debugRecordingPreparing } = useValues(sessionRecordingPlayerLogic)
@@ -39,7 +39,7 @@ export function useDebugReplayMenuItems(enabled: boolean): { items: LemonMenuIte
                   label: 'Open debug chat',
                   icon: <IconSparkles />,
                   onClick: () => openDebugChat(sessionRecordingId),
-                  tooltip: 'Opens the PostHog AI chat that debugged this recording.',
+                  tooltip: 'Opens the Hoggium AI chat that debugged this recording.',
                   disabledReason:
                       preparingReason ??
                       (openingSessionRecordingId === sessionRecordingId ? 'Opening the chat' : undefined),
@@ -58,7 +58,7 @@ export function useDebugReplayMenuItems(enabled: boolean): { items: LemonMenuIte
                   label: 'Debug this replay',
                   icon: <IconSparkles />,
                   onClick: openPrompt,
-                  tooltip: 'Asks PostHog AI what went wrong in this recording. You can edit the prompt first.',
+                  tooltip: 'Asks Hoggium AI what went wrong in this recording. You can edit the prompt first.',
                   disabledReason: preparingReason,
                   'data-attr': 'replay-debug-with-ai',
               },

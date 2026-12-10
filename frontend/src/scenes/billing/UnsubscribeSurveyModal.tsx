@@ -4,7 +4,6 @@ import { useActions, useValues } from 'kea'
 import { SurveyEventProperties } from 'posthog-js'
 import { useState } from 'react'
 
-import * as heartPng from '@posthog/brand/hoggies/png/heart'
 import {
     LemonBanner,
     LemonButton,
@@ -17,7 +16,6 @@ import {
     Tooltip,
 } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { useHogfetti } from 'lib/components/Hogfetti/Hogfetti'
 import { supportLogic } from 'lib/components/Support/supportLogic'
 import { billingLogic } from 'lib/logic/billing/billingLogic'
@@ -35,8 +33,6 @@ import {
     randomizeReasons,
 } from './billingProductLogic'
 import { EventsRetentionDowngradeNotice } from './EventsRetentionDowngradeNotice'
-
-const HedgehogHeart = pngHoggie(heartPng)
 
 export const UnsubscribeSurveyModal = ({
     product,
@@ -97,9 +93,6 @@ export const UnsubscribeSurveyModal = ({
             <div className="text-center">
                 <h3 className="text-lg mb-2">How about now? Was that enough hedgehogs?</h3>
                 <p className="text-secondary mb-4">Look at all these adorable hedgehogs dancing just for you! 🦔✨</p>
-                <div className="flex justify-center items-center">
-                    <HedgehogHeart width="100" height="100" />
-                </div>
             </div>
             <div className="flex gap-2 justify-center">
                 <Link onClick={triggerMoreHedgehogs} disabled={billingLoading}>
@@ -269,7 +262,7 @@ export const UnsubscribeSurveyModal = ({
                                 >
                                     reduce your bill
                                 </Link>
-                                {`${product.type !== 'session_replay' ? ' or ' : ', '}`}
+                                {' or '}
                                 <Link
                                     to=""
                                     target="_blank"
@@ -280,21 +273,6 @@ export const UnsubscribeSurveyModal = ({
                                 >
                                     chat with support
                                 </Link>
-                                {product.type === 'session_replay' && (
-                                    <>
-                                        {', or '}
-                                        <Link
-                                            to="mailto:sales@posthog.com?subject=Joining%session%replay%controls%20beta"
-                                            target="_blank"
-                                            onClick={() => {
-                                                reportSurveyDismissed(surveyID)
-                                            }}
-                                        >
-                                            join our beta
-                                        </Link>
-                                        {' for tuning recording volume with sampling and minimum duration.'}
-                                    </>
-                                )}
                                 .
                             </p>
                         </LemonBanner>

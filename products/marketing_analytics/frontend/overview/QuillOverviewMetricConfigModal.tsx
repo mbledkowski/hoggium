@@ -9,7 +9,7 @@ import {
     CredenzaTitle,
     Heading,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { IconArrowDown, IconArrowUp } from 'lib/lemon-ui/icons'
 

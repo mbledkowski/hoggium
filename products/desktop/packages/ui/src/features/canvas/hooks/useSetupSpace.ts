@@ -2,9 +2,9 @@ import type {
   SpaceSetupInput,
   SpaceSetupStarted,
 } from "@posthog/shared/domain-types";
-import { useOptionalAuthenticatedClient } from "@posthog/ui/features/auth/authClient";
-import { channelFeedQueryKey } from "@posthog/ui/features/canvas/hooks/useChannelFeed";
-import { channelFeedMessagesQueryKey } from "@posthog/ui/features/canvas/hooks/useChannelFeedMessages";
+import { useOptionalAuthenticatedClient } from "@hoggium/ui/features/auth/authClient";
+import { channelFeedQueryKey } from "@hoggium/ui/features/canvas/hooks/useChannelFeed";
+import { channelFeedMessagesQueryKey } from "@hoggium/ui/features/canvas/hooks/useChannelFeedMessages";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 /**

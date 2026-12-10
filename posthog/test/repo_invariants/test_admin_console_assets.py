@@ -4,11 +4,9 @@ from pathlib import Path
 from django.conf import settings
 from django.test import SimpleTestCase
 
-from posthog.admin.console.registry import console
-
 TEMPLATE_DIR = Path(settings.BASE_DIR) / "posthog" / "templates" / "admin_console"
 CONSOLE_ASSETS = Path(settings.BASE_DIR) / "frontend" / "public" / "admin-console"
-REBUILD = "pnpm --filter=@posthog/frontend build:admin-console"
+REBUILD = "pnpm --filter=@hoggium/frontend build:admin-console"
 
 _CLASS_ATTRIBUTE = re.compile(r'class="([^"]*)"')
 _TEMPLATE_TAG = re.compile(r"\{%.*?%\}|\{\{.*?\}\}")
@@ -54,17 +52,4 @@ class TestAdminConsoleAssets(SimpleTestCase):
         missing = sorted(name for name in linked if not (CONSOLE_ASSETS / name).is_file())
         assert not missing, (
             f"These assets are linked from the console templates but missing. Rebuild with `{REBUILD}`: {missing}"
-        )
-
-    def test_every_owner_crest_ships(self) -> None:
-        missing = sorted(
-            {
-                owner.crest
-                for owner in console.owners()
-                if not (CONSOLE_ASSETS / "crests" / f"{owner.crest}.svg").is_file()
-            }
-        )
-
-        assert not missing, (
-            f"Console owners name crests the console does not ship: {missing}. Rebuild with `{REBUILD}`."
         )

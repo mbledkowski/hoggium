@@ -1,6 +1,6 @@
 import { Button } from "@posthog/quill";
 import type { SkillInfo } from "@posthog/shared";
-import { toast } from "@posthog/ui/primitives/toast";
+import { toast } from "@hoggium/ui/primitives/toast";
 import { useRef, useState } from "react";
 import { SkillCodeEditor } from "./SkillCodeEditor";
 import { skillErrorDescription } from "./skillErrors";

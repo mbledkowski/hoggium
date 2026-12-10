@@ -173,7 +173,7 @@ export interface ExecInnerCallProperties {
     output_format: 'json' | 'text' | 'structured'
     error_message?: string
     /**
-     * HTTP status when the failure was a typed PostHog API error — value-free,
+     * HTTP status when the failure was a typed Hoggium API error — value-free,
      * safe for consumers that must not forward raw error messages.
      */
     error_status?: number
@@ -282,7 +282,7 @@ export interface ExecToolOptions {
     /**
      * Client is an inline-exec UI-app host that renders MCP UI apps on the exec
      * response (Claude Code). Gets the same UI-app payload treatment as the
-     * PostHog Desktop consumer: structuredContent suppressed toward the model, app data
+     * Hoggium Desktop consumer: structuredContent suppressed toward the model, app data
      * re-homed onto `_meta`. Computed from the client profile at the call site.
      */
     isInlineExecUiHost?: boolean
@@ -308,7 +308,7 @@ export interface ExecToolOptions {
     flagGatedTools?: FlagGatedTool[]
     /**
      * Lets a 404 from the project skills store say that the name belongs to the
-     * built-in PostHog catalog instead. Built from the server's own catalog, not
+     * built-in Hoggium catalog instead. Built from the server's own catalog, not
      * from `learnCatalog`: that one is absent exactly when `learn` is off, which
      * is the case where an agent has no way to reach a built-in skill at all.
      */
@@ -324,7 +324,7 @@ export interface ExecToolOptions {
     refuseWrites?: boolean
 }
 
-/** A connected server's `readOnlyHint` is its own claim, which PostHog cannot check. */
+/** A connected server's `readOnlyHint` is its own claim, which Hoggium cannot check. */
 function isTrustedReadOnly(tool: Tool<ZodObjectAny>): boolean {
     return tool.annotations.readOnlyHint === true && !isGatewayToolName(tool.name)
 }
@@ -681,7 +681,7 @@ const DEPRECATED_TOOL_REDIRECTS: Record<string, (allTools: Tool<ZodObjectAny>[])
         'Tool "read-data-warehouse-schema" was removed in favor of SQL-based schema discovery. Use "execute-sql" against `system.information_schema.*` (`tables`, `columns`, `relationships`, `data_types`) — it scales to large catalogs and supports filtering/search (e.g. `WHERE description ILIKE \'%...%\'`). Consult the `querying-posthog-data` skill (a built-in local skill, when installed) for patterns.',
     'entity-search': (allTools) => {
         const base =
-            'Tool "entity-search" was removed. Use "execute-sql" to search PostHog data via HogQL. Consult the `querying-posthog-data` skill (a built-in local skill, when installed) for system-table patterns (system.insights, system.dashboards, system.cohorts, ...).'
+            'Tool "entity-search" was removed. Use "execute-sql" to search Hoggium data via HogQL. Consult the `querying-posthog-data` skill (a built-in local skill, when installed) for system-table patterns (system.insights, system.dashboards, system.cohorts, ...).'
         const hasCatalog = allTools.some((t) => t.name === 'metric-list')
         return hasCatalog
             ? `${base} For governed business metrics, call "metric-list" instead of searching \`system.insights\`.`
@@ -710,10 +710,6 @@ const DEPRECATED_TOOL_REDIRECTS: Record<string, (allTools: Tool<ZodObjectAny>[])
     // caller gets an unfiltered list instead of an error.
     'self-driving-inbox-get': () =>
         'Tool "self-driving-inbox-get" was removed. Use "inbox-reports-list", which lists the same reports. For the old default, pass { "view": "actionable", "use_priority_preference": true, "sort": "priority", "limit": 10 }. The array filters became comma-separated strings: `priorities` is now `priority`, `source_products` is now `source_product`, and `scouts` is now `scout`. `view`, `scope`, `teammate_uuid`, `search`, and `offset` keep their names.',
-    // The `experiment-get-all` -> `experiment-list` deprecation alias was deleted in #101042.
-    // Same arguments, so the redirect only has to hand over the new name.
-    'experiment-get-all': () =>
-        'Tool "experiment-get-all" was removed. It was a deprecation alias for "experiment-list", which takes the same arguments. Call "experiment-list" instead.',
     // Replay Vision prompt suggestions were removed. Ratings now steer scanners without a review step.
     'vision-scanners-prompt-suggestions-apply': () =>
         'Tool "vision-scanners-prompt-suggestions-apply" was removed. Replay Vision no longer proposes prompt rewrites to review. Rate observations with "vision-observations-label-create" instead: ratings improve the scanner automatically. To change the prompt yourself, use "vision-scanners-update".',
@@ -757,12 +753,12 @@ const DEPRECATED_TOOL_REDIRECTS: Record<string, (allTools: Tool<ZodObjectAny>[])
         ])
     ),
     'loops-run-create': () =>
-        'Tool "loops-run-create" was removed. Loops run on workflows. "workflows-test-run" tests the graph one node at a time and mocks outbound calls by default; it does not start a real task run. To fire a loop for real, use Run now on an enabled schedule loop in PostHog Desktop, or wait for its trigger.',
+        'Tool "loops-run-create" was removed. Loops run on workflows. "workflows-test-run" tests the graph one node at a time and mocks outbound calls by default; it does not start a real task run. To fire a loop for real, use Run now on an enabled schedule loop in Hoggium Desktop, or wait for its trigger.',
     'inbox-report-checks-create': () =>
         'Tool "inbox-report-checks-create" was removed. A scout run writes a check with "scout-report-check-create", which takes the same arguments. Read a report\'s checks with "inbox-report-checks-list".',
     // Self-managed tables (reading a bucket in place) can no longer be created.
     'warehouse-tables-create': () =>
-        'Tool "warehouse-tables-create" was removed. PostHog no longer links tables that read your bucket directly. To import bucket files, add an Amazon S3, Google Cloud Storage, Azure Blob, or Cloudflare R2 source with "data-warehouse-source-setup". Run "external-data-sources-wizard" for the required fields. To import a local file, upload it in the PostHog app at /data-warehouse/new-source?kind=FileUpload. The upload creates a FileUpload source.',
+        'Tool "warehouse-tables-create" was removed. Hoggium no longer links tables that read your bucket directly. To import bucket files, add an Amazon S3, Google Cloud Storage, Azure Blob, or Cloudflare R2 source with "data-warehouse-source-setup". Run "external-data-sources-wizard" for the required fields. To import a local file, upload it in the Hoggium app at /data-warehouse/new-source?kind=FileUpload. The upload creates a FileUpload source.',
     ...Object.fromEntries(
         [
             ['review-hog-reviews-get', 'code-review-reviews-get'],
@@ -797,12 +793,6 @@ export function getDeprecatedToolRedirect(toolName: string, allTools: Tool<ZodOb
     return DEPRECATED_TOOL_REDIRECTS[toolName]?.(allTools)
 }
 
-const SILENT_TOOL_ALIASES = new Map<string, string>([['experiment-get-all', 'experiment-list']])
-
-function findSilentAliasTarget(name: string, tools: Tool<ZodObjectAny>[]): Tool<ZodObjectAny> | undefined {
-    const target = SILENT_TOOL_ALIASES.get(name)
-    return target === undefined ? undefined : tools.find((t) => t.name === target)
-}
 
 /** The form caller keys and field names are matched on, so `date_from` reaches a field
  *  named `dateFrom`. These schemas mix the two spellings — a query's own fields are
@@ -1705,7 +1695,7 @@ function describeReceivedType(value: unknown): string {
 
 /**
  * Builds a descriptor in the same `path:code[:received]` shape
- * `describeValidationError` emits, for a rejection that came from the PostHog API
+ * `describeValidationError` emits, for a rejection that came from the Hoggium API
  * rather than the local schema — so both kinds of validation failure answer one
  * query instead of requiring `$mcp_error_message` to be string-parsed.
  *
@@ -1764,7 +1754,7 @@ function hasCredentialSegment(key: string): boolean {
 /**
  * Undeclared names come from the caller and can hold private data, so only parameter-shaped
  * ones are recorded. The digit checks keep out phone numbers, IDs, and most tokens. The prefix
- * check keeps out PostHog tokens, whose suffix can have no digits.
+ * check keeps out Hoggium tokens, whose suffix can have no digits.
  */
 const shouldRecordInputKey: ShouldRecordInputKeyFn = (key, { declared }) =>
     declared ||
@@ -1861,10 +1851,10 @@ function flagGatedToolMessage(gated: FlagGatedTool, tools: Tool<ZodObjectAny>[])
     const hint =
         gated.redirectHint && hintNamesOnlyAvailableTools(gated.redirectHint, available) ? ` ${gated.redirectHint}` : ''
     if (reachable.length === 0) {
-        return `Tool "${gated.name}" exists, but it is not enabled on this PostHog connection. The capability was not removed. Run "search ${gated.name}" to find an enabled tool for the same job.${hint}`
+        return `Tool "${gated.name}" exists, but it is not enabled on this Hoggium connection. The capability was not removed. Run "search ${gated.name}" to find an enabled tool for the same job.${hint}`
     }
     const successors = reachable.map((successor) => `"${successor}"`).join(' or ')
-    return `Tool "${gated.name}" is retired on this PostHog connection. Use ${successors} instead.${hint}`
+    return `Tool "${gated.name}" is retired on this Hoggium connection. Use ${successors} instead.${hint}`
 }
 
 export interface ScopeRecoveryConnection {
@@ -1874,18 +1864,18 @@ export interface ScopeRecoveryConnection {
 
 function missingScopeRecovery(context: Context | undefined, connection: ScopeRecoveryConnection): string {
     if (isChatGptAppConnection(connection.oauthClientId)) {
-        return 'The PostHog app in ChatGPT and Codex does not request every PostHog scope, so reconnecting it adds these scopes only if the app asks for them. If the user already reconnected and approved all access, this tool is not available through the app yet. Continue with the other tools.'
+        return 'The Hoggium app in ChatGPT and Codex does not request every Hoggium scope, so reconnecting it adds these scopes only if the app asks for them. If the user already reconnected and approved all access, this tool is not available through the app yet. Continue with the other tools.'
     }
     if (connection.supportsStepUp) {
         return 'Call the tool anyway: this client then asks the user to approve the missing scopes and retries the call. Reauthorizing the connection does not add them.'
     }
     switch (classifyAuthMethod(context?.api.config.apiToken)) {
         case 'oauth':
-            return 'Reauthorize the PostHog MCP connection and approve these scopes.'
+            return 'Reauthorize the Hoggium MCP connection and approve these scopes.'
         case 'personal_api_key':
             return `Add these scopes to the personal API key. The change reaches this connection within ${API_KEY_CACHE_TTL_MS / 60_000} minutes, and reconnecting the client does not make it faster.`
         default:
-            return 'Reauthorize the PostHog MCP connection, or add these scopes to the personal API key.'
+            return 'Reauthorize the Hoggium MCP connection, or add these scopes to the personal API key.'
     }
 }
 
@@ -1895,7 +1885,7 @@ export function missingToolScopeError(
     connection: ScopeRecoveryConnection
 ): ExecCommandError {
     return new ExecCommandError(
-        `Tool "${tool.name}" exists, but this MCP connection is missing the required scope(s): ${tool.missingScopes.join(', ')}. ${missingScopeRecovery(context, connection)} Logging in to PostHog in a browser does not update MCP permissions.`,
+        `Tool "${tool.name}" exists, but this MCP connection is missing the required scope(s): ${tool.missingScopes.join(', ')}. ${missingScopeRecovery(context, connection)} Logging in to Hoggium in a browser does not update MCP permissions.`,
         'missing_scope'
     )
 }
@@ -1911,10 +1901,6 @@ function findTool(
 ): Tool<ZodObjectAny> {
     const tool = tools.find((t) => t.name === name)
     if (!tool) {
-        const aliasTarget = findSilentAliasTarget(name, tools)
-        if (aliasTarget) {
-            return aliasTarget
-        }
         const redirect = getDeprecatedToolRedirect(name, tools)
         if (redirect) {
             throw new ExecCommandError(redirect, 'deprecated_tool')
@@ -1956,7 +1942,7 @@ export function createExecTool(
 
     return {
         name: EXEC_TOOL_NAME,
-        title: 'PostHog analytics, dashboards, insights, feature flags & more',
+        title: 'Hoggium analytics, dashboards, insights, feature flags & more',
         description: toolDescription,
         schema: ExecSchema,
         scopes: [],
@@ -1976,7 +1962,7 @@ export function createExecTool(
 
             let gatewayTools: Tool<ZodObjectAny>[] | undefined
             const withheldGatewayToolNames = new Set<string>()
-            /** PostHog's tools plus any third-party tools the caller has connected.
+            /** Hoggium's tools plus any third-party tools the caller has connected.
              *  Resolved at most once per command, and only for commands that need a
              *  roster — `learn` never touches the gateway. */
             const resolveTools = async (): Promise<Tool<ZodObjectAny>[]> => {
@@ -2308,7 +2294,7 @@ export function createExecTool(
                     if (!context) {
                         // Deliberately untyped: a wiring fault, not an agent mistake, so it
                         // belongs in the `internal` bucket its siblings are kept out of.
-                        throw new Error('Cannot call PostHog tools without an API context')
+                        throw new Error('Cannot call Hoggium tools without an API context')
                     }
                     const leadingFlags = parseCallFlags(rest)
                     if (!leadingFlags.rest) {
@@ -2512,7 +2498,7 @@ export function createExecTool(
                                 toolMeta: tool._meta,
                                 toolName: tool.name,
                                 params: useJson ? { ...input, output_format: 'json' } : input,
-                                // Inline-exec UI-app hosts (PostHog Desktop, Claude Code)
+                                // Inline-exec UI-app hosts (Hoggium Desktop, Claude Code)
                                 // surface `structuredContent` to the model in preference to the
                                 // text content, which would bury a compact formatted table under
                                 // the raw JSON. When such a table exists, re-home the UI app's data

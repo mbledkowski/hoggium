@@ -1,7 +1,5 @@
-import * as cursorPng from '@posthog/brand/hoggies/png/cursor'
 import { IconCursorClick } from '@posthog/icons'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import type { SceneProductEmptyState } from 'lib/components/ProductEmptyState/types'
 import { urls } from 'scenes/urls'
 
@@ -11,8 +9,6 @@ import { AccessControlLevel, AccessControlResourceType } from '~/types'
 import { ActionsPreview } from './ActionsPreview'
 import { actionsSetupLogic } from './actionsSetupLogic'
 
-const HedgehogCursor = pngHoggie(cursorPng)
-
 export const actionsEmptyState: SceneProductEmptyState = {
     statusLogic: actionsSetupLogic,
     config: {
@@ -21,7 +17,6 @@ export const actionsEmptyState: SceneProductEmptyState = {
         icon: <IconCursorClick />,
         accentColor: 'var(--color-product-actions-light)',
         accentColorDark: 'var(--color-product-actions-dark)',
-        hedgehog: HedgehogCursor,
         text: {
             'needs-setup': {
                 headline: 'Give the clicks that matter a name',

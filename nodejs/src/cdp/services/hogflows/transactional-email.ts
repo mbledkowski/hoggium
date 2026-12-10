@@ -143,7 +143,7 @@ const attachmentHeaderValue = (field: string, maxLength: number) => {
         .optional()
 }
 
-// SES sends at most 15 headers, and PostHog adds up to 7 of its own.
+// SES sends at most 15 headers, and Hoggium adds up to 7 of its own.
 const MAX_CUSTOM_HEADERS = 8
 const MAX_TAGS = 10
 const LIST_HEADERS: ReadonlySet<string> = new Set([
@@ -153,7 +153,7 @@ const LIST_HEADERS: ReadonlySet<string> = new Set([
     'list-unsubscribe-post',
     'list-id',
 ])
-// PostHog reads X-PostHog- and X-SES- headers to attribute delivery, so a caller can't set them. Django
+// Hoggium reads X-PostHog- and X-SES- headers to attribute delivery, so a caller can't set them. Django
 // checks these rules, and refuses a name sent twice, in products/messaging/backend/presentation/views/code_send_fields.py.
 // SES takes at most 870 characters per header value, and a non-ASCII value goes out RFC 2047 encoded at about
 // three times its UTF-8 size.
@@ -239,7 +239,7 @@ export const AcceptedSendSchema = z
             .optional(),
         headers: z
             .record(
-                z.string().refine(isCustomHeaderAllowed, { message: 'PostHog does not send this header' }),
+                z.string().refine(isCustomHeaderAllowed, { message: 'Hoggium does not send this header' }),
                 z
                     .string()
                     .min(1)

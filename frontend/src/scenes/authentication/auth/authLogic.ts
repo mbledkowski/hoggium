@@ -12,7 +12,7 @@ import type { PreflightStatus } from '~/types'
 
 import type { FeatureFlagsSet } from '../../../lib/logic/featureFlagLogic'
 import { LoginForm, PrecheckResponseType, loginLogic } from './loginLogic'
-import { PendingInvite, maintenanceSignupRedirectUrl, signupLogic } from './signupLogic'
+import { PendingInvite, signupLogic } from './signupLogic'
 
 export type AuthAccountPath = 'login' | 'signup'
 
@@ -374,11 +374,6 @@ export const authLogic = kea<authLogicType>([
                 return
             }
             const email = values.login.email.trim()
-            const maintenanceRedirectUrl = maintenanceSignupRedirectUrl(values.preflight, values.featureFlags, email)
-            if (maintenanceRedirectUrl) {
-                window.location.href = maintenanceRedirectUrl
-                return
-            }
             // Start from a clean signup state, so an earlier attempt cannot show its panel first
             actions.setPendingInvite(null)
             actions.setPanel(0)

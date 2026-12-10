@@ -37,11 +37,11 @@ THROTTLE_RETRY_ERROR = (
     "each page of link results plus up to 10 for each of a site's 100 most linked pages. "
     "If this keeps happening, turn those tables off or set a longer sync frequency."
 )
-# The IP limit counts every customer that shares PostHog's egress address, so syncing fewer
+# The IP limit counts every customer that shares Hoggium's egress address, so syncing fewer
 # tables does not help.
 THROTTLE_IP_RETRY_ERROR = (
-    "Bing Webmaster Tools limited requests from PostHog's servers before this sync finished. "
-    "This is on PostHog's side and usually clears on its own; the next sync runs on schedule."
+    "Bing Webmaster Tools limited requests from Hoggium's servers before this sync finished. "
+    "This is on Hoggium's side and usually clears on its own; the next sync runs on schedule."
 )
 
 
@@ -149,7 +149,7 @@ class BingWebmasterToolsSource(SimpleSource[BingWebmasterToolsSourceConfig]):
             category=DataWarehouseSourceCategory.ANALYTICS,
             keywords=["bing", "seo", "organic search", "search analytics"],
             label="Bing Webmaster Tools",
-            caption="""Sync your site's organic search performance on Bing into the PostHog Data warehouse: top queries, top pages, daily rank and traffic, and crawl statistics.
+            caption="""Sync your site's organic search performance on Bing into the Hoggium Data warehouse: top queries, top pages, daily rank and traffic, and crawl statistics.
 
 Generate an API key in [Bing Webmaster Tools](https://www.bing.com/webmasters) under **Settings > API access > API key**. The key is issued per user and covers every verified site on the account.
 """,

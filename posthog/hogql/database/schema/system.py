@@ -1487,7 +1487,7 @@ data_warehouse_sources: PostgresTable = PostgresTable(
         "access_method": StringDatabaseField(
             name="access_method",
             description="'direct' for a live-query connection (nothing is synced; its tables exist only "
-            "when queried through the connection), or 'warehouse' for a source synced into PostHog.",
+            "when queried through the connection), or 'warehouse' for a source synced into Hoggium.",
         ),
         "_direct_query_enabled": BooleanDatabaseField(name="direct_query_enabled", hidden=True),
         "direct_query_enabled": ExpressionField(
@@ -2552,7 +2552,7 @@ revenue_analytics_config: PostgresTable = PostgresTable(
 teams: PostgresTable = PostgresTable(
     name="teams",
     postgres_table_name="posthog_team",
-    description="Projects/teams (a PostHog 'team' is a project); typically just the caller's own team.",
+    description="Projects/teams (a Hoggium 'team' is a project); typically just the caller's own team.",
     fields={
         "id": IntegerDatabaseField(name="id", description="Team/project id."),
         "team_id": IntegerDatabaseField(
@@ -2594,7 +2594,7 @@ data_deletion_requests: PostgresTable = PostgresTable(
         "created_by_staff": BooleanDatabaseField(
             name="created_by_staff",
             nullable=True,
-            description="Whether the submitting user was a PostHog staff member.",
+            description="Whether the submitting user was a Hoggium staff member.",
         ),
         "created_at": DateTimeDatabaseField(name="created_at", description="When the request was created."),
         "updated_at": DateTimeDatabaseField(name="updated_at", description="When the request was last updated."),
@@ -5286,7 +5286,7 @@ def _definition_metadata_columns(subject: str, *, with_owner: bool) -> dict[str,
             name="verified_by_id", nullable=True, description=f"User who marked the {subject} as verified."
         ),
         "hidden": IntegerDatabaseField(
-            name="hidden", description=f"1 if a person hid the {subject} from the lists in PostHog, 0 otherwise."
+            name="hidden", description=f"1 if a person hid the {subject} from the lists in Hoggium, 0 otherwise."
         ),
         "updated_at": DateTimeDatabaseField(
             name="updated_at",
@@ -5426,7 +5426,7 @@ def _definition_metadata_select(metadata_table: str, fields: Iterable[str]) -> a
 
 class _DefinitionMetadataTable(LazyTable):
     metadata_table: str
-    description: str = "Internal table backing the metadata columns of the definition tables: one row per definition that a person opened or edited in PostHog."
+    description: str = "Internal table backing the metadata columns of the definition tables: one row per definition that a person opened or edited in Hoggium."
 
     def lazy_select(
         self, table_to_add: LazyTableToAdd, context: HogQLContext, node: ast.SelectQuery

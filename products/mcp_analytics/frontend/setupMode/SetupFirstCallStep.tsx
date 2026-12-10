@@ -1,10 +1,6 @@
-import * as errorPng from '@posthog/brand/hoggies/png/error'
-import * as magnifyingGlassPng from '@posthog/brand/hoggies/png/magnifying-glass'
-import * as partyPng from '@posthog/brand/hoggies/png/party'
 import { IconArrowRight } from '@posthog/icons'
 import { LemonBanner, LemonButton, Spinner } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 
 import type { MCPActivityRecentCallApi } from '../generated/api.schemas'
 import type { MCPServerTools } from './setupMode'
@@ -13,10 +9,6 @@ import { SetupStepLayout } from './SetupStepLayout'
 import { SetupToolsPanel } from './SetupToolsPanel'
 import { ToolCallHeroCard } from './ToolCallHeroCard'
 import { ToolCallRevealCard } from './ToolCallRevealCard'
-
-const HedgehogParty = pngHoggie(partyPng)
-const HedgehogError = pngHoggie(errorPng)
-const HedgehogSearching = pngHoggie(magnifyingGlassPng)
 
 /** The newest call as a hero card and the one before it as a smaller card. */
 const REVEALED_CALLS = 2
@@ -37,7 +29,7 @@ const COPY = {
                 : count > 1
                   ? 'Your first tool calls just landed'
                   : 'Your first tool call just landed',
-        lead: 'This is what every call looks like in PostHog: which client called which tool, why, and how it went.',
+        lead: 'This is what every call looks like in Hoggium: which client called which tool, why, and how it went.',
         next: 'Make it useful',
     },
     failure: {
@@ -49,7 +41,7 @@ const COPY = {
                   : latest
                     ? 'One of your latest tool calls failed'
                     : 'Two calls in, and one already needs you',
-        lead: "PostHog caught the error your agent got back. Failures like this are the ones you'll want to hear about.",
+        lead: "Hoggium caught the error your agent got back. Failures like this are the ones you'll want to hear about.",
         next: 'Catch these automatically',
     },
 }
@@ -100,7 +92,7 @@ function FirstCallBody({
     if (calls.length === 0) {
         return (
             <>
-                <SetupStepHero Hedgehog={HedgehogSearching} title={COPY.none.title} lead={COPY.none.lead} />
+                <SetupStepHero title={COPY.none.title} lead={COPY.none.lead} />
                 {next}
             </>
         )
@@ -111,7 +103,6 @@ function FirstCallBody({
     return (
         <>
             <SetupStepHero
-                Hedgehog={failed > 0 ? HedgehogError : HedgehogParty}
                 title={
                     failed > 0
                         ? COPY.failure.title(revealed.length, failed, latest)

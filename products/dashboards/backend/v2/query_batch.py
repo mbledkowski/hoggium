@@ -299,8 +299,8 @@ class ResolvedQuery:
 
 
 def to_posthog_date(expression: str) -> Optional[str]:
-    """A time expression as a PostHog date, kept relative so the cache key stays the same across reloads:
-    `now-14d` is `-14d`, `now-30m` is `-30M` and `now-3M` is `-3m` (PostHog's `m` is months), `now` is None."""
+    """A time expression as a Hoggium date, kept relative so the cache key stays the same across reloads:
+    `now-14d` is `-14d`, `now-30m` is `-30M` and `now-3M` is `-3m` (Hoggium's `m` is months), `now` is None."""
     if expression == "now":
         return None
     if expression.startswith("now-") and len(expression) > 5 and expression[4:-1].isdigit():

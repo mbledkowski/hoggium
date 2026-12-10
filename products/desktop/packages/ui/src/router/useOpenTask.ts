@@ -1,28 +1,28 @@
-import type { EditorContent } from "@posthog/core/message-editor/content";
-import { resolveService, resolveServiceOptional } from "@posthog/di/container";
+import type { EditorContent } from "@hoggium/core/message-editor/content";
+import { resolveService, resolveServiceOptional } from "@hoggium/di/container";
 import { ANALYTICS_EVENTS } from "@posthog/shared";
 import type { Task } from "@posthog/shared/domain-types";
 import {
   BROWSER_TABS_CLIENT,
   type BrowserTabsClient,
-} from "@posthog/ui/features/browser-tabs/browserTabsClient";
+} from "@hoggium/ui/features/browser-tabs/browserTabsClient";
 import {
   focusOrOpenBrowserTab,
   navigateBrowserTab,
   openInNewBrowserTabSync,
-} from "@posthog/ui/features/browser-tabs/imperativeTabNavigation";
-import { useCurrentChannelStore } from "@posthog/ui/features/canvas/stores/currentChannelStore";
+} from "@hoggium/ui/features/browser-tabs/imperativeTabNavigation";
+import { useCurrentChannelStore } from "@hoggium/ui/features/canvas/stores/currentChannelStore";
 import {
   NAVIGATION_TASK_BINDER,
   type NavigationTaskBinder,
-} from "@posthog/ui/features/navigation/taskBinder";
-import { useTaskInputPrefillStore } from "@posthog/ui/features/task-detail/stores/taskInputPrefillStore";
-import { taskDetailQuery } from "@posthog/ui/features/tasks/queries";
-import { setActiveTaskContext, track } from "@posthog/ui/shell/analytics";
+} from "@hoggium/ui/features/navigation/taskBinder";
+import { useTaskInputPrefillStore } from "@hoggium/ui/features/task-detail/stores/taskInputPrefillStore";
+import { taskDetailQuery } from "@hoggium/ui/features/tasks/queries";
+import { setActiveTaskContext, track } from "@hoggium/ui/shell/analytics";
 import {
   IMPERATIVE_QUERY_CLIENT,
   type ImperativeQueryClient,
-} from "@posthog/ui/shell/queryClient";
+} from "@hoggium/ui/shell/queryClient";
 import { useCallback } from "react";
 import * as nav from "./navigationBridge";
 

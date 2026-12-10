@@ -1,7 +1,7 @@
 import {
   formatBulkArchiveWarning,
   sessionsLabel,
-} from "@posthog/core/sidebar/selection";
+} from "@hoggium/core/sidebar/selection";
 import {
   AlertDialog,
   AlertDialogContent,

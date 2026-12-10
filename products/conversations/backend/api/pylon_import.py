@@ -36,7 +36,9 @@ from products.conversations.backend.temporal.pylon_import.starter import (
 
 logger = structlog.get_logger(__name__)
 
-WORKFLOW_START_FAILED_MESSAGE = "Failed to start the import. Please try again or contact support if it persists."
+WORKFLOW_START_FAILED_MESSAGE = (
+    "Failed to start the import. Please try again or contact your instance administrator if it persists."
+)
 WORKFLOW_START_UNCONFIRMED_MESSAGE = (
     "The import may have started. Check its status here in a few minutes before you try again."
 )

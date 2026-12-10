@@ -7,6 +7,7 @@ import { PayGateMini } from 'lib/components/PayGateMini/PayGateMini'
 import { RestrictionScope, useRestrictedArea } from 'lib/components/RestrictedArea'
 import { OrganizationMembershipLevel } from 'lib/constants'
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { urls } from 'scenes/urls'
 
 import { ConfigScopeEnumApi, IdentityProviderConfigApi } from '~/generated/core/api.schemas'
@@ -60,6 +61,7 @@ export function IdentityProviderFeatureSection({ configScope }: { configScope: C
         scope: RestrictionScope.Organization,
     })
     const todayRailNav = useFeatureFlag('TODAY_RAIL_NAV')
+    const { proprietaryFeaturesAvailable, proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
 
     if (todayRailNav) {
         return (
@@ -68,6 +70,8 @@ export function IdentityProviderFeatureSection({ configScope }: { configScope: C
                 configs={configs}
                 configsToDisplay={configsToDisplay}
                 restrictionReason={restrictionReason}
+                proprietaryFeaturesAvailable={proprietaryFeaturesAvailable}
+                proprietaryFeaturesDisabledReason={proprietaryFeaturesDisabledReason}
                 configureButtonLabel={configureButtonLabel}
             />
         )
@@ -149,7 +153,11 @@ export function IdentityProviderFeatureSection({ configScope }: { configScope: C
                                     <LemonButton
                                         type="secondary"
                                         to={urls.identityProviderConfig(configScope, config?.id ?? 'new')}
-                                        disabledReason={restrictionReason}
+                                        disabledReason={
+                                            !proprietaryFeaturesAvailable
+                                                ? proprietaryFeaturesDisabledReason
+                                                : restrictionReason
+                                        }
                                         data-attr={`configure-${configScope}-identity-provider`}
                                     >
                                         {configureButtonLabel(config)}
@@ -165,6 +173,9 @@ export function IdentityProviderFeatureSection({ configScope }: { configScope: C
                             type="tertiary"
                             to={urls.identityProviderConfig(configScope, 'new')}
                             tooltip="You probably don't need multiple configurations. Only create a new configuration if you use multiple IdPs or apps within your IdP for SSO."
+                            disabledReason={
+                                !proprietaryFeaturesAvailable ? proprietaryFeaturesDisabledReason : undefined
+                            }
                             data-attr={`new-${configScope}-identity-provider-from-settings`}
                         >
                             Add a new {feature.name} configuration

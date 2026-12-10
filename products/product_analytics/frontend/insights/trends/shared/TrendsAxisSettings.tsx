@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 import { Suspense } from 'react'
 
-import { DEFAULT_Y_AXIS_ID, useChartLayout } from '@posthog/quill-charts'
+import { DEFAULT_Y_AXIS_ID, useChartLayout } from '@hoggium/quill-charts'
 
 import { ChartAxisControls } from 'lib/charts/ChartAxisControls'
 import { lazyWithRetry } from 'lib/utils/retryImport'

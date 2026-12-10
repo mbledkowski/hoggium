@@ -1,4 +1,4 @@
-import type { GoalLineConfig, ReferenceLineProps } from '@posthog/quill-charts'
+import type { GoalLineConfig, ReferenceLineProps } from '@hoggium/quill-charts'
 
 import { dayjs } from 'lib/dayjs'
 

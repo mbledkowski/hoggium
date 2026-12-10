@@ -1,7 +1,7 @@
 {
   "name": "@posthog/shared",
   "version": "1.0.0",
-  "description": "Shared utilities for PostHog",
+  "description": "Shared utilities for Hoggium",
   "type": "module",
   "exports": {
     ".": {
@@ -15,10 +15,6 @@
     "./announcements": {
       "types": "./dist/announcements.d.ts",
       "import": "./dist/announcements.js"
-    },
-    "./hoggies": {
-      "types": "./dist/hoggies.d.ts",
-      "import": "./dist/hoggies.js"
     },
     "./schemas": {
       "types": "./dist/schemas.d.ts",

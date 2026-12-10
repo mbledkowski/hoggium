@@ -2,11 +2,9 @@ import { useActions, useValues } from 'kea'
 import { router } from 'kea-router'
 import { useMemo } from 'react'
 
-import * as greekPng from '@posthog/brand/hoggies/png/greek'
-import { IconLetter } from '@posthog/icons'
+import { IconGraph, IconLetter } from '@posthog/icons'
 import { LemonButton, LemonCollapse, LemonSelect, LemonSelectOptions, ProfilePicture, Spinner } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { getColorVar } from 'lib/colors'
 import { AppMetricsFilters } from 'lib/components/AppMetrics/AppMetricsFilters'
 import { appMetricsLogic } from 'lib/components/AppMetrics/appMetricsLogic'
@@ -29,8 +27,6 @@ import {
     METRIC_COLORS,
     buildEmailMetricInvocationSearchParams,
 } from './workflowMetricsSummaryLogic'
-
-const HedgehogGreek = pngHoggie(greekPng)
 
 const OVERVIEW_OPTION_VALUE = '__workflow_overview__'
 
@@ -57,33 +53,33 @@ export const WORKFLOW_METRICS_INFO: Record<string, { name: string; description: 
     },
     email_sandbox_sent: {
         name: 'Test sender emails sent',
-        description: 'Emails sent from the PostHog test sender',
+        description: 'Emails sent from the Hoggium test sender',
         color: METRIC_COLORS['Sent'],
     },
     email_sandbox_failed: {
         name: 'Test sender emails failed',
-        description: 'Emails from the PostHog test sender that could not be sent',
+        description: 'Emails from the Hoggium test sender that could not be sent',
         color: METRIC_COLORS['Failed'],
     },
     email_sandbox_blocked: {
         name: 'Test sender emails blocked',
         description:
-            'Emails from the PostHog test sender that a check stopped, such as a recipient who is not a verified member',
+            'Emails from the Hoggium test sender that a check stopped, such as a recipient who is not a verified member',
         color: METRIC_COLORS['Bounce prevented'],
     },
     email_sandbox_delivered: {
         name: 'Test sender emails delivered',
-        description: 'Emails from the PostHog test sender that the recipient mail server accepted',
+        description: 'Emails from the Hoggium test sender that the recipient mail server accepted',
         color: METRIC_COLORS['Delivered'],
     },
     email_sandbox_bounced: {
         name: 'Test sender emails bounced',
-        description: 'Emails from the PostHog test sender that bounced',
+        description: 'Emails from the Hoggium test sender that bounced',
         color: METRIC_COLORS['Bounced'],
     },
     email_sandbox_complained: {
         name: 'Test sender emails marked as spam',
-        description: 'Emails from the PostHog test sender that a recipient marked as spam',
+        description: 'Emails from the Hoggium test sender that a recipient marked as spam',
         color: METRIC_COLORS['Marked as spam'],
     },
 }
@@ -462,7 +458,7 @@ function WorkflowBatchMetrics(props: WorkflowLogicProps): JSX.Element {
     if (!jobs.length) {
         return (
             <div className="flex flex-col bg-surface-primary rounded px-4 py-8 items-center text-center mx-auto">
-                <HedgehogGreek width="100" height="100" className="mb-4" />
+                <IconGraph className="text-4xl text-muted mb-3" />
                 <h2 className="text-xl leading-tight">No batch workflow jobs have been run yet</h2>
                 <p className="text-sm text-balance text-tertiary">
                     Once a batch workflow job is triggered, metrics will appear here.

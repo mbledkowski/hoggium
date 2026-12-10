@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react'
 import { useState } from 'react'
 
 import { IconGithub } from '@posthog/icons'
-import { Button } from '@posthog/quill-primitives'
+import { Button } from '@hoggium/quill-primitives'
 
 import { DEFAULT_ONBOARDING_STEPS, DEFAULT_STARTER_PROMPTS } from './onboardingSteps'
 import { OnboardingTakeover, type OnboardingTakeoverProps } from './OnboardingTakeover'
@@ -10,7 +10,7 @@ import { OnboardingTakeover, type OnboardingTakeoverProps } from './OnboardingTa
 // Logic-free and controlled — the story owns the step index, exactly as `AiOnboardingImpl` does. The dialog
 // portals to the document body and covers the viewport, so these stories have no surrounding layout.
 const meta: Meta<OnboardingTakeoverProps> = {
-    title: 'Products/PostHog AI/OnboardingTakeover',
+    title: 'Products/Hoggium AI/OnboardingTakeover',
     component: OnboardingTakeover,
     tags: ['autodocs'],
     parameters: { layout: 'fullscreen' },

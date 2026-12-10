@@ -1,4 +1,4 @@
-import type { ResourceComment } from "@posthog/api-client/posthog-client";
+import type { ResourceComment } from "@hoggium/api-client/posthog-client";
 import { describe, expect, it } from "vitest";
 import { buildCommentThreads } from "./commentViewTypes";
 

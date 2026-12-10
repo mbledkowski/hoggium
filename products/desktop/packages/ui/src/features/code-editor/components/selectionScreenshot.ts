@@ -1,7 +1,7 @@
 import type { IScreenCapture } from "@posthog/platform/screen-capture";
 import { screenshotArea } from "@posthog/shared/screenshot-area";
 
-const ACCENT = "#f54e00";
+const ACCENT = "#e6313a";
 const PIN_SIZE = 22;
 
 export type CaptureBounds = {

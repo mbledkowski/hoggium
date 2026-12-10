@@ -2,8 +2,8 @@ import { useCallback, useMemo } from 'react'
 
 import { IconChevronDown } from '@posthog/icons'
 import { LemonButton, SpinnerOverlay } from '@posthog/lemon-ui'
-import { DefaultTooltip, HighlightedRange, TimeSeriesBarChart } from '@posthog/quill-charts'
-import type { DateRangeZoomData, Series, TimeSeriesBarChartConfig, TooltipContext } from '@posthog/quill-charts'
+import { DefaultTooltip, HighlightedRange, TimeSeriesBarChart } from '@hoggium/quill-charts'
+import type { DateRangeZoomData, Series, TimeSeriesBarChartConfig, TooltipContext } from '@hoggium/quill-charts'
 
 import { useChartConfig, useChartTheme } from 'lib/charts/hooks'
 import { getColorVar } from 'lib/colors'
@@ -82,7 +82,7 @@ export function LogsSparkline({
                 key: timeseries.name,
                 label: timeseries.name,
                 data: timeseries.values,
-                // The logic hands back vars.scss color names ('danger', 'brand-blue'); a canvas
+                // The logic hands back vars.scss color names ('danger', 'data-color-1'); a canvas
                 // fill needs a real color. `theme` is a dep so a light/dark flip re-resolves them.
                 color: getColorVar(timeseries.color || 'muted'),
                 // Buckets past the ingestion checkpoint are always a trailing run.

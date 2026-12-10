@@ -2,8 +2,8 @@ import { useActions, useValues } from 'kea'
 import posthog from 'posthog-js'
 import { useCallback, useMemo, type ErrorInfo } from 'react'
 
-import { TimeSeriesBarChart } from '@posthog/quill-charts'
-import type { PointClickData, TooltipContext } from '@posthog/quill-charts'
+import { TimeSeriesBarChart } from '@hoggium/quill-charts'
+import type { PointClickData, TooltipContext } from '@hoggium/quill-charts'
 
 import { useChartConfig, useChartTheme } from 'lib/charts/hooks'
 import { roundToDecimal } from 'lib/utils/numbers'

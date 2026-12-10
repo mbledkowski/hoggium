@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 
-import { PieChart } from '@posthog/quill-charts'
+import { PieChart } from '@hoggium/quill-charts'
 
 import { categoriesFromFrames } from '../../data/frameShapes'
 import type { NoOptions, VizProps } from '../../vizTypes'

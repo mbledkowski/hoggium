@@ -14,7 +14,7 @@ import {
     PopoverContent,
     Text,
     useReducedMotion,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { TodayTourPoint } from './todayTourGeometry'
 import { TodayTourStep, todayTourLogic } from './todayTourLogic'

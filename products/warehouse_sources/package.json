@@ -1,10 +1,10 @@
 {
-    "name": "@posthog/products-warehouse-sources",
+    "name": "@hoggium/products-warehouse-sources",
     "scripts": {
         "backend:test": "pytest -c ../../pytest.ini --rootdir ../.. backend/ --reruns=2 --reruns-delay=1 -v --tb=short"
     },
     "dependencies": {
-        "@posthog/quill": "workspace:*",
+        "@hoggium/quill": "workspace:*",
         "kea": "catalog:",
         "kea-forms": "catalog:",
         "kea-loaders": "catalog:",

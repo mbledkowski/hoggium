@@ -28,7 +28,7 @@ import {
     ContextMenuSubTrigger,
     ContextMenuTrigger,
     MenuLabel,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import type { MenuAction } from './menuAction'
 import { MenuActionList, type MenuParts } from './MenuActionList'

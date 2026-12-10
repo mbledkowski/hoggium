@@ -84,7 +84,7 @@ vi.mock("node:os", () => ({
   default: { homedir: () => "/mock/home", tmpdir: () => "/mock/tmp" },
 }));
 
-import type { RootLogger } from "@posthog/di/logger";
+import type { RootLogger } from "@hoggium/di/logger";
 import type { IAnalytics } from "@posthog/platform/analytics";
 import type { IAppMeta } from "@posthog/platform/app-meta";
 import type { IBundledResources } from "@posthog/platform/bundled-resources";

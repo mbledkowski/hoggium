@@ -100,7 +100,7 @@ class StatusPost(StrEnum):
 
 
 def gating_context(run_type: str) -> str:
-    return f"PostHog Visual Review / {run_type}"
+    return f"Hoggium Visual Review / {run_type}"
 
 
 def _send_commit_status(
@@ -162,8 +162,8 @@ def _post_commit_status(
     detection on PR branches, so they must not be able to satisfy the gating
     status context that branch protection evaluates. Branch protection keys off
     the (context, state) pair, not the human-facing description, so a partial
-    run is posted to a separate "PostHog Visual Review / {run_type} (partial)"
-    context rather than the gating "PostHog Visual Review / {run_type}" one.
+    run is posted to a separate "Hoggium Visual Review / {run_type} (partial)"
+    context rather than the gating "Hoggium Visual Review / {run_type}" one.
     A subset run therefore can never turn the gated context green; a reviewer
     must require the partial context explicitly to gate on partial runs. The
     description is also annotated so the disclosure is visible to humans.

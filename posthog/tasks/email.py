@@ -369,9 +369,9 @@ def send_invite(invite_id: str) -> None:
     is_delegation = bool(invite.is_setup_delegation)
     template_name = "delegation_invite" if is_delegation else "invite"
     if is_delegation:
-        subject = f"{inviter_name} asked you to finish setting up PostHog for {org_name}"
+        subject = f"{inviter_name} asked you to finish setting up Hoggium for {org_name}"
     else:
-        subject = f"{inviter_name} invited you to join {org_name} on PostHog"
+        subject = f"{inviter_name} invited you to join {org_name} on Hoggium"
     message = EmailMessage(
         use_http=True,
         campaign_key=campaign_key,
@@ -484,7 +484,7 @@ def send_member_join(invitee_uuid: str, organization_id: str) -> None:
     message = EmailMessage(
         use_http=True,
         campaign_key=campaign_key,
-        subject=f"{invitee_first_name} joined you on PostHog",
+        subject=f"{invitee_first_name} joined you on Hoggium",
         template_name="member_join",
         template_context={
             "invitee": invitee,
@@ -506,10 +506,10 @@ def send_provisioning_welcome(user_id: int, token: str, partner_name: str = "") 
     message = EmailMessage(
         use_http=True,
         campaign_key=f"provisioning-welcome-{user.uuid}-{timezone.now().timestamp()}",
-        subject="Welcome to PostHog - set your password",
+        subject="Welcome to Hoggium: set your password",
         template_name="provisioning_welcome",
         template_context={
-            "preheader": "Your PostHog account is ready. Set your password to log in.",
+            "preheader": "Your Hoggium account is ready. Set your password to log in.",
             "link": f"/reset/{user.uuid}/{token}",
             "cloud": is_cloud(),
             "site_url": settings.SITE_URL,
@@ -527,7 +527,7 @@ def send_password_reset(user_id: int, token: str) -> None:
     message = EmailMessage(
         use_http=True,
         campaign_key=f"password-reset-{user.uuid}-{timezone.now().timestamp()}",
-        subject=f"Reset your PostHog password",
+        subject=f"Reset your Hoggium password",
         template_name="password_reset",
         template_context={
             "preheader": "Please follow the link inside to reset your password.",
@@ -609,7 +609,7 @@ def send_code_based_verification(user_id: int, code: str, to_email: str | None =
     message = EmailMessage(
         use_http=True,
         campaign_key=f"code_based_verification_{user.uuid}-{timezone.now().timestamp()}",
-        subject="Your PostHog login code",
+        subject="Your Hoggium login code",
         template_name="code_based_verification",
         template_context={
             "preheader": "Enter this code to verify your login.",
@@ -1074,7 +1074,7 @@ def send_batch_export_run_failure(
         f"batch_export_run_email_batch_export_{run_failure.export_id}_last_updated_at_{last_updated_at_date}"
     )
 
-    subject = f"PostHog: {run_failure.export_name} batch export run failure"
+    subject = f"Hoggium: {run_failure.export_name} batch export run failure"
     message = EmailMessage(
         campaign_key=campaign_key,
         subject=subject,
@@ -1248,7 +1248,7 @@ def filter_members_by_external_data_source_access(
 def send_warehouse_destination_paused(
     team_id: int, destination_id: str, destination_name: str, latest_error: str, paused_at: str
 ) -> None:
-    """Tell a project that PostHog paused a data warehouse destination after repeated configuration errors.
+    """Tell a project that Hoggium paused a data warehouse destination after repeated configuration errors.
 
     The destination stays paused until someone edits it, so one email per pause is enough. The
     caller passes the details so this module does not read the warehouse product's models.
@@ -1289,7 +1289,7 @@ def send_warehouse_destination_paused(
 def send_canary_email(user_email: str) -> None:
     message = EmailMessage(
         campaign_key=f"canary_email_{uuid.uuid4()}",
-        subject="This is a test email of your PostHog instance",
+        subject="This is a test email from your Hoggium instance",
         template_name="canary_email",
         template_context={"site_url": settings.SITE_URL},
     )
@@ -1390,7 +1390,7 @@ def send_email_change_emails(now_iso: str, user_name: str, old_address: str, new
     message_old_address = EmailMessage(
         use_http=True,
         campaign_key=f"email_change_old_address_{now_iso}",
-        subject="This is no longer your PostHog account email",
+        subject="This is no longer your Hoggium account email",
         template_name="email_change_old_address",
         template_context={
             "user_name": user_name,
@@ -1401,7 +1401,7 @@ def send_email_change_emails(now_iso: str, user_name: str, old_address: str, new
     message_new_address = EmailMessage(
         use_http=True,
         campaign_key=f"email_change_new_address_{now_iso}",
-        subject="This is your new PostHog account email",
+        subject="This is your new Hoggium account email",
         template_name="email_change_new_address",
         template_context={
             "user_name": user_name,
@@ -1590,20 +1590,25 @@ def login_from_new_device_notification(
 
     # Capture event using ph_client for reliability in Celery tasks
     ph_client = get_client()
-    ph_client.capture(
-        distinct_id=str(user.distinct_id),
-        event="login notification sent",
-        properties={
-            "$update_person_last_seen_at": False,
-            "ip_address": ip_address,
-            "geoip_country": country,
-            "geoip_city": city,
-            "short_user_agent": short_user_agent,
-            "login_method": login_method,
-        },
-        groups=groups(user.current_organization, user.current_team),
-    )
-    ph_client.shutdown()
+    if ph_client is None:
+        # This install has no project of its own configured, so there is nothing to report to.
+        return
+    try:
+        ph_client.capture(
+            distinct_id=str(user.distinct_id),
+            event="login notification sent",
+            properties={
+                "$update_person_last_seen_at": False,
+                "ip_address": ip_address,
+                "geoip_country": country,
+                "geoip_city": city,
+                "short_user_agent": short_user_agent,
+                "login_method": login_method,
+            },
+            groups=groups(user.current_organization, user.current_team),
+        )
+    finally:
+        ph_client.shutdown()
 
 
 def get_users_for_orgs_with_no_ingested_events(
@@ -2658,7 +2663,7 @@ def send_integration_access_request(team_id: int, requesting_user_id: int, kind:
 
     # Deterministic per requester + integration so re-clicking doesn't spam admins (MessagingRecord dedups).
     campaign_key = f"integration_access_request_{team_id}_{kind}_{requesting_user_id}"
-    subject = f"{requester_name} requested the {integration_name} integration on PostHog"
+    subject = f"{requester_name} requested the {integration_name} integration on Hoggium"
 
     # Org admins/owners always have access to every project, so the org-level filter is the access check.
     memberships = (
@@ -2696,7 +2701,7 @@ def send_integration_access_request(team_id: int, requesting_user_id: int, kind:
 @shared_task(**EMAIL_TASK_KWARGS)
 @skip_team_scope_audit
 def send_posthog_ai_access_request(organization_id: str, requesting_user_id: int) -> None:
-    """Notify org admins that a member is requesting PostHog AI be enabled."""
+    """Notify org admins that a member is requesting Hoggium AI be enabled."""
     organization = Organization.objects.filter(id=organization_id).first()
     requester = User.objects.filter(id=requesting_user_id).first()
     if organization is None or requester is None:
@@ -2725,7 +2730,7 @@ def send_posthog_ai_access_request(organization_id: str, requesting_user_id: int
     # Deterministic per requester so re-clicking doesn't spam admins (MessagingRecord dedups).
     campaign_key = f"posthog_ai_access_request_{organization_id}_{requesting_user_id}"
 
-    # Org admins/owners can enable PostHog AI, so they're the recipients of the request.
+    # Org admins/owners can enable Hoggium AI, so they're the recipients of the request.
     memberships = (
         OrganizationMembership.objects.select_related("user")
         .with_effective_level()
@@ -2739,7 +2744,7 @@ def send_posthog_ai_access_request(organization_id: str, requesting_user_id: int
     message = EmailMessage(
         use_http=True,
         campaign_key=campaign_key,
-        subject=f"{requester_name} requested access to PostHog AI",
+        subject=f"{requester_name} requested access to Hoggium AI",
         template_name="posthog_ai_access_requested",
         template_context={
             "requester_name": requester_name,

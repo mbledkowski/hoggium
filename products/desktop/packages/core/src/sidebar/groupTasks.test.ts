@@ -217,7 +217,7 @@ describe("groupByRepository", () => {
 
     expect(groups).toHaveLength(2);
     const names = new Set(groups.map((g) => g.name));
-    expect(names).toEqual(new Set(["PostHog/shared", "acme/shared"]));
+    expect(names).toEqual(new Set(["Hoggium/shared", "acme/shared"]));
   });
 
   it("routes tasks with no repository info to the 'other' group", () => {
@@ -279,7 +279,7 @@ describe("groupByRepository", () => {
     const groups = groupByRepository(tasks, []);
     const names = groups.map((g) => g.name).sort();
 
-    expect(names).toEqual(["PostHog/shared", "acme/shared", "shared"]);
+    expect(names).toEqual(["Hoggium/shared", "acme/shared", "shared"]);
   });
 
   it("respects the provided folder order", () => {

@@ -39,7 +39,7 @@ allowed_tools:
   - emit_report
   - edit_report
 compatibility: >
-  Designed for the PostHog Signals agent in a Claude sandbox with PostHog MCP scopes
+  Designed for the Hoggium Signals agent in a Claude sandbox with Hoggium MCP scopes
   (read-only analytics plus signal_scout_report:write for reports and
   signal_scout_internal:write for scratchpad).
   Assumes the signals-scout MCP family (scout-project-profile-get, scout-runs-list,
@@ -140,7 +140,7 @@ allowed_tools:
   - emit_report
   - edit_report
 compatibility: >
-  Designed for the PostHog Signals agent in a Claude sandbox with PostHog MCP scopes
+  Designed for the Hoggium Signals agent in a Claude sandbox with Hoggium MCP scopes
   (read-only analytics plus signal_scout_report:write and signal_scout_internal:write).
   Assumes the signals-scout MCP family plus <the query tools this scope needs>.
 metadata:

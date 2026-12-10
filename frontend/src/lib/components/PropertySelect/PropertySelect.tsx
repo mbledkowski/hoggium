@@ -7,7 +7,7 @@ import { useState } from 'react'
 
 import { IconPlus } from '@posthog/icons'
 import { LemonButton } from '@posthog/lemon-ui'
-import { Button, Chip, ChipClose, Popover as QuillPopover, PopoverContent, PopoverTrigger } from '@posthog/quill'
+import { Button, Chip, ChipClose, Popover as QuillPopover, PopoverContent, PopoverTrigger } from '@hoggium/quill'
 
 import { closesIntoLemonPopover } from 'lib/components/QuillSurface/closesIntoLemonPopover'
 import { TaxonomicFilter } from 'lib/components/TaxonomicFilter/TaxonomicFilter'

@@ -1,10 +1,10 @@
-import type { TaskCreationInput } from "@posthog/core/task-detail/taskService";
+import type { TaskCreationInput } from "@hoggium/core/task-detail/taskService";
 import type { Task } from "@posthog/shared/domain-types";
-import { getAuthIdentity, useAuthStore } from "@posthog/ui/features/auth/store";
+import { getAuthIdentity, useAuthStore } from "@hoggium/ui/features/auth/store";
 import {
   type InboxCloudTaskInputContext,
   useInboxCloudTaskRunner,
-} from "@posthog/ui/features/inbox/hooks/useInboxCloudTaskRunner";
+} from "@hoggium/ui/features/inbox/hooks/useInboxCloudTaskRunner";
 import { useCallback, useMemo, useRef } from "react";
 import { buildLoopBuilderSystemInstructions } from "../loopBuilderPrompt";
 import { useLoopBuilderSessionStore } from "../loopBuilderSessionStore";
@@ -19,7 +19,7 @@ interface UseLoopBuilderTaskReturn {
 /**
  * The loops prompt box: start a cloud sandbox agent whose job is to build a Loop
  * with the user (ask clarifying questions, confirm, then create it through the
- * PostHog MCP `workflows-*` tools). Mirrors `useScoutChatTask`: a repo-less, auto-mode cloud
+ * Hoggium MCP `workflows-*` tools). Mirrors `useScoutChatTask`: a repo-less, auto-mode cloud
  * task seeded with a canned instruction prompt. The user's typed text rides in
  * through a ref so the fixed `buildInput` closure reads the latest submission.
  */

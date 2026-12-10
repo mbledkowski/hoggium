@@ -1,5 +1,5 @@
-import type { PostHogAPIClient } from "@posthog/api-client/posthog-client";
-import { useOptionalAuthenticatedClient } from "@posthog/ui/features/auth/authClient";
+import type { PostHogAPIClient } from "@hoggium/api-client/posthog-client";
+import { useOptionalAuthenticatedClient } from "@hoggium/ui/features/auth/authClient";
 import type {
   UseMutationOptions,
   UseMutationResult,

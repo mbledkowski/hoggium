@@ -12,7 +12,7 @@ import {
     SelectSeparator,
     SelectTrigger,
     SelectValue,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import type { ComposerEffortOption } from 'products/posthog_ai/frontend/utils/composerModels'
 

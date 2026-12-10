@@ -376,7 +376,7 @@
                     "description": "Time granularity forced onto every tile that supports one. Null means each tile keeps its own.\n\n* `second` - second\n* `minute` - minute\n* `hour` - hour\n* `day` - day\n* `week` - week\n* `month` - month\n* `quarter` - quarter\n* `year` - year"
                 },
                 "properties": {
-                    "description": "Dashboard-level property filters applied to every tile (PostHog property filter group)."
+                    "description": "Dashboard-level property filters applied to every tile (Hoggium property filter group)."
                 }
             },
             "type": "object"

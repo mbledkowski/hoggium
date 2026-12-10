@@ -1,4 +1,4 @@
-import { Switch, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Switch, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 export function QuillTabOptionSwitch({
     checked,

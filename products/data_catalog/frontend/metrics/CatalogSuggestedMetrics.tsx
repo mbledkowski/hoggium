@@ -1,6 +1,6 @@
 import { useValues } from 'kea'
 
-import { Text } from '@posthog/quill'
+import { Text } from '@hoggium/quill'
 
 import { UsageScanWindow } from '../components/UsageScanWindow'
 import { usageLogic } from '../usageLogic'

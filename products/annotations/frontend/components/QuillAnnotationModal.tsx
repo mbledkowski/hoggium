@@ -17,7 +17,7 @@ import {
     SelectTrigger,
     SelectValue,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { DatePicker } from 'lib/components/DatePicker/DatePicker'
 import { EmojiPickerPopover } from 'lib/components/EmojiPicker/EmojiPickerPopover'

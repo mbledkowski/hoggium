@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { Switch } from '@posthog/quill'
+import { Switch } from '@hoggium/quill'
 
 import { contentAutopilotPromptsLogic } from './contentAutopilotPromptsLogic'
 

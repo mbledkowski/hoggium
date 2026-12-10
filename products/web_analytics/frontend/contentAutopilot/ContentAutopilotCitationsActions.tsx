@@ -1,5 +1,5 @@
 import { IconExternal } from '@posthog/icons'
-import { Button, Text } from '@posthog/quill'
+import { Button, Text } from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 

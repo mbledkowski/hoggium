@@ -1,4 +1,4 @@
-import { Skeleton, Text } from '@posthog/quill'
+import { Skeleton, Text } from '@hoggium/quill'
 
 import { IntegrationView } from 'lib/integrations/IntegrationView'
 

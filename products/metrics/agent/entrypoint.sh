@@ -1,5 +1,5 @@
 #!/bin/sh
-# Renders the OpenTelemetry Collector config for the PostHog metrics agent,
+# Renders the OpenTelemetry Collector config for the Hoggium metrics agent,
 # then execs the collector. See README.md for the env var surface.
 #
 # Config resolution order. Sources are additive: prometheus scraping and
@@ -73,7 +73,7 @@ if [ -f "$CONFIG_DIR/config.yaml" ]; then
 fi
 
 if [ -z "${POSTHOG_API_KEY:-}" ]; then
-    echo "error: POSTHOG_API_KEY is required (your PostHog project API key)" >&2
+    echo "error: POSTHOG_API_KEY is required (your Hoggium project API key)" >&2
     exit 1
 fi
 

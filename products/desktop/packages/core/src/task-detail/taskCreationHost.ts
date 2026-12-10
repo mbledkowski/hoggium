@@ -1,5 +1,5 @@
 import type { ContentBlock } from "@agentclientprotocol/sdk";
-import type { CloudSkillBundleRef } from "@posthog/core/sessions/cloudArtifactIdentifiers";
+import type { CloudSkillBundleRef } from "@hoggium/core/sessions/cloudArtifactIdentifiers";
 import type { Workspace, WorkspaceInfo, WorkspaceMode } from "@posthog/shared";
 import type { TaskCreationApiClient } from "./taskCreationApiClient";
 

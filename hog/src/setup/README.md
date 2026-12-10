@@ -4,8 +4,6 @@
 A step is either done, does its work, or stops with the next action: what you or the agent do before the next `hog setup`.
 `hog setup` keeps going until a step stops, and `hog setup status` only describes the current step.
 
-Before any step, `commands/setup.ts` checks that this is the latest hog with `requireLatestForSetup` in `src/updates/check.ts`. A newer release, even one patch newer, stops setup with `hog_outdated`, and the hint names the update command for how hog was installed. For an install that a package manager updates, setup stops only once the release is a day old, because Homebrew and npm get a release after the manifest names it. The check reads the release manifest fresh, accepting an answer up to 10 minutes old. It lets setup go on when the manifest can't be read, and skips runs from source and local builds. The result carries `hog: { version, channel, latest, updateAvailable, command }`.
-
 The rule for every step: an option counts as an answer as soon as it is given, and a prompt at a terminal asks only for the answers the options left out.
 The install step has no option, so it ends only on a `hog setup` that started on it, which means the agent always reads its instructions first.
 
@@ -16,7 +14,7 @@ The install step has no option, so it ends only on a `hog setup` that started on
 | `result.ts`            | The result types, which the agent reads as JSON                                               |
 | `state.ts`             | The state file each folder keeps in `~/.posthog/setup/`                                       |
 | `products.ts`          | The product table that `--products` picks from                                                |
-| `agents-md.ts`         | The PostHog section in `AGENTS.md` and `CLAUDE.md`                                            |
+| `agents-md.ts`         | The Hoggium section in `AGENTS.md` and `CLAUDE.md`                                            |
 | `steps/<nn>-<step>.ts` | One step each, in the order of `STEP_IDS` in `state.ts`: `01-purpose.ts` to `10-connected.ts` |
 
 The diagrams show who talks to whom in each step. The numbers match the files in `steps/`.
@@ -29,11 +27,11 @@ You run every command, and `hog` asks its questions as prompts.
 sequenceDiagram
     actor You
     participant hog as hog CLI
-    participant PH as PostHog
+    participant PH as Hoggium
 
     Note over You,PH: 1. purpose
     You->>hog: hog setup
-    hog->>You: What do you want to use PostHog for? Which products? Which region?
+    hog->>You: What do you want to use Hoggium for? Which products?
     You->>hog: Your answers
 
     Note over You,PH: 2. login
@@ -44,12 +42,12 @@ sequenceDiagram
 
     Note over You,PH: 3. project, 4. agents-md
     hog->>PH: Record the products you picked
-    hog->>hog: Write posthog.json and the PostHog section in AGENTS.md
+    hog->>hog: Write posthog.json and the Hoggium section in AGENTS.md
 
     Note over You,PH: 5. install
     hog->>You: Read the install skill with two hog skills read commands
     You->>hog: hog skills read posthog:instrument-integration (and its COMMANDMENTS.md)
-    You->>You: Install PostHog in the app
+    You->>You: Install Hoggium in the app
     You->>hog: hog setup
 
     Note over You,PH: 6. review
@@ -61,36 +59,36 @@ sequenceDiagram
     PH-->>hog: The event count, or none yet
 
     Note over You,PH: 8. products, 9. mcp, 10. connected
-    hog->>hog: Check whether your agent has PostHog's MCP server
-    hog->>hog: Write the final PostHog section in AGENTS.md
-    hog->>You: The event count, what else PostHog can do, the skills you can add, and hog mcp add
+    hog->>hog: Check whether your agent has Hoggium's MCP server
+    hog->>hog: Write the final Hoggium section in AGENTS.md
+    hog->>You: The event count, what else Hoggium can do, the skills you can add, and hog mcp add
 ```
 
 ## You with a coding agent
 
-The agent runs every command. It works out what PostHog is for from your conversation and code, you approve the login, and it tells you what else PostHog can do at the end of its turn.
+The agent runs every command. It works out what Hoggium is for from your conversation and code, you approve the login, and it tells you what else Hoggium can do at the end of its turn.
 
 ```mermaid
 sequenceDiagram
     actor You
     participant Agent
     participant hog as hog CLI
-    participant PH as PostHog
+    participant PH as Hoggium
 
     Note over You,PH: 1. purpose
     Agent->>hog: hog setup
     hog-->>Agent: run, with the product list
-    Agent->>Agent: Work out what PostHog is for from the conversation and the code
+    Agent->>Agent: Work out what Hoggium is for from the conversation and the code
     Agent->>hog: hog setup --reason "..." --products a,b
 
     Note over You,PH: 2. login
     hog->>PH: Start a device login
     hog-->>Agent: wait, with the link, the code and next.message
-    Agent->>You: next.message: open the link, check the code, approve. This is US Cloud, tell me instead if you want the EU
-    opt You want the other region
-        You->>Agent: Use the EU
-        Agent->>hog: hog setup --region eu
-        hog-->>Agent: wait, with a new link and code
+    Agent->>You: next.message: open the link, check the code, approve. This logs in to http://localhost:8010, or to the instance of your last login
+    opt You name another instance, at https://example.com
+        You->>Agent: Use https://example.com
+        Agent->>hog: hog setup --host https://example.com
+        hog-->>Agent: wait, with a new link
     end
     loop Until approved or expired
         Agent->>hog: hog setup (waits up to 90 seconds for the approval)
@@ -100,12 +98,12 @@ sequenceDiagram
 
     Note over You,PH: 3. project, 4. agents-md
     hog->>PH: Record the products you picked, and turn on session recording or exception capture if picked
-    hog->>hog: Write posthog.json and the PostHog section in AGENTS.md
+    hog->>hog: Write posthog.json and the Hoggium section in AGENTS.md
 
     Note over You,PH: 5. install
     hog-->>Agent: read, with the install skill, its rules, and the skill of each other product picked
     Agent->>hog: hog skills read posthog:instrument-integration (and its COMMANDMENTS.md, and the product skills)
-    Agent->>Agent: Install PostHog in the app, then set up the other products
+    Agent->>Agent: Install Hoggium in the app, then set up the other products
     Agent->>hog: hog setup
 
     Note over You,PH: 6. review
@@ -118,8 +116,8 @@ sequenceDiagram
     PH-->>hog: The event count, or none yet
 
     Note over You,PH: 8. products, 9. mcp, 10. connected
-    hog->>hog: Check whether the agent has PostHog's MCP server
-    hog->>hog: Write the final PostHog section in AGENTS.md
+    hog->>hog: Check whether the agent has Hoggium's MCP server
+    hog->>hog: Write the final Hoggium section in AGENTS.md
     hog-->>Agent: done, with the event count, the products, the skills and the MCP check
-    Agent->>You: At the end of its turn, next.message: what else PostHog can do, skills, and the MCP server when it is missing, plus a reverse proxy for a posthog-js app without one, each as something to ask the agent for
+    Agent->>You: At the end of its turn, next.message: what else Hoggium can do, skills, and the MCP server when it is missing, plus a reverse proxy for a posthog-js app without one, each as something to ask the agent for
 ```

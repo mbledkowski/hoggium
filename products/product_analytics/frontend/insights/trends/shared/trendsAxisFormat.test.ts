@@ -1,4 +1,4 @@
-import { buildYTickFormatter } from '@posthog/quill-charts'
+import { buildYTickFormatter } from '@hoggium/quill-charts'
 
 import { AggregationAxisFormat } from 'lib/insights/aggregationAxisFormat'
 

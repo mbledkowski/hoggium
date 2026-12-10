@@ -41,18 +41,18 @@ from products.warehouse_sources.sources.sdk import (
 SOURCE_KEY = "Hasura"
 NAMED_INTROSPECTION_LIMIT = 10
 
-CAPTION = """Connect your Hasura GraphQL Engine (Hasura Cloud or self-hosted v2) to pull the tables and views it exposes into the PostHog Data warehouse.
+CAPTION = """Connect your Hasura GraphQL Engine (Hasura Cloud or self-hosted v2) to pull the tables and views it exposes into the Hoggium Data warehouse.
 
 Enter your GraphQL endpoint, for example `https://my-project.hasura.app/v1/graphql`, and the project's **admin secret** (the `HASURA_GRAPHQL_ADMIN_SECRET` value). On Hasura Cloud, you can find both on the project's **General** settings page.
 
-PostHog reads with the admin role, so it can see every tracked table. Tables with a primary key can sync incrementally on a timestamp, date or integer column. Pick a column that has an index, because each page is ordered by it. Views and tables without a primary key sync with a full refresh.
+Hoggium reads with the admin role, so it can see every tracked table. Tables with a primary key can sync incrementally on a timestamp, date or integer column. Pick a column that has an index, because each page is ordered by it. Views and tables without a primary key sync with a full refresh.
 
-PostHog reads sources that use the hasura-default naming convention and no root field namespace. It does not list the tables of other sources."""
+Hoggium reads sources that use the hasura-default naming convention and no root field namespace. It does not list the tables of other sources."""
 
 INVALID_SECRET_MESSAGE = "Hasura rejected the admin secret. Check the secret on your Hasura project, then reconnect."
 # Hasura answers a bad secret with HTTP 200, so a 403 comes from a proxy, firewall or IP allowlist.
 REFUSED_MESSAGE = (
-    "Your Hasura endpoint refused the request. Check that it accepts requests from PostHog, then reconnect."
+    "Your Hasura endpoint refused the request. Check that it accepts requests from Hoggium, then reconnect."
 )
 
 
@@ -113,7 +113,7 @@ class HasuraSource(ResumableSource[HasuraSourceConfig, HasuraResumeConfig]):
             "401 Client Error": INVALID_SECRET_MESSAGE,
             "403 Client Error": REFUSED_MESSAGE,
             INCREMENTAL_FIELD_ERROR: "This table can no longer sync incrementally on the chosen column. Pick another column or use a full refresh.",
-            UNORDERED_TABLE_ERROR: "This table has no primary key and no column to order by, so PostHog can't page through it. Add a primary key in your database, then sync again.",
+            UNORDERED_TABLE_ERROR: "This table has no primary key and no column to order by, so Hoggium can't page through it. Add a primary key in your database, then sync again.",
             NAMING_CONVENTION_ERROR: "Your Hasura source uses the graphql-default naming convention. Switch it to hasura-default to sync it.",
             NAMESPACE_ERROR: "Your Hasura source puts its root fields under a namespace. Remove the namespace in Hasura to sync it.",
             RESPONSE_TOO_LARGE_ERROR: "A response from your Hasura endpoint was larger than 256 MB. Tables with very wide rows can't sync yet.",
@@ -129,7 +129,7 @@ class HasuraSource(ResumableSource[HasuraSourceConfig, HasuraResumeConfig]):
         return {
             TABLE_MISSING_ERROR: "Hasura doesn't expose this table right now. Check that the table is tracked and that the Hasura metadata is consistent.",
             STATEMENT_TIMEOUT_ERROR: "Your database stopped a query on its statement timeout. Views, tables without a primary key and incremental columns without an index read slower the deeper the sync gets. Add a primary key or an index, or raise the timeout.",
-            REQUEST_FAILED_ERROR: "PostHog couldn't reach your Hasura endpoint. Check that it's online and accepts requests from PostHog.",
+            REQUEST_FAILED_ERROR: "Hoggium couldn't reach your Hasura endpoint. Check that it's online and accepts requests from Hoggium.",
         }
 
     def validate_credentials(

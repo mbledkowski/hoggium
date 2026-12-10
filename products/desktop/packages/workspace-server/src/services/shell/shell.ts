@@ -5,7 +5,7 @@ import {
   ROOT_LOGGER,
   type RootLogger,
   type ScopedLogger,
-} from "@posthog/di/logger";
+} from "@hoggium/di/logger";
 import {
   type IWorkspaceSettings,
   WORKSPACE_SETTINGS_SERVICE,
@@ -136,7 +136,7 @@ function buildShellEnv(
   }
 
   Object.assign(env, {
-    TERM_PROGRAM: "PostHog",
+    TERM_PROGRAM: "Hoggium",
     COLORTERM: "truecolor",
     FORCE_COLOR: "3",
     ...additionalEnv,

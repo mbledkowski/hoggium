@@ -89,7 +89,7 @@ describe("canUseTool MCP approval enforcement", () => {
     expect(result.behavior).toBe("deny");
     if (result.behavior === "deny") {
       expect(result.message).toContain("Settings > MCP Servers");
-      expect(result.message).toContain("PostHog");
+      expect(result.message).toContain("Hoggium");
       expect(result.interrupt).toBe(false);
     }
   });
@@ -348,7 +348,7 @@ describe("canUseTool MCP approval enforcement", () => {
     },
   );
 
-  it("skips the prompt for a remembered PostHog exec sub-tool", async () => {
+  it("skips the prompt for a remembered Hoggium exec sub-tool", async () => {
     setMcpToolApprovalStates({ mcp__posthog__exec: "approved" });
 
     const context = createContext("mcp__posthog__exec", {
@@ -370,7 +370,7 @@ describe("canUseTool MCP approval enforcement", () => {
     expect(context.client.requestPermission).not.toHaveBeenCalled();
   });
 
-  it("persists a PostHog exec sub-tool selected with allow always", async () => {
+  it("persists a Hoggium exec sub-tool selected with allow always", async () => {
     setMcpToolApprovalStates({ mcp__posthog__exec: "approved" });
     const addPostHogExecApproval = vi.fn().mockResolvedValue(undefined);
 
@@ -396,7 +396,7 @@ describe("canUseTool MCP approval enforcement", () => {
     expect(addPostHogExecApproval).toHaveBeenCalledWith("notebooks-destroy");
   });
 
-  it("does not gate a nonmatching PostHog sub-tool", async () => {
+  it("does not gate a nonmatching Hoggium sub-tool", async () => {
     setMcpToolApprovalStates({ mcp__posthog__exec: "approved" });
 
     const context = createContext("mcp__posthog__exec", {

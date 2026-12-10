@@ -2,10 +2,10 @@ import { sessionSupportsNativeSteer } from "@posthog/shared";
 import {
   type MessagingMode,
   useMessagingModeStore,
-} from "@posthog/ui/features/sessions/messagingModeStore";
-import { useSessionStore } from "@posthog/ui/features/sessions/sessionStore";
-import { useSessionIsCloud } from "@posthog/ui/features/sessions/useSession";
-import { useSettingsStore } from "@posthog/ui/features/settings/settingsStore";
+} from "@hoggium/ui/features/sessions/messagingModeStore";
+import { useSessionStore } from "@hoggium/ui/features/sessions/sessionStore";
+import { useSessionIsCloud } from "@hoggium/ui/features/sessions/useSession";
+import { useSettingsStore } from "@hoggium/ui/features/settings/settingsStore";
 
 /**
  * Effective messaging mode for a task: per-task override, else the global

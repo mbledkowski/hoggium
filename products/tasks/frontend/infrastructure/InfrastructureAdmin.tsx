@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { Badge, Button, Card } from '@posthog/quill'
+import { Badge, Button, Card } from '@hoggium/quill'
 
 import { CustomImageInventory } from './CustomImageInventory'
 import { infrastructureLogic } from './infrastructureLogic'
@@ -20,13 +20,13 @@ export function InfrastructureAdmin({ region }: { region: string }): JSX.Element
         <div className="app-shell">
             <header className="app-header">
                 <a className="brand" href="/admin/console/">
-                    <span>PostHog</span>
+                    <span>Hoggium</span>
                     <span className="muted">/ agent infrastructure</span>
                 </a>
                 <div className="header-right">
                     <Badge>{region}</Badge>
                     <span className="muted">Read-only</span>
-                    <a href="/admin/console/">PostHog Admin ↗</a>
+                    <a href="/admin/console/">Hoggium Admin ↗</a>
                 </div>
             </header>
             <div className="page-heading">

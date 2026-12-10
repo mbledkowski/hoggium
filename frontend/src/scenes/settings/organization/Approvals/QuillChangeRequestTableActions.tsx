@@ -1,7 +1,7 @@
 import { router } from 'kea-router'
 
 import { IconEllipsis } from '@posthog/icons'
-import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@posthog/quill'
+import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@hoggium/quill'
 
 import { changeRequestDialogHandlers } from 'scenes/approvals/ChangeRequestActions'
 import { getChangeRequestButtonVisibility } from 'scenes/approvals/changeRequestsLogic'

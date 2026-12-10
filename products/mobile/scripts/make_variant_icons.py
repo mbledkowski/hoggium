@@ -14,7 +14,13 @@ from PIL import Image, ImageDraw, ImageFont
 
 MOBILE_ROOT = Path(__file__).resolve().parent.parent
 ASSETS = MOBILE_ROOT / "assets"
-DEFAULT_FONT = Path("/System/Library/Fonts/Supplemental/Arial Bold.ttf")
+FONT_CANDIDATES = (
+    Path("/System/Library/Fonts/Supplemental/Arial Bold.ttf"),
+    Path("/usr/share/fonts/google-noto/NotoSans-Bold.ttf"),
+    Path("/usr/share/fonts/liberation-sans-fonts/LiberationSans-Bold.ttf"),
+    Path("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"),
+)
+DEFAULT_FONT = next((path for path in FONT_CANDIDATES if path.exists()), FONT_CANDIDATES[0])
 
 
 @dataclass(frozen=True)

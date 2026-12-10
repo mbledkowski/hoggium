@@ -1,6 +1,6 @@
 import { CSSProperties } from 'react'
 
-import { useChartLayout } from '@posthog/quill-charts'
+import { useChartLayout } from '@hoggium/quill-charts'
 
 export type ChartAxis = 'x' | 'left' | 'right'
 

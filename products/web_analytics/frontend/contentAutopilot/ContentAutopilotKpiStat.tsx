@@ -1,5 +1,5 @@
-import { Tooltip, TooltipContent, TooltipTrigger, cn } from '@posthog/quill'
-import { Metric, MetricHeader, MetricSubtitle, MetricTitle, MetricValue } from '@posthog/quill-components/metric'
+import { Tooltip, TooltipContent, TooltipTrigger, cn } from '@hoggium/quill'
+import { Metric, MetricHeader, MetricSubtitle, MetricTitle, MetricValue } from '@hoggium/quill-components/metric'
 
 import { ContentAutopilotKpiDelta } from './ContentAutopilotKpiDelta'
 import type { KpiCardContent } from './promptReport'

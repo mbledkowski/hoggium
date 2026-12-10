@@ -154,7 +154,7 @@ export type repoRoutingRulesLogicType = MakeLogicType<
 
 /**
  * CRUD state for the team's repo routing rules, shown in the Code access settings section.
- * The same rows the Slack `@PostHog rules` commands manage; the repo selection agent reads
+ * The same rows the Slack `@Hoggium rules` commands manage; the repo selection agent reads
  * them ordered by priority when picking a repository. All mutations resolve to the full
  * updated list so the loader stays the single source of truth.
  */

@@ -1,6 +1,6 @@
 //! URL scrub. `None` means "unchanged".
 //!
-//! Hostnames identify the customer (the business running PostHog), not an individual user, so
+//! Hostnames identify the customer (the business running Hoggium), not an individual user, so
 //! they pass through intact; the parts of a URL that can identify a user or a machine are
 //! scrubbed:
 //!

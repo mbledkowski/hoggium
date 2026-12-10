@@ -1,4 +1,4 @@
-"""The PostHog Review Temporal code that core's worker and scheduler host.
+"""The Hoggium Review Temporal code that core's worker and scheduler host.
 
 Only core's Temporal loaders read ``TEMPORAL``. Kept apart from ``facade/api.py`` so ``temporalio``
 never lands on the light data-surface import path.

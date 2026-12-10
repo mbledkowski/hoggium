@@ -1,7 +1,7 @@
 import { Fragment } from 'react'
 
 import { IconSparkles } from '@posthog/icons'
-import { Button, Spinner, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Button, Spinner, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import { cn } from 'lib/utils/css-classes'
 import { colonDelimitedDuration, humanFriendlyDuration } from 'lib/utils/durations'

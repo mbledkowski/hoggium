@@ -1,4 +1,4 @@
-import type { SessionService } from "@posthog/core/sessions/sessionService";
+import type { SessionService } from "@hoggium/core/sessions/sessionService";
 import type { Task, TaskRun } from "@posthog/shared/domain-types";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type {

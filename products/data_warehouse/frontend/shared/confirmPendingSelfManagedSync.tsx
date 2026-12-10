@@ -40,8 +40,8 @@ export function confirmPendingSelfManagedSync(
     onConfirm: (syncFrequency: DataWarehouseSyncInterval) => void
 ): void {
     LemonDialog.openForm({
-        title: 'Import this table into PostHog?',
-        description: `${BUCKET_READ_NOTE} When you turn on syncing, PostHog imports the data into PostHog and keeps it up to date on the schedule you choose below. ${BILLING_NOTE}${singleTableFullRefreshNote(syncType)}`,
+        title: 'Import this table into Hoggium?',
+        description: `${BUCKET_READ_NOTE} When you turn on syncing, Hoggium imports the data into Hoggium and keeps it up to date on the schedule you choose below. ${BILLING_NOTE}${singleTableFullRefreshNote(syncType)}`,
         initialValues: { syncFrequency: DEFAULT_PENDING_SELF_MANAGED_SYNC_FREQUENCY },
         content: <SyncFrequencyField dataAttr="pending-self-managed-sync-frequency" />,
         primaryButtonProps: { children: 'Turn on syncing' },
@@ -55,8 +55,8 @@ export function confirmPendingSelfManagedReload(
     onConfirm: () => void
 ): void {
     LemonDialog.open({
-        title: 'Import this table into PostHog?',
-        description: `${BUCKET_READ_NOTE} When you sync it, PostHog imports the data into PostHog. After that, the table reads the copy in PostHog instead of your bucket. The copy updates only when you sync it again or turn on syncing. ${BILLING_NOTE}${singleTableFullRefreshNote(syncType)}`,
+        title: 'Import this table into Hoggium?',
+        description: `${BUCKET_READ_NOTE} When you sync it, Hoggium imports the data into Hoggium. After that, the table reads the copy in Hoggium instead of your bucket. The copy updates only when you sync it again or turn on syncing. ${BILLING_NOTE}${singleTableFullRefreshNote(syncType)}`,
         primaryButton: { children: 'Sync now', type: 'primary', onClick: onConfirm },
         secondaryButton: { children: 'Cancel', type: 'tertiary' },
     })
@@ -80,8 +80,8 @@ export function confirmPendingSelfManagedBulkSync(
 ): void {
     const count = pendingSchemas.length
     LemonDialog.openForm({
-        title: `Import ${count} ${count === 1 ? 'table' : 'tables'} into PostHog?`,
-        description: `Right now ${count === 1 ? 'this table reads' : 'these tables read'} the files in your bucket directly, at no charge. When you turn on syncing, PostHog imports the data into PostHog and keeps it up to date on the schedule you choose below. ${BILLING_NOTE}${fullRefreshNote(pendingSchemas)} You can change the sync method and frequency of each table later.`,
+        title: `Import ${count} ${count === 1 ? 'table' : 'tables'} into Hoggium?`,
+        description: `Right now ${count === 1 ? 'this table reads' : 'these tables read'} the files in your bucket directly, at no charge. When you turn on syncing, Hoggium imports the data into Hoggium and keeps it up to date on the schedule you choose below. ${BILLING_NOTE}${fullRefreshNote(pendingSchemas)} You can change the sync method and frequency of each table later.`,
         initialValues: { syncFrequency: DEFAULT_PENDING_SELF_MANAGED_SYNC_FREQUENCY },
         content: <SyncFrequencyField dataAttr="pending-self-managed-bulk-sync-frequency" />,
         primaryButtonProps: { children: 'Turn on syncing' },

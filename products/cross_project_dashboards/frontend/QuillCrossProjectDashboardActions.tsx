@@ -15,7 +15,7 @@ import {
     Tooltip,
     TooltipContent,
     TooltipTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { DateFilter } from 'lib/components/DateFilter/DateFilter'
 

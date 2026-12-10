@@ -80,7 +80,7 @@ function detectFamily(model: GatewayModel): ModelFamily {
   return "anthropic";
 }
 
-// Go labels every PostHog-hosted model "posthog", so the family comes from the
+// Go labels every Hoggium-hosted model "posthog", so the family comes from the
 // preferred API: Anthropic Messages for Modal ids, chat completions otherwise.
 function servedModelFamily(model: GatewayModel): ModelFamily {
   const accepts = (shape: string) =>

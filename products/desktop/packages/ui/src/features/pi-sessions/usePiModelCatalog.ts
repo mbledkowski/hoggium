@@ -1,8 +1,8 @@
-import { useHostTRPC } from "@posthog/host-router/react";
+import { useHostTRPC } from "@hoggium/host-router/react";
 import { getCloudUrlFromRegion } from "@posthog/shared";
-import { useAuthStateValue } from "@posthog/ui/features/auth/store";
-import { stripDisabledModels } from "@posthog/ui/features/sessions/modelOptionFilters";
-import { useModelRolloutFlags } from "@posthog/ui/features/sessions/useModelRolloutFlags";
+import { useAuthStateValue } from "@hoggium/ui/features/auth/store";
+import { stripDisabledModels } from "@hoggium/ui/features/sessions/modelOptionFilters";
+import { useModelRolloutFlags } from "@hoggium/ui/features/sessions/useModelRolloutFlags";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 

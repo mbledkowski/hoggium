@@ -39,7 +39,7 @@ function printStale(stale) {
 
 function main() {
     if (!fs.existsSync(distDir)) {
-        console.error(`No ${distDir}. Run \`pnpm --filter=@posthog/frontend build\` first.`)
+        console.error(`No ${distDir}. Run \`pnpm --filter=@hoggium/frontend build\` first.`)
         process.exit(1)
     }
     const allowlistEntries = FIXED_NAME_ASSET_GROUPS.flatMap((group) => group.entries)

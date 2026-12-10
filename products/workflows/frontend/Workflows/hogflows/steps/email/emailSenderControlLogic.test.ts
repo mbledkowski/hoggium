@@ -16,7 +16,7 @@ import { emailSenderControlLogic } from './emailSenderControlLogic'
 const STATUS = {
     integration_id: 11,
     from_address: 'sandbox@example.com',
-    display_name: 'Example via PostHog',
+    display_name: 'Example via Hoggium',
     organization_blocked: false,
     adoption_enabled: true,
 }

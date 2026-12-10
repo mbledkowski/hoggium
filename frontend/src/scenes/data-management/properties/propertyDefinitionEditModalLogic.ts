@@ -6,12 +6,16 @@ import { lemonToast } from 'lib/lemon-ui/LemonToast/LemonToast'
 import { teamLogic } from 'scenes/teamLogic'
 
 import { propertyDefinitionsPartialUpdate } from '~/generated/core/api'
-import type { EnterprisePropertyDefinitionApi, PropertyTypeEnumApi } from '~/generated/core/api.schemas'
+import type { PropertyDefinitionApi, PropertyTypeEnumApi } from '~/generated/core/api.schemas'
+import type { PropertyDefinition } from '~/types'
+
+export type EditablePropertyDefinition = PropertyDefinitionApi &
+    Pick<PropertyDefinition, 'description' | 'hidden' | 'tags' | 'verified'>
 
 export interface PropertyDefinitionEditModalProps {
-    propertyDefinition: EnterprisePropertyDefinitionApi
+    propertyDefinition: EditablePropertyDefinition
     onClose: () => void
-    onSave: (propertyDefinition: EnterprisePropertyDefinitionApi) => void
+    onSave: (propertyDefinition: EditablePropertyDefinition) => void
 }
 
 export interface PropertyDefinitionEditForm {
@@ -22,9 +26,7 @@ export interface PropertyDefinitionEditForm {
     verified: boolean
 }
 
-const getPropertyDefinitionEditForm = (
-    propertyDefinition: EnterprisePropertyDefinitionApi
-): PropertyDefinitionEditForm => ({
+const getPropertyDefinitionEditForm = (propertyDefinition: EditablePropertyDefinition): PropertyDefinitionEditForm => ({
     description: propertyDefinition.description ?? '',
     hidden: propertyDefinition.hidden ?? false,
     property_type: propertyDefinition.property_type || null,

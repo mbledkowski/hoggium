@@ -169,7 +169,7 @@ class ResendClient:
             self._follow_limit(response)
             if response.status_code == 429:
                 if waits >= self._max_rate_limit_waits:
-                    raise ResendRateLimited("Resend asked PostHog to slow down.", status_code=429)
+                    raise ResendRateLimited("Resend asked Hoggium to slow down.", status_code=429)
                 waits += 1
                 self._pause(_retry_after_seconds(response))
                 continue

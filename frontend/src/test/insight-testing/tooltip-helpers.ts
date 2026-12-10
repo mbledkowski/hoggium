@@ -1,4 +1,4 @@
-import { createChartTooltipAccessor, type ChartTooltipAccessor } from '@posthog/quill-charts/testing'
+import { createChartTooltipAccessor, type ChartTooltipAccessor } from '@hoggium/quill-charts/testing'
 
 /** Insight-flavored tooltip accessor. Extends the generic hog-charts tooltip
  *  with helpers for reading a per-series tooltip. Insight charts render hog-charts'

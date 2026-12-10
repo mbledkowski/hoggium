@@ -1,22 +1,22 @@
-import type { ChannelItemModel } from "@posthog/core/canvas/channelItems";
+import type { ChannelItemModel } from "@hoggium/core/canvas/channelItems";
 import { Autocomplete, AutocompleteList } from "@posthog/quill";
 import { formatRelativeTimeShort } from "@posthog/shared";
 import type { Task } from "@posthog/shared/domain-types";
-import { useArchiveShortcut } from "@posthog/ui/features/archive/useArchiveShortcut";
-import { CANVAS_DRAG_TYPE } from "@posthog/ui/features/canvas/canvasDrag";
-import { useArchivingTasksStore } from "@posthog/ui/features/sidebar/archivingTasksStore";
-import type { TaskStatusInput } from "@posthog/ui/features/sidebar/components/items/taskStatusVocabulary";
+import { useArchiveShortcut } from "@hoggium/ui/features/archive/useArchiveShortcut";
+import { CANVAS_DRAG_TYPE } from "@hoggium/ui/features/canvas/canvasDrag";
+import { useArchivingTasksStore } from "@hoggium/ui/features/sidebar/archivingTasksStore";
+import type { TaskStatusInput } from "@hoggium/ui/features/sidebar/components/items/taskStatusVocabulary";
 import {
   beginSidebarPeek,
   cancelSidebarPeek,
   endSidebarPeek,
   useSidebarPeekStore,
-} from "@posthog/ui/features/sidebar/sidebarPeekStore";
+} from "@hoggium/ui/features/sidebar/sidebarPeekStore";
 import {
   TASK_DRAG_TYPE,
   TASK_IDS_DRAG_TYPE,
-} from "@posthog/ui/features/sidebar/taskDrag";
-import { useTaskSelectionStore } from "@posthog/ui/features/sidebar/taskSelectionStore";
+} from "@hoggium/ui/features/sidebar/taskDrag";
+import { useTaskSelectionStore } from "@hoggium/ui/features/sidebar/taskSelectionStore";
 import { Theme } from "@radix-ui/themes";
 import {
   act,
@@ -43,47 +43,47 @@ const mocks = vi.hoisted(() => ({
   },
   openBrowserTab: vi.fn(),
 }));
-vi.mock("@posthog/ui/features/auth/useCurrentUser", () => ({
+vi.mock("@hoggium/ui/features/auth/useCurrentUser", () => ({
   useCurrentUser: () => ({
     data: { id: mocks.currentUserId, uuid: mocks.currentUserUuid },
   }),
 }));
-vi.mock("@posthog/ui/features/canvas/hooks/useChannelTaskStatus", () => ({
+vi.mock("@hoggium/ui/features/canvas/hooks/useChannelTaskStatus", () => ({
   useChannelTaskStatus: () => mocks.status,
 }));
 // The row menu's spaces list and filing mutation are tRPC-backed. The
 // handoff dialog's channels lookup rides the same mock.
-vi.mock("@posthog/ui/features/canvas/hooks/useChannels", () => ({
+vi.mock("@hoggium/ui/features/canvas/hooks/useChannels", () => ({
   useChannels: () => ({ channels: [{ id: "channel-1", name: "code" }] }),
 }));
-vi.mock("@posthog/ui/features/canvas/hooks/useFileTaskToChannel", () => ({
+vi.mock("@hoggium/ui/features/canvas/hooks/useFileTaskToChannel", () => ({
   useFileTaskToChannel: () => vi.fn(),
 }));
-vi.mock("@posthog/ui/features/sidebar/useToggleTaskRead", () => ({
+vi.mock("@hoggium/ui/features/sidebar/useToggleTaskRead", () => ({
   useTaskReadItem: () => ({ isUnread: false, toggle: vi.fn() }),
 }));
-vi.mock("@posthog/ui/features/browser-tabs/useOpenBrowserTab", () => ({
+vi.mock("@hoggium/ui/features/browser-tabs/useOpenBrowserTab", () => ({
   useOpenBrowserTab: () => mocks.openBrowserTab,
 }));
-vi.mock("@posthog/ui/features/feature-flags/useFeatureFlag", () => ({
+vi.mock("@hoggium/ui/features/feature-flags/useFeatureFlag", () => ({
   useFeatureFlag: () => true,
 }));
 vi.mock(
-  "@posthog/ui/features/task-detail/components/TaskAnalysisButton",
+  "@hoggium/ui/features/task-detail/components/TaskAnalysisButton",
   () => ({
     useTaskAnalysis: () => mocks.analysis,
   }),
 );
 // The handoff dialog is tested on its own; here it only opens.
 vi.mock(
-  "@posthog/ui/features/task-detail/components/HandoffTaskDialog",
+  "@hoggium/ui/features/task-detail/components/HandoffTaskDialog",
   () => ({
     HandoffTaskDialog: () => null,
   }),
 );
 
-import { usePendingCanvasDeleteStore } from "@posthog/ui/features/canvas/stores/pendingCanvasDeleteStore";
-import { useSidebarStore } from "@posthog/ui/features/sidebar/sidebarStore";
+import { usePendingCanvasDeleteStore } from "@hoggium/ui/features/canvas/stores/pendingCanvasDeleteStore";
+import { useSidebarStore } from "@hoggium/ui/features/sidebar/sidebarStore";
 import { ChannelItemPreviewCardProvider } from "./ChannelItemHoverCard";
 import { ChannelItemRow } from "./ChannelItemRow";
 

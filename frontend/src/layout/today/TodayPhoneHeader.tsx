@@ -1,9 +1,11 @@
+import { Button } from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
 import { useEffect, useState } from 'react'
 
 import { IconChevronLeft, IconSidePanel } from '@posthog/icons'
-import { Button } from '@posthog/quill'
 
+import { aiShellLogic } from '~/layout/ai/aiShellLogic'
+import { sidePanelLogic } from '~/layout/navigation-3000/sidepanel/sidePanelLogic'
 import { sidePanelStateLogic } from '~/layout/navigation-3000/sidepanel/sidePanelStateLogic'
 import { breadcrumbsLogic } from '~/layout/navigation/Breadcrumbs/breadcrumbsLogic'
 import { sceneLayoutLogic } from '~/layout/scenes/sceneLayoutLogic'
@@ -17,6 +19,8 @@ export function TodayPhoneHeader(): JSX.Element {
     const { sceneBreadcrumbs } = useValues(breadcrumbsLogic)
     const { scenePanelIsPresent } = useValues(sceneLayoutLogic)
     const { onAiPage, phoneHeaderHasProjectMenu, phoneCanGoBack, paneHasSidebar } = useValues(todayShellLogic)
+    const { aiChatBackendAvailable } = useValues(aiShellLogic)
+    const { defaultTab } = useValues(sidePanelLogic)
     const { goBackOnPhone, setMobileSidebarOpen } = useActions(todayShellLogic)
     const { openSidePanel } = useActions(sidePanelStateLogic)
     const [scrolled, setScrolled] = useState(false)
@@ -61,7 +65,15 @@ export function TodayPhoneHeader(): JSX.Element {
                     size="icon-lg"
                     aria-label="Open context panel"
                     data-attr="today-phone-context-panel"
-                    onClick={() => openSidePanel(scenePanelIsPresent ? SidePanelTab.Info : SidePanelTab.Max)}
+                    onClick={() =>
+                        openSidePanel(
+                            scenePanelIsPresent
+                                ? SidePanelTab.Info
+                                : aiChatBackendAvailable
+                                  ? SidePanelTab.Max
+                                  : defaultTab
+                        )
+                    }
                 >
                     <IconSidePanel />
                 </Button>

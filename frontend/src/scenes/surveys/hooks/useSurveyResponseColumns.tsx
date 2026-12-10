@@ -29,7 +29,7 @@ const getTraceIdFromRecord = (record: unknown): string | null => {
 
 export const getThumbIcon = (value: unknown): JSX.Element | null => {
     if (value == '1') {
-        return <IconThumbsUp className="text-brand-blue" />
+        return <IconThumbsUp className="text-blue-600" />
     }
     if (value == '2') {
         return <IconThumbsDown className="text-warning" />

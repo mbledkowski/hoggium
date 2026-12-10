@@ -8,7 +8,7 @@ from posthog.models.team import Team
 
 
 def slack_row_reader() -> IntegrationReader:
-    """Reads Slack rows of any auth type. Older thread mappings and default projects can point at a row of the legacy PostHog Code kind."""
+    """Reads Slack rows of any auth type. Older thread mappings and default projects can point at a row of the legacy Hoggium Code kind."""
     # Built on call, not at import: a module-level call joins an import cycle that mypy cannot type.
     return IntegrationManager.kinds("slack", "slack-posthog-code", auth_types="any")
 

@@ -1,5 +1,5 @@
 import { IconPencil, IconPlus, IconTrash } from '@posthog/icons'
-import { Button, Card, DataTable, type DataTableProps, Skeleton, Text } from '@posthog/quill'
+import { Button, Card, DataTable, type DataTableProps, Skeleton, Text } from '@hoggium/quill'
 
 import { TZLabel } from 'lib/components/TZLabel'
 

@@ -1,6 +1,6 @@
 # MCP tool definitions. Tools are opt-in: an operation is exposed only when it has an entry here.
-# List operations without an entry: pnpm --filter=@posthog/mcp run scaffold-yaml -- --candidates --product ui_customization
-# Add one: pnpm --filter=@posthog/mcp run scaffold-yaml -- --add <operationId> --product ui_customization
+# List operations without an entry: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --candidates --product ui_customization
+# Add one: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --add <operationId> --product ui_customization
 # To keep an operation off on purpose, set enabled: false and give a disabled_reason.
 category: UI customization
 feature: ui_customization
@@ -57,8 +57,8 @@ tools:
         description: >
             Replace the person's layout for the selected UI customization context. It changes only the person who calls
             it, in this project. For analytics_sidebar: Build the layout from sections of items: links and buttons that
-            open a PostHog page or an insight, dashboard or notebook of this project, metrics that show the latest value
-            of a trends insight, and lists that PostHog fills (pinned, recents, by_posthog). Get the IDs of insights,
+            open a Hoggium page or an insight, dashboard or notebook of this project, metrics that show the latest value
+            of a trends insight, and lists that Hoggium fills (pinned, recents, by_posthog). Get the IDs of insights,
             dashboards and notebooks from their tools first; never invent them. Saving rejects an insight, dashboard or
             notebook that does not exist, and a metric whose insight is not a trends insight. Use at most 30 items total
             across all sections, including at most 4 live metrics. Each built-in list counts as one item, but can render
@@ -67,7 +67,7 @@ tools:
             redesign, ask what the person needs to open most often and which existing sections they want to keep. Keep
             only the optional sections they explicitly choose to retain; ask about undecided sections. Do not offer an
             additive checklist of metrics, dashboards, buttons, and sections. Reuse or reorder existing navigation
-            instead of duplicating it: Pinned already provides personal shortcuts, and Recents and By PostHog may
+            instead of duplicating it: Pinned already provides personal shortcuts, and Recents and By Hoggium may
             already contain the requested destinations. Add live metrics only when explicitly requested. If a requested
             metric is unsupported, explain the limit instead of substituting a different measure without agreement. Stay
             within the supported layout schema; do not offer code changes or a separate app to satisfy decoration

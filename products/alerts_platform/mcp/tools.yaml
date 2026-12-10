@@ -1,6 +1,6 @@
 # MCP tool definitions. Tools are opt-in: an operation is exposed only when it has an entry here.
-# List operations without an entry: pnpm --filter=@posthog/mcp run scaffold-yaml -- --candidates --product alerts_platform
-# Add one: pnpm --filter=@posthog/mcp run scaffold-yaml -- --add <operationId> --product alerts_platform
+# List operations without an entry: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --candidates --product alerts_platform
+# Add one: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --add <operationId> --product alerts_platform
 # To keep an operation off on purpose, set enabled: false and give a disabled_reason.
 category: Alerts platform
 feature: alerts_platform

@@ -1,6 +1,6 @@
 import { useId } from 'react'
 
-import { Button, Item, ItemContent, ItemDescription, Progress, Skeleton, Text } from '@posthog/quill'
+import { Button, Item, ItemContent, ItemDescription, Progress, Skeleton, Text } from '@hoggium/quill'
 
 export interface QuillReadinessChip {
     key: string

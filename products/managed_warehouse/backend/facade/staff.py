@@ -1,4 +1,4 @@
-"""Warehouse lifecycle actions for staff in PostHog Admin."""
+"""Warehouse lifecycle actions for staff in Hoggium Admin."""
 
 from uuid import UUID
 

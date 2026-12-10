@@ -181,7 +181,7 @@ UNSUPPORTED_KEY_CHARACTER_MESSAGE = (
 )
 
 # A transport failure leaves the key unjudged, so it must not read as a credential problem.
-UNREACHABLE_MESSAGE = "PostHog couldn't reach RevenueCat. Wait a few minutes and try again."
+UNREACHABLE_MESSAGE = "Hoggium couldn't reach RevenueCat. Wait a few minutes and try again."
 
 
 def _format_http_error(error: requests.HTTPError, forbidden_hint: str | None = None) -> str:
@@ -515,7 +515,7 @@ def create_webhook(
     except requests.HTTPError as e:
         if authorization_header_value and e.response is not None and e.response.status_code == 403:
             # A key without write permission for integrations is the manual setup path: the user sets
-            # this header on the webhook in RevenueCat, and PostHog has already stored the value it
+            # this header on the webhook in RevenueCat, and Hoggium has already stored the value it
             # checks deliveries against. Failing here would refuse every save of that value.
             logger.info("RevenueCat key cannot write integrations; keeping the manually configured header")
             return WebhookCreationResult(success=True)

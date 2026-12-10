@@ -6,9 +6,9 @@ import {
   Text,
   Textarea,
 } from "@posthog/quill";
-import { sendPromptToAgent } from "@posthog/ui/features/sessions/sendPromptToAgent";
-import { toast } from "@posthog/ui/primitives/toast";
-import { isSendMessageSubmitKey } from "@posthog/ui/utils/sendMessageKey";
+import { sendPromptToAgent } from "@hoggium/ui/features/sessions/sendPromptToAgent";
+import { toast } from "@hoggium/ui/primitives/toast";
+import { isSendMessageSubmitKey } from "@hoggium/ui/utils/sendMessageKey";
 import { useCallback, useState } from "react";
 
 /** Appended to every edit so the agent shows the outcome before it writes. */

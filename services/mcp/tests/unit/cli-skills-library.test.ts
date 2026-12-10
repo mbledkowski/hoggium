@@ -126,7 +126,7 @@ function text(result: SkillsResult<SkillReadResult>): string {
 }
 
 describe('CLI skills library', () => {
-    it('serves PostHog and context-mill skills, records each read, and names commands in the caller syntax', async () => {
+    it('serves Hoggium and context-mill skills, records each read, and names commands in the caller syntax', async () => {
         const library = createSkillsLibrary({
             cacheDir: await cacheDir(),
             fetch: fakeFetch(ONLINE).fetch,

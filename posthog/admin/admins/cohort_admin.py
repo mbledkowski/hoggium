@@ -39,7 +39,7 @@ class CohortAdmin(admin.ModelAdmin):
 
     @admin.action(description="Re-sync static cohort from source query")
     def resync_static_cohort(self, request, queryset):
-        # The confirm step lives in PostHog Admin, which previews the cohorts and asks for a reason.
+        # The confirm step lives in Hoggium Admin, which previews the cohorts and asks for a reason.
         if queryset.count() > MAX_STATIC_COHORT_RESYNCS:
             self.message_user(
                 request,

@@ -18,19 +18,19 @@ A large organization settles over several runs, and later runs probe only what i
 
 ## The SDK probe
 
-Look for a PostHog SDK in the repository's manifests first, because a manifest is one file read:
+Look for an SDK in the repository's manifests first, because a manifest is one file read:
 
-| Manifest                                                     | Dependency that names a PostHog SDK                                |
+| Manifest                                                     | Dependency that names an SDK                                |
 | ------------------------------------------------------------ | ------------------------------------------------------------------ |
 | `package.json`                                               | `posthog-js`, `posthog-node`, `posthog-react-native`, `@posthog/*` |
 | `requirements*.txt`, `pyproject.toml`, `Pipfile`, `setup.py` | `posthog`                                                          |
 | `Gemfile`                                                    | `posthog-ruby`                                                     |
 | `go.mod`                                                     | `github.com/posthog/posthog-go`                                    |
 | `composer.json`                                              | `posthog/posthog-php`                                              |
-| `Package.swift`, `Podfile`                                   | `posthog-ios`, `PostHog`                                           |
+| `Package.swift`, `Podfile`                                   | `posthog-ios`, `Hoggium`                                           |
 | `build.gradle*`                                              | `com.posthog`                                                      |
 | `pubspec.yaml`                                               | `posthog_flutter`                                                  |
-| `*.csproj`                                                   | `PostHog`                                                          |
+| `*.csproj`                                                   | `Hoggium`                                                          |
 | `mix.exs`                                                    | `posthog`                                                          |
 
 A monorepo keeps its manifests in subdirectories: search for the file name (`gh search code 'posthog filename:package.json' --repo <owner>/<repo>`) rather than reading only the root.

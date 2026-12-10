@@ -23,7 +23,7 @@ def channel_picker_view(private_metadata: str) -> dict[str, Any]:
                 "label": {"type": "plain_text", "text": "Channel"},
                 "hint": {
                     "type": "plain_text",
-                    "text": "PostHog starts a new thread there that links back to this one, and continues the work.",
+                    "text": "Hoggium starts a new thread there that links back to this one, and continues the work.",
                 },
                 "element": {
                     "type": "conversations_select",

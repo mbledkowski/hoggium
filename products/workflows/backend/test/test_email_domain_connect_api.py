@@ -31,7 +31,7 @@ CLOUDFLARE_HOST = {
     "dns_settings_url": "https://dash.cloudflare.com/?to=/:account/:zone/dns/records",
 }
 ROUTE_53_HOST = {"name": "Route 53", "dns_settings_url": "https://console.aws.amazon.com/route53/v2/hostedzones"}
-APPLY_URL_FAILED = "Error generating apply URL. Please try again later or contact support."
+APPLY_URL_FAILED = "Error generating apply URL. Please try again later or contact your instance administrator."
 SIGNING_UNAVAILABLE = (
     "Automatic DNS configuration is temporarily unavailable for this provider. "
     "Please configure your DNS records manually."

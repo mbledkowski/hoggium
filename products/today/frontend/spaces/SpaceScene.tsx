@@ -17,7 +17,7 @@ import {
     TooltipContent,
     TooltipProvider,
     TooltipTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { NotFound } from 'lib/components/NotFound'
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
@@ -114,7 +114,7 @@ export function SpaceScene({ id }: SpaceSceneLogicProps): JSX.Element {
                         ) : null
                     }
                 />
-                {/* Pulled up to the title and ruled off full width, like PostHog Desktop's space tabs. */}
+                {/* Pulled up to the title and ruled off full width, like Hoggium Desktop's space tabs. */}
                 <Tabs
                     value={activeTab}
                     onValueChange={(tab: SpaceTab) =>
@@ -143,7 +143,7 @@ export function SpaceScene({ id }: SpaceSceneLogicProps): JSX.Element {
                         </TabsList>
                     </div>
                     <TabsContent value="feed">
-                        {/* The same centered column and top inset as PostHog Desktop's space feed. */}
+                        {/* The same centered column and top inset as Hoggium Desktop's space feed. */}
                         <div className="mx-auto flex w-full max-w-165 flex-col pt-3">
                             {/* Mounted once the space loads, so the composer starts on the space's repository. */}
                             {space && (

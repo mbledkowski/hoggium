@@ -2,7 +2,7 @@ import { useActions, useValues } from 'kea'
 import { useEffect, useState } from 'react'
 
 import { LemonButton } from '@posthog/lemon-ui'
-import { Button, Skeleton } from '@posthog/quill'
+import { Button, Skeleton } from '@hoggium/quill'
 
 import { RestrictionScope, useRestrictedArea } from 'lib/components/RestrictedArea'
 import { TagsCombobox } from 'lib/components/Scenes/TagsCombobox'

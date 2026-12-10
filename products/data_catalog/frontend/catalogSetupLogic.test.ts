@@ -68,7 +68,7 @@ describe('catalogSetupLogic', () => {
     test.each<[string, boolean, PhaiViewMode, boolean]>([
         ['the sandbox runtime is on', true, 'new', true],
         ['the person switched back to the legacy chat, which cannot load the setup skill', true, 'legacy', false],
-        ['the sandbox runtime is off, so PostHog AI is the legacy chat', false, 'new', false],
+        ['the sandbox runtime is off, so Hoggium AI is the legacy chat', false, 'new', false],
     ])(
         'when %s, postHogAISetupAvailable is correct and the shown events report it',
         (_, sandboxOn, viewMode, expected) => {

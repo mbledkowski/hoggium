@@ -397,7 +397,7 @@ class TestAgentPrompt:
         assert [check.key for check in warnings] == [CheckKey.TOOL_CALLS]
 
         assert agent_prompt(checks) == (
-            "My PostHog AI observability setup is missing some instrumentation. Fix each item below in this "
+            "My Hoggium AI observability setup is missing some instrumentation. Fix each item below in this "
             "codebase, following the linked docs.\n\n"
             f"- Tool calls: {TOOL_CALLS_WARNING_NOT_DECLARED} Docs: {TOOLS_DOCS_URL}"
         )

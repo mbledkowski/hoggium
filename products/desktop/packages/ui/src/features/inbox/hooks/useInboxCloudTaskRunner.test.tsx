@@ -13,37 +13,37 @@ const mocks = vi.hoisted(() => ({
   error: vi.fn(),
   track: vi.fn(),
 }));
-vi.mock("@posthog/di/react", () => ({
+vi.mock("@hoggium/di/react", () => ({
   useService: () => ({ createTask: mocks.createTask }),
 }));
-vi.mock("@posthog/ui/features/auth/store", () => ({
+vi.mock("@hoggium/ui/features/auth/store", () => ({
   useAuthStateValue: (selector: (state: { cloudRegion: string }) => unknown) =>
     selector({ cloudRegion: "us" }),
 }));
-vi.mock("@posthog/ui/features/inbox/hooks/resolveDefaultModel", () => ({
+vi.mock("@hoggium/ui/features/inbox/hooks/resolveDefaultModel", () => ({
   resolveDefaultModel: mocks.resolveModel,
 }));
-vi.mock("@posthog/ui/features/inbox/hooks/useInboxReports", () => ({
+vi.mock("@hoggium/ui/features/inbox/hooks/useInboxReports", () => ({
   reportKeys: { artefacts: (id: string) => ["artefacts", id] },
 }));
-vi.mock("@posthog/ui/features/integrations/useIntegrations", () => ({
+vi.mock("@hoggium/ui/features/integrations/useIntegrations", () => ({
   useUserRepositoryIntegration: () => ({
     getUserIntegrationIdForRepo: () => "integration-1",
   }),
 }));
-vi.mock("@posthog/ui/features/settings/settingsStore", () => ({
+vi.mock("@hoggium/ui/features/settings/settingsStore", () => ({
   useSettingsStore: { getState: () => ({}) },
 }));
-vi.mock("@posthog/ui/features/tasks/useTaskCrudMutations", () => ({
+vi.mock("@hoggium/ui/features/tasks/useTaskCrudMutations", () => ({
   useCreateTask: () => ({ invalidateTasks: vi.fn() }),
 }));
-vi.mock("@posthog/ui/hooks/useConnectivity", () => ({
+vi.mock("@hoggium/ui/hooks/useConnectivity", () => ({
   useConnectivity: () => ({ isOnline: true }),
 }));
-vi.mock("@posthog/ui/features/notifications/errorDetails", () => ({
+vi.mock("@hoggium/ui/features/notifications/errorDetails", () => ({
   toastError: vi.fn(),
 }));
-vi.mock("@posthog/ui/primitives/toast", () => ({
+vi.mock("@hoggium/ui/primitives/toast", () => ({
   toast: {
     loading: vi.fn(),
     dismiss: vi.fn(),
@@ -51,9 +51,9 @@ vi.mock("@posthog/ui/primitives/toast", () => ({
     success: mocks.success,
   },
 }));
-vi.mock("@posthog/ui/router/useOpenTask", () => ({ openTask: mocks.openTask }));
-vi.mock("@posthog/ui/shell/analytics", () => ({ track: mocks.track }));
-vi.mock("@posthog/ui/shell/logger", () => ({
+vi.mock("@hoggium/ui/router/useOpenTask", () => ({ openTask: mocks.openTask }));
+vi.mock("@hoggium/ui/shell/analytics", () => ({ track: mocks.track }));
+vi.mock("@hoggium/ui/shell/logger", () => ({
   logger: { scope: () => ({ error: mocks.error }) },
 }));
 

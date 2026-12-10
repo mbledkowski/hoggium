@@ -21,7 +21,7 @@ services:
             - fixture
 
     # Started manually by run.sh only after the agent has scraped for a while
-    # and been restarted; its absence is the simulated PostHog outage.
+    # and been restarted; its absence is the simulated Hoggium outage.
     sink:
         # Keep the collector version in sync with ../../Dockerfile.
         image: otel/opentelemetry-collector-contrib:0.142.0

@@ -75,7 +75,7 @@ export function MonitoringTab(): JSX.Element {
                     {scope.everyone ? (
                         <span>
                             No fixes are being checked. When a self-driving pull request merges, its report shows up
-                            here while PostHog checks that the fix worked.
+                            here while Hoggium checks that the fix worked.
                         </span>
                     ) : (
                         <>

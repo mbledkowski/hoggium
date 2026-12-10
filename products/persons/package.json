@@ -1,7 +1,7 @@
 {
-    "name": "@posthog/products-persons",
+    "name": "@hoggium/products-persons",
     "dependencies": {
-        "@posthog/quill": "workspace:*",
+        "@hoggium/quill": "workspace:*",
         "fast-equals": "catalog:",
         "kea": "catalog:",
         "kea-loaders": "catalog:",

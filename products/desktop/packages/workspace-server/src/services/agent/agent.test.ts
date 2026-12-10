@@ -505,7 +505,7 @@ describe("AgentService", () => {
 
   it("lists models from the Django catalog when the proxy cannot start", async () => {
     deps.agentAuthAdapter.ensureGatewayProxy.mockRejectedValueOnce(
-      new Error("PostHog session ended"),
+      new Error("Hoggium session ended"),
     );
 
     await service.getPreviewConfigOptions("https://us.posthog.com", "claude");
@@ -519,7 +519,7 @@ describe("AgentService", () => {
 
   it("falls back to the default model when the Django catalog times out", async () => {
     deps.agentAuthAdapter.ensureGatewayProxy.mockRejectedValueOnce(
-      new Error("PostHog session ended"),
+      new Error("Hoggium session ended"),
     );
     deps.agentAuthAdapter.authenticatedFetch.mockRejectedValueOnce(
       new DOMException("The operation timed out.", "TimeoutError"),
@@ -1593,7 +1593,7 @@ describe("AgentService", () => {
         expect(prompt).toContain(PRODUCT_ENGINEER_PROMPT);
         expect(prompt).toContain(RICH_OUTPUT_PROMPT_LEAD);
         expect(prompt.indexOf(PRODUCT_ENGINEER_PROMPT)).toBeLessThan(
-          prompt.indexOf(systemPromptOverride ?? "PostHog context:"),
+          prompt.indexOf(systemPromptOverride ?? "Hoggium context:"),
         );
       },
     );

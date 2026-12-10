@@ -5,13 +5,13 @@ import type {
   SourceFieldInputConfig,
   SourceFieldOauthAccountSelectConfig,
   SourceFieldOauthConfig,
-} from "@posthog/api-client/posthog-client";
-import { useHostTRPC } from "@posthog/host-router/react";
+} from "@hoggium/api-client/posthog-client";
+import { useHostTRPC } from "@hoggium/host-router/react";
 import { Button } from "@posthog/quill";
-import { useAuthenticatedClient } from "@posthog/ui/features/auth/authClient";
-import { useAuthStateValue } from "@posthog/ui/features/auth/store";
-import { useSourceConfig } from "@posthog/ui/features/inbox/hooks/useSourceConfig";
-import { toast } from "@posthog/ui/primitives/toast";
+import { useAuthenticatedClient } from "@hoggium/ui/features/auth/authClient";
+import { useAuthStateValue } from "@hoggium/ui/features/auth/store";
+import { useSourceConfig } from "@hoggium/ui/features/inbox/hooks/useSourceConfig";
+import { toast } from "@hoggium/ui/primitives/toast";
 import {
   Box,
   Flex,
@@ -408,9 +408,9 @@ function SourceField({
 /**
  * Renders an `oauth` config field: a connect button that launches the provider's
  * OAuth flow, polls for the resulting integration, and writes its id into the
- * form. The flow is started generically by the field's `kind` (PostHog's
+ * form. The flow is started generically by the field's `kind` (Hoggium's
  * `…/integrations/authorize/?kind=…` endpoint is generic), so any OAuth source
- * PostHog supports works here without provider-specific code.
+ * Hoggium supports works here without provider-specific code.
  */
 function OAuthSourceField({
   field,

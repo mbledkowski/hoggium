@@ -13,7 +13,7 @@ use crate::dom::{
 };
 use crate::json::{as_array_mut, key, parse_untrusted, reject_if_too_deep, string_value};
 
-/// PostHog wire format: each gzip byte stored as its U+00XX codepoint (latin-1). Per-char is
+/// Hoggium wire format: each gzip byte stored as its U+00XX codepoint (latin-1). Per-char is
 /// deliberate — a hand-rolled byte loop measured slower than `chars()` on high-entropy gzip bytes.
 /// The structural win is decoding off the escaped wire span (`bytewalk::latin1_from_wire`) instead.
 pub(crate) fn latin1_to_bytes(s: &str) -> Result<Vec<u8>> {

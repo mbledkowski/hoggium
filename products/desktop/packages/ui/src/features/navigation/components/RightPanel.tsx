@@ -7,35 +7,35 @@ import {
   TooltipTrigger,
 } from "@posthog/quill";
 import type { Task } from "@posthog/shared/domain-types";
-import { ActivityPanelBody } from "@posthog/ui/features/canvas/components/ActivityPanelBody";
+import { ActivityPanelBody } from "@hoggium/ui/features/canvas/components/ActivityPanelBody";
 import {
   LazyCloudReviewPage as CloudReviewPage,
   LazyReviewPage as ReviewPage,
-} from "@posthog/ui/features/code-review/components/LazyReviewPages";
-import { preloadReviewPages } from "@posthog/ui/features/code-review/components/preloadReviewPages";
-import { useReviewNavigationStore } from "@posthog/ui/features/code-review/reviewNavigationStore";
-import { PanelResizeHandle } from "@posthog/ui/features/navigation/components/PanelResizeHandle";
-import { RightPanelButtons } from "@posthog/ui/features/navigation/components/RightPanelButtons";
+} from "@hoggium/ui/features/code-review/components/LazyReviewPages";
+import { preloadReviewPages } from "@hoggium/ui/features/code-review/components/preloadReviewPages";
+import { useReviewNavigationStore } from "@hoggium/ui/features/code-review/reviewNavigationStore";
+import { PanelResizeHandle } from "@hoggium/ui/features/navigation/components/PanelResizeHandle";
+import { RightPanelButtons } from "@hoggium/ui/features/navigation/components/RightPanelButtons";
 import {
   RightPanelSurface,
   SLIDE_MS,
-} from "@posthog/ui/features/navigation/components/RightPanelSurface";
-import { resolvePanelGeometry } from "@posthog/ui/features/navigation/rightPanelGeometry";
+} from "@hoggium/ui/features/navigation/components/RightPanelSurface";
+import { resolvePanelGeometry } from "@hoggium/ui/features/navigation/rightPanelGeometry";
 import {
   openRightPanelSide,
   SIDES,
   SWITCHER_WIDTH_PX,
-} from "@posthog/ui/features/navigation/rightPanelSide";
-import { useActiveSession } from "@posthog/ui/features/navigation/useActiveSession";
-import { useCommentFocusRequest } from "@posthog/ui/features/sessions/useCommentFocusRequest";
+} from "@hoggium/ui/features/navigation/rightPanelSide";
+import { useActiveSession } from "@hoggium/ui/features/navigation/useActiveSession";
+import { useCommentFocusRequest } from "@hoggium/ui/features/sessions/useCommentFocusRequest";
 import {
   useSessionArtifactCount,
   useSessionIsWorking,
-} from "@posthog/ui/features/sessions/useSessionArtifactCount";
-import { taskDetailQuery } from "@posthog/ui/features/tasks/queries";
-import { useTasks } from "@posthog/ui/features/tasks/useTasks";
-import { useIsCloudTask } from "@posthog/ui/features/workspace/useWorkspace";
-import { useParentWidth } from "@posthog/ui/primitives/hooks/useObservedWidth";
+} from "@hoggium/ui/features/sessions/useSessionArtifactCount";
+import { taskDetailQuery } from "@hoggium/ui/features/tasks/queries";
+import { useTasks } from "@hoggium/ui/features/tasks/useTasks";
+import { useIsCloudTask } from "@hoggium/ui/features/workspace/useWorkspace";
+import { useParentWidth } from "@hoggium/ui/primitives/hooks/useObservedWidth";
 import { useQuery } from "@tanstack/react-query";
 import {
   memo,

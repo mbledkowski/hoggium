@@ -112,7 +112,7 @@ What it gives the pipeline:
 | Per-environment config (sizes, timeouts)                                                                      | `DATA_WAREHOUSE_*` settings in `posthog/settings/data_warehouse.py`                                                                     |
 | Task queue names                                                                                              | `posthog/settings/temporal.py`                                                                                                          |
 | A rollout or kill switch                                                                                      | A feature flag, evaluated through `schema_flags.py`                                                                                     |
-| Ops entry points                                                                                              | A thin management command in `backend/management/commands/` or a PostHog Admin action in `backend/console.py`, both calling shared code |
+| Ops entry points                                                                                              | A thin management command in `backend/management/commands/` or a Hoggium Admin action in `backend/console.py`, both calling shared code |
 
 ## Rules
 
@@ -152,7 +152,7 @@ What it gives the pipeline:
 
 - **A vendor's non-retryable errors go in its `get_non_retryable_errors()`.** `[review]` The key is a substring of the exception text, and the value is the message the user sees (or `None`). A match fails the job and disables the schema, so a key must match only errors the user can fix.
 - **`Any_Source_Errors` in `external_data_job.py` holds only errors that apply to every source.** `[review]` Use `auth_non_retryable_errors()` for the usual 401 and 403 map. It lives in `backend/temporal/data_imports/sources/common/errors.py`, and a vendor imports it from `sources.sdk`.
-- **An error that PostHog causes (app database, warehouse bucket) is never shown as a customer error.** `[review]` Finalization marks it as a platform failure.
+- **An error that Hoggium causes (app database, warehouse bucket) is never shown as a customer error.** `[review]` Finalization marks it as a platform failure.
 - **Keep the text of a raised error stable.** `[review]` The non-retryable maps match on it, so a reworded message can stop the match.
 
 ## Tests

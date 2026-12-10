@@ -181,12 +181,12 @@ def clay_credit_balances_source(api_key: str, team_id: int, job_id: str) -> Sour
 
 
 _CLAY_REJECTED_KEY_MESSAGE = (
-    "Clay rejected PostHog's request while checking your API key. Create a new key under "
+    "Clay rejected Hoggium's request while checking your API key. Create a new key under "
     "Settings > Account > API keys in Clay, then reconnect."
 )
 
 _CLAY_REJECTED_TABLE_MESSAGE = (
-    "Clay rejected PostHog's request for one of your tables. Check that each value is a Clay table "
+    "Clay rejected Hoggium's request for one of your tables. Check that each value is a Clay table "
     "ID or table URL, and that Enable for API is on in the table's settings."
 )
 
@@ -207,7 +207,7 @@ def _unexpected_status_message(status_code: int, rejected_message: str) -> str:
 def validate_credentials(api_key: str, table_ids: list[str]) -> tuple[bool, str | None]:
     if not table_ids:
         return False, (
-            "PostHog couldn't find a Clay table ID in what you entered. Open the table in Clay and paste its URL, "
+            "Hoggium couldn't find a Clay table ID in what you entered. Open the table in Clay and paste its URL, "
             "or the ID after /tables/ in that URL, which starts with t_."
         )
 

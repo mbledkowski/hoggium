@@ -12,7 +12,7 @@ import {
     ComboboxList,
     Field,
     FieldLabel,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import type { SentryProjectApi } from '../../../generated/api.schemas'
 import { type SentryOrganizationProjects, sentryMigrationLogic, sentryProjectKey } from './sentryMigrationLogic'

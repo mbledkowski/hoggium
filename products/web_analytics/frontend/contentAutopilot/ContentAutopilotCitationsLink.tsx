@@ -1,6 +1,6 @@
 import { useActions } from 'kea'
 
-import { Button, cn } from '@posthog/quill'
+import { Button, cn } from '@hoggium/quill'
 
 import { type CitationsLookup, contentAutopilotCitationsModalLogic } from './contentAutopilotCitationsModalLogic'
 

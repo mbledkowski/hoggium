@@ -1,11 +1,6 @@
 import { useActions, useValues } from 'kea'
 import { useState } from 'react'
 
-import * as explorerPng from '@posthog/brand/hoggies/png/explorer'
-import * as jackDawsonPng from '@posthog/brand/hoggies/png/jack-dawson'
-import * as mailboxPng from '@posthog/brand/hoggies/png/mailbox'
-
-import { pngHoggie } from 'lib/brand/hoggies'
 import { supportLogic } from 'lib/components/Support/supportLogic'
 import { LemonButton } from 'lib/lemon-ui/LemonButton'
 import { Link } from 'lib/lemon-ui/Link'
@@ -21,10 +16,6 @@ import { urls } from 'scenes/urls'
 
 import { type VerifyEmailReason, verifyEmailLogic } from './verifyEmailLogic'
 
-const HedgehogExplorer = pngHoggie(explorerPng)
-const HedgehogJackDawson = pngHoggie(jackDawsonPng)
-const HedgehogMailbox = pngHoggie(mailboxPng)
-
 const CHECKLIST = [
     'Wait 5 minutes, some email providers take a beat',
     'Check spam and any firewalls you run',
@@ -33,9 +24,9 @@ const CHECKLIST = [
 
 const DEEP_LINK_NOTICE: Record<VerifyEmailReason, string> = {
     stripe_deep_link:
-        "Stripe sent you to PostHog to set up analytics. Verify your email and we'll open your new project.",
+        "Stripe sent you to Hoggium to set up analytics. Verify your email and we'll open your new project.",
     partner_deep_link: "Your sign-in link needs a verified email. Verify it and we'll take you where you were going.",
-    vercel_sso: "Vercel didn't confirm your email address. Verify it to finish signing in to PostHog.",
+    vercel_sso: "Vercel didn't confirm your email address. Verify it to finish signing in to Hoggium.",
 }
 
 function NotSeeingIt(): JSX.Element {
@@ -105,7 +96,7 @@ function NotSeeingIt(): JSX.Element {
                                 })
                             }
                         >
-                            Contact support
+                            Contact your instance administrator
                         </LemonButton>
                     </div>
                 </AuthBanner>
@@ -188,7 +179,6 @@ function CheckYourInbox(): JSX.Element {
                     We couldn't send your code just now. Open "Not seeing it?" below to send a new one.
                 </AuthBanner>
             )}
-            <HedgehogMailbox className="block w-auto mx-auto h-28" />
             <h1 className="m-0 mt-3 font-title text-2xl font-extrabold leading-tight text-primary text-center tracking-tight">
                 {verificationEmailSent ? 'Check your inbox' : 'Enter your code'}
             </h1>
@@ -242,7 +232,6 @@ export function VerifyEmailForm(): JSX.Element {
             <AuthScene notes={notes}>
                 <AuthSceneCard showPendingConnection>
                     <div className="flex flex-col items-center text-center">
-                        <HedgehogExplorer className="block w-auto mx-auto h-32" />
                         <h1 className="m-0 mt-3 font-title text-2xl font-extrabold leading-tight text-primary text-center tracking-tight">
                             {pendingConnection ? "You're verified" : "You're verified, go explore!"}
                         </h1>
@@ -254,7 +243,7 @@ export function VerifyEmailForm(): JSX.Element {
                         <div className="AuthScene__progress mb-4 w-full h-1.5 overflow-hidden bg-[#e0e1d9] rounded-sm">
                             <div className="AuthScene__progress-fill w-full h-full bg-warning rounded-sm" />
                         </div>
-                        <p className="m-0 text-sm text-secondary text-center">Taking you to PostHog…</p>
+                        <p className="m-0 text-sm text-secondary text-center">Taking you to Hoggium…</p>
                     </div>
                 </AuthSceneCard>
             </AuthScene>
@@ -279,7 +268,6 @@ export function VerifyEmailForm(): JSX.Element {
                     }
                 >
                     <div className="flex flex-col items-center text-center">
-                        <HedgehogJackDawson className="block w-auto mx-auto h-28" />
                         <h1 className="m-0 mt-3 font-title text-2xl font-extrabold leading-tight text-primary text-center tracking-tight">
                             We don't know who to verify
                         </h1>
@@ -300,7 +288,7 @@ export function VerifyEmailForm(): JSX.Element {
                                     })
                                 }
                             >
-                                Contact support
+                                Contact your instance administrator
                             </LemonButton>
                         </div>
                     </div>

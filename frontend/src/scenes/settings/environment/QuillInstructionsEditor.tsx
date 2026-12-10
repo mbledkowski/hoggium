@@ -1,4 +1,4 @@
-import { Button, InputGroup, InputGroupAddon, InputGroupTextarea, Skeleton, Text } from '@posthog/quill'
+import { Button, InputGroup, InputGroupAddon, InputGroupTextarea, Skeleton, Text } from '@hoggium/quill'
 
 import { MAX_LENGTH, InstructionsEditorProps } from './InstructionsEditor'
 

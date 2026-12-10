@@ -19,7 +19,7 @@ if [ ! -f .env ]; then
 fi
 
 # SITE_URL on devboxes points at the public per-workspace subdomain; rewrite
-# the three PostHog-pointing keys so MCP's OAuth metadata advertises a host
+# the three Hoggium-pointing keys so MCP's OAuth metadata advertises a host
 # browsers can actually reach. Runs every start (not just first creation) so
 # .env stays in sync when the workspace subdomain changes.
 loopback_re='^https?://(localhost|127\.0\.0\.1)([:/]|$)'

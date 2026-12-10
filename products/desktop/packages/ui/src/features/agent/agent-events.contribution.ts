@@ -1,8 +1,8 @@
-import type { Contribution } from "@posthog/di/contribution";
+import type { Contribution } from "@hoggium/di/contribution";
 import {
   HOST_TRPC_CLIENT,
   type HostTrpcClient,
-} from "@posthog/host-router/client";
+} from "@hoggium/host-router/client";
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
 import { inject, injectable } from "inversify";
 import { track } from "../../shell/analytics";

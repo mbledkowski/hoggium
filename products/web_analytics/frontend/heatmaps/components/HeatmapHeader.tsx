@@ -26,6 +26,7 @@ export function HeatmapHeader(): JSX.Element {
         pageSettingsOpen,
         screenshotError,
         displayUrl,
+        screenshotRendererAvailable,
     } = useValues(heatmapLogic)
     const {
         setPageUrlDraft,
@@ -131,7 +132,13 @@ export function HeatmapHeader(): JSX.Element {
                             onChange={setType}
                             disabledReason={renderSettingsEditDisabledReason ?? undefined}
                             options={[
-                                { value: 'screenshot', label: 'Screenshot' },
+                                {
+                                    value: 'screenshot',
+                                    label: 'Screenshot',
+                                    disabledReason: screenshotRendererAvailable
+                                        ? undefined
+                                        : 'No page renderer is configured on this instance.',
+                                },
                                 { value: 'iframe', label: 'Live page' },
                             ]}
                             size="small"

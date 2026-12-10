@@ -14,15 +14,15 @@ import {
   type ContextObject,
   isHttpUrl,
   urlHost,
-} from "@posthog/core/canvas/contextDocument";
+} from "@hoggium/core/canvas/contextDocument";
 import {
   fileDisplayName,
   isSpaceFile,
-} from "@posthog/core/canvas/contextFiles";
+} from "@hoggium/core/canvas/contextFiles";
 import {
   type ContextSource,
   parseContextSourceInput,
-} from "@posthog/core/canvas/contextSources";
+} from "@hoggium/core/canvas/contextSources";
 import {
   Button,
   cn,
@@ -35,10 +35,10 @@ import {
 import {
   type ContextSources,
   useContextSources,
-} from "@posthog/ui/features/canvas/hooks/useContextSources";
-import { useWatchedObjectPreview } from "@posthog/ui/features/canvas/hooks/useWatchedObjectPreview";
-import { useContextWikiPageMutation } from "@posthog/ui/features/context-wiki/hooks/useContextWiki";
-import { openExternalUrl } from "@posthog/ui/shell/openExternal";
+} from "@hoggium/ui/features/canvas/hooks/useContextSources";
+import { useWatchedObjectPreview } from "@hoggium/ui/features/canvas/hooks/useWatchedObjectPreview";
+import { useContextWikiPageMutation } from "@hoggium/ui/features/context-wiki/hooks/useContextWiki";
+import { openExternalUrl } from "@hoggium/ui/shell/openExternal";
 import { type ReactNode, useState } from "react";
 import { AddContextDialog, type AddContextMode } from "./AddContextDialog";
 import { BrokenBlockNotice } from "./BrokenBlockNotice";

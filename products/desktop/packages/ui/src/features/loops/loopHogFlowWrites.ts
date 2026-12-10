@@ -1,4 +1,4 @@
-import type { ApiClient, Schemas } from "@posthog/api-client/generated";
+import type { ApiClient, Schemas } from "@hoggium/api-client/generated";
 import {
   createHogFlow,
   createHogFlowSchedule,
@@ -7,7 +7,7 @@ import {
   patchHogFlow,
   runHogFlow,
   updateHogFlowSchedule,
-} from "@posthog/api-client/hogFlowLoops";
+} from "@hoggium/api-client/hogFlowLoops";
 import {
   isLoopShapedHogFlow,
   type LoopHogFlowSource,
@@ -35,7 +35,7 @@ export class LoopScheduleSaveError extends Error {
 export class LoopForeignWorkflowError extends Error {
   constructor() {
     super(
-      "This loop was changed in the workflow editor. Open it in PostHog to change it.",
+      "This loop was changed in the workflow editor. Open it in Hoggium to change it.",
     );
     this.name = "LoopForeignWorkflowError";
   }

@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@posthog/quill'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@hoggium/quill'
 
 import { logsMetricRulesSectionLogic } from './logsMetricRulesSectionLogic'
 import { QuillLogsMetricRuleForm } from './QuillLogsMetricRuleForm'

@@ -33,7 +33,7 @@ USAGE_WINDOW_START = "2019-01-01T00:00:00Z"
 
 # Placeholder written over plaintext secrets pulled out of deployment definitions, so the column
 # still shows a value existed without exposing it.
-REDACTED_SECRET = "[redacted by PostHog]"
+REDACTED_SECRET = "[redacted by Hoggium]"
 
 
 @dataclasses.dataclass(frozen=False)
@@ -96,7 +96,7 @@ _INVALID_TOKEN_ERROR = (
 _UNAUTHORIZED_TOKEN_ERROR = (
     "Your Koyeb API token is not authorized for this organization. Check the token's organization, then reconnect."
 )
-_UNVERIFIED_TOKEN_ERROR = "PostHog couldn't verify your Koyeb API token. Check the token, then try again."
+_UNVERIFIED_TOKEN_ERROR = "Hoggium couldn't verify your Koyeb API token. Check the token, then try again."
 
 
 def validate_credentials(api_token: str) -> tuple[bool, str | None]:

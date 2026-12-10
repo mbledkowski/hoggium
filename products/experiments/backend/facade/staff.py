@@ -1,4 +1,4 @@
-"""Staff capability for PostHog Admin: experiment repairs, legacy migration and recalculation controls."""
+"""Staff capability for Hoggium Admin: experiment repairs, legacy migration and recalculation controls."""
 
 from products.experiments.backend.staff_operations import (
     fix_malformed_properties_by_id,

@@ -1,7 +1,7 @@
-import { decideAutoCompact } from "@posthog/core/sessions/autoCompact";
-import type { ContextUsage } from "@posthog/core/sessions/contextUsage";
-import { useSettingsStore } from "@posthog/ui/features/settings/settingsStore";
-import { toast } from "@posthog/ui/primitives/toast";
+import { decideAutoCompact } from "@hoggium/core/sessions/autoCompact";
+import type { ContextUsage } from "@hoggium/core/sessions/contextUsage";
+import { useSettingsStore } from "@hoggium/ui/features/settings/settingsStore";
+import { toast } from "@hoggium/ui/primitives/toast";
 import { useEffect, useRef } from "react";
 
 export interface AutoCompactArgs {

@@ -7,7 +7,7 @@
 #     "temporalio",
 # ]
 # ///
-"""Temporal Codec Server for decrypting PostHog Fernet-encrypted payloads.
+"""Temporal Codec Server for decrypting Hoggium Fernet-encrypted payloads.
 
 Runs a local HTTP server implementing the Temporal Remote Codec protocol,
 allowing the Temporal Web UI to decode encrypted payloads in-browser.

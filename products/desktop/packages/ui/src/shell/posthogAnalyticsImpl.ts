@@ -20,19 +20,19 @@ import {
   type UserIdentifyProperties,
 } from "@posthog/shared/analytics-events";
 import type { Task } from "@posthog/shared/domain-types";
-import type { FeatureFlags } from "@posthog/ui/features/feature-flags/identifiers";
-import type { PermissionRequest } from "@posthog/ui/features/sessions/sessionLogTypes";
+import type { FeatureFlags } from "@hoggium/ui/features/feature-flags/identifiers";
+import type { PermissionRequest } from "@hoggium/ui/features/sessions/sessionLogTypes";
 import type {
   AnalyticsTracker,
   AnalyticsUserGroups,
-} from "@posthog/ui/shell/analytics";
-import { logger } from "@posthog/ui/shell/logger";
+} from "@hoggium/ui/shell/analytics";
+import { logger } from "@hoggium/ui/shell/logger";
 
 const log = logger.scope("analytics");
 
 // Client discriminator stamped on every inbox analytics event so the shared
-// PostHog project can be sliced by surface (this desktop host = "code";
-// mobile sends "mobile"; the PostHog web frontend sends "cloud"). Mirrors
+// Hoggium project can be sliced by surface (this desktop host = "code";
+// mobile sends "mobile"; the Hoggium web frontend sends "cloud"). Mirrors
 // posthog's frontend/src/scenes/inbox/inboxAnalytics.ts.
 const INBOX_CLIENT = "code" as const;
 
@@ -177,10 +177,8 @@ export function networkMetricPath(
 
 export function initializePostHog(sessionId?: string) {
   const apiKey = import.meta.env.VITE_POSTHOG_API_KEY;
-  const apiHost =
-    import.meta.env.VITE_POSTHOG_API_HOST || "https://internal-c.posthog.com";
-  const uiHost =
-    import.meta.env.VITE_POSTHOG_UI_HOST || "https://us.i.posthog.com";
+  const apiHost = import.meta.env.VITE_POSTHOG_API_HOST || "";
+  const uiHost = import.meta.env.VITE_POSTHOG_UI_HOST || apiHost;
 
   if (!apiKey) {
     // Settle the waiters instead of leaving them pending forever — a gate that
@@ -199,10 +197,9 @@ export function initializePostHog(sessionId?: string) {
     defaults: "2026-05-30",
     api_host: apiHost,
     ui_host: uiHost,
-    // The flags this app reads are listed in feature-flag-keys.json. Each one must carry the
-    // posthog-desktop evaluation context in PostHog, because this filter hides a flag that is
-    // tagged only with other contexts. The JSON list does not set the context.
-    evaluation_contexts: ["posthog-desktop"],
+    // The flags this app reads are listed in feature-flag-keys.json. No
+    // evaluation-context filter is sent: an operator's project is not tagged
+    // with upstream contexts, and a filter would hide every flag.
     metrics: {
       serviceName: "posthog-desktop",
       environment: import.meta.env.PROD ? "production" : "development",
@@ -232,10 +229,10 @@ export function initializePostHog(sessionId?: string) {
     session_recording: {
       captureCanvas: { recordCanvas: false },
     },
-    // The shared analytics project runs many popover surveys aimed at the
-    // PostHog web app; any one without URL/event conditions would render here
-    // too. This app submits survey responses through its server-owned feedback
-    // endpoint, which survey rendering being off does not affect.
+    // An operator's analytics project may run surveys for other surfaces; any
+    // one without URL/event conditions would render here too. This app submits
+    // survey responses through its server-owned feedback endpoint, which survey
+    // rendering being off does not affect.
     disable_surveys: true,
     session_idle_timeout_seconds: SESSION_IDLE_TIMEOUT_SECONDS,
     ...(sessionId ? { bootstrap: { sessionID: sessionId } } : {}),
@@ -277,7 +274,7 @@ export function initializePostHog(sessionId?: string) {
  */
 export function logSessionRecordingStatus() {
   if (!isInitialized) {
-    log.warn("PostHog not initialized");
+    log.warn("Hoggium not initialized");
     return;
   }
 
@@ -305,7 +302,7 @@ export function startSessionRecording() {
 
   log.info("Attempting to start session recording...");
 
-  // Use PostHog's startSessionRecording API which overrides triggers
+  // Use Hoggium's startSessionRecording API which overrides triggers
   posthog.startSessionRecording();
 
   // Log status after attempting to start
@@ -464,7 +461,7 @@ export function buildPermissionToolMetadata(
 }
 
 /**
- * Capture an exception for error tracking using PostHog's built-in exception tracking.
+ * Capture an exception for error tracking using Hoggium's built-in exception tracking.
  */
 export function captureException(
   error: Error,
@@ -486,7 +483,7 @@ export function captureException(
 
 /**
  * Check if a feature flag is enabled for the current user.
- * Returns false if PostHog is not initialized or flag is not found.
+ * Returns false if Hoggium is not initialized or flag is not found.
  */
 export function isFeatureFlagEnabled(flagKey: string): boolean {
   if (!isInitialized) {

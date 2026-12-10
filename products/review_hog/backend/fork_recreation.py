@@ -258,7 +258,7 @@ class ForkRecreation:
                 )
             if not matches_app_bot(existing.get("user"), self._app_login):
                 raise RecreationRefused(
-                    f"The open pull request from `{branch}` wasn't opened by PostHog, so I won't hand this one over to it."
+                    f"The open pull request from `{branch}` wasn't opened by Hoggium, so I won't hand this one over to it."
                 )
             contributor = self._contributor(fork_pr["user"]["login"])
             return self._outcome(existing, self._hand_over(existing["number"], approval, contributor, fork_pr))
@@ -627,7 +627,7 @@ def recreate_fork_pull_request(
     rows = IntegrationManager.github.oauth.list_by_external_id(installation_id, team_ids=[team_id])
     if not rows:
         return ForkRecreationOutcome(
-            created=False, message="PostHog Review can't reach this repository's GitHub installation."
+            created=False, message="Hoggium Review can't reach this repository's GitHub installation."
         )
     github = GitHubIntegration(min(rows, key=lambda row: row.id), source=_SOURCE, priority=Priority.NORMAL)
     try:

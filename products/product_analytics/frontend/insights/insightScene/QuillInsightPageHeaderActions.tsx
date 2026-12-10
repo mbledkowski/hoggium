@@ -1,16 +1,17 @@
-import { useActions, useValues } from 'kea'
-import { router } from 'kea-router'
-
-import { IconBell, IconPlus, IconShare, IconWarning } from '@posthog/icons'
 import {
     Button,
     DropdownMenuItem,
     DropdownMenuSub,
     DropdownMenuSubContent,
     DropdownMenuSubTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
+import { useActions, useValues } from 'kea'
+import { router } from 'kea-router'
+
+import { IconBell, IconPlus, IconShare, IconWarning } from '@posthog/icons'
 
 import { AccessControlAction } from 'lib/components/AccessControlAction'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { insightDataLogic } from 'scenes/insights/insightDataLogic'
 import { insightLogic } from 'scenes/insights/insightLogic'
 import { insightSceneLogic } from 'scenes/insights/insightSceneLogic'
@@ -55,6 +56,7 @@ export function QuillInsightPageHeaderActions({
     const { cancelChanges } = useActions(insightDataLogic(insightProps))
     const shareItems = useInsightShareItems(insight)
     const { push } = useActions(router)
+    const { proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
 
     const overrideWarning = getOverrideWarningPropsForButton(query, filtersOverride, variablesOverride)
 
@@ -120,7 +122,12 @@ export function QuillInsightPageHeaderActions({
                             )}
                             <DropdownMenuItem
                                 data-attr="insight-more-menu-subscriptions"
-                                onClick={() => push(urlForSubscriptions({ insightShortId: insight.short_id! }))}
+                                disabledReason={proprietaryFeaturesDisabledReason}
+                                onClick={() => {
+                                    if (!proprietaryFeaturesDisabledReason) {
+                                        push(urlForSubscriptions({ insightShortId: insight.short_id! }))
+                                    }
+                                }}
                             >
                                 <IconBell />
                                 Subscriptions

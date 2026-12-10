@@ -1,9 +1,9 @@
 import { Prec } from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
 import { cn } from "@posthog/quill";
-import { formatHogQL } from "@posthog/ui/features/canvas/formatHogQL";
-import { useCodeMirror } from "@posthog/ui/features/code-editor/hooks/useCodeMirror";
-import { useEditorExtensions } from "@posthog/ui/features/code-editor/hooks/useEditorExtensions";
+import { formatHogQL } from "@hoggium/ui/features/canvas/formatHogQL";
+import { useCodeMirror } from "@hoggium/ui/features/code-editor/hooks/useCodeMirror";
+import { useEditorExtensions } from "@hoggium/ui/features/code-editor/hooks/useEditorExtensions";
 import {
   type Ref,
   useEffect,

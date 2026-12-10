@@ -2,7 +2,7 @@ import { useActions, useValues } from 'kea'
 import { useId } from 'react'
 
 import { IconInfo } from '@posthog/icons'
-import { Button, Field, FieldLabel, Switch, Text, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Button, Field, FieldLabel, Switch, Text, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import { TZLabel } from 'lib/components/TZLabel'
 

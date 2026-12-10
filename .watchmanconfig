@@ -9,6 +9,7 @@
         ".dagster_home",
         ".posthog",
         ".posthog-dev",
+        ".hoggium-dev",
         ".flox"
     ]
 }

@@ -291,7 +291,7 @@ class TestForkRecreation(SimpleTestCase):
             ),
             ("not_into_the_default_branch", lambda github: github.pr["base"].update(ref="release"), "default branch"),
             ("branch_exists_without_a_pull_request", _bare_branch, "already exists with no open pull request"),
-            ("pull_request_not_opened_by_the_app", _foreign_pull_request, "wasn't opened by PostHog"),
+            ("pull_request_not_opened_by_the_app", _foreign_pull_request, "wasn't opened by Hoggium"),
             ("no_changes", lambda github: setattr(github, "files", []), "changes nothing"),
             (
                 "too_many_files",

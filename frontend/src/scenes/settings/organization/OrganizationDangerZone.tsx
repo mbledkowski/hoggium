@@ -3,7 +3,7 @@ import { Dispatch, SetStateAction, useState } from 'react'
 
 import { IconTrash } from '@posthog/icons'
 import { LemonButton, LemonInput, LemonModal } from '@posthog/lemon-ui'
-import { Button, Text } from '@posthog/quill'
+import { Button, Text } from '@hoggium/quill'
 
 import { RestrictionScope, useRestrictedArea } from 'lib/components/RestrictedArea'
 import { OrganizationMembershipLevel } from 'lib/constants'
@@ -120,7 +120,7 @@ export function OrganizationDangerZone(): JSX.Element {
             <div className="flex flex-col items-start gap-2">
                 {!restrictionReason && (
                     <Text size="xs" variant="destructive" render={<p className="m-0" />}>
-                        This deletes the organization, all its projects and all its data for every member. Your PostHog
+                        This deletes the organization, all its projects and all its data for every member. Your Hoggium
                         account is not deleted. This is <b>irreversible</b>.
                     </Text>
                 )}
@@ -143,7 +143,7 @@ export function OrganizationDangerZone(): JSX.Element {
             <div className="text-danger">
                 {!restrictionReason && (
                     <p className="text-danger">
-                        This deletes the organization, all its projects and all its data for every member. Your PostHog
+                        This deletes the organization, all its projects and all its data for every member. Your Hoggium
                         account is not deleted. This is <b>irreversible</b>.
                     </p>
                 )}

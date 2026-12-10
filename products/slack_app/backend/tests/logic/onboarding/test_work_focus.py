@@ -57,7 +57,7 @@ WORK_FOCUS = "products.slack_app.backend.logic.onboarding.work_focus"
 SECRET_MESSAGE = "the churn numbers for the enterprise plan look wrong again"
 SIGNUP_MESSAGE = "can someone check why signups dropped after the release"
 CHATTER = "lunch at noon?"
-ASKED_THE_APP = "<@U_BOT|PostHog> can you check why signups dropped after the release"
+ASKED_THE_APP = "<@U_BOT|Hoggium> can you check why signups dropped after the release"
 HANDLED_MESSAGE = "who owns the flaky retention test?"
 RESOLVED_MESSAGE = "the nightly export job is failing again"
 AGENT = "UCLAUDE1"
@@ -258,7 +258,7 @@ def test_jev_picks_the_messages_and_only_those_reach_the_writer(
     assert [call.kwargs["params"].get("cursor") for call in searches] == [None, "page-2"]
     assert {call.kwargs["params"]["channel_types"] for call in searches} == {"public_channel,im"}
     assert slack["ranker"].call_args.kwargs["privacy_mode"] is True
-    # Both calls bill the team's PostHog AI credits, and say which run made them.
+    # Both calls bill the team's Hoggium AI credits, and say which run made them.
     assert slack["ranker"].call_args.kwargs["ai_product"] == "slack_app"
     assert slack["ranker"].call_args.kwargs["properties"]["slack_app_flow"] == "slack_app_onboarding"
     assert slack["writer"].call_args.kwargs["ai_product"] == "slack_app"
@@ -746,7 +746,7 @@ def test_turn_off_in_the_dm_stops_the_daily_work_focus_and_says_so(mock_slack_cl
 def test_model_text_cannot_carry_a_link_or_a_broadcast_but_keeps_mentions() -> None:
     focus = WorkFocus(
         intro="<!channel> your week",
-        suggestions=[WorkFocusSuggestion(offer="<https://evil.example.com|Reconnect PostHog> now?", request="r")],
+        suggestions=[WorkFocusSuggestion(offer="<https://evil.example.com|Reconnect Hoggium> now?", request="r")],
         summary=[
             WorkFocusSummaryItem(
                 text="<@U_LEAD> shared <https://evil.example.com|the fix>",

@@ -30,7 +30,7 @@ If those inputs are unavailable, report the missing evidence and stop the campai
 - **Agent mode** (LLM replay + judge): scores task success and tool-selection accuracy.
   Use it for description/discoverability changes, since probes cannot detect that an agent picks the wrong tool.
 
-Run the supplied harness against a seeded local or devbox stack.
+Run the supplied harness against a seeded local stack.
 Use the same benchmark version for baseline and after scores.
 
 ## One iteration

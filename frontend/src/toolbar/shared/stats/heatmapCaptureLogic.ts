@@ -171,7 +171,7 @@ export const heatmapCaptureLogic = kea<heatmapCaptureLogicType>([
                 return
             }
             const button = {
-                label: 'Open in PostHog',
+                label: 'Open in Hoggium',
                 action: () => window.open(toolbarAppUrl(urls.heatmap(captureResult.short_id)), '_blank'),
             }
             // Without an explicit id, the toast id is a hash of the message, so two saves that produce

@@ -102,7 +102,7 @@ describe('ImpactFunnelCard', () => {
             'the email protects sensitive data while tagging is on',
             true,
             'every-send',
-            "From sends with link tracking on. PostHog doesn't tag links with a query in sensitive sends.",
+            "From sends with link tracking on. Hoggium doesn't tag links with a query in sensitive sends.",
             false,
         ],
     ] as const)(
@@ -401,7 +401,7 @@ describe('ImpactFunnelCard', () => {
 
         expect(
             await screen.findByText(
-                "From sends with link tracking on. PostHog doesn't tag links with a query in sensitive sends."
+                "From sends with link tracking on. Hoggium doesn't tag links with a query in sensitive sends."
             )
         ).toBeInTheDocument()
     })
@@ -451,8 +451,8 @@ describe('ImpactFunnelCard', () => {
         [
             'no clicked send could be followed',
             { clicked: 2 },
-            'PostHog followed none of the clicked sends.',
-            ' Counted over 0 of 2 clicked sends: PostHog follows the sends that name a person, and only the most recent ones on a busy email.',
+            'Hoggium followed none of the clicked sends.',
+            ' Counted over 0 of 2 clicked sends: Hoggium follows the sends that name a person, and only the most recent ones on a busy email.',
         ],
     ])(
         'says why no click is compared, and still compares delivered sends, when %s',
@@ -519,9 +519,9 @@ describe('ImpactFunnelCard', () => {
         renderCard()
         emailImpactLogic({ workflowId: 'workflow-1' }).actions.setEvent('plan upgraded')
 
-        const reason = await screen.findByText(/^PostHog followed none of the sends in this period/)
+        const reason = await screen.findByText(/^Hoggium followed none of the sends in this period/)
         expect(reason.closest('p')).toHaveTextContent(
-            'PostHog followed none of the sends in this period to see who did plan upgraded. Counted over 0 of 2 clicked sends and 0 of 7 delivered sends with no recorded click: PostHog follows the sends that name a person, and only the most recent ones on a busy email.'
+            'Hoggium followed none of the sends in this period to see who did plan upgraded. Counted over 0 of 2 clicked sends and 0 of 7 delivered sends with no recorded click: Hoggium follows the sends that name a person, and only the most recent ones on a busy email.'
         )
     })
 

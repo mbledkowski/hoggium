@@ -129,7 +129,7 @@ test('partitionExternalTeams: no label-only owner → nothing labelled, all requ
     assert.deepEqual(toRequest, ['team-replay', 'team-infra'])
 })
 
-test('computeOwnerFootprints: ignores generated/excluded files and maps bare slugs to @PostHog handles', () => {
+test('computeOwnerFootprints: ignores generated/excluded files and maps bare slugs to @Hoggium handles', () => {
     const resolution = {
         'posthog/api/survey.py': resolved(['team-surveys'], 'products/surveys/product.yaml'),
         // Excluded before resolution, but assert it can't leak in even if present.

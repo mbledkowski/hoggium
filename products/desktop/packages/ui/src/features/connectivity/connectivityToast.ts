@@ -1,4 +1,4 @@
-import { connectivityStore } from "@posthog/core/connectivity/connectivityStore";
+import { connectivityStore } from "@hoggium/core/connectivity/connectivityStore";
 import { toast } from "../../primitives/toast";
 
 // The live offline toast's id, tracked so re-entry never stacks a second one and
@@ -15,7 +15,7 @@ export function showOfflineToast() {
   offlineToastId = toast.error("No internet connection", {
     duration: Number.POSITIVE_INFINITY,
     description:
-      "PostHog features that need the network are paused until you reconnect.",
+      "Features that need the network are paused until you reconnect.",
   });
 }
 

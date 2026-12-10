@@ -88,7 +88,7 @@ export const SlackChannelDestination: Story = {
             get: {
                 '/api/projects/:team_id/integrations/': () => [
                     200,
-                    { results: [{ id: 1, kind: 'slack', display_name: 'PostHog', config: {}, errors: null }] },
+                    { results: [{ id: 1, kind: 'slack', display_name: 'Hoggium', config: {}, errors: null }] },
                 ],
             },
         }),
@@ -133,7 +133,7 @@ export const MessageRoutes: Story = {
             get: {
                 '/api/projects/:team_id/integrations/': () => [
                     200,
-                    { results: [{ id: 1, kind: 'slack', display_name: 'PostHog', config: {}, errors: null }] },
+                    { results: [{ id: 1, kind: 'slack', display_name: 'Hoggium', config: {}, errors: null }] },
                 ],
             },
         }),

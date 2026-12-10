@@ -49,7 +49,7 @@ EFFECTIVE_DESCRIPTION_SQL = (
     "toString(properties.$mcp_tool_description), NULL))"
 )
 # One MCP conversation: the id the client sent in `_meta` (the server derives `$session_id` from it),
-# else the SDK's own session id, falling back to the PostHog session id.
+# else the SDK's own session id, falling back to the Hoggium session id.
 CONVERSATION_ID_SQL = (
     "if(toString(properties.$mcp_session_source) = 'client_metadata', toString(properties.$session_id), "
     "coalesce(nullIf(toString(properties.$mcp_session_id), ''), toString(properties.$session_id)))"

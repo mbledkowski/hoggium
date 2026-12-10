@@ -53,7 +53,14 @@ describe('createRegionBlockCheck', () => {
         expect(createRegionBlockCheck(['RU'], geoip, ['key-a', 'key-b'])(req)).toBe(expected)
     })
 
-    it('blocks nothing when no regions are configured', () => {
+    it('blocks nothing when no regions are configured, even without GeoIP', () => {
         expect(createRegionBlockCheck([], geoip)(request('5.255.255.1'))).toBe(false)
+        expect(createRegionBlockCheck([], undefined)(request('5.255.255.1'))).toBe(false)
+        expect(createRegionBlockCheck([], { city: () => null, isAvailable: false })(request('5.255.255.1'))).toBe(false)
+    })
+
+    it('fails closed when blocked regions are configured but GeoIP is unavailable', () => {
+        expect(createRegionBlockCheck(['RU'], undefined)(request('8.8.8.8'))).toBe(true)
+        expect(createRegionBlockCheck(['RU'], { city: () => null, isAvailable: false })(request('8.8.8.8'))).toBe(true)
     })
 })

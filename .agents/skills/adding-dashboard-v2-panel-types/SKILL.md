@@ -92,6 +92,6 @@ Follow it only when a host must configure the type.
 
 ## Before you report done
 
-- `pnpm --filter=@posthog/frontend typescript:check` and the dashboards v2 Jest tests pass.
+- `pnpm --filter=@hoggium/frontend typescript:check` and the dashboards v2 Jest tests pass.
 - The new type renders on the `/dashboard-v2` kitchen sink: its content, its loading state, and the "not valid" message for a broken config.
 - Its tile can still be moved, resized and removed when the panel throws.

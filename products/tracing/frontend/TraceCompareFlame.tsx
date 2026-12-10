@@ -9,7 +9,7 @@ import {
     type FlameTooltipContext,
     TooltipFooter,
     TooltipSurface,
-} from '@posthog/quill-charts'
+} from '@hoggium/quill-charts'
 
 import { useChartTheme } from 'lib/charts/hooks'
 import { getColorVar, getSeriesColor } from 'lib/colors'

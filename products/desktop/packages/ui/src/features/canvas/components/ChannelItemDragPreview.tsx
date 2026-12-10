@@ -1,10 +1,10 @@
-import type { ChannelItemModel } from "@posthog/core/canvas/channelItems";
+import type { ChannelItemModel } from "@hoggium/core/canvas/channelItems";
 import { cn } from "@posthog/quill";
-import { ChannelItemRowView } from "@posthog/ui/features/canvas/components/ChannelItemRow";
-import { useChannelTaskStatus } from "@posthog/ui/features/canvas/hooks/useChannelTaskStatus";
-import { DragBatchLabel } from "@posthog/ui/features/sidebar/components/DragBatchLabel";
-import { getPinDropAction } from "@posthog/ui/features/sidebar/taskListDragAndDrop";
-import type { PinDrag } from "@posthog/ui/features/sidebar/usePinDrag";
+import { ChannelItemRowView } from "@hoggium/ui/features/canvas/components/ChannelItemRow";
+import { useChannelTaskStatus } from "@hoggium/ui/features/canvas/hooks/useChannelTaskStatus";
+import { DragBatchLabel } from "@hoggium/ui/features/sidebar/components/DragBatchLabel";
+import { getPinDropAction } from "@hoggium/ui/features/sidebar/taskListDragAndDrop";
+import type { PinDrag } from "@hoggium/ui/features/sidebar/usePinDrag";
 import {
   AnimatePresence,
   type MotionValue,

@@ -181,7 +181,7 @@ export function Message({
                             {/* Every message here is untrusted: customers write them, imports carry them,
                                 and agents generate them from customer text. An inline remote image would
                                 fetch on open, leaking the reader's IP or probing hosts their browser can
-                                reach. PostHog-hosted images (attachments included) still render inline;
+                                reach. Hoggium-hosted images (attachments included) still render inline;
                                 anything else becomes a click-to-open link. */}
                             {message.richContent ? (
                                 <SupportRichContentPreview
@@ -260,7 +260,7 @@ export function Message({
                         )}
                         <div className="flex items-center justify-end gap-1">
                             {message.emailDeliveryStatus === 'failed' ? (
-                                <Tooltip title="We couldn't deliver this email reply. Please check the email channel settings and contact support if the issue persists.">
+                                <Tooltip title="We couldn't deliver this email reply. Please check the email channel settings and contact your instance administrator if the issue persists.">
                                     <span className="inline-flex items-center gap-0.5 text-xs text-danger">
                                         <IconWarning className="text-xs" />
                                         Failed to send

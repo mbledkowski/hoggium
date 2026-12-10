@@ -48,7 +48,7 @@ export function SuppressionRules(): JSX.Element {
             <div className="flex flex-col gap-8">
                 <QuillConfigurationSubsection
                     title="Automatic suppression rules"
-                    description="PostHog maintains these rules for common exceptions that you usually can't act on, and keeps them up to date."
+                    description="Hoggium maintains these rules for common exceptions that you usually can't act on, and keeps them up to date."
                 >
                     <BuiltInFilters />
                 </QuillConfigurationSubsection>
@@ -68,7 +68,7 @@ export function SuppressionRules(): JSX.Element {
                 <div>
                     <h3 className="font-semibold text-base mb-1">Automatic suppression rules</h3>
                     <p className="text-muted-foreground">
-                        PostHog maintains these rules for common exceptions that you usually can't act on, and keeps
+                        Hoggium maintains these rules for common exceptions that you usually can't act on, and keeps
                         them up to date.
                     </p>
                 </div>

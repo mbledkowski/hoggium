@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Verify the local metrics pipe end to end.
 #
-# Confirms that PostHog's own logs/metrics ingestion services (scraped by the
+# Confirms that Hoggium's own logs/metrics ingestion services (scraped by the
 # dev otel-collector, see otel-collector-config.dev.yaml) have landed in
 # ClickHouse and are queryable through the same table the product reads:
 # `posthog.metrics` (the Distributed alias over the local storage table).
@@ -33,7 +33,7 @@ ch() {
     fi
 }
 
-echo "→ Checking posthog.metrics for piped PostHog service metrics (last ${LOOKBACK})…"
+echo "→ Checking posthog.metrics for piped Hoggium service metrics (last ${LOOKBACK})…"
 echo
 
 # `|| true`: a failing query (CH down, tables missing) must fall through to
@@ -50,7 +50,7 @@ ROWS=$(ch "
 
 if [ -z "$ROWS" ]; then
     cat <<'MSG'
-✗ No PostHog service metrics found in posthog.metrics yet.
+✗ No Hoggium service metrics found in posthog.metrics yet.
 
 Check, in order:
   1. Is the stack up with the `metrics` intent?  hogli dev:setup → metrics

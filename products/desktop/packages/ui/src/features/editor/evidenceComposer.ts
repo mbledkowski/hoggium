@@ -2,7 +2,7 @@ import {
   type EditorContent,
   isContentEmpty,
   type PostHogObjectKind,
-} from "@posthog/core/message-editor/content";
+} from "@hoggium/core/message-editor/content";
 
 export function buildEvidenceComposerContent({
   kind,

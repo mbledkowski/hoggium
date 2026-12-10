@@ -908,7 +908,7 @@ const getEventCountSeries = (metric: ExperimentMetric): AnyEntityNode[] => {
                     dataWarehouseNode.properties.length > 0 && { properties: dataWarehouseNode.properties }),
             },
         ])
-        // PostHog holds no rows of a warehouse-native source, so it has no recent activity to count.
+        // Hoggium holds no rows of a warehouse-native source, so it has no recent activity to count.
         .with({ kind: NodeKind.ExperimentWarehouseNativeNode }, () => [])
         .exhaustive()
 

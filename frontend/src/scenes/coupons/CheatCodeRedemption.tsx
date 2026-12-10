@@ -4,8 +4,10 @@ import { IconCheck } from '@posthog/icons'
 import { LemonButton, Spinner } from '@posthog/lemon-ui'
 
 import { CheatCodeClaimOutcome, cheatCodeLogic } from 'lib/components/CheatCodes/cheatCodeLogic'
+import { FeatureUnavailable } from 'lib/components/FeatureUnavailable/FeatureUnavailable'
 import { KeyboardShortcut } from 'lib/lemon-ui/KeyboardShortcut/KeyboardShortcut'
 import { LemonBanner } from 'lib/lemon-ui/LemonBanner'
+import { preflightLogic, PROPRIETARY_FEATURE_UNAVAILABLE_REASON } from 'lib/logic/preflightLogic'
 import { urls } from 'scenes/urls'
 
 import { HotKey } from '~/types'
@@ -31,10 +33,20 @@ export function CheatCodeRedemption({
 }: CheatCodeRedemptionProps): JSX.Element {
     const { couponsOverviewLoading, getClaimedCouponForCampaign } = useValues(couponLogic({ campaign: campaignSlug }))
     const { claimOutcomes } = useValues(cheatCodeLogic)
+    const { proprietaryFeaturesAvailable, proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const outcome = claimOutcomes[campaignSlug]
     const alreadyClaimed = outcome === 'already_claimed' || !!getClaimedCouponForCampaign(campaignSlug)
     const refusalMessage = outcome ? REFUSAL_MESSAGES[outcome] : undefined
     const keys = campaignSlug.toLowerCase().split('') as HotKey[]
+
+    if (!proprietaryFeaturesAvailable) {
+        return (
+            <FeatureUnavailable
+                title="Redeem cheat code"
+                reason={proprietaryFeaturesDisabledReason ?? PROPRIETARY_FEATURE_UNAVAILABLE_REASON}
+            />
+        )
+    }
 
     const successActions = (
         <div className="flex flex-wrap gap-2">
@@ -74,10 +86,10 @@ export function CheatCodeRedemption({
                     </div>
                 ) : (
                     <>
-                        <h2 className="text-xl">Type the cheat code anywhere in PostHog</h2>
+                        <h2 className="text-xl">Type the cheat code anywhere in Hoggium</h2>
                         {refusalMessage && <LemonBanner type="warning">{refusalMessage}</LemonBanner>}
                         <p className="text-muted">
-                            Like in GTA: San Andreas, there's no box to enter it in. Type these keys while PostHog is
+                            Like in GTA: San Andreas, there's no box to enter it in. Type these keys while Hoggium is
                             open, on this page or any other, and $5 of credit goes to your organization. Each
                             organization can use it once.
                         </p>

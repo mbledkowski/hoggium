@@ -4,17 +4,17 @@ import {
   resolveMenuCheckFromStatus,
   resolveMenuCheckResult,
   updateStore,
-} from "@posthog/core/updates/updateStore";
-import { resolveService } from "@posthog/di/container";
-import { useSettingsStore } from "@posthog/ui/features/settings/settingsStore";
-import { useUpdateModalStore } from "@posthog/ui/features/updates/updateModalStore";
+} from "@hoggium/core/updates/updateStore";
+import { resolveService } from "@hoggium/di/container";
+import { useSettingsStore } from "@hoggium/ui/features/settings/settingsStore";
+import { useUpdateModalStore } from "@hoggium/ui/features/updates/updateModalStore";
 import {
   UPDATES_CLIENT,
   type UpdatesClient,
-} from "@posthog/ui/features/updates/updatesClient";
-import { toast } from "@posthog/ui/primitives/toast";
-import { logger } from "@posthog/ui/shell/logger";
-import { useRendererWindowFocusStore } from "@posthog/ui/shell/rendererWindowFocusStore";
+} from "@hoggium/ui/features/updates/updatesClient";
+import { toast } from "@hoggium/ui/primitives/toast";
+import { logger } from "@hoggium/ui/shell/logger";
+import { useRendererWindowFocusStore } from "@hoggium/ui/shell/rendererWindowFocusStore";
 import { hostTrpcClient } from "@renderer/trpc/client";
 
 const log = logger.scope("updates-host");

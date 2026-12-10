@@ -2,12 +2,9 @@ import './ProfilePicture.scss'
 
 import clsx from 'clsx'
 import { useValues } from 'kea'
-import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react'
+import React, { Suspense, lazy } from 'react'
 
-import { HedgehogModeProfile } from 'lib/components/HedgehogMode/HedgehogModeStatic'
 import { useQuillSurface } from 'lib/ui/QuillSurface/quillSurfaceContext'
-import { inStorybookTestRunner } from 'lib/utils/dom'
-import { gravatarUrl as buildGravatarUrl } from 'lib/utils/gravatar'
 import { retryImport } from 'lib/utils/retryImport'
 import { fullName } from 'lib/utils/strings'
 import { userLogic } from 'scenes/userLogic'
@@ -35,17 +32,13 @@ export interface ProfilePictureProps {
     title?: string
     index?: number
     type?: 'person' | 'bot' | 'system'
-    /** Change this value to fetch the Gravatar again, bypassing the browser cache. */
-    refreshKey?: number
 }
 
 export const ProfilePicture = React.forwardRef<HTMLSpanElement, ProfilePictureProps>(function ProfilePicture(
-    { user, name, size = 'lg', showName, className, index, title, type = 'person', refreshKey },
+    { user, name, size = 'lg', showName, className, index, type = 'person' },
     ref
 ) {
     const { user: currentUser } = useValues(userLogic)
-    const [gravatarLoaded, setGravatarLoaded] = useState<boolean | undefined>()
-    const imgRef = useRef<HTMLImageElement>(null)
     const quillSurface = useQuillSurface()
 
     let email = user?.email
@@ -56,42 +49,6 @@ export const ProfilePicture = React.forwardRef<HTMLSpanElement, ProfilePicturePr
     }
 
     const combinedNameAndEmail = name && email ? `${name} <${email}>` : name || email
-
-    const hedgehogProfile = !!user?.hedgehog_config?.use_as_profile
-
-    const gravatarUrl = useMemo(() => {
-        if (hedgehogProfile || inStorybookTestRunner()) {
-            return // There are no guarantees on how long it takes to fetch a Gravatar, so we skip this in snapshots
-        }
-        // Check if Gravatar exists
-        const identifier = email || (name?.includes('@') ? name : undefined)
-        if (identifier) {
-            return buildGravatarUrl(identifier, refreshKey)
-        }
-    }, [email, hedgehogProfile, name, refreshKey])
-
-    useEffect(() => {
-        const controller = new AbortController()
-        const img = imgRef.current
-        if (img) {
-            // Check if already loaded before attaching listeners
-            if (img.complete) {
-                if (img.naturalHeight !== 0) {
-                    setGravatarLoaded(true)
-                } else {
-                    setGravatarLoaded(false)
-                }
-            }
-            const onLoad = (): void => setGravatarLoaded(true)
-            const onError = (): void => setGravatarLoaded(false)
-            img.addEventListener('load', onLoad, { signal: controller.signal })
-            img.addEventListener('error', onError, { signal: controller.signal })
-        }
-        return () => {
-            controller.abort()
-        }
-    }, [gravatarUrl])
-
     const displayName = currentUser?.email === email ? 'you' : name || email || 'an unknown user'
 
     if (quillSurface) {
@@ -100,15 +57,8 @@ export const ProfilePicture = React.forwardRef<HTMLSpanElement, ProfilePicturePr
                 <QuillProfilePicture
                     ref={ref}
                     nameAndEmail={combinedNameAndEmail}
-                    gravatarUrl={gravatarUrl}
-                    hedgehogAvatar={
-                        hedgehogProfile && user.hedgehog_config ? (
-                            <HedgehogModeProfile config={user.hedgehog_config} size="100%" />
-                        ) : undefined
-                    }
                     size={size}
                     type={type}
-                    title={title}
                     className={className}
                     displayName={showName ? displayName : undefined}
                 />
@@ -118,34 +68,16 @@ export const ProfilePicture = React.forwardRef<HTMLSpanElement, ProfilePicturePr
 
     const pictureComponent = (
         <span className={clsx('ProfilePicture ph-no-capture', size, className)} ref={ref}>
-            {hedgehogProfile && user.hedgehog_config ? (
-                <HedgehogModeProfile config={user.hedgehog_config} size="100%" />
+            {type === 'bot' ? (
+                <IconRobot className="p-0.5" />
             ) : (
-                gravatarLoaded !== true && (
-                    <>
-                        {type === 'bot' ? (
-                            <IconRobot className="p-0.5" />
-                        ) : (
-                            <Lettermark
-                                name={combinedNameAndEmail}
-                                index={index}
-                                rounded
-                                color={type === 'system' ? LettermarkColor.Gray : undefined}
-                            />
-                        )}
-                    </>
-                )
-            )}
-            {gravatarUrl && gravatarLoaded !== false ? (
-                <img
-                    ref={imgRef}
-                    className="absolute top-0 left-0 w-full h-full rounded-full"
-                    src={gravatarUrl}
-                    loading="lazy"
-                    title={title || `This is the Gravatar for ${combinedNameAndEmail}`}
-                    alt=""
+                <Lettermark
+                    name={combinedNameAndEmail}
+                    index={index}
+                    rounded
+                    color={type === 'system' ? LettermarkColor.Gray : undefined}
                 />
-            ) : null}
+            )}
         </span>
     )
 

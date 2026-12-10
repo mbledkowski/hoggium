@@ -50,7 +50,7 @@ function fail(message) {
 }
 
 if (!fs.existsSync(metaPath)) {
-    fail(`Metafile not found at ${metaPath} — run \`pnpm --filter=@posthog/frontend build\` first.`)
+    fail(`Metafile not found at ${metaPath} — run \`pnpm --filter=@hoggium/frontend build\` first.`)
     process.exit(1)
 }
 
@@ -109,7 +109,7 @@ for (const pkg of forbiddenHits) {
 //    outside the scan renders with its classes missing.
 const tailwindConfigPath = path.join(frontendDir, 'src/toolbar/shared/tailwind.config.js')
 const require = createRequire(import.meta.url)
-const themeCssPath = require.resolve('@posthog/tailwind/theme.css')
+const themeCssPath = require.resolve('@hoggium/tailwind/theme.css')
 const tailwindGlobs = [
     ...require(tailwindConfigPath).content.map((glob) => resolveGlob(path.dirname(tailwindConfigPath), glob)),
     ...[...fs.readFileSync(themeCssPath, 'utf-8').matchAll(/^@source\s+"([^"]+)";/gm)].map(([, glob]) =>

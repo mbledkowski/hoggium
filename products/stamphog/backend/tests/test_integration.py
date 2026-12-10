@@ -690,7 +690,7 @@ def test_a_final_gate_verdict_is_posted_without_a_sandbox_review(
     author, head_sha = "devex-dev", "sha-pregate"
     pr_object = {**_pr_object(101, author, head_sha), "changed_files": len(files)}
     stamphog_chain.recorder.register_pr(
-        REPO, 101, pr_object, files, commit_messages=("feat: infra\n\nGenerated-By: PostHog Code\nTask-Id: t-1",)
+        REPO, 101, pr_object, files, commit_messages=("feat: infra\n\nGenerated-By: Hoggium Code\nTask-Id: t-1",)
     )
 
     stamphog_chain.recorder.repo_files[(REPO, "src/AGENT_APPROVALS.md")] = _LIFTING_FOLDER_FILE
@@ -3414,9 +3414,9 @@ def test_mark_review_failed_never_rewrites_a_terminal_run(team) -> None:
 def _waiting_engine_output() -> str:
     payload = {
         "final_verdict": "WAIT",
-        "reviewer": {"reasoning": "PostHog Review is still reviewing this commit.", "issues": []},
+        "reviewer": {"reasoning": "Hoggium Review is still reviewing this commit.", "issues": []},
         "gates": [{"name": "size", "passed": True}],
-        "review_body": "Waiting for PostHog Review.",
+        "review_body": "Waiting for Hoggium Review.",
     }
     return json.dumps(payload)
 
@@ -3462,7 +3462,7 @@ def test_refused_verdict_strips_trigger_label(
     assert label_removals == [{"kind": "remove_label", "repo": REPO, "number": 101, "label": "stamphog"}]
     (review,) = [w for w in writes if w["kind"] == "comment_review"]
     assert (
-        "Ask for another review through the PostHog MCP or comment `@posthog stamp` once you have addressed this."
+        "Ask for another review through the Hoggium MCP or comment `@posthog stamp` once you have addressed this."
         in review["body"]["body"]
     )
 
@@ -4122,8 +4122,8 @@ def test_each_non_approval_posts_its_own_review(
         assert review["body"]["body"].startswith(expect_headline)
         # LABEL mode strips the trigger label, so the review has to say how to ask again.
         assert (expect_hint or "") in review["body"]["body"]
-        # Both ways to ask, because a repo without the PostHog app cannot use the comment.
-        for route in ("PostHog MCP", "@posthog stamp"):
+        # Both ways to ask, because a repo without the Hoggium app cannot use the comment.
+        for route in ("Hoggium MCP", "@posthog stamp"):
             assert (route in review["body"]["body"]) is (expect_hint is not None)
     assert bool([w for w in writes if w["kind"] == "remove_label"]) is (expect_hint is not None)
 
@@ -4788,7 +4788,7 @@ def _earlier_request(
             "Asked by Dev-Example · 3rd this week",
             id="from_github",
         ),
-        # A Slack user with no PostHog account matches only their own Slack requests.
+        # A Slack user with no Hoggium account matches only their own Slack requests.
         pytest.param(
             BroadcastRequestAsk(
                 requested_by_user_id=None, requested_via=BroadcastRequestSource.SLACK, requester_slack_user_id="U0ASKER"
@@ -5566,7 +5566,7 @@ def test_a_post_with_several_pull_requests_shows_the_check_mark_once_every_one_i
 @pytest.mark.parametrize(
     "installation_id, expected",
     [
-        # The PostHog App's review delivery names no stamphog installation, so every project holding the pull request
+        # The Hoggium App's review delivery names no stamphog installation, so every project holding the pull request
         # hears about it.
         pytest.param("", {"own", "other_project"}, id="posthog_app_review"),
         pytest.param(INSTALLATION_ID, {"own"}, id="stamphog_app_pull_request"),

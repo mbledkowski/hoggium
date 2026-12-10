@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 
 import { IconLightBulb } from '@posthog/icons'
-import { Button, Popover, PopoverContent, Spinner, Text } from '@posthog/quill'
+import { Button, Popover, PopoverContent, Spinner, Text } from '@hoggium/quill'
 
 import { RecommendationsShownState } from 'scenes/web-analytics/tabs/marketing-analytics/frontend/logic/marketingAnalyticsLogic'
 

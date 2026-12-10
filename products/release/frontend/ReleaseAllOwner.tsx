@@ -1,4 +1,4 @@
-import { Text, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Text, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import { QuillPersonAvatar } from 'lib/components/QuillPersonAvatar/QuillPersonAvatar'
 import { fullName } from 'lib/utils/strings'

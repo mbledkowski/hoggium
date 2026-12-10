@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 
-import { ProportionBar } from '@posthog/quill-charts'
-import type { Series } from '@posthog/quill-charts'
+import { ProportionBar } from '@hoggium/quill-charts'
+import type { Series } from '@hoggium/quill-charts'
 
 import { useChartTheme } from 'lib/charts/hooks'
 import { pluralize } from 'lib/utils/strings'

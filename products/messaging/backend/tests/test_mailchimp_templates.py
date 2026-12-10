@@ -124,9 +124,9 @@ class TestMailchimpMergeTags(SimpleTestCase):
         )
 
         assert converted.notes == (
-            "PostHog can't convert *|ARCHIVE|*, so it stays as written. Replace it with Liquid or remove it.",
-            "PostHog converted the IF conditions to Liquid. Send yourself a test to check each one.",
-            "*|UPDATE_PROFILE|* now opens the PostHog preferences page.",
+            "Hoggium can't convert *|ARCHIVE|*, so it stays as written. Replace it with Liquid or remove it.",
+            "Hoggium converted the IF conditions to Liquid. Send yourself a test to check each one.",
+            "*|UPDATE_PROFILE|* now opens the Hoggium preferences page.",
             "This email has no subject in Mailchimp. Add one here.",
         )
         assert converted.send_notes == (

@@ -23,6 +23,6 @@ COPY patches/ patches/
 COPY frontend/package.json frontend/
 COPY common/storybook/ common/storybook/
 
-RUN CI=1 pnpm --filter @posthog/root --filter @posthog/storybook install --frozen-lockfile
+RUN CI=1 pnpm --filter @hoggium/root --filter @hoggium/storybook install --frozen-lockfile
 
 COPY tsconfig.json ./

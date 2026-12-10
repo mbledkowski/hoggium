@@ -7,11 +7,11 @@ export const getNuxt37Steps = (ctx: OnboardingComponentsContext): StepDefinition
 
     return [
         {
-            title: 'Install the PostHog Nuxt module',
+            title: 'Install the Nuxt module',
             badge: 'required',
             content: (
                 <>
-                    <Markdown>Install the PostHog Nuxt module using your package manager:</Markdown>
+                    <Markdown>Install the Nuxt module using your package manager:</Markdown>
                     <CodeBlock
                         blocks={[
                             {
@@ -132,7 +132,7 @@ export const getNuxt37Steps = (ctx: OnboardingComponentsContext): StepDefinition
                             },
                         ]}
                     />
-                    <Markdown>On the server side instantiate PostHog using:</Markdown>
+                    <Markdown>On the server side instantiate Hoggium using:</Markdown>
                     <CodeBlock
                         blocks={[
                             {
@@ -177,7 +177,7 @@ export const getNuxt37Steps = (ctx: OnboardingComponentsContext): StepDefinition
                         ]}
                     />
                     <Markdown>
-                        The PostHog module will automatically **generate and upload source maps** to PostHog during the
+                        The Hoggium module will automatically **generate and upload source maps** to Hoggium during the
                         build process.
                     </Markdown>
                 </>
@@ -192,9 +192,9 @@ export const getNuxt37Steps = (ctx: OnboardingComponentsContext): StepDefinition
                     {dedent`
                         Before proceeding, confirm that source maps are being properly uploaded.
 
-                        You can verify the injection is successful by checking your \`.mjs.map\` source map files for \`//# chunkId=\` comments. Make sure to serve these injected files in production, PostHog will check for the \`//# chunkId\` comments to display the correct stack traces.
+                        You can verify the injection is successful by checking your \`.mjs.map\` source map files for \`//# chunkId=\` comments. Make sure to serve these injected files in production, Hoggium will check for the \`//# chunkId\` comments to display the correct stack traces.
 
-                        [Check symbol sets in PostHog](https://app.posthog.com/settings/project-error-tracking#error-tracking-symbol-sets)
+                        [Check symbol sets in Hoggium](https://app.posthog.com/settings/project-error-tracking#error-tracking-symbol-sets)
                     `}
                 </Markdown>
             ),
@@ -206,9 +206,9 @@ export const getNuxt37Steps = (ctx: OnboardingComponentsContext): StepDefinition
             content: (
                 <Markdown>
                     {dedent`
-                        Before proceeding, let's make sure exception events are being captured and sent to PostHog. You should see events appear in the activity feed.
+                        Before proceeding, let's make sure exception events are being captured and sent to Hoggium. You should see events appear in the activity feed.
 
-                        [Check for exceptions in PostHog](https://app.posthog.com/activity/events)
+                        [Check for exceptions in Hoggium](https://app.posthog.com/activity/events)
                     `}
                 </Markdown>
             ),

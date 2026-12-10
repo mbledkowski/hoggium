@@ -1,4 +1,4 @@
-import type { FileAttachment } from "@posthog/core/message-editor/content";
+import type { FileAttachment } from "@hoggium/core/message-editor/content";
 import {
   type PersistedFile,
   persistBrowserFile as persistBrowserFileCore,
@@ -6,9 +6,9 @@ import {
   persistImageFilePath as persistImageFilePathCore,
   persistTextContent as persistTextContentCore,
   resolveDroppedFile as resolveDroppedFileCore,
-} from "@posthog/core/message-editor/persistFile";
-import { toast } from "@posthog/ui/primitives/toast";
-import { getFilePath } from "@posthog/ui/utils/getFilePath";
+} from "@hoggium/core/message-editor/persistFile";
+import { toast } from "@hoggium/ui/primitives/toast";
+import { getFilePath } from "@hoggium/ui/utils/getFilePath";
 import { filePersistHost } from "../hostApi";
 
 export type { PersistedFile };

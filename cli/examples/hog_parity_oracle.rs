@@ -1,7 +1,7 @@
 //! Reference outputs for hog's byte-parity tests.
 //!
 //! hog (the TypeScript CLI in `hog/`) must upload the same bytes and content hashes as this crate,
-//! or PostHog rejects re-uploads with `content_hash_mismatch`. This example runs the crate's own code
+//! or Hoggium rejects re-uploads with `content_hash_mismatch`. This example runs the crate's own code
 //! with the crate's own Cargo.lock, so the goldens it prints come from exactly what posthog-cli ships.
 //! `hog/test/parity/README.md` explains how to regenerate the goldens with it.
 //!

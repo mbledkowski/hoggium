@@ -1,4 +1,4 @@
-import { Badge, Tabs, TabsList, TabsTrigger, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Badge, Tabs, TabsList, TabsTrigger, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 import { INSIGHT_TYPE_URLS } from 'scenes/insights/utils'

@@ -93,7 +93,6 @@ export type SettingSectionId =
     | 'organization-billing'
     | 'organization-cimd-verification-tokens'
     | 'organization-integrations'
-    | 'organization-legal-documents'
     | 'organization-members'
     | 'organization-service-accounts'
     | 'organization-oauth-apps'
@@ -167,7 +166,6 @@ export type SettingId =
     | 'customer-analytics-person-properties'
     | 'customer-analytics-track-rules'
     | 'customer-analytics-usage-metrics'
-    | 'customization-irl'
     | 'data-quality-materialization-gate'
     | 'data-theme'
     | 'datacapture'
@@ -222,7 +220,6 @@ export type SettingId =
     | 'heatmaps'
     | 'heatmap-screenshot-cookie'
     | 'heatmaps-capture'
-    | 'hedgehog-mode'
     | 'human-friendly-comparison-periods'
     | 'integration-error-tracking'
     | 'integration-github'
@@ -388,7 +385,7 @@ export type Setting = {
      */
     organizationAdminOnly?: boolean
 
-    /** Shows the setting only to PostHog staff. The API it calls must enforce the same check. */
+    /** Shows the setting only to Hoggium staff. The API it calls must enforce the same check. */
     staffOnly?: boolean
 
     /**
@@ -403,7 +400,7 @@ export type Setting = {
     /** Plaintext description for search indexing when `description` is JSX */
     searchDescription?: string
 
-    /** URL to relevant PostHog documentation */
+    /** URL to relevant Hoggium documentation */
     docsUrl?: string
 
     /** Platform/SDK availability rendered as badges to the right of the title */
@@ -414,7 +411,8 @@ export interface SettingSection extends Pick<Setting, 'flag'> {
     id: SettingSectionId
     to?: string
     title: JSX.Element | string
-    hideSelfHost?: boolean
+    /** Requires this installation's proprietary components; shown disabled when unavailable. */
+    proprietaryOnly?: boolean
     level: SettingLevelId
     settings: Setting[]
     minimumAccessLevel?: EitherMembershipLevel

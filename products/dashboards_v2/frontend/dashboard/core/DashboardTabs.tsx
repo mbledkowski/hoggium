@@ -4,7 +4,7 @@ import clsx from 'clsx'
 import { useEffect, useState } from 'react'
 
 import { IconExternal, IconPlus } from '@posthog/icons'
-import { Button, Input, Tabs, TabsList, TabsTrigger } from '@posthog/quill'
+import { Button, Input, Tabs, TabsList, TabsTrigger } from '@hoggium/quill'
 
 import { hasDangerousScheme } from 'lib/utils/url'
 

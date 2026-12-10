@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 
 import { IconBolt, IconClock, IconSparkles, IconUser, IconWarning, IconWrench } from '@posthog/icons'
 import { LemonButton } from '@posthog/lemon-ui'
-import { Button, Spinner } from '@posthog/quill-primitives'
+import { Button, Spinner } from '@hoggium/quill-primitives'
 
 import { BrandMark } from 'lib/components/BrandMark/BrandMark'
 import { CopyToClipboardInline } from 'lib/components/CopyToClipboard'

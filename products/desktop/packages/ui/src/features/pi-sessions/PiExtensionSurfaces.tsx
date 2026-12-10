@@ -1,4 +1,4 @@
-import type { PiExtensionWidget } from "@posthog/core/pi-runtime/piExtensionStore";
+import type { PiExtensionWidget } from "@hoggium/core/pi-runtime/piExtensionStore";
 
 interface PiExtensionWidgetsProps {
   widgets: Record<string, PiExtensionWidget>;

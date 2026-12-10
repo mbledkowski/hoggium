@@ -1,7 +1,7 @@
 import { useValues } from 'kea'
 import { useId } from 'react'
 
-import { Skeleton, Text } from '@posthog/quill'
+import { Skeleton, Text } from '@hoggium/quill'
 
 import type { HighlightsApi, PulseSlotApi } from 'products/today/frontend/generated/api.schemas'
 

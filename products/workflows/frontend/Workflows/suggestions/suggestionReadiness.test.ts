@@ -52,7 +52,7 @@ describe('suggestionReadiness', () => {
             'off, before any data',
             optimization({ enabled: false, trackedSends: 4 }),
             'Turn on suggestions to start',
-            'You can turn them on now. PostHog starts suggesting once the steps below are done.',
+            'You can turn them on now. Hoggium starts suggesting once the steps below are done.',
         ],
         [
             'short on sends and too new',

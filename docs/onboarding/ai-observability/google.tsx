@@ -22,7 +22,7 @@ export const getGoogleSteps = (ctx: OnboardingComponentsContext): StepDefinition
                         </Markdown>
                     </CalloutBox>
 
-                    <Markdown>Install the PostHog SDK and the Google Gen AI SDK.</Markdown>
+                    <Markdown>Install the SDK and the Google Gen AI SDK.</Markdown>
 
                     <CodeBlock
                         blocks={[
@@ -47,13 +47,13 @@ export const getGoogleSteps = (ctx: OnboardingComponentsContext): StepDefinition
             ),
         },
         {
-            title: 'Configure PostHog',
+            title: 'Configure Hoggium',
             badge: 'required',
             content: (
                 <>
                     <Markdown>
                         {dedent`
-                            Create a PostHog client, then swap in PostHog's Google Gen AI wrapper.
+                            Create a client, then swap in Hoggium's Google Gen AI wrapper.
                         `}
                     </Markdown>
 
@@ -139,7 +139,7 @@ export const getGoogleSteps = (ctx: OnboardingComponentsContext): StepDefinition
                 <>
                     <Markdown>
                         {dedent`
-                            When you use the wrapped client to call Gemini, PostHog automatically captures an
+                            When you use the wrapped client to call Gemini, Hoggium automatically captures an
                             \`$ai_generation\` event.
                         `}
                     </Markdown>
@@ -302,7 +302,7 @@ export const getGoogleSteps = (ctx: OnboardingComponentsContext): StepDefinition
             content: (
                 <>
                     <Markdown>
-                        PostHog can also capture embedding generations as `$ai_embedding` events. The wrapped client
+                        Hoggium can also capture embedding generations as `$ai_embedding` events. The wrapped client
                         captures these automatically when you use the `embed_content` API:
                     </Markdown>
 

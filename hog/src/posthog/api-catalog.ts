@@ -6,7 +6,7 @@ import { hogFile } from '@/core/paths'
 import type { Runtime } from '@/core/runtime'
 import { VERSION } from '@/version'
 
-import { type Host, hostUrl, INGESTION_HOSTS, REGION_IDS, REGIONS, sameHost } from './host'
+import { type Host, hostUrl } from './host'
 
 const CATALOG_PATH = 'api/cli/catalog.json'
 const CACHE_FILE = 'api-catalog.json'
@@ -37,18 +37,18 @@ const CacheSchema = z.object({ hosts: z.record(z.string(), HostCacheSchema) })
 
 type Cache = z.output<typeof CacheSchema>
 
-// Each PostHog serves the catalog of the code it runs, and a Cloud region serves it from its app host.
-// The path stays, because two PostHogs under different paths of one origin can run different code.
-function catalogHost(host: Host): Host {
-    const region = REGION_IDS.find((id) => sameHost(INGESTION_HOSTS[id], host))
-    return region ? REGIONS[region] : host
-}
-
+// Each instance serves the catalog of the code it runs, from the host the person configured. The path
+// stays, because two instances under different paths of one origin can run different code.
 export function catalogUrl(host: Host): string {
-    return hostUrl(catalogHost(host), CATALOG_PATH).toString()
+    return hostUrl(host, CATALOG_PATH).toString()
 }
 
-// Anyone on the network can change a catalog sent over plain http, so only a local PostHog may use it.
+// The key a host's catalog is cached under, by origin and path.
+function catalogHost(host: Host): Host {
+    return host
+}
+
+// Anyone on the network can change a catalog sent over plain http, so only a local Hoggium may use it.
 function plainHttpReason(host: Host): string | undefined {
     const url = new URL(host)
     const loopback =

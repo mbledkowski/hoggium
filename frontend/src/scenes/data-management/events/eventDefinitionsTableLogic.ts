@@ -25,7 +25,7 @@ import { EventDefinitionsListIncludeItem } from 'products/event_definitions/fron
 import type {
     EventDefinitionBulkUpdateHiddenResponseApi,
     EventDefinitionBulkUpdateVerifiedResponseApi,
-    PaginatedEnterpriseEventDefinitionListApi,
+    PaginatedEventDefinitionRecordListApi,
 } from 'products/event_definitions/frontend/generated/api.schemas'
 
 import type {
@@ -35,7 +35,7 @@ import type {
 } from '../../../../../products/event_definitions/frontend/generated/api.schemas'
 
 export interface EventDefinitionsPaginatedResponse
-    extends PaginatedResponse<EventDefinition>, Pick<PaginatedEnterpriseEventDefinitionListApi, 'count_is_capped'> {
+    extends PaginatedResponse<EventDefinition>, Pick<PaginatedEventDefinitionRecordListApi, 'count_is_capped'> {
     current?: string
     count?: number
     page?: number
@@ -166,7 +166,9 @@ function filtersFromSearchParams(searchParams: Record<string, any>): Filters {
         ...(event_type !== undefined && { event_type }),
         ...(ordering !== undefined && { ordering }),
         ...(parseTagsFilter(tags) !== undefined && { tags: parseTagsFilter(tags) }),
-        ...(verified !== undefined && { verified: verified === 'true' || verified === true }),
+        ...(verified !== undefined && {
+            verified: verified === 'true' || verified === true,
+        }),
     }
 }
 
@@ -545,11 +547,16 @@ export const eventDefinitionsTableLogic = kea<eventDefinitionsTableLogicType>([
         loadEventDefinitions: (url: string | null = '') => ({ url }),
         loadEventExample: (definition: EventDefinition) => ({ definition }),
         loadPropertiesForEvent: (definition: EventDefinition, url: string | null = '') => ({ definition, url }),
-        setFilters: (filters: Partial<Filters>, debounce: boolean = true) => ({ filters, debounce }),
+        setFilters: (filters: Partial<Filters>, debounce: boolean = true) => ({
+            filters,
+            debounce,
+        }),
         setLocalEventDefinition: (definition: EventDefinition) => ({ definition }),
         applyBulkTagUpdates: (updates: { id: number | string; tags: string[] }[]) => ({ updates }),
         applyBulkVerifiedUpdates: (updates: { id: string; verified: boolean }[]) => ({ updates }),
-        applyBulkHiddenUpdates: (updates: { id: string; hidden: boolean }[]) => ({ updates }),
+        applyBulkHiddenUpdates: (updates: { id: string; hidden: boolean }[]) => ({
+            updates,
+        }),
         setLocalPropertyDefinition: (event: EventDefinition, definition: PropertyDefinition) => ({ event, definition }),
         setEventDefinitionPropertiesLoading: (ids: string[]) => ({ ids }),
     }),
@@ -683,7 +690,13 @@ export const eventDefinitionsTableLogic = kea<eventDefinitionsTableLogicType>([
                         }
                         // Like the server, hiding also unverifies the event and unhiding cancels a scheduled delete
                         return hidden
-                            ? { ...d, hidden, verified: false, verified_by: undefined, verified_at: undefined }
+                            ? {
+                                  ...d,
+                                  hidden,
+                                  verified: false,
+                                  verified_by: undefined,
+                                  verified_at: undefined,
+                              }
                             : { ...d, hidden, scheduled_deletion_at: null }
                     })
                 },

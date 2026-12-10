@@ -1,11 +1,9 @@
 import { useActions, useValues } from 'kea'
 import { useState } from 'react'
 
-import * as superheroPng from '@posthog/brand/hoggies/png/superhero'
 import { IconArrowLeft, IconChevronRight, IconTrash } from '@posthog/icons'
 import { LemonButton, LemonDivider, LemonSelect, LemonSwitch, LemonTag } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { LemonModal } from 'lib/lemon-ui/LemonModal'
 import { preflightLogic } from 'lib/logic/preflightLogic'
 import { organizationLogic } from 'scenes/organizationLogic'
@@ -19,8 +17,6 @@ import type { TeamType } from '~/types'
 
 import { openCHQueriesDebugModal } from '../Shortcuts/utils/DebugCHQueries'
 import { FakeBillingAlert, FakeStatusOverride, superpowersLogic } from './superpowersLogic'
-
-const HedgehogSuperhero = pngHoggie(superheroPng)
 
 export function SuperpowersModal(): JSX.Element | null {
     const { isSuperpowersOpen } = useValues(superpowersLogic)
@@ -286,7 +282,6 @@ function SuperpowersContent(): JSX.Element {
         <div className="space-y-5">
             {/* Hero section */}
             <div className="flex items-center gap-4 -mt-2">
-                <HedgehogSuperhero className="w-20 h-20 shrink-0" />
                 <div>
                     <h2 className="text-xl font-bold mb-1">Super Hog Powers</h2>
                     <p className="text-secondary text-sm m-0">

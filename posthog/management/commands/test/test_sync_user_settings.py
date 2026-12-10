@@ -245,7 +245,7 @@ class TestSyncUserSettingsCommand(BaseTest):
 
     @patch("posthog.management.commands.sync_user_settings.requests.get")
     def test_sync_with_custom_host(self, mock_get):
-        """Test syncing from a custom PostHog host"""
+        """Test syncing from a custom Hoggium host"""
         self._mock_cloud_api_responses(mock_get)
 
         call_command("sync_user_settings", api_key="test_key", host="https://eu.posthog.com")

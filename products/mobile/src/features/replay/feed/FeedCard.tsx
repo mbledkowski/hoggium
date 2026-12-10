@@ -1088,12 +1088,12 @@ function FeedCardBody({
                                 <Pressable44
                                     onPress={() => onOpenWeb(item, startSeconds)}
                                     accessibilityRole="link"
-                                    accessibilityLabel="Open in PostHog"
+                                    accessibilityLabel="Open in Hoggium"
                                     style={styles.errorButton}
                                     pressedStyle={styles.pressed}
                                     testID="feed-load-open-web"
                                 >
-                                    <Text style={styles.errorButtonText}>Open in PostHog</Text>
+                                    <Text style={styles.errorButtonText}>Open in Hoggium</Text>
                                     <ExternalLinkIcon size={13} color={feedColors.text} />
                                 </Pressable44>
                             ) : null}

@@ -224,7 +224,7 @@ class SlackIntegrationMissingScopeError(SlackIntegrationInactiveError):
     # Reuses the inactive error's code so the pickers' existing reconnect banner renders; only the
     # copy differs, because what the admin has to do — reinstall the app — is the same either way.
     default_detail = (
-        "Your Slack connection is missing the permission PostHog needs to list workspace members. "
+        "Your Slack connection is missing the permission Hoggium needs to list workspace members. "
         "Reconnect Slack to grant it."
     )
 
@@ -290,7 +290,7 @@ def _verify_stripe_install_signature(state: str, user_id: str, account_id: str, 
 
     Stripe signs the redirect with HMAC over the JSON object {state, user_id, account_id}
     in that exact key order using the app's signing secret. Without this check, a forged
-    callback URL could link an attacker's Stripe account onto a victim's PostHog team.
+    callback URL could link an attacker's Stripe account onto a victim's Hoggium team.
 
     See: https://docs.stripe.com/stripe-apps/install-links-oauth
     """
@@ -473,7 +473,7 @@ class GitHubRepoSerializer(serializers.Serializer):
     archived = serializers.BooleanField(required=False, help_text="Whether the repository is archived.")
     can_push = serializers.BooleanField(
         required=False,
-        help_text="Whether the PostHog GitHub App has write access — required to open pull requests.",
+        help_text="Whether the Hoggium GitHub App has write access — required to open pull requests.",
     )
 
 
@@ -752,11 +752,11 @@ class SlackChannelSerializer(serializers.Serializer):
     name = serializers.CharField(help_text="Slack channel name without the leading '#'.")
     is_private = serializers.BooleanField(help_text="True if the channel is private.")
     is_member = serializers.BooleanField(
-        help_text="True if the PostHog Slack app is a member of the channel and can post to it."
+        help_text="True if the Hoggium Slack app is a member of the channel and can post to it."
     )
     is_ext_shared = serializers.BooleanField(help_text="True if the channel is shared with another Slack workspace.")
     is_private_without_access = serializers.BooleanField(
-        help_text="True if the channel is private and the PostHog Slack app cannot access it."
+        help_text="True if the channel is private and the Hoggium Slack app cannot access it."
     )
 
 
@@ -803,7 +803,7 @@ class SlackChannelsQuerySerializer(serializers.Serializer):
 
 
 class SlackChannelsResponseSerializer(PageLinksSerializer):
-    channels = SlackChannelSerializer(many=True, help_text="Slack channels visible to the PostHog Slack app.")
+    channels = SlackChannelSerializer(many=True, help_text="Slack channels visible to the Hoggium Slack app.")
     lastRefreshedAt = serializers.CharField(
         required=False,
         allow_null=True,
@@ -896,7 +896,7 @@ class SlackUsersQuerySerializer(serializers.Serializer):
 
 
 class SlackUsersResponseSerializer(PageLinksSerializer):
-    users = SlackUserSerializer(many=True, help_text="Human Slack workspace members the PostHog Slack app can DM.")
+    users = SlackUserSerializer(many=True, help_text="Human Slack workspace members the Hoggium Slack app can DM.")
     lastRefreshedAt = serializers.CharField(
         required=False,
         allow_null=True,
@@ -944,7 +944,7 @@ class IntegrationSerializer(serializers.Serializer):
         trim_whitespace=False,
         help_text=(
             "The provider of the integration, for example 'slack' or 'github'. A create accepts only the kinds "
-            "that PostHog connects here. Data warehouse sources also store their typed-in credentials as "
+            "that Hoggium connects here. Data warehouse sources also store their typed-in credentials as "
             "integrations, under a kind per source type."
         ),
     )
@@ -975,12 +975,12 @@ class IntegrationSerializer(serializers.Serializer):
     installation_status = serializers.SerializerMethodField(
         help_text=(
             "GitHub only, null otherwise. `unavailable` means the App was uninstalled or suspended on GitHub "
-            "and PostHog can no longer mint tokens for it; `connected` otherwise."
+            "and Hoggium can no longer mint tokens for it; `connected` otherwise."
         )
     )
     needs_webhook_reconnect = serializers.SerializerMethodField(
         help_text=(
-            "Linear only, null otherwise. True when the workspace last authorized PostHog before the Linear app "
+            "Linear only, null otherwise. True when the workspace last authorized Hoggium before the Linear app "
             "had webhooks, so linked error tracking issues may not follow their tickets until someone reconnects it."
         )
     )
@@ -1090,7 +1090,7 @@ class IntegrationSerializer(serializers.Serializer):
         # `create` is a POST with upsert semantics: each kind's helper except email's does an `update_or_create`
         # keyed on (team, kind, integration_id), so re-submitting the same resource overwrites the
         # existing integration instead of adding a new one. Adding is allowed for any project
-        # member. The creator of a Google account or a PostHog connection can also reconnect it because its
+        # member. The creator of a Google account or a Hoggium connection can also reconnect it because its
         # credentials are personal; every other overwrite still requires admin. The transaction rolls back an
         # unauthorized helper upsert.
         with transaction.atomic():
@@ -1504,7 +1504,7 @@ class IntegrationSerializer(serializers.Serializer):
 
         elif validated_data["kind"] in OauthIntegration.supported_kinds:
             # Stripe marketplace installs redirect to /integrations/stripe/callback without
-            # a PostHog-minted CSRF state token — Stripe drives the OAuth flow itself.
+            # a Hoggium-minted CSRF state token — Stripe drives the OAuth flow itself.
             # Stripe's Connect-OAuth flow (used by stripe_api_access_type: oauth) does not
             # include `install_signature` in the redirect; that param is only emitted for
             # Stripe Apps install-link OAuth. If a signature is present we verify it; if
@@ -1600,7 +1600,7 @@ class GitHubPrepareCallbackRequestSerializer(serializers.Serializer):
     next = serializers.CharField(
         required=False,
         allow_blank=True,
-        help_text="Relative URL to redirect to after GitHub setup completes (e.g. account-connected for PostHog Desktop).",
+        help_text="Relative URL to redirect to after GitHub setup completes (e.g. account-connected for Hoggium Desktop).",
     )
     installation_id = serializers.CharField(
         required=False,
@@ -2222,7 +2222,7 @@ class IntegrationViewSet(
         if not authed_user:
             raise ValidationError("SlackIntegration: Missing authed_user_id in integration config")
 
-        # Key on the Integration row PK (unique per PostHog team × Slack workspace), not
+        # Key on the Integration row PK (unique per Hoggium team × Slack workspace), not
         # integration_id (the Slack workspace id, shared across teams). Two teams that
         # install the same workspace must not share cached private-channel lists.
         key = f"slack/{instance.id}/{should_include_private_channels}/channels"
@@ -2323,7 +2323,7 @@ class IntegrationViewSet(
         is_session_auth = isinstance(request.successful_authenticator, SessionAuthentication)
         force_refresh: bool = is_session_auth and query_serializer.validated_data["force_refresh"]
 
-        # Key on the Integration row PK (unique per PostHog team × Slack workspace), not
+        # Key on the Integration row PK (unique per Hoggium team × Slack workspace), not
         # integration_id (the Slack workspace id, shared across teams).
         key = f"slack/{instance.id}/users"
 
@@ -2798,7 +2798,7 @@ class IntegrationViewSet(
     def github_prepare_callback(self, request: Request, *args: Any, **kwargs: Any) -> Response:
         """Seed GitHub setup callback state without redirecting to GitHub.
 
-        Used when the user opens an existing installation's settings on github.com (e.g. PostHog
+        Used when the user opens an existing installation's settings on github.com (e.g. Hoggium
         Code "Update in GitHub") so the subsequent Setup URL redirect can be validated.
         """
         serializer = GitHubPrepareCallbackRequestSerializer(data=request.data)
@@ -2832,7 +2832,7 @@ class IntegrationViewSet(
         exists, the client passes the chosen installation_id to github/link_existing. The list also
         includes installations the user's personal GitHub link can see but that aren't linked to any
         project yet (``source_team_id: null``) — orphan installations approved on GitHub outside
-        PostHog's callback, which ``github/link_existing`` can adopt.
+        Hoggium's callback, which ``github/link_existing`` can adopt.
         """
         user = cast(User, request.user)
         discovery = PersonalGitHubDiscovery(
@@ -3310,7 +3310,7 @@ class IntegrationViewSet(
             except ValueError as e:
                 capture_exception(e, {"integration_id": integration_id, "team_id": self.team_id, "context": context})
                 raise ValidationError(
-                    "Validation error resolving email context. Please try again later or contact support."
+                    "Validation error resolving email context. Please try again later or contact your instance administrator."
                 )
         else:
             proxy_record_id = data["proxy_record_id"]
@@ -3324,7 +3324,7 @@ class IntegrationViewSet(
                     e, {"proxy_record_id": proxy_record_id, "organization_id": organization.id, "context": context}
                 )
                 raise ValidationError(
-                    "Validation error resolving proxy context. Please try again later or contact support."
+                    "Validation error resolving proxy context. Please try again later or contact your instance administrator."
                 )
 
         try:
@@ -3357,7 +3357,9 @@ class IntegrationViewSet(
                     "redirect_uri": redirect_uri,
                 },
             )
-            raise ValidationError("Error generating apply URL. Please try again later or contact support.")
+            raise ValidationError(
+                "Error generating apply URL. Please try again later or contact your instance administrator."
+            )
 
         if context == "email":
             self._record_email_setup_method(integration_id, "auto")
@@ -3373,7 +3375,7 @@ class IntegrationViewSet(
         if context != "email":
             raise PermissionDenied("Scoped credentials only support email Domain Connect.")
         if redirect_uri and not _points_back_to_posthog(redirect_uri):
-            raise ValidationError("redirect_uri must point back to PostHog.")
+            raise ValidationError("redirect_uri must point back to Hoggium.")
 
     # Defined last: a method named `list` shadows the builtin for the annotations of every method
     # declared after it in this class body.

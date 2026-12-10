@@ -1,6 +1,6 @@
 import { useActions, useMountedLogic, useValues } from 'kea'
 
-import { Button, Item, ItemContent, Progress, Spinner } from '@posthog/quill'
+import { Button, Item, ItemContent, Progress, Spinner } from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 import { pluralize } from 'lib/utils/strings'

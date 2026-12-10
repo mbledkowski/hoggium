@@ -90,7 +90,7 @@ function ExampleDistribution({
                             percent={bucket.percent}
                             strokeColor={
                                 bucket.passes === null
-                                    ? 'var(--brand-blue)'
+                                    ? 'var(--color-blue-600)'
                                     : bucket.passes
                                       ? 'var(--success)'
                                       : 'var(--danger)'

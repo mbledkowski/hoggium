@@ -1,14 +1,14 @@
-import { buildThreadTimeline } from "@posthog/core/canvas/threadTimeline";
+import { buildThreadTimeline } from "@hoggium/core/canvas/threadTimeline";
 import type {
   Task,
   TaskCommentThreadSummary,
   TaskThreadMessage,
 } from "@posthog/shared/domain-types";
-import { ActivityTimeline } from "@posthog/ui/features/canvas/components/ActivityTimeline";
+import { ActivityTimeline } from "@hoggium/ui/features/canvas/components/ActivityTimeline";
 import {
   CommitFilesList,
   DetailBlock,
-} from "@posthog/ui/features/canvas/components/activityRows";
+} from "@hoggium/ui/features/canvas/components/activityRows";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 const shy = {

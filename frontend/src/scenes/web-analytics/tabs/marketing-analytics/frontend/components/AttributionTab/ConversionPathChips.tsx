@@ -7,7 +7,7 @@ import {
     Tooltip as QuillTooltip,
     TooltipContent as QuillTooltipContent,
     TooltipTrigger as QuillTooltipTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 

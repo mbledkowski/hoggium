@@ -1,7 +1,7 @@
 import { useValues } from 'kea'
 import { useId } from 'react'
 
-import { Button, Field, FieldLabel, Input } from '@posthog/quill'
+import { Button, Field, FieldLabel, Input } from '@hoggium/quill'
 
 import { passkeySettingsLogic } from './passkeySettingsLogic'
 import { QuillPasskeyRegistrationBanners } from './QuillPasskeyRegistrationBanners'

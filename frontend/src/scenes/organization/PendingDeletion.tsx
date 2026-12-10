@@ -1,11 +1,10 @@
 import { useActions, useValues } from 'kea'
 
-import { IconChevronDown } from '@posthog/icons'
+import { IconChevronDown, IconTrash } from '@posthog/icons'
 import { LemonButton, LemonCard } from '@posthog/lemon-ui'
 
 import { newAccountMenuLogic } from 'lib/components/Account/newAccountMenuLogic'
 import { OrgSwitcher } from 'lib/components/Account/OrgSwitcher'
-import { HogWelder } from 'lib/components/hedgehogs'
 import { Popover } from 'lib/lemon-ui/Popover/Popover'
 import { UploadedLogo } from 'lib/lemon-ui/UploadedLogo/UploadedLogo'
 import { SupportModalButton } from 'scenes/authentication/shared/SupportModalButton'
@@ -29,14 +28,14 @@ export function OrganizationPendingDeletion(): JSX.Element {
         <div className="max-w-[600px] mx-auto px-2 py-8">
             <LemonCard>
                 <div className="flex flex-col gap-4 items-center text-center">
-                    <HogWelder className="h-80" />
+                    <IconTrash className="text-6xl text-secondary my-4" />
                     <h3>
                         Disassembling {currentOrganization?.name ? `"${currentOrganization.name}"` : 'all'} data at the
                         circuit level
                     </h3>
                     <p className="text-secondary">
-                        Our hedgehog engineer is carefully taking everything apart. Your organization will be completely
-                        deleted shortly - this usually takes a couple of minutes.
+                        We are removing this organization and its data. Your organization will be completely deleted
+                        shortly - this usually takes a couple of minutes.
                     </p>
                     {hasOtherOrgs && (
                         <Popover
@@ -70,7 +69,7 @@ export function OrganizationPendingDeletion(): JSX.Element {
                             </LemonButton>
                         </Popover>
                     )}
-                    <SupportModalButton kind="support" label="Contact support" />
+                    <SupportModalButton kind="support" label="Contact your instance administrator" />
                 </div>
             </LemonCard>
         </div>

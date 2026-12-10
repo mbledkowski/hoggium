@@ -1,6 +1,6 @@
 import { UsersThreeIcon } from "@phosphor-icons/react";
-import type { TeamSkillInfo } from "@posthog/core/skills/teamSkillsService";
-import { ResizableSidebar } from "@posthog/ui/primitives/ResizableSidebar";
+import type { TeamSkillInfo } from "@hoggium/core/skills/teamSkillsService";
+import { ResizableSidebar } from "@hoggium/ui/primitives/ResizableSidebar";
 import { useMemo, useState } from "react";
 import { SkillListSkeleton } from "./SkillSkeletons";
 import { SkillsToolbar } from "./SkillsToolbar";
@@ -14,7 +14,7 @@ interface TeamSkillsTabProps {
   loading?: boolean;
 }
 
-/** Skills your team published to PostHog cloud; install to use locally. */
+/** Skills your team published to Hoggium cloud; install to use locally. */
 export function TeamSkillsTab({ skills, loading }: TeamSkillsTabProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [selected, setSelected] = useState<TeamSkillInfo | null>(null);

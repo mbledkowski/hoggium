@@ -104,7 +104,7 @@ install_phrocs() {
 
 install_workspace() {
     pnpm --dir "$repo" install --frozen-lockfile
-    (cd "$repo" && PATH="$HOME/.cargo/bin:$PATH" bin/turbo --filter=@posthog/nodejs prepare)
+    (cd "$repo" && PATH="$HOME/.cargo/bin:$PATH" bin/turbo --filter=@hoggium/nodejs prepare)
 }
 
 install_rds_ca() {

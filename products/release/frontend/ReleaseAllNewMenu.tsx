@@ -1,7 +1,3 @@
-import { useActions, useValues } from 'kea'
-import { router } from 'kea-router'
-
-import { IconChevronDown, IconPlus } from '@posthog/icons'
 import {
     Button,
     DropdownMenu,
@@ -9,8 +5,13 @@ import {
     DropdownMenuItem,
     DropdownMenuSeparator,
     DropdownMenuTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
+import { useActions, useValues } from 'kea'
+import { router } from 'kea-router'
 
+import { IconChevronDown, IconPlus } from '@posthog/icons'
+
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { urls } from 'scenes/urls'
 
 import { RELEASE_ALL_TYPE_INFO } from './releaseAllTypeInfo'
@@ -18,6 +19,7 @@ import { releaseLogic } from './releaseLogic'
 
 export function ReleaseAllNewMenu(): JSX.Element {
     const { canEditReleases, releasesEnabled } = useValues(releaseLogic)
+    const { proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const { setNewReleaseOpen } = useActions(releaseLogic)
     const icon = (type: keyof typeof RELEASE_ALL_TYPE_INFO): JSX.Element => (
         // eslint-disable-next-line react/forbid-dom-props
@@ -58,7 +60,12 @@ export function ReleaseAllNewMenu(): JSX.Element {
                     Feature flag
                 </DropdownMenuItem>
                 <DropdownMenuItem
-                    onClick={() => router.actions.push(urls.experiment('new'))}
+                    disabledReason={proprietaryFeaturesDisabledReason}
+                    onClick={() => {
+                        if (preflightLogic.values.proprietaryFeaturesAvailable) {
+                            router.actions.push(urls.experiment('new'))
+                        }
+                    }}
                     data-attr="release-all-new-experiment"
                 >
                     {icon('experiment')}

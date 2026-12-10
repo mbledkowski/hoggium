@@ -1,6 +1,6 @@
 import { mergePrUrls, readPrSummaries, readPrUrls } from "@posthog/shared";
 import type { Task } from "@posthog/shared/domain-types";
-import type { AgentSession } from "@posthog/ui/features/sessions/sessionStore";
+import type { AgentSession } from "@hoggium/ui/features/sessions/sessionStore";
 
 export function resolveCloudPrUrls(
   task: Task | undefined,

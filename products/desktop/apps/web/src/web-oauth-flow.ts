@@ -1,4 +1,4 @@
-import type { IAuthOAuthFlowService } from "@posthog/core/auth/identifiers";
+import type { IAuthOAuthFlowService } from "@hoggium/core/auth/identifiers";
 import {
   type CancelFlowOutput,
   type OAuthErrorCode,
@@ -6,8 +6,8 @@ import {
   oAuthTokenResponse,
   type RefreshTokenOutput,
   type StartFlowOutput,
-} from "@posthog/core/auth/oauth.schemas";
-import type { RootLogger } from "@posthog/di/logger";
+} from "@hoggium/core/auth/oauth.schemas";
+import type { RootLogger } from "@hoggium/di/logger";
 import {
   type CloudRegion,
   getCloudUrlFromRegion,
@@ -26,7 +26,7 @@ import {
 // CORS on /oauth/token and /api/* is open (verified against us.posthog.com),
 // so the only external requirement is redirect URI registration on the Code
 // ("Array") OAuth application. The path is /callback to match the portless
-// localhost convention: PostHog's authorize view extends RFC 8252 §7.3 port
+// localhost convention: Hoggium's authorize view extends RFC 8252 §7.3 port
 // flexibility to `localhost`, so a registered `http://localhost/callback`
 // matches this app on any dev port. Production needs
 // `https://<web-origin>/callback` registered once a web origin exists. Until

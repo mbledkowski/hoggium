@@ -1,20 +1,20 @@
 import type {
   SpeechSettingsProvider,
   UserNameProvider,
-} from "@posthog/core/speech/identifiers";
+} from "@hoggium/core/speech/identifiers";
 import type { ISpeech } from "@posthog/platform/speech";
-import { authKeys } from "@posthog/ui/features/auth/useCurrentUser";
-import type { ISpeechNotifySettings } from "@posthog/ui/features/notifications/identifiers";
+import { authKeys } from "@hoggium/ui/features/auth/useCurrentUser";
+import type { ISpeechNotifySettings } from "@hoggium/ui/features/notifications/identifiers";
 import {
   notificationsPaused,
   useSettingsStore,
-} from "@posthog/ui/features/settings/settingsStore";
-import type { ImperativeQueryClient } from "@posthog/ui/shell/queryClient";
+} from "@hoggium/ui/features/settings/settingsStore";
+import type { ImperativeQueryClient } from "@hoggium/ui/shell/queryClient";
 import {
   isSpeechSupported,
   speakSystemVoice,
   stopSpeech,
-} from "@posthog/ui/utils/speech";
+} from "@hoggium/ui/utils/speech";
 
 // System voice only: ElevenLabs synthesis needs the key in a host secure store,
 // which the browser has no equivalent of. voiceId is therefore ignored.

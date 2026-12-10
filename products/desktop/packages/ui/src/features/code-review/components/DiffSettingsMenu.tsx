@@ -7,7 +7,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@posthog/quill";
-import { useDiffViewerStore } from "@posthog/ui/features/code-editor/diffViewerStore";
+import { useDiffViewerStore } from "@hoggium/ui/features/code-editor/diffViewerStore";
 import type { CommentFileFilter } from "../commentFileFilter";
 import { CommentFilterSubmenu } from "./CommentFilterSubmenu";
 

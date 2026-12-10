@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { LemonBanner, LemonSkeleton, LemonSwitch } from '@posthog/lemon-ui'
-import { Field, FieldLabel, Skeleton, Switch } from '@posthog/quill'
+import { Field, FieldLabel, Skeleton, Switch } from '@hoggium/quill'
 
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 

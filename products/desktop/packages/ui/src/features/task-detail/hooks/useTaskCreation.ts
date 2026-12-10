@@ -1,19 +1,19 @@
-import { buildTaskSpaceContextProps } from "@posthog/core/canvas/canvasAnalytics";
-import { partitionLocalMcpServersForRun } from "@posthog/core/local-mcp/localMcpImport";
+import { buildTaskSpaceContextProps } from "@hoggium/core/canvas/canvasAnalytics";
+import { partitionLocalMcpServersForRun } from "@hoggium/core/local-mcp/localMcpImport";
 import {
   getErrorTitle,
   prepareTaskInput,
-} from "@posthog/core/task-detail/taskInput";
+} from "@hoggium/core/task-detail/taskInput";
 import {
   isUsageLimitResult,
   TASK_SERVICE,
   type TaskService,
-} from "@posthog/core/task-detail/taskService";
-import type { WarmTaskDraft } from "@posthog/core/task-detail/warmTaskService";
-import { pendingPromptRecordFromContent } from "@posthog/core/tasks/pendingPrompts";
-import { useService, useServiceOptional } from "@posthog/di/react";
-import type { HostTrpcClient } from "@posthog/host-router/client";
-import { useHostTRPC, useHostTRPCClient } from "@posthog/host-router/react";
+} from "@hoggium/core/task-detail/taskService";
+import type { WarmTaskDraft } from "@hoggium/core/task-detail/warmTaskService";
+import { pendingPromptRecordFromContent } from "@hoggium/core/tasks/pendingPrompts";
+import { useService, useServiceOptional } from "@hoggium/di/react";
+import type { HostTrpcClient } from "@hoggium/host-router/client";
+import { useHostTRPC, useHostTRPCClient } from "@hoggium/host-router/react";
 import {
   type Adapter,
   type AgentRuntime,
@@ -24,20 +24,20 @@ import {
 } from "@posthog/shared";
 import type { ExecutionMode, Task } from "@posthog/shared/domain-types";
 import { SIMPLIFIED_TECHNICAL_ENGLISH_INSTRUCTION } from "@posthog/shared/product-engineer-prompt";
-import { getCurrentBrowserTabId } from "@posthog/ui/features/browser-tabs/imperativeTabNavigation";
-import { useTaskChannels } from "@posthog/ui/features/canvas/hooks/useTaskChannels";
-import { useTaskRepositoryDraftStore } from "@posthog/ui/features/canvas/stores/taskRepositoryDraftStore";
+import { getCurrentBrowserTabId } from "@hoggium/ui/features/browser-tabs/imperativeTabNavigation";
+import { useTaskChannels } from "@hoggium/ui/features/canvas/hooks/useTaskChannels";
+import { useTaskRepositoryDraftStore } from "@hoggium/ui/features/canvas/stores/taskRepositoryDraftStore";
 import {
   subscriptionModelAccess,
   useAdapterSubscription,
-} from "@posthog/ui/features/settings/adapterSubscription";
+} from "@hoggium/ui/features/settings/adapterSubscription";
 import {
   CLAUDE_SUBSCRIPTION_TOKEN_SETTINGS,
   type ClaudeSubscriptionTokenSettings,
-} from "@posthog/ui/features/settings/claudeSubscriptionTokenSettings";
-import { settleFailedPromptRecord } from "@posthog/ui/features/task-detail/pendingPromptActions";
-import { useTaskInputPrefillStore } from "@posthog/ui/features/task-detail/stores/taskInputPrefillStore";
-import { openTask } from "@posthog/ui/router/useOpenTask";
+} from "@hoggium/ui/features/settings/claudeSubscriptionTokenSettings";
+import { settleFailedPromptRecord } from "@hoggium/ui/features/task-detail/pendingPromptActions";
+import { useTaskInputPrefillStore } from "@hoggium/ui/features/task-detail/stores/taskInputPrefillStore";
+import { openTask } from "@hoggium/ui/router/useOpenTask";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useRef, useState } from "react";
 import { useConnectivity } from "../../../hooks/useConnectivity";
@@ -354,7 +354,7 @@ export function useTaskCreation({
           if (!claudeSubscription.cloudFlagEnabled) {
             toast.error("Claude plan billing is unavailable for cloud tasks", {
               description:
-                "Try again later, or select PostHog in the Billing menu.",
+                "Try again later, or select Hoggium in the Billing menu.",
             });
             return false;
           }

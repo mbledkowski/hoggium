@@ -15,7 +15,7 @@ import {
     TooltipContent,
     TooltipTrigger,
     cn,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { SEVERITY_BADGE_VARIANTS } from './checkBadgeVariants'
 import { checkDisplayName } from './checksConstants'

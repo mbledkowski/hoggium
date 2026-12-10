@@ -326,7 +326,7 @@ class PeopleImportSummary:
     dropped_too_large: int
     # Rows no person matched, left out because the import doesn't create new people.
     skipped_new_people: int = 0
-    # How the people that rows matched by email spell that email in PostHog.
+    # How the people that rows matched by email spell that email in Hoggium.
     person_emails: tuple[str, ...] = ()
 
 
@@ -344,7 +344,7 @@ class ProviderContactsResult:
     # Contacts without a valid email address, or repeating an earlier one.
     dropped: int = 0
     notes: tuple[str, ...] = ()
-    # How the people the contacts matched spell their email in PostHog, which can differ from the provider's.
+    # How the people the contacts matched spell their email in Hoggium, which can differ from the provider's.
     person_emails: tuple[str, ...] = ()
     # Where the people wait to be sent, in `chunks` parts, for `import_contact_chunk` and `fill_contacts_cohort`.
     storage_prefix: str = ""
@@ -382,9 +382,9 @@ class ContactChunkOutcome:
     """What sending one stored part of a provider list did."""
 
     people: int
-    # Of them, the people PostHog had once ingestion caught up.
+    # Of them, the people Hoggium had once ingestion caught up.
     found: int
-    # Of them, the people PostHog didn't have when the list was stored.
+    # Of them, the people Hoggium didn't have when the list was stored.
     new_people: int = 0
 
 
@@ -447,7 +447,7 @@ class EmailSendingSuspensionChange:
 
 @frozen
 class EmailInfrastructureHealth:
-    """How the email every project in this region sends through PostHog fared, rounded for display."""
+    """How the email every project in this region sends through Hoggium fared, rounded for display."""
 
     emails_sent_at_least: int
     bounce_rate: float
@@ -1284,14 +1284,14 @@ class ImportNote:
 
 @frozen
 class TranslatedTransactionalEmail:
-    """A Customer.io transactional message in one language, converted to PostHog's Liquid."""
+    """A Customer.io transactional message in one language, converted to Hoggium's Liquid."""
 
     subject: str
     preheader: str
     html: str
     text: str
     reply_to: str
-    # The team's PostHog sender with the message's from address, when it has one.
+    # The team's Hoggium sender with the message's from address, when it has one.
     from_integration_id: int | None
     from_name: str
     notes: tuple[str, ...]
@@ -1318,7 +1318,7 @@ class ImportedEmail:
     text: str = ""
     from_email: str = ""
     from_name: str = ""
-    # The team's PostHog sender with that address, when it has one.
+    # The team's Hoggium sender with that address, when it has one.
     sender_integration_id: int | None = None
     reply_to: str = ""
     # What to review about the email.
@@ -1363,7 +1363,7 @@ class CampaignSource:
 
 @frozen
 class ImportSender:
-    """A PostHog email sender that an imported email sends from."""
+    """A Hoggium email sender that an imported email sends from."""
 
     integration_id: int
     email: str
@@ -1372,7 +1372,7 @@ class ImportSender:
 
 @frozen
 class ImportCategory:
-    """The PostHog message category that stands in for a Customer.io subscription topic."""
+    """The Hoggium message category that stands in for a Customer.io subscription topic."""
 
     id: str
     category_type: str
@@ -1399,15 +1399,15 @@ class SegmentCohortFilters:
 class ImportOptions:
     # Customer.io snippet name to its content, inlined wherever a message includes the snippet.
     snippets: dict[str, str]
-    # Customer.io segment id to the PostHog cohort that stands in for it.
+    # Customer.io segment id to the Hoggium cohort that stands in for it.
     segment_cohorts: dict[str, int]
     # Customer.io layout id to its HTML, which wraps the email body at `{{ content }}`.
     layouts: dict[str, str] = field(default_factory=dict)
     # Customer.io sender identity id to its email address.
     sender_addresses: dict[str, str] = field(default_factory=dict)
-    # Lower-cased email address to the team's PostHog sender for it.
+    # Lower-cased email address to the team's Hoggium sender for it.
     senders: dict[str, ImportSender] = field(default_factory=dict)
-    # Customer.io subscription topic id to the PostHog category made from it.
+    # Customer.io subscription topic id to the Hoggium category made from it.
     topic_categories: dict[str, ImportCategory] = field(default_factory=dict)
     # Customer.io segment id to its name and type.
     segments: dict[str, ImportSegment] = field(default_factory=dict)
@@ -1417,7 +1417,7 @@ class ImportOptions:
 
 @frozen
 class ImportContent:
-    """Automations with the content PostHog read for them, and the options to translate them with."""
+    """Automations with the content Hoggium read for them, and the options to translate them with."""
 
     sources: list[CampaignSource]
     options: ImportOptions

@@ -1,7 +1,7 @@
 import { ArrowLeft } from 'lucide-react'
 import { type CSSProperties, type ReactElement, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 
-import { Button, Text } from '@posthog/quill'
+import { Button, Text } from '@hoggium/quill'
 
 import type { ExplainChartData, StoryChapter, StoryEvidence } from './explainChartTypes'
 import { StoryChapterView } from './StoryChapterView'

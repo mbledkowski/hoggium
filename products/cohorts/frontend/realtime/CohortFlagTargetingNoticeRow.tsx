@@ -1,8 +1,8 @@
+import { Button, Spinner as QuillSpinner } from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
 import posthog from 'posthog-js'
 
 import { LemonButton, Link } from '@posthog/lemon-ui'
-import { Button, Spinner as QuillSpinner } from '@posthog/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 import { Spinner } from 'lib/lemon-ui/Spinner/Spinner'
@@ -74,7 +74,7 @@ export function CohortFlagTargetingNoticeRow({ cohortId }: { cohortId: number })
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                         <span>
                             Realtime is off for {name}, so feature flags can't target it yet. When you turn it on,
-                            PostHog prepares the cohort from past events. This usually takes under 30 minutes. You can
+                            Hoggium prepares the cohort from past events. This usually takes under 30 minutes. You can
                             save once it's ready.
                         </span>
                         {quillSurface ? (
@@ -114,12 +114,12 @@ export function CohortFlagTargetingNoticeRow({ cohortId }: { cohortId: number })
                     )}
                     {realtime.state === 'rebuilding' ? (
                         <span>
-                            The criteria of {name} changed, so PostHog is preparing it again from past events. You can
+                            The criteria of {name} changed, so Hoggium is preparing it again from past events. You can
                             save once it's ready.
                         </span>
                     ) : (
                         <span>
-                            PostHog is preparing {name} from past events. You can save once it's ready, which usually
+                            Hoggium is preparing {name} from past events. You can save once it's ready, which usually
                             takes under 30 minutes.
                         </span>
                     )}
@@ -129,8 +129,8 @@ export function CohortFlagTargetingNoticeRow({ cohortId }: { cohortId: number })
             if (realtime.reason === 'too_large_to_build') {
                 return (
                     <span>
-                        Feature flags can't target {name} yet. The events in its criteria happen too often for PostHog
-                        to prepare it automatically. Contact support to have it prepared.
+                        Feature flags can't target {name} yet. The events in its criteria happen too often for Hoggium
+                        to prepare it automatically. Contact your instance administrator to have it prepared.
                     </span>
                 )
             }
@@ -143,8 +143,8 @@ export function CohortFlagTargetingNoticeRow({ cohortId }: { cohortId: number })
             }
             return (
                 <span>
-                    Feature flags can't target {name} yet, because PostHog hasn't prepared it. Contact support if this
-                    doesn't change.
+                    Feature flags can't target {name} yet, because Hoggium hasn't prepared it. Contact your instance
+                    administrator if this doesn't change.
                 </span>
             )
         case 'daily':

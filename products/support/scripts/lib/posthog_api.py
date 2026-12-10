@@ -131,7 +131,7 @@ def setup_session_auth(session: requests.Session, host: str, session_id: str) ->
     request_with_retries(session, "GET", f"{host}/login")
     csrf_token = session.cookies.get("posthog_csrftoken")
     if not csrf_token:
-        raise PostHogScriptError(f"Could not obtain a CSRF cookie from {host}/login - is this a PostHog instance?")
+        raise PostHogScriptError(f"Could not obtain a CSRF cookie from {host}/login - is this a Hoggium instance?")
     session.headers["X-CSRFToken"] = csrf_token
     session.headers["Referer"] = f"{host}/"
 

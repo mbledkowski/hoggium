@@ -78,7 +78,7 @@ class ValidationWarningCode(StrEnum):
     HORIZON_EXCEEDS_LOOKBACK = "horizon_exceeds_lookback"
 
 
-_GENERIC_ERROR = "Validation could not run. Try again, and contact support if it keeps failing."
+_GENERIC_ERROR = "Validation could not run. Try again, and contact your instance administrator if it keeps failing."
 _TOO_EXPENSIVE_ERROR = (
     "Validation ran out of time or memory on this project's data. "
     "Narrow the population, for example to people who performed a specific event, or shorten the training lookback."

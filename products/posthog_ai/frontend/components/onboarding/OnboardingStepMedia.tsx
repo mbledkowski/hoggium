@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react'
 
-import { Button } from '@posthog/quill-primitives'
+import { Button } from '@hoggium/quill-primitives'
 
 import { cn } from 'lib/utils/css-classes'
 import { inStorybook } from 'lib/utils/dom'

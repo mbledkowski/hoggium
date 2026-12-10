@@ -1,8 +1,9 @@
-import { useActions } from 'kea'
+import { useActions, useValues } from 'kea'
 
 import { IconOpenSidebar } from '@posthog/icons'
 import { LemonButton } from '@posthog/lemon-ui'
 
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { captureAccessControlEvent } from 'lib/utils/accessControlUtils'
 
 import { sidePanelStateLogic } from '~/layout/navigation-3000/sidepanel/sidePanelStateLogic'
@@ -15,6 +16,7 @@ interface AccessControlPopoutCTAProps {
 
 export const AccessControlPopoutCTA = ({ callback, resourceType }: AccessControlPopoutCTAProps): JSX.Element => {
     const { openSidePanel } = useActions(sidePanelStateLogic)
+    const { proprietaryFeaturesAvailable, proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
 
     return (
         <div>
@@ -22,7 +24,11 @@ export const AccessControlPopoutCTA = ({ callback, resourceType }: AccessControl
             <LemonButton
                 type="primary"
                 icon={<IconOpenSidebar />}
+                disabledReason={!proprietaryFeaturesAvailable ? proprietaryFeaturesDisabledReason : undefined}
                 onClick={() => {
+                    if (!proprietaryFeaturesAvailable) {
+                        return
+                    }
                     captureAccessControlEvent('access control popout cta clicked', { resourceType })
                     openSidePanel(SidePanelTab.AccessControl)
                     callback?.()

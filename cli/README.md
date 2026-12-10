@@ -1,93 +1,65 @@
-# The Posthog CLI
+# Hoggium CLI
 
-The command line interface for PostHog. Exposes PostHog's MCP tool catalog through a shell-friendly interface, handles debug symbol uploads for error tracking, and more. For full documentation, see [our CLI docs](https://posthog.com/docs/cli).
+The command line interface for Hoggium. Exposes Hoggium's MCP tool catalog through a shell-friendly interface, handles debug symbol uploads for error tracking, and more.
 
 ## Installation
 
-Install the PostHog CLI with our wizard by running this command:
+This CLI is built from source in this repository. With a Rust toolchain installed:
 
 ```bash
-npx -y @posthog/wizard@latest cli add
+cargo install --path cli
 ```
 
-If you'd rather not use our wizard, you can install the CLI by running:
+Or build it locally and put the binary on your `PATH`:
 
 ```bash
-npm install -g @posthog/cli@latest
+cargo build --release --manifest-path cli/Cargo.toml
 ```
 
-Or with the install script on macOS and Linux:
+`posthog-cli api` also needs the embedded Node API CLI bundle, which the release workflow builds into `cli/lib/`. Builds without it can point at a bundle with `POSTHOG_API_CLI_PATH`.
 
-```bash
-curl -LsSf https://releases.posthog.com/posthog-cli/install.sh | sh
-```
+## Host
 
-Or with the install script on Windows (PowerShell):
-
-```powershell
-irm https://releases.posthog.com/posthog-cli/install.ps1 | iex
-```
-
-Or with Homebrew:
-
-```bash
-brew install posthog/tap/posthog-cli
-```
-
-Or with Cargo:
-
-```bash
-cargo install posthog-cli
-```
-
-To update, run:
-
-```bash
-posthog-cli update
-```
-
-If you installed with the macOS or Linux script, it updates in place. If you installed with the Windows script, it prints a command to rerun the installer. If you used npm, Homebrew or cargo, it prints the command your package manager expects instead.
-
-Note: if you are installing the CLI for use with a coding agent, you should follow our [setup for agents](https://posthog.com/docs/cli#setup-for-agents) instructions.
+Everything the CLI talks to comes from the host you configure, through `--host`, `POSTHOG_CLI_HOST`, the credentials saved by `posthog-cli login`, or the `host` field of `~/.posthog/credentials.json`. When none of them names a host, the CLI uses the local development origin `http://localhost:8010`. It never falls back to another deployment.
 
 ## Usage
 
 ```bash
 > posthog-cli --help
-The command line interface for PostHog 🦔
+The command line interface for Hoggium 🦔
 
 Usage: posthog-cli [OPTIONS] <COMMAND>
 
 Commands:
-  login        Interactively authenticate with PostHog, storing a personal API token locally. You can also use the environment variables `POSTHOG_CLI_API_KEY` and `POSTHOG_CLI_PROJECT_ID`
+  login        Interactively authenticate with Hoggium, storing a personal API token locally. You can also use the environment variables `POSTHOG_CLI_API_KEY` and `POSTHOG_CLI_PROJECT_ID`
   exp          Experimental commands, not quite ready for prime time
-  sourcemap    Upload a directory of bundled chunks to PostHog
-  dsym         Upload Apple dSYM debug symbol files to PostHog
-  hermes       Upload hermes sourcemaps to PostHog
-  proguard     Upload proguard mapping files to PostHog
+  sourcemap    Upload a directory of bundled chunks to Hoggium
+  dsym         Upload Apple dSYM debug symbol files to Hoggium
+  hermes       Upload hermes sourcemaps to Hoggium
+  proguard     Upload proguard mapping files to Hoggium
   symbol-sets  Upload, download, and manage symbol sets
   release      Look up the release a build belongs to
-  api          Agent-first PostHog API tools
+  api          Agent-first Hoggium API tools
   help         Print this message or the help of the given subcommand(s)
 
 Options:
-      --host <HOST>              The PostHog host to connect to
+      --host <HOST>              The Hoggium host to connect to
       --no-fail                  Disable non-zero exit codes on errors. Use with caution
-      --skip-ssl-verification    Skip SSL certificate verification when talking to the PostHog API. Use only with self-signed certificates
-      --rate-limit <RATE_LIMIT>  Set the number of requests per minute for the Posthog API Client [env: POSTHOG_CLIENT_RATE_LIMIT=]
-      --dotenv-file <PATH>       Load PostHog credentials from this dotenv-style file when not present in the process environment. Also settable as `POSTHOG_CLI_DOTENV_FILE`, for callers that control the environment but not the command line (e.g. an Xcode build phase invoking the iOS SDK's upload-symbols.sh) [env: POSTHOG_CLI_DOTENV_FILE=]
-      --dry-run[=<DRY_RUN>]      Skip artifact processing and upload (sourcemap, dSYM, hermes, proguard, release) without contacting PostHog or requiring credentials. Intended for CI gates that bundle to catch regressions but must not (or cannot) upload. Not for release builds. Pass it before the subcommand (`posthog-cli --dry-run hermes upload ...`) or set `POSTHOG_CLI_DRY_RUN`. This is distinct from the `exp endpoints` `--dry-run`, which previews endpoint changes [env: POSTHOG_CLI_DRY_RUN=] [default: false] [possible values: true, false]
+      --skip-ssl-verification    Skip SSL certificate verification when talking to the Hoggium API. Use only with self-signed certificates
+      --rate-limit <RATE_LIMIT>  Set the number of requests per minute for the Hoggium API Client [env: POSTHOG_CLIENT_RATE_LIMIT=]
+      --dotenv-file <PATH>       Load Hoggium credentials from this dotenv-style file when not present in the process environment. Also settable as `POSTHOG_CLI_DOTENV_FILE`, for callers that control the environment but not the command line (e.g. an Xcode build phase invoking the iOS SDK's upload-symbols.sh) [env: POSTHOG_CLI_DOTENV_FILE=]
+      --dry-run[=<DRY_RUN>]      Skip artifact processing and upload (sourcemap, dSYM, hermes, proguard, release) without contacting Hoggium or requiring credentials. Intended for CI gates that bundle to catch regressions but must not (or cannot) upload. Not for release builds. Pass it before the subcommand (`posthog-cli --dry-run hermes upload ...`) or set `POSTHOG_CLI_DRY_RUN`. This is distinct from the `exp endpoints` `--dry-run`, which previews endpoint changes [env: POSTHOG_CLI_DRY_RUN=] [default: false] [possible values: true, false]
   -h, --help                     Print help
   -V, --version                  Print version
 ```
 
 ## Env-based Authentication
 
-You can authenticate with PostHog interactively for using the CLI locally, but if you'd like to use it in a CI/CD pipeline, we recommend using these environment variables:
+You can authenticate with Hoggium interactively for using the CLI locally, but if you'd like to use it in a CI/CD pipeline, we recommend using these environment variables:
 
-- `POSTHOG_CLI_HOST`: The PostHog host to connect to [default: https://us.posthog.com]
-- `POSTHOG_CLI_API_KEY`: [A posthog personal API key.](https://posthog.com/docs/api#private-endpoint-authentication) (also accepts `POSTHOG_CLI_TOKEN` for backward compatibility)
-- `POSTHOG_CLI_PROJECT_ID`: The ID number of the project/environment to connect to. E.g. the "2" in `https://us.posthog.com/project/2` (also accepts `POSTHOG_CLI_ENV_ID` for backward compatibility)
+- `POSTHOG_CLI_HOST`: The Hoggium host to connect to [default: http://localhost:8010]
+- `POSTHOG_CLI_API_KEY`: A personal API key created in your project's settings (also accepts `POSTHOG_CLI_TOKEN` for backward compatibility)
+- `POSTHOG_CLI_PROJECT_ID`: The ID number of the project/environment to connect to. E.g. the "2" in `http://localhost:8010/project/2` (also accepts `POSTHOG_CLI_ENV_ID` for backward compatibility)
 
 These variables can also be loaded from a dotenv-style file via `--dotenv-file <PATH>` (e.g. `posthog-cli --dotenv-file .env query ...`) or the `POSTHOG_CLI_DOTENV_FILE` environment variable. The process environment always wins; the file is only consulted if the required variables aren't set. `POSTHOG_CLI_HOST` is only read from the same source that supplied the rest, so a stray host in the file cannot redirect a key supplied by the process env.
 
@@ -96,13 +68,13 @@ Full precedence: CLI args → process env → `--dotenv-file` → `~/.posthog/cr
 ## Diagnostic logging
 
 Request diagnostics omit URL credentials and query strings.
-Outside CI, API errors show PostHog's error details, and endpoint `--debug` output shows request and response bodies.
+Outside CI, API errors show Hoggium's error details, and endpoint `--debug` output shows request and response bodies.
 In CI, both are hidden, because CI logs are often visible to more people than the person who ran the command. The CLI treats a run as CI when `CI` is set to a value other than `0` or `false`, or when a known CI provider's variable is set.
 These protections do not change the requests or the command results: query results and task output can still contain the data you requested.
 
 ## Uploading native debug symbols
 
-`posthog-cli symbol-sets upload --directory <dir>` scans a directory for native debug symbols and uploads them so PostHog can symbolicate native stack frames.
+`posthog-cli symbol-sets upload --directory <dir>` scans a directory for native debug symbols and uploads them so Hoggium can symbolicate native stack frames.
 A single command handles both desktop/server formats:
 
 - **Linux (ELF):** executables, shared libraries, and `objcopy --only-keep-debug` companions that carry a GNU build id. This branch is cross-platform.
@@ -167,10 +139,10 @@ Explicit `--release-name`, `--release-version`, and `--build` values take preced
 
 Pass `--dry-run` before the subcommand (`posthog-cli --dry-run hermes upload ...`), or set `POSTHOG_CLI_DRY_RUN=true`, to turn the upload commands — `sourcemap`, `dsym`, `hermes`, and `proguard` — into a no-op.
 `release resolve` is skipped too, since resolving a release can create one.
-The CLI logs what it skipped and exits `0` without contacting PostHog or requiring credentials.
+The CLI logs what it skipped and exits `0` without contacting Hoggium or requiring credentials.
 (This top-level flag is separate from the `exp endpoints` `--dry-run`, which previews endpoint changes.)
 
-This is meant for CI gates that still want to run the bundling step (to catch Metro/Hermes or sourcemap regressions) but must not — or cannot — upload artifacts, for example pull-request checks that don't have PostHog credentials.
+This is meant for CI gates that still want to run the bundling step (to catch Metro/Hermes or sourcemap regressions) but must not — or cannot — upload artifacts, for example pull-request checks that don't have Hoggium credentials.
 Do not use it for release builds, since no symbols are uploaded.
 
 The env var accepts the usual truthy/falsy values (`true`/`false`, `1`/`0`, `yes`/`no`, `on`/`off`).
@@ -193,7 +165,7 @@ Commands require different API scopes. Make sure to set these scopes on your per
 
 ## Agent-first API tools
 
-`posthog-cli api` exposes PostHog's MCP tool catalog through a shell-friendly interface for coding agents:
+`posthog-cli api` exposes Hoggium's MCP tool catalog through a shell-friendly interface for coding agents:
 
 ```bash
 posthog-cli api --agent-help
@@ -223,11 +195,11 @@ These calls can run concurrently with the same API key, including against projec
 
 Explicit target flags replace both inherited target defaults, so an organization override does not inherit the project from your saved login, and a project override does not inherit another organization. Targets apply to one invocation and do not update your saved login or website selection. Repeat the flags on each call, or set `POSTHOG_CLI_PROJECT_ID` and `POSTHOG_CLI_ORGANIZATION_ID` separately in each agent's environment. The API bundle also accepts `POSTHOG_PROJECT_ID` and `POSTHOG_ORGANIZATION_ID`, which take precedence over the `POSTHOG_CLI_*` aliases. Switch tools do not persist a selection across CLI invocations.
 
-`posthog-cli api --agent-help` prints the full agent-facing guide — the same exec tool reference the PostHog MCP server serves, rewritten for CLI invocation — so agents can load it into context before interacting with PostHog APIs.
+`posthog-cli api --agent-help` prints the full agent-facing guide — the same exec tool reference the Hoggium MCP server serves, rewritten for CLI invocation — so agents can load it into context before interacting with Hoggium APIs.
 
 ### Agent steering instructions
 
-Install the PostHog CLI steering instructions into the agent instructions file for your project:
+Install the Hoggium CLI steering instructions into the agent instructions file for your project:
 
 ```bash
 posthog-cli api agents-md install

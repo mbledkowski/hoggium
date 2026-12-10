@@ -1,6 +1,6 @@
 """API scopes: what exists, who can grant and see each scope, and how OAuth names and limits them.
 
-- `catalog`: every scope object and action, and the marker scopes PostHog's own code mints.
+- `catalog`: every scope object and action, and the marker scopes Hoggium's own code mints.
 - `exposure`: the internal, hidden, privileged, grantable and resource sets.
 - `oauth`: which scopes each OAuth surface lists, with a table of scope classes and surfaces.
 - `checks`: whether held scopes cover required ones.

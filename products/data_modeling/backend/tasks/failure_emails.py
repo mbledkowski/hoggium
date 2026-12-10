@@ -382,7 +382,7 @@ def send_team_matview_failure_digest(team_id: int, failed_query_ids: list[str], 
         ]
         message = EmailMessage(
             campaign_key=campaign_key,
-            subject=f"PostHog: {summary} in {team.name}",
+            subject=f"Hoggium: {summary} in {team.name}",
             template_name="matview_failure_digest",
             template_context={
                 "team": team,
@@ -461,10 +461,10 @@ def send_matview_failure_immediate_email(
 
     if suspended:
         campaign_key = f"matview_suspended_{saved_query_id}_{job_id}"
-        subject = f"PostHog: Materialized view '{saved_query.name}' was suspended in {team.name}"
+        subject = f"Hoggium: Materialized view '{saved_query.name}' was suspended in {team.name}"
     else:
         campaign_key = f"matview_failure_immediate_{saved_query_id}_{job_id}"
-        subject = f"PostHog: Materialized view '{saved_query.name}' failed in {team.name}"
+        subject = f"Hoggium: Materialized view '{saved_query.name}' failed in {team.name}"
     message = EmailMessage(
         campaign_key=campaign_key,
         subject=subject,

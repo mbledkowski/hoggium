@@ -1,5 +1,5 @@
 import { IconChevronRight, IconLock } from '@posthog/icons'
-import { Badge, Text, Tooltip, TooltipContent, TooltipTrigger, cn } from '@posthog/quill'
+import { Badge, Text, Tooltip, TooltipContent, TooltipTrigger, cn } from '@hoggium/quill'
 
 import type { MCPServerInstallationToolApi } from '../generated/api.schemas'
 import type { ToolApprovalState } from '../mcpStoreLogic'

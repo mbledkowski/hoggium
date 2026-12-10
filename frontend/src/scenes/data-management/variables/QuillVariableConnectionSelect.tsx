@@ -1,7 +1,7 @@
 import { useValues } from 'kea'
 import { useId } from 'react'
 
-import { Field, FieldLabel, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@posthog/quill'
+import { Field, FieldLabel, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@hoggium/quill'
 
 import { ListVariable } from '~/queries/nodes/DataVisualization/types'
 
@@ -16,7 +16,7 @@ export interface QuillVariableConnectionSelectProps {
     updateVariable: (variable: ListVariable) => void
 }
 
-/** Picks the connection a list variable's options query runs on. Hidden while PostHog is the only connection. */
+/** Picks the connection a list variable's options query runs on. Hidden while Hoggium is the only connection. */
 export function QuillVariableConnectionSelect({
     variable,
     updateVariable,
@@ -29,7 +29,7 @@ export function QuillVariableConnectionSelect({
     }
 
     const items = [
-        { value: POSTHOG_WAREHOUSE, label: 'PostHog (ClickHouse)' },
+        { value: POSTHOG_WAREHOUSE, label: 'Hoggium (ClickHouse)' },
         ...(connectionOptions ?? []).map((source) => ({
             value: source.id,
             label: getConnectionOptionLabel(source),

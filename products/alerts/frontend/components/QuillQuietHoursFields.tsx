@@ -13,7 +13,7 @@ import {
     ItemContent,
     ItemDescription,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { MAX_BLOCKED_WINDOWS } from 'products/alerts/frontend/logic/scheduleRestrictionValidation'
 import type { BlockedWindow } from 'products/alerts/frontend/types'

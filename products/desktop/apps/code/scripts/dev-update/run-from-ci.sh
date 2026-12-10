@@ -20,8 +20,8 @@ command -v gh >/dev/null || {
   exit 1
 }
 
-if pgrep -x "PostHog Code|PostHog" >/dev/null; then
-  echo "PostHog is already running. Quit it first; the test build shares its single-instance lock and data dir." >&2
+if pgrep -x "Hoggium Code|Hoggium" >/dev/null; then
+  echo "Hoggium is already running. Quit it first; the test build shares its single-instance lock and data dir." >&2
   exit 1
 fi
 
@@ -75,7 +75,7 @@ SERVE_PID=$!
 
 APP_LOG="out/run-from-ci-app.log"
 echo
-echo "==> launching PostHog 1.0.0 (feed http://127.0.0.1:$PORT)"
+echo "==> launching Hoggium 1.0.0 (feed http://127.0.0.1:$PORT)"
 echo "    In the app: open the update banner, click Download, then Restart."
 echo "    It swaps and relaunches into 2.0.0. Quit the app (or Ctrl+C) to finish."
 echo "    App output: $APP_LOG   update log: ~/.posthog-code/logs/main.log"

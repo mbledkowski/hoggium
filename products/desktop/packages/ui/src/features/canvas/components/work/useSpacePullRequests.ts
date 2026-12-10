@@ -4,8 +4,8 @@ import {
   type PrStateDetails,
   usePrDetailsMap,
   usePrTitles,
-} from "@posthog/ui/features/git-interaction/usePrDetails";
-import { parseHttpsUrl } from "@posthog/ui/utils/posthogLinks";
+} from "@hoggium/ui/features/git-interaction/usePrDetails";
+import { parseHttpsUrl } from "@hoggium/ui/utils/posthogLinks";
 import { useMemo } from "react";
 
 export interface SpacePullRequest {

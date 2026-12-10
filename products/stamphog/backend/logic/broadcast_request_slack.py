@@ -146,7 +146,7 @@ class BroadcastRequestCard:
     stamphog_failed: bool
     note: str
     author_login: str
-    # The author as a Slack member of the card's workspace. Empty when PostHog cannot tell who they are.
+    # The author as a Slack member of the card's workspace. Empty when Hoggium cannot tell who they are.
     author_slack_user_id: str
     # The asker wrote the pull request, so "Asked by" already names the author.
     asked_by_author: bool
@@ -400,9 +400,9 @@ def card_workspace(team_id: int, integration_id: int) -> str | None:
 
 
 def slack_member_id(team_id: int, integration_id: int, *, user_id: int, email: str) -> str:
-    """The Slack member id of a PostHog user in the card's workspace, or "" when there is none. Never raises.
+    """The Slack member id of a Hoggium user in the card's workspace, or "" when there is none. Never raises.
 
-    A Slack account the user linked in PostHog wins. Otherwise the workspace directory is asked for the email.
+    A Slack account the user linked in Hoggium wins. Otherwise the workspace directory is asked for the email.
     """
     try:
         integration = IntegrationManager.slack.oauth.get(team_id, integration_id)

@@ -315,7 +315,7 @@ export function MessageTemplate(props: MessageTemplateSceneLogicProps): JSX.Elem
                                                 Protect sensitive data
                                             </label>
                                             <p className="text-secondary text-sm m-0 mt-1">
-                                                For emails with login codes or reset links. PostHog keeps no copy of
+                                                For emails with login codes or reset links. Hoggium keeps no copy of
                                                 what each email contained, turns link click tracking off by default, and
                                                 records only the site address when click tracking is on. With the
                                                 project's link tracking also on, links to your sending domain without a
@@ -432,8 +432,8 @@ export function MessageTemplate(props: MessageTemplateSceneLogicProps): JSX.Elem
                                     <Tooltip
                                         title={
                                             originalTemplate.click_tracking_enabled === true
-                                                ? 'PostHog keeps no copy of what each email contained. Link click tracking is on and records only the site address of a clicked link.'
-                                                : 'PostHog keeps no copy of what each email contained, and link click tracking is off.'
+                                                ? 'Hoggium keeps no copy of what each email contained. Link click tracking is on and records only the site address of a clicked link.'
+                                                : 'Hoggium keeps no copy of what each email contained, and link click tracking is off.'
                                         }
                                     >
                                         <LemonTag

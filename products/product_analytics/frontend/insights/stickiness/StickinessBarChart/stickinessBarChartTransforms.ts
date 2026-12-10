@@ -1,4 +1,4 @@
-import type { TimeSeriesBarChartConfig, TooltipConfig, YAxisConfig } from '@posthog/quill-charts'
+import type { TimeSeriesBarChartConfig, TooltipConfig, YAxisConfig } from '@hoggium/quill-charts'
 
 import {
     buildStickinessSeries,

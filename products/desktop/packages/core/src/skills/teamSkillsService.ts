@@ -1,7 +1,7 @@
 import type {
   LlmSkillListItem,
   PostHogAPIClient,
-} from "@posthog/api-client/posthog-client";
+} from "@hoggium/api-client/posthog-client";
 import {
   DISABLE_MODEL_INVOCATION_METADATA_KEY,
   type ExportedSkill,
@@ -166,7 +166,7 @@ export class TeamSkillsService {
       detail.body.length !== detail.body_total_length
     ) {
       throw new Error(
-        `Only part of "${name}" arrived from PostHog, so it was not installed. Try again.`,
+        `Only part of "${name}" arrived from Hoggium, so it was not installed. Try again.`,
       );
     }
     // Ignored entries in legacy-published skills are dropped downstream

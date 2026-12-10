@@ -51,7 +51,7 @@ class VirtuousSource(ResumableSource[VirtuousSourceConfig, VirtuousResumeConfig]
             ),
             COMMUNICATIONS_PAGE_LIMIT_ERROR: (
                 "A Virtuous campaign exceeds the communications page limit. "
-                "Contact PostHog support before you re-enable the communications table."
+                "Contact your administrator before you re-enable the communications table."
             ),
         }
 

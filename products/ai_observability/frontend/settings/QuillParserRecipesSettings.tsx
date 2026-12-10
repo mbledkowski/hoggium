@@ -20,7 +20,7 @@ import {
     Skeleton,
     Text,
     Textarea,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { CustomRecipeItem, parserRecipesLogic } from './parserRecipesLogic'
 import { confirmDeleteRecipe, recipeSaveDisabledReason } from './ParserRecipesSettings'

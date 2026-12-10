@@ -1,5 +1,5 @@
 import { IconCheck, IconRefresh, IconShieldLock, IconX } from '@posthog/icons'
-import { Badge, Button, Empty, EmptyDescription, EmptyHeader, Heading, Skeleton, Text } from '@posthog/quill'
+import { Badge, Button, Empty, EmptyDescription, EmptyHeader, Heading, Skeleton, Text } from '@hoggium/quill'
 
 import type { MCPServerInstallationToolApi } from '../generated/api.schemas'
 import type { ToolApprovalState } from '../mcpStoreLogic'

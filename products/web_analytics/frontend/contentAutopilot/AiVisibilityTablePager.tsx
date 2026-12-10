@@ -1,5 +1,5 @@
 import { IconChevronRight } from '@posthog/icons'
-import { Button, Text } from '@posthog/quill'
+import { Button, Text } from '@hoggium/quill'
 
 import type { PagerState } from './aiVisibilityTablePaging'
 

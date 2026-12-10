@@ -1,7 +1,7 @@
+import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
 
 import { IconEllipsis, IconEye } from '@posthog/icons'
-import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@posthog/quill'
 
 import { LemonMenuItem, LemonMenuItemLeafCallback } from 'lib/lemon-ui/LemonMenu/LemonMenu'
 import { preflightLogic } from 'lib/logic/preflightLogic'
@@ -9,9 +9,12 @@ import { getAccessControlDisabledReason } from 'lib/utils/accessControlUtils'
 
 import { AccessControlLevel, AccessControlResourceType } from '~/types'
 
+import { useVisionSurfaceUnavailableReason } from 'products/replay_vision/frontend/utils/useVisionSurfaceShown'
+
 import { QuillMenuItems } from './QuillMenuItems'
 import { sessionRecordingsPlaylistLogic } from './sessionRecordingsPlaylistLogic'
 import { AddToCollectionModal, ConfirmDeleteRecordings } from './SessionRecordingsPlaylistSettings'
+import type { BulkScanMenu } from './useBulkScanMenuItems'
 import { useBulkScanMenuItems } from './useBulkScanMenuItems'
 
 interface ReplayBulkBarProps {
@@ -20,9 +23,18 @@ interface ReplayBulkBarProps {
 }
 
 export function ReplayBulkBar(props: ReplayBulkBarProps): JSX.Element {
-    const { isHobby } = useValues(preflightLogic)
-    // The scan menu mounts logics that call the vision API, which refuses every request on a self-hosted install
-    return isHobby ? <ReplayBulkBarMenus {...props} /> : <ReplayBulkBarWithScan {...props} />
+    const unavailableReason = useVisionSurfaceUnavailableReason()
+    const { preflightLoading } = useValues(preflightLogic)
+    // The scan menu mounts logics that call the vision API, so it only mounts once preflight says they work
+    const scanAvailable = !preflightLoading && !unavailableReason
+    return scanAvailable ? (
+        <ReplayBulkBarWithScan {...props} />
+    ) : (
+        <ReplayBulkBarMenus
+            {...props}
+            bulkScan={{ items: [], disabledReason: unavailableReason, tooltip: undefined }}
+        />
+    )
 }
 
 function ReplayBulkBarWithScan(props: ReplayBulkBarProps): JSX.Element {
@@ -34,7 +46,7 @@ function ReplayBulkBarMenus({
     type,
     shortId,
     bulkScan,
-}: ReplayBulkBarProps & { bulkScan?: ReturnType<typeof useBulkScanMenuItems> }): JSX.Element {
+}: ReplayBulkBarProps & { bulkScan?: BulkScanMenu }): JSX.Element {
     const { selectedRecordingsIds } = useValues(sessionRecordingsPlaylistLogic)
     const {
         setIsAddToCollectionModalOpen,

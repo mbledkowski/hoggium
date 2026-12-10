@@ -1,6 +1,4 @@
-import { Editor } from 'react-email-editor'
-
-type JSONTemplate = Parameters<Editor['loadDesign']>[0]
+type JSONTemplate = Record<string, any>
 
 export const MAX_WORKFLOW_EMAIL_SENDERS = 10
 

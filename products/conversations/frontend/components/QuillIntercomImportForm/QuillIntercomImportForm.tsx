@@ -12,7 +12,7 @@ import {
     SelectTrigger,
     SelectValue,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { intercomImportLogic, IntercomRegion } from '../../scenes/settings/intercomImportLogic'
 import { QuillImportInboxField } from '../QuillImportInboxField/QuillImportInboxField'

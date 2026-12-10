@@ -16,11 +16,11 @@ jest.setTimeout(30000)
 // The service sits behind the replay/agents compose profiles, so the Node.js
 // Tests CI job starts it explicitly (see ci-nodejs.yml); locally run
 // `docker compose -f docker-compose.dev.yml up seaweedfs -d --wait`.
-// The shared `posthog` bucket is deliberate: SeaweedFS maps each bucket to a
+// The shared `hoggium` bucket is deliberate: SeaweedFS maps each bucket to a
 // collection with its own volume slots, and the dev node's 8 slots are already
 // allocated — a dedicated test bucket would hang on volume assignment.
 const ENDPOINT = 'http://localhost:8333'
-const BUCKET = 'posthog'
+const BUCKET = 'hoggium'
 // URL-significant characters on purpose (the percent-encoded CopySource was a
 // prior review finding, and only a real implementation can falsify it); a
 // per-run segment keeps reruns from seeing earlier objects.

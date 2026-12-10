@@ -28,7 +28,7 @@ const capturedMutationFns = vi.hoisted(
   () => [] as Array<(client: unknown, vars: string) => Promise<unknown>>,
 );
 
-vi.mock("@posthog/ui/hooks/useAuthenticatedMutation", () => ({
+vi.mock("@hoggium/ui/hooks/useAuthenticatedMutation", () => ({
   useAuthenticatedMutation: (
     fn: (client: unknown, vars: string) => Promise<unknown>,
   ) => {
@@ -36,14 +36,14 @@ vi.mock("@posthog/ui/hooks/useAuthenticatedMutation", () => ({
     return { mutateAsync, isPending: false };
   },
 }));
-vi.mock("@posthog/di/react", () => ({
+vi.mock("@hoggium/di/react", () => ({
   useService: () => deletionService,
 }));
-vi.mock("@posthog/ui/features/terminal/destroyTaskTerminals", () => ({
+vi.mock("@hoggium/ui/features/terminal/destroyTaskTerminals", () => ({
   destroyTaskTerminals,
 }));
 
-import type { SessionService } from "@posthog/core/sessions/sessionService";
+import type { SessionService } from "@hoggium/core/sessions/sessionService";
 import { taskKeys } from "./taskKeys";
 import {
   releaseDeletedTaskResources,

@@ -1,5 +1,4 @@
 import logging
-from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, cast
 from uuid import UUID
 
@@ -33,56 +32,6 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 
-@dataclass(frozen=True)
-class CodeUsageStatus:
-    is_rate_limited: bool
-    limit_type: str | None  # "burst" (daily) | "sustained" (monthly) | None
-    reset_at: str | None  # ISO 8601, the billing period end when known
-    is_pro: bool
-
-
-def get_posthog_code_usage(team_id: int) -> CodeUsageStatus | None:
-    """None (fail open) on any failure, so a Redis or DB error never blocks task creation."""
-    from posthog.models import Team  # noqa: PLC0415
-
-    from ee.billing.quota_limiting import QuotaResource, is_team_over_credit_budget  # noqa: PLC0415
-
-    try:
-        team = Team.objects.select_related("organization").get(id=team_id)
-        limited = is_team_over_credit_budget(team.api_token, QuotaResource.POSTHOG_CODE_CREDITS)
-        if not limited:
-            return CodeUsageStatus(is_rate_limited=False, limit_type=None, reset_at=None, is_pro=False)
-        period = team.organization.current_billing_period
-    except Exception:
-        logger.warning("code_usage_gate: credit bucket check failed", exc_info=True)
-        return None
-    return CodeUsageStatus(
-        is_rate_limited=True,
-        limit_type=None,
-        reset_at=period.end.isoformat() if period else None,
-        is_pro=False,
-    )
-
-
-def rate_limit_error_payload(usage: CodeUsageStatus) -> dict[str, Any]:
-    """Structured 429 body the PostHog Desktop client parses into its upgrade prompt.
-
-    Omits unknown bucket/reset fields so they don't render as null in the shared
-    error serializer (which other error responses reuse).
-    """
-    payload: dict[str, Any] = {
-        "type": "rate_limited",
-        "code": "usage_limit_exceeded",
-        "error": "You've reached your PostHog Desktop usage limit.",
-        "is_pro": usage.is_pro,
-    }
-    if usage.limit_type is not None:
-        payload["limit_type"] = usage.limit_type
-    if usage.reset_at is not None:
-        payload["reset_at"] = usage.reset_at
-    return payload
-
-
 def _billing_limit_response(code: str, error: str) -> Response:
     return Response(
         TaskRunErrorResponseSerializer({"type": "billing_limit", "code": code, "error": error}).data,
@@ -93,7 +42,7 @@ def _billing_limit_response(code: str, error: str) -> Response:
 def organization_deactivated_response() -> Response:
     return _billing_limit_response(
         ORGANIZATION_DEACTIVATED_DENIAL_CODE,
-        "Your organization has been deactivated. Contact PostHog support if you think this is a mistake.",
+        "Your organization has been deactivated. Contact your administrator if you think this is a mistake.",
     )
 
 
@@ -101,10 +50,10 @@ def compute_quota_limit_response(reason: str = COMPUTE_QUOTA_DENIAL_CODE) -> Res
     if reason == ORGANIZATION_DEACTIVATED_DENIAL_CODE:
         return organization_deactivated_response()
     if reason == AI_CREDITS_DENIAL_CODE:
-        return _billing_limit_response(AI_CREDITS_DENIAL_CODE, "Your organization reached its PostHog AI usage limit.")
+        return _billing_limit_response(AI_CREDITS_DENIAL_CODE, "Your organization reached its Hoggium AI usage limit.")
     return _billing_limit_response(
         COMPUTE_QUOTA_DENIAL_CODE,
-        "Your organization reached its PostHog Desktop usage limit.",
+        "Your organization reached its Hoggium Desktop usage limit.",
     )
 
 
@@ -137,7 +86,7 @@ def code_access_required_response(
     posthog_ai_task_id: str | UUID | None = None,
     fail_open_on_resolution_error: bool = False,
 ) -> Response | None:
-    """PostHog AI tasks take the PostHog AI 2.0 decision in place of the Desktop check. Every other task takes
+    """Hoggium AI tasks take the Hoggium AI 2.0 decision in place of the Desktop check. Every other task takes
     the Desktop check. Pass `origin_product` when no task exists yet.
 
     `posthog_ai_task_id` names the task without the sandbox-token exemption that a `task_id` gives, for a
@@ -178,7 +127,7 @@ def _desktop_access_required_response(
                 {
                     "type": "service_unavailable",
                     "code": "desktop_access_unavailable",
-                    "error": "We couldn't verify PostHog Desktop access. Try again.",
+                    "error": "We couldn't verify Hoggium Desktop access. Try again.",
                 }
             ).data,
             status=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -189,17 +138,17 @@ def _desktop_access_required_response(
 
     messages = {
         DesktopAccessReason.STARTUP_PLAN: (
-            "PostHog Desktop isn't available for Startup or YC program organizations. "
+            "Hoggium Desktop isn't available for Startup or YC program organizations. "
             "Select another organization to continue."
         ),
         DesktopAccessReason.PREPAID_CREDITS: (
-            "PostHog Desktop isn't available while this organization has prepaid credits. "
+            "Hoggium Desktop isn't available while this organization has prepaid credits. "
             "Select another organization to continue."
         ),
     }
     reason = decision.reason
     error_message = (
-        messages[reason] if reason is not None else "PostHog Desktop access is required to run tasks in the cloud."
+        messages[reason] if reason is not None else "Hoggium Desktop access is required to run tasks in the cloud."
     )
     payload: dict[str, Any] = {
         "type": "permission_denied",
@@ -230,26 +179,12 @@ def _posthog_ai_access_required_response(request: Request, organization: "Organi
 
 
 def usage_limit_response(user, team_id: int) -> Response | None:
-    """Return a 429 when the team is over its PostHog Desktop usage limit, else None.
+    """Return a 429 when the team's organization is deactivated, else None.
 
-    The cost backstop on cloud runs, applied on top of the entitlement gate above. Fails
-    open when the credit bucket can't be read, so every check is counted by outcome
-    (`checked_allowed` / `checked_blocked` / `fail_open`) and a silently removed backstop is
-    visible, not just logged. Deactivated organizations are blocked first.
+    The cost backstop on cloud runs, applied on top of the entitlement gate above. This build
+    has no cloud credit limiter, so deactivation is the only rule here.
     """
     if organization_deactivated(team_id):
         observe_code_usage_gate_check(outcome="org_deactivated")
         return organization_deactivated_response()
-
-    usage = get_posthog_code_usage(team_id)
-    if usage is None:
-        observe_code_usage_gate_check(outcome="fail_open")
-        return None
-    if not usage.is_rate_limited:
-        observe_code_usage_gate_check(outcome="checked_allowed")
-        return None
-    observe_code_usage_gate_check(outcome="checked_blocked")
-    return Response(
-        TaskRunErrorResponseSerializer(rate_limit_error_payload(usage)).data,
-        status=status.HTTP_429_TOO_MANY_REQUESTS,
-    )
+    return None

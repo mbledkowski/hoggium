@@ -12,9 +12,9 @@ import {
   inboxPriorityFilterLabel,
   inboxSortOptionKey,
   inboxSourceFilterLabel,
-} from "@posthog/ui/features/inbox/filterOptions";
-import { useInboxSourceFilterOptions } from "@posthog/ui/features/inbox/hooks/useInboxSourceFilterOptions";
-import { useInboxSignalsFilterStore } from "@posthog/ui/features/inbox/stores/inboxSignalsFilterStore";
+} from "@hoggium/ui/features/inbox/filterOptions";
+import { useInboxSourceFilterOptions } from "@hoggium/ui/features/inbox/hooks/useInboxSourceFilterOptions";
+import { useInboxSignalsFilterStore } from "@hoggium/ui/features/inbox/stores/inboxSignalsFilterStore";
 import { Flex, Popover } from "@radix-ui/themes";
 import { type ReactNode, useId, useMemo } from "react";
 

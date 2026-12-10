@@ -6,7 +6,7 @@ authors = [
     "Olly <oliver@posthog.com>",
     "Hugues <hugues@posthog.com>",
 ]
-description = "A shared library for serialising/deserialising PostHog symbol data"
+description = "A shared library for serialising/deserialising Hoggium symbol data"
 edition = "2021"
 license = "MIT"
 homepage = "https://posthog.com"

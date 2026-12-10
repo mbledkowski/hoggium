@@ -1,6 +1,6 @@
 import { useValues } from 'kea'
 
-import { ReferenceLines, useChartLayout } from '@posthog/quill-charts'
+import { ReferenceLines, useChartLayout } from '@hoggium/quill-charts'
 
 import { insightLogic } from 'scenes/insights/insightLogic'
 

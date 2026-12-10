@@ -22,11 +22,11 @@ export function NoTraceNotice(): JSX.Element {
             <span className="font-semibold">No trace linked</span>
             <p className="m-0">
                 This exception has no trace ID. An exception links to its trace when your service captures it inside a
-                traced request and sends that trace to PostHog.
+                traced request and sends that trace to Hoggium.
             </p>
             <div className="text-xs">
                 <Link to={TRACING_DOCS_URL} target="_blank" data-attr="error-tracking-trace-tab-no-trace-docs">
-                    Send traces to PostHog
+                    Send traces to Hoggium
                 </Link>
             </div>
         </div>

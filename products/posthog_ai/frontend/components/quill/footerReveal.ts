@@ -1,6 +1,6 @@
 import './footerReveal.scss'
 
-import { cn } from '@posthog/quill-primitives'
+import { cn } from '@hoggium/quill-primitives'
 
 /** Props for a message footer that shows while its turn is hovered (see `footerReveal.scss`). */
 export function footerRevealProps(

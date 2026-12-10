@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { preprocessSchema, runOrvalParallel } from '@hoggium/openapi-codegen'
 /**
  * Generates full TypeScript type definitions for MCP from the OpenAPI schema.
  *
@@ -16,8 +17,6 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-
-import { preprocessSchema, runOrvalParallel } from '@posthog/openapi-codegen'
 
 import { resolveSchemaPath } from './lib/definitions.mjs'
 

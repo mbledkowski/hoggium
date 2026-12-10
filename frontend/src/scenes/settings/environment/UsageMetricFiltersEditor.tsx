@@ -1,5 +1,5 @@
 import { LemonLabel } from '@posthog/lemon-ui'
-import { Label } from '@posthog/quill'
+import { Label } from '@hoggium/quill'
 
 import { PropertyFilters } from 'lib/components/PropertyFilters/PropertyFilters'
 import { TaxonomicFilterGroupType } from 'lib/components/TaxonomicFilter/types'

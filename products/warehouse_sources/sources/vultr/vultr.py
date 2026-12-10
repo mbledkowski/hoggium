@@ -164,7 +164,7 @@ VULTR_IP_BLOCK_ERROR = (
 )
 VULTR_ACCOUNT_ACCESS_ERROR = (
     "Your Vultr API key cannot read the account details. A sub-user key needs access to the account, "
-    "and the key's IP access control list must allow PostHog. Use a key with that access, or turn off the account table."
+    "and the key's IP access control list must allow Hoggium. Use a key with that access, or turn off the account table."
 )
 ACCOUNT_PERMISSION_REASON = "This API key cannot read the Vultr account details."
 

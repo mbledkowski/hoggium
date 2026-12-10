@@ -2,7 +2,7 @@ import type { NotificationTarget } from "@posthog/platform/notifications";
 import type {
   CompletionSound,
   CustomSound,
-} from "@posthog/ui/features/settings/settingsStore";
+} from "@hoggium/ui/features/settings/settingsStore";
 
 export interface NotificationSettings {
   desktopNotifications: boolean;

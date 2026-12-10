@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { IconSparkles } from '@posthog/icons'
 
 import { CodeSnippet } from 'lib/components/CodeSnippet/CodeSnippet'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { cn } from 'lib/utils/css-classes'
 
 import { AgentBadgeRotator } from './AgentBadgeRotator'
@@ -43,11 +44,12 @@ export function MCPUseCaseCard({
     forceDisplay?: boolean
 }): JSX.Element | null {
     const { effectiveOptOut, userRole, topEvents } = useValues(mcpHintLogic)
+    const { mcpServerAvailable } = useValues(preflightLogic)
     const { loadTopEvents, reportUseCaseCardShown } = useActions(mcpHintLogic)
     const [expired] = useState(() => (expiresAfterMs ? getExpiryState(surfaceKey, expiresAfterMs).expired : false))
     const triedLoadingEvents = useRef(false)
 
-    const willRender = forceDisplay || (!effectiveOptOut && !expired)
+    const willRender = forceDisplay || (mcpServerAvailable && !effectiveOptOut && !expired)
 
     useEffect(() => {
         // Only the SQL editor surface benefits from the team's real event names — keep the call narrow.

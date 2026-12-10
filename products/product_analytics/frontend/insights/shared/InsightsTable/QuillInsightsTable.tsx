@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 import { CSSProperties } from 'react'
 
-import { SkeletonText, Table, TableBody, TableCell, TableEmpty, TableHeader, TableRow, cn } from '@posthog/quill'
+import { SkeletonText, Table, TableBody, TableCell, TableEmpty, TableHeader, TableRow, cn } from '@hoggium/quill'
 
 import { insightLogic } from 'scenes/insights/insightLogic'
 import { getResultSeries } from 'scenes/insights/utils/resultSeries'

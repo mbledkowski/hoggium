@@ -10,7 +10,7 @@ import {
     InputGroupAddon,
     InputGroupInput,
     InputGroupText,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { fullName } from 'lib/utils/strings'
 

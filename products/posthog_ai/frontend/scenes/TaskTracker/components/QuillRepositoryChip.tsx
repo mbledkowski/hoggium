@@ -1,7 +1,7 @@
 import { useValues } from 'kea'
 
 import { IconX } from '@posthog/icons'
-import { Button, ButtonGroup } from '@posthog/quill-primitives'
+import { Button, ButtonGroup } from '@hoggium/quill-primitives'
 
 import { GitHubRepositoryCombobox } from 'lib/integrations/GitHubRepositoryCombobox'
 import { integrationsLogic } from 'lib/integrations/integrationsLogic'

@@ -6,8 +6,8 @@ if [ "$CLAUDE_CODE_REMOTE" = "true" ] || [ -z "$CLAUDE_ENV_FILE" ]; then
 fi
 
 PROJECT_DIR="${CLAUDE_PROJECT_DIR:-$(pwd)}"
-VENV_DIR="$PROJECT_DIR/.posthog-dev/venv"
-CACHE_FILE="$PROJECT_DIR/.posthog-dev/claude-env-cache"
+VENV_DIR="$PROJECT_DIR/.hoggium-dev/venv"
+CACHE_FILE="$PROJECT_DIR/.hoggium-dev/claude-env-cache"
 MISE_CONFIG="$PROJECT_DIR/mise.toml"
 ACTIVATOR="$PROJECT_DIR/bin/dev-activate.sh"
 SHELL_SETUP="$PROJECT_DIR/bin/dev-shell.sh"
@@ -89,9 +89,9 @@ fi
 
 # mise exec skips activation hooks. Run the activator and exclude .env from the snapshot.
 snapshot_mise() {
-  SNAPSHOT="$(cd "$PROJECT_DIR" && POSTHOG_SKIP_DOTENV=1 "$MISE_BIN" x -- bash -c 'test "$POSTHOG_DEV_ACTIVE" = 1 && bash "$POSTHOG_DEV_ROOT/bin/dev-activate.sh" >/dev/null 2>&1 && printenv' 2>/dev/null)"
+  SNAPSHOT="$(cd "$PROJECT_DIR" && POSTHOG_SKIP_DOTENV=1 "$MISE_BIN" x -- bash -c 'test "$HOGGIUM_DEV_ACTIVE" = 1 && bash "$HOGGIUM_DEV_ROOT/bin/dev-activate.sh" >/dev/null 2>&1 && printenv' 2>/dev/null)"
   # An untrusted mise.toml yields a shell without the [env] block.
-  if [ $? -ne 0 ] || [ -z "$SNAPSHOT" ] || ! printf '%s\n' "$SNAPSHOT" | grep -q '^POSTHOG_DEV_CACHE='; then
+  if [ $? -ne 0 ] || [ -z "$SNAPSHOT" ] || ! printf '%s\n' "$SNAPSHOT" | grep -q '^HOGGIUM_DEV_CACHE='; then
     return 1
   fi
 }

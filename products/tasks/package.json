@@ -1,11 +1,11 @@
 {
-    "name": "@posthog/products-tasks",
+    "name": "@hoggium/products-tasks",
     "scripts": {
         "backend:test": "pytest -c ../../pytest.ini --rootdir ../.. backend/tests backend/logic backend/management backend/temporal -v --tb=short"
     },
     "dependencies": {
-        "@posthog/products-mcp-store": "workspace:*",
-        "@posthog/quill": "workspace:*",
+        "@hoggium/products-mcp-store": "workspace:*",
+        "@hoggium/quill": "workspace:*",
         "kea-disposables": "catalog:",
         "posthog-js": "catalog:"
     },

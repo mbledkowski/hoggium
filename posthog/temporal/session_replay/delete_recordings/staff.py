@@ -1,4 +1,4 @@
-"""Starting and following recording deletions on behalf of staff, for the PostHog Admin console."""
+"""Starting and following recording deletions on behalf of staff, for the Hoggium Admin console."""
 
 import io
 import re

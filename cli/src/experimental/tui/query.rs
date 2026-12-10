@@ -69,7 +69,7 @@ impl QueryTui {
             .split(area);
 
         let mut top_title =
-            "Posthog Query Editor - Ctrl+R to run query, ESC to quit, Ctrl+F to switch focus"
+            "Hoggium Query Editor - Ctrl+R to run query, ESC to quit, Ctrl+F to switch focus"
                 .to_string();
         if self.bg_query_handle.is_some() {
             top_title.push_str(" (Running query, Ctrl+C to cancel)");

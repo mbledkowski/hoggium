@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { Checkbox, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Checkbox, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import type { WarehouseSuggestionApi } from 'products/warehouse_suggestions/frontend/generated/api.schemas'
 import { suggestionBlockedReason } from 'products/warehouse_suggestions/frontend/suggestionBlockedReason'

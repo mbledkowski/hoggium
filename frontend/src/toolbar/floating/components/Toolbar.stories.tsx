@@ -126,7 +126,6 @@ const meta: Meta<StoryArgs> = {
                 '/api/projects/:project_id/actions/': listActionsAPIResponse,
                 '/api/projects/:project_id/web_experiments/': listExperimentsAPIResponse,
                 '/api/projects/:team_id/web_vitals/': listWebVitalsAPIResponse,
-                '/api/users/@me/hedgehog_config/': {},
             },
         })
 
@@ -137,7 +136,9 @@ const meta: Meta<StoryArgs> = {
 
         useEffect(() => {
             // The toolbar uses its own SDK instance, so the app's Storybook flag overrides do not reach it.
-            toolbarPosthogJS.featureFlags.overrideFeatureFlags({ flags: parameters.featureFlags ?? {} })
+            toolbarPosthogJS.featureFlags.overrideFeatureFlags({
+                flags: parameters.featureFlags ?? {},
+            })
             setDragPosition(50, 50)
             setVisibleMenu(props.menu || 'none')
             toggleMinimized(props.minimized ?? false)
@@ -182,7 +183,7 @@ export const HeatmapEntitlementsLoading: Story = {
         featureFlags: { 'toolbar-paid-heatmaps': true },
         testOptions: {
             waitForLoadersToDisappear: false,
-            waitForSelector: 'text=Checking plan access…',
+            waitForSelector: 'text=Checking availability…',
         },
     },
     args: { menu: 'heatmap', heatmapLocked: true, entitlementsState: 'loading' },

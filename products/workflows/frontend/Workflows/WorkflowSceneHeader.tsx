@@ -33,8 +33,14 @@ import { WorkflowSceneLogicProps } from './workflowSceneLogic'
 import { WorkflowScenePanel } from './WorkflowScenePanel'
 
 export const WorkflowSceneHeader = (props: WorkflowSceneLogicProps = {}): JSX.Element => {
-    const { workflow, hasUnsavedChanges, hasStagedDraft, workflowLoading, workflowUserAccessLevel } =
-        useValues(workflowLogic)
+    const {
+        workflow,
+        hasUnsavedChanges,
+        hasStagedDraft,
+        workflowLoading,
+        workflowUserAccessLevel,
+        publishDisabledReason,
+    } = useValues(workflowLogic)
     const { setWorkflowValue, duplicate, archiveWorkflow, publishDraft, discardDraft } = useActions(workflowLogic)
     const { searchParams } = useValues(router)
     const editTemplateId = searchParams.editTemplateId as string | undefined
@@ -94,23 +100,21 @@ export const WorkflowSceneHeader = (props: WorkflowSceneLogicProps = {}): JSX.El
                                     minAccessLevel={AccessControlLevel.Editor}
                                     userAccessLevel={workflowUserAccessLevel ?? undefined}
                                 >
-                                    {({ disabledReason }) => (
-                                        <SceneMenuBarItem
-                                            opensFloatingUi
-                                            onClick={() => publishDraft()}
-                                            data-attr="workflow-menubar-publish-draft"
-                                            disabled={!!disabledReason || hasUnsavedChanges}
-                                            tooltip={
-                                                disabledReason ??
-                                                (hasUnsavedChanges
-                                                    ? 'Save or clear your in-progress edits first'
-                                                    : undefined)
-                                            }
-                                        >
-                                            <IconUpload />
-                                            Publish draft
-                                        </SceneMenuBarItem>
-                                    )}
+                                    {({ disabledReason }) => {
+                                        const reason = disabledReason ?? publishDisabledReason
+                                        return (
+                                            <SceneMenuBarItem
+                                                opensFloatingUi
+                                                onClick={() => publishDraft()}
+                                                data-attr="workflow-menubar-publish-draft"
+                                                disabled={!!reason}
+                                                tooltip={reason ?? undefined}
+                                            >
+                                                <IconUpload />
+                                                Publish draft
+                                            </SceneMenuBarItem>
+                                        )
+                                    }}
                                 </AccessControlAction>
                                 <AccessControlAction
                                     resourceType={AccessControlResourceType.Workflow}

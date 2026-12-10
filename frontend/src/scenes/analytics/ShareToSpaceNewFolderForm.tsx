@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { IconX } from '@posthog/icons'
-import { Button, Card, Field, FieldLabel, Input } from '@posthog/quill'
+import { Button, Card, Field, FieldLabel, Input } from '@hoggium/quill'
 
 import { analyticsShareLogic } from './analyticsShareLogic'
 

@@ -487,7 +487,7 @@ class TestResendAutomationTranslation(SimpleTestCase):
             subject="s",
             html="<p>{{ variables.FIRST_NAME }} {{ variables.CODE }} {{ variables.BROWSER }}</p>",
             contact_variables=("FIRST_NAME",),
-            sender_notes=("hello@example.com isn't a PostHog sender yet.",),
+            sender_notes=("hello@example.com isn't a Hoggium sender yet.",),
         )
         step = {
             "key": "send",
@@ -521,7 +521,7 @@ class TestResendAutomationTranslation(SimpleTestCase):
         )
         assert value["from"] == {"integrationId": 9, "email": "team@example.com", "name": "Team"}
         assert value["replyTo"] == "b@example.com"
-        assert not any("isn't a PostHog sender" in note.message for note in translated.notes)
+        assert not any("isn't a Hoggium sender" in note.message for note in translated.notes)
 
     @parameterized.expand(
         [
@@ -552,7 +552,7 @@ class TestResendAutomationTranslation(SimpleTestCase):
         email = ImportedEmail(
             subject="",
             html="<p>Hi</p>",
-            sender_notes=("hello@example.com isn't a PostHog sender yet.",),
+            sender_notes=("hello@example.com isn't a Hoggium sender yet.",),
             subject_notes=("Resend has no subject for this template.",),
         )
         step = {"key": "send", "type": "send_email", "config": {"template": {"id": "t1"}}}
@@ -563,7 +563,7 @@ class TestResendAutomationTranslation(SimpleTestCase):
         )
 
         messages = [note.message for note in translated.notes]
-        assert ("hello@example.com isn't a PostHog sender yet." in messages) == sender_noted
+        assert ("hello@example.com isn't a Hoggium sender yet." in messages) == sender_noted
         assert ("Resend has no subject for this template." in messages) == subject_noted
 
     def test_a_second_path_from_a_step_is_named(self) -> None:
@@ -583,4 +583,4 @@ class TestResendAutomationTranslation(SimpleTestCase):
         )
 
         assert (TRIGGER_ID, "after") in {(edge["from"], edge["to"]) for edge in translated.workflow["edges"]}
-        assert any("PostHog has no add_tag step" in note.message for note in translated.notes)
+        assert any("Hoggium has no add_tag step" in note.message for note in translated.notes)

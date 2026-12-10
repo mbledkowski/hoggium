@@ -260,7 +260,7 @@ export function changeAuthor(entry: ActivityEntry): string {
     if (typeof email === 'string' && email) {
         return email
     }
-    return entry.is_system || !entry.user ? 'PostHog' : 'Someone'
+    return entry.is_system || !entry.user ? 'Hoggium' : 'Someone'
 }
 
 const LIFECYCLE_VERBS = new Map([

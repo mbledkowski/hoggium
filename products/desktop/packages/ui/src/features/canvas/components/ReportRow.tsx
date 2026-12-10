@@ -1,11 +1,11 @@
 import { GitPullRequestIcon } from "@phosphor-icons/react";
-import { isDismissedReport } from "@posthog/core/inbox/reportMembership";
-import { humanizeReportTitle } from "@posthog/core/inbox/reportPresentation";
+import { isDismissedReport } from "@hoggium/core/inbox/reportMembership";
+import { humanizeReportTitle } from "@hoggium/core/inbox/reportPresentation";
 import type { SignalReport } from "@posthog/shared/types";
-import { ReportRestoreButton } from "@posthog/ui/features/inbox/components/ReportRestoreButton";
-import { ReportStateMonogram } from "@posthog/ui/features/inbox/components/ReportStateMonogram";
-import { useInboxReportDismissAction } from "@posthog/ui/features/inbox/hooks/useInboxReportDismissAction";
-import { SidebarItem } from "@posthog/ui/features/sidebar/components/SidebarItem";
+import { ReportRestoreButton } from "@hoggium/ui/features/inbox/components/ReportRestoreButton";
+import { ReportStateMonogram } from "@hoggium/ui/features/inbox/components/ReportStateMonogram";
+import { useInboxReportDismissAction } from "@hoggium/ui/features/inbox/hooks/useInboxReportDismissAction";
+import { SidebarItem } from "@hoggium/ui/features/sidebar/components/SidebarItem";
 
 /** One report in a space's Reports tab. Clicking opens the report detail. */
 export function ReportRow({

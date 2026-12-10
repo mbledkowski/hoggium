@@ -1,5 +1,5 @@
 import { FileMagnifyingGlassIcon } from "@phosphor-icons/react";
-import type { ReportChannelView } from "@posthog/core/inbox/reportChannelScope";
+import type { ReportChannelView } from "@hoggium/core/inbox/reportChannelScope";
 import {
   Empty,
   EmptyDescription,
@@ -9,14 +9,14 @@ import {
   Skeleton,
 } from "@posthog/quill";
 import type { SignalReport } from "@posthog/shared/types";
-import { ReportRow } from "@posthog/ui/features/canvas/components/ReportRow";
+import { ReportRow } from "@hoggium/ui/features/canvas/components/ReportRow";
 import {
   type ChannelReportsFilters,
   useChannelReports,
-} from "@posthog/ui/features/canvas/hooks/useChannelReports";
-import { useOpenInboxReport } from "@posthog/ui/features/inbox/hooks/useOpenInboxReport";
-import { useInView } from "@posthog/ui/primitives/hooks/useInView";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
+} from "@hoggium/ui/features/canvas/hooks/useChannelReports";
+import { useOpenInboxReport } from "@hoggium/ui/features/inbox/hooks/useOpenInboxReport";
+import { useInView } from "@hoggium/ui/primitives/hooks/useInView";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
 import { useEffect, useMemo } from "react";
 
 /**

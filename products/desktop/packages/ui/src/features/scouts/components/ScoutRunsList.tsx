@@ -1,4 +1,4 @@
-import type { ScoutRun } from "@posthog/api-client/posthog-client";
+import type { ScoutRun } from "@hoggium/api-client/posthog-client";
 import { Skeleton } from "@posthog/quill";
 import { ScoutRunListItem } from "./ScoutRunListItem";
 

@@ -1,4 +1,4 @@
-import type { PostHogAPIClient } from "@posthog/api-client/posthog-client";
+import type { PostHogAPIClient } from "@hoggium/api-client/posthog-client";
 import type { ProvisionedTaskChannels } from "@posthog/shared/domain-types";
 
 export type FirstRunClient = Pick<

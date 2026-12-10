@@ -7,7 +7,7 @@ import '@testing-library/jest-dom'
 import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import { expectLogic } from 'kea-test-utils'
 
-import { ensureJsdom } from '@posthog/quill-charts/testing'
+import { ensureJsdom } from '@hoggium/quill-charts/testing'
 
 import { promiseResolveReject } from 'lib/utils/async'
 import { sampleDataStateLogic } from 'scenes/insights/EmptyStates/sampleDataStateLogic'

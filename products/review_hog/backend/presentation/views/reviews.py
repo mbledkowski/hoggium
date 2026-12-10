@@ -426,7 +426,7 @@ class ReviewTriggerRequestRunMode(models.TextChoices):
 
 class ReviewTriggerRequestSerializer(serializers.Serializer):
     pr_url = serializers.CharField(
-        help_text="GitHub pull request URL to review, e.g. 'https://github.com/PostHog/posthog.com/pull/123'. "
+        help_text="GitHub pull request URL to review, e.g. 'https://github.com/owner/repo/pull/123'. "
         "The repository must be accessible to the project's GitHub App installation.",
     )
     run_mode = serializers.ChoiceField(
@@ -440,7 +440,7 @@ class ReviewTriggerRequestSerializer(serializers.Serializer):
         "reviews without resolving regardless of that setting; 'resolve_only' skips the review and only "
         "runs the resolution stage on the PR's existing unresolved review threads, which needs the owner's "
         "opt-in. The owner is the PR's author, "
-        "or the Inbox reviewer of a pull request the PostHog app opened.",
+        "or the Inbox reviewer of a pull request the Hoggium app opened.",
     )
 
 
@@ -499,7 +499,7 @@ class ReviewTriggerErrorSerializer(serializers.Serializer):
 
 class ReviewPRStatusParamsSerializer(serializers.Serializer):
     pr_url = serializers.CharField(
-        help_text="GitHub pull request URL to look up, e.g. 'https://github.com/PostHog/posthog/pull/123'.",
+        help_text="GitHub pull request URL to look up, e.g. 'https://github.com/owner/repo/pull/123'.",
     )
     requested_at = serializers.DateTimeField(
         required=False,
@@ -645,12 +645,12 @@ class ReviewFindingOutcomeSerializer(serializers.Serializer):
     reaction_sentiment = serializers.ChoiceField(
         choices=ReviewFindingReactionSentiment.choices,
         allow_null=True,
-        help_text="The tone of the reactions on the finding's comment, without PostHog Review's own. `positive`: "
+        help_text="The tone of the reactions on the finding's comment, without Hoggium Review's own. `positive`: "
         "👍, ❤️, 🎉 or 🚀. `negative`: 👎 or 😕. `mixed`: both. Null when no reaction carries a tone.",
     )
     reply_excerpt = serializers.CharField(
         allow_null=True,
-        help_text="The start of the first reply to the finding's comment that PostHog Review did not write, such "
+        help_text="The start of the first reply to the finding's comment that Hoggium Review did not write, such "
         "as 'Fixed in <sha>' or 'Leaving this as is'. Null without a reply.",
     )
     comment_outdated = serializers.BooleanField(
@@ -1029,7 +1029,7 @@ class ReviewRecentReviewsViewSet(ReviewHogProjectViewSetMixin, viewsets.GenericV
             ),
             403: OpenApiResponse(
                 response=ReviewTriggerErrorSerializer,
-                description="PostHog Review is not enabled for this project.",
+                description="Hoggium Review is not enabled for this project.",
             ),
             409: OpenApiResponse(
                 response=ReviewTriggerErrorSerializer,
@@ -1041,7 +1041,7 @@ class ReviewRecentReviewsViewSet(ReviewHogProjectViewSetMixin, viewsets.GenericV
             429: OpenApiResponse(description="GitHub rate-limited the App's token; retry after the Retry-After delay."),
         },
         summary="Start a review of a pull request",
-        description="Start a PostHog Review run on any pull request the project's GitHub App installation can "
+        description="Start a Hoggium Review run on any pull request the project's GitHub App installation can "
         "access, and publish it back to the PR. The run appears under the requesting user's recent reviews. "
         "A Deep review uses the requester's enabled perspectives, blind-spot check, validator, and urgency "
         "threshold; a Standard review uses none of them. Resolution writes to the branch only when the pull "

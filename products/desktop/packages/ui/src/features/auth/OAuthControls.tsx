@@ -1,9 +1,13 @@
 import type { CloudRegion } from "@posthog/shared";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
-import { useHostCapabilities } from "@posthog/ui/shell/useHostCapabilities";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
+import { useHostCapabilities } from "@hoggium/ui/shell/useHostCapabilities";
 import { Callout } from "@radix-ui/themes";
 import { CustomCloudFields } from "./CustomCloudFields";
 import { RegionSelect } from "./RegionSelect";
+import {
+  getDefaultRegion,
+  getSelectableRegions,
+} from "./selectableRegions";
 import { useCustomCloud } from "./useCustomCloud";
 import { useOAuthFlow } from "./useOAuthFlow";
 
@@ -19,7 +23,11 @@ export function OAuthControls({
     import.meta.env.VITE_POSTHOG_BUILD_CHANNEL === "test",
 }: OAuthControlsProps = {}) {
   const { customCloud: hostHoldsCustomCloud } = useHostCapabilities();
-  const includeCustomRegion = includeDevRegion && hostHoldsCustomCloud;
+  const includeCustomRegion = hostHoldsCustomCloud;
+  const offeredRegions = getSelectableRegions(
+    includeDevRegion,
+    includeCustomRegion,
+  );
   const {
     region,
     handleAuth,
@@ -27,7 +35,10 @@ export function OAuthControls({
     handleCancel,
     isPending,
     errorMessage,
-  } = useOAuthFlow();
+  } = useOAuthFlow(
+    getDefaultRegion(includeDevRegion, includeCustomRegion),
+    offeredRegions,
+  );
   const customCloud = useCustomCloud({ enabled: includeCustomRegion });
   const showCustomCloud = includeCustomRegion && region === "custom";
 
@@ -71,7 +82,7 @@ export function OAuthControls({
         }}
       >
         {isPending && <Spinner size="sm" />}
-        {isPending ? "Cancel" : "Sign in with PostHog"}
+        {isPending ? "Cancel" : "Sign in"}
       </button>
 
       <RegionSelect

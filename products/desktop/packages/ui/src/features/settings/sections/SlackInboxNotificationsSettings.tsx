@@ -2,17 +2,17 @@ import { SlackLogoIcon } from "@phosphor-icons/react";
 import {
   deriveEffectiveIntegrationId,
   getSlackIntegrationLabel,
-} from "@posthog/core/settings/slackNotificationTarget";
-import { useSignalSourceManager } from "@posthog/ui/features/inbox/hooks/useSignalSourceManager";
-import { useIntegrationSelectors } from "@posthog/ui/features/integrations/store";
+} from "@hoggium/core/settings/slackNotificationTarget";
+import { useSignalSourceManager } from "@hoggium/ui/features/inbox/hooks/useSignalSourceManager";
+import { useIntegrationSelectors } from "@hoggium/ui/features/integrations/store";
 import {
   SettingsCard,
   SettingsCardRow,
-} from "@posthog/ui/features/settings/components/SettingsCard";
-import { SettingsOptionSelect } from "@posthog/ui/features/settings/SettingsOptionSelect";
-import { SignalDefaultChannelSettings } from "@posthog/ui/features/settings/sections/SignalDefaultChannelSettings";
-import { SignalSlackNotificationsSettings } from "@posthog/ui/features/settings/sections/SignalSlackNotificationsSettings";
-import { SlackWorkspaceConnectionBlock } from "@posthog/ui/features/settings/sections/SlackWorkspaceConnection";
+} from "@hoggium/ui/features/settings/components/SettingsCard";
+import { SettingsOptionSelect } from "@hoggium/ui/features/settings/SettingsOptionSelect";
+import { SignalDefaultChannelSettings } from "@hoggium/ui/features/settings/sections/SignalDefaultChannelSettings";
+import { SignalSlackNotificationsSettings } from "@hoggium/ui/features/settings/sections/SignalSlackNotificationsSettings";
+import { SlackWorkspaceConnectionBlock } from "@hoggium/ui/features/settings/sections/SlackWorkspaceConnection";
 import { useMemo } from "react";
 
 interface SlackInboxNotificationsSettingsProps {
@@ -77,8 +77,8 @@ export function SlackInboxNotificationsSettings({
           </div>
           <p className="m-0 text-(--gray-11) text-[13px]">
             New Self-driving reports are posted to Slack with the suggested
-            reviewers @mentioned. PostHog must be in the channel, so invite it
-            with <code className="text-[13px]">/invite @PostHog</code>.
+            reviewers @mentioned. Hoggium must be in the channel, so invite it
+            with <code className="text-[13px]">/invite @Hoggium</code>.
           </p>
         </div>
       ) : null}

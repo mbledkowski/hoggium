@@ -1,7 +1,7 @@
 import './FilterPill.css'
 
 import { IconLock, IconUnlock, IconX } from '@posthog/icons'
-import { Button, ButtonGroup } from '@posthog/quill'
+import { Button, ButtonGroup } from '@hoggium/quill'
 
 import type { SavedFilter } from '../../dashboard/document/dashboardTypes'
 import { parseOnce } from '../../schema/parseOnce'

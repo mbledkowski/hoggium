@@ -1,11 +1,11 @@
-import type { GridPlacement } from "@posthog/core/canvas/gridLayoutSchemas";
+import type { GridPlacement } from "@hoggium/core/canvas/gridLayoutSchemas";
 import { Button, Text } from "@posthog/quill";
 import { isTerminalStatus } from "@posthog/shared/domain-types";
-import { PromptInput } from "@posthog/ui/features/message-editor/components/PromptInput";
-import { useSessionStore } from "@posthog/ui/features/sessions/sessionStore";
-import { taskDetailQuery } from "@posthog/ui/features/tasks/queries";
-import { useInView } from "@posthog/ui/primitives/hooks/useInView";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
+import { PromptInput } from "@hoggium/ui/features/message-editor/components/PromptInput";
+import { useSessionStore } from "@hoggium/ui/features/sessions/sessionStore";
+import { taskDetailQuery } from "@hoggium/ui/features/tasks/queries";
+import { useInView } from "@hoggium/ui/primitives/hooks/useInView";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
 import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { useState } from "react";

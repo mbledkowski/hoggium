@@ -1,13 +1,13 @@
-import { useHostTRPC } from "@posthog/host-router/react";
+import { useHostTRPC } from "@hoggium/host-router/react";
 import { Button, Switch } from "@posthog/quill";
 import { ANALYTICS_EVENTS } from "@posthog/shared";
-import { useAdapterSubscription } from "@posthog/ui/features/settings/adapterSubscription";
-import { SettingsCardRow } from "@posthog/ui/features/settings/components/SettingsCard";
-import { useSettingsStore } from "@posthog/ui/features/settings/settingsStore";
-import { useSettingsPageStore } from "@posthog/ui/features/settings/stores/settingsPageStore";
-import { SUBSCRIPTION_LOGIN_ACTION } from "@posthog/ui/features/settings/subscriptionActions";
-import { track } from "@posthog/ui/shell/analytics";
-import { registerAdapterSubscription } from "@posthog/ui/shell/posthogAnalyticsImpl";
+import { useAdapterSubscription } from "@hoggium/ui/features/settings/adapterSubscription";
+import { SettingsCardRow } from "@hoggium/ui/features/settings/components/SettingsCard";
+import { useSettingsStore } from "@hoggium/ui/features/settings/settingsStore";
+import { useSettingsPageStore } from "@hoggium/ui/features/settings/stores/settingsPageStore";
+import { SUBSCRIPTION_LOGIN_ACTION } from "@hoggium/ui/features/settings/subscriptionActions";
+import { track } from "@hoggium/ui/shell/analytics";
+import { registerAdapterSubscription } from "@hoggium/ui/shell/posthogAnalyticsImpl";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { type ReactElement, useEffect, useRef, useState } from "react";
 import {

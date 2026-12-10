@@ -1,7 +1,7 @@
 import { Robot } from "@phosphor-icons/react";
-import type { McpGatewayUser } from "@posthog/api-client/posthog-client";
+import type { McpGatewayUser } from "@hoggium/api-client/posthog-client";
 import { Avatar, AvatarFallback, AvatarGroup, cn } from "@posthog/quill";
-import { UserAvatar } from "@posthog/ui/features/auth/UserAvatar";
+import { UserAvatar } from "@hoggium/ui/features/auth/UserAvatar";
 
 export function gatewayUserName(user: McpGatewayUser): string {
   const name = [user.first_name, user.last_name]

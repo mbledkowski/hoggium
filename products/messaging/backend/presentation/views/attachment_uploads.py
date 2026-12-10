@@ -56,7 +56,7 @@ SIZE_CONFLICT = "size_conflict"
 class AttachmentUploadFileSerializer(serializers.Serializer):
     sha256 = serializers.RegexField(
         SHA256_HEX,
-        help_text="SHA-256 of the file's bytes, as 64 lowercase hex characters. PostHog stores the file under it.",
+        help_text="SHA-256 of the file's bytes, as 64 lowercase hex characters. Hoggium stores the file under it.",
     )
     size = serializers.IntegerField(min_value=1, help_text="Size of the file in bytes.")
 
@@ -100,16 +100,16 @@ class AttachmentUploadSlotSerializer(serializers.Serializer):
     sha256 = serializers.CharField(help_text="SHA-256 of the file, as sent.")
     status = serializers.ChoiceField(
         choices=AttachmentUploadStatus.choices,
-        help_text="`present` when PostHog already has the file and nothing needs uploading, `upload` when the file "
+        help_text="`present` when Hoggium already has the file and nothing needs uploading, `upload` when the file "
         "must be uploaded to `url` before the send.",
     )
     expires_at = serializers.DateTimeField(
         required=False,
-        help_text="For a `present` file: when PostHog deletes it unless a send uses it before then.",
+        help_text="For a `present` file: when Hoggium deletes it unless a send uses it before then.",
     )
     url = serializers.URLField(
         required=False,
-        help_text="For an `upload` file: where to send the file's bytes, without your PostHog API key.",
+        help_text="For an `upload` file: where to send the file's bytes, without your Hoggium API key.",
     )
     method = serializers.CharField(required=False, help_text="For an `upload` file: the HTTP method, `PUT`.")
     headers = serializers.DictField(
@@ -128,16 +128,16 @@ class AttachmentUploadsResponseSerializer(serializers.Serializer):
 
 
 _FILE_LIST_REASON = Reason(
-    why="The request names the files one email will carry, so PostHog can tell which to upload.",
+    why="The request names the files one email will carry, so Hoggium can tell which to upload.",
     fix=f"Send `files` as a list of 1 to {MAX_ATTACHMENTS} objects, each `{{sha256, size}}`.",
 )
 _FILE_FIELD_REASONS = {
     "sha256": Reason(
-        why="PostHog stores each file under its SHA-256, so the hash names the file.",
+        why="Hoggium stores each file under its SHA-256, so the hash names the file.",
         fix="Send the SHA-256 of the file's bytes as 64 lowercase hex characters.",
     ),
     "size": Reason(
-        why="PostHog signs each upload for the file's exact size, and an empty file gives the recipient nothing "
+        why="Hoggium signs each upload for the file's exact size, and an empty file gives the recipient nothing "
         "to open.",
         fix="Send the file's size in bytes, at least 1.",
     ),
@@ -185,7 +185,7 @@ def with_upload_reason(body: dict[str, Any]) -> dict[str, Any]:
 
 def _attachments_not_accepted() -> ExplainedRefusal:
     return ExplainedRefusal(
-        "This project can't send files yet, so PostHog didn't prepare the uploads.",
+        "This project can't send files yet, so Hoggium didn't prepare the uploads.",
         code="field_not_accepted",
         attr="files",
         why="Sending files isn't available to this project yet.",
@@ -195,7 +195,7 @@ def _attachments_not_accepted() -> ExplainedRefusal:
 
 def _message_too_large(attr: str | None) -> ExplainedRefusal:
     return ExplainedRefusal(
-        "These files are too large for one email, so PostHog didn't prepare the uploads.",
+        "These files are too large for one email, so Hoggium didn't prepare the uploads.",
         code="message_too_large",
         attr=attr,
         why=MESSAGE_TOO_LARGE_REASON.why,
@@ -205,7 +205,7 @@ def _message_too_large(attr: str | None) -> ExplainedRefusal:
 
 def _files_the_pipeline_refused() -> ExplainedRefusal:
     return ExplainedRefusal(
-        "PostHog's email pipeline refused this file list, so PostHog didn't prepare the uploads.",
+        "Hoggium's email pipeline refused this file list, so Hoggium didn't prepare the uploads.",
         code="invalid_request",
         attr="files",
         why="The email pipeline checks each file's SHA-256 and size, and one of them didn't pass.",
@@ -215,7 +215,7 @@ def _files_the_pipeline_refused() -> ExplainedRefusal:
 
 def _upload_quota_exceeded() -> ExplainedRefusal:
     return ExplainedRefusal(
-        "This project uploaded as many file bytes as it can today, so PostHog didn't prepare the uploads.",
+        "This project uploaded as many file bytes as it can today, so Hoggium didn't prepare the uploads.",
         code="upload_quota_exceeded",
         status_code=status.HTTP_429_TOO_MANY_REQUESTS,
         why="Each project can upload a limited number of file bytes per day, counted in UTC.",
@@ -225,20 +225,20 @@ def _upload_quota_exceeded() -> ExplainedRefusal:
 
 def _storage_unavailable() -> ExplainedRefusal:
     return ExplainedRefusal(
-        "File storage didn't answer, so PostHog didn't prepare the uploads.",
+        "File storage didn't answer, so Hoggium didn't prepare the uploads.",
         code="delivery_unavailable",
         status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-        why="PostHog couldn't check its file storage for these files.",
+        why="Hoggium couldn't check its file storage for these files.",
         fix="Send the same request again shortly.",
     )
 
 
 def _upload_body_too_large() -> ExplainedRefusal:
     return ExplainedRefusal(
-        f"The request body is over {request_cap()}, so PostHog didn't prepare the uploads.",
+        f"The request body is over {request_cap()}, so Hoggium didn't prepare the uploads.",
         code="content_too_large",
-        why=f"PostHog reads at most {request_cap()} of request body, so it refused the request without reading it.",
-        fix="Send each file as its `sha256` and `size` only. The file's bytes go to the upload `url` PostHog answers.",
+        why=f"Hoggium reads at most {request_cap()} of request body, so it refused the request without reading it.",
+        fix="Send each file as its `sha256` and `size` only. The file's bytes go to the upload `url` Hoggium answers.",
     )
 
 
@@ -324,7 +324,7 @@ class MessagingAttachmentsViewSet(RequestBodyCapMixin, TeamAndOrgViewSetMixin, v
             "Before sending an email with files, ask where to upload each one. Name each file by the SHA-256 of its "
             "bytes and its size. A file this project already uploaded answers `present` and needs no upload. Any "
             "other file answers `upload`: PUT its bytes to `url` with exactly the `headers` given and without your "
-            "PostHog API key, before `url_expires_at`. Once every upload succeeded, send the email with the files' "
+            "Hoggium API key, before `url_expires_at`. Once every upload succeeded, send the email with the files' "
             "hashes in `attachments`. Needs the `transactional_email:write` scope."
         ),
     )

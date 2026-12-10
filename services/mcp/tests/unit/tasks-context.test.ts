@@ -33,7 +33,7 @@ describe('task artifacts and comments tools', () => {
         expect(definitions['tasks-comments-retrieve']?.required_scopes).toEqual(['comment:read'])
     })
 
-    it('advertises them only to a stamped PostHog Desktop task', () => {
+    it('advertises them only to a stamped Hoggium Desktop task', () => {
         const code = new MCPClientProfile({ consumer: 'posthog-code' })
         expect(tasksContextToolsToExclude(code, 'task-1')).toEqual([])
         expect(tasksContextToolsToExclude(code, undefined)).toEqual(TASKS_CONTEXT_TOOL_NAMES)

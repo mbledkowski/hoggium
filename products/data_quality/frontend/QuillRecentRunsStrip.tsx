@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { Button, Dot, Text, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Button, Dot, Text, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import { TZLabel } from 'lib/components/TZLabel'
 

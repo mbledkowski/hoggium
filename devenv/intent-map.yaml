@@ -39,11 +39,6 @@ capabilities:
         requires: [event_ingestion]
         docker_profiles: [replay]
 
-    browser_rendering:
-        description: 'Browserless container for heatmap screenshots and image exports'
-        requires: [core_infra]
-        docker_profiles: [browserless]
-
     error_symbolication:
         description: 'Error stack trace symbolication service'
         requires: [event_ingestion]
@@ -220,7 +215,7 @@ capabilities:
         docker_profiles: []
 
     stripe_app:
-        description: 'Stripe app for PostHog integration'
+        description: 'Stripe app for Hoggium integration'
         requires: [core_infra]
         docker_profiles: []
 
@@ -235,15 +230,21 @@ capabilities:
         docker_profiles: [duckgres]
 
     desktop_app:
-        description: 'PostHog Desktop app (Electron) and its package watchers'
+        description: 'Hoggium Desktop app (Electron) and its package watchers'
         requires: [core_infra]
         docker_profiles: []
+
+    browser_rendering:
+        description: 'Bundled page renderers for image exports and heatmap screenshots'
+        requires: [core_infra]
+        docker_profiles: [browser_rendering]
 
 # Intents map to products/features developers work on
 intents:
     product_analytics:
         description: 'Core product analytics (insights, funnels, trends)'
-        capabilities: [event_ingestion, property_definitions, property_values, celery_workers, nodejs_cdp]
+        capabilities:
+            [event_ingestion, property_definitions, property_values, celery_workers, nodejs_cdp, browser_rendering]
 
     error_tracking:
         description: 'Track and analyze application errors'
@@ -410,7 +411,7 @@ intents:
         capabilities: [mcp_server]
 
     stripe:
-        description: 'Stripe app for PostHog integration'
+        description: 'Stripe app for Hoggium integration'
         capabilities: [stripe_app]
 
     personhog:
@@ -432,7 +433,7 @@ intents:
         capabilities: [dagster_pipelines]
 
     desktop:
-        description: 'PostHog Desktop app (Electron) with local task runs'
+        description: 'Hoggium Desktop app (Electron) with local task runs'
         capabilities: [desktop_app, temporal_workflows, agent_proxy, ai_gateway]
 
 # Always-required processes regardless of intent

@@ -1,7 +1,7 @@
 import { ReactNode } from 'react'
 
 import { LemonSkeleton, Tooltip } from '@posthog/lemon-ui'
-import { Metric, MetricSubtitle, MetricTitle, MetricValue } from '@posthog/quill-components/metric'
+import { Metric, MetricSubtitle, MetricTitle, MetricValue } from '@hoggium/quill-components/metric'
 
 import { LemonCard } from 'lib/lemon-ui/LemonCard'
 import { cn } from 'lib/utils/css-classes'

@@ -2,7 +2,7 @@ import './ValueList.css'
 
 import { useMemo, useState } from 'react'
 
-import { Combobox, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxList } from '@posthog/quill'
+import { Combobox, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxList } from '@hoggium/quill'
 
 import { humanFriendlyNumber } from 'lib/utils/numbers'
 

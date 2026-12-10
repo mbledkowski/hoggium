@@ -1,11 +1,12 @@
 import { useValues } from 'kea'
 
 import { Link } from '@posthog/lemon-ui'
-import { Button, Item, ItemContent, ItemDescription } from '@posthog/quill'
+import { Button, Item, ItemContent, ItemDescription } from '@hoggium/quill'
 
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 import { billingLogic } from 'lib/logic/billing/billingLogic'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { urls } from 'scenes/urls'
 
 import { BillingPlan } from '~/types'
@@ -42,9 +43,10 @@ function planSummary(plan: EventsRetentionPlan, billingPlan: BillingPlan | null)
 
 export function EventsRetentionPlanNote({ plan }: { plan: EventsRetentionPlan }): JSX.Element {
     const { billingPlan } = useValues(billingLogic)
+    const { proprietaryFeaturesAvailable } = useValues(preflightLogic)
     const todayRailNav = useFeatureFlag('TODAY_RAIL_NAV')
 
-    const canUpgrade = plan.plan_retention_months < LONGEST_PLAN_RETENTION_MONTHS
+    const canUpgrade = proprietaryFeaturesAvailable && plan.plan_retention_months < LONGEST_PLAN_RETENTION_MONTHS
 
     if (todayRailNav) {
         return (

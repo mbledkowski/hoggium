@@ -1,6 +1,6 @@
 # MCP tool definitions. Tools are opt-in: an operation is exposed only when it has an entry here.
-# List operations without an entry: pnpm --filter=@posthog/mcp run scaffold-yaml -- --candidates --product tasks
-# Add one: pnpm --filter=@posthog/mcp run scaffold-yaml -- --add <operationId> --product tasks
+# List operations without an entry: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --candidates --product tasks
+# Add one: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --add <operationId> --product tasks
 # To keep an operation off on purpose, set enabled: false and give a disabled_reason.
 category: Tasks
 feature: tasks
@@ -92,7 +92,7 @@ tools:
             destructive: false
             idempotent: true
         title: Get a channel
-        description: "Get a single PostHog Tasks channel by id, returning its name and type. Channels are the project's
+        description: "Get a single Hoggium Tasks channel by id, returning its name and type. Channels are the project's
             workspace channels that group tasks and canvases (public channels plus each member's #me channel)."
         param_overrides:
             id:
@@ -177,7 +177,7 @@ tools:
             idempotent: true
         title: Set project agent instructions
         description: >
-            Set the project's agent instructions: markdown that PostHog cloud agents load as their user-level AGENTS.md
+            Set the project's agent instructions: markdown that Hoggium cloud agents load as their user-level AGENTS.md
             in every eligible Tasks run on the project, including internal Self-driving research, implementation, and
             scout runs. Requires project admin. Sandbox agents cannot rewrite these instructions. Replaces the stored
             text; send an empty string to clear. Read tasks-config-list first, and send the full new text, not a diff.
@@ -343,7 +343,7 @@ tools:
             idempotent: true
         title: Set my agent instructions
         description: >
-            Set the caller's personal agent instructions: markdown that PostHog cloud agents load after the project
+            Set the caller's personal agent instructions: markdown that Hoggium cloud agents load after the project
             instructions in Tasks runs the caller starts. Autonomous runs never load them. Anyone who continues a task
             the caller started can see them, so they must not hold anything private. Replaces the stored text; send an
             empty string to clear. Read the current text with tasks-me-config-list first, and send the full new text,

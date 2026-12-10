@@ -1,6 +1,6 @@
 import './MarketingAnalyticsPreview.scss'
 
-import { Badge } from '@posthog/quill'
+import { Badge } from '@hoggium/quill'
 
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 import { LemonTag } from 'lib/lemon-ui/LemonTag'

@@ -1,5 +1,5 @@
-import { DEFAULT_Y_AXIS_ID } from '@posthog/quill-charts'
-import type { Series, TimeSeriesLineChartConfig, TooltipConfig, YAxisConfig } from '@posthog/quill-charts'
+import { DEFAULT_Y_AXIS_ID } from '@hoggium/quill-charts'
+import type { Series, TimeSeriesLineChartConfig, TooltipConfig, YAxisConfig } from '@hoggium/quill-charts'
 
 import { ChartDisplayType } from '~/types'
 

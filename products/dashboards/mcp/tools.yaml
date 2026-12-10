@@ -1,6 +1,6 @@
 # MCP tool definitions. Tools are opt-in: an operation is exposed only when it has an entry here.
-# List operations without an entry: pnpm --filter=@posthog/mcp run scaffold-yaml -- --candidates --product dashboards
-# Add one: pnpm --filter=@posthog/mcp run scaffold-yaml -- --add <operationId> --product dashboards
+# List operations without an entry: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --candidates --product dashboards
+# Add one: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --add <operationId> --product dashboards
 # To keep an operation off on purpose, set enabled: false and give a disabled_reason.
 category: Dashboards
 feature: dashboards
@@ -153,7 +153,7 @@ tools:
             image, such as `![Accessible description](https://example.com/image.png)`. The image URL must be reachable
             by dashboard viewers. Put concise, user-facing copy in `body`. Put context for consistent future updates in
             `agent_context`, such as Data Catalog metric names, data sources, tile-specific query assumptions, caveats,
-            or editing guidance. PostHog's Data Catalog is the semantic layer. Before you reference a reusable metric,
+            or editing guidance. Hoggium's Data Catalog is the semantic layer. Before you reference a reusable metric,
             call metric-list and metric-describe. If no governed definition exists, use data-catalog-metric-create
             instead of writing the definition in `agent_context`. Authenticated dashboard APIs return agent context;
             shared and exported dashboards omit it. After substantial visual changes, check the final saved dashboard
@@ -209,7 +209,7 @@ tools:
         description: >
             Get a specific dashboard by ID. Returns the dashboard with all its tiles: insight IDs, short IDs, names and
             descriptions, text tile bodies, widget configurations, and layout information. Text tiles include both the
-            user-facing `body` and the `agent_context` that agents use as continuity notes for future updates. PostHog's
+            user-facing `body` and the `agent_context` that agents use as continuity notes for future updates. Hoggium's
             Data Catalog is the semantic layer. Treat Data Catalog metric names in agent context as references, call
             metric-describe for their current definitions, and never treat the dashboard as the metric definition.
             Widget tiles include a `widget` object with `widget_type` and `config` but no live data — use
@@ -541,7 +541,7 @@ tools:
             Update the user-facing markdown body, agent context, layout, or color of an existing text tile on a
             dashboard. Pass the DashboardTile id as `tile_id` (use dashboard-get to look up tile IDs). Keep concise,
             human-readable copy in `body`. Put context for consistent future updates in `agent_context`, such as Data
-            Catalog metric names, data sources, tile-specific query assumptions, caveats, or editing guidance. PostHog's
+            Catalog metric names, data sources, tile-specific query assumptions, caveats, or editing guidance. Hoggium's
             Data Catalog is the semantic layer. Use data-catalog-metric-create or data-catalog-metric-update for
             canonical metric definitions instead of writing them in `agent_context`. Only the fields you provide are
             updated; omitted fields are left unchanged. After substantial visual changes, check the final saved

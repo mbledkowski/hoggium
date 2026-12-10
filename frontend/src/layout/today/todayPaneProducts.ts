@@ -17,6 +17,8 @@ export interface TodayPaneProductSpec {
     iconType?: FileSystemIconType
     /** The row's key when it differs from its icon type. */
     key?: string
+    /** The page cannot work without the proprietary components, so the row stays visible but disabled where they are missing. */
+    proprietaryOnly?: boolean
 }
 
 export interface TodayPaneProduct {
@@ -26,10 +28,11 @@ export interface TodayPaneProduct {
     href: string
     item: FileSystemImport
     matchPaths: string[]
+    proprietaryOnly?: boolean
 }
 
 export function paneProductsFor(pages: FileSystemImport[], specs: TodayPaneProductSpec[]): TodayPaneProduct[] {
-    return specs.flatMap(({ href, section, item: ownItem, iconType, key }) => {
+    return specs.flatMap(({ href, section, item: ownItem, iconType, key, proprietaryOnly = false }) => {
         const listed = ownItem ?? pages.find((page) => page.href === href)
         if (!listed) {
             return []
@@ -37,7 +40,16 @@ export function paneProductsFor(pages: FileSystemImport[], specs: TodayPaneProdu
         const item = iconType ? { ...listed, iconType } : listed
         const matchPaths = [href.split(/[?#]/)[0], ...(section ? [section] : [])]
         const label = item.displayLabel || splitPath(item.path).at(-1) || item.path
-        return [{ key: key ?? item.iconType ?? href, label, href, item, matchPaths }]
+        return [
+            {
+                key: key ?? item.iconType ?? href,
+                label,
+                href,
+                item,
+                matchPaths,
+                proprietaryOnly,
+            },
+        ]
     })
 }
 
@@ -99,7 +111,10 @@ export function paneProducts(config: TodayProductPaneConfig): TodayPaneProducts 
     const pages = getNavProductPages()
     return {
         lead: paneProductsFor(pages, config.lead.specs()),
-        sections: config.sections.map((section) => ({ section, products: paneProductsFor(pages, section.specs()) })),
+        sections: config.sections.map((section) => ({
+            section,
+            products: paneProductsFor(pages, section.specs()),
+        })),
     }
 }
 
@@ -109,7 +124,10 @@ export function filterPaneProducts(
 ): TodayPaneProducts {
     return {
         lead: products.lead.filter(keep),
-        sections: products.sections.map(({ section, products }) => ({ section, products: products.filter(keep) })),
+        sections: products.sections.map(({ section, products }) => ({
+            section,
+            products: products.filter(keep),
+        })),
     }
 }
 

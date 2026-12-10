@@ -1,6 +1,6 @@
 import { useValues } from 'kea'
 
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import { SESSION_RECORDINGS_TTL_WARNING_THRESHOLD_DAYS } from 'lib/constants'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'

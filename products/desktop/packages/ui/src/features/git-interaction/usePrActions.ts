@@ -1,11 +1,11 @@
 import {
   getOptimisticPrState,
   PR_ACTION_LABELS,
-} from "@posthog/core/git-interaction/prStatus";
-import { useHostTRPC } from "@posthog/host-router/react";
+} from "@hoggium/core/git-interaction/prStatus";
+import { useHostTRPC } from "@hoggium/host-router/react";
 import type { PrActionType } from "@posthog/shared";
-import { showOfflineToast } from "@posthog/ui/features/connectivity/connectivityToast";
-import { useConnectivity } from "@posthog/ui/hooks/useConnectivity";
+import { showOfflineToast } from "@hoggium/ui/features/connectivity/connectivityToast";
+import { useConnectivity } from "@hoggium/ui/hooks/useConnectivity";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "../../primitives/toast";
 

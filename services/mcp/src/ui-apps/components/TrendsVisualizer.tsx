@@ -1,7 +1,4 @@
-import { type ReactElement, useState } from 'react'
-
-import { emptyStateIllustration } from '@posthog/mcp-ui'
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia } from '@posthog/quill'
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia } from '@hoggium/quill'
 import {
     BarChart as BarValueChart,
     buildYTickFormatter,
@@ -14,7 +11,10 @@ import {
     TimeSeriesLineChart,
     type TimeInterval,
     type TooltipContext,
-} from '@posthog/quill-charts'
+} from '@hoggium/quill-charts'
+import { type ReactElement, useState } from 'react'
+
+import { emptyStateIllustration } from '@posthog/mcp-ui'
 
 import { trendsFilterToYFormatterConfig } from 'products/product_analytics/frontend/insights/trends/shared/trendsAxisFormat'
 import { buildTrendsBarChartModel } from 'products/product_analytics/frontend/insights/trends/TrendsBarChart/trendsBarChartTransforms'

@@ -1,5 +1,5 @@
 # Config for the Trunk CLI (https://docs.trunk.io/reference/trunk-yaml).
-# PostHog uses Trunk for the merge queue only (trunk merge / status / cancel),
+# Hoggium uses Trunk for the merge queue only (trunk merge / status / cancel),
 # not for linting: repo linters run through their own tooling and CI, so
 # keep this file free of lint, runtimes, and plugin config.
 version: 0.1

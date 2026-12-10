@@ -1,5 +1,5 @@
-import { captureException } from "@posthog/ui/shell/analytics";
-import { logger } from "@posthog/ui/shell/logger";
+import { captureException } from "@hoggium/ui/shell/analytics";
+import { logger } from "@hoggium/ui/shell/logger";
 import { useEffect, useRef } from "react";
 
 const log = logger.scope("app-loading-gate");

@@ -1,4 +1,4 @@
-import { Card, CardContent, ToggleGroup, ToggleGroupItem, cn } from '@posthog/quill-primitives'
+import { Card, CardContent, ToggleGroup, ToggleGroupItem, cn } from '@hoggium/quill-primitives'
 
 import { BrandMark } from 'lib/components/BrandMark/BrandMark'
 import { TileDecorations } from 'lib/components/TileDecorations/TileDecorations'

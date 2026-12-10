@@ -9,11 +9,13 @@ from urllib.parse import urlencode
 
 from unittest.mock import Mock, PropertyMock, patch
 
+from django.conf import settings
 from django.core.cache import caches
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import OperationalError
 from django.http import HttpRequest
 from django.test import RequestFactory, SimpleTestCase, override_settings
+from django.utils import timezone
 
 import structlog.testing
 from parameterized import parameterized
@@ -35,7 +37,6 @@ from posthog.ingress.dispatch.dispatcher import WebhookDispatcher
 from posthog.ingress.dispatch.forward import HOST_IDENTIFYING_HEADERS, forward_to_other_region
 from posthog.ingress.dispatch.registry import ConsumerRegistry
 from posthog.ingress.github.provider import GitHubProvider, build_github_provider
-from posthog.ingress.pandadoc.provider import build_pandadoc_provider
 from posthog.ingress.providers import _INCARNATION_MODULES, InvalidPayload, WebhookProvider
 from posthog.ingress.slack.provider import build_slack_provider
 from posthog.ingress.test import LOCMEM_CACHES
@@ -77,6 +78,42 @@ class _ReportingUnconfiguredGitHubProvider(GitHubProvider):
     # Stands in for an endpoint whose deliveries are lost while the secret is unset, and where
     # nothing but error tracking would notice.
     reports_unconfigured = True
+
+
+class _BatchingPandaDocLikeProvider(WebhookProvider):
+    # Stands in for a provider whose body can hold several events, and whose protocol withholds
+    # the endpoint behind a 404 on both a bad signature and a missing secret.
+    provider = "pandadoc"
+    app = "default"
+    invalid_signature_status = 404
+    unconfigured_status = 404
+    explains_rejections = False
+    retry_status = 500
+
+    def __init__(self) -> None:
+        self._scheme = HmacSha256(
+            secret_getter=lambda: getattr(settings, "PANDADOC_WEBHOOK_SECRET", "") or None,
+            signature_header="X-PandaDoc-Signature",
+        )
+
+    def scheme(self) -> SignatureScheme:
+        return self._scheme
+
+    def deliveries(self, request: HttpRequest, payload: Any, facts: Mapping[str, Any]) -> Sequence[WebhookDelivery]:
+        events = payload if isinstance(payload, list) else [payload]
+        return tuple(
+            WebhookDelivery(
+                provider=self.provider,
+                app=self.app,
+                delivery_id=None,
+                event_type=str(event.get("event", "")),
+                payload=event,
+                received_at=timezone.now(),
+                context={},
+            )
+            for event in events
+            if isinstance(event, Mapping)
+        )
 
 
 class _SlowForwardGitHubProvider(GitHubProvider):
@@ -313,7 +350,7 @@ class TestWebhookView(SimpleTestCase):
         )
 
         with override_settings(PANDADOC_WEBHOOK_SECRET=SECRET):
-            response = build_webhook_view(build_pandadoc_provider())(request)
+            response = build_webhook_view(_BatchingPandaDocLikeProvider())(request)
 
         self.assertEqual(response.status_code, 202)
         calls = self.dispatcher.dispatch.call_args_list
@@ -386,7 +423,7 @@ class TestWebhookView(SimpleTestCase):
         )
 
         with override_settings(PANDADOC_WEBHOOK_SECRET=secret):
-            response = build_webhook_view(build_pandadoc_provider())(request)
+            response = build_webhook_view(_BatchingPandaDocLikeProvider())(request)
 
         self.assertEqual(response.status_code, 404)
         self.assertEqual(response.content, b"")
@@ -800,7 +837,7 @@ class TestRegionalForwarding(_DispatchingViewTestCase):
     def test_a_batched_body_of_unowned_deliveries_forwards_the_request_once(self) -> None:
         view = self._view(
             [_consumer(PANDADOC_SPEC, name="probe", handler=self.handler, answer=DeliveryOwnership.ELSEWHERE)],
-            provider=build_pandadoc_provider(),
+            provider=_BatchingPandaDocLikeProvider(),
         )
         body = json.dumps([{"event": "document_state_changed"}, {"event": "document_state_changed"}]).encode()
         request = self.factory.post(
@@ -878,8 +915,8 @@ class TestUnacceptedDelivery(_DispatchingViewTestCase):
         if handler_raises:
             self.handler.side_effect = RuntimeError("the signature write failed")
         view = self._view(
-            [_consumer(PANDADOC_SPEC, name="legal_documents_signatures", handler=self.handler)],
-            provider=build_pandadoc_provider(),
+            [_consumer(PANDADOC_SPEC, name="signature_recorder", handler=self.handler)],
+            provider=_BatchingPandaDocLikeProvider(),
         )
 
         with (

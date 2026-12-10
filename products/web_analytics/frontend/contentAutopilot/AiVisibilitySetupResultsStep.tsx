@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { Button, Heading, Text } from '@posthog/quill'
+import { Button, Heading, Text } from '@hoggium/quill'
 
 import { AiVisibilityCompetitorReview } from './AiVisibilityCompetitorReview'
 import { aiVisibilityCompetitorReviewLogic } from './aiVisibilityCompetitorReviewLogic'

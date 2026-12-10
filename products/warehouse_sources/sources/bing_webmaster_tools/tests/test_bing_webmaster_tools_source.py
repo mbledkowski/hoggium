@@ -48,8 +48,8 @@ class TestBingWebmasterToolsSource:
     @pytest.mark.parametrize(
         "fault, expected_fragment, unexpected_fragment",
         [
-            ("ThrottleUser", "page_query_stats, url_links and link_counts", "PostHog's side"),
-            ("ThrottleIP", "PostHog's side", "page_query_stats"),
+            ("ThrottleUser", "page_query_stats, url_links and link_counts", "Hoggium's side"),
+            ("ThrottleIP", "Hoggium's side", "page_query_stats"),
         ],
     )
     def test_throttle_fault_gets_clear_message_when_retries_run_out(

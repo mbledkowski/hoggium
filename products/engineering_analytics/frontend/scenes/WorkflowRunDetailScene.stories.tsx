@@ -86,7 +86,7 @@ const meta: Meta = {
         viewMode: 'story',
         mockDate: '2026-07-02',
         featureFlags: [FEATURE_FLAGS.ENGINEERING_ANALYTICS],
-        pageUrl: urls.engineeringAnalyticsWorkflowRun('PostHog', 'posthog', RUN_ID),
+        pageUrl: urls.engineeringAnalyticsWorkflowRun('Hoggium', 'posthog', RUN_ID),
     },
     decorators: [
         mswDecorator({
@@ -123,7 +123,7 @@ export const JobsAndLogsLoadErrors: Story = {
 export const DepotRun: Story = {
     render: () => <App />,
     parameters: {
-        pageUrl: urls.engineeringAnalyticsWorkflowRun('PostHog', 'posthog', RUN_ID, 'depot_ci'),
+        pageUrl: urls.engineeringAnalyticsWorkflowRun('Hoggium', 'posthog', RUN_ID, 'depot_ci'),
         testOptions: { waitForSelector: '#ea-section-jobs' },
     },
     decorators: [

@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { IconPin, IconPinFilled, IconPlus } from '@posthog/icons'
-import { Badge, Button, Input, Item, ItemContent, ItemDescription, Skeleton, Text } from '@posthog/quill'
+import { Badge, Button, Input, Item, ItemContent, ItemDescription, Skeleton, Text } from '@hoggium/quill'
 
 import { AccessControlAction } from 'lib/components/AccessControlAction'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
@@ -64,7 +64,7 @@ export function ReplayCollectionsSegment({ logicKey }: { logicKey: string }): JS
             <div className="flex-1 min-h-0 overflow-y-auto">
                 {!searching && (
                     <>
-                        <CollectionSectionHeading title="Built-in" description="Kept up to date by PostHog." />
+                        <CollectionSectionHeading title="Built-in" description="Kept up to date by Hoggium." />
                         {builtInPlaylistsLoading && builtInPlaylists.length === 0 ? (
                             <RowSkeletons count={4} />
                         ) : (

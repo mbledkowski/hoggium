@@ -137,19 +137,19 @@ describe('early data derivations', () => {
         [
             READY,
             'Get a weekly report in your inbox',
-            'A subscription that recaps how each of your tools performed. Each week PostHog AI writes it from your tool calls and sends it to you. First one tomorrow morning to me@example.com, then every week.',
+            'A subscription that recaps how each of your tools performed. Each week Hoggium AI writes it from your tool calls and sends it to you. First one tomorrow morning to me@example.com, then every week.',
             undefined,
         ],
         [
             { state: 'failed', email: 'me@example.com', message: 'Your plan is limited to 5 subscriptions.' },
             'Get a weekly report in your inbox',
-            'A subscription that recaps how each of your tools performed. Each week PostHog AI writes it from your tool calls and sends it to you. First one tomorrow morning to me@example.com, then every week.',
+            'A subscription that recaps how each of your tools performed. Each week Hoggium AI writes it from your tool calls and sends it to you. First one tomorrow morning to me@example.com, then every week.',
             'Your plan is limited to 5 subscriptions.',
         ],
         [
             { state: 'needs-ai-consent', email: 'me@example.com' },
             'Get a weekly report in your inbox',
-            'A subscription that recaps how each of your tools performed. Each week PostHog AI writes it from your tool calls and sends it to you. First one tomorrow morning to me@example.com, then every week.',
+            'A subscription that recaps how each of your tools performed. Each week Hoggium AI writes it from your tool calls and sends it to you. First one tomorrow morning to me@example.com, then every week.',
             undefined,
         ],
         [

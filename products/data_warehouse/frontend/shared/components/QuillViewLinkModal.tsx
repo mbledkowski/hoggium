@@ -18,7 +18,7 @@ import {
     Label,
     Separator,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { CodeSnippet, Language } from 'lib/components/CodeSnippet'
 

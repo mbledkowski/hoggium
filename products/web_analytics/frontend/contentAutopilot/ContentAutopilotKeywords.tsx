@@ -1,6 +1,5 @@
+import { Text } from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
-
-import { Text } from '@posthog/quill'
 
 import { AiVisibilityBanner } from './AiVisibilityBanner'
 import { AiVisibilityCard } from './AiVisibilityCard'
@@ -27,7 +26,7 @@ export const ContentAutopilotKeywords = (): JSX.Element => {
                 type="error"
                 action={{ children: 'Try again', onClick: loadKeywords, loading: keywordsLoading }}
             >
-                Couldn't load your keywords. Try again, and if it keeps happening contact support.
+                Couldn't load your keywords. Try again, and if it keeps happening contact your instance administrator.
             </AiVisibilityBanner>
         )
     }
@@ -41,7 +40,7 @@ export const ContentAutopilotKeywords = (): JSX.Element => {
                     <div className="flex flex-col gap-3">
                         <Text size="xs" variant="muted" render={<p className="m-0" />}>
                             Keywords are the words and phrases you want to be known for, like a product category or a
-                            feature. Add your first keywords, or ask PostHog to suggest some.
+                            feature. Add your first keywords, or ask Hoggium to suggest some.
                         </Text>
                         <div>
                             <ContentAutopilotKeywordSuggestButton />

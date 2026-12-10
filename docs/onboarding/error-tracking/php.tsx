@@ -15,7 +15,7 @@ export const getPHPSteps = (ctx: OnboardingComponentsContext): StepDefinition[] 
             <>
                 <Markdown>
                     {dedent`
-                        Enable PHP error tracking when initializing PostHog to capture exceptions, PHP errors, and fatal shutdown errors.
+                        Enable PHP error tracking when initializing Hoggium to capture exceptions, PHP errors, and fatal shutdown errors.
                     `}
                 </Markdown>
                 <CodeBlock
@@ -88,9 +88,9 @@ export const getPHPSteps = (ctx: OnboardingComponentsContext): StepDefinition[] 
         content: (
             <Markdown>
                 {dedent`
-                    Confirm exception events are being captured and sent to PostHog. You should see events appear in the activity feed.
+                    Confirm exception events are being captured and sent to Hoggium. You should see events appear in the activity feed.
 
-                    [Check for exceptions in PostHog](https://app.posthog.com/activity/events)
+                    [Check for exceptions in Hoggium](https://app.posthog.com/activity/events)
                 `}
             </Markdown>
         ),

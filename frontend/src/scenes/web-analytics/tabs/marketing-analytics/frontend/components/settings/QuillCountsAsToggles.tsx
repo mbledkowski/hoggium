@@ -1,6 +1,6 @@
 import { useId } from 'react'
 
-import { Checkbox, Field, FieldLabel } from '@posthog/quill'
+import { Checkbox, Field, FieldLabel } from '@hoggium/quill'
 
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 

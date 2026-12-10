@@ -1,6 +1,5 @@
+import { Button, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
-
-import { Button, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
 
 import { humanFriendlyDetailedTime } from 'lib/utils/datetime'
 
@@ -21,7 +20,7 @@ export const ContentAutopilotPromptChecks = (): JSX.Element => {
 
     const errorBanner = (
         <AiVisibilityBanner type="error" action={{ children: 'Try again', onClick: () => setChecksPage(checksPage) }}>
-            Couldn't load the check history. Try again, and if it keeps happening contact support.
+            Couldn't load the check history. Try again, and if it keeps happening contact your instance administrator.
         </AiVisibilityBanner>
     )
 

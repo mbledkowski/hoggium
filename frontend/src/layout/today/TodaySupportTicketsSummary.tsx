@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { SkeletonText } from '@posthog/quill'
+import { SkeletonText } from '@hoggium/quill'
 
 import { useOnMountEffect } from 'lib/hooks/useOnMountEffect'
 import { preflightLogic } from 'lib/logic/preflightLogic'

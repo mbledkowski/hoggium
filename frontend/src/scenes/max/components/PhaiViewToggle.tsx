@@ -32,7 +32,7 @@ export function PhaiViewToggle({
     }
 
     const switchingToLegacy = effectivePhaiView === 'new'
-    const tooltip = switchingToLegacy ? 'Switch to legacy PostHog AI' : 'Switch to new PostHog AI'
+    const tooltip = switchingToLegacy ? 'Switch to legacy Hoggium AI' : 'Switch to new Hoggium AI'
     const Icon = switchingToLegacy ? IconRevert : IconSparkles
     const onClick = (): void => {
         const mode: PhaiViewMode = switchingToLegacy ? 'legacy' : 'new'

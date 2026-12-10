@@ -45,7 +45,7 @@ export function SendFromCodeBanner({
                     },
                 }}
             >
-                Your code can send any email with one API call, without designing it in PostHog first. Each one shows up
+                Your code can send any email with one API call, without designing it in Hoggium first. Each one shows up
                 in this list with its own metrics.
             </LemonBanner>
             <LemonModal

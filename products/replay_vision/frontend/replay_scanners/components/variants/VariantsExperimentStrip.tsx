@@ -1,6 +1,9 @@
+import { useValues } from 'kea'
+
 import { LemonCard, LemonTag, type LemonTagType } from '@posthog/lemon-ui'
 
 import { Link } from 'lib/lemon-ui/Link'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { pluralize } from 'lib/utils/strings'
 import { urls } from 'scenes/urls'
 
@@ -22,6 +25,7 @@ export interface VariantsExperimentStripProps {
 
 /** The watched experiment, where it is in its run, and how the observations split across variants. */
 export function VariantsExperimentStrip({ readout, variantColors }: VariantsExperimentStripProps): JSX.Element {
+    const { proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const { experiment, window: observationWindow, variants, unattributed_count } = readout
     const total = observationWindow.total_observations
     const segments = [
@@ -39,7 +43,11 @@ export function VariantsExperimentStrip({ readout, variantColors }: VariantsExpe
             <div className="min-w-0 flex flex-wrap items-center gap-2">
                 {experiment ? (
                     <>
-                        <Link to={urls.experiment(experiment.id)} className="font-semibold truncate">
+                        <Link
+                            to={urls.experiment(experiment.id)}
+                            disabledReason={proprietaryFeaturesDisabledReason}
+                            className="font-semibold truncate"
+                        >
                             {experiment.name}
                         </Link>
                         <LemonTag type={STATUS_TAG_TYPE[experiment.status] ?? 'default'} className="capitalize">

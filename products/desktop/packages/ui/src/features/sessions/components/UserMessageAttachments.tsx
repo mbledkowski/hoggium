@@ -2,18 +2,18 @@ import { File } from "@phosphor-icons/react";
 import {
   SESSION_SERVICE,
   type SessionService,
-} from "@posthog/core/sessions/sessionService";
-import { useService } from "@posthog/di/react";
+} from "@hoggium/core/sessions/sessionService";
+import { useService } from "@hoggium/di/react";
 import { isRasterImageFile, parseImageDataUrl } from "@posthog/shared";
 import {
   getAuthIdentity,
   useAuthStateValue,
-} from "@posthog/ui/features/auth/store";
-import { readFileAsDataUrl } from "@posthog/ui/features/message-editor/hostApi";
-import { MentionChip } from "@posthog/ui/features/sessions/components/session-update/parseFileMentions";
-import type { UserMessageAttachment } from "@posthog/ui/features/sessions/userMessageTypes";
-import { useSessionTaskId } from "@posthog/ui/features/sessions/useSessionTaskId";
-import { SafeImagePreview } from "@posthog/ui/primitives/SafeImagePreview";
+} from "@hoggium/ui/features/auth/store";
+import { readFileAsDataUrl } from "@hoggium/ui/features/message-editor/hostApi";
+import { MentionChip } from "@hoggium/ui/features/sessions/components/session-update/parseFileMentions";
+import type { UserMessageAttachment } from "@hoggium/ui/features/sessions/userMessageTypes";
+import { useSessionTaskId } from "@hoggium/ui/features/sessions/useSessionTaskId";
+import { SafeImagePreview } from "@hoggium/ui/primitives/SafeImagePreview";
 import { Dialog, Text } from "@radix-ui/themes";
 import { useQuery } from "@tanstack/react-query";
 

@@ -1,6 +1,6 @@
 import { ComponentProps } from 'react'
 
-import { Heading, Text } from '@posthog/quill'
+import { Heading, Text } from '@hoggium/quill'
 
 import { QuillEventTrigger } from 'lib/components/IngestionControls/triggers/QuillEventTrigger'
 import { QuillEventTriggerSelect } from 'lib/components/IngestionControls/triggers/QuillEventTriggerSelect'
@@ -45,7 +45,7 @@ export function QuillEventTriggerOptions({
                 <QuillEventTriggerSelect events={events} onChange={onChange} />
             </div>
             <Text size="xs" render={<p className="m-0" />}>
-                Start recording when a PostHog event is queued.
+                Start recording when a Hoggium event is queued.
             </Text>
             <div className="flex gap-2 flex-wrap">
                 {events?.map((trigger) => (

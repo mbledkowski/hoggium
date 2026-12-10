@@ -188,7 +188,7 @@ def credential_type_field() -> serializers.ChoiceField:
         help_text=(
             "Kind of credential that authenticated the request that made the change. 'unattributed' means "
             "the request recorded no credential. Null for changes made outside a request, such as "
-            "background jobs, and for entries recorded before PostHog stored the credential."
+            "background jobs, and for entries recorded before Hoggium stored the credential."
         ),
     )
 
@@ -585,7 +585,7 @@ class AdvancedActivityLogFiltersSerializer(serializers.Serializer):
         required=False,
         help_text=(
             "Response format. Set to ocsf to return Open Cybersecurity Schema Framework events for "
-            "ingestion into a security tool. Omit for the default PostHog format."
+            "ingestion into a security tool. Omit for the default Hoggium format."
         ),
     )
     include_values = serializers.BooleanField(

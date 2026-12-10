@@ -1,5 +1,5 @@
 import { IconClock, IconLive } from '@posthog/icons'
-import { Badge } from '@posthog/quill'
+import { Badge } from '@hoggium/quill'
 
 import { getHogFunctionDeliveryType } from '../hog-function-utils'
 

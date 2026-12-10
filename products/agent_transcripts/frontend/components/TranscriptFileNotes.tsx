@@ -1,7 +1,7 @@
 import { useId } from 'react'
 
 import { IconEye, IconPeople, IconTrash } from '@posthog/icons'
-import { Item, ItemContent, ItemDescription, ItemGroup, ItemMedia, Text } from '@posthog/quill'
+import { Item, ItemContent, ItemDescription, ItemGroup, ItemMedia, Text } from '@hoggium/quill'
 
 export interface TranscriptFileNotesProps {
     retentionDays: number
@@ -22,7 +22,7 @@ export function TranscriptFileNotes({ retentionDays }: TranscriptFileNotesProps)
                     </ItemMedia>
                     <ItemContent>
                         <ItemDescription>
-                            The PostHog team uses it only to improve setup with AI agents.
+                            The Hoggium team uses it only to improve setup with AI agents.
                         </ItemDescription>
                     </ItemContent>
                 </Item>
@@ -31,7 +31,7 @@ export function TranscriptFileNotes({ retentionDays }: TranscriptFileNotesProps)
                         <IconEye />
                     </ItemMedia>
                     <ItemContent>
-                        <ItemDescription>PostHog staff review each transcript.</ItemDescription>
+                        <ItemDescription>Hoggium staff review each transcript.</ItemDescription>
                     </ItemContent>
                 </Item>
                 <Item variant="muted" size="xs">

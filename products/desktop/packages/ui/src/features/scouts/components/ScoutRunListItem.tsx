@@ -1,5 +1,5 @@
 import { CaretRightIcon } from "@phosphor-icons/react";
-import type { ScoutRun } from "@posthog/api-client/posthog-client";
+import type { ScoutRun } from "@hoggium/api-client/posthog-client";
 import {
   deriveRunOutcome,
   formatRunDuration,
@@ -9,13 +9,13 @@ import {
   scoutRunOutcomeLabel,
   scoutRunOutputCount,
   scoutSummarySentence,
-} from "@posthog/core/scouts/scoutPresentation";
+} from "@hoggium/core/scouts/scoutPresentation";
 import { Badge } from "@posthog/quill";
 import { ANALYTICS_EVENTS } from "@posthog/shared";
-import { MarkdownRenderer } from "@posthog/ui/features/editor/components/MarkdownRenderer";
-import { RelativeTimestamp } from "@posthog/ui/primitives/RelativeTimestamp";
-import { track } from "@posthog/ui/shell/analytics";
-import { getPostHogUrl } from "@posthog/ui/utils/urls";
+import { MarkdownRenderer } from "@hoggium/ui/features/editor/components/MarkdownRenderer";
+import { RelativeTimestamp } from "@hoggium/ui/primitives/RelativeTimestamp";
+import { track } from "@hoggium/ui/shell/analytics";
+import { getPostHogUrl } from "@hoggium/ui/utils/urls";
 import { useState } from "react";
 import { ScoutRunReportLinks } from "./ScoutRunReportLinks";
 import { ScoutTaskRunLink } from "./ScoutTaskRunLink";
@@ -130,7 +130,7 @@ export function ScoutRunListItem({
         ) : status === "failed" ? (
           <p className="mt-2 pl-[21px] text-[12.5px] text-gray-10 italic leading-snug">
             No summary. The run ended before it wrote a close-out. The task run
-            in PostHog is the only diagnostic.
+            in Hoggium is the only diagnostic.
           </p>
         ) : null
       ) : null}

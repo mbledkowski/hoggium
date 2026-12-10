@@ -149,7 +149,7 @@ describe('releaseChanges', () => {
             name: 'a flag turned off by the system',
             kind: 'flag',
             input: entry({ changes: [{ field: 'active', before: true, after: false }] }, null),
-            who: 'PostHog',
+            who: 'Hoggium',
             lines: ['Turned off'],
             applied: [],
         },

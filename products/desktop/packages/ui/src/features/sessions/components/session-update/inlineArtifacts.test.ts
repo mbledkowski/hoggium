@@ -1,5 +1,5 @@
 import { posthogToolMeta } from "@posthog/shared";
-import type { ToolCall } from "@posthog/ui/features/sessions/types";
+import type { ToolCall } from "@hoggium/ui/features/sessions/types";
 import { describe, expect, it } from "vitest";
 import { readCreatedPrUrl, readUploadedArtifactName } from "./inlineArtifacts";
 

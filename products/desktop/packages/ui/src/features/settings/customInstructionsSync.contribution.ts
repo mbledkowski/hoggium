@@ -1,10 +1,10 @@
-import type { Contribution } from "@posthog/di/contribution";
+import type { Contribution } from "@hoggium/di/contribution";
 import {
   HOST_TRPC_CLIENT,
   type HostTrpcClient,
-} from "@posthog/host-router/client";
-import { useSettingsStore } from "@posthog/ui/features/settings/settingsStore";
-import { logger } from "@posthog/ui/shell/logger";
+} from "@hoggium/host-router/client";
+import { useSettingsStore } from "@hoggium/ui/features/settings/settingsStore";
+import { logger } from "@hoggium/ui/shell/logger";
 import { inject, injectable } from "inversify";
 
 const log = logger.scope("custom-instructions-sync");

@@ -3,7 +3,7 @@
 The daily work focus offers to do work from the Slack messages that mention a person. Code drops
 a message or a thread that tags any Slack app, so these cases are the handoffs no tag shows:
 "Claude is on it", "I gave it to Devin". Only Jev can read those, in two places:
-`rank_messages` decides whether a message holds work for PostHog, and `drop_finished` decides
+`rank_messages` decides whether a message holds work for Hoggium, and `drop_finished` decides
 whether its thread still asks for that work.
 
 An offer for handed-off work makes PostHog compete with the agent the person already chose, so

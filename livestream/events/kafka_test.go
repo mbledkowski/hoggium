@@ -720,3 +720,15 @@ func TestApplyKafkaConfigOverrides_ClientRack(t *testing.T) {
 	assert.NoError(t, err)
 	assert.Nil(t, ev)
 }
+
+func TestParse_NilGeoLocatorOmitsGeolocation(t *testing.T) {
+	data, err := os.ReadFile("testdata/event.json")
+	require.NoError(t, err)
+
+	got := parse(nil, nil, data)
+	assert.Equal(t, "this is token", got.Token)
+	assert.Equal(t, "consumer_ack", got.Event)
+	assert.Zero(t, got.Lat)
+	assert.Zero(t, got.Lng)
+	assert.Empty(t, got.CountryCode)
+}

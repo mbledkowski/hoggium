@@ -1,4 +1,4 @@
-import { GITHUB_CONNECTION_REQUIRED_MESSAGE } from "@posthog/core/integrations/connectErrors";
+import { GITHUB_CONNECTION_REQUIRED_MESSAGE } from "@hoggium/core/integrations/connectErrors";
 import { getTaskRepository } from "@posthog/shared";
 import type { Task } from "@posthog/shared/domain-types";
 import { Box, Flex } from "@radix-ui/themes";

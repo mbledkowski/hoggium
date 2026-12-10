@@ -5,12 +5,13 @@ import { Counter } from 'prom-client'
 
 import { instrumentFn } from '~/common/tracing/tracing-utils'
 
-import { isHostedCloudDeployment, isTestEnv, stringToBoolean } from './env-utils'
+import { isTestEnv, stringToBoolean } from './env-utils'
 import { parseJSON } from './json-parse'
 import { logger } from './logger'
 
 export type GeoIp = {
     city: (ip: string) => City | null
+    isAvailable?: boolean
 }
 
 // Hard deadline for MMDB reads. The file lives on an S3-backed FUSE mount, where a wedged
@@ -73,20 +74,18 @@ export function resolveCdpMmdbMode(cdpMmdbEnabled: string, cdpDefault: MmdbMode)
     return enabled ? 'required' : 'disabled'
 }
 
-// The node image has no MMDB, so on hosted cloud a missing mount must stop the server.
-export function geoipServerDefaultMode(cloudDeployment: string | null): MmdbMode {
-    return isHostedCloudDeployment(cloudDeployment) ? 'required' : 'optional'
+export function geoipServerDefaultMode(_cloudDeployment: string | null): MmdbMode {
+    return 'optional'
 }
-
 export type MmdbSource = { kind: 'file'; path: string } | { kind: 'disabled' }
 
 export class GeoIPService {
     private _initialMmdbPromise?: Promise<void>
+    private _initialLoadComplete = false
     private _mmdb?: ReaderModel
     private _mmdbMetadata?: MmdbMetadata
     private _mmdbMetadataTimedOut = false
     private refreshJob?: schedule.Job
-
     constructor(
         private mmdbFileLocation: string,
         readonly mode: MmdbMode = 'optional'
@@ -105,9 +104,16 @@ export class GeoIPService {
         this.refreshJob = undefined
     }
 
+    get isAvailable(): boolean {
+        return this._mmdb !== undefined
+    }
+
     /** For readers that open the MMDB themselves, such as the Rust HogVM. */
     get mmdbSource(): MmdbSource {
-        return this.mode === 'disabled' ? { kind: 'disabled' } : { kind: 'file', path: this.mmdbFileLocation }
+        if (this.mode === 'disabled' || (this._initialLoadComplete && !this._mmdb)) {
+            return { kind: 'disabled' }
+        }
+        return { kind: 'file', path: this.mmdbFileLocation }
     }
 
     private ensureMmdbLoaded() {
@@ -116,6 +122,7 @@ export class GeoIPService {
             this._initialMmdbPromise = (this.mode === 'disabled' ? Promise.resolve(undefined) : this.loadInitialMmdb())
                 .then((mmdb) => {
                     this._mmdb = mmdb
+                    this._initialLoadComplete = true
                     if (mmdb) {
                         return this.loadMmdbMetadata()
                     }
@@ -128,7 +135,6 @@ export class GeoIPService {
 
         return this._initialMmdbPromise
     }
-
     private async loadInitialMmdb(): Promise<ReaderModel | undefined> {
         const mmdb = await this.loadMmdb('initial')
         if (!mmdb && this.mode === 'required') {
@@ -151,19 +157,24 @@ export class GeoIPService {
                 },
                 async () => await withMmdbLoadTimeout(Reader.open(this.mmdbFileLocation), this.mmdbFileLocation)
             )
-        } catch (e) {
+        } catch (e: unknown) {
             if (e instanceof MmdbLoadTimeoutError) {
-                // A missing or corrupt file means GeoIP is intentionally unavailable (e.g. self-hosted),
-                // but a hung read means the mount is broken. Rethrow so the initial load fails startup
+                // A hung read means the mount is broken. Rethrow so the initial load fails startup
                 // and the pod gets rescheduled; the background refresh catches this and keeps the
                 // already-loaded database.
                 logger.error('🌎', 'Loading MMDB from disk timed out', { location: this.mmdbFileLocation })
                 throw e
             }
-            logger.warn('🌎', 'Loading MMDB from disk failed, GeoIP lookups will be disabled', {
-                error: e.message,
-                location: this.mmdbFileLocation,
-            })
+            if (typeof e === 'object' && e !== null && 'code' in e && e.code === 'ENOENT') {
+                logger.info('🌎', 'GeoIP MMDB not found on disk, GeoIP lookups will be disabled', {
+                    location: this.mmdbFileLocation,
+                })
+            } else {
+                logger.error('🌎', 'Loading MMDB from disk failed, GeoIP lookups will be disabled', {
+                    error: e instanceof Error ? e.message : String(e),
+                    location: this.mmdbFileLocation,
+                })
+            }
             return undefined
         }
     }
@@ -176,15 +187,20 @@ export class GeoIPService {
             )
             this._mmdbMetadataTimedOut = false
             return metadata
-        } catch (e) {
+        } catch (e: unknown) {
             // A timed-out read means the mount is unhealthy, not that the metadata file doesn't
-            // exist — remember it so the background refresh retries instead of assuming self-hosted.
+            // exist — remember it so the background refresh retries instead of assuming local-only.
             this._mmdbMetadataTimedOut = e instanceof MmdbLoadTimeoutError
-            logger.warn('🌎', 'Error loading MMDB metadata', {
-                error: e.message,
-                location: this.mmdbFileLocation,
-            })
-            // NOTE: For self hosted instances this may fail as it is just using the bundled file so we just ignore the refreshing
+            if (typeof e === 'object' && e !== null && 'code' in e && e.code === 'ENOENT') {
+                logger.debug('🌎', 'No MMDB metadata sidecar found, skipping background refresh', {
+                    location: this.mmdbFileLocation,
+                })
+            } else {
+                logger.warn('🌎', 'Error loading MMDB metadata', {
+                    error: e instanceof Error ? e.message : String(e),
+                    location: this.mmdbFileLocation,
+                })
+            }
             return undefined
         }
     }
@@ -235,6 +251,7 @@ export class GeoIPService {
         await this.ensureMmdbLoaded()
 
         return {
+            isAvailable: this._mmdb !== undefined,
             city: (ip: string) => {
                 if (typeof ip !== 'string') {
                     return null

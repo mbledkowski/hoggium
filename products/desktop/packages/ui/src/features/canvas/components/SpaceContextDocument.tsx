@@ -1,5 +1,5 @@
 import { FileTextIcon } from "@phosphor-icons/react";
-import { ContextWikiUnavailableError } from "@posthog/api-client/posthog-client";
+import { ContextWikiUnavailableError } from "@hoggium/api-client/posthog-client";
 import {
   Button,
   Empty,
@@ -9,16 +9,16 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@posthog/quill";
-import { useChannels } from "@posthog/ui/features/canvas/hooks/useChannels";
-import { useChannelsLayout } from "@posthog/ui/features/canvas/hooks/useChannelsLayout";
+import { useChannels } from "@hoggium/ui/features/canvas/hooks/useChannels";
+import { useChannelsLayout } from "@hoggium/ui/features/canvas/hooks/useChannelsLayout";
 import {
   type ContextDocumentStore,
   useLegacyContextDocumentStore,
   useWikiContextDocumentStore,
-} from "@posthog/ui/features/canvas/hooks/useContextDocumentStore";
-import { useChannelContextWikiPage } from "@posthog/ui/features/context-wiki/hooks/useContextWiki";
-import { useContextLayerFlag } from "@posthog/ui/features/feature-flags/useContextLayerFlag";
-import { LoadingState } from "@posthog/ui/primitives/LoadingState";
+} from "@hoggium/ui/features/canvas/hooks/useContextDocumentStore";
+import { useChannelContextWikiPage } from "@hoggium/ui/features/context-wiki/hooks/useContextWiki";
+import { useContextLayerFlag } from "@hoggium/ui/features/feature-flags/useContextLayerFlag";
+import { LoadingState } from "@hoggium/ui/primitives/LoadingState";
 import type { ReactNode } from "react";
 
 export interface ResolvedContextDocument {

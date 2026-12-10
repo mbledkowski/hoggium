@@ -2,7 +2,7 @@ import { useActions, useValues } from 'kea'
 
 import { IconEllipsis, IconInfo, IconPlus } from '@posthog/icons'
 import { LemonBanner, LemonButton, LemonDialog, LemonMenu, LemonTable, LemonTag, Tooltip } from '@posthog/lemon-ui'
-import { Text } from '@posthog/quill'
+import { Text } from '@hoggium/quill'
 
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 import { LemonMenuItems } from 'lib/lemon-ui/LemonMenu/LemonMenu'

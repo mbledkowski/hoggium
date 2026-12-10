@@ -13,7 +13,7 @@ import {
     Text,
     ToggleGroup,
     ToggleGroupItem,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import type { DatabaseSchemaTable } from '~/queries/schema/schema-general'
 

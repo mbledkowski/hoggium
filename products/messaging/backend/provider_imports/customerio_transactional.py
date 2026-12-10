@@ -1,4 +1,4 @@
-"""Imports Customer.io transactional messages as PostHog templates made transactional, one per language.
+"""Imports Customer.io transactional messages as Hoggium templates made transactional, one per language.
 
 Customer.io's App API returns each message's content per language (`GET /v1/transactional/{id}/contents`). The
 content goes through the same conversion as automation emails, except that `trigger` reads the send's
@@ -49,7 +49,7 @@ CONTENT_READ_INTERVAL_SECONDS = 0.125
 CONTENT_READ_ATTEMPTS = 3
 RATE_LIMIT_BACKOFF_SECONDS = 2
 NO_SENDER_MESSAGE = (
-    "PostHog has no verified email sender, so it imported no transactional messages. Verify a sending domain, then "
+    "Hoggium has no verified email sender, so it imported no transactional messages. Verify a sending domain, then "
     "run the import again."
 )
 
@@ -57,19 +57,19 @@ TRANSACTIONAL_STEP = ImportStepSpec(
     key="transactional",
     label="Transactional messages",
     description=(
-        "Copies each transactional message into a PostHog template and makes it transactional, so your app can send "
-        "it through PostHog. Each translation gets its own template. Needs a verified email sender in PostHog. "
+        "Copies each transactional message into a Hoggium template and makes it transactional, so your app can send "
+        "it through Hoggium. Each translation gets its own template. Needs a verified email sender in Hoggium. "
         "Messages you already imported stay as they are."
     ),
     count_labels=(
         ("created", "New transactional templates"),
         ("needs_review", "New transactional templates to review"),
-        ("already_present", "Already in PostHog, left as they are"),
+        ("already_present", "Already in Hoggium, left as they are"),
         ("empty", "Messages with no content in Customer.io"),
         ("failed", "Messages that couldn't be made transactional"),
     ),
     next_steps=(
-        "Change each transactional send in your app's code from Customer.io to PostHog's send API. Each imported "
+        "Change each transactional send in your app's code from Customer.io to Hoggium's send API. Each imported "
         "transactional message above says what to send. The recipient and message data stay the same, and profile "
         "attributes the email used now come with the message data.",
     ),
@@ -167,7 +167,7 @@ def _import_one(
             label=name,
             status="failed",
             notes=(
-                "PostHog couldn't tell which sender to send this from, because none matches its Customer.io sender and "
+                "Hoggium couldn't tell which sender to send this from, because none matches its Customer.io sender and "
                 "the project has several verified senders but no default. Nothing was imported. Choose a default "
                 "sender, then import again.",
             ),
@@ -219,9 +219,9 @@ def _import_one(
 
 
 def send_instructions(message: dict[str, Any], template_id: Any, translated: TranslatedTransactionalEmail) -> str:
-    """How to change the app's Customer.io send of this message to a PostHog send."""
+    """How to change the app's Customer.io send of this message to a Hoggium send."""
     parts = [
-        "Your app's code has to change to send this from PostHog. Instead of Customer.io's POST /v1/send/email with "
+        "Your app's code has to change to send this from Hoggium. Instead of Customer.io's POST /v1/send/email with "
         f'"transactional_message_id": {message["id"]}, call POST /api/messaging/send/email/ with '
         f'"template_id": "{template_id}" and your project secret API key. Keep "to" as it is, and pass the id, email '
         'or cio_id from "identifiers" as "distinct_id".'
@@ -233,7 +233,7 @@ def send_instructions(message: dict[str, Any], template_id: Any, translated: Tra
     if translated.customer_attributes:
         example = ", ".join(f'"{name}": ...' for name in translated.customer_attributes)
         parts.append(
-            f"Customer.io read {_listed(translated.customer_attributes)} from the person's profile. PostHog templates "
+            f"Customer.io read {_listed(translated.customer_attributes)} from the person's profile. Hoggium templates "
             f'can\'t read people, so send them in "message_data" too, as "customer": {{{example}}}.'
         )
     return " ".join(parts)
@@ -246,17 +246,17 @@ def _listed(names: tuple[str, ...]) -> str:
 def _skipped_notes(key: str, existing: tuple[Any, bool] | None) -> tuple[str, ...]:
     if existing is None:
         return (
-            f"A template with the key {key} was deleted in PostHog, or another template or a code email uses it, so "
+            f"A template with the key {key} was deleted in Hoggium, or another template or a code email uses it, so "
             "this one wasn't imported.",
         )
     template_id, transactional = existing
     if not transactional:
         return (
-            f"A template with the key {key} is already in PostHog, so it stays as it is. It isn't transactional "
+            f"A template with the key {key} is already in Hoggium, so it stays as it is. It isn't transactional "
             "anymore, so make it transactional again on its API tab before your app sends it.",
         )
     return (
-        f"A template with the key {key} is already in PostHog, so it stays as it is. Your app sends it with "
+        f"A template with the key {key} is already in Hoggium, so it stays as it is. Your app sends it with "
         f'POST /api/messaging/send/email/ and "template_id": "{template_id}".',
     )
 
@@ -271,13 +271,13 @@ def _message_notes(message: dict[str, Any], content: dict[str, Any], languages: 
         )
     if message.get("send_to_unsubscribed") is False:
         notes.append(
-            "Customer.io doesn't send this message to people who unsubscribed. PostHog transactional email ignores "
+            "Customer.io doesn't send this message to people who unsubscribed. Hoggium transactional email ignores "
             "opt-outs, so check that your app only sends it to people who want it."
         )
     if message.get("queue_drafts"):
-        notes.append("Customer.io holds each send as a draft for you to review. PostHog sends it right away.")
+        notes.append("Customer.io holds each send as a draft for you to review. Hoggium sends it right away.")
     if message.get("open_tracking") is False:
-        notes.append("Customer.io doesn't track opens of this message. PostHog does.")
+        notes.append("Customer.io doesn't track opens of this message. Hoggium does.")
     return tuple(notes)
 
 

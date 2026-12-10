@@ -1,11 +1,10 @@
 use anyhow::Result;
 
-use crate::{invocation_context::context, utils::web_url::WebUrl};
+use crate::utils::web_url::WebUrl;
 
 use super::{fetch_endpoint, OpenArgs};
 
 pub fn open_endpoint(args: &OpenArgs) -> Result<()> {
-    context().capture_command_invoked("endpoints_open");
 
     let endpoint = fetch_endpoint(&args.name, args.debug)?;
 

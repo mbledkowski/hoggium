@@ -20,6 +20,7 @@ import { isObject } from 'lib/utils/guards'
 import { removeProjectIdIfPresent } from 'lib/utils/kea-router'
 import { objectsEqual } from 'lib/utils/objects'
 import { openAiPrompt } from 'lib/utils/openAiPrompt'
+import { getSceneUnavailableReason } from 'scenes/sceneUnavailable'
 import { teamLogic } from 'scenes/teamLogic'
 import { userLogic } from 'scenes/userLogic'
 
@@ -97,7 +98,7 @@ export interface TodayReportOpenContext {
     ranking?: TodayReportRanking
 }
 
-/** Where a question to PostHog AI came from, sent with the `today ai asked` event. */
+/** Where a question to Hoggium AI came from, sent with the `today ai asked` event. */
 export type TodayAskSource = 'walk_through' | 'report_page'
 
 export type TodayList = 'for_you' | 'recents'
@@ -146,7 +147,7 @@ async function currentReportContext(
         current = null
     }
     if (current && isActionCapableReport(report) && !isActionCapableReport(current)) {
-        lemonToast.info('This report can no longer take actions, so PostHog AI will answer instead.')
+        lemonToast.info('This report can no longer take actions, so Hoggium AI will answer instead.')
     }
     return { report: current ?? report, canAct: !!current && isActionCapableReport(current) }
 }
@@ -670,7 +671,7 @@ export const todayLogic = kea<todayLogicType>([
                 },
             },
         ],
-        // A question about a report waits for the report's current state before PostHog AI opens.
+        // A question about a report waits for the report's current state before Hoggium AI opens.
         askingAi: [false, { askAi: (_, { report }) => !!report, askAiFinished: () => false }],
         expandedReportRows: [
             {} as Record<string, boolean>,
@@ -916,7 +917,10 @@ export const todayLogic = kea<todayLogicType>([
         ],
         exploreItems: [
             (s) => [s.currentTeam],
-            (): TodayExploreItem[] => EXPLORE_ITEMS.filter((item) => !getProductAccessDisabledReason(item)),
+            (): TodayExploreItem[] =>
+                EXPLORE_ITEMS.filter(
+                    (item) => !getProductAccessDisabledReason(item) || !!getSceneUnavailableReason(item.sceneKey)
+                ),
         ],
         reportPreviews: [
             (s) => [s.reports, s.loadedMoreReports, s.scoutNamesBySkill],
@@ -1015,7 +1019,7 @@ export const todayLogic = kea<todayLogicType>([
             askAi: async ({ prompt, source, report }, breakpoint) => {
                 const disposables = cache.disposables
                 let context: TodayAskContext
-                // Sample reports have ids that do not exist, so PostHog AI gets no context to look up. A real
+                // Sample reports have ids that do not exist, so Hoggium AI gets no context to look up. A real
                 // report can still open while sample mode is on, so a report decides by its own id.
                 if (report) {
                     context = isSampleReportId(report.id)

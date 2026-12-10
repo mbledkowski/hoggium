@@ -1,14 +1,14 @@
-import type { ReactElement } from 'react'
-
-import { emptyStateIllustration } from '@posthog/mcp-ui'
-import { DataTable, type DataTableProps, Empty, EmptyDescription, EmptyHeader, EmptyMedia } from '@posthog/quill'
+import { DataTable, type DataTableProps, Empty, EmptyDescription, EmptyHeader, EmptyMedia } from '@hoggium/quill'
 import {
     DefaultTooltip,
     type Series,
     TimeSeriesLineChart,
     type TimeSeriesLineChartConfig,
     type TooltipContext,
-} from '@posthog/quill-charts'
+} from '@hoggium/quill-charts'
+import type { ReactElement } from 'react'
+
+import { emptyStateIllustration } from '@posthog/mcp-ui'
 
 import { ChartHeader } from './ChartHeader'
 import { BigNumber } from './charts'

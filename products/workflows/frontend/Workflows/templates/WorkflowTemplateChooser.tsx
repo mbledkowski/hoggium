@@ -7,6 +7,7 @@ import { LemonDialog } from '@posthog/lemon-ui'
 
 import { lemonToast } from 'lib/lemon-ui/LemonToast'
 import { Spinner } from 'lib/lemon-ui/Spinner'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { urls } from 'scenes/urls'
 import { userLogic } from 'scenes/userLogic'
 
@@ -15,7 +16,7 @@ import { newWorkflowLogic } from '../newWorkflowLogic'
 import { WorkflowTemplateAiBadge } from './WorkflowTemplateAiBadge'
 import { WorkflowTemplateBlankCard } from './WorkflowTemplateBlankCard'
 import { WorkflowTemplateCard } from './WorkflowTemplateCard'
-import { isAiTemplate } from './workflowTemplateDisplay'
+import { isAiTemplate, templateNeedsProprietaryFeatures } from './workflowTemplateDisplay'
 import { WorkflowTemplateMeta } from './WorkflowTemplateMeta'
 import { workflowTemplatesLogic } from './workflowTemplatesLogic'
 import { WorkflowTemplateSteps } from './WorkflowTemplateSteps'
@@ -28,6 +29,7 @@ export function WorkflowTemplateChooser(props: WorkflowTemplateChooserProps): JS
     const { filteredTemplates, workflowTemplatesLoading } = useValues(workflowTemplatesLogic)
     const { deleteHogflowTemplate } = useActions(workflowTemplatesLogic)
     const { user } = useValues(userLogic)
+    const { proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
 
     const { createWorkflowFromTemplate } = useActions(newWorkflowLogic)
 
@@ -55,6 +57,9 @@ export function WorkflowTemplateChooser(props: WorkflowTemplateChooserProps): JS
                         description={template.description}
                         preview={<WorkflowTemplateSteps actions={template.actions} edges={template.edges} />}
                         badge={isAiTemplate(template) ? <WorkflowTemplateAiBadge /> : null}
+                        disabledReason={
+                            templateNeedsProprietaryFeatures(template) ? proprietaryFeaturesDisabledReason : undefined
+                        }
                         footer={<WorkflowTemplateMeta template={template} />}
                         onClick={() => createWorkflowFromTemplate(template)}
                         onEdit={

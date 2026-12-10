@@ -1,4 +1,4 @@
-import { browserTabsStore } from "@posthog/core/browser-tabs/browserTabsStore";
+import { browserTabsStore } from "@hoggium/core/browser-tabs/browserTabsStore";
 import type { TabsSnapshot } from "@posthog/shared";
 import type { BrowserTabsClient } from "./browserTabsClient";
 

@@ -241,7 +241,7 @@ export const toolbarConfigLogic = kea<toolbarConfigLogicType>([
          * that storage.
          */
         ownsPageSession: [(s) => [s.props], (props: ToolbarProps): boolean => props.source !== 'extension'],
-        // PostHog app URL used for OAuth and navigation links.
+        // Hoggium app URL used for OAuth and navigation links.
         //
         // Every candidate (props.uiHost, requestRouter, config.ui_host, apiURL) is
         // sanitized via canonicalizeUiHost — it rejects non-http(s) schemes, URLs with
@@ -531,7 +531,7 @@ export const toolbarConfigLogic = kea<toolbarConfigLogicType>([
         //   corporate proxies that block CORS preflights)
         // - user is already authenticated AND there's no pending OAuth code (the
         //   existing session is valid; probing on every mount would degrade UX for
-        //   self-hosted / SSO / reverse-proxy customers whose PostHog app works
+        //   self-hosted / SSO / reverse-proxy customers whose Hoggium app works
         //   fine for real API calls but CORS-rejects the cheap HEAD)
         if (isPostHogCloudHost(values.uiHost)) {
             if (authParams) {
@@ -556,7 +556,7 @@ export const toolbarConfigLogic = kea<toolbarConfigLogicType>([
     }),
 ])
 
-/** A PostHog app URL inside the project the toolbar session is scoped to. */
+/** A Hoggium app URL inside the project the toolbar session is scoped to. */
 export function toolbarAppUrl(path: string): string {
     const values = toolbarConfigLogic.findMounted()?.values
     return joinWithUiHost(values?.uiHost ?? '', toolbarAppPath(values?.project ?? null, path))
@@ -746,7 +746,7 @@ function restoreOAuthTokens(
     const canonicalStoredUiHost =
         typeof storedUiHost === 'string' && storedUiHost ? canonicalizeUiHost(storedUiHost) : null
     if (canonicalStoredUiHost && canonicalStoredUiHost !== values.uiHost) {
-        // Stored tokens were issued for a different PostHog app — an attacker may
+        // Stored tokens were issued for a different Hoggium app — an attacker may
         // have injected a malicious uiHost via crafted hash params hoping to receive
         // the token on the next API call. Discard and clean up.
         toolbarLogger.warn('auth', 'Stored OAuth tokens are for a different uiHost, discarding', {
@@ -817,7 +817,7 @@ export function identifiesToolbarUser<P extends Pick<ToolbarProps, 'instrument' 
     return !!props.instrument && !!props.distinctId
 }
 
-/** Set up PostHog instrumentation and capture the "toolbar loaded" event. */
+/** Set up Hoggium instrumentation and capture the "toolbar loaded" event. */
 function initInstrumentation(
     props: ToolbarProps,
     values: {
@@ -865,7 +865,7 @@ function classifyFetchError(error: unknown): string {
 }
 
 /**
- * Run a CORS HEAD check against the PostHog app to verify uiHost is reachable.
+ * Run a CORS HEAD check against the Hoggium app to verify uiHost is reachable.
  * If a pending OAuth code exchange exists, it runs after the check succeeds
  * (or shows the config modal on failure).
  */

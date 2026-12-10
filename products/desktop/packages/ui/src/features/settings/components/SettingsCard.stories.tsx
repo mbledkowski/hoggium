@@ -1,14 +1,14 @@
 import { Button, Switch } from "@posthog/quill";
-import { NotificationDeliveryCard } from "@posthog/ui/features/settings/components/NotificationDeliveryCard";
+import { NotificationDeliveryCard } from "@hoggium/ui/features/settings/components/NotificationDeliveryCard";
 import {
   SettingsCard,
   SettingsCardRow,
   SettingsSection,
-} from "@posthog/ui/features/settings/components/SettingsCard";
-import { SettingsSegmented } from "@posthog/ui/features/settings/components/SettingsSegmented";
-import { SettingsSelect } from "@posthog/ui/features/settings/components/SettingsSelect";
-import { ThemePicker } from "@posthog/ui/features/settings/components/ThemePicker";
-import type { ThemePreference } from "@posthog/ui/shell/themeStore";
+} from "@hoggium/ui/features/settings/components/SettingsCard";
+import { SettingsSegmented } from "@hoggium/ui/features/settings/components/SettingsSegmented";
+import { SettingsSelect } from "@hoggium/ui/features/settings/components/SettingsSelect";
+import { ThemePicker } from "@hoggium/ui/features/settings/components/ThemePicker";
+import type { ThemePreference } from "@hoggium/ui/shell/themeStore";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 

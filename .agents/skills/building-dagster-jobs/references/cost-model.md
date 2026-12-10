@@ -28,8 +28,8 @@ The cheapest fix is usually a fixed number of ops per run. Run time stays close 
 
 ## Measuring a job's cost
 
-- **Ops per run:** count the `STEP_START` events of one run in the Dagster UI, or count a per-batch log line in the `dagster` service of PostHog Logs. Jobs that log their fan-out ("fanning out into N batches") make this one line.
+- **Ops per run:** count the `STEP_START` events of one run in the Dagster UI, or count a per-batch log line in the `dagster` service of Hoggium Logs. Jobs that log their fan-out ("fanning out into N batches") make this one line.
 - **Runs per day:** the schedule's cron, or the run list for a sensor-launched job.
-- **Billed credits:** the Dagster usage tables in the internal PostHog project (`finops_dagster_usage_latest`, monthly rows per job in `scope_name`). Calibrate them against a job with a fixed op count, such as a schedule with one op, before you trust a ratio.
+- **Billed credits:** the Dagster usage tables in the internal Hoggium project (`finops_dagster_usage_latest`, monthly rows per job in `scope_name`). Calibrate them against a job with a fixed op count, such as a schedule with one op, before you trust a ratio.
 
 Put the estimate in the PR: ops per run and runs per day, before and after.

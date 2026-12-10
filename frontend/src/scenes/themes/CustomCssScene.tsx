@@ -3,7 +3,7 @@ import { router } from 'kea-router'
 
 import { IconWrench } from '@posthog/icons'
 import { LemonButton, Link } from '@posthog/lemon-ui'
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 import { useOnMountEffect } from 'lib/hooks/useOnMountEffect'
@@ -134,7 +134,7 @@ export function CustomCssScene(): JSX.Element {
                 }
             />
             <p>
-                You can add custom CSS to change the style of your PostHog instance. If you need some inspiration try
+                You can add custom CSS to change the style of your Hoggium instance. If you need some inspiration try
                 our templates: <Link onClick={() => setPreviewingCustomCss(TRON_THEME)}>Tron</Link>,{' '}
                 <Link onClick={() => setPreviewingCustomCss(BARBIE_THEME)}>Barbie</Link>
             </p>

@@ -1,4 +1,4 @@
-export { cn } from '@posthog/quill'
+export { cn } from '@hoggium/quill'
 
 export function formatDate(iso: string, includeTime = false): string {
     try {

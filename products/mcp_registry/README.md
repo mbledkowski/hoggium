@@ -1,7 +1,7 @@
 # MCP registry (retired)
 
 A ranked, searchable index of MCP servers: every server in the official MCP registry, joined with usage data from MCP Analytics for the servers our customers measure.
-The idea: any registry can list MCP servers, but only PostHog can rank them by what agents actually did with them.
+The idea: any registry can list MCP servers, but only Hoggium can rank them by what agents actually did with them.
 An agent connects to one MCP server, asks it for the servers a task needs, and gets back a ranked list with instructions for connecting to each.
 
 It ran internal-only behind the `mcp-registry` feature flag from September 2026 (#85710, #95309, #98789, #99314) until it was removed in November 2026, because nobody was working on it while it kept costing time.
@@ -38,7 +38,7 @@ None of them has a foreign key to a team, user, or organization table, so a late
 ## What to fix before it comes back
 
 1. Keep it cloud-only. The revert restores the `is_cloud()` gate from #132164; also unschedule it on self-hosted installs (#131531).
-2. Only expose the MCP tools to callers the feature flag lets through. The tools were advertised to everyone while the endpoint was flag-gated, so calls from outside PostHog failed.
+2. Only expose the MCP tools to callers the feature flag lets through. The tools were advertised to everyone while the endpoint was flag-gated, so calls from outside Hoggium failed.
 3. The daily sync often didn't finish and nothing alerted anyone.
    Split the stages into separate tasks that can resume, alert when a run doesn't finish, and retry the crawl when outbound requests fail.
 4. Probe coverage was far too low to tell servers apart: most of the index was never probed, so most results tied on score.

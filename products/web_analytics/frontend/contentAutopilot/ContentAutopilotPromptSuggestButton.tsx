@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { IconSparkles } from '@posthog/icons'
-import { Button, Spinner } from '@posthog/quill'
+import { Button, Spinner } from '@hoggium/quill'
 
 import { contentAutopilotPromptSuggestionsLogic } from './contentAutopilotPromptSuggestionsLogic'
 

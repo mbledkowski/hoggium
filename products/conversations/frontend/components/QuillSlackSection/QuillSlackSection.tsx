@@ -20,7 +20,7 @@ import {
     ItemContent,
     ItemDescription,
     Separator,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { RestrictionScope, useRestrictedArea } from 'lib/components/RestrictedArea'
 import { FEATURE_FLAGS, OrganizationMembershipLevel } from 'lib/constants'
@@ -109,7 +109,7 @@ export function QuillSlackSection(): JSX.Element {
                     <FieldLabel>Connection</FieldLabel>
                     <FieldDescription>
                         Install the SupportHog bot in your Slack workspace to enable support ticket creation from
-                        channels, mentions, and emoji reactions. This is separate from the main PostHog Slack
+                        channels, mentions, and emoji reactions. This is separate from the main Hoggium Slack
                         integration.
                     </FieldDescription>
                     {!slackConnected && (
@@ -123,7 +123,7 @@ export function QuillSlackSection(): JSX.Element {
                         <Item tone="warning" size="sm">
                             <ItemContent>
                                 <ItemDescription>
-                                    Files sent in Slack won't appear on tickets, and images you send from PostHog arrive
+                                    Files sent in Slack won't appear on tickets, and images you send from Hoggium arrive
                                     as links instead of attachments. Reconnect SupportHog to give it access to files.
                                 </ItemDescription>
                             </ItemContent>

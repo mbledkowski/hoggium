@@ -12,7 +12,7 @@ import {
   isHttpUrl,
   parsePostHogObjectUrl,
   urlHost,
-} from "@posthog/core/canvas/contextDocument";
+} from "@hoggium/core/canvas/contextDocument";
 import {
   fileDisplayName,
   fileNameToPath,
@@ -20,11 +20,11 @@ import {
   newFileContent,
   UPLOAD_ACCEPT,
   UPLOAD_MAX_BYTES,
-} from "@posthog/core/canvas/contextFiles";
+} from "@hoggium/core/canvas/contextFiles";
 import {
   type ContextSource,
   parseContextSourceInput,
-} from "@posthog/core/canvas/contextSources";
+} from "@hoggium/core/canvas/contextSources";
 import {
   Button,
   cn,
@@ -41,8 +41,8 @@ import {
 import type {
   ContextSourceState,
   ContextSources,
-} from "@posthog/ui/features/canvas/hooks/useContextSources";
-import { usePostHogHost } from "@posthog/ui/features/canvas/hooks/usePostHogHost";
+} from "@hoggium/ui/features/canvas/hooks/useContextSources";
+import { usePostHogHost } from "@hoggium/ui/features/canvas/hooks/usePostHogHost";
 import {
   cloneElement,
   isValidElement,
@@ -358,7 +358,7 @@ function Detection({
   if (empty || detected === null) {
     return (
       <Text size="xs" variant="muted">
-        A Slack channel, Notion page, Linear project, GitHub repo, PostHog
+        A Slack channel, Notion page, Linear project, GitHub repo, Hoggium
         insight or flag, or any web page.
       </Text>
     );

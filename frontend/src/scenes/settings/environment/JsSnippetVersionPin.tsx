@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { LemonButton, LemonInput } from '@posthog/lemon-ui'
-import { Button, Field, Input, Text } from '@posthog/quill'
+import { Button, Field, Input, Text } from '@hoggium/quill'
 
 import { RestrictionScope, useRestrictedArea } from 'lib/components/RestrictedArea'
 import { TeamMembershipLevel } from 'lib/constants'

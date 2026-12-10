@@ -1,13 +1,13 @@
-import { useChannelsLayout } from "@posthog/ui/features/canvas/hooks/useChannelsLayout";
-import { useWorkLayout } from "@posthog/ui/features/canvas/hooks/useWorkLayout";
+import { useChannelsLayout } from "@hoggium/ui/features/canvas/hooks/useChannelsLayout";
+import { useWorkLayout } from "@hoggium/ui/features/canvas/hooks/useWorkLayout";
 import {
   type NavRailPane,
   railPaneFoldsIntoWork,
   railPaneForHref,
   railPaneHasSidebar,
-} from "@posthog/ui/features/canvas/railPane";
-import { useWorkActivityStore } from "@posthog/ui/features/canvas/stores/workActivityStore";
-import { isInboxTriagePath } from "@posthog/ui/features/inbox/triageRoute";
+} from "@hoggium/ui/features/canvas/railPane";
+import { useWorkActivityStore } from "@hoggium/ui/features/canvas/stores/workActivityStore";
+import { isInboxTriagePath } from "@hoggium/ui/features/inbox/triageRoute";
 import { useRouterState } from "@tanstack/react-router";
 
 export interface RailSurface {

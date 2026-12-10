@@ -8,7 +8,7 @@ import {
     EmptyMedia,
     EmptyTitle,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { NotFound } from 'lib/components/NotFound'
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
@@ -22,7 +22,7 @@ export const scene: SceneExport = {
     component: CanvasNewScene,
 }
 
-/** Where old links to the start page land. Canvases are made with the PostHog MCP server, so this says how. */
+/** Where old links to the start page land. Canvases are made with the Hoggium MCP server, so this says how. */
 export function CanvasNewScene(): JSX.Element {
     const enabled = useFeatureFlag('TODAY_RAIL_NAV')
 
@@ -42,7 +42,7 @@ export function CanvasNewScene(): JSX.Element {
                         <EmptyMedia variant="icon">
                             <IconPalette />
                         </EmptyMedia>
-                        <EmptyTitle>Canvases are made with the PostHog MCP server</EmptyTitle>
+                        <EmptyTitle>Canvases are made with the Hoggium MCP server</EmptyTitle>
                         <EmptyDescription>
                             Ask your agent to build one. It appears in your canvases list when it's ready.
                         </EmptyDescription>

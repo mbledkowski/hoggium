@@ -762,7 +762,7 @@ async def handle_corrupted_delta_log(
         # A run would extract and bill rows it can't write, so syncs stop until the repair.
         raise KeptTableCorruptError(
             f"The table of {schema.name} is damaged, and it holds the only copy of its data, so it can't be "
-            "rebuilt from the source. Syncs stop until it's repaired. Contact support."
+            "rebuilt from the source. Syncs stop until it's repaired. Contact your instance administrator."
         )
 
     # Reset + rebuild from source in this run, marked non-billable — we caused the corruption.

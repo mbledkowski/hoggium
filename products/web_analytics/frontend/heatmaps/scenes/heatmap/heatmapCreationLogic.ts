@@ -23,6 +23,7 @@ import {
 import { hasWildcard, heatmapUrlPatternToRegex, resolveHeatmapUrlFilter } from 'lib/components/heatmaps/heatmapUrlMatch'
 import { FEATURE_FLAGS } from 'lib/constants'
 import { FeatureFlagsSet, featureFlagLogic } from 'lib/logic/featureFlagLogic'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { inStorybook } from 'lib/utils/dom'
 import { hogql } from 'lib/utils/hogql'
 import { sessionPlayerModalLogic } from 'scenes/session-recordings/player/modal/sessionPlayerModalLogic'
@@ -31,7 +32,7 @@ import { teamLogic } from 'scenes/teamLogic'
 import { urls } from 'scenes/urls'
 
 import { HeatmapType } from '~/types'
-import type { TeamPublicType, TeamType } from '~/types'
+import type { PreflightStatus, TeamPublicType, TeamType } from '~/types'
 
 import { savedPrewarmCreate } from 'products/web_analytics/frontend/generated/api'
 
@@ -99,17 +100,22 @@ export function getBackgroundStepBlockReason({
     type,
     isDisplayUrlAuthorized,
     hasRecordingBackground,
+    screenshotAvailable = true,
 }: {
     pageAccess: HeatmapPageAccess | null
     type: HeatmapType
     isDisplayUrlAuthorized: boolean
     hasRecordingBackground: boolean
+    screenshotAvailable?: boolean
 }): string | null {
     if (!pageAccess) {
         return 'Choose whether this page requires login'
     }
     if (pageAccess === 'login') {
         return hasRecordingBackground ? null : 'Choose a session recording moment to continue'
+    }
+    if (type === 'screenshot' && !screenshotAvailable) {
+        return 'Screenshot heatmaps need a page renderer, and this instance has none configured. Choose Live page instead.'
     }
     if (type === 'iframe' && !isDisplayUrlAuthorized) {
         return 'Authorize this URL or choose Screenshot to continue'
@@ -164,6 +170,7 @@ export interface heatmapCreationLogicValues {
     type: HeatmapType // heatmapLogic
     currentPagePreflight: PagePreflight | null // heatmapsBrowserLogic
     preflightMessage: string | null // heatmapsBrowserLogic
+    preflight: PreflightStatus | null // preflightLogic
     modalContext: SessionPlayerModalContext // sessionPlayerModalLogic
     currentTeam: TeamPublicType | TeamType | null // teamLogic
     analyticsBackgroundType: HeatmapType | 'recording'
@@ -186,6 +193,7 @@ export interface heatmapCreationLogicValues {
     recordingBackgroundData: ReplayIframeData | null
     recordingHeatmapOpen: boolean
     reviewBlockReason: string | null
+    screenshotAvailable: boolean
     terminalOutcome: 'created' | 'recording_handoff' | null
 }
 
@@ -314,18 +322,15 @@ export interface heatmapCreationLogicMeta {
             dataUrl: string | null,
             isBrowserUrlValid: boolean
         ) => string | null
-        isDisplayUrlAuthorized: (
-            displayUrl: string | null,
-            checkUrlIsAuthorized: (url: string) => boolean // authorizedUrlsLogic
-        ) => boolean
-        authorizationDisabledReason: (
-            writeDisabledReason: string | null // authorizedUrlsLogic
-        ) => string | null
+        isDisplayUrlAuthorized: (displayUrl: string | null, checkUrlIsAuthorized: (url: string) => boolean) => boolean
+        authorizationDisabledReason: (writeDisabledReason: string | null) => string | null
+        screenshotAvailable: (preflight: PreflightStatus | null) => boolean
         backgroundStepBlockReason: (
             pageAccess: HeatmapPageAccess | null,
             type: HeatmapType,
             isDisplayUrlAuthorized: boolean,
-            recordingBackgroundData: ReplayIframeData | null
+            recordingBackgroundData: ReplayIframeData | null,
+            screenshotAvailable: boolean
         ) => string | null
         reviewBlockReason: (
             pageStepBlockReason: string | null,
@@ -377,6 +382,8 @@ export const heatmapCreationLogic = kea<heatmapCreationLogicType>([
             ['modalContext'],
             featureFlagLogic,
             ['featureFlags'],
+            preflightLogic,
+            ['preflight'],
             heatmapsBrowserLogic,
             ['currentPagePreflight', 'preflightMessage'],
         ],
@@ -551,19 +558,25 @@ export const heatmapCreationLogic = kea<heatmapCreationLogicType>([
             (s) => [s.writeDisabledReason],
             (writeDisabledReason: string | null): string | null => (inStorybook() ? null : writeDisabledReason),
         ],
+        screenshotAvailable: [
+            (s) => [s.preflight],
+            (preflight: PreflightStatus | null): boolean => preflight?.heatmap_screenshots_available !== false,
+        ],
         backgroundStepBlockReason: [
-            (s) => [s.pageAccess, s.type, s.isDisplayUrlAuthorized, s.recordingBackgroundData],
+            (s) => [s.pageAccess, s.type, s.isDisplayUrlAuthorized, s.recordingBackgroundData, s.screenshotAvailable],
             (
                 pageAccess: HeatmapPageAccess | null,
                 type: HeatmapType,
                 isDisplayUrlAuthorized: boolean,
-                recordingBackgroundData: ReplayIframeData | null
+                recordingBackgroundData: ReplayIframeData | null,
+                screenshotAvailable: boolean
             ): string | null =>
                 getBackgroundStepBlockReason({
                     pageAccess,
                     type,
                     isDisplayUrlAuthorized,
                     hasRecordingBackground: !!recordingBackgroundData,
+                    screenshotAvailable,
                 }),
         ],
         reviewBlockReason: [
@@ -667,7 +680,7 @@ export const heatmapCreationLogic = kea<heatmapCreationLogicType>([
                 })
             },
             resetForPageChange: () => {
-                actions.setType('screenshot')
+                actions.setType(values.screenshotAvailable ? 'screenshot' : 'iframe')
             },
             setDisplayUrl: onUrlChanged,
             setDataUrl: onUrlChanged,
@@ -736,7 +749,7 @@ export const heatmapCreationLogic = kea<heatmapCreationLogicType>([
                 captureWizardStepCompleted(values, 'review')
             },
             prewarmScreenshot: async () => {
-                if (!values.featureFlags[FEATURE_FLAGS.HEATMAPS_SCREENSHOT_PREWARM]) {
+                if (!values.screenshotAvailable || !values.featureFlags[FEATURE_FLAGS.HEATMAPS_SCREENSHOT_PREWARM]) {
                     return
                 }
                 const url = values.displayUrl?.trim()
@@ -763,6 +776,11 @@ export const heatmapCreationLogic = kea<heatmapCreationLogicType>([
 
     afterMount(({ actions, values, cache }) => {
         cache.wizardStarted = true
+        // With no renderer, a screenshot background would only fail after creation, so start the
+        // wizard on the live-page option that does not need one.
+        if (!values.screenshotAvailable) {
+            actions.setType('iframe')
+        }
         posthog.capture('in-app heatmap creation wizard started', {
             capture_enabled: values.captureEnabled,
         })

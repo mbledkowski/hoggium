@@ -15,7 +15,7 @@ export const getNodeJSSteps = (ctx: OnboardingComponentsContext): StepDefinition
             <>
                 <Markdown>
                     {dedent`
-                        You can enable exception autocapture when initializing the PostHog client to automatically capture uncaught exceptions and unhandled rejections in your Node app.
+                        You can enable exception autocapture when initializing the client to automatically capture uncaught exceptions and unhandled rejections in your Node app.
                     `}
                 </Markdown>
                 <CodeBlock
@@ -35,7 +35,7 @@ export const getNodeJSSteps = (ctx: OnboardingComponentsContext): StepDefinition
                 />
                 <Markdown>
                     {dedent`
-                        If you are using the Express framework, you will need to import and call \`setupExpressErrorHandler\` with your PostHog client and Express app. This is because Express handles uncaught exceptions internally meaning exception autocapture will not work by default.
+                        If you are using the Express framework, you will need to import and call \`setupExpressErrorHandler\` with your client and Express app. This is because Express handles uncaught exceptions internally meaning exception autocapture will not work by default.
                     `}
                 </Markdown>
                 <CodeBlock
@@ -101,9 +101,9 @@ export const getNodeJSSteps = (ctx: OnboardingComponentsContext): StepDefinition
         content: (
             <Markdown>
                 {dedent`
-                    Confirm exception events are being captured and sent to PostHog. You should see events appear in the activity feed.
+                    Confirm exception events are being captured and sent to Hoggium. You should see events appear in the activity feed.
 
-                    [Check for exceptions in PostHog](https://app.posthog.com/activity/events)
+                    [Check for exceptions in Hoggium](https://app.posthog.com/activity/events)
                 `}
             </Markdown>
         ),

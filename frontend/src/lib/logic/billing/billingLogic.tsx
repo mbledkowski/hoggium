@@ -105,7 +105,6 @@ export interface BillingAlertConfig {
     title: string
     message?: string
     contactSupport?: boolean
-    buttonCTA?: string
     dismissKey?: string
     productKey?: ProductKey
     action?: LemonBannerAction
@@ -174,7 +173,13 @@ const buildUnpaidInvoiceAlert = (invoices: OpenInvoices, portalUrl: string | und
         status: 'warning',
         title: several ? `You have ${invoices.count} unpaid invoices` : 'You have an unpaid invoice',
         message: 'Your payment failed and your subscription was cancelled.',
-        action: link ? { to: link, children: several ? 'Pay invoices' : 'Pay invoice', targetBlank: true } : undefined,
+        action: link
+            ? {
+                  to: link,
+                  children: several ? 'Pay invoices' : 'Pay invoice',
+                  targetBlank: true,
+              }
+            : undefined,
     }
 }
 
@@ -294,10 +299,6 @@ export interface billingLogicValues {
     preflight: PreflightStatus | null // preflightLogic
     sceneHasRendered: boolean // sceneRenderedLogic
     fakeBillingAlert: FakeBillingAlert // superpowersLogic
-    accountOwner: {
-        email?: string
-        name?: string
-    } | null
     activateLicense: {
         license: string
     }
@@ -825,10 +826,6 @@ export interface billingLogicMeta {
             billing: BillingType | null,
             isExternallyBilled: boolean
         ) => BillingError | null
-        accountOwner: (billing: BillingType | null) => {
-            email?: string
-            name?: string
-        } | null
         estimatedMonthlyCreditAmountUsd: (creditOverview: BillingCreditsOverviewResponseApi) => number | null
     }
 }
@@ -845,11 +842,19 @@ export const billingLogic = kea<billingLogicType>([
     path(['scenes', 'billing', 'billingLogic']),
     actions({
         setProductSpecificAlert: (productSpecificAlert: BillingAlertConfig | null) => ({ productSpecificAlert }),
-        setScrollToProductKey: (scrollToProductKey: ProductKey | null) => ({ scrollToProductKey }),
+        setScrollToProductKey: (scrollToProductKey: ProductKey | null) => ({
+            scrollToProductKey,
+        }),
         setShowLicenseDirectInput: (show: boolean) => ({ show }),
-        reportBillingAlertShown: (alertConfig: BillingAlertConfig) => ({ alertConfig }),
-        reportBillingAlertActionClicked: (alertConfig: BillingAlertConfig) => ({ alertConfig }),
-        reportBillingAlertDismissed: (alertConfig: BillingAlertConfig) => ({ alertConfig }),
+        reportBillingAlertShown: (alertConfig: BillingAlertConfig) => ({
+            alertConfig,
+        }),
+        reportBillingAlertActionClicked: (alertConfig: BillingAlertConfig) => ({
+            alertConfig,
+        }),
+        reportBillingAlertDismissed: (alertConfig: BillingAlertConfig) => ({
+            alertConfig,
+        }),
         dismissUnpaidInvoiceAlert: true,
         reportCreditsFormSubmitted: (creditInput: number) => ({ creditInput }),
         reportCreditsModalShown: true,
@@ -861,7 +866,9 @@ export const billingLogic = kea<billingLogicType>([
         determineBillingAlert: true,
         setUnsubscribeError: (error: null | UnsubscribeError) => ({ error }),
         resetUnsubscribeError: true,
-        setBillingAlert: (billingAlert: BillingAlertConfig | null) => ({ billingAlert }),
+        setBillingAlert: (billingAlert: BillingAlertConfig | null) => ({
+            billingAlert,
+        }),
         showPurchaseCreditsModal: (isOpen: boolean) => ({ isOpen }),
         toggleCreditCTAHeroDismissed: (isDismissed: boolean) => ({ isDismissed }),
         setComputedDiscount: (discount: number) => ({ discount }),
@@ -1044,7 +1051,7 @@ export const billingLogic = kea<billingLogicType>([
                         return parseBillingResponse(response) ?? values.billing
                     } catch (error: unknown) {
                         lemonToast.error(
-                            'There was an error updating your billing limits. Please try again or contact support.'
+                            'There was an error updating your billing limits. Please try again or contact your instance administrator.'
                         )
                         // A failure, not the last billing state: a success would close the limit editor and
                         // discard the value the person was saving.
@@ -1147,7 +1154,7 @@ export const billingLogic = kea<billingLogicType>([
                         posthog.captureException(error)
                         lemonToast.error(
                             (error && error.detail) ||
-                                'There was an error switching your plan. Please try again or contact support.'
+                                'There was an error switching your plan. Please try again or contact your instance administrator.'
                         )
                         actions.setSwitchPlanLoading(null)
                         // Keep the current billing state on failure
@@ -1490,7 +1497,7 @@ export const billingLogic = kea<billingLogicType>([
             (s) => [s.billing, s.isBillingManagedByVercel],
             (billing: BillingType | null, isBillingManagedByVercel: boolean): string | null =>
                 isBillingManagedByVercel && !billing?.has_active_subscription
-                    ? 'Billing for this organization is managed by Vercel. Contact support to change your plan.'
+                    ? 'Billing for this organization is managed by Vercel. Contact your instance administrator to change your plan.'
                     : null,
         ],
         billingManagedByVercelNotice: [
@@ -1607,10 +1614,6 @@ export const billingLogic = kea<billingLogicType>([
                 }
             },
         ],
-        accountOwner: [
-            (s) => [s.billing],
-            (billing: BillingType): { name?: string; email?: string } | null => billing?.account_owner || null,
-        ],
         estimatedMonthlyCreditAmountUsd: [
             (s) => [s.creditOverview],
             (creditOverview: {
@@ -1660,7 +1663,8 @@ export const billingLogic = kea<billingLogicType>([
                     }, 100)
                 } catch (e: any) {
                     actions.setActivateLicenseManualErrors({
-                        license: e.detail || 'License could not be activated. Please contact support.',
+                        license:
+                            e.detail || 'License could not be activated. Please contact your instance administrator.',
                     })
                     throw e
                 }
@@ -1873,8 +1877,13 @@ export const billingLogic = kea<billingLogicType>([
                     return
                 }
 
-                const contactEmail = values.billing.account_owner?.email || 'sales@posthog.com'
-                const contactName = values.billing.account_owner?.name || 'sales'
+                const contactEmail = values.billing.account_owner?.email
+                const contactName = values.billing.account_owner?.name
+                const contactMessage = contactEmail
+                    ? contactName
+                        ? `Questions? Reach out to ${contactName} at ${contactEmail}.`
+                        : `Questions? Reach out to ${contactEmail}.`
+                    : undefined
                 const timeRemaining =
                     remainingHours < 24 ? pluralize(remainingHours, 'hour') : pluralize(remainingDays, 'day')
                 const planName = capitalizeFirstLetter(trial.target)
@@ -1882,7 +1891,7 @@ export const billingLogic = kea<billingLogicType>([
                     kind: 'trial',
                     status: 'info',
                     title: `Your free trial for the ${planName} plan ends in ${timeRemaining}. Your service will continue without interruption, and you'll be charged for the ${planName} plan.`,
-                    message: `Questions? Reach out to ${contactName} at ${contactEmail}.`,
+                    message: contactMessage,
                 })
                 return
             }

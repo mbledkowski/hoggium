@@ -5,8 +5,8 @@ import {
   cn,
 } from "@posthog/quill";
 import { readAgentToolName } from "@posthog/shared";
-import type { ToolCall } from "@posthog/ui/features/sessions/types";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
+import type { ToolCall } from "@hoggium/ui/features/sessions/types";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
 import {
   AnimatePresence,
   domAnimation,

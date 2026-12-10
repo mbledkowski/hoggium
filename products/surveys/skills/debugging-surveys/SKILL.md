@@ -3,7 +3,7 @@ name: debugging-surveys
 metadata:
   audience: customer
 description: >-
-  Diagnose PostHog Surveys configuration and responses across all five SDKs
+  Diagnose Hoggium Surveys configuration and responses across all five SDKs
   (web/posthog-js, iOS, Android, Flutter, React Native). Use when a survey misbehaves
   ("survey not showing", "fewer responses than expected", "responses disappeared",
   "responses are incomplete", "only the first question was answered", "the user says they
@@ -15,16 +15,16 @@ description: >-
 
 # Debugging surveys
 
-PostHog Surveys is a no-code in-app form builder. A survey is created in the
-PostHog UI; it must then be evaluated and rendered by whichever SDK the app runs.
+Hoggium Surveys is a no-code in-app form builder. A survey is created in the
+Hoggium UI; it must then be evaluated and rendered by whichever SDK the app runs.
 **Most "survey not showing" reports are eligibility problems, not rendering bugs** — the
 SDK correctly decided the user is not eligible, and the job is to find _which_ gate
 failed and _why_.
 
 ## Access requirements
 
-Use PostHog MCP tools or the survey API to inspect survey configuration and responses.
-A checkout of the PostHog repository is not required for these diagnostic steps.
+Use Hoggium MCP tools or the survey API to inspect survey configuration and responses.
+A checkout of the Hoggium repository is not required for these diagnostic steps.
 
 ## Cross-SDK feature parity (check this FIRST)
 
@@ -50,7 +50,7 @@ Consequences worth memorizing:
 
 - **Popup delay, partial responses, and auto-submit need a recent mobile SDK.** Check the app's SDK version against the table before blaming one of them. On older versions the delay is skipped, a survey stores one response at the end, and a rating tap never self-submits.
 - **URL targeting is effectively web-only.** Mobile SDKs decode the field but never enforce it; React Native filters those surveys out entirely. A mobile survey with a URL condition behaves as "no URL condition" (mobile/flutter) or "never shows" (RN).
-- **Android ships no survey UI.** The app (or the Flutter plugin) must provide a `PostHogSurveysDelegate`. "Survey never renders on Android" is often a missing delegate, not a PostHog bug.
+- **Android ships no survey UI.** The app (or the Flutter plugin) must provide a `PostHogSurveysDelegate`. "Survey never renders on Android" is often a missing delegate, not a Hoggium bug.
 - **Flutter is hybrid:** triggering/eligibility runs in the native iOS/Android layer; rendering is Dart (`SurveyService.showSurvey` → `showModalBottomSheet`). It does _not_ "just call native" for UI. So a Flutter rendering bug lives in Dart; a Flutter eligibility bug lives in native.
 - **React Native enforces the wait period from 4.81.5.** Older versions skip the check, so on those versions don't blame the wait period.
 
@@ -147,7 +147,7 @@ answers with (`posthog/hogql/functions/survey.py`, used across
 `products/surveys/backend/responses/`). Prefer it over hand-writing a property key: response keys
 come in three formats, and the helper coalesces the current UUID-keyed one
 (`$survey_response_<questionId>`) with the legacy index-keyed one, so it returns what the
-results table in PostHog shows. Pass `true` as a third argument for multiple-choice questions. A
+results table in Hoggium shows. Pass `true` as a third argument for multiple-choice questions. A
 hand-written `properties.$survey_response_<uuid>` misses legacy-keyed answers, and inside a
 `countIf` that silently converts a real answer into "unanswered" and inflates the incomplete ratio.
 
@@ -243,4 +243,4 @@ Usually not a bug — see [How a response actually gets stored](#how-a-response-
 
 Read-only HogQL templates for the disambiguators and confirmations above live in
 [references/diagnostic-queries.md](references/diagnostic-queries.md). Run them via the
-PostHog MCP `execute-sql` against the project.
+Hoggium MCP `execute-sql` against the project.

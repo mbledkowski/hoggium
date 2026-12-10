@@ -8,8 +8,8 @@ import (
 	"github.com/charmbracelet/bubbles/spinner"
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
-	"github.com/posthog/posthog/bin/hobby-installer/core"
-	"github.com/posthog/posthog/bin/hobby-installer/ui"
+	"github.com/mbledkowski/hoggium/bin/hobby-installer/core"
+	"github.com/mbledkowski/hoggium/bin/hobby-installer/ui"
 )
 
 type checkStatus int

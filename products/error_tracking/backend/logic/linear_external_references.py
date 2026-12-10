@@ -1,4 +1,4 @@
-"""External references from Linear tickets whose description links to a PostHog error tracking issue.
+"""External references from Linear tickets whose description links to a Hoggium error tracking issue.
 
 A linked issue gets the same reference a user adds by hand, so the issue shows the ticket and the
 Linear status sync acts on it. Only a project that connects the ticket's Linear workspace gets the

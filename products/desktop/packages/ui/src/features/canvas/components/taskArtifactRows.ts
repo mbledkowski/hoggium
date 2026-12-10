@@ -6,19 +6,19 @@ import {
   parseRunArtifacts,
   type RunArtifact,
   type RunArtifactVersions,
-} from "@posthog/core/canvas/runArtifactSchemas";
-import type { ThreadTimelineRow } from "@posthog/core/canvas/threadTimeline";
+} from "@hoggium/core/canvas/runArtifactSchemas";
+import type { ThreadTimelineRow } from "@hoggium/core/canvas/threadTimeline";
 import {
   type CommentTarget,
   commentTargetKey,
-} from "@posthog/core/comments/anchors";
+} from "@hoggium/core/comments/anchors";
 import { readPrUrls } from "@posthog/shared";
 import type {
   Task,
   TaskRun,
   TaskThreadMessage,
 } from "@posthog/shared/domain-types";
-import { parseHttpsUrl, parseShareLink } from "@posthog/ui/utils/posthogLinks";
+import { parseHttpsUrl, parseShareLink } from "@hoggium/ui/utils/posthogLinks";
 
 export type RunFile = RunArtifact & { runId: string };
 

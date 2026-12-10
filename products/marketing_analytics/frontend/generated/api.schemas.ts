@@ -4,7 +4,7 @@
  *   hogli build:openapi
  * Questions or issues? #team-devex on Slack
  *
- * PostHog API - generated
+ * Hoggium API - generated
  * OpenAPI spec version: 1.0.0
  */
 /**
@@ -58,7 +58,7 @@ export interface ConversionGoalSummaryApi {
     conversion_goal_id: string
     /** Display name of the conversion goal */
     name: string
-    /** Goal type: EventsNode (PostHog event), ActionsNode (PostHog action), or DataWarehouseNode (external table)
+    /** Goal type: EventsNode (Hoggium event), ActionsNode (Hoggium action), or DataWarehouseNode (external table)
      *
      * * `EventsNode` - EventsNode
      * * `ActionsNode` - ActionsNode
@@ -1763,7 +1763,7 @@ export interface HogQLQueryModifiersApi {
     /** Remove provably redundant casts and nullability wrappers (e.g. `toString(String)`, `assumeNotNull(non_nullable)`, dead `ifNull` fallbacks) using inferred expression types */
     typeAwareCastSimplification?: boolean | null
     useMaterializedViews?: boolean | null
-    /** Read events from the native JSON events table (`true`) or the legacy events table (`false`). When unset, a staff person's tab switch or `ph_new_events_schema` cookie applies, then the project. A project reads the native table once PostHog has moved it there. Before that, it can opt in early by storing `true` here in its project settings. A stored `false` is ignored. */
+    /** Read events from the native JSON events table (`true`) or the legacy events table (`false`). When unset, a staff person's tab switch or `ph_new_events_schema` cookie applies, then the project. A project reads the native table once Hoggium has moved it there. Before that, it can opt in early by storing `true` here in its project settings. A stored `false` is ignored. */
     useNewEventsSchema?: boolean | null
     usePreaggregatedIntermediateResults?: boolean | null
     /** Try to automatically convert HogQL queries to use preaggregated tables at the AST level * */
@@ -2343,7 +2343,7 @@ export interface GoalExplanationApi {
     conversion_goal_id: string
     /** Display name of the conversion goal */
     goal_name: string
-    /** Goal type: EventsNode (PostHog event), ActionsNode (PostHog action), or DataWarehouseNode (external table)
+    /** Goal type: EventsNode (Hoggium event), ActionsNode (Hoggium action), or DataWarehouseNode (external table)
      *
      * * `EventsNode` - EventsNode
      * * `ActionsNode` - ActionsNode

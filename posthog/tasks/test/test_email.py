@@ -158,7 +158,7 @@ class TestEmail(APIBaseTest, ClickhouseTestMixin):
         assert len(mocked_email_messages) == 1
         # Subject is asked-to-set-up phrasing, not the generic invite subject
         subject = MockEmailMessage.call_args.kwargs["subject"]
-        assert "setting up PostHog" in subject
+        assert "setting up Hoggium" in subject
         assert "Admin" in subject
         assert "invited you to join" not in subject
         # Routed to the delegation template
@@ -297,7 +297,7 @@ class TestEmail(APIBaseTest, ClickhouseTestMixin):
 
         assert len(mocked_email_messages) == 1
         subject = MockEmailMessage.call_args.kwargs["subject"]
-        assert subject == "Admin asked you to finish setting up PostHog for their organization"
+        assert subject == "Admin asked you to finish setting up Hoggium for their organization"
         assert MockEmailMessage.call_args.kwargs["template_name"] == "delegation_invite"
         html = mocked_email_messages[0].html_body
         assert "their organization" in html
@@ -344,7 +344,7 @@ class TestEmail(APIBaseTest, ClickhouseTestMixin):
         assert len(mocked_email_messages) == 1
         assert mocked_email_messages[0].send.call_count == 1
         subject = MockEmailMessage.call_args.kwargs["subject"]
-        assert subject == "Admin invited you to join their organization on PostHog"
+        assert subject == "Admin invited you to join their organization on Hoggium"
         html = mocked_email_messages[0].html_body
         assert "their organization" in html
         assert "https://acme.example.com" not in html
@@ -439,7 +439,7 @@ class TestEmail(APIBaseTest, ClickhouseTestMixin):
 
         assert len(mocked_email_messages) == 1
         subject = MockEmailMessage.call_args.kwargs["subject"]
-        assert subject == "A new teammate joined you on PostHog"
+        assert subject == "A new teammate joined you on Hoggium"
         html = mocked_email_messages[0].html_body
         assert "evil.example.com" not in html
         assert "A new teammate" in html
@@ -615,8 +615,8 @@ class TestEmail(APIBaseTest, ClickhouseTestMixin):
         task = Task.objects.create(
             team=team,
             created_by=user,
-            title="Install PostHog",
-            description="Set up PostHog",
+            title="Install Hoggium",
+            description="Set up Hoggium",
             origin_product=Task.OriginProduct.ONBOARDING,
             repository="posthog/posthog-js",
         )
@@ -672,8 +672,8 @@ class TestEmail(APIBaseTest, ClickhouseTestMixin):
         task = Task.objects.create(
             team=team,
             created_by=user,
-            title="Install PostHog",
-            description="Set up PostHog",
+            title="Install Hoggium",
+            description="Set up Hoggium",
             origin_product=Task.OriginProduct.ONBOARDING,
             repository="posthog/posthog-js",
         )
@@ -704,8 +704,8 @@ class TestEmail(APIBaseTest, ClickhouseTestMixin):
         task = Task.objects.create(
             team=team,
             created_by=user,
-            title="Install PostHog",
-            description="Set up PostHog",
+            title="Install Hoggium",
+            description="Set up Hoggium",
             origin_product=Task.OriginProduct.ONBOARDING,
             repository="posthog/posthog-js",
         )
@@ -2347,7 +2347,7 @@ class TestEmail(APIBaseTest, ClickhouseTestMixin):
         message = mocked_email_messages[0]
         assert message.send.call_count == 1
         assert message.template_name == "posthog_ai_access_requested"
-        # The owner who can enable PostHog AI is notified, not the requesting member.
+        # The owner who can enable Hoggium AI is notified, not the requesting member.
         recipient_emails = {dest["raw_email"] for dest in message.to}
         assert recipient_emails == {"ai-owner@posthog.com"}
         assert message.properties["organization_name"] == org.name
@@ -2361,7 +2361,7 @@ class TestEmail(APIBaseTest, ClickhouseTestMixin):
         mocked_email_messages = mock_email_messages(MockEmailMessage)
 
         org, owner = create_org_team_and_user("2022-01-02 00:00:00", "solo-member@posthog.com")
-        # Drop the only admin to a member so there's nobody who could enable PostHog AI.
+        # Drop the only admin to a member so there's nobody who could enable Hoggium AI.
         membership = OrganizationMembership.objects.get(organization=org, user=owner)
         membership.level = OrganizationMembership.Level.MEMBER
         membership.save()

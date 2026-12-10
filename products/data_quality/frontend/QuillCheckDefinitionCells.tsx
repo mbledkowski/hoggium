@@ -1,4 +1,4 @@
-import { TableCell, cn } from '@posthog/quill'
+import { TableCell, cn } from '@hoggium/quill'
 
 import { checkTypeLabel } from './checksConstants'
 import { EMPTY_CELL_VALUE, WIDE_ONLY_CELL } from './checkTableLayout'

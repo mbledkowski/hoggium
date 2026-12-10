@@ -11,7 +11,7 @@ import {
 import {
   deriveHeadline,
   parsePrUrl,
-} from "@posthog/core/inbox/reportPresentation";
+} from "@hoggium/core/inbox/reportPresentation";
 import {
   Button,
   DropdownMenu,
@@ -26,44 +26,44 @@ import {
   type SignalReport,
   type TaskRunStatus,
 } from "@posthog/shared/types";
-import { RUN_VARIANT_TIMESTAMP_LABEL } from "@posthog/ui/features/inbox/components/AgentRunCard";
-import { DetailSection } from "@posthog/ui/features/inbox/components/DetailSection";
-import { ReportActivitySection } from "@posthog/ui/features/inbox/components/detail/ReportActivitySection";
-import { InboxDetailPageHeader } from "@posthog/ui/features/inbox/components/InboxDetailPageHeader";
+import { RUN_VARIANT_TIMESTAMP_LABEL } from "@hoggium/ui/features/inbox/components/AgentRunCard";
+import { DetailSection } from "@hoggium/ui/features/inbox/components/DetailSection";
+import { ReportActivitySection } from "@hoggium/ui/features/inbox/components/detail/ReportActivitySection";
+import { InboxDetailPageHeader } from "@hoggium/ui/features/inbox/components/InboxDetailPageHeader";
 import {
   InboxMetaSeparator,
   InboxMetaText,
-} from "@posthog/ui/features/inbox/components/InboxMetaRow";
-import { InboxMetaSourceStack } from "@posthog/ui/features/inbox/components/InboxMetaSourceStack";
-import { InboxReportDetailGate } from "@posthog/ui/features/inbox/components/InboxReportDetailGate";
-import { PrDiffStats } from "@posthog/ui/features/inbox/components/PrDiffStats";
-import { RightColumnSection } from "@posthog/ui/features/inbox/components/RightColumnSection";
+} from "@hoggium/ui/features/inbox/components/InboxMetaRow";
+import { InboxMetaSourceStack } from "@hoggium/ui/features/inbox/components/InboxMetaSourceStack";
+import { InboxReportDetailGate } from "@hoggium/ui/features/inbox/components/InboxReportDetailGate";
+import { PrDiffStats } from "@hoggium/ui/features/inbox/components/PrDiffStats";
+import { RightColumnSection } from "@hoggium/ui/features/inbox/components/RightColumnSection";
 import {
   SignalsList,
   SignalsListSkeleton,
-} from "@posthog/ui/features/inbox/components/SignalsList";
-import { ForYouBadge } from "@posthog/ui/features/inbox/components/utils/ForYouBadge";
-import { InboxBadge } from "@posthog/ui/features/inbox/components/utils/InboxBadge";
-import { ReportTrackerIssueLink } from "@posthog/ui/features/inbox/components/utils/ReportTrackerIssueLink";
-import { SignalReportPriorityBadge } from "@posthog/ui/features/inbox/components/utils/SignalReportPriorityBadge";
-import { SignalReportSummaryMarkdown } from "@posthog/ui/features/inbox/components/utils/SignalReportSummaryMarkdown";
+} from "@hoggium/ui/features/inbox/components/SignalsList";
+import { ForYouBadge } from "@hoggium/ui/features/inbox/components/utils/ForYouBadge";
+import { InboxBadge } from "@hoggium/ui/features/inbox/components/utils/InboxBadge";
+import { ReportTrackerIssueLink } from "@hoggium/ui/features/inbox/components/utils/ReportTrackerIssueLink";
+import { SignalReportPriorityBadge } from "@hoggium/ui/features/inbox/components/utils/SignalReportPriorityBadge";
+import { SignalReportSummaryMarkdown } from "@hoggium/ui/features/inbox/components/utils/SignalReportSummaryMarkdown";
 import {
   getSourceProductMeta,
   hasKnownSourceProduct,
-} from "@posthog/ui/features/inbox/components/utils/source-product-icons";
-import { useInboxReportSignals } from "@posthog/ui/features/inbox/hooks/useInboxReports";
+} from "@hoggium/ui/features/inbox/components/utils/source-product-icons";
+import { useInboxReportSignals } from "@hoggium/ui/features/inbox/hooks/useInboxReports";
 import {
   type ReportTaskData,
   useReportTasks,
-} from "@posthog/ui/features/inbox/hooks/useReportTasks";
-import { copyInboxReportLink } from "@posthog/ui/features/inbox/utils/copyInboxReportLink";
-import { TaskLogsPanel } from "@posthog/ui/features/task-detail/components/TaskLogsPanel";
-import { RelativeTimestamp } from "@posthog/ui/primitives/RelativeTimestamp";
+} from "@hoggium/ui/features/inbox/hooks/useReportTasks";
+import { copyInboxReportLink } from "@hoggium/ui/features/inbox/utils/copyInboxReportLink";
+import { TaskLogsPanel } from "@hoggium/ui/features/task-detail/components/TaskLogsPanel";
+import { RelativeTimestamp } from "@hoggium/ui/primitives/RelativeTimestamp";
 import {
   navigationSourceHref,
   reportNavigationState,
-} from "@posthog/ui/router/reportNavigation";
-import { openTask } from "@posthog/ui/router/useOpenTask";
+} from "@hoggium/ui/router/reportNavigation";
+import { openTask } from "@hoggium/ui/router/useOpenTask";
 import { Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 

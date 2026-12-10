@@ -1,11 +1,11 @@
 import {
   buildCostChecklist,
   type CostChecklistItem,
-} from "@posthog/core/billing/costChecklist";
-import { LEAN_SKILLS } from "@posthog/core/billing/leanSkills";
-import { useSandboxCustomImages } from "@posthog/ui/features/settings/sections/environments/useSandboxCustomImages";
-import { useSettingsStore } from "@posthog/ui/features/settings/settingsStore";
-import { useSkills } from "@posthog/ui/features/skills/useSkills";
+} from "@hoggium/core/billing/costChecklist";
+import { LEAN_SKILLS } from "@hoggium/core/billing/leanSkills";
+import { useSandboxCustomImages } from "@hoggium/ui/features/settings/sections/environments/useSandboxCustomImages";
+import { useSettingsStore } from "@hoggium/ui/features/settings/settingsStore";
+import { useSkills } from "@hoggium/ui/features/skills/useSkills";
 import { useMemo } from "react";
 
 /**

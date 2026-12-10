@@ -1,13 +1,13 @@
 import {
   CLOUD_USAGE_LIMIT_ERROR_MESSAGE,
   type TaskSessionStorageAccess,
-} from "@posthog/api-client/posthog-client";
-import { cloudAccessFor } from "@posthog/core/sessions/cloudModelAccess";
+} from "@hoggium/api-client/posthog-client";
+import { cloudAccessFor } from "@hoggium/core/sessions/cloudModelAccess";
 import {
   SESSION_SERVICE,
   type SessionService,
-} from "@posthog/core/sessions/sessionService";
-import { ROOT_LOGGER, type RootLogger } from "@posthog/di/logger";
+} from "@hoggium/core/sessions/sessionService";
+import { ROOT_LOGGER, type RootLogger } from "@hoggium/di/logger";
 import type {
   SagaResult,
   TaskCreationInput,

@@ -1,5 +1,5 @@
 import { IconChevronRight } from '@posthog/icons'
-import { Button, Heading } from '@posthog/quill'
+import { Button, Heading } from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 import { urls } from 'scenes/urls'

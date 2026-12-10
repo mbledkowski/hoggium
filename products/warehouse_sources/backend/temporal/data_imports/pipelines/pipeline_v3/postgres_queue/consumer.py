@@ -219,7 +219,7 @@ NON_RETRYABLE_ERROR_PATTERNS: tuple[str, ...] = (
 # SSL root-cert file problem, a host-resolution failure), and matching it would hide a
 # regression in our code, not just the destination's own infra.
 #
-# This generic libpq/psycopg wording can also come from PostHog's own app DB or PgBouncer
+# This generic libpq/psycopg wording can also come from Hoggium's own app DB or PgBouncer
 # (a Django ORM OperationalError, or another step in delivery.py that reads/writes it), so
 # is_expected_user_error only matches these against a DestinationDeliveryError, never any
 # exception — unlike the other EXPECTED_USER_ERROR_PATTERNS entries below, which are each
@@ -231,7 +231,7 @@ DESTINATION_CONNECT_EXHAUSTED_PATTERNS: tuple[str, ...] = (
     # connect into these details (CONNECT_TIMEOUT_DETAIL, CONNECTION_CLOSED_DETAIL) before they
     # reach DestinationDeliveryError, so the client's own text never survives to this point.
     "The database did not answer on the host and port given",
-    "The database closed the connection before PostHog could connect",
+    "The database closed the connection before Hoggium could connect",
 )
 
 # Errors that are expected upstream/customer conditions rather than pipeline bugs. The run still
@@ -1215,7 +1215,7 @@ class DeltaBatchConsumerAdapter:
         if any(pattern in message for pattern in EXPECTED_USER_ERROR_PATTERNS):
             return True
         # DestinationDeliveryError wraps every exception deliver_batch_to_destinations sees,
-        # including a Django ORM read against PostHog's own app DB (loading the destination's
+        # including a Django ORM read against Hoggium's own app DB (loading the destination's
         # integration, the S3 writer's Team lookup, ...), not only a failed destination connect.
         # Those reads raise a plain django.db OperationalError, which can carry this same libpq
         # wording and must still reach error tracking, so the cause must be the destination

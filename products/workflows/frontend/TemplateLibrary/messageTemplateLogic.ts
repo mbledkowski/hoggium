@@ -911,7 +911,7 @@ export const messageTemplateLogic = kea<messageTemplateLogicType>([
                 setTemplatePickerOpen: (_, { open }) => open,
             },
         ],
-        // Another channel (the PostHog AI agent, the API, another tab) saved this template while the form
+        // Another channel (the Hoggium AI agent, the API, another tab) saved this template while the form
         // holds unsaved edits. The banner lets the person choose which version wins.
         externallyEdited: [
             false,
@@ -1214,8 +1214,12 @@ export const messageTemplateLogic = kea<messageTemplateLogicType>([
             const content = values.template.content
             try {
                 const updated = await messagingTemplatesPartialUpdate(String(values.currentTeamIdStrict), props.id, {
-                    // The form type still allows the legacy 'hog' templating, which templates never use.
-                    draft_content: { ...content, email: omitNullDesign(content.email) } as MessageTemplateContentApi,
+                    // The form type still allows the legacy 'hog' templating, which templates never use, and
+                    // leaves the design as untyped JSON.
+                    draft_content: {
+                        ...content,
+                        email: omitNullDesign(content.email),
+                    } as unknown as MessageTemplateContentApi,
                 })
                 const serverDraft = (updated.draft_content as TemplateContent | null | undefined) ?? null
                 cache.serverDraft = serverDraft

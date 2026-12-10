@@ -15,15 +15,15 @@ const mocks = vi.hoisted(() => ({
   lastSurface: undefined as string | undefined,
 }));
 
-vi.mock("@posthog/ui/features/auth/authClient", () => ({
+vi.mock("@hoggium/ui/features/auth/authClient", () => ({
   useOptionalAuthenticatedClient: () => ({}),
 }));
 
-vi.mock("@posthog/ui/features/auth/useCurrentUser", () => ({
+vi.mock("@hoggium/ui/features/auth/useCurrentUser", () => ({
   useCurrentUser: () => ({ data: { uuid: mocks.currentUserUuid } }),
 }));
 
-vi.mock("@posthog/ui/features/inbox/hooks/useInboxReports", () => ({
+vi.mock("@hoggium/ui/features/inbox/hooks/useInboxReports", () => ({
   useInboxReportArtefacts: () => ({ data: undefined }),
   useUpdateSuggestedReviewers: () => ({
     mutate: mocks.mutate,
@@ -31,7 +31,7 @@ vi.mock("@posthog/ui/features/inbox/hooks/useInboxReports", () => ({
   }),
 }));
 
-vi.mock("@posthog/ui/features/inbox/hooks/useReportActionTracker", () => ({
+vi.mock("@hoggium/ui/features/inbox/hooks/useReportActionTracker", () => ({
   useReportActionTracker: (_report: unknown, surface?: string) => {
     mocks.lastSurface = surface;
     return mocks.trackAction;
@@ -155,7 +155,7 @@ describe("SuggestedReviewerAvatarStack", () => {
     expect(onCardClick).not.toHaveBeenCalled();
     expect(mocks.mutate).toHaveBeenCalledWith(
       {
-        // The write names the kept reviewer by PostHog user, so it keeps routing if they unlink GitHub.
+        // The write names the kept reviewer by Hoggium user, so it keeps routing if they unlink GitHub.
         content: [{ user_uuid: "user-bob" }],
         action: "remove",
         targets: [{ user_uuid: "user-me" }],

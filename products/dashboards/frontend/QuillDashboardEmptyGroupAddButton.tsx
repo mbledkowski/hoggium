@@ -1,7 +1,7 @@
 import { useActions } from 'kea'
 
 import { IconPlus } from '@posthog/icons'
-import { Button, DropdownMenu, DropdownMenuTrigger } from '@posthog/quill'
+import { Button, DropdownMenu, DropdownMenuTrigger } from '@hoggium/quill'
 
 import { dashboardLogic } from 'scenes/dashboard/dashboardLogic'
 

@@ -203,12 +203,12 @@ def _observe_cdp_call(seconds: float) -> None:
 
 
 SANDBOX_FIELDS_UNSUPPORTED = (
-    "This project has no verified sending domain, so this email would go out from the PostHog test sender, which "
+    "This project has no verified sending domain, so this email would go out from the Hoggium test sender, which "
     "can't send `cc`, `bcc`, `attachments`, `headers`, `tags` or reply headers. Remove those fields, or verify a sending domain at "
     "{setup_url}."
 )
 SANDBOX_MARKETING_UNSUPPORTED = (
-    "This project has no verified sending domain, so this email would go out from the PostHog test sender, which "
+    "This project has no verified sending domain, so this email would go out from the Hoggium test sender, which "
     "can't send marketing email. Verify a sending domain at {setup_url}, then send it again."
 )
 
@@ -226,7 +226,7 @@ PIPELINE_REFUSALS: dict[str, tuple[type[TransactionalEmailError], str]] = {
     ),
     "sending_suspended": (
         SendingSuspended,
-        "Email sending is suspended for this project. Check the Reputation tab in Workflows, or contact support.",
+        "Email sending is suspended for this project. Check the Reputation tab in Workflows, or contact your instance administrator.",
     ),
     "sending_paused": (
         SendingPaused,
@@ -255,18 +255,18 @@ PIPELINE_REFUSALS: dict[str, tuple[type[TransactionalEmailError], str]] = {
     ),
     "sandbox_recipient_not_member": (
         SandboxRecipientNotMember,
-        "The PostHog test sender only sends to members of your organization until this project verifies a sending "
+        "The Hoggium test sender only sends to members of your organization until this project verifies a sending "
         "domain, so this email wasn't sent. Verify a sending domain at {setup_url} to send to anyone.",
     ),
     "sandbox_fields_unsupported": (SandboxFieldsUnsupported, SANDBOX_FIELDS_UNSUPPORTED),
     "sandbox_sender_unavailable": (
         SandboxSenderNotAvailable,
-        "The PostHog test sender isn't available for this organization, so this email wasn't sent. Verify a sending "
+        "The Hoggium test sender isn't available for this organization, so this email wasn't sent. Verify a sending "
         "domain at {setup_url} to send email.",
     ),
     "batch_unavailable": (
         BatchUnavailable,
-        "Batch sends aren't available for this project yet, so PostHog didn't send any of these emails. Send each "
+        "Batch sends aren't available for this project yet, so Hoggium didn't send any of these emails. Send each "
         "email on its own instead.",
     ),
 }
@@ -285,49 +285,49 @@ RECIPIENT_REFUSALS = frozenset(
     {"idempotency_key_reused", "recipient_suppressed", "recipient_unreachable", "sandbox_recipient_not_member"}
 )
 BATCH_INVALID_RECIPIENT = (
-    "PostHog can't send to this recipient as given. Check its `to`, `distinct_id` and `message_data`, then send it "
+    "Hoggium can't send to this recipient as given. Check its `to`, `distinct_id` and `message_data`, then send it "
     "again."
 )
 
 SANDBOX_SENDER_KIND = "email_sandbox"
 SANDBOX_SENDER_WARNING = (
-    "This email goes out from the PostHog test sender, because this project has no verified sending domain. The "
-    "PostHog test sender only sends to members of your organization. Verify a sending domain to send to anyone from "
+    "This email goes out from the Hoggium test sender, because this project has no verified sending domain. The "
+    "Hoggium test sender only sends to members of your organization. Verify a sending domain to send to anyone from "
     "your own address."
 )
 BATCH_SANDBOX_SENDER_WARNING = (
-    "PostHog accepted these emails to send from the PostHog test sender, because this project has no verified "
-    "sending domain. The PostHog test sender only sends to members of your organization. Verify a sending domain to "
+    "Hoggium accepted these emails to send from the Hoggium test sender, because this project has no verified "
+    "sending domain. The Hoggium test sender only sends to members of your organization. Verify a sending domain to "
     "send to anyone from your own address."
 )
 
 FILES_REFUSALS: dict[str, tuple[str, str, str]] = {
     "workflow_shape_not_supported": (
-        "This email's workflow can't send files, so PostHog didn't send the email.",
+        "This email's workflow can't send files, so Hoggium didn't send the email.",
         "A send with files needs a workflow with a trigger, one transactional email step, then an exit.",
         "Send files through a workflow that has a trigger, then one transactional email step, then an exit, or "
         "send this email without files.",
     ),
     "workflow_can_wait": (
-        "This email's workflow can hold a send, so PostHog didn't send the email with its files.",
+        "This email's workflow can hold a send, so Hoggium didn't send the email with its files.",
         "A step or a sending rate limit in this workflow can hold the send, so its files could expire before the "
         "email goes out.",
         "Send files through a workflow whose transactional email step follows the trigger directly and has no "
         "sending rate limit, or send this email without files.",
     ),
     "email_render_limit_exceeded": (
-        "PostHog couldn't check the size of this email with its files, so it didn't send it.",
+        "Hoggium couldn't check the size of this email with its files, so it didn't send it.",
         "Rendering this email's template went over a limit on time or length, so the size of the email with its "
         "files couldn't be checked.",
         "Simplify the email's template, or send this email without files.",
     ),
     "utm_value_too_long": (
-        "A UTM value in this email's workflow is too long, so PostHog didn't send the email with its files.",
+        "A UTM value in this email's workflow is too long, so Hoggium didn't send the email with its files.",
         "A UTM value is longer than 1,000 characters, so the size of this email with its files couldn't be checked.",
         "Shorten each UTM value of the email step to 1,000 characters or fewer, or send this email without files.",
     ),
     "email_body_too_many_tags": (
-        "This email's template has too many Liquid tags, so PostHog didn't send the email with its files.",
+        "This email's template has too many Liquid tags, so Hoggium didn't send the email with its files.",
         "The email step has more than 10,000 Liquid tags, so the size of this email with its files couldn't be "
         "checked.",
         "Use 10,000 Liquid tags or fewer in the email step, or send this email without files.",
@@ -1009,7 +1009,7 @@ def _queue(
         raise attachment_refusal
     if response.status_code == 413:
         raise ContentTooLarge(
-            "The email is larger than PostHog can send. Make its content or data smaller, and link to "
+            "The email is larger than Hoggium can send. Make its content or data smaller, and link to "
             "large images and files instead of embedding them."
         )
     if response.status_code != 202:
@@ -1169,7 +1169,7 @@ def _recipient_result(
     error: TransactionalEmailError | DeliveryUnavailable
     if status_code == 413:
         error = ContentTooLarge(
-            "The email is larger than PostHog can send. Make its content or data smaller, and link to large "
+            "The email is larger than Hoggium can send. Make its content or data smaller, and link to large "
             "images and files instead of embedding them."
         )
     elif status_code == 400:
@@ -1238,19 +1238,19 @@ def _sandbox_sender_warning(
     if setup.unverified_sender_id is None:
         agent_action = (
             "Tell the user this project can only email members of their organization until it has a verified "
-            f"sending domain, and ask them to verify one at {setup.setup_url}. With the PostHog MCP tools, start "
+            f"sending domain, and ask them to verify one at {setup.setup_url}. With the Hoggium MCP tools, start "
             "with integrations-email-create for the domain they send from."
         )
     else:
         agent_action = (
             "Tell the user this project can only email members of their organization until its sending domain is "
-            f"verified, and ask them to finish verifying it at {setup.setup_url}. With the PostHog MCP tools, call "
+            f"verified, and ask them to finish verifying it at {setup.setup_url}. With the Hoggium MCP tools, call "
             f"integrations-email-status-retrieve for integration {setup.unverified_sender_id} to get the DNS records "
             "to publish."
         )
     if ignored:
         names = " and ".join(f"`{field}`" for field in ignored)
-        ignored_note = f" PostHog ignored {names}, because the PostHog test sender only sends from its own address."
+        ignored_note = f" Hoggium ignored {names}, because the Hoggium test sender only sends from its own address."
         message += ignored_note
         agent_action += ignored_note
     return SendWarning(

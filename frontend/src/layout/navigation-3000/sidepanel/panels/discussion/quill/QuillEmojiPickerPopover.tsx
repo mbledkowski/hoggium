@@ -1,7 +1,7 @@
 import { useState } from 'react'
 
 import { IconEmojiAdd } from '@posthog/icons'
-import { Popover, PopoverContent, PopoverTrigger } from '@posthog/quill'
+import { Popover, PopoverContent, PopoverTrigger } from '@hoggium/quill'
 
 import { EmojiPickerPanel } from 'lib/components/EmojiPicker/EmojiPickerPanel'
 

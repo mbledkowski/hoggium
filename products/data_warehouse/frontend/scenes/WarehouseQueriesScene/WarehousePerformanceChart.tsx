@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 
-import { Skeleton, Text } from '@posthog/quill'
-import { TimeSeriesLineChart, type Series, type TimeSeriesLineChartConfig } from '@posthog/quill-charts'
+import { Skeleton, Text } from '@hoggium/quill'
+import { TimeSeriesLineChart, type Series, type TimeSeriesLineChartConfig } from '@hoggium/quill-charts'
 
 import { useChartConfig, useChartTheme } from 'lib/charts/hooks'
 

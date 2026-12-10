@@ -885,7 +885,7 @@ class TestDirectlyResponsibleIndividual:
             (None, "PostHog/posthog", "bob"),
             ("alice-before-rename", "posthog/posthog", "bob"),
             ("bob", "posthog/posthog", "bob"),
-            (None, "PostHog/other", "alice"),
+            (None, "Hoggium/other", "alice"),
         ],
         ids=[
             "user_in_this_repository",

@@ -1,4 +1,4 @@
-import { POSTHOG_GITHUB_APP_URL } from "../integrations/githubApp";
+import { GITHUB_INSTALLATIONS_SETTINGS_URL } from "../integrations/githubApp";
 
 export function summarizeReposByOwner(
   repositories: readonly string[],
@@ -31,7 +31,7 @@ export function githubInstallationSettingsUrl(
     typeof accountType === "string" &&
     accountType.toLowerCase() === "organization"
   ) {
-    return POSTHOG_GITHUB_APP_URL;
+    return GITHUB_INSTALLATIONS_SETTINGS_URL;
   }
   return `https://github.com/settings/installations/${integration.installation_id}`;
 }

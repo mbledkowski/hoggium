@@ -1,6 +1,6 @@
 import { ReactNode } from 'react'
 
-import { DialogBody, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@posthog/quill'
+import { DialogBody, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@hoggium/quill'
 
 import { AlertEditorActionsProps } from './AlertEditor'
 import { QuillAlertEditorActions } from './QuillAlertEditorActions'

@@ -323,13 +323,14 @@ class Integration(models.Model):
         if self.kind == "tiktok-ads":
             # The OAuth id is a list of advertiser ids, so prefer whoever authorized the connection.
             return self.config.get("user_email") or self.config.get("user_display_name") or self.integration_id
+        if self.kind == Integration.IntegrationKind.POSTHOG:
+            return self.config.get("email") or self.integration_id
         # Deferred: every provider module imports `model` for the `Integration` type, so a
         # module-level import here would cycle back through them.
         from . import google_cloud, oauth  # noqa: PLC0415 — breaks a circular import
 
         if self.kind in oauth.OauthIntegration.supported_kinds:
-            region = self.config.get("region") if self.kind == "posthog" else None
-            oauth_config = oauth.OauthIntegration.oauth_config_for_kind(self.kind, region)
+            oauth_config = oauth.OauthIntegration.oauth_config_for_kind(self.kind)
             return common.dot_get(self.config, oauth_config.name_path, self.integration_id)
         if self.kind in google_cloud.GoogleCloudIntegration.supported_kinds:
             return self.integration_id or "unknown ID"

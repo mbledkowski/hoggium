@@ -2,7 +2,7 @@ import { useActions, useValues } from 'kea'
 import { SupportedWebVitalsMetrics } from 'posthog-js'
 
 import { LemonDivider, LemonSwitch } from '@posthog/lemon-ui'
-import { Separator, Text } from '@posthog/quill'
+import { Separator, Text } from '@hoggium/quill'
 
 import { RestrictionScope, useRestrictedArea } from 'lib/components/RestrictedArea'
 import { TeamMembershipLevel } from 'lib/constants'

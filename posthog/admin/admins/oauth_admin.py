@@ -23,7 +23,7 @@ from posthog.models.oauth_provisioning import PROVISIONING_CAPABILITIES
 class OAuthApplicationForm(forms.ModelForm):
     class Meta:
         model = OAuthApplication
-        # Provisioning partners are managed on the app's page in PostHog Admin.
+        # Provisioning partners are managed on the app's page in Hoggium Admin.
         exclude = ("_provisioning_config", "is_provisioning_partner")
 
     def __init__(self, *args, **kwargs):
@@ -88,7 +88,7 @@ class OAuthApplicationForm(forms.ModelForm):
             self.add_error(
                 "client_type",
                 "A provisioning partner must sign its requests with a private key. Keep it a confidential client "
-                "with a jwks_uri, or stop it being a provisioning partner on its page in PostHog Admin first.",
+                "with a jwks_uri, or stop it being a provisioning partner on its page in Hoggium Admin first.",
             )
 
     def clean(self):
@@ -184,7 +184,7 @@ class OAuthApplicationAdmin(admin.ModelAdmin):  # nosemgrep: admin-modeladmin-ne
 
     @admin.action(description="Revoke all sessions (force re-auth under current scopes)")
     def revoke_all_sessions(self, request, queryset):
-        # The confirm step lives in PostHog Admin, which previews the applications and asks for a reason.
+        # The confirm step lives in Hoggium Admin, which previews the applications and asks for a reason.
         if queryset.count() > RevokeSessionsForm.MAX_APPLICATIONS:
             self.message_user(
                 request,
@@ -224,7 +224,7 @@ class OAuthApplicationAdmin(admin.ModelAdmin):  # nosemgrep: admin-modeladmin-ne
                 # A CIMD client's scope ceiling is derived from its own metadata document and
                 # re-applied on every refresh, so a manual edit here would be silently reverted.
                 # The unprivileged/hidden allow-list is the only ceiling that applies to CIMD
-                # apps. To cut off an abusive partner, block it on its page in PostHog Admin: deleting
+                # apps. To cut off an abusive partner, block it on its page in Hoggium Admin: deleting
                 # the app only revokes its tokens, and a self-registered partner can register again.
                 readonly.append("scopes")
                 # Model validation also rejects optional_scopes on CIMD apps: a split would

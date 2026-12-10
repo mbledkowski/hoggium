@@ -30,7 +30,7 @@ import {
     Tooltip,
     TooltipContent,
     TooltipTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { TagsCombobox } from 'lib/components/Scenes/TagsCombobox'
 import { pluralize } from 'lib/utils/strings'
@@ -171,7 +171,7 @@ const SuggestForm = (): JSX.Element => {
                     data-attr="content-autopilot-suggest-domain"
                 />
                 <FieldDescription>
-                    PostHog reads this site to understand what you do and who it is for.
+                    Hoggium reads this site to understand what you do and who it is for.
                 </FieldDescription>
             </Field>
             <div className="grid grid-cols-1 gap-4 @md/suggest:grid-cols-2">
@@ -222,7 +222,7 @@ const SuggestForm = (): JSX.Element => {
                     placeholder="Add a name or domain"
                     customValueNoun="competitor"
                 />
-                <FieldDescription>Optional. PostHog picks the main ones when empty.</FieldDescription>
+                <FieldDescription>Optional. Hoggium picks the main ones when empty.</FieldDescription>
             </Field>
             <Field>
                 <FieldLabel htmlFor={`${id}-topics`}>Topics</FieldLabel>
@@ -233,7 +233,7 @@ const SuggestForm = (): JSX.Element => {
                     placeholder="Add a topic"
                     customValueNoun="topic"
                 />
-                <FieldDescription>Optional. PostHog picks 3 to 6 when empty.</FieldDescription>
+                <FieldDescription>Optional. Hoggium picks 3 to 6 when empty.</FieldDescription>
             </Field>
         </div>
     )
@@ -376,7 +376,7 @@ export const ContentAutopilotPromptSuggestModal = (): JSX.Element => {
                 <CredenzaHeader>
                     <CredenzaTitle>Suggest prompts</CredenzaTitle>
                     <CredenzaDescription>
-                        PostHog reads your site and writes questions your buyers would ask an AI assistant. You pick
+                        Hoggium reads your site and writes questions your buyers would ask an AI assistant. You pick
                         which ones to track.
                     </CredenzaDescription>
                 </CredenzaHeader>

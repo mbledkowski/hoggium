@@ -25,7 +25,7 @@ from posthog.models.oauth_provisioning_review import (
     PartnerProvisioningStatus,
     ProvisioningReviewStatus,
 )
-from posthog.settings.ee import EE_AVAILABLE
+from posthog.settings import EE_AVAILABLE
 
 GROWTH = Owner(name="Growth", crest="growth")
 OAUTH_APPLICATIONS_TOOL_KEY = "oauth-applications"
@@ -97,7 +97,7 @@ def provisioning_status(app: OAuthApplication, review: CIMDProvisioningReview | 
     """Whether the app can provision right now, in a few words, for the app page and the list of apps."""
     status = partner_provisioning_status(app, review)
     if status != PartnerProvisioningStatus.BLOCKED and app.provisioning.active and app.needs_organization_link:
-        return "Off until it links a PostHog organization", Tone.WARNING
+        return "Off until it links a Hoggium organization", Tone.WARNING
     if status == PartnerProvisioningStatus.ON and app.provisioning.disabled:
         return "On, though marked blocked", Tone.WARNING
     return str(status.label), STATUS_TONES[status]
@@ -139,7 +139,7 @@ class DecisionForm(forms.Form):
         label="Message to the partner",
         widget=forms.Textarea(attrs={"rows": 3}),
         help_text=(
-            "Shown to the admins of the partner's organization in PostHog, on its review. Say what they can do next. "
+            "Shown to the admins of the partner's organization in Hoggium, on its review. Say what they can do next. "
             "Leave it blank to show none."
         ),
     )
@@ -191,7 +191,7 @@ class ChangesRequestedForm(DecisionForm):
         label="Message to the partner",
         widget=forms.Textarea(attrs={"rows": 3}),
         help_text=(
-            "Shown to the admins of the partner's organization in PostHog and emailed to them. Say what to change or "
+            "Shown to the admins of the partner's organization in Hoggium and emailed to them. Say what to change or "
             "what to tell you. They answer with a note, which brings the review back here."
         ),
     )

@@ -7,7 +7,7 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
     Button,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 export function QuillDisable2FADialog({
     open,

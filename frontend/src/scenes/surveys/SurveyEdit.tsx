@@ -2,6 +2,7 @@ import './EditSurvey.scss'
 
 import { DndContext } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
+import { Button } from '@hoggium/quill'
 import { BindLogic, useActions, useMountedLogic, useValues } from 'kea'
 import { router } from 'kea-router'
 import { useEffect, useMemo, useState } from 'react'
@@ -21,7 +22,6 @@ import {
     Link,
     Popover,
 } from '@posthog/lemon-ui'
-import { Button } from '@posthog/quill'
 
 import api from 'lib/api'
 import { FlagSelector } from 'lib/components/FlagSelector'
@@ -705,7 +705,7 @@ export default function SurveyEdit({ id }: { id: string }): JSX.Element {
                                                                     }
                                                                 }}
                                                                 title={SURVEY_TYPE_LABEL_MAP[SurveyType.Popover]}
-                                                                description="Automatically appears when PostHog JS is installed"
+                                                                description="Automatically appears when posthog-js is installed"
                                                                 value={SurveyType.Popover}
                                                             >
                                                                 <div className="scale-[0.8] absolute -top-4 -left-4">
@@ -724,7 +724,7 @@ export default function SurveyEdit({ id }: { id: string }): JSX.Element {
                                                                     }
                                                                 }}
                                                                 title={SURVEY_TYPE_LABEL_MAP[SurveyType.API]}
-                                                                description="Use the PostHog API to show/hide your survey programmatically"
+                                                                description="Use the Hoggium API to show/hide your survey programmatically"
                                                                 value={SurveyType.API}
                                                             >
                                                                 <div className="absolute left-4 w-[350px]">
@@ -749,7 +749,7 @@ export default function SurveyEdit({ id }: { id: string }): JSX.Element {
                                                                 active={value === SurveyType.ExternalSurvey}
                                                                 onClick={() => onChange(SurveyType.ExternalSurvey)}
                                                                 title={SURVEY_TYPE_LABEL_MAP[SurveyType.ExternalSurvey]}
-                                                                description="Collect responses via an external link, hosted on PostHog. If you are already using surveys, make sure to upgrade posthog-js to at least v1.258.1."
+                                                                description="Collect responses via an external link, hosted on Hoggium. If you are already using surveys, make sure to upgrade posthog-js to at least v1.258.1."
                                                                 value={SurveyType.ExternalSurvey}
                                                             >
                                                                 <LemonTag type="warning">BETA</LemonTag>
@@ -778,7 +778,7 @@ export default function SurveyEdit({ id }: { id: string }): JSX.Element {
                                                                 </div>
                                                                 <ul className="space-y-2 text-sm">
                                                                     <li>
-                                                                        • The survey will be hosted by PostHog and you
+                                                                        • The survey will be hosted by Hoggium and you
                                                                         can share the URL with your customers
                                                                     </li>
                                                                     <li>
@@ -1697,7 +1697,7 @@ export default function SurveyEdit({ id }: { id: string }): JSX.Element {
                                                                                               url: urlVal,
                                                                                           })
                                                                                       }
-                                                                                      placeholder="ex: https://app.posthog.com"
+                                                                                      placeholder="ex: https://example.com"
                                                                                       fullWidth
                                                                                   />
                                                                               </div>

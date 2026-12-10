@@ -56,8 +56,8 @@ For exposures without conversions, go to B2, B8 and B11, then to D11 in `numbers
 Check directly, in this order, and ask only what the tools cannot answer:
 
 0. **Does the health answer carry a billing limit finding?**
-   `events_billing_limit`: PostHog drops the project's events → B13 first.
-   `feature_flags_billing_limit`: PostHog returns no flags → B14 first.
+   `events_billing_limit`: Hoggium drops the project's events → B13 first.
+   `feature_flags_billing_limit`: Hoggium returns no flags → B14 first.
 1. **How long ago was the experiment launched?** `start_date` from `experiment-get`.
    Null means it is a draft. Minutes or a few hours → B0 first.
 2. **Has the code that calls the flag been deployed and is traffic flowing through it?**
@@ -138,7 +138,7 @@ Two shapes break the join or the assignment:
   The exception is a project that keeps each event's person id as it was written: there a merge of two persons that both existed does not move the exposure sent before it.
   The risk is a second evaluation under the identified id that lands in another variant (A3 in `bias-and-skew.md`).
 - **The ids are never linked.**
-  The exposure is sent under one id and the metric events under another that PostHog never joins to it: a second pipeline (a customer data platform, a backend) that sends events under its own anonymous id, or anonymous events sent without a person profile in a project that keeps each event's person id as it was written.
+  The exposure is sent under one id and the metric events under another that Hoggium never joins to it: a second pipeline (a customer data platform, a backend) that sends events under its own anonymous id, or anonymous events sent without a person profile in a project that keeps each event's person id as it was written.
   The experiment then shows exposures and almost no conversions.
 
 **Evidence.** Take one person who converted.
@@ -157,7 +157,7 @@ Give every pipeline that sends events for one visitor the same id from the first
 
 ## B3 — `$feature_flag_called` deduplication per identity [MEDIUM]
 
-PostHog SDKs deduplicate `$feature_flag_called` to avoid flooding ingestion with identical exposure
+The SDKs deduplicate `$feature_flag_called` to avoid flooding ingestion with identical exposure
 events. The _scope_ of "duplicate" varies by SDK:
 
 - **posthog-js** dedupes per identity across sessions by default. Returning users who evaluated the
@@ -220,7 +220,7 @@ An event that arrives another way carries it only when the sender adds it: a ser
 
 **Placebo / variant-less experiments still need the property.** A "no UX impact" experiment
 (common for instrumentation-only or breakdown-driven analyses) requires `$feature/<flag-key>` on
-the custom exposure event just like any other experiment. PostHog uses the property for _variant
+the custom exposure event just like any other experiment. Hoggium uses the property for _variant
 attribution_, not for product behavior.
 
 ## B5 — Required properties on `$feature_flag_called` [HIGH]
@@ -241,7 +241,7 @@ Rows whose response is no variant key are not counted.
 
 ## B6 — Ad-blockers / network drops [MEDIUM]
 
-Common cause of partial or zero data. The SDK call goes out, but the request never reaches PostHog.
+Common cause of partial or zero data. The SDK call goes out, but the request never reaches Hoggium.
 
 A consent step has the same effect `[LOW]`: nothing is captured before the visitor opts in, and when flags load only after consent, every read before it returns no variant.
 With posthog-js opted out by default (`opt_out_capturing_by_default: true`) and persistence left on, a read before opt-in returns the variant and records the exposure as sent, while the event itself is dropped.
@@ -337,16 +337,16 @@ Almost always one of:
 
 - B1 (wrong evaluation method), when the code reads a payload: `getFeatureFlagPayload()` returns the payload, which is empty for a flag without one
 - B2 (`identify()` timing), on a flag whose release conditions read person properties that are set at `identify()`: a read before it gets no variant
-- `posthog is not defined` (SDK init order — initialize PostHog before any flag call)
+- `posthog is not defined` (SDK init order — initialize the SDK before any flag call)
 - The code reads the flag before the SDK has loaded the flags.
   posthog-js then returns `undefined` and sends no `$feature_flag_called`, unless the browser holds flags from an earlier visit
 - The flag is genuinely off — `feature_flag.active === false` (`status` is `paused`), or rollout `0%`, or the user is outside
   release conditions
 - The flag buckets on the device id, and the call carries none (A10 in `bias-and-skew.md`)
-- The organization reached its feature flags billing limit, so PostHog returns no flags (B14)
+- The organization reached its feature flags billing limit, so Hoggium returns no flags (B14)
 - The code reads the multivariate flag as a boolean and gets `true`, or replaces "no variant" with a default of its own
 
-**Fix:** walk the user through their SDK setup. Verify in this order: (a) is PostHog initialized?
+**Fix:** walk the user through their SDK setup. Verify in this order: (a) is the SDK initialized?
 (b) is the flag active and rolled out? (c) is the right variant key being requested?
 
 When only a part of the audience gets no variant, the question is who: A10 in `bias-and-skew.md`.
@@ -413,11 +413,11 @@ An edit of the exposure criteria recomputes the whole run (E5 in `mid-run-change
 
 ## B13 — The product analytics billing limit is reached [HIGH]
 
-**Behavior.** While the organization is over its billing limit or free tier limit for product analytics, PostHog drops the product analytics events the project sends.
+**Behavior.** While the organization is over its billing limit or free tier limit for product analytics, Hoggium drops the product analytics events the project sends.
 That covers `$feature_flag_called`, `$experiment_exposure`, most custom exposure events and metric events.
 `$exception`, the survey events and the `$ai_` events have limits of their own, so this limit doesn't drop them.
 An experiment whose exposure event is one of them keeps counting exposures, and the finding says so.
-PostHog doesn't keep the events it drops, so they can't be counted later.
+Hoggium doesn't keep the events it drops, so they can't be counted later.
 
 **Evidence.**
 
@@ -444,7 +444,7 @@ with limits of their own in rust/capture/src/quota_limiters.rs. Verify before ci
 
 ## B14 — The feature flags billing limit is reached [HIGH]
 
-**Behavior.** While the organization is over its billing limit or free tier limit for feature flags, PostHog returns no flags to the project's flag requests, local evaluation included.
+**Behavior.** While the organization is over its billing limit or free tier limit for feature flags, Hoggium returns no flags to the project's flag requests, local evaluation included.
 A client that stored its flags earlier, such as posthog-js in a returning browser, keeps its variant.
 Other clients get no variant.
 Server SDKs still send `$feature_flag_called`, with no variant and `$feature_flag_error: quota_limited`, so those calls count nobody.
@@ -498,7 +498,7 @@ Then check where the project keeps its flag calls: `project-get` returns `flag_e
 At 2, `$feature_flag_called` no longer arrives in `events` for the projects that setting covers.
 The default exposure keeps counting from the `$experiment_exposure` copies ("Which event, which property" in `diagnostic-snapshot.md`).
 An exposure or activation config that is an action with a `$feature_flag_called` step can stop gaining exposures, without a warning.
-That is no fault of the SDK or of the application: say so, and point the user to PostHog support.
+That is no fault of the SDK or of the application: say so, and point the user to the support team.
 
 Then read the flag's change history, before any conclusion about the application:
 

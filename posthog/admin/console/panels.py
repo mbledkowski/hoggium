@@ -33,7 +33,7 @@ class Tone(StrEnum):
 @frozen
 class Owner:
     name: str
-    # Slug of a mini crest from @posthog/brand, for example "workflows". The build ships only the crests named here.
+    # Team slug identifier, for example "workflows".
     crest: str
     # The Django group whose members may run this team's operations gated with Gate.owner().
     staff_group: str | None = None
@@ -61,9 +61,9 @@ class Fact:
         # The shell escapes facts. Markup from format_html or mark_safe would bypass the shared design.
         if any(isinstance(text, SafeData) for text in (self.label, self.value, self.detail)):
             raise ValueError(f"Fact {self.label!r} must be plain text, not markup")
-        # Facts link within PostHog only, so a value that came from customer data cannot become an outside link.
+        # Facts link within Hoggium only, so a value that came from customer data cannot become an outside link.
         if self.href is not None and not is_internal_path(self.href):
-            raise ValueError(f"Fact {self.label!r} links to {self.href!r}. Link to a PostHog path that starts with /.")
+            raise ValueError(f"Fact {self.label!r} links to {self.href!r}. Link to a Hoggium path that starts with /.")
 
     @property
     def collapsed(self) -> bool:
@@ -88,7 +88,7 @@ class Gate:
     """Who may run an operation, on top of the staff check that every console page has.
 
     Use `Gate.owner()`, or a Django group or a reviewed rule for the rare case across projects. Not a Django model
-    permission: `User.is_superuser` mirrors `is_staff` in PostHog, so every staff member has every permission and
+    permission: `User.is_superuser` mirrors `is_staff` in Hoggium, so every staff member has every permission and
     such a gate would let everyone in.
     """
 
@@ -146,10 +146,10 @@ class Handoff:
     The console opens `url` when staff click, runs the operation in the background, and posts the file to that
     tab once it sends `{"type": "posthog-admin:ready"}`. The message is `{"type": "posthog-admin:handoff",
     "version": 1, "files": [{"name", "text"}]}`, and only the tab the console opened, at `url`'s origin, gets it.
-    The file never goes through a server outside PostHog.
+    The file never goes through a server outside Hoggium.
 
     The tool's tab keeps a handle that can navigate the admin tab until it lets go, so the tool must accept the
-    message only from the PostHog origins it trusts, and set `window.opener = null` as soon as the file arrives.
+    message only from the Hoggium origins it trusts, and set `window.opener = null` as soon as the file arrives.
     """
 
     url: str

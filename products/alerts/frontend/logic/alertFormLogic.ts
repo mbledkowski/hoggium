@@ -11,6 +11,7 @@ import { tryShowMCPHint } from 'lib/components/MCPHint/mcpHintLogic'
 import { openTakeOwnershipDialog, ownerUnavailableCause } from 'lib/components/openTakeOwnershipDialog'
 import { dayjs } from 'lib/dayjs'
 import { lemonToast } from 'lib/lemon-ui/LemonToast/LemonToast'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { formatDate } from 'lib/utils/datetime'
 import { getCurrentTeamId } from 'lib/utils/getAppContext'
 import { insightVizDataLogic } from 'scenes/insights/insightVizDataLogic'
@@ -195,7 +196,11 @@ const defaultConfigForInsight = (kind: AlertFormLogicProps['insightAlertKind']):
         return { type: 'HogQLAlertConfig', evaluation: 'last_row' }
     }
     if (kind === 'funnels') {
-        return { type: 'FunnelsAlertConfig', funnel_step: null, metric: 'conversion_from_start' }
+        return {
+            type: 'FunnelsAlertConfig',
+            funnel_step: null,
+            metric: 'conversion_from_start',
+        }
     }
     if (kind === 'metrics') {
         return { type: 'MetricsAlertConfig', check_ongoing_interval: false }
@@ -322,6 +327,7 @@ export interface alertFormLogicValues {
         label: string
         value: string
     }[]
+    intervalSaveBlockedReason: string | undefined
     isAlertFormSubmitting: boolean
     isAlertFormValid: boolean
     metricsAlertPreview: MetricsAlertPreviewSeries | null
@@ -454,6 +460,7 @@ export interface alertFormLogicActions {
 export interface alertFormLogicMeta {
     key: string
     __keaTypeGenInternalSelectorTypes: {
+        intervalSaveBlockedReason: (alertForm: AlertFormType) => string | undefined
         thresholdBoundsFormError: (
             alertFormSubmitAttempted: boolean,
             alertFormErrors: DeepPartialMap<AlertFormType, ValidationErrorType>
@@ -519,9 +526,15 @@ export const alertFormLogic = kea<alertFormLogicType>([
 
     connect((props: AlertFormLogicProps) => ({
         values: [
-            trendsDataLogic({ dashboardId: undefined, ...props.insightVizDataLogicProps }),
+            trendsDataLogic({
+                dashboardId: undefined,
+                ...props.insightVizDataLogicProps,
+            }),
             ['goalLines'],
-            insightVizDataLogic({ dashboardItemId: undefined, ...props.insightVizDataLogicProps }),
+            insightVizDataLogic({
+                dashboardItemId: undefined,
+                ...props.insightVizDataLogicProps,
+            }),
             ['insightData', 'query'],
         ],
     })),
@@ -687,9 +700,13 @@ export const alertFormLogic = kea<alertFormLogicType>([
                     ),
                 })
                 if (entitlementCheck.blocked) {
-                    lemonToast.error(entitlementCheck.message)
-                    actions.setAlertFormManualErrors({ calculation_interval: entitlementCheck.message })
-                    throw new Error(entitlementCheck.message)
+                    const entitlementMessage =
+                        preflightLogic.values.proprietaryFeaturesDisabledReason ?? entitlementCheck.message
+                    lemonToast.error(entitlementMessage)
+                    actions.setAlertFormManualErrors({
+                        calculation_interval: entitlementMessage,
+                    })
+                    throw new Error(entitlementMessage)
                 }
 
                 const payload: AlertTypeWrite = {
@@ -862,7 +879,21 @@ export const alertFormLogic = kea<alertFormLogicType>([
         },
     })),
 
-    selectors(({ props }) => ({
+    selectors(({ props, values }) => ({
+        intervalSaveBlockedReason: [
+            (s) => [s.alertForm],
+            (): string | undefined =>
+                blockSubmitWithoutEntitlement(values.alertForm.calculation_interval, {
+                    hasHighFrequencyAlertsEntitlement: userLogic.values.hasAvailableFeature(
+                        AvailableFeature.HIGH_FREQUENCY_ALERTS
+                    ),
+                    hasRealTimeAlertsEntitlement: userLogic.values.hasAvailableFeature(
+                        AvailableFeature.REAL_TIME_ALERTS
+                    ),
+                }).blocked
+                    ? preflightLogic.values.proprietaryFeaturesDisabledReason
+                    : undefined,
+        ],
         thresholdBoundsFormError: [
             (s) => [s.alertFormSubmitAttempted, s.alertFormErrors],
             (
@@ -1147,7 +1178,10 @@ export const alertFormLogic = kea<alertFormLogicType>([
                 const p95 = metricsPreviewP95(values.metricsAlertPreview)
                 if (p95 != null) {
                     actions.setAlertFormValue('threshold', {
-                        configuration: { type: InsightThresholdType.ABSOLUTE, bounds: { upper: p95 } },
+                        configuration: {
+                            type: InsightThresholdType.ABSOLUTE,
+                            bounds: { upper: p95 },
+                        },
                     })
                 }
             },

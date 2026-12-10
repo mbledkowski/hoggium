@@ -28,7 +28,7 @@ export function DeviceReview({ deviceGrant }: { deviceGrant: DeviceGrantDetailsA
                     title={
                         isStepUp
                             ? `${deviceGrant.client_name} wants more access`
-                            : `${deviceGrant.client_name} wants to access your PostHog account`
+                            : `${deviceGrant.client_name} wants to access your Hoggium account`
                     }
                     sub="Check that this code matches the one your terminal shows."
                 />

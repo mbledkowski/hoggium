@@ -32,7 +32,7 @@ export const getNextJSSteps = (ctx: OnboardingComponentsContext): StepDefinition
                 <>
                     <Markdown>
                         Use `posthog-node` to evaluate feature flags on the server. The server-side SDK uses an async
-                        API and requires a `distinct_id` for each user. Initialize PostHog in your API route or server
+                        API and requires a `distinct_id` for each user. Initialize the SDK in your API route or server
                         action:
                     </Markdown>
                     <CodeBlock
@@ -67,7 +67,7 @@ export const getNextJSSteps = (ctx: OnboardingComponentsContext): StepDefinition
             content: (
                 <Markdown>
                     Experiments run on top of our feature flags. Once you've implemented the flag in your code, you run
-                    an experiment by creating a new experiment in the PostHog dashboard.
+                    an experiment by creating a new experiment in the Hoggium dashboard.
                 </Markdown>
             ),
         },

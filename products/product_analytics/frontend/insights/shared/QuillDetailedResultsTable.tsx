@@ -1,6 +1,6 @@
 import { ReactNode } from 'react'
 
-import { Table, TableBody, TableFooter, TableHeader, cn } from '@posthog/quill'
+import { Table, TableBody, TableFooter, TableHeader, cn } from '@hoggium/quill'
 
 interface QuillDetailedResultsTableProps {
     header: ReactNode

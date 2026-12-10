@@ -2,7 +2,7 @@ import './ChartSampleData.css'
 
 import { type ComponentType, Suspense } from 'react'
 
-import { Badge, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Badge, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import { SAMPLE_FRAMES } from './data/sampleFrames'
 import type { VizDefinition } from './vizTypes'

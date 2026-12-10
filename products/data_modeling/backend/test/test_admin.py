@@ -171,4 +171,4 @@ class TestClearNodeSuspensionsConsole(BaseTest):
         old = self.client.get("/admin/data_modeling/dag/clear-suspensions/?engine=clickhouse")
         assert old.status_code == 302
         assert old["Location"] == "/admin/console/tools/clear-node-suspensions/?engine=clickhouse"
-        assert "moved to PostHog Admin" in " ".join(str(message) for message in get_messages(old.wsgi_request))
+        assert "moved to Hoggium Admin" in " ".join(str(message) for message in get_messages(old.wsgi_request))

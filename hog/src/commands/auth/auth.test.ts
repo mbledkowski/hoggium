@@ -5,7 +5,6 @@ import type { Secrets } from '@/core/runtime'
 import { LOGIN_SCOPES } from '@/posthog/device-auth'
 import { HOG_CLIENT_ID } from '@/posthog/oauth'
 import { readJson, runHog } from '@/testing'
-import { VERSION } from '@/version'
 
 const EU = 'https://eu.posthog.com'
 const US = 'https://us.posthog.com'
@@ -15,7 +14,7 @@ const SETTINGS_FILE = '/home/test/.config/hog/settings.json'
 const HOG_CREDENTIALS_FILE = '/home/test/.config/hog/credentials.json'
 const PENDING_FILE = '/home/test/.config/hog/pending-auth-login.json'
 const DEVICE_CODE = 'device-secret-123'
-// Tokens as long as the ones PostHog issues, so the size check below is realistic.
+// Tokens as long as the ones Hoggium issues, so the size check below is realistic.
 const ACCESS_TOKEN = `pha_${'a'.repeat(43)}`
 const REFRESH_TOKEN = `phr_${'r'.repeat(43)}`
 const STEPPED_UP_ACCESS = `pha_${'b'.repeat(43)}`
@@ -95,7 +94,7 @@ function deviceFlow(pendingPolls: number, final = { status: 200, body: APPROVED 
 
 describe('hog auth login', () => {
     test('an agent gets a link to hand over, without blocking or seeing the device code', async () => {
-        const result = await runHog(['auth', 'login', '--region', 'eu'], {
+        const result = await runHog(['auth', 'login', '--host', EU], {
             env: { CLAUDECODE: '1' },
             respond: deviceFlow(0),
         })
@@ -120,7 +119,7 @@ describe('hog auth login', () => {
     })
 
     test('--read-only asks for read access only', async () => {
-        const result = await runHog(['auth', 'login', '--region', 'eu', '--read-only'], {
+        const result = await runHog(['auth', 'login', '--host', EU, '--read-only'], {
             env: { CLAUDECODE: '1' },
             respond: deviceFlow(0),
         })
@@ -132,7 +131,7 @@ describe('hog auth login', () => {
     })
 
     test('an approval link on another origin than the host is replaced with the page on the host', async () => {
-        const result = await runHog(['auth', 'login', '--region', 'eu'], {
+        const result = await runHog(['auth', 'login', '--host', EU], {
             env: { CLAUDECODE: '1' },
             respond: () => ({
                 status: 200,
@@ -148,8 +147,8 @@ describe('hog auth login', () => {
     })
 
     test.each([
-        ['a posthog.json Cloud host picks the region', [], EU, EU],
-        ['--region beats the posthog.json host', ['--region', 'eu'], 'https://us.posthog.com', EU],
+        ['a posthog.json host is the login target', [], EU, EU],
+        ['--host beats the posthog.json host', ['--host', EU], US, EU],
     ])('%s', async (_name, flags, configHost, loginHost) => {
         const result = await runHog(['auth', 'login', ...flags], {
             env: { CLAUDECODE: '1' },
@@ -161,19 +160,21 @@ describe('hog auth login', () => {
         expect(result.requests.map((request) => request.url)).toEqual([`${loginHost}/oauth/device-authorization/`])
     })
 
-    test('a posthog.json host outside PostHog Cloud never starts a login', async () => {
+    test('a posthog.json host is where the login starts, whatever the host', async () => {
         const result = await runHog(['auth', 'login'], {
             env: { CLAUDECODE: '1' },
             files: { '/work/posthog.json': JSON.stringify({ host: 'https://login.example.com' }) },
             respond: deviceFlow(0),
         })
 
-        expect(result.error()).toMatchObject({ code: 'region_required' })
-        expect(result.requests).toEqual([])
+        expect(result.exitCode).toBe(EXIT_NEEDS_PERSON)
+        expect(result.requests.map((request) => request.url)).toEqual([
+            'https://login.example.com/oauth/device-authorization/',
+        ])
     })
 
     test('an agent that retries gets the same code, so the link it shared keeps working', async () => {
-        const result = await runHog(['auth', 'login', '--region', 'eu'], {
+        const result = await runHog(['auth', 'login', '--host', EU], {
             env: { CLAUDECODE: '1' },
             files: { [PENDING_FILE]: PENDING },
             respond: deviceFlow(0),
@@ -183,10 +184,10 @@ describe('hog auth login', () => {
     })
 
     test.each([
-        ['an agent without a region', ['auth', 'login'], { CLAUDECODE: '1' }, {}, EXIT_NEEDS_PERSON, 'region_required'],
+        ['an agent without a host', ['auth', 'login'], { CLAUDECODE: '1' }, {}, EXIT_NEEDS_PERSON, 'host_required'],
         [
             'a CI job',
-            ['auth', 'login', '--region', 'us'],
+            ['auth', 'login'],
             { CI: 'true' },
             {},
             EXIT_NEEDS_PERSON,
@@ -371,16 +372,17 @@ describe('hog auth login', () => {
     })
 
     test.each([
-        ['approving in the browser', ['eu'], true, EU, { accessToken: ACCESS_TOKEN }],
+        ['approving in the browser', ['--host', EU], [], true, EU, { accessToken: ACCESS_TOKEN }],
         [
             'pasting a personal API key',
+            [],
             ['key', 'https://ph.example.com/', '42', 'phx_secret'],
             false,
             'https://ph.example.com',
             { apiKey: 'phx_secret' },
         ],
-    ])('a person at a terminal logs in by %s', async (_name, answers, opensBrowser, host, secret) => {
-        const result = await runHog(['auth', 'login'], {
+    ])('a person at a terminal logs in by %s', async (_name, flags, answers, opensBrowser, host, secret) => {
+        const result = await runHog(['auth', 'login', ...flags], {
             stdoutIsTTY: true,
             env: { NO_COLOR: '1' },
             files: { [PENDING_FILE]: PENDING },
@@ -396,7 +398,7 @@ describe('hog auth login', () => {
         expect(result.stdout).toContain('Try it: hog query run')
     })
 
-    test('a pasted personal API key that PostHog rejects is not saved', async () => {
+    test('a pasted personal API key that Hoggium rejects is not saved', async () => {
         const result = await runHog(['auth', 'login'], {
             stdoutIsTTY: true,
             env: { NO_COLOR: '1' },
@@ -771,7 +773,6 @@ describe('hog auth login', () => {
             next: 'hog auth login',
             config: null,
             login: null,
-            hog: { version: VERSION, channel: 'stable', latest: null, updateAvailable: false, command: null },
         })
     })
 

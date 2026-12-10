@@ -1,13 +1,12 @@
+import { Text } from '@hoggium/quill'
 import { useValues } from 'kea'
 import posthog from 'posthog-js'
-
-import { Text } from '@posthog/quill'
 
 import { PayGateButton } from 'lib/components/PayGateMini/PayGateButton'
 import { PayGateMini } from 'lib/components/PayGateMini/PayGateMini'
 import { payGateMiniLogic } from 'lib/components/PayGateMini/payGateMiniLogic'
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
-import { preflightLogic } from 'lib/logic/preflightLogic'
+import { PROPRIETARY_FEATURE_UNAVAILABLE_REASON, preflightLogic } from 'lib/logic/preflightLogic'
 
 import { AvailableFeature } from '~/types'
 
@@ -23,8 +22,24 @@ export function OrganizationSecuritySettingGate({
     children: React.ReactNode
 }): JSX.Element | null {
     const { isGated, productWithFeature, gateVariant, ctaLabel } = useValues(payGateMiniLogic({ feature: FEATURE }))
-    const { preflight } = useValues(preflightLogic)
+    const { preflight, proprietaryFeaturesAvailable, proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const todayRailNav = useFeatureFlag('TODAY_RAIL_NAV')
+
+    if (!proprietaryFeaturesAvailable) {
+        return (
+            <div className="flex flex-wrap items-center gap-2">
+                {todayRailNav ? (
+                    <Text size="xs" variant="muted" render={<span />}>
+                        {proprietaryFeaturesDisabledReason ?? PROPRIETARY_FEATURE_UNAVAILABLE_REASON}
+                    </Text>
+                ) : (
+                    <span className="text-sm text-secondary">
+                        {proprietaryFeaturesDisabledReason ?? PROPRIETARY_FEATURE_UNAVAILABLE_REASON}
+                    </span>
+                )}
+            </div>
+        )
+    }
 
     if (!isGated) {
         return (

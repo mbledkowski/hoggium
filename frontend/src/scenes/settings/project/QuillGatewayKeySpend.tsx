@@ -1,6 +1,6 @@
 import type { ColumnDef } from '@tanstack/react-table'
 
-import { DataTable, Heading, Skeleton, Text } from '@posthog/quill'
+import { DataTable, Heading, Skeleton, Text } from '@hoggium/quill'
 
 import { humanFriendlyCurrency, humanFriendlyNumber } from 'lib/utils/numbers'
 

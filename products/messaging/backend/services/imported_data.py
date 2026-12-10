@@ -1,4 +1,4 @@
-"""Writes data imported from another messaging tool. Re-importing never undoes a change made in PostHog.
+"""Writes data imported from another messaging tool. Re-importing never undoes a change made in Hoggium.
 
 Every writer here adds what is missing and leaves deleted rows alone: someone may have removed that address from the
 list, opted that person back in, or deleted that category on purpose.
@@ -77,7 +77,7 @@ def import_suppressions(
     by_identifier = {record.identifier: record for record in imported}
     suppressions = MessageSuppression.objects.for_team(effective_team_id, canonical=True)
     with transaction.atomic():
-        # The lock stops a bounce PostHog records meanwhile from being overwritten with what this read saw.
+        # The lock stops a bounce Hoggium records meanwhile from being overwritten with what this read saw.
         existing = {
             row.identifier: row
             for row in suppressions.filter(identifier__in=list(by_identifier))
@@ -123,7 +123,7 @@ def import_suppressions(
             elif row.reason == record.reason and not row.last_bounce_diagnostic and record.suppressed_at:
                 row.suppressed_at = record.suppressed_at
             # A complaint row keeps its source and reason, but a bounce still stops transactional email to it, as it does
-            # when PostHog sees the bounce itself.
+            # when Hoggium sees the bounce itself.
             elif not (record.source == SuppressionSource.BOUNCE and row.hard_bounced_at is None):
                 continue
             if record.source == SuppressionSource.BOUNCE:

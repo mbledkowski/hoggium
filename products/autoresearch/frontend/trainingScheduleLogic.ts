@@ -34,7 +34,7 @@ function dailyTrainingLimitReason(limits: ProjectLimitsApi | null): string | und
         return undefined
     }
     if (limits.max_training_runs_per_day === 0) {
-        return 'Training is turned off for this project. Contact support to turn it on.'
+        return 'Training is turned off for this project. Contact your instance administrator to turn it on.'
     }
     if (!limits.next_slot_at) {
         return undefined
@@ -48,7 +48,7 @@ function monthlyBudgetReason(limits: ProjectLimitsApi | null): string | undefine
         return undefined
     }
     if (limits.max_training_spend_usd_per_month === 0) {
-        return 'Training is turned off for this project. Contact support to turn it on.'
+        return 'Training is turned off for this project. Contact your instance administrator to turn it on.'
     }
     return `This project has used its $${limits.max_training_spend_usd_per_month} monthly training budget. Training can start again on ${budgetResetDate(limits)}.`
 }

@@ -9,6 +9,7 @@ import { urls } from 'scenes/urls'
 
 import { Error404 as Error404Component } from '~/layout/Error404'
 import { ErrorAccessDenied as ErrorAccessDeniedComponent } from '~/layout/ErrorAccessDenied'
+import { ErrorFeatureUnavailable as ErrorFeatureUnavailableComponent } from '~/layout/ErrorFeatureUnavailable'
 import { ErrorNetwork as ErrorNetworkComponent } from '~/layout/ErrorNetwork'
 import { ErrorProjectAccessDenied as ErrorProjectAccessDeniedComponent } from '~/layout/ErrorProjectAccessDenied'
 import { ErrorProjectUnavailable as ErrorProjectUnavailableComponent } from '~/layout/ErrorProjectUnavailable'
@@ -20,7 +21,11 @@ import { ActivityScope, ActivityTab, InsightShortId, ReplayTabs } from '~/types'
 import { BillingSectionId } from './billing/types'
 import { SettingSectionId } from './settings/types'
 
-export const emptySceneParams = { params: {}, searchParams: {}, hashParams: {} }
+export const emptySceneParams = {
+    params: {},
+    searchParams: {},
+    hashParams: {},
+}
 
 export const preloadedScenes: Record<string, SceneExport> = {
     [Scene.Error404]: {
@@ -41,6 +46,9 @@ export const preloadedScenes: Record<string, SceneExport> = {
     [Scene.ErrorSceneLoad]: {
         component: SceneLoadErrorComponent,
     },
+    [Scene.ErrorFeatureUnavailable]: {
+        component: ErrorFeatureUnavailableComponent,
+    },
 }
 
 export const sceneConfigurations: Record<Scene | string, SceneConfig> = {
@@ -57,6 +65,7 @@ export const sceneConfigurations: Record<Scene | string, SceneConfig> = {
         projectBased: false,
         organizationBased: false,
         allowUnauthenticated: true,
+        proprietaryOnly: true,
     },
     [Scene.MaterializedColumns]: {
         projectBased: true,
@@ -71,7 +80,7 @@ export const sceneConfigurations: Record<Scene | string, SceneConfig> = {
     [Scene.WebScripts]: {
         projectBased: true,
         name: 'Web scripts',
-        description: 'Web scripts allow you to add custom tags and functionality to your website using PostHog.',
+        description: 'Web scripts allow you to add custom tags and functionality to your website using Hoggium.',
         activityScope: ActivityScope.HOG_FUNCTION,
         iconType: 'data_pipeline',
         docsHref: 'https://posthog.com/docs/js-snippets',
@@ -126,7 +135,10 @@ export const sceneConfigurations: Record<Scene | string, SceneConfig> = {
         layout: 'plain',
     },
     [Scene.Cohort]: { projectBased: true, name: 'Cohort' },
-    [Scene.CohortCalculationHistory]: { projectBased: true, name: 'Cohort Calculation History' },
+    [Scene.CohortCalculationHistory]: {
+        projectBased: true,
+        name: 'Cohort Calculation History',
+    },
     [Scene.Cohorts]: {
         projectBased: true,
         name: 'Cohorts',
@@ -167,18 +179,39 @@ export const sceneConfigurations: Record<Scene | string, SceneConfig> = {
         iconType: 'data_pipeline',
     },
     [Scene.DebugHog]: { projectBased: true, name: 'Hog Repl' },
-    [Scene.ProjectFiles]: { projectBased: true, name: 'Files', layout: 'app-full-scene-height' },
+    [Scene.ProjectFiles]: {
+        projectBased: true,
+        name: 'Files',
+        layout: 'app-full-scene-height',
+    },
     [Scene.DebugQuery]: { projectBased: true },
-    [Scene.Terminal]: { projectBased: true, name: 'Terminal', layout: 'app-full-scene-height' },
+    [Scene.Terminal]: {
+        projectBased: true,
+        name: 'Terminal',
+        layout: 'app-full-scene-height',
+    },
 
     [Scene.Error404]: { name: 'Not found', projectBased: true },
     [Scene.ErrorAccessDenied]: { name: 'Access denied', hideProjectNotice: true },
     [Scene.ErrorNetwork]: { name: 'Network error' },
-    [Scene.ErrorProjectAccessDenied]: { name: 'Project access denied', hideProjectNotice: true },
-    [Scene.ErrorProjectUnavailable]: { name: 'Project unavailable', hideProjectNotice: true },
+    [Scene.ErrorProjectAccessDenied]: {
+        name: 'Project access denied',
+        hideProjectNotice: true,
+    },
+    [Scene.ErrorFeatureUnavailable]: {
+        name: 'Feature unavailable',
+        hideProjectNotice: true,
+    },
+    [Scene.ErrorProjectUnavailable]: {
+        name: 'Project unavailable',
+        hideProjectNotice: true,
+    },
     // Any scene can fail to mount, including a logged-out one (login, signup, invite, password reset),
     // so this generic error scene must render for both logged-out and logged-in visitors.
-    [Scene.ErrorSceneLoad]: { name: 'Page could not load', allowUnauthenticated: true },
+    [Scene.ErrorSceneLoad]: {
+        name: 'Page could not load',
+        allowUnauthenticated: true,
+    },
     [Scene.EventDefinitionEdit]: {
         projectBased: true,
         name: 'Data management',
@@ -198,12 +231,14 @@ export const sceneConfigurations: Record<Scene | string, SceneConfig> = {
     },
     [Scene.Experiment]: {
         projectBased: true,
+        proprietaryOnly: true,
         name: 'Experiment',
         activityScope: ActivityScope.EXPERIMENT,
         iconType: 'experiment',
     },
     [Scene.ExperimentsSharedMetrics]: {
         projectBased: true,
+        proprietaryOnly: true,
         name: 'Shared metrics',
         activityScope: ActivityScope.EXPERIMENT,
     },
@@ -252,7 +287,11 @@ export const sceneConfigurations: Record<Scene | string, SceneConfig> = {
         docsHref: 'https://posthog.com/docs/feature-flags',
     },
     [Scene.Game368]: { name: '368 Hedgehogs', projectBased: true },
-    [Scene.HogFunction]: { projectBased: true, name: 'Hog function', activityScope: ActivityScope.HOG_FUNCTION },
+    [Scene.HogFunction]: {
+        projectBased: true,
+        name: 'Hog function',
+        activityScope: ActivityScope.HOG_FUNCTION,
+    },
     [Scene.Insight]: {
         projectBased: true,
         name: 'Insights',
@@ -265,7 +304,10 @@ export const sceneConfigurations: Record<Scene | string, SceneConfig> = {
     },
     [Scene.IntegrationsRedirect]: { name: 'Integrations redirect' },
     [Scene.IntegrationsLanding]: { name: 'Integration', layout: 'plain' },
-    [Scene.StripeConfirmInstall]: { name: 'Confirm Stripe install', projectBased: true },
+    [Scene.StripeConfirmInstall]: {
+        name: 'Confirm Stripe install',
+        projectBased: true,
+    },
     [Scene.IngestionWarnings]: {
         projectBased: true,
         name: 'Event ingestion warnings',
@@ -274,17 +316,29 @@ export const sceneConfigurations: Record<Scene | string, SceneConfig> = {
     },
     [Scene.InviteSignup]: { allowUnauthenticated: true, layout: 'plain' },
     [Scene.LegacyPlugin]: { projectBased: true, name: 'Legacy plugin' },
-    [Scene.Coupons]: { name: 'Coupons', organizationBased: true, layout: 'app-container' },
+    [Scene.Coupons]: {
+        name: 'Coupons',
+        organizationBased: true,
+        layout: 'app-container',
+    },
     [Scene.LiveEvents]: {
         projectBased: true,
         name: 'Live events',
         description: 'Real-time events from your app or website.',
         iconType: 'live',
     },
-    [Scene.Login2FA]: { onlyUnauthenticated: true, name: 'Login 2FA', layout: 'plain' },
+    [Scene.Login2FA]: {
+        onlyUnauthenticated: true,
+        name: 'Login 2FA',
+        layout: 'plain',
+    },
     [Scene.Login]: { onlyUnauthenticated: true, name: 'Log in', layout: 'plain' },
-    [Scene.Max]: { projectBased: true, name: 'Max', layout: 'app-raw-no-header', hideProjectNotice: true },
-    [Scene.MoveToPostHogCloud]: { name: 'Move to PostHog Cloud', hideProjectNotice: true },
+    [Scene.Max]: {
+        projectBased: true,
+        name: 'Max',
+        layout: 'app-raw-no-header',
+        hideProjectNotice: true,
+    },
     [Scene.NewTab]: {
         projectBased: true,
         name: 'Search',
@@ -313,8 +367,16 @@ export const sceneConfigurations: Record<Scene | string, SceneConfig> = {
         organizationBased: false,
         allowUnauthenticated: true,
     },
-    [Scene.Onboarding]: { projectBased: true, name: 'Onboarding', layout: 'plain' },
-    [Scene.OnboardingCoupon]: { projectBased: true, name: 'Claim coupon', layout: 'plain' },
+    [Scene.Onboarding]: {
+        projectBased: true,
+        name: 'Onboarding',
+        layout: 'plain',
+    },
+    [Scene.OnboardingCoupon]: {
+        projectBased: true,
+        name: 'Claim coupon',
+        layout: 'plain',
+    },
     [Scene.OnboardingWelcome]: { projectBased: true, name: 'Welcome' },
     [Scene.OrganizationCreateFirst]: {
         name: 'Organization creation',
@@ -324,18 +386,35 @@ export const sceneConfigurations: Record<Scene | string, SceneConfig> = {
         onlyUnauthenticated: true,
         layout: 'plain',
     },
-    [Scene.PasswordResetComplete]: { allowUnauthenticated: true, layout: 'plain' },
+    [Scene.PasswordResetComplete]: {
+        allowUnauthenticated: true,
+        layout: 'plain',
+    },
     [Scene.PasswordReset]: { onlyUnauthenticated: true, layout: 'plain' },
     [Scene.TwoFactorReset]: { allowUnauthenticated: true, layout: 'plain' },
-    [Scene.VercelConnect]: { allowUnauthenticated: true, layout: 'plain', name: 'Connect to Vercel' },
-    [Scene.VercelLinkError]: { layout: 'plain', name: 'Vercel account mismatch' },
+    [Scene.VercelConnect]: {
+        allowUnauthenticated: true,
+        layout: 'plain',
+        name: 'Connect to Vercel',
+        proprietaryOnly: true,
+    },
+    [Scene.VercelLinkError]: {
+        layout: 'plain',
+        name: 'Vercel account mismatch',
+        proprietaryOnly: true,
+    },
     [Scene.ToolbarOAuthError]: {
         name: 'Toolbar sign-in error',
         layout: 'plain',
         projectBased: false,
         organizationBased: false,
     },
-    [Scene.AgenticAccountMismatch]: { layout: 'plain', name: 'Account mismatch', allowUnauthenticated: true },
+    [Scene.AgenticAccountMismatch]: {
+        layout: 'plain',
+        name: 'Account mismatch',
+        allowUnauthenticated: true,
+        proprietaryOnly: true,
+    },
     [Scene.AccountConnected]: {
         name: 'Account connected',
         layout: 'plain',
@@ -470,7 +549,7 @@ export const sceneConfigurations: Record<Scene | string, SceneConfig> = {
     [Scene.Health]: {
         projectBased: true,
         name: 'Health',
-        description: 'Monitor the health of your PostHog integrations.',
+        description: 'Monitor the health of your Hoggium integrations.',
         iconType: 'health',
     },
     [Scene.HealthCategoryDetail]: {
@@ -495,7 +574,7 @@ export const sceneConfigurations: Record<Scene | string, SceneConfig> = {
         name: 'SDK health',
         iconType: 'sdk_health',
         description:
-            'Monitor and maintain your PostHog SDK integrations by automatically detecting version issues, configuration problems, and implementation patterns across your applications.',
+            'Monitor and maintain your SDK integrations by automatically detecting version issues, configuration problems, and implementation patterns across your applications.',
     },
     [Scene.Exports]: {
         projectBased: true,
@@ -504,15 +583,40 @@ export const sceneConfigurations: Record<Scene | string, SceneConfig> = {
         description:
             'Retrieve your exports here. Exports are generated asynchronously and may take a few seconds to complete.',
     },
-    [Scene.SessionAttributionExplorer]: { projectBased: true, name: 'Session attribution explorer (beta)' },
-    [Scene.SessionProfile]: { projectBased: true, name: 'Session profile', iconType: 'session_profile' },
+    [Scene.SessionAttributionExplorer]: {
+        projectBased: true,
+        name: 'Session attribution explorer (beta)',
+    },
+    [Scene.SessionProfile]: {
+        projectBased: true,
+        name: 'Session profile',
+        iconType: 'session_profile',
+    },
     [Scene.Settings]: { projectBased: true, name: 'Settings' },
-    [Scene.IdentityProviderConfig]: { projectBased: true, name: 'Configure identity provider' },
+    [Scene.IdentityProviderConfig]: {
+        projectBased: true,
+        name: 'Configure identity provider',
+    },
     [Scene.OAuthApplication]: { projectBased: true, name: 'OAuth application' },
-    [Scene.DataDeletionRequestNew]: { projectBased: true, name: 'New deletion request' },
-    [Scene.Signup]: { onlyUnauthenticated: true, name: 'Sign up', layout: 'plain' },
-    [Scene.Site]: { projectBased: true, hideProjectNotice: true, layout: 'app-raw' },
-    [Scene.StartupProgram]: { name: 'PostHog for Startups', organizationBased: true, layout: 'plain' },
+    [Scene.DataDeletionRequestNew]: {
+        projectBased: true,
+        name: 'New deletion request',
+    },
+    [Scene.Signup]: {
+        onlyUnauthenticated: true,
+        name: 'Sign up',
+        layout: 'plain',
+    },
+    [Scene.Site]: {
+        projectBased: true,
+        hideProjectNotice: true,
+        layout: 'app-raw',
+    },
+    [Scene.StartupProgram]: {
+        name: 'Hoggium for Startups',
+        organizationBased: true,
+        layout: 'plain',
+    },
     [Scene.SurveyWizard]: {
         projectBased: true,
         name: 'Create survey',
@@ -690,7 +794,9 @@ export const redirects: Record<
     '/web/ai-search': urls.webAnalyticsPagePerformance(),
 
     // A short link to share. It opens a new personal API key with the source map upload scopes filled in.
-    '/source-maps-key': combineUrl(urls.settings('user-api-keys'), { preset: 'source_map_upload' }).url,
+    '/source-maps-key': combineUrl(urls.settings('user-api-keys'), {
+        preset: 'source_map_upload',
+    }).url,
     '/events': urls.activity(),
     '/events/:id/*': ({ id, _ }, { event }) => {
         const query = getEventLookupQuery(id)
@@ -959,7 +1065,6 @@ export const routes: Record<string, [Scene | string, string]> = {
     [urls.oauthApplication(':id')]: [Scene.OAuthApplication, 'oauthApplication'],
     [urls.dataDeletionRequestNew()]: [Scene.DataDeletionRequestNew, 'dataDeletionRequestNew'],
     [urls.settings(':section' as any)]: [Scene.Settings, 'settings'],
-    [urls.moveToPostHogCloud()]: [Scene.MoveToPostHogCloud, 'moveToPostHogCloud'],
     [urls.advancedActivityLogs()]: [Scene.AdvancedActivityLogs, 'advancedActivityLogs'],
     [urls.sessionAttributionExplorer()]: [Scene.SessionAttributionExplorer, 'sessionAttributionExplorer'],
     [urls.coupons(':campaign')]: [Scene.Coupons, 'coupons'],

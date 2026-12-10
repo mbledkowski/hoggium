@@ -60,7 +60,7 @@ class ConversationAdmin(admin.ModelAdmin):
             return counts
         compact_url = reverse("admin_console_tool_operation", kwargs={"tool_key": TOOL_KEY, "operation_key": "compact"})
         return format_html(
-            '{} &nbsp;<a href="{}?conversation={}">Compact checkpoints: now in PostHog Admin &#8599;</a>',
+            '{} &nbsp;<a href="{}?conversation={}">Compact checkpoints: now in Hoggium Admin &#8599;</a>',
             counts,
             compact_url,
             conversation.pk,

@@ -1369,7 +1369,7 @@ describe('inboxReportDetailLogic', () => {
                 404,
                 {
                     code: 'github_repository_inaccessible',
-                    error: "PostHog's GitHub connection can't access example/repo. A project admin must give the GitHub app access to this repository, or reconnect GitHub.",
+                    error: "Hoggium's GitHub connection can't access example/repo. A project admin must give the GitHub app access to this repository, or reconnect GitHub.",
                     remediation_url: '/project/2/settings/project-integrations',
                 },
             ],
@@ -1378,7 +1378,7 @@ describe('inboxReportDetailLogic', () => {
                 403,
                 {
                     code: 'github_installation_unavailable',
-                    error: "PostHog's GitHub connection is suspended or was uninstalled. A project admin must reconnect GitHub.",
+                    error: "Hoggium's GitHub connection is suspended or was uninstalled. A project admin must reconnect GitHub.",
                     remediation_url: '/project/2/settings/project-integrations',
                 },
             ],
@@ -1942,7 +1942,7 @@ describe('inboxReportDetailLogic', () => {
             }
         })
 
-        it('leaves a generic PostHog AI sidebar unchanged', async () => {
+        it('leaves a generic Hoggium AI sidebar unchanged', async () => {
             useReportTaskMocks({ [REPORT.id]: [] }, {})
             initKeaTests()
             const kickoff = inboxTaskKickoffLogic()

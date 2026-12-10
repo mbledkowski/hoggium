@@ -335,7 +335,7 @@ class TestProjectAPI(team_api_test_factory()):  # type: ignore
             (
                 "self_hosted",
                 False,
-                "Self-hosted PostHog includes one project per organization. Move to PostHog Cloud to use more projects.",
+                "Self-hosted Hoggium includes one project per organization.",
             ),
         ]
     )
@@ -678,7 +678,7 @@ class TestProjectAPI(team_api_test_factory()):  # type: ignore
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
         self.assertEqual(
             response.json()["detail"],
-            "You have reached the maximum limit of 2000 projects per organization. Contact support if you'd like access to more projects.",
+            "You have reached the maximum limit of 2000 projects per organization. Contact your instance administrator if you'd like access to more projects.",
         )
 
     @patch("posthog.tasks.demo_create_data.create_data_for_demo_team.delay")
@@ -1743,7 +1743,7 @@ class TestProjectAPI(team_api_test_factory()):  # type: ignore
         self.assertEqual(log.activity, "updated")
         self.assertEqual(log.user, self.user)
         assert log.detail is not None
-        # Precomputation is managed by PostHog, so only the customer's own setting is recorded.
+        # Precomputation is managed by Hoggium, so only the customer's own setting is recorded.
         self.assertEqual(
             log.detail["changes"],
             [{"type": "Team", "action": "changed", "field": "default_cuped_enabled", "before": False, "after": True}],

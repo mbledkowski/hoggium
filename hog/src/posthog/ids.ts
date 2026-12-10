@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 import { parseOrThrow, type ParseFailure } from '@/core/schema'
 
-// PostHog sends a project ID as a number and hog keeps it as text, as it appears in URLs. The
+// Hoggium sends a project ID as a number and hog keeps it as text, as it appears in URLs. The
 // messages leave out the value, because a user who pastes a token into the wrong flag would see
 // it in logs.
 const PROJECT_ID_ERROR = 'The project ID must be a number. Pass a numeric project ID, like 12345.'
@@ -25,7 +25,7 @@ export const OrganizationIdSchema = z
 
 export type OrganizationId = z.output<typeof OrganizationIdSchema>
 
-// A query ID hog prints in a command and takes back with `--wait`. Every ID PostHog makes fits, as
+// A query ID hog prints in a command and takes back with `--wait`. Every ID Hoggium makes fits, as
 // a UUID or hex. Another caller's own `client_query_id` may not, and an ID that needs quoting is
 // never printed, because no quoting is safe in every shell.
 export const QueryIdSchema = z
@@ -53,7 +53,7 @@ export function resumableQueryId(id: string): QueryId | undefined {
 export function parseProjectId(raw: unknown, failure?: Partial<ParseFailure>): ProjectId {
     return parseOrThrow(ProjectIdSchema, raw, {
         code: 'invalid_project_id',
-        hint: 'Use the number in your project URL, like the 2 in https://us.posthog.com/project/2, or copy it from https://app.posthog.com/settings/project-details',
+        hint: 'Use the number in your project URL, like the 2 in <your Hoggium host>/project/2, or copy it from project details in Hoggium settings',
         ...failure,
     })
 }
@@ -61,7 +61,7 @@ export function parseProjectId(raw: unknown, failure?: Partial<ParseFailure>): P
 export function parseOrganizationId(raw: unknown, failure?: Partial<ParseFailure>): OrganizationId {
     return parseOrThrow(OrganizationIdSchema, raw, {
         code: 'invalid_organization_id',
-        hint: 'Copy the organization ID from Settings > Organization in PostHog: https://app.posthog.com/settings/organization',
+        hint: 'Copy the organization ID from Settings > Organization in Hoggium, at /settings/organization on your Hoggium host',
         ...failure,
     })
 }

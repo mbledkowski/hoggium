@@ -1,11 +1,9 @@
 import { useActions, useValues } from 'kea'
 import type { ReactNode } from 'react'
 
-import * as moneyPng from '@posthog/brand/hoggies/png/money'
 import { IconCheckCircle, IconInfo } from '@posthog/icons'
 import { LemonButton, LemonCard, LemonCollapse, LemonTag, Spinner } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { FEATURE_FLAGS } from 'lib/constants'
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 import { featureFlagLogic } from 'lib/logic/featureFlagLogic'
@@ -18,8 +16,6 @@ import { SourceIcon } from 'products/data_warehouse/frontend/shared/components/S
 import { marketingSourceConnectUrl } from '../components/marketingSourceConnectUrl'
 import { QuillSourceSetupPanel } from './QuillSourceSetupPanel'
 import { expandedSourceTypes, sourceConnectionGroupsLogic } from './sourceConnectionGroupsLogic'
-
-const HedgehogMoney = pngHoggie(moneyPng)
 
 type SourceConnectionStatus = 'Connected' | 'Syncing' | 'Needs attention' | 'Sync failed'
 
@@ -67,7 +63,6 @@ export function SourceSetupPanel({
     compact = false,
     title: titleOverride,
     description: descriptionOverride,
-    showIllustration = true,
     onRetry,
     rescanLoading = false,
     rescanDisabledReason,
@@ -133,7 +128,6 @@ export function SourceSetupPanel({
                 busy={busy}
                 compact={compact}
                 showScanBadge={!compact && (state === 'scanning' || state === 'suggestions')}
-                showIllustration={showIllustration}
                 showEmptyHint={state === 'empty'}
                 showIntro={!busy && !compact}
                 showOrganicKeywordsIntro={!!featureFlags[FEATURE_FLAGS.MARKETING_ANALYTICS_ORGANIC_KEYWORDS]}
@@ -210,22 +204,19 @@ export function SourceSetupPanel({
                         <h3 className={compact ? 'text-base mb-1' : 'mb-2'}>{title}</h3>
                         <p className="text-secondary mb-0 max-w-xl">{description}</p>
                     </div>
-                    {!busy && showIllustration && (
-                        <HedgehogMoney className={compact ? 'w-12 shrink-0' : 'w-20 shrink-0'} />
-                    )}
                     {headerAction}
                 </div>
                 {state === 'empty' && (
                     <p className="text-secondary text-sm mb-4">
                         Make sure your ad links include UTM parameters, such as utm_source and utm_medium, and that
-                        PostHog captures them.
+                        Hoggium captures them.
                     </p>
                 )}
                 {!busy && !compact && (
                     <div className="space-y-1">
                         <strong className="text-sm">Your marketing data in one place</strong>
                         <p className="text-secondary text-sm mb-0">
-                            Compare campaign performance across your marketing sources. Use PostHog events as conversion
+                            Compare campaign performance across your marketing sources. Use Hoggium events as conversion
                             goals to measure conversion costs and ROAS.
                         </p>
                         {featureFlags[FEATURE_FLAGS.MARKETING_ANALYTICS_ORGANIC_KEYWORDS] && (

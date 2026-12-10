@@ -593,7 +593,7 @@ class DebugCHQueries(viewsets.ViewSet):
     def _fetch_org_arr(self, org_ids: set[str]) -> dict[str, int]:
         """Fetch current confirmed ARR per organization from data warehouse billing tables.
 
-        Uses HogQL to access data warehouse tables via the PostHog internal team.
+        Uses HogQL to access data warehouse tables via the Hoggium internal team.
         Returns empty dict if unavailable (e.g. local dev or missing tables).
         """
         try:

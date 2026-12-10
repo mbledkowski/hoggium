@@ -1,4 +1,4 @@
-import { Badge, Chip, ChipClose, Popover, PopoverContent, PopoverTrigger } from '@posthog/quill'
+import { Badge, Chip, ChipClose, Popover, PopoverContent, PopoverTrigger } from '@hoggium/quill'
 
 import { TaxonomicFilter } from 'lib/components/TaxonomicFilter/TaxonomicFilter'
 import { TaxonomicFilterGroupType, TaxonomicFilterValue } from 'lib/components/TaxonomicFilter/types'

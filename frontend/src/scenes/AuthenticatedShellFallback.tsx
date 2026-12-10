@@ -31,7 +31,7 @@ export function AuthenticatedShellFallback({ showSpinner }: { showSpinner: boole
     const retryPrompt = showRetryPrompt ? (
         <>
             <p className="max-w-100 text-secondary">
-                PostHog is taking longer than usual to load. This can happen right after a new version ships.
+                Hoggium is taking longer than usual to load. This can happen right after a new version ships.
             </p>
             <LemonButton
                 type="primary"

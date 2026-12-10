@@ -7,7 +7,7 @@ import type {
 } from "@posthog/shared";
 import { ANALYTICS_EVENTS } from "@posthog/shared";
 import type { SignalReport } from "@posthog/shared/types";
-import { track } from "@posthog/ui/shell/analytics";
+import { track } from "@hoggium/ui/shell/analytics";
 import { useCallback } from "react";
 
 type Extras = Partial<

@@ -9,7 +9,7 @@ import {
     type TimeSeriesBarChartConfig,
     type TooltipContext,
     createTooltipDateFormatter,
-} from '@posthog/quill-charts'
+} from '@hoggium/quill-charts'
 
 import { makeChartErrorHandler } from 'lib/charts/chartErrorHandler'
 import { useChartConfig, useChartTheme } from 'lib/charts/hooks'

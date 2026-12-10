@@ -2,19 +2,19 @@ import { SidebarSimpleIcon } from "@phosphor-icons/react";
 import type {
   GridPlacement,
   LayoutOperation,
-} from "@posthog/core/canvas/gridLayoutSchemas";
+} from "@hoggium/core/canvas/gridLayoutSchemas";
 import { Button, Text } from "@posthog/quill";
-import { canvasCommentTaskId } from "@posthog/ui/features/canvas/freeform/canvasCommentTask";
-import { useChannels } from "@posthog/ui/features/canvas/hooks/useChannels";
+import { canvasCommentTaskId } from "@hoggium/ui/features/canvas/freeform/canvasCommentTask";
+import { useChannels } from "@hoggium/ui/features/canvas/hooks/useChannels";
 import {
   useCanvasVersions,
   useDashboard,
-} from "@posthog/ui/features/canvas/hooks/useDashboards";
-import { useGenerateFreeformCanvas } from "@posthog/ui/features/canvas/hooks/useGenerateFreeformCanvas";
-import { useCanvasChatPanelStore } from "@posthog/ui/features/canvas/stores/canvasChatPanelStore";
-import { ChromeBar } from "@posthog/ui/primitives/ChromeBar";
-import { LoadingState } from "@posthog/ui/primitives/LoadingState";
-import { ResizableSidebar } from "@posthog/ui/primitives/ResizableSidebar";
+} from "@hoggium/ui/features/canvas/hooks/useDashboards";
+import { useGenerateFreeformCanvas } from "@hoggium/ui/features/canvas/hooks/useGenerateFreeformCanvas";
+import { useCanvasChatPanelStore } from "@hoggium/ui/features/canvas/stores/canvasChatPanelStore";
+import { ChromeBar } from "@hoggium/ui/primitives/ChromeBar";
+import { LoadingState } from "@hoggium/ui/primitives/LoadingState";
+import { ResizableSidebar } from "@hoggium/ui/primitives/ResizableSidebar";
 import { useCallback, useMemo, useState } from "react";
 import { GridChatPanel, type GridChatTarget } from "./GridChatPanel";
 import { GridSurface } from "./GridSurface";

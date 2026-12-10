@@ -1,7 +1,7 @@
 import { useActions } from 'kea'
 import { useMemo } from 'react'
 
-import { Button, Item, ItemActions, ItemContent, ItemDescription } from '@posthog/quill'
+import { Button, Item, ItemActions, ItemContent, ItemDescription } from '@hoggium/quill'
 
 import { LemonBanner } from 'lib/lemon-ui/LemonBanner'
 import { Link, LinkPrimitive } from 'lib/lemon-ui/Link'

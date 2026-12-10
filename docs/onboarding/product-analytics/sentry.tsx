@@ -35,7 +35,7 @@ export const getSentrySteps = (ctx: OnboardingComponentsContext): StepDefinition
             badge: 'required',
             content: (
                 <>
-                    <Markdown>Add the Sentry integration when initializing PostHog:</Markdown>
+                    <Markdown>Add the Sentry integration when initializing Hoggium:</Markdown>
                     <CodeBlock
                         blocks={[
                             {
@@ -64,7 +64,7 @@ export const getSentrySteps = (ctx: OnboardingComponentsContext): StepDefinition
                     />
                     <CalloutBox type="fyi" title="Full setup guide">
                         <Markdown>
-                            This allows you to link Sentry errors to PostHog sessions. See the [Sentry integration
+                            This allows you to link Sentry errors to Hoggium sessions. See the [Sentry integration
                             docs](https://posthog.com/docs/libraries/sentry) for the full setup guide.
                         </Markdown>
                     </CalloutBox>

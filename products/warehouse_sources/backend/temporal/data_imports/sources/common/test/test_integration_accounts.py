@@ -6,8 +6,8 @@ from products.warehouse_sources.backend.temporal.data_imports.sources.common.int
 )
 
 _ACCOUNTS = [
-    IntegrationAccount(value="PostHog/posthog", display_name="PostHog/posthog"),
-    IntegrationAccount(value="PostHog/code", display_name="PostHog/code"),
+    IntegrationAccount(value="Hoggium/posthog", display_name="Hoggium/posthog"),
+    IntegrationAccount(value="Hoggium/code", display_name="Hoggium/code"),
     IntegrationAccount(value="123", display_name="Acme Ads", secondary_text="ACC-987"),
     IntegrationAccount(value="456", display_name="Client One", group="Umbrella Corp"),
 ]
@@ -20,7 +20,7 @@ class TestFilterIntegrationAccounts:
 
     def test_matches_value_case_insensitively(self):
         result = filter_integration_accounts(_ACCOUNTS, "CODE")
-        assert [a.value for a in result] == ["PostHog/code"]
+        assert [a.value for a in result] == ["Hoggium/code"]
 
     def test_matches_display_name(self):
         result = filter_integration_accounts(_ACCOUNTS, "acme")
@@ -40,4 +40,4 @@ class TestFilterIntegrationAccounts:
         assert filter_integration_accounts(_ACCOUNTS, "nonexistent") == []
 
     def test_trims_whitespace(self):
-        assert [a.value for a in filter_integration_accounts(_ACCOUNTS, "  code  ")] == ["PostHog/code"]
+        assert [a.value for a in filter_integration_accounts(_ACCOUNTS, "  code  ")] == ["Hoggium/code"]

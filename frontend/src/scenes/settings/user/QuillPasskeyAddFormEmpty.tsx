@@ -1,6 +1,6 @@
 import { useValues } from 'kea'
 
-import { Button, Text } from '@posthog/quill'
+import { Button, Text } from '@hoggium/quill'
 
 import { passkeySettingsLogic } from './passkeySettingsLogic'
 import { QuillPasskeyRegistrationBanners } from './QuillPasskeyRegistrationBanners'

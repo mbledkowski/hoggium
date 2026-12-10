@@ -202,8 +202,8 @@ function EventMetadata({ record }: { record: ErrorEventType }): JSX.Element {
 }
 
 const EVENT_MARKER_COLOR_CLASS_NAMES: Record<TimelineMarkerColor, string> = {
-    blue: 'bg-brand-blue',
-    yellow: 'bg-brand-yellow',
+    green: 'bg-brand-green',
+    purple: 'bg-brand-purple',
     red: 'bg-brand-red',
 }
 
@@ -212,7 +212,7 @@ export function getEventMarkerColor(
     firstEventUuid: string | undefined,
     lastEventUuid: string | undefined
 ): TimelineMarkerColor {
-    return eventUuid === firstEventUuid ? 'blue' : eventUuid === lastEventUuid ? 'red' : 'yellow'
+    return eventUuid === firstEventUuid ? 'green' : eventUuid === lastEventUuid ? 'red' : 'purple'
 }
 
 export function EventsTableLoading(): JSX.Element {

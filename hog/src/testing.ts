@@ -7,7 +7,7 @@ import type {
     ApiToolLibraryOptions,
     SkillsLibrary,
     SkillsLibraryOptions,
-} from '@posthog/mcp/src/cli/library-types'
+} from '@hoggium/mcp/src/cli/library-types'
 
 import type { Background } from '@/brand/draw'
 import type { WorkloadProvider } from '@/ci/providers/registry'
@@ -24,8 +24,7 @@ export interface FakeRuntimeOptions {
     platform?: NodeJS.Platform
     arch?: string
     isDevelopment?: boolean
-    // Without a date the build never checks for updates, so tests that don't pass one send no update requests.
-    build?: { version: string; date?: string }
+    build?: { version: string }
     execPath?: string
     noHome?: boolean
     musl?: boolean
@@ -57,8 +56,6 @@ export interface FakeRuntimeOptions {
         authorization: string | null,
         headers: Headers
     ) => { status: number; body: unknown; headers?: Record<string, string> }
-    telemetryToken?: string
-    sendTelemetryInBackground?: (body: string) => Promise<boolean>
     // The MCP tool catalog `hog api` loads, or a function that builds it from the catalog hog downloaded.
     // Without it, loading the catalog fails the test.
     apiTools?: ApiToolLibrary | ((options: ApiToolLibraryOptions) => ApiToolLibrary)
@@ -188,7 +185,7 @@ export function fakeRuntime(options: FakeRuntimeOptions = {}): FakeRuntime {
         platform: options.platform ?? 'linux',
         arch: options.arch ?? 'x64',
         isDevelopment: options.isDevelopment ?? false,
-        build: { version: options.build?.version ?? VERSION, date: options.build?.date },
+        build: { version: options.build?.version ?? VERSION },
         execPath: options.execPath ?? '/usr/local/bin/hog',
         isMusl: async () => options.musl ?? false,
         runCommand: async (argv) => {
@@ -302,8 +299,6 @@ export function fakeRuntime(options: FakeRuntimeOptions = {}): FakeRuntime {
         },
         prompts: fakePrompts([...(options.answers ?? [])]),
         secrets: memorySecrets(keychain),
-        telemetryToken: options.telemetryToken,
-        sendTelemetryInBackground: options.sendTelemetryInBackground,
         skipTlsVerification: () => {
             tls.verify = false
         },

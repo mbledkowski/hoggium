@@ -125,7 +125,8 @@ class TestWorkflowTasksAPI(APIBaseTest):
         )
 
     @covers_authentication(WorkflowTasksJWTAuthentication)
-    def test_creates_a_task_and_run_attributed_to_the_workflow_and_its_owner(self) -> None:
+    @patch("products.tasks.backend.temporal.client.execute_task_processing_workflow")
+    def test_creates_a_task_and_run_attributed_to_the_workflow_and_its_owner(self, _mock_execute_workflow) -> None:
         response = self._post()
 
         assert response.status_code == status.HTTP_201_CREATED, response.json()
@@ -489,19 +490,12 @@ class TestWorkflowTasksAPI(APIBaseTest):
 
         assert response.status_code == status.HTTP_201_CREATED, response.json()
 
-    @parameterized.expand(
-        [
-            # Any non-None reply from the Desktop usage gate means blocked.
-            ("owner_over_usage_limit", "usage_limit_response", object(), "usage limit"),
-            ("team_out_of_ai_credits", "is_team_over_credit_budget", True, "monthly PostHog AI credits"),
-        ]
-    )
-    def test_rejects_creation_when_usage_is_blocked(self, _name: str, gate: str, blocked: Any, detail: str) -> None:
-        with patch(f"products.tasks.backend.logic.services.workflow_tasks.{gate}", return_value=blocked):
-            response = self._post()
+    @patch("products.tasks.backend.logic.services.workflow_tasks.usage_limit_response", return_value=object())
+    def test_rejects_creation_when_usage_is_blocked(self, usage_limit_response_mock) -> None:
+        response = self._post()
 
         assert response.status_code == status.HTTP_409_CONFLICT, response.json()
-        assert detail in response.json()["detail"]
+        assert "usage limit" in response.json()["detail"]
         assert Task.objects.count() == 0
 
     def test_replaying_an_idempotency_key_returns_the_existing_task(self) -> None:

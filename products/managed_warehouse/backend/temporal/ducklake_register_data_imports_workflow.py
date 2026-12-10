@@ -325,7 +325,7 @@ async def ducklake_register_data_imports_gate_activity(inputs: DuckLakeRegisterD
         return False
 
     if await asyncio.to_thread(_registers_in_gigahog, organization_id):
-        # Gigahog is PostHog's own catalog, so the organization's Trino target and duckgres play no part.
+        # Gigahog is Hoggium's own catalog, so the organization's Trino target and duckgres play no part.
         return True
     if await asyncio.to_thread(_registers_in_hoglake, organization_id):
         # A hoglake catalog takes no DuckLake statements, so neither the Trino flag nor duckgres applies.
@@ -361,7 +361,7 @@ async def ducklake_register_data_imports_gate_activity(inputs: DuckLakeRegisterD
             )
             return False
 
-        # An organization that duckgres refuses registers through Trino, because PostHog provisions every warehouse
+        # An organization that duckgres refuses registers through Trino, because Hoggium provisions every warehouse
         # with Trino. An unanswered probe keeps duckgres, which fails the run visibly if it is wrong. An explicit
         # duckgres override skips the probe, because the engine choice honors the override.
         if inputs.register_through_trino is not None:

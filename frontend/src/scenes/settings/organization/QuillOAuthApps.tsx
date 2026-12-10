@@ -1,6 +1,3 @@
-import { decode } from 'he'
-import { useActions, useValues } from 'kea'
-
 import {
     Badge,
     Button,
@@ -15,7 +12,9 @@ import {
     ItemDescription,
     Skeleton,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
+import { decode } from 'he'
+import { useActions, useValues } from 'kea'
 
 import { IconKey } from 'lib/lemon-ui/icons'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
@@ -36,7 +35,8 @@ export function QuillOAuthApps(): JSX.Element {
             <Item tone="destructive" size="sm">
                 <ItemContent>
                     <ItemDescription>
-                        Couldn't load your OAuth applications. Try again, and if it keeps happening contact support.
+                        Couldn't load your OAuth applications. Try again, and if it keeps happening contact your
+                        instance administrator.
                     </ItemDescription>
                 </ItemContent>
                 <ItemActions>

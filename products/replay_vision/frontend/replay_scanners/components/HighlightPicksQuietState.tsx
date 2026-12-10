@@ -1,9 +1,8 @@
 import { useActions, useMountedLogic, useValues } from 'kea'
 
-import * as noirPng from '@posthog/brand/hoggies/png/noir-1'
+import { IconCoffee } from '@posthog/icons'
 import { LemonButton, LemonSelect, Link } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { TZLabel } from 'lib/components/TZLabel'
 import { pluralize } from 'lib/utils/strings'
 import { urls } from 'scenes/urls'
@@ -18,7 +17,6 @@ import { highlightPicksVolumeLogic } from '../highlightPicksVolumeLogic'
 import { HighlightPicksStateFrame } from './HighlightPicksStateFrame'
 import { HighlightPicksVolumeTiles } from './HighlightPicksVolumeTiles'
 
-const HedgehogNoir = pngHoggie(noirPng)
 const SWEEP_STALE_MS = 60 * 60 * 1000
 
 export function HighlightPicksQuietState({ size }: { size: 'small' | 'large' }): JSX.Element {
@@ -47,7 +45,7 @@ export function HighlightPicksQuietState({ size }: { size: 'small' | 'large' }):
     return (
         <HighlightPicksStateFrame
             size={size}
-            image={HedgehogNoir}
+            icon={IconCoffee}
             title="No highlights to watch yet"
             body={
                 sweepStale ? (

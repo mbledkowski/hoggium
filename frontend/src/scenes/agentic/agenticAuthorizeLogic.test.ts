@@ -71,7 +71,7 @@ describe('agenticAuthorizeLogic', () => {
         [
             'partner_deactivated',
             403,
-            'the requesting app is no longer active, so PostHog cannot finish the authorization.',
+            'the requesting app is no longer active, so Hoggium cannot finish the authorization.',
         ],
         [
             'consent_changed',
@@ -81,7 +81,7 @@ describe('agenticAuthorizeLogic', () => {
         [
             'project_limit_reached',
             403,
-            'This organization has reached its project limit, so PostHog cannot create a project for the requesting app. Delete a project you no longer need, then try again.',
+            'This organization has reached its project limit, so Hoggium cannot create a project for the requesting app. Delete a project you no longer need, then try again.',
         ],
         [
             'forbidden',

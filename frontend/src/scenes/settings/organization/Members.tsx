@@ -149,7 +149,7 @@ export function Members(): JSX.Element | null {
     const { projectAccess } = useValues(memberProjectAccessLogic)
     const { downloadMembersListDisabledReason } = useValues(membersExportLogic)
     const { currentOrganization } = useValues(organizationLogic)
-    const { preflight } = useValues(preflightLogic)
+    const { preflight, proprietaryFeaturesAvailable, proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const { user } = useValues(userLogic)
     const { setSearch, ensureAllMembersLoaded } = useActions(membersLogic)
     const { downloadMembersList } = useActions(membersExportLogic)
@@ -363,8 +363,14 @@ export function Members(): JSX.Element | null {
                     label="Enforce 2FA"
                     bordered
                     checked={!!currentOrganization?.enforce_2fa}
-                    onChange={(enforce_2fa) => updateOrganization({ enforce_2fa })}
-                    disabledReason={adminRestrictionReason}
+                    onChange={(enforce_2fa) => {
+                        if (proprietaryFeaturesAvailable) {
+                            updateOrganization({ enforce_2fa })
+                        }
+                    }}
+                    disabledReason={
+                        !proprietaryFeaturesAvailable ? proprietaryFeaturesDisabledReason : adminRestrictionReason
+                    }
                 />
             </PayGateMini>
 
@@ -383,8 +389,14 @@ export function Members(): JSX.Element | null {
                     bordered
                     data-attr="org-members-can-invite-toggle"
                     checked={!!currentOrganization?.members_can_invite}
-                    onChange={(members_can_invite) => updateOrganization({ members_can_invite })}
-                    disabledReason={adminRestrictionReason}
+                    onChange={(members_can_invite) => {
+                        if (proprietaryFeaturesAvailable) {
+                            updateOrganization({ members_can_invite })
+                        }
+                    }}
+                    disabledReason={
+                        !proprietaryFeaturesAvailable ? proprietaryFeaturesDisabledReason : adminRestrictionReason
+                    }
                 />
                 <p className="mt-4">
                     Control who can create new projects. Admins and owners can always create projects.
@@ -398,8 +410,14 @@ export function Members(): JSX.Element | null {
                     bordered
                     data-attr="org-members-can-create-projects-toggle"
                     checked={!!currentOrganization?.members_can_create_projects}
-                    onChange={(members_can_create_projects) => updateOrganization({ members_can_create_projects })}
-                    disabledReason={adminRestrictionReason}
+                    onChange={(members_can_create_projects) => {
+                        if (proprietaryFeaturesAvailable) {
+                            updateOrganization({ members_can_create_projects })
+                        }
+                    }}
+                    disabledReason={
+                        !proprietaryFeaturesAvailable ? proprietaryFeaturesDisabledReason : adminRestrictionReason
+                    }
                 />
             </PayGateMini>
 
@@ -423,10 +441,16 @@ export function Members(): JSX.Element | null {
                             bordered
                             data-attr="org-members-can-use-personal-api-keys-toggle"
                             checked={!!currentOrganization?.members_can_use_personal_api_keys}
-                            onChange={(members_can_use_personal_api_keys) =>
-                                updateOrganization({ members_can_use_personal_api_keys })
+                            onChange={(members_can_use_personal_api_keys) => {
+                                if (proprietaryFeaturesAvailable) {
+                                    updateOrganization({ members_can_use_personal_api_keys })
+                                }
+                            }}
+                            disabledReason={
+                                !proprietaryFeaturesAvailable
+                                    ? proprietaryFeaturesDisabledReason
+                                    : adminRestrictionReason
                             }
-                            disabledReason={adminRestrictionReason}
                         />
                     </PayGateMini>
                 </>

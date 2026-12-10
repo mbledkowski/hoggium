@@ -3,7 +3,7 @@ import { useId, useState } from 'react'
 
 import { IconInfo } from '@posthog/icons'
 import { LemonInput, LemonSwitch } from '@posthog/lemon-ui'
-import { Field, FieldTitle, Input, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Field, FieldTitle, Input, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import { QuillChartOptionLabel } from 'lib/components/ChartOptions/QuillChartOptionLabel'
 import { QuillChartOptionSwitch } from 'lib/components/ChartOptions/QuillChartOptionSwitch'

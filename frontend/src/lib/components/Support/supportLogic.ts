@@ -4,7 +4,8 @@ import type { DeepPartial, DeepPartialMap, FieldName, ValidationErrorType } from
 import { router } from 'kea-router'
 import posthog from 'posthog-js'
 
-import { EMAIL_SUPPORT_BUTTON, lemonToast } from 'lib/lemon-ui/LemonToast/LemonToast'
+import { isGetHelpAvailable } from 'lib/lemon-ui/LemonToast/getHelp'
+import { GET_HELP_BUTTON, lemonToast, type ToastButton } from 'lib/lemon-ui/LemonToast/LemonToast'
 import { isEmail } from 'lib/utils/url'
 import { userLogic } from 'scenes/userLogic'
 
@@ -12,10 +13,17 @@ import { sidePanelStateLogic } from '~/layout/navigation-3000/sidepanel/sidePane
 import { SidePanelTab, UserType } from '~/types'
 
 import { parseExceptionEvent } from './exceptionUtils'
+import { isToastGetHelpRegistered } from './registerToastGetHelp'
 import { openSupportModal } from './SupportModal'
 
+// The app's own "Get help" action, when it has one that works. Without the proprietary components
+// nothing receives a ticket, so the toast carries no way out rather than one that fails.
+function supportToastButton(): ToastButton | undefined {
+    return isGetHelpAvailable() && isToastGetHelpRegistered() ? GET_HELP_BUTTON : undefined
+}
+
 const SUPPORT_TICKET_KIND_TO_TITLE: Record<SupportTicketKind, string> = {
-    support: 'Contact support',
+    support: 'Contact your instance administrator',
     feedback: 'Give feedback',
     bug: 'Report a bug',
 }
@@ -72,12 +80,16 @@ export const SUPPORT_WIDGET_UNAVAILABLE_MESSAGE =
     "We can't load the support chat, which is usually an ad blocker or a network policy."
 
 // `current_url` is explicit rather than autocapture's `$current_url`, so an alert template reading
-// these properties doesn't depend on autocapture staying enabled. The recording lives in PostHog's
+// these properties doesn't depend on autocapture staying enabled. The recording lives in Hoggium's
 // own telemetry project, so the replay link is for staff triaging the alert, never the reporter.
 function supportFailureContext(): Record<string, any> {
     return {
         session_id: posthog.get_session_id?.() ?? null,
-        session_replay_url: posthog.get_session_replay_url?.({ withTimestamp: true, timestampLookBack: 30 }) ?? null,
+        session_replay_url:
+            posthog.get_session_replay_url?.({
+                withTimestamp: true,
+                timestampLookBack: 30,
+            }) ?? null,
         current_url: window.location.href,
     }
 }
@@ -152,14 +164,12 @@ export function captureSupportWidgetLoadFailed({
 }
 
 // Returns true when the message exceeds the cap the widget endpoint enforces, so callers can bail
-// before the network. Callers report it: the customer pressed send and has no ticket. The toast
-// offers the email fallback like the other send-failure paths, because a customer stuck at the cap
-// otherwise has no way to find the support address.
+// before the network. Callers report it: the customer pressed send and has no ticket.
 export function warnIfMessageTooLong(message: string): boolean {
     if (message.length > CONVERSATIONS_MESSAGE_MAX_LENGTH) {
         lemonToast.error(
             `Your message is too long (max ${CONVERSATIONS_MESSAGE_MAX_LENGTH.toLocaleString()} characters). Please shorten it or send it in multiple messages.`,
-            { button: EMAIL_SUPPORT_BUTTON }
+            { button: supportToastButton() }
         )
         return true
     }
@@ -168,9 +178,12 @@ export function warnIfMessageTooLong(message: string): boolean {
 
 // The widget is a lazily-loaded posthog-js extension, so its absence is rarely something a retry
 // fixes — name the likely cause instead of saying "try again", and stay open because waiting won't
-// help. Only for users entitled to email us: a free plan has no email channel to point at.
+// help.
 export function warnSupportWidgetUnavailable(): void {
-    lemonToast.error(SUPPORT_WIDGET_UNAVAILABLE_MESSAGE, { button: EMAIL_SUPPORT_BUTTON, autoClose: false })
+    lemonToast.error(SUPPORT_WIDGET_UNAVAILABLE_MESSAGE, {
+        button: supportToastButton(),
+        autoClose: false,
+    })
 }
 
 // Conversations tickets carry just the user's message (like the side panel composer), but for bug
@@ -203,7 +216,11 @@ export const SUPPORT_KIND_TO_SUBJECT = {
 
 export type SupportTicketKind = keyof typeof SUPPORT_KIND_TO_SUBJECT
 
-export type SupportTicketExceptionEvent = { uuid: string; event: string; properties?: Record<string, any> }
+export type SupportTicketExceptionEvent = {
+    uuid: string
+    event: string
+    properties?: Record<string, any>
+}
 
 export const SUPPORT_TICKET_TEMPLATES = {
     bug: 'Please describe the bug you saw, and how to reproduce it.\n\nIf the bug appeared on a specific insight or dashboard, please include a link to it.',
@@ -236,7 +253,7 @@ export type SupportFormFields = {
     exception_event?: SupportTicketExceptionEvent
     ticket_context?: string
     isEmailFormOpen?: boolean | 'true' | 'false'
-    // Set when the ticket originates from a PostHog AI (/ticket, feedback) handover, so the created
+    // Set when the ticket originates from a Hoggium AI (/ticket, feedback) handover, so the created
     // ticket can be attributed back to the conversation regardless of which submit path files it.
     ai_conversation_id?: string | null
     ai_trace_id?: string | null
@@ -463,7 +480,7 @@ export const supportLogic = kea<supportLogicType>([
             (sendSupportRequest: SupportFormFields) =>
                 sendSupportRequest.kind
                     ? SUPPORT_TICKET_KIND_TO_TITLE[sendSupportRequest.kind]
-                    : 'Leave a message with PostHog',
+                    : 'Leave a message with support',
         ],
         isBillingIssue: [
             (s) => [s.sendSupportRequest],
@@ -524,7 +541,7 @@ export const supportLogic = kea<supportLogicType>([
                 ticket_context,
                 billing_issue: billing_issue ?? false,
                 oauth_app_request: oauth_app_request ?? false,
-                // Carried through so a PostHog AI handover still attributes the ticket it files.
+                // Carried through so a Hoggium AI handover still attributes the ticket it files.
                 ai_conversation_id,
                 ai_trace_id,
                 ai_context_url,
@@ -553,7 +570,7 @@ export const supportLogic = kea<supportLogicType>([
             const email = formValues.email.trim()
             const { ai_conversation_id, ai_trace_id, ai_context_url, ai_feedback_rating } = formValues
 
-            // Attribute PostHog AI (/ticket, feedback) handovers to the conversation. The ticket id
+            // Attribute Hoggium AI (/ticket, feedback) handovers to the conversation. The ticket id
             // only exists once the send resolves — capturing from here means it fires no matter which
             // caller triggered the submit, instead of relying on a component effect that races the
             // async conversations round-trip and silently drops the event.
@@ -573,26 +590,36 @@ export const supportLogic = kea<supportLogicType>([
 
             // Conversations is the only channel, so every failure has to be reported rather than
             // rerouted. `reason` splits "the widget never loaded" (usually permanent for that browser)
-            // from "the send failed" (usually transient), because they need different advice and the
-            // volume of each tells us whether the email fallback is carrying real traffic.
+            // from "the send failed" (usually transient), because they need different advice.
             const sendFailed = (reason: SupportSendFailureReason, error?: unknown): void => {
-                captureSupportTicketBlocked({ surface: 'support_form', reason, message, error, kind })
+                captureSupportTicketBlocked({
+                    surface: 'support_form',
+                    reason,
+                    message,
+                    error,
+                    kind,
+                })
                 if (reason === 'widget_unavailable') {
                     warnSupportWidgetUnavailable()
                     return
                 }
                 lemonToast.error("Oops, the message couldn't be sent. Please try again in a moment.", {
-                    button: EMAIL_SUPPORT_BUTTON,
+                    button: supportToastButton(),
                 })
             }
 
-            // The form's own validator only runs on a form submit, and the PostHog AI handovers submit
+            // The form's own validator only runs on a form submit, and the Hoggium AI handovers submit
             // straight from a button — so the reply address is checked here, on the path every caller
             // shares. Without one a logged-out ticket is unreachable: widget replies are in-app only,
             // and restoring by email is the sole way back if that browser session is gone.
             if (!values.user && !isDeliverableEmail(email)) {
-                captureSupportTicketBlocked({ surface: 'support_form', reason: 'invalid_email', message, kind })
-                lemonToast.error('Please enter a valid email address so our support engineers can reply.')
+                captureSupportTicketBlocked({
+                    surface: 'support_form',
+                    reason: 'invalid_email',
+                    message,
+                    kind,
+                })
+                lemonToast.error('Please enter a valid email address so the support team can reply.')
                 return
             }
 
@@ -634,8 +661,8 @@ export const supportLogic = kea<supportLogicType>([
                 captureAiSupportTicket(response.ticket_id)
                 lemonToast.success(
                     values.sidePanelAvailable
-                        ? 'Got the message! You can view replies from our support engineers in the support panel.'
-                        : "Got the message! Our support engineers will follow up by email if there's more to share.",
+                        ? 'Got the message! You can view replies from the support team in the support panel.'
+                        : "Got the message! The support team will follow up by email if there's more to share.",
                     values.sidePanelAvailable
                         ? {
                               button: {

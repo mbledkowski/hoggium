@@ -1,5 +1,5 @@
 import { GitlabLogo } from "@phosphor-icons/react";
-import type { GitlabMergeRequestRef } from "@posthog/core/git-interaction/prStatus";
+import type { GitlabMergeRequestRef } from "@hoggium/core/git-interaction/prStatus";
 import { Button } from "@posthog/quill";
 import { PR_TONE_FILL_COMPACT } from "../prTone";
 

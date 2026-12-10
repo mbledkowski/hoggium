@@ -52,7 +52,7 @@ const CONSENT_ERRORS: Record<string, ConsentError> = {
 
 const UNKNOWN_CONSENT_ERROR: ConsentError = {
     title: 'Authorization failed',
-    description: 'PostHog cannot finish this authorization. Start it again from the app that sent you here.',
+    description: 'Hoggium cannot finish this authorization. Start it again from the app that sent you here.',
 }
 
 // A stuck confirm request left the button spinning with no way out, so bound it.
@@ -86,11 +86,11 @@ const CONFIRM_FAILURES: Record<string, (partnerName: string) => ConfirmFailureCo
         retryable: true,
     }),
     partner_deactivated: (partnerName) => ({
-        message: `${partnerName} is no longer active, so PostHog cannot finish the authorization.`,
+        message: `${partnerName} is no longer active, so Hoggium cannot finish the authorization.`,
         retryable: false,
     }),
     missing_callback: (partnerName) => ({
-        message: `${partnerName} has no redirect URL set, so PostHog cannot finish. Contact ${partnerName}.`,
+        message: `${partnerName} has no redirect URL set, so Hoggium cannot finish. Contact ${partnerName}.`,
         retryable: false,
     }),
     consent_changed: () => ({
@@ -98,7 +98,7 @@ const CONFIRM_FAILURES: Record<string, (partnerName: string) => ConfirmFailureCo
         retryable: false,
     }),
     project_limit_reached: (partnerName) => ({
-        message: `This organization has reached its project limit, so PostHog cannot create a project for ${partnerName}. Delete a project you no longer need, then try again.`,
+        message: `This organization has reached its project limit, so Hoggium cannot create a project for ${partnerName}. Delete a project you no longer need, then try again.`,
         retryable: true,
     }),
     forbidden: (partnerName) => ({

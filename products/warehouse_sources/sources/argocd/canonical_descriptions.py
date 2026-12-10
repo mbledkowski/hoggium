@@ -267,14 +267,14 @@ CANONICAL_DESCRIPTIONS: CanonicalDescriptions = {
         },
     },
     "application_sync_windows": {
-        "description": "Sync windows from each Argo CD application's project, one row per application. Each row shows whether the windows allow a manual sync when PostHog reads them.",
+        "description": "Sync windows from each Argo CD application's project, one row per application. Each row shows whether the windows allow a manual sync when Hoggium reads them.",
         "docs_url": "https://argo-cd.readthedocs.io/en/stable/user-guide/sync_windows/",
         "columns": {
             "application_name": "Name of the application.",
             "application_namespace": "Namespace of the Application resource.",
             "application_uid": "Kubernetes UID of the Application resource.",
             "project": "Argo CD project the application belongs to.",
-            "can_sync": "Whether the windows allow a manual Argo CD sync when PostHog reads them. Automated Argo CD syncs can still be blocked.",
+            "can_sync": "Whether the windows allow a manual Argo CD sync when Hoggium reads them. Automated Argo CD syncs can still be blocked.",
             "active_windows": "Sync windows that are active now, each with its kind (allow or deny), cron schedule, duration and whether manual syncs are allowed.",
             "assigned_windows": "All sync windows that match the application, active or not.",
         },

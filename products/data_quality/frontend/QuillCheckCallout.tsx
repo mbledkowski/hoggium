@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import { Button, Item, ItemActions, ItemContent, ItemDescription, ItemMedia, Spinner } from '@posthog/quill'
+import { Button, Item, ItemActions, ItemContent, ItemDescription, ItemMedia, Spinner } from '@hoggium/quill'
 
 export interface QuillCheckCalloutAction {
     label: string

@@ -1,7 +1,5 @@
-import * as directorPng from '@posthog/brand/hoggies/png/director'
 import { IconRewindPlay } from '@posthog/icons'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import type { SceneProductEmptyState } from 'lib/components/ProductEmptyState/types'
 import { RestrictionScope } from 'lib/components/RestrictedArea'
 import { TeamMembershipLevel } from 'lib/constants'
@@ -12,8 +10,6 @@ import { ProductKey } from '~/queries/schema/schema-general'
 import { SessionReplayPreview } from './SessionReplayPreview'
 import { sessionReplaySetupLogic } from './sessionReplaySetupLogic'
 
-const HedgehogDirector = pngHoggie(directorPng)
-
 export const sessionReplayEmptyState: SceneProductEmptyState = {
     statusLogic: sessionReplaySetupLogic,
     config: {
@@ -22,7 +18,6 @@ export const sessionReplayEmptyState: SceneProductEmptyState = {
         icon: <IconRewindPlay />,
         accentColor: 'var(--color-product-session-replay-light)',
         accentColorDark: 'var(--color-product-session-replay-dark)',
-        hedgehog: HedgehogDirector,
         text: {
             'needs-setup': {
                 headline: 'Watch how people really use your product',

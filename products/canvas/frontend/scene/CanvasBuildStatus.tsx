@@ -1,7 +1,7 @@
 import { useValues } from 'kea'
 import { ReactNode, useEffect, useState } from 'react'
 
-import { Badge, Spinner, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Badge, Spinner, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import {
     activeCanvasBuild,
@@ -102,8 +102,8 @@ export function CanvasBuildStatus(): JSX.Element | null {
                     title="The latest version didn't build"
                     description={
                         builds.published_build_id
-                            ? 'The last working version stays live. Ask your agent to fix the errors with the PostHog MCP server.'
-                            : 'The canvas shows its source as a draft until a build works. Ask your agent to fix the errors with the PostHog MCP server.'
+                            ? 'The last working version stays live. Ask your agent to fix the errors with the Hoggium MCP server.'
+                            : 'The canvas shows its source as a draft until a build works. Ask your agent to fix the errors with the Hoggium MCP server.'
                     }
                     details={topBuildErrors(latest.diagnostics)}
                     dataAttr="canvas-build-failed-details"

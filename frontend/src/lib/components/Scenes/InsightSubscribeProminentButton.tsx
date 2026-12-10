@@ -6,6 +6,7 @@ import { IconBell, IconWarning } from '@posthog/icons'
 
 import { IconWithCount } from 'lib/lemon-ui/icons/icons'
 import { LemonButton } from 'lib/lemon-ui/LemonButton'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { ButtonPrimitive } from 'lib/ui/Button/ButtonPrimitives'
 import {
     DropdownMenu,
@@ -49,6 +50,7 @@ export function InsightSubscribeProminentButton({
 
 function NotificationButton({ insightShortId }: { insightShortId: InsightShortId }): JSX.Element {
     const { push } = useActions(router)
+    const { proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
 
     return (
         <DropdownMenu>
@@ -91,7 +93,16 @@ function NotificationButton({ insightShortId }: { insightShortId: InsightShortId
                             menuItem
                             autoHeight
                             className="items-start py-1"
+                            disabled={!!proprietaryFeaturesDisabledReason}
+                            disabledReasons={
+                                proprietaryFeaturesDisabledReason
+                                    ? { [proprietaryFeaturesDisabledReason]: true }
+                                    : undefined
+                            }
                             onClick={() => {
+                                if (proprietaryFeaturesDisabledReason) {
+                                    return
+                                }
                                 posthog.capture('insight notify prominent button clicked', {
                                     insight_short_id: insightShortId,
                                     option: 'subscriptions',
@@ -114,6 +125,7 @@ function NotificationButton({ insightShortId }: { insightShortId: InsightShortId
 
 function SubscribeButton({ insightShortId }: { insightShortId: InsightShortId }): JSX.Element {
     const { push } = useActions(router)
+    const { proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
 
     return (
         <LemonButton
@@ -121,7 +133,11 @@ function SubscribeButton({ insightShortId }: { insightShortId: InsightShortId })
             size="small"
             icon={<SubscribeIcon insightShortId={insightShortId} />}
             data-attr="insight-subscribe-prominent-button"
+            disabledReason={proprietaryFeaturesDisabledReason}
             onClick={() => {
+                if (proprietaryFeaturesDisabledReason) {
+                    return
+                }
                 posthog.capture('insight subscribe prominent button clicked', {
                     insight_short_id: insightShortId,
                 })

@@ -61,7 +61,7 @@ An action dispatched from a story can run after the snapshot, or a load that fin
 | `withChartCanvasSnapshot` | `testOptions.skipCanvasDraw` | Stops quill charts from painting their canvas, only in the test runner.                         |
 
 A decorator in a story or meta, such as `mswDecorator`, sits inside all of them.
-Before each render, Storybook also waits for the Inter and RoundHog fonts. Canvas charts measure text when they paint and never paint again after a font arrives.
+Before each render, Storybook also waits for the Inter font. Canvas charts measure text when they paint and never paint again after a font arrives.
 
 ## Parameter types
 

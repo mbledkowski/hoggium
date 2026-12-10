@@ -50,8 +50,8 @@ function PrivacyHelpMessage(): JSX.Element {
     return (
         <>
             <p>
-                PostHog offers a range of controls to limit what data is captured by session recordings. Our privacy
-                controls run in the browser or mobile app. So, masked data is never sent over the network to PostHog.
+                Hoggium offers a range of controls to limit what data is captured by session recordings. Our privacy
+                controls run in the browser or mobile app. So, masked data is never sent over the network to Hoggium.
             </p>
             <Link to="https://posthog.com/docs/session-replay/privacy" target="_blank">
                 Learn more
@@ -185,7 +185,7 @@ export function InternalMultipleChoiceSurvey({ surveyId }: InternalSurveyProps):
 
     const askMaxForHelp = (): void => {
         askSidePanelMax(
-            `I am disabling session replay because of "${openChoice}". Go through PostHog documentation and find a solution to fix this.`
+            `I am disabling session replay because of "${openChoice}". Go through Hoggium documentation and find a solution to fix this.`
         )
     }
 
@@ -272,7 +272,7 @@ export function InternalMultipleChoiceSurvey({ surveyId }: InternalSurveyProps):
                                                 type="secondary"
                                                 onClick={askMaxForHelp}
                                             >
-                                                Ask PostHog AI for help
+                                                Ask Hoggium AI for help
                                             </LemonButton>
                                         )}
                                     </div>

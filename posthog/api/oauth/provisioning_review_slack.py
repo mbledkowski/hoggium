@@ -1,8 +1,8 @@
-"""The staff Slack thread for each provisioning partner review, in PostHog's own Slack workspace.
+"""The staff Slack thread for each provisioning partner review, in Hoggium's own Slack workspace.
 
-The first time a review settles, PostHog posts it to `PROVISIONING_REVIEW_SLACK_CHANNEL`. Every later
+The first time a review settles, Hoggium posts it to `PROVISIONING_REVIEW_SLACK_CHANNEL`. Every later
 decision edits that message to show the current state and replies under it, so the whole history of a
-partner stays in one thread. The message carries a Block button for staff. Accepting stays in PostHog
+partner stays in one thread. The message carries a Block button for staff. Accepting stays in Hoggium
 Admin, because granting account creation should keep the admin step-up that a Slack click skips.
 
 The bot is its own Slack app. Its clicks arrive through `posthog/ingress` at
@@ -120,7 +120,7 @@ def render_review_message(review: CIMDProvisioningReview) -> tuple[str, list[dic
     actions: list[dict[str, Any]] = [
         {
             "type": "button",
-            "text": {"type": "plain_text", "text": "Open in PostHog Admin"},
+            "text": {"type": "plain_text", "text": "Open in Hoggium Admin"},
             "url": application_console_url(app.pk),
             "action_id": OPEN_ACTION_ID,
         }
@@ -242,9 +242,9 @@ def _workspace_id(client: SlackWebClient) -> str | None:
 
 
 def staff_user_for_slack_user(payload: Mapping[str, Any]) -> User | None:
-    """The active PostHog staff user behind a Slack click, or None.
+    """The active Hoggium staff user behind a Slack click, or None.
 
-    Only a member of PostHog's own workspace counts, so a Slack Connect guest in the channel can't act
+    Only a member of Hoggium's own workspace counts, so a Slack Connect guest in the channel can't act
     with an email that matches a staff account.
     """
     if not slack_thread_configured():
@@ -279,7 +279,7 @@ def handle_block_click(payload: Mapping[str, Any]) -> None:
         client.chat_postEphemeral(
             channel=(payload.get("channel") or {}).get("id", ""),
             user=(payload.get("user") or {}).get("id", ""),
-            text="Only PostHog staff can block a provisioning partner.",
+            text="Only Hoggium staff can block a provisioning partner.",
         )
         return
     client.views_open(
@@ -298,7 +298,7 @@ def handle_block_click(payload: Mapping[str, Any]) -> None:
                         "type": "mrkdwn",
                         "text": (
                             f"Block *{_escape(review.application.name)}*? It stops provisioning and every "
-                            "connection it has is signed out. You can accept it again in PostHog Admin."
+                            "connection it has is signed out. You can accept it again in Hoggium Admin."
                         ),
                     },
                 },

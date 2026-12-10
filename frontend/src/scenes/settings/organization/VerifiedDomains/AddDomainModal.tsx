@@ -14,7 +14,7 @@ import {
     FieldError,
     FieldLabel,
     Input,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { DOMAIN_REGEX } from 'lib/constants'
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'

@@ -113,16 +113,6 @@ function copyPublicAssets(): void {
         console.warn('⚠️ Public directory does not exist')
     }
 
-    // Copy hedgehog-mode assets to dist
-    const hedgehogModeSrc = resolve('.', 'node_modules', '@posthog', 'hedgehog-mode', 'assets')
-    const hedgehogModeDest = resolve('.', 'dist', 'hedgehog-mode')
-    if (existsSync(hedgehogModeSrc)) {
-        copyDirectory(hedgehogModeSrc, hedgehogModeDest)
-        console.info('✅ Copied hedgehog-mode assets to dist/hedgehog-mode')
-    } else {
-        console.warn('⚠️ Hedgehog-mode assets directory does not exist')
-    }
-
     // EmojiPickerPanel loads frimousse's emoji data from /static/emoji. build.mjs copies the same files for production.
     // A missing file leaves the picker on "Loading…" with no error in the UI, so a failed copy stops the dev server
     // rather than logging a warning that is easy to miss.

@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { Button, Callout, CalloutActions, CalloutContent, CalloutDescription, CalloutIcon } from '@posthog/quill'
+import { Button, Callout, CalloutActions, CalloutContent, CalloutDescription, CalloutIcon } from '@hoggium/quill'
 
 import { AiVisibilityBanner } from './AiVisibilityBanner'
 import { contentAutopilotPromptDetailLogic } from './contentAutopilotPromptDetailLogic'

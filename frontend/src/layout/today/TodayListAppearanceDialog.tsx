@@ -14,7 +14,7 @@ import {
     DialogTitle,
     ItemGroup,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { dayjs } from 'lib/dayjs'
 import { urls } from 'scenes/urls'

@@ -144,7 +144,7 @@ function PullRequestComposer({
                 disabled={isMonitoring}
                 aria-label="Optional monitoring guidance"
                 data-attr="inbox-pr-note-input"
-                placeholder="Optional: what metric or flow should PostHog watch? Leave blank to pick automatically."
+                placeholder="Optional: what metric or flow should Hoggium watch? Leave blank to pick automatically."
                 onChange={(value) => onChangeNote(prUrl, value)}
                 onPressCmdEnter={() => {
                     if (canSubmit) {

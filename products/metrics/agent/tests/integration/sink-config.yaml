@@ -1,4 +1,4 @@
-# OTLP sink standing in for PostHog ingestion: receives what the agent exports
+# OTLP sink standing in for Hoggium ingestion: receives what the agent exports
 # and writes it as OTLP JSON lines for assert.sh to inspect.
 receivers:
     otlp:

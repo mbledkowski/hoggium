@@ -29,7 +29,7 @@ export function flagCallsSeriesName(): string {
 }
 
 /** Replaces the event's core description on insight pickers where picking the event builds a flag calls series. */
-export const FLAG_CALLS_SERIES_DESCRIPTION = `Sent by PostHog SDKs each time a feature flag is evaluated.
+export const FLAG_CALLS_SERIES_DESCRIPTION = `Sent by the SDKs each time a feature flag is evaluated.
 
 Insights include calls from the last ${FLAG_EVALUATIONS_RETENTION_DAYS} days. Filter or break down by \`flag_key\` and \`response\`.`
 

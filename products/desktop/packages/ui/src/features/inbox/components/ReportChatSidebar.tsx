@@ -6,27 +6,27 @@ import {
 import {
   isContentEmpty,
   textToContent,
-} from "@posthog/core/message-editor/content";
+} from "@hoggium/core/message-editor/content";
 import { Button, Textarea } from "@posthog/quill";
 import type { InboxReportActionSurface } from "@posthog/shared";
 import type { SignalReport } from "@posthog/shared/types";
-import { useTaskChannels } from "@posthog/ui/features/canvas/hooks/useTaskChannels";
-import { useDiscussReport } from "@posthog/ui/features/inbox/hooks/useDiscussReport";
-import { useReportActionTracker } from "@posthog/ui/features/inbox/hooks/useReportActionTracker";
+import { useTaskChannels } from "@hoggium/ui/features/canvas/hooks/useTaskChannels";
+import { useDiscussReport } from "@hoggium/ui/features/inbox/hooks/useDiscussReport";
+import { useReportActionTracker } from "@hoggium/ui/features/inbox/hooks/useReportActionTracker";
 import {
   findContinuableImplementationTask,
   findLatestDiscussionTask,
   findPendingStartedTaskId,
   useReportTasks,
-} from "@posthog/ui/features/inbox/hooks/useReportTasks";
-import { useReportChatPanelStore } from "@posthog/ui/features/inbox/stores/reportChatPanelStore";
-import { useDraftStore } from "@posthog/ui/features/message-editor/draftStore";
-import { EmbeddedSessionView } from "@posthog/ui/features/sessions/components/EmbeddedSessionView";
-import { SessionStartupStatus } from "@posthog/ui/features/sessions/components/SessionStartupStatus";
-import { taskDetailQuery } from "@posthog/ui/features/tasks/queries";
-import { ChromeBar } from "@posthog/ui/primitives/ChromeBar";
-import { ResizableSidebar } from "@posthog/ui/primitives/ResizableSidebar";
-import { useOpenTask } from "@posthog/ui/router/useOpenTask";
+} from "@hoggium/ui/features/inbox/hooks/useReportTasks";
+import { useReportChatPanelStore } from "@hoggium/ui/features/inbox/stores/reportChatPanelStore";
+import { useDraftStore } from "@hoggium/ui/features/message-editor/draftStore";
+import { EmbeddedSessionView } from "@hoggium/ui/features/sessions/components/EmbeddedSessionView";
+import { SessionStartupStatus } from "@hoggium/ui/features/sessions/components/SessionStartupStatus";
+import { taskDetailQuery } from "@hoggium/ui/features/tasks/queries";
+import { ChromeBar } from "@hoggium/ui/primitives/ChromeBar";
+import { ResizableSidebar } from "@hoggium/ui/primitives/ResizableSidebar";
+import { useOpenTask } from "@hoggium/ui/router/useOpenTask";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useState } from "react";
 

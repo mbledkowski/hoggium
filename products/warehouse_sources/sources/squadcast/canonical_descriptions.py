@@ -9,8 +9,8 @@ Columns absent here fall back to LLM enrichment.
 from products.warehouse_sources.sources.sdk import CanonicalDescriptions
 
 # Stamped onto every fan-out row by the transport; not part of the upstream payload.
-_TEAM_ID_COLUMN = "ID of the Squadcast team the row belongs to (added by PostHog during sync)."
-_INCIDENT_CREATED_AT_COLUMN = "Creation time of the parent incident (added by PostHog during sync)."
+_TEAM_ID_COLUMN = "ID of the Squadcast team the row belongs to (added by Hoggium during sync)."
+_INCIDENT_CREATED_AT_COLUMN = "Creation time of the parent incident (added by Hoggium during sync)."
 
 CANONICAL_DESCRIPTIONS: CanonicalDescriptions = {
     "incidents": {
@@ -280,7 +280,7 @@ CANONICAL_DESCRIPTIONS: CanonicalDescriptions = {
             "type": "Type of the additional responder (e.g. user or squad).",
             "name": "Name of the additional responder.",
             "time_of_assignment": "Time at which the responder was added to the incident.",
-            "incident_id": "ID of the incident the responder was added to (added by PostHog during sync).",
+            "incident_id": "ID of the incident the responder was added to (added by Hoggium during sync).",
             "incident_created_at": _INCIDENT_CREATED_AT_COLUMN,
             "team_id": _TEAM_ID_COLUMN,
         },

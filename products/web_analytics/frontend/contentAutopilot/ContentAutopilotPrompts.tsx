@@ -1,5 +1,3 @@
-import { useActions, useValues } from 'kea'
-
 import {
     Button,
     Checkbox,
@@ -20,7 +18,8 @@ import {
     Tooltip,
     TooltipContent,
     TooltipTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
+import { useActions, useValues } from 'kea'
 
 import { TZLabel } from 'lib/components/TZLabel'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
@@ -275,7 +274,7 @@ export const ContentAutopilotPrompts = (): JSX.Element => {
                 </div>
             </div>
             <Text size="xs" variant="muted" className="m-0 max-w-3xl">
-                PostHog sends each active prompt to AI assistants on each engine's schedule and records whether the
+                Hoggium sends each active prompt to AI assistants on each engine's schedule and records whether the
                 answer cites your site. Open a prompt to see the answers, edit it, or archive it.
             </Text>
             <ContentAutopilotPromptsSelectionBar />
@@ -286,7 +285,7 @@ export const ContentAutopilotPrompts = (): JSX.Element => {
                     type="error"
                     action={{ children: 'Try again', onClick: loadAeoPrompts, loading: promptsLoading }}
                 >
-                    Couldn't load prompts. Try again, and if it keeps happening contact support.
+                    Couldn't load prompts. Try again, and if it keeps happening contact your instance administrator.
                 </AiVisibilityBanner>
             ) : null}
 
@@ -295,9 +294,9 @@ export const ContentAutopilotPrompts = (): JSX.Element => {
                     <EmptyHeader className="max-w-xl">
                         <EmptyTitle>No prompts yet</EmptyTitle>
                         <EmptyDescription>
-                            Add the questions your buyers ask AI assistants. PostHog can suggest them from your site, or
+                            Add the questions your buyers ask AI assistants. Hoggium can suggest them from your site, or
                             you can write your own. You can also import prompts with the API (
-                            <code>POST /api/projects/:project_id/aeo_prompts/bulk_import/</code>) or the PostHog MCP
+                            <code>POST /api/projects/:project_id/aeo_prompts/bulk_import/</code>) or the Hoggium MCP
                             tools.
                         </EmptyDescription>
                     </EmptyHeader>

@@ -3,7 +3,6 @@ import { router } from 'kea-router'
 import posthog from 'posthog-js'
 
 import { FeatureFlagsSet, featureFlagLogic } from 'lib/logic/featureFlagLogic'
-import { getProductAccessDisabledReason } from 'lib/utils/accessControlUtils'
 import { inStorybook } from 'lib/utils/dom'
 import { removeProjectIdIfPresent } from 'lib/utils/kea-router'
 import { organizationLogic } from 'scenes/organizationLogic'
@@ -201,9 +200,7 @@ export const todayProductsLogic = kea<todayProductsLogicType>([
         products: [
             (s) => [s.featureFlags, s.isAdminOrOwner],
             (featureFlags: FeatureFlagsSet, isAdminOrOwner: boolean | null): FileSystemImport[] =>
-                getNavProductItems(featureFlags, !!isAdminOrOwner).filter(
-                    (item) => item.href !== urls.projectRoot() && !getProductAccessDisabledReason(item)
-                ),
+                getNavProductItems(featureFlags, !!isAdminOrOwner).filter((item) => item.href !== urls.projectRoot()),
         ],
         pinnedProducts: [
             (s) => [s.products, s.search],

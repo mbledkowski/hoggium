@@ -26,6 +26,8 @@ export interface ConversionRecommendationsProps {
     projectId: number
     enabled: boolean
     userId?: string
+    /** Set when AI generation cannot run on this instance; persisted results still load. */
+    generationDisabledReason?: string
 }
 
 type DismissedRecommendation = Pick<ConversionRecommendationApi, 'source_ref' | 'name'>
@@ -148,7 +150,10 @@ export type conversionRecommendationsLogicType = MakeLogicType<
 export const conversionRecommendationsLogic: LogicWrapper<conversionRecommendationsLogicType> =
     kea<conversionRecommendationsLogicType>([
         props({} as ConversionRecommendationsProps),
-        key(({ projectId, enabled, userId }) => `${userId}:${projectId}:${enabled}`),
+        key(
+            ({ projectId, enabled, userId, generationDisabledReason }) =>
+                `${userId}:${projectId}:${enabled}:${!!generationDisabledReason}`
+        ),
         path((key) => ['products', 'marketing_analytics', 'setup', 'conversionRecommendationsLogic', key]),
         connect(({ projectId }: ConversionRecommendationsProps) => ({
             values: [conversionGoalFormLogic({ projectId }), ['findExistingGoal']],
@@ -291,7 +296,13 @@ export const conversionRecommendationsLogic: LogicWrapper<conversionRecommendati
         listeners(({ actions, values, cache, props }) => ({
             requestAnalysis: ({ refresh }) => {
                 actions.setScanClock(Date.now())
-                if (props.enabled && !values.scanDisabledReason && !values.stateLoading && !values.isAnalyzing) {
+                if (
+                    props.enabled &&
+                    !props.generationDisabledReason &&
+                    !values.scanDisabledReason &&
+                    !values.stateLoading &&
+                    !values.isAnalyzing
+                ) {
                     actions.startAnalysis({ refresh })
                 }
             },

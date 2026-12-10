@@ -32,7 +32,7 @@ const meta: Meta<TaxonomicFilterProps> = {
         docs: {
             description: {
                 component:
-                    'Taxonomic Filter allows users to select from various categories of data in PostHog, like events, actions, properties, etc.',
+                    'Taxonomic Filter allows users to select from various categories of data in Hoggium, like events, actions, properties, etc.',
             },
         },
     },
@@ -101,7 +101,7 @@ export const EventsFree: Story = {
     parameters: {
         docs: {
             description: {
-                story: 'Basic TaxonomicFilter with Events and Actions tabs in the free version of PostHog.',
+                story: 'Basic TaxonomicFilter with Events and Actions tabs in the free version of Hoggium.',
             },
         },
     },
@@ -141,7 +141,7 @@ export const EventsPremium: Story = {
     parameters: {
         docs: {
             description: {
-                story: 'TaxonomicFilter with Events and Actions tabs in the premium version of PostHog with INGESTION_TAXONOMY feature enabled.',
+                story: 'TaxonomicFilter with Events and Actions tabs in the premium version of Hoggium with INGESTION_TAXONOMY feature enabled.',
             },
         },
     },
@@ -535,7 +535,7 @@ export const MCPToolCallContextLeadsWithMCPProperties: Story = {
         ...SUGGESTED_FILTERS_PARAMETERS,
         docs: {
             description: {
-                story: 'When the picker is scoped to $mcp_tool_call, the known @posthog/mcp schema is separated into a leading "MCP properties" group, and SuggestedFilters leads with the tool name (the event\'s primary property) and error state. Without an $mcp_* event in scope the group disappears entirely.',
+                story: 'When the picker is scoped to $mcp_tool_call, the known @hoggium/mcp schema is separated into a leading "MCP properties" group, and SuggestedFilters leads with the tool name (the event\'s primary property) and error state. Without an $mcp_* event in scope the group disappears entirely.',
             },
         },
     },

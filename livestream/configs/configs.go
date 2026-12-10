@@ -185,10 +185,6 @@ func LoadConfig() (*Config, error) {
 		config.CORSAllowOrigins = []string{"*"}
 	}
 
-	if config.MMDB.Path == "" {
-		return nil, errors.New("mmdb.path must be set")
-	}
-
 	// Validate enabled consumer configs
 	if err := validateConsumerConfig("event", config.Consumers.Event); err != nil {
 		return nil, err

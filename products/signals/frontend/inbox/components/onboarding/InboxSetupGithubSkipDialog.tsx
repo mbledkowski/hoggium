@@ -46,7 +46,7 @@ export function InboxSetupGithubSkipDialog({ canConnectGithub }: InboxSetupGithu
                     pullRequests={{
                         title: 'Pull requests only when you ask.',
                         description:
-                            'We open one when you click Implement with PostHog on a report, or after you turn on PR generation. You review and merge each one.',
+                            'We open one when you click Implement with Hoggium on a report, or after you turn on PR generation. You review and merge each one.',
                     }}
                 />
                 <p className="m-0 flex items-start gap-1.5">

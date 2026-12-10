@@ -329,7 +329,7 @@ export function Editor({
     <div className="console">
       <header className="masthead">
         <div>
-          <span className="eyebrow">PostHog Desktop · internal</span>
+          <span className="eyebrow">Hoggium Desktop · internal</span>
           <h1>Announcements</h1>
         </div>
         <div className="masthead-status">

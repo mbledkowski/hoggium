@@ -1,8 +1,8 @@
 """Automated setup of enterprise-managed auth (EMA) through the `ema_issuer:manage` scope.
 
 Without it, an admin who turns on EMA for an MCP client copies the client's ID-JAG issuer URL
-into PostHog's XAA settings by hand. With it, the admin approves one consent screen, and the
-client registers its issuer for that organization with a single call. From then on PostHog
+into Hoggium's XAA settings by hand. With it, the admin approves one consent screen, and the
+client registers its issuer for that organization with a single call. From then on Hoggium
 accepts ID-JAGs from that issuer for every member whose email is on a verified domain of the
 organization, without each member connecting through OAuth. Granting the scope is therefore
 close to handing the client a sign-in for the whole organization, and every check here is
@@ -17,7 +17,7 @@ The flow:
    with `scope: "ema_issuer:manage"`, a five-minute `expires_in`, no refresh token, and one
    extra field, `ema_setup_endpoint`: the URL of `EmaTrustedIssuerView`.
 3. The client calls `PUT <ema_setup_endpoint>` with the access token and
-   `{"ema_issuer": "<issuer URL>"}`. PostHog stores the issuer as an XAA configuration for the
+   `{"ema_issuer": "<issuer URL>"}`. Hoggium stores the issuer as an XAA configuration for the
    token's organization and answers `{"aud_tenant": "<organization ID>"}`. The client puts that
    value in the `aud_tenant` claim of the ID-JAGs it issues later, and `id_jag` refuses an
    ID-JAG for this issuer whose `aud_tenant` is missing or names another organization. The call
@@ -31,8 +31,8 @@ the issuer, and
 `invalid_request` for a malformed issuer. A second registration from the same client replaces
 its configuration, so ID-JAGs from the previous issuer stop working.
 
-The configuration is read-only in PostHog. Admins see it in the authentication settings and
-turn it off by deleting it. Only applications that PostHog staff marked with
+The configuration is read-only in Hoggium. Admins see it in the authentication settings and
+turn it off by deleting it. Only applications that Hoggium staff marked with
 `can_manage_ema_issuer` can request the scope. Removing that mark stops new setups and makes the
 ID-JAG exchange reject every issuer the application registered, without deleting the
 configurations.
@@ -127,9 +127,9 @@ def _ineligibility_reason(
             "This organization only admits emails on its verified domains. Sign in with one of those, then try again."
         )
     if not organization.is_feature_available(AvailableFeature.XAA_AUTHENTICATION):
-        return "This organization's plan doesn't include XAA. Upgrade the plan, then try again."
+        return "XAA is not available on this installation."
     if not verified_domains:
-        return "This organization has no verified domain. Verify your email domain in PostHog's authentication settings, then try again."
+        return "This organization has no verified domain. Verify your email domain in Hoggium's authentication settings, then try again."
     return None
 
 
@@ -288,7 +288,7 @@ def register_ema_issuer(access_token: OAuthAccessToken, raw_issuer: str) -> EmaR
         if others_with_issuer.exists():
             raise EmaSetupError(
                 "issuer_in_use",
-                "This organization already trusts this issuer in another XAA configuration. Remove that configuration in PostHog's authentication settings, then try again.",
+                "This organization already trusts this issuer in another XAA configuration. Remove that configuration in Hoggium's authentication settings, then try again.",
                 status.HTTP_409_CONFLICT,
             )
 

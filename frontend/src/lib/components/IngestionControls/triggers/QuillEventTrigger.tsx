@@ -1,4 +1,4 @@
-import { Chip, ChipClose } from '@posthog/quill'
+import { Chip, ChipClose } from '@hoggium/quill'
 
 import { RestrictionScope, useRestrictedArea } from 'lib/components/RestrictedArea'
 import { TeamMembershipLevel } from 'lib/constants'

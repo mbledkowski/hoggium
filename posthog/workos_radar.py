@@ -11,7 +11,7 @@ Signup always acts on the verdict. Password login follows the
 WORKOS_RADAR_LOGIN_MODE instance setting, so the verdicts can be recorded
 before any login is refused.
 
-Radar learns which earlier attempts succeeded only when PostHog reports them,
+Radar learns which earlier attempts succeeded only when Hoggium reports them,
 and some of its controls, such as impossible travel, depend on that history.
 """
 
@@ -543,7 +543,7 @@ def _log_radar_event(
     signals_sent: bool = False,
 ) -> None:
     """
-    Log the Radar decision as a PostHog event for analysis.
+    Log the Radar decision as a Hoggium event for analysis.
     """
     distinct_id = user_id or f"pre_signup_{_hash_email(email)}"
 

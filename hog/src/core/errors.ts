@@ -55,7 +55,7 @@ const EXIT_CODE_BY_ERROR: Readonly<Record<string, number>> = {
     step_up_unavailable: EXIT_NEEDS_PERSON,
     step_up_other_project: EXIT_NEEDS_PERSON,
     scopes_not_granted: EXIT_NEEDS_PERSON,
-    region_required: EXIT_NEEDS_PERSON,
+    host_required: EXIT_NEEDS_PERSON,
     login_needs_a_person: EXIT_NEEDS_PERSON,
     not_in_ci: EXIT_NEEDS_PERSON,
     keychain_access_denied: EXIT_NEEDS_PERSON,
@@ -75,7 +75,7 @@ export interface ErrorPatch {
 
 // A failure hog reports to the caller. `code` is stable and machine-readable, so agents and
 // scripts can branch on it; `message` and `hint` are for people. Agents also get `details`.
-// `serverDetail` is PostHog's own reason for refusing a request. It stays out of `message`, because
+// `serverDetail` is Hoggium's own reason for refusing a request. It stays out of `message`, because
 // it can repeat values from the request, and `Output` shows it only outside CI, where logs can be public.
 export class HogError extends Error {
     constructor(
@@ -121,14 +121,14 @@ export function wrapFailure(code: string, context: string, cause: unknown, hint?
     return new HogError(code, `${context}: ${message}`, hint, EXIT_FAILURE, undefined, serverDetail)
 }
 
-export const SERVER_DETAIL_HIDDEN = "PostHog's reason is hidden in CI. Run the command outside CI to see it."
+export const SERVER_DETAIL_HIDDEN = "Hoggium's reason is hidden in CI. Run the command outside CI to see it."
 
 export function withServerDetail(message: string, serverDetail: string): string {
     return `${message.replace(/\.$/, '')}: ${serverDetail}`
 }
 
 // The text of a failure that a command keeps in its result instead of throwing, such as one endpoint
-// of a push. Outside CI it ends with PostHog's reason. In CI it says where to see the reason instead.
+// of a push. Outside CI it ends with Hoggium's reason. In CI it says where to see the reason instead.
 export function failureText(error: unknown, isCI: boolean): string {
     const message = error instanceof Error ? error.message : String(error)
     const serverDetail = error instanceof HogError ? error.serverDetail : undefined
@@ -143,8 +143,8 @@ const EXIT_CODE_BY_STATUS: Readonly<Record<string, number>> = {
     running: EXIT_PENDING,
 }
 
-// For commands whose result says in `status` that it waits for a person (`pending`) or for PostHog
-// (`running`). Opt-in, because results that pass PostHog objects through can carry the same words.
+// For commands whose result says in `status` that it waits for a person (`pending`) or for Hoggium
+// (`running`). Opt-in, because results that pass Hoggium objects through can carry the same words.
 export function waitingExitCode<Result extends { status: string }>(result: Result): number {
     return Object.hasOwn(EXIT_CODE_BY_STATUS, result.status) ? EXIT_CODE_BY_STATUS[result.status]! : EXIT_SUCCESS
 }

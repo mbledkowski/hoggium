@@ -63,7 +63,7 @@ message SubBatch {
 // KafkaMessage mirrors `SerializedKafkaMessage` in
 // `rust/ingestion-consumer/src/types.rs` and
 // `nodejs/src/ingestion/api/types.ts`. Values are raw UTF-8 strings —
-// PostHog Kafka messages are always JSON text.
+// Hoggium Kafka messages are always JSON text.
 message KafkaMessage {
   string topic = 1;
   int32 partition = 2;

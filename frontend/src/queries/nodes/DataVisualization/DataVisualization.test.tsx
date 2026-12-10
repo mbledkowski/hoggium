@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 
-import type { RadialSlicePayload } from '@posthog/quill-charts'
+import type { RadialSlicePayload } from '@hoggium/quill-charts'
 
 import { BIField } from '~/queries/schema/schema-business-intelligence'
 import { VisualizationNode, HogQLQueryResponse, NodeKind } from '~/queries/schema/schema-general'

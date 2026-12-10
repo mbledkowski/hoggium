@@ -47,36 +47,36 @@ describe('hog', () => {
         async (_name, options, drawn) => {
             const result = await runHog([], options)
             expect(result.stdout.startsWith(`${logo('light')[0]}\n`)).toBe(drawn)
-            expect(result.stdout.includes(`hog ${VERSION}, the PostHog command line`)).toBe(!drawn)
+            expect(result.stdout.includes(`hog ${VERSION}, the Hoggium command line`)).toBe(!drawn)
         }
     )
 
     test.each([
-        ['an unknown command', ['nope'], 'unknown_command', 'hog feedback "<what happened>"'],
-        ['a name only Object.prototype has', ['constructor'], 'unknown_command', 'hog feedback "<what happened>"'],
-        ['__proto__', ['__proto__'], 'unknown_command', 'hog feedback "<what happened>"'],
+        ['an unknown command', ['nope'], 'unknown_command', undefined],
+        ['a name only Object.prototype has', ['constructor'], 'unknown_command', undefined],
+        ['__proto__', ['__proto__'], 'unknown_command', undefined],
         [
             'a missing argument',
             ['query', 'check'],
             'usage_error',
-            'hog feedback --area "hog query check" "<what happened>"',
+            undefined,
         ],
         [
             'a query run without a query or --wait',
             ['query', 'run'],
             'query_required',
-            'hog feedback --area "hog query run" "<what happened>"',
+            undefined,
         ],
         [
             'an invalid --output',
             ['et', 'upload', 'secret-path', '-o', 'yaml'],
             'usage_error',
-            'hog feedback --area "hog error-tracking upload" "<what happened>"',
+            undefined,
         ],
-    ])('%s is a usage error, reported as JSON to agents', async (_name, argv, code, feedback) => {
+    ])('%s is a usage error, reported as JSON to agents', async (_name, argv, code, _feedback) => {
         const result = await runHog(argv, { env: { CLAUDECODE: '1' } })
         expect(result.exitCode).toBe(EXIT_USAGE)
-        expect(result.error()).toMatchObject({ code, feedback })
+        expect(result.error()).toMatchObject({ code })
         expect(result.error().message).not.toContain('undefined')
     })
 
@@ -134,7 +134,7 @@ describe('hog', () => {
     test('a person sees errors as text', async () => {
         const result = await runHog(['qury'], { stdoutIsTTY: true, env: { NO_COLOR: '1' } })
         expect(result.stderr).toBe(
-            'Error: Unknown command \'qury\'\n(Did you mean query?)\nRun `hog --help` to see the available commands.\nSend feedback about this to the PostHog team: hog feedback "<what happened>"\n'
+            'Error: Unknown command \'qury\'\n(Did you mean query?)\nRun `hog --help` to see the available commands.\n'
         )
     })
 
@@ -205,8 +205,6 @@ describe('hog', () => {
             'config schema',
             'commands',
             'completion',
-            'upgrade',
-            'feedback',
         ])
     })
 })

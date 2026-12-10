@@ -162,7 +162,7 @@ class TestHandleHelp:
     def test_slash_help_documents_mention_only_capabilities(self, mock_info):
         mock_info.return_value = _slack_user_info(is_admin=False, is_owner=False)
         text = self._help_text()
-        assert "`@PostHog <task description>`" in text
+        assert "`@Hoggium <task description>`" in text
         assert "reply in an active thread" in text
 
     @patch("products.slack_app.backend.services.slack_user_info.get_slack_user_info")

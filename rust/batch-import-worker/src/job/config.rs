@@ -579,9 +579,9 @@ impl S3SourceConfig {
         // would pause it with a message wrongly blaming the customer's trust policy.
         let Some(intermediate_arn) = managed_migrations_role_arn else {
             return Err(Error::from(UserError::new(
-                "The PostHog import service is missing its cross-account role configuration, \
+                "The Hoggium import service is missing its cross-account role configuration, \
                  so it cannot use IAM role authentication. This is not a problem with your S3 \
-                 or IAM setup. Please contact PostHog support.",
+                 or IAM setup. Please contact your administrator.",
             )));
         };
 
@@ -596,7 +596,7 @@ impl S3SourceConfig {
             .configure(&ambient_config)
             .build()
             .await;
-        // An unassumable intermediate role is a PostHog deployment problem, so surface the
+        // An unassumable intermediate role is a Hoggium deployment problem, so surface the
         // same contact-support message as the missing-ARN case above rather than the
         // customer-facing trust-policy message below. The ARN and STS error stay in the
         // inner error chain for logs and status_message.
@@ -606,9 +606,9 @@ impl S3SourceConfig {
                     "Failed to assume managed-migrations role {intermediate_arn}"
                 ))
                 .context(UserError::new(
-                    "PostHog's import service could not authenticate with its own cross-account \
+                    "Hoggium's import service could not authenticate with its own cross-account \
                      role, so it cannot use IAM role authentication. This is not a problem with \
-                     your S3 or IAM setup. Please contact PostHog support.",
+                     your S3 or IAM setup. Please contact your administrator.",
                 ))
         })?;
         let chain_config = aws_config::defaults(BehaviorVersion::latest())
@@ -623,8 +623,8 @@ impl S3SourceConfig {
         // Fail fast so a misconfigured trust policy pauses the job with an actionable
         // message instead of surfacing as an opaque S3 error mid-import.
         provider.provide_credentials().await.user_error(format!(
-            "PostHog could not assume IAM role {role_arn}. Verify the role exists, its trust \
-             policy allows PostHog's import role, and the External ID matches the one shown in \
+            "Hoggium could not assume IAM role {role_arn}. Verify the role exists, its trust \
+             policy allows Hoggium's import role, and the External ID matches the one shown in \
              the migration setup."
         ))?;
 
@@ -1191,7 +1191,7 @@ mod tests {
             .await
             .unwrap_err()
             .to_string();
-        assert!(err.contains("contact PostHog support"), "got: {err}");
+        assert!(err.contains("contact your administrator"), "got: {err}");
     }
 
     #[tokio::test]

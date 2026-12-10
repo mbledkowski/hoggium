@@ -165,7 +165,7 @@ export const FeedbackPromptDetails = memo(function FeedbackPromptDetails({
     if (status === 'done') {
         return (
             <MessageTemplate type="ai">
-                <p className="m-0 text-sm text-secondary">Thanks for making PostHog AI better!</p>
+                <p className="m-0 text-sm text-secondary">Thanks for making Hoggium AI better!</p>
             </MessageTemplate>
         )
     }
@@ -177,7 +177,7 @@ export const FeedbackPromptDetails = memo(function FeedbackPromptDetails({
                     <div className="flex flex-col gap-2">
                         <p className="m-0 font-medium">What could we improve?</p>
                         <LemonInput
-                            placeholder="Help us improve PostHog AI..."
+                            placeholder="Help us improve Hoggium AI..."
                             value={feedbackText}
                             onChange={setFeedbackText}
                             onPressEnter={submitFeedback}
@@ -213,8 +213,8 @@ export const FeedbackPromptDetails = memo(function FeedbackPromptDetails({
                         <span className="font-medium">Support ticket ready for review</span>
                     </div>
                     <p className="m-0 text-sm text-secondary">
-                        Here's a draft of your support ticket. Please review and submit it to get help from PostHog
-                        support.
+                        Here's a draft of your support ticket. Please review and submit it to get help from your
+                        administrator.
                     </p>
                     <div className="bg-bg-light border rounded p-3">
                         <div className="text-xs font-medium text-secondary uppercase mb-1">Ticket description</div>

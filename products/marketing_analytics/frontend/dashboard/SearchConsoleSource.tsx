@@ -1,10 +1,8 @@
 import { useActions, useValues } from 'kea'
 import type { ReactNode } from 'react'
 
-import * as magnifyingGlass from '@posthog/brand/hoggies/png/magnifying-glass'
 import { LemonBanner, LemonButton, LemonCard, Spinner } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { RestrictionScope, useRestrictedArea } from 'lib/components/RestrictedArea'
 import { FEATURE_FLAGS, TeamMembershipLevel } from 'lib/constants'
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
@@ -16,8 +14,6 @@ import { sourcesDataLogic } from 'products/data_warehouse/frontend/shared/logics
 
 import { marketingSourceConnectUrl } from '../components/marketingSourceConnectUrl'
 import { QuillSearchConsoleSource } from './QuillSearchConsoleSource'
-
-const HedgehogMagnifyingGlass = pngHoggie(magnifyingGlass)
 
 const SEARCH_SOURCES = [
     { type: 'GoogleAds', name: 'Google Ads' },
@@ -111,7 +107,6 @@ export function SearchConsoleSource({ headerAction }: { headerAction?: ReactNode
                             conversion data to guide your search ad decisions.
                         </p>
                     </div>
-                    <HedgehogMagnifyingGlass className="w-20 shrink-0" />
                     {headerAction}
                 </div>
                 <div className="divide-y">

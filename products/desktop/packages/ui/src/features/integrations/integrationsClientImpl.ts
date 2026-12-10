@@ -2,14 +2,14 @@ import type {
   GithubConnectClient,
   RepositoriesClient,
   TeamFlowResult,
-} from "@posthog/core/integrations/identifiers";
-import type { CloudRegion } from "@posthog/core/integrations/schemas";
-import { resolveService } from "@posthog/di/container";
+} from "@hoggium/core/integrations/identifiers";
+import type { CloudRegion } from "@hoggium/core/integrations/schemas";
+import { resolveService } from "@hoggium/di/container";
 import {
   HOST_TRPC_CLIENT,
   type HostTrpcClient,
-} from "@posthog/host-router/client";
-import { getAuthenticatedClient } from "@posthog/ui/features/auth/authClientImperative";
+} from "@hoggium/host-router/client";
+import { getAuthenticatedClient } from "@hoggium/ui/features/auth/authClientImperative";
 
 async function authedClient() {
   const client = await getAuthenticatedClient();

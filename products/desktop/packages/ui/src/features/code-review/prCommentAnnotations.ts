@@ -1,1 +1,1 @@
-export type { PrCommentThread } from "@posthog/core/code-review/types";
+export type { PrCommentThread } from "@hoggium/core/code-review/types";

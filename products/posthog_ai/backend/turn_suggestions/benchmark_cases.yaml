@@ -1,4 +1,4 @@
-# Labeled PostHog AI turns for tuning the turn suggestion thresholds against live Jev.
+# Labeled Hoggium AI turns for tuning the turn suggestion thresholds against live Jev.
 # Run them with `python manage.py turn_suggestions_benchmark`.
 #
 # Every question and answer is written from scratch with invented names and ids. The mix of case
@@ -314,7 +314,7 @@
   acceptable: [none]
   question: hey
   tools: []
-  answer: Hi! I can look at your product data, build insights and dashboards, or answer questions about PostHog. What would you like to do?
+  answer: Hi! I can look at your product data, build insights and dashboards, or answer questions about Hoggium. What would you like to do?
 
 - name: help-request-first-turn
   category: small_talk
@@ -542,7 +542,7 @@
   acceptable: [none]
   question: Which campaign objective should I pick for a lead generation ad?
   tools: []
-  answer: For lead generation, pick the leads objective if you collect details in the ad, or conversions if people sign up on your site. PostHog can then track what those signups do next.
+  answer: For lead generation, pick the leads objective if you collect details in the ad, or conversions if people sign up on your site. Hoggium can then track what those signups do next.
 
 - name: replay-setup
   category: knowledge

@@ -75,7 +75,7 @@ def _preview_row(conversation: Mapping[str, Any]) -> Row:
 def preview_compaction(request: HttpRequest, form: forms.Form) -> Page:
     conversation_ids: list[str] = form.cleaned_data["conversations"]
     conversations = list(
-        # nosemgrep: idor-lookup-without-team (staff-only PostHog Admin lookup across teams)
+        # nosemgrep: idor-lookup-without-team (staff-only Hoggium Admin lookup across teams)
         Conversation.objects.filter(id__in=conversation_ids)
         .annotate(
             checkpoint_count=Count("checkpoints"),
@@ -108,7 +108,7 @@ def compact(request: HttpRequest, form: forms.Form | None) -> HttpResponse | Non
     assert form is not None
     conversation_ids: list[str] = form.cleaned_data["conversations"]
     # Conversations can be deleted between the preview and the confirm.
-    # nosemgrep: idor-lookup-without-team (staff-only PostHog Admin lookup across teams)
+    # nosemgrep: idor-lookup-without-team (staff-only Hoggium Admin lookup across teams)
     existing = {str(pk) for pk in Conversation.objects.filter(id__in=conversation_ids).values_list("id", flat=True)}
     unknown = _unknown_ids(conversation_ids, existing)
     if unknown:
@@ -146,7 +146,7 @@ class ConversationCheckpointsTool(ConsoleTool):
     title = "AI conversation checkpoints"
     owner = None
     group = "AI"
-    description = "Compacts the stored checkpoints of PostHog AI conversations."
+    description = "Compacts the stored checkpoints of Hoggium AI conversations."
 
     def page(self, request: HttpRequest) -> Page:
         return Page(

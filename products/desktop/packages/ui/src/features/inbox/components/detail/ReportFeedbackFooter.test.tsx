@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { track } = vi.hoisted(() => ({ track: vi.fn() }));
 
-vi.mock("@posthog/ui/shell/analytics", () => ({ track }));
+vi.mock("@hoggium/ui/shell/analytics", () => ({ track }));
 
 import { ReportFeedbackFooter } from "./ReportFeedbackFooter";
 

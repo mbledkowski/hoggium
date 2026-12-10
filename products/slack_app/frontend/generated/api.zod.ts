@@ -4,7 +4,7 @@
  *   hogli build:openapi
  * Questions or issues? #team-devex on Slack
  *
- * PostHog API - generated
+ * Hoggium API - generated
  * OpenAPI spec version: 1.0.0
  */
 import * as zod from 'zod'
@@ -34,7 +34,7 @@ export const SlackAppSettingsChannelsUpdateBody = /* @__PURE__ */ zod.object({
             zod.null(),
         ])
         .describe(
-            "What PostHog does with top-level questions in this channel that do not tag it. Null uses each person's mode. `ask` and `never` make each person's mode stricter. `auto` applies only to people who never picked a mode.\n\n\* `auto` - Answers automatically\n\* `ask` - Asks before answering\n\* `never` - Only answers @-mentions"
+            "What Hoggium does with top-level questions in this channel that do not tag it. Null uses each person's mode. `ask` and `never` make each person's mode stricter. `auto` applies only to people who never picked a mode.\n\n\* `auto` - Answers automatically\n\* `ask` - Asks before answering\n\* `never` - Only answers @-mentions"
         ),
 })
 
@@ -61,10 +61,10 @@ export const SlackAppSettingsPersonalPartialUpdateBody = /* @__PURE__ */ zod.obj
                         .describe(
                             'Slack emoji name, such as eyes or a custom emoji of the workspace. Colons are allowed. Null inherits.'
                         ),
-                    enabled: zod.boolean().nullish().describe('Whether PostHog adds this reaction. Null inherits.'),
+                    enabled: zod.boolean().nullish().describe('Whether Hoggium adds this reaction. Null inherits.'),
                 })
                 .optional()
-                .describe('Added to a message when PostHog starts on the request.'),
+                .describe('Added to a message when Hoggium starts on the request.'),
             done: zod
                 .object({
                     emoji: zod
@@ -74,10 +74,10 @@ export const SlackAppSettingsPersonalPartialUpdateBody = /* @__PURE__ */ zod.obj
                         .describe(
                             'Slack emoji name, such as eyes or a custom emoji of the workspace. Colons are allowed. Null inherits.'
                         ),
-                    enabled: zod.boolean().nullish().describe('Whether PostHog adds this reaction. Null inherits.'),
+                    enabled: zod.boolean().nullish().describe('Whether Hoggium adds this reaction. Null inherits.'),
                 })
                 .optional()
-                .describe('Added when PostHog replies. The working reaction is removed.'),
+                .describe('Added when Hoggium replies. The working reaction is removed.'),
             error: zod
                 .object({
                     emoji: zod
@@ -87,7 +87,7 @@ export const SlackAppSettingsPersonalPartialUpdateBody = /* @__PURE__ */ zod.obj
                         .describe(
                             'Slack emoji name, such as eyes or a custom emoji of the workspace. Colons are allowed. Null inherits.'
                         ),
-                    enabled: zod.boolean().nullish().describe('Whether PostHog adds this reaction. Null inherits.'),
+                    enabled: zod.boolean().nullish().describe('Whether Hoggium adds this reaction. Null inherits.'),
                 })
                 .optional()
                 .describe('Added when the request fails.'),
@@ -100,10 +100,10 @@ export const SlackAppSettingsPersonalPartialUpdateBody = /* @__PURE__ */ zod.obj
                         .describe(
                             'Slack emoji name, such as eyes or a custom emoji of the workspace. Colons are allowed. Null inherits.'
                         ),
-                    enabled: zod.boolean().nullish().describe('Whether PostHog adds this reaction. Null inherits.'),
+                    enabled: zod.boolean().nullish().describe('Whether Hoggium adds this reaction. Null inherits.'),
                 })
                 .optional()
-                .describe('Added after PostHog replies to a message that says please or thanks.'),
+                .describe('Added after Hoggium replies to a message that says please or thanks.'),
         })
         .optional()
         .describe("Replaces this person's reaction choices. A reaction left out inherits the workspace choice."),
@@ -122,7 +122,7 @@ export const SlackAppSettingsPersonalPartialUpdateBody = /* @__PURE__ */ zod.obj
         ])
         .optional()
         .describe(
-            'What PostHog does with untagged replies in threads this person started. Null uses the workspace default.\n\n\* `auto` - Answer automatically\n\* `ask` - Ask first\n\* `never` - Never answer'
+            'What Hoggium does with untagged replies in threads this person started. Null uses the workspace default.\n\n\* `auto` - Answer automatically\n\* `ask` - Ask first\n\* `never` - Never answer'
         ),
     untagged_question_mode: zod
         .union([
@@ -133,7 +133,7 @@ export const SlackAppSettingsPersonalPartialUpdateBody = /* @__PURE__ */ zod.obj
         ])
         .optional()
         .describe(
-            "What PostHog does with this person's top-level channel questions that do not tag it. Null uses the workspace default.\n\n\* `auto` - Answer automatically\n\* `ask` - Ask first\n\* `never` - Never answer"
+            "What Hoggium does with this person's top-level channel questions that do not tag it. Null uses the workspace default.\n\n\* `auto` - Answer automatically\n\* `ask` - Ask first\n\* `never` - Never answer"
         ),
     thread_join_mode: zod
         .union([
@@ -146,16 +146,16 @@ export const SlackAppSettingsPersonalPartialUpdateBody = /* @__PURE__ */ zod.obj
         ])
         .optional()
         .describe(
-            'What PostHog does when someone else tags it in a thread this person started. Null uses the workspace default.\n\n\* `never` - Ignore others\n\* `ask_per_person` - Ask for each person\n\* `ask_per_thread` - Ask once for each thread\n\* `allow` - Allow anyone'
+            'What Hoggium does when someone else tags it in a thread this person started. Null uses the workspace default.\n\n\* `never` - Ignore others\n\* `ask_per_person` - Ask for each person\n\* `ask_per_thread` - Ask once for each thread\n\* `allow` - Allow anyone'
         ),
     auto_model_choice: zod
         .boolean()
         .optional()
-        .describe('Whether PostHog picks the model for each task this person starts from Slack.'),
+        .describe('Whether Hoggium picks the model for each task this person starts from Slack.'),
     feature_tips_enabled: zod
         .boolean()
         .optional()
-        .describe('Whether PostHog sends this person short tips about Slack app features.'),
+        .describe('Whether Hoggium sends this person short tips about Slack app features.'),
     chatgpt_apps_mode: zod
         .enum(['off', 'until_join', 'always'])
         .describe(
@@ -190,10 +190,10 @@ export const SlackAppSettingsWorkspacePartialUpdateBody = /* @__PURE__ */ zod.ob
                         .describe(
                             'Slack emoji name, such as eyes or a custom emoji of the workspace. Colons are allowed. Null inherits.'
                         ),
-                    enabled: zod.boolean().nullish().describe('Whether PostHog adds this reaction. Null inherits.'),
+                    enabled: zod.boolean().nullish().describe('Whether Hoggium adds this reaction. Null inherits.'),
                 })
                 .optional()
-                .describe('Added to a message when PostHog starts on the request.'),
+                .describe('Added to a message when Hoggium starts on the request.'),
             done: zod
                 .object({
                     emoji: zod
@@ -203,10 +203,10 @@ export const SlackAppSettingsWorkspacePartialUpdateBody = /* @__PURE__ */ zod.ob
                         .describe(
                             'Slack emoji name, such as eyes or a custom emoji of the workspace. Colons are allowed. Null inherits.'
                         ),
-                    enabled: zod.boolean().nullish().describe('Whether PostHog adds this reaction. Null inherits.'),
+                    enabled: zod.boolean().nullish().describe('Whether Hoggium adds this reaction. Null inherits.'),
                 })
                 .optional()
-                .describe('Added when PostHog replies. The working reaction is removed.'),
+                .describe('Added when Hoggium replies. The working reaction is removed.'),
             error: zod
                 .object({
                     emoji: zod
@@ -216,7 +216,7 @@ export const SlackAppSettingsWorkspacePartialUpdateBody = /* @__PURE__ */ zod.ob
                         .describe(
                             'Slack emoji name, such as eyes or a custom emoji of the workspace. Colons are allowed. Null inherits.'
                         ),
-                    enabled: zod.boolean().nullish().describe('Whether PostHog adds this reaction. Null inherits.'),
+                    enabled: zod.boolean().nullish().describe('Whether Hoggium adds this reaction. Null inherits.'),
                 })
                 .optional()
                 .describe('Added when the request fails.'),
@@ -229,17 +229,17 @@ export const SlackAppSettingsWorkspacePartialUpdateBody = /* @__PURE__ */ zod.ob
                         .describe(
                             'Slack emoji name, such as eyes or a custom emoji of the workspace. Colons are allowed. Null inherits.'
                         ),
-                    enabled: zod.boolean().nullish().describe('Whether PostHog adds this reaction. Null inherits.'),
+                    enabled: zod.boolean().nullish().describe('Whether Hoggium adds this reaction. Null inherits.'),
                 })
                 .optional()
-                .describe('Added after PostHog replies to a message that says please or thanks.'),
+                .describe('Added after Hoggium replies to a message that says please or thanks.'),
         })
         .optional()
-        .describe("Replaces the workspace's reaction choices. A reaction left out inherits PostHog's default."),
+        .describe("Replaces the workspace's reaction choices. A reaction left out inherits Hoggium's default."),
     external_channels_enabled: zod
         .boolean()
         .optional()
-        .describe('Whether PostHog works in Slack channels shared with other organizations.'),
+        .describe('Whether Hoggium works in Slack channels shared with other organizations.'),
     default_integration_id: zod
         .number()
         .nullish()
@@ -255,7 +255,7 @@ export const SlackAppSettingsWorkspacePartialUpdateBody = /* @__PURE__ */ zod.ob
         ])
         .optional()
         .describe(
-            'Where PostHog sends its greeting when someone adds the app to a channel. Null restores posting in the channel.\n\n\* `channel` - Post in the channel\n\* `inviter` - Only the person who added the app\n\* `off` - No greeting'
+            'Where Hoggium sends its greeting when someone adds the app to a channel. Null restores posting in the channel.\n\n\* `channel` - Post in the channel\n\* `inviter` - Only the person who added the app\n\* `off` - No greeting'
         ),
     untagged_followup_mode: zod
         .union([
@@ -266,7 +266,7 @@ export const SlackAppSettingsWorkspacePartialUpdateBody = /* @__PURE__ */ zod.ob
         ])
         .optional()
         .describe(
-            "The default for untagged replies in a person's threads. Null uses PostHog's default.\n\n\* `auto` - Answer automatically\n\* `ask` - Ask first\n\* `never` - Never answer"
+            "The default for untagged replies in a person's threads. Null uses Hoggium's default.\n\n\* `auto` - Answer automatically\n\* `ask` - Ask first\n\* `never` - Never answer"
         ),
     untagged_question_mode: zod
         .union([
@@ -277,7 +277,7 @@ export const SlackAppSettingsWorkspacePartialUpdateBody = /* @__PURE__ */ zod.ob
         ])
         .optional()
         .describe(
-            "The default for a person's untagged channel questions. Null uses PostHog's default.\n\n\* `auto` - Answer automatically\n\* `ask` - Ask first\n\* `never` - Never answer"
+            "The default for a person's untagged channel questions. Null uses Hoggium's default.\n\n\* `auto` - Answer automatically\n\* `ask` - Ask first\n\* `never` - Never answer"
         ),
     thread_join_mode: zod
         .union([
@@ -290,7 +290,7 @@ export const SlackAppSettingsWorkspacePartialUpdateBody = /* @__PURE__ */ zod.ob
         ])
         .optional()
         .describe(
-            "The default for others tagging PostHog in a person's thread. Null uses PostHog's default.\n\n\* `never` - Ignore others\n\* `ask_per_person` - Ask for each person\n\* `ask_per_thread` - Ask once for each thread\n\* `allow` - Allow anyone"
+            "The default for others tagging Hoggium in a person's thread. Null uses Hoggium's default.\n\n\* `never` - Ignore others\n\* `ask_per_person` - Ask for each person\n\* `ask_per_thread` - Ask once for each thread\n\* `allow` - Allow anyone"
         ),
 })
 
@@ -304,7 +304,7 @@ export const SlackAppWorkspaceSetupDefaultProjectCreateBody = /* @__PURE__ */ zo
 })
 
 /**
- * @summary Add PostHog to public channels of a Slack app install
+ * @summary Add Hoggium to public channels of a Slack app install
  */
 export const slackAppWorkspaceSetupJoinChannelsCreateBodyChannelIdsMax = 20
 
@@ -315,9 +315,9 @@ export const SlackAppWorkspaceSetupJoinChannelsCreateBody = /* @__PURE__ */ zod.
         .array(zod.string())
         .min(1)
         .max(slackAppWorkspaceSetupJoinChannelsCreateBodyChannelIdsMax)
-        .describe('IDs of the public channels that PostHog joins.'),
+        .describe('IDs of the public channels that Hoggium joins.'),
     post_welcome: zod
         .boolean()
         .default(slackAppWorkspaceSetupJoinChannelsCreateBodyPostWelcomeDefault)
-        .describe('Whether PostHog posts its welcome message in each channel it joins. When false, it joins quietly.'),
+        .describe('Whether Hoggium posts its welcome message in each channel it joins. When false, it joins quietly.'),
 })

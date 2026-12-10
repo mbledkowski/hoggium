@@ -1,4 +1,4 @@
-import { toModelPickerOption } from "@posthog/core/billing/modelPricing";
+import { toModelPickerOption } from "@hoggium/core/billing/modelPricing";
 import {
   Button,
   DropdownMenu,

@@ -1,3 +1,4 @@
+import { useValues } from 'kea'
 import posthog from 'posthog-js'
 import { useState } from 'react'
 
@@ -6,6 +7,7 @@ import { Link } from '@posthog/lemon-ui'
 import { LemonBanner } from 'lib/lemon-ui/LemonBanner'
 import { LemonButton } from 'lib/lemon-ui/LemonButton'
 import { LemonModal } from 'lib/lemon-ui/LemonModal'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { urls } from 'scenes/urls'
 
 function reportPricingLinkClicked(): void {
@@ -15,6 +17,7 @@ function reportPricingLinkClicked(): void {
 
 export function FreeHistoricalSyncsBanner({ hideGetStarted }: { hideGetStarted?: boolean }): JSX.Element {
     const [showModal, setShowModal] = useState(false)
+    const { proprietaryFeaturesAvailable } = useValues(preflightLogic)
 
     return (
         <>
@@ -100,19 +103,21 @@ export function FreeHistoricalSyncsBanner({ hideGetStarted }: { hideGetStarted?:
                     )}
 
                     {/* Pinned: Renaming the pricing link selector breaks autocapture filters. */}
-                    <p className="text-sm">
-                        After your first 7 days,{' '}
-                        <Link
-                            to="https://posthog.com/data-pipelines/pricing"
-                            target="_blank"
-                            data-attr="historical-sync-banner-pricing-link"
-                            onClickCapture={reportPricingLinkClicked}
-                            onAuxClick={(event) => event.button === 1 && reportPricingLinkClicked()}
-                        >
-                            Sources pricing
-                        </Link>{' '}
-                        applies to your syncs.
-                    </p>
+                    {proprietaryFeaturesAvailable && (
+                        <p className="text-sm">
+                            After your first 7 days,{' '}
+                            <Link
+                                to="https://posthog.com/data-pipelines/pricing"
+                                target="_blank"
+                                data-attr="historical-sync-banner-pricing-link"
+                                onClickCapture={reportPricingLinkClicked}
+                                onAuxClick={(event) => event.button === 1 && reportPricingLinkClicked()}
+                            >
+                                Sources pricing
+                            </Link>{' '}
+                            applies to your syncs.
+                        </p>
+                    )}
                 </div>
             </LemonModal>
         </>

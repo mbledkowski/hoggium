@@ -1,5 +1,5 @@
 import { Link } from '@posthog/lemon-ui'
-import { Button, Text } from '@posthog/quill'
+import { Button, Text } from '@hoggium/quill'
 
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
@@ -37,7 +37,7 @@ export function OtherAgentSettings(): JSX.Element {
                 </Text>
                 <Text size="xs" render={<li />}>
                     Workspaces, worktrees, local environments, the terminal, harness permission rules, keep awake,
-                    Discord, and app updates stay in PostHog Desktop, because they need your computer.
+                    Discord, and app updates stay in Hoggium Desktop, because they need your computer.
                 </Text>
             </ul>
         )
@@ -54,7 +54,7 @@ export function OtherAgentSettings(): JSX.Element {
             </li>
             <li>
                 Workspaces, worktrees, local environments, the terminal, harness permission rules, keep awake, Discord,
-                and app updates stay in PostHog Desktop, because they need your computer.
+                and app updates stay in Hoggium Desktop, because they need your computer.
             </li>
         </ul>
     )

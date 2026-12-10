@@ -1,14 +1,14 @@
-import { placementComponentBuild } from "@posthog/core/canvas/canvasBuildSchemas";
+import { placementComponentBuild } from "@hoggium/core/canvas/canvasBuildSchemas";
 import {
   type GridPlacement,
   pinnedComponentVersion,
-} from "@posthog/core/canvas/gridLayoutSchemas";
+} from "@hoggium/core/canvas/gridLayoutSchemas";
 import { Button, Text } from "@posthog/quill";
 import type { CanvasCapabilities } from "@posthog/shared";
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
-import { useCanvasBuilds } from "@posthog/ui/features/canvas/hooks/useCanvasBuilds";
-import { LoadingState } from "@posthog/ui/primitives/LoadingState";
-import { track } from "@posthog/ui/shell/analytics";
+import { useCanvasBuilds } from "@hoggium/ui/features/canvas/hooks/useCanvasBuilds";
+import { LoadingState } from "@hoggium/ui/primitives/LoadingState";
+import { track } from "@hoggium/ui/shell/analytics";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useMemo, useRef } from "react";
 import { BuiltCanvas } from "../freeform/BuiltCanvas";

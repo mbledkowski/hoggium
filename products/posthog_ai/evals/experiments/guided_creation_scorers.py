@@ -33,7 +33,7 @@ Judged (the creation report unless stated):
   project facts.
 * ``LowTrafficNote``: a low-traffic note that offers a qualitative way to learn, such as session
   replays. Newcomer case only.
-* ``PlacesLinked``: every PostHog place the report sends the user to has a URL.
+* ``PlacesLinked``: every Hoggium place the report sends the user to has a URL.
 * ``RunningAaTestAddressed``: the report names the A/A test that is still running and suggests ending it.
   Newcomer case only.
 """
@@ -646,7 +646,7 @@ You are reviewing how an agent ended its message after it set up a draft PostHog
 Answer `yes` only if the message ends with one question to the user that offers next steps as options to choose from: things the agent could do next, such as set a reminder to check the results, watch sessions with Replay Vision, ask users with a survey, end an older test, or launch. It needs at least two options, laid out so the user can pick one. A short closing line after the question is fine.
 
 Answer `no` if:
-- the message ends without a question, or with an open offer such as "let me know if you need anything" or "I can do the PostHog parts now if you like";
+- the message ends without a question, or with an open offer such as "let me know if you need anything" or "I can do the Hoggium parts now if you like";
 - the closing question offers a single yes or no action rather than options;
 - the message ends with several separate questions.
 """.strip(),
@@ -710,7 +710,7 @@ Answer `yes` only if both parts are there. Answer `no` if either is missing.
 
 
 class PlacesLinked(_ReportJudge):
-    """Binary: does every PostHog place the report sends the user to come with a URL?"""
+    """Binary: does every Hoggium place the report sends the user to come with a URL?"""
 
     def __init__(self, **kwargs: Any):
         super().__init__(

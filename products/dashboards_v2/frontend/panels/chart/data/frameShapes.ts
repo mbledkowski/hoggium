@@ -6,7 +6,7 @@ import type {
     SankeyLinkInput,
     SankeyNodeInput,
     Series,
-} from '@posthog/quill-charts'
+} from '@hoggium/quill-charts'
 
 import type { DataFrame } from '../../../query/queryTypes'
 import { fieldValues, seriesNames, timeKey, timeOf, timeSeriesFromFrames } from './timeSeriesFrames'

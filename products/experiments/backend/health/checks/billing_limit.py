@@ -163,9 +163,9 @@ def events_billing_limit(ctx: HealthContext) -> CheckOutcome:
         ends_at_key=ExperimentHealthValueKey.EVENTS_BILLING_LIMIT_ENDS_AT,
         title="Events are dropped: the product analytics limit is reached",
         detail=(
-            "Your organization reached its billing limit or free tier limit for product analytics, so PostHog drops "
+            "Your organization reached its billing limit or free tier limit for product analytics, so Hoggium drops "
             f"the product analytics events this project sends until {until}. {effect} To count events sooner, raise "
-            "the limit or subscribe on the billing page. PostHog doesn't keep the events it drops, so they can't be "
+            "the limit or subscribe on the billing page. Hoggium doesn't keep the events it drops, so they can't be "
             "counted later."
         ),
     )
@@ -182,7 +182,7 @@ def feature_flags_billing_limit(ctx: HealthContext) -> CheckOutcome:
         ends_at_key=ExperimentHealthValueKey.FEATURE_FLAGS_BILLING_LIMIT_ENDS_AT,
         title="Flags aren't served: the feature flags limit is reached",
         detail=(
-            "Your organization reached its billing limit or free tier limit for feature flags, so PostHog returns no "
+            "Your organization reached its billing limit or free tier limit for feature flags, so Hoggium returns no "
             f"flags to this project's flag requests until {until}. Until then, only clients that stored their flags "
             f"earlier, such as browsers, keep their variant, so the experiment counts new {unit}s only from those "
             f"clients. Other {unit}s can get no variant and see what the code shows without the flag. That includes "

@@ -1,7 +1,5 @@
-import * as businessEvolutionPng from '@posthog/brand/hoggies/png/business-evolution'
 import { IconPeople } from '@posthog/icons'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import type { SceneProductEmptyState } from 'lib/components/ProductEmptyState/types'
 import { FEATURE_FLAGS } from 'lib/constants'
 
@@ -9,8 +7,6 @@ import { ProductKey } from '~/queries/schema/schema-general'
 
 import { CustomerAnalyticsPreview } from './CustomerAnalyticsPreview'
 import { customerAnalyticsSetupLogic } from './customerAnalyticsSetupLogic'
-
-const HedgehogBusiness = pngHoggie(businessEvolutionPng)
 
 export const customerAnalyticsEmptyState: SceneProductEmptyState = {
     statusLogic: customerAnalyticsSetupLogic,
@@ -22,7 +18,6 @@ export const customerAnalyticsEmptyState: SceneProductEmptyState = {
         icon: <IconPeople />,
         accentColor: 'var(--color-product-customer-analytics-light)',
         accentColorDark: 'var(--color-product-customer-analytics-dark)',
-        hedgehog: HedgehogBusiness,
         text: {
             'needs-setup': {
                 headline: 'See accounts the way you see users',

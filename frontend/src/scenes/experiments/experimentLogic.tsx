@@ -1890,7 +1890,7 @@ export const experimentLogic = kea<experimentLogicType>([
                 actions.setMigrateLegacyExperimentLoading(false)
                 lemonToast.error(
                     error?.detail ||
-                        "Couldn't migrate this experiment. Try again, and contact support if it keeps happening."
+                        "Couldn't migrate this experiment. Try again, and contact your instance administrator if it keeps happening."
                 )
             }
         },

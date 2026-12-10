@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { DropdownMenuItem, DropdownMenuSeparator, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { DropdownMenuItem, DropdownMenuSeparator, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import { newAccountMenuLogic } from 'lib/components/Account/newAccountMenuLogic'
 import { OLD_NAV_SUNSET, navSwitchLogic } from 'lib/components/NavSwitch/navSwitchLogic'
@@ -23,7 +23,7 @@ export function TodayNavSwitchMenuItem(): JSX.Element {
     return (
         <>
             <DropdownMenuSeparator />
-            {/* Shown only while the hint points here, after someone dismisses the "PostHog is changing" dialog. */}
+            {/* Shown only while the hint points here, after someone dismisses the "Hoggium is changing" dialog. */}
             <Tooltip
                 open={switchHintVisible}
                 onOpenChange={(open, { reason }) => {

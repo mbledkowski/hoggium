@@ -1,5 +1,5 @@
-import { parseGitlabMergeRequestUrl } from "@posthog/core/git-interaction/prStatus";
-import { useHostTRPC } from "@posthog/host-router/react";
+import { parseGitlabMergeRequestUrl } from "@hoggium/core/git-interaction/prStatus";
+import { useHostTRPC } from "@hoggium/host-router/react";
 import { useQuery } from "@tanstack/react-query";
 
 export type SidebarPrState = "merged" | "open" | "draft" | "closed" | null;

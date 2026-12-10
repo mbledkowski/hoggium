@@ -14,7 +14,7 @@ export function TracingOtlpSetup(): JSX.Element {
     return (
         <div className="flex flex-col gap-2">
             <span className="text-xs text-tertiary">
-                Point any OpenTelemetry SDK or collector at PostHog. Your project token is already filled in.
+                Point any OpenTelemetry SDK or collector at Hoggium. Your project token is already filled in.
             </span>
             <label className="flex items-center gap-2 text-xs">
                 <span className="shrink-0 font-semibold">Environment</span>

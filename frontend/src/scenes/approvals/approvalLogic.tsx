@@ -112,7 +112,7 @@ export const approvalLogic = kea<approvalLogicType>([
             null as ChangeRequest | null,
             {
                 loadChangeRequest: async () => {
-                    if (!values.currentTeamId) {
+                    if (!values.currentTeamId || !values.hasAvailableFeature(AvailableFeature.APPROVALS)) {
                         return null
                     }
 
@@ -227,7 +227,10 @@ export const approvalLogic = kea<approvalLogicType>([
             actions.loadChangeRequest()
         },
     })),
-    afterMount(({ actions }) => {
+    afterMount(({ actions, values }) => {
+        if (!values.hasAvailableFeature(AvailableFeature.APPROVALS)) {
+            return
+        }
         actions.loadChangeRequest()
         actions.loadAllMembers()
         actions.loadRoles()

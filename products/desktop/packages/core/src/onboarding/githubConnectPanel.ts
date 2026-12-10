@@ -4,7 +4,7 @@ import {
   GITHUB_INSTALL_PENDING_MESSAGE,
   isGithubConnectPendingApproval,
 } from "../integrations/connectErrors";
-import { POSTHOG_GITHUB_APP_URL } from "../integrations/githubApp";
+import { GITHUB_INSTALLATIONS_SETTINGS_URL } from "../integrations/githubApp";
 
 export interface GithubPanelMessageOptions {
   hasConnectError: boolean;
@@ -80,7 +80,7 @@ export function buildInstallationSettingsUrl(
   installationId: string,
 ): string {
   if (account?.type?.toLowerCase() === "organization") {
-    return POSTHOG_GITHUB_APP_URL;
+    return GITHUB_INSTALLATIONS_SETTINGS_URL;
   }
   return `https://github.com/settings/installations/${installationId}`;
 }

@@ -1,7 +1,7 @@
 import { BindLogic, useActions, useValues } from 'kea'
 
 import { LemonButton, LemonSwitch, LemonTable, LemonTag } from '@posthog/lemon-ui'
-import { Text } from '@posthog/quill'
+import { Text } from '@hoggium/quill'
 
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 import { More } from 'lib/lemon-ui/LemonButton/More'

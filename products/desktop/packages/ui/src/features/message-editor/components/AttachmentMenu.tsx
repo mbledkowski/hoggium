@@ -3,7 +3,7 @@ import {
   deriveFileLabel,
   type FileAttachment,
   type MentionChip,
-} from "@posthog/core/message-editor/content";
+} from "@hoggium/core/message-editor/content";
 import {
   Button,
   DropdownMenu,
@@ -12,8 +12,8 @@ import {
   DropdownMenuTrigger,
 } from "@posthog/quill";
 import { isRasterImageFile } from "@posthog/shared";
-import { useAddDirectoryDialogStore } from "@posthog/ui/features/folder-picker/addDirectoryDialogStore";
-import { toast } from "@posthog/ui/primitives/toast";
+import { useAddDirectoryDialogStore } from "@hoggium/ui/features/folder-picker/addDirectoryDialogStore";
+import { toast } from "@hoggium/ui/primitives/toast";
 import { useQuery } from "@tanstack/react-query";
 import { SquareSlash } from "lucide-react";
 import { useRef, useState } from "react";

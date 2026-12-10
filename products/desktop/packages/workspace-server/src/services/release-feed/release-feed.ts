@@ -1,8 +1,13 @@
 import { injectable } from "inversify";
 import { type ListReleasesOutput, listReleasesOutput } from "./schemas";
 
-const RELEASES_FEED_URL =
-  "https://desktop-releases.posthog.com/stable/releases.json";
+// Hoggium publishes no release feed. An operator that distributes builds may
+// point the app at their own static feed.
+function configuredFeedUrl(): string | null {
+  const value = process.env.HOGGIUM_RELEASES_FEED_URL?.trim();
+  return value ? value : null;
+}
+
 const CACHE_TTL_MS = 10 * 60_000;
 const MISSING_VERSION_RETRY_MS = 60_000;
 const FETCH_TIMEOUT_MS = 10_000;
@@ -14,6 +19,10 @@ export class ReleaseFeedService {
   private inFlight: Promise<ListReleasesOutput> | null = null;
 
   async listReleases(expectVersion?: string): Promise<ListReleasesOutput> {
+    if (configuredFeedUrl() === null) {
+      return { releases: [] };
+    }
+
     const now = Date.now();
     const normalizedVersion = expectVersion?.replace(/^v/, "");
     const cached = this.cachedData(normalizedVersion, now);
@@ -45,7 +54,11 @@ export class ReleaseFeedService {
   }
 
   private async fetchAndCacheReleases(): Promise<ListReleasesOutput> {
-    const response = await fetch(RELEASES_FEED_URL, {
+    const feedUrl = configuredFeedUrl();
+    if (feedUrl === null) {
+      throw new Error("No release feed configured");
+    }
+    const response = await fetch(feedUrl, {
       headers: { Accept: "application/json" },
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     });

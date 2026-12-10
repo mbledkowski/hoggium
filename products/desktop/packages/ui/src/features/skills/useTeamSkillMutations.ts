@@ -1,8 +1,8 @@
-import { TEAM_SKILLS_SERVICE } from "@posthog/core/skills/identifiers";
-import type { TeamSkillsService } from "@posthog/core/skills/teamSkillsService";
-import { useService } from "@posthog/di/react";
-import { useHostTRPC } from "@posthog/host-router/react";
-import { useAuthenticatedMutation } from "@posthog/ui/hooks/useAuthenticatedMutation";
+import { TEAM_SKILLS_SERVICE } from "@hoggium/core/skills/identifiers";
+import type { TeamSkillsService } from "@hoggium/core/skills/teamSkillsService";
+import { useService } from "@hoggium/di/react";
+import { useHostTRPC } from "@hoggium/host-router/react";
+import { useAuthenticatedMutation } from "@hoggium/ui/hooks/useAuthenticatedMutation";
 import { useQueryClient } from "@tanstack/react-query";
 import { teamSkillsKeys } from "./useTeamSkills";
 

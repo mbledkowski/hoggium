@@ -7,7 +7,7 @@ import { useRefreshedTask } from "./useRefreshedTask";
 
 const mocks = vi.hoisted(() => ({ getTask: vi.fn() }));
 
-vi.mock("@posthog/ui/features/auth/authClientImperative", () => ({
+vi.mock("@hoggium/ui/features/auth/authClientImperative", () => ({
   getAuthenticatedClient: vi.fn(async () => ({ getTask: mocks.getTask })),
 }));
 

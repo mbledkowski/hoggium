@@ -3,7 +3,7 @@ import { restrictToParentElement, restrictToVerticalAxis } from '@dnd-kit/modifi
 import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 
-import { cn } from '@posthog/quill'
+import { cn } from '@hoggium/quill'
 
 // A drop ends with a click on the dragged row. dnd-kit stops that click before React sees it, so without this the
 // row's link would follow its href and reload the page.

@@ -186,7 +186,7 @@ export default meta
 
 type Story = StoryObj<typeof meta>
 
-const WORKFLOW_URL = urls.engineeringAnalyticsWorkflowRuns('PostHog', 'posthog', 'Backend CI')
+const WORKFLOW_URL = urls.engineeringAnalyticsWorkflowRuns('Hoggium', 'posthog', 'Backend CI')
 
 export const WorkflowDetail: Story = {
     render: () => <App />,

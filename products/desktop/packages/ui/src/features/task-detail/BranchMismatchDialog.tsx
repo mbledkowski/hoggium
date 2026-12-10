@@ -1,5 +1,5 @@
 import { GitBranch, Warning } from "@phosphor-icons/react";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
 import {
   AlertDialog,
   Button,

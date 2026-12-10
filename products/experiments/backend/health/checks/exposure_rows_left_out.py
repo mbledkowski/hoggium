@@ -115,7 +115,7 @@ def _unknown_variant_detail(unknown_variants: dict[str, int], unknown: int, ctx:
     variants = f" ({quoted(keys)})" if keys else ""
     return (
         f"{_rows(unknown)} of the exposure query {_have(unknown)} a variant that is none of the experiment's "
-        f"variants{variants}, so {_they(unknown)} {_do(unknown)}n't count: {named}. PostHog compares the variant as text with the "
+        f"variants{variants}, so {_they(unknown)} {_do(unknown)}n't count: {named}. Hoggium compares the variant as text with the "
         'keys of the feature flag\'s variants, so "Control" doesn\'t match "control". Change the query so that its '
         "variant column returns those keys, or leave out the rows that aren't part of the experiment."
     )

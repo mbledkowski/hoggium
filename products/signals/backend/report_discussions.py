@@ -28,7 +28,7 @@ gate. Other people in the thread can send the task turns, and the thread reaches
 context, but everyone who can shape the summary could already post in the same public thread.
 Its `question` is the creator's own message, read from the `SLACK_DISCUSSION` action row that the
 Slack flow wrote when it linked the task, never from the task description, which a `task:write`
-credential can rewrite. It is returned under the same gate. A Slack user is verified as a PostHog
+credential can rewrite. It is returned under the same gate. A Slack user is verified as a Hoggium
 user, and has no credential scopes to check.
 
 `started_by` names the task's creator: the person who opened Ask AI, or whose Slack message started

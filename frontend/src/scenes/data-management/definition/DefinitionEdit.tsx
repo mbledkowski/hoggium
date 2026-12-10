@@ -1,10 +1,10 @@
+import { Button } from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
 import { Form } from 'kea-forms'
 import { createRef } from 'react'
 
 import { IconImage } from '@posthog/icons'
 import { LemonSkeleton, LemonTag } from '@posthog/lemon-ui'
-import { Button } from '@posthog/quill'
 
 import { PropertyStatusControl } from 'lib/components/DefinitionPopover/DefinitionPopoverContents'
 import { FlaggedFeature } from 'lib/components/FlaggedFeature'
@@ -65,13 +65,16 @@ export function DefinitionEdit(rawProps: DefinitionLogicProps): JSX.Element {
     const { editDefinition } = useValues(logic)
     const { saveDefinition } = useActions(logic)
     const { currentTeamId } = useValues(teamLogic)
-    const { objectStorageAvailable } = useValues(preflightLogic)
+    const { objectStorageAvailable, proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const { reportMediaPreviewUploaded } = useActions(eventUsageLogic)
     const todayRailNav = useFeatureFlag('TODAY_RAIL_NAV')
 
-    const allowVerification = !isCoreFilter(editDefinition.name) && 'verified' in editDefinition
-
-    const showHiddenOption = 'hidden' in editDefinition
+    const isCore = isCoreFilter(editDefinition.name)
+    const hasVerifiedKey = 'verified' in editDefinition
+    const hasHiddenKey = 'hidden' in editDefinition
+    const proprietaryStatusUnavailable = !isCore && !hasVerifiedKey && !!proprietaryFeaturesDisabledReason
+    const allowVerification = !isCore && hasVerifiedKey
+    const showHiddenOption = hasHiddenKey || proprietaryStatusUnavailable
 
     const { previews, previewsLoading } = useValues(definitionLogicInstance)
     // A preview without a URL has nothing to show, and the delete handler below matches previews by URL
@@ -302,6 +305,11 @@ export function DefinitionEdit(rawProps: DefinitionLogicProps): JSX.Element {
                                                         onChange(newVerified)
                                                         onHiddenChange(newHidden)
                                                     }}
+                                                    disabledReason={
+                                                        proprietaryStatusUnavailable
+                                                            ? proprietaryFeaturesDisabledReason
+                                                            : undefined
+                                                    }
                                                 />
                                             )}
                                         </LemonField>
@@ -338,7 +346,7 @@ export function DefinitionEdit(rawProps: DefinitionLogicProps): JSX.Element {
                                 }
                                 return (
                                     <div className="ph-ignore-input">
-                                        <LemonLabel info="This event has a built-in primary property that PostHog ships with — it can't be overridden on a per-team basis.">
+                                        <LemonLabel info="This event has a built-in primary property that Hoggium ships with — it can't be overridden on a per-team basis.">
                                             Primary property
                                         </LemonLabel>
                                         <div
@@ -363,7 +371,7 @@ export function DefinitionEdit(rawProps: DefinitionLogicProps): JSX.Element {
                                 <LemonField
                                     name="primary_property"
                                     label={
-                                        <LemonLabel info="When set, PostHog surfaces like the session replay inspector show this property's value alongside the event. Choose the single property that best summarizes each occurrence of the event.">
+                                        <LemonLabel info="When set, Hoggium surfaces like the session replay inspector show this property's value alongside the event. Choose the single property that best summarizes each occurrence of the event.">
                                             Primary property
                                         </LemonLabel>
                                     }
@@ -394,7 +402,7 @@ export function DefinitionEdit(rawProps: DefinitionLogicProps): JSX.Element {
                         <SceneDivider />
                         <SceneSection
                             title="Access control"
-                            description="Control who can see this property's values, and who can edit them from the PostHog UI."
+                            description="Control who can see this property's values, and who can edit them from the Hoggium UI."
                         >
                             <PayGateMini
                                 feature={AvailableFeature.PROPERTY_ACCESS_CONTROL}

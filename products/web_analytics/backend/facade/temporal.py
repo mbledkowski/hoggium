@@ -16,7 +16,7 @@ from products.web_analytics.backend.temporal.page_history.schedule import create
 
 TEMPORAL = TemporalRegistration(
     queues=(
-        # The web-analytics digests share this queue with the PostHog-wide weekly digest: both are
+        # The web-analytics digests share this queue with the Hoggium-wide weekly digest: both are
         # weekly crons with the same shape, and the messaging queue they used to sit on has no other
         # workflows left, so a dedicated fleet for them isn't worth its reserved capacity.
         QueueBinding(

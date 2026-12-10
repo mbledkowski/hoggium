@@ -25,7 +25,7 @@ import { RelatedErrorsTab } from './Tabs/RelatedErrors'
 const SEVERITY_COLORS: Record<string, string> = {
     trace: 'bg-muted-alt',
     debug: 'bg-muted',
-    info: 'bg-brand-blue',
+    info: 'bg-blue-600',
     warn: 'bg-warning',
     error: 'bg-danger',
     fatal: 'bg-danger-dark',

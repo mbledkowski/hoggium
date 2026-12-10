@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { IconList, IconStack } from '@posthog/icons'
-import { ToggleGroup, ToggleGroupItem, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { ToggleGroup, ToggleGroupItem, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import { SPACE_FEED_TYPES, SpaceFeedType, SpaceFeedView } from './spaceFeedEntries'
 import { SpaceFeedFilterMenu } from './SpaceFeedFilterMenu'
@@ -12,7 +12,7 @@ const VIEWS: { value: SpaceFeedView; label: string; icon: JSX.Element }[] = [
     { value: 'cards', label: 'Cards', icon: <IconStack /> },
 ]
 
-/** The row above the feed: which types show, list or cards, and the filter menu, like PostHog Desktop's. */
+/** The row above the feed: which types show, list or cards, and the filter menu, like Hoggium Desktop's. */
 export function SpaceFeedControls({ sourceOptions }: { sourceOptions: string[] }): JSX.Element {
     const { types, view } = useValues(spaceFeedViewLogic)
     const { setTypes, setView } = useActions(spaceFeedViewLogic)

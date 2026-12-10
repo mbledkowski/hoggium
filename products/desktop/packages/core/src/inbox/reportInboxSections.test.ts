@@ -1,4 +1,4 @@
-import type { PostHogAPIClient } from "@posthog/api-client/posthog-client";
+import type { PostHogAPIClient } from "@hoggium/api-client/posthog-client";
 import type { SignalReport, Task, TaskRunStatus } from "@posthog/shared/types";
 import { describe, expect, it, vi } from "vitest";
 import {

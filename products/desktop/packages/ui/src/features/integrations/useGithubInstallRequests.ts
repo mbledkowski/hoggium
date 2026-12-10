@@ -1,6 +1,6 @@
-import { hasPendingInstallRequest } from "@posthog/core/integrations/installRequests";
-import { githubInstallRequestKeys } from "@posthog/core/integrations/repositoryKeys";
-import { useAuthenticatedQuery } from "@posthog/ui/hooks/useAuthenticatedQuery";
+import { hasPendingInstallRequest } from "@hoggium/core/integrations/installRequests";
+import { githubInstallRequestKeys } from "@hoggium/core/integrations/repositoryKeys";
+import { useAuthenticatedQuery } from "@hoggium/ui/hooks/useAuthenticatedQuery";
 
 export const GITHUB_INSTALL_REQUESTS_QUERY_KEY =
   githubInstallRequestKeys.list();

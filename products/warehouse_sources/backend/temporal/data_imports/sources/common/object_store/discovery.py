@@ -407,7 +407,7 @@ def explain_no_tables(objects: Iterable[StoredObject], options: DiscoveryOptions
             "Choose the format your files use under File format."
         )
     return (
-        f"{NO_IMPORTABLE_FILES_ERROR} at your files URL, though PostHog can read the bucket. "
+        f"{NO_IMPORTABLE_FILES_ERROR} at your files URL, though Hoggium can read the bucket. "
         "Check the URL and the file format."
     )
 

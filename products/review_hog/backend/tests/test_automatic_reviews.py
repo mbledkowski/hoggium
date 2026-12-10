@@ -290,8 +290,8 @@ class TestAuthoredPRWebhook(SimpleTestCase):
             ("merged", ("pull_request", "merged"), True),
             ("fork", ("pull_request", "head", "repo", "full_name"), "octocat/posthog"),
             ("deleted_fork", ("pull_request", "head", "repo"), None),
-            ("other_repository", ("repository", "full_name"), "PostHog/another-repo"),
-            ("other_base", ("pull_request", "base", "repo", "full_name"), "PostHog/another-repo"),
+            ("other_repository", ("repository", "full_name"), "Hoggium/another-repo"),
+            ("other_base", ("pull_request", "base", "repo", "full_name"), "Hoggium/another-repo"),
             ("no_installation", ("installation",), None),
             ("no_author", ("pull_request", "user"), None),
             ("no_head", ("pull_request", "head", "sha"), ""),
@@ -321,7 +321,7 @@ class TestAuthoredPRReviewTask(BaseTest):
             team=self.team,
             kind="github",
             integration_id=_INSTALLATION_ID,
-            config={"installation_id": _INSTALLATION_ID, "account": {"name": "PostHog"}},
+            config={"installation_id": _INSTALLATION_ID, "account": {"name": "Hoggium"}},
             created_by=self.user,
         )
         self.github_identity = UserSocialAuth.objects.create(
@@ -713,7 +713,7 @@ class TestStamphogHandoffTask(BaseTest):
             team=self.team,
             kind="github",
             integration_id=_INSTALLATION_ID,
-            config={"installation_id": _INSTALLATION_ID, "account": {"name": "PostHog"}},
+            config={"installation_id": _INSTALLATION_ID, "account": {"name": "Hoggium"}},
             created_by=self.connector,
         )
         UserSocialAuth.objects.create(

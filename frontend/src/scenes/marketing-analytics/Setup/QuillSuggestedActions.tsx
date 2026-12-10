@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { IconCheckCircle, IconRefresh } from '@posthog/icons'
-import { Button, Empty, EmptyDescription, EmptyHeader, EmptyMedia, ItemGroup, Skeleton, Text } from '@posthog/quill'
+import { Button, Empty, EmptyDescription, EmptyHeader, EmptyMedia, ItemGroup, Skeleton, Text } from '@hoggium/quill'
 
 import { setupPlanLogic } from 'scenes/web-analytics/tabs/marketing-analytics/frontend/logic/setupPlanLogic'
 

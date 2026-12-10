@@ -1,5 +1,5 @@
 import { IconInfo, IconWarning } from '@posthog/icons'
-import { Dot, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Dot, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import type { Suggestion } from 'scenes/web-analytics/tabs/marketing-analytics/frontend/logic/setupPlanLogic'
 

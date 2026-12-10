@@ -121,7 +121,7 @@ class FlagsmithSource(ResumableSource[FlagsmithSourceConfig, FlagsmithResumeConf
             keywords=["feature flags", "remote config"],
             label="Flagsmith",
             releaseStatus=ReleaseStatus.BETA,
-            caption="""Enter your Flagsmith organisation API key to pull your projects, environments, feature flags, flag states, segments, identities, and audit log into the PostHog Data warehouse.
+            caption="""Enter your Flagsmith organisation API key to pull your projects, environments, feature flags, flag states, segments, identities, and audit log into the Hoggium Data warehouse.
 
 Create an organisation API key under **Organisation Settings > API Keys** in your Flagsmith dashboard. Note that organisation API keys grant admin access to every project in the organisation, so store them carefully.
 
@@ -222,7 +222,7 @@ Leave the API URL blank for Flagsmith SaaS, or set it to your API host (for exam
         status = validate_flagsmith_credentials(config.api_key, config.base_url, probe_path)
 
         if status is None:
-            return False, "PostHog couldn't reach Flagsmith. Check the API URL, then try again."
+            return False, "Hoggium couldn't reach Flagsmith. Check the API URL, then try again."
         if status == 401:
             return False, "Invalid Flagsmith API key"
         # A valid key may legitimately lack scope for a specific endpoint. Accept 403 at

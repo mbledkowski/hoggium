@@ -1,9 +1,5 @@
 import './SectionTile.css'
 
-import clsx from 'clsx'
-import { type ReactNode, useCallback, useMemo, useState } from 'react'
-
-import { IconChevronRight } from '@posthog/icons'
 import {
     AlertDialog,
     AlertDialogClose,
@@ -17,7 +13,11 @@ import {
     CardContent,
     CardHeader,
     Input,
-} from '@posthog/quill'
+} from '@hoggium/quill'
+import clsx from 'clsx'
+import { type ReactNode, useCallback, useMemo, useState } from 'react'
+
+import { IconChevronRight } from '@posthog/icons'
 
 import { useDashboard } from '../dashboard/core/dashboardContext'
 import {
@@ -166,7 +166,7 @@ export function SectionTile({
                                         <PanelMessage
                                             problem="error"
                                             title="This section hit an error"
-                                            description="Refresh the page, and if it keeps happening contact support."
+                                            description="Refresh the page, and if it keeps happening contact your instance administrator."
                                         />
                                     </div>
                                 </CardContent>

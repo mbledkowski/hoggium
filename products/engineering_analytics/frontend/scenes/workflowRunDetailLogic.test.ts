@@ -54,14 +54,14 @@ describe('workflowRunDetailLogic', () => {
 
     it('keeps colliding engine runs in separate logic instances and scopes all reads', async () => {
         const github = workflowRunDetailLogic({
-            repoOwner: 'PostHog',
+            repoOwner: 'Hoggium',
             repoName: 'posthog',
             runId: 42,
             ciEngine: 'github_actions',
             sourceId: null,
         })
         logic = workflowRunDetailLogic({
-            repoOwner: 'PostHog',
+            repoOwner: 'Hoggium',
             repoName: 'posthog',
             runId: 42,
             ciEngine: 'depot_ci',

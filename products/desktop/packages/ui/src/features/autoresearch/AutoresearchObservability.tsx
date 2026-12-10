@@ -9,8 +9,8 @@ import {
   Terminal,
   TestTube,
 } from "@phosphor-icons/react";
-import type { AutoresearchRun } from "@posthog/core/autoresearch/schemas";
-import { getAutoresearchElapsedMs } from "@posthog/core/autoresearch/stats";
+import type { AutoresearchRun } from "@hoggium/core/autoresearch/schemas";
+import { getAutoresearchElapsedMs } from "@hoggium/core/autoresearch/stats";
 import {
   Collapsible,
   CollapsibleContent,

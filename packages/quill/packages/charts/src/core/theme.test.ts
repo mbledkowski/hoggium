@@ -1,7 +1,7 @@
 import { act, cleanup, renderHook } from '@testing-library/react'
 import { createElement, type ReactNode } from 'react'
 
-import { dataColorPalette } from '@posthog/quill-tokens'
+import { dataColorPalette } from '@hoggium/quill-tokens'
 
 import {
     ChartThemeProvider,

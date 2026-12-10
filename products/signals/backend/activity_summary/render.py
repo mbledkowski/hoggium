@@ -95,9 +95,9 @@ MAX_SUMMARY_CHARS = 2000
 # A task title with no summary needs this many words to say anything ("root cause" does not).
 MIN_BARE_TITLE_WORDS = 8
 
-TASKS_HEADER = "Tasks the person gave to PostHog AI or the Slack agent ([tags] goal):"
-ACTIVITY_HEADER = "Things the person created or changed in PostHog (agent: why their coding agent did it):"
-VIEWS_HEADER = "Things the person opened in PostHog, by type (days: distinct days in the window; not theirs: someone else made it):"
+TASKS_HEADER = "Tasks the person gave to Hoggium AI or the Slack agent ([tags] goal):"
+ACTIVITY_HEADER = "Things the person created or changed in Hoggium (agent: why their coding agent did it):"
+VIEWS_HEADER = "Things the person opened in Hoggium, by type (days: distinct days in the window; not theirs: someone else made it):"
 MCP_HEADER = "What the person's AI agent looked into for them over MCP (one line per session; intents in order):"
 INBOX_HEADER = "Reports in the Inbox and what the person did with each (the strongest first):"
 MCP_CHAIN_SEPARATOR = " --> "
@@ -215,7 +215,7 @@ DISMISSAL_REASON_LABELS: Mapping[str, str] = {
     "wrong_repo": "wrong repository",
     "wontfix_intentional": "intentional behavior",
     "wontfix_irrelevant": "not relevant to this project",
-    "fixed_outside_posthog": "fixed outside PostHog",
+    "fixed_outside_posthog": "fixed outside Hoggium",
     "verified_manually": "verified manually",
     "no_action_needed": "no action needed",
     "pr_merged": "pull request merged",

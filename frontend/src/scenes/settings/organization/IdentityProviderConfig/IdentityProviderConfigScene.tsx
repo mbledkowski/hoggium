@@ -70,7 +70,7 @@ export function IdentityProviderConfigScene(): JSX.Element | null {
         setDeleteConfirmation,
         setIdentityProviderConfigFormValues,
     } = useActions(identityProviderConfigLogic)
-    const { preflight } = useValues(preflightLogic)
+    const { preflight, proprietaryFeaturesAvailable, proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const restrictionReason = useRestrictedArea({
         minimumAccessLevel: OrganizationMembershipLevel.Admin,
         scope: RestrictionScope.Organization,
@@ -163,7 +163,14 @@ export function IdentityProviderConfigScene(): JSX.Element | null {
                                             revealedToken={revealedScimToken}
                                             canRegenerateToken={Boolean(identityProviderConfig?.scim_enabled)}
                                             tokenLoading={regeneratedScimTokenLoading}
-                                            disabled={isIdentityProviderConfigFormSubmitting}
+                                            disabled={
+                                                isIdentityProviderConfigFormSubmitting || !proprietaryFeaturesAvailable
+                                            }
+                                            disabledReason={
+                                                !proprietaryFeaturesAvailable
+                                                    ? proprietaryFeaturesDisabledReason
+                                                    : undefined
+                                            }
                                             onRegenerateToken={regenerateScimToken}
                                         />
                                     ) : configScope === ConfigScopeEnumApi.Oidc ? (
@@ -199,8 +206,12 @@ export function IdentityProviderConfigScene(): JSX.Element | null {
                                             htmlType="submit"
                                             loading={isIdentityProviderConfigFormSubmitting}
                                             disabledReason={
-                                                restrictionReason ||
-                                                (!identityProviderConfigFormChanged ? 'No changes to save' : undefined)
+                                                !proprietaryFeaturesAvailable
+                                                    ? proprietaryFeaturesDisabledReason
+                                                    : restrictionReason ||
+                                                      (!identityProviderConfigFormChanged
+                                                          ? 'No changes to save'
+                                                          : undefined)
                                             }
                                             data-attr={`save-${configScope}-identity-provider`}
                                         >
@@ -229,7 +240,11 @@ export function IdentityProviderConfigScene(): JSX.Element | null {
                                         status="danger"
                                         icon={<IconTrash />}
                                         onClick={openDeleteModal}
-                                        disabledReason={restrictionReason}
+                                        disabledReason={
+                                            !proprietaryFeaturesAvailable
+                                                ? proprietaryFeaturesDisabledReason
+                                                : restrictionReason
+                                        }
                                         data-attr={`delete-${configScope}-identity-provider`}
                                     >
                                         Delete configuration
@@ -259,9 +274,11 @@ export function IdentityProviderConfigScene(): JSX.Element | null {
                                 status="danger"
                                 onClick={deleteIdentityProviderConfig}
                                 disabledReason={
-                                    deleteConfirmation !== `Delete ${identityProviderConfig.name}`
-                                        ? `Type Delete ${identityProviderConfig.name} to confirm`
-                                        : undefined
+                                    !proprietaryFeaturesAvailable
+                                        ? proprietaryFeaturesDisabledReason
+                                        : deleteConfirmation !== `Delete ${identityProviderConfig.name}`
+                                          ? `Type Delete ${identityProviderConfig.name} to confirm`
+                                          : undefined
                                 }
                                 loading={identityProviderConfigDeletingLoading}
                                 data-attr={`confirm-delete-${configScope}-identity-provider`}

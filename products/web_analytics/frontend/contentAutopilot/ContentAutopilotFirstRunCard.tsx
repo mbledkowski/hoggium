@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { IconArrowRight } from '@posthog/icons'
-import { Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@posthog/quill'
+import { Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@hoggium/quill'
 
 import { AiVisibilityAddBrandForm } from './AiVisibilityAddBrandForm'
 import { AiVisibilityBanner } from './AiVisibilityBanner'
@@ -62,7 +62,7 @@ export const ContentAutopilotFirstRunCard = ({
                             Set your brand to run the checks
                         </CardTitle>
                         <CardDescription>
-                            PostHog counts an answer as yours when it names or links to this site.
+                            Hoggium counts an answer as yours when it names or links to this site.
                         </CardDescription>
                     </CardHeader>
                     <CardContent>

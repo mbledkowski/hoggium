@@ -10,7 +10,7 @@ import {
     TooltipContent,
     TooltipTrigger,
     cn,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { TZLabel } from 'lib/components/TZLabel'
 import { QuillUserActivityIndicator } from 'lib/components/UserActivityIndicator/QuillUserActivityIndicator'
@@ -126,7 +126,7 @@ export function QuillIntegrationView({
                     <Item tone="destructive" size="sm">
                         <ItemContent>
                             <ItemDescription>
-                                The PostHog app was removed from GitHub. Remove this connection or reinstall the app.
+                                The Hoggium app was removed from GitHub. Remove this connection or reinstall the app.
                             </ItemDescription>
                         </ItemContent>
                         <ItemActions className="flex-wrap">

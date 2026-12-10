@@ -214,12 +214,12 @@ class TestCollectThreadMessages:
         self.slack.client.conversations_replies.return_value = {"messages": messages}
 
     def test_alert_blocks_only_message_is_included(self):
-        # PostHog alert: substantive content lives only in blocks, no text field.
+        # Hoggium alert: substantive content lives only in blocks, no text field.
         self._set_thread(
             [
                 {
                     "bot_id": "B_ALERTS",
-                    "bot_profile": {"name": "PostHog"},
+                    "bot_profile": {"name": "Hoggium"},
                     "text": "",
                     "blocks": [
                         {
@@ -243,7 +243,7 @@ class TestCollectThreadMessages:
         result = collect_thread_messages(self.slack, self.integration, "C001", "1.234", our_bot_id="B_OUR_CODE_BOT")
 
         assert len(result) == 2
-        assert result[0].user == "PostHog"
+        assert result[0].user == "Hoggium"
         assert "🔴 Log alert 'High Error Rate' is firing" in result[0].text
         assert "Result count *42* exceeded threshold *10*" in result[0].text
         assert result[1].user == "andy"
@@ -310,7 +310,7 @@ class TestCollectThreadMessages:
         assert all(m.user == "andy" for m in result)
 
     def test_keeps_thread_root_even_when_bot_id_matches_our_own(self):
-        # Regression: in workspaces where the alerting Slack app and the `@PostHog` code
+        # Regression: in workspaces where the alerting Slack app and the `@Hoggium` code
         # app share an installation identity, the alert that opened the thread has the same
         # `bot_id` as `our_bot_id`. We must still include it — the agent only posts as a
         # reply, never as a thread root, so msg 0 is always the originating context.
@@ -318,7 +318,7 @@ class TestCollectThreadMessages:
             [
                 {
                     "bot_id": "B_OUR_CODE_BOT",
-                    "bot_profile": {"name": "PostHog"},
+                    "bot_profile": {"name": "Hoggium"},
                     "text": "",
                     "blocks": [
                         {
@@ -343,7 +343,7 @@ class TestCollectThreadMessages:
         result = collect_thread_messages(self.slack, self.integration, "C001", "1.234", our_bot_id="B_OUR_CODE_BOT")
 
         assert len(result) == 2
-        assert result[0].user == "PostHog"
+        assert result[0].user == "Hoggium"
         assert "Alert 'Headline anomaly: Trial activated'" in result[0].text
         assert result[1].user == "andy"
 
@@ -367,11 +367,11 @@ class TestCollectThreadMessages:
         self.mock_get_user_info.assert_not_called()
 
     def test_bot_without_profile_falls_back_to_username_field(self):
-        self._set_thread([{"bot_id": "B_HOOK", "username": "PostHog Webhook", "text": "ping", "ts": "2.000"}])
+        self._set_thread([{"bot_id": "B_HOOK", "username": "Hoggium Webhook", "text": "ping", "ts": "2.000"}])
 
         result = collect_thread_messages(self.slack, self.integration, "C001", "1.234", our_bot_id=None)
 
-        assert result == [SlackThreadMessage(user="PostHog Webhook", text="ping", ts="2.000")]
+        assert result == [SlackThreadMessage(user="Hoggium Webhook", text="ping", ts="2.000")]
 
     def test_includes_raw_user_id_for_real_users(self):
         # Downstream prompt builders render each message author as a labeled
@@ -410,7 +410,7 @@ class TestCollectThreadMessages:
         # Defensive: if auth_test() somehow returned no bot_id we still process the thread.
         self._set_thread(
             [
-                {"bot_id": "B_ALERT", "bot_profile": {"name": "PostHog"}, "text": "alert"},
+                {"bot_id": "B_ALERT", "bot_profile": {"name": "Hoggium"}, "text": "alert"},
                 {"user": "U_ANDY", "text": "follow up"},
             ]
         )
@@ -418,7 +418,7 @@ class TestCollectThreadMessages:
 
         result = collect_thread_messages(self.slack, self.integration, "C001", "1.234", our_bot_id=None)
 
-        assert [m.user for m in result] == ["PostHog", "andy"]
+        assert [m.user for m in result] == ["Hoggium", "andy"]
 
     def test_reply_from_another_posthog_app_reads_once_and_without_its_footer(self):
         footer = (
@@ -430,7 +430,7 @@ class TestCollectThreadMessages:
                 {"user": "U_ANDY", "text": "why did the push fail?"},
                 {
                     "bot_id": "B_OTHER_POSTHOG",
-                    "bot_profile": {"name": "PostHog", "app_id": "A1"},
+                    "bot_profile": {"name": "Hoggium", "app_id": "A1"},
                     "text": "It failed with **403**, see [the PR](<https://example.com/pr/1>).",
                     "blocks": [
                         _rich_text(

@@ -189,7 +189,7 @@ class CohortDefinition:
 class SavedFilters:
     """What the team's saved filters read, which a query runs without naming their tables.
 
-    ``cohorts`` says for each cohort id whether the cohort reads only PostHog's own tables.
+    ``cohorts`` says for each cohort id whether the cohort reads only Hoggium's own tables.
     ``test_account_tables`` holds the tables that the test account filters read, or None when the scan
     cannot tell. The scan reads both as they are now, so the change times say which calls they still describe:
     ``cohort_changes`` holds the last change of each cohort or of a cohort that it uses."""
@@ -396,11 +396,11 @@ def _cohort_ids(node: dict[str, Any]) -> list[int] | None:
 
 
 def query_tables(query: object, saved_filters: SavedFilters = NO_SAVED_FILTERS) -> frozenset[str] | None:
-    """The tables that a query object reads past PostHog's own tables, or None when the scan cannot tell.
+    """The tables that a query object reads past Hoggium's own tables, or None when the scan cannot tell.
 
     A HogQL query names its tables, and a warehouse node names its table. An action or a cohort that the
     query uses, and the test account filters, run filters that the query does not hold. Every other node
-    reads PostHog's own tables, which access control does not deny one by one."""
+    reads Hoggium's own tables, which access control does not deny one by one."""
     if not isinstance(query, dict):
         return None
     tables: set[str] = set()
@@ -432,7 +432,7 @@ def query_tables(query: object, saved_filters: SavedFilters = NO_SAVED_FILTERS) 
 
 
 def cohort_reads(cohorts: Mapping[int, CohortDefinition]) -> dict[int, bool]:
-    """Whether each cohort reads only PostHog's own tables when a query inlines it.
+    """Whether each cohort reads only Hoggium's own tables when a query inlines it.
 
     A static cohort runs no filters. A cohort built from a query, a cohort with a HogQL or warehouse filter,
     and a cohort that uses an action can read any table. A cohort that uses another cohort reads what that

@@ -22,17 +22,17 @@ const STATUS_DISPLAY: Record<RequestStatusEnumApi, { label: string; type: LemonT
     [RequestStatusEnumApi.Pending]: {
         label: 'In review',
         type: 'default',
-        description: 'PostHog reviews every request before any events are deleted.',
+        description: 'Hoggium reviews every request before any events are deleted.',
     },
     [RequestStatusEnumApi.Approved]: {
         label: 'Approved',
         type: 'primary',
-        description: 'PostHog approved this request and will select the matching events next.',
+        description: 'Hoggium approved this request and will select the matching events next.',
     },
     [RequestStatusEnumApi.InProgress]: {
         label: 'Selecting events',
         type: 'primary',
-        description: 'PostHog is selecting the events that match the query.',
+        description: 'Hoggium is selecting the events that match the query.',
     },
     [RequestStatusEnumApi.Queued]: {
         label: 'Queued for deletion',
@@ -47,7 +47,7 @@ const STATUS_DISPLAY: Record<RequestStatusEnumApi, { label: string; type: LemonT
     [RequestStatusEnumApi.Failed]: {
         label: 'Failed',
         type: 'danger',
-        description: 'This request failed. Contact support to retry it.',
+        description: 'This request failed. Contact your instance administrator to retry it.',
     },
 }
 
@@ -86,7 +86,8 @@ export function DataDeletionRequests(): JSX.Element {
             </LemonButton>
             {loadFailed ? (
                 <LemonBanner type="error" action={{ children: 'Try again', onClick: () => loadDataDeletionRequests() }}>
-                    Could not load deletion requests. Try again, and contact support if it keeps happening.
+                    Could not load deletion requests. Try again, and contact your instance administrator if it keeps
+                    happening.
                 </LemonBanner>
             ) : (
                 <LemonTable<DataDeletionRequestApi>

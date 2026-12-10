@@ -1,5 +1,5 @@
 import { IconArrowRight, IconX } from '@posthog/icons'
-import { Button, Item, ItemActions, ItemContent, ItemDescription } from '@posthog/quill'
+import { Button, Item, ItemActions, ItemContent, ItemDescription } from '@hoggium/quill'
 
 import type { PathCleaningSuggestionIssueApi } from 'products/web_analytics/frontend/generated/api.schemas'
 

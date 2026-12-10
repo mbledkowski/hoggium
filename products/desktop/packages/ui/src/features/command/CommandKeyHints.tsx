@@ -1,5 +1,5 @@
 import { Kbd, KbdGroup } from "@posthog/quill";
-import { formatHotkeyParts } from "@posthog/ui/features/command/keyboard-shortcuts";
+import { formatHotkeyParts } from "@hoggium/ui/features/command/keyboard-shortcuts";
 import type { ReactNode } from "react";
 
 export function CommandKeyHints({

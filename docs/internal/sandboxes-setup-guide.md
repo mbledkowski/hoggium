@@ -274,6 +274,10 @@ worker mints, it also injects `AI_GATEWAY_PRODUCT` and `AI_GATEWAY_AI_STAGE`, na
 the product the token is pinned to, and the agent routes on those in preference to
 what it derives itself. Both are reserved keys: a sandbox environment cannot set them.
 
+On self-hosted installations, add `workflows` to `SANDBOX_AI_GATEWAY_PRODUCTS` to run Workflow AI tasks.
+Set `SANDBOX_AI_GATEWAY_MINT_KEY` to a project secret API key that can mint scoped tokens on that gateway.
+These runs use the gateway token's spending cap instead of a hosted billing quota.
+
 Account audit runs use the reserved `account_audit` origin and AI product, and must
 carry the server-set `internal` flag before they can mint a token. Add
 `account_audit` to `SANDBOX_AI_GATEWAY_PRODUCTS` to route them to the Go gateway.

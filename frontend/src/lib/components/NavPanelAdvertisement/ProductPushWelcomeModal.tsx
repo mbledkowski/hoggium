@@ -86,10 +86,9 @@ export function ProductPushWelcomeModal({
 }
 
 function ProductIntro({ config, text }: { config: ProductEmptyStateConfig; text: ProductEmptyStateText }): JSX.Element {
-    const Hedgehog = config.hedgehog
     return (
         <div className="flex items-start gap-4" style={accentVariables(config)}>
-            {Hedgehog ? <Hedgehog className="w-24 shrink-0" /> : null}
+            <span className={`flex shrink-0 text-2xl ${ACCENT_TEXT}`}>{config.icon}</span>
             <div className="flex min-w-0 flex-col gap-1">
                 <h3 className="m-0 text-base font-semibold">{text.headline}</h3>
                 <p className="m-0 text-sm text-secondary">{text.lead}</p>

@@ -1,6 +1,6 @@
 import { ReactNode } from 'react'
 
-import { FilterSubMenu } from '@posthog/quill'
+import { FilterSubMenu } from '@hoggium/quill'
 
 import { useTodaySheetMenu } from './todaySheetMenuContext'
 import { TodaySheetSub } from './TodaySheetSub'
@@ -9,7 +9,7 @@ interface TodayRecentFilterSubmenuProps {
     label: string
     /** The choice in force, shown beside the label. */
     value: string
-    /** The choice differs from the default, so the value takes the primary color, like PostHog Desktop. */
+    /** The choice differs from the default, so the value takes the primary color, like Hoggium Desktop. */
     narrowed?: boolean
     children: ReactNode
 }

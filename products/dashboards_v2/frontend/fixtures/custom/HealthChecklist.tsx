@@ -1,4 +1,4 @@
-import { Badge, Dot } from '@posthog/quill'
+import { Badge, Dot } from '@hoggium/quill'
 
 const CHECKS = [
     { label: 'Events are arriving', passed: true },

@@ -16,7 +16,7 @@ export const MotherDuckSetupModal = (props: MotherDuckSetupModalLogicProps): JSX
             isOpen={props.isOpen}
             width={560}
             title="Configure MotherDuck connection"
-            description="Enter a MotherDuck access token to connect PostHog to your account. It is stored encrypted and can be reused across destinations."
+            description="Enter a MotherDuck access token to connect Hoggium to your account. It is stored encrypted and can be reused across destinations."
             onClose={props.onComplete}
             footer={
                 <>

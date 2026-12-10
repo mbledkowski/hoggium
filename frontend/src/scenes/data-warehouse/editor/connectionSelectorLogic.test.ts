@@ -259,10 +259,10 @@ describe('connectionSelectorLogic', () => {
 
             const [clickHouseOption, managedWarehouseOption] = logic.values.connectionSelectOptions[0].options
             expect(clickHouseOption).toEqual(
-                expect.objectContaining({ value: POSTHOG_WAREHOUSE, label: 'PostHog (ClickHouse)' })
+                expect.objectContaining({ value: POSTHOG_WAREHOUSE, label: 'Hoggium (ClickHouse)' })
             )
             expect(managedWarehouseOption).toEqual(
-                expect.objectContaining({ value: 'conn-duck', label: 'PostHog (Managed warehouse)', hidden: enabled })
+                expect.objectContaining({ value: 'conn-duck', label: 'Hoggium (Managed warehouse)', hidden: enabled })
             )
             expect(managedWarehouseOption.iconSrc).toEqual(clickHouseOption.iconSrc)
             expect(managedWarehouseOption).not.toHaveProperty('managementUrl')
@@ -357,7 +357,7 @@ describe('connectionSelectorLogic', () => {
         ['raw-only', [{ id: 'selected', engine: 'clickhouse', supports_hogql: false }]],
     ])('keeps a %s saved connection visible and disabled', (_name, sources) => {
         const options = getConnectionSelectOptions(
-            [{ options: [{ value: POSTHOG_WAREHOUSE, label: 'PostHog (ClickHouse)' }] }],
+            [{ options: [{ value: POSTHOG_WAREHOUSE, label: 'Hoggium (ClickHouse)' }] }],
             sources as ExternalDataSourceConnectionOptionApi[],
             false,
             'selected',
@@ -405,7 +405,7 @@ describe('connectionSelectorLogic', () => {
 
     it('shows loading before deciding whether a saved connection is unavailable', () => {
         const options = getConnectionSelectOptions(
-            [{ options: [{ value: POSTHOG_WAREHOUSE, label: 'PostHog (ClickHouse)' }] }],
+            [{ options: [{ value: POSTHOG_WAREHOUSE, label: 'Hoggium (ClickHouse)' }] }],
             null,
             false,
             'selected',
@@ -451,13 +451,13 @@ describe('connectionSelectorLogic', () => {
                 await expectLogic(logic).toFinishAllListeners()
             })
             const trigger = container.querySelector<HTMLElement>('[data-attr="sql-editor-connection-selector"]')!
-            expect(await within(trigger).findByText('PostHog (ClickHouse)')).toBeVisible()
+            expect(await within(trigger).findByText('Hoggium (ClickHouse)')).toBeVisible()
             fireEvent.click(trigger)
 
             const menu = within(document.querySelector<HTMLElement>('.Popover__content')!)
             const clickHouse = await menu.findByText('Analytics (ClickHouse)')
             expect(menu.queryByText('Reporting (Postgres)')).toBeNull()
-            expect(menu.queryByText('PostHog (Trino)')).toBeNull()
+            expect(menu.queryByText('Hoggium (Trino)')).toBeNull()
             expect(menu.queryByText('Configure sources')).toBeNull()
             expect(menu.queryByText('Add direct connection')).toBeNull()
             expect(menu.queryByLabelText('Open settings for Analytics (ClickHouse)')).toBeNull()
@@ -494,9 +494,9 @@ describe('connectionSelectorLogic', () => {
             expect(unavailableOption).toHaveAttribute('aria-disabled', 'true')
             expect(editor.values.sourceQuery.source.connectionId).toBe('missing')
 
-            fireEvent.click(menu.getByText('PostHog (ClickHouse)'))
+            fireEvent.click(menu.getByText('Hoggium (ClickHouse)'))
             expect(editor.values.sourceQuery.source.connectionId).toBeUndefined()
-            expect(within(trigger).getByText('PostHog (ClickHouse)')).toBeVisible()
+            expect(within(trigger).getByText('Hoggium (ClickHouse)')).toBeVisible()
         })
     })
 
@@ -507,7 +507,7 @@ describe('connectionSelectorLogic', () => {
         const optionGroups = [
             {
                 options: [
-                    { value: POSTHOG_WAREHOUSE, label: 'PostHog (ClickHouse)' },
+                    { value: POSTHOG_WAREHOUSE, label: 'Hoggium (ClickHouse)' },
                     { value: visibleId, label: 'Visible managed warehouse' },
                 ],
             },

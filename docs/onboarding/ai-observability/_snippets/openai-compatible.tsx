@@ -41,7 +41,7 @@ export const getOpenAICompatibleSteps = (
                         </Markdown>
                     </CalloutBox>
 
-                    <Markdown>Install the PostHog SDK and the OpenAI SDK.</Markdown>
+                    <Markdown>Install the SDK and the OpenAI SDK.</Markdown>
 
                     <CodeBlock
                         blocks={[
@@ -66,13 +66,13 @@ export const getOpenAICompatibleSteps = (
             ),
         },
         {
-            title: 'Configure PostHog',
+            title: 'Configure Hoggium',
             badge: 'required',
             content: (
                 <>
                     <Markdown>
                         {dedent`
-                            Create a PostHog client, then swap in PostHog's OpenAI wrapper, pointed at ${config.label}.
+                            Create a client, then swap in the SDK's OpenAI wrapper, pointed at ${config.label}.
                         `}
                     </Markdown>
 
@@ -123,7 +123,7 @@ export const getOpenAICompatibleSteps = (
                 <>
                     <Markdown>
                         {dedent`
-                            When you use the wrapped client to call ${config.label}, PostHog automatically captures
+                            When you use the wrapped client to call ${config.label}, Hoggium automatically captures
                             an \`$ai_generation\` event.
                         `}
                     </Markdown>

@@ -1,6 +1,6 @@
 # MCP tool definitions. Tools are opt-in: an operation is exposed only when it has an entry here.
-# List operations without an entry: pnpm --filter=@posthog/mcp run scaffold-yaml -- --candidates --product proxy-records
-# Add one: pnpm --filter=@posthog/mcp run scaffold-yaml -- --add <operationId> --product proxy-records
+# List operations without an entry: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --candidates --product proxy-records
+# Add one: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --add <operationId> --product proxy-records
 # To keep an operation off on purpose, set enabled: false and give a disabled_reason.
 category: Reverse proxy
 feature: reverse_proxy
@@ -19,7 +19,7 @@ tools:
         title: Create reverse proxy
         description: >
             Create a new managed reverse proxy for a custom domain. Provide the domain (e.g. 'e.example.com') that will
-            proxy requests to PostHog. The response includes the CNAME target — the user must add a CNAME DNS record
+            proxy requests to Hoggium. The response includes the CNAME target — the user must add a CNAME DNS record
             pointing their domain to this target. Once DNS propagates, the proxy is automatically verified and an SSL
             certificate is issued. The proxy starts in 'waiting' status until DNS is verified.
         exclude_params:

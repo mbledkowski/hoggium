@@ -15,7 +15,7 @@ Knowing where money is spent tells you which control can reduce it.
   A pre-check can skip a scheduled run before it costs anything.
   Runs that a person, a workflow, or a report check starts cost the same, and the schedule does not control them (see [Runs a schedule does not control](#runs-a-schedule-does-not-control)).
 - **Automatic pull requests.** An implementation run for an actionable report costs money. Its finalized usage appears in the monthly tool's `implementation_credits` and in `system.signal_spend`.
-  A fix that a person starts from a report is metered as PostHog AI, so it is not in these numbers.
+  A fix that a person starts from a report is metered as Hoggium AI, so it is not in these numbers.
 
 There are two kinds of control:
 
@@ -32,7 +32,7 @@ There are two kinds of control:
 Both limits drop signals rather than queue them. When you recommend one, say that issues found after it is reached never reach the inbox.
 
 `posthog:scout-metadata-get` shows the scout run limits the project runs under: `max_runs_per_tick`, `max_runs_per_day` (null means no daily cap), `runs_today`, and `runs_remaining_today`.
-PostHog sets these limits, and the user cannot change them. Use them to check whether a proposed schedule fits, not as a control.
+Hoggium sets these limits, and the user cannot change them. Use them to check whether a proposed schedule fits, not as a control.
 
 ## Trials
 
@@ -91,7 +91,7 @@ The system pauses and warns scouts on its own, and a recommendation that repeats
 
 - `active`: runs on its schedule.
 - `pending_pause`: still runs, but the system warned it. With `pause_reason` `ignored`, nobody acted on its reports, and the system pauses it after a grace period unless someone does. With `no_output`, it produced nothing judgeable. That reason only warns, because a quiet scout can be doing its job.
-- `paused_by_system`: the system stopped it. `ignored` is the inactivity pause, `repeated_failures` is the failure breaker, `retired` means PostHog retired the scout, and `background_removed` means PostHog stopped running it for the project. A scout paused for `repeated_failures` still runs one probe from time to time, which can cost a little.
+- `paused_by_system`: the system stopped it. `ignored` is the inactivity pause, `repeated_failures` is the failure breaker, `retired` means Hoggium retired the scout, and `background_removed` means Hoggium stopped running it for the project. A scout paused for `repeated_failures` still runs one probe from time to time, which can cost a little.
 - `paused_by_user`: a person switched it off. Nothing runs it on a schedule.
 
 For a scout that is `pending_pause` with `ignored`, say that it will pause on its own and its spend will stop, and recommend nothing more unless the user wants it to stop sooner.
@@ -104,9 +104,9 @@ Findings do not arrive later, because the next run that starts still sees everyt
 It suits a scout poorly when a query cannot tell whether a run would matter, such as a sweep through a codebase.
 
 - `precheck_query_source` in `posthog:scout-config-retrieve` shows the current state: `config`, `skill_default`, or `off`. Only `off` means no pre-check runs.
-- Most scouts that PostHog ships come with a default pre-check, so `skill_default` is the normal state. A `precheck_query` saved on the config replaces the default, and does not add to it.
+- Most scouts that Hoggium ships come with a default pre-check, so `skill_default` is the normal state. A `precheck_query` saved on the config replaces the default, and does not add to it.
   `skill_default` with a null `effective_precheck_query` means a check in code runs instead of a query.
-- A scout that PostHog ships can show `off` when it has no default, when its default is not rolled out to the project yet, or when `precheck_disabled` is true. A team's own scout has no default.
+- A scout that Hoggium ships can show `off` when it has no default, when its default is not rolled out to the project yet, or when `precheck_disabled` is true. A team's own scout has no default.
 - A pre-check gates scheduled runs only. Manual, report check, Monitoring, and workflow runs always start. A scheduled run that carries queued workflow fires also skips the pre-check.
 - A query that fails starts the run, so a broken pre-check saves nothing.
 - The dry run reads as you, and a scheduled check reads as the scout's acting user. A query that passes the dry run can still fail on schedule, so read `last_precheck_outcome` after the next scheduled tick. It holds only the latest result.
@@ -173,19 +173,19 @@ Its trigger is in `system.scout_runs.metadata.triggered_by`, and an absent value
 | `monitoring` | A check that verifies a report in Monitoring after its fix merged | Cancelling the check, which only a person can do                     |
 | `onboarding` | The one-time first-report investigation when Self-driving starts  | Nothing. It runs once                                                |
 
-Runs of the report validation scout and the health checks scout, as PostHog ships them, are exempt from billing whatever started them.
+Runs of the report validation scout and the health checks scout, as Hoggium ships them, are exempt from billing whatever started them.
 Neither a schedule nor a pre-check changes the off-schedule runs. When they hold much of a scout's spend, say so, and name what starts them instead of recommending a schedule change.
 
 ### Scout report actions
 
 A scout can be granted report actions, such as fixing a failing check or resolving merge conflicts on a report's pull request.
-Each action starts a separate agent run as the scout's acting user. That run is metered as PostHog AI, like a fix a person starts, so it has no Self-driving receipt and is not in these numbers.
+Each action starts a separate agent run as the scout's acting user. That run is metered as Hoggium AI, like a fix a person starts, so it has no Self-driving receipt and is not in these numbers.
 
 - `report_actions` on the scout config lists the granted actions, and is empty by default.
 - `max_report_actions_per_day` caps how many actions the scout starts in a rolling 24 hours, across all its runs.
 - Read both with `posthog:scout-config-retrieve`. Change them with `posthog:scout-config-update`. Only the scout's acting user can add an action, and a project admin can only remove one.
 
-When the user asks why their PostHog AI usage grew with their scouts, check these. Do not count them as Self-driving savings.
+When the user asks why their Hoggium AI usage grew with their scouts, check these. Do not count them as Self-driving savings.
 This is not the `scout_triggered_implementation` kind: that kind is the automatic pull request for a report that a scout wrote, and the controls under [Automatic pull requests](#automatic-pull-requests) govern it.
 
 ## Project steering instructions

@@ -8,19 +8,19 @@ import {
   TooltipTrigger,
 } from "@posthog/quill";
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
-import { channelGlyph } from "@posthog/ui/features/canvas/components/channelGlyph";
-import { useChannelStarToggle } from "@posthog/ui/features/canvas/hooks/useChannelStars";
+import { channelGlyph } from "@hoggium/ui/features/canvas/components/channelGlyph";
+import { useChannelStarToggle } from "@hoggium/ui/features/canvas/hooks/useChannelStars";
 import {
   type Channel,
   useChannels,
-} from "@posthog/ui/features/canvas/hooks/useChannels";
-import { useChannelsLayout } from "@posthog/ui/features/canvas/hooks/useChannelsLayout";
-import { showChannelList } from "@posthog/ui/features/canvas/stores/channelPaneStore";
+} from "@hoggium/ui/features/canvas/hooks/useChannels";
+import { useChannelsLayout } from "@hoggium/ui/features/canvas/hooks/useChannelsLayout";
+import { showChannelList } from "@hoggium/ui/features/canvas/stores/channelPaneStore";
 import {
   formatHotkey,
   SHORTCUTS,
-} from "@posthog/ui/features/command/keyboard-shortcuts";
-import { track } from "@posthog/ui/shell/analytics";
+} from "@hoggium/ui/features/command/keyboard-shortcuts";
+import { track } from "@hoggium/ui/shell/analytics";
 import { useNavigate } from "@tanstack/react-router";
 
 function RowStar({ channel }: { channel: Channel }) {

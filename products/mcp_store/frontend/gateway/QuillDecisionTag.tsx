@@ -1,4 +1,4 @@
-import { Badge } from '@posthog/quill'
+import { Badge } from '@hoggium/quill'
 
 export function QuillDecisionTag({ decision }: { decision: string }): JSX.Element {
     switch (decision) {

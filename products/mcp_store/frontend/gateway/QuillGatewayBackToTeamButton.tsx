@@ -1,5 +1,5 @@
 import { IconArrowLeft } from '@posthog/icons'
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import { openGatewayTeamTab } from './GatewayAgentScene'
 

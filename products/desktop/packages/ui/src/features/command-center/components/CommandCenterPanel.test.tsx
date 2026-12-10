@@ -29,29 +29,29 @@ const mocks = vi.hoisted(() => ({
   },
 }));
 
-vi.mock("@posthog/ui/router/useOpenTask", () => ({
+vi.mock("@hoggium/ui/router/useOpenTask", () => ({
   openTask: (...args: unknown[]) => mocks.openTask(...args),
 }));
-vi.mock("@posthog/ui/features/canvas/freeform/FreeformCanvasView", () => ({
+vi.mock("@hoggium/ui/features/canvas/freeform/FreeformCanvasView", () => ({
   FreeformCanvasView: () => null,
 }));
-vi.mock("@posthog/ui/features/canvas/grid/GridCanvasView", () => ({
+vi.mock("@hoggium/ui/features/canvas/grid/GridCanvasView", () => ({
   GridCanvasView: () => null,
 }));
-vi.mock("@posthog/ui/features/canvas/hooks/useDashboards", () => ({
+vi.mock("@hoggium/ui/features/canvas/hooks/useDashboards", () => ({
   useDashboard: () => ({ dashboard: null, isLoading: false }),
 }));
-vi.mock("@posthog/ui/features/terminal/destroyShellTerminal", () => ({
+vi.mock("@hoggium/ui/features/terminal/destroyShellTerminal", () => ({
   destroyShellTerminal: vi.fn(),
 }));
-vi.mock("@posthog/ui/features/terminal/ShellTerminal", () => ({
+vi.mock("@hoggium/ui/features/terminal/ShellTerminal", () => ({
   ShellTerminal: () => null,
 }));
-vi.mock("@posthog/ui/shell/analytics", () => ({ track: vi.fn() }));
-vi.mock("@posthog/ui/shell/useHostCapabilities", () => ({
+vi.mock("@hoggium/ui/shell/analytics", () => ({ track: vi.fn() }));
+vi.mock("@hoggium/ui/shell/useHostCapabilities", () => ({
   useHostCapabilities: () => ({ localWorkspaces: true }),
 }));
-vi.mock("@posthog/ui/utils/random", () => ({
+vi.mock("@hoggium/ui/utils/random", () => ({
   secureRandomString: () => "random",
 }));
 vi.mock("@radix-ui/themes", () => ({

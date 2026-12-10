@@ -11,13 +11,13 @@ import { errorTrackingIssueSceneLogic } from '../scenes/ErrorTrackingIssueScene/
 
 export interface ExceptionTagProps {
     label: string
-    color: 'yellow' | 'red' | 'blue'
+    color: 'purple' | 'red' | 'green'
 }
 
 const tagColor = {
-    yellow: 'bg-brand-yellow',
+    purple: 'bg-brand-purple',
     red: 'bg-brand-red',
-    blue: 'bg-brand-blue',
+    green: 'bg-brand-green',
 }
 
 export function ExceptionTag({ color, label }: ExceptionTagProps): JSX.Element {
@@ -45,10 +45,10 @@ export function useErrorTagRenderer(): (evt: ErrorEventType | null) => JSX.Eleme
                 return <ExceptionTag color="red" label="Last Seen" />
             }
             if (firstSeen && evt.timestamp && dayjs(evt.timestamp).isSame(firstSeen)) {
-                return <ExceptionTag color="blue" label="First Seen" />
+                return <ExceptionTag color="green" label="First Seen" />
             }
             if (selectedEvent && selectedEvent.uuid == evt.uuid) {
-                return <ExceptionTag color="yellow" label="Current" />
+                return <ExceptionTag color="purple" label="Current" />
             }
             return <></>
         },

@@ -6,35 +6,35 @@ import {
   createRuntimeMcpServers,
   type PiRpcClient,
 } from "@posthog/agent/pi/rpc-client";
-import { ROOT_LOGGER, type RootLogger } from "@posthog/di/logger";
+import { ROOT_LOGGER, type RootLogger } from "@hoggium/di/logger";
 import type { McpServerConnection } from "@posthog/shared";
 import { buildPosthogScopedPropertyHeaderRecord } from "@posthog/shared/posthog-property-headers";
 import type {
   TaskContext,
   TaskContextInput,
 } from "@posthog/shared/task-context";
-import { prepareContextWiki } from "@posthog/workspace-server/services/agent/context-wiki";
+import { prepareContextWiki } from "@hoggium/workspace-server/services/agent/context-wiki";
 import {
   AGENT_AUTH,
   AGENT_MCP_APPS,
   MCP_SERVER_CONNECTION_SOURCE,
-} from "@posthog/workspace-server/services/agent/identifiers";
+} from "@hoggium/workspace-server/services/agent/identifiers";
 import type {
   AgentAuth,
   AgentMcpApps,
   McpServerConnectionSource,
-} from "@posthog/workspace-server/services/agent/ports";
-import type { AuthProxyService } from "@posthog/workspace-server/services/auth-proxy/auth-proxy";
-import { resolveGatewayProxy } from "@posthog/workspace-server/services/auth-proxy/gateway-proxy";
+} from "@hoggium/workspace-server/services/agent/ports";
+import type { AuthProxyService } from "@hoggium/workspace-server/services/auth-proxy/auth-proxy";
+import { resolveGatewayProxy } from "@hoggium/workspace-server/services/auth-proxy/gateway-proxy";
 import {
   AUTH_PROXY_SERVICE,
   GATEWAY_CREDENTIAL_SOURCE,
-} from "@posthog/workspace-server/services/auth-proxy/identifiers";
+} from "@hoggium/workspace-server/services/auth-proxy/identifiers";
 import {
   type GatewayCredentialSource,
   AUTH_PROXY_PLACEHOLDER_CREDENTIAL as PROXY_API_KEY,
-} from "@posthog/workspace-server/services/auth-proxy/ports";
-import type { PiRpcClientFactory } from "@posthog/workspace-server/services/pi-session/identifiers";
+} from "@hoggium/workspace-server/services/auth-proxy/ports";
+import type { PiRpcClientFactory } from "@hoggium/workspace-server/services/pi-session/identifiers";
 import { inject, injectable } from "inversify";
 
 @injectable()
@@ -57,12 +57,12 @@ export class DesktopPiRpcClientFactory implements PiRpcClientFactory {
   ): Promise<PiRpcClient> {
     const credentials = await this.auth.getOAuthCredentials();
     if (!credentials) {
-      throw new Error("Pi requires PostHog authentication");
+      throw new Error("Pi requires Hoggium authentication");
     }
 
     const projectId = this.auth.getState().currentProjectId;
     if (!projectId) {
-      throw new Error("Pi requires a selected PostHog project");
+      throw new Error("Pi requires a selected Hoggium project");
     }
     const access = await this.auth.getValidAccessToken();
     // Four independent round-trips: proxy URL, auth proxy, MCP config, wiki mount.

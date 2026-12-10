@@ -10,10 +10,10 @@ import {
   DropdownMenuSeparator,
 } from "@posthog/quill";
 import { isSelectGroup } from "@posthog/shared";
-import { gateRestrictedModelPick } from "@posthog/ui/features/billing/modelGate";
-import { ModelCostFooter } from "@posthog/ui/features/sessions/components/ModelCostChip";
-import { ModelRadioItem } from "@posthog/ui/features/sessions/components/ModelRadioItem";
-import { toPickerOption } from "@posthog/ui/features/sessions/modelPickerOption";
+import { gateRestrictedModelPick } from "@hoggium/ui/features/billing/modelGate";
+import { ModelCostFooter } from "@hoggium/ui/features/sessions/components/ModelCostChip";
+import { ModelRadioItem } from "@hoggium/ui/features/sessions/components/ModelRadioItem";
+import { toPickerOption } from "@hoggium/ui/features/sessions/modelPickerOption";
 import { Fragment } from "react";
 import { flattenSelectOptions } from "../sessionStore";
 

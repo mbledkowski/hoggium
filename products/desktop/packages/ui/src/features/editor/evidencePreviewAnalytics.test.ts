@@ -1,5 +1,5 @@
-import type { PostHogAPIClient } from "@posthog/api-client/posthog-client";
-import { setRootContainer } from "@posthog/di/container";
+import type { PostHogAPIClient } from "@hoggium/api-client/posthog-client";
+import { setRootContainer } from "@hoggium/di/container";
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
 import { Container } from "inversify";
 import { beforeEach, describe, expect, it, vi } from "vitest";

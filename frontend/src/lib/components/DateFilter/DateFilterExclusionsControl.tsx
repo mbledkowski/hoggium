@@ -9,7 +9,7 @@ import {
     Switch,
     ToggleGroup,
     ToggleGroupItem,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import type { DataAttributeProps } from 'lib/components/DateFilter/DateRangePresetsPanel'
 

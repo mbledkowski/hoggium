@@ -1,5 +1,5 @@
 import { IconRefresh } from '@posthog/icons'
-import { Button, InputGroupButton } from '@posthog/quill'
+import { Button, InputGroupButton } from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 import { QuillCopyField } from 'scenes/settings/components/QuillCopyField'
@@ -72,7 +72,7 @@ export function QuillTeamVariables({
                             nativeButton={false}
                             render={<LinkPrimitive to="https://posthog.com/docs/api" target="_blank" />}
                         >
-                            PostHog API
+                            Hoggium API
                         </Button>
                         .
                     </>
@@ -84,7 +84,7 @@ export function QuillTeamVariables({
                     description="project region"
                     value={`${region} Cloud`}
                     data-attr="copy-code-button"
-                    helpText="Where your PostHog data is hosted."
+                    helpText="Where your Hoggium data is hosted."
                 />
             ) : null}
         </div>

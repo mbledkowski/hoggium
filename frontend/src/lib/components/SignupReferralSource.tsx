@@ -172,7 +172,7 @@ export default function SignupReferralSource({ disabled }: { disabled: boolean }
                                 <LemonField
                                     className="pt-4"
                                     name="referral_source_ai_prompt"
-                                    label="What prompt or search led you to PostHog?"
+                                    label="What prompt or search led you to Hoggium?"
                                     help="Paste the prompt or search queries if you remember, even roughly"
                                     showOptional
                                 >
@@ -189,7 +189,7 @@ export default function SignupReferralSource({ disabled }: { disabled: boolean }
                                 <LemonField
                                     className="pt-4"
                                     name="referral_source_influencer"
-                                    label="Which account or person led you to PostHog?"
+                                    label="Which account or person led you to Hoggium?"
                                     help="Name the account, channel, or person if you remember"
                                     showOptional
                                 >

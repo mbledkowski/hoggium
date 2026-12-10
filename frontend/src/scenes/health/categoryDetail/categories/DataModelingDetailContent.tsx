@@ -1,8 +1,11 @@
+import { useValues } from 'kea'
+
 import { IconCheck, IconEllipsis, IconRefresh, IconServer } from '@posthog/icons'
 import { LemonBanner, LemonButton, LemonMenu, LemonTag, Link } from '@posthog/lemon-ui'
 
 import { openInAppSupport } from 'lib/components/Support/openInAppSupport'
 import { TZLabel } from 'lib/components/TZLabel'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 
 import { HealthIssueActions } from '../../components/HealthIssueActions'
 import { HealthIssueSnoozedTag } from '../../components/HealthIssueSnoozedTag'
@@ -26,6 +29,7 @@ export default function DataModelingDetailContent({
     isLoadingMore,
     remainingCount,
 }: CategoryDetailContentProps): JSX.Element {
+    const { proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     return (
         <div className="flex flex-col gap-4 max-w-3xl">
             <LemonBanner type={statusSummary.isHealthy ? 'success' : 'warning'}>
@@ -100,7 +104,16 @@ export default function DataModelingDetailContent({
             <div className="flex items-center gap-3 text-xs text-muted">
                 <Link to="https://posthog.com/docs/data-warehouse">Documentation</Link>
                 <span>&middot;</span>
-                <Link onClick={() => openInAppSupport('data-modeling-detail')}>Contact support</Link>
+                <Link
+                    onClick={() => {
+                        if (!proprietaryFeaturesDisabledReason) {
+                            openInAppSupport('data-modeling-detail')
+                        }
+                    }}
+                    disabledReason={proprietaryFeaturesDisabledReason}
+                >
+                    Contact your instance administrator
+                </Link>
             </div>
         </div>
     )

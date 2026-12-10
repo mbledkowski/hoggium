@@ -1,13 +1,13 @@
 import { XIcon } from "@phosphor-icons/react";
-import { validateChannelName } from "@posthog/core/canvas/channelName";
+import { validateChannelName } from "@hoggium/core/canvas/channelName";
 import { Button } from "@posthog/quill";
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
-import { channelGlyph } from "@posthog/ui/features/canvas/components/channelGlyph";
-import type { Channel } from "@posthog/ui/features/canvas/hooks/useChannels";
-import { useChannelMutations } from "@posthog/ui/features/canvas/hooks/useChannels";
-import { useChannelsLayout } from "@posthog/ui/features/canvas/hooks/useChannelsLayout";
-import { toast } from "@posthog/ui/primitives/toast";
-import { track } from "@posthog/ui/shell/analytics";
+import { channelGlyph } from "@hoggium/ui/features/canvas/components/channelGlyph";
+import type { Channel } from "@hoggium/ui/features/canvas/hooks/useChannels";
+import { useChannelMutations } from "@hoggium/ui/features/canvas/hooks/useChannels";
+import { useChannelsLayout } from "@hoggium/ui/features/canvas/hooks/useChannelsLayout";
+import { toast } from "@hoggium/ui/primitives/toast";
+import { track } from "@hoggium/ui/shell/analytics";
 import { Dialog, Flex, IconButton, Text, TextField } from "@radix-ui/themes";
 import { useEffect, useState } from "react";
 

@@ -5,7 +5,7 @@ set -e
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 
 # Keep Playwright and its Python package in the project venv.
-if [[ -z "${POSTHOG_DEV_ACTIVE:-}" ]]; then
+if [[ -z "${HOGGIUM_DEV_ACTIVE:-}" ]]; then
     exec "$REPO_ROOT/bin/dev-exec" "$REPO_ROOT/bin/check_video_deps" "$@"
 fi
 

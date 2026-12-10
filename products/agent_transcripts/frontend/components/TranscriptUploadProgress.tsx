@@ -1,7 +1,7 @@
 import { useValues } from 'kea'
 
 import { IconDocument } from '@posthog/icons'
-import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle, Progress } from '@posthog/quill'
+import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle, Progress } from '@hoggium/quill'
 
 import { TranscriptUploadStep, agentTranscriptSceneLogic } from '../scenes/agentTranscriptSceneLogic'
 

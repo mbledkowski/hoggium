@@ -16,7 +16,7 @@ from products.exports.backend.tasks.failure_handler import FAILURE_TYPE_TIMEOUT_
 
 logger = structlog.get_logger(__name__)
 
-STUCK_EXPORT_MESSAGE = "Export failed without throwing an exception. Please try to rerun this export and contact support if it fails to complete multiple times."
+STUCK_EXPORT_MESSAGE = "Export failed without throwing an exception. Please try to rerun this export and contact your instance administrator if it fails to complete multiple times."
 
 # Slack on top of a pipeline's envelope before we call an export stuck, so a render finishing right
 # at its deadline isn't reported as a failure.

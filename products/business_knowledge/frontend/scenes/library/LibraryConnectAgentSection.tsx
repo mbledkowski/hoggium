@@ -43,7 +43,7 @@ export function LibraryConnectAgentSection({ libraryId }: { libraryId: string })
                     </BindLogic>
                 )}
                 <p className="m-0 text-secondary">
-                    Your agent reads the library through the PostHog MCP server.{' '}
+                    Your agent reads the library through the Hoggium MCP server.{' '}
                     <Link to={CONNECT_AGENT_SETTING_URL} data-attr="business-knowledge-library-connect-steps">
                         See how to connect
                     </Link>

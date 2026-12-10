@@ -22,7 +22,7 @@ Manual upgrade steps for hobby (large databases):
   1. Backup: docker-compose exec -T db pg_dumpall --clean -U posthog | gzip > backup.sql.gz
   2. Stop: docker-compose down
   3. Remove volume: docker volume rm postgres-data
-  4. Upgrade PostHog code (pulls postgres:15 compose files)
+  4. Upgrade Hoggium code (pulls postgres:15 compose files)
   5. Start: docker-compose up -d db
   6. Restore: gunzip -c backup.sql.gz | docker-compose exec -T db psql -U posthog
 

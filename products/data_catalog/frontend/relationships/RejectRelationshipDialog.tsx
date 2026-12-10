@@ -13,7 +13,7 @@ import {
     Field,
     FieldLabel,
     Textarea,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { relationshipsLogic } from '../relationshipsLogic'
 

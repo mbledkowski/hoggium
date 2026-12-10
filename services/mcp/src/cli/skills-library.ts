@@ -391,7 +391,7 @@ async function loadAsset<T>(
 function offline(assets: SkillAssetStatus[]): SkillsError {
     return {
         code: 'offline',
-        message: "Couldn't download the PostHog skills, and the cache folder has no copy of them.",
+        message: "Couldn't download the Hoggium skills, and the cache folder has no copy of them.",
         assets,
     }
 }

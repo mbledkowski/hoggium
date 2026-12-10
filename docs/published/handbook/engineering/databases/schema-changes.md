@@ -4,7 +4,7 @@ sidebar: Handbook
 showTitle: true
 ---
 
-PostHog's database schema evolves constantly along with the app.
+Hoggium's database schema evolves constantly along with the app.
 Each schema change requires deliberation though, as a badly designed migration can cause pain for users and require extra effort from the engineering team.
 
 For detailed patterns on writing safe Django migrations, see the [Safe Django Migrations guide](../safe-django-migrations).
@@ -40,7 +40,7 @@ Migrations must run smoothly in local development, self-hosted instances, and Po
 
 ## Tread carefully with ClickHouse schema changes
 
-ClickHouse is at the core of PostHog's scalable analytics capabilities. The ClickHouse schema can be changed just like the Postgres one – with migrations – but there are two important bits of complexity added:
+ClickHouse is at the core of Hoggium's scalable analytics capabilities. The ClickHouse schema can be changed just like the Postgres one – with migrations – but there are two important bits of complexity added:
 
 1. ClickHouse has no indexes like traditional databases. Instead, each table has a sorting key, defined in the `ORDER BY` clause of the table. This determines how data is laid out on disk, and ClickHouse reads data in the order it's laid out, so it's important that the sorting key is optimal for the table's use cases.
 2. Tables that store events are _sharded_ + _distributed_ in PostHog Cloud. This improves performance in multi-tenant architecture, but means that updating these is not straightforward like with most tables, and may require manual write access to the cluster.

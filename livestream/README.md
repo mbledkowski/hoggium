@@ -32,11 +32,7 @@ Hog 3000 powers live event stream on PostHog: https://us.posthog.com/project/0/a
 
 ## Installing
 
-One needs a IP -> (lat,lng) database:
-
-```bash
-curl https://mmdbcdn.posthog.net/ | brotli -d > mmdb.db
-```
+IP geolocation is optional. To enable it, supply a MaxMind GeoLite2-City `.mmdb` file and point `LIVESTREAM_MMDB_PATH` (or `mmdb.path` in `configs/config.yml`) at it.
 
 Config the configs in `configs/config.yml`. You can take a peak at the examples in `configs/configs.example.yml`
 

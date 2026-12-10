@@ -1,37 +1,37 @@
 import { ArchiveIcon } from "@phosphor-icons/react";
-import { extractRepoSelectionRepository } from "@posthog/core/inbox/artefacts";
+import { extractRepoSelectionRepository } from "@hoggium/core/inbox/artefacts";
 import {
   deriveHeadline,
   displayConventionalCommitTitle,
   parseConventionalCommitTitle,
   parsePrUrl,
-} from "@posthog/core/inbox/reportPresentation";
+} from "@hoggium/core/inbox/reportPresentation";
 import { Button } from "@posthog/quill";
 import type {
   SignalReport,
   SignalReportArtefactsResponse,
 } from "@posthog/shared/types";
-import { ConventionalCommitScopeTag } from "@posthog/ui/features/inbox/components/ConventionalCommitScopeTag";
+import { ConventionalCommitScopeTag } from "@hoggium/ui/features/inbox/components/ConventionalCommitScopeTag";
 import {
   InboxCardActions,
   InboxCardTimestamp,
   InboxCardTopRight,
   inboxCardBodyClassName,
   inboxCardClassName,
-} from "@posthog/ui/features/inbox/components/InboxCardChrome";
-import { InboxCardSourceMeta } from "@posthog/ui/features/inbox/components/InboxCardSourceMeta";
-import { InboxCardTitle } from "@posthog/ui/features/inbox/components/InboxCardTitle";
-import { PrDiffStats } from "@posthog/ui/features/inbox/components/PrDiffStats";
-import { PriorityMonogram } from "@posthog/ui/features/inbox/components/PriorityMonogram";
-import { SuggestedReviewerAvatarStack } from "@posthog/ui/features/inbox/components/SuggestedReviewerAvatarStack";
-import { ReportImplementationPrLink } from "@posthog/ui/features/inbox/components/utils/ReportImplementationPrLink";
-import { useInboxReportDetailPrefetch } from "@posthog/ui/features/inbox/hooks/useInboxReportDetailPrefetch";
-import { useInboxReportArtefacts } from "@posthog/ui/features/inbox/hooks/useInboxReports";
-import { Button as UiButton } from "@posthog/ui/primitives/Button";
+} from "@hoggium/ui/features/inbox/components/InboxCardChrome";
+import { InboxCardSourceMeta } from "@hoggium/ui/features/inbox/components/InboxCardSourceMeta";
+import { InboxCardTitle } from "@hoggium/ui/features/inbox/components/InboxCardTitle";
+import { PrDiffStats } from "@hoggium/ui/features/inbox/components/PrDiffStats";
+import { PriorityMonogram } from "@hoggium/ui/features/inbox/components/PriorityMonogram";
+import { SuggestedReviewerAvatarStack } from "@hoggium/ui/features/inbox/components/SuggestedReviewerAvatarStack";
+import { ReportImplementationPrLink } from "@hoggium/ui/features/inbox/components/utils/ReportImplementationPrLink";
+import { useInboxReportDetailPrefetch } from "@hoggium/ui/features/inbox/hooks/useInboxReportDetailPrefetch";
+import { useInboxReportArtefacts } from "@hoggium/ui/features/inbox/hooks/useInboxReports";
+import { Button as UiButton } from "@hoggium/ui/primitives/Button";
 import {
   navigationSourceHref,
   reportNavigationState,
-} from "@posthog/ui/router/reportNavigation";
+} from "@hoggium/ui/router/reportNavigation";
 import { Link, useNavigate } from "@tanstack/react-router";
 import type { HTMLAttributes, MouseEvent, ReactNode } from "react";
 

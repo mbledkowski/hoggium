@@ -877,7 +877,7 @@ class SlackThreadHandler:
         because the actor had no usable personal one, so the pull request carries
         the bot's identity rather than theirs. This card is the first place that
         becomes visible, and it is the only surface guaranteed to reach someone
-        who only ever talks to @PostHog from Slack.
+        who only ever talks to @Hoggium from Slack.
         """
         reply_target_slack_user_id = self.notification_target(reply_target_slack_user_id)
         mention_prefix = f"<@{reply_target_slack_user_id}> " if reply_target_slack_user_id else ""
@@ -936,7 +936,7 @@ class SlackThreadHandler:
         the commits this thread pushes once someone replies here.
         """
         url = personal_integrations_url(self._get_integration().team_id)
-        return f"Opened by the PostHog bot. <{url}|Connect your GitHub> so pull requests are opened as you."
+        return f"Opened by the Hoggium bot. <{url}|Connect your GitHub> so pull requests are opened as you."
 
     def post_footer(self) -> None:
         """Post the footer alone, for an answer with no message of its own to close.

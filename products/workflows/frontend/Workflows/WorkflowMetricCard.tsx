@@ -2,7 +2,7 @@ import posthog from 'posthog-js'
 import { type ErrorInfo, type ReactNode, useMemo } from 'react'
 
 import { IconArrowRight, IconInfo } from '@posthog/icons'
-import { createTooltipDateFormatter, useChartTheme, type MetricChange, type Series } from '@posthog/quill-charts'
+import { createTooltipDateFormatter, useChartTheme, type MetricChange, type Series } from '@hoggium/quill-charts'
 import {
     Metric,
     MetricDelta,
@@ -11,8 +11,8 @@ import {
     MetricSubtitle,
     MetricTitle,
     MetricValue,
-} from '@posthog/quill-components/metric'
-import { cn, Skeleton, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@posthog/quill-primitives'
+} from '@hoggium/quill-components/metric'
+import { cn, Skeleton, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@hoggium/quill-primitives'
 
 import { AppMetricsTimeSeriesResponse } from 'lib/components/AppMetrics/appMetricsLogic'
 import { formatPercentageDiff, humanFriendlyNumber } from 'lib/utils/numbers'

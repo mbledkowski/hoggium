@@ -143,7 +143,7 @@ export const SCOPE_DOCS: Readonly<Record<string, ScopeObjectDoc>> = {
         name: 'Business knowledge',
         plural: 'business knowledge',
         description:
-            'Business knowledge sources, documents, and settings that give PostHog AI context, plus gap suggestions.',
+            'Business knowledge sources, documents, and settings that give Hoggium AI context, plus gap suggestions.',
         group: 'AI & context management tools',
         actions: ['read', 'write'],
         docsUrl: 'https://posthog.com/docs/business-knowledge',
@@ -157,10 +157,10 @@ export const SCOPE_DOCS: Readonly<Record<string, ScopeObjectDoc>> = {
         actions: ['read', 'write'],
     },
     code_review: {
-        name: 'PostHog Review',
-        plural: 'PostHog Review reviews',
+        name: 'Hoggium Review',
+        plural: 'Hoggium Review reviews',
         description:
-            'PostHog Review code reviews of your pull requests, plus repository settings and per-user review choices.',
+            'Hoggium Review code reviews of your pull requests, plus repository settings and per-user review choices.',
         group: 'AI & context management tools',
         actions: ['read', 'write'],
     },
@@ -168,7 +168,7 @@ export const SCOPE_DOCS: Readonly<Record<string, ScopeObjectDoc>> = {
         name: 'Code review auto-approval',
         plural: 'code review auto-approvals',
         description:
-            'PostHog Review auto-approval of pull requests, with repository settings, review runs, routing, and digests.',
+            'Hoggium Review auto-approval of pull requests, with repository settings, review runs, routing, and digests.',
         group: 'Developer experience',
         actions: ['read', 'write'],
     },
@@ -185,7 +185,7 @@ export const SCOPE_DOCS: Readonly<Record<string, ScopeObjectDoc>> = {
         name: 'Comment',
         plural: 'comments',
         description:
-            'Comments and discussion threads on PostHog resources, including resolving them and mirroring them to Slack.',
+            'Comments and discussion threads on Hoggium resources, including resolving them and mirroring them to Slack.',
         group: 'Organization & account',
         actions: ['read', 'write'],
         docsUrl: 'https://posthog.com/docs/data/comments',
@@ -194,7 +194,7 @@ export const SCOPE_DOCS: Readonly<Record<string, ScopeObjectDoc>> = {
         name: 'AI conversation',
         plural: 'AI conversations',
         description:
-            'PostHog AI chat conversations, including starting them, sending messages, and canceling or queueing replies.',
+            'Hoggium AI chat conversations, including starting them, sending messages, and canceling or queueing replies.',
         group: 'AI & context management tools',
         actions: ['read', 'write'],
         docsUrl: 'https://posthog.com/docs/posthog-ai',
@@ -526,17 +526,9 @@ export const SCOPE_DOCS: Readonly<Record<string, ScopeObjectDoc>> = {
         name: 'Integration',
         plural: 'integrations',
         description:
-            'Project integrations with third-party services such as Slack, plus connections to other PostHog projects.',
+            'Project integrations with third-party services such as Slack, plus connections to other Hoggium projects.',
         group: 'Setup & data management',
         actions: ['read', 'write'],
-    },
-    legal_document: {
-        name: 'Legal document',
-        plural: 'legal documents',
-        description: "Your organization's BAA and DPA documents, including requesting, downloading, and deleting them.",
-        group: 'Organization & account',
-        actions: ['read', 'write'],
-        docsUrl: 'https://posthog.com/docs/privacy',
     },
     llm_analytics: {
         name: 'AI observability',
@@ -550,7 +542,7 @@ export const SCOPE_DOCS: Readonly<Record<string, ScopeObjectDoc>> = {
     llm_gateway: {
         name: 'LLM gateway',
         plural: 'LLM gateway',
-        description: 'Sending LLM requests through the PostHog LLM gateway, where PostHog has enabled it.',
+        description: 'Sending LLM requests through the Hoggium LLM gateway, where Hoggium has enabled it.',
         group: 'LLM & MCP analytics',
         actions: ['read'],
         privileged: true,
@@ -582,7 +574,7 @@ export const SCOPE_DOCS: Readonly<Record<string, ScopeObjectDoc>> = {
         name: 'LLM skill',
         plural: 'LLM skills',
         description:
-            'Skills for AI agents with their files and versions, the skills marketplace, and PostHog Review skill settings.',
+            'Skills for AI agents with their files and versions, the skills marketplace, and Hoggium Review skill settings.',
         group: 'LLM & MCP analytics',
         actions: ['read', 'write'],
         docsUrl: 'https://posthog.com/docs/skills',
@@ -772,13 +764,12 @@ export const SCOPE_DOCS: Readonly<Record<string, ScopeObjectDoc>> = {
         description: 'Self-driving usage over the last 30 days, broken down by scout and by signal source.',
         group: 'AI & context management tools',
         actions: ['read'],
-        docsUrl: 'https://posthog.com/docs/self-driving/pricing',
     },
     streamlit_app: {
         name: 'Streamlit app',
         plural: 'Streamlit apps',
         description:
-            'Streamlit apps that run on your PostHog data, including their source, versions, and running state.',
+            'Streamlit apps that run on your Hoggium data, including their source, versions, and running state.',
         group: 'Data warehouse & pipelines',
         actions: ['read', 'write'],
     },
@@ -940,7 +931,7 @@ export const SCOPE_DOCS: Readonly<Record<string, ScopeObjectDoc>> = {
         name: 'Workload trust policy',
         plural: 'workload trust policies',
         description:
-            'Trust policies that let workloads such as CI jobs exchange an OIDC token for a PostHog project token.',
+            'Trust policies that let workloads such as CI jobs exchange an OIDC token for a Hoggium project token.',
         group: 'Organization & account',
         actions: ['read'],
     },

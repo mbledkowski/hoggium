@@ -22,7 +22,7 @@ import {
     SelectItem,
     SelectTrigger,
     SelectValue,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import {
     CyclotronJobTemplateSuggestionsButton,

@@ -26,7 +26,7 @@ import {
     Tooltip,
     TooltipContent,
     TooltipTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { pluralize } from 'lib/utils/strings'
 
@@ -102,7 +102,7 @@ const SuggestForm = (): JSX.Element => {
                     autoFocus
                     data-attr="content-autopilot-keyword-suggest-domain"
                 />
-                <FieldDescription>PostHog reads this site if your prompts don't say enough about you.</FieldDescription>
+                <FieldDescription>Hoggium reads this site if your prompts don't say enough about you.</FieldDescription>
             </Field>
             <div className="grid grid-cols-1 @md/suggest:grid-cols-2 gap-4">
                 <Field>
@@ -265,7 +265,7 @@ export const ContentAutopilotKeywordSuggestModal = (): JSX.Element => {
                 <CredenzaHeader>
                     <CredenzaTitle>Suggest keywords</CredenzaTitle>
                     <CredenzaDescription>
-                        PostHog suggests keywords from your site, your prompts and the web searches the AI engines ran
+                        Hoggium suggests keywords from your site, your prompts and the web searches the AI engines ran
                         while answering them. You pick which ones to track.
                     </CredenzaDescription>
                 </CredenzaHeader>

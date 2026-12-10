@@ -1,4 +1,4 @@
-import { Button, Heading, Text } from '@posthog/quill'
+import { Button, Heading, Text } from '@hoggium/quill'
 
 import { QuillSupportedPlatforms } from 'lib/components/SupportedPlatforms/QuillSupportedPlatforms'
 import { IconLink } from 'lib/lemon-ui/icons'

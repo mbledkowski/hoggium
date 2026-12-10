@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 import { Form } from 'kea-forms'
 
-import { Skeleton } from '@posthog/quill'
+import { Skeleton } from '@hoggium/quill'
 
 import { isProjectGroupTag } from 'lib/components/Account/projectGroupTags'
 import { ObjectTags } from 'lib/components/ObjectTags/ObjectTags'

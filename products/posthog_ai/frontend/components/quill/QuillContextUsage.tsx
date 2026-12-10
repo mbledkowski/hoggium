@@ -1,6 +1,6 @@
 import { useValues } from 'kea'
 
-import { Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill-primitives'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill-primitives'
 
 import { cn } from 'lib/utils/css-classes'
 import { humanFriendlyNumber } from 'lib/utils/numbers'

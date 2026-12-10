@@ -420,7 +420,7 @@ class TestIsReservedProxyDomain(SimpleTestCase):
             ("mixed_case", "App.PostHog.COM"),
             # The literal Cloudflare CNAME target every other tenant's domain already
             # points to (CLOUDFLARE_PROXY_BASE_CNAME in prod-eu). Claiming it collides
-            # with every other customer's proxy routing, not just PostHog's own traffic.
+            # with every other customer's proxy routing, not just Hoggium's own traffic.
             ("shared_cloudflare_target", "cf-prod-eu-proxy.europehog.com"),
         ]
     )
@@ -495,7 +495,7 @@ class TestCheckCaptureV1(SimpleTestCase):
         self.assertEqual(
             result.detail,
             "`e.example.com` doesn't forward `/i/v1/ai/events`, so AI events sent there by SDKs that use "
-            "capture v1 are lost. Contact support.",
+            "capture v1 are lost. Contact your instance administrator.",
         )
 
 

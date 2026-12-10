@@ -1,15 +1,15 @@
 import { ArrowRightIcon } from "@phosphor-icons/react";
-import { DataSourceSetup } from "@posthog/ui/features/inbox/components/DataSourceSetup";
+import { DataSourceSetup } from "@hoggium/ui/features/inbox/components/DataSourceSetup";
 import {
   SignalSourceToggles,
   SignalSourceTogglesSkeleton,
-} from "@posthog/ui/features/inbox/components/SignalSourceToggles";
-import { useSignalSourceManager } from "@posthog/ui/features/inbox/hooks/useSignalSourceManager";
-import { useRepositoryIntegration } from "@posthog/ui/features/integrations/useIntegrations";
-import { openSettings } from "@posthog/ui/features/settings/hooks/useOpenSettings";
-import { AutostartBaseBranchesSettings } from "@posthog/ui/features/settings/sections/AutostartBaseBranchesSettings";
-import { GitHubIntegrationSection } from "@posthog/ui/features/settings/sections/GitHubIntegrationSection";
-import { SlackInboxNotificationsSettings } from "@posthog/ui/features/settings/sections/SlackInboxNotificationsSettings";
+} from "@hoggium/ui/features/inbox/components/SignalSourceToggles";
+import { useSignalSourceManager } from "@hoggium/ui/features/inbox/hooks/useSignalSourceManager";
+import { useRepositoryIntegration } from "@hoggium/ui/features/integrations/useIntegrations";
+import { openSettings } from "@hoggium/ui/features/settings/hooks/useOpenSettings";
+import { AutostartBaseBranchesSettings } from "@hoggium/ui/features/settings/sections/AutostartBaseBranchesSettings";
+import { GitHubIntegrationSection } from "@hoggium/ui/features/settings/sections/GitHubIntegrationSection";
+import { SlackInboxNotificationsSettings } from "@hoggium/ui/features/settings/sections/SlackInboxNotificationsSettings";
 import { Box, Flex, Text, Tooltip } from "@radix-ui/themes";
 
 interface SignalSourcesSettingsProps {
@@ -47,7 +47,7 @@ export function SignalSourcesSettings({
   return (
     <Flex direction="column" gap="4">
       <Text className="text-(--gray-11) text-sm">
-        Connect GitHub and pick which sources to monitor. PostHog will analyze
+        Connect GitHub and pick which sources to monitor. Hoggium will analyze
         activity around the clock and surface ready-to-merge fixes and
         improvements.
       </Text>

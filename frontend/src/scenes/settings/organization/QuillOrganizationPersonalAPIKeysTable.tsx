@@ -18,7 +18,7 @@ import {
     InputGroupInput,
     Skeleton,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { TZLabel } from 'lib/components/TZLabel'
 import { QuillTagList } from 'scenes/settings/user/QuillTagList'

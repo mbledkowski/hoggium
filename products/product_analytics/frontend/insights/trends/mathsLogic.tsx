@@ -53,8 +53,8 @@ export const FUNNEL_MATH_DEFINITIONS: Record<FunnelMathType, MathDefinition> = {
                 <br />
                 <br />
                 <i>
-                    Example: If you're filtering for pageview events to posthog.com/about, but the user's first pageview
-                    was to posthog.com, it will not match (even if they went to posthog.com/about later).
+                    Example: If you're filtering for pageview events to example.com/about, but the user's first pageview
+                    was to example.com, it will not match (even if they went to example.com/about later).
                 </i>
             </>
         ),
@@ -71,8 +71,8 @@ export const FUNNEL_MATH_DEFINITIONS: Record<FunnelMathType, MathDefinition> = {
                 <br />
                 <br />
                 <i>
-                    Example: If you're filtering for pageview events to posthog.com/about, and the user first viewed
-                    posthog.com then later posthog.com/about, it will match the posthog.com/about pageview.
+                    Example: If you're filtering for pageview events to example.com/about, and the user first viewed
+                    example.com then later example.com/about, it will match the example.com/about pageview.
                 </i>
             </>
         ),
@@ -201,8 +201,8 @@ export const BASE_MATH_DEFINITIONS: Record<BaseMathType, MathDefinition> = {
                 <br />
                 <br />
                 <i>
-                    Example: If you're filtering for pageview events to posthog.com/about, but the user's first pageview
-                    was to posthog.com, it will not match (even if they went to posthog.com/about later).
+                    Example: If you're filtering for pageview events to example.com/about, but the user's first pageview
+                    was to example.com, it will not match (even if they went to example.com/about later).
                 </i>
             </>
         ),
@@ -219,8 +219,8 @@ export const BASE_MATH_DEFINITIONS: Record<BaseMathType, MathDefinition> = {
                 <br />
                 <br />
                 <i>
-                    Example: If you're filtering for pageview events to posthog.com/about, and the user first viewed
-                    posthog.com then later posthog.com/about, it will match the posthog.com/about pageview.
+                    Example: If you're filtering for pageview events to example.com/about, and the user first viewed
+                    example.com then later example.com/about, it will match the example.com/about pageview.
                 </i>
             </>
         ),

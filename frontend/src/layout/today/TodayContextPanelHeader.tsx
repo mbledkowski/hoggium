@@ -1,8 +1,9 @@
+import { Button, CardHeader, Tooltip, TooltipContent, TooltipTrigger, cn } from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
 
 import { IconMinus, IconPlus, IconX } from '@posthog/icons'
-import { Button, CardHeader, Tooltip, TooltipContent, TooltipTrigger, cn } from '@posthog/quill'
 
+import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
 import { SIDE_PANEL_TABS } from '~/layout/navigation-3000/sidepanel/sidePanelTabs'
 import { SidePanelTab } from '~/types'
 
@@ -21,11 +22,13 @@ function HeaderIconButton({
     label,
     dataAttr,
     onClick,
+    disabledReason,
     children,
 }: {
     label: string
     dataAttr: string
     onClick?: () => void
+    disabledReason?: string
     children: React.ReactNode
 }): JSX.Element {
     return (
@@ -35,7 +38,8 @@ function HeaderIconButton({
                 render={
                     <Button
                         size="icon"
-                        aria-label={label}
+                        disabled={!!disabledReason}
+                        aria-label={disabledReason ? `${label}. ${disabledReason}` : label}
                         className="text-muted-foreground hover:text-foreground"
                         onClick={onClick}
                         data-attr={dataAttr}
@@ -44,7 +48,7 @@ function HeaderIconButton({
             >
                 {children}
             </TooltipTrigger>
-            <TooltipContent side="bottom">{label}</TooltipContent>
+            <TooltipContent side="bottom">{disabledReason ?? label}</TooltipContent>
         </Tooltip>
     )
 }
@@ -53,6 +57,7 @@ export function TodayContextPanelHeader({ docked, onDragStart }: TodayContextPan
     const { activeTab } = useValues(todayContextPanelLogic)
     const { close } = useActions(todayContextPanelLogic)
     const { startNewChat } = useActions(todayAiChatLogic)
+    const { aiChatBackendAvailable } = useValues(aiShellLogic)
 
     return (
         <CardHeader
@@ -72,7 +77,12 @@ export function TodayContextPanelHeader({ docked, onDragStart }: TodayContextPan
             )}
             <div className="ms-auto flex shrink-0 items-center gap-0.5">
                 {activeTab === SidePanelTab.Max && (
-                    <HeaderIconButton label="New chat" onClick={startNewChat} dataAttr="today-ai-chat-new">
+                    <HeaderIconButton
+                        label="New chat"
+                        onClick={startNewChat}
+                        dataAttr="today-ai-chat-new"
+                        disabledReason={aiChatBackendAvailable ? undefined : AI_CHAT_UNAVAILABLE_REASON}
+                    >
                         <IconPlus />
                     </HeaderIconButton>
                 )}

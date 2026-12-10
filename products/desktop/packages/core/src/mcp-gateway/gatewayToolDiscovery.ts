@@ -1,4 +1,4 @@
-import type { McpGatewayServer } from "@posthog/api-client/posthog-client";
+import type { McpGatewayServer } from "@hoggium/api-client/posthog-client";
 import { normalizeGatewayServerUrl } from "./gatewayServers";
 
 /**

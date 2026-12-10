@@ -23,7 +23,7 @@ class DeliveryOwnership(Enum):
 class WebhookDelivery:
     """One inbound delivery, already verified and parsed.
 
-    A provider incarnation may turn one HTTP request into several of these (PandaDoc
+    A provider incarnation may turn one HTTP request into several of these (a provider that
     batches events into one body), so this is the unit a consumer sees, not the request.
     """
 

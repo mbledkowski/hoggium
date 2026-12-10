@@ -1,6 +1,6 @@
 import { useValues } from 'kea'
 
-import { Heading, ItemGroup } from '@posthog/quill'
+import { Heading, ItemGroup } from '@hoggium/quill'
 
 import { urls } from 'scenes/urls'
 

@@ -1,12 +1,10 @@
 import { BindLogic, useValues } from 'kea'
 import { useEffect } from 'react'
 
-import * as wizardPng from '@posthog/brand/hoggies/png/wizard-1'
-
-import { pngHoggie } from 'lib/brand/hoggies'
 import { CommandBlock } from 'lib/components/CommandBlock/CommandBlock'
 import { agentConnectionLogic } from 'lib/components/MCPHint/agentConnectionLogic'
 import { MCP_INSTALL_COMMAND } from 'lib/components/MCPHint/constants'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 
 import { captureMcpCardEvent } from './navPanelAdEvents'
 import { AdvertisementCard, NavPanelPlacement, ProductPushDisplay } from './navPanelAdShared'
@@ -15,15 +13,15 @@ import { navPanelAdvertisementLogic } from './NavPanelAdvertisementLogic'
 export const MCP_AD_LOGIC_PROPS = { dismissKey: 'mcp-connect' }
 
 const MCP_HERO: ProductPushDisplay = {
-    Hoggie: pngHoggie(wizardPng),
     accentColor: 'var(--color-accent)',
     tagline: '',
 }
 
 export function NavPanelMcpCard({ placement }: { placement: NavPanelPlacement }): JSX.Element | null {
     const { hasConnectedAgent } = useValues(agentConnectionLogic)
+    const { mcpServerAvailable } = useValues(preflightLogic)
     // `null` means no lookup has succeeded, which never counts as eligible.
-    const shouldShow = hasConnectedAgent === false
+    const shouldShow = mcpServerAvailable && hasConnectedAgent === false
 
     useEffect(() => {
         if (shouldShow) {
@@ -43,7 +41,7 @@ export function NavPanelMcpCard({ placement }: { placement: NavPanelPlacement })
                 text={
                     <span className="flex flex-col items-start gap-2">
                         <span>
-                            Let Claude Code, Cursor, or Codex work with your PostHog data. Run this in your terminal:
+                            Let Claude Code, Cursor, or Codex work with your Hoggium data. Run this in your terminal:
                         </span>
                         <CommandBlock
                             command={MCP_INSTALL_COMMAND}

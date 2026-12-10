@@ -1,4 +1,3 @@
-import { IconEllipsis } from '@posthog/icons'
 import {
     Button,
     DropdownMenu,
@@ -16,18 +15,19 @@ import {
     TableHead,
     TableHeader,
     TableRow,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
-import type { GroupUsageMetricApi } from 'products/customer_analytics/frontend/generated/api.schemas'
+import { IconEllipsis } from '@posthog/icons'
 
 import { usageMetricCalculationLabel, usageMetricDisplayLabel, usageMetricSourceLabel } from './usageMetricLabels'
+import type { GroupUsageMetric } from './usageMetricsConfigLogic'
 
 export interface QuillUsageMetricsTableProps {
-    metrics: GroupUsageMetricApi[]
+    metrics: GroupUsageMetric[]
     loading: boolean
     restrictedReason: string | null
-    onEdit: (metric: GroupUsageMetricApi) => void
-    onDelete: (metric: GroupUsageMetricApi) => void
+    onEdit: (metric: GroupUsageMetric) => void
+    onDelete: (metric: GroupUsageMetric) => void
 }
 
 export function QuillUsageMetricsTable({

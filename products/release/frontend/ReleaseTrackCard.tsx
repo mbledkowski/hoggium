@@ -2,7 +2,7 @@ import { CellContext, ColumnDef } from '@tanstack/react-table'
 import { useActions, useValues } from 'kea'
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 
-import { Button, Card, CardDescription, CardFooter, CardHeader, CardTitle, DataTable, Text } from '@posthog/quill'
+import { Button, Card, CardDescription, CardFooter, CardHeader, CardTitle, DataTable, Text } from '@hoggium/quill'
 
 import { dayjs } from 'lib/dayjs'
 import { useResizeObserver } from 'lib/hooks/useResizeObserver'

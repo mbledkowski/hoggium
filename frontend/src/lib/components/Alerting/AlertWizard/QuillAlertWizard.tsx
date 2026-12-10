@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { IconX } from '@posthog/icons'
-import { Button, Text } from '@posthog/quill'
+import { Button, Text } from '@hoggium/quill'
 
 import { AlertWizardProps } from './AlertWizard'
 import { WizardStep, alertWizardLogic } from './alertWizardLogic'

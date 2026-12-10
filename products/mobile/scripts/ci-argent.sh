@@ -54,7 +54,7 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 
 runtime=${ARGENT_IOS_RUNTIME:-com.apple.CoreSimulator.SimRuntime.iOS-26-5}
-simulator=$(xcrun simctl create "PostHog Argent $$" com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro "$runtime")
+simulator=$(xcrun simctl create "Hoggium Argent $$" com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro "$runtime")
 echo "Demo simulator: $simulator"
 xcrun simctl boot "$simulator"
 xcrun simctl bootstatus "$simulator" -b

@@ -1,10 +1,10 @@
 {
-    "name": "@posthog/products-mcp-store",
+    "name": "@hoggium/products-mcp-store",
     "scripts": {
         "backend:test": "pytest -c ../../pytest.ini --rootdir ../.. backend/test -v --tb=short"
     },
     "dependencies": {
-        "@posthog/quill": "workspace:*",
+        "@hoggium/quill": "workspace:*",
         "kea": "catalog:",
         "kea-forms": "catalog:",
         "kea-loaders": "catalog:",

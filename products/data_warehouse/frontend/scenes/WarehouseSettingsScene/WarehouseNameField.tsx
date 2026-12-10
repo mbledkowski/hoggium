@@ -1,5 +1,5 @@
 import { IconCheck, IconX } from '@posthog/icons'
-import { Field, FieldDescription, FieldError, FieldLabel, Input, Spinner } from '@posthog/quill'
+import { Field, FieldDescription, FieldError, FieldLabel, Input, Spinner } from '@hoggium/quill'
 
 export interface WarehouseNameFieldProps {
     id: string

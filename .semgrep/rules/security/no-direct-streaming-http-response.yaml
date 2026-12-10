@@ -4,7 +4,7 @@ rules:
           Do not construct `StreamingHttpResponse` directly. Use
           `streaming_response(...)` (or `sse_streaming_response(...)` for SSE) from
           `posthog.api.streaming`. The wrapper releases the request thread's DB
-          connections before streaming starts — PostHog runs with `CONN_MAX_AGE = 0`,
+          connections before streaming starts — Hoggium runs with `CONN_MAX_AGE = 0`,
           so a connection left open when a long-lived stream begins stays pinned to a
           pgbouncer slot for the entire stream and exhausts the pool at scale.
           Importing the class for a type hint (e.g. `-> StreamingHttpResponse`) is fine

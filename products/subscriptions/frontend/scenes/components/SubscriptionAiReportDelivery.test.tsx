@@ -131,7 +131,7 @@ describe('SubscriptionAiReportDelivery helpers', () => {
         render(<ExpandedDeliveryRow row={{ ...row, ai_query_plan_status: AIQueryPlanStatusEnumApi.PlannerUpdated }} />)
 
         expect(
-            screen.getByLabelText(/^The query planner changed, so PostHog generated a new plan\./)
+            screen.getByLabelText(/^The query planner changed, so Hoggium generated a new plan\./)
         ).toBeInTheDocument()
     })
 })

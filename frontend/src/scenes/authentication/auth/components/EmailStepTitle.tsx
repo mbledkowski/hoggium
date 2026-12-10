@@ -79,17 +79,17 @@ export function EmailStepTitle(): JSX.Element {
         )
     }
     if (entry === 'signup') {
-        return <AuthCardTitle title="Get started" sub="Make your product self-driving." />
+        return <AuthCardTitle title="Get started" sub="Create your Hoggium project." />
     }
     return (
         <AuthCardTitle
             title={
                 <>
                     <span>{isReturning ? 'Log in to ' : 'Log in or sign up to '}</span>
-                    <HighlightedName>@PostHog</HighlightedName>
+                    <HighlightedName>Hoggium</HighlightedName>
                 </>
             }
-            sub={isReturning ? "Welcome back. Let's go ship something." : 'Hedgehogs of all kinds welcome.'}
+            sub={isReturning ? 'Welcome back.' : 'Your product analytics, on your infrastructure.'}
         />
     )
 }

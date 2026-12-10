@@ -17,17 +17,17 @@ import {
   UsersIcon,
   XIcon,
 } from "@phosphor-icons/react";
-import { TASK_RUN_STATUSES } from "@posthog/core/tasks/feedQuery";
-import { UserAvatar } from "@posthog/ui/features/auth/UserAvatar";
+import { TASK_RUN_STATUSES } from "@hoggium/core/tasks/feedQuery";
+import { UserAvatar } from "@hoggium/ui/features/auth/UserAvatar";
 import type {
   FeedQueryEditContext,
   FeedQuerySuggestion,
-} from "@posthog/ui/features/canvas/components/feedQuerySuggestionUtils";
-import { useChannels } from "@posthog/ui/features/canvas/hooks/useChannels";
-import { useOrgMembers } from "@posthog/ui/features/canvas/hooks/useOrgMembers";
-import { userDisplayName } from "@posthog/ui/features/canvas/utils/userDisplay";
-import { getOriginProductMeta } from "@posthog/ui/features/sidebar/components/items/TaskIcon";
-import { DOT_TONE_VAR } from "@posthog/ui/features/sidebar/components/items/taskStatusVocabulary";
+} from "@hoggium/ui/features/canvas/components/feedQuerySuggestionUtils";
+import { useChannels } from "@hoggium/ui/features/canvas/hooks/useChannels";
+import { useOrgMembers } from "@hoggium/ui/features/canvas/hooks/useOrgMembers";
+import { userDisplayName } from "@hoggium/ui/features/canvas/utils/userDisplay";
+import { getOriginProductMeta } from "@hoggium/ui/features/sidebar/components/items/TaskIcon";
+import { DOT_TONE_VAR } from "@hoggium/ui/features/sidebar/components/items/taskStatusVocabulary";
 import { type ReactNode, useMemo } from "react";
 
 interface FeedQuerySuggestionGroup {
@@ -141,13 +141,13 @@ const ORIGIN_VALUES: { value: string; fallbackHint: string }[] = [
   { value: "user_created", fallbackHint: "you, from desktop or the app" },
   { value: "slack", fallbackHint: "Slack" },
   { value: "signals_scout", fallbackHint: "Signals scout" },
-  { value: "posthog_ai", fallbackHint: "PostHog AI" },
+  { value: "posthog_ai", fallbackHint: "Hoggium AI" },
   { value: "signal_report", fallbackHint: "Signals" },
   { value: "error_tracking", fallbackHint: "Error tracking" },
   { value: "session_summaries", fallbackHint: "Session summary" },
   { value: "loop", fallbackHint: "Loops" },
   { value: "automation", fallbackHint: "Automation" },
-  { value: "review_hog", fallbackHint: "PostHog Review" },
+  { value: "review_hog", fallbackHint: "Hoggium Review" },
   { value: "support_queue", fallbackHint: "Support" },
   { value: "support_reply", fallbackHint: "Support reply" },
   { value: "eval_clusters", fallbackHint: "Evals" },

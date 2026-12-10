@@ -2,7 +2,7 @@ import '@testing-library/jest-dom'
 
 import { render } from '@testing-library/react'
 
-import { findChart, getChart, setupChartTests } from '@posthog/quill-charts/testing'
+import { findChart, getChart, setupChartTests } from '@hoggium/quill-charts/testing'
 
 import { initKeaTests } from '~/test/init'
 

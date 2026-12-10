@@ -1,5 +1,5 @@
 import { IconRefresh } from '@posthog/icons'
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import { dayjs, type Dayjs } from 'lib/dayjs'
 

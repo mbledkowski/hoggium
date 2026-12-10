@@ -1,12 +1,12 @@
-import type { ReportImplementationState } from "@posthog/core/inbox/reportImplementation";
+import type { ReportImplementationState } from "@hoggium/core/inbox/reportImplementation";
 import type { SignalReport } from "@posthog/shared/types";
-import { InboxReportContextMenu } from "@posthog/ui/features/inbox/components/InboxReportContextMenu";
-import { InboxReportRowView } from "@posthog/ui/features/inbox/components/InboxReportRowView";
-import { ReportRestoreButton } from "@posthog/ui/features/inbox/components/ReportRestoreButton";
-import { SuggestedReviewerAvatarStack } from "@posthog/ui/features/inbox/components/SuggestedReviewerAvatarStack";
-import { useInboxReportDetailPrefetch } from "@posthog/ui/features/inbox/hooks/useInboxReportDetailPrefetch";
-import { navigateToInboxReportDetail } from "@posthog/ui/router/navigationBridge";
-import { openExternalUrl } from "@posthog/ui/shell/openExternal";
+import { InboxReportContextMenu } from "@hoggium/ui/features/inbox/components/InboxReportContextMenu";
+import { InboxReportRowView } from "@hoggium/ui/features/inbox/components/InboxReportRowView";
+import { ReportRestoreButton } from "@hoggium/ui/features/inbox/components/ReportRestoreButton";
+import { SuggestedReviewerAvatarStack } from "@hoggium/ui/features/inbox/components/SuggestedReviewerAvatarStack";
+import { useInboxReportDetailPrefetch } from "@hoggium/ui/features/inbox/hooks/useInboxReportDetailPrefetch";
+import { navigateToInboxReportDetail } from "@hoggium/ui/router/navigationBridge";
+import { openExternalUrl } from "@hoggium/ui/shell/openExternal";
 
 export function InboxReportRow({
   report,

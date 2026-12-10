@@ -46,7 +46,7 @@ export SANDBOX_AI_GATEWAY_PRODUCTS=background_agents
 - Temporal: `docker compose -p posthog -f docker-compose.dev.yml -f docker-compose.profiles.yml --profile temporal up -d temporal temporal-admin-tools`
 - Web: `bin/start-backend`
 - Worker: `python manage.py start_temporal_worker --task-queue development-task-queue`
-- AI gateway: `bin/start-ai-gateway`, with a clone of `PostHog/ai-gateway` at `~/Development/ai-gateway` and `AI_GATEWAY_ANTHROPIC_API_KEY` exported. A key in that clone's `.env` wins over the exported one, so remove a stale one there.
+- AI gateway: `bin/start-ai-gateway`, with a clone of `Hoggium/ai-gateway` at `~/Development/ai-gateway` and `AI_GATEWAY_ANTHROPIC_API_KEY` exported. A key in that clone's `.env` wins over the exported one, so remove a stale one there.
 - Feature flags: `bin/start-rust-service feature-flags`. Intake evaluates the launch flag through it.
 
 On a Coder workspace `SITE_URL` is the public URL, which the sandbox and self-capture cannot reach, so every process also needs `SELF_CAPTURE_HOST=http://localhost:8010` and `SANDBOX_API_URL=http://localhost:8010`.

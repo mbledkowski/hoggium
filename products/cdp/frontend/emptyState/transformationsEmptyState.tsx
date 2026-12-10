@@ -1,7 +1,5 @@
-import * as transformerPng from '@posthog/brand/hoggies/png/transformer'
 import { IconShuffle } from '@posthog/icons'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import type { SceneProductEmptyState } from 'lib/components/ProductEmptyState/types'
 import { urls } from 'scenes/urls'
 
@@ -9,8 +7,6 @@ import { ProductKey } from '~/queries/schema/schema-general'
 
 import { TransformationsPreview } from './TransformationsPreview'
 import { transformationsSetupLogic } from './transformationsSetupLogic'
-
-const HedgehogTransformer = pngHoggie(transformerPng)
 
 export const transformationsEmptyState: SceneProductEmptyState = {
     statusLogic: transformationsSetupLogic,
@@ -20,7 +16,6 @@ export const transformationsEmptyState: SceneProductEmptyState = {
         icon: <IconShuffle />,
         accentColor: 'var(--color-product-data-pipeline-light)',
         accentColorDark: 'var(--color-product-data-pipeline-dark)',
-        hedgehog: HedgehogTransformer,
         text: {
             'needs-setup': {
                 headline: 'Clean up events before they are stored',

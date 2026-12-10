@@ -1,7 +1,7 @@
 import {
   activityCanvasId,
   type TaskActivityItem,
-} from "@posthog/core/canvas/taskActivity";
+} from "@hoggium/core/canvas/taskActivity";
 import { formatShortDayLabel, getLocalDayKey } from "@posthog/shared";
 import type { SignalReport } from "@posthog/shared/types";
 

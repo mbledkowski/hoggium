@@ -19,7 +19,7 @@ import {
     ItemContent,
     ItemTitle,
     Skeleton,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { QuillTablePagination } from 'lib/components/QuillTablePagination/QuillTablePagination'
 
@@ -138,7 +138,7 @@ export function TagsTableQuill(): JSX.Element {
                                 ? 'No tags on this page.'
                                 : search
                                   ? 'No tags match your search.'
-                                  : 'No tags yet. Add tags to items in PostHog to see them here.'
+                                  : 'No tags yet. Add tags to items in Hoggium to see them here.'
                         }
                     />
                     {page > pageCount ? (

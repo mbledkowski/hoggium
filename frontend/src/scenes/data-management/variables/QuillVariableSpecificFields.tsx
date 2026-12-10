@@ -1,6 +1,6 @@
 import { useId } from 'react'
 
-import { Field, FieldLabel, Input, ToggleGroup, ToggleGroupItem } from '@posthog/quill'
+import { Field, FieldLabel, Input, ToggleGroup, ToggleGroupItem } from '@hoggium/quill'
 
 import { DateVariable, ListVariable, Variable } from '~/queries/nodes/DataVisualization/types'
 

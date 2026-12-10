@@ -52,7 +52,7 @@ class AppbotSource(ResumableSource[AppbotSourceConfig, AppbotResumeConfig]):
             keywords=["app reviews", "app ratings", "app store ratings"],
             label="Appbot",
             releaseStatus=ReleaseStatus.BETA,
-            caption="""Enter your Appbot API username and password to pull your apps, reviews and star ratings into the PostHog Data warehouse.
+            caption="""Enter your Appbot API username and password to pull your apps, reviews and star ratings into the Hoggium Data warehouse.
 
 The Appbot API is a paid add-on, available on the Large and Premium plans. When your team has it, find the API username and password on the [API page](https://app.appbot.co/api) in Appbot.
 

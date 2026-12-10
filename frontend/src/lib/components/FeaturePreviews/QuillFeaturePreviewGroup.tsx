@@ -1,4 +1,4 @@
-import { Badge, Heading, Text } from '@posthog/quill'
+import { Badge, Heading, Text } from '@hoggium/quill'
 
 export interface QuillFeaturePreviewGroupProps {
     title: string

@@ -1,5 +1,5 @@
 import { IconInfo, IconLock, IconWarning } from '@posthog/icons'
-import { Text, ToggleGroup, ToggleGroupItem, Tooltip, TooltipContent, TooltipTrigger, cn } from '@posthog/quill'
+import { Text, ToggleGroup, ToggleGroupItem, Tooltip, TooltipContent, TooltipTrigger, cn } from '@hoggium/quill'
 
 import type { ScopeAccessLevel, ScopePickerRow } from 'lib/scopes'
 

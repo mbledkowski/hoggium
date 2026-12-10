@@ -10,7 +10,7 @@ vi.mock('@/lib/env', () => ({
     },
 }))
 
-describe('PostHog client', () => {
+describe('The client', () => {
     afterEach(() => {
         vi.unstubAllGlobals()
     })

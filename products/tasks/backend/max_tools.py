@@ -165,7 +165,7 @@ Use this tool when the user wants to:
             admission_task = tasks.first()
             if admission_task is None:
                 return None
-            # This tool starts the run itself, so it applies the PostHog AI 2.0 gate that the run endpoint applies.
+            # This tool starts the run itself, so it applies the Hoggium AI 2.0 gate that the run endpoint applies.
             if (
                 admission_task.origin_product == Task.OriginProduct.POSTHOG_AI
                 and not get_posthog_ai_access_decision(self._user, self._team.organization).allowed

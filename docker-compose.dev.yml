@@ -3,7 +3,7 @@
 # For more info, see:
 # https://posthog.com/handbook/engineering/developing-locally
 #
-# PostHog has sunset support for self-hosted K8s deployments.
+# Hoggium has sunset support for self-hosted K8s deployments.
 # See: https://posthog.com/blog/sunsetting-helm-support-posthog
 #
 # Profile guidance:
@@ -38,6 +38,14 @@ services:
             - 'feature-flags:host-gateway'
             - 'hypercache-server:host-gateway'
             - 'push-api:host-gateway'
+            - 'host.docker.internal:host-gateway'
+        networks:
+            default: {}
+            # Lets the export renderer (profile browser_rendering) load the exporter page straight
+            # from the proxy over PAGE_EXPORT_SITE_URL instead of through the host.
+            page-export:
+                aliases:
+                    - proxy
         environment:
             CADDYFILE: |
                 {
@@ -45,7 +53,7 @@ services:
                         trusted_proxies static ${CADDY_TRUSTED_PROXIES:-127.0.0.1/32 ::1/128}
                     }
                 }
-                ${CADDY_HOST:-http://localhost:8000} {
+                ${CADDY_HOST:-http://localhost:8000, http://proxy:8000} {
                     @replay-capture {
                         path /s
                         path /s/*
@@ -114,6 +122,14 @@ services:
                         path /api/push_subscriptions/
                     }
 
+                    @mcp {
+                        path /mcp
+                        path /mcp/*
+                        # RFC 9728 metadata for http://localhost:8010/mcp; the root path stays on Django.
+                        path /.well-known/oauth-protected-resource/mcp
+                        path /.well-known/oauth-protected-resource/mcp/*
+                    }
+
                     handle @capture-ai {
                         reverse_proxy capture-ai:3309
                     }
@@ -154,8 +170,23 @@ services:
                         reverse_proxy push-api:6750
                     }
 
+                    handle @mcp {
+                        # Local MCP listens on the host (bin/start-mcp-server → :8787).
+                        reverse_proxy host.docker.internal:8787
+                    }
+
                     handle {
                         reverse_proxy web:8000
+                    }
+                }
+
+                # The exporter page that the export renderer loads from http://proxy:8000 gets its
+                # scripts from the Vite dev server in DEBUG builds. Django names that server after the
+                # page's own host, so it must answer on the proxy too: bin/start-frontend serves it on
+                # the host's port 8234 and only accepts its own Host header.
+                http://proxy:8234 {
+                    reverse_proxy web:8234 {
+                        header_up Host localhost:8234
                     }
                 }
 
@@ -416,21 +447,6 @@ services:
         profiles:
             - ingestion
 
-    browserless:
-        # Renders heatmap screenshots and image exports — there is no local-browser fallback.
-        # Optional: docker compose -f docker-compose.dev.yml --profile browserless up -d browserless
-        # See the HEATMAP_BROWSERLESS_* / BROWSERLESS_* entries in .env.example for the app-side wiring.
-        image: ghcr.io/browserless/chromium:v2.51.2
-        restart: on-failure
-        ports:
-            - '127.0.0.1:4445:3000'
-        environment:
-            TOKEN: dev
-            LOG_LEVEL: warn
-            DEBUG: '-*'
-        profiles:
-            - browserless
-
     db:
         extends:
             file: docker-compose.base.yml
@@ -574,85 +590,32 @@ services:
             - zookeeper-data:/data
             - zookeeper-logs:/logs
 
+    kafka-legacy-check:
+        extends:
+            file: docker-compose.base.yml
+            service: kafka-legacy-check
+
     kafka:
         extends:
             file: docker-compose.base.yml
             service: kafka
+        environment:
+            # Host-run services (bin/start's Rust and Node processes) reach the broker through a
+            # published EXTERNAL listener: the host port stays 9092, the container side is 19092,
+            # and the metadata advertises the loopback address the client connected to.
+            KAFKA_LISTENERS: 'INTERNAL://0.0.0.0:9092,CONTROLLER://0.0.0.0:29093,EXTERNAL://0.0.0.0:19092'
+            KAFKA_ADVERTISED_LISTENERS: 'INTERNAL://kafka:9092,EXTERNAL://127.0.0.1:9092'
         ports:
-            - '9092:9092'
-        depends_on:
-            - zookeeper
+            - '127.0.0.1:9092:19092'
 
     kafka-init:
-        image: docker.io/redpandadata/redpanda:v25.1.9
-        entrypoint: /bin/sh
-        restart: 'no'
-        command:
-            - -c
-            - |
-                set -x
-                # Redpanda auto_create_topics_enabled=true only fires on producer-first
-                # writes. Consumer-only services (e.g. embedding-worker) error on missing
-                # topics, so we pre-create them here. Idempotent — re-running is safe.
-                TIMEOUT=60
-                ELAPSED=0
-                until rpk topic list --brokers kafka:9092 2>/dev/null; do
-                    echo "Waiting for Kafka broker... (elapsed: $${ELAPSED}s)"
-                    sleep 2
-                    ELAPSED=$$((ELAPSED + 2))
-                    if [ $$ELAPSED -ge $$TIMEOUT ]; then
-                        echo "Timeout waiting for Kafka broker after $${TIMEOUT}s"
-                        exit 1
-                    fi
-                done
-                # The topic list is docker/kafka/topics.txt, mounted below. It is a
-                # shared file rather than a literal here so a test can check it against the
-                # Kafka tables in schema.py; that header explains what needs pre-creating.
-                TOPICS=$$(grep -vE '^[[:space:]]*#|^[[:space:]]*$$' /topics.txt)
-                EXISTING=$$(rpk topic list --brokers kafka:9092 | awk '{print $$1}')
-                for topic in $$TOPICS; do
-                    if rpk topic create "$$topic" --brokers kafka:9092 -p 1 -r 1 2>&1; then
-                        echo "Topic $$topic created"
-                    elif echo "$$EXISTING" | grep -qx "$$topic"; then
-                        echo "Topic $$topic already exists"
-                    else
-                        echo "Failed to create topic $$topic"
-                        exit 1
-                    fi
-                done
-                # The PersonHog changelog topic is not in topics.txt (that list is the
-                # ClickHouse Kafka tables checked against schema.py). Its partition count
-                # must equal the one in personhog-etcd-init's seed, or the leader refuses
-                # to start.
-                if rpk topic create personhog_updates --brokers kafka:9092 -p 4 -r 1 2>&1; then
-                    echo "Topic personhog_updates created"
-                elif echo "$$EXISTING" | grep -qx personhog_updates; then
-                    echo "Topic personhog_updates already exists"
-                else
-                    echo "Failed to create topic personhog_updates"
-                    exit 1
-                fi
-                # The PersonHog leader keys personhog_updates by person and needs `compact`
-                # to keep the latest state per person (Hobby's compaction config; dev runs
-                # no changelog relay, so no relay DLQ or retire_groups). Set it after the
-                # create loop so fresh and pre-existing topics both get it, then verify:
-                # this topic is required for personhog-leader to start (services that read
-                # it wait for kafka-init), so init fails hard — not warns — when the config
-                # or the partition count is wrong. A wrong topic would otherwise only
-                # surface as a personhog-leader crash loop at boot.
-                rpk topic alter-config personhog_updates --set cleanup.policy=compact,delete --brokers kafka:9092 \
-                    || { echo "Failed to set cleanup.policy on personhog_updates"; exit 1; }
-                SUMMARY=$$(rpk topic describe personhog_updates --brokers kafka:9092 2>&1) \
-                    || { echo "Failed to describe personhog_updates"; exit 1; }
-                echo "$$SUMMARY" | grep -Eq '^PARTITIONS[[:space:]]+4$$' \
-                    || { echo "personhog_updates must have exactly 4 partitions"; exit 1; }
-                echo "$$SUMMARY" | grep -Eq '^cleanup\.policy[[:space:]]+compact' \
-                    || { echo "personhog_updates must have compaction (cleanup.policy)"; exit 1; }
-        volumes:
-            - ./docker/kafka/topics.txt:/topics.txt:ro
-        depends_on:
-            kafka:
-                condition: service_healthy
+        extends:
+            file: docker-compose.base.yml
+            service: kafka-init
+        environment:
+            # Must equal the partition count in personhog-etcd-init's seed below, or the
+            # personhog-leader refuses to start.
+            PERSONHOG_UPDATES_PARTITIONS: '4'
 
     kafka_ui:
         extends:
@@ -851,15 +814,7 @@ services:
         profiles:
             - ingestion
 
-    # Temporal containers
-    elasticsearch:
-        extends:
-            file: docker-compose.base.yml
-            service: elasticsearch
-        expose:
-            - 9200
-
-    # OpenSearch (LLM trace reverse index). 9201 to avoid Elasticsearch's 9200.
+    # OpenSearch (LLM trace reverse index).
     opensearch:
         extends:
             file: docker-compose.base.yml
@@ -889,8 +844,6 @@ services:
         extends:
             file: docker-compose.base.yml
             service: temporal
-        environment:
-            - TEMPORAL_VERSION_CHECK_DISABLED=1
         ports:
             - 7233:7233
         volumes:
@@ -993,37 +946,123 @@ services:
             retries: 10
 
     # A second, empty Kafka cluster for personhog's cross-cluster changelog
-    # tests; only the PersonHog e2e gate CI job starts it.
+    # tests; only the PersonHog e2e gate CI job starts it. It gets its own log volume and its own
+    # controller hostname (kafka-secondary) so it can never touch the primary broker's disk.
     kafka-secondary:
-        image: docker.io/redpandadata/redpanda:v25.1.9
+        image: apache/kafka:4.1.2
         profiles: [personhog-secondary]
         restart: on-failure
-        command:
-            - redpanda
-            - start
-            - --kafka-addr 0.0.0.0:29092
-            - --advertise-kafka-addr 127.0.0.1:29092
-            - --mode dev-container
-            - --smp 1
-            - --memory 1G
-            - --overprovisioned
-            - --set redpanda.auto_create_topics_enabled=true
+        environment:
+            KAFKA_NODE_ID: '1'
+            KAFKA_PROCESS_ROLES: 'broker,controller'
+            KAFKA_CONTROLLER_QUORUM_VOTERS: '1@kafka-secondary:29093'
+            KAFKA_CONTROLLER_LISTENER_NAMES: 'CONTROLLER'
+            # The client address stays 127.0.0.1:29092: the EXTERNAL listener is advertised at the
+            # host port and published below, while in-cluster clients use the INTERNAL listener.
+            KAFKA_LISTENERS: 'INTERNAL://0.0.0.0:29092,EXTERNAL://0.0.0.0:19092,CONTROLLER://0.0.0.0:29093'
+            KAFKA_ADVERTISED_LISTENERS: 'INTERNAL://kafka-secondary:29092,EXTERNAL://127.0.0.1:29092'
+            KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: 'CONTROLLER:PLAINTEXT,INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT'
+            KAFKA_INTER_BROKER_LISTENER_NAME: 'INTERNAL'
+            KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: '1'
+            KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: '1'
+            KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: '1'
+            KAFKA_SHARE_COORDINATOR_STATE_TOPIC_REPLICATION_FACTOR: '1'
+            KAFKA_SHARE_COORDINATOR_STATE_TOPIC_MIN_ISR: '1'
+            KAFKA_AUTO_CREATE_TOPICS_ENABLE: 'true'
+            KAFKA_LOG_DIRS: '/var/lib/kafka/data'
+            CLUSTER_ID: 'nR7Rv-0OTryKZXc0eFBVRA'
         ports:
-            - '127.0.0.1:29092:29092'
+            - '127.0.0.1:29092:19092'
+        volumes:
+            - kafka-secondary-data:/var/lib/kafka/data
         healthcheck:
-            test: curl -f http://localhost:9644/v1/status/ready || exit 1
-            interval: 3s
+            test: ['CMD', 'bash', '-c', 'exec 3<>/dev/tcp/127.0.0.1/29092']
+            interval: 5s
             timeout: 10s
-            retries: 10
+            retries: 30
+            start_period: 60s
+
+    # Bundled page renderers, started only with the browser_rendering profile (the hogli
+    # browser_rendering capability adds it). Host-run Django reaches them through two TCP relays
+    # that publish loopback ports only: Docker publishes no port for a container that sits on
+    # internal networks alone, and the renderers themselves never leave theirs.
+    page-export:
+        extends:
+            file: docker-compose.base.yml
+            service: page-export
+        profiles: [browser_rendering]
+        security_opt:
+            - seccomp=./services/page-renderer/seccomp-profile.json
+        environment:
+            # The exporter page comes straight from the dev proxy (PAGE_EXPORT_SITE_URL).
+            RENDERER_PROXY_BYPASS: proxy
+
+    page-screenshot:
+        extends:
+            file: docker-compose.base.yml
+            service: page-screenshot
+        profiles: [browser_rendering]
+        security_opt:
+            - seccomp=./services/page-renderer/seccomp-profile.json
+
+    page-screenshot-egress:
+        extends:
+            file: docker-compose.base.yml
+            service: page-screenshot-egress
+        profiles: [browser_rendering]
+
+    page-export-host-link:
+        image: alpine/socat:1.8.1.1
+        restart: on-failure
+        profiles: [browser_rendering]
+        command: ['TCP-LISTEN:3000,fork,reuseaddr', 'TCP:page-export:3000']
+        ports:
+            - 127.0.0.1:3007:3000
+        networks:
+            page-export: {}
+            renderer-host-link: {}
+        depends_on:
+            page-export:
+                condition: service_started
+
+    page-screenshot-host-link:
+        image: alpine/socat:1.8.1.1
+        restart: on-failure
+        profiles: [browser_rendering]
+        command: ['TCP-LISTEN:3000,fork,reuseaddr', 'TCP:page-screenshot:3000']
+        ports:
+            - 127.0.0.1:3008:3000
+        networks:
+            heatmap-ingress: {}
+            renderer-host-link: {}
+        depends_on:
+            page-screenshot:
+                condition: service_started
 
 networks:
     otel_network:
         driver: bridge
+    page-export:
+        internal: true
+    heatmap-ingress:
+        internal: true
+    renderer-egress:
+        driver: bridge
+    # Only the two host-link relays join this bridge, and only so that Docker publishes their
+    # loopback ports. With masquerading off they cannot send anything beyond the host.
+    renderer-host-link:
+        driver: bridge
+        driver_opts:
+            com.docker.network.bridge.enable_ip_masquerade: 'false'
 
 volumes:
     postgres-15-data:
     redis-cluster-data:
+    kafka-data:
     redpanda-data:
+        labels:
+            io.hoggium.kafka-guard: 'true'
+    kafka-secondary-data:
     seaweedfs-data:
     duckgres-data:
     objectstorage-data:

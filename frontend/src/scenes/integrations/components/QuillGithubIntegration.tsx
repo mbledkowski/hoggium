@@ -1,5 +1,5 @@
 import { IconGithub } from '@posthog/icons'
-import { Button, Item, ItemActions, ItemContent, ItemDescription, Text, cn } from '@posthog/quill'
+import { Button, Item, ItemActions, ItemContent, ItemDescription, Text, cn } from '@hoggium/quill'
 
 import { GitHubInstallRequestsBanner } from 'lib/integrations/GitHubInstallRequestsBanner'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
@@ -82,10 +82,10 @@ export function QuillGithubIntegration({
                         <ItemContent>
                             <ItemDescription>
                                 {installations.length > 1 ? (
-                                    <span>PostHog is already installed on more than one GitHub account.</span>
+                                    <span>Hoggium is already installed on more than one GitHub account.</span>
                                 ) : installations[0].source_team_id !== null ? (
                                     <span>
-                                        PostHog is installed on <strong>{accountLabel(installations[0])}</strong> and
+                                        Hoggium is installed on <strong>{accountLabel(installations[0])}</strong> and
                                         connected to{' '}
                                         <strong>
                                             {installations[0].source_team_name ??
@@ -95,7 +95,7 @@ export function QuillGithubIntegration({
                                     </span>
                                 ) : (
                                     <span>
-                                        PostHog is installed on the GitHub account{' '}
+                                        Hoggium is installed on the GitHub account{' '}
                                         <strong>{accountLabel(installations[0])}</strong>.{' '}
                                         <span>{sourceLabel(installations[0], personalGithubLogin)}.</span>
                                     </span>
@@ -153,7 +153,7 @@ export function QuillGithubIntegration({
                             <Text size="xs" variant="muted" render={<p className="m-0 max-w-130 text-center" />}>
                                 {connectDescription ?? (
                                     <>
-                                        PostHog uses GitHub to create reports and pull requests based on your code.
+                                        Hoggium uses GitHub to create reports and pull requests based on your code.
                                         After connecting GitHub, you can run Wizard in the background to complete setup.
                                     </>
                                 )}
@@ -175,13 +175,13 @@ export function QuillGithubIntegration({
 
                 {showManageHint && (
                     <Text size="xs" variant="muted" render={<p className={cn('m-0', centered && 'text-center')} />}>
-                        Add the PostHog app to another GitHub account, or change which repositories it can see.
+                        Add the Hoggium app to another GitHub account, or change which repositories it can see.
                     </Text>
                 )}
 
                 {showPersonalHelp && (
                     <Text size="xs" variant="muted" render={<p className={cn('m-0', centered && 'text-center')} />}>
-                        Already installed the PostHog GitHub App but don't see it here? Connect your GitHub account
+                        Already installed the Hoggium GitHub App but don't see it here? Connect your GitHub account
                         under{' '}
                         <Button
                             variant="link"
@@ -191,7 +191,7 @@ export function QuillGithubIntegration({
                         >
                             Personal integrations
                         </Button>{' '}
-                        so PostHog can find it.
+                        so Hoggium can find it.
                     </Text>
                 )}
             </div>

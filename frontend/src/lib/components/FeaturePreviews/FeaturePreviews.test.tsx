@@ -3,7 +3,7 @@ import '@testing-library/jest-dom'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { useActions, useAsyncActions, useValues } from 'kea'
 
-import { toast } from '@posthog/quill'
+import { toast } from '@hoggium/quill'
 
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 import { preflightLogic } from 'lib/logic/preflightLogic'
@@ -29,8 +29,8 @@ jest.mock('lib/hooks/useFeatureFlag', () => ({
     useFeatureFlag: jest.fn(),
 }))
 
-jest.mock('@posthog/quill', () => ({
-    ...jest.requireActual('@posthog/quill'),
+jest.mock('@hoggium/quill', () => ({
+    ...jest.requireActual('@hoggium/quill'),
     toast: { success: jest.fn() },
 }))
 

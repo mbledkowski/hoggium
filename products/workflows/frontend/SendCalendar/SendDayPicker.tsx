@@ -1,11 +1,9 @@
 import clsx from 'clsx'
 import { useActions, useMountedLogic, useValues } from 'kea'
 
-import * as mailboxPng from '@posthog/brand/hoggies/png/mailbox'
 import { IconChevronLeft, IconChevronRight } from '@posthog/icons'
 import { LemonButton, LemonTag } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { dayjs } from 'lib/dayjs'
 import { Tooltip } from 'lib/lemon-ui/Tooltip'
 
@@ -18,8 +16,6 @@ import { describeRule } from './sendSpacing'
 
 const MAX_SENDS_PER_DAY = 2
 const MAX_DOTS_PER_DAY = 6
-
-const HedgehogMailbox = pngHoggie(mailboxPng)
 
 export function SendDayPicker(): JSX.Element {
     const { props } = useMountedLogic(broadcastWizardLogic)
@@ -165,13 +161,6 @@ export function SendDayPicker(): JSX.Element {
                                             </span>
                                         ) : null}
                                     </span>
-                                    {suggested ? (
-                                        <HedgehogMailbox
-                                            size="2.25rem"
-                                            loading="eager"
-                                            className="pointer-events-none absolute right-1.5 bottom-1.5"
-                                        />
-                                    ) : null}
                                 </button>
                             </Tooltip>
                         )

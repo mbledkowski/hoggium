@@ -1,7 +1,7 @@
 import { POSTHOG_EU_BASE_URL, POSTHOG_US_BASE_URL, type Region, baseUrlForRegion } from './constants'
 
 /**
- * Proxy a request to a specific region's PostHog server.
+ * Proxy a request to a specific region's Hoggium server.
  * Rewrites the URL path onto the regional base URL and forwards the request.
  */
 export async function proxyToRegion(request: Request, region: Region, path: string): Promise<Response> {

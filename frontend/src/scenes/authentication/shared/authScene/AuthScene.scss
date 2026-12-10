@@ -89,6 +89,7 @@
 
 // Child SVG sizing — child selector, no Tailwind equivalent
 .AuthScene__logo {
+    img,
     svg {
         display: block;
         width: auto;
@@ -100,8 +101,9 @@
     }
 }
 
-// Invite header mark SVG sizing
+// Invite header mark sizing
 .AuthScene__inviteHeader-mark {
+    img,
     svg {
         width: auto;
         height: 30px;

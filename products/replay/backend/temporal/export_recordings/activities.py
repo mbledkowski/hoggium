@@ -546,7 +546,7 @@ async def resolve_s3_credentials(team_id: int, destination: ExportDestination, r
         get_credentials_using_user_aws_role,
         destination.role_arn,
         external_id(team.organization_id),
-        session_name=f"PostHog-replay-export-{team_id}",
+        session_name=f"Hoggium-replay-export-{team_id}",
         policy_statements=policy_statements(destination, team_id, run_id),
         # Recording exports have their own external-access role, separate from batch exports.
         external_role_arn=settings.RECORDING_EXPORT_S3_EXTERNAL_ROLE_ARN,

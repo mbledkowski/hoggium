@@ -4,11 +4,9 @@ import { BindLogic, useActions, useAsyncActions, useValues } from 'kea'
 import { useRef } from 'react'
 import useResizeObserver from 'use-resize-observer'
 
-import * as directorPng from '@posthog/brand/hoggies/png/director'
 import { IconBrowser, IconDownload } from '@posthog/icons'
 import { Spinner, Tooltip } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { appEditorUrl } from 'lib/components/AuthorizedUrlList/authorizedUrlListLogic'
 import { HeatmapCanvas } from 'lib/components/heatmaps/HeatmapCanvas'
 import { MAX_HEATMAP_HEIGHT } from 'lib/components/heatmaps/heatmapDataLogic'
@@ -35,8 +33,6 @@ import { PageHistoryStrip } from '../../history/PageHistoryStrip'
 import { formatCaptureDay } from '../../history/pageHistoryUtils'
 import { heatmapLogic } from './heatmapLogic'
 import { QuillHeatmapActions } from './QuillHeatmapActions'
-
-const HedgehogDirector = pngHoggie(directorPng)
 
 export const scene: SceneExport<{ id: string }> = {
     component: HeatmapScene,
@@ -334,7 +330,7 @@ export function HeatmapScene({ id }: { id: string }): JSX.Element {
                                         data-attr="heatmap-generating-screenshot"
                                     >
                                         <div className="text-sm text-center font-semibold">
-                                            <HedgehogDirector className="HeatmapScene__hogWobble w-32 h-32 mx-auto mb-2" />
+                                            <IconBrowser className="size-10 text-muted mx-auto mb-2" />
                                             Generating screenshot…
                                             <div className="text-muted text-xs mt-2">
                                                 This usually takes a few minutes

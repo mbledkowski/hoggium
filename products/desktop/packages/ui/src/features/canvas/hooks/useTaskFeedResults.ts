@@ -6,13 +6,13 @@ import {
   type ParsedFeedQuery,
   parseFeedQuery,
   planFeedQuery,
-} from "@posthog/core/tasks/feedQuery";
+} from "@hoggium/core/tasks/feedQuery";
 import type { SignalReport, Task } from "@posthog/shared/domain-types";
-import { useOptionalAuthenticatedClient } from "@posthog/ui/features/auth/authClient";
-import { useCurrentUser } from "@posthog/ui/features/auth/useCurrentUser";
-import { useChannels } from "@posthog/ui/features/canvas/hooks/useChannels";
-import { useOrgMembers } from "@posthog/ui/features/canvas/hooks/useOrgMembers";
-import { useAuthenticatedQuery } from "@posthog/ui/hooks/useAuthenticatedQuery";
+import { useOptionalAuthenticatedClient } from "@hoggium/ui/features/auth/authClient";
+import { useCurrentUser } from "@hoggium/ui/features/auth/useCurrentUser";
+import { useChannels } from "@hoggium/ui/features/canvas/hooks/useChannels";
+import { useOrgMembers } from "@hoggium/ui/features/canvas/hooks/useOrgMembers";
+import { useAuthenticatedQuery } from "@hoggium/ui/hooks/useAuthenticatedQuery";
 import { useMemo } from "react";
 import {
   SPACE_QUERY_GC_TIME_MS,

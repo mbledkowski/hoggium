@@ -5,7 +5,6 @@ use std::path::Path;
 use anyhow::{Context, Result};
 use colored::Colorize;
 
-use crate::invocation_context::context;
 
 use super::{
     compute_changes_for_push, fetch_all_endpoints, print_diff, Change, DiffArgs, EndpointResponse,
@@ -13,7 +12,6 @@ use super::{
 };
 
 pub fn diff_endpoints(args: &DiffArgs) -> Result<()> {
-    context().capture_command_invoked("endpoints_diff");
 
     // Collect all YAML files from the provided paths
     let yaml_files = collect_yaml_files(&args.paths)?;
@@ -78,7 +76,7 @@ pub fn diff_endpoints(args: &DiffArgs) -> Result<()> {
             new_count += 1;
             has_differences = true;
             crate::safe_println!(
-                "  {}  {} (not in PostHog)",
+                "  {}  {} (not in Hoggium)",
                 "NEW".green().bold(),
                 local.name.bold()
             );
@@ -180,13 +178,13 @@ fn print_change_with_labels(change: &Change) {
         }
         Change::Query { from, to } => {
             crate::safe_println!("    {}:", "Query".bold());
-            crate::safe_println!("      {} {}", "---".red(), "remote (PostHog)".red());
+            crate::safe_println!("      {} {}", "---".red(), "remote (Hoggium)".red());
             crate::safe_println!("      {} {}", "+++".green(), "local (YAML)".green());
             print_diff(from, to, "      ");
         }
         Change::QueryDefinition { from, to } => {
             crate::safe_println!("    {}:", "Query definition".bold());
-            crate::safe_println!("      {} {}", "---".red(), "remote (PostHog)".red());
+            crate::safe_println!("      {} {}", "---".red(), "remote (Hoggium)".red());
             crate::safe_println!("      {} {}", "+++".green(), "local (YAML)".green());
             print_diff(from, to, "      ");
         }

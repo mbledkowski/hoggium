@@ -1,6 +1,6 @@
 # MCP tool definitions. Tools are opt-in: an operation is exposed only when it has an entry here.
-# List operations without an entry: pnpm --filter=@posthog/mcp run scaffold-yaml -- --candidates --product workflows
-# Add one: pnpm --filter=@posthog/mcp run scaffold-yaml -- --add <operationId> --product workflows --file ../../products/workflows/mcp/email_templates.yaml
+# List operations without an entry: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --candidates --product workflows
+# Add one: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --add <operationId> --product workflows --file ../../products/workflows/mcp/email_templates.yaml
 # To keep an operation off on purpose, set enabled: false and give a disabled_reason.
 category: Workflows
 feature: workflows
@@ -30,7 +30,7 @@ tools:
         title: Create email template
         description: >
             Save an email template to the workflows library. Provide name and content.email with subject, a plain-text
-            fallback, and design (design JSON for PostHog's visual email editor — schema in the
+            fallback, and design (design JSON for Hoggium's visual email editor — schema in the
             designing-email-templates skill); the sent email is compiled from the design JSON. Liquid personalization
             works throughout — Liquid tags, apostrophes, and emoji are ordinary JSON characters, so pass the design
             inline exactly as authored. Then call workflows-show-email-template and share the _posthogUrl link with the
@@ -163,21 +163,21 @@ tools:
         title: Send transactional email
         description: >
             Send one transactional email to one recipient with the content you pass, such as a receipt or an order
-            update. No template has to exist in PostHog first. Name the email with template_key (for example welcome);
+            update. No template has to exist in Hoggium first. Name the email with template_key (for example welcome);
             sends under one key share a workflow, so their metrics and runs group together. Pass the subject and the
-            body as html, text or both, exactly as the recipient should see it: PostHog renders nothing, so {{ }} goes
+            body as html, text or both, exactly as the recipient should see it: Hoggium renders nothing, so {{ }} goes
             out as typed. When the user points you at a local file, such as an HTML email in their repository, read the
             file yourself and pass its content as html. This tool can't read files or URLs. When the project has a
             verified sending domain, from must be an address on it; sender_not_verified means nothing was sent. Leave
             from out to send from the project's default sender; sender_required means the project has several senders
             and no default, so ask the user which address to send from. Sending takes two calls: prepare checks only the
             arguments and returns a message for the user, and execute sends it only after the user replies with the
-            literal word 'confirm'. PostHog checks the sender and the content when execute runs, so settle from before
+            literal word 'confirm'. Hoggium checks the sender and the content when execute runs, so settle from before
             prepare, and tell the user which address the email goes out from (the address you pass, or the project's
             default sender). Also tell them before they confirm that if the project has no verified sending domain when
-            execute runs, PostHog may send from the PostHog test sender instead, only to members of their organization,
+            execute runs, Hoggium may send from the Hoggium test sender instead, only to members of their organization,
             and ignore from and reply_to. Pass on any warnings execute returns. Each execute call sends an email, so
-            never repeat one that succeeded. A 503, a timeout or a connection error means PostHog did not confirm the
+            never repeat one that succeeded. A 503, a timeout or a connection error means Hoggium did not confirm the
             send, and the email may still go out: do not try again on your own, tell the user. A 404 with code not_found
             means sending email from code is not enabled for this project, or the project does not exist: stop and tell
             the user.
@@ -205,7 +205,7 @@ tools:
                     larger email can't be sent here.
             text:
                 description: >
-                    Plain text body of the email. Without it, PostHog derives the text from html. Through this tool the
+                    Plain text body of the email. Without it, Hoggium derives the text from html. Through this tool the
                     whole request as JSON, html and text included, must stay under 1 MiB.
             distinct_id:
                 description: >
@@ -216,8 +216,8 @@ tools:
                     when tracking turns engagement off for this send. The email goes out either way.
         confirmed_action:
             message: >
-                About to send the email '{subject}' to {to}. If this project has no verified sending domain, PostHog may
-                send it from the PostHog test sender instead, only to members of your organization, and ignore from and
+                About to send the email '{subject}' to {to}. If this project has no verified sending domain, Hoggium may
+                send it from the Hoggium test sender instead, only to members of your organization, and ignore from and
                 reply_to. Reply 'confirm' to send it.
             action_label: send email
     workflows-send-email-template:
@@ -230,18 +230,18 @@ tools:
         title: Send transactional email from a template
         description: >
             Send one email from a stored email template to one recipient, such as a password reset or a receipt the user
-            already designed in PostHog. The template must be transactional first: if it isn't, use
+            already designed in Hoggium. The template must be transactional first: if it isn't, use
             workflows-make-email-template-transactional. Pass the template's id as template_id. The template sets the
             subject, the body and the sender. It can't read the person's properties, so pass every value its {{
             variables.* }} placeholders need in message_data, for example {"reset_link": "https://..."} for {{
             variables.reset_link }}. To send content you wrote instead of a template, use workflows-send-email. Sending
             takes two calls: prepare checks only the arguments and returns a message for the user, and execute sends it
             only after the user replies with the literal word 'confirm'. The message doesn't show message_data, so show
-            the user its values with the message before they confirm. A success means PostHog queued the email, not that
+            the user its values with the message before they confirm. A success means Hoggium queued the email, not that
             it arrived: pass the returned message_id as id to workflows-transactional-email-get to see whether it was
-            sent and delivered. Right after the send, that read answers 404 until PostHog records the email, so read
+            sent and delivered. Right after the send, that read answers 404 until Hoggium records the email, so read
             again a few times, pausing between reads, before you report it missing. Each execute call sends an email, so
-            never repeat one that succeeded. A 503, a timeout or a connection error means PostHog did not confirm the
+            never repeat one that succeeded. A 503, a timeout or a connection error means Hoggium did not confirm the
             send, and the email may still go out: do not try again on your own, tell the user. A 404 from execute means
             the template doesn't exist, or sending transactional email is not enabled for this project.
         include_params:

@@ -28,7 +28,9 @@ jest.mock('posthog-react-native', () => ({ __esModule: true, default: jest.fn(()
 describe('mobile feature flag identity', () => {
     test('respects email privacy and discards flags from an earlier account or privacy context', async () => {
         const originalKey = process.env.EXPO_PUBLIC_POSTHOG_KEY
+        const originalHost = process.env.EXPO_PUBLIC_POSTHOG_HOST
         process.env.EXPO_PUBLIC_POSTHOG_KEY = 'phc_example_mobile_test'
+        process.env.EXPO_PUBLIC_POSTHOG_HOST = 'https://analytics.example.com'
         let appChange!: (state: AppStateStatus) => void
         const listener = jest.spyOn(AppState, 'addEventListener').mockImplementation((_event, callback) => {
             appChange = callback
@@ -134,6 +136,11 @@ describe('mobile feature flag identity', () => {
                 delete process.env.EXPO_PUBLIC_POSTHOG_KEY
             } else {
                 process.env.EXPO_PUBLIC_POSTHOG_KEY = originalKey
+            }
+            if (originalHost === undefined) {
+                delete process.env.EXPO_PUBLIC_POSTHOG_HOST
+            } else {
+                process.env.EXPO_PUBLIC_POSTHOG_HOST = originalHost
             }
         }
     })

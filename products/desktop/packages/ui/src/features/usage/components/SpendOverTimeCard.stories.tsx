@@ -1,6 +1,6 @@
-import type { SpendAnalysisFilledDay } from "@posthog/core/billing/spendAnalysisTypes";
-import { EMPTY_SPEND_LIMITS } from "@posthog/core/billing/spendLimits";
-import { useSettingsStore } from "@posthog/ui/features/settings/settingsStore";
+import type { SpendAnalysisFilledDay } from "@hoggium/core/billing/spendAnalysisTypes";
+import { EMPTY_SPEND_LIMITS } from "@hoggium/core/billing/spendLimits";
+import { useSettingsStore } from "@hoggium/ui/features/settings/settingsStore";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect } from "react";
 import { SpendOverTimeCard } from "./SpendOverTimeCard";

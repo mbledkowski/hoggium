@@ -1,6 +1,6 @@
 # Components — Agent Reference
 
-Quick-reference for AI agents using `@posthog/quill-components` — composed components built on quill primitives. For primitive-level guidance (choosing a component, spacing, the `render` prop), read `../primitives/AGENTS.md` first.
+Quick-reference for AI agents using `@hoggium/quill-components` — composed components built on quill primitives. For primitive-level guidance (choosing a component, spacing, the `render` prop), read `../primitives/AGENTS.md` first.
 
 ## Exports
 
@@ -10,7 +10,7 @@ Quick-reference for AI agents using `@posthog/quill-components` — composed com
 - `DateTimePicker` — calendar range picker with quick-range presets (`quickRanges`, `CUSTOM_RANGE`)
 - `DatePicker` — single-date picker (one calendar, optional time, no quick ranges)
 - `useCalendar` — headless calendar grid hook (`Day`, `Month` enums)
-- `Metric` — composable stat tile (`Card` + `Badge` pill + `Sparkline`); marries primitives with `@posthog/quill-charts`. Import from the `@posthog/quill-components/metric` subpath (not the main barrel)
+- `Metric` — composable stat tile (`Card` + `Badge` pill + `Sparkline`); marries primitives with `@hoggium/quill-charts`. Import from the `@hoggium/quill-components/metric` subpath (not the main barrel)
 
 ## Credenza
 
@@ -48,7 +48,7 @@ Rules:
 
 ```tsx
 import { type ColumnDef } from '@tanstack/react-table'
-import { DataTable } from '@posthog/quill-components'
+import { DataTable } from '@hoggium/quill-components'
 
 const columns: ColumnDef<Person>[] = [
   { accessorKey: 'name', header: 'Name', meta: { expand: true } },
@@ -133,7 +133,7 @@ Rules:
 ## DateTimePicker
 
 ```tsx
-import { CUSTOM_RANGE, DateTimePicker, quickRanges } from '@posthog/quill-components'
+import { CUSTOM_RANGE, DateTimePicker, quickRanges } from '@hoggium/quill-components'
 ;<DateTimePicker
   value={{ start, end, range: CUSTOM_RANGE }}
   onApply={(value) => setRange(value)}
@@ -160,7 +160,7 @@ Rules:
 Single-date sibling of `DateTimePicker` — one calendar, no quick ranges, value is a plain `Date`.
 
 ```tsx
-import { DatePicker } from '@posthog/quill-components'
+import { DatePicker } from '@hoggium/quill-components'
 ;<DatePicker
   value={date}
   onApply={(next) => setDate(next)}
@@ -176,7 +176,7 @@ import { DatePicker } from '@posthog/quill-components'
 
 Rules:
 
-- `value`/`onApply` are a single `Date`, not `{ start, end, range }`. Use this for the single-date PostHog callers (currently `LemonCalendarSelect`); reach for `DateTimePicker` only when you need a start→end range.
+- `value`/`onApply` are a single `Date`, not `{ start, end, range }`. Use this for the single-date Hoggium callers (currently `LemonCalendarSelect`); reach for `DateTimePicker` only when you need a start→end range.
 - `showTime` seeds whether time is included; `showTimeToggle` (defaults to `showTime`) decides whether the "Include time" toggle renders. Set `showTimeToggle={false}` with `showTime` for a fixed time precision (no opt-out); pass `showTimeToggle` alone to start date-only but let the user add time. `onIncludeTimeChange` reports toggle changes so a wrapper can mirror the state (e.g. to update a trigger label).
 - Without time included the applied value is floored to start-of-day; with it, the value keeps its hour/minute.
 - Shares the calendar grid and `minDate`/`maxDate` day-granular bounds with `DateTimePicker` (both render `Calendar` from `calendar-grid.tsx`).
@@ -188,7 +188,7 @@ Headless month-grid state for building custom calendar UIs: returns `calendar` (
 
 ## Metric
 
-A composable stat tile: a headline number, a `Badge` change pill, and an optional `Sparkline`. `Metric` is **content, not a surface** — wrap it in `<Card flush>` for the border. It's the one component here that depends on `@posthog/quill-charts` (for `Sparkline` + the headless metric math), which pulls d3 — so it lives behind its own `@posthog/quill-components/metric` entry point, **not** the main barrel. That keeps charts/d3 out of the always-eager app-shell graph: only code that imports the metric subpath pays for it.
+A composable stat tile: a headline number, a `Badge` change pill, and an optional `Sparkline`. `Metric` is **content, not a surface** — wrap it in `<Card flush>` for the border. It's the one component here that depends on `@hoggium/quill-charts` (for `Sparkline` + the headless metric math), which pulls d3 — so it lives behind its own `@hoggium/quill-components/metric` entry point, **not** the main barrel. That keeps charts/d3 out of the always-eager app-shell graph: only code that imports the metric subpath pays for it.
 
 ```tsx
 import {
@@ -199,9 +199,9 @@ import {
   MetricValue,
   MetricSubtitle,
   MetricSparkline,
-} from '@posthog/quill-components/metric'
-import { Card } from '@posthog/quill-primitives'
-import { useChartTheme } from '@posthog/quill-charts'
+} from '@hoggium/quill-components/metric'
+import { Card } from '@hoggium/quill-primitives'
+import { useChartTheme } from '@hoggium/quill-charts'
 
 const theme = useChartTheme()
 ;<Card flush className="h-40">

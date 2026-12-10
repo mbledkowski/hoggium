@@ -14,7 +14,7 @@ import {
 // is initialized after the hoisted mock factories.
 const loaded = vi.hoisted(() => ({ thread: true }));
 
-vi.mock("@posthog/ui/features/canvas/hooks/useThreadConversation", () => ({
+vi.mock("@hoggium/ui/features/canvas/hooks/useThreadConversation", () => ({
   useThreadConversation: () => ({
     timeline: [],
     hasLoadedThread: loaded.thread,
@@ -37,38 +37,38 @@ vi.mock("@posthog/ui/features/canvas/hooks/useThreadConversation", () => ({
 }));
 // The panel warms this from the task id before the task itself arrives, so it is mounted
 // even in the tests that never get a task.
-vi.mock("@posthog/ui/features/canvas/hooks/useTaskThread", () => ({
+vi.mock("@hoggium/ui/features/canvas/hooks/useTaskThread", () => ({
   useTaskThread: () => ({ messages: [], isLoading: false, hasLoaded: true }),
 }));
-vi.mock("@posthog/ui/features/canvas/hooks/useTaskRuns", () => ({
+vi.mock("@hoggium/ui/features/canvas/hooks/useTaskRuns", () => ({
   useTaskRuns: () => ({ runs: [], isLoading: false, refreshRuns: vi.fn() }),
 }));
-vi.mock("@posthog/ui/features/canvas/components/ActivityTimeline", () => ({
+vi.mock("@hoggium/ui/features/canvas/components/ActivityTimeline", () => ({
   ActivityTimeline: () => <div>timeline body</div>,
 }));
-vi.mock("@posthog/ui/features/canvas/components/TaskArtifactsList", () => ({
+vi.mock("@hoggium/ui/features/canvas/components/TaskArtifactsList", () => ({
   TaskArtifactsList: () => <div>artifacts body</div>,
 }));
-vi.mock("@posthog/ui/features/canvas/components/TaskCommentsList", () => ({
+vi.mock("@hoggium/ui/features/canvas/components/TaskCommentsList", () => ({
   TaskCommentsList: () => <div>comments body</div>,
 }));
-vi.mock("@posthog/ui/features/canvas/components/ChannelFeedView", () => ({
+vi.mock("@hoggium/ui/features/canvas/components/ChannelFeedView", () => ({
   TaskSummaryRow: () => <div>task summary</div>,
 }));
-vi.mock("@posthog/ui/features/canvas/components/ThreadPanel", () => ({
+vi.mock("@hoggium/ui/features/canvas/components/ThreadPanel", () => ({
   AgentStatusLine: () => <div>agent status</div>,
   ThreadLoadingState: () => <div>loading</div>,
   ThreadReplyComposer: () => <div>composer</div>,
 }));
-vi.mock("@posthog/ui/features/tasks/queries", () => ({
+vi.mock("@hoggium/ui/features/tasks/queries", () => ({
   taskDetailQuery: () => ({ queryKey: ["task"], queryFn: vi.fn() }),
 }));
 vi.mock("@tanstack/react-query", () => ({
   useQuery: () => ({ data: undefined }),
 }));
-vi.mock("@posthog/ui/shell/analytics", () => ({ track: vi.fn() }));
+vi.mock("@hoggium/ui/shell/analytics", () => ({ track: vi.fn() }));
 
-import { useCommentNavigationStore } from "@posthog/ui/features/sessions/commentNavigationStore";
+import { useCommentNavigationStore } from "@hoggium/ui/features/sessions/commentNavigationStore";
 import { ActivityPanel } from "./ActivityPanel";
 
 const task = { id: "task-1", title: "Ship it" } as unknown as Task;

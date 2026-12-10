@@ -69,17 +69,17 @@ async fn test_hypercache_config_generation() {
 
     let team_key = KeyType::team(test_team.clone());
 
-    // Test Redis cache key generation (includes posthog:1: prefix)
+    // Test Redis cache key generation (includes hoggium:1: prefix)
     let redis_key_with_cohorts = config_with_cohorts.get_redis_cache_key(&team_key);
     assert_eq!(
         redis_key_with_cohorts,
-        "posthog:1:cache/teams/123/feature_flags/flags_with_cohorts.json"
+        "hoggium:1:cache/teams/123/feature_flags/flags_with_cohorts.json"
     );
 
     let redis_key_without_cohorts = config_without_cohorts.get_redis_cache_key(&team_key);
     assert_eq!(
         redis_key_without_cohorts,
-        "posthog:1:cache/teams/123/feature_flags/flags_without_cohorts.json"
+        "hoggium:1:cache/teams/123/feature_flags/flags_without_cohorts.json"
     );
 
     // Test S3 cache key generation (no prefix, matches Django object_storage)
@@ -1652,7 +1652,7 @@ async fn test_flag_definitions_rate_limit_metrics_incremented() {
     redis_client
         .set_bytes(
             format!(
-                "posthog:1:cache/teams/{}/feature_flags/flags_with_cohorts.json:etag",
+                "hoggium:1:cache/teams/{}/feature_flags/flags_with_cohorts.json:etag",
                 team.id
             ),
             b"not-a-pickle".to_vec(),
@@ -3366,7 +3366,7 @@ async fn test_flag_definitions_304_is_not_billed_from_an_s3_payload() {
     // Leave the ETag in Redis and the payload only in S3.
     redis
         .del(format!(
-            "posthog:1:cache/teams/{}/feature_flags/flags_with_cohorts.json",
+            "hoggium:1:cache/teams/{}/feature_flags/flags_with_cohorts.json",
             team.id
         ))
         .await
@@ -3473,7 +3473,7 @@ async fn test_flag_definitions_304_is_billed_from_the_full_response_memo() {
     // Keep the ETag in Redis but drop the payload, so only the memo can bill the 304.
     redis
         .del(format!(
-            "posthog:1:cache/teams/{}/feature_flags/flags_with_cohorts.json",
+            "hoggium:1:cache/teams/{}/feature_flags/flags_with_cohorts.json",
             team.id
         ))
         .await

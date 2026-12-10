@@ -4,7 +4,7 @@
  *   hogli build:openapi
  * Questions or issues? #team-devex on Slack
  *
- * PostHog API - generated
+ * Hoggium API - generated
  * OpenAPI spec version: 1.0.0
  */
 /**
@@ -2702,14 +2702,14 @@ export const ExperimentHealthCheckStatusEnumApi = {
  * * `flag_deleted` - Whether the feature flag is deleted
  * * `flag_rolled_out` - Whether a release condition of the feature flag rolls out to more than 0%
  * * `shipped_variant` - The key of the variant that the feature flag serves to everyone, or null when it serves more than one
- * * `flag_last_called_at` - When PostHog last recorded a call of the feature flag
- * * `flag_called` - Whether PostHog has recorded a call of the feature flag
+ * * `flag_last_called_at` - When Hoggium last recorded a call of the feature flag
+ * * `flag_called` - Whether Hoggium has recorded a call of the feature flag
  * * `since_start_hours` - Hours since the experiment's start date, which can be earlier than the launch
  * * `daily_calculation_ends_at` - When the daily calculation stops covering the experiment, a fixed number of days after its start date
- * * `events_billing_limit_reached` - Whether the organization reached its billing limit for product analytics, so that PostHog drops the project's product analytics events
- * * `events_billing_limit_ends_at` - When PostHog stops dropping the project's product analytics events, unless the limit lifts earlier
- * * `feature_flags_billing_limit_reached` - Whether the organization reached its billing limit for feature flags, so that PostHog returns no flags to the project's flag requests
- * * `feature_flags_billing_limit_ends_at` - When PostHog returns flags to the project's flag requests again, unless the limit lifts earlier
+ * * `events_billing_limit_reached` - Whether the organization reached its billing limit for product analytics, so that Hoggium drops the project's product analytics events
+ * * `events_billing_limit_ends_at` - When Hoggium stops dropping the project's product analytics events, unless the limit lifts earlier
+ * * `feature_flags_billing_limit_reached` - Whether the organization reached its billing limit for feature flags, so that Hoggium returns no flags to the project's flag requests
+ * * `feature_flags_billing_limit_ends_at` - When Hoggium returns flags to the project's flag requests again, unless the limit lifts earlier
  * * `metric_name` - The name of a metric
  * * `metric_role` - Whether a metric is primary or secondary
  * * `ratio_side` - The side of a ratio metric, numerator or denominator, or null for the other metric types
@@ -2740,7 +2740,7 @@ export const ExperimentHealthCheckStatusEnumApi = {
  * * `cohort_count` - Cohorts that the exposure criteria filter on
  * * `dynamic_cohort_count` - Of cohort_count, the dynamic cohorts, whose members the results read at the time of the calculation
  * * `event` - The name of an event that the check looked up
- * * `event_received` - Whether the project has received the event. Null when PostHog keeps no record of the event name
+ * * `event_received` - Whether the project has received the event. Null when Hoggium keeps no record of the event name
  * * `invalid_metric_count` - Metrics whose query doesn't compile, so every calculation fails
  * * `unchecked_metric_count` - Metrics whose query the check couldn't compile, because they read data that the reader can't query or the compile failed for a reason other than the metric
  * * `flag_split` - The feature flag's variants with their rollout percentages, in words
@@ -2880,14 +2880,14 @@ export interface ExperimentHealthRuleMinimumApi {
      * * `flag_deleted` - Whether the feature flag is deleted
      * * `flag_rolled_out` - Whether a release condition of the feature flag rolls out to more than 0%
      * * `shipped_variant` - The key of the variant that the feature flag serves to everyone, or null when it serves more than one
-     * * `flag_last_called_at` - When PostHog last recorded a call of the feature flag
-     * * `flag_called` - Whether PostHog has recorded a call of the feature flag
+     * * `flag_last_called_at` - When Hoggium last recorded a call of the feature flag
+     * * `flag_called` - Whether Hoggium has recorded a call of the feature flag
      * * `since_start_hours` - Hours since the experiment's start date, which can be earlier than the launch
      * * `daily_calculation_ends_at` - When the daily calculation stops covering the experiment, a fixed number of days after its start date
-     * * `events_billing_limit_reached` - Whether the organization reached its billing limit for product analytics, so that PostHog drops the project's product analytics events
-     * * `events_billing_limit_ends_at` - When PostHog stops dropping the project's product analytics events, unless the limit lifts earlier
-     * * `feature_flags_billing_limit_reached` - Whether the organization reached its billing limit for feature flags, so that PostHog returns no flags to the project's flag requests
-     * * `feature_flags_billing_limit_ends_at` - When PostHog returns flags to the project's flag requests again, unless the limit lifts earlier
+     * * `events_billing_limit_reached` - Whether the organization reached its billing limit for product analytics, so that Hoggium drops the project's product analytics events
+     * * `events_billing_limit_ends_at` - When Hoggium stops dropping the project's product analytics events, unless the limit lifts earlier
+     * * `feature_flags_billing_limit_reached` - Whether the organization reached its billing limit for feature flags, so that Hoggium returns no flags to the project's flag requests
+     * * `feature_flags_billing_limit_ends_at` - When Hoggium returns flags to the project's flag requests again, unless the limit lifts earlier
      * * `metric_name` - The name of a metric
      * * `metric_role` - Whether a metric is primary or secondary
      * * `ratio_side` - The side of a ratio metric, numerator or denominator, or null for the other metric types
@@ -2918,7 +2918,7 @@ export interface ExperimentHealthRuleMinimumApi {
      * * `cohort_count` - Cohorts that the exposure criteria filter on
      * * `dynamic_cohort_count` - Of cohort_count, the dynamic cohorts, whose members the results read at the time of the calculation
      * * `event` - The name of an event that the check looked up
-     * * `event_received` - Whether the project has received the event. Null when PostHog keeps no record of the event name
+     * * `event_received` - Whether the project has received the event. Null when Hoggium keeps no record of the event name
      * * `invalid_metric_count` - Metrics whose query doesn't compile, so every calculation fails
      * * `unchecked_metric_count` - Metrics whose query the check couldn't compile, because they read data that the reader can't query or the compile failed for a reason other than the metric
      * * `flag_split` - The feature flag's variants with their rollout percentages, in words
@@ -2961,14 +2961,14 @@ export interface ExperimentHealthCheckRuleApi {
      * * `flag_deleted` - Whether the feature flag is deleted
      * * `flag_rolled_out` - Whether a release condition of the feature flag rolls out to more than 0%
      * * `shipped_variant` - The key of the variant that the feature flag serves to everyone, or null when it serves more than one
-     * * `flag_last_called_at` - When PostHog last recorded a call of the feature flag
-     * * `flag_called` - Whether PostHog has recorded a call of the feature flag
+     * * `flag_last_called_at` - When Hoggium last recorded a call of the feature flag
+     * * `flag_called` - Whether Hoggium has recorded a call of the feature flag
      * * `since_start_hours` - Hours since the experiment's start date, which can be earlier than the launch
      * * `daily_calculation_ends_at` - When the daily calculation stops covering the experiment, a fixed number of days after its start date
-     * * `events_billing_limit_reached` - Whether the organization reached its billing limit for product analytics, so that PostHog drops the project's product analytics events
-     * * `events_billing_limit_ends_at` - When PostHog stops dropping the project's product analytics events, unless the limit lifts earlier
-     * * `feature_flags_billing_limit_reached` - Whether the organization reached its billing limit for feature flags, so that PostHog returns no flags to the project's flag requests
-     * * `feature_flags_billing_limit_ends_at` - When PostHog returns flags to the project's flag requests again, unless the limit lifts earlier
+     * * `events_billing_limit_reached` - Whether the organization reached its billing limit for product analytics, so that Hoggium drops the project's product analytics events
+     * * `events_billing_limit_ends_at` - When Hoggium stops dropping the project's product analytics events, unless the limit lifts earlier
+     * * `feature_flags_billing_limit_reached` - Whether the organization reached its billing limit for feature flags, so that Hoggium returns no flags to the project's flag requests
+     * * `feature_flags_billing_limit_ends_at` - When Hoggium returns flags to the project's flag requests again, unless the limit lifts earlier
      * * `metric_name` - The name of a metric
      * * `metric_role` - Whether a metric is primary or secondary
      * * `ratio_side` - The side of a ratio metric, numerator or denominator, or null for the other metric types
@@ -2999,7 +2999,7 @@ export interface ExperimentHealthCheckRuleApi {
      * * `cohort_count` - Cohorts that the exposure criteria filter on
      * * `dynamic_cohort_count` - Of cohort_count, the dynamic cohorts, whose members the results read at the time of the calculation
      * * `event` - The name of an event that the check looked up
-     * * `event_received` - Whether the project has received the event. Null when PostHog keeps no record of the event name
+     * * `event_received` - Whether the project has received the event. Null when Hoggium keeps no record of the event name
      * * `invalid_metric_count` - Metrics whose query doesn't compile, so every calculation fails
      * * `unchecked_metric_count` - Metrics whose query the check couldn't compile, because they read data that the reader can't query or the compile failed for a reason other than the metric
      * * `flag_split` - The feature flag's variants with their rollout percentages, in words
@@ -3237,7 +3237,7 @@ export interface ExperimentHealthSetupApi {
      * * `client` - Client
      * * `all` - All */
     evaluation_runtime: EvaluationRuntimeEnumApi
-    /** The names of the flag's evaluation contexts. When PostHog evaluates the flag, an SDK that sends evaluation contexts gets it only when it sends one of these, and an SDK that sends none gets it. Empty when the flag has none. */
+    /** The names of the flag's evaluation contexts. When Hoggium evaluates the flag, an SDK that sends evaluation contexts gets it only when it sends one of these, and an SDK that sends none gets it. Empty when the flag has none. */
     evaluation_contexts: string[]
     /** The flag's 'Persist flag across authentication steps' setting. */
     ensure_experience_continuity: boolean
@@ -3767,7 +3767,7 @@ export interface ActivityLogEntryApi {
     readonly created_at: string
     /** Whether the activity was performed by the system rather than a user. */
     readonly is_system: boolean
-    /** Whether the acting user was being impersonated by PostHog staff. */
+    /** Whether the acting user was being impersonated by Hoggium staff. */
     readonly was_impersonated: boolean
     /**
      * API client that triggered the activity. Self-reported through the x-posthog-client request header (e.g. 'mcp'), or 'scout:<skill_name>' when a scout run made the change, which the server derives from the run's own token. Null for requests that did neither.
@@ -3903,7 +3903,7 @@ export interface ExperimentFlagCleanupTaskApi {
      * @nullable
      */
     pr_url: string | null
-    /** Whether the requesting user can open the task in PostHog Desktop. Cleanup tasks are visible to their creator only, so other viewers should not be shown a task link. */
+    /** Whether the requesting user can open the task in Hoggium Desktop. Cleanup tasks are visible to their creator only, so other viewers should not be shown a task link. */
     can_view_task: boolean
 }
 

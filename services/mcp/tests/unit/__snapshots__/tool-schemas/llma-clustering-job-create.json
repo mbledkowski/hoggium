@@ -10,7 +10,7 @@
             "type": "boolean"
         },
         "event_filters": {
-            "description": "PostHog property filters that scope this clustering job. Empty array means no filters.",
+            "description": "Hoggium property filters that scope this clustering job. Empty array means no filters.",
             "items": {
                 "additionalProperties": {},
                 "propertyNames": {

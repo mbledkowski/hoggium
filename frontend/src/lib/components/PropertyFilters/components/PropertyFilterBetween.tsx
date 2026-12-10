@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 import { useId } from 'react'
 
-import { Input } from '@posthog/quill'
+import { Input } from '@hoggium/quill'
 
 import { LemonInput } from 'lib/lemon-ui/LemonInput/LemonInput'
 import { useQuillSurface } from 'lib/ui/QuillSurface/quillSurfaceContext'

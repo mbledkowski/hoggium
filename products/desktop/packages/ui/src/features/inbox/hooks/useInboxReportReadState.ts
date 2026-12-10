@@ -1,12 +1,12 @@
 import {
   getAuthIdentity,
   useAuthStateValue,
-} from "@posthog/ui/features/auth/store";
-import { useCurrentUser } from "@posthog/ui/features/auth/useCurrentUser";
-import { useInboxReportReadStore } from "@posthog/ui/features/inbox/stores/inboxReportReadStore";
-import { useAuthenticatedMutation } from "@posthog/ui/hooks/useAuthenticatedMutation";
-import { useAuthenticatedQuery } from "@posthog/ui/hooks/useAuthenticatedQuery";
-import { toast } from "@posthog/ui/primitives/toast";
+} from "@hoggium/ui/features/auth/store";
+import { useCurrentUser } from "@hoggium/ui/features/auth/useCurrentUser";
+import { useInboxReportReadStore } from "@hoggium/ui/features/inbox/stores/inboxReportReadStore";
+import { useAuthenticatedMutation } from "@hoggium/ui/hooks/useAuthenticatedMutation";
+import { useAuthenticatedQuery } from "@hoggium/ui/hooks/useAuthenticatedQuery";
+import { toast } from "@hoggium/ui/primitives/toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 

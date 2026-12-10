@@ -53,7 +53,7 @@ class PostHogIssueReference:
 def extract_posthog_issue_references(
     text: str, *, site_urls: Iterable[str] | None = None
 ) -> list[PostHogIssueReference]:
-    """The issues linked at the allowed PostHog origins, in order and without repeats."""
+    """The issues linked at the allowed Hoggium origins, in order and without repeats."""
     origins = "|".join(re.escape(url.rstrip("/")) for url in (site_urls or (settings.SITE_URL,)))
     pattern = re.compile(
         rf"(?<![\w:/.-])(?:{origins})/project/(?P<team_id>[1-9][0-9]{{0,18}})/error[_-]tracking/"
@@ -290,7 +290,7 @@ def _with_issue_permalink(body: str, permalink: str) -> str:
     # The body is free text the user can clear, so the back-link is enforced here to keep every created issue traceable.
     if permalink in body:
         return body
-    link = f"**PostHog issue:** {permalink}"
+    link = f"**Hoggium issue:** {permalink}"
     return f"{body.rstrip()}\n\n{link}" if body.strip() else link
 
 
@@ -307,8 +307,8 @@ def create_external_reference(
 
     Pass ``config`` to create a brand-new provider issue, or ``external_context`` to link an
     existing one that the user picked. Exactly one of the two must be supplied.
-    Pass ``attach_back_link=False`` to link an existing Linear issue without adding the PostHog
-    attachment to it, for an issue that already links to PostHog.
+    Pass ``attach_back_link=False`` to link an existing Linear issue without adding the Hoggium
+    attachment to it, for an issue that already links to Hoggium.
     Returns the reference and whether it was newly created (idempotent re-links return False).
     """
     if (config is None) == (external_context is None):
@@ -342,7 +342,7 @@ def create_external_reference(
                 existing.save(update_fields=["external_context"])
             return existing, False
         if integration.kind == IntegrationKind.LINEAR and attach_back_link:
-            # Linked issues get the same PostHog back-link attachment as created ones.
+            # Linked issues get the same Hoggium back-link attachment as created ones.
             attachment_url = get_issue_permalink_by_fingerprint(team_id=team_id, issue_id=issue.id)
             LinearIntegration(integration).create_attachment(stored_context["id"], attachment_url)
         return ErrorTrackingExternalReference.objects.create(

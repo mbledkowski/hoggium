@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 
 import { SpinnerOverlay } from '@posthog/lemon-ui'
-import { DefaultTooltip, type Series, TimeSeriesLineChart, type TimeSeriesLineChartConfig } from '@posthog/quill-charts'
+import { DefaultTooltip, type Series, TimeSeriesLineChart, type TimeSeriesLineChartConfig } from '@hoggium/quill-charts'
 
 import { useChartConfig, useChartTheme } from 'lib/charts/hooks'
 import { getColorVar } from 'lib/colors'

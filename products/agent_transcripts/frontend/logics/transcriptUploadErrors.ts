@@ -21,7 +21,8 @@ const BYTES_PER_MEGABYTE = 1024 * 1024
 const FIRST_SERVER_ERROR_STATUS = 500
 
 const STORAGE_UPLOAD_FAILED_DETAIL = "Couldn't send the file. Check your connection, then upload the file again."
-const UNKNOWN_ERROR_DETAIL = "Couldn't upload the transcript. Try again, and if it keeps failing, contact support."
+const UNKNOWN_ERROR_DETAIL =
+    "Couldn't upload the transcript. Try again, and if it keeps failing, contact your instance administrator."
 
 export function formatMegabytes(bytes: number): string {
     return `${Math.floor(bytes / BYTES_PER_MEGABYTE)} MB`

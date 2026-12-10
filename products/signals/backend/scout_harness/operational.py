@@ -49,7 +49,7 @@ def operational_config_q() -> Q:
 
 
 def unedited_operational_skill_names(team_id: int) -> frozenset[str]:
-    """The team's operational scouts whose skill still holds the content PostHog shipped.
+    """The team's operational scouts whose skill still holds the content Hoggium shipped.
 
     `team_id` must be the parent project, because scout skills live there. A seeded row with no
     `canonical_hash` is excluded, because nothing proves it is unedited.

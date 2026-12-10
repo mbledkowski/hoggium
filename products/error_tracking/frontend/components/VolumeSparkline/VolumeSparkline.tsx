@@ -10,7 +10,7 @@ import {
     type TimeSeriesBarChartConfig,
     type TooltipContext,
     useChartHover,
-} from '@posthog/quill-charts'
+} from '@hoggium/quill-charts'
 
 import { useChartConfig, useChartTheme } from 'lib/charts/hooks'
 import { resolveVariableColor } from 'lib/charts/utils/color'

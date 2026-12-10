@@ -1,6 +1,6 @@
 import { ReactNode, useEffect, useRef } from 'react'
 
-import { Item, ItemContent, ItemDescription, ItemTitle, Text, cn } from '@posthog/quill'
+import { Item, ItemContent, ItemDescription, ItemTitle, Text, cn } from '@hoggium/quill'
 
 export interface CanvasTimelineRowProps {
     title: string

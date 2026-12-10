@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { Skeleton } from '@posthog/quill'
+import { Skeleton } from '@hoggium/quill'
 
 import { WarehouseResourceError } from '../WarehouseConsole/WarehouseResourceError'
 import { WarehouseRunBars } from '../WarehouseConsole/WarehouseRunBars'

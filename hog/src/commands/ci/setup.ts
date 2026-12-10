@@ -13,18 +13,21 @@ import { defineCommand } from '@/core/command'
 import { EXIT_USAGE, HogError, waitingExitCode } from '@/core/errors'
 import { escapeControls, type Output } from '@/core/output'
 import type { Prompts } from '@/core/prompts'
-import { cloudRegion, type Host } from '@/posthog/host'
+import type { Host } from '@/posthog/host'
 import type { ProjectId } from '@/posthog/ids'
 
 interface Setup {
     provider: string
-    // What to add to posthog.json. A job reads a host from it only for PostHog Cloud.
-    posthogJson: { host?: Host; projectId: number }
+    // What to add to posthog.json. A job never reads the host from it: posthog.json comes with
+    // the repository, so only HOG_HOST or --host in the job names a host the job may send its
+    // OIDC token to.
+    posthogJson: { projectId: number }
     snippet: string
-    // The job sets it as HOG_HOST when posthog.json can't name it.
+    // The job sets it as HOG_HOST.
     host: Host
     docsUrl: string
 }
+
 
 interface NeededPreset {
     option: string
@@ -47,10 +50,9 @@ type SetupResult =
     | InputRequired
 
 function setupFor(settings: ProviderSettings, target: { host: Host; projectId: ProjectId }): Setup {
-    const cloud = cloudRegion(target.host)
     return {
         provider: settings.name,
-        posthogJson: { ...(cloud ? { host: cloud } : {}), projectId: Number(target.projectId) },
+        posthogJson: { projectId: Number(target.projectId) },
         snippet: settings.setup_snippet,
         host: target.host,
         docsUrl: settings.docs_url,
@@ -104,7 +106,7 @@ function needed(preset: Preset): NeededPreset {
 }
 
 // Which runs may get a token, from --preset, then from questions when a person can answer them.
-// Without a person, the presets still needed come back with PostHog's explanations.
+// Without a person, the presets still needed come back with Hoggium's explanations.
 async function collectConditions(
     settings: ProviderSettings,
     raw: readonly string[] | undefined,
@@ -128,8 +130,8 @@ async function collectConditions(
         // A policy without a run restriction would trust every run, so hog never asks for one.
         throw new HogError(
             'missing_conditions',
-            `PostHog offers no preset that says which ${settings.name} runs may get a token.`,
-            'Add the policy in PostHog under the project settings, Trusted workloads.'
+            `Hoggium offers no preset that says which ${settings.name} runs may get a token.`,
+            'Add the policy in Hoggium under the project settings, Trusted workloads.'
         )
     }
     if (!chosen.some((preset) => runPresets.includes(preset)) && prompts) {
@@ -188,7 +190,7 @@ async function collectConditions(
 }
 
 function printInputRequired(out: Output, result: InputRequired): void {
-    // PostHog wrote these, so they go through escapeControls like any server text shown in a terminal.
+    // Hoggium wrote these, so they go through escapeControls like any server text shown in a terminal.
     const item = (entry: NeededPreset, example: boolean): void => {
         out.line('')
         out.line(`  ${escapeControls(entry.option)}  ${escapeControls(entry.label)}`)
@@ -216,9 +218,7 @@ function snippetNotes(out: Output, result: Setup): string[] {
         '',
         escapeControls(result.snippet),
         '',
-        result.posthogJson.host
-            ? `Or, instead of posthog.json, set HOG_HOST=${result.host} and HOG_PROJECT_ID=${result.posthogJson.projectId} in the job.`
-            : `This PostHog isn't PostHog Cloud, so the job also needs HOG_HOST=${result.host}.`,
+        `The job also needs HOG_HOST=${result.host}, because a host in posthog.json alone is not enough for hog to exchange the job's OIDC token.`,
         out.style(`More in ${escapeControls(result.docsUrl)}`, 'dim'),
     ]
 }
@@ -239,7 +239,7 @@ export default defineCommand({
         subjectId: {
             type: 'string',
             placeholder: 'id',
-            description: "The workload's immutable ID, like the repository ID, when PostHog can not look it up",
+            description: "The workload's immutable ID, like the repository ID, when Hoggium can not look it up",
         },
         preset: {
             type: 'string',
@@ -262,9 +262,9 @@ export default defineCommand({
     },
     scopes: ['workload_trust_policy_request:write'],
     notes: [
-        'Run it in the repository, logged in with `hog auth login`. hog asks PostHog to trust the repository in your project, and an organization admin approves the request in the browser.',
+        'Run it in the repository, logged in with `hog auth login`. hog asks Hoggium to trust the repository in your project, and an organization admin approves the request in the browser.',
         'When you are an admin, hog opens the approval page and waits. Otherwise it names the admins and prints the link to send them.',
-        'The job then exchanges its OIDC token for a short-lived PostHog token on each run, with the scopes you asked for.',
+        'The job then exchanges its OIDC token for a short-lived Hoggium token on each run, with the scopes you asked for.',
     ].join('\n'),
     examples: [
         'hog ci setup --scope error_tracking:write',
@@ -284,7 +284,7 @@ export default defineCommand({
             return { status: 'approved', policyId: approved.policyId, ...setupFor(settings, approved) }
         }
 
-        // The checks that need no PostHog run first, so a usage mistake never waits on the keychain.
+        // The checks that need no Hoggium run first, so a usage mistake never waits on the keychain.
         const scopes = scopesFrom(options.scope)
         if (scopes.length === 0) {
             throw usage(
@@ -301,7 +301,7 @@ export default defineCommand({
         if (options.subjectId && !options.repository) {
             throw usage(
                 'missing_repository',
-                '--subject-id needs --repository with the exact name the provider shows, because PostHog matches both.',
+                '--subject-id needs --repository with the exact name the provider shows, because Hoggium matches both.',
                 'Pass --repository too, like --repository PostHog/posthog.'
             )
         }
@@ -363,5 +363,4 @@ export default defineCommand({
         out.json(result)
     },
 
-    telemetry: ({ result }) => ({ status: result.status, provider: result.provider }),
 })

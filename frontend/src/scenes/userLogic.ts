@@ -599,7 +599,7 @@ export const userLogic = kea<userLogicType>([
                     } catch (error: any) {
                         console.error(error)
                         lemonToast.error(
-                            'Failed to cancel email change request. Please try again later or contact support.'
+                            'Failed to cancel email change request. Please try again later or contact your instance administrator.'
                         )
                         return values.user
                     }

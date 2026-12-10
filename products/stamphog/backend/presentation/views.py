@@ -525,7 +525,7 @@ class StamphogRepoConfigViewSet(_StamphogTeamScopedViewSet, viewsets.GenericView
             state_payload = signing.loads(state, salt=_INSTALL_STATE_SALT, max_age=_INSTALL_STATE_MAX_AGE_SECONDS)
         except signing.BadSignature:
             raise ValidationError(
-                {"state": "Invalid or expired install session. Restart the installation from PostHog."}
+                {"state": "Invalid or expired install session. Restart the installation from Hoggium."}
             )
         if state_payload.get("team_id") != self.team_id:
             logger.warning(
@@ -728,7 +728,7 @@ class ReviewRunViewSet(_StamphogTeamScopedViewSet, viewsets.GenericViewSet):
                 OpenApiTypes.STR,
                 OpenApiParameter.QUERY,
                 required=False,
-                description="Filter by repository full name, e.g. 'PostHog/posthog'.",
+                description="Filter by repository full name, e.g. 'owner/repo'.",
             ),
             OpenApiParameter(
                 "pr_number",
@@ -754,7 +754,7 @@ class ReviewRunViewSet(_StamphogTeamScopedViewSet, viewsets.GenericViewSet):
                     "Filter by what caused the run. Leave it unset to include runs from every trigger. "
                     "'all' is not a wildcard: it matches only runs in repos that review every pull request "
                     "event. The other values: 'label' (the repo's trigger label opted the PR in), 'manual' "
-                    "(someone requested the review through the API or MCP), 'reviewhog_clean' (a clean PostHog "
+                    "(someone requested the review through the API or MCP), 'reviewhog_clean' (a clean Hoggium "
                     "Review run started a silent review, which posts only an approval), 'self_driving' "
                     "(auto-approval reviewed a bot-authored PR from the inbox), and 'bot_admission' (the repo "
                     "policy names the bot that authored the PR)."

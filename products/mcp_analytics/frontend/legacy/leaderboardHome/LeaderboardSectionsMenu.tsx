@@ -9,7 +9,7 @@ import {
     DropdownMenuItem,
     DropdownMenuSeparator,
     DropdownMenuTrigger,
-} from '@posthog/quill-primitives'
+} from '@hoggium/quill-primitives'
 
 import { LEADERBOARD_SECTION_IDS, leaderboardSectionTitle } from './leaderboardSections'
 import { mcpLeaderboardSectionsLogic } from './mcpLeaderboardSectionsLogic'

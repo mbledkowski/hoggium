@@ -1,4 +1,4 @@
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import { QuillEmailUnavailableForInvitesBanner } from './QuillEmailUnavailableForInvitesBanner'
 import { QuillInvitesTable } from './QuillInvitesTable'

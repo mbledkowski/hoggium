@@ -87,7 +87,7 @@ time against the live event — leave the curly-braced segments as-is.
 ```json
 "inputs": {
   "content": {
-    "value": "**🔴 {event.properties.name} created:** {event.properties.description}\n\n[View in PostHog]({project.url}/error-tracking/fingerprint/{encodeURLComponent(event.properties.fingerprint)}?timestamp={event.properties.exception_timestamp}&utm_source=alert&utm_campaign=error_tracking_alert&utm_medium=discord)"
+    "value": "**🔴 {event.properties.name} created:** {event.properties.description}\n\n[View in Hoggium]({project.url}/error-tracking/fingerprint/{encodeURLComponent(event.properties.fingerprint)}?timestamp={event.properties.exception_timestamp}&utm_source=alert&utm_campaign=error_tracking_alert&utm_medium=discord)"
   }
 }
 ```
@@ -97,7 +97,7 @@ time against the live event — leave the curly-braced segments as-is.
 ```json
 "inputs": {
   "text": {
-    "value": "**🔴 {event.properties.name} created:** {event.properties.description} (View in [PostHog]({project.url}/error-tracking/fingerprint/{encodeURLComponent(event.properties.fingerprint)}?timestamp={event.properties.exception_timestamp}&utm_source=alert&utm_campaign=error_tracking_alert&utm_medium=microsoft_teams))"
+    "value": "**🔴 {event.properties.name} created:** {event.properties.description} (View in [Hoggium]({project.url}/error-tracking/fingerprint/{encodeURLComponent(event.properties.fingerprint)}?timestamp={event.properties.exception_timestamp}&utm_source=alert&utm_campaign=error_tracking_alert&utm_medium=microsoft_teams))"
   }
 }
 ```
@@ -122,7 +122,7 @@ The destination code then adds up to 5 resolved in-app stack frames as a code bl
 Each frame shows only the file name, the line and the function name.
 A file name that does not look like a source file, a function name with characters outside an identifier set, or any name that holds a UUID or looks like a key or token, becomes `[redacted]`.
 The message sits in a code block and the browser, OS and release values sit in inline code, so client-sent text cannot render links, images or @mentions.
-Do not add the page URL, request data, local variables or source lines to these inputs. Trackers sit outside PostHog's access controls and a repository can be public, so these values can expose tokens and user data.
+Do not add the page URL, request data, local variables or source lines to these inputs. Trackers sit outside Hoggium's access controls and a repository can be public, so these values can expose tokens and user data.
 Each list line is left out when the event has no value for it, and the replay line is left out when replay was not recording.
 Keep the list form: GitLab joins plain consecutive lines into one paragraph.
 `_spiking` events carry no exception properties, so on them only the message would render.
@@ -224,7 +224,7 @@ end up with `0x over baseline` in the message, which is wrong.
 ```json
 "inputs": {
   "text": {
-    "value": "**📈 Issue spiking: {event.properties.name}:** {event.properties.description}\n**Exceptions in last 5 minutes:** {event.properties.current_bucket_value} ({event.properties.computed_baseline > 0 ? concat(round(event.properties.current_bucket_value / event.properties.computed_baseline), 'x over baseline') : 'no baseline yet'}) (View in [PostHog]({project.url}/error-tracking/fingerprint/{encodeURLComponent(event.properties.fingerprint)}?timestamp={event.properties.exception_timestamp}&utm_source=alert&utm_campaign=error_tracking_alert&utm_medium=microsoft_teams))"
+    "value": "**📈 Issue spiking: {event.properties.name}:** {event.properties.description}\n**Exceptions in last 5 minutes:** {event.properties.current_bucket_value} ({event.properties.computed_baseline > 0 ? concat(round(event.properties.current_bucket_value / event.properties.computed_baseline), 'x over baseline') : 'no baseline yet'}) (View in [Hoggium]({project.url}/error-tracking/fingerprint/{encodeURLComponent(event.properties.fingerprint)}?timestamp={event.properties.exception_timestamp}&utm_source=alert&utm_campaign=error_tracking_alert&utm_medium=microsoft_teams))"
   }
 }
 ```

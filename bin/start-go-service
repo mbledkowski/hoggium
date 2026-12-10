@@ -21,9 +21,6 @@ GO_SVC="$1"
 # set up env appropriate for each *known* service - add new ones here!
 case "$GO_SVC" in
   livestream)
-    # Download MaxMind DB if it doesn't exist
-    ./bin/download-mmdb
-
     # Core settings
     export LIVESTREAM_DEBUG=true
     export PORT="8666"
@@ -55,7 +52,7 @@ case "$GO_SVC" in
     export LIVESTREAM_REDIS_USE_PUB_SUB=true
 
     # MMDB path, relative to livestream directory where air runs
-    export LIVESTREAM_MMDB_PATH=../share/GeoLite2-City.mmdb
+    export LIVESTREAM_MMDB_PATH="${LIVESTREAM_MMDB_PATH:-../share/GeoLite2-City.mmdb}"
 
     # Redis (needed for real-time notifications SSE endpoint)
     export LIVESTREAM_REDIS_URL="redis://localhost:6379"

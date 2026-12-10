@@ -1,4 +1,4 @@
-import { Button, Callout, CalloutActions, CalloutContent, CalloutDescription, CalloutIcon } from '@posthog/quill'
+import { Button, Callout, CalloutActions, CalloutContent, CalloutDescription, CalloutIcon } from '@hoggium/quill'
 
 /** Shown next to cached data when the latest refresh failed, so old numbers do not pass as current. */
 export function WarehouseStaleNotice({

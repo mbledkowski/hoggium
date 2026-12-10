@@ -13,7 +13,7 @@ export function DetectedSourceTag(): JSX.Element | null {
     }
     return (
         <>
-            <Tooltip title="PostHog found this file by searching your GitHub repos for the key.">
+            <Tooltip title="Hoggium found this file by searching your GitHub repos for the key.">
                 <LemonTag type="muted" icon={<IconGithub />}>
                     Detected from GitHub
                 </LemonTag>

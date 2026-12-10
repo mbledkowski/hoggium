@@ -4,7 +4,7 @@ import { useState } from 'react'
 
 import { IconGear } from '@posthog/icons'
 import { LemonButton, LemonModal } from '@posthog/lemon-ui'
-import { Text } from '@posthog/quill'
+import { Text } from '@hoggium/quill'
 
 import { cn } from 'lib/utils/css-classes'
 import { MaxMemorySettings } from 'scenes/settings/environment/MaxMemorySettings'
@@ -47,12 +47,12 @@ export function SidebarQuestionInputWithSuggestions({
     const selectedTopicData = HOMEPAGE_SUGGESTION_TOPICS.find((topic) => topic.key === selectedTopic) ?? null
 
     const tip = coreMemoryLoadError
-        ? "Could not load PostHog AI's memory. Retry in project settings."
+        ? "Could not load Hoggium AI's memory. Retry in project settings."
         : !coreMemoryLoading && !coreMemory?.text
-          ? 'Tip: Run /init to initialize PostHog AI in this project'
+          ? 'Tip: Run /init to initialize Hoggium AI in this project'
           : agentMode === AgentMode.Research
-            ? 'Try PostHog AI Research Mode for…'
-            : 'Try PostHog AI for…'
+            ? 'Try Hoggium AI Research Mode for…'
+            : 'Try Hoggium AI for…'
 
     return (
         <DismissableLayer
@@ -110,14 +110,14 @@ export function SidebarQuestionInputWithSuggestions({
                                 size="xsmall"
                                 type="secondary"
                                 icon={<IconGear />}
-                                tooltip="Edit PostHog AI memory"
+                                tooltip="Edit Hoggium AI memory"
                             />,
                         ]}
                     />
                 )}
             </div>
             <LemonModal
-                title="PostHog AI memory"
+                title="Hoggium AI memory"
                 isOpen={settingsModalOpen}
                 onClose={() => setSettingsModalOpen(false)}
                 width="40rem"

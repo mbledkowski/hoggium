@@ -20,12 +20,12 @@ import {
   InputGroupAddon,
 } from "@posthog/quill";
 import type { Task, UserBasic } from "@posthog/shared/domain-types";
-import { UserAvatar } from "@posthog/ui/features/auth/UserAvatar";
-import { useCurrentUser } from "@posthog/ui/features/auth/useCurrentUser";
-import { useChannels } from "@posthog/ui/features/canvas/hooks/useChannels";
-import { useOrgMembers } from "@posthog/ui/features/canvas/hooks/useOrgMembers";
-import { userDisplayName } from "@posthog/ui/features/canvas/utils/userDisplay";
-import { useHandoffTask } from "@posthog/ui/features/tasks/useTaskMutations";
+import { UserAvatar } from "@hoggium/ui/features/auth/UserAvatar";
+import { useCurrentUser } from "@hoggium/ui/features/auth/useCurrentUser";
+import { useChannels } from "@hoggium/ui/features/canvas/hooks/useChannels";
+import { useOrgMembers } from "@hoggium/ui/features/canvas/hooks/useOrgMembers";
+import { userDisplayName } from "@hoggium/ui/features/canvas/utils/userDisplay";
+import { useHandoffTask } from "@hoggium/ui/features/tasks/useTaskMutations";
 import { useMemo, useState } from "react";
 import { toast } from "../../../primitives/toast";
 import { logger } from "../../../shell/logger";

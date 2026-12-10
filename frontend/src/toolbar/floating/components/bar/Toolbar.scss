@@ -30,10 +30,6 @@
         }
     }
 
-    & + .HedgehogBuddy {
-        z-index: 2147483020;
-    }
-
     &[theme='light'] {
         color-scheme: light;
     }
@@ -151,24 +147,22 @@
 
     &--minimized {
         width: var(--toolbar-width-minimized); // Account for border
-
-        &.Toolbar--hedgehog-mode {
-            transform: var(--toolbar-translate) scale(0);
-        }
     }
 
     &__logomark {
         width: 1.5rem;
         height: 1.5rem;
 
-        svg {
+        img,
+        svg,
+        span {
             width: 100%;
             height: 100%;
         }
     }
 }
 
-// Shared modal shell used by both `UiHostConfigModal` (informational: "PostHog could
+// Shared modal shell used by both `UiHostConfigModal` (informational: "Hoggium could
 // not be reached") and `AuthConfirmModal` (security gate before OAuth redirect).
 // If you rename or restructure these rules, both components are affected.
 //
@@ -209,7 +203,9 @@
         justify-content: center;
         margin-bottom: 1.25rem;
 
-        svg {
+        img,
+        svg,
+        span {
             width: auto;
             height: 2rem;
         }

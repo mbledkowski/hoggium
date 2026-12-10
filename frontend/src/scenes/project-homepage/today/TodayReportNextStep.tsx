@@ -1,10 +1,12 @@
+import { Button, Text } from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
 import { useRef } from 'react'
 
 import { IconClock, IconPullRequest, IconSparkles } from '@posthog/icons'
-import { Button, Text } from '@posthog/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
+
+import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
 
 import { Composer } from 'products/posthog_ai/frontend/api/composer'
 import { captureInboxReportAction } from 'products/signals/frontend/inbox/inboxAnalytics'
@@ -82,6 +84,7 @@ export function TodayReportNextStep({
     slotClaim: ImplementationSlotClaim | null
 }): JSX.Element | null {
     const { createPrDisabledReason, aiConsentDisabledReason } = useValues(inboxTaskKickoffLogic)
+    const { aiChatBackendAvailable } = useValues(aiShellLogic)
     const logic = todayReportLogic({ reportId: report.id })
     const { reportState, reportUrl, isSample, page, askingAi, composerOpen, draft } = useValues(logic)
     const { askAboutReport, openComposer, setDraft } = useActions(logic)
@@ -98,7 +101,11 @@ export function TodayReportNextStep({
         return null
     }
 
-    const askDisabledReason = isSample ? SAMPLE_REPORT_REASON : null
+    const askDisabledReason = isSample
+        ? SAMPLE_REPORT_REASON
+        : aiChatBackendAvailable
+          ? null
+          : AI_CHAT_UNAVAILABLE_REASON
 
     const focusComposer = (): void => {
         openComposer()
@@ -147,11 +154,11 @@ export function TodayReportNextStep({
                     onSubmit={() => askAboutReport(draft.trim())}
                     textAreaRef={textAreaRef}
                     loading={askingAi}
-                    disabled={askingAi}
+                    disabled={askingAi || !aiChatBackendAvailable}
                 >
                     <Composer.Frame>
                         <Composer.Field>
-                            <Composer.Placeholder>Ask PostHog AI about this report</Composer.Placeholder>
+                            <Composer.Placeholder>Ask Hoggium AI about this report</Composer.Placeholder>
                             <Composer.Textarea
                                 maxRows={6}
                                 className="[mask-image:linear-gradient(to_bottom,black_calc(100%-1rem),transparent)]"

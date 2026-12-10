@@ -2,7 +2,7 @@ import { useActions, useValues } from 'kea'
 import { router } from 'kea-router'
 
 import { IconGear } from '@posthog/icons'
-import { Badge, Button, Card, Text, Tooltip, TooltipContent, TooltipTrigger, cn } from '@posthog/quill'
+import { Badge, Button, Card, Text, Tooltip, TooltipContent, TooltipTrigger, cn } from '@hoggium/quill'
 
 import { urls } from 'scenes/urls'
 

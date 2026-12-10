@@ -1,5 +1,5 @@
-import { Terminal } from "@posthog/ui/features/terminal/Terminal";
-import { useThemeStore } from "@posthog/ui/shell/themeStore";
+import { Terminal } from "@hoggium/ui/features/terminal/Terminal";
+import { useThemeStore } from "@hoggium/ui/shell/themeStore";
 import type { ReactElement } from "react";
 
 export type AuthTerminalStatus = "running" | "checking" | "done" | "failed";

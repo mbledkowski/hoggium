@@ -9,6 +9,7 @@ import { addProductIntent } from 'lib/utils/product-intents'
 import { useMaxTool } from 'scenes/max/useMaxTool'
 import { surveyLogic } from 'scenes/surveys/surveyLogic'
 
+import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
 import { iconForType } from '~/layout/panel-layout/ProjectTree/defaultTree'
 import { ProductIntentContext, ProductKey } from '~/queries/schema/schema-general'
 
@@ -66,7 +67,7 @@ function useSurveyAnalysisMaxTool(): ReturnType<typeof useMaxTool> {
 
             if (toolOutput?.error) {
                 posthog.captureException(
-                    toolOutput?.error || 'Undefined error when analyzing survey responses with PostHog AI',
+                    toolOutput?.error || 'Undefined error when analyzing survey responses with Hoggium AI',
                     {
                         action: 'max-ai-survey-analysis-failed',
                         survey_id: survey.id,
@@ -80,13 +81,19 @@ function useSurveyAnalysisMaxTool(): ReturnType<typeof useMaxTool> {
 
 export function AnalyzeResponsesButton(): JSX.Element | null {
     const { openMax } = useSurveyAnalysisMaxTool()
+    const { aiChatBackendAvailable } = useValues(aiShellLogic)
 
     if (!openMax) {
         return null
     }
 
     return (
-        <LemonButton onClick={openMax} type="secondary" icon={<IconAI />}>
+        <LemonButton
+            onClick={openMax}
+            type="secondary"
+            icon={<IconAI />}
+            disabledReason={aiChatBackendAvailable ? undefined : AI_CHAT_UNAVAILABLE_REASON}
+        >
             Analyze responses
         </LemonButton>
     )

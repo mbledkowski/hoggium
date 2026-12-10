@@ -6,8 +6,10 @@ import { IconArrowLeft, IconPlus } from '@posthog/icons'
 import { LemonButton } from '@posthog/lemon-ui'
 
 import { Spinner } from 'lib/lemon-ui/Spinner'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 
 import { WorkflowTemplateCard } from '../../Workflows/templates/WorkflowTemplateCard'
+import { templateNeedsProprietaryFeatures } from '../../Workflows/templates/workflowTemplateDisplay'
 import { WorkflowTemplateMeta } from '../../Workflows/templates/WorkflowTemplateMeta'
 import { WorkflowTemplateSteps } from '../../Workflows/templates/WorkflowTemplateSteps'
 import { BLANK_START_ID } from './onboardingWizardSteps'
@@ -25,6 +27,7 @@ export function WizardTemplateStep(): JSX.Element {
         suggestionsFirst,
     } = useValues(workflowsOnboardingWizardLogic)
     const { selectTemplate, setTemplatesShown } = useActions(workflowsOnboardingWizardLogic)
+    const { proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
 
     if (workflowTemplatesLoading && templates.length === 0) {
         return (
@@ -48,18 +51,25 @@ export function WizardTemplateStep(): JSX.Element {
                 onClick={() => selectTemplate(BLANK_START_ID)}
                 data-attr="workflows-onboarding-wizard-blank"
             />
-            {templates.map((template) => (
-                <WorkflowTemplateCard
-                    key={template.id}
-                    name={template.name || 'Unnamed template'}
-                    description={template.description}
-                    preview={<WorkflowTemplateSteps actions={template.actions} edges={template.edges} />}
-                    footer={<WorkflowTemplateMeta template={template} />}
-                    selected={template.id === selectedTemplateId}
-                    onClick={() => selectTemplate(template.id)}
-                    data-attr="workflows-onboarding-wizard-template"
-                />
-            ))}
+            {templates.map((template) => {
+                const disabledReason =
+                    proprietaryFeaturesDisabledReason && templateNeedsProprietaryFeatures(template)
+                        ? proprietaryFeaturesDisabledReason
+                        : undefined
+                return (
+                    <WorkflowTemplateCard
+                        key={template.id}
+                        name={template.name || 'Unnamed template'}
+                        description={template.description}
+                        preview={<WorkflowTemplateSteps actions={template.actions} edges={template.edges} />}
+                        footer={<WorkflowTemplateMeta template={template} />}
+                        selected={template.id === selectedTemplateId}
+                        disabledReason={disabledReason}
+                        onClick={() => selectTemplate(template.id)}
+                        data-attr="workflows-onboarding-wizard-template"
+                    />
+                )
+            })}
         </div>
     )
 

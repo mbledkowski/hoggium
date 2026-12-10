@@ -1,5 +1,5 @@
 {
-  "extends": "@posthog/tsconfig/react-package.json",
+  "extends": "@hoggium/tsconfig/react-package.json",
   "compilerOptions": {
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true

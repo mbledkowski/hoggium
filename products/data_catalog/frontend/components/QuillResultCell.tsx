@@ -1,4 +1,4 @@
-import { Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import { JSONViewer } from 'lib/components/JSONViewer'
 

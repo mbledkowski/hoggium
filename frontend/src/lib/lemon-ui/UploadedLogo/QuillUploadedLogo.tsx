@@ -1,4 +1,4 @@
-import { Avatar, AvatarFallback, AvatarImage, cn } from '@posthog/quill'
+import { Avatar, AvatarFallback, AvatarImage, cn } from '@hoggium/quill'
 
 import { lettermarkColorIndex } from '../Lettermark/Lettermark'
 

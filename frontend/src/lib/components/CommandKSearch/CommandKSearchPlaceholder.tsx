@@ -1,7 +1,6 @@
+import { cn } from '@hoggium/quill'
 import { useValues } from 'kea'
 import { useMemo, useState } from 'react'
-
-import { cn } from '@posthog/quill'
 
 import { FILTER_DEFINITIONS } from './commandKQuery'
 import { commandKSearchLogic } from './commandKSearchLogic'
@@ -14,7 +13,7 @@ const FILTER_EXAMPLES = [...DEFINITION_EXAMPLES, `-${DEFINITION_EXAMPLES[0]}`]
 
 /** The empty input's hint, which cycles an example through every filter and every `is:` type. */
 export function CommandKSearchPlaceholder(): JSX.Element {
-    const { filterOptions } = useValues(commandKSearchLogic)
+    const { filterOptions, aiChatBackendAvailable } = useValues(commandKSearchLogic)
     const examples = useMemo(
         () => [...FILTER_EXAMPLES, ...filterOptions.is.map((option) => `is:${option.typedValue ?? option.value}`)],
         [filterOptions.is]
@@ -24,7 +23,10 @@ export function CommandKSearchPlaceholder(): JSX.Element {
 
     return (
         <>
-            <span>Search or ask PostHog AI… try&nbsp;</span>
+            <span>
+                {aiChatBackendAvailable ? 'Search or ask Hoggium AI… try' : 'Search… try'}
+                &nbsp;
+            </span>
             {/* Each cycle remounts the example, and its animation's end moves to the next one. Reduced motion keeps the first. */}
             <span
                 key={cycle}

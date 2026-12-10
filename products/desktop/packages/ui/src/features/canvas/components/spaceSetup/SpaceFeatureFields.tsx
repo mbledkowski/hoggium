@@ -1,4 +1,4 @@
-import type { SpaceSetupDraft } from "@posthog/core/canvas/spaceSetup";
+import type { SpaceSetupDraft } from "@hoggium/core/canvas/spaceSetup";
 import {
   Field,
   FieldDescription,

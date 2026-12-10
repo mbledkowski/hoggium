@@ -85,7 +85,7 @@ describe('addGroupProperties', () => {
                 project: 'web',
                 foobar: 'afsafa',
             },
-            $group_0: 'PostHog',
+            $group_0: 'Hoggium',
             $group_1: 'web',
         })
 

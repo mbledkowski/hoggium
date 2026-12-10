@@ -1,5 +1,5 @@
 import { IconChevronDown, IconChevronRight } from '@posthog/icons'
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 export const AiVisibilityTableExpandButton = ({
     expanded,

@@ -56,8 +56,8 @@ export function LiveNoTraffic({ state, scope, mobile = false, onEditFilters }: L
                 ) : (
                     <StateView
                         icon={<GlobeIcon size={iconSizes.empty} color={colors.tertiary} />}
-                        title="Install PostHog to see live activity"
-                        message="This project has not sent an event yet. Add PostHog to your website or mobile app to see activity here."
+                        title="Install Hoggium to see live activity"
+                        message="This project has not sent an event yet. Add the SDK to your website or mobile app to see activity here."
                         actionLabel="Open setup guide"
                         onAction={openSetup}
                         actionDisabledReason={

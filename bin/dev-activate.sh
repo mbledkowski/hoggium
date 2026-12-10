@@ -30,7 +30,7 @@ _strip_ansi() {
 _save_failure_log() {
   local label="$1"
   local tmpfile="$2"
-  local logdir="$POSTHOG_DEV_CACHE/activation-error-logs"
+  local logdir="$HOGGIUM_DEV_CACHE/activation-error-logs"
   local slug="${label// /-}"
   local logfile="$logdir/${slug}-$(date +%Y%m%d-%H%M%S).log"
 
@@ -144,31 +144,6 @@ wait_bg_step() {
   fi
 }
 
-# Compute sha256 of a file. Portable across Linux (sha256sum) and macOS
-# (shasum). Returns empty string when the file is missing or no hasher
-# is available; safe to call inside `[[ ... ]]` under set -euo pipefail.
-_sha256_file() {
-  local file="$1"
-  [[ -f "$file" ]] || return 0
-  local result=""
-  if command -v sha256sum >/dev/null 2>&1; then
-    result=$(sha256sum "$file" 2>/dev/null | awk '{print $1}' || true)
-  elif command -v shasum >/dev/null 2>&1; then
-    result=$(shasum -a 256 "$file" 2>/dev/null | awk '{print $1}' || true)
-  fi
-  printf '%s' "$result"
-}
-
-# Read an AMI-bake stamp file, stripping whitespace. Returns empty
-# string when the stamp is missing -- which is the expected case on
-# laptops and on workspaces booted from a non-baked image. Callers
-# treat empty as "no match" and fall back to running the full step.
-_read_ami_stamp() {
-  local file="$1"
-  [[ -f "$file" ]] || return 0
-  tr -d '[:space:]' < "$file" 2>/dev/null || true
-}
-
 # Inline step (instant, no spinner)
 done_step() {
   local label="$1"
@@ -181,13 +156,13 @@ warn_step() {
 }
 
 # Resolve paths from the script's checkout, not from an inherited shell.
-POSTHOG_DEV_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
-POSTHOG_DEV_CACHE="$POSTHOG_DEV_ROOT/.posthog-dev"
-export UV_PROJECT_ENVIRONMENT="$POSTHOG_DEV_CACHE/venv"
-cd "$POSTHOG_DEV_ROOT"
+HOGGIUM_DEV_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+HOGGIUM_DEV_CACHE="$HOGGIUM_DEV_ROOT/.hoggium-dev"
+export UV_PROJECT_ENVIRONMENT="$HOGGIUM_DEV_CACHE/venv"
+cd "$HOGGIUM_DEV_ROOT"
 
 # A lockfile changed during installation stays newer than the activation stamp.
-_ACTIVATE_OK="$POSTHOG_DEV_CACHE/.activate-ok"
+_ACTIVATE_OK="$HOGGIUM_DEV_CACHE/.activate-ok"
 _ACTIVATION_STALE=0
 if [[ ! -f "$_ACTIVATE_OK" ]]; then
   _ACTIVATION_STALE=1
@@ -206,9 +181,9 @@ if [[ "$_ACTIVATION_STALE" -eq 0 ]] &&
   [[ ! -f .env.example || -f .env ]]; then
   exit 0
 fi
-mkdir -p "$POSTHOG_DEV_CACHE"
+mkdir -p "$HOGGIUM_DEV_CACHE"
 rm -f "$_ACTIVATE_OK"
-_ACTIVATION_STARTED="$(mktemp "$POSTHOG_DEV_CACHE/.activate-start.XXXXXX")"
+_ACTIVATION_STARTED="$(mktemp "$HOGGIUM_DEV_CACHE/.activate-start.XXXXXX")"
 _ACTIVATION_TMPFILES+=("$_ACTIVATION_STARTED")
 
 # ── Xcode license check (macOS only) ─────────────────────────────────
@@ -222,89 +197,69 @@ if [[ "$(uname -s)" == "Darwin" ]] && command -v xcodebuild >/dev/null 2>&1 \
 fi
 
 # ── Header ──────────────────────────────────────────────────────────
-_branch=$(git -C "$POSTHOG_DEV_ROOT" branch --show-current 2>/dev/null || echo "???")
-echo -e "\n${C_CYAN}PostHog dev${C_RESET} ${C_DIM}── ${_branch}${C_RESET}\n"
+_branch=$(git -C "$HOGGIUM_DEV_ROOT" branch --show-current 2>/dev/null || echo "???")
+echo -e "\n${C_CYAN}Hoggium dev${C_RESET} ${C_DIM}── ${_branch}${C_RESET}\n"
 
 _activation_start=$(date +%s)
 
 # Start independent builds in parallel, but sync Python before generating completions.
-# A baked lockfile hash can skip installs. phrocs uses make timestamps so new source still triggers a rebuild.
-_PNPM_LOCK="$POSTHOG_DEV_ROOT/pnpm-lock.yaml"
-_UV_LOCK="$POSTHOG_DEV_ROOT/uv.lock"
-
-_PNPM_BAKED=$(_read_ami_stamp /etc/posthog-coder-ami-pnpm-stamp)
-_UV_BAKED=$(_read_ami_stamp /etc/posthog-coder-ami-uv-stamp)
-
-_PNPM_CURRENT=$(_sha256_file "$_PNPM_LOCK")
-_UV_CURRENT=$(_sha256_file "$_UV_LOCK")
-
-# A matching bake stamp is not enough: fresh worktrees still need the install outputs.
-_PNPM_SKIP=0
-[[ -n "$_PNPM_BAKED" && -n "$_PNPM_CURRENT" && "$_PNPM_BAKED" == "$_PNPM_CURRENT" && -d "$POSTHOG_DEV_ROOT/node_modules/.pnpm" ]] && _PNPM_SKIP=1
-
+# phrocs uses make timestamps so new source still triggers a rebuild.
 # pnpm can reuse addons built for another Node ABI. Inspect re2 without running it outside the sandbox.
 _PNPM_COMMAND="pnpm install"
-_RE2_BINARY="$POSTHOG_DEV_ROOT/nodejs/node_modules/re2/build/Release/re2.node"
+_RE2_BINARY="$HOGGIUM_DEV_ROOT/nodejs/node_modules/re2/build/Release/re2.node"
 _NODE_ABI="$(node -p process.versions.modules 2>/dev/null || true)"
 if [[ -f "$_RE2_BINARY" && -n "$_NODE_ABI" ]] &&
   ! grep -aqE "node_register_module_v${_NODE_ABI}([^0-9]|\$)" "$_RE2_BINARY"; then
   _PNPM_COMMAND="pnpm install && pnpm -r rebuild re2 node-rdkafka lz4 cpu-features"
-  _PNPM_SKIP=0
 fi
-_UV_SKIP=0
-[[ -n "$_UV_BAKED" && -n "$_UV_CURRENT" && "$_UV_BAKED" == "$_UV_CURRENT" && -x "$UV_PROJECT_ENVIRONMENT/bin/python" ]] && _UV_SKIP=1
 
 # Seed git settings before the sandbox blocks writes to .git/config.
-git -C "$POSTHOG_DEV_ROOT" config --get blame.ignoreRevsFile >/dev/null 2>&1 ||
-  git -C "$POSTHOG_DEV_ROOT" config blame.ignoreRevsFile .git-blame-ignore-revs >/dev/null 2>&1 ||
+git -C "$HOGGIUM_DEV_ROOT" config --get blame.ignoreRevsFile >/dev/null 2>&1 ||
+  git -C "$HOGGIUM_DEV_ROOT" config blame.ignoreRevsFile .git-blame-ignore-revs >/dev/null 2>&1 ||
   true
 # Read local config so a global core.hooksPath cannot suppress seeding .husky.
-git -C "$POSTHOG_DEV_ROOT" config --local --get core.hooksPath >/dev/null 2>&1 ||
-  git -C "$POSTHOG_DEV_ROOT" config core.hooksPath .husky >/dev/null 2>&1 ||
+git -C "$HOGGIUM_DEV_ROOT" config --local --get core.hooksPath >/dev/null 2>&1 ||
+  git -C "$HOGGIUM_DEV_ROOT" config core.hooksPath .husky >/dev/null 2>&1 ||
   true
 
 # Sandbox macOS installs because dependencies can run build hooks. A shell
 # POSTHOG_DEV_SANDBOX setting wins over .env.local, which mise does not load.
 _DEV_SANDBOX_INSTALLS=0
-if [[ "$(uname -s)" == "Darwin" && -x "$POSTHOG_DEV_ROOT/bin/dev-sandbox" ]]; then
+if [[ "$(uname -s)" == "Darwin" && -x "$HOGGIUM_DEV_ROOT/bin/dev-sandbox" ]]; then
   _DEV_SANDBOX_INSTALLS=1
   if [[ "${POSTHOG_DEV_SANDBOX:-}" == "0" ]]; then
     _DEV_SANDBOX_INSTALLS=0
-  elif [[ -z "${POSTHOG_DEV_SANDBOX:-}" ]] && grep -qE "^[[:space:]]*POSTHOG_DEV_SANDBOX=0[[:space:]]*$" "$POSTHOG_DEV_ROOT/.env.local" 2>/dev/null; then
+  elif [[ -z "${POSTHOG_DEV_SANDBOX:-}" ]] && grep -qE "^[[:space:]]*POSTHOG_DEV_SANDBOX=0[[:space:]]*$" "$HOGGIUM_DEV_ROOT/.env.local" 2>/dev/null; then
     _DEV_SANDBOX_INSTALLS=0
   fi
 fi
 
-if [[ "$_PNPM_SKIP" -eq 0 ]]; then
-  _BG_PNPM_LOG=$(mktemp)
-  _ACTIVATION_TMPFILES+=("$_BG_PNPM_LOG")
-  if [[ "$_DEV_SANDBOX_INSTALLS" -eq 1 ]]; then
-    ( "$POSTHOG_DEV_ROOT/bin/dev-sandbox" "$_PNPM_COMMAND" ) >"$_BG_PNPM_LOG" 2>&1 &
-  else
-    ( bash -c "$_PNPM_COMMAND" ) >"$_BG_PNPM_LOG" 2>&1 &
-  fi
-  _BG_PNPM_PID=$!
-  _BG_PNPM_START=$(date +%s)
+_BG_PNPM_LOG=$(mktemp)
+_ACTIVATION_TMPFILES+=("$_BG_PNPM_LOG")
+if [[ "$_DEV_SANDBOX_INSTALLS" -eq 1 ]]; then
+  ( "$HOGGIUM_DEV_ROOT/bin/dev-sandbox" "$_PNPM_COMMAND" ) >"$_BG_PNPM_LOG" 2>&1 &
+else
+  ( bash -c "$_PNPM_COMMAND" ) >"$_BG_PNPM_LOG" 2>&1 &
 fi
+_BG_PNPM_PID=$!
+_BG_PNPM_START=$(date +%s)
 
 _BG_PHROCS_LOG=$(mktemp)
 _ACTIVATION_TMPFILES+=("$_BG_PHROCS_LOG")
-( make -C "$POSTHOG_DEV_ROOT/tools/phrocs" build ) >"$_BG_PHROCS_LOG" 2>&1 &
+( make -C "$HOGGIUM_DEV_ROOT/tools/phrocs" build ) >"$_BG_PHROCS_LOG" 2>&1 &
 _BG_PHROCS_PID=$!
 _BG_PHROCS_START=$(date +%s)
 
 # ── Step 1: Python packages (must run before hogli — it needs Click) ─
-if [[ "$_UV_SKIP" -eq 1 ]]; then
-  done_step "Python packages (cached)"
-elif [[ "$_DEV_SANDBOX_INSTALLS" -eq 1 ]]; then
-  run_step "Python packages" "$POSTHOG_DEV_ROOT/bin/dev-sandbox" "uv sync"
+if [[ "$_DEV_SANDBOX_INSTALLS" -eq 1 ]]; then
+  run_step "Python packages" "$HOGGIUM_DEV_ROOT/bin/dev-sandbox" "uv sync"
 else
   run_step "Python packages" uv sync
 fi
 
 # Expose hogli on PATH via the uv-managed venv
 if [[ -d "$UV_PROJECT_ENVIRONMENT/bin" ]]; then
-  ln -sf "$POSTHOG_DEV_ROOT/bin/hogli" "$UV_PROJECT_ENVIRONMENT/bin/hogli"
+  ln -sf "$HOGGIUM_DEV_ROOT/bin/hogli" "$UV_PROJECT_ENVIRONMENT/bin/hogli"
 fi
 
 # ── Background housekeeping (hogli watch) ───────────────────────────
@@ -325,13 +280,13 @@ if [[ "${POSTHOG_WATCH:-1}" != "0" ]] && [[ -z "${CI:-}" ]] && [[ -x "$UV_PROJEC
 fi
 unset _WATCH_PID _WATCH_ALIVE
 
-HOGLI_COMPLETION_DIR="$POSTHOG_DEV_CACHE/completions"
+HOGLI_COMPLETION_DIR="$HOGGIUM_DEV_CACHE/completions"
 mkdir -p "$HOGLI_COMPLETION_DIR"
 if [[ -d "$UV_PROJECT_ENVIRONMENT/bin" ]] && {
   [[ ! -s "$HOGLI_COMPLETION_DIR/hogli.bash" || ! -s "$HOGLI_COMPLETION_DIR/_hogli" ]] ||
-    [[ "$POSTHOG_DEV_ROOT/hogli.yaml" -nt "$HOGLI_COMPLETION_DIR/_hogli" ]] ||
-    [[ "$POSTHOG_DEV_ROOT/tools/hogli/src/hogli/manifest.py" -nt "$HOGLI_COMPLETION_DIR/_hogli" ]] ||
-    [[ "$POSTHOG_DEV_ROOT/tools/hogli/src/hogli/completion.py" -nt "$HOGLI_COMPLETION_DIR/_hogli" ]]
+    [[ "$HOGGIUM_DEV_ROOT/hogli.yaml" -nt "$HOGLI_COMPLETION_DIR/_hogli" ]] ||
+    [[ "$HOGGIUM_DEV_ROOT/tools/hogli/src/hogli/manifest.py" -nt "$HOGLI_COMPLETION_DIR/_hogli" ]] ||
+    [[ "$HOGGIUM_DEV_ROOT/tools/hogli/src/hogli/completion.py" -nt "$HOGLI_COMPLETION_DIR/_hogli" ]]
 }; then
   "$UV_PROJECT_ENVIRONMENT/bin/python" \
     -m hogli.completion --shell bash > "$HOGLI_COMPLETION_DIR/hogli.bash" 2>/dev/null || true
@@ -347,7 +302,7 @@ if [[ -d "$UV_PROJECT_ENVIRONMENT/bin" ]]; then
   (
     mkdir -p "$HOGLI_MANPAGE_DIR"
     "$UV_PROJECT_ENVIRONMENT/bin/python" \
-      "$POSTHOG_DEV_ROOT/tools/hogli/scripts/generate_man_page.py" \
+      "$HOGGIUM_DEV_ROOT/tools/hogli/scripts/generate_man_page.py" \
       --output "$HOGLI_MANPAGE_DIR/hogli.1"
   ) >/dev/null 2>&1 &
   disown
@@ -355,16 +310,12 @@ fi
 
 # ── Step 1b: Build phrocs from source ─────────────────────────────
 wait_bg_step "Build phrocs" "$_BG_PHROCS_PID" "$_BG_PHROCS_START" "$_BG_PHROCS_LOG"
-if [[ -f "$POSTHOG_DEV_ROOT/tools/phrocs/dist/phrocs" && -d "$UV_PROJECT_ENVIRONMENT/bin" ]]; then
-  ln -sf "$POSTHOG_DEV_ROOT/tools/phrocs/dist/phrocs" "$UV_PROJECT_ENVIRONMENT/bin/phrocs"
+if [[ -f "$HOGGIUM_DEV_ROOT/tools/phrocs/dist/phrocs" && -d "$UV_PROJECT_ENVIRONMENT/bin" ]]; then
+  ln -sf "$HOGGIUM_DEV_ROOT/tools/phrocs/dist/phrocs" "$UV_PROJECT_ENVIRONMENT/bin/phrocs"
 fi
 
 # ── Step 2: Node packages ──────────────────────────────────────────
-if [[ "$_PNPM_SKIP" -eq 1 ]]; then
-  done_step "Node packages (cached)"
-else
-  wait_bg_step "Node packages" "$_BG_PNPM_PID" "$_BG_PNPM_START" "$_BG_PNPM_LOG"
-fi
+wait_bg_step "Node packages" "$_BG_PNPM_PID" "$_BG_PNPM_START" "$_BG_PNPM_LOG"
 
 # ── Step 3: /etc/hosts ──────────────────────────────────────────────
 POSTHOG_HOSTS="127.0.0.1 db redis7 kafka clickhouse clickhouse-coordinator objectstorage seaweedfs temporal # posthog"
@@ -374,7 +325,7 @@ else
   echo ""
   echo -e "  ${C_YELLOW}┃${C_RESET} ${C_YELLOW}${C_BOLD}Action required${C_RESET}"
   echo -e "  ${C_YELLOW}┃${C_RESET}"
-  echo -e "  ${C_YELLOW}┃${C_RESET} PostHog services need hostnames in /etc/hosts."
+  echo -e "  ${C_YELLOW}┃${C_RESET} Hoggium services need hostnames in /etc/hosts."
   echo -e "  ${C_YELLOW}┃${C_RESET} Copy and run this to update them:"
   echo -e "  ${C_YELLOW}┃${C_RESET}"
   echo -e "  ${C_YELLOW}┃${C_RESET}   ${C_DIM}sudo sed -i.bak '/clickhouse-coordinator objectstorage/d' /etc/hosts; echo '${POSTHOG_HOSTS}' | sudo tee -a /etc/hosts${C_RESET}"

@@ -13,6 +13,7 @@ import { addProductIntent, addProductIntentForCrossSell } from 'lib/utils/produc
 import { useMaxTool } from 'scenes/max/useMaxTool'
 import { urls } from 'scenes/urls'
 
+import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
 import { DataNodeLogicProps, dataNodeLogic } from '~/queries/nodes/DataNode/dataNodeLogic'
 import { insightVizDataNodeKey } from '~/queries/nodes/InsightViz/insightVizKeys'
 import {
@@ -56,6 +57,7 @@ export function SurveyOpportunityButton({
 }: SurveyOpportunityButtonProps): JSX.Element | null {
     const [modalOpen, setModalOpen] = useState(false)
     const { featureFlags } = useValues(featureFlagLogic)
+    const { aiChatBackendAvailable } = useValues(aiShellLogic)
 
     const shouldUseQuickCreate = featureFlags[FEATURE_FLAGS.SURVEYS_INSIGHT_BUTTON_EXPERIMENT] === 'test'
 
@@ -131,7 +133,13 @@ export function SurveyOpportunityButton({
     }
 
     const askUsersButton = (
-        <LemonButton size="xsmall" type="primary" icon={<IconMessage />} onClick={handleClick}>
+        <LemonButton
+            size="xsmall"
+            type="primary"
+            icon={<IconMessage />}
+            onClick={handleClick}
+            disabledReason={!shouldUseQuickCreate && !aiChatBackendAvailable ? AI_CHAT_UNAVAILABLE_REASON : undefined}
+        >
             {showLabel && 'Ask users why'}
         </LemonButton>
     )

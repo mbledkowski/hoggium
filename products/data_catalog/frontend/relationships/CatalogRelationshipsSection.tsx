@@ -1,6 +1,6 @@
 import { useValues } from 'kea'
 
-import { Skeleton } from '@posthog/quill'
+import { Skeleton } from '@hoggium/quill'
 
 import { relationshipsLogic } from '../relationshipsLogic'
 import { CatalogRelationshipsTable } from './CatalogRelationshipsTable'

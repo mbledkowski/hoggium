@@ -1,4 +1,4 @@
-import { Button, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Text } from '@posthog/quill'
+import { Button, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Text } from '@hoggium/quill'
 
 import { errorTrackingEditAccessDisabledReason } from '../../../utils'
 import { QuillConfigurationFormField } from '../QuillConfigurationFormField'

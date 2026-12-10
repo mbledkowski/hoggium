@@ -1,4 +1,4 @@
-import { type AppVariant, environmentBadge, hostKind, resolveBuildVariant } from './environment'
+import { type AppVariant, type EnvironmentBadge, environmentBadge, hostKind, resolveBuildVariant } from './environment'
 
 type EnvironmentModule = typeof import('./environment')
 
@@ -58,27 +58,24 @@ describe('environment', () => {
     })
 
     test.each([
-        ['https://us.posthog.com', 'cloud-us'],
-        ['https://EU.posthog.com', 'cloud-eu'],
+        ['https://hoggium.example.com', 'custom'],
         ['http://localhost:8010', 'local'],
         ['http://127.0.0.1:8000', 'local'],
         ['http://[::1]:8010', 'local'],
+        ['http://10.0.2.2:8010', 'local'],
         ['http://127.0.0.2:8010', 'custom'],
-        ['http://10.0.2.2:8010', 'custom'],
-        ['https://posthog.example.com', 'custom'],
-        ['https://us.posthog.com.example.com', 'custom'],
+        ['https://app.example.com', 'custom'],
         ['not a url', 'custom'],
     ])('host kind of %s is %s', (host, expected) => {
         expect(hostKind(host)).toBe(expected)
     })
 
-    test.each<[AppVariant, string | null, ReturnType<typeof environmentBadge>]>([
-        ['production', 'https://us.posthog.com', null],
+    test.each<[AppVariant, string | null, EnvironmentBadge | null]>([
+        ['production', 'https://hoggium.example.com', null],
         ['production', null, null],
-        ['production', 'https://posthog.example.com', null],
         ['production', 'http://localhost:8010', null],
-        ['development', 'https://us.posthog.com', { tone: 'development', label: 'Dev build · US cloud' }],
-        ['preview', 'http://localhost:8010', { tone: 'preview', label: 'Preview build · localhost:8010' }],
+        ['development', 'https://hoggium.example.com', { tone: 'development', label: 'Dev build · hoggium.example.com' }],
+        ['preview', 'http://localhost:8010', { tone: 'preview', label: 'Preview build · Local' }],
         ['preview', null, { tone: 'preview', label: 'Preview build' }],
     ])('ribbon for a %s build on %s', (variant, host, expected) => {
         expect(environmentBadge(variant, host)).toEqual(expected)

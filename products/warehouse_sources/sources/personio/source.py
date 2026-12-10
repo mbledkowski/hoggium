@@ -56,7 +56,7 @@ class PersonioSource(ResumableSource[PersonioSourceConfig, PersonioResumeConfig]
             name=ExternalDataSourceType.PERSONIO,
             category=DataWarehouseSourceCategory.HR___RECRUITING,
             label="Personio",
-            caption="""Enter your Personio API credentials to pull your Personio HR data into the PostHog Data warehouse.
+            caption="""Enter your Personio API credentials to pull your Personio HR data into the Hoggium Data warehouse.
 
 An admin can create API credentials in Personio under Settings > Integrations > API credentials. Grant the read scopes for the datasets you want to sync (`personio:persons:read`, `personio:absences:read`, `personio:attendances:read`, `personio:compensations:read`, `personio:org-units:read`, `personio:salary-bands:read`, `personio:cost-centers:read`, `personio:recruiting:read`, `personio:jobs:read`, plus the legal entities and projects read scopes for those tables) and whitelist the employee attributes you need. Responses leave out attributes that aren't whitelisted, with no error.""",
             iconPath="/static/services/personio.png",

@@ -78,13 +78,11 @@ ACCOUNT_PROPERTY_ACTIVITY_MAX_ATTEMPTS = 5
 # Source IDs are UUID strings, so this keeps the discovery result far below the 256 KB field rule.
 ACCOUNT_PROPERTY_FANOUT_MAX_SOURCES = 2_000
 
-_STAGING_FAILED_ERROR = (
-    "Couldn't prepare warehouse rows. Run the source view again. If it keeps failing, contact support."
+_STAGING_FAILED_ERROR = "Couldn't prepare warehouse rows. Run the source view again. If it keeps failing, contact your instance administrator."
+_DISPATCH_FAILED_ERROR = "Couldn't start account updates. Run the source view again. If it keeps failing, contact your instance administrator."
+_SYNC_FAILED_ERROR = (
+    "Couldn't update accounts. Run the source view again. If it keeps failing, contact your instance administrator."
 )
-_DISPATCH_FAILED_ERROR = (
-    "Couldn't start account updates. Run the source view again. If it keeps failing, contact support."
-)
-_SYNC_FAILED_ERROR = "Couldn't update accounts. Run the source view again. If it keeps failing, contact support."
 _SOURCE_SYNC_FAILED_ERROR_TYPE = "AccountPropertySourceSyncFailed"
 
 ACCOUNT_PROPERTY_SYNC_TOTAL = Counter(

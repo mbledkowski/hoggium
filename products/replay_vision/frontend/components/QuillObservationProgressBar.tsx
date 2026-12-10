@@ -2,7 +2,7 @@ import { useActions, useValues } from 'kea'
 import { useEffect } from 'react'
 
 import { IconWarning } from '@posthog/icons'
-import { Progress, Spinner } from '@posthog/quill'
+import { Progress, Spinner } from '@hoggium/quill'
 
 import { DISPLAY_PHASES } from '../observations/observationProgress'
 import { observationProgressLogic } from '../observations/observationProgressLogic'

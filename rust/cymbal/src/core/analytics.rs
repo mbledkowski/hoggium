@@ -1,4 +1,4 @@
-//! PostHog analytics capture for the shared symbolication kernel (symbol-set
+//! Hoggium analytics capture for the shared symbolication kernel (symbol-set
 //! lifecycle). Issue-lifecycle captures live in `crate::modes::processing::analytics`.
 
 use posthog::Event;

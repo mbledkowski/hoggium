@@ -10,7 +10,6 @@ import { AlertSetupModal } from './AlertSetupModal'
 import { BannerCallout } from './BannerCallout'
 import { errorTrackingConfigurationSettingUrl } from './configurationSettingUrl'
 import { errorTrackingBannersLogic } from './errorTrackingBannersLogic'
-import { TownCrierHog } from './townCrierHog'
 import { ALERT_TRIGGER_ADJECTIVES, type AlertsRecommendation } from './types'
 
 const ALERT_SETTINGS_URL = errorTrackingConfigurationSettingUrl('error-tracking-alerting')
@@ -36,7 +35,6 @@ export function AlertsBanner({
     return (
         <>
             <BannerCallout
-                illustration={TownCrierHog}
                 title={`You don't get alerts for ${LIST_FORMAT.format(missingAdjectives)} issues`}
                 description="Send them to Slack, Teams, PagerDuty, or another destination."
                 primaryAction={{

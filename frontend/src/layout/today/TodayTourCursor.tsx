@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 import { useEffect, useLayoutEffect } from 'react'
 
-import { useReducedMotion } from '@posthog/quill'
+import { useReducedMotion } from '@hoggium/quill'
 
 import { TodayCursorArt } from './TodayCursorArt'
 import { enterTodayCursor, todayCursorRun, useTodayCursorRefs } from './todayCursorDriver'
@@ -10,7 +10,7 @@ import { TodayTourStep, todayTourLogic } from './todayTourLogic'
 
 const SIDEBAR = '.TodayShell__sidebar'
 
-// Lets the "PostHog is changing" dialog start closing before the cursor leaves the button it clicked.
+// Lets the "Hoggium is changing" dialog start closing before the cursor leaves the button it clicked.
 const START_DELAY_MS = 250
 // Lets the page the click opened render before the cursor measures where to go next.
 const SETTLE_MS = 350

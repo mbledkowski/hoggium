@@ -22,14 +22,7 @@ const FUNCTION_CTORS = new Set(['Function', 'AsyncFunction', 'GeneratorFunction'
 // allowed to live. If a count changes (e.g. after a dependency version bump), update it here.
 // The loader is held to zero: it runs on every customer page that enables the toolbar, before
 // the user interacts at all, so it must never show up in a CSP report.
-const ALLOWED_VIOLATIONS = {
-    'new Function()': {
-        loader: 0,
-        eager: 1, // toolbarLogic's deliberate CSP support probe
-        total: 6, // + pixi.js via @posthog/hedgehog-mode (5), in the lazy hedgehog chunks
-        source: 'toolbarLogic CSP probe (1, eager) + pixi.js via @posthog/hedgehog-mode (5, lazy)',
-    },
-}
+const ALLOWED_VIOLATIONS = {}
 
 function scanFile(filePath) {
     const source = fs.readFileSync(path.resolve(process.cwd(), filePath), 'utf-8')

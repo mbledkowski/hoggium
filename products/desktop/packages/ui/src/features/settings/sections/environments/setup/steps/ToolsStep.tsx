@@ -3,7 +3,7 @@ import {
   type EnvironmentSetupPlan,
   stepError,
   withToolToggled,
-} from "@posthog/core/settings/environmentSetup";
+} from "@hoggium/core/settings/environmentSetup";
 import {
   IMAGE_PRESET_TOOLS,
   IMAGE_TOOL_CATEGORIES,
@@ -11,7 +11,7 @@ import {
   isDirectlyInstallable,
   toolInstallMethod,
   toolsSizeMb,
-} from "@posthog/core/settings/imagePreset";
+} from "@hoggium/core/settings/imagePreset";
 import {
   Checkbox,
   Input,
@@ -21,7 +21,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@posthog/quill";
-import { StepBody } from "@posthog/ui/features/settings/sections/environments/setup/StepBody";
+import { StepBody } from "@hoggium/ui/features/settings/sections/environments/setup/StepBody";
 import { useId, useState } from "react";
 
 const TOOLTIP_DELAY_MS = 400;

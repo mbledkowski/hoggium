@@ -1,14 +1,14 @@
-import { avatarColor } from "@posthog/core/auth/avatarColor";
-import type { UserLike } from "@posthog/core/auth/userInitials";
+import { avatarColor } from "@hoggium/core/auth/avatarColor";
+import type { UserLike } from "@hoggium/core/auth/userInitials";
 import { Avatar, AvatarFallback, AvatarImage } from "@posthog/quill";
 import {
   rememberAvatarImageStatus,
   rememberedAvatarImageStatus,
-} from "@posthog/ui/features/auth/avatarImageStatus";
-import { useGravatarUrl } from "@posthog/ui/features/auth/useGravatarUrl";
-import { getUserInitials } from "@posthog/ui/features/auth/userInitials";
-import { userDisplayName } from "@posthog/ui/features/canvas/utils/userDisplay";
-import { cachedImageUrl } from "@posthog/ui/shell/cachedImageUrl";
+} from "@hoggium/ui/features/auth/avatarImageStatus";
+import { useGravatarUrl } from "@hoggium/ui/features/auth/useGravatarUrl";
+import { getUserInitials } from "@hoggium/ui/features/auth/userInitials";
+import { userDisplayName } from "@hoggium/ui/features/canvas/utils/userDisplay";
+import { cachedImageUrl } from "@hoggium/ui/shell/cachedImageUrl";
 
 type AvatarSize = "lg" | "default" | "sm" | "xs";
 

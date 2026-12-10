@@ -1,5 +1,5 @@
 import type { LemonSelectOptionLeaf } from '@posthog/lemon-ui'
-import { Button, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Text } from '@posthog/quill'
+import { Button, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Text } from '@hoggium/quill'
 
 import { IntervalType } from '~/types'
 

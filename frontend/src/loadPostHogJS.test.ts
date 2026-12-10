@@ -18,7 +18,12 @@ describe('loadPostHogJS', () => {
             ...MOCK_DEFAULT_USER,
             distinct_id: 'new-user',
             email: 'new-user@example.com',
-            team: { ...MOCK_DEFAULT_TEAM, id: 2, uuid: 'new-project', name: 'New project' },
+            team: {
+                ...MOCK_DEFAULT_TEAM,
+                id: 2,
+                uuid: 'new-project',
+                name: 'New project',
+            },
             organization: {
                 ...MOCK_DEFAULT_ORGANIZATION,
                 id: 'new-org',
@@ -53,10 +58,14 @@ describe('loadPostHogJS', () => {
                 },
             })
             sdk.identify('previous-user')
-            sdk.group('instance', 'current-instance', { site_url: 'current-instance' })
+            sdk.group('instance', 'current-instance', {
+                site_url: 'current-instance',
+            })
             sdk.group('project', 'old-project', { previous_project_property: true })
             sdk.group('organization', 'old-org', { previous_org_property: true })
-            sdk.group('customer', 'old-customer', { previous_customer_property: true })
+            sdk.group('customer', 'old-customer', {
+                previous_customer_property: true,
+            })
             events.length = 0
         })
 
@@ -69,7 +78,11 @@ describe('loadPostHogJS', () => {
             [
                 'with a customer',
                 user,
-                { project: 'new-project', organization: 'new-org', customer: 'new-customer' },
+                {
+                    project: 'new-project',
+                    organization: 'new-org',
+                    customer: 'new-customer',
+                },
                 false,
             ],
             [
@@ -82,13 +95,19 @@ describe('loadPostHogJS', () => {
             [
                 'from anonymous signup',
                 user,
-                { project: 'new-project', organization: 'new-org', customer: 'new-customer' },
+                {
+                    project: 'new-project',
+                    organization: 'new-org',
+                    customer: 'new-customer',
+                },
                 true,
             ],
         ] as const)('captures only the new groups %s', (_, nextUser, expectedGroups, anonymous) => {
             if (anonymous) {
                 sdk.reset()
-                sdk.group('instance', 'current-instance', { site_url: 'current-instance' })
+                sdk.group('instance', 'current-instance', {
+                    site_url: 'current-instance',
+                })
                 events.length = 0
             }
             expect(identifyUser(sdk, nextUser)).toBe(true)
@@ -96,15 +115,23 @@ describe('loadPostHogJS', () => {
             expect(events.length).toBeGreaterThan(0)
             for (const event of events) {
                 expect(event.properties.distinct_id).toBe('new-user')
-                expect(event.properties.$groups).toEqual({ instance: 'current-instance', ...expectedGroups })
+                expect(event.properties.$groups).toEqual({
+                    instance: 'current-instance',
+                    ...expectedGroups,
+                })
             }
             const customerGroupKeys = events
                 .filter((event) => event.event === '$groupidentify' && event.properties.$group_type === 'customer')
                 .map((event) => event.properties.$group_key)
             expect(customerGroupKeys).toEqual('customer' in expectedGroups ? [expectedGroups.customer] : [])
-            expect(sdk.getGroups()).toEqual({ instance: 'current-instance', ...expectedGroups })
+            expect(sdk.getGroups()).toEqual({
+                instance: 'current-instance',
+                ...expectedGroups,
+            })
             const flagProperties = sdk.get_property('$stored_group_properties')
-            expect(flagProperties.instance).toEqual({ site_url: 'current-instance' })
+            expect(flagProperties.instance).toEqual({
+                site_url: 'current-instance',
+            })
             expect(flagProperties.project ?? {}).not.toHaveProperty('previous_project_property')
             expect(flagProperties.organization ?? {}).not.toHaveProperty('previous_org_property')
             expect(flagProperties.customer ?? {}).not.toHaveProperty('previous_customer_property')
@@ -136,31 +163,50 @@ describe('loadPostHogJS', () => {
         }>([
             {
                 case: 'fills flags the server left out, and server values win',
-                lastSeen: { distinctId: 'user-a', featureFlags: { 'server-decided': true, 'staff-only': true } },
+                lastSeen: {
+                    distinctId: 'user-a',
+                    featureFlags: { 'server-decided': true, 'staff-only': true },
+                },
                 bootstrapFlags: serverFlags,
-                expected: { 'server-decided': false, variant: 'control', 'staff-only': true },
+                expected: {
+                    'server-decided': false,
+                    variant: 'control',
+                    'staff-only': true,
+                },
             },
             {
                 case: 'ignores flags another user saw on this browser',
-                lastSeen: { distinctId: 'user-b', featureFlags: { 'staff-only': true } },
+                lastSeen: {
+                    distinctId: 'user-b',
+                    featureFlags: { 'staff-only': true },
+                },
                 bootstrapFlags: serverFlags,
                 expected: serverFlags,
             },
             {
                 case: 'keeps an empty bootstrap empty so posthog-js uses its own persisted flags',
-                lastSeen: { distinctId: 'user-a', featureFlags: { 'staff-only': true } },
+                lastSeen: {
+                    distinctId: 'user-a',
+                    featureFlags: { 'staff-only': true },
+                },
                 bootstrapFlags: {},
                 expected: {},
             },
             {
                 case: 'keeps missing bootstrap flags absent when the same user has cached flags',
-                lastSeen: { distinctId: 'user-a', featureFlags: { 'staff-only': true } },
+                lastSeen: {
+                    distinctId: 'user-a',
+                    featureFlags: { 'staff-only': true },
+                },
                 bootstrapFlags: undefined,
                 expected: undefined,
             },
             {
                 case: 'ignores null bootstrap flags when the same user has cached flags',
-                lastSeen: { distinctId: 'user-a', featureFlags: { 'staff-only': true } },
+                lastSeen: {
+                    distinctId: 'user-a',
+                    featureFlags: { 'staff-only': true },
+                },
                 bootstrapFlags: null,
                 expected: undefined,
             },
@@ -178,14 +224,17 @@ describe('loadPostHogJS', () => {
     })
 
     describe('without a project key', () => {
-        it('starts posthog-js with no request to PostHog', () => {
+        it('starts posthog-js with no request to Hoggium', () => {
             window.JS_POSTHOG_API_KEY = undefined
 
             loadPostHogJS()
 
             expect(posthog.init).toHaveBeenCalledWith(
                 'fake_token',
-                expect.objectContaining({ advanced_disable_flags: true, opt_out_capturing_by_default: true })
+                expect.objectContaining({
+                    advanced_disable_flags: true,
+                    opt_out_capturing_by_default: true,
+                })
             )
         })
     })
@@ -221,6 +270,7 @@ describe('loadPostHogJS', () => {
         ['EU cloud', { run_mode: 'EU' }, false, undefined],
         ['cloud development', { run_mode: 'DEV' }, false, undefined],
         ['local development', { run_mode: 'LOCAL' }, false, undefined],
+        ['local development with self-capture', { run_mode: 'LOCAL' }, true, false],
         ['E2E', { run_mode: 'E2E' }, false, undefined],
         ['older app context', {}, false, undefined],
         ['missing app context', undefined, false, undefined],
@@ -244,7 +294,11 @@ describe('loadPostHogJS', () => {
         ['user action', false],
     ] as const)('preserves %s capture and classifies its activity', (event, passive) => {
         const beforeSend = [initConfigFor({ run_mode: 'US' }, false).before_send ?? []].flat()
-        const capture = { uuid: 'example', event, properties: { retained: true } } as CaptureResult
+        const capture = {
+            uuid: 'example',
+            event,
+            properties: { retained: true },
+        } as CaptureResult
         const result = beforeSend.reduce<CaptureResult | null>(
             (current, filter) => (current ? filter(current) : null),
             capture
@@ -257,7 +311,11 @@ describe('loadPostHogJS', () => {
     it('redacts invite ids from captured URLs', () => {
         const beforeSend = [initConfigFor({ run_mode: 'US' }, false).before_send ?? []].flat()
         const url = 'https://us.posthog.com/signup/0190f1a2-9c8b-7a69-8584-736251403f2e'
-        const capture = { uuid: 'example', event: '$pageview', properties: { $current_url: url } } as CaptureResult
+        const capture = {
+            uuid: 'example',
+            event: '$pageview',
+            properties: { $current_url: url },
+        } as CaptureResult
         const result = beforeSend.reduce<CaptureResult | null>(
             (current, filter) => (current ? filter(current) : null),
             capture
@@ -273,7 +331,11 @@ describe('loadPostHogJS', () => {
         ['hobby with Cloud assets', { run_mode: 'HOBBY' }, false, true],
     ] as const)('filters exceptions for %s', (_, context, selfCapture, sent) => {
         const beforeSend = [initConfigFor(context, selfCapture).before_send ?? []].flat()
-        const exception = { uuid: 'example', event: '$exception', properties: {} } as CaptureResult
+        const exception = {
+            uuid: 'example',
+            event: '$exception',
+            properties: {},
+        } as CaptureResult
         const pageview = { ...exception, event: '$pageview' }
 
         const runFilters = (event: CaptureResult): CaptureResult | null =>
@@ -295,7 +357,10 @@ describe('networkMetricName', () => {
     })
 
     afterEach(() => {
-        Object.defineProperty(window, 'location', { configurable: true, value: originalLocation })
+        Object.defineProperty(window, 'location', {
+            configurable: true,
+            value: originalLocation,
+        })
     })
 
     it.each(['https://live.us.posthog.com/notifications', 'https://live.us.posthog.com/events?teamId=2'])(

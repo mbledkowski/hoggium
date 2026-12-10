@@ -1,7 +1,7 @@
 from posthog.settings.base_variables import DEBUG, TEST
 from posthog.settings.utils import get_from_env, str_to_bool
 
-CONSTANCE_DATABASE_PREFIX = "constance:posthog:"
+CONSTANCE_DATABASE_PREFIX = "constance:hoggium:"
 
 # Only for values that must change live, without a deploy. Everything else, and every secret, is an
 # env var: these are stored in plain text and any staff user can change them.

@@ -27,7 +27,7 @@ export async function finishStepUp(ctx: Context, approved: OAuthLogin, expected:
     // The approval asked for this login's scopes. Saving it as another project's login would replace
     // the scopes that login has, so hog revokes it instead.
     if (sameHost(expected.host, approved.host) && expected.projectId !== approved.projectId) {
-        // PostHog has redeemed the device code, so a retry must start a new approval.
+        // Hoggium has redeemed the device code, so a retry must start a new approval.
         await Promise.all([approved.logout(ctx.runtime), clearPending(ctx.runtime, ADD_COMMAND)])
         throw new HogError(
             'step_up_other_project',
@@ -48,11 +48,11 @@ export async function finishStepUp(ctx: Context, approved: OAuthLogin, expected:
 }
 
 // hog adds scopes by asking for a new browser approval, which only works for `hog auth login`. A personal
-// API key's scopes are set in PostHog, so hog can't change them.
+// API key's scopes are set in Hoggium, so hog can't change them.
 function personalKeyCantGainScopes(scopes: readonly string[]): HogError {
     return new HogError(
         'step_up_unavailable',
-        "hog can't add scopes to a personal API key. You set a key's scopes in PostHog.",
+        "hog can't add scopes to a personal API key. You set a key's scopes in Hoggium.",
         `${addToKeyHint(scopes)} Or run \`hog auth login\` to log in through the browser, so hog can add scopes.`
     )
 }
@@ -126,7 +126,7 @@ export async function stepUp(ctx: Context, wanted: readonly string[]): Promise<S
         : finishStepUp(ctx, result.value, { host: key.host, projectId: key.projectId })
 }
 
-// Only a login knows its scopes without asking PostHog, so a personal API key meets the 403 instead.
+// Only a login knows its scopes without asking Hoggium, so a personal API key meets the 403 instead.
 export async function ensureScopes(ctx: Context, scopes: readonly string[], action = 'for this'): Promise<void> {
     const credentials = await ctx.credentials().catch(() => undefined)
     let login = await loginScopes(ctx, credentials, scopes)

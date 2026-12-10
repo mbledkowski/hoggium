@@ -74,7 +74,7 @@ interface DashboardProps {
     headerActions?: JSX.Element
     /** Uses less vertical space above the tiles, for a page where the dashboard is a product's home. */
     compact?: boolean
-    /** The parent page reloads the dashboard when PostHog AI adds charts to it, so the header does not. */
+    /** The parent page reloads the dashboard when Hoggium AI adds charts to it, so the header does not. */
     parentReloadsOnAIChanges?: boolean
 }
 
@@ -258,7 +258,7 @@ function DashboardScene({
                 <InsightErrorState
                     title={
                         internetConnectionIssue
-                            ? "We couldn't connect to PostHog. Check your connection and try again."
+                            ? "We couldn't connect to Hoggium. Check your connection and try again."
                             : 'There was an error loading this dashboard'
                     }
                     onRetry={placement === DashboardPlacement.Export ? undefined : retryDashboardLoad}

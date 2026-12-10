@@ -12,7 +12,7 @@ import {
     Skeleton,
     Switch,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import type { CheckFrequencyEnumApi } from 'products/web_analytics/frontend/generated/api.schemas'
 
@@ -69,7 +69,7 @@ export const AiVisibilitySetupReviewStep = ({ onStartAgain }: { onStartAgain: ()
                 <div className="flex w-full min-w-0 flex-1 flex-col gap-6">
                     <div>
                         <Heading size="sm" render={<h3 className="m-0" />}>
-                            Review what PostHog set up
+                            Review what Hoggium set up
                         </Heading>
                         <Text size="sm" variant="muted" render={<p className="m-0 mt-1" />}>
                             Turn off anything you don't want to track. Each engine that's on answers every prompt that's
@@ -192,7 +192,7 @@ export const AiVisibilitySetupReviewStep = ({ onStartAgain }: { onStartAgain: ()
                             </ul>
                         ) : settingUp ? (
                             <Text size="sm" variant="muted" render={<p className="m-0" />}>
-                                PostHog is writing your prompts. They show here once saved.
+                                Hoggium is writing your prompts. They show here once saved.
                             </Text>
                         ) : promptsFailed ? (
                             <AiVisibilityBanner type="error" action={{ children: 'Try again', onClick: loadPrompts }}>
@@ -229,7 +229,7 @@ export const AiVisibilitySetupReviewStep = ({ onStartAgain }: { onStartAgain: ()
                             ) : (
                                 <Text size="sm" variant="muted" render={<p className="m-0" />}>
                                     {pickingKeywords
-                                        ? 'PostHog picks keywords after the prompts. They show here once saved.'
+                                        ? 'Hoggium picks keywords after the prompts. They show here once saved.'
                                         : 'No keywords yet. You can add them on the Keywords tab.'}
                                 </Text>
                             )

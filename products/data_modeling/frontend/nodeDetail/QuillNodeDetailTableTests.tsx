@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { Button, Skeleton, Text } from '@posthog/quill'
+import { Button, Skeleton, Text } from '@hoggium/quill'
 
 import type { DatabaseSchemaField } from '~/queries/schema/schema-general'
 

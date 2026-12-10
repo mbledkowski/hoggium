@@ -18,10 +18,10 @@ use common_redis::{Client, CustomRedisError};
 use serde::{Deserialize, Serialize};
 
 /// Full Redis keys. django-redis addresses keys as `KEY_PREFIX:VERSION:key`
-/// ("posthog:1:" in our config), so the Django-relative keys are
+/// ("hoggium:1:" in our config), so the Django-relative keys are
 /// `feature_flags/warm_run/status` and `feature_flags/warm_run/cancel`.
-pub const WARM_RUN_STATUS_KEY: &str = "posthog:1:feature_flags/warm_run/status";
-pub const WARM_RUN_CANCEL_KEY: &str = "posthog:1:feature_flags/warm_run/cancel";
+pub const WARM_RUN_STATUS_KEY: &str = "hoggium:1:feature_flags/warm_run/status";
+pub const WARM_RUN_CANCEL_KEY: &str = "hoggium:1:feature_flags/warm_run/cancel";
 
 /// Status outlives the run so the staff page can show the last outcome.
 const STATUS_TTL_SECONDS: u64 = 7 * 24 * 3600;

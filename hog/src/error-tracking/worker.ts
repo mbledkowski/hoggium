@@ -7,9 +7,6 @@ import { parseJson, parseJsonOrUndefined } from '@/core/json'
 import { canonical } from '@/core/paths'
 import { FROM_SOURCE, type Runtime } from '@/core/runtime'
 import { parseOrThrow, type Schema } from '@/core/schema'
-import { classifyPath, type InstallMethod, upgradeAdvice, upgradeCommand } from '@/updates/install-method'
-import { workerName } from '@/updates/targets'
-import { BUILD_DATE, VERSION } from '@/version'
 
 import type { ReleaseMode } from './session'
 
@@ -26,6 +23,10 @@ const WORKER_CHECK_TIMEOUT_MS = 30_000
 // Where `pnpm --filter hog build:worker` puts the worker, for a hog that runs from source.
 const SOURCE_BUILD = join(import.meta.dir, '..', '..', 'worker', 'target', 'release')
 
+function workerName(os: string): string {
+    return os === 'win32' ? 'hog-worker.exe' : 'hog-worker'
+}
+
 // The worker sits next to the hog binary, and hog never looks anywhere else: a `hog-worker` found
 // through PATH could be any program. A symlinked hog, as Homebrew installs it, resolves first.
 export function workerPath(runtime: Pick<Runtime, 'isDevelopment' | 'execPath' | 'platform'>): string {
@@ -37,10 +38,9 @@ export function workerPath(runtime: Pick<Runtime, 'isDevelopment' | 'execPath' |
     return path.join(path.dirname(canonical(runtime.execPath)), name)
 }
 
-function upgradeHint(path: string): string {
-    const method: InstallMethod = { kind: 'standalone', ...classifyPath(path), path }
-    const command = upgradeCommand(method)
-    return command ? `Run \`${command}\`.` : upgradeAdvice(method, '<command>')
+// Every build ships hog and hog-worker together, so a mismatch means one of them was replaced alone.
+function upgradeHint(): string {
+    return 'Reinstall hog and hog-worker from the same build.'
 }
 
 const Hello = z.object({ type: z.literal('hello'), protocol: z.number(), version: z.string() })
@@ -209,8 +209,7 @@ export class Worker {
             isDevelopment: FROM_SOURCE,
             execPath: process.execPath,
             platform: process.platform,
-        }),
-        private readonly build: Runtime['build'] = { version: VERSION, date: BUILD_DATE }
+        })
     ) {}
 
     // Started by the first request, so a command that fails on its arguments never starts one.
@@ -226,26 +225,22 @@ export class Worker {
                     `hog couldn't start hog-worker at ${this.path}: ${(error as Error).message}`,
                     FROM_SOURCE
                         ? 'Run `pnpm --filter hog build:worker` to build it.'
-                        : `hog-worker ships next to hog. ${upgradeHint(this.path)}`
+                        : `hog-worker ships next to hog. ${upgradeHint()}`
                 )
             }
             const lines = readLines(child.stdout)
 
             const first = await lines.next()
             const hello = first.done ? undefined : parseJsonOrUndefined(first.value, Hello)
-            // A released hog and its worker carry one version. A dev build has only the protocol to compare.
-            const released = this.build.date !== undefined
-            const matches = released ? hello?.version === this.build.version : hello?.protocol === WORKER_PROTOCOL
-            if (!hello || !matches) {
+            // hog and its worker must speak the same protocol, whatever versions they report.
+            if (!hello || hello.protocol !== WORKER_PROTOCOL) {
                 child.kill()
                 throw new HogError(
                     'worker_mismatch',
                     !hello
                         ? `The program at ${this.path} didn't answer like hog-worker.`
-                        : released
-                          ? `hog-worker ${hello.version} at ${this.path} isn't from this release of hog, ${this.build.version}.`
-                          : `hog-worker ${hello.version} at ${this.path} speaks protocol ${hello.protocol}, and this hog needs protocol ${WORKER_PROTOCOL}.`,
-                    `hog and hog-worker must come from the same release. ${upgradeHint(this.path)}`
+                        : `hog-worker ${hello.version} at ${this.path} speaks protocol ${hello.protocol}, and this hog needs protocol ${WORKER_PROTOCOL}.`,
+                    `hog and hog-worker must come from the same build. ${upgradeHint()}`
                 )
             }
             return { child, lines }
@@ -414,10 +409,8 @@ export class Worker {
     }
 }
 
-export function checkWorker(
-    runtime: Pick<Runtime, 'isDevelopment' | 'execPath' | 'platform' | 'build'>
-): Promise<void> {
-    return new Worker(workerPath(runtime), runtime.build).check()
+export function checkWorker(runtime: Pick<Runtime, 'isDevelopment' | 'execPath' | 'platform'>): Promise<void> {
+    return new Worker(workerPath(runtime)).check()
 }
 
 const workers = new WeakMap<Context, Worker>()

@@ -1,5 +1,5 @@
 import { Kbd } from "@posthog/quill";
-import { formatHotkey } from "@posthog/ui/features/command/keyboard-shortcuts";
+import { formatHotkey } from "@hoggium/ui/features/command/keyboard-shortcuts";
 
 interface SidebarKbdHintProps {
   /** Raw shortcut string from SHORTCUTS, e.g. "mod+k". */

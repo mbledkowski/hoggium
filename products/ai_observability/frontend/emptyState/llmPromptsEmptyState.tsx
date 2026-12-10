@@ -1,7 +1,5 @@
-import * as deskWizardPng from '@posthog/brand/hoggies/png/desk-wizard'
 import { IconLlmPromptManagement } from '@posthog/icons'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import type { SceneProductEmptyState } from 'lib/components/ProductEmptyState/types'
 import { urls } from 'scenes/urls'
 
@@ -11,8 +9,6 @@ import { AccessControlLevel, AccessControlResourceType } from '~/types'
 import { LLMPromptPreview } from './LLMPromptPreview'
 import { llmPromptsSetupLogic } from './llmPromptsSetupLogic'
 
-const HedgehogDeskWizard = pngHoggie(deskWizardPng)
-
 export const llmPromptsEmptyState: SceneProductEmptyState = {
     statusLogic: llmPromptsSetupLogic,
     config: {
@@ -21,11 +17,10 @@ export const llmPromptsEmptyState: SceneProductEmptyState = {
         icon: <IconLlmPromptManagement />,
         accentColor: 'var(--color-product-llm-analytics-light)',
         accentColorDark: 'var(--color-product-llm-analytics-dark)',
-        hedgehog: HedgehogDeskWizard,
         text: {
             'needs-setup': {
                 headline: 'Update prompts without redeploying',
-                lead: 'Create, version, and fetch LLM prompts in PostHog, free of charge. A/B test prompts using experiments, and use production labels to only ship changes when you are ready.',
+                lead: 'Create, version, and fetch LLM prompts in Hoggium, free of charge. A/B test prompts using experiments, and use production labels to only ship changes when you are ready.',
             },
         },
         primaryAction: {

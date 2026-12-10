@@ -15,7 +15,7 @@ class SlackReactionKind(LabeledStrEnum):
 
 
 class SlackUntaggedMode(LabeledStrEnum):
-    """What PostHog does with a message that does not tag it. The values match ``UntaggedFollowupMode``.
+    """What Hoggium does with a message that does not tag it. The values match ``UntaggedFollowupMode``.
 
     The labels differ from that model enum on purpose: drf-spectacular cannot tell apart two classes with
     the same values and labels, and then names neither in the OpenAPI schema."""
@@ -26,7 +26,7 @@ class SlackUntaggedMode(LabeledStrEnum):
 
 
 class SlackChannelQuestionMode(LabeledStrEnum):
-    """What PostHog does with an untagged question in a channel. ``ask`` and ``never`` make each person's mode
+    """What Hoggium does with an untagged question in a channel. ``ask`` and ``never`` make each person's mode
     stricter. ``auto`` applies only to people who never picked a mode. The values match ``UntaggedFollowupMode``."""
 
     AUTO = "auto", "Answers automatically"
@@ -35,7 +35,7 @@ class SlackChannelQuestionMode(LabeledStrEnum):
 
 
 class SlackThreadJoinMode(LabeledStrEnum):
-    """What PostHog does when someone else tags it in a thread a person started. The values match
+    """What Hoggium does when someone else tags it in a thread a person started. The values match
     ``ThreadJoinMode``, and the labels differ from it for the reason ``SlackUntaggedMode`` gives."""
 
     NEVER = "never", "Ignore others"
@@ -71,5 +71,5 @@ class SlackChatGPTAppsMode(LabeledStrEnum):
 
 
 class SlackSetupEntry(LabeledStrEnum):
-    SLACK_PAGE = "slack_page", "The Slack page in PostHog"
+    SLACK_PAGE = "slack_page", "The Slack page in Hoggium"
     OTHER = "other", "Another place, such as a channel picker"

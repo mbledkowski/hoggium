@@ -66,7 +66,6 @@ const config: StorybookConfig = {
         // Without them, every `new Worker(...)` 404s, and the resulting error event fails any
         // story whose play function is still running when it fires.
         { from: '../.workers', to: '/static' },
-        { from: '../../../frontend/node_modules/@posthog/hedgehog-mode/assets', to: '/static/hedgehog-mode' },
         // EmojiPickerPanel loads frimousse's emoji data from here. The app build copies the same files into dist.
         { from: '../../../frontend/node_modules/emojibase-data/en', to: '/static/emoji/en' },
         // The replay player mounts rrweb into this document rather than the app's, so a recorded
@@ -124,8 +123,8 @@ const config: StorybookConfig = {
                     '@posthog/lemon-ui': path.resolve(FRONTEND, '@posthog', 'lemon-ui', 'src'),
                     '@posthog/mcp-ui': path.resolve(REPO_ROOT, 'services', 'mcp', 'src', 'ui-apps', 'lib'),
                     '@posthog/shared-onboarding': path.resolve(REPO_ROOT, 'docs', 'onboarding'),
-                    '@posthog/quill': path.resolve(REPO_ROOT, 'packages', 'quill', 'packages', 'quill', 'src'),
-                    '@posthog/quill-charts': path.resolve(REPO_ROOT, 'packages', 'quill', 'packages', 'charts', 'src'),
+                    '@hoggium/quill': path.resolve(REPO_ROOT, 'packages', 'quill', 'packages', 'quill', 'src'),
+                    '@hoggium/quill-charts': path.resolve(REPO_ROOT, 'packages', 'quill', 'packages', 'charts', 'src'),
                     '@posthog/agent-contracts': path.resolve(
                         REPO_ROOT,
                         'packages',
@@ -141,11 +140,6 @@ const config: StorybookConfig = {
             },
             optimizeDeps: {
                 include: ['buffer'],
-                // @posthog/brand's png stubs locate their image via new URL(..., import.meta.url);
-                // prebundling into .vite/deps would break that relative resolution. The package is
-                // pure ESM, so serving it unbundled is safe, and Vite's build handles the URL
-                // pattern natively.
-                exclude: ['@posthog/brand'],
                 rolldownOptions: {
                     plugins: [zodJitlessPlugin()],
                 },

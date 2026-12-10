@@ -59,8 +59,8 @@ export const AgenticAuthorize = (): JSX.Element => {
                     </h2>
                     <p className="text-muted mt-2 text-sm sm:text-base">
                         {paysForCustomers
-                            ? `${partnerName} is requesting access to PostHog.`
-                            : `${partnerName} is requesting access to your PostHog project.`}
+                            ? `${partnerName} is requesting access to Hoggium.`
+                            : `${partnerName} is requesting access to your Hoggium project.`}
                     </p>
                 </div>
 
@@ -76,7 +76,7 @@ export const AgenticAuthorize = (): JSX.Element => {
                                             organization you own that {partnerName} pays for.
                                         </>
                                     ) : (
-                                        `PostHog creates a new organization for you. ${partnerName} pays for it.`
+                                        `Hoggium creates a new organization for you. ${partnerName} pays for it.`
                                     )}
                                 </p>
                             </div>

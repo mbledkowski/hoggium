@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import { Field, FieldDescription, FieldLabel } from '@posthog/quill'
+import { Field, FieldDescription, FieldLabel } from '@hoggium/quill'
 
 import { TagsCombobox } from 'lib/components/Scenes/TagsCombobox'
 

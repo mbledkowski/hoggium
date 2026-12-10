@@ -59,7 +59,7 @@ const SOURCE_COLUMNS: LemonTableColumns<SourceRow> = [
         title: 'Usage',
         key: 'usage',
         tooltip:
-            'Metrics count the runs by agents. Tables count the agent sessions that found a connected source or a view through its description and then queried it. PostHog tables such as events stay out. Both cover the whole scan window. Hover a metric to split its runs by agent.',
+            'Metrics count the runs by agents. Tables count the agent sessions that found a connected source or a view through its description and then queried it. Hoggium tables such as events stay out. Both cover the whole scan window. Hover a metric to split its runs by agent.',
         render: (_, row) => (
             <Tooltip
                 title={
@@ -331,7 +331,8 @@ export function UsageTab(): JSX.Element {
     if (latestLoadFailed) {
         return (
             <LemonBanner type="error">
-                Couldn't load the usage scan. Refresh the page, and if it keeps happening contact support.
+                Couldn't load the usage scan. Refresh the page, and if it keeps happening contact your instance
+                administrator.
             </LemonBanner>
         )
     }

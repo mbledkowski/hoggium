@@ -55,7 +55,7 @@ class RealtimeCohortsViewSet(TeamAndOrgViewSetMixin, viewsets.GenericViewSet):
         # the project's cohorts.
         if not isinstance(request.successful_authenticator, SessionAuthentication):
             raise PermissionDenied(
-                "API keys and tokens cannot join the realtime cohorts beta. Join from the PostHog app."
+                "API keys and tokens cannot join the realtime cohorts beta. Join from the Hoggium app."
             )
         user = cast(User, request.user)
         if request_join(self._root_team_id, requested_by_id=user.id):

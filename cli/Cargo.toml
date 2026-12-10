@@ -10,7 +10,7 @@ authors = [
     "Olly <oliver@posthog.com>",
     "Hugues <hugues@posthog.com>",
 ]
-description = "The command line interface for PostHog 🦔"
+description = "The command line interface for Hoggium 🦔"
 homepage = "https://posthog.com"
 license = "MIT"
 edition = "2021"
@@ -36,7 +36,7 @@ clap = { version = "4.5.31", features = ["derive", "env"] }
 dirs = "7.0.0"
 dunce = "1.0.5"
 inquire = "0.8.1"
-chrono = "0.4.42"
+chrono = { version = "0.4.42", features = ["serde"] }
 posthog-symbol-data = "0.5.2"
 walkdir = "2.5.0"
 globset = "0.4"
@@ -48,7 +48,7 @@ proguard = "5.6.2"
 magic_string = "0.3.4"
 miette = { version = "7.5.0", features = ["fancy"] }
 serde_json = "1.0.140"
-# Both root stores. `rustls-tls` compiles in the public CA list, which verifies PostHog
+# Both root stores. `rustls-tls` compiles in the public CA list, which verifies Hoggium
 # Cloud even where no trust store exists. `rustls-tls-native-roots` reads the machine's
 # store, which is the only way to reach an internally signed host, because the compiled-in
 # list cannot be extended from outside.
@@ -65,10 +65,9 @@ serde_yaml = "0.9"
 colored = "3.0"
 regex = "1.12"
 tracing = "0.1.41"
-uuid = { version = "1.16.0", features = ["v5", "v7"] }
+uuid = { version = "1.16.0", features = ["v5", "v7", "serde"] }
 thiserror = "2.0.12"
 tracing-subscriber = { version = "0.3.19", features = ["env-filter"] }
-posthog = { version = "1.1.3", default-features = false, features = ["error-tracking", "tls"] }
 sha2 = "0.10.9"
 urlencoding = "2.1.3"
 url = "2"

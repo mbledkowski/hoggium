@@ -48,4 +48,19 @@ describe('approvalsLogic', () => {
 
         expect(changeRequestRequests()).toHaveLength(1)
     })
+
+    it('does not load change requests when approvals are unavailable', async () => {
+        userLogic.actions.loadUserSuccess({
+            ...MOCK_DEFAULT_USER,
+            organization: {
+                ...MOCK_DEFAULT_ORGANIZATION,
+                available_product_features: [],
+            },
+        })
+        const logic = approvalsLogic()
+        logic.mount()
+        await jest.advanceTimersByTimeAsync(1000)
+
+        expect(changeRequestRequests()).toHaveLength(0)
+    })
 })

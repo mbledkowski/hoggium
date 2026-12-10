@@ -1,3 +1,4 @@
+import { Button, Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@hoggium/quill'
 import { BindLogic, useActions, useValues, useMountedLogic } from 'kea'
 import { router } from 'kea-router'
 import React, { Suspense } from 'react'
@@ -12,7 +13,6 @@ import {
     IconSidePanel,
 } from '@posthog/icons'
 import { LemonBanner, Link, Spinner, Tooltip } from '@posthog/lemon-ui'
-import { Button, Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@posthog/quill'
 
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 import { LemonButton } from 'lib/lemon-ui/LemonButton'
@@ -26,6 +26,7 @@ import { SceneExport } from 'scenes/sceneTypes'
 import { urls } from 'scenes/urls'
 
 import { MAX_SIDE_PANEL_ID, REPORT_AI_PANEL, SCOUT_AI_PANEL, SIDE_PANEL_PANEL_ID } from '~/layout/ai/aiPanelIds'
+import { aiShellLogic } from '~/layout/ai/aiShellLogic'
 import { runnerPanelLogic } from '~/layout/ai/runnerPanelLogic'
 import { SidePanelPaneHeader } from '~/layout/navigation-3000/sidepanel/components/SidePanelPaneHeader'
 import { SidePanelContentContainer } from '~/layout/navigation-3000/sidepanel/SidePanelContentContainer'
@@ -100,10 +101,17 @@ function selectedChatId(searchParams: Record<string, any>): string | undefined {
 export const scene: SceneExport<MaxProps> = {
     component: Max,
     logic: maxLogic,
-    paramsToProps: ({ searchParams }) => ({ taskId: selectedTaskId(searchParams) }),
+    paramsToProps: ({ searchParams }) => ({
+        taskId: selectedTaskId(searchParams),
+    }),
 }
 
-export function Max({ tabId }: MaxProps): JSX.Element {
+export function Max(props: MaxProps): JSX.Element {
+    const { aiChatBackendAvailable } = useValues(aiShellLogic)
+    return aiChatBackendAvailable ? <AvailableMax {...props} /> : <MaxNotConfigured />
+}
+
+function AvailableMax({ tabId }: MaxProps): JSX.Element {
     // `paramsToProps` builds the scene logic's props, and the app spreads only the route's path
     // params into the component. `/ai` declares none and carries the task in its query string, so
     // the selected task has to come from the router here or every task link opens the composer.
@@ -226,7 +234,7 @@ export const MaxInstance = React.memo(function MaxInstance({
     const isEntityChat = isReportChat || isScoutChat
     const isTaskView = isNewView || isEntityChat
     const headerBackDisabled = isTaskView ? !panelCanGoBack : backButtonDisabled
-    const headerTitle = isEntityChat ? 'PostHog AI' : chatTitle || 'PostHog AI'
+    const headerTitle = isEntityChat ? 'Hoggium AI' : chatTitle || 'Hoggium AI'
 
     const openAsMainFocusUrl = mainFocusUrl({
         isNewView: isTaskView,
@@ -344,7 +352,7 @@ export const MaxInstance = React.memo(function MaxInstance({
                     sandbox conversation, so the menu stays hidden on LangGraph threads. */}
                 {(isTaskView || conversation?.agent_runtime === 'sandbox') && <DebugLogsMenu variant="primitive" />}
                 {/* Report and scout modes render the runner whichever view is selected, so in it the toggle would
-                    only flip the persisted default for the user's next PostHog AI session. */}
+                    only flip the persisted default for the user's next Hoggium AI session. */}
                 {!isEntityChat && <PhaiViewToggle variant="primitive" />}
                 <Link
                     buttonProps={{

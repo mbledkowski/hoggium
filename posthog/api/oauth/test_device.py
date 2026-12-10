@@ -17,7 +17,7 @@ from parameterized import parameterized
 from rest_framework import status
 
 from posthog.api.oauth.client_assertion import CLIENT_ASSERTION_TYPE_JWT_BEARER
-from posthog.api.oauth.device import DEVICE_CODE_GRANT_TYPE
+from posthog.api.oauth.device import CLI_CLIENT_ID, DEVICE_CODE_GRANT_TYPE
 from posthog.helpers.oauth_pending_connection import (
     PENDING_OAUTH_CONNECTION_COOKIE,
     PendingOAuthConnection,
@@ -243,7 +243,7 @@ class TestOAuthDeviceGrant(APIBaseTest):
     @parameterized.expand(
         [
             ("registered for authorization code", OAuthApplication.GRANT_AUTHORIZATION_CODE, True, "can't use"),
-            ("PostHog hasn't verified", OAuthApplication.GRANT_DEVICE_CODE, False, "hasn't verified"),
+            ("Hoggium hasn't verified", OAuthApplication.GRANT_DEVICE_CODE, False, "hasn't verified"),
         ]
     )
     def test_a_client_cannot_start_a_device_grant_when(
@@ -720,3 +720,85 @@ class TestOAuthDeviceGrant(APIBaseTest):
 
         self.assertEqual(response.status_code, status.HTTP_429_TOO_MANY_REQUESTS)
         self.assertFalse(OAuthDeviceGrant.objects.exists())
+
+    def test_the_instance_registers_its_own_cli_client_on_first_use(self) -> None:
+        self.assertFalse(OAuthApplication.objects.filter(client_id=CLI_CLIENT_ID).exists())
+
+        self._start(client_id=CLI_CLIENT_ID, scope="insight:read")
+
+        application = OAuthApplication.objects.get(client_id=CLI_CLIENT_ID)
+        self.assertEqual(application.name, "Hoggium CLI")
+        self.assertEqual(application.client_type, OAuthApplication.CLIENT_PUBLIC)
+        self.assertEqual(application.authorization_grant_type, OAuthApplication.GRANT_DEVICE_CODE)
+        self.assertEqual(application.algorithm, OAuthApplication.RS256_ALGORITHM)
+        self.assertTrue(application.is_verified)
+        self.assertTrue(application.is_first_party)
+        self.assertFalse(application.is_cimd_client)
+        self.assertTrue(application.supports_step_up)
+        self.assertEqual(application.scopes, [])
+
+        # Another login reuses the registered client.
+        self._start(client_id=CLI_CLIENT_ID)
+        self.assertEqual(OAuthApplication.objects.filter(client_id=CLI_CLIENT_ID).count(), 1)
+
+    def test_a_cli_client_registered_without_step_up_mints_step_up_tokens_on_the_next_login(self) -> None:
+        OAuthApplication.objects.create(
+            name="Hoggium CLI",
+            client_id=CLI_CLIENT_ID,
+            client_type=OAuthApplication.CLIENT_PUBLIC,
+            authorization_grant_type=OAuthApplication.GRANT_DEVICE_CODE,
+            algorithm=OAuthApplication.RS256_ALGORITHM,
+            is_verified=True,
+            redirect_uris="",
+            supports_step_up=False,
+        )
+
+        with time_machine.travel(START, tick=False) as clock:
+            started = self._start(client_id=CLI_CLIENT_ID, scope="insight:read")
+            self.assertEqual(self._approve(started["user_code"]).json(), {"status": "authorized"})
+            clock.shift(timedelta(seconds=6))
+            token = self._poll(started["device_code"], client_id=CLI_CLIENT_ID)
+
+        self.assertEqual(token.status_code, status.HTTP_200_OK, token.content)
+        access_token = OAuthAccessToken.objects.get(token=token.json()["access_token"])
+        self.assertTrue(access_token.supports_step_up)
+
+    def test_an_unknown_client_is_not_registered(self) -> None:
+        response = self.client.post(
+            "/oauth/device-authorization/", urlencode({"client_id": "someone-else"}), content_type=FORM
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertFalse(OAuthApplication.objects.filter(client_id="someone-else").exists())
+
+    def test_the_cli_client_completes_a_device_login_and_refreshes(self) -> None:
+        # The literal id is the wire contract with the CLI, which provisions nothing itself.
+        with time_machine.travel(START, tick=False) as clock:
+            started = self._start(client_id="hoggium-cli", scope="insight:read")
+            self.assertEqual(self._approve(started["user_code"]).json(), {"status": "authorized"})
+            clock.shift(timedelta(seconds=6))
+
+            token = self._poll(started["device_code"], client_id="hoggium-cli")
+            self.assertEqual(token.status_code, status.HTTP_200_OK, token.content)
+            body = token.json()
+            self.assertEqual(body["scoped_teams"], [self.team.id])
+            self.assertEqual(body["scope"], "insight:read")
+            self.assertTrue(body["access_token"].startswith("pha_"))
+            self.assertTrue(body["refresh_token"].startswith("phr_"))
+
+            refreshed = self.client.post(
+                "/oauth/token/",
+                urlencode(
+                    {
+                        "grant_type": "refresh_token",
+                        "refresh_token": body["refresh_token"],
+                        "client_id": "hoggium-cli",
+                    }
+                ),
+                content_type=FORM,
+            )
+
+        self.assertEqual(refreshed.status_code, status.HTTP_200_OK, refreshed.content)
+        renewed = refreshed.json()
+        self.assertNotEqual(renewed["access_token"], body["access_token"])
+        self.assertEqual(renewed["scoped_teams"], [self.team.id])

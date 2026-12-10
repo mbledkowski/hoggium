@@ -178,7 +178,10 @@ class TestSemgrepDevex:
 
     @patch("hogli_commands.preflight_checks._semgrep_findings", return_value={})
     @patch("hogli_commands.preflight_checks.shutil.which", return_value="/usr/bin/uv")
-    def test_the_scan_runs_the_semgrep_version_ci_pins(self, mock_which: MagicMock, mock_findings: MagicMock) -> None:
+    @patch("hogli_commands.preflight_checks._semgrep_spec", return_value="semgrep==1.2.3")
+    def test_the_scan_runs_the_semgrep_version_ci_pins(
+        self, mock_spec: MagicMock, mock_which: MagicMock, mock_findings: MagicMock
+    ) -> None:
         with patch("hogli_commands.preflight_checks._git", side_effect=_git_show({"HEAD:posthog/a.py": b"new"})):
             status, _ = check_semgrep_devex(_scope(["posthog/a.py"]))
 

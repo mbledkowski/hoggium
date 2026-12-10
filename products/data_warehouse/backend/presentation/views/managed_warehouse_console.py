@@ -316,7 +316,7 @@ class UpdateLoginRequestSerializer(serializers.Serializer):
 class WarehouseLoginCredentialSerializer(serializers.Serializer):
     login = WarehouseLoginSerializer(help_text="The login.")
     password = serializers.CharField(
-        help_text="The new password. It is shown once and PostHog does not keep it, so copy it now."
+        help_text="The new password. It is shown once and Hoggium does not keep it, so copy it now."
     )
 
 
@@ -573,7 +573,7 @@ class ManagedWarehouseConsoleViewSet(TeamAndOrgViewSetMixin, viewsets.ViewSet):
         # rotate or change one, so a leaked API key or OAuth token cannot.
         if changes_login and not isinstance(request.successful_authenticator, SessionAuthentication):
             return Response(
-                {"error": "Sign in to PostHog in your browser to manage warehouse logins"},
+                {"error": "Sign in to Hoggium in your browser to manage warehouse logins"},
                 status=status.HTTP_403_FORBIDDEN,
             )
         if not self._is_organization_admin(request):

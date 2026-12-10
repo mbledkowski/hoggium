@@ -1,4 +1,4 @@
-import { type MetricChange } from '@posthog/quill-charts'
+import { type MetricChange } from '@hoggium/quill-charts'
 
 import { IntervalType } from '~/types'
 

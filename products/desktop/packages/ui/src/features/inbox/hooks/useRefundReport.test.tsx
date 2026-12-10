@@ -12,19 +12,19 @@ const mocks = vi.hoisted(() => ({
   error: vi.fn(),
 }));
 
-vi.mock("@posthog/ui/features/auth/authClient", () => ({
+vi.mock("@hoggium/ui/features/auth/authClient", () => ({
   useAuthenticatedClient: () => ({
     refundSignalReport: mocks.refundSignalReport,
   }),
 }));
 
-vi.mock("@posthog/ui/features/feature-flags/useFeatureFlag", () => ({
+vi.mock("@hoggium/ui/features/feature-flags/useFeatureFlag", () => ({
   useFeatureFlag: () => true,
 }));
 
-vi.mock("@posthog/ui/shell/analytics", () => ({ track: mocks.track }));
+vi.mock("@hoggium/ui/shell/analytics", () => ({ track: mocks.track }));
 
-vi.mock("@posthog/ui/primitives/toast", () => ({
+vi.mock("@hoggium/ui/primitives/toast", () => ({
   toast: { success: mocks.success, error: mocks.error },
 }));
 

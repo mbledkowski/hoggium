@@ -27,7 +27,7 @@ export function canDrawColors(depth: number): boolean {
     return depth >= 8
 }
 
-// The four colors of PostHog's logo, as livestream draws them in its status bar. The last one is near
+// The four colors of Hoggium's logo, as livestream draws them in its status bar. The last one is near
 // black, which a dark terminal would swallow, so it turns cream there.
 function stripColors(background: Background | undefined): string[] {
     return [BLUE, ORANGE, YELLOW, background === 'dark' ? CREAM : INK]

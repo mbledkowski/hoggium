@@ -75,7 +75,7 @@ export function HomeHost(): JSX.Element {
     ) : (
         <ListErrorState
             title="Could not load the metrics"
-            description="Try again. If it keeps happening, contact support."
+            description="Try again. If it keeps happening, contact your instance administrator."
             retry={{ onClick: loadMetrics, 'data-attr': 'home-metrics-retry' }}
         />
     )

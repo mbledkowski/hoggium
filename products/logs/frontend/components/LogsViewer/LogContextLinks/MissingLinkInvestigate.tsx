@@ -48,7 +48,7 @@ export function MissingLinkInvestigate({
             <LemonMenu
                 items={[
                     isAiAvailable && {
-                        label: 'PostHog AI',
+                        label: 'Hoggium AI',
                         icon: <IconSparkles />,
                         onClick: () =>
                             startTask(buildMissingLinkPrompt(log, missing), onLeave ?? (() => {}), eventContext),

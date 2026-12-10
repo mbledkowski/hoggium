@@ -4,7 +4,7 @@ import {
   codeUsageWindowSuffix,
   formatUsageBreakdown,
   formatUsdAmount,
-} from "@posthog/core/billing/usageDisplay";
+} from "@hoggium/core/billing/usageDisplay";
 import {
   Button,
   Popover,
@@ -17,7 +17,7 @@ import {
   ANALYTICS_EVENTS,
   type UpgradePromptClickedSurface,
 } from "@posthog/shared/analytics-events";
-import { settingsSourceHref } from "@posthog/ui/router/reportNavigation";
+import { settingsSourceHref } from "@hoggium/ui/router/reportNavigation";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { track } from "../../shell/analytics";
@@ -47,7 +47,7 @@ export function UsageButton() {
   if (!billingEnabled) return null;
 
   // Same-size placeholder while usage loads, so the button doesn't pop in and
-  // shift the PostHog Web button after boot.
+  // shift the Hoggium Web button after boot.
   if (meter.kind === "hidden") {
     if (!isLoading) return null;
     return (

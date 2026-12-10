@@ -5,7 +5,7 @@ import { urls } from 'scenes/urls'
 
 export type FeedbackSessionKind = 'conversation' | 'task'
 
-// On Cloud, the LLM gateway captures PostHog AI generations in this project; the EU gateway mirrors them here too.
+// On Cloud, the LLM gateway captures Hoggium AI generations in this project; the EU gateway mirrors them here too.
 const CLOUD_TELEMETRY_PROJECT_URL = 'https://us.posthog.com/project/2'
 
 function answerTraceUrl(traceId: string): string {
@@ -38,7 +38,7 @@ export function feedbackContextUrl({
     return urls.absolute(urls.currentProject(path))
 }
 
-/** Appends identifiers and a useful PostHog link to a support ticket body. */
+/** Appends identifiers and a useful Hoggium link to a support ticket body. */
 export function appendTicketMetadata(
     body: string,
     {

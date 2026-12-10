@@ -1,4 +1,4 @@
-import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle, Switch } from '@posthog/quill'
+import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle, Switch } from '@hoggium/quill'
 
 import { TZLabel } from 'lib/components/TZLabel'
 

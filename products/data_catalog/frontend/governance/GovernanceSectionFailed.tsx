@@ -1,4 +1,4 @@
-import { Item, ItemContent, ItemDescription, ItemTitle } from '@posthog/quill'
+import { Item, ItemContent, ItemDescription, ItemTitle } from '@hoggium/quill'
 
 export function GovernanceSectionFailed({ reason }: { reason: string }): JSX.Element {
     return (

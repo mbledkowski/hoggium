@@ -226,6 +226,9 @@ export type CommonConfig = BaseServerConfig & {
 
     // Shared services
     SITE_URL: string
+    // Extra app/browser origins allowed to call this instance's HTTP APIs, comma-separated.
+    // SITE_URL is always allowed; this only adds to it. SDK capture CORS is separate.
+    CORS_ALLOWED_ORIGINS: string
     ENCRYPTION_SALT_KEYS: string
     CAPTURE_INTERNAL_URL: string
     CAPTURE_CONFIG_REDIS_HOST: string | null
@@ -260,7 +263,7 @@ export type CommonConfig = BaseServerConfig & {
     // When false, a connection over the limit opens anyway and only the metric counts it, to size the limit first.
     EXTERNAL_REQUEST_NEW_CONNECTIONS_PER_IP_ENFORCED: boolean
 
-    // PostHog analytics
+    // Hoggium analytics (internal self-capture; disabled unless both the key and the host are set)
     POSTHOG_API_KEY: string
     POSTHOG_HOST_URL: string
     OTEL_SERVICE_NAME: string | null
@@ -504,6 +507,7 @@ export function getDefaultCommonConfig(): CommonConfig {
 
         // Shared services
         SITE_URL: isDevEnv() ? 'http://localhost:8000' : '',
+        CORS_ALLOWED_ORIGINS: '',
         ENCRYPTION_SALT_KEYS: isDevEnv() || isTestEnv() ? '00beef0000beef0000beef0000beef00' : '',
         CAPTURE_INTERNAL_URL: isProdEnv()
             ? 'http://capture.posthog.svc.cluster.local:3000/capture'
@@ -532,9 +536,9 @@ export function getDefaultCommonConfig(): CommonConfig {
         EXTERNAL_REQUEST_NEW_CONNECTIONS_PER_IP_BURST: 50,
         EXTERNAL_REQUEST_NEW_CONNECTIONS_PER_IP_ENFORCED: false,
 
-        // PostHog analytics
+        // Hoggium analytics: no default host, so a key alone never falls back to an SDK's hosted default
         POSTHOG_API_KEY: '',
-        POSTHOG_HOST_URL: 'http://localhost:8010',
+        POSTHOG_HOST_URL: '',
         OTEL_SERVICE_NAME: null,
         OTEL_SERVICE_ENVIRONMENT: null,
 

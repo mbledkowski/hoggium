@@ -4,6 +4,7 @@ import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import { Provider } from 'kea'
 
 import { agentConnectionLogic } from 'lib/components/MCPHint/agentConnectionLogic'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 
 import type { ConnectedAppApi } from '~/generated/core/api.schemas'
 import { useMocks } from '~/mocks/jest'
@@ -13,7 +14,6 @@ import { NAV_PANEL_PLACEMENT } from './navPanelAdShared'
 import { navPanelAdvertisementLogic } from './NavPanelAdvertisementLogic'
 import { NavPanelMcpAd } from './NavPanelMcpAd'
 import { MCP_AD_LOGIC_PROPS } from './NavPanelMcpCard'
-
 const AGENT_APP: ConnectedAppApi = {
     id: 'agent',
     name: 'Claude Code',
@@ -64,5 +64,34 @@ describe('NavPanelMcpAd', () => {
             expect(agentConnectionLogic.findMounted()?.values.connectedAppsLoading ?? false).toBe(false)
         )
         expect(screen.queryByText('Connect your AI agent') !== null).toBe(shown)
+    })
+
+    it('hides when the MCP server is unavailable', async () => {
+        let requests = 0
+        useMocks({
+            get: {
+                '/api/oauth/connected-apps/': () => {
+                    requests += 1
+                    return [200, []]
+                },
+            },
+        })
+        initKeaTests()
+        preflightLogic.mount()
+        await waitFor(() => expect(preflightLogic.values.preflight).not.toBeNull())
+        preflightLogic.actions.loadPreflightSuccess({
+            ...preflightLogic.values.preflight!,
+            webmcp_available: false,
+        })
+
+        render(
+            <Provider>
+                <NavPanelMcpAd placement={NAV_PANEL_PLACEMENT.SIDEBAR} />
+            </Provider>
+        )
+
+        await waitFor(() => expect(preflightLogic.values.mcpServerAvailable).toBe(false))
+        expect(screen.queryByText('Connect your AI agent')).not.toBeInTheDocument()
+        expect(requests).toBe(0)
     })
 })

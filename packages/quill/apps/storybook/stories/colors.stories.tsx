@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react'
 import { useEffect, useState } from 'react'
 
-import { semanticColors } from '@posthog/quill-tokens'
+import { semanticColors } from '@hoggium/quill-tokens'
 
 const meta = {
     title: 'Tokens/Colors',
@@ -407,7 +407,7 @@ export const AllColors: Story = {
         return (
             <div className="mx-auto flex max-w-6xl flex-col gap-10 px-2 py-4">
                 <header className="flex flex-col gap-2 max-w-prose">
-                    <Eyebrow>@posthog/quill-tokens</Eyebrow>
+                    <Eyebrow>@hoggium/quill-tokens</Eyebrow>
                     <h1 className="text-3xl font-semibold tracking-tight text-foreground">Colors</h1>
                     <p className="text-base text-muted-foreground leading-relaxed">
                         Semantic tokens, grouped by job. Swatches read the live CSS variables, so toggle the theme in

@@ -15,7 +15,7 @@ import {
     PopoverTrigger,
     Separator,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { DateFilter } from 'lib/components/DateFilter/DateFilter'
 import { FilterBar } from 'lib/components/FilterBar'

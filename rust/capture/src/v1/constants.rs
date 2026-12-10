@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// Custom PostHog request header names
+// Custom Hoggium request header names
 // ---------------------------------------------------------------------------
 // Defined at the v1 level (not in analytics/) so that REQUIRED_HEADERS
 // can reference them without a cross-submodule dependency.

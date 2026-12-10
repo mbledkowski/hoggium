@@ -6,7 +6,7 @@ import {
     DropdownMenuSubContent,
     DropdownMenuSubTrigger,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { resolveTooltipTitle } from 'lib/lemon-ui/Tooltip/resolveTooltipTitle'
 

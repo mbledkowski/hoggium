@@ -1,9 +1,9 @@
-import { openExternalUrl } from "@posthog/ui/shell/openExternal";
+import { openExternalUrl } from "@hoggium/ui/shell/openExternal";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FreeformCanvas } from "./FreeformCanvas";
 
-vi.mock("@posthog/ui/shell/openExternal", () => ({
+vi.mock("@hoggium/ui/shell/openExternal", () => ({
   openExternalUrl: vi.fn(),
 }));
 
@@ -210,7 +210,7 @@ describe("FreeformCanvas", () => {
       Reflect.deleteProperty(navigator, "userActivation");
     });
 
-    it("opens PostHog https URLs during a user activation", () => {
+    it("opens Hoggium https URLs during a user activation", () => {
       const iframe = renderCanvas();
 
       postFromCanvas(iframe, "https://posthog.com/docs");
@@ -228,7 +228,7 @@ describe("FreeformCanvas", () => {
       expect(openExternalUrl).not.toHaveBeenCalled();
     });
 
-    it("drops non-PostHog URLs", () => {
+    it("drops non-Hoggium URLs", () => {
       const iframe = renderCanvas();
 
       postFromCanvas(iframe, "https://example.com");

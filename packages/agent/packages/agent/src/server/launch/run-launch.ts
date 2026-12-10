@@ -194,7 +194,7 @@ function readTaskSource(sources: RunLaunchSources): TaskSource | undefined {
     clientProvenance === "posthog_mobile"
   ) {
     return {
-      label: "PostHog AI chat",
+      label: "Hoggium AI chat",
       url: `${projectWebUrl}/ai?task=${taskId}`,
     };
   }
@@ -205,5 +205,5 @@ function readTaskSource(sources: RunLaunchSources): TaskSource | undefined {
   const path = task.channel
     ? `code/channel/${encodeURIComponent(task.channel)}/tasks/${taskId}`
     : `code/task/${taskId}`;
-  return { label: "PostHog Desktop task", url: `${appUrl}/${path}` };
+  return { label: "Hoggium Desktop task", url: `${appUrl}/${path}` };
 }

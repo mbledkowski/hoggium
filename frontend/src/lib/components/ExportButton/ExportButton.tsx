@@ -1,14 +1,16 @@
-import { useMountedLogic } from 'kea'
+import { useMountedLogic, useValues } from 'kea'
 import { forwardRef } from 'react'
 
 import { exportsLogic } from 'lib/components/ExportButton/exportsLogic'
 import { LemonButton, LemonButtonProps, LemonButtonWithDropdown } from 'lib/lemon-ui/LemonButton'
 import { LemonDivider } from 'lib/lemon-ui/LemonDivider'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { getAccessControlDisabledReason } from 'lib/utils/accessControlUtils'
 
 import { AccessControlLevel, AccessControlResourceType, ExporterFormat } from '~/types'
 
 import { exportButtonItemAttributes } from './exportButtonItemAttributes'
+import { getExportRendererDisabledReason } from './exportStatus'
 import { TriggerExportProps } from './exporter'
 
 export interface ExportButtonItem {
@@ -40,6 +42,7 @@ export interface ExportButtonProps extends Pick<
 export const ExportButton: React.FunctionComponent<ExportButtonProps & React.RefAttributes<HTMLButtonElement>> =
     forwardRef(function ExportButton({ items, copyToClipboardItems, buttonCopy, ...buttonProps }, ref): JSX.Element {
         useMountedLogic(exportsLogic)
+        const { preflight } = useValues(preflightLogic)
 
         const { actions } = exportsLogic
         const onExportClick = async (triggerExportProps: TriggerExportProps): Promise<void> => {
@@ -74,6 +77,10 @@ export const ExportButton: React.FunctionComponent<ExportButtonProps & React.Ref
                                         fullWidth
                                         onClick={() => void onExportClick(triggerExportProps)}
                                         data-attr={`export-button-${extension}`}
+                                        disabledReason={getExportRendererDisabledReason(
+                                            preflight,
+                                            triggerExportProps.export_format
+                                        )}
                                         data-ph-capture-attribute-export-target={target}
                                         data-ph-capture-attribute-export-body={
                                             body.length ? JSON.stringify(body) : null

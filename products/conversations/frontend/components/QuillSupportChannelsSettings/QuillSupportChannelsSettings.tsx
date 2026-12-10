@@ -1,4 +1,4 @@
-import { Card, CardContent } from '@posthog/quill'
+import { Card, CardContent } from '@hoggium/quill'
 
 import { ChannelsSection } from '../../scenes/settings/ChannelsSection'
 import { QuillSettingsSubsection } from '../QuillSettingsSubsection/QuillSettingsSubsection'

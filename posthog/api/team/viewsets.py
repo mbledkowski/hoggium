@@ -584,5 +584,5 @@ class ProjectEnvironmentsViewSet(TeamViewSet):
 
     def initial(self, request: request.Request, *args, **kwargs) -> None:
         raise exceptions.PermissionDenied(
-            "Multiple environments per project are no longer available. Please contact support if you need assistance."
+            "Multiple environments per project are no longer available. Please contact your instance administrator if you need assistance."
         )

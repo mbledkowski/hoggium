@@ -1,21 +1,14 @@
 import './DashboardUnavailable.css'
 
+import { Button, Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@hoggium/quill'
 import clsx from 'clsx'
 import { type ReactNode, useState } from 'react'
 
-import * as errorHoggie from '@posthog/brand/hoggies/png/error'
-import * as rocket from '@posthog/brand/hoggies/png/rocket'
-import * as stampDenied from '@posthog/brand/hoggies/png/stamp-denied'
-import { Button, Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@posthog/quill'
+import { IconBug, IconLock, IconSearch, IconWarning } from '@posthog/icons'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { copyToClipboard } from 'lib/utils/copyToClipboard'
 
 import type { LocatedProblem } from '../document/validateDashboard'
-
-const HedgehogDenied = pngHoggie(stampDenied)
-const HedgehogError = pngHoggie(errorHoggie)
-const HedgehogRocket = pngHoggie(rocket)
 
 export type UnavailableReason = 'notFound' | 'noAccess' | 'invalid' | 'error'
 
@@ -27,25 +20,25 @@ type ProblemView = {
 
 const DEFAULT_VIEWS: Record<UnavailableReason, ProblemView> = {
     notFound: {
-        illustration: <HedgehogRocket />,
+        illustration: <IconSearch />,
         title: 'Dashboard not found',
         description: 'It may have been deleted, or the link is wrong. Check the link or go back to your dashboards.',
     },
     noAccess: {
-        illustration: <HedgehogDenied />,
+        illustration: <IconLock />,
         title: "You don't have access to this dashboard",
         description: 'Ask the dashboard owner or a project admin to give you access.',
     },
     invalid: {
-        illustration: <HedgehogError />,
+        illustration: <IconWarning />,
         title: "This dashboard's saved document isn't valid",
         description:
             "Its saved definition has errors, so it can't load. Go back to your dashboards, or open the details to see what to fix.",
     },
     error: {
-        illustration: <HedgehogError />,
+        illustration: <IconBug />,
         title: "This dashboard couldn't be shown",
-        description: 'Refresh the page, and if it keeps happening contact support.',
+        description: 'Refresh the page, and if it keeps happening contact your instance administrator.',
     },
 }
 

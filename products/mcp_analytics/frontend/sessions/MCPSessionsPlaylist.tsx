@@ -11,7 +11,7 @@ import {
     SelectValue,
     Skeleton,
     Spinner,
-} from '@posthog/quill-primitives'
+} from '@hoggium/quill-primitives'
 
 import { TZLabel } from 'lib/components/TZLabel'
 import { useWindowSize } from 'lib/hooks/useWindowSize'

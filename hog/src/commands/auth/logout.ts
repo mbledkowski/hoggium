@@ -12,7 +12,7 @@ interface LogoutResult {
     // The login hog removed, or the one it looked for. Null with `--all`, or when hog has no login.
     host: string | null
     projectId: string | null
-    // Whether PostHog revoked the OAuth login. Null for a personal API key, which hog can't revoke.
+    // Whether Hoggium revoked the OAuth login. Null for a personal API key, which hog can't revoke.
     revoked: boolean | null
     // Where to delete a personal API key, which keeps working after logout.
     revokeUrl: string | null
@@ -25,17 +25,20 @@ interface LogoutResult {
 }
 
 export default defineCommand({
-    description: 'Log out of PostHog and remove the login hog stored on this machine',
+    description: 'Log out of Hoggium and remove the login hog stored on this machine',
     writes: true,
     notes: [
         'Removes the login that commands in this folder use, which is the one `hog auth status` shows. Logins to other projects stay.',
-        "hog also revokes this machine's login in PostHog. Logins on other machines keep working.",
-        'A personal API key you pasted stays valid until you delete it in PostHog under Settings > Personal API keys.',
+        "hog also revokes this machine's login in Hoggium. Logins on other machines keep working.",
+        'A personal API key you pasted stays valid until you delete it in Hoggium under Settings > Personal API keys.',
     ].join('\n'),
     options: {
-        all: { type: 'boolean', description: 'Log out of every PostHog host and project hog has a login for' },
+        all: {
+            type: 'boolean',
+            description: 'Log out of every Hoggium host and project hog has a login for',
+        },
     },
-    examples: ['hog auth logout', 'hog auth logout --host https://eu.posthog.com', 'hog auth logout --all'],
+    examples: ['hog auth logout', 'hog auth logout --host https://hoggium.example.com', 'hog auth logout --all'],
 
     async run({ options, ctx }): Promise<LogoutResult> {
         const { runtime } = ctx
@@ -88,7 +91,7 @@ export default defineCommand({
         for (const login of loggedOut) {
             if (login.revoked === false) {
                 warnings.push(
-                    `${about(login)}hog couldn't reach PostHog to revoke the login, so it still works. Revoke it in PostHog under Settings > Connected applications.`
+                    `${about(login)}hog couldn't reach Hoggium to revoke the login, so it still works. Revoke it in Hoggium under Settings > Connected applications.`
                 )
             }
             if (login.keychainLeftover) {
@@ -114,7 +117,11 @@ export default defineCommand({
                 result.host && result.projectId
                     ? ` for project ${result.projectId} on ${escapeControls(result.host)}`
                     : ''
-            out.report({ status: 'unchanged', result: `There's no stored login${which} to remove`, warnings })
+            out.report({
+                status: 'unchanged',
+                result: `There's no stored login${which} to remove`,
+                warnings,
+            })
             return
         }
 

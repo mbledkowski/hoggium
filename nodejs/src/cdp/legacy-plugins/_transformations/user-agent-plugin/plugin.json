@@ -5,7 +5,7 @@
     "main": "dist/index.js",
     "config": [
         {
-            "markdown": "User Agent plugin allows you to populate events with the $browser, $browser_version for PostHog Clients that don't  typically populate these properties"
+            "markdown": "User Agent plugin allows you to populate events with the $browser, $browser_version for Hoggium Clients that don't  typically populate these properties"
         },
         {
             "key": "overrideUserAgentDetails",
@@ -19,7 +19,7 @@
             "key": "enableSegmentAnalyticsJs",
             "name": "Automatically read segment_userAgent property, automatically sent by Segment via analytics.js?",
             "type": "choice",
-            "hint": "Segment's analytics.js library automatically sends a useragent property that Posthog sees as segment_userAgent. Enabling this causes this plugin to parse that property",
+            "hint": "Segment's analytics.js library automatically sends a useragent property that Hoggium sees as segment_userAgent. Enabling this causes this plugin to parse that property",
             "choices": ["false", "true"],
             "default": "false",
             "required": false

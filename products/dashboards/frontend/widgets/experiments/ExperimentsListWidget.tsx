@@ -1,13 +1,13 @@
 import { clsx } from 'clsx'
+import { useValues } from 'kea'
 import posthog from 'posthog-js'
 
-import * as experimentPng from '@posthog/brand/hoggies/png/experiment'
 import { LemonSkeleton } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { TZLabel } from 'lib/components/TZLabel'
 import { LemonButton } from 'lib/lemon-ui/LemonButton'
 import { Link } from 'lib/lemon-ui/Link'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { urls } from 'scenes/urls'
 
 import { type ExperimentConclusion, type ExperimentStatus } from '~/types'
@@ -24,8 +24,6 @@ import {
 } from '../../components/WidgetCard'
 import type { DashboardWidgetComponentProps } from '../registry'
 import { parseExperimentsListWidgetConfig } from './experimentsWidgetConfigValidation'
-
-const HedgehogExperiment = pngHoggie(experimentPng)
 
 export type ExperimentsListWidgetRow = {
     id: number
@@ -62,6 +60,7 @@ function ExperimentConclusionLabel({ conclusion }: { conclusion: ExperimentConcl
 }
 
 function ExperimentsListWidgetRowItem({ experiment }: { experiment: ExperimentsListWidgetRow }): JSX.Element {
+    const { proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const creatorName = experiment.created_by?.first_name || experiment.created_by?.email
 
     return (
@@ -69,6 +68,7 @@ function ExperimentsListWidgetRowItem({ experiment }: { experiment: ExperimentsL
             <div className="flex min-w-0 flex-col">
                 <Link
                     to={urls.experiment(experiment.id)}
+                    disabledReason={proprietaryFeaturesDisabledReason}
                     target="_blank"
                     className="truncate font-semibold text-primary"
                     title={experiment.name}
@@ -109,6 +109,7 @@ function ExperimentsListLoadingSkeleton(): JSX.Element {
 }
 
 export function ExperimentsListWidget({ tileId, config, result, loading }: DashboardWidgetComponentProps): JSX.Element {
+    const { proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const payload = result as ExperimentsListWidgetResult | null | undefined
     const experiments = payload?.results ?? []
     const parsedConfig = parseExperimentsListWidgetConfig(config)
@@ -130,7 +131,6 @@ export function ExperimentsListWidget({ tileId, config, result, loading }: Dashb
                         className="flex max-w-xs flex-col items-center gap-2 px-2 text-balance"
                         data-attr="experiments-list-widget-empty-state"
                     >
-                        <HedgehogExperiment className="size-20 shrink-0" />
                         {hasActiveFilters ? (
                             <>
                                 <p className="m-0 text-base font-semibold text-primary">No experiments found</p>
@@ -148,13 +148,17 @@ export function ExperimentsListWidget({ tileId, config, result, loading }: Dashb
                                     type="primary"
                                     size="small"
                                     to={urls.experiment('new')}
+                                    disabledReason={proprietaryFeaturesDisabledReason}
                                     targetBlank
-                                    onClick={() =>
+                                    onClick={() => {
+                                        if (!preflightLogic.values.proprietaryFeaturesAvailable) {
+                                            return
+                                        }
                                         posthog.capture('dashboard widget create experiment clicked', {
                                             widget_type: 'experiments_list',
                                             tile_id: tileId,
                                         })
-                                    }
+                                    }}
                                 >
                                     New experiment
                                 </LemonButton>

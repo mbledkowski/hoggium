@@ -35,7 +35,7 @@ export function OrganizationAI(): JSX.Element {
     if (todayRailNav) {
         return (
             <QuillSettingSwitch
-                label="Enable PostHog features that use third-party AI services"
+                label="Enable Hoggium features that use third-party AI services"
                 dataAttr="organization-ai-enabled"
                 checked={checked}
                 onCheckedChange={handleChange}
@@ -48,7 +48,7 @@ export function OrganizationAI(): JSX.Element {
     return (
         <div className="max-w-160">
             <LemonSwitch
-                label="Enable PostHog features that use third-party AI services"
+                label="Enable Hoggium features that use third-party AI services"
                 data-attr="organization-ai-enabled"
                 onChange={handleChange}
                 checked={checked}

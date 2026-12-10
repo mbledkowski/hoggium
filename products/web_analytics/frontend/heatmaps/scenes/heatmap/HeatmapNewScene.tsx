@@ -275,7 +275,8 @@ function PublicBackgroundChoice(): JSX.Element {
     const logic = heatmapLogic({ id: 'new' })
     const { type, displayUrl } = useValues(logic)
     const { setType } = useActions(logic)
-    const { isDisplayUrlAuthorized, authorizationDisabledReason, preflightMessage } = useValues(heatmapCreationLogic)
+    const { isDisplayUrlAuthorized, authorizationDisabledReason, preflightMessage, screenshotAvailable } =
+        useValues(heatmapCreationLogic)
     const { authorizeDisplayUrl } = useActions(heatmapCreationLogic)
     const { currentTeamLoading } = useValues(teamLogic)
 
@@ -290,6 +291,9 @@ function PublicBackgroundChoice(): JSX.Element {
                             value: 'screenshot',
                             icon: <IconImage />,
                             'data-attr': 'heatmap-background-screenshot',
+                            disabledReason: screenshotAvailable
+                                ? undefined
+                                : 'No page renderer is configured on this instance.',
                         },
                         {
                             label: 'Live page',
@@ -307,18 +311,24 @@ function PublicBackgroundChoice(): JSX.Element {
                         ? 'Capture the full page as a static background.'
                         : 'Load your website directly. The page must allow embedding.'}
                 </p>
+                {!screenshotAvailable ? (
+                    <p className="text-muted text-sm mt-2 mb-0">
+                        This instance has no page renderer, so screenshots cannot be rendered. Use Live page instead.
+                    </p>
+                ) : null}
             </div>
 
             {type === 'iframe' && !isDisplayUrlAuthorized ? (
                 <LemonBanner type="warning">
                     <div className="flex flex-col gap-3">
                         <div>
-                            The page URL's origin must be authorized before PostHog can embed it. Screenshot does not
-                            require authorization.
+                            The page URL's origin must be authorized before Hoggium can embed it.
+                            {screenshotAvailable ? ' Screenshot does not require authorization.' : ''}
                         </div>
                         {authorizationDisabledReason ? (
                             <div className="text-sm">
-                                Ask a project admin to authorize this URL, or choose Screenshot.
+                                Ask a project admin to authorize this URL
+                                {screenshotAvailable ? ', or choose Screenshot.' : '.'}
                             </div>
                         ) : (
                             <LemonButton
@@ -339,7 +349,11 @@ function PublicBackgroundChoice(): JSX.Element {
             {type === 'iframe' && preflightMessage ? (
                 <LemonBanner
                     type="error"
-                    action={{ children: 'Switch to screenshot', onClick: () => setType('screenshot') }}
+                    action={
+                        screenshotAvailable
+                            ? { children: 'Switch to screenshot', onClick: () => setType('screenshot') }
+                            : undefined
+                    }
                 >
                     {preflightMessage}
                 </LemonBanner>
@@ -406,7 +420,7 @@ function ChooseBackgroundStep(): JSX.Element {
                             <div className="flex-1 min-w-48">
                                 <h3 className="mb-1">Capture from your browser</h3>
                                 <p className="text-muted text-sm mb-0">
-                                    Save the signed-in page using the toolbar's “Save to PostHog” action.
+                                    Save the signed-in page using the toolbar's “Save to Hoggium” action.
                                 </p>
                             </div>
                             <LemonButton

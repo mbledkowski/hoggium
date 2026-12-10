@@ -27,12 +27,12 @@ export function destinationMessageAction({
     }
     return {
         label: 'Reset to standard message',
-        tooltip: 'Send the standard PostHog message instead of your edited one',
+        tooltip: 'Send the standard Hoggium message instead of your edited one',
         onClick: () =>
             LemonDialog.open({
                 title: 'Reset to the standard message?',
                 description:
-                    "This destination will send PostHog's standard message. Your edits to its message are deleted.",
+                    "This destination will send Hoggium's standard message. Your edits to its message are deleted.",
                 primaryButton: {
                     children: 'Reset',
                     status: 'danger',

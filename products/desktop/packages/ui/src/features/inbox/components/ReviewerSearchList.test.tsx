@@ -12,15 +12,15 @@ const mocks = vi.hoisted(() => ({
   reviewerQueries: [] as string[],
 }));
 
-vi.mock("@posthog/ui/features/auth/authClient", () => ({
+vi.mock("@hoggium/ui/features/auth/authClient", () => ({
   useOptionalAuthenticatedClient: () => ({}),
 }));
 
-vi.mock("@posthog/ui/features/auth/useCurrentUser", () => ({
+vi.mock("@hoggium/ui/features/auth/useCurrentUser", () => ({
   useCurrentUser: () => ({ data: { uuid: "current-user" } }),
 }));
 
-vi.mock("@posthog/ui/features/inbox/hooks/useInboxReports", () => ({
+vi.mock("@hoggium/ui/features/inbox/hooks/useInboxReports", () => ({
   useInboxReportArtefacts: () => ({
     data: { count: 0, results: [] },
     isLoading: false,
@@ -54,7 +54,7 @@ vi.mock("@posthog/ui/features/inbox/hooks/useInboxReports", () => ({
   }),
 }));
 
-vi.mock("@posthog/ui/features/inbox/hooks/useReportActionTracker", () => ({
+vi.mock("@hoggium/ui/features/inbox/hooks/useReportActionTracker", () => ({
   useReportActionTracker: () => mocks.trackAction,
   useReportActionResultTracker: () => mocks.trackResult,
 }));

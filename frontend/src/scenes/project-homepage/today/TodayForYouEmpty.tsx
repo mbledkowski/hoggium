@@ -4,7 +4,7 @@ import { useValues } from 'kea'
 import { Suspense } from 'react'
 
 import { IconCheckCircle } from '@posthog/icons'
-import { Button, IconStack, IconStackItem, Skeleton } from '@posthog/quill'
+import { Button, IconStack, IconStackItem, Skeleton } from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 import { lazyWithRetry } from 'lib/utils/retryImport'

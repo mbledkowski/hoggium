@@ -20,7 +20,7 @@ const buildInputs = (inputs: Record<string, any> = {}): Record<string, any> => {
             SHA256_EMAIL: '3edfaed7454eedb3c72bad566901af8bfbed1181816dde6db91dfff0f0cffa98',
             LINKEDIN_FIRST_PARTY_ADS_TRACKING_UUID: 'abc',
         },
-        userInfo: { lastName: 'AI', firstName: 'Max', companyName: 'PostHog', countryCode: 'US' },
+        userInfo: { lastName: 'AI', firstName: 'Max', companyName: 'Hoggium', countryCode: 'US' },
         ...inputs,
     }
 }

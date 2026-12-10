@@ -3,7 +3,7 @@ import { CSS } from '@dnd-kit/utilities'
 import { useState } from 'react'
 
 import { IconPencil, IconTrash } from '@posthog/icons'
-import { Badge, Button, TableCell, TableRow, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Badge, Button, TableCell, TableRow, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import { SortableDragIcon } from 'lib/lemon-ui/icons'
 import { isValidRegexp } from 'lib/utils/regexp'

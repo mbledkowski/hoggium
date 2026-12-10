@@ -176,7 +176,7 @@ class TestSandboxEmailSteps(APIBaseTest):
             assert flow.status == status
             assert flow.actions[1]["type"] == "email_sandbox"
         else:
-            assert "PostHog test sender isn't available" in response.json()["detail"]
+            assert "Hoggium test sender isn't available" in response.json()["detail"]
 
     def test_a_saved_hog_step_sends_its_own_template_not_client_bytecode(self) -> None:
         with _flag(True), _runtime(True):
@@ -254,7 +254,7 @@ class TestSandboxEmailSteps(APIBaseTest):
             response = self._try_to_run(path)
 
         assert response.status_code == 400, response.json()
-        assert "The PostHog test sender can't send from workflows yet" in response.json()["detail"]
+        assert "The Hoggium test sender can't send from workflows yet" in response.json()["detail"]
         assert not HogFlow.objects.filter(status="active", actions__contains=[{"type": "email_sandbox"}]).exists()
 
     @parameterized.expand([("create_active",), ("activate_draft",), ("publish_staged_draft",)])
@@ -357,7 +357,7 @@ class TestSandboxEmailSteps(APIBaseTest):
         setup_url = absolute_uri(f"/project/{self.team.id}/workflows/channels/email/new")
         for warning in detail["warnings"]:
             assert warning["message"] == (
-                "This live workflow has email steps on the PostHog test sender. They reach only verified members "
+                "This live workflow has email steps on the Hoggium test sender. They reach only verified members "
                 f"of your organization, and everyone else is skipped. To reach your users, {next_step}. "
                 f"If you don't have a verified sender yet, set up your sending domain: {setup_url}"
             )
@@ -406,7 +406,7 @@ class TestSandboxEmailSteps(APIBaseTest):
                 )
 
         assert response.status_code == 400, response.json()
-        assert "Only workflows can use the PostHog test sender" in response.json()["detail"]
+        assert "Only workflows can use the Hoggium test sender" in response.json()["detail"]
         assert not HogFlow.objects.filter(actions__contains=[{"type": "email_sandbox"}]).exists()
 
     @parameterized.expand(
@@ -566,8 +566,8 @@ class TestSandboxEmailStepsOverTheApi(APIBaseTest):
 
     @parameterized.expand(
         [
-            ("flag_off", False, False, OWN_EMAIL_STEP_ID, "PostHog test sender isn't available"),
-            ("organization_blocked", True, True, OWN_EMAIL_STEP_ID, "can't use the PostHog test sender"),
+            ("flag_off", False, False, OWN_EMAIL_STEP_ID, "Hoggium test sender isn't available"),
+            ("organization_blocked", True, True, OWN_EMAIL_STEP_ID, "can't use the Hoggium test sender"),
             ("step_id_the_provider_cannot_tag", True, False, "welcome:email", "Add a new email step"),
             ("sensitive_step", True, False, OWN_EMAIL_STEP_ID, "This step is sensitive", True),
         ]

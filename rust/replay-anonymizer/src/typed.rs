@@ -198,7 +198,7 @@ u8_enum_conversions!(
 /// [`EventType`] range for future rrweb versions — those carry [`EventData::Other`]).
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Event {
-    /// From the PostHog `["window_id", event]` tuple wrapping; `None` for a bare event line.
+    /// From the Hoggium `["window_id", event]` tuple wrapping; `None` for a bare event line.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub window_id: Option<String>,
     #[serde(rename = "type")]

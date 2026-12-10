@@ -1,5 +1,5 @@
-import { useHostTRPCClient } from "@posthog/host-router/react";
-import { logger } from "@posthog/ui/shell/logger";
+import { useHostTRPCClient } from "@hoggium/host-router/react";
+import { logger } from "@hoggium/ui/shell/logger";
 import { useEffect, useRef } from "react";
 
 const log = logger.scope("slack-integration-callback-hook");

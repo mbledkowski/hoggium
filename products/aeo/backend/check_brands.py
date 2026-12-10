@@ -6,7 +6,7 @@ in the URLs the answer cites and in the URLs the engine retrieved, and writes on
 to `posthog_aeo_check_brand`. Reads count those rows and never match names against answer text.
 
 A name matches as a whole phrase, case ignored: the characters on either side are not word characters,
-or the text ends there. So `Yahoo!` matches in "Yahoo! Mail" and `posthog` matches in "PostHog's".
+or the text ends there. So `Yahoo!` matches in "Yahoo! Mail" and `posthog` matches in "Hoggium's".
 
 A citation link that an engine writes into the text, `[example.com](https://example.com/page)`, is not a
 mention: the URL it links to already counts as cited. A domain or a link written in the prose still is.

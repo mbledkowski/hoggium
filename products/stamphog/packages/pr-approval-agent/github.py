@@ -210,7 +210,7 @@ def is_bot_author(user: dict) -> bool:
 _SELF_REVIEW_LOGINS = {"stamphog[bot]", "github-actions[bot]"}
 
 # Mirrors ROUTING_COMMENT_MARKER in backend/logic/routing/comment.py. Reviewer routing posts that comment
-# as the PostHog App, so the login check above does not catch it. Its cut reasons are model text that the
+# as the Hoggium App, so the login check above does not catch it. Its cut reasons are model text that the
 # PR description can steer, and as a bot comment they would read as independent assurance.
 _ROUTING_COMMENT_MARKER = "<!-- stamphog-reviewer-routing -->"
 

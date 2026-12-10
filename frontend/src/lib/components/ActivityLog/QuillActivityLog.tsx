@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle, Skeleton, Text } from '@posthog/quill'
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle, Skeleton, Text } from '@hoggium/quill'
 
 import { FEATURE_FLAGS } from 'lib/constants'
 import { featureFlagLogic } from 'lib/logic/featureFlagLogic'

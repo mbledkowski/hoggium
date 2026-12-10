@@ -1,7 +1,7 @@
 import { Warning } from "@phosphor-icons/react";
-import { formatResetTime } from "@posthog/core/billing/usageDisplay";
-import type { UsageLimitContent } from "@posthog/core/billing/usageLimitContent";
-import { usageLimitContent } from "@posthog/core/billing/usageLimitContent";
+import { formatResetTime } from "@hoggium/core/billing/usageDisplay";
+import type { UsageLimitContent } from "@hoggium/core/billing/usageLimitContent";
+import { usageLimitContent } from "@hoggium/core/billing/usageLimitContent";
 import {
   AlertDialog,
   AlertDialogContent,

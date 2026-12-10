@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { Button, CardGroup, Field, FieldDescription, FieldLabel, Input } from '@posthog/quill'
+import { Button, CardGroup, Field, FieldDescription, FieldLabel, Input } from '@hoggium/quill'
 
 import { QuillWizardCard } from 'lib/components/Alerting/AlertWizard/steps/QuillWizardCard'
 
@@ -16,7 +16,7 @@ export function QuillSentryLocationStep(): JSX.Element {
         <>
             <QuillImportWizardStepHeading
                 title="Where does your Sentry run?"
-                description="PostHog reads your Sentry settings from this address."
+                description="Hoggium reads your Sentry settings from this address."
             />
             <CardGroup size="sm">
                 <QuillWizardCard

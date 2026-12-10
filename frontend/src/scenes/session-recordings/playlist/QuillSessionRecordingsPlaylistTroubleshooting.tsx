@@ -1,4 +1,4 @@
-import { Button, Heading, Separator } from '@posthog/quill'
+import { Button, Heading, Separator } from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 

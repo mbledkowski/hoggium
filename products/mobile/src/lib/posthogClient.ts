@@ -9,7 +9,6 @@ import { DEMO_REPLAY_CONFIG, DemoReplay } from './demoReplay'
 import { appVariant, hostKind, isInternalBuild, updateChannel } from './environment'
 import { setFeatureFlags } from './featureFlags'
 
-const DEFAULT_HOST = 'https://us.i.posthog.com'
 let initialized = false
 
 function definedProperties(
@@ -44,14 +43,19 @@ function superProperties(): Record<string, string | number | null> {
 }
 
 // Expo inlines `EXPO_PUBLIC_*` variables at build time, so they must be read as literal `process.env` members.
+/**
+ * Starts optional operator-configured analytics for the app itself.
+ * Requires both `EXPO_PUBLIC_POSTHOG_KEY` and `EXPO_PUBLIC_POSTHOG_HOST`; never falls back to a cloud default.
+ */
 export function initAnalytics(): void {
-    const apiKey = process.env.EXPO_PUBLIC_POSTHOG_KEY
-    if (!apiKey || initialized) {
+    const apiKey = process.env.EXPO_PUBLIC_POSTHOG_KEY?.trim()
+    const analyticsHost = process.env.EXPO_PUBLIC_POSTHOG_HOST?.trim()
+    if (!apiKey || !analyticsHost || initialized) {
         return
     }
     initialized = true
     const posthog = new PostHog(apiKey, {
-        host: process.env.EXPO_PUBLIC_POSTHOG_HOST || DEFAULT_HOST,
+        host: analyticsHost,
         captureAppLifecycleEvents: true,
         before_send: (event) => {
             if (!event || event.event !== 'Application Opened') {

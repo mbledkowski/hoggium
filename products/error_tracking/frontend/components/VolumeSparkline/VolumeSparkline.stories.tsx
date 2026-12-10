@@ -115,7 +115,7 @@ function buildData(
 function withSpikes(data: SparklineData, indexes: number[]): SparklineData {
     const spikes = new Set(indexes)
     return data.map((datum, index) =>
-        spikes.has(index) ? { ...datum, isSpike: true, color: 'var(--brand-yellow)' } : datum
+        spikes.has(index) ? { ...datum, isSpike: true, color: 'var(--brand-purple)' } : datum
     )
 }
 
@@ -131,7 +131,7 @@ function buildEvents(firstDate: string, lastDate: string): SparklineEvent<string
             id: '2',
             date: new Date(lastDate),
             payload: 'Last seen',
-            color: 'var(--brand-blue)',
+            color: 'var(--brand-green)',
         },
     ]
 }

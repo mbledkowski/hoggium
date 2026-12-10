@@ -1,4 +1,4 @@
-import { useHostTRPC } from "@posthog/host-router/react";
+import { useHostTRPC } from "@hoggium/host-router/react";
 import {
   type Adapter,
   ANALYTICS_EVENTS,
@@ -6,14 +6,14 @@ import {
   CLAUDE_OWN_SUBSCRIPTION_FLAG,
   type ModelAccess,
 } from "@posthog/shared";
-import { useFeatureFlag } from "@posthog/ui/features/feature-flags/useFeatureFlag";
+import { useFeatureFlag } from "@hoggium/ui/features/feature-flags/useFeatureFlag";
 import {
   type SettingsStore,
   useSettingsStore,
-} from "@posthog/ui/features/settings/settingsStore";
-import { track } from "@posthog/ui/shell/analytics";
-import { registerAdapterSubscription } from "@posthog/ui/shell/posthogAnalyticsImpl";
-import { useHostCapabilities } from "@posthog/ui/shell/useHostCapabilities";
+} from "@hoggium/ui/features/settings/settingsStore";
+import { track } from "@hoggium/ui/shell/analytics";
+import { registerAdapterSubscription } from "@hoggium/ui/shell/posthogAnalyticsImpl";
+import { useHostCapabilities } from "@hoggium/ui/shell/useHostCapabilities";
 import { useQuery } from "@tanstack/react-query";
 
 export interface SubscriptionStatus {

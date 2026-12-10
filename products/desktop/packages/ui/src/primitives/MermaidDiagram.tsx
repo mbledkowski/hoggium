@@ -1,7 +1,7 @@
 import { cn } from "@posthog/quill";
-import { CodeBlock } from "@posthog/ui/primitives/CodeBlock";
-import { LoadingState } from "@posthog/ui/primitives/LoadingState";
-import { useThemeStore } from "@posthog/ui/shell/themeStore";
+import { CodeBlock } from "@hoggium/ui/primitives/CodeBlock";
+import { LoadingState } from "@hoggium/ui/primitives/LoadingState";
+import { useThemeStore } from "@hoggium/ui/shell/themeStore";
 import type { Mermaid } from "mermaid";
 import { useEffect, useId, useState } from "react";
 

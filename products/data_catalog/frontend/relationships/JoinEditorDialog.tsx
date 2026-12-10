@@ -15,7 +15,7 @@ import {
     FieldLabel,
     Input,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { TableCombobox } from 'products/data_warehouse/frontend/shared/components/TableCombobox'
 import { viewLinkLogic } from 'products/data_warehouse/frontend/shared/logics/viewLinkLogic'

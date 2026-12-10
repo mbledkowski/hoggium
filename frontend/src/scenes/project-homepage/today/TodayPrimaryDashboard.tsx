@@ -13,7 +13,7 @@ import {
     EmptyMedia,
     EmptyTitle,
     Skeleton,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { LazyLemonMarkdown } from 'lib/lemon-ui/LemonMarkdown/LazyLemonMarkdown'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'

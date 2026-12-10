@@ -1,5 +1,5 @@
 {% extends "admin_console/base.html" %}
-{% block title %}Tools · PostHog Admin{% endblock %}
+{% block title %}Tools · Hoggium Admin{% endblock %}
 {% block content %}
     <div class="flex flex-col gap-6 max-w-5xl">
         <div>
@@ -24,9 +24,6 @@
                             {% if listed_tool.owner %}
                                 <span class="flex items-center gap-1.5 text-[11px] text-muted-foreground whitespace-nowrap">
                                     {{ listed_tool.owner.name }}
-                                    <img class="size-[18px]"
-                                         src="/static/admin-console/crests/{{ listed_tool.owner.crest }}.svg"
-                                         alt="" />
                                 </span>
                             {% endif %}
                         </li>

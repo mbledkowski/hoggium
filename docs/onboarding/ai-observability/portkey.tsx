@@ -23,7 +23,7 @@ export const getPortkeySteps = (ctx: OnboardingComponentsContext): StepDefinitio
                         </Markdown>
                     </CalloutBox>
 
-                    <Markdown>Install the PostHog SDK, the OpenAI SDK, and the Portkey SDK.</Markdown>
+                    <Markdown>Install the SDK, the OpenAI SDK, and the Portkey SDK.</Markdown>
 
                     <CodeBlock
                         blocks={[
@@ -47,13 +47,13 @@ export const getPortkeySteps = (ctx: OnboardingComponentsContext): StepDefinitio
             ),
         },
         {
-            title: 'Configure PostHog',
+            title: 'Configure Hoggium',
             badge: 'required',
             content: (
                 <>
                     <Markdown>
                         {dedent`
-                            Create a PostHog client, then swap in PostHog's OpenAI wrapper, pointed at Portkey's
+                            Create a client, then swap in the SDK's OpenAI wrapper, pointed at Portkey's
                             gateway URL.
                         `}
                     </Markdown>
@@ -107,7 +107,7 @@ export const getPortkeySteps = (ctx: OnboardingComponentsContext): StepDefinitio
                 <>
                     <Markdown>
                         {dedent`
-                            When you use the wrapped client to call Portkey, PostHog automatically captures an
+                            When you use the wrapped client to call Portkey, Hoggium automatically captures an
                             \`$ai_generation\` event.
                         `}
                     </Markdown>

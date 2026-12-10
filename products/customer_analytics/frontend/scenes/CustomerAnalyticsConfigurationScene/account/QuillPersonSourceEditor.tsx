@@ -28,7 +28,7 @@ import {
     SelectValue,
     Skeleton,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 import { QuillSettingFormField } from 'scenes/settings/components/QuillSettingFormField'

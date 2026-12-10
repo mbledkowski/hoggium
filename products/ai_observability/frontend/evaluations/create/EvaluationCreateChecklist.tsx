@@ -1,12 +1,9 @@
-import * as stampApprovedPng from '@posthog/brand/hoggies/png/stamp-approved'
+import { IconCheckCircle } from '@posthog/icons'
 import { Link } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { pluralize } from 'lib/utils/strings'
 
 import type { ChecklistItem } from './creationChecklist'
-
-const ReadyHoggie = pngHoggie(stampApprovedPng)
 
 function ItemLinks({
     items,
@@ -67,7 +64,7 @@ export function EvaluationCreateChecklist({
                 className="flex items-center gap-3 animate-fade-in motion-reduce:animate-none"
                 data-attr="llma-evaluation-create-ready"
             >
-                <ReadyHoggie className="w-12 shrink-0" />
+                <IconCheckCircle className="size-12 shrink-0 text-success" />
                 <span className="flex flex-col">
                     <span className="text-sm font-semibold">Ready to create</span>
                     <span className="text-xs text-secondary">

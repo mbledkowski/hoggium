@@ -1,11 +1,11 @@
-import { ReportTriageFocus } from "@posthog/ui/features/inbox/components/ReportTriageFocus";
-import { useInboxTriageOrigin } from "@posthog/ui/features/inbox/hooks/useInboxBackTarget";
-import { useInboxSectionedReports } from "@posthog/ui/features/inbox/hooks/useInboxSectionedReports";
+import { ReportTriageFocus } from "@hoggium/ui/features/inbox/components/ReportTriageFocus";
+import { useInboxTriageOrigin } from "@hoggium/ui/features/inbox/hooks/useInboxBackTarget";
+import { useInboxSectionedReports } from "@hoggium/ui/features/inbox/hooks/useInboxSectionedReports";
 import {
   hasActiveReportsListFilters,
   useInboxSignalsFilterStore,
-} from "@posthog/ui/features/inbox/stores/inboxSignalsFilterStore";
-import { LoadingState } from "@posthog/ui/primitives/LoadingState";
+} from "@hoggium/ui/features/inbox/stores/inboxSignalsFilterStore";
+import { LoadingState } from "@hoggium/ui/primitives/LoadingState";
 import { useNavigate } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 

@@ -1,7 +1,7 @@
 import { useValues } from 'kea'
 import posthog from 'posthog-js'
 
-import { Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@posthog/quill'
+import { Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@hoggium/quill'
 
 import { RestrictionScope, useRestrictedArea } from 'lib/components/RestrictedArea'
 import { OrganizationMembershipLevel } from 'lib/constants'

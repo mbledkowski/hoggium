@@ -5,7 +5,7 @@ import { ApiError } from 'lib/api-error'
 import { terminalNetplayMailboxRetrieve, terminalNetplaySignalCreate } from '~/generated/core/api'
 import type { TerminalNetplayReceivedSignalApi } from '~/generated/core/api.schemas'
 
-// Doom's network module in PostHog/terminal-assets sends SLIP frames over the guest's third serial port.
+// Doom's network module in Hoggium/terminal-assets sends SLIP frames over the guest's third serial port.
 // The first byte names the peer: guest frames name the destination, and host frames name the source.
 const SLIP_END = 0xc0
 const SLIP_ESC = 0xdb

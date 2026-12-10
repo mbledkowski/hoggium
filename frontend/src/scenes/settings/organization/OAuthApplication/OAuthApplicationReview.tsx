@@ -54,7 +54,7 @@ export function OAuthApplicationReview({ app }: { app: OrganizationOAuthApplicat
                         onClick={() => contactSupport('review')}
                         data-attr="oauth-app-review-contact-support"
                     >
-                        Contact support about this review
+                        Contact your instance administrator about this review
                     </LemonButton>
                 </div>
             )}

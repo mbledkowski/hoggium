@@ -2,8 +2,8 @@ import type {
   ExternalAppsFocusCoordinator,
   ExternalAppsFocusParams,
   ExternalAppsFocusSession,
-} from "@posthog/core/external-apps/identifiers";
-import type { FocusSagaResult } from "@posthog/core/focus/service";
+} from "@hoggium/core/external-apps/identifiers";
+import type { FocusSagaResult } from "@hoggium/core/focus/service";
 import { injectable } from "inversify";
 import { useFocusStore } from "../focus/focusStore";
 

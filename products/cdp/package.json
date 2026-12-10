@@ -1,5 +1,5 @@
 {
-    "name": "@posthog/products-cdp",
+    "name": "@hoggium/products-cdp",
     "scripts": {
         "backend:test": "pytest -c ../../pytest.ini --rootdir ../.. backend/ -v --tb=short"
     },

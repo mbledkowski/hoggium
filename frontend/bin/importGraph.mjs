@@ -2,7 +2,7 @@
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { esbuildBuild } from '@posthog/esbuilder'
+import { esbuildBuild } from '@hoggium/esbuilder'
 
 import { BOOT_ENTRIES } from './bootEntries.mjs'
 

@@ -172,50 +172,31 @@ export const BillingProduct = ({ product }: { product: BillingProductV2Type }): 
                                     tooltip="Read the docs"
                                 />
                             )}
-                            {product.contact_support ? (
-                                <>
-                                    {product.subscribed && <p className="m-0">Need to manage your plan?</p>}
-                                    <LemonButton
-                                        type="primary"
-                                        to="mailto:sales@posthog.com?subject=Enterprise%20plan%20request"
-                                    >
-                                        Get in touch
-                                    </LemonButton>
-                                </>
-                            ) : (
-                                product.subscribed && (
-                                    <More
-                                        overlay={
-                                            <>
-                                                <LemonButton
-                                                    fullWidth
-                                                    to="https://posthog.com/docs/billing/estimating-usage-costs#how-to-reduce-your-posthog-costs"
-                                                >
-                                                    Learn how to reduce your bill
-                                                </LemonButton>
-                                                {billing?.subscription_level === 'custom' &&
-                                                    (product.plans?.length > 0 ? (
-                                                        <LemonButton
-                                                            fullWidth
-                                                            onClick={() => {
-                                                                setSurveyResponse('$survey_response_1', product.type)
-                                                                reportSurveyShown(UNSUBSCRIBE_SURVEY_ID, product.type)
-                                                            }}
-                                                        >
-                                                            Unsubscribe
-                                                        </LemonButton>
-                                                    ) : (
-                                                        <LemonButton
-                                                            fullWidth
-                                                            to="mailto:sales@posthog.com?subject=Custom%20plan%20unsubscribe%20request"
-                                                        >
-                                                            Contact support to unsubscribe
-                                                        </LemonButton>
-                                                    ))}
-                                            </>
-                                        }
-                                    />
-                                )
+                            {!product.contact_support && product.subscribed && (
+                                <More
+                                    overlay={
+                                        <>
+                                            <LemonButton
+                                                fullWidth
+                                                to="https://posthog.com/docs/billing/estimating-usage-costs#how-to-reduce-your-posthog-costs"
+                                            >
+                                                Learn how to reduce your bill
+                                            </LemonButton>
+                                            {billing?.subscription_level === 'custom' &&
+                                                product.plans?.length > 0 && (
+                                                    <LemonButton
+                                                        fullWidth
+                                                        onClick={() => {
+                                                            setSurveyResponse('$survey_response_1', product.type)
+                                                            reportSurveyShown(UNSUBSCRIBE_SURVEY_ID, product.type)
+                                                        }}
+                                                    >
+                                                        Unsubscribe
+                                                    </LemonButton>
+                                                )}
+                                        </>
+                                    }
+                                />
                             )}
                             {surveyID && <UnsubscribeSurveyModal product={product} />}
                         </div>
@@ -375,23 +356,15 @@ export const BillingProduct = ({ product }: { product: BillingProductV2Type }): 
                         /* Standard product display (non-variants) */
                         <div className="sm:flex w-full items-center gap-x-8">
                             {product.contact_support && (!product.subscribed || isUnlicensedDebug) ? (
-                                <div className="py-8">
-                                    {!billing?.has_active_subscription && (
-                                        <p className="ml-0">
-                                            Every product subsciption comes with free platform features such as{' '}
+                                !billing?.has_active_subscription && (
+                                    <div className="py-8">
+                                        <p className="m-0">
+                                            Every product subscription comes with free platform features such as{' '}
                                             <b>Multiple projects, Integrations, Apps, and more</b>. Subscribe to one of
                                             the products above to get instant access.
                                         </p>
-                                    )}
-                                    <p className="m-0">
-                                        Need additional platform and support (aka enterprise) features like{' '}
-                                        <b>SAML SSO</b>, <b>advanced permissioning</b>, and more?{' '}
-                                        <Link to="mailto:sales@posthog.com?subject=Enterprise%20plan%20request">
-                                            Get in touch
-                                        </Link>{' '}
-                                        for a quick chat.
-                                    </p>
-                                </div>
+                                    </div>
+                                )
                             ) : (
                                 !isUnlicensedDebug && (
                                     <>

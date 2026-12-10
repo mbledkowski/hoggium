@@ -1,4 +1,4 @@
-import { parsePlanReport } from "@posthog/core/autoresearch/prompts";
+import { parsePlanReport } from "@hoggium/core/autoresearch/prompts";
 import type { AcpMessage } from "@posthog/shared";
 
 export type AutoresearchActivityKind =

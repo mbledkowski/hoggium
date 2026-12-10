@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import { Badge, Button, Skeleton, Text } from '@posthog/quill'
+import { Badge, Button, Skeleton, Text } from '@hoggium/quill'
 
 import { TZLabel } from 'lib/components/TZLabel'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
@@ -46,9 +46,9 @@ export function QuillModelTableSummary({
     if (node.origin === 'posthog') {
         return (
             <QuillModelSummaryCard metadata={metadata} dataAttr="node-detail-table">
-                <Title>Managed by PostHog</Title>
+                <Title>Managed by Hoggium</Title>
                 <QuillModelFacts>
-                    <QuillModelFact label="Source">PostHog</QuillModelFact>
+                    <QuillModelFact label="Source">Hoggium</QuillModelFact>
                     {downstream}
                 </QuillModelFacts>
             </QuillModelSummaryCard>

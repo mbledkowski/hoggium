@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { IconBook, IconChevronDown, IconDownload, IconNotebook, IconWarning, IconX } from '@posthog/icons'
-import { Button, ButtonGroup, DropdownMenu, DropdownMenuContent, DropdownMenuTrigger, Spinner } from '@posthog/quill'
+import { Button, ButtonGroup, DropdownMenu, DropdownMenuContent, DropdownMenuTrigger, Spinner } from '@hoggium/quill'
 
 import { AccessControlAction } from 'lib/components/AccessControlAction'
 

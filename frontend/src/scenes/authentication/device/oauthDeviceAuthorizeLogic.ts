@@ -69,7 +69,7 @@ function deviceErrorMessage(error: unknown): string {
             return error.detail
         }
     }
-    return "Couldn't reach PostHog. Check your connection and try again."
+    return "Couldn't reach Hoggium. Check your connection and try again."
 }
 
 // The server's answer for a code that is wrong, expired or already used. Retrying it can't work.
@@ -532,7 +532,7 @@ export const oauthDeviceAuthorizeLogic = kea<oauthDeviceAuthorizeLogicType>([
             const appName = deviceGrant.client_name
             actions.setReauthenticationPrompt({
                 title: `Confirm it's you to approve ${appName}`,
-                description: `Approving gives ${appName} lasting access to your PostHog account. Sign in again to confirm it's you.`,
+                description: `Approving gives ${appName} lasting access to your Hoggium account. Sign in again to confirm it's you.`,
             })
             // A SAML sign-in prompt leaves the page and comes back to its URL, so the URL keeps the typed code.
             if (router.values.searchParams.code !== values.userCode) {

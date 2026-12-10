@@ -1,6 +1,5 @@
+import { Button, Dialog, DialogBody, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
-
-import { Button, Dialog, DialogBody, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@posthog/quill'
 
 import type { LemonTableColumns } from 'lib/lemon-ui/LemonTable'
 import { dateFilterToText } from 'lib/utils/dateFilters'
@@ -169,7 +168,8 @@ export const ContentAutopilotTopicBrandModal = (): JSX.Element => {
                                         loading: topicBrandPromptsLoading,
                                     }}
                                 >
-                                    Couldn't load the prompts. Try again, and if it keeps happening contact support.
+                                    Couldn't load the prompts. Try again, and if it keeps happening contact your
+                                    instance administrator.
                                 </AiVisibilityBanner>
                             ) : (
                                 <>

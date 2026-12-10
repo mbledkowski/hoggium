@@ -100,12 +100,12 @@ test('every events_json path holds a test module', () => {
 test('only a product whose backend:test is a bare echo leaves the matrix', () => {
     const task = (pkg, command) => ({ package: pkg, command })
     const tasks = [
-        task('@posthog/products-replay', "echo 'No backend tests'"),
-        task('@posthog/products-surveys', 'pytest -c ../../pytest.ini --rootdir ../.. backend/ -v --tb=short'),
-        task('@posthog/products-canvas', "echo 'building' && pytest backend/"),
-        task('@posthog/products-alerts', 'echo $(pytest backend/)'),
-        task('@posthog/products-logs', 'echo hi\npytest backend/'),
-        task('@posthog/personhog-proto', "echo 'personhog-proto has no tests'"),
+        task('@hoggium/products-replay', "echo 'No backend tests'"),
+        task('@hoggium/products-surveys', 'pytest -c ../../pytest.ini --rootdir ../.. backend/ -v --tb=short'),
+        task('@hoggium/products-canvas', "echo 'building' && pytest backend/"),
+        task('@hoggium/products-alerts', 'echo $(pytest backend/)'),
+        task('@hoggium/products-logs', 'echo hi\npytest backend/'),
+        task('@hoggium/personhog-proto', "echo 'personhog-proto has no tests'"),
     ]
     assert.deepEqual([...testlessProducts(tasks)], ['replay'])
 })

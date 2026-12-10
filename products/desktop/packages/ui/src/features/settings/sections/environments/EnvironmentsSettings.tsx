@@ -1,7 +1,7 @@
 import { Cloud, HardDrives } from "@phosphor-icons/react";
-import { useSettingsPageStore } from "@posthog/ui/features/settings/stores/settingsPageStore";
-import { navigateToSettings } from "@posthog/ui/router/navigationBridge";
-import { useHostCapabilities } from "@posthog/ui/shell/useHostCapabilities";
+import { useSettingsPageStore } from "@hoggium/ui/features/settings/stores/settingsPageStore";
+import { navigateToSettings } from "@hoggium/ui/router/navigationBridge";
+import { useHostCapabilities } from "@hoggium/ui/shell/useHostCapabilities";
 import { Flex, SegmentedControl, Text } from "@radix-ui/themes";
 import { useRouterState } from "@tanstack/react-router";
 import { CloudEnvironmentsSettings } from "./CloudEnvironmentsSettings";

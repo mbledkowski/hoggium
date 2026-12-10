@@ -1139,16 +1139,6 @@
         "params": ["id"],
         "scope": "project"
     },
-    "legalDocumentNew": {
-        "template": "/legal/new/{type}",
-        "params": ["type"],
-        "scope": "project"
-    },
-    "legalDocuments": {
-        "template": "/legal",
-        "params": [],
-        "scope": "project"
-    },
     "login": {
         "template": "/login",
         "params": [],
@@ -1398,11 +1388,6 @@
         "template": "/organization-deactivated",
         "params": [],
         "scope": "project"
-    },
-    "organizationLegalDocuments": {
-        "template": "/organization/legal",
-        "params": [],
-        "scope": "global"
     },
     "organizationPendingDeletion": {
         "template": "/organization-pending-deletion",

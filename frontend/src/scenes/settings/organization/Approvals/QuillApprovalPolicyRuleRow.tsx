@@ -14,7 +14,7 @@ import {
     SelectItem,
     SelectTrigger,
     SelectValue,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { CONDITION_TYPES, ConditionRule, GATEABLE_FIELDS, OPERATORS } from './approvalPolicyConditions'
 

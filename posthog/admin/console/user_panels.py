@@ -36,7 +36,7 @@ from posthog.models.activity_logging.activity_log import (
 from posthog.models.user import User
 from posthog.models.webauthn_credential import WebauthnCredential
 from posthog.session.activity import revoke_other_sessions
-from posthog.settings.ee import EE_AVAILABLE
+from posthog.settings import EE_AVAILABLE
 from posthog.tasks.email import send_password_reset, send_two_factor_reset_email
 
 # Every relation is counted with its own capped query, so this bounds how much of a table the
@@ -275,7 +275,7 @@ class UserImpersonationPanel(Panel):
                 label="Log in as user",
                 handler=log_in_as_user,
                 form_class=LogInAsUserForm,
-                description="You see PostHog as this user until you log out or the session times out.",
+                description="You see Hoggium as this user until you log out or the session times out.",
                 reason_from_ticket=True,
                 header=True,
             )
@@ -518,6 +518,6 @@ class UserDeletionPanel(Panel):
 
 
 console.register_moved_action(old_path="admin/posthog/user/<int:pk>/delete/", record="user", target="deletion/delete/")
-# Django's set-password form, which PostHog turns off. The Reset password button on the Django admin user page
+# Django's set-password form, which Hoggium turns off. The Reset password button on the Django admin user page
 # still links to it, and staff email a reset link from the Sign-in panel instead.
 console.register_moved_action(old_path="admin/posthog/user/<int:pk>/password/", record="user", target="#panel-sign-in")

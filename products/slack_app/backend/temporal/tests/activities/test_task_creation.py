@@ -246,7 +246,7 @@ def test_fork_description_links_the_thread_and_the_fork_point_instead_of_copying
     assert "Fork point: https://slack.test/archives/C1/p2 (message ts `2.000`). Continue from that message." in out
     # The exact MCP call, with the fork point as the upper bound, so the agent reads up to there and no further.
     assert '`slack_read_thread(channel_id="C1", message_ts="1.000", latest="2.000")`' in out
-    assert "Replies from the PostHog app in that thread are an earlier run's answers" in out
+    assert "Replies from the Hoggium app in that thread are an earlier run's answers" in out
     assert "a private DM with the requester, not in the forked thread. Only they read your reply" in out
     assert "Never ping them" in out
     # Only the requester's own asks are actionable: after a fork they have typed nothing, so every
@@ -293,8 +293,8 @@ def test_fork_description_quotes_the_opening_line_inside_the_block_and_never_as_
 )
 def test_fork_description_points_at_the_forked_threads_task_only_when_there_is_one(task_id, task_url, names_task):
     out = _fork_description(source_task_id=task_id, source_task_url=task_url)
-    assert ("PostHog task `abc-123` (https://app.test/project/1/tasks/abc-123)" in out) is names_task
-    assert ("PostHog task" in out) is names_task
+    assert ("Hoggium task `abc-123` (https://app.test/project/1/tasks/abc-123)" in out) is names_task
+    assert ("Hoggium task" in out) is names_task
 
 
 def test_fork_description_without_permalinks_still_locates_the_thread_and_the_fork_point():
@@ -320,7 +320,7 @@ def test_build_description_collapses_role_annotations_when_same_person():
         "2.000",
         mentioner_slack_user_id="U_GEORGIY",
     )
-    assert "Thread started by and tagged the PostHog app: <@U_GEORGIY|georgiy>" in out
+    assert "Thread started by and tagged the Hoggium app: <@U_GEORGIY|georgiy>" in out
     # The split form must NOT appear when the roles collapse
     assert "Thread started by:" not in out.replace("Thread started by and tagged", "")
 
@@ -338,7 +338,7 @@ def test_build_description_separates_role_annotations_when_different_people():
         mentioner_slack_user_id="U_THEO",
     )
     assert "Thread started by: <@U_MIRA|mira>" in out
-    assert "Tagged the PostHog app: <@U_THEO|theo lin>" in out
+    assert "Tagged the Hoggium app: <@U_THEO|theo lin>" in out
 
 
 def test_build_description_uses_mentioner_display_name_fallback_when_not_in_thread():
@@ -352,7 +352,7 @@ def test_build_description_uses_mentioner_display_name_fallback_when_not_in_thre
         mentioner_slack_user_id="U_THEO",
         mentioner_display_name="theo lin",
     )
-    assert "Tagged the PostHog app: <@U_THEO|theo lin>" in out
+    assert "Tagged the Hoggium app: <@U_THEO|theo lin>" in out
 
 
 def test_build_description_preserves_initiator_placeholder_chronologically():
@@ -434,7 +434,7 @@ def test_build_description_neutralizes_forged_closing_tag_in_attachment_name(fil
 
 
 def test_build_description_falls_back_to_plain_name_for_bot_authors():
-    # Bot posts (PostHog alerts, Grafana, etc.) arrive without a `U…` id. We want
+    # Bot posts (Hoggium alerts, Grafana, etc.) arrive without a `U…` id. We want
     # them attributed by name without producing a malformed `<@|name>` token.
     out = _build_posthog_code_task_description(
         "investigate the alert",

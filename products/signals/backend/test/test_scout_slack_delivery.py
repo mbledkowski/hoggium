@@ -935,12 +935,12 @@ class TestScoutSlackDelivery(BaseTest):
 
         assert fake_client.chat_postMessage.call_count == 1
         blocks = fake_client.chat_postMessage.call_args.kwargs["blocks"]
-        assert "@PostHog" in blocks[-1]["elements"][0]["text"]
+        assert "@Hoggium" in blocks[-1]["elements"][0]["text"]
 
     @parameterized.expand(
         [
-            ("bot_ready", REQUIRED_SLACK_SCOPES, "mention *@PostHog*"),
-            ("bot_not_ready", frozenset({"chat:write"}), "Set up the @PostHog bot"),
+            ("bot_ready", REQUIRED_SLACK_SCOPES, "mention *@Hoggium*"),
+            ("bot_not_ready", frozenset({"chat:write"}), "Set up the @Hoggium bot"),
         ]
     )
     def test_followup_invite_matches_install_readiness(
@@ -1013,7 +1013,7 @@ class TestScoutSlackDelivery(BaseTest):
             team=self.team,
             status=SignalReport.Status.SUPPRESSED,
             title="Unsafe report",
-            summary="This report must not leave PostHog.",
+            summary="This report must not leave Hoggium.",
         )
         integration = Integration.objects.create(team=self.team, kind=Integration.IntegrationKind.SLACK)
         fake_client = MagicMock()

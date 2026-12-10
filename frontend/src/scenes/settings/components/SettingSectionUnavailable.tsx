@@ -37,9 +37,7 @@ export function SettingSectionUnavailable({ section }: { section: UnavailableSec
             data-attr="settings-section-unavailable"
         >
             <h1 className="text-3xl font-bold mb-0">Not available yet</h1>
-            <p className="text-sm mb-0">
-                {section.title} is not enabled for your organization yet. Contact support if you need it now.
-            </p>
+            <p className="text-sm mb-0">{section.title} is not available on this installation.</p>
             {fallbackLink}
         </div>
     )

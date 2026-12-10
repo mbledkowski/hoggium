@@ -24,7 +24,7 @@ import { createRequire } from 'module'
 import { dirname, resolve } from 'path'
 import { fileURLToPath } from 'url'
 
-// The root and @posthog/frontend both take typescript from the compiler-api catalog
+// The root and @hoggium/frontend both take typescript from the compiler-api catalog
 // entry. Resolve it from the root, because the Frontend formatting CI job installs
 // the root package only.
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')

@@ -1,7 +1,7 @@
 import { useValues } from 'kea'
 
 import { IconWarning } from '@posthog/icons'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import { pluralize } from 'lib/utils/strings'
 

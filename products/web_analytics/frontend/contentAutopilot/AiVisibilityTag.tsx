@@ -1,4 +1,4 @@
-import { Badge } from '@posthog/quill'
+import { Badge } from '@hoggium/quill'
 
 import type { LemonTagType } from 'lib/lemon-ui/LemonTag'
 import { quillBadgeVariant } from 'lib/lemon-ui/LemonTag/quillBadgeVariant'

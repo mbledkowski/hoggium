@@ -1,6 +1,6 @@
 import './HeatmapLoading.css'
 
-import { Skeleton } from '@posthog/quill'
+import { Skeleton } from '@hoggium/quill'
 
 const ROWS = 4
 const COLUMNS = 12

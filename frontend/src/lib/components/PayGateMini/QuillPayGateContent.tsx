@@ -1,6 +1,3 @@
-import { useValues } from 'kea'
-
-import { IconInfo, IconOpenSidebar, IconUnlock } from '@posthog/icons'
 import {
     Button,
     Card,
@@ -13,7 +10,10 @@ import {
     Tooltip,
     TooltipContent,
     TooltipTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
+import { useValues } from 'kea'
+
+import { IconInfo, IconOpenSidebar, IconUnlock } from '@posthog/icons'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 
@@ -50,7 +50,28 @@ export function QuillPayGateContent({
         gateVariant,
         isAddonProduct,
         featureInfoOnNextPlan,
+        unavailableReason,
+        proprietaryFeaturesDisabledReason,
     } = useValues(payGateMiniLogic({ feature, currentUsage }))
+
+    if (unavailableReason) {
+        const content = (
+            <div className="flex flex-col items-center gap-2 text-center">
+                <Text size="xs" render={<p className="m-0" />}>
+                    {unavailableReason}
+                </Text>
+            </div>
+        )
+        return background ? (
+            <Card className={className}>
+                <CardContent>{content}</CardContent>
+            </Card>
+        ) : (
+            <div data-quill className={className}>
+                {content}
+            </div>
+        )
+    }
 
     if (!productWithFeature || !featureInfo) {
         return null
@@ -63,7 +84,11 @@ export function QuillPayGateContent({
                 {featureInfo.name}
             </Heading>
 
-            {featureAvailableOnOrg?.limit && gateVariant !== 'move-to-cloud' ? (
+            {proprietaryFeaturesDisabledReason ? (
+                <Text size="xs" render={<p className="m-0 max-w-140" />}>
+                    {proprietaryFeaturesDisabledReason}
+                </Text>
+            ) : featureAvailableOnOrg?.limit && gateVariant !== 'move-to-cloud' ? (
                 <>
                     <Text size="xs" render={<p className="m-0" />}>
                         You've reached your usage limit for{' '}
@@ -155,7 +180,7 @@ export function QuillPayGateContent({
                         nativeButton={false}
                         render={<LinkPrimitive to={featureInfo.docsUrl} target="_blank" />}
                     >
-                        Learn more in PostHog Docs.
+                        Learn more in the docs.
                     </Button>
                 </Text>
             )}

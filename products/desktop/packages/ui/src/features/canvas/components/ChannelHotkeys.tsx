@@ -1,17 +1,17 @@
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
-import { useSpacesTabs } from "@posthog/ui/features/browser-tabs/useSpacesTabs";
-import { useChannelsLayout } from "@posthog/ui/features/canvas/hooks/useChannelsLayout";
-import { useStarredChannelSlots } from "@posthog/ui/features/canvas/hooks/useStarredChannelSlots";
+import { useSpacesTabs } from "@hoggium/ui/features/browser-tabs/useSpacesTabs";
+import { useChannelsLayout } from "@hoggium/ui/features/canvas/hooks/useChannelsLayout";
+import { useStarredChannelSlots } from "@hoggium/ui/features/canvas/hooks/useStarredChannelSlots";
 import {
   showChannelList,
   showChannelPane,
-} from "@posthog/ui/features/canvas/stores/channelPaneStore";
-import { useCurrentChannelStore } from "@posthog/ui/features/canvas/stores/currentChannelStore";
-import { requestSidebarSearchFocus } from "@posthog/ui/features/canvas/stores/sidebarSearchStore";
-import { SHORTCUTS } from "@posthog/ui/features/command/keyboard-shortcuts";
-import { useSidebarStore } from "@posthog/ui/features/sidebar/sidebarStore";
-import { navigateToChannel } from "@posthog/ui/router/navigationBridge";
-import { track } from "@posthog/ui/shell/analytics";
+} from "@hoggium/ui/features/canvas/stores/channelPaneStore";
+import { useCurrentChannelStore } from "@hoggium/ui/features/canvas/stores/currentChannelStore";
+import { requestSidebarSearchFocus } from "@hoggium/ui/features/canvas/stores/sidebarSearchStore";
+import { SHORTCUTS } from "@hoggium/ui/features/command/keyboard-shortcuts";
+import { useSidebarStore } from "@hoggium/ui/features/sidebar/sidebarStore";
+import { navigateToChannel } from "@hoggium/ui/router/navigationBridge";
+import { track } from "@hoggium/ui/shell/analytics";
 import { useHotkeys } from "react-hotkeys-hook";
 
 /**

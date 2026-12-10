@@ -38,7 +38,7 @@ class PartnerReviewEventSerializer(serializers.Serializer):
         read_only=True,
         help_text=(
             "registered: the app registered for provisioning. automated_review: the automated review decided. "
-            "staff_decision: PostHog staff decided. staff_message: PostHog staff changed their message. "
+            "staff_decision: Hoggium staff decided. staff_message: Hoggium staff changed their message. "
             "partner_note: an admin of the app's organization sent a note."
         ),
     )
@@ -50,7 +50,7 @@ class PartnerReviewEventSerializer(serializers.Serializer):
     )
     message = serializers.CharField(
         read_only=True,
-        help_text="What PostHog staff wrote to the app's owners, or the text of the note. Empty when there is none.",
+        help_text="What Hoggium staff wrote to the app's owners, or the text of the note. Empty when there is none.",
     )
     author = serializers.CharField(
         read_only=True, help_text="The email of the admin who sent a note. Empty for every other event."
@@ -60,7 +60,7 @@ class PartnerReviewEventSerializer(serializers.Serializer):
 class PartnerReviewSerializer(serializers.ModelSerializer):
     """The review an app went through to become a provisioning partner, as its owners see it.
 
-    The verdict's internal reason and the evidence stay with PostHog staff: they describe what the
+    The verdict's internal reason and the evidence stay with Hoggium staff: they describe what the
     review checks, which would teach an abusive app what to fake.
     """
 
@@ -68,10 +68,10 @@ class PartnerReviewSerializer(serializers.ModelSerializer):
         choices=ProvisioningReviewStatus.choices,
         read_only=True,
         help_text=(
-            "pending: the automated review is running. needs_human: PostHog staff decide next. "
-            "accepted: the app may provision. changes_requested: PostHog staff asked for changes or more "
+            "pending: the automated review is running. needs_human: Hoggium staff decide next. "
+            "accepted: the app may provision. changes_requested: Hoggium staff asked for changes or more "
             "information, so send a review note. declined: not approved, and a review note asks for another review. "
-            "rejected: provisioning is blocked, and only PostHog staff can lift it."
+            "rejected: provisioning is blocked, and only Hoggium staff can lift it."
         ),
     )
     opened_at = serializers.DateTimeField(
@@ -81,10 +81,10 @@ class PartnerReviewSerializer(serializers.ModelSerializer):
         read_only=True, allow_null=True, help_text="When the current decision was made. Null while pending."
     )
     partner_message = serializers.SerializerMethodField(
-        help_text="What PostHog staff wrote to the app's owners about the decision. Empty when they wrote nothing, or wrote it while the app was linked to another organization.",
+        help_text="What Hoggium staff wrote to the app's owners about the decision. Empty when they wrote nothing, or wrote it while the app was linked to another organization.",
     )
     timeline = serializers.SerializerMethodField(
-        help_text="What happened on the review, oldest first: decisions, messages from PostHog staff, and notes."
+        help_text="What happened on the review, oldest first: decisions, messages from Hoggium staff, and notes."
     )
 
     class Meta:
@@ -152,7 +152,7 @@ class PartnerReviewNoteSerializer(serializers.Serializer):
     note = serializers.CharField(
         max_length=PARTNER_NOTE_MAX_LENGTH,
         help_text=(
-            "What PostHog staff should know about the application: what it does, why it provisions, and what changed "
+            "What Hoggium staff should know about the application: what it does, why it provisions, and what changed "
             "since the last decision. Sending a note on a declined review, or one that asked for changes, asks for "
             "another review."
         ),
@@ -181,7 +181,7 @@ class RegisteredPartnerDetailsSerializer(serializers.Serializer):
     redirect_uris = serializers.ListField(
         child=serializers.CharField(),
         read_only=True,
-        help_text="Where PostHog sends people after they sign in, as of the last metadata refresh.",
+        help_text="Where Hoggium sends people after they sign in, as of the last metadata refresh.",
     )
     jwks_uri = serializers.CharField(
         read_only=True, help_text="Where the app publishes the public keys it signs with. Empty for a public client."
@@ -196,14 +196,14 @@ class RegisteredPartnerDetailsSerializer(serializers.Serializer):
     )
     uses_default_scopes = serializers.BooleanField(
         read_only=True,
-        help_text="Whether the scopes are PostHog's default set, because the app names no scopes or asks for @default.",
+        help_text="Whether the scopes are Hoggium's default set, because the app names no scopes or asks for @default.",
     )
     needs_signing_key = serializers.BooleanField(
         read_only=True,
-        help_text="Whether PostHog refuses the app's provisioning requests because it has no private key to sign them with.",
+        help_text="Whether Hoggium refuses the app's provisioning requests because it has no private key to sign them with.",
     )
     can_create_accounts = serializers.BooleanField(
-        read_only=True, help_text="Whether the app can create PostHog accounts once provisioning is on."
+        read_only=True, help_text="Whether the app can create Hoggium accounts once provisioning is on."
     )
     can_provision_resources = serializers.BooleanField(
         read_only=True, help_text="Whether the app can create projects and resources once provisioning is on."
@@ -215,12 +215,12 @@ class RegisteredPartnerDetailsSerializer(serializers.Serializer):
     )
     metadata_document = serializers.CharField(
         read_only=True,
-        help_text="The metadata document saved when the review opened, as formatted JSON. Empty when PostHog kept none.",
+        help_text="The metadata document saved when the review opened, as formatted JSON. Empty when Hoggium kept none.",
     )
 
 
 class OrganizationOAuthApplicationDetailSerializer(OrganizationOAuthApplicationSerializer):
-    """One application, with what PostHog read from its metadata document."""
+    """One application, with what Hoggium read from its metadata document."""
 
     registration = serializers.SerializerMethodField()
 
@@ -268,12 +268,12 @@ class OrganizationOAuthApplicationViewSet(
         responses={
             200: OpenApiResponse(
                 response=OrganizationOAuthApplicationDetailSerializer,
-                description="The application with its review, which is back with PostHog staff.",
+                description="The application with its review, which is back with Hoggium staff.",
             ),
         },
         summary="Send a note on the app's provisioning review",
         description=(
-            "Tell PostHog staff about the application. On a declined review, or one where staff asked for changes, "
+            "Tell Hoggium staff about the application. On a declined review, or one where staff asked for changes, "
             "the note asks for another review. A blocked application cannot send one."
         ),
     )

@@ -1,4 +1,4 @@
-import { Badge, Button, FieldContent, FieldDescription, FieldTitle, Separator } from '@posthog/quill'
+import { Badge, Button, FieldContent, FieldDescription, FieldTitle, Separator } from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 

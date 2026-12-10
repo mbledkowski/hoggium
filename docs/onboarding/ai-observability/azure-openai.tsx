@@ -24,7 +24,7 @@ export const getAzureOpenAISteps = (ctx: OnboardingComponentsContext): StepDefin
                         </Markdown>
                     </CalloutBox>
 
-                    <Markdown>Install the PostHog SDK and the OpenAI SDK.</Markdown>
+                    <Markdown>Install the SDK and the OpenAI SDK.</Markdown>
 
                     <CodeBlock
                         blocks={[
@@ -49,13 +49,13 @@ export const getAzureOpenAISteps = (ctx: OnboardingComponentsContext): StepDefin
             ),
         },
         {
-            title: 'Configure PostHog',
+            title: 'Configure Hoggium',
             badge: 'required',
             content: (
                 <>
                     <Markdown>
                         {dedent`
-                            Create a PostHog client, then swap in PostHog's Azure OpenAI wrapper.
+                            Create a client, then swap in the SDK's Azure OpenAI wrapper.
                         `}
                     </Markdown>
 
@@ -108,7 +108,7 @@ export const getAzureOpenAISteps = (ctx: OnboardingComponentsContext): StepDefin
                 <>
                     <Markdown>
                         {dedent`
-                            When you use the wrapped client to call Azure OpenAI, PostHog automatically captures an
+                            When you use the wrapped client to call Azure OpenAI, Hoggium automatically captures an
                             \`$ai_generation\` event.
                         `}
                     </Markdown>

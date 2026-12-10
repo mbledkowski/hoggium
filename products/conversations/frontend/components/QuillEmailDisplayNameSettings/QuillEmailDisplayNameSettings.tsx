@@ -1,4 +1,4 @@
-import { Button, Field, FieldDescription, FieldLabel, Input } from '@posthog/quill'
+import { Button, Field, FieldDescription, FieldLabel, Input } from '@hoggium/quill'
 
 import { emailDisplayNameSaveState } from '../EmailDisplayNameSettings/emailDisplayNameSaveState'
 import { EmailDisplayNameSettingsProps } from '../EmailDisplayNameSettings/EmailDisplayNameSettings'

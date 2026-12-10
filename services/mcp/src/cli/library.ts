@@ -41,7 +41,7 @@ import { type CatalogTools, getCliTools } from './tools'
 const COMMAND_REFERENCE = 'CLI-style command string: search, schema or call.'
 
 function staticExec(tools: Tool<ZodObjectAny>[]): Tool<ZodObjectAny> {
-    return createExecTool(tools, undefined, 'PostHog tools', COMMAND_REFERENCE, undefined, undefined, [], {
+    return createExecTool(tools, undefined, 'Hoggium tools', COMMAND_REFERENCE, undefined, undefined, [], {
         requireDestructiveConfirmation: true,
     })
 }
@@ -299,7 +299,7 @@ export function createApiToolLibrary(options: ApiToolLibraryOptions = {}): ApiTo
                 const callExec = createExecTool(
                     aiConsentGiven ? tools : toolsWithoutAiConsent,
                     context,
-                    'PostHog tools',
+                    'Hoggium tools',
                     COMMAND_REFERENCE,
                     connection.clientName,
                     (toolName, properties) => trackCliToolCall(context, toolName, properties),

@@ -110,7 +110,7 @@ class InlineScanConfigSerializer(serializers.Serializer):
         choices=BuiltInScanKey.choices,
         required=False,
         help_text=(
-            "Run a scan PostHog defines instead of your own prompt. `summarize_recording` is the AI summary the "
+            "Run a scan Hoggium defines instead of your own prompt. `summarize_recording` is the AI summary the "
             "Summarize button in the replay player runs, so its results are shared with that button. Leave out "
             "`prompt`, `scanner_type` and `scanner_config` when this is set."
         ),

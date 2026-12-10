@@ -23,7 +23,6 @@ from parameterized import parameterized
 from posthog.clickhouse.client import sync_execute
 from posthog.models import Organization, Team
 from posthog.models.event.util import create_event
-from posthog.ph_client import PH_US_API_KEY
 from posthog.tasks.ai_observability_usage_report import (
     AI_EVENT_NAME_PREFIX,
     AI_OBSERVABILITY_REPORT_TRIGGER_EVENTS,
@@ -1421,9 +1420,6 @@ class TestAIObservabilityUsageReport(APIBaseTest, ClickhouseTestMixin, Clickhous
         mock_get_ph_client: MagicMock,
         mock_capture_report: MagicMock,
     ) -> None:
-        self.team.api_token = PH_US_API_KEY
-        self.team.save()
-
         distinct_id = str(uuid4())
         _create_person(distinct_ids=[distinct_id], team=self.team)
         self._create_ai_events(
@@ -1450,7 +1446,10 @@ class TestAIObservabilityUsageReport(APIBaseTest, ClickhouseTestMixin, Clickhous
         )
         flush_persons_and_events()
 
-        send_ai_observability_usage_reports(at="2022-01-06")
+        with patch(
+            "posthog.tasks.ai_observability_usage_report.internal_reporting_team_id", return_value=self.team.id
+        ):
+            send_ai_observability_usage_reports(at="2022-01-06")
 
         assert mock_capture_report.delay.call_count == expected_emissions
 

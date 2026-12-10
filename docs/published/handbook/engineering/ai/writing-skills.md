@@ -30,7 +30,7 @@ hogli lint:skills
 # 4. Build locally to verify rendered output
 hogli build:skills
 
-# 5. Test locally with PostHog Desktop or a coding agent
+# 5. Test locally with Hoggium Desktop or a coding agent
 hogli sync:skill -- --name <skill-name>
 
 # 6. Delete the test skill (optional)
@@ -43,14 +43,14 @@ hogli unsync:skill -- --name <skill-name>
 
 Choose the location by the work the skill requires:
 
-- `products/<product>/skills/` contains skills that users can run through PostHog tools, APIs, or their own code. The build publishes these skills.
-- `.agents/skills/` contains skills that require a checkout of the PostHog repository to develop, test, or debug PostHog itself. These skills stay in the repository.
+- `products/<product>/skills/` contains skills that users can run through Hoggium tools, APIs, or their own code. The build publishes these skills.
+- `.agents/skills/` contains skills that require a checkout of the Hoggium repository to develop, test, or debug Hoggium itself. These skills stay in the repository.
 
 Staff-only access does not determine placement.
-For example, only PostHog staff can use `checking-deploy-timing`, but it works through MCP without a checkout. So it lives under `products/` and is marked `audience: internal`.
-A skill that changes a customer's application also stays published; it does not require PostHog source code.
+For example, only Hoggium staff can use `checking-deploy-timing`, but it works through MCP without a checkout. So it lives under `products/` and is marked `audience: internal`.
+A skill that changes a customer's application also stays published; it does not require Hoggium source code.
 
-If a skill mixes customer diagnosis with PostHog development, keep the diagnosis published and move the development guidance into an existing internal skill or reference.
+If a skill mixes customer diagnosis with Hoggium development, keep the diagnosis published and move the development guidance into an existing internal skill or reference.
 For example, `debugging-surveys` covers configuration and responses, while the internal `survey-sdk-audit` skill covers changes across the backend and SDKs.
 Published skills must not require internal skill files to complete their main workflow.
 
@@ -61,11 +61,11 @@ Each product skill states its audience under `metadata` in its frontmatter, and 
 
 - `audience: customer`, for a skill a customer's agent can follow with only what a customer has.
 - `audience: scout`, for the instructions that a scheduled scout run follows.
-- `audience: internal`, for any other PostHog job or for staff.
+- `audience: internal`, for any other Hoggium job or for staff.
 
 `learn` serves `customer` and `scout` skills.
 Add `feature_flag: <flag>` under `metadata` when the product's MCP tools need a feature flag, so that only callers with the flag get the skill.
-Add `consumers: slack` when only a PostHog-run agent can use the skill. The names are `slack` and `posthog_ai`, separated by commas.
+Add `consumers: slack` when only a Hoggium-run agent can use the skill. The names are `slack` and `posthog_ai`, separated by commas.
 
 The MCP server reads the served product skills from `services/mcp/src/generated/served-skills.json`.
 When a header changes who gets a skill, run `hogli lint:skills -- --fix` and commit that file.
@@ -113,7 +113,7 @@ Rendering guidance must account for the harness: direct tools and some exec host
 
 The decision flow:
 
-1. **Ask PostHog Desktop or Claude Code to do X.** If it works on its own, you don't need a skill.
+1. **Ask Hoggium Desktop or Claude Code to do X.** If it works on its own, you don't need a skill.
 2. **If it can't do X, fix the tool prompts first.**
    Tool names, descriptions, and schemas are the cheapest lever — most "the agent doesn't know how to do X" problems are really "the tool description doesn't explain how to do X."
    See [Adding tools to the MCP server](/handbook/engineering/ai/implementing-mcp-tools).
@@ -125,7 +125,7 @@ Additional signals that a skill is the right answer even when tool prompts are a
 - **The guidance naturally splits into entry point plus references.**
   SQL skills are the canonical example — a top-level workflow with optional schemas, query patterns, and function indexes loaded on demand. If your guidance has that shape, structure it as a skill with `references/`.
 
-Don't write a skill for something the agent already one-shots from generic knowledge. A few real examples from review: `creating-isolated-project` or `finding-experiments` were unnecessary — the agent can do it without help. `setting-up-reverse-proxy` was the right call — the agent failed at it, and the skill needed to ship code snippets it couldn't derive. The bar is PostHog-specific judgement that a smart generalist agent wouldn't have, not project setup it can already handle.
+Don't write a skill for something the agent already one-shots from generic knowledge. A few real examples from review: `creating-isolated-project` or `finding-experiments` were unnecessary — the agent can do it without help. `setting-up-reverse-proxy` was the right call — the agent failed at it, and the skill needed to ship code snippets it couldn't derive. The bar is Hoggium-specific judgement that a smart generalist agent wouldn't have, not project setup it can already handle.
 
 ### Docs or skill?
 
@@ -157,7 +157,7 @@ The rule of thumb: prefer a small set of focused skills, each with rich `referen
 
 When a skill references an MCP tool, use the `posthog:` namespace prefix
 (e.g. `posthog:execute-sql`, `posthog:feature-flag-get-all`).
-This matches how tools appear to agents consuming the PostHog MCP server
+This matches how tools appear to agents consuming the Hoggium MCP server
 and helps agents resolve tool names unambiguously.
 
 ## Skill structure
@@ -200,14 +200,14 @@ Every skill entry point must have YAML frontmatter with `name` and `description`
 ```yaml
 ---
 name: querying-posthog-data
-description: 'Required reading before writing any HogQL/SQL or calling execute-sql against PostHog...'
+description: 'Required reading before writing any HogQL/SQL or calling execute-sql against Hoggium...'
 ---
 ```
 
 Both fields are required and validated at build time.
 
-A skill that a PostHog runtime reads through `skill-get`, not a user's agent, sets `disable-model-invocation: true`.
-These are the signals scouts (`signals-scout-*`) and the PostHog Review perspective, blind-spot, validation and resolution skills.
+A skill that a Hoggium runtime reads through `skill-get`, not a user's agent, sets `disable-model-invocation: true`.
+These are the signals scouts (`signals-scout-*`) and the Hoggium Review perspective, blind-spot, validation and resolution skills.
 The published bundle still ships them, and Claude Code then leaves their descriptions out of the skill listing, which every installed skill shares.
 `hogli lint:skills` fails when a skill with one of those name prefixes leaves the flag out.
 
@@ -260,7 +260,7 @@ Max 1024 characters.
 ```yaml
 # Specific, includes triggers and key terms
 description: >
-  HogQL query examples and reference material for PostHog data.
+  HogQL query examples and reference material for Hoggium data.
   Read when writing SQL queries to find patterns for analytics
   (trends, funnels, retention, lifecycle, paths, stickiness,
   web analytics, error tracking, logs, sessions, LLM traces)
@@ -268,7 +268,7 @@ description: >
   experiments, surveys, data warehouse).
 
 description: >
-  Debug and inspect LLM/AI agent traces using PostHog's MCP tools.
+  Debug and inspect LLM/AI agent traces using Hoggium's MCP tools.
   Use when the user pastes a trace URL (e.g. /ai-observability/traces/<id>),
   asks to debug a trace, figure out what went wrong, check if an agent used a tool correctly,
   verify context/files were surfaced, inspect subagent behavior, investigate LLM decisions,
@@ -282,7 +282,7 @@ description: >
 description: 'Helps with AI observability'
 
 # Too broad – an umbrella for everything isn't a skill
-description: 'Everything about PostHog AI features'
+description: 'Everything about Hoggium AI features'
 ```
 
 ## Good and bad skill examples
@@ -365,7 +365,7 @@ Changes to the Pydantic model automatically update the skill output on the next 
 
 #### `render_hogql_example(query_dict)`
 
-Takes a PostHog query spec and renders it to HogQL SQL:
+Takes a Hoggium query spec and renders it to HogQL SQL:
 
 ```jinja2
 {{ render_hogql_example({"kind": "TrendsQuery", "series": [{"kind": "EventsNode", "event": "$pageview"}], "dateRange": {"date_from": "-7d"}}) }}
@@ -453,7 +453,7 @@ One downstream repository pulls that release, together with context-mill's, in a
   for agents that load skills without a plugin.
   It also hosts a Claude Code plugin marketplace for skills authored there.
 
-PostHog Desktop and the Tasks sandbox pull `agent-skills-latest` themselves (see the table below).
+Hoggium Desktop and the Tasks sandbox pull `agent-skills-latest` themselves (see the table below).
 You don't need to handle distribution yourself:
 a merged skill reaches the MCP server and the mirror without any further step.
 The product skill list is part of the MCP server, so a new entry takes effect when the server deploys.
@@ -466,7 +466,7 @@ This repo is not the only source of shipped skills.
 from posthog.com docs and publishes them as `skills-mcp-resources.zip`:
 `instrument-integration`, `instrument-product-analytics`, `instrument-feature-flags`,
 `instrument-error-tracking`, `instrument-llm-analytics`, `instrument-logs`, `instrument-metrics`, and `instrument-tracing`.
-These are the skills behind PostHog Desktop's setup buttons and the wizard.
+These are the skills behind Hoggium Desktop's setup buttons and the wizard.
 Each one says who it is for with `audience: customer` in its header, set in its `config.yaml` in `PostHog/context-mill`.
 `hog` serves only context-mill skills whose header says `customer`, so one without it is missing from `hog skills`.
 
@@ -487,8 +487,8 @@ because its references are docs snapshots that would crowd out workflow skills;
 | Consumer                              | Merge site                                                                                                                  |
 | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | MCP server `learn` catalog            | `services/mcp/src/hono/skill-catalog-service.ts` – overlays the copy `ContextMillResourceCache` publishes to Redis          |
-| PostHog Desktop build                 | `products/desktop/apps/code/vite-main-plugins.mts` (`copyPosthogPlugin`)                                                    |
-| PostHog Desktop runtime, every 30 min | `products/desktop/packages/workspace-server/src/services/posthog-plugin/update-skills-saga.ts`                              |
+| Hoggium Desktop build                 | `products/desktop/apps/code/vite-main-plugins.mts` (`copyPosthogPlugin`)                                                    |
+| Hoggium Desktop runtime, every 30 min | `products/desktop/packages/workspace-server/src/services/posthog-plugin/update-skills-saga.ts`                              |
 | Desktop harness bundle                | `packages/agent/packages/harness/tsup.config.ts` – context-mill only, this repo's skills are absent rather than overwritten |
 | Tasks sandbox base image              | `.github/workflows/cd-sandbox-base-image.yml`                                                                               |
 | `PostHog/skills` mirror               | that repo's `.github/workflows/sync-omnibus.yml`                                                                            |

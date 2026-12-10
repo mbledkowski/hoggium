@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 import { ReactNode } from 'react'
 
-import { Collapsible, CollapsibleContent, CollapsibleTrigger, Tabs, TabsList, TabsTrigger } from '@posthog/quill'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger, Tabs, TabsList, TabsTrigger } from '@hoggium/quill'
 
 import { useResizeBreakpoints } from 'lib/hooks/useResizeObserver'
 import { OverviewTab } from 'scenes/session-recordings/player/player-meta/overviewTabs'

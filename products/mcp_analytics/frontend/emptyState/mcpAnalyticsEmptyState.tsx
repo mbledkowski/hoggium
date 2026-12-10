@@ -1,7 +1,5 @@
-import * as puzzlePng from '@posthog/brand/hoggies/png/puzzle'
 import { IconMCP } from '@posthog/icons'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import type { SceneProductEmptyState } from 'lib/components/ProductEmptyState/types'
 import { FEATURE_FLAGS } from 'lib/constants'
 
@@ -14,8 +12,6 @@ import { MCPSetupCard } from './MCPSetupCard'
 import { MCPSetupSidebar } from './MCPSetupSidebar'
 import { MCPToolCallPreview } from './MCPToolCallPreview'
 
-const HedgehogPuzzle = pngHoggie(puzzlePng)
-
 export const mcpAnalyticsEmptyState: SceneProductEmptyState = {
     statusLogic: mcpAnalyticsOnboardingLogic,
     config: {
@@ -24,7 +20,6 @@ export const mcpAnalyticsEmptyState: SceneProductEmptyState = {
         icon: <IconMCP />,
         accentColor: 'var(--color-product-mcp-analytics-light)',
         accentColorDark: 'var(--color-product-mcp-analytics-dark)',
-        hedgehog: HedgehogPuzzle,
         text: {
             'needs-setup': {
                 headline: 'Know how agents actually use your tools',
@@ -46,8 +41,6 @@ export const mcpAnalyticsEmptyState: SceneProductEmptyState = {
         statusIndicator: <MCPListeningIndicator />,
         featureFlagOverrides: {
             [FEATURE_FLAGS.MCP_ANALYTICS_SETUP_MODE]: {
-                // The how-it-works sidebar already has its hedgehog.
-                hedgehog: undefined,
                 SetupActions: undefined,
                 SetupCard: MCPSetupCard,
                 // The setup card renders the indicator itself, as its footer.

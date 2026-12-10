@@ -524,7 +524,7 @@ export const MetricsReturningVisit: Story = {
         featureFlags: [
             FEATURE_FLAGS.TODAY_RAIL_NAV,
             FEATURE_FLAGS.DATA_CATALOG_RESTRUCTURE,
-            // The setup button needs the PostHog AI sandbox runtime.
+            // The setup button needs the Hoggium AI sandbox runtime.
             FEATURE_FLAGS.PHAI_SANDBOX_MODE,
         ],
         pageUrl: urls.dataCatalog('metrics'),
@@ -546,7 +546,7 @@ export const MetricsEmpty: Story = {
         featureFlags: [
             FEATURE_FLAGS.TODAY_RAIL_NAV,
             FEATURE_FLAGS.DATA_CATALOG_RESTRUCTURE,
-            // The setup button needs the PostHog AI sandbox runtime.
+            // The setup button needs the Hoggium AI sandbox runtime.
             FEATURE_FLAGS.PHAI_SANDBOX_MODE,
         ],
         pageUrl: urls.dataCatalog('metrics'),

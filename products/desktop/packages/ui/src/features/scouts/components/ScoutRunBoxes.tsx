@@ -1,11 +1,11 @@
-import type { ScoutRun } from "@posthog/api-client/posthog-client";
+import type { ScoutRun } from "@hoggium/api-client/posthog-client";
 import {
   deriveRunOutcome,
   formatRunDuration,
   runDurationSeconds,
   type ScoutRunOutcome,
   scoutRunOutcomeLabel,
-} from "@posthog/core/scouts/scoutPresentation";
+} from "@hoggium/core/scouts/scoutPresentation";
 import {
   Tooltip,
   TooltipContent,
@@ -13,7 +13,7 @@ import {
   TooltipTrigger,
 } from "@posthog/quill";
 import { formatRelativeTimeLong } from "@posthog/shared";
-import { getPostHogUrl } from "@posthog/ui/utils/urls";
+import { getPostHogUrl } from "@hoggium/ui/utils/urls";
 
 // Quiet is the common, healthy baseline so it recedes to gray; saturated
 // color only means something happened – iris payoff, red/amber trouble.
@@ -83,14 +83,14 @@ export function ScoutRunBoxes({
                         target="_blank"
                         rel="noreferrer"
                         className={boxClass}
-                        title={`${label} · open task run in PostHog`}
+                        title={`${label} · open task run in Hoggium`}
                       >
                         <span className="sr-only">Run {label}</span>
                       </a>
                     }
                   />
                   <TooltipContent>
-                    {label} · open task run in PostHog
+                    {label} · open task run in Hoggium
                   </TooltipContent>
                 </Tooltip>
               );

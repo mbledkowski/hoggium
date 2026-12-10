@@ -553,7 +553,7 @@ describeWithGrammars("PostHogEnricher", () => {
       expect(annotated).toContain("STALE (inactive)");
     });
 
-    test("toComments handles flag not in PostHog", async () => {
+    test("toComments handles flag not in Hoggium", async () => {
       const code = `posthog.getFeatureFlag('ghost-flag');`;
       const result = await enricher.parse(code, "javascript");
 

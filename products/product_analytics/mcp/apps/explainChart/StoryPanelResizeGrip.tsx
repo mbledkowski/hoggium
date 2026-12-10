@@ -1,6 +1,6 @@
 import { type KeyboardEvent, type PointerEvent, type ReactElement, useRef } from 'react'
 
-import { ResizeGrip } from '@posthog/quill'
+import { ResizeGrip } from '@hoggium/quill'
 
 const KEYBOARD_STEP = 16
 

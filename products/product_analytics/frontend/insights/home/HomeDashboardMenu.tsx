@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { IconChevronDown, IconEllipsis } from '@posthog/icons'
-import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@posthog/quill'
+import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@hoggium/quill'
 
 import { teamLogic } from 'scenes/teamLogic'
 
@@ -61,7 +61,7 @@ export function HomeDashboardMenu({
                     Show a different dashboard
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={restorePostHogHome} data-attr="home-tab-restore-posthog-home">
-                    Reset to PostHog default
+                    Reset to Hoggium default
                 </DropdownMenuItem>
             </DropdownMenuContent>
         </DropdownMenu>

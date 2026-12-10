@@ -1,6 +1,6 @@
 import { useValues } from 'kea'
 
-import { Skeleton, Tooltip, TooltipContent, TooltipTrigger, cn } from '@posthog/quill'
+import { Skeleton, Tooltip, TooltipContent, TooltipTrigger, cn } from '@hoggium/quill'
 
 import { dayjs } from 'lib/dayjs'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'

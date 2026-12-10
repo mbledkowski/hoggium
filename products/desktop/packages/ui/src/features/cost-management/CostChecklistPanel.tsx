@@ -1,10 +1,10 @@
 import { ArrowRight, Check } from "@phosphor-icons/react";
-import type { CostChecklistItem } from "@posthog/core/billing/costChecklist";
-import { leanSkillById } from "@posthog/core/billing/leanSkills";
-import { modelCostInfo } from "@posthog/core/billing/modelPricing";
+import type { CostChecklistItem } from "@hoggium/core/billing/costChecklist";
+import { leanSkillById } from "@hoggium/core/billing/leanSkills";
+import { modelCostInfo } from "@hoggium/core/billing/modelPricing";
 import { Button, Text } from "@posthog/quill";
 import { formatModelId } from "@posthog/shared";
-import { modelCostTitle } from "@posthog/ui/features/sessions/components/ModelCostChip";
+import { modelCostTitle } from "@hoggium/ui/features/sessions/components/ModelCostChip";
 import type { ReactNode } from "react";
 
 interface CostChecklistPanelProps {

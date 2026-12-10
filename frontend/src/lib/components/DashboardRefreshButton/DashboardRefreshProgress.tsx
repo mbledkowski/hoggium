@@ -1,5 +1,5 @@
 import { Spinner } from '@posthog/lemon-ui'
-import { Spinner as QuillSpinner, Text } from '@posthog/quill'
+import { Spinner as QuillSpinner, Text } from '@hoggium/quill'
 
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 

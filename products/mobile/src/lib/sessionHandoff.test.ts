@@ -25,10 +25,11 @@ describe('session handoff', () => {
         jest.useFakeTimers().setSystemTime(NOW)
         jest.clearAllMocks()
         process.env.EXPO_PUBLIC_POSTHOG_HANDOFF = '1'
+        process.env.EXPO_PUBLIC_APP_LINK_HOSTS = 'secondary.example.com'
         setAnalyticsClient({ capture, identify, reset })
         jest.mocked(useAuthStore.getState).mockReturnValue({
             status: 'signed_in',
-            host: 'https://us.posthog.com',
+            host: 'https://hoggium.example.com',
             projectId: 2,
         } as ReturnType<typeof useAuthStore.getState>)
         jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined)
@@ -36,11 +37,12 @@ describe('session handoff', () => {
     afterEach(() => {
         setAnalyticsClient(null)
         delete process.env.EXPO_PUBLIC_POSTHOG_HANDOFF
+        delete process.env.EXPO_PUBLIC_APP_LINK_HOSTS
         jest.useRealTimers()
     })
 
     it('correlates a same-host project navigation without copying identity or session state', async () => {
-        await openPostHogUrl('https://us.posthog.com/project/2/insights/abc')
+        await openPostHogUrl('https://hoggium.example.com/project/2/insights/abc')
         const url = new URL(jest.mocked(Linking.openURL).mock.calls[0]?.[0] ?? 'https://example.com')
         expect(takeHandoff(url, NOW)).toBe(ID)
         expect(capture).toHaveBeenCalledWith('mobile_session_handoff_started', {
@@ -53,12 +55,12 @@ describe('session handoff', () => {
 
     it.each([
         'https://example.com/project/2/insights/abc',
-        'https://eu.posthog.com/project/2/insights/abc',
-        'https://us.posthog.com/project/3/insights/abc',
-        'https://us.posthog.com/oauth/authorize',
-        'https://us.posthog.com/project/2/insights/abc#tab=events',
-        'https://name:password@us.posthog.com/project/2/insights/abc',
-        'http://us.posthog.com/project/2/insights/abc',
+        'https://secondary.example.com/project/2/insights/abc',
+        'https://hoggium.example.com/project/3/insights/abc',
+        'https://hoggium.example.com/oauth/authorize',
+        'https://hoggium.example.com/project/2/insights/abc#tab=events',
+        'https://name:password@hoggium.example.com/project/2/insights/abc',
+        'http://hoggium.example.com/project/2/insights/abc',
         'invalid-url',
     ])('does not decorate %s', async (url) => {
         await openPostHogUrl(url)
@@ -68,15 +70,15 @@ describe('session handoff', () => {
 
     it('leaves navigation unchanged when disabled', async () => {
         delete process.env.EXPO_PUBLIC_POSTHOG_HANDOFF
-        const url = 'https://us.posthog.com/project/2/insights/abc'
+        const url = 'https://hoggium.example.com/project/2/insights/abc'
         await openPostHogUrl(url)
         expect(Linking.openURL).toHaveBeenCalledWith(url)
         expect(capture).not.toHaveBeenCalled()
     })
 
     it.each([
-        'https://us.posthog.com/project/2/inbox/reports/abc-123',
-        'https://eu.posthog.com/project/3/inbox/reports/abc-123?link_source=slack',
+        'https://hoggium.example.com/project/2/inbox/reports/abc-123',
+        'https://secondary.example.com/project/3/inbox/reports/abc-123?link_source=slack',
     ])('opens the app link %s in an in-app browser', async (url) => {
         await openPostHogUrl(url)
         expect(WebBrowser.openBrowserAsync).toHaveBeenCalledWith(expect.stringContaining(url), undefined)
@@ -84,8 +86,8 @@ describe('session handoff', () => {
     })
 
     it.each([
-        'https://us.posthog.com/project/2/inbox/reports/triage',
-        'https://posthog.example.com/project/2/inbox/reports/abc-123',
+        'https://hoggium.example.com/project/2/inbox/reports/triage',
+        'https://other.example.com/project/2/inbox/reports/abc-123',
         'https://example.com/inbox/reports/abc-123',
     ])('opens %s in the system browser', async (url) => {
         await openPostHogUrl(url)
@@ -95,7 +97,7 @@ describe('session handoff', () => {
 
     it('resolves while the in-app browser stays open, so callers can record the open', async () => {
         jest.mocked(WebBrowser.openBrowserAsync).mockReturnValue(new Promise(() => undefined))
-        await expect(openPostHogUrl('https://us.posthog.com/project/2/inbox/reports/abc-123')).resolves.toBeUndefined()
+        await expect(openPostHogUrl('https://hoggium.example.com/project/2/inbox/reports/abc-123')).resolves.toBeUndefined()
     })
 
     it('falls back to the system browser when no in-app browser is available', async () => {
@@ -106,7 +108,7 @@ describe('session handoff', () => {
             servicePackages: [],
         })
         try {
-            await openPostHogUrl('https://us.posthog.com/project/2/inbox/reports/abc-123')
+            await openPostHogUrl('https://hoggium.example.com/project/2/inbox/reports/abc-123')
         } finally {
             Platform.OS = restore
         }

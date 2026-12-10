@@ -5,7 +5,7 @@ import { apiMutator } from '../../../../frontend/src/lib/api-orval-mutator'
  *   hogli build:openapi
  * Questions or issues? #team-devex on Slack
  *
- * PostHog API - generated
+ * Hoggium API - generated
  * OpenAPI spec version: 1.0.0
  */
 import type {
@@ -792,7 +792,7 @@ export const getExperimentsHealthRetrieveUrl = (
  * the metric or the experiment), `not_enough_data`, `experiment_too_old` (the experiment
  * started too long ago to calculate again) or `unexpected_error`. Each metric is in the
  * `evidence` keys `metric_N`, `metric_N_role`, `metric_N_failure` (the kind), `metric_N_error`
- * (the limit, or the family of a setting) and `metric_N_message` (only a message that PostHog
+ * (the limit, or the family of a setting) and `metric_N_message` (only a message that Hoggium
  * wrote for users), and `calculated_at` is when the calculation finished. It is a
  * warning when a primary metric fails for a kind that a change fixes (`query_limit`,
  * `settings`, `experiment_too_old`), also after the end, because the calculation after the fix
@@ -825,7 +825,7 @@ export const getExperimentsHealthRetrieveUrl = (
  * to the end. It is info otherwise.
  *
  * `metric_uses_feature_flag_called` names each metric that reads `$feature_flag_called`
- * events, in the `evidence` keys `metric_N` and `metric_N_role`. PostHog is reducing how long
+ * events, in the `evidence` keys `metric_N` and `metric_N_role`. Hoggium is reducing how long
  * it keeps these events, so the fix is to read `$experiment_exposure` instead. It is a warning
  * when a primary metric reads them and info otherwise. It runs only on PostHog Cloud, and not
  * after the end or on an archived experiment. A metric that matches the event through an
@@ -851,7 +851,7 @@ export const getExperimentsHealthRetrieveUrl = (
  * because that variant's results show only the pinned users, unless the experiment
  * excludes the variant from the analysis.
  *
- * Two findings say that the variants are assigned outside PostHog, as info. A running
+ * Two findings say that the variants are assigned outside Hoggium, as info. A running
  * experiment whose flag has a 0% rollout gets `assigned_outside_flag_service` instead of
  * `running_but_no_rollout` when 10 or more people got a variant from flag calls without a
  * flag version that are no local evaluation, from an hour after the window starts. The

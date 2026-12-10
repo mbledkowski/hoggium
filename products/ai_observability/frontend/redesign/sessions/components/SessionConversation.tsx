@@ -55,7 +55,7 @@ export function SessionConversation({
             return (
                 <ListErrorState
                     title="Couldn't load this session"
-                    description="Try again. If it keeps happening, contact support."
+                    description="Try again. If it keeps happening, contact your instance administrator."
                     retry={{ onClick: onReload, 'data-attr': `${DATA_ATTR}-retry` }}
                 />
             )

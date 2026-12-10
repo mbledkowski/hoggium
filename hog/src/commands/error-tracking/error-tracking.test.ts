@@ -790,7 +790,7 @@ describe('hog error-tracking upload', () => {
         expect(result.exitCode).toBe(EXIT_FAILURE)
         expect(result.error()).toMatchObject({
             code: 'upload_failed',
-            message: `PostHog didn't start the upload: PostHog answered ${status} for /api/projects/7/error_tracking/symbol_sets/bulk_start_upload${ending}`,
+            message: `Hoggium didn't start the upload: Hoggium answered ${status} for /api/projects/7/error_tracking/symbol_sets/bulk_start_upload${ending}`,
         })
         expect(result.stderr + result.stdout).not.toContain('BODY_SECRET')
     })

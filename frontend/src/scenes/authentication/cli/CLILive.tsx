@@ -46,7 +46,7 @@ export function CLILive(): JSX.Element {
         return (
             <CLILiveCard title="Missing port parameter" notes={AUTH_NOTES.cliLive.error}>
                 <AuthBanner variant="danger">
-                    This page should be opened from the PostHog Live TUI. Please run <code>posthog-live</code> in your
+                    This page should be opened from the Hoggium Live TUI. Please run <code>posthog-live</code> in your
                     terminal.
                 </AuthBanner>
             </CLILiveCard>
@@ -71,7 +71,7 @@ export function CLILive(): JSX.Element {
 
     if (projectsLoading || projects.length === 1) {
         return (
-            <CLILiveCard title="Authorizing PostHog Live…">
+            <CLILiveCard title="Authorizing Hoggium Live…">
                 <div className="flex justify-center">
                     <Spinner className="text-2xl" />
                 </div>

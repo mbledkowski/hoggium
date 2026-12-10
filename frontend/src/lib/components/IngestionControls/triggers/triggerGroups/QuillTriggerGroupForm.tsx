@@ -20,7 +20,7 @@ import {
     SelectValue,
     Separator,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { FlagSelector } from 'lib/components/FlagSelector'
 import { QuillEventTriggerSelect } from 'lib/components/IngestionControls/triggers/QuillEventTriggerSelect'

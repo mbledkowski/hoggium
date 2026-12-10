@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-import { Field, Textarea } from '@posthog/quill'
+import { Field, Textarea } from '@hoggium/quill'
 
 const MAX_DESCRIPTION_LENGTH = 600
 

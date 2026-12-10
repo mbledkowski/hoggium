@@ -1,4 +1,4 @@
-import { Card, Text } from '@posthog/quill'
+import { Card, Text } from '@hoggium/quill'
 
 export function QuillWizardCard({
     icon,

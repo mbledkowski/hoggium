@@ -1,5 +1,5 @@
 import { PulseIcon, Sparkle } from "@phosphor-icons/react";
-import type { CanvasVersion } from "@posthog/core/canvas/dashboardSchemas";
+import type { CanvasVersion } from "@hoggium/core/canvas/dashboardSchemas";
 import {
   Empty,
   EmptyDescription,
@@ -8,8 +8,8 @@ import {
   EmptyTitle,
 } from "@posthog/quill";
 import { formatRelativeAge } from "@posthog/shared";
-import { useCanvasVersions } from "@posthog/ui/features/canvas/hooks/useDashboards";
-import { LoadingState } from "@posthog/ui/primitives/LoadingState";
+import { useCanvasVersions } from "@hoggium/ui/features/canvas/hooks/useDashboards";
+import { LoadingState } from "@hoggium/ui/primitives/LoadingState";
 
 function versionTitle(version: CanvasVersion): string {
   const prompt = version.prompt?.trim();

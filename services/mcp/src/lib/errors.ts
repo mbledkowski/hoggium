@@ -1,10 +1,29 @@
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
 
-import type { Schemas } from '@/api/generated'
 import { getPostHogClient } from '@/lib/posthog'
 import { getToolRecoveryHint } from '@/lib/tool-error-hints'
 import { withInformationalResponse } from '@/tools/tool-utils'
 import { POSTHOG_FORMATTED_RESULTS_OVERRIDE_KEY } from '@/tools/types'
+
+// Structured tool output returned by the Hoggium API's MCP tool endpoint.
+// Declared locally: it used to come from the EE-generated schemas, which are
+// no longer generated, and the invoke-tool path still needs the wire shape.
+export type MCPToolResponseErrorType =
+    | 'validation'
+    | 'permission'
+    | 'timeout'
+    | 'memory_limit'
+    | 'rate_limited'
+    | 'api_5xx'
+    | 'internal'
+
+export interface MCPToolResponse {
+    content: string
+    structured_content?: { [key: string]: unknown } | null
+    success: boolean
+    error_type?: MCPToolResponseErrorType | null
+    error_code?: string | null
+}
 
 export enum ErrorCode {
     INVALID_API_KEY = 'INVALID_API_KEY',
@@ -28,7 +47,7 @@ export class MCPToolError extends Error {
 export class MCPToolResultError extends Error {
     constructor(
         message: string,
-        public readonly errorType: NonNullable<Schemas.MCPToolResponse['error_type']>,
+        public readonly errorType: MCPToolResponseErrorType,
         public readonly errorCode?: string
     ) {
         super(message)
@@ -61,7 +80,7 @@ function formatMissingProjectContextMessage(organizationId: string | undefined):
         : ''
 
     return (
-        'No PostHog project is selected for this MCP session, and a default could not be derived from your API key.' +
+        'No Hoggium project is selected for this MCP session, and a default could not be derived from your API key.' +
         orgScopeLine +
         '\n\n' +
         'To pick one (in order of preference):\n' +
@@ -89,7 +108,7 @@ export class MissingOrganizationContextError extends Error {
 
 function formatMissingOrganizationContextMessage(): string {
     return (
-        'No PostHog organization is selected for this MCP session, and a default could not be derived from your API key.' +
+        'No Hoggium organization is selected for this MCP session, and a default could not be derived from your API key.' +
         '\n\n' +
         'To pick one (in order of preference):\n' +
         '1. Call `organizations-get` to list organizations you can access, then `switch-organization` with the chosen organization id.\n' +
@@ -150,8 +169,8 @@ export const SESSION_RESET_REQUIRED_REASON = 'session_reset_required'
 export class McpSessionResetRequiredError extends Error {
     constructor() {
         super(
-            'This MCP session started before a PostHog MCP server update, and the server cannot restore its project and organization selection. ' +
-                'No tool ran. Reconnect the PostHog MCP server to start a new session, then try again.'
+            'This MCP session started before a Hoggium MCP server update, and the server cannot restore its project and organization selection. ' +
+                'No tool ran. Reconnect the Hoggium MCP server to start a new session, then try again.'
         )
         this.name = 'McpSessionResetRequiredError'
     }
@@ -169,7 +188,7 @@ export interface PostHogValidationErrorOptions {
 }
 
 /**
- * Thrown when the PostHog API rejects a request with a `validation_error`
+ * Thrown when the Hoggium API rejects a request with a `validation_error`
  * body. Carries the structured `extra` payload (if any) so tool handlers can
  * surface information that doesn't fit in a single `detail` line — for
  * example, the HogQL metadata response attached to a failed /query/ call.
@@ -183,7 +202,7 @@ export class PostHogValidationError extends Error {
     public readonly method: string
 
     constructor(options: PostHogValidationErrorOptions) {
-        super(options.message ?? 'PostHog API validation error. Check the request parameters and try again.')
+        super(options.message ?? 'Hoggium API validation error. Check the request parameters and try again.')
         this.name = 'PostHogValidationError'
         this.detail = options.detail
         this.attr = options.attr
@@ -213,12 +232,6 @@ export class ToolInputValidationError extends Error {
     }
 }
 
-export class ExperimentNotStartedError extends Error {
-    constructor(message: string) {
-        super(message)
-        this.name = 'ExperimentNotStartedError'
-    }
-}
 
 export type ExecCommandErrorReason =
     | 'unknown_command'
@@ -266,13 +279,13 @@ export interface PostHogApiErrorOptions {
 }
 
 /**
- * Thrown when the PostHog API rejects a request with a non-success status that
+ * Thrown when the Hoggium API rejects a request with a non-success status that
  * isn't already handled by a more specific subclass (PostHogPermissionError,
  * PostHogValidationError). Carries the status code so callers can distinguish
  * recoverable agent-input errors (4xx) from genuine service failures (5xx).
  *
  * Background: an LLM agent passing a placeholder UUID to an MCP tool produced
- * a 404, and `handleToolError` captured it as a PostHog exception fingerprinted
+ * a 404, and `handleToolError` captured it as a Hoggium exception fingerprinted
  * by tool name — creating a brand-new error tracking issue per tool every time
  * an agent fumbled a parameter. Keying off `status` here lets `handleToolError`
  * short-circuit 4xx without losing visibility into real 5xx failures.
@@ -334,7 +347,7 @@ export class PostHogRateLimitError extends PostHogApiError {
             url: options.url,
             method: options.method,
             retryAfterSeconds: options.retryAfterSeconds,
-            message: `PostHog API rate limit exceeded (429) on ${options.method} ${formatSafeRequestTarget(options.url)}.${retryHint}`,
+            message: `Hoggium API rate limit exceeded (429) on ${options.method} ${formatSafeRequestTarget(options.url)}.${retryHint}`,
         })
         this.name = 'PostHogRateLimitError'
     }
@@ -359,7 +372,7 @@ export interface PostHogTransportErrorOptions {
 }
 
 /**
- * Thrown when a request to the PostHog API produced no usable response: the
+ * Thrown when a request to the Hoggium API produced no usable response: the
  * connection failed, dropped, or the body read was cut short. On a retryable
  * method the client already repeated the call, so this error means the retry
  * budget is spent.
@@ -382,7 +395,7 @@ export class PostHogTransportError extends Error {
             ? 'The request applies nothing upstream, so it is safe to retry.'
             : 'The request may have been applied upstream, so check the state before you send it again.'
         super(
-            `Could not reach the PostHog API on ${options.method} ${formatSafeRequestTarget(options.url)} after ${options.attempts} attempt${options.attempts === 1 ? '' : 's'}. ${advice}`
+            `Could not reach the Hoggium API on ${options.method} ${formatSafeRequestTarget(options.url)} after ${options.attempts} attempt${options.attempts === 1 ? '' : 's'}. ${advice}`
         )
         this.name = 'PostHogTransportError'
         this.retryable = options.retryable
@@ -456,7 +469,7 @@ export interface PostHogPermissionErrorOptions {
 }
 
 /**
- * Thrown when the PostHog API rejects a request with HTTP 403 `permission_denied`.
+ * Thrown when the Hoggium API rejects a request with HTTP 403 `permission_denied`.
  * Preserves the missing scope (when present) so the MCP layer can surface an
  * actionable remediation message instead of a generic failure.
  */
@@ -471,8 +484,8 @@ export class PostHogPermissionError extends Error {
 
     constructor(options: PostHogPermissionErrorOptions) {
         const message = options.missingScope
-            ? `Missing PostHog API scope: '${options.missingScope}'`
-            : 'PostHog API permission denied'
+            ? `Missing Hoggium API scope: '${options.missingScope}'`
+            : 'Hoggium API permission denied'
         super(message)
         this.name = 'PostHogPermissionError'
         this.detail = options.detail
@@ -514,11 +527,11 @@ export function formatPermissionErrorMessage(error: PostHogPermissionError): str
     }
     if (error.missingScope) {
         return [
-            `Missing PostHog API scope: '${error.missingScope}'`,
+            `Missing Hoggium API scope: '${error.missingScope}'`,
             '',
             `Your Personal API key is missing the '${error.missingScope}' scope, which is required to call ${callTarget}.`,
             '',
-            `To fix: edit the Personal API key in PostHog (User settings → Personal API keys) and add the '${error.missingScope}' scope. Alternatively, select the "MCP Server" scope preset which includes every scope the MCP needs.`,
+            `To fix: edit the Personal API key in Hoggium (User settings → Personal API keys) and add the '${error.missingScope}' scope. Alternatively, select the "MCP Server" scope preset which includes every scope the MCP needs.`,
             '',
             `See: ${PERSONAL_API_KEY_DOCS_URL}`,
         ].join('\n')
@@ -527,18 +540,18 @@ export function formatPermissionErrorMessage(error: PostHogPermissionError): str
     // The backend sends this detail when a token restricted to some projects calls an organization endpoint.
     if (error.detail.includes('API keys with scoped projects are only supported on project-based endpoints')) {
         return [
-            'PostHog API permission denied',
+            'Hoggium API permission denied',
             '',
             `The request to ${callTarget} was rejected with HTTP 403. This is an organization endpoint, and your API key or OAuth token is limited to specific projects. More project access does not fix this.`,
             '',
-            'To fix: use a Personal API key or OAuth token with organization access. In PostHog, open User settings → Personal API keys and set the key access to "All access" or "Organizations" (with this organization), not "Projects".',
+            'To fix: use a Personal API key or OAuth token with organization access. In Hoggium, open User settings → Personal API keys and set the key access to "All access" or "Organizations" (with this organization), not "Projects".',
             '',
             `See: ${PERSONAL_API_KEY_DOCS_URL}`,
         ].join('\n')
     }
 
     return [
-        'PostHog API permission denied',
+        'Hoggium API permission denied',
         '',
         `The request to ${callTarget} was rejected with HTTP 403. Verify that your API key, OAuth token, and user account have access to this project.`,
     ].join('\n')
@@ -564,7 +577,7 @@ const MISSING_SCOPE_MESSAGE_PATTERN = /Missing PostHog API scope: ['"]([^'"]+)['
  * 500 in `onCatchErrorHandler` and OAuth-aware MCP clients never see the
  * 403 + `WWW-Authenticate: insufficient_scope` they need to re-consent.
  *
- * The literal `Missing PostHog API scope: 'X'` shape produced by the
+ * The literal `Missing Hoggium API scope: 'X'` shape produced by the
  * `PostHogPermissionError` constructor is the one piece of information that
  * does survive — we re-synthesize a typed error from it. `url`/`method`
  * are not recoverable from the message alone; `formatPermissionErrorMessage`
@@ -617,7 +630,7 @@ export function findRecoverableApiError(error: unknown): PostHogApiError | PostH
 }
 
 /**
- * PostHog's own reason for refusing a request: the DRF `detail`, with the field for a validation
+ * Hoggium's own reason for refusing a request: the DRF `detail`, with the field for a validation
  * error, and never a raw body. The reason can repeat values from the request, so error messages
  * leave it out. The hosted server returns it to the agent that sent the request. The CLI prints it
  * only outside CI, because CI logs are often public.
@@ -717,7 +730,7 @@ export function withServerDetail(message: string, error: unknown): string {
     const fenced = withInformationalResponse(
         { detail },
         'posthog-error-detail',
-        "It holds PostHog's reason for refusing the request."
+        "It holds Hoggium's reason for refusing the request."
     )
     return `${message}\n\n${fenced[POSTHOG_FORMATTED_RESULTS_OVERRIDE_KEY]}`
 }

@@ -3,9 +3,9 @@ import { Button, Kbd } from "@posthog/quill";
 import {
   formatHotkey,
   SHORTCUTS,
-} from "@posthog/ui/features/command/keyboard-shortcuts";
-import { cancelSidebarPeek } from "@posthog/ui/features/sidebar/sidebarPeekStore";
-import { useSidebarStore } from "@posthog/ui/features/sidebar/sidebarStore";
+} from "@hoggium/ui/features/command/keyboard-shortcuts";
+import { cancelSidebarPeek } from "@hoggium/ui/features/sidebar/sidebarPeekStore";
+import { useSidebarStore } from "@hoggium/ui/features/sidebar/sidebarStore";
 import type { ReactElement } from "react";
 
 /**

@@ -4,7 +4,7 @@
  *   hogli build:openapi
  * Questions or issues? #team-devex on Slack
  *
- * PostHog API - generated
+ * Hoggium API - generated
  * OpenAPI spec version: 1.0.0
  */
 /**
@@ -49,7 +49,7 @@ export interface _DigestSummaryPRApi {
     readonly author_login: string
     /** The one-line summary of the change that the digest posted. */
     readonly summary: string
-    /** Repository full name, e.g. 'PostHog/posthog'. Blank on older runs. */
+    /** Repository full name, e.g. 'owner/repo'. Blank on older runs. */
     readonly repository: string
 }
 
@@ -65,7 +65,7 @@ export interface _DigestSummaryApi {
 
 export interface DigestRunApi {
     readonly id: string
-    /** Digest bucket this run drained, e.g. a team slug or 'repo:PostHog/posthog'. */
+    /** Digest bucket this run drained, e.g. a team slug or 'repo:owner/repo'. */
     readonly audience_key: string
     /** Slack channel this digest was posted to, e.g. 'C012AB3CD'. */
     readonly slack_channel_id: string
@@ -399,7 +399,7 @@ export interface CodeReviewApprovalRepositoryApi {
     readonly id: string
     /** SCM provider this config talks to. Defaults to 'github'. */
     provider?: string
-    /** Repository full name, e.g. 'PostHog/posthog'. */
+    /** Repository full name, e.g. 'owner/repo'. */
     repository: string
     /** Whether auto-approval actively reviews pull requests for this repo. */
     enabled: boolean
@@ -422,7 +422,7 @@ export interface CodeReviewApprovalRepositoryApi {
     readonly routing_mode: RoutingModeEnumApi
     /** On fork pull requests, routing adds the mapped label instead of requesting a review from the team, so an outside author cannot notify it. Keys are owners.yaml team slugs such as 'team-devex', values are GitHub label names. A team with no entry gets a review request as usual. */
     readonly routing_fork_labels: CodeReviewApprovalRepositoryApiRoutingForkLabels
-    /** Whether a clean PostHog Review run on a pull request that opened or was marked ready starts a silent auto-approval review of that head, whatever review_mode says. A silent review posts only an approval: any other verdict is stored and nothing is written to the pull request. Only for review_mode 'label' in a repository where PostHog Review runs automatic reviews: 'all' refuses it, and setting review_mode to 'all' turns it off. With routing_mode 'fallback', a head waits for that silent review before routing. Defaults to false. */
+    /** Whether a clean Hoggium Review run on a pull request that opened or was marked ready starts a silent auto-approval review of that head, whatever review_mode says. A silent review posts only an approval: any other verdict is stored and nothing is written to the pull request. Only for review_mode 'label' in a repository where Hoggium Review runs automatic reviews: 'all' refuses it, and setting review_mode to 'all' turns it off. With routing_mode 'fallback', a head waits for that silent review before routing. Defaults to false. */
     readonly review_on_clean_external_review: boolean
     /**
      * Whether this repository's pull requests may go to a Slack channel for people to review, through `stamp --allow-broadcast`, review requests with allow_broadcast set to true, and pull request links posted in the channel. Null, the default, follows the project settings. True uses this repository's own broadcast_slack_channel_id instead and needs one. False keeps the repository out even when the project turns Broadcast on.
@@ -471,7 +471,7 @@ export type CodeReviewApprovalRepositoryWriteApiRoutingForkLabels = { [key: stri
 export interface CodeReviewApprovalRepositoryWriteApi {
     /** SCM provider this config talks to. Defaults to 'github'. Set on create only, an update ignores it. */
     provider?: string
-    /** Repository full name, e.g. 'PostHog/posthog'. Set on create only, an update ignores it. */
+    /** Repository full name, e.g. 'owner/repo'. Set on create only, an update ignores it. */
     repository: string
     /** Whether auto-approval actively reviews pull requests for this repo. */
     enabled?: boolean
@@ -492,7 +492,7 @@ export interface CodeReviewApprovalRepositoryWriteApi {
     routing_mode?: RoutingModeEnumApi
     /** On fork pull requests, routing adds the mapped label instead of requesting a review from the team, so an outside author cannot notify it. Keys are owners.yaml team slugs such as 'team-devex', values are GitHub label names. A team with no entry gets a review request as usual. Sending the field replaces the whole map, and an empty object removes every label. */
     routing_fork_labels?: CodeReviewApprovalRepositoryWriteApiRoutingForkLabels
-    /** Whether a clean PostHog Review run on a pull request that opened or was marked ready starts a silent auto-approval review of that head, whatever review_mode says. A silent review posts only an approval: any other verdict is stored and nothing is written to the pull request. Only for review_mode 'label' in a repository where PostHog Review runs automatic reviews: 'all' refuses it, and setting review_mode to 'all' turns it off. With routing_mode 'fallback', a head waits for that silent review before routing. Defaults to false. */
+    /** Whether a clean Hoggium Review run on a pull request that opened or was marked ready starts a silent auto-approval review of that head, whatever review_mode says. A silent review posts only an approval: any other verdict is stored and nothing is written to the pull request. Only for review_mode 'label' in a repository where Hoggium Review runs automatic reviews: 'all' refuses it, and setting review_mode to 'all' turns it off. With routing_mode 'fallback', a head waits for that silent review before routing. Defaults to false. */
     review_on_clean_external_review?: boolean
     /**
      * Whether this repository's pull requests may go to a Slack channel for people to review, through `stamp --allow-broadcast`, review requests with allow_broadcast set to true, and pull request links posted in the channel. Null, the default, follows the project settings. True uses this repository's own broadcast_slack_channel_id instead and needs one. False keeps the repository out even when the project turns Broadcast on.
@@ -531,7 +531,7 @@ export type PatchedCodeReviewApprovalRepositoryWriteApiRoutingForkLabels = { [ke
 export interface PatchedCodeReviewApprovalRepositoryWriteApi {
     /** SCM provider this config talks to. Defaults to 'github'. Set on create only, an update ignores it. */
     provider?: string
-    /** Repository full name, e.g. 'PostHog/posthog'. Set on create only, an update ignores it. */
+    /** Repository full name, e.g. 'owner/repo'. Set on create only, an update ignores it. */
     repository?: string
     /** Whether auto-approval actively reviews pull requests for this repo. */
     enabled?: boolean
@@ -552,7 +552,7 @@ export interface PatchedCodeReviewApprovalRepositoryWriteApi {
     routing_mode?: RoutingModeEnumApi
     /** On fork pull requests, routing adds the mapped label instead of requesting a review from the team, so an outside author cannot notify it. Keys are owners.yaml team slugs such as 'team-devex', values are GitHub label names. A team with no entry gets a review request as usual. Sending the field replaces the whole map, and an empty object removes every label. */
     routing_fork_labels?: PatchedCodeReviewApprovalRepositoryWriteApiRoutingForkLabels
-    /** Whether a clean PostHog Review run on a pull request that opened or was marked ready starts a silent auto-approval review of that head, whatever review_mode says. A silent review posts only an approval: any other verdict is stored and nothing is written to the pull request. Only for review_mode 'label' in a repository where PostHog Review runs automatic reviews: 'all' refuses it, and setting review_mode to 'all' turns it off. With routing_mode 'fallback', a head waits for that silent review before routing. Defaults to false. */
+    /** Whether a clean Hoggium Review run on a pull request that opened or was marked ready starts a silent auto-approval review of that head, whatever review_mode says. A silent review posts only an approval: any other verdict is stored and nothing is written to the pull request. Only for review_mode 'label' in a repository where Hoggium Review runs automatic reviews: 'all' refuses it, and setting review_mode to 'all' turns it off. With routing_mode 'fallback', a head waits for that silent review before routing. Defaults to false. */
     review_on_clean_external_review?: boolean
     /**
      * Whether this repository's pull requests may go to a Slack channel for people to review, through `stamp --allow-broadcast`, review requests with allow_broadcast set to true, and pull request links posted in the channel. Null, the default, follows the project settings. True uses this repository's own broadcast_slack_channel_id instead and needs one. False keeps the repository out even when the project turns Broadcast on.
@@ -600,7 +600,7 @@ export interface CodeReviewApprovalOwnersFileApi {
  * Request body for turning reviews on for a repository from a connected installation.
  */
 export interface CodeReviewApprovalAddRepositoryApi {
-    /** Repository full name, e.g. 'PostHog/posthog'. It must be in one of the project's connected GitHub installations, as available_repositories lists them. A repository the project already has is turned back on. */
+    /** Repository full name, e.g. 'owner/repo'. It must be in one of the project's connected GitHub installations, as available_repositories lists them. A repository the project already has is turned back on. */
     repository: string
 }
 
@@ -1049,7 +1049,7 @@ export interface CodeReviewApprovalRoutingOwnerCountApi {
  * * `self_driving` - Self-driving
  * * `bot_admission` - Bot author
  * * `manual` - Manual
- * * `reviewhog_clean` - Clean PostHog Review
+ * * `reviewhog_clean` - Clean Hoggium Review
  * * `label` - Label
  * * `all` - All
  */
@@ -1180,12 +1180,12 @@ export interface ReviewRunApi {
      * @nullable
      */
     readonly delivery_id: string | null
-    /** What caused this run to exist: self-driving inbox provenance, a manual request through the API, a clean PostHog Review run (a silent review that posts only an approval), the repo's trigger label, or the repo reviewing every PR event.
+    /** What caused this run to exist: self-driving inbox provenance, a manual request through the API, a clean Hoggium Review run (a silent review that posts only an approval), the repo's trigger label, or the repo reviewing every PR event.
      *
      * * `self_driving` - Self-driving
      * * `bot_admission` - Bot author
      * * `manual` - Manual
-     * * `reviewhog_clean` - Clean PostHog Review
+     * * `reviewhog_clean` - Clean Hoggium Review
      * * `label` - Label
      * * `all` - All */
     readonly trigger: ReviewTriggerEnumApi
@@ -1256,7 +1256,7 @@ export interface PaginatedReviewRunListApi {
  * Request body for asking auto-approval to review one pull request.
  */
 export interface ReviewRequestApi {
-    /** Full name of the GitHub repository, e.g. 'PostHog/posthog'. It must be connected and enabled for auto-approval. */
+    /** Full name of the GitHub repository, e.g. 'owner/repo'. It must be connected and enabled for auto-approval. */
     repository: string
     /**
      * Pull request number on GitHub.
@@ -1426,7 +1426,7 @@ export type CodeReviewApprovalsReviewerRoutingListParams = {
      */
     reason?: CodeReviewApprovalsReviewerRoutingListReason
     /**
-     * Filter by repository full name, e.g. 'PostHog/posthog'.
+     * Filter by repository full name, e.g. 'owner/repo'.
      * @minLength 1
      */
     repository?: string
@@ -1476,7 +1476,7 @@ export type CodeReviewApprovalsRunsListParams = {
      */
     pr_number?: number
     /**
-     * Filter by repository full name, e.g. 'PostHog/posthog'.
+     * Filter by repository full name, e.g. 'owner/repo'.
      */
     repository?: string
     /**
@@ -1484,7 +1484,7 @@ export type CodeReviewApprovalsRunsListParams = {
      */
     status?: string
     /**
-     * Filter by what caused the run. Leave it unset to include runs from every trigger. 'all' is not a wildcard: it matches only runs in repos that review every pull request event. The other values: 'label' (the repo's trigger label opted the PR in), 'manual' (someone requested the review through the API or MCP), 'reviewhog_clean' (a clean PostHog Review run started a silent review, which posts only an approval), 'self_driving' (auto-approval reviewed a bot-authored PR from the inbox), and 'bot_admission' (the repo policy names the bot that authored the PR).
+     * Filter by what caused the run. Leave it unset to include runs from every trigger. 'all' is not a wildcard: it matches only runs in repos that review every pull request event. The other values: 'label' (the repo's trigger label opted the PR in), 'manual' (someone requested the review through the API or MCP), 'reviewhog_clean' (a clean Hoggium Review run started a silent review, which posts only an approval), 'self_driving' (auto-approval reviewed a bot-authored PR from the inbox), and 'bot_admission' (the repo policy names the bot that authored the PR).
      */
     trigger?: CodeReviewApprovalsRunsListTrigger
 }

@@ -1,4 +1,4 @@
-import { KeyboardShortcutsList } from "@posthog/ui/features/command/KeyboardShortcutsSheet";
+import { KeyboardShortcutsList } from "@hoggium/ui/features/command/KeyboardShortcutsSheet";
 
 export function ShortcutsSettings() {
   return <KeyboardShortcutsList />;

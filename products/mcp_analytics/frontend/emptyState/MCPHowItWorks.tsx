@@ -2,9 +2,6 @@ import './MCPHowItWorks.scss'
 
 import { type CSSProperties, type ComponentType, type KeyboardEvent, useEffect, useRef, useState } from 'react'
 
-import * as docBrownPng from '@posthog/brand/hoggies/png/doc-brown'
-
-import { pngHoggie } from 'lib/brand/hoggies'
 import type { ProductEmptyStateMode } from 'lib/components/ProductEmptyState/types'
 import { cn } from 'lib/utils/css-classes'
 import { inStorybook } from 'lib/utils/dom'
@@ -12,8 +9,6 @@ import { inStorybook } from 'lib/utils/dom'
 import { MCPHowItWorksAskStage } from './MCPHowItWorksAskStage'
 import { MCPHowItWorksDashboardStage } from './MCPHowItWorksDashboardStage'
 import { MCPHowItWorksWrapStage } from './MCPHowItWorksWrapStage'
-
-const HedgehogDocBrown = pngHoggie(docBrownPng)
 
 type Step = number
 /** 0 is the frame before the first reveal, and the frame a replay restarts from. */
@@ -32,17 +27,15 @@ const STEPS: { step: Step; title: string; Stage: ComponentType<MCPHowItWorksProp
 const LAST_STEP: Step = STEPS.length
 
 const STEP_MS = 4300
-// Covers the hedgehog's walk between two steps (`transform` transition and three hops in the stylesheet).
-const WALK_MS = 1300
 
 function isStatic(): boolean {
     return inStorybook() || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 }
 
 /**
- * How MCP analytics works, in three steps the Doc Brown hedgehog walks through: the setup screen's
- * sidebar. It plays 1, 2, 3 once when it scrolls into view and stops on the last step. Picking a
- * step stops the autoplay and replays that step's reveal.
+ * How MCP analytics works, in three steps: the setup screen's sidebar. It plays 1, 2, 3 once
+ * when it scrolls into view and stops on the last step. Picking a step stops the autoplay and
+ * replays that step's reveal.
  */
 export function MCPHowItWorks({ mode, preview }: MCPHowItWorksProps): JSX.Element {
     const [staticRender] = useState(isStatic)
@@ -50,9 +43,7 @@ export function MCPHowItWorks({ mode, preview }: MCPHowItWorksProps): JSX.Elemen
     const [hogAt, setHogAt] = useState<Step>(staticRender ? LAST_STEP : 1)
     const [replayTo, setReplayTo] = useState<Step | null>(null)
     const [autoplay, setAutoplay] = useState(false)
-    const [walking, setWalking] = useState(false)
     const rootRef = useRef<HTMLDivElement>(null)
-    const walkedFrom = useRef<Step>(hogAt)
     const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
 
     useEffect(() => {
@@ -91,16 +82,6 @@ export function MCPHowItWorks({ mode, preview }: MCPHowItWorksProps): JSX.Elemen
             setHogAt(phase)
         }
     }, [phase])
-
-    useEffect(() => {
-        if (staticRender || walkedFrom.current === hogAt) {
-            return
-        }
-        walkedFrom.current = hogAt
-        setWalking(true)
-        const timeout = window.setTimeout(() => setWalking(false), WALK_MS)
-        return () => window.clearTimeout(timeout)
-    }, [hogAt, staticRender])
 
     // A replay holds phase 0 for two frames, so the browser paints the hidden state before the reveal transitions run.
     useEffect(() => {
@@ -207,11 +188,6 @@ export function MCPHowItWorks({ mode, preview }: MCPHowItWorksProps): JSX.Elemen
                     {STEPS.map(({ step }) => (
                         <span key={step} className={`MCPHowItWorks__dot MCPHowItWorks__dot--${step}`} />
                     ))}
-                    <div className={cn('MCPHowItWorks__hog', walking && 'MCPHowItWorks__hog--walking')}>
-                        <div className="MCPHowItWorks__hog-body">
-                            <HedgehogDocBrown loading="eager" />
-                        </div>
-                    </div>
                 </div>
             </section>
         </div>

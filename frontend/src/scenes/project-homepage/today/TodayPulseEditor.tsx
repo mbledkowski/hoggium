@@ -16,7 +16,7 @@ import {
     ComboboxTrigger,
     InputGroupAddon,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import type { HiddenPulseNumberApi, PulsePinApi } from 'products/today/frontend/generated/api.schemas'
 

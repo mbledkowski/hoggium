@@ -1,5 +1,5 @@
 import { IconFilter, IconTrash } from '@posthog/icons'
-import { Badge, Button, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Text } from '@posthog/quill'
+import { Badge, Button, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Text } from '@hoggium/quill'
 
 export interface ExclusionStepOption {
     value: number

@@ -288,7 +288,7 @@ class TestSlackThreadContextEndpoint(_SlackThreadContextBase):
             description="repo research",
             origin_product=Task.OriginProduct.SLACK,
             created_by=self.user,
-            repository="PostHog/.github",
+            repository="Hoggium/.github",
             internal=True,
         )
         research_run = TaskRun.objects.create(

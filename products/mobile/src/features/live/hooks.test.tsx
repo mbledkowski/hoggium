@@ -130,10 +130,10 @@ function fakeLiveAnswer(query: Record<string, unknown>): unknown {
 }
 
 let nextProjectId = 1
-const SELF_HOSTED = 'https://posthog.example.com'
-const CLOUD = 'https://us.posthog.com'
+const SELF_HOSTED = 'https://hoggium.example.com'
+const LIVE_STATS_URL = 'https://live.hoggium.example.com'
 
-/** A project whose reads go through the fakes. On a self-hosted host, users online come from HogQL. */
+/** A project whose reads go through the fakes. Without EXPO_PUBLIC_LIVE_STATS_HOST, users online come from HogQL. */
 function liveProject(project: LiveProjectApi, start: Traffic, host: string = SELF_HOSTED): void {
     mockMode = 'live'
     mockScope = { host, projectId: nextProjectId++ }
@@ -171,7 +171,8 @@ describe('useLiveFeed', () => {
     ] as const)(
         'Users online uses the $preference audience (exclude internal: $exclude)',
         async ({ preference, exclude, expectedCount }) => {
-            liveProject({ ingested_event: true, live_events_token: 'example-live-token' }, 'web', CLOUD)
+            process.env.EXPO_PUBLIC_LIVE_STATS_HOST = LIVE_STATS_URL
+            liveProject({ ingested_event: true, live_events_token: 'example-live-token' }, 'web')
             const stats = jest.fn(async () => ({ ok: true, json: async () => ({ users_on_product: 91 }) }))
             globalThis.fetch = stats as unknown as typeof fetch
             const chosen = renderHook(() => useLivePreference())
@@ -199,7 +200,8 @@ describe('useLiveFeed', () => {
     )
 
     test('changing traffic filters drops old snapshot and hourly metrics and bypasses project-wide stats', async () => {
-        liveProject({ ingested_event: true, live_events_token: 'example-live-token' }, 'web', CLOUD)
+        process.env.EXPO_PUBLIC_LIVE_STATS_HOST = LIVE_STATS_URL
+        liveProject({ ingested_event: true, live_events_token: 'example-live-token' }, 'web')
         const stats = jest.fn(async () => ({ ok: true, json: async () => ({ users_on_product: 91 }) }))
         globalThis.fetch = stats as unknown as typeof fetch
         const selected = renderHook(() => useLivePreference())
@@ -279,7 +281,8 @@ describe('useLiveFeed', () => {
     })
 
     test('switching from All drops an in-flight project-wide count', async () => {
-        liveProject({ ingested_event: true, live_events_token: 'example-live-token' }, 'app', CLOUD)
+        process.env.EXPO_PUBLIC_LIVE_STATS_HOST = LIVE_STATS_URL
+        liveProject({ ingested_event: true, live_events_token: 'example-live-token' }, 'app')
         let finish: ((answer: unknown) => void) | undefined
         globalThis.fetch = jest.fn(
             () =>
@@ -427,6 +430,7 @@ describe('useLiveFeed', () => {
 
     afterEach(async () => {
         await cleanupAsync()
+        delete process.env.EXPO_PUBLIC_LIVE_STATS_HOST
         globalThis.fetch = originalFetch
         clearLiveWorldShare()
         jest.useRealTimers()
@@ -846,7 +850,8 @@ describe('useLiveFeed', () => {
 
     test('a window without events reads as quiet, says so once per focus, keeps polling, and pauses stats', async () => {
         const stats = mockStatsFetch()
-        liveProject({ ingested_event: true, live_events_token: 'example-live-token' }, 'none', CLOUD)
+        process.env.EXPO_PUBLIC_LIVE_STATS_HOST = LIVE_STATS_URL
+        liveProject({ ingested_event: true, live_events_token: 'example-live-token' }, 'none')
         const { result, unmount } = await renderFeed()
         await advance(1000)
         expect(result.current.state).toBe('quiet')
@@ -882,7 +887,8 @@ describe('useLiveFeed', () => {
 
     test('a project without events runs no jobs or stats reads and reads the project once a minute while seen', async () => {
         const stats = mockStatsFetch()
-        liveProject({ ingested_event: false, live_events_token: 'example-live-token' }, 'none', CLOUD)
+        process.env.EXPO_PUBLIC_LIVE_STATS_HOST = LIVE_STATS_URL
+        liveProject({ ingested_event: false, live_events_token: 'example-live-token' }, 'none')
         const { result, rerender, unmount } = await renderFeed()
         expect(result.current.state).toBe('not_set_up')
         await advance(3 * 60_000)
@@ -918,7 +924,8 @@ describe('useLiveFeed', () => {
 
     test('unknown project metadata recovers while Live stays open and stops reads for an unconfigured project', async () => {
         const stats = mockStatsFetch()
-        liveProject({ ingested_event: false, live_events_token: 'example-live-token' }, 'none', CLOUD)
+        process.env.EXPO_PUBLIC_LIVE_STATS_HOST = LIVE_STATS_URL
+        liveProject({ ingested_event: false, live_events_token: 'example-live-token' }, 'none')
         mockFetchProject.mockRejectedValue(new Error('offline'))
         const { result, unmount } = await renderFeed()
         await advance(1000)

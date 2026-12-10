@@ -457,14 +457,14 @@ def _make_safe_server_selector(team_id: int) -> Callable[[list[ServerDescription
 _PASSWORD_AUTH_MECHANISMS = frozenset({"DEFAULT", "SCRAM-SHA-1", "SCRAM-SHA-256"})
 _AUTH_MECHANISM_OPTION = "authmechanism"
 _AUTH_MECHANISM_PROPERTIES_OPTION = "authmechanismproperties"
-UNSUPPORTED_AUTH_OPTION_ERROR = "Connection string sets an authentication mechanism PostHog does not support"
+UNSUPPORTED_AUTH_OPTION_ERROR = "Connection string sets an authentication mechanism Hoggium does not support"
 
 # pymongo opens these paths on our host, so a path from the customer's machine never works there.
 # A revocation list or a client certificate has no replacement, so the client refuses those rather
 # than connect without them. `tlsCAFile` is not on the allowlist below, because the CA bundle
 # always comes from the `tlsCAFile` keyword (AWS's DocumentDB string names `global-bundle.pem`).
 _UNSUPPORTED_FILE_OPTIONS = frozenset({"tlscertificatekeyfile", "tlscrlfile"})
-UNSUPPORTED_FILE_OPTION_ERROR = "Connection string names a certificate file PostHog cannot read"
+UNSUPPORTED_FILE_OPTION_ERROR = "Connection string names a certificate file Hoggium cannot read"
 
 # The connection string options that reach `MongoClient`, as keyword arguments. The client always
 # gets the string without its options, so any other option has no effect: the ones a customer's
@@ -1064,8 +1064,8 @@ def _is_no_cursor_timeout_unsupported(error: OperationFailure) -> bool:
 # an `_id`-less document can't be synced and retrying never recovers. Raise this instead of the bare
 # `doc["_id"]` KeyError, and match it in the source's get_non_retryable_errors.
 MONGO_DOCUMENT_MISSING_ID_ERROR = (
-    "PostHog couldn't import this MongoDB collection because one of its documents has no _id field. "
-    "PostHog uses _id as the primary key for every collection. This usually means the collection is a "
+    "Hoggium couldn't import this MongoDB collection because one of its documents has no _id field. "
+    "Hoggium uses _id as the primary key for every collection. This usually means the collection is a "
     "view whose pipeline removes _id. Sync the underlying collection instead, or add _id to the view."
 )
 
@@ -1078,7 +1078,7 @@ MONGO_DOCUMENT_MISSING_ID_ERROR = (
 _KEY_NOT_FOUND_ERROR_CODE = 211
 
 MONGO_KEYS_UNAVAILABLE_ERROR = (
-    "PostHog couldn't read this MongoDB collection because the cluster's signing keys were briefly "
+    "Hoggium couldn't read this MongoDB collection because the cluster's signing keys were briefly "
     "unavailable. This clears by itself, and the sync will run again automatically."
 )
 

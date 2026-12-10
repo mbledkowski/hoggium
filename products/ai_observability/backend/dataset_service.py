@@ -522,7 +522,7 @@ def create_dataset(
             limit=max_datasets,
             detail=(
                 f"No more datasets can be added to this project. The limit is {max_datasets}. "
-                "Contact support if you need more."
+                "Contact your instance administrator if you need more."
             ),
         )
     try:
@@ -695,7 +695,7 @@ def create_dataset_item(
             limit=MAX_ITEMS_PER_DATASET,
             detail=(
                 f"No more items can be added to this dataset. The limit is {MAX_ITEMS_PER_DATASET}. "
-                "Contact support if you need more."
+                "Contact your instance administrator if you need more."
             ),
         )
 

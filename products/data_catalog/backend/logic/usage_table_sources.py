@@ -1,7 +1,7 @@
 """Count the tables and views that agents found through their descriptions and then queried.
 
 A metadata search that reads descriptions names the tables it returned. A table counts for a session
-when a later query in that session reads it. PostHog's own tables stay out, so the list holds
+when a later query in that session reads it. Hoggium's own tables stay out, so the list holds
 connected sources and views. The count covers every session in the window, so it compares with
 metric runs, and it needs no model call.
 """
@@ -168,7 +168,7 @@ def _names_read_table(names_read: Iterable[list[str]], table_parts: list[str]) -
 def build_table_sources(
     searches: Iterable[TableSearch], queries: Iterable[SessionQuery], native_tables: Collection[str] = ()
 ) -> list[TableSource]:
-    """Rank tables by people, then sessions. PostHog's own tables stay out, because a team does not curate them."""
+    """Rank tables by people, then sessions. Hoggium's own tables stay out, because a team does not curate them."""
     tally = _TableTally(native_tables)
     tally.add(searches, queries)
     return tally.ranked()

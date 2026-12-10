@@ -29,7 +29,7 @@ vi.mock("../git-interaction/gitCacheKeys", () => ({
   invalidateGitBranchQueries: vi.fn(),
 }));
 
-vi.mock("@posthog/host-router/react", () => ({
+vi.mock("@hoggium/host-router/react", () => ({
   useHostTRPC: () => ({
     git: {
       checkoutBranch: {

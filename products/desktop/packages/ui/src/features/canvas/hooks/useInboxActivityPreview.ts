@@ -1,17 +1,17 @@
-import { getAuthIdentity } from "@posthog/core/auth/authIdentity";
+import { getAuthIdentity } from "@hoggium/core/auth/authIdentity";
 import {
   buildPriorityFilterParam,
   buildSignalReportListOrdering,
   buildSuggestedReviewerFilterParam,
   INBOX_REPORTS_TAB_STATUS_FILTER,
-} from "@posthog/core/inbox/reportFiltering";
-import { INBOX_SCOPE_FOR_YOU } from "@posthog/core/inbox/reportMembership";
+} from "@hoggium/core/inbox/reportFiltering";
+import { INBOX_SCOPE_FOR_YOU } from "@hoggium/core/inbox/reportMembership";
 import type { SignalReport } from "@posthog/shared/types";
-import { useOptionalAuthenticatedClient } from "@posthog/ui/features/auth/authClient";
-import { useAuthStateValue } from "@posthog/ui/features/auth/store";
-import { useCurrentUser } from "@posthog/ui/features/auth/useCurrentUser";
-import { useActivityFilterStore } from "@posthog/ui/features/canvas/stores/activityFilterStore";
-import { useInboxReports } from "@posthog/ui/features/inbox/hooks/useInboxReports";
+import { useOptionalAuthenticatedClient } from "@hoggium/ui/features/auth/authClient";
+import { useAuthStateValue } from "@hoggium/ui/features/auth/store";
+import { useCurrentUser } from "@hoggium/ui/features/auth/useCurrentUser";
+import { useActivityFilterStore } from "@hoggium/ui/features/canvas/stores/activityFilterStore";
+import { useInboxReports } from "@hoggium/ui/features/inbox/hooks/useInboxReports";
 
 const INBOX_ACTIVITY_PREVIEW_LIMIT = 3;
 const INBOX_ACTIVITY_REFETCH_INTERVAL_MS = 60_000;

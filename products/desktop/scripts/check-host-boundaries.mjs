@@ -27,7 +27,7 @@ const RULES = [
   },
   {
     id: "feature-ui-in-host",
-    why: "Renderer feature UI (components/hooks/stories) is portable and belongs in @posthog/ui.",
+    why: "Renderer feature UI (components/hooks/stories) is portable and belongs in @hoggium/ui.",
     test: (path) =>
       path.includes("/renderer/features/") && path.endsWith(".tsx"),
   },
@@ -36,12 +36,12 @@ const RULES = [
     why: "Cloud-API logic belongs in packages/core, not a renderer adapter. The host only carries transport.",
     test: (path, src) =>
       path.includes("/renderer/") &&
-      (/from\s+["']@posthog\/api-client/.test(src) ||
+      (/from\s+["']@hoggium\/api-client/.test(src) ||
         /getAuthenticatedClient\s*\(/.test(src)),
   },
   {
     id: "router-with-logic",
-    why: "tRPC router bodies with real logic belong in @posthog/host-router. apps/code routers aggregate/delegate only.",
+    why: "tRPC router bodies with real logic belong in @hoggium/host-router. apps/code routers aggregate/delegate only.",
     test: (path, src) =>
       path.includes("/main/trpc/routers/") &&
       (/\bfetch\s*\(/.test(src) ||

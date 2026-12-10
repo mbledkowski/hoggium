@@ -14,11 +14,11 @@
                 prefersDark.addEventListener('change', applyTheme)
             }
         </script>
-        <title>{% block title %}PostHog Admin{% endblock %}</title>
+        <title>{% block title %}Hoggium Admin{% endblock %}</title>
         {# Not the static tag: production hashes its URLs, and the CDN only serves unhashed names. #}
         <link rel="stylesheet"
               href="/static/admin-console/console.css?v={{ console_asset_version }}" />
-        <link rel="icon" href="/static/posthog-icon.svg" />
+        <link rel="icon" href="/static/hoggium/hoggium-logo-color.svg" />
         <script src="/static/admin-console/console.js?v={{ console_asset_version }}"
                 defer></script>
     </head>
@@ -29,11 +29,11 @@
         <header class="flex flex-wrap items-center gap-4 min-h-12 px-4 py-2 bg-chrome border-b border-border">
             <a href="{% url 'admin_console_home' %}"
                class="flex items-center gap-2 font-extrabold text-[15px] whitespace-nowrap text-foreground no-underline">
-                <img src="/static/posthog-icon.svg" class="h-[18px] dark:hidden" alt="" />
-                <img src="/static/admin-console/posthog-icon-mono.svg"
+                <img src="/static/hoggium/hoggium-logo-color.svg" class="h-[18px] dark:hidden" alt="" />
+                <img src="/static/admin-console/hoggium-icon-mono.svg"
                      class="h-[18px] hidden dark:block"
                      alt="" />
-                PostHog Admin
+                Hoggium Admin
             </a>
             <span class="console-env-pill inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wide whitespace-nowrap">
                 <span class="console-env-dot size-[7px] rounded-full"></span>{{ console_env_label }}

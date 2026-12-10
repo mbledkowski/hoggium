@@ -22,7 +22,8 @@ export function AccountEventStreamSetupBanner(): JSX.Element | null {
                     'data-attr': 'account-event-stream-retry',
                 }}
             >
-                Couldn't load your event stream. Try again, and if it keeps happening, contact support.
+                Couldn't load your event stream. Try again, and if it keeps happening, contact your instance
+                administrator.
             </LemonBanner>
         )
     }

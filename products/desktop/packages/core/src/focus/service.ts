@@ -3,7 +3,7 @@ import type {
   FocusResult,
   FocusSession,
   StashResult,
-} from "@posthog/workspace-client/types";
+} from "@hoggium/workspace-client/types";
 
 type SessionContext = {
   type: "detached_head";

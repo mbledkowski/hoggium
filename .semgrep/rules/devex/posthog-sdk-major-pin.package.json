@@ -19,7 +19,7 @@
         // ok: posthog-sdk-major-pin-js
         "posthog-js": ">=1.400.0 <2",
         // ok: posthog-sdk-major-pin-js
-        "@posthog/core": "workspace:*",
+        "@hoggium/core": "workspace:*",
         // ok: posthog-sdk-major-pin-js
         "@posthog/icons": "*"
     }

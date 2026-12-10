@@ -31,7 +31,7 @@ vi.mock("node:fs", async (importOriginal) => {
 });
 
 describe("buildAppServerArgs", () => {
-  it("launches the app-server subcommand routed through the PostHog gateway", () => {
+  it("launches the app-server subcommand routed through the Hoggium gateway", () => {
     const args = buildAppServerArgs({
       binaryPath: "/bundle/codex",
       apiBaseUrl: "https://gateway.example/v1",

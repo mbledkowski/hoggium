@@ -1,10 +1,10 @@
 import { useValues } from 'kea'
 
-import { Badge, Heading, Spinner, Text } from '@posthog/quill'
+import { Badge, Heading, Spinner, Text } from '@hoggium/quill'
 
 import { AutoMaterializedColumn, materializedColumnsLogic } from './materializedColumnsLogic'
 
-/** The properties PostHog already materializes, on the quill materialized columns page. */
+/** The properties Hoggium already materializes, on the quill materialized columns page. */
 export function QuillAutoMaterializedProperties(): JSX.Element {
     const { autoMaterializedColumns, autoMaterializedColumnsLoading } = useValues(materializedColumnsLogic)
 
@@ -14,7 +14,7 @@ export function QuillAutoMaterializedProperties(): JSX.Element {
                 Auto-materialized properties
             </Heading>
             <Text size="xs" variant="muted" render={<p className="m-0" />}>
-                These properties are already automatically materialized by PostHog. You're already getting all the
+                These properties are already automatically materialized by Hoggium. You're already getting all the
                 performance gains we can provide!
             </Text>
             {autoMaterializedColumnsLoading ? (

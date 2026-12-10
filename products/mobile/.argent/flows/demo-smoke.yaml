@@ -1,7 +1,7 @@
 # Demo walkthrough. Starts and ends on the sign-in screen with demo mode off, so it can run
 # again right away. How to run it: products/mobile/docs/TESTING.md.
 steps:
-    - echo: Restart PostHog. Expect the sign-in screen with demo mode off
+    - echo: Restart Hoggium. Expect the sign-in screen with demo mode off
     - launch: com.posthog.code.mobile
     - await: { visible: { id: try-demo }, timeout: 25000 }
     - await: { idle: true }
@@ -35,7 +35,7 @@ steps:
     - await: { visible: { id: resolve-sheet-reason-fixed_outside_posthog } }
     - await: { idle: true }
 
-    - echo: Resolve sheet open. Pick Fixed outside PostHog and confirm. Expect the inbox without the row
+    - echo: Resolve sheet open. Pick Fixed outside Hoggium and confirm. Expect the inbox without the row
     - tap: { id: resolve-sheet-reason-fixed_outside_posthog }
     - tap: { id: resolve-sheet-confirm }
     - await: { hidden: { id: resolve-sheet-confirm } }

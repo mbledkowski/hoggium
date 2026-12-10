@@ -13,10 +13,10 @@ const { useDiffStatsToggle } = vi.hoisted(() => ({
   })),
 }));
 
-vi.mock("@posthog/ui/features/code-review/hooks/useDiffStatsToggle", () => ({
+vi.mock("@hoggium/ui/features/code-review/hooks/useDiffStatsToggle", () => ({
   useDiffStatsToggle,
 }));
-vi.mock("@posthog/ui/primitives/Tooltip", () => ({
+vi.mock("@hoggium/ui/primitives/Tooltip", () => ({
   Tooltip: ({ children }: { children: ReactNode }) => children,
 }));
 

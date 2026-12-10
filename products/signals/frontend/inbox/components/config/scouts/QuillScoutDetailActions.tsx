@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { IconChevronDown, IconGear, IconPencil, IconRefresh, IconTrash } from '@posthog/icons'
-import { Button, ButtonGroup, Popover, PopoverContent, PopoverTrigger, Switch } from '@posthog/quill'
+import { Button, ButtonGroup, Popover, PopoverContent, PopoverTrigger, Switch } from '@hoggium/quill'
 
 import { useSceneMenuBarSlotFilled } from '~/layout/scenes/components/SceneMenuBarSlotProvider'
 

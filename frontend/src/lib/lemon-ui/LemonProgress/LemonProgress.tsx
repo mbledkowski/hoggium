@@ -23,7 +23,7 @@ export const LemonProgress: React.FunctionComponent<LemonProgressProps & React.R
             percent,
             smoothing = true,
             bgColor = 'var(--color-bg-primary)',
-            strokeColor = 'var(--brand-blue)',
+            strokeColor = 'var(--color-blue-600)',
             children,
             className,
             ...rest

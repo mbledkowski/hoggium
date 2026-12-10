@@ -33,9 +33,9 @@ pub(crate) fn extract_user_friendly_error(
     // "https://sts." matches both the global (sts.amazonaws.com) and regional
     // (sts.<region>.amazonaws.com) STS endpoints in dispatch-failure messages.
     if error_string.contains("AssumeRole") || error_string.contains("https://sts.") {
-        "PostHog could not assume the configured IAM role. Check the role's trust policy and External ID".to_string()
+        "Hoggium could not assume the configured IAM role. Check the role's trust policy and External ID".to_string()
     } else if error_string.contains("ExpiredToken") {
-        "Temporary AWS credentials expired and could not be refreshed. Check that the IAM role still trusts PostHog".to_string()
+        "Temporary AWS credentials expired and could not be refreshed. Check that the IAM role still trusts Hoggium".to_string()
     } else if error_string.contains("InvalidAccessKeyId") {
         "Invalid AWS Access Key ID - please check your credentials".to_string()
     } else if error_string.contains("SignatureDoesNotMatch") {
@@ -227,7 +227,7 @@ mod tests {
             let msg = extract_user_friendly_error(&err, "my-bucket", "list objects");
             assert_eq!(
                 msg,
-                "PostHog could not assume the configured IAM role. Check the role's trust policy and External ID"
+                "Hoggium could not assume the configured IAM role. Check the role's trust policy and External ID"
             );
         }
     }
@@ -238,7 +238,7 @@ mod tests {
         let msg = extract_user_friendly_error(&err, "my-bucket", "get object");
         assert_eq!(
             msg,
-            "Temporary AWS credentials expired and could not be refreshed. Check that the IAM role still trusts PostHog"
+            "Temporary AWS credentials expired and could not be refreshed. Check that the IAM role still trusts Hoggium"
         );
     }
 

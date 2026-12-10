@@ -1,8 +1,8 @@
-import { formatUsd } from "@posthog/core/billing/spendAnalysisFormat";
+import { formatUsd } from "@hoggium/core/billing/spendAnalysisFormat";
 import { Text } from "@posthog/quill";
 import { MetricCard, useChartTheme } from "@posthog/quill-charts";
-import type { SpendSnapshot } from "@posthog/ui/features/billing/useSpendTotals";
-import { LoadingState } from "@posthog/ui/primitives/LoadingState";
+import type { SpendSnapshot } from "@hoggium/ui/features/billing/useSpendTotals";
+import { LoadingState } from "@hoggium/ui/primitives/LoadingState";
 
 interface PersonalSpendTotalsProps {
   totals: SpendSnapshot | null;

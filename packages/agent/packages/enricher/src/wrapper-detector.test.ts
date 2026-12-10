@@ -177,7 +177,7 @@ export const track = (event_name: string) => {
     expect(wrappers[0].name).toBe("track");
   });
 
-  test("nested wrapper: outer does not get registered when inner calls PostHog", async () => {
+  test("nested wrapper: outer does not get registered when inner calls Hoggium", async () => {
     const src = `
       export function outer(event) {
         function inner(e) {

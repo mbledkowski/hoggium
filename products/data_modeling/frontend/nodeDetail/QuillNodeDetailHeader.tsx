@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { Badge, Skeleton } from '@posthog/quill'
+import { Badge, Skeleton } from '@hoggium/quill'
 
 import { SceneActivityIndicator } from 'lib/components/Scenes/SceneUpdateActivityInfo'
 import { materializationJobsLogic } from 'scenes/data-warehouse/saved_queries/materializationJobsLogic'

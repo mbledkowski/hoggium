@@ -1,6 +1,6 @@
 """Tell another product whether stamphog's deterministic gates send one PR head to a person.
 
-PostHog Review asks this before it starts an automatic review, to choose how deep that review goes.
+Hoggium Review asks this before it starts an automatic review, to choose how deep that review goes.
 The check reads the PR from GitHub at the head it is asked about and runs the engine's gate-only
 pre-check on it (``run_engine_pregate``), outside any review run. It writes nothing to GitHub, creates
 no run, starts no review and emits no analytics event.

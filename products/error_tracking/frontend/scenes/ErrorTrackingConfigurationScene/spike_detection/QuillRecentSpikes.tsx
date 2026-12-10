@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { Button, DataTable, DataTableProps, Skeleton, cn } from '@posthog/quill'
+import { Button, DataTable, DataTableProps, Skeleton, cn } from '@hoggium/quill'
 
 import { ErrorTrackingSpikeEvent } from 'lib/components/Errors/types'
 import { QuillTablePagination } from 'lib/components/QuillTablePagination/QuillTablePagination'

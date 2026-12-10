@@ -320,7 +320,7 @@
                         "templating": "hog"
                     },
                     "username": {
-                        "value": "PostHog",
+                        "value": "Hoggium",
                         "templating": "hog"
                     },
                     "blocks": {
@@ -329,14 +329,14 @@
                                 "type": "section",
                                 "text": {
                                     "type": "mrkdwn",
-                                    "text": ":warning: Payment failed for *{person.name}* ({person.properties.email}).\n<{person.url}|View person in PostHog>"
+                                    "text": ":warning: Payment failed for *{person.name}* ({person.properties.email}).\n<{person.url}|View person in Hoggium>"
                                 }
                             }
                         ],
                         "templating": "hog"
                     },
                     "text": {
-                        "value": ":warning: Payment failed for *{person.name}* ({person.properties.email}).\n<{person.url}|View person in PostHog>",
+                        "value": ":warning: Payment failed for *{person.name}* ({person.properties.email}).\n<{person.url}|View person in Hoggium>",
                         "templating": "hog"
                     }
                 }

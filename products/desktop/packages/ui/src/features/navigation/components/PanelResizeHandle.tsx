@@ -1,14 +1,14 @@
-import { resolvePanelDrag } from "@posthog/ui/features/navigation/rightPanelGeometry";
+import { resolvePanelDrag } from "@hoggium/ui/features/navigation/rightPanelGeometry";
 import {
   currentRightPanelSide,
   openRightPanelSide,
-} from "@posthog/ui/features/navigation/rightPanelSide";
+} from "@hoggium/ui/features/navigation/rightPanelSide";
 import {
   DEFAULT_RIGHT_PANEL_SIDE,
   type RightPanelSide,
   useRightPanelStore,
-} from "@posthog/ui/features/navigation/rightPanelStore";
-import { ResizeHandle } from "@posthog/ui/primitives/ResizeHandle";
+} from "@hoggium/ui/features/navigation/rightPanelStore";
+import { ResizeHandle } from "@hoggium/ui/primitives/ResizeHandle";
 import React from "react";
 
 /**

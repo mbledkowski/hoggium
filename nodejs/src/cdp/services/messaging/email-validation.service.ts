@@ -136,7 +136,7 @@ export class EmailValidationService {
             return this.skip(
                 teamId,
                 'blocked_domain',
-                `Skipping send: PostHog doesn't deliver to the domain "${domain}".`
+                `Skipping send: Hoggium doesn't deliver to the domain "${domain}".`
             )
         }
 

@@ -1,7 +1,3 @@
-import { Fragment, useState } from 'react'
-
-import { IconChevronDown, IconChevronRight, IconPlus } from '@posthog/icons'
-import { LemonTagType } from '@posthog/lemon-ui'
 import {
     Badge,
     Button,
@@ -21,7 +17,11 @@ import {
     Tooltip,
     TooltipContent,
     TooltipTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
+import { Fragment, useState } from 'react'
+
+import { IconChevronDown, IconChevronRight, IconPlus } from '@posthog/icons'
+import { LemonTagType } from '@posthog/lemon-ui'
 
 import { CodeSnippet, Language } from 'lib/components/CodeSnippet'
 import { TZLabel } from 'lib/components/TZLabel'
@@ -85,7 +85,8 @@ export function QuillDataDeletionRequests({
                 <Item tone="destructive" size="sm" className="w-full">
                     <ItemContent>
                         <ItemDescription>
-                            Could not load deletion requests. Try again, and contact support if it keeps happening.
+                            Could not load deletion requests. Try again, and contact your instance administrator if it
+                            keeps happening.
                         </ItemDescription>
                     </ItemContent>
                     <ItemActions>

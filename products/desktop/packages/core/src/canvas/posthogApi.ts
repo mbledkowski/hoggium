@@ -1,7 +1,7 @@
-import type { AuthService } from "@posthog/core/auth/auth";
-import type { SavedInsight } from "@posthog/core/canvas/freeformSchemas";
+import type { AuthService } from "@hoggium/core/auth/auth";
+import type { SavedInsight } from "@hoggium/core/canvas/freeformSchemas";
 
-// Thin authenticated helpers over the PostHog HTTP API, shared by the canvas
+// Thin authenticated helpers over the Hoggium HTTP API, shared by the canvas
 // services so the HogQL-query and current-user round-trips aren't duplicated.
 // They take AuthService and use the ambient `fetch`; no caching here — callers
 // cache as they see fit.
@@ -75,7 +75,7 @@ async function postQuery(
   const { apiHost } = await authService.getValidAccessToken();
   const projectId = authService.getState().currentProjectId;
   if (projectId == null) {
-    throw new Error("No PostHog project selected");
+    throw new Error("No Hoggium project selected");
   }
   const response = await authService.authenticatedFetch(
     fetch,
@@ -186,7 +186,7 @@ async function fetchInsights(
   const { apiHost } = await authService.getValidAccessToken();
   const projectId = authService.getState().currentProjectId;
   if (projectId == null) {
-    throw new Error("No PostHog project selected");
+    throw new Error("No Hoggium project selected");
   }
   const response = await authService.authenticatedFetch(
     fetch,
@@ -202,7 +202,7 @@ async function fetchInsights(
 /**
  * Fetch a SAVED insight by `short_id` and return its STORED result straight from
  * the insights endpoint (`/insights/?short_id=…&refresh=blocking`) — the same
- * cache the PostHog UI reads, so the numbers match the insight as shown there.
+ * cache the Hoggium UI reads, so the numbers match the insight as shown there.
  * This is how a canvas loads a proven, saved insight instead of re-running a raw
  * query against `/query/`.
  *
@@ -266,7 +266,7 @@ export async function fetchInsightByShortId(
 }
 
 export interface CurrentUser {
-  /** The user's PostHog distinct_id (event attribution). */
+  /** The user's Hoggium distinct_id (event attribution). */
   distinctId?: string;
   /** Display label: full name, else email. */
   label?: string;

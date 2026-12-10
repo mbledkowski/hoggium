@@ -1,10 +1,8 @@
 import { useActions, useValues } from 'kea'
 
-import * as puzzlePng from '@posthog/brand/hoggies/png/puzzle'
 import { IconBook, IconMCP } from '@posthog/icons'
 import { LemonBanner, LemonButton, LemonInput, LemonTable } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { CommandBlock } from 'lib/components/CommandBlock/CommandBlock'
 import { TZLabel } from 'lib/components/TZLabel'
 
@@ -21,8 +19,6 @@ import { isUnidentifiedClient, mcpMissingCapabilitiesLogic, parsePersonPropertie
 
 const MISSING_CAPABILITY_DOCS_URL = 'https://posthog.com/docs/mcp-analytics/missing-capability'
 const ACCENT_TEXT = 'text-[var(--empty-state-accent)] dark:text-[var(--empty-state-accent-dark)]'
-
-const HedgehogPuzzle = pngHoggie(puzzlePng)
 
 function FilterBar(): JSX.Element {
     const { search, dateFilter } = useValues(mcpMissingCapabilitiesLogic)
@@ -68,19 +64,16 @@ function NoReportsState(): JSX.Element {
             data-attr="mcp-missing-capabilities-empty"
         >
             <div className="flex min-w-0 flex-col gap-4">
-                <div className="flex items-start gap-4">
-                    <HedgehogPuzzle className="hidden w-24 shrink-0 sm:block" />
-                    <div className="flex flex-col gap-1">
-                        <div className={`inline-flex items-center gap-1.5 text-sm font-semibold ${ACCENT_TEXT}`}>
-                            <IconMCP className="text-base" />
-                            Missing capabilities
-                        </div>
-                        <h3 className="m-0 text-xl font-semibold">No reports in this date range</h3>
-                        <p className="m-0 text-sm text-secondary">
-                            Agents can report a missing capability when the available tools cannot complete a task. Each
-                            report appears here with the most recent first.
-                        </p>
+                <div className="flex flex-col gap-1">
+                    <div className={`inline-flex items-center gap-1.5 text-sm font-semibold ${ACCENT_TEXT}`}>
+                        <IconMCP className="text-base" />
+                        Missing capabilities
                     </div>
+                    <h3 className="m-0 text-xl font-semibold">No reports in this date range</h3>
+                    <p className="m-0 text-sm text-secondary">
+                        Agents can report a missing capability when the available tools cannot complete a task. Each
+                        report appears here with the most recent first.
+                    </p>
                 </div>
 
                 {/* Wizard commands only work against cloud; self-hosted gets the manual path promoted instead. */}
@@ -102,7 +95,7 @@ function NoReportsState(): JSX.Element {
 
                 <p className="m-0 text-xs text-tertiary">
                     {isCloudOrDev ? 'To configure reporting manually, set' : 'Set'} <code>collectFeedback: true</code>{' '}
-                    (TypeScript) or <code>collect_feedback=True</code> (Python) when you initialize the PostHog MCP SDK,
+                    (TypeScript) or <code>collect_feedback=True</code> (Python) when you initialize the Hoggium MCP SDK,
                     and agents get a <code>send_feedback</code> tool they can call when they&apos;re stuck. Ruby uses{' '}
                     <code>report_missing: true</code> and Go uses <code>WithMissingCapabilityTool</code> instead, and
                     those reports appear here too.

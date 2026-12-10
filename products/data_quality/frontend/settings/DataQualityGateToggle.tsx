@@ -2,7 +2,7 @@ import { useActions, useValues } from 'kea'
 import { useId } from 'react'
 
 import { LemonSwitch } from '@posthog/lemon-ui'
-import { Field, FieldLabel, Switch } from '@posthog/quill'
+import { Field, FieldLabel, Switch } from '@hoggium/quill'
 
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 import { getAccessControlDisabledReason } from 'lib/utils/accessControlUtils'

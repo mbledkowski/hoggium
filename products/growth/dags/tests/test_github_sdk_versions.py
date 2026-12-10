@@ -410,7 +410,7 @@ class TestMonorepoPackageTagMatching(TestFetchSdkDataBase):
                 "3.23.0",
                 {"3.23.0", "3.6.1", "3.3.3"},
             ),
-            # posthog-dotnet moved to `PostHog-v*` tags; AspNetCore/AI package tags must not match
+            # posthog-dotnet moved to `Hoggium-v*` tags; AspNetCore/AI package tags must not match
             (
                 "posthog-dotnet",
                 "PostHog/posthog-dotnet",
@@ -446,7 +446,7 @@ class TestMonorepoPackageTagMatching(TestFetchSdkDataBase):
                 "posthog-node-mcp",
                 "PostHog/posthog-js",
                 [
-                    _release("@posthog/mcp@0.2.0", "2026-08-01T00:00:00Z"),
+                    _release("@hoggium/mcp@0.2.0", "2026-08-01T00:00:00Z"),
                     _release("posthog-node@5.0.0", "2026-08-01T00:00:00Z"),
                 ],
                 "0.2.0",
@@ -720,7 +720,7 @@ class TestFetchReleasesFailureHandling(TestFetchSdkDataBase):
         assert result == {}
 
     def test_failed_fetch_is_not_cached(self):
-        repo = "PostHog/example-repo"
+        repo = "Hoggium/example-repo"
         local_releases_cache.pop(repo, None)
 
         fail = MagicMock()
@@ -751,7 +751,7 @@ class TestFetchReleasesFailureHandling(TestFetchSdkDataBase):
         assert len(releases) == 1
 
     def test_cached_releases_expire(self):
-        repo = "PostHog/example-repo-ttl"
+        repo = "Hoggium/example-repo-ttl"
         local_releases_cache.pop(repo, None)
 
         def ok_pages():

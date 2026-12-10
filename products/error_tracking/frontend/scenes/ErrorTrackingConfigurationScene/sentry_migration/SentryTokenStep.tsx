@@ -38,7 +38,7 @@ export function SentryTokenStep(): JSX.Element {
                     label="Sentry auth token"
                     help={
                         <>
-                            PostHog uses the token only to read your Sentry settings from{' '}
+                            Hoggium uses the token only to read your Sentry settings from{' '}
                             <span translate="no">{baseUrl}</span> and doesn't store it.
                         </>
                     }

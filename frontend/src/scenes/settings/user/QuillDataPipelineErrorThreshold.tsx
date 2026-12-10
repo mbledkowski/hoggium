@@ -6,7 +6,7 @@ import {
     InputGroup,
     InputGroupAddon,
     InputGroupInput,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { DATA_PIPELINE_THRESHOLD_DESCRIPTION } from './emailPreferencesCopy'
 

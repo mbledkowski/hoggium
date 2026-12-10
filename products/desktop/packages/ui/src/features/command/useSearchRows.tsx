@@ -1,26 +1,26 @@
-import { channelDisplayName } from "@posthog/core/canvas/channelName";
+import { channelDisplayName } from "@hoggium/core/canvas/channelName";
 import { singleLineTitle } from "@posthog/shared";
 import type { CommandMenuAction } from "@posthog/shared/analytics-events";
 import type { Task, TaskSearchResult } from "@posthog/shared/domain-types";
-import type { CommandSection } from "@posthog/ui/features/command/commandRow";
+import type { CommandSection } from "@hoggium/ui/features/command/commandRow";
 import {
   searchResultDetail,
   searchResultParts,
   searchResultRecency,
-} from "@posthog/ui/features/command/commandRowFacts";
-import { searchResultHref } from "@posthog/ui/features/command/commandRowHref";
-import { commandRowMeta } from "@posthog/ui/features/command/commandRowMeta";
-import type { ResultRow } from "@posthog/ui/features/command/rankResultRows";
-import { searchResultIcon } from "@posthog/ui/features/command/searchResultIcon";
-import { closeSettings } from "@posthog/ui/features/settings/hooks/useOpenSettings";
+} from "@hoggium/ui/features/command/commandRowFacts";
+import { searchResultHref } from "@hoggium/ui/features/command/commandRowHref";
+import { commandRowMeta } from "@hoggium/ui/features/command/commandRowMeta";
+import type { ResultRow } from "@hoggium/ui/features/command/rankResultRows";
+import { searchResultIcon } from "@hoggium/ui/features/command/searchResultIcon";
+import { closeSettings } from "@hoggium/ui/features/settings/hooks/useOpenSettings";
 import {
   navigateToCanvases,
   navigateToChannel,
   navigateToChannelDashboard,
   navigateToChannelTask,
   navigateToTaskDetail,
-} from "@posthog/ui/router/navigationBridge";
-import { openTask } from "@posthog/ui/router/useOpenTask";
+} from "@hoggium/ui/router/navigationBridge";
+import { openTask } from "@hoggium/ui/router/useOpenTask";
 import { useMemo } from "react";
 
 type SearchChannel = { id: string; name: string };

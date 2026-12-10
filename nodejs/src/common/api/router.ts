@@ -1,9 +1,10 @@
 import * as prometheus from 'prom-client'
 import express, { NextFunction, Request, Response } from 'ultimate-express'
 
-import { corsMiddleware } from '~/common/api/middleware/cors'
+import { createCorsMiddleware } from '~/common/api/middleware/cors'
 import { httpMetricsMiddleware } from '~/common/api/middleware/http-metrics'
 import { createInternalApiAuthMiddleware } from '~/common/api/middleware/internal-api-auth'
+import { defaultConfig } from '~/common/config/config'
 import { logger } from '~/common/utils/logger'
 import { HealthCheckResultError, PluginServerService } from '~/types'
 
@@ -56,8 +57,14 @@ export function setupCommonRoutes(
 export function setupExpressApp(options: SetupExpressAppOptions = {}): express.Application {
     const app = express()
 
-    // Add CORS middleware before other middleware
-    app.use(corsMiddleware)
+    // Add CORS middleware before other middleware. Only this instance's origin and explicitly
+    // configured origins are allowed: the app is not a multi-tenant hosted service.
+    app.use(
+        createCorsMiddleware({
+            siteUrl: defaultConfig.SITE_URL,
+            allowedOrigins: defaultConfig.CORS_ALLOWED_ORIGINS,
+        })
+    )
 
     // Track HTTP request duration and status codes per route pattern
     app.use(httpMetricsMiddleware)

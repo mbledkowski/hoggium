@@ -1,6 +1,6 @@
 import { useValues } from 'kea'
 
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Text } from '@posthog/quill'
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Text } from '@hoggium/quill'
 
 import { organizationLogic } from 'scenes/organizationLogic'
 

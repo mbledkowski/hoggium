@@ -1,5 +1,5 @@
-import type { Contribution } from "@posthog/di/contribution";
-import { ROOT_LOGGER, type RootLogger } from "@posthog/di/logger";
+import type { Contribution } from "@hoggium/di/contribution";
+import { ROOT_LOGGER, type RootLogger } from "@hoggium/di/logger";
 import { sleepWithBackoff } from "@posthog/shared";
 import { inject, injectable } from "inversify";
 import {

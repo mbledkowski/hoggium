@@ -353,7 +353,7 @@ class TestTaskUsage(ClickhouseTestMixin, APIBaseTest):
             ("posthog_ai_billed", Task.OriginProduct.POSTHOG_AI, ["posthog_ai", "slack"], Decimal("0.20")),
             ("slack_billed", Task.OriginProduct.SLACK, ["posthog_ai", "slack"], Decimal("0.20")),
             ("posthog_ai_unbilled", Task.OriginProduct.POSTHOG_AI, [], Decimal(0)),
-            # PostHog Desktop credits bill only tasks that a first-party client created.
+            # Hoggium Desktop credits bill only tasks that a first-party client created.
             ("user_created_without_a_first_party_client", Task.OriginProduct.USER_CREATED, [], Decimal(0)),
         ]
     )
@@ -402,7 +402,7 @@ class TestTaskUsage(ClickhouseTestMixin, APIBaseTest):
             cost_usd=expected, billing_meter=ComputeBillingMeter.AI_CREDITS if billed_origins else None
         )
         assert other_run_compute.cost_usd == 0
-        # PostHog Desktop reads the task usage, so it must not show compute that the AI credits meter bills.
+        # Hoggium Desktop reads the task usage, so it must not show compute that the AI credits meter bills.
         assert usage.compute_cost_usd == 0
 
     def test_usage_is_reported_before_the_first_rate_card_takes_effect(self) -> None:

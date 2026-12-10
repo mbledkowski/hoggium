@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { Button, Input, Tabs, TabsContent, TabsList, TabsTrigger, Text } from '@posthog/quill'
+import { Button, Input, Tabs, TabsContent, TabsList, TabsTrigger, Text } from '@hoggium/quill'
 
 import { CodeSnippet, Language } from 'lib/components/CodeSnippet'
 import { DomainConnectBanner } from 'lib/components/DomainConnect'

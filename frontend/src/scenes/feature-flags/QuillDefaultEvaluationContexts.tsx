@@ -1,7 +1,7 @@
 import { useId } from 'react'
 
 import { IconBolt, IconPlus, IconX } from '@posthog/icons'
-import { Button, Chip, ChipClose, Field, FieldLabel, Input, Switch, Text } from '@posthog/quill'
+import { Button, Chip, ChipClose, Field, FieldLabel, Input, Switch, Text } from '@hoggium/quill'
 
 export function QuillDefaultEvaluationContexts({
     contexts,

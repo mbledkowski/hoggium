@@ -16,6 +16,7 @@ import { FEATURE_FLAGS } from 'lib/constants'
 import { LemonButton } from 'lib/lemon-ui/LemonButton'
 import { LemonDivider } from 'lib/lemon-ui/LemonDivider'
 import { featureFlagLogic as enabledFeaturesLogic } from 'lib/logic/featureFlagLogic'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { addProductIntentForCrossSell } from 'lib/utils/product-intents'
 import { getToolDefinition } from 'scenes/max/max-constants'
 import { maxLogic } from 'scenes/max/maxLogic'
@@ -23,6 +24,7 @@ import { createSuggestionGroup } from 'scenes/max/utils'
 import { urls } from 'scenes/urls'
 
 import { SIDE_PANEL_PANEL_ID } from '~/layout/ai/aiPanelIds'
+import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
 import { sidePanelLogic } from '~/layout/navigation-3000/sidepanel/sidePanelLogic'
 import { ProductIntentContext, ProductKey } from '~/queries/schema/schema-general'
 import { SidePanelTab } from '~/types'
@@ -113,6 +115,8 @@ function IntentSubmenu({ template, onBack }: { template: PresetTemplateKey; onBa
 
 export function OverlayForNewFeatureFlagMenu(): JSX.Element {
     const { featureFlags } = useValues(enabledFeaturesLogic)
+    const { aiChatBackendAvailable } = useValues(aiShellLogic)
+    const { proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const { setActiveGroup } = useActions(maxLogic({ panelId: SIDE_PANEL_PANEL_ID }))
     const { openSidePanel } = useActions(sidePanelLogic)
 
@@ -165,7 +169,11 @@ export function OverlayForNewFeatureFlagMenu(): JSX.Element {
                 to={urls.experiment('new')}
                 data-attr="new-experiment-menu-item"
                 data-attr-flag-type="experiment"
+                disabledReason={proprietaryFeaturesDisabledReason}
                 onClick={() => {
+                    if (preflightLogic.values.proprietaryFeaturesDisabledReason) {
+                        return
+                    }
                     void addProductIntentForCrossSell({
                         from: ProductKey.FEATURE_FLAGS,
                         to: ProductKey.EXPERIMENTS,
@@ -184,6 +192,7 @@ export function OverlayForNewFeatureFlagMenu(): JSX.Element {
                 icon={<IconSparkles />}
                 data-attr="new-feature-flag-ai-menu-item"
                 data-attr-flag-type="ai"
+                disabledReason={aiChatBackendAvailable ? undefined : AI_CHAT_UNAVAILABLE_REASON}
                 onClick={() => {
                     setActiveGroup(
                         createSuggestionGroup(AI_TOOL_DEFINITION.name, React.createElement(IconWrench), AI_SUGGESTIONS)
@@ -194,7 +203,9 @@ export function OverlayForNewFeatureFlagMenu(): JSX.Element {
             >
                 <div className="flex flex-col text-sm py-1">
                     <strong>Ask AI</strong>
-                    <span className="text-xs font-sans font-normal">Not sure? Ask AI to do it for you</span>
+                    <span className="text-xs font-sans font-normal">
+                        {aiChatBackendAvailable ? 'Not sure? Ask AI to do it for you' : AI_CHAT_UNAVAILABLE_REASON}
+                    </span>
                 </div>
             </LemonButton>
         </>

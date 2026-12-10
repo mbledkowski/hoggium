@@ -75,6 +75,7 @@ export interface AlertEditorActionsProps {
     onSubmitAttempted?: () => void
     showNoChangesLabel?: boolean
     noChangesReason?: string
+    saveBlockedReason?: string
 }
 
 export function AlertEditorActions({
@@ -87,9 +88,10 @@ export function AlertEditorActions({
     onSubmitAttempted,
     showNoChangesLabel = false,
     noChangesReason = 'No changes to save',
+    saveBlockedReason,
 }: AlertEditorActionsProps): JSX.Element {
     const hasUnsavedChanges = hasChanges || hasPendingChanges
-    const disabledReason = isEditing && !hasUnsavedChanges ? noChangesReason : undefined
+    const disabledReason = saveBlockedReason ?? (isEditing && !hasUnsavedChanges ? noChangesReason : undefined)
     let buttonLabel = 'Create alert'
     if (isEditing) {
         buttonLabel = showNoChangesLabel && !hasUnsavedChanges ? 'No changes' : 'Save'

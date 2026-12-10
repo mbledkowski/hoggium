@@ -29,7 +29,7 @@ const config: StorybookConfig = {
   framework: getAbsolutePath("@storybook/react-vite"),
   // Use the TypeScript-compiler docgen instead of the default Babel react-docgen.
   // The Babel parser chokes on the legacy Inversify decorators (`@injectable()`)
-  // in the @posthog/core services that components pull in; the TS-based docgen
+  // in the @hoggium/core services that components pull in; the TS-based docgen
   // handles them and only inspects `.tsx` components.
   typescript: {
     reactDocgen: "react-docgen-typescript",
@@ -40,7 +40,6 @@ const config: StorybookConfig = {
       // The brand hoggie modules locate their PNGs with
       // `new URL("./x.png", import.meta.url)`. Pre-bundling moves the module
       // into the deps cache, where that URL 404s, so serve it from node_modules.
-      optimizeDeps: { exclude: ["@posthog/brand"] },
       resolve: {
         alias: [
           {

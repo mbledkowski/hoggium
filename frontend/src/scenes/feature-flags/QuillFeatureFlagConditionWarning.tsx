@@ -1,6 +1,6 @@
 import { useValues } from 'kea'
 
-import { Button, Item, ItemContent, ItemDescription } from '@posthog/quill'
+import { Button, Item, ItemContent, ItemDescription } from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 
@@ -24,7 +24,7 @@ export function QuillFeatureFlagConditionWarning({
             <ItemContent>
                 <ItemDescription>
                     This flag works as normal. Only <strong>local evaluation</strong> in server-side SDKs is affected by
-                    these conditions: {warning}. They are still evaluated through the PostHog API, just not from the
+                    these conditions: {warning}. They are still evaluated through the Hoggium API, just not from the
                     SDK's local cache.
                     {hasStaticCohort
                         ? ' If you need local evaluation, target a dynamic (behavioral) cohort instead of a static one.'

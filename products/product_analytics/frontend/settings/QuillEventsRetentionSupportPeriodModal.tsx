@@ -1,4 +1,3 @@
-import { LemonSelectOptions } from '@posthog/lemon-ui'
 import {
     Button,
     Dialog,
@@ -11,7 +10,9 @@ import {
     Field,
     FieldLabel,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
+
+import { LemonSelectOptions } from '@posthog/lemon-ui'
 
 import { EventsRetentionChangeNote } from './EventsRetentionChangeNote'
 import { EventsRetentionLevel } from './eventsRetentionDeletionCountLogic'
@@ -52,12 +53,12 @@ export function QuillEventsRetentionSupportPeriodModal({
         <Dialog open onOpenChange={(nextOpen: boolean) => !nextOpen && onClose()}>
             <DialogContent>
                 <DialogHeader>
-                    <DialogTitle>Change the period PostHog support set?</DialogTitle>
+                    <DialogTitle>Change the period an administrator set?</DialogTitle>
                 </DialogHeader>
                 <DialogBody>
                     <div className="flex flex-col gap-4">
                         <Text size="xs" render={<p className="m-0" />}>
-                            {`PostHog support set ${owner} to keep events for ${supportPeriod}. If you change it, you can only pick one of the standard periods, and you'll need to contact support to get ${supportPeriod} back.`}
+                            {`An administrator set ${owner} to keep events for ${supportPeriod}. If you change it, you can only pick one of the standard periods, and you'll need to contact your instance administrator to get ${supportPeriod} back.`}
                         </Text>
                         <Field>
                             <FieldLabel htmlFor={selectId}>New retention period</FieldLabel>

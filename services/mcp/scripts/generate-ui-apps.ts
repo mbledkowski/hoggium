@@ -83,7 +83,7 @@ function resolveDetailApp(
     return {
         type: 'detail',
         view_prop: raw.view_prop,
-        app_name: raw.app_name ?? `PostHog ${kebabToTitle(appKey)}`,
+        app_name: raw.app_name ?? `Hoggium ${kebabToTitle(appKey)}`,
         description: raw.description ?? `${kebabToTitle(appKey)} detail view`,
         component_import: raw.component_import ?? componentImport,
         data_type: raw.data_type ?? `${pascal}Data`,
@@ -109,7 +109,7 @@ function resolveListApp(
         item_name_field: raw.item_name_field ?? 'name',
         click_prop: raw.click_prop ?? `on${singularPascal}Click`,
         entity_label: raw.entity_label ?? singularKey.replace(/-/g, ' '),
-        app_name: raw.app_name ?? `PostHog ${kebabToTitle(appKey)}`,
+        app_name: raw.app_name ?? `Hoggium ${kebabToTitle(appKey)}`,
         description: raw.description ?? `${kebabToTitle(appKey)} view`,
         component_import: raw.component_import ?? componentImport,
         list_data_type: raw.list_data_type ?? `${singularPascal}ListData`,
@@ -582,6 +582,18 @@ function main(): void {
     fs.mkdirSync(GENERATED_DISPATCH_DIR, { recursive: true })
     fs.writeFileSync(GENERATED_DISPATCH_PATH, generateDispatchModule(dispatchApps))
     generatedFiles.push(GENERATED_DISPATCH_PATH)
+
+    // Prune stale generated entry points: an app whose product dir was
+    // deleted leaves an orphaned file behind that still imports the deleted
+    // product module. Anything in GENERATED_APPS_DIR that this run did not
+    // produce is removed.
+    const expectedAppFiles = new Set(generatedFiles.map((f) => path.basename(f)))
+    for (const file of fs.readdirSync(GENERATED_APPS_DIR)) {
+        if (file.endsWith('.tsx') && !expectedAppFiles.has(file)) {
+            fs.rmSync(path.join(GENERATED_APPS_DIR, file))
+            process.stdout.write(`Removed stale generated UI app ${file}\n`)
+        }
+    }
 
     process.stdout.write(
         `Generated ${generatedFiles.length - 2} UI app entry point(s) + registry + dispatch (${registryEntries.length} app(s))\n`

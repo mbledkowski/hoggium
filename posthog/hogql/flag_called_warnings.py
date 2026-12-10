@@ -25,10 +25,10 @@ from posthog.hogql.visitor import CloningVisitor, TraversingVisitor, clone_expr
 
 from posthog.dataclasses import frozen
 
-# The copy describes the move the way the troubleshooting doc that the "Learn more" link opens does. First, PostHog
+# The copy describes the move the way the troubleshooting doc that the "Learn more" link opens does. First, Hoggium
 # reads flag calls from posthog.flag_evaluations. Then it stops writing them to the events table.
 FLAG_CALLED_ON_EVENTS_NOTICE = (
-    f"Once PostHog stops writing flag calls to the events table, this query reads {FLAG_CALLED_EVENT} events from "
+    f"Once Hoggium stops writing flag calls to the events table, this query reads {FLAG_CALLED_EVENT} events from "
     "posthog.flag_evaluations, which keeps the last 90 days of flag calls. If part of the query can't read that "
     "table, the query fails and says which part."
 )
@@ -40,14 +40,14 @@ FLAG_CALLED_ON_EVENTS_AFTER_MOVE_WARNING = (
 
 
 FLAG_CALLED_STAYS_ON_EVENTS_WARNING = (
-    f"Once PostHog stops writing flag calls to the events table, this query keeps reading {FLAG_CALLED_EVENT} events "
+    f"Once Hoggium stops writing flag calls to the events table, this query keeps reading {FLAG_CALLED_EVENT} events "
     "from there, so it misses new flag calls. Filter on that event alone, or query posthog.flag_evaluations directly."
 )
 
 
 def flag_called_fails_after_move_warning(reason: str) -> str:
     return (
-        f"Once PostHog stops writing flag calls to the events table, this query fails because {reason}. Change that "
+        f"Once Hoggium stops writing flag calls to the events table, this query fails because {reason}. Change that "
         "part of the query, or query posthog.flag_evaluations directly."
     )
 
@@ -55,7 +55,7 @@ def flag_called_fails_after_move_warning(reason: str) -> str:
 # Querying posthog.flag_evaluations directly does not help here, because that table lacks the field too.
 def flag_called_missing_field_warning(field_name: str) -> str:
     return (
-        f"Once PostHog stops writing flag calls to the events table, this query fails because it reads {field_name}, "
+        f"Once Hoggium stops writing flag calls to the events table, this query fails because it reads {field_name}, "
         "which posthog.flag_evaluations doesn't have. Change that part of the query."
     )
 

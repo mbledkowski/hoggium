@@ -1,15 +1,15 @@
-import type { Contribution } from "@posthog/di/contribution";
+import type { Contribution } from "@hoggium/di/contribution";
 import { type Adapter, CLAUDE_OWN_SUBSCRIPTION_FLAG } from "@posthog/shared";
 import {
   registerSubscriptionAtBoot,
   type SubscriptionStatus,
-} from "@posthog/ui/features/settings/adapterSubscription";
+} from "@hoggium/ui/features/settings/adapterSubscription";
 import {
   initializePostHog,
   posthogFeatureFlags,
   registerAppVersion,
   registerHostInfo,
-} from "@posthog/ui/shell/posthogAnalyticsImpl";
+} from "@hoggium/ui/shell/posthogAnalyticsImpl";
 import { trpcClient } from "@renderer/trpc/client";
 import { logger } from "@utils/logger";
 import { injectable } from "inversify";
@@ -82,7 +82,7 @@ export class InboxDemoDevContribution implements Contribution {
     if (import.meta.env.PROD) {
       return;
     }
-    void import("@posthog/ui/features/inbox/devtools/inboxDemoConsole").then(
+    void import("@hoggium/ui/features/inbox/devtools/inboxDemoConsole").then(
       ({ registerInboxDemoConsoleCommand }) => {
         registerInboxDemoConsoleCommand();
       },

@@ -1,0 +1,8 @@
+GeoLite2-City-Test.mmdb
+
+Copyright (c) 2013 - 2026 by MaxMind, Inc.
+License: MIT OR Apache-2.0 (see LICENSE-MIT in this directory)
+Source: https://github.com/maxmind/MaxMind-DB
+Commit: 1b0113ab55f0428c00fe30b9709742ac52f4e9cc
+Upstream path: test-data/GeoLite2-City-Test.mmdb
+SHA-256: 8b6b4983c0d6c61d293f6da4a01f037c22b7c4457621e64289220dc86cd2506f

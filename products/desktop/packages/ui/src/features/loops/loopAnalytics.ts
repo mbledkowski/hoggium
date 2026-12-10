@@ -3,7 +3,7 @@ import type {
   LoopSavedProperties,
   LoopViewedProperties,
 } from "@posthog/shared/analytics-events";
-import type { LoopSchemas } from "@posthog/ui/features/loops/loopSchemas";
+import type { LoopSchemas } from "@hoggium/ui/features/loops/loopSchemas";
 
 function triggerFlags(triggers: LoopSchemas.Loop["triggers"]) {
   return {

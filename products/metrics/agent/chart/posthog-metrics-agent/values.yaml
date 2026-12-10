@@ -7,7 +7,7 @@ image:
 posthog:
     # PostHog ingestion origin. EU cloud: https://eu.i.posthog.com
     host: https://us.i.posthog.com
-    # Per-signal ingest path. Defaults to PostHog's public metrics route;
+    # Per-signal ingest path. Defaults to Hoggium's public metrics route;
     # override only for a proxy or a test sink (e.g. /v1/metrics).
     ingestPath: ''
     # Project API key. Stored in a chart-managed Secret.
@@ -52,7 +52,7 @@ gcp:
     metricFilters: []
     # Minimum 60s (rejected by the collector below that: Cloud Monitoring quota).
     collectionInterval: 60s
-    # service_name set on every pulled metric in PostHog.
+    # service_name set on every pulled metric in Hoggium.
     serviceName: google-cloud-monitoring
     # Service account JSON key in an existing Secret. Leave name empty on GKE
     # with Workload Identity (annotate the service account below instead).
@@ -60,7 +60,7 @@ gcp:
         name: ''
         key: credentials.json
 
-# Disk-backed delivery queue: samples scraped while PostHog is unreachable
+# Disk-backed delivery queue: samples scraped while Hoggium is unreachable
 # survive pod restarts and deliver on recovery. Without it the queue is
 # in-memory and a restart during an outage drops whatever was buffered.
 persistence:

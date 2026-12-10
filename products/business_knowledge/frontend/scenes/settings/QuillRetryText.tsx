@@ -1,4 +1,4 @@
-import { Button, Text } from '@posthog/quill'
+import { Button, Text } from '@hoggium/quill'
 
 export function QuillRetryText({ message, onRetry }: { message: string; onRetry: () => void }): JSX.Element {
     return (

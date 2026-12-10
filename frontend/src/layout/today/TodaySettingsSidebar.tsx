@@ -2,8 +2,9 @@ import { useActions, useValues } from 'kea'
 import { router } from 'kea-router'
 
 import { IconChevronDown, IconChevronRight } from '@posthog/icons'
-import { MenuLabel, Tabs, TabsList, TabsTrigger, Text } from '@posthog/quill'
+import { MenuLabel, Tabs, TabsList, TabsTrigger, Text } from '@hoggium/quill'
 
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { removeProjectIdIfPresent } from 'lib/utils/kea-router'
 import { settingsLogic } from 'scenes/settings/settingsLogic'
 import { settingsNavItems, settingsSectionLabel } from 'scenes/settings/settingsNavTree'
@@ -22,6 +23,7 @@ export function TodaySettingsSidebar(): JSX.Element {
     const { levels, filteredSections, collapsedGroups, navLevel, searchTerm, isSearching, searchResults } =
         useValues(logic)
     const { setSearchTerm, setNavLevel, toggleGroupCollapse } = useActions(logic)
+    const { proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     // Without an organization only the account level exists, so fall back to whichever level is there.
     const level = levels.includes(navLevel) ? navLevel : levels[0]
     const { location } = useValues(router)
@@ -36,6 +38,7 @@ export function TodaySettingsSidebar(): JSX.Element {
                 label={settingsSectionLabel(section)}
                 to={href}
                 active={path === href || path.startsWith(`${href}/`)}
+                disabledReason={section.proprietaryOnly ? proprietaryFeaturesDisabledReason : undefined}
                 variant={destructive ? 'destructive' : 'default'}
                 // pinned: autocapture data-attr shared with the settings page nav
                 dataAttr={`settings-menu-item-${section.id}`}

@@ -2,12 +2,12 @@ import { Check, MagnifyingGlass, X } from "@phosphor-icons/react";
 import type {
   McpGatewayServer,
   McpRecommendedServer,
-} from "@posthog/api-client/posthog-client";
-import type { GatewayRoute } from "@posthog/ui/features/mcp-gateway/gatewayRoute";
-import { useGatewayConfig } from "@posthog/ui/features/mcp-gateway/hooks/useGatewayConfig";
-import { useGatewayServers } from "@posthog/ui/features/mcp-gateway/hooks/useGatewayServers";
-import { ServerIcon } from "@posthog/ui/features/mcp-servers/components/parts/icons";
-import { toast } from "@posthog/ui/primitives/toast";
+} from "@hoggium/api-client/posthog-client";
+import type { GatewayRoute } from "@hoggium/ui/features/mcp-gateway/gatewayRoute";
+import { useGatewayConfig } from "@hoggium/ui/features/mcp-gateway/hooks/useGatewayConfig";
+import { useGatewayServers } from "@hoggium/ui/features/mcp-gateway/hooks/useGatewayServers";
+import { ServerIcon } from "@hoggium/ui/features/mcp-servers/components/parts/icons";
+import { toast } from "@hoggium/ui/primitives/toast";
 import {
   Button,
   Flex,

@@ -1,8 +1,7 @@
-import { Callout, CalloutContent, CalloutDescription, CalloutIcon, CalloutTitle, Text } from '@posthog/quill'
+import { Callout, CalloutContent, CalloutDescription, CalloutIcon, CalloutTitle, Text } from '@hoggium/quill'
 
 import type { AgentTranscriptRequestVariant } from '../logics/agentTranscriptVariant'
 import { TranscriptHero } from './TranscriptHero'
-import { ChangesRequestedHog } from './transcriptHogs'
 import { TranscriptRewardNote } from './TranscriptRewardNote'
 
 export interface TranscriptChangesRequestedProps {
@@ -13,8 +12,7 @@ export interface TranscriptChangesRequestedProps {
 export function TranscriptChangesRequested({ reviewMessage, variant }: TranscriptChangesRequestedProps): JSX.Element {
     return (
         <TranscriptHero
-            hog={<ChangesRequestedHog className="size-full" loading="eager" />}
-            title="The PostHog team asked for changes"
+            title="The Hoggium team asked for changes"
             data-attr="agent-transcript-changes-requested"
         >
             {reviewMessage && (

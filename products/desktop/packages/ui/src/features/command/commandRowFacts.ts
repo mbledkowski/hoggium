@@ -1,10 +1,10 @@
-import { channelDisplayLabel } from "@posthog/core/canvas/channelName";
-import type { DashboardRecord } from "@posthog/core/canvas/dashboardSchemas";
+import { channelDisplayLabel } from "@hoggium/core/canvas/channelName";
+import type { DashboardRecord } from "@hoggium/core/canvas/dashboardSchemas";
 import type { Task, TaskSearchResult } from "@posthog/shared/domain-types";
-import { userDisplayName } from "@posthog/ui/features/canvas/utils/userDisplay";
-import type { CommandRowMetaPart } from "@posthog/ui/features/command/commandRowMeta";
-import { getOriginProductMeta } from "@posthog/ui/features/sidebar/components/items/TaskIcon";
-import { activityValue } from "@posthog/ui/features/sidebar/listItemAppearance";
+import { userDisplayName } from "@hoggium/ui/features/canvas/utils/userDisplay";
+import type { CommandRowMetaPart } from "@hoggium/ui/features/command/commandRowMeta";
+import { getOriginProductMeta } from "@hoggium/ui/features/sidebar/components/items/TaskIcon";
+import { activityValue } from "@hoggium/ui/features/sidebar/listItemAppearance";
 
 function textPart(
   text: string | null | undefined,

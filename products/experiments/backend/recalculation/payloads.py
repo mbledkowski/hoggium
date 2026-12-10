@@ -36,7 +36,7 @@ RUN_ENTRY_HIDDEN_MESSAGE = (
     "The details of this error aren't available. Recalculate the results to see the current error."
 )
 
-# The writers of these steps and error types store only text that PostHog wrote: the rejection of a request, the
+# The writers of these steps and error types store only text that Hoggium wrote: the rejection of a request, the
 # failures to find the experiment or the metric, and the errors of the statistics. Every other writer can store the
 # text of a query error, which can name a warehouse table or column.
 _FIXED_TEXT_RUN_ENTRY_STEPS = ("request", "discovery")

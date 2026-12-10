@@ -1,4 +1,4 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@posthog/quill'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@hoggium/quill'
 
 import { AiVisibilityAddBrandForm } from './AiVisibilityAddBrandForm'
 import { AiVisibilityBrandsSetting } from './AiVisibilityBrandsSetting'

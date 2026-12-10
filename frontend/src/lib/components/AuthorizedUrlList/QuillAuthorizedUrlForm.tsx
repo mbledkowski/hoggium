@@ -1,6 +1,6 @@
 import { Form, Field as KeaField } from 'kea-forms'
 
-import { Button, Field, FieldError, Input } from '@posthog/quill'
+import { Button, Field, FieldError, Input } from '@hoggium/quill'
 
 import { AuthorizedUrlListLogicProps, authorizedUrlListLogic } from './authorizedUrlListLogic'
 

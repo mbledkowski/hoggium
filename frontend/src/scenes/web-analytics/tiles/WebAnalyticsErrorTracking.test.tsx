@@ -4,7 +4,7 @@ import '@testing-library/jest-dom'
 
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
 
-import { errorTrackingQuery } from '@posthog/products-error-tracking/frontend/queries'
+import { errorTrackingQuery } from '@hoggium/products-error-tracking/frontend/queries'
 
 import { teamLogic } from 'scenes/teamLogic'
 import { ErrorTrackingTile, TileId } from 'scenes/web-analytics/common'

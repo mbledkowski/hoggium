@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import { Input } from '@posthog/quill'
+import { Input } from '@hoggium/quill'
 
 import { NumberVariable } from '~/queries/nodes/DataVisualization/types'
 

@@ -1,9 +1,9 @@
 import {
   latestAgentMessage,
   persistedTurnMessage,
-} from "@posthog/core/sessions/latestTurnMessage";
+} from "@hoggium/core/sessions/latestTurnMessage";
 import type { Task } from "@posthog/shared/domain-types";
-import { useSessionSelector } from "@posthog/ui/features/sessions/useSession";
+import { useSessionSelector } from "@hoggium/ui/features/sessions/useSession";
 
 /**
  * The last thing the agent said on a task, for a surface showing it without

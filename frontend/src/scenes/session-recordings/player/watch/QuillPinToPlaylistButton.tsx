@@ -12,7 +12,7 @@ import {
     Separator,
     Skeleton,
     Spinner,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { IconOpenInNew } from 'lib/lemon-ui/icons'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'

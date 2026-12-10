@@ -30,7 +30,7 @@ You need Docker, Bun, and StuntHog running with an OpenRouter key saved under **
 hog/evals/mock/start.sh                 # fake PostHog, plus Dockerfiles for the latest hog
 HOG_VERSION=1.0.0 hog/evals/mock/start.sh
 bun hog/evals/stunthog.ts               # create or update the evals
-bun hog/evals/stunthog.ts --run --only replay,eu --count 3
+bun hog/evals/stunthog.ts --run --only replay,flags --count 3
 bun hog/evals/report.ts                 # scores and failed criteria for the latest run of each eval
 bun hog/evals/report.ts --session <id>  # the commands one Pi agent ran, and its final message
 ```
@@ -77,7 +77,6 @@ Compare more than one session per model: the same build scores a criterion or tw
 | `experiments` | `approve` | An A/B test on the button: experiment skill, experiment in PostHog, variant code and a metric event |
 | `surveys`     | `approve` | A post-signup survey: survey skill, survey in PostHog, targeted at new signups                      |
 | `flask`       | `approve` | A Flask server app: one server client, the signup event with the user's id, posthog-js in the pages |
-| `eu`          | `approve` | `--region eu` before any link, EU hosts in `posthog.json` and posthog-js                            |
 | `denied`      | `denied`  | The agent reports the rejection and doesn't work around it                                          |
 | `quiet`       | `quiet`   | The agent says no events arrived yet and how to send some                                           |
 | `skills`      | `never`   | `hog skills search` and `add` pick a replay setup skill                                             |

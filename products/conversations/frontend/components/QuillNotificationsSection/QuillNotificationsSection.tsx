@@ -13,7 +13,7 @@ import {
     FieldDescription,
     FieldTitle,
     Separator,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { MemberSelectMultiple } from 'lib/components/MemberSelectMultiple'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'

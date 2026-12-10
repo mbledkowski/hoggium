@@ -749,7 +749,7 @@ def test_a_diff_path_cannot_read_outside_the_repository_contents() -> None:
             response._content = b"text"
             return response
 
-    traversal_paths = ["%2e%2e/%2e%2e/orgs/PostHog", "docs/../../orgs/PostHog", "posthog/models/team.py"]
+    traversal_paths = ["%2e%2e/%2e%2e/orgs/Hoggium", "docs/../../orgs/Hoggium", "posthog/models/team.py"]
     read_page_sources(
         RecordingGitHub(), "PostHog/posthog", {path: path for path in traversal_paths}, docs_commit_sha=None
     )

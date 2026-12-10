@@ -125,7 +125,7 @@ produceToWarehouseWebhooks(row, schemaId)""",
             "secret": True,
             "hidden": False,
             "description": (
-                "The Authorization header PostHog expects on every Mailjet delivery. PostHog generates it "
+                "The Authorization header Hoggium expects on every Mailjet delivery. Hoggium generates it "
                 "and registers the matching basic-auth credentials on the Mailjet callback URL."
             ),
         },

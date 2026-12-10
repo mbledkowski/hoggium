@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { Button, Text } from '@posthog/quill'
+import { Button, Text } from '@hoggium/quill'
 
 import { contentAutopilotPromptsLogic } from './contentAutopilotPromptsLogic'
 

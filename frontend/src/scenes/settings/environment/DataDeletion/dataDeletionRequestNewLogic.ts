@@ -287,7 +287,7 @@ export const dataDeletionRequestNewLogic = kea<dataDeletionRequestNewLogicType>(
             }
             // pinned: analytics event name and properties, renaming breaks dashboards
             posthog.capture('data deletion request submitted', { matched_count: values.currentPreview?.count ?? null })
-            lemonToast.success('Deletion request submitted. PostHog reviews it before any events are deleted.')
+            lemonToast.success('Deletion request submitted. Hoggium reviews it before any events are deleted.')
             router.actions.push(urls.settings('environment-danger-zone', 'data-deletion-requests'))
         },
     })),

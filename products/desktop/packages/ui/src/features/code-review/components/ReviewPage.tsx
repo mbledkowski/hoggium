@@ -1,11 +1,11 @@
 import type { parsePatchFiles } from "@pierre/diffs";
-import type { ResolvedDiffSource } from "@posthog/core/code-review/resolveDiffSource";
-import type { PrCommentThread } from "@posthog/core/code-review/types";
+import type { ResolvedDiffSource } from "@hoggium/core/code-review/resolveDiffSource";
+import type { PrCommentThread } from "@hoggium/core/code-review/types";
 import {
   orderPathsLikeChangeTree,
   sortByChangeTreeOrder,
-} from "@posthog/core/git-interaction/changeTree";
-import { useHostTRPC } from "@posthog/host-router/react";
+} from "@hoggium/core/git-interaction/changeTree";
+import { useHostTRPC } from "@hoggium/host-router/react";
 import type { ChangedFile, Task } from "@posthog/shared/domain-types";
 import { Flex, Text } from "@radix-ui/themes";
 import { useQueryClient } from "@tanstack/react-query";

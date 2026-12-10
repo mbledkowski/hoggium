@@ -7,7 +7,7 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
     Separator,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 export function QuillMessageTemplateActions({
     isNew,

@@ -31,11 +31,11 @@ describe('workflowSwitcherLogic', () => {
         ApiConfig.setCurrentProjectId(1)
         jest.clearAllMocks()
         mockWorkflowHealth.mockResolvedValue([
-            healthItem('PostHog', 'posthog', 'Frontend CI'),
-            healthItem('PostHog', 'posthog', 'Backend CI'),
+            healthItem('Hoggium', 'posthog', 'Frontend CI'),
+            healthItem('Hoggium', 'posthog', 'Backend CI'),
             healthItem('PostHog', 'posthog.com', 'Deploy'),
         ])
-        logic = workflowSwitcherLogic({ repoOwner: 'PostHog', repoName: 'posthog', sourceId: null })
+        logic = workflowSwitcherLogic({ repoOwner: 'Hoggium', repoName: 'posthog', sourceId: null })
         logic.mount()
     })
 

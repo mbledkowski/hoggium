@@ -47,7 +47,7 @@ def metric_event_not_ingested(ctx: HealthContext) -> CheckOutcome:
     if not names:
         return not_applicable(NEEDS_METRIC_EVENT)
     if not names & ctx.events_received.keys():
-        return not_checked("Couldn't check because PostHog keeps no record of these event names")
+        return not_checked("Couldn't check because Hoggium keeps no record of these event names")
     affected = [
         (metric, missing)
         for metric in ctx.metric_events

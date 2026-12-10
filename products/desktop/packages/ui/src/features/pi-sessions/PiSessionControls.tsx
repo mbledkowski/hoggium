@@ -3,7 +3,7 @@ import { CaretDown, Lightning, PiIcon, Stack } from "@phosphor-icons/react";
 import type {
   PiModelSelection,
   PiThinkingLevel,
-} from "@posthog/core/pi-runtime/piSessionController";
+} from "@hoggium/core/pi-runtime/piSessionController";
 import {
   Button,
   DropdownMenu,
@@ -21,15 +21,15 @@ import { customModelMeta } from "@posthog/shared";
 import {
   type AgentHarness,
   HarnessSubmenu,
-} from "@posthog/ui/features/sessions/components/HarnessSubmenu";
+} from "@hoggium/ui/features/sessions/components/HarnessSubmenu";
 import {
   ModelCostChip,
   ModelCostFooter,
-} from "@posthog/ui/features/sessions/components/ModelCostChip";
-import { ModelSelectList } from "@posthog/ui/features/sessions/components/ModelSelectList";
-import type { MessagingMode } from "@posthog/ui/features/sessions/messagingModeStore";
-import { toPickerOption } from "@posthog/ui/features/sessions/modelPickerOption";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
+} from "@hoggium/ui/features/sessions/components/ModelCostChip";
+import { ModelSelectList } from "@hoggium/ui/features/sessions/components/ModelSelectList";
+import type { MessagingMode } from "@hoggium/ui/features/sessions/messagingModeStore";
+import { toPickerOption } from "@hoggium/ui/features/sessions/modelPickerOption";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
 import { useState } from "react";
 
 type PiModelOption = PiModelSelection & { name?: string };

@@ -530,7 +530,7 @@ def test_readonly_token_is_reused_until_forgotten():
     [
         ([], True, None),
         (["Acme/API", "acme/api", "acme/web"], True, ["api", "web"]),
-        (["PostHog/.github"], True, None),
+        (["Hoggium/.github"], True, None),
         (["evilorg/api"], False, None),
     ],
     ids=["repo_less", "pinned_repositories", "public_bootstrap_only", "another_account_only"],
@@ -557,7 +557,7 @@ def test_readonly_token_scopes_repositories_without_widening_permissions(reposit
     [
         ([], None),
         (["Acme/API", "acme/web"], ["api", "web"]),
-        (["PostHog/.github"], None),
+        (["Hoggium/.github"], None),
     ],
     ids=["repo_less", "pinned_repositories", "public_bootstrap_only"],
 )

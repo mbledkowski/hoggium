@@ -1,4 +1,4 @@
-import { formatUsd } from "@posthog/core/billing/spendAnalysisFormat";
+import { formatUsd } from "@hoggium/core/billing/spendAnalysisFormat";
 import {
   evaluateSpendLimits,
   maskStops,
@@ -6,11 +6,11 @@ import {
   spendLimitNoticeKey,
   spendPeriodLabel,
   utcDayIso,
-} from "@posthog/core/billing/spendLimits";
-import { useSpendTotals } from "@posthog/ui/features/billing/useSpendTotals";
-import { useSpendLimitAvailable } from "@posthog/ui/features/billing/useUserSpendLimit";
-import { openSettings } from "@posthog/ui/features/settings/hooks/useOpenSettings";
-import { useSettingsStore } from "@posthog/ui/features/settings/settingsStore";
+} from "@hoggium/core/billing/spendLimits";
+import { useSpendTotals } from "@hoggium/ui/features/billing/useSpendTotals";
+import { useSpendLimitAvailable } from "@hoggium/ui/features/billing/useUserSpendLimit";
+import { openSettings } from "@hoggium/ui/features/settings/hooks/useOpenSettings";
+import { useSettingsStore } from "@hoggium/ui/features/settings/settingsStore";
 import { useEffect } from "react";
 import { toast } from "../../primitives/toast";
 

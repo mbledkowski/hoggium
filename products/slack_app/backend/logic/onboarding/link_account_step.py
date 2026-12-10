@@ -12,8 +12,8 @@ from products.slack_app.backend.services.slack_user_oauth import build_invite_ur
 
 class LinkAccountStep(OnboardingStep):
     key = OnboardingStepKey.LINK_ACCOUNT
-    title = "Link your PostHog account"
-    done_text = "PostHog account linked"
+    title = "Link your Hoggium account"
+    done_text = "Hoggium account linked"
     skippable = False
 
     def applies(self, ctx: OnboardingContext) -> bool:
@@ -32,7 +32,7 @@ class LinkAccountStep(OnboardingStep):
         )
         user = ctx.posthog_user
         distinct_id = user.distinct_id if user else None
-        text = "*Link your PostHog account*\nPostHog answers you in Slack from your projects, with the access you have in PostHog."
+        text = "*Link your Hoggium account*\nHoggium answers you in Slack from your projects, with the access you have in Hoggium."
         if is_slack_app_link_search_scopes_enabled(ctx.integration, distinct_id):
             # The work focus that reads the messages rolls out with this flag, so only its audience is told about it.
             if is_slack_app_daily_work_focus_enabled(ctx.integration, distinct_id):
@@ -47,7 +47,7 @@ class LinkAccountStep(OnboardingStep):
             )
             if connects_slack_mcp:
                 # The link then asks for exactly the Slack MCP's scopes, so the same token connects the server.
-                text += "Your PostHog tasks can then search Slack as you, in the conversations you can access."
+                text += "Your Hoggium tasks can then search Slack as you, in the conversations you can access."
             else:
                 text += "Slack lets you choose which kinds of conversations I can search."
         return [

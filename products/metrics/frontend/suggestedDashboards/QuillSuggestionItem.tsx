@@ -1,5 +1,5 @@
 import { IconCheckCircle, IconX } from '@posthog/icons'
-import { Button, DropdownMenuItem, Spinner } from '@posthog/quill'
+import { Button, DropdownMenuItem, Spinner } from '@hoggium/quill'
 
 import type { MetricsSuggestedDashboardApi } from 'products/metrics/frontend/generated/api.schemas'
 

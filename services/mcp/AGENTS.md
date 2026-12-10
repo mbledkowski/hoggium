@@ -4,10 +4,10 @@
 
 Run these commands from the repository root:
 
-- Run `pnpm --filter=@posthog/mcp run typecheck` after changing TypeScript or TSX files. It checks types without emitting files.
-- Run `pnpm --filter=@posthog/mcp run format` to apply Oxfmt only. Use `lint` and `format:check` for verification; neither command rewrites files.
-- Run `pnpm --filter=@posthog/mcp run lint:fix` to apply safe Oxlint fixes. It does not apply suggestion fixes that may change behavior.
-- Run `pnpm --filter=@posthog/mcp run fix` before committing JavaScript, TypeScript, JSON, YAML, CSS, or SCSS changes. It applies safe Oxlint fixes, always runs Oxfmt, and fails if either tool fails.
+- Run `pnpm --filter=@hoggium/mcp run typecheck` after changing TypeScript or TSX files. It checks types without emitting files.
+- Run `pnpm --filter=@hoggium/mcp run format` to apply Oxfmt only. Use `lint` and `format:check` for verification; neither command rewrites files.
+- Run `pnpm --filter=@hoggium/mcp run lint:fix` to apply safe Oxlint fixes. It does not apply suggestion fixes that may change behavior.
+- Run `pnpm --filter=@hoggium/mcp run fix` before committing JavaScript, TypeScript, JSON, YAML, CSS, or SCSS changes. It applies safe Oxlint fixes, always runs Oxfmt, and fails if either tool fails.
 
 ## Product-specific agent text
 
@@ -37,7 +37,7 @@ Elicitation that the user's requested task needs, such as a clarification or con
 ## MCP Analytics
 
 - Before adding or changing MCP Analytics instrumentation, read the [tracking and observability architecture](ARCHITECTURE.md#tracking-and-observability).
-- Prefer `@posthog/mcp-analytics` for all MCP telemetry it supports. The SDK should own reusable MCP Analytics behavior. Server code should only provide the relevant typed data and PostHog-specific integration.
+- Prefer `@posthog/mcp-analytics` for all MCP telemetry it supports. The SDK should own reusable MCP Analytics behavior. Server code should only provide the relevant typed data and Hoggium-specific integration.
 - Do not duplicate SDK behavior with custom event capture, property mapping, session handling, identity handling, or other parallel instrumentation.
 - Event and property names beginning with `$mcp_` are owned by MCP Analytics SDKs. Do not invent, add, rename, reinterpret, or manually populate `$mcp_*` fields in server code unless the SDK explicitly exposes them for that purpose.
 - Before introducing a new MCP Analytics event, property, or concept, check whether the SDK already supports it or whether it belongs in the SDK.

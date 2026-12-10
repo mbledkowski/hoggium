@@ -13,7 +13,7 @@ export const RELEASE_SUGGESTIONS_NOTE =
     '`release-get`, then call `release-update` with its `feature_flag_ids` plus this flag.'
 
 export const AUTO_RELEASE_NOTE =
-    ' In about a minute PostHog puts this flag in a release of its own, unless it is already in one. If that has ' +
+    ' In about a minute Hoggium puts this flag in a release of its own, unless it is already in one. If that has ' +
     'happened by the time the user answers, merge that release into the chosen one with `release-merge` instead.'
 
 async function fetchFlagReleases(context: Context, flagId: number): Promise<Schemas.FlagReleases> {

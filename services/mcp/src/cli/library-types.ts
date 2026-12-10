@@ -50,10 +50,10 @@ export interface ApiToolError {
         | 'tool_error'
     message: string
     status?: number
-    /** PostHog's own reason for refusing the request. It can repeat request values, so it stays out of
+    /** Hoggium's own reason for refusing the request. It can repeat request values, so it stays out of
      *  `message` and the caller decides where it is safe to show. */
     detail?: string
-    /** The scope PostHog named when it refused the request. */
+    /** The scope Hoggium named when it refused the request. */
     missingScope?: string
 }
 
@@ -108,7 +108,7 @@ export interface ApiToolLibrary {
     flush(): Promise<void>
 }
 
-// The skills library (`dist/cli-skills.mjs`): PostHog's agent skills with the `learn` grammar of the
+// The skills library (`dist/cli-skills.mjs`): Hoggium's agent skills with the `learn` grammar of the
 // MCP server's exec tool, for CLIs that serve them without a login.
 
 export type SkillAssetName = 'product-skills' | 'context-mill'
@@ -146,8 +146,8 @@ export interface SkillReadRequest {
 }
 
 /**
- * `learning`: how to use PostHog, such as analyzing a funnel. These come from the product skills.
- * `implementation`: how to add PostHog to code, such as an SDK for one framework. These come from context-mill.
+ * `learning`: how to use Hoggium, such as analyzing a funnel. These come from the product skills.
+ * `implementation`: how to add Hoggium to code, such as an SDK for one framework. These come from context-mill.
  */
 export type SkillKind = 'learning' | 'implementation'
 

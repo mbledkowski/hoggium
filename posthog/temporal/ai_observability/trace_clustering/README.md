@@ -223,8 +223,8 @@ Each clustering run generates one `$ai_trace_clusters` event with native JSON st
         {
             "cluster_id": 0,
             "size": 37,
-            "title": "PostHog Documentation and Support",
-            "description": "- Customer support queries about PostHog features\n- Documentation lookups...",
+            "title": "Hoggium Documentation and Support",
+            "description": "- Customer support queries about Hoggium features\n- Documentation lookups...",
             "traces": {
                 "trace_1": {
                     "distance_to_centroid": 0.08,

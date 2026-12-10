@@ -276,7 +276,7 @@ class TestWarehouseNativeQueryBuilder(SimpleTestCase):
             (
                 "a line of the statement itself",
                 "SELECT",
-                "at [{line}:8] of the statement PostHog built around your queries",
+                "at [{line}:8] of the statement Hoggium built around your queries",
             ),
         ]
     )

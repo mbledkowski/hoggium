@@ -13,11 +13,12 @@ import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { getVideoExportDisabledReason } from 'lib/components/ExportButton/exportStatus'
 import { useFloatingContainer } from 'lib/hooks/useFloatingContainerContext'
 import { LemonMenuItems } from 'lib/lemon-ui/LemonMenu/LemonMenu'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { getAccessControlDisabledReason } from 'lib/utils/accessControlUtils'
 import { NotebookSelectButton } from 'scenes/notebooks/NotebookSelectButton/NotebookSelectButton'
 import { NotebookNodeType } from 'scenes/notebooks/types'
@@ -28,9 +29,9 @@ import {
 } from 'scenes/session-recordings/player/sessionRecordingPlayerLogic'
 import { QuillMenuItems } from 'scenes/session-recordings/playlist/QuillMenuItems'
 import { personsModalLogic } from 'scenes/trends/persons-modal/personsModalLogic'
+import { userLogic } from 'scenes/userLogic'
 
-import { AccessControlLevel, AccessControlResourceType } from '~/types'
-
+import { AccessControlLevel, AccessControlResourceType, AvailableFeature } from '~/types'
 function AddToNotebookItem(): JSX.Element {
     const { sessionRecordingId } = useValues(sessionRecordingPlayerLogic)
     const { setPause } = useActions(sessionRecordingPlayerLogic)
@@ -70,6 +71,8 @@ export function QuillPlayerActionsMenu({
         useActions(sessionRecordingPlayerLogic)
     const [confirmDelete, setConfirmDelete] = useState(false)
     const floatingContainer = useFloatingContainer()
+    const { hasAvailableFeature, user } = useValues(userLogic)
+    const { proprietaryFeaturesAvailable, proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
 
     const exportAccessControlDisabledReason = getAccessControlDisabledReason(
         AccessControlResourceType.Export,
@@ -79,24 +82,29 @@ export function QuillPlayerActionsMenu({
         (logicProps.mode ?? SessionRecordingPlayerMode.Standard) === SessionRecordingPlayerMode.Standard
     const tooLongToExportReason = getVideoExportDisabledReason(sessionPlayerData?.durationMs)
     const exportLimitReason = hasReachedExportFullVideoLimit ? 'You have reached your export limit.' : undefined
-
+    const exportFeatureUnavailableReason =
+        !user?.is_impersonated &&
+        !hasAvailableFeature(AvailableFeature.RECORDINGS_FILE_EXPORT) &&
+        !proprietaryFeaturesAvailable
+            ? proprietaryFeaturesDisabledReason ?? 'This feature is unavailable on this installation'
+            : undefined
     const items: LemonMenuItems = [
         { label: () => <AddToNotebookItem /> },
         ...extraItems,
         isStandardMode && {
-            label: 'PostHog .json',
+            label: 'Hoggium .json',
             icon: <IconDownload />,
             onClick: () => exportRecordingToFile(),
             tooltip:
-                'Export PostHog recording data to a JSON file. This can be loaded later into PostHog for playback.',
-            disabledReason: exportAccessControlDisabledReason ?? undefined,
+                'Export Hoggium recording data to a JSON file. This can be loaded later into Hoggium for playback.',
+            disabledReason: exportAccessControlDisabledReason ?? exportFeatureUnavailableReason,
             'data-attr': 'replay-export-posthog-json',
         },
         isStandardMode && {
             label: 'Export to MP4',
             icon: <IconDownload />,
             onClick: () => exportRecordingToVideoFile(),
-            tooltip: exportLimitReason ?? 'Export PostHog recording data to MP4 video file.',
+            tooltip: exportLimitReason ?? 'Export Hoggium recording data to MP4 video file.',
             disabledReason:
                 exportLimitReason ?? tooLongToExportReason ?? exportAccessControlDisabledReason ?? undefined,
             'data-attr': 'replay-export-mp4',

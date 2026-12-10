@@ -1,6 +1,6 @@
 # MCP tool definitions. Tools are opt-in: an operation is exposed only when it has an entry here.
-# List operations without an entry: pnpm --filter=@posthog/mcp run scaffold-yaml -- --candidates --product streamlit_apps
-# Add one: pnpm --filter=@posthog/mcp run scaffold-yaml -- --add <operationId> --product streamlit_apps
+# List operations without an entry: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --candidates --product streamlit_apps
+# Add one: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --add <operationId> --product streamlit_apps
 # To keep an operation off on purpose, set enabled: false and give a disabled_reason.
 category: Streamlit apps
 feature: streamlit_apps
@@ -152,7 +152,7 @@ tools:
             source becomes the root app.py; optional extra text files (helper modules, CSV, JSON) go in `files` and
             binary files (Parquet, images) go base64-encoded in `assets`, so no zip upload is needed. If the app is
             running, its sandbox is stopped; call streamlit-apps-start afterwards to serve the new version. Use
-            posthog_apps.query("<HogQL>") inside the app to read PostHog data as a pandas DataFrame. There is no way to
+            posthog_apps.query("<HogQL>") inside the app to read Hoggium data as a pandas DataFrame. There is no way to
             add pip dependencies — only packages baked into the sandbox image are importable.
         param_overrides:
             source:
@@ -187,7 +187,7 @@ tools:
             Start the app's sandbox (boots the active version). Returns immediately while the sandbox boots
             asynchronously — poll streamlit-apps-status until it reports running. Requires an active version (set one
             first with streamlit-apps-set-source). Idempotent: a no-op if already running or starting. The response's
-            _posthogUrl is the app's page in PostHog — share that link with humans.
+            _posthogUrl is the app's page in Hoggium — share that link with humans.
         feature_flag: streamlit-apps
     streamlit-apps-status:
         operation: streamlit_apps_status_retrieve

@@ -2,7 +2,7 @@ import type {
   McpCategory,
   McpRecommendedServer,
   McpServerInstallation,
-} from "@posthog/api-client/types";
+} from "@hoggium/api-client/types";
 
 export function filterServersByCategory(
   servers: McpRecommendedServer[],

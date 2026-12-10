@@ -441,7 +441,7 @@ describe('visualReviewRunSceneLogic', () => {
     it.each([
         {
             name: 'moves a renamed repo path to the run repo',
-            pathName: 'PostHog/old-name',
+            pathName: 'Hoggium/old-name',
             leaveTo: null,
             expectedPath: '/visual-review/repos/PostHog/posthog/runs/',
         },
@@ -453,7 +453,7 @@ describe('visualReviewRunSceneLogic', () => {
         },
         {
             name: 'stays on the page the user moved to before the repo loaded',
-            pathName: 'PostHog/old-name',
+            pathName: 'Hoggium/old-name',
             leaveTo: '/insights',
             expectedPath: '/insights',
         },

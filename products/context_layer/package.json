@@ -1,5 +1,5 @@
 {
-    "name": "@posthog/products-context-layer",
+    "name": "@hoggium/products-context-layer",
     "scripts": {
         "backend:test": "pytest -c ../../pytest.ini --rootdir ../.. backend/ -v --tb=short"
     }

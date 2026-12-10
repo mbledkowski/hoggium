@@ -57,7 +57,7 @@ A scout the system already paused, or warned with `ignored`, needs no pause from
 ## What to check
 
 - **Spend limit.** Compare the current limit with billed spend from `posthog:billing-limits-get` and with the monthly estimate, keeping recorded usage separate.
-  Billing periods need not match UTC months, so read the period from `posthog:billing-usage-summary-get`. It also shows whether PostHog is limiting the product now.
+  Billing periods need not match UTC months, so read the period from `posthog:billing-usage-summary-get`. It also shows whether Hoggium is limiting the product now.
   If the limit is below the estimate, put this first and say on which day of the period the limit would be reached.
   If billed spend is far below recorded usage, for example $0.00, do not call the limit reached. Say the day is hypothetical, say that billed spend and recorded usage disagree, and ask whether the limit is meant to apply.
   Otherwise put it last, and suggest about 1.2 times the expected monthly spend after the other changes.
@@ -97,7 +97,7 @@ A scout the system already paused, or warned with `ignored`, needs no pause from
   When an item has many and few merge, suggest a higher priority threshold.
   When most of them go to one reviewer, that person can raise only their own threshold with `posthog:inbox-my-settings-update`. Offer it only to that person.
   Use implementation receipts for the affected reports to estimate savings; do not assume all implementation spend would disappear.
-  A person who then starts one of those fixes by hand moves its cost to PostHog AI usage, so say that the saving can be partly offset.
+  A person who then starts one of those fixes by hand moves its cost to Hoggium AI usage, so say that the saving can be partly offset.
 - **Daily report limit.** Run "Reports shown per day" in queries-controls.md. Recommend a limit only when a few days hold much more than the rest, near the 75th percentile of daily reports.
   Say that signals past the limit are dropped, so a real incident on a spike day can be missed.
 

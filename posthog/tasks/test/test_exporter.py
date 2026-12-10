@@ -359,7 +359,7 @@ class TestExportAssetFailureRecording(APIBaseTest):
             (
                 "missing_dataset_kind",
                 {"dataset_id": "caller-metadata"},
-                "This export can't be generated. Contact support if this keeps happening.",
+                "This export can't be generated. Contact your instance administrator if this keeps happening.",
             ),
             (
                 "invalid_dataset_context",

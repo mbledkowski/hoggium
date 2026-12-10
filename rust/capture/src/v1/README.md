@@ -22,7 +22,7 @@ A deployment that does not mount a path answers 404.
 
 Headers ([`constants.rs`](constants.rs), checked in [`context.rs`](context.rs)):
 
-- `Authorization: Bearer <project token>`. A missing header, a malformed token, a personal API key (`phx_`) or another PostHog secret (`phs_`, `pha_`, `phr_`, `phh_`, `phe_`) is a 401 ([`../token.rs`](../token.rs)). A scheme other than `Bearer` is a 400. A well-formed token that matches no project gets a 200 with `ok` results, and nothing is stored.
+- `Authorization: Bearer <project token>`. A missing header, a malformed token, a personal API key (`phx_`) or another Hoggium secret (`phs_`, `pha_`, `phr_`, `phh_`, `phe_`) is a 401 ([`../token.rs`](../token.rs)). A scheme other than `Bearer` is a 400. A well-formed token that matches no project gets a 200 with `ok` results, and nothing is stored.
 - Required: `PostHog-Sdk-Info` (`<lib>/<version>`), `PostHog-Attempt` (integer, 1 or more), `PostHog-Request-Id` (UUID), `PostHog-Request-Timestamp` (RFC 3339), `Content-Type: application/json`, `User-Agent`. Capture reports all missing headers in one 400.
 - Optional `Content-Encoding`: `gzip`, `deflate`, `br` or `zstd`. Another encoding or `Content-Type` is a 415.
 
@@ -48,7 +48,7 @@ Body ([`analytics/types.rs`](analytics/types.rs) `Batch` and `Event`):
 ```
 
 - `event`, `uuid`, `distinct_id` and `timestamp` are JSON strings. `properties` and `options` are objects. `session_id` and `window_id` are strings, sent only when present. Capture ignores other fields.
-- `capture_internal` is an optional batch-level flag, read leniently like an option. PostHog's own senders set it to `true` for events they send on a customer's behalf ([`posthog/api/capture.py`](../../../../posthog/api/capture.py), [`push-capture.ts`](../../../../nodejs/src/messaging/push-subscriptions/push-capture.ts)). Capture then writes `127.0.0.1` as the event IP, because the request comes from a PostHog server, not the user, and partitions cookieless events by token and `127.0.0.1` (`partition_key` and `serialize` in [`analytics/types.rs`](analytics/types.rs)). It is not an option and is not relayed to Kafka. Legacy capture reads a `capture_internal` key in `properties` instead; capture v1 ignores that property.
+- `capture_internal` is an optional batch-level flag, read leniently like an option. Hoggium's own senders set it to `true` for events they send on a customer's behalf ([`posthog/api/capture.py`](../../../../posthog/api/capture.py), [`push-capture.ts`](../../../../nodejs/src/messaging/push-subscriptions/push-capture.ts)). Capture then writes `127.0.0.1` as the event IP, because the request comes from a Hoggium server, not the user, and partitions cookieless events by token and `127.0.0.1` (`partition_key` and `serialize` in [`analytics/types.rs`](analytics/types.rs)). It is not an option and is not relayed to Kafka. Legacy capture reads a `capture_internal` key in `properties` instead; capture v1 ignores that property.
 - Body size limits in code are defaults ([`../config.rs`](../config.rs)). Production limits are set per deployment in the Helm charts. `capture-ai` accepts larger events than the analytics deployments.
 
 ## Response

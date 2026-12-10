@@ -13,7 +13,7 @@ RENOVATE_BOT_USER_ID = 29139614
 SDK_UPGRADER_BOT_USER_ID = 248546023
 NPM_LANE, PYTHON_SDK_LANE = "npm", "python_sdk"
 # The proof each author may get. Renovate's npm updates wait out the release age. The SDK upgrader
-# bumps PostHog's own Python SDK right after a release, and its other updates get no proof.
+# bumps Hoggium's own Python SDK right after a release, and its other updates get no proof.
 AUTHOR_LANES = {RENOVATE_BOT_USER_ID: NPM_LANE, SDK_UPGRADER_BOT_USER_ID: PYTHON_SDK_LANE}
 ALLOWED_AUTHOR_IDS = frozenset(AUTHOR_LANES)
 MINIMUM_RELEASE_AGE = timedelta(days=7)

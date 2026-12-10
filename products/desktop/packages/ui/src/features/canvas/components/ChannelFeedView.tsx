@@ -7,7 +7,7 @@ import {
   PlusIcon,
   RobotIcon,
 } from "@phosphor-icons/react";
-import { taskFeedRunStatus } from "@posthog/core/canvas/channelFeed";
+import { taskFeedRunStatus } from "@hoggium/core/canvas/channelFeed";
 import {
   type ChannelItemFilters,
   type ChannelItemGrouping,
@@ -17,21 +17,21 @@ import {
   DEFAULT_CHANNEL_ITEM_SORT,
   filterChannelItems,
   hasActiveChannelItemFilters,
-} from "@posthog/core/canvas/channelItems";
-import type { DashboardRecord } from "@posthog/core/canvas/dashboardSchemas";
+} from "@hoggium/core/canvas/channelItems";
+import type { DashboardRecord } from "@hoggium/core/canvas/dashboardSchemas";
 import {
   RUN_STATUS_LABELS,
   runStatusVariant,
-} from "@posthog/core/canvas/runStatus";
-import { buildThreadTimeline } from "@posthog/core/canvas/threadTimeline";
+} from "@hoggium/core/canvas/runStatus";
+import { buildThreadTimeline } from "@hoggium/core/canvas/threadTimeline";
 import {
   parsePrNumber,
   summarizePrChecks,
-} from "@posthog/core/git-interaction/prStatus";
-import { xmlToPlainText } from "@posthog/core/message-editor/content";
-import type { TaskData } from "@posthog/core/sidebar/sidebarData.types";
-import { isTaskActivelyRunning } from "@posthog/core/sidebar/taskRunning";
-import { taskStarter } from "@posthog/core/tasks/taskStatusPresentation";
+} from "@hoggium/core/git-interaction/prStatus";
+import { xmlToPlainText } from "@hoggium/core/message-editor/content";
+import type { TaskData } from "@hoggium/core/sidebar/sidebarData.types";
+import { isTaskActivelyRunning } from "@hoggium/core/sidebar/taskRunning";
+import { taskStarter } from "@hoggium/core/tasks/taskStatusPresentation";
 import {
   AvatarGroup,
   Badge,
@@ -59,15 +59,15 @@ import type {
   TaskRunStatus,
   UserBasic,
 } from "@posthog/shared/domain-types";
-import { useArchivedTaskIds } from "@posthog/ui/features/archive/useArchivedTaskIds";
-import { useArchiveTask } from "@posthog/ui/features/archive/useArchiveTask";
-import { UserAvatar } from "@posthog/ui/features/auth/UserAvatar";
-import { TaskTabIcon } from "@posthog/ui/features/browser-tabs/TaskTabIcon";
+import { useArchivedTaskIds } from "@hoggium/ui/features/archive/useArchivedTaskIds";
+import { useArchiveTask } from "@hoggium/ui/features/archive/useArchiveTask";
+import { UserAvatar } from "@hoggium/ui/features/auth/UserAvatar";
+import { TaskTabIcon } from "@hoggium/ui/features/browser-tabs/TaskTabIcon";
 import {
   ActivityPresenceAvatar,
   canvasAuthor,
-} from "@posthog/ui/features/canvas/components/ChannelItemPresence";
-import { iconForTemplate } from "@posthog/ui/features/canvas/components/canvasTemplateIcon";
+} from "@hoggium/ui/features/canvas/components/ChannelItemPresence";
+import { iconForTemplate } from "@hoggium/ui/features/canvas/components/canvasTemplateIcon";
 import {
   buildFeedSections,
   entryKey,
@@ -79,54 +79,54 @@ import {
   mergeFeedEntries,
   type SpaceActivityType,
   stripContextBlocks,
-} from "@posthog/ui/features/canvas/components/channelFeedDisplay";
+} from "@hoggium/ui/features/canvas/components/channelFeedDisplay";
 import {
   FeedRowContextMenu,
   FeedSelection,
   useFeedRowSelection,
-} from "@posthog/ui/features/canvas/components/FeedSelection";
-import { ReportFeedRow } from "@posthog/ui/features/canvas/components/ReportFeedRow";
-import { ReportFilterControls } from "@posthog/ui/features/canvas/components/ReportFilterControls";
+} from "@hoggium/ui/features/canvas/components/FeedSelection";
+import { ReportFeedRow } from "@hoggium/ui/features/canvas/components/ReportFeedRow";
+import { ReportFilterControls } from "@hoggium/ui/features/canvas/components/ReportFilterControls";
 import {
   TaskRowContextMenu,
   TaskRowDropdownMenu,
   type TaskRowMenuProps,
-} from "@posthog/ui/features/canvas/components/TaskRowMenu";
-import { buildRows } from "@posthog/ui/features/canvas/components/taskArtifactRows";
-import { PrFeedRow } from "@posthog/ui/features/canvas/components/work/PrFeedRow";
-import type { SpacePullRequest } from "@posthog/ui/features/canvas/components/work/useSpacePullRequests";
-import type { ChannelFeedSystemMessage } from "@posthog/ui/features/canvas/hooks/useChannelFeedMessages";
-import type { ChannelReportsFilters } from "@posthog/ui/features/canvas/hooks/useChannelReports";
-import { useChannelTaskData } from "@posthog/ui/features/canvas/hooks/useChannelTaskData";
-import { useMarkTaskActivityRead } from "@posthog/ui/features/canvas/hooks/useMarkTaskActivityRead";
-import { useTaskThread } from "@posthog/ui/features/canvas/hooks/useTaskThread";
-import type { ThreadPanelTab } from "@posthog/ui/features/canvas/stores/threadPanelStore";
-import { taskCardNavigation } from "@posthog/ui/features/canvas/taskCardNavigation";
-import { canvasArtifactOpenHandler } from "@posthog/ui/features/canvas/utils/canvasArtifactNavigation";
-import { userDisplayName } from "@posthog/ui/features/canvas/utils/userDisplay";
-import { useCommandCenterStore } from "@posthog/ui/features/command-center/commandCenterStore";
-import { placeTaskInCommandCenter } from "@posthog/ui/features/command-center/placeTaskInCommandCenter";
-import { MarkdownRenderer } from "@posthog/ui/features/editor/components/MarkdownRenderer";
-import { usePrArtifact } from "@posthog/ui/features/git-interaction/usePrArtifact";
-import { usePrTitles } from "@posthog/ui/features/git-interaction/usePrDetails";
-import { usePanelLayoutStore } from "@posthog/ui/features/panels/panelLayoutStore";
-import { usePrChecks } from "@posthog/ui/features/pr-review/usePrChecks";
-import { StopCloudRunDialog } from "@posthog/ui/features/sessions/components/StopCloudRunDialog";
-import { ArchiveRunningTaskDialog } from "@posthog/ui/features/sidebar/components/ArchiveRunningTaskDialog";
-import { SESSION_ROW_ATTRIBUTE } from "@posthog/ui/features/sidebar/useMarqueeSelection";
-import { usePinnedTasks } from "@posthog/ui/features/sidebar/usePinnedTasks";
+} from "@hoggium/ui/features/canvas/components/TaskRowMenu";
+import { buildRows } from "@hoggium/ui/features/canvas/components/taskArtifactRows";
+import { PrFeedRow } from "@hoggium/ui/features/canvas/components/work/PrFeedRow";
+import type { SpacePullRequest } from "@hoggium/ui/features/canvas/components/work/useSpacePullRequests";
+import type { ChannelFeedSystemMessage } from "@hoggium/ui/features/canvas/hooks/useChannelFeedMessages";
+import type { ChannelReportsFilters } from "@hoggium/ui/features/canvas/hooks/useChannelReports";
+import { useChannelTaskData } from "@hoggium/ui/features/canvas/hooks/useChannelTaskData";
+import { useMarkTaskActivityRead } from "@hoggium/ui/features/canvas/hooks/useMarkTaskActivityRead";
+import { useTaskThread } from "@hoggium/ui/features/canvas/hooks/useTaskThread";
+import type { ThreadPanelTab } from "@hoggium/ui/features/canvas/stores/threadPanelStore";
+import { taskCardNavigation } from "@hoggium/ui/features/canvas/taskCardNavigation";
+import { canvasArtifactOpenHandler } from "@hoggium/ui/features/canvas/utils/canvasArtifactNavigation";
+import { userDisplayName } from "@hoggium/ui/features/canvas/utils/userDisplay";
+import { useCommandCenterStore } from "@hoggium/ui/features/command-center/commandCenterStore";
+import { placeTaskInCommandCenter } from "@hoggium/ui/features/command-center/placeTaskInCommandCenter";
+import { MarkdownRenderer } from "@hoggium/ui/features/editor/components/MarkdownRenderer";
+import { usePrArtifact } from "@hoggium/ui/features/git-interaction/usePrArtifact";
+import { usePrTitles } from "@hoggium/ui/features/git-interaction/usePrDetails";
+import { usePanelLayoutStore } from "@hoggium/ui/features/panels/panelLayoutStore";
+import { usePrChecks } from "@hoggium/ui/features/pr-review/usePrChecks";
+import { StopCloudRunDialog } from "@hoggium/ui/features/sessions/components/StopCloudRunDialog";
+import { ArchiveRunningTaskDialog } from "@hoggium/ui/features/sidebar/components/ArchiveRunningTaskDialog";
+import { SESSION_ROW_ATTRIBUTE } from "@hoggium/ui/features/sidebar/useMarqueeSelection";
+import { usePinnedTasks } from "@hoggium/ui/features/sidebar/usePinnedTasks";
 import {
   type SidebarPrState,
   useTaskPrStatus,
-} from "@posthog/ui/features/sidebar/useTaskPrStatus";
-import { useRenameTask } from "@posthog/ui/features/tasks/useTaskMutations";
-import { FileIcon } from "@posthog/ui/primitives/FileIcon";
-import { useInView } from "@posthog/ui/primitives/hooks/useInView";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
-import { toast } from "@posthog/ui/primitives/toast";
-import { navigateToChannelDashboard } from "@posthog/ui/router/navigationBridge";
-import { openExternalUrl } from "@posthog/ui/shell/openExternal";
-import { parseHttpsUrl } from "@posthog/ui/utils/posthogLinks";
+} from "@hoggium/ui/features/sidebar/useTaskPrStatus";
+import { useRenameTask } from "@hoggium/ui/features/tasks/useTaskMutations";
+import { FileIcon } from "@hoggium/ui/primitives/FileIcon";
+import { useInView } from "@hoggium/ui/primitives/hooks/useInView";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
+import { toast } from "@hoggium/ui/primitives/toast";
+import { navigateToChannelDashboard } from "@hoggium/ui/router/navigationBridge";
+import { openExternalUrl } from "@hoggium/ui/shell/openExternal";
+import { parseHttpsUrl } from "@hoggium/ui/utils/posthogLinks";
 import { Text } from "@radix-ui/themes";
 import { Link } from "@tanstack/react-router";
 import {
@@ -1499,7 +1499,7 @@ function PendingFeedRow({
 
 // A card-less feed row for a synthetic announcement. Rows with an `author`
 // render as that user (initials avatar + name — e.g. "Adam L · joined mobile");
-// the rest render as "PostHog / Agent" (context lifecycle updates). Same chrome
+// the rest render as "Hoggium / Agent" (context lifecycle updates). Same chrome
 // as a task row, minus the task card and reply footer.
 function SystemFeedRow({ message }: { message: ChannelFeedSystemMessage }) {
   return (
@@ -1667,7 +1667,7 @@ const FEED_KIND_FILTERS: readonly {
 // The channel feed: every task kicked off in the channel, newest first in a
 // plain top-down scroll (Twitter-style, not a bottom-anchored chat).
 // Multiplayer — the list is team-visible and polls for teammates' cards and
-// status flips. Synthetic "PostHog agent" system rows (context lifecycle) are
+// status flips. Synthetic "Hoggium agent" system rows (context lifecycle) are
 // interleaved by timestamp, and day separators group the cards.
 export function ChannelFeedView({
   channelId,

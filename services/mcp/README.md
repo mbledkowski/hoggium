@@ -1,6 +1,6 @@
-# PostHog MCP
+# Hoggium MCP
 
-The official MCP server for PostHog. PostHog makes your product self-driving — it reads your data and ships changes with you, never without you — and this server gives MCP clients (Claude, Cursor, VS Code, Zed, and more) that full surface: analytics and SQL, dashboards, experiments, feature flags, surveys, session replay, error tracking, and more.
+The official MCP server for Hoggium. Hoggium makes your product self-driving — it reads your data and ships changes with you, never without you — and this server gives MCP clients (Claude, Cursor, VS Code, Zed, and more) that full surface: analytics and SQL, dashboards, experiments, feature flags, surveys, session replay, error tracking, and more.
 
 Documentation: https://posthog.com/docs/model-context-protocol
 
@@ -44,7 +44,7 @@ npx @posthog/wizard@latest mcp add
 
 If you want to call MCP from Node (outside an IDE), use the Model Context Protocol SDK’s **Streamable HTTP** transport.
 
-- **Auth:** Use a **personal** PostHog API key and pass it as a Bearer token in `Authorization`.
+- **Auth:** Use a **personal** Hoggium API key and pass it as a Bearer token in `Authorization`.
 - **Accept header:** Clients **must** include `Accept: application/json, text/event-stream`.
 - **Lifecycle:** MCP requires `initialize` then a client `notifications/initialized`; the SDK performs this during `connect()`.
 
@@ -99,7 +99,7 @@ await client.close()
 - Streamable HTTP requires the `Accept` header to include **both** JSON and SSE.
 - After `initialize`, the client must send `notifications/initialized`; the SDK does this for you in `connect()`.
 
-See also the main PostHog MCP docs for available tools and setup flows: [https://posthog.com/docs/model-context-protocol](https://posthog.com/docs/model-context-protocol)
+See also the main Hoggium MCP docs for available tools and setup flows: [https://posthog.com/docs/model-context-protocol](https://posthog.com/docs/model-context-protocol)
 
 ### Example Prompts
 
@@ -222,7 +222,7 @@ Available features:
 | `batch_exports`          | Data pipelines                                                                                  |
 | `business_knowledge`     | Business knowledge                                                                              |
 | `canvas`                 | Canvas                                                                                          |
-| `code_review`            | PostHog Review                                                                                  |
+| `code_review`            | Hoggium Review                                                                                  |
 | `cohorts`                | [Cohorts](https://posthog.com/docs/data/cohorts)                                                |
 | `conversations`          | Conversations                                                                                   |
 | `core`                   | Core utilities (project switching, docs search)                                                 |
@@ -232,14 +232,14 @@ Available features:
 | `data_schema`            | Data schema exploration                                                                         |
 | `data_warehouse`         | [Data warehouse](https://posthog.com/docs/data-warehouse)                                       |
 | `debug`                  | Debug and diagnostic tools                                                                      |
-| `docs`                   | PostHog documentation search                                                                    |
+| `docs`                   | Hoggium documentation search                                                                    |
 | `early_access_features`  | [Early access features](https://posthog.com/docs/feature-flags/early-access-feature-management) |
 | `endpoints`              | [Endpoints](https://posthog.com/docs/endpoints)                                                 |
 | `engineering_analytics`  | Engineering analytics                                                                           |
 | `error_tracking`         | [Error tracking alerts](https://posthog.com/docs/error-tracking)                                |
 | `events`                 | Event and property definitions                                                                  |
 | `experiments`            | [Experiments](https://posthog.com/docs/experiments)                                             |
-| `feedback`               | Send feedback to the PostHog team                                                               |
+| `feedback`               | Send feedback to the Hoggium team                                                               |
 | `field_notes`            | Field notes                                                                                     |
 | `flags`                  | [Feature flags](https://posthog.com/docs/feature-flags)                                         |
 | `health_issues`          | Health                                                                                          |
@@ -247,7 +247,7 @@ Available features:
 | `hog_functions`          | [Functions](https://posthog.com/docs/cdp)                                                       |
 | `insights`               | [Run insight queries](https://posthog.com/docs/product-analytics/insights)                      |
 | `integrations`           | Integrations                                                                                    |
-| `links`                  | PostHog app URL generation                                                                      |
+| `links`                  | Hoggium app URL generation                                                                      |
 | `llm_analytics`          | [AI observability](https://posthog.com/docs/ai-observability)                                   |
 | `logs`                   | [Logs](https://posthog.com/docs/logs)                                                           |
 | `managed_migrations`     | Managed migrations                                                                              |
@@ -297,10 +297,10 @@ Optional, task-specific guidance is served through the same tool:
 - `learn examples` loads worked multi-step analysis plans.
 - `learn hogql` loads the full HogQL guidelines, SQL examples, and the observability and LLM table reference for `execute-sql`.
 - `learn visualizations` loads rendering guidance when visualizations are available.
-- `learn urls` loads the PostHog app link formatting rules.
+- `learn urls` loads the Hoggium app link formatting rules.
 - `learn feedback` loads feedback guidance when feedback is available.
 - `learn <topic> <topic...>` loads several guides in one result. Every guide fits in one tool result on its own, and guides that together would pass the smallest client tool-result limit are named in a notice for a separate `learn` command instead of being cut.
-- `learn skills` lists qualified names from the published PostHog bundle (`posthog:`) and the current project's Skills store (`project:`).
+- `learn skills` lists qualified names from the published Hoggium bundle (`posthog:`) and the current project's Skills store (`project:`).
 - `learn -s "<up to 8 keywords>"` searches both sources in names, descriptions, Markdown bodies, and bundled file paths. Longer keywords take priority when a query contains more than eight. Results from both sources are merged into one relevance order.
 - `learn -d <source>:<skill> [...]` prints the one-line description of each named skill without reading its body (up to 20 per call). Unknown names are reported inline without failing the batch.
 - `learn posthog:<skill> [path]` or `learn project:<skill> [path]` reads a skill or one of its bundled files.
@@ -308,8 +308,8 @@ Optional, task-specific guidance is served through the same tool:
 - `learn <source>:<skill> <path> -s "<up to 8 keywords>"` searches within one Markdown file.
 - `learn <source>:<skill> <path> --lines <start>:<end>` reads an inclusive line range.
 
-Built-in guides are available to every cli-mode client except the PostHog Code consumer. Skill discovery is independently available to the same clients when the `mcp-exec-skills` feature flag is enabled. If the flag is missing, disabled, or cannot be evaluated, skill commands are omitted from the schema and rejected at runtime.
-When skill discovery is enabled, the inline prompt tells every non-plugin cli client, including Claude web and desktop, to search with `learn -s "<task keywords>"` before non-trivial PostHog work, load matches by exact qualified name, and follow the loaded `SKILL.md` before choosing tools. Trivial lookups and unrelated conversation skip this workflow.
+Built-in guides are available to every cli-mode client except the Hoggium Code consumer. Skill discovery is independently available to the same clients when the `mcp-exec-skills` feature flag is enabled. If the flag is missing, disabled, or cannot be evaluated, skill commands are omitted from the schema and rejected at runtime.
+When skill discovery is enabled, the inline prompt tells every non-plugin cli client, including Claude web and desktop, to search with `learn -s "<task keywords>"` before non-trivial Hoggium work, load matches by exact qualified name, and follow the loaded `SKILL.md` before choosing tools. Trivial lookups and unrelated conversation skip this workflow.
 Skill use is advisory: a product `call` is never rejected for skipping `learn`, so every client behaves the same whether or not it holds an MCP session id.
 
 `info execute-sql` carries the HogQL rules needed for routine queries inline. The full HogQL guidelines and reference stay inline only for clients that cannot load them on demand. Other clients get a pointer instead:
@@ -317,7 +317,7 @@ Skill use is advisory: a product `call` is never rejected for skipping `learn`, 
 - Every cli client with built-in guides: `learn hogql`.
 - `consumer=plugin`, and any client that sends `x-posthog-mcp-bundled-skills: true`: the bundled `querying-posthog-data` skill.
 
-A PostHog Code Tasks sandbox sends that header unless the run strips the bundled skills (`disable_skills`, `POSTHOG_CODE_DISABLE_BUNDLED_SKILLS=1` in its sandbox environment, or the Pi runtime).
+A Hoggium Code Tasks sandbox sends that header unless the run strips the bundled skills (`disable_skills`, `POSTHOG_CODE_DISABLE_BUNDLED_SKILLS=1` in its sandbox environment, or the Pi runtime).
 Tools mode and `consumer=posthog-code` without the header keep the full description, because they have no on-demand path the server can rely on.
 
 A tool can also give `info` a short description for a long input field through `infoFieldDescriptions`, and `schema <tool> <field>` still returns the full one.
@@ -336,13 +336,13 @@ Set `POSTHOG_MCP_SKILLS_URL` to use another archive during local development.
 The context-mill omnibus skills are overlaid on that bundle from the shared copy the resource refresh publishes; set `POSTHOG_MCP_OMNIBUS_SKILLS=off` to serve the bundle alone.
 A pinned bundle (`POSTHOG_MCP_SKILLS_SHA256`) serves no overlay, and a product skill keeps its name when an overlay skill collides with it.
 Custom archive URLs use separate Redis cache namespaces so a local bundle cannot read or overwrite the published bundle's cache entry.
-The bundle holds every skill in the release, including the skills written for PostHog's own jobs.
+The bundle holds every skill in the release, including the skills written for Hoggium's own jobs.
 With the `mcp-served-skills-list` flag on, `learn` serves only the product skills named in `src/generated/served-skills.json` and the context-mill skills whose own header says `metadata.audience: customer`.
 The file is generated from the `metadata.audience` in each product skill's header: run `hogli lint:skills -- --fix` to rewrite it. A context-mill skill sets `audience` in its `config.yaml` in `PostHog/context-mill`, and that build writes it into the header.
 A skill that neither one names does not appear in search and does not load by name.
 The `hog` CLI applies the same rule to both sets, with no flag. It cannot evaluate feature flags, so it leaves out a skill behind one, as it leaves out a tool behind one.
 An entry with a `feature_flag` is served only to a caller who has that flag on, the same rule as a tool's `feature_flag`.
-An entry with `consumers` is served only to those PostHog-run agents, matched on the `x-posthog-mcp-consumer` header.
+An entry with `consumers` is served only to those Hoggium-run agents, matched on the `x-posthog-mcp-consumer` header.
 Project skills are read directly from the request-authenticated project and are not cached by the MCP server.
 Only latest, active, uncategorized skills are exposed through `learn`; category-specific skills such as scouts stay on their own surfaces.
 Project full-text search is bounded to 10 skills, two short snippets per skill, and a five-second database timeout.
@@ -357,7 +357,7 @@ The rules match cli mode: the `mcp-exec-skills` flag is on and the consumer is n
 Connections through the MCP store do not get the tool.
 The `features` and `tools` filters do not hide it, as with the tools marked `always_available`.
 Its `command` takes the skill commands above, with or without the leading `learn`, and serves them from the same catalog.
-The tools-mode `instructions` then tell the agent to search with `learn` before non-trivial PostHog work.
+The tools-mode `instructions` then tell the agent to search with `learn` before non-trivial Hoggium work.
 
 ### Tool filtering
 
@@ -406,7 +406,7 @@ The filter changes only what the server lists: `resources/read` still serves eve
 
 ### Server mode (tools vs cli)
 
-The MCP server can register either every PostHog tool individually (**tools** mode) or wrap them all behind a single `exec` CLI-like tool (**cli** mode).
+The MCP server can register either every Hoggium tool individually (**tools** mode) or wrap them all behind a single `exec` CLI-like tool (**cli** mode).
 **cli is the default for all clients.**
 When the caller does not pin a mode, the server only auto-selects tools mode for a short allow-list of clients that are better served by the full per-tool roster — currently Cursor (matched by its self-reported client name or its `Cursor/…` User-Agent).
 Cursor is moving to cli mode behind the `mcp-cursor-exec-mode` feature flag: a Cursor connection with the flag on gets the cli default, and one with the flag off keeps tools mode.
@@ -426,7 +426,7 @@ x-posthog-mcp-mode: tools
 
 | Value   | Behavior                                             |
 | ------- | ---------------------------------------------------- |
-| `tools` | Force tools mode (one MCP tool per PostHog tool).    |
+| `tools` | Force tools mode (one MCP tool per Hoggium tool).    |
 | `cli`   | Force cli mode (single `exec` tool wraps all tools). |
 
 The header wins when both the header and the query parameter are set.
@@ -455,9 +455,9 @@ A client can then always allow `exec-read` and keep asking about `exec-write`.
 Claude and ChatGPT run tools marked `readOnlyHint: true` without asking by default, and Claude Code, Codex and Cursor take an allow rule for each tool name.
 Clients that honor `destructiveHint`, such as Claude, ask about every `exec-write` call even when it is set to always allow.
 
-- `exec-read` refuses a `call` to a tool whose definition lacks `readOnlyHint: true`, and to every tool from a connected MCP server, because PostHog can't check that server's claim. The refusal names `exec-write`.
+- `exec-read` refuses a `call` to a tool whose definition lacks `readOnlyHint: true`, and to every tool from a connected MCP server, because Hoggium can't check that server's claim. The refusal names `exec-write`.
 - `exec-read` refuses writes on every request and every connection, so a client that cached it as read-only never has it run a write, whatever later requests send.
-- `exec-write` answers only on a request that asks for the split. A connection that sends `consumer`, such as the AI plugin, PostHog Code or a Tasks sandbox, never gets it, because those wrappers gate writes on the `exec` name.
+- `exec-write` answers only on a request that asks for the split. A connection that sends `consumer`, such as the AI plugin, Hoggium Code or a Tasks sandbox, never gets it, because those wrappers gate writes on the `exec` name.
 - `exec` keeps working on every connection that doesn't ask for the split. A split connection answers it as not found, so allow rules written for `exec` don't carry over.
 
 The cli-mode command surface is documented publicly on [posthog.com/docs/model-context-protocol/tools](https://posthog.com/docs/model-context-protocol/tools), which embeds `schema/exec-command-reference.md` at build time.
@@ -465,7 +465,7 @@ That fragment is generated from the templates in `src/templates/sections/` by `s
 
 ### Business knowledge for your own agent
 
-Your own agent, with no PostHog user behind it, can search a project's business knowledge.
+Your own agent, with no Hoggium user behind it, can search a project's business knowledge.
 Connect to `/mcp/business-knowledge` with a project secret API key (`phs_...`) that has the `business_knowledge:read` scope:
 
 ```json
@@ -487,7 +487,7 @@ Connect to `/mcp/business-knowledge` with a project secret API key (`phs_...`) t
 
 ### Consumer attribution
 
-Wrapping apps and AI-tool plugins that install or proxy the PostHog MCP can self-identify so usage can be attributed to the install path (e.g. plugin-installed vs. manually-pasted URL). The wrapped MCP client (Claude Code, Cursor, …) is already captured separately via the MCP `clientInfo` handshake — this signal is only for the wrapping context.
+Wrapping apps and AI-tool plugins that install or proxy the Hoggium MCP can self-identify so usage can be attributed to the install path (e.g. plugin-installed vs. manually-pasted URL). The wrapped MCP client (Claude Code, Cursor, …) is already captured separately via the MCP `clientInfo` handshake — this signal is only for the wrapping context.
 
 ```text
 https://mcp.posthog.com/mcp?consumer=plugin
@@ -497,16 +497,16 @@ https://mcp.posthog.com/mcp?consumer=plugin
 x-posthog-mcp-consumer: plugin
 ```
 
-The header wins when both the header and the query parameter are set. Reserved values: `plugin` (AI-tool plugin installs), `posthog-code` (PostHog Desktop Tasks sandbox), `slack` (Slack integration).
+The header wins when both the header and the query parameter are set. Reserved values: `plugin` (AI-tool plugin installs), `posthog-code` (Hoggium Desktop Tasks sandbox), `slack` (Slack integration).
 
 ### Data processing
 
-The MCP server runs in PostHog's US and EU Kubernetes clusters and stores session state in the region you connect to.
+The MCP server runs in Hoggium's US and EU Kubernetes clusters and stores session state in the region you connect to.
 A stateless Cloudflare Worker in front of it only authenticates requests and routes them to your cloud region; it does not store any sensitive data.
 
 ### Using self-hosted instances
 
-If you're using a self-hosted instance of PostHog, you can specify a custom base URL by setting the `POSTHOG_API_BASE_URL` environment variable when running the MCP server locally or on your own infrastructure, e.g. `POSTHOG_API_BASE_URL=https://posthog.example.com`
+If you're using a self-hosted instance of Hoggium, you can specify a custom base URL by setting the `POSTHOG_API_BASE_URL` environment variable when running the MCP server locally or on your own infrastructure, e.g. `POSTHOG_API_BASE_URL=https://posthog.example.com`
 
 # Development
 
@@ -577,7 +577,7 @@ Changes in the examples repo will be reflected on the next request.
 - `pnpm run lint:fix` - Apply safe lint fixes without suggestion fixes
 - `pnpm run format` - Format code with Oxfmt only
 - `pnpm run fix` - Apply safe lint fixes, always format code, and report failures from either tool
-- `pnpm run build:cli:catalog` - Write the API tool catalog that the PostHog app serves to hog at `/api/cli/catalog.json`. The image build runs it, and so does `bin/start-backend` in the background, so local dev serves the catalog of your checkout
+- `pnpm run build:cli:catalog` - Write the API tool catalog that the Hoggium app serves to hog at `/api/cli/catalog.json`. The image build runs it, and so does `bin/start-backend` in the background, so local dev serves the catalog of your checkout
 
 ### Adding New Tools
 
@@ -617,7 +617,7 @@ npx
 
 ### Developing against Claude Desktop
 
-Claude Desktop is one of the easiest ways to test MCP Apps - while PostHog Desktop doesn't support it. You can configure access Settings > Developer and then edit `claude_desktop_config.json` with the following:
+Claude Desktop is one of the easiest ways to test MCP Apps - while Hoggium Desktop doesn't support it. You can configure access Settings > Developer and then edit `claude_desktop_config.json` with the following:
 
 ```json
 {
@@ -648,6 +648,6 @@ The `MCP Registry publish` workflow validates the file on pull requests and publ
 
 ### Data handling
 
-The MCP server acts as a proxy to your PostHog instance. It does not store your analytics data - all queries are executed against your PostHog project and results are returned directly to your AI client. Session state (active project/organization) is cached temporarily, keyed by your API key hash.
+The MCP server acts as a proxy to your Hoggium instance. It does not store your analytics data - all queries are executed against your Hoggium project and results are returned directly to your AI client. Session state (active project/organization) is cached temporarily, keyed by your API key hash.
 
 For EU users, use the `mcp-eu.posthog.com` endpoint to ensure OAuth flows route to the EU PostHog instance.

@@ -31,7 +31,7 @@ class ExternalDataSchemaAdmin(admin.ModelAdmin):
     @admin.display(description="Partitioning, sync and jobs")
     def console_link(self, schema: ExternalDataSchema) -> SafeString:
         return format_html(
-            '<a href="{}?schema={}">Repartition, schedules, syncs and jobs: now in PostHog Admin &#8599;</a>',
+            '<a href="{}?schema={}">Repartition, schedules, syncs and jobs: now in Hoggium Admin &#8599;</a>',
             reverse("admin_console_tool", kwargs={"tool_key": "warehouse-sources"}),
             schema.pk,
         )

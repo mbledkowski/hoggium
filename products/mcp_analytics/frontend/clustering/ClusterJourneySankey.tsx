@@ -1,13 +1,13 @@
 import { useMemo } from 'react'
 
-import { SankeyChart } from '@posthog/quill-charts'
+import { SankeyChart } from '@hoggium/quill-charts'
 import type {
     ChartTheme,
     SankeyChartConfig,
     SankeyLinkInput,
     SankeyNodeInput,
     SankeyTooltipContext,
-} from '@posthog/quill-charts'
+} from '@hoggium/quill-charts'
 
 import { useChartTheme } from 'lib/charts/hooks'
 

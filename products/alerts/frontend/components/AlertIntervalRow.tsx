@@ -7,6 +7,7 @@ import { TZLabel } from 'lib/components/TZLabel'
 import { upgradeModalLogic } from 'lib/components/UpgradeModal/upgradeModalLogic'
 import { LemonField } from 'lib/lemon-ui/LemonField'
 import { LemonInput } from 'lib/lemon-ui/LemonInput'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { teamLogic } from 'scenes/teamLogic'
 import { userLogic } from 'scenes/userLogic'
 
@@ -71,6 +72,11 @@ export function AlertIntervalRow({
     const { currentTeam } = useValues(teamLogic)
     const hasHighFrequencyAlertsEntitlement = hasAvailableFeature(AvailableFeature.HIGH_FREQUENCY_ALERTS)
     const hasRealTimeAlertsEntitlement = hasAvailableFeature(AvailableFeature.REAL_TIME_ALERTS)
+    const { proprietaryFeaturesAvailable, proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
+    const isIntervalUnavailable = (interval: AlertCalculationInterval): boolean =>
+        !proprietaryFeaturesAvailable &&
+        ((interval === AlertCalculationInterval.EVERY_15_MINUTES && !hasHighFrequencyAlertsEntitlement) ||
+            (interval === AlertCalculationInterval.REAL_TIME && !hasRealTimeAlertsEntitlement))
 
     let evaluatedWindow: JSX.Element
     if (!supportsTimeWindow(alertForm.config)) {
@@ -154,8 +160,15 @@ export function AlertIntervalRow({
                                 hasHighFrequencyAlertsEntitlement,
                                 hasRealTimeAlertsEntitlement,
                                 alertForm.detector_config?.type
+                            ).map((option) =>
+                                isIntervalUnavailable(option.value) && !option.disabledReason
+                                    ? { ...option, disabledReason: proprietaryFeaturesDisabledReason }
+                                    : option
                             )}
                             onChange={(interval) => {
+                                if (isIntervalUnavailable(interval)) {
+                                    return
+                                }
                                 selectAlertCalculationInterval(interval, {
                                     guardAvailableFeature,
                                     onSelect: (selected) => {

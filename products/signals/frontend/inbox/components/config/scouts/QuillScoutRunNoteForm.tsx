@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 import { useId } from 'react'
 
-import { Button, Field, FieldDescription, FieldLabel, Textarea } from '@posthog/quill'
+import { Button, Field, FieldDescription, FieldLabel, Textarea } from '@hoggium/quill'
 
 import { RUN_NOTE_MAX_CHARS, runNoteSubmitDisabledReason } from '../../../logics/scoutDetailActionsLogic'
 import { scoutFleetLogic } from '../../../logics/scoutFleetLogic'

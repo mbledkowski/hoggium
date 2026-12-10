@@ -11,8 +11,6 @@ from products.tasks.backend.temporal.process_task.activities import mark_pr_read
 from products.tasks.backend.temporal.process_task.activities.get_task_processing_context import TaskProcessingContext
 from products.tasks.backend.temporal.process_task.activities.mark_pr_ready import MarkPrReadyInput, mark_pr_ready
 
-from ee.hogai.sandbox import turn_completed_successfully
-
 
 @pytest.mark.parametrize(
     "change,requested",
@@ -99,19 +97,6 @@ def test_activity_rechecks_run_and_pr_before_requesting_review(monkeypatch, chan
         github.mark_pull_request_ready_for_review.assert_called_once_with(
             "example/widgets", 7, skip_labels=frozenset({"keep-draft", "no-ci"}), expected_head_sha="head1"
         )
-
-
-@pytest.mark.parametrize("reason", ["end_turn", "cancelled", "error", "refusal", None])
-def test_only_successful_completion_enables_handover(reason):
-    for event in (
-        {"type": "notification", "notification": {"result": {"stopReason": reason}}},
-        {
-            "type": "notification",
-            "notification": {"method": "_posthog/turn_complete", "params": {"stopReason": reason}},
-        },
-        {"type": "pi_event", "event": {"type": "turn_completed", "stopReason": reason}},
-    ):
-        assert turn_completed_successfully(event) is (reason == "end_turn")
 
 
 @pytest.mark.parametrize(

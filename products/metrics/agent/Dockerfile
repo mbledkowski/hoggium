@@ -1,5 +1,5 @@
-# PostHog metrics agent: scrapes Prometheus /metrics endpoints in your infra
-# and forwards them to PostHog as OTLP metrics (exemplars included).
+# Hoggium metrics agent: scrapes Prometheus /metrics endpoints in your infra
+# and forwards them to Hoggium as OTLP metrics (exemplars included).
 #
 # The upstream collector image has no shell, so the collector binary is
 # re-based onto alpine to support the config-rendering entrypoint.

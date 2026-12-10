@@ -19,7 +19,7 @@ import { TeamOnlyBadge } from '../../components/Chat/TeamOnlyBadge'
  * One report, as an entry in the ticket thread.
  *
  * The thread is a place where people talk to customers, so this has to read as three things at a
- * glance: not a person, not sent to anyone, and about this conversation. It wears the PostHog mark
+ * glance: not a person, not sent to anyone, and about this conversation. It wears the Hoggium mark
  * instead of an avatar, names the agent rather than a human, keeps the thread's own private-note
  * lock, and deliberately avoids the message bubble so it doesn't scan as something anybody said.
  */
@@ -33,18 +33,18 @@ export function ThreadReportEntry({ report }: { report: SignalReportApi }): JSX.
                 clustered on the right, so the thread keeps one rhythm down the page. */}
             <div className="flex items-center justify-between w-full gap-2 mb-1">
                 <div className="flex items-center gap-1.5 min-w-0">
-                    {/* The PostHog mark rather than an avatar: this is our software acting, not a
+                    {/* The Hoggium mark rather than an avatar: this is our software acting, not a
                         teammate with a profile. Mono and theme-following so it reads as a byline next to
                         the name instead of competing with it. Height comes from a class because the size
                         tokens start at 20px, and it lands just under a message avatar's 18px: small
-                        enough to sit on the same rhythm, big enough to still read as the PostHog mark. */}
+                        enough to sit on the same rhythm, big enough to still read as the Hoggium mark. */}
                     <Logomark variant="mono" color="primary" className="h-4 w-auto shrink-0" />
                     {/* The name takes the AI colour, the same one the assistant's byline and notes wear
-                        in this thread. "PostHog agent" stays muted: it qualifies the name rather than
+                        in this thread. "Hoggium agent" stays muted: it qualifies the name rather than
                         repeating it. */}
                     <span className="text-sm font-medium text-ai">Self-driving</span>
-                    <Tooltip title="A PostHog agent that investigates tickets against your codebase. Not a teammate.">
-                        <span className="text-xs text-muted-alt">PostHog agent</span>
+                    <Tooltip title="A Hoggium agent that investigates tickets against your codebase. Not a teammate.">
+                        <span className="text-xs text-muted-alt">Hoggium agent</span>
                     </Tooltip>
                 </div>
                 <div className="flex items-center gap-1.5 shrink-0">

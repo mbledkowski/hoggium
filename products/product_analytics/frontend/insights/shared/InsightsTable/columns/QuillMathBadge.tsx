@@ -1,6 +1,6 @@
 import { useValues } from 'kea'
 
-import { Badge } from '@posthog/quill'
+import { Badge } from '@hoggium/quill'
 
 import { isPropertyMath, mathTagLabel } from 'lib/components/InsightLabel/mathTagLabel'
 import { PropertyKeyInfo } from 'lib/components/PropertyKeyInfo'

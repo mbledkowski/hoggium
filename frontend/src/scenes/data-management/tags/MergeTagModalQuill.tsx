@@ -23,7 +23,7 @@ import {
     Separator,
     Spinner,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { TAG_REFERENCE_WARNING, tagsLogic } from './tagsLogic'
 

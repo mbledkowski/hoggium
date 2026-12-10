@@ -1,6 +1,5 @@
 import { useActions } from 'kea'
 
-import type { AssetSvgProps } from '@posthog/brand'
 import { IconX } from '@posthog/icons'
 
 import { LemonButton } from 'lib/lemon-ui/LemonButton'
@@ -101,29 +100,17 @@ export function isBroadcastPayload(value: unknown): value is BroadcastPayload {
     )
 }
 
-/** Where the hog sits along the card's bottom edge, so each illustration can be framed on its own terms. */
-export interface HoggieOffset {
-    /** Horizontal center of the hog, as a percentage of the card's width. 0 is the left edge, 100 the right. */
-    x?: number
-    /** Share of the hog's own height hidden below the card's bottom edge. */
-    y?: number
-}
 
 export interface ProductPushDisplay {
-    /** Hoggie illustration shown at the bottom of the promo card (a PNG, via `pngHoggie`). Mutually
-     * exclusive with `Icon` — a card shows one or the other. */
-    Hoggie?: React.ComponentType<AssetSvgProps>
     /** Pre-rendered brand logo shown instead of a Hoggie, for surfaces that aren't catalog products.
      * The card positions and rotates it; the element carries its own size and color. */
     Icon?: JSX.Element
-    /** Render `Icon` upright instead of the default slight rotation (the PostHog logomark reads wrong tilted). */
+    /** Render `Icon` upright instead of the default slight rotation (the Hoggium logomark reads wrong tilted). */
     iconUpright?: boolean
     /** Product brand color, used for the title and - mixed down - its highlight */
     accentColor: string
     /** Default promo copy, used when the campaign has no custom reason text */
     tagline: string
-    /** Overrides the default framing of `Hoggie`, for illustrations that sit off-balance in their own bounds */
-    hoggieOffset?: HoggieOffset
     /** Card title for a growth surface, which has no product catalog entry to resolve a name from */
     label?: string
     /** Destination the card links to. Absolute URL for external surfaces, in-app path otherwise. */
@@ -131,12 +118,7 @@ export interface ProductPushDisplay {
 }
 
 /** The parts of a display a card's hero draws: the title color and the illustration. */
-export type ProductHeroDisplay = Pick<
-    ProductPushDisplay,
-    'Hoggie' | 'Icon' | 'iconUpright' | 'accentColor' | 'hoggieOffset'
->
-
-const DEFAULT_HOGGIE_OFFSET: Required<HoggieOffset> = { x: 50, y: 22 }
+export type ProductHeroDisplay = Pick<ProductPushDisplay, 'Icon' | 'iconUpright' | 'accentColor'>
 
 /**
  * Presentational product "text + hog" promo: the product name highlighted in its brand color, a
@@ -157,10 +139,8 @@ export function ProductHogHero({
     text: React.ReactNode
     topRight?: JSX.Element
 }): JSX.Element {
-    const { x, y } = { ...DEFAULT_HOGGIE_OFFSET, ...hero.hoggieOffset }
-
     return (
-        <div className="flex flex-col gap-1 px-2 pt-2">
+        <div className={`flex flex-col gap-1 px-2 pt-2${hero.Icon ? '' : ' pb-2'}`}>
             <div className="flex items-start justify-between gap-1">
                 <strong
                     className="rounded-sm px-1 py-px text-sm leading-tight"
@@ -178,22 +158,11 @@ export function ProductHogHero({
             <div className="text-secondary">{text}</div>
             {hero.Icon ? (
                 // A surface has no hoggie: show its own logo toward the bottom-right, tilted by
-                // default (uprighted for marks that read wrong at an angle, e.g. the PostHog logo).
+                // default (uprighted for marks that read wrong at an angle, e.g. the Hoggium logo).
                 <div className="relative -mx-2 -mt-1 h-24 overflow-hidden" aria-hidden="true">
                     <div className={`absolute bottom-3 right-4 ${hero.iconUpright ? '' : 'rotate-[14deg]'}`}>
                         {hero.Icon}
                     </div>
-                </div>
-            ) : hero.Hoggie ? (
-                // Pulled out of the card's horizontal padding so `x` is a share of the full card width
-                <div className="relative -mx-2 -mt-1 h-32">
-                    {/* Oversized rather than nudged down, so the part `y` hides below the edge does not
-                        open an equal gap above the hog. */}
-                    <hero.Hoggie
-                        className="absolute top-0 w-auto max-w-none"
-                        style={{ left: `${x}%`, height: `${100 / (1 - y / 100)}%`, transform: 'translateX(-50%)' }}
-                        aria-hidden="true"
-                    />
                 </div>
             ) : null}
         </div>

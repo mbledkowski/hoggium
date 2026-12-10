@@ -38,11 +38,11 @@ vi.mock("@tanstack/react-router", () => ({
     }),
 }));
 
-vi.mock("@posthog/ui/features/canvas/hooks/useChannels", () => ({
+vi.mock("@hoggium/ui/features/canvas/hooks/useChannels", () => ({
   useChannels: () => ({ channels: [] }),
 }));
 
-vi.mock("@posthog/ui/features/scouts/hooks/useScoutNamesBySkill", () => ({
+vi.mock("@hoggium/ui/features/scouts/hooks/useScoutNamesBySkill", () => ({
   useScoutNamesBySkill: () => ({ "signals-scout-apm": "Backend latency" }),
 }));
 

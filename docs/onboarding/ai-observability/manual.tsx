@@ -58,7 +58,7 @@ export const getManualSteps = (ctx: OnboardingComponentsContext): StepDefinition
                                                 <Markdown>### 1. Install</Markdown>
                                                 <CodeBlock language="bash" code="npm install posthog-node@6" />
 
-                                                <Markdown>### 2. Initialize PostHog</Markdown>
+                                                <Markdown>### 2. Initialize the SDK</Markdown>
                                                 <CodeBlock
                                                     language="javascript"
                                                     code={dedent`
@@ -105,7 +105,7 @@ export const getManualSteps = (ctx: OnboardingComponentsContext): StepDefinition
                                                 <Markdown>### 1. Install</Markdown>
                                                 <CodeBlock language="bash" code="pip install posthog~=8.0" />
 
-                                                <Markdown>### 2. Initialize PostHog</Markdown>
+                                                <Markdown>### 2. Initialize the SDK</Markdown>
                                                 <CodeBlock
                                                     language="python"
                                                     code={dedent`
@@ -151,7 +151,7 @@ export const getManualSteps = (ctx: OnboardingComponentsContext): StepDefinition
                                                     code="go get github.com/posthog/posthog-go/v2"
                                                 />
 
-                                                <Markdown>### 2. Initialize PostHog</Markdown>
+                                                <Markdown>### 2. Initialize the SDK</Markdown>
                                                 <CodeBlock
                                                     language="go"
                                                     code={dedent`
@@ -199,7 +199,7 @@ export const getManualSteps = (ctx: OnboardingComponentsContext): StepDefinition
                                                     code="gem install posthog-ruby -v '~> 3.0'"
                                                 />
 
-                                                <Markdown>### 2. Initialize PostHog</Markdown>
+                                                <Markdown>### 2. Initialize the SDK</Markdown>
                                                 <CodeBlock
                                                     language="ruby"
                                                     code={dedent`
@@ -246,7 +246,7 @@ export const getManualSteps = (ctx: OnboardingComponentsContext): StepDefinition
                                                     code='composer require "posthog/posthog-php:^4.0"'
                                                 />
 
-                                                <Markdown>### 2. Initialize PostHog</Markdown>
+                                                <Markdown>### 2. Initialize the SDK</Markdown>
                                                 <CodeBlock
                                                     language="php"
                                                     code={dedent`
@@ -291,7 +291,7 @@ export const getManualSteps = (ctx: OnboardingComponentsContext): StepDefinition
                                                 <Markdown>
                                                     {dedent`
                                                         Requires posthog-android 4.0 or later. \`captureAi\` sends events to
-                                                        PostHog's AI endpoint, which accepts much larger events than
+                                                        Hoggium's AI endpoint, which accepts much larger events than
                                                         \`capture\`. The SDK doesn't redact prompts or outputs, so use
                                                         \`beforeSend\` to remove anything you don't want to send.
                                                     `}
@@ -307,7 +307,7 @@ export const getManualSteps = (ctx: OnboardingComponentsContext): StepDefinition
                                                     `}
                                                 />
 
-                                                <Markdown>### 2. Initialize PostHog</Markdown>
+                                                <Markdown>### 2. Initialize the SDK</Markdown>
                                                 <CodeBlock
                                                     language="kotlin"
                                                     code={dedent`
@@ -353,7 +353,7 @@ export const getManualSteps = (ctx: OnboardingComponentsContext): StepDefinition
                                                 <Markdown>
                                                     {dedent`
                                                         Requires posthog-ios 4.0 or later. \`captureAi\` sends events to
-                                                        PostHog's AI endpoint, which accepts much larger events than
+                                                        Hoggium's AI endpoint, which accepts much larger events than
                                                         \`capture\`. The SDK doesn't redact prompts or outputs, so use
                                                         \`beforeSend\` to remove anything you don't want to send.
                                                     `}
@@ -369,7 +369,7 @@ export const getManualSteps = (ctx: OnboardingComponentsContext): StepDefinition
                                                     `}
                                                 />
 
-                                                <Markdown>### 2. Initialize PostHog</Markdown>
+                                                <Markdown>### 2. Initialize the SDK</Markdown>
                                                 <CodeBlock
                                                     language="swift"
                                                     code={dedent`
@@ -414,7 +414,7 @@ export const getManualSteps = (ctx: OnboardingComponentsContext): StepDefinition
                                                 <Markdown>
                                                     {dedent`
                                                         Requires posthog_flutter 6.0 or later. \`captureAi\` sends events to
-                                                        PostHog's AI endpoint, which accepts much larger events than
+                                                        Hoggium's AI endpoint, which accepts much larger events than
                                                         \`capture\`. The SDK doesn't redact prompts or outputs, so use
                                                         \`beforeSend\` to remove anything you don't want to send. On web,
                                                         \`captureAi\` sends nothing and returns \`null\`.
@@ -430,7 +430,7 @@ export const getManualSteps = (ctx: OnboardingComponentsContext): StepDefinition
                                                     `}
                                                 />
 
-                                                <Markdown>### 2. Initialize PostHog</Markdown>
+                                                <Markdown>### 2. Initialize the SDK</Markdown>
                                                 <CodeBlock
                                                     language="dart"
                                                     code={dedent`

@@ -1,5 +1,5 @@
 import { IconEllipsis } from '@posthog/icons'
-import { Button, Popover, PopoverContent, PopoverTrigger } from '@posthog/quill'
+import { Button, Popover, PopoverContent, PopoverTrigger } from '@hoggium/quill'
 
 import { CampaignMappingCellActions } from '../CampaignMapping/CampaignMappingCellActions'
 

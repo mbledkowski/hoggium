@@ -395,7 +395,7 @@ class MCPMemberServerRevocation(TeamScopedRootMixin, UUIDModel):
 
 
 class MCPMemberAutoConnectOptOut(TeamScopedRootMixin, UUIDModel):
-    """The member removed a server that PostHog connected for them from an account link. Presence = do not connect
+    """The member removed a server that Hoggium connected for them from an account link. Presence = do not connect
     it again for them. A manual connect stays allowed, and the row outlives the link."""
 
     team = models.ForeignKey("posthog.Team", on_delete=models.CASCADE, related_name="+", db_constraint=False)
@@ -435,7 +435,7 @@ class MCPOrgRule(TeamScopedRootMixin, UUIDModel):
 
 
 class MCPServiceAccount(TeamScopedRootMixin, UUIDModel):
-    """A fixed PostHog agent identity with independent MCP access policies."""
+    """A fixed Hoggium agent identity with independent MCP access policies."""
 
     team = models.ForeignKey(
         "posthog.Team", on_delete=models.CASCADE, related_name="mcp_service_accounts", db_constraint=False

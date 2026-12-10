@@ -58,7 +58,14 @@ from posthog.helpers.oauth_pending_connection import (
 from posthog.helpers.two_factor_session import missing_two_factor_step
 from posthog.helpers.verified_domain_enforcement import VERIFIED_DOMAIN_REQUIRED_ERROR
 from posthog.models import Team, User
-from posthog.models.oauth import OAuthApplication, OAuthDeviceGrant, live_oauth_access_tokens, live_oauth_refresh_tokens
+from posthog.models.oauth import (
+    OIDC_SIGNING_KEY_MISSING_MESSAGE,
+    OAuthApplication,
+    OAuthDeviceGrant,
+    live_oauth_access_tokens,
+    live_oauth_refresh_tokens,
+    oidc_signing_key_configured,
+)
 from posthog.models.organization_domain import OrganizationDomain
 from posthog.permissions import TimeSensitiveActionPermission
 from posthog.rate_limit import IPThrottle
@@ -86,9 +93,39 @@ MAX_POLL_INTERVAL = 60
 
 # `OAuthApplication.allows_grant_type` refuses an unverified device client. This says why.
 UNVERIFIED_CLIENT_DESCRIPTION = (
-    "PostHog hasn't verified this app. Device login only works for apps PostHog has verified, "
-    "which are PostHog's own apps."
+    "Hoggium hasn't verified this app. Device login only works for apps Hoggium has verified, "
+    "which are Hoggium's own apps."
 )
+
+# The instance's own command line tools log in as this public device client. The server registers
+# it on first use, so a login never needs a client metadata document fetched from another host.
+CLI_CLIENT_ID = "hoggium-cli"
+CLI_CLIENT_NAME = "Hoggium CLI"
+
+
+def ensure_cli_application(client_id: str | None) -> None:
+    """Register the instance's own device client if a login names it and it doesn't exist yet.
+
+    Only the exact `CLI_CLIENT_ID` is provisioned. Any other unknown client_id still fails client
+    validation, so a request can never register an application by naming one.
+    """
+    if client_id != CLI_CLIENT_ID or not oidc_signing_key_configured():
+        return
+    application, created = OAuthApplication.objects.get_or_create(
+        client_id=CLI_CLIENT_ID,
+        defaults={
+            "name": CLI_CLIENT_NAME,
+            "client_type": AbstractApplication.CLIENT_PUBLIC,
+            "authorization_grant_type": AbstractApplication.GRANT_DEVICE_CODE,
+            "algorithm": AbstractApplication.RS256_ALGORITHM,
+            "is_verified": True,
+            "is_first_party": True,
+            "supports_step_up": True,
+        },
+    )
+    if not created and not application.supports_step_up:
+        application.supports_step_up = True
+        application.save(update_fields=["supports_step_up"])
 
 
 def generate_user_code() -> str:
@@ -288,7 +325,7 @@ class OAuthDeviceAuthorizationView(DeviceAuthorizationView):
         from posthog.api.oauth.views import cimd_creation_throttled  # noqa: PLC0415
 
         # This endpoint needs no login and writes a row per call, so it is limited per IP. A CIMD
-        # client_id also makes PostHog fetch a document, so new CIMD clients get the same per-IP
+        # client_id also makes Hoggium fetch a document, so new CIMD clients get the same per-IP
         # limit as on /oauth/authorize.
         # The IP throttles read only `request.META`, which a Django request has too.
         drf_request = cast(Request, request)
@@ -304,6 +341,12 @@ class OAuthDeviceAuthorizationView(DeviceAuthorizationView):
                 rfc6749_errors.InvalidRequestError(description="URL query parameters are not allowed.")
             )
         client_id = _presented_client_id(request) or ""
+        if client_id == CLI_CLIENT_ID and not oidc_signing_key_configured():
+            return JsonResponse(
+                {"error": "server_error", "error_description": OIDC_SIGNING_KEY_MISSING_MESSAGE},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+        ensure_cli_application(client_id)
         if client_id and "client_id" not in request.POST:
             # RFC 8628 section 3.1 needs no client_id in the body from a client that authenticates,
             # but oauthlib reads it only from there.
@@ -418,7 +461,7 @@ class DeviceGrantDetailsSerializer(serializers.Serializer):
     client_id = serializers.CharField(help_text="The client that started the device grant.")
     client_name = serializers.CharField(help_text="The client's display name.")
     logo_uri = serializers.CharField(allow_null=True, help_text="The client's logo, if it declared one.")
-    is_verified = serializers.BooleanField(help_text="Whether PostHog has verified the client.")
+    is_verified = serializers.BooleanField(help_text="Whether Hoggium has verified the client.")
     scopes = serializers.ListField(
         child=serializers.CharField(), help_text="The scopes the token will carry if the person approves."
     )

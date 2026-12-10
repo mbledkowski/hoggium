@@ -1,7 +1,7 @@
 import { Fragment, useState } from 'react'
 
 import { IconChevronDown, IconChevronRight } from '@posthog/icons'
-import { Badge, Button, cn, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Text } from '@posthog/quill'
+import { Badge, Button, cn, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Text } from '@hoggium/quill'
 
 import { QuillTablePagination } from 'lib/components/QuillTablePagination/QuillTablePagination'
 import { useResizeBreakpoints } from 'lib/hooks/useResizeObserver'

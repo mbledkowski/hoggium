@@ -2,7 +2,7 @@ import { useActions, useValues } from 'kea'
 import { router } from 'kea-router'
 
 import { IconPeople } from '@posthog/icons'
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import { dayjs } from 'lib/dayjs'
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
@@ -86,7 +86,7 @@ export function GroupsScene(): JSX.Element {
                 name={capitalizeFirstLetter(groupTypeNamePlural)}
                 description={
                     groupType
-                        ? `A catalog of all ${groupTypeNamePlural} for this project. PostHog created this group type automatically${
+                        ? `A catalog of all ${groupTypeNamePlural} for this project. Hoggium created this group type automatically${
                               groupType.created_at ? ` on ${dayjs(groupType.created_at).format('MMM D, YYYY')},` : ''
                           } when an event first referenced "${groupType.group_type}". [View the source events](${groupTypeSourceEventsUrl(
                               groupType

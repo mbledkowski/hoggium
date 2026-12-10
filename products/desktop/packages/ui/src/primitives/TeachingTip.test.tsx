@@ -1,8 +1,8 @@
 import {
   DEFAULT_HINT_MAX,
   useSettingsStore,
-} from "@posthog/ui/features/settings/settingsStore";
-import { useRendererWindowFocusStore } from "@posthog/ui/shell/rendererWindowFocusStore";
+} from "@hoggium/ui/features/settings/settingsStore";
+import { useRendererWindowFocusStore } from "@hoggium/ui/shell/rendererWindowFocusStore";
 import { Theme } from "@radix-ui/themes";
 import {
   act,

@@ -1,18 +1,18 @@
 import type {
   McpApprovalState,
   McpInstallationTool,
-} from "@posthog/api-client/posthog-client";
-import { isPolicyStateAllowedByCeiling } from "@posthog/core/mcp-gateway/gatewayServers";
-import { dispatchBulkApproval } from "@posthog/core/mcp-servers/toolBulk";
+} from "@hoggium/api-client/posthog-client";
+import { isPolicyStateAllowedByCeiling } from "@hoggium/core/mcp-gateway/gatewayServers";
+import { dispatchBulkApproval } from "@hoggium/core/mcp-servers/toolBulk";
 import {
   autoRefreshRetryDelayMs,
   shouldAutoRefreshTools,
   shouldRetryAutoRefresh,
-} from "@posthog/core/mcp-servers/toolRefresh";
-import { useHostTRPC } from "@posthog/host-router/react";
-import { useAuthenticatedMutation } from "@posthog/ui/hooks/useAuthenticatedMutation";
-import { useAuthenticatedQuery } from "@posthog/ui/hooks/useAuthenticatedQuery";
-import { toast } from "@posthog/ui/primitives/toast";
+} from "@hoggium/core/mcp-servers/toolRefresh";
+import { useHostTRPC } from "@hoggium/host-router/react";
+import { useAuthenticatedMutation } from "@hoggium/ui/hooks/useAuthenticatedMutation";
+import { useAuthenticatedQuery } from "@hoggium/ui/hooks/useAuthenticatedQuery";
+import { toast } from "@hoggium/ui/primitives/toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSubscription } from "@trpc/tanstack-react-query";
 import { useCallback, useEffect, useRef } from "react";

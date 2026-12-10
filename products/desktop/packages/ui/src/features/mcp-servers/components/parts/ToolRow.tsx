@@ -2,8 +2,8 @@ import { CaretDown, CaretRight, Lock } from "@phosphor-icons/react";
 import type {
   McpApprovalState,
   McpInstallationTool,
-} from "@posthog/api-client/posthog-client";
-import { isPolicyStateAllowedByCeiling } from "@posthog/core/mcp-gateway/gatewayServers";
+} from "@hoggium/api-client/posthog-client";
+import { isPolicyStateAllowedByCeiling } from "@hoggium/core/mcp-gateway/gatewayServers";
 import { Badge, Flex, Text } from "@radix-ui/themes";
 import { useState } from "react";
 import { ToolPolicyToggle } from "./ToolPolicyToggle";

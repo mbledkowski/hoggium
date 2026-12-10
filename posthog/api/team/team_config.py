@@ -267,7 +267,7 @@ class TeamWorkflowsConfigSerializer(serializers.ModelSerializer, UserAccessContr
         required=False,
         help_text=(
             "When enabled, workflows engagement activity (email sends, opens, clicks, bounces, "
-            "spam reports, unsubscribes) is captured as standard PostHog events ($workflows_email_*) "
+            "spam reports, unsubscribes) is captured as standard Hoggium events ($workflows_email_*) "
             "alongside the existing workflow metrics."
         ),
     )
@@ -419,7 +419,9 @@ class TeamWorkflowsConfigSerializer(serializers.ModelSerializer, UserAccessContr
         if value is not None and value > ceiling:
             stored = getattr(self.instance, field, None)
             if stored != value:
-                raise serializers.ValidationError(f"Contact support to go above {ceiling} tasks a day.")
+                raise serializers.ValidationError(
+                    f"Contact your instance administrator to go above {ceiling} tasks a day."
+                )
         return value
 
     def validate_workflow_task_rate_limit_per_day(self, value: int | None) -> int | None:

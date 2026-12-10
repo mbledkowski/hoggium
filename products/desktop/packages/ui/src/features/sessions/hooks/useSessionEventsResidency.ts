@@ -1,8 +1,8 @@
 import {
   SESSION_SERVICE,
   type SessionService,
-} from "@posthog/core/sessions/sessionService";
-import { useService } from "@posthog/di/react";
+} from "@hoggium/core/sessions/sessionService";
+import { useService } from "@hoggium/di/react";
 import { useEffect } from "react";
 
 /** Mounted viewers per taskId, so one view unmounting can't schedule an

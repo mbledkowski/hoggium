@@ -1,12 +1,12 @@
 import type { ScoutSurface } from "@posthog/shared";
 import { ANALYTICS_EVENTS } from "@posthog/shared";
-import { useSkillsSelectionActions } from "@posthog/ui/features/skills/skillsSelectionStore";
-import { settingsSourceHref } from "@posthog/ui/router/reportNavigation";
-import { track } from "@posthog/ui/shell/analytics";
+import { useSkillsSelectionActions } from "@hoggium/ui/features/skills/skillsSelectionStore";
+import { settingsSourceHref } from "@hoggium/ui/router/reportNavigation";
+import { track } from "@hoggium/ui/shell/analytics";
 import { Text } from "@radix-ui/themes";
 import { Link } from "@tanstack/react-router";
 
-// The two official scout helper skills are bundled with the PostHog plugin, so
+// The two official scout helper skills are bundled with the Hoggium plugin, so
 // they open in the in-app Skills view rather than linking out to GitHub. `name`
 // is the skill's frontmatter name, used to select it once Skills loads.
 const HELPER_SKILLS = [

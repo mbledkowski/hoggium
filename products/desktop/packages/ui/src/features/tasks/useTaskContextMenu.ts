@@ -1,18 +1,18 @@
 import {
   resolveExternalAppPath,
   resolveTaskContextMenuIntent,
-} from "@posthog/core/tasks/contextMenuActions";
-import { useHostTRPCClient } from "@posthog/host-router/react";
+} from "@hoggium/core/tasks/contextMenuActions";
+import { useHostTRPCClient } from "@hoggium/host-router/react";
 import type { Task } from "@posthog/shared/domain-types";
-import { useArchiveTask } from "@posthog/ui/features/archive/useArchiveTask";
-import { useChannels } from "@posthog/ui/features/canvas/hooks/useChannels";
-import { useFileTaskToChannel } from "@posthog/ui/features/canvas/hooks/useFileTaskToChannel";
-import { useExternalAppAction } from "@posthog/ui/features/external-apps/useExternalAppAction";
-import { useToggleTaskRead } from "@posthog/ui/features/sidebar/useToggleTaskRead";
-import { useRestoreTask } from "@posthog/ui/features/suspension/useRestoreTask";
-import { useSuspendTask } from "@posthog/ui/features/suspension/useSuspendTask";
-import { useDeleteTask } from "@posthog/ui/features/tasks/useTaskCrudMutations";
-import { logger } from "@posthog/ui/shell/logger";
+import { useArchiveTask } from "@hoggium/ui/features/archive/useArchiveTask";
+import { useChannels } from "@hoggium/ui/features/canvas/hooks/useChannels";
+import { useFileTaskToChannel } from "@hoggium/ui/features/canvas/hooks/useFileTaskToChannel";
+import { useExternalAppAction } from "@hoggium/ui/features/external-apps/useExternalAppAction";
+import { useToggleTaskRead } from "@hoggium/ui/features/sidebar/useToggleTaskRead";
+import { useRestoreTask } from "@hoggium/ui/features/suspension/useRestoreTask";
+import { useSuspendTask } from "@hoggium/ui/features/suspension/useSuspendTask";
+import { useDeleteTask } from "@hoggium/ui/features/tasks/useTaskCrudMutations";
+import { logger } from "@hoggium/ui/shell/logger";
 import { useCallback, useState } from "react";
 
 const log = logger.scope("context-menu");

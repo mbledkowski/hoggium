@@ -3,7 +3,7 @@ import { useActions, useValues } from 'kea'
 import { useMemo, useState } from 'react'
 
 import { IconPlus } from '@posthog/icons'
-import { Button, Text } from '@posthog/quill'
+import { Button, Text } from '@hoggium/quill'
 
 import { PropertyValue } from 'lib/components/PropertyFilters/components/PropertyValue'
 import { RestrictionScope, useRestrictedArea } from 'lib/components/RestrictedArea'

@@ -2,6 +2,7 @@ import uuid
 import hashlib
 from typing import TYPE_CHECKING, Optional
 
+from django.conf import settings
 from django.contrib.auth import BACKEND_SESSION_KEY, SESSION_KEY
 from django.core.cache import cache
 from django.db import transaction
@@ -16,7 +17,6 @@ from posthog.geoip import get_geoip_properties
 from posthog.ip_restrictions import get_restriction_client_ip
 from posthog.models import User
 from posthog.models.activity_logging.utils import ActivityCredential
-from posthog.ph_client import self_hosted_capture_reaches_posthog
 from posthog.session.models import Session
 from posthog.utils import _is_valid_ip_address, get_ip_address, get_short_user_agent
 
@@ -58,9 +58,10 @@ def client_attribution_properties(request: "HttpRequest | Request", user: User) 
     Without an explicit `$ip`, server-side capture records this server's egress address. An MCP call uses
     the end-user IP that the MCP server signed. The session id is left out when a token authenticated the
     request, or when the session is not logged in as `user` yet, because login() then replaces its key.
-    A self-hosted install gets nothing, because its capture reaches PostHog's own project.
+    An install without a configured self-capture project gets nothing, because the event is never
+    sent anywhere.
     """
-    if self_hosted_capture_reaches_posthog():
+    if not settings.SELF_CAPTURE:
         return {}
     from posthog.auth import SessionAuthentication  # noqa: PLC0415 — keeps posthog.auth off the model import path
 

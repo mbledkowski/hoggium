@@ -3,7 +3,7 @@ name: exploring-mcp-tool-usage
 metadata:
   audience: customer
 description: >
-  Starting point for exploring how a PostHog MCP server's tools are used —
+  Starting point for exploring how a Hoggium MCP server's tools are used —
   routes a broad question to the typed tool that answers it. Use when the user
   asks "how is my MCP doing?", "what should I look at?", "explore my tool
   calls", "who uses my MCP tools?", "what are agents doing with the MCP?", or
@@ -13,7 +13,7 @@ description: >
 
 # Exploring MCP tool usage
 
-Any MCP server instrumented with the `@posthog/mcp` SDK emits a `$mcp_tool_call`
+Any MCP server instrumented with the `@hoggium/mcp` SDK emits a `$mcp_tool_call`
 event every time an agent invokes a tool. This skill is the **front door** for a
 user who knows they want to look at their MCP tool usage but hasn't picked a
 specific question. Offer the menu below, then route to the tool — or the focused

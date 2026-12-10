@@ -78,7 +78,7 @@ def report_task_run_refused(window: ReportTaskRunWindow, limit: int) -> str:
     period = "an hour" if window == ReportTaskRunWindow.HOUR else "a day"
     return (
         f"You've reached your limit of {limit} report runs {period}. "
-        "Try again later, or contact support to raise the limit."
+        "Try again later, or contact your instance administrator to raise the limit."
     )
 
 

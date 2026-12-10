@@ -141,8 +141,8 @@ class TransactionalEmailLogDetailSerializer(TransactionalEmailLogEntrySerializer
         help_text="True when the template is marked sensitive, so no rendered body or subject values are kept."
     )
     tracking = TransactionalEmailTrackingSerializer(
-        help_text="What PostHog tracked for this email, in the terms of the send request's `tracking` option. Each "
-        "kind reads true until the email's sent status arrives, and for an email sent before PostHog recorded it."
+        help_text="What Hoggium tracked for this email, in the terms of the send request's `tracking` option. Each "
+        "kind reads true until the email's sent status arrives, and for an email sent before Hoggium recorded it."
     )
 
 
@@ -250,7 +250,7 @@ class TransactionalEmailConversionsSerializer(serializers.Serializer):
 
 
 class TransactionalEmailImpactSerializer(serializers.Serializer):
-    sent = serializers.IntegerField(help_text="Sends that left PostHog, including those that bounced.")
+    sent = serializers.IntegerField(help_text="Sends that left Hoggium, including those that bounced.")
     delivered = serializers.IntegerField(help_text="Sends the recipient's mail server accepted.")
     opened = serializers.IntegerField(help_text="Sends opened at least once.")
     clicked = serializers.IntegerField(help_text="Sends with at least one tracked link click.")

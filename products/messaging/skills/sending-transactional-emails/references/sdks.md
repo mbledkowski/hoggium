@@ -1,11 +1,11 @@
-# PostHog SDKs for transactional email
+# The SDKs for transactional email
 
 Read the section for the backend's language. Each SDK sends both of the skill's **Send forms** with one `send` call, and each section below gives the fields' names in that SDK and the minimum version that takes every field named here. Every SDK also takes an idempotency key, retries network errors, rate limits and a `503` with that key, and doesn't retry a `not_found` from a status read.
 
 ## Node.js
 
 - **Package:** `posthog-node`, version `5.71.0` or later.
-- **Client:** `new PostHog(projectToken, { host, secretKey })`. On a self-hosted instance, set `appHost` to the PostHog app URL. The client polls feature flag definitions with the secret key, so a client that only sends email sets `enableLocalEvaluation: false`, unless the key also has the feature flag read scope.
+- **Client:** `new PostHog(projectToken, { host, secretKey })`. On a self-hosted instance, set `appHost` to the Hoggium app URL. The client polls feature flag definitions with the secret key, so a client that only sends email sets `enableLocalEvaluation: false`, unless the key also has the feature flag read scope.
 - **Code send:** `posthog.emails.send({ templateKey, to, subject, html, text, distinctId, idempotencyKey })`, with `from`, `replyTo`, `sensitive` and `tracking` optional, such as `tracking: { engagement: false }`. In place of `html`, it takes `react` with a React Email element, which needs `@react-email/render` installed next to `posthog-node`.
 - **Template send:** `posthog.emails.send({ to, templateId, templateData, distinctId, idempotencyKey })`.
 - **Result:** `{ data, error }`. It doesn't throw on an API error. `data.id` is the message ID, and `error.code` is the error code.

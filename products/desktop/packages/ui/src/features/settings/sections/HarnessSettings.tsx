@@ -4,13 +4,13 @@ import {
   SettingsCard,
   SettingsCardRow,
   SettingsSection,
-} from "@posthog/ui/features/settings/components/SettingsCard";
-import { ClaudeSubscriptionSettings } from "@posthog/ui/features/settings/sections/ClaudeSubscriptionSettings";
-import { CodexSubscriptionSettings } from "@posthog/ui/features/settings/sections/CodexSubscriptionSettings";
-import { PermissionsSettings } from "@posthog/ui/features/settings/sections/PermissionsSettings";
-import { useSettingsStore } from "@posthog/ui/features/settings/settingsStore";
-import { Tooltip } from "@posthog/ui/primitives/Tooltip";
-import { track } from "@posthog/ui/shell/analytics";
+} from "@hoggium/ui/features/settings/components/SettingsCard";
+import { ClaudeSubscriptionSettings } from "@hoggium/ui/features/settings/sections/ClaudeSubscriptionSettings";
+import { CodexSubscriptionSettings } from "@hoggium/ui/features/settings/sections/CodexSubscriptionSettings";
+import { PermissionsSettings } from "@hoggium/ui/features/settings/sections/PermissionsSettings";
+import { useSettingsStore } from "@hoggium/ui/features/settings/settingsStore";
+import { Tooltip } from "@hoggium/ui/primitives/Tooltip";
+import { track } from "@hoggium/ui/shell/analytics";
 import {
   AlertDialog,
   Button,

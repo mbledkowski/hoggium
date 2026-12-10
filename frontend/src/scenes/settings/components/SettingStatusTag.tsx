@@ -1,5 +1,5 @@
 import { LemonTag } from '@posthog/lemon-ui'
-import { Badge } from '@posthog/quill'
+import { Badge } from '@hoggium/quill'
 
 import { useQuillSurface } from 'lib/ui/QuillSurface/quillSurfaceContext'
 

@@ -1,7 +1,5 @@
-import * as stampApprovedPng from '@posthog/brand/hoggies/png/stamp-approved'
 import { IconBook } from '@posthog/icons'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import type { SceneProductEmptyState } from 'lib/components/ProductEmptyState/types'
 import { FEATURE_FLAGS } from 'lib/constants'
 
@@ -11,8 +9,6 @@ import { DATA_CATALOG_DOCS_URL } from '../common'
 import { DataCatalogPreview } from './DataCatalogPreview'
 import { DataCatalogPrimaryAction } from './DataCatalogPrimaryAction'
 import { dataCatalogSetupLogic } from './dataCatalogSetupLogic'
-
-const HedgehogStampApproved = pngHoggie(stampApprovedPng)
 
 export const dataCatalogEmptyState: SceneProductEmptyState = {
     statusLogic: dataCatalogSetupLogic,
@@ -24,7 +20,6 @@ export const dataCatalogEmptyState: SceneProductEmptyState = {
         icon: <IconBook />,
         accentColor: 'var(--color-product-data-catalog-light)',
         accentColorDark: 'var(--color-product-data-catalog-dark)',
-        hedgehog: HedgehogStampApproved,
         text: {
             'needs-setup': {
                 headline: 'Settle what each number means, once',

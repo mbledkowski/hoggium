@@ -1,6 +1,6 @@
 # MCP tool definitions. Tools are opt-in: an operation is exposed only when it has an entry here.
-# List operations without an entry: pnpm --filter=@posthog/mcp run scaffold-yaml -- --candidates --product error_tracking
-# Add one: pnpm --filter=@posthog/mcp run scaffold-yaml -- --add <operationId> --product error_tracking
+# List operations without an entry: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --candidates --product error_tracking
+# Add one: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --add <operationId> --product error_tracking
 # To keep an operation off on purpose, set enabled: false and give a disabled_reason.
 category: Error tracking
 feature: error_tracking
@@ -104,7 +104,7 @@ tools:
         title: Search external issues to link
         description: >
             Search a connected GitHub, GitLab, Linear, or Jira integration for existing issues that you can link to a
-            PostHog error tracking issue. Provide `integration_id` and optional `search` text that matches issue titles
+            Hoggium error tracking issue. Provide `integration_id` and optional `search` text that matches issue titles
             or identifiers. Leave `search` blank to get recent issues. GitHub also requires `repository`, the bare
             repository name without the owner, and returns issues only, not pull requests. Each result has an
             `external_context` object. Send it unchanged to error-tracking-external-references-link. Use
@@ -121,7 +121,7 @@ tools:
             idempotent: false
         title: Create error tracking external reference
         description: >
-            Create a new external issue in GitHub, GitLab, Linear, or Jira, then link it to a PostHog error tracking
+            Create a new external issue in GitHub, GitLab, Linear, or Jira, then link it to a Hoggium error tracking
             issue as an external reference. To link an issue or pull request that already exists, use
             error-tracking-external-references-link instead. Provide the error tracking issue id as `issue`, the
             connected integration as `integration_id`, and a `config` object with provider-specific fields. Examples:
@@ -146,7 +146,7 @@ tools:
             idempotent: true
         title: Link existing external issue or pull request
         description: >
-            Link an existing GitHub issue or pull request, GitLab issue, Linear issue, or Jira issue to a PostHog error
+            Link an existing GitHub issue or pull request, GitLab issue, Linear issue, or Jira issue to a Hoggium error
             tracking issue as an external reference. This tool does not create a provider issue. To create one, use
             error-tracking-external-references-create. Provide the error tracking issue id as `issue`, the connected
             integration as `integration_id`, and an `external_context` object that identifies the existing item.
@@ -158,7 +158,7 @@ tools:
             request, or ask the user for its identifier. Use integrations-list to find the `integration_id` and kind.
             Call query-error-tracking-issue first and read `external_issues` to see the work that is already linked.
             Linking the same item again returns the existing link. A link cannot be removed after you create it, so
-            confirm the item with the user when it is not clear. For Linear, linking also attaches a link to the PostHog
+            confirm the item with the user when it is not clear. For Linear, linking also attaches a link to the Hoggium
             issue to the Linear issue.
     error-tracking-grouping-rules-create:
         operation: error_tracking_grouping_rules_create
@@ -355,7 +355,7 @@ tools:
         list: true
         title: List error tracking releases
         description: >
-            List error tracking releases for the current PostHog project, newest first. Filter by exact release name
+            List error tracking releases for the current Hoggium project, newest first. Filter by exact release name
             (`project`), exact `version`, or both. Multiple releases can share the same name and version. Each release
             includes its stored metadata except for the Git remote URL.
         response:
@@ -409,7 +409,7 @@ tools:
             at ingestion and cannot be recovered. Lowering a limit silently discards volume — confirm the threshold with
             the user before reducing it. Setting `ingestion_enabled` to false drops every exception the project sends,
             within about a minute, until it is set back to true. Only change it when the user explicitly asks to stop or
-            resume exception ingestion. Setting `ai_issue_summaries_enabled` to true makes PostHog write an AI summary
+            resume exception ingestion. Setting `ai_issue_summaries_enabled` to true makes Hoggium write an AI summary
             of each new issue, and each summary uses the organization's AI credits. Only change it when the user
             explicitly asks to turn issue summaries on or off. Turning it on fails until the organization approves AI
             data processing.

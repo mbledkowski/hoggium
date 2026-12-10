@@ -2,7 +2,7 @@ import { useActions, useValues } from 'kea'
 import { useCallback, useMemo } from 'react'
 
 import { LemonButton } from '@posthog/lemon-ui'
-import { Button } from '@posthog/quill-primitives'
+import { Button } from '@hoggium/quill-primitives'
 
 import { useChartTheme } from 'lib/charts/hooks'
 import { FEATURE_FLAGS } from 'lib/constants'

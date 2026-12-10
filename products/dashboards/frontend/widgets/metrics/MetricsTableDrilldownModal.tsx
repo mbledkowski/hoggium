@@ -2,7 +2,7 @@ import { useValues } from 'kea'
 import { useState } from 'react'
 
 import { LemonModal } from '@posthog/lemon-ui'
-import { ChartHoverSync } from '@posthog/quill-charts'
+import { ChartHoverSync } from '@hoggium/quill-charts'
 
 import { cn } from 'lib/utils/css-classes'
 import { dateFilterToText } from 'lib/utils/dateFilters'

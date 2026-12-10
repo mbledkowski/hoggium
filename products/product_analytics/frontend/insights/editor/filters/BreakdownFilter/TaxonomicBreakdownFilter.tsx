@@ -2,7 +2,7 @@ import { BindLogic, useActions, useValues } from 'kea'
 import { ReactElement } from 'react'
 
 import { IconGear, IconPencil } from '@posthog/icons'
-import { Separator } from '@posthog/quill'
+import { Separator } from '@hoggium/quill'
 
 import { TaxonomicFilterGroupType } from 'lib/components/TaxonomicFilter/types'
 import { Link } from 'lib/lemon-ui/Link'

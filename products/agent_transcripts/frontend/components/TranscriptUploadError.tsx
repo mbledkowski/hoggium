@@ -1,4 +1,4 @@
-import { Callout, CalloutContent, CalloutDescription, CalloutIcon } from '@posthog/quill'
+import { Callout, CalloutContent, CalloutDescription, CalloutIcon } from '@hoggium/quill'
 
 import {
     CONTAINS_SECRET_CODE,

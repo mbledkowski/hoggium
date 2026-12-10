@@ -33,8 +33,10 @@ def telemetry_config(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     return config_path
 
 
-def test_is_enabled_by_default():
-    assert telemetry.is_enabled() is True
+def test_is_disabled_by_default():
+    """The repository configures no telemetry destination, so hogli never reports."""
+
+    assert telemetry.is_enabled() is False
 
 
 @pytest.mark.parametrize(
@@ -82,7 +84,8 @@ class TestAnonymousId:
 
 
 class TestTrack:
-    def test_queues_event_when_enabled(self, telemetry_config: Path):
+    def test_queues_event_when_enabled(self, telemetry_config: Path, monkeypatch: pytest.MonkeyPatch):
+        monkeypatch.setenv("POSTHOG_TELEMETRY_API_KEY", "test-key")
         telemetry_config.write_text(
             json.dumps({"enabled": True, "anonymous_id": "test-id", "first_run_notice_shown": True})
         )
@@ -130,7 +133,8 @@ class TestTrack:
             telemetry.flush(timeout=1.0)
             mock_send.assert_not_called()
 
-    def test_flush_async_drains_queue_without_blocking(self, telemetry_config: Path):
+    def test_flush_async_drains_queue_without_blocking(self, telemetry_config: Path, monkeypatch: pytest.MonkeyPatch):
+        monkeypatch.setenv("POSTHOG_TELEMETRY_API_KEY", "test-key")
         telemetry_config.write_text(
             json.dumps({"enabled": True, "anonymous_id": "test-id", "first_run_notice_shown": True})
         )
@@ -304,7 +308,7 @@ class TestCommandProperties:
 def _patch_cli_manifest(monkeypatch: pytest.MonkeyPatch, command_config: dict | None) -> None:
     """Point hogli.cli at a fake manifest whose every command has *command_config*.
 
-    Keeps core tests off PostHog's hogli.yaml per the framework boundary.
+    Keeps core tests off Hoggium's hogli.yaml per the framework boundary.
     """
 
     class _FakeManifest:
@@ -339,7 +343,7 @@ class TestShouldTrack:
 
     def test_manifest_untracked_key_suppresses_tracking(self, monkeypatch: pytest.MonkeyPatch):
         _patch_cli_manifest(monkeypatch, {"untracked": True})
-        assert _should_track("devbox:ssh") is False
+        assert _should_track("doctor") is False
 
 
 class TestOutcome:

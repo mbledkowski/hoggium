@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactNode } from 'react'
 
-import { AutocompleteItem, Button, cn } from '@posthog/quill'
+import { AutocompleteItem, Button, cn } from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 
@@ -13,6 +13,7 @@ export interface SidebarOptionProps extends Omit<
     active: boolean
     variant?: 'default' | 'destructive'
     className?: string
+    disabledReason?: string
     children: ReactNode
 }
 
@@ -31,6 +32,7 @@ export function SidebarOption({
     active,
     variant = 'default',
     className,
+    disabledReason,
     children,
     ...props
 }: SidebarOptionProps): JSX.Element {
@@ -45,6 +47,7 @@ export function SidebarOption({
                     size="row"
                     variant={variant}
                     left
+                    disabledReason={disabledReason}
                     nativeButton={false}
                     render={<LinkPrimitive to={to} />}
                     className={sidebarRowClassName(

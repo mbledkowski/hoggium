@@ -1,7 +1,7 @@
 """Decide whether a signup that creates a new organization came through AI.
 
 The result becomes organization group properties on PostHog's own analytics, so feature flags
-and experiments can target organizations that AI sent to PostHog.
+and experiments can target organizations that AI sent to Hoggium.
 """
 
 import re

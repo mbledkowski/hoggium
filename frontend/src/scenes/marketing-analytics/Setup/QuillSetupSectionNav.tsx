@@ -1,4 +1,4 @@
-import { Badge, Button } from '@posthog/quill'
+import { Badge, Button } from '@hoggium/quill'
 
 import { QuillOptionSelect } from 'scenes/web-analytics/tabs/marketing-analytics/frontend/components/common/QuillOptionSelect'
 import { SetupSection } from 'scenes/web-analytics/tabs/marketing-analytics/frontend/logic/marketingAnalyticsLogic'

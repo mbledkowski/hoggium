@@ -1,4 +1,4 @@
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import { AlertEditorActionsProps } from './AlertEditor'
 
@@ -12,9 +12,10 @@ export function QuillAlertEditorActions({
     onSubmitAttempted,
     showNoChangesLabel = false,
     noChangesReason = 'No changes to save',
+    saveBlockedReason,
 }: AlertEditorActionsProps): JSX.Element {
     const hasUnsavedChanges = hasChanges || hasPendingChanges
-    const disabledReason = isEditing && !hasUnsavedChanges ? noChangesReason : undefined
+    const disabledReason = saveBlockedReason ?? (isEditing && !hasUnsavedChanges ? noChangesReason : undefined)
     let buttonLabel = 'Create alert'
     if (isEditing) {
         buttonLabel = showNoChangesLabel && !hasUnsavedChanges ? 'No changes' : 'Save'

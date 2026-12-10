@@ -5,6 +5,7 @@ import { AddToDashboardModal } from 'lib/components/AddToDashboard/AddToDashboar
 import { SharingModal } from 'lib/components/Sharing/SharingModal'
 import { ScreenShotEditor } from 'lib/components/TakeScreenshot/ScreenShotEditor'
 import { TerraformExportModal } from 'lib/components/TerraformExporter/TerraformExportModal'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { NewDashboardModal } from 'scenes/dashboard/NewDashboardModal'
 import { insightDataLogic } from 'scenes/insights/insightDataLogic'
 import { insightLogic } from 'scenes/insights/insightLogic'
@@ -54,10 +55,15 @@ function InsightSubscriptionsModalWrapper({
     insightLogicProps,
 }: {
     insightLogicProps: InsightLogicProps
-}): JSX.Element {
+}): JSX.Element | null {
     const { insightMode, itemId, isNewSubscription } = useValues(insightSceneLogic)
     const { insight } = useValues(insightLogic(insightLogicProps))
     const { push } = useActions(router)
+    const { proprietaryFeaturesAvailable } = useValues(preflightLogic)
+
+    if (!proprietaryFeaturesAvailable) {
+        return null
+    }
 
     return (
         <SubscriptionsModal
@@ -165,7 +171,10 @@ function InsightTerraformModalWrapper({ insightLogicProps }: { insightLogicProps
             data-attr="insight-terraform-modal"
             isOpen={isTerraformModalOpen}
             onClose={closeTerraformModal}
-            resource={{ type: 'insight', data: { ...insight, query, derived_name: derivedName } }}
+            resource={{
+                type: 'insight',
+                data: { ...insight, query, derived_name: derivedName },
+            }}
         />
     )
 }

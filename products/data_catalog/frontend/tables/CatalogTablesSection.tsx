@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { Skeleton, Text } from '@posthog/quill'
+import { Skeleton, Text } from '@hoggium/quill'
 
 import { databaseTableListLogic } from 'scenes/data-management/database/databaseTableListLogic'
 

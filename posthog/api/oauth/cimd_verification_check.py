@@ -1,6 +1,6 @@
 """Lets a region that does not issue CIMD verification tokens confirm one with the region that does.
 
-Tokens are issued in PostHog US only, because one metadata document serves every region and carries one
+Tokens are issued in Hoggium US only, because one metadata document serves every region and carries one
 token. EU sends the token it read from a partner's document, with the document's URL, and gets back whether
 that token is valid there. Both values are already public in the document, so the endpoint answers anyone,
 and it says nothing beyond yes or no.

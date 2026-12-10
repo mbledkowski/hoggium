@@ -30,6 +30,7 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from fakeredis import FakeConnection
 from parameterized import parameterized
 from prometheus_client import REGISTRY
+from pytest_django.fixtures import Settings
 from redis.exceptions import RedisError
 from requests_oauthlib import OAuth1
 from rest_framework import status
@@ -1563,7 +1564,7 @@ def test_aws_warehouse_sources_integration_needs_our_role(mock_validate, client:
     )
 
     assert response.status_code == status.HTTP_400_BAD_REQUEST
-    assert "not available on this PostHog instance" in response.json()["detail"]
+    assert "not available on this Hoggium instance" in response.json()["detail"]
     mock_validate.assert_not_called()
 
 
@@ -5612,8 +5613,8 @@ class TestGitHubTeamIntegrationComplete:
     @patch("posthog.models.integration.github.GitHubIntegration.verify_user_installation_access", return_value=True)
     @patch("posthog.models.integration.github.GitHubIntegration.integration_from_installation_id")
     def test_link_existing_adopts_orphan_installation_with_personal_github_proof(self, mock_from_install, mock_verify):
-        # No PostHog team anywhere has installation "424242" linked, so it's a true orphan: installed
-        # on GitHub but never round-tripped through PostHog's callback. Proving personal access to it
+        # No Hoggium team anywhere has installation "424242" linked, so it's a true orphan: installed
+        # on GitHub but never round-tripped through Hoggium's callback. Proving personal access to it
         # must create the team integration instead of raising the old unconditional orphan error.
         self._personal_github_integration(self.user)
         mock_from_install.side_effect = lambda *args, **kwargs: self._team_github_integration(installation_id="424242")
@@ -5672,7 +5673,7 @@ class TestGitHubTeamIntegrationComplete:
     def test_link_existing_adoption_requires_personal_github_regardless_of_admin(self, role):
         # Adoption needs both gates: project admin (a new installation entering the org is a
         # first-time connect, same bar as the setup callback) and personal GitHub proof (admin on
-        # the PostHog side proves nothing about GitHub). A member fails the admin gate outright;
+        # the Hoggium side proves nothing about GitHub). A member fails the admin gate outright;
         # an admin without a personal link still fails the proof gate.
         if role == "admin":
             user = self.user
@@ -6422,7 +6423,7 @@ class TestStripeIntegrationOAuthTokens:
         self.team = Team.objects.create(organization=self.organization, name="Test Team")
         self.user = User.objects.create_and_join(self.organization, "test@posthog.com", "test")
         self.oauth_app = OAuthApplication.objects.create(
-            name="PostHog for Stripe",
+            name="Hoggium for Stripe",
             client_id="stripe_oauth_client_id",
             client_type=OAuthApplication.CLIENT_CONFIDENTIAL,
             authorization_grant_type=OAuthApplication.GRANT_AUTHORIZATION_CODE,
@@ -7628,7 +7629,7 @@ class TestGitHubIntegrationListStatusFields:
             kind="github",
             config={
                 "installation_id": installation_id,
-                "account": {"name": "PostHog", "type": "Organization"},
+                "account": {"name": "Hoggium", "type": "Organization"},
                 **config,
             },
             sensitive_config={"access_token": "ghs_token"},
@@ -7704,7 +7705,7 @@ class TestGitHubIntegrationListStatusFields:
     @patch("posthog.models.github_integration_base.GitHubIntegrationBase.client_request")
     def test_list_heals_a_placeholder_account_name(self, mock_client_request, client: HttpClient):
         mock_client_request.return_value = MagicMock(
-            status_code=200, json=lambda: {"account": {"login": "PostHog", "type": "Organization"}}
+            status_code=200, json=lambda: {"account": {"login": "Hoggium", "type": "Organization"}}
         )
         integration = Integration.objects.create(
             team=self.team,
@@ -7716,8 +7717,8 @@ class TestGitHubIntegrationListStatusFields:
 
         row = self._list_github_row(client, integration.id)
 
-        assert row["display_name"] == "PostHog"
-        assert row["config"]["account"] == {"name": "PostHog", "type": "Organization"}
+        assert row["display_name"] == "Hoggium"
+        assert row["config"]["account"] == {"name": "Hoggium", "type": "Organization"}
         mock_client_request.assert_called_once_with("installations/12345")
 
 
@@ -8382,7 +8383,7 @@ class TestIntegrationMembershipPermissions(APIBaseTest):
         [
             # Another member's Google account is visible to the team but only its creator can remove it.
             ("google_calendar", Integration.IntegrationKind.GOOGLE_CALENDAR, {}, status.HTTP_403_FORBIDDEN),
-            # Another member's PostHog connection is hidden from everyone but its creator.
+            # Another member's Hoggium connection is hidden from everyone but its creator.
             ("posthog_connection", "posthog", {"region": "EU"}, status.HTTP_404_NOT_FOUND),
         ]
     )
@@ -8577,12 +8578,10 @@ class TestPosthogConnectAuthorize:
 
 class TestPosthogConnectionListScoping:
     @pytest.fixture(autouse=True)
-    def setup_environment(self, db, settings):
-        # A `posthog` connection's display_name resolves its target region's OAuth config, so configure
-        # EU here (mirrors the authorize tests) or listing it 500s.
-        settings.POSTHOG_CONNECT_BASE_URL_EU = "https://eu.posthog.com"
-        settings.POSTHOG_CONNECT_OAUTH_CLIENT_ID_EU = "eu-client-id"
-        settings.POSTHOG_CONNECT_OAUTH_CLIENT_SECRET_EU = "eu-secret"
+    def setup_environment(self, db: None, settings: Settings) -> None:
+        settings.POSTHOG_CONNECT_BASE_URL_EU = ""
+        settings.POSTHOG_CONNECT_OAUTH_CLIENT_ID_EU = ""
+        settings.POSTHOG_CONNECT_OAUTH_CLIENT_SECRET_EU = ""
         self.organization = Organization.objects.create(name="Test Org")
         self.team = Team.objects.create(organization=self.organization, name="Test Team")
         self.owner = User.objects.create_and_join(
@@ -8592,29 +8591,36 @@ class TestPosthogConnectionListScoping:
             self.organization, "other@posthog.com", "test", level=OrganizationMembership.Level.ADMIN
         )
         self.connection = Integration.objects.create(
-            team=self.team, kind="posthog", integration_id="EU:owner", created_by=self.owner, config={"region": "EU"}
+            team=self.team,
+            kind="posthog",
+            integration_id="EU:owner",
+            created_by=self.owner,
+            config={"region": "EU", "email": "owner@example.com"},
         )
         # A team-shared kind that any member is meant to see; github serializes without OAuth config.
         self.github = Integration.objects.create(
             team=self.team, kind="github", integration_id="gh-1", created_by=self.owner, config={"installation_id": "1"}
         )
 
-    def _list_ids(self, client: HttpClient) -> set[int]:
+    def _list_rows(self, client: HttpClient) -> dict[int, dict[str, Any]]:
         response = client.get(f"/api/environments/{self.team.pk}/integrations/")
-        assert response.status_code == status.HTTP_200_OK
-        return {r["id"] for r in response.json()["results"]}
+        assert response.status_code == status.HTTP_200_OK, response.content
+        return {r["id"]: r for r in response.json()["results"]}
 
-    def test_other_member_cannot_see_another_users_connection(self, client: HttpClient):
+    def test_other_member_cannot_see_another_users_connection(self, client: HttpClient) -> None:
         # A `posthog` connection is only usable by its creator and carries their personal target
         # metadata, so it must not leak to other members via the list endpoint. Team-shared kinds stay.
         client.force_login(self.other)
-        ids = self._list_ids(client)
+        ids = self._list_rows(client)
         assert self.connection.id not in ids
         assert self.github.id in ids
 
-    def test_creator_still_sees_their_connection(self, client: HttpClient):
+    def test_creator_sees_their_connection_and_team_shared_kinds(self, client: HttpClient) -> None:
         client.force_login(self.owner)
-        assert self.connection.id in self._list_ids(client)
+        rows = self._list_rows(client)
+        assert self.connection.id in rows
+        assert self.github.id in rows
+        assert rows[self.connection.id]["display_name"] == "owner@example.com"
 
 
 class TestIntegrationSerializerFilesWriteRequestable(APIBaseTest):

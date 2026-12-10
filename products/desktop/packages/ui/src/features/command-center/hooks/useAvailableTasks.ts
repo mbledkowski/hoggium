@@ -1,7 +1,7 @@
 import {
   selectAvailableTasks,
   workspaceIdSet,
-} from "@posthog/core/command-center/eligibility";
+} from "@hoggium/core/command-center/eligibility";
 import type { Task } from "@posthog/shared/domain-types";
 import { useMemo } from "react";
 import { useArchivedTaskIds } from "../../archive/useArchivedTaskIds";

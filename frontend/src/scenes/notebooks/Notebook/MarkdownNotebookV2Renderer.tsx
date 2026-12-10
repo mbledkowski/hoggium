@@ -32,6 +32,7 @@ import { uuid } from 'lib/utils/dom'
 import { userLogic } from 'scenes/userLogic'
 
 import { aiConsentLogic } from '~/layout/ai/aiConsentLogic'
+import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
 import type { NotebookArtifactContent } from '~/queries/schema/schema-assistant-messages'
 
 import { NotebookBtwLayout } from 'products/notebooks/frontend/NotebookBtwLayout'
@@ -104,6 +105,7 @@ export function MarkdownNotebookV2({
     } = useValues(notebookLogic)
     const { user } = useValues(userLogic)
     const { dataProcessingAccepted } = useValues(aiConsentLogic)
+    const { aiChatBackendAvailable } = useValues(aiShellLogic)
     const { session: btwSession } = useValues(notebookBtwLogic({ shortId }))
     const { openBtw, closeBtw } = useActions(notebookBtwLogic({ shortId }))
     const markdownRegistry = NOTEBOOK_MARKDOWN_REGISTRY
@@ -491,7 +493,10 @@ export function MarkdownNotebookV2({
     const [openEntityPicker, setOpenEntityPicker] = useState<MarkdownNotebookEntityPickerKind | null>(null)
     // Insert API + target node captured when a picker command runs, so the modal's async
     // selection can insert into the right node once an entity is chosen.
-    const pendingEntityInsertRef = useRef<{ api: MarkdownNotebookInsertMenuApi; targetNodeId: string } | null>(null)
+    const pendingEntityInsertRef = useRef<{
+        api: MarkdownNotebookInsertMenuApi
+        targetNodeId: string
+    } | null>(null)
 
     const buildExtraInsertCommands = useCallback((api: MarkdownNotebookInsertMenuApi): InsertCommand[] => {
         const pickerCommand = (
@@ -554,12 +559,15 @@ export function MarkdownNotebookV2({
 
                 const node = convertDroppedRichContentNodeToMarkdownNode(nodeType, attrs)
                 if (node) {
-                    posthog.capture('notebook node dropped', { node_type: nodeType, is_markdown: true })
+                    posthog.capture('notebook node dropped', {
+                        node_type: nodeType,
+                        is_markdown: true,
+                    })
                 }
                 return node ? [node] : null
             }
 
-            // Entity links (`Link`) drag with only their href: map recognized PostHog resource
+            // Entity links (`Link`) drag with only their href: map recognized Hoggium resource
             // URLs to their component node, and keep anything else as a plain link block.
             const draggedUrl = (dataTransfer.getData('text/uri-list') ?? '')
                 .split('\n')
@@ -788,9 +796,11 @@ export function MarkdownNotebookV2({
                         convertExternalDataTransferToNodes={isEditable ? convertExternalDataTransferToNodes : undefined}
                         isAskAIDisabled={inlineAIRequests.length > 0}
                         askAIDisabledReason={
-                            dataProcessingAccepted
-                                ? undefined
-                                : 'Approve AI data processing in organization settings to use Ask AI.'
+                            !aiChatBackendAvailable
+                                ? AI_CHAT_UNAVAILABLE_REASON
+                                : dataProcessingAccepted
+                                  ? undefined
+                                  : 'Approve AI data processing in organization settings to use Ask AI.'
                         }
                         createAIConversationId={uuid}
                         deferRemoteValue={markdownEditorInteractionActive}

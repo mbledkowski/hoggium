@@ -1,4 +1,4 @@
-import { Collapsible, CollapsibleContent, CollapsibleTrigger, Separator } from '@posthog/quill'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger, Separator } from '@hoggium/quill'
 
 import { BaseCurrency } from 'lib/components/BaseCurrency/BaseCurrency'
 import { FlaggedFeature } from 'lib/components/FlaggedFeature'

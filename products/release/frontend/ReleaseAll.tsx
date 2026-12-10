@@ -1,7 +1,3 @@
-import { useActions, useValues } from 'kea'
-import { useEffect, useMemo, useState } from 'react'
-
-import { IconList, IconSearch } from '@posthog/icons'
 import {
     Button,
     Card,
@@ -13,7 +9,11 @@ import {
     EmptyMedia,
     EmptyTitle,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
+import { useActions, useValues } from 'kea'
+import { useEffect, useMemo, useState } from 'react'
+
+import { IconList, IconSearch } from '@posthog/icons'
 
 import { cn } from 'lib/utils/css-classes'
 import { AnalyticsSearchInput } from 'scenes/analytics/AnalyticsSearchInput'
@@ -72,7 +72,9 @@ function ReleaseAllContent(): JSX.Element {
                 <Empty>
                     <EmptyHeader>
                         <EmptyTitle>Couldn’t load your releases</EmptyTitle>
-                        <EmptyDescription>Try again, and if it keeps happening contact support.</EmptyDescription>
+                        <EmptyDescription>
+                            Try again, and if it keeps happening contact your instance administrator.
+                        </EmptyDescription>
                     </EmptyHeader>
                     <EmptyContent>
                         <Button

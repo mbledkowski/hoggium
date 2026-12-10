@@ -65,7 +65,7 @@ bash apps/code/scripts/dev-update/run-from-ci.sh
 # automated spec instead: AUTOMATED=1 bash apps/code/scripts/dev-update/run-from-ci.sh
 ```
 
-Needs the GitHub CLI (`gh`) authenticated, and the installed PostHog app must be quit (the test build shares its single-instance lock and data dir). The app opens on `1.0.0` with an update available; click Download, then Restart, and it swaps and relaunches into `2.0.0`.
+Needs the GitHub CLI (`gh`) authenticated, and the installed Hoggium app must be quit (the test build shares its single-instance lock and data dir). The app opens on `1.0.0` with an update available; click Download, then Restart, and it swaps and relaunches into `2.0.0`.
 
 ## 2a. Run it automated (Playwright)
 
@@ -141,7 +141,7 @@ pnpm --filter code exec playwright test \
   --config=tests/e2e/playwright.update-forge.config.ts
 ```
 
-The old Forge app lands at `apps/code/out/old-forge/PostHog Code.app`. The spec copies it to a disposable run dir, so a rerun starts from `1.0.0` again without rebuilding.
+The old Forge app lands at `apps/code/out/old-forge/Hoggium Code.app`. The spec copies it to a disposable run dir, so a rerun starts from `1.0.0` again without rebuilding.
 
 ### Or: against the CI-signed Forge build (no local signing, no 9-minute build)
 
@@ -153,7 +153,7 @@ bash apps/code/scripts/dev-update/run-from-ci-forge.sh
 # automated spec instead: AUTOMATED=1 bash apps/code/scripts/dev-update/run-from-ci-forge.sh
 ```
 
-Needs `gh` authenticated and the installed PostHog app quit. The CI job uploads the Forge app as a `ditto` zip (`update-old-forge-build-1.0.0`) so its symlinks and code signature survive the artifact round-trip; a plain directory upload would break both and the swap would fail.
+Needs `gh` authenticated and the installed Hoggium app quit. The CI job uploads the Forge app as a `ditto` zip (`update-old-forge-build-1.0.0`) so its symlinks and code signature survive the artifact round-trip; a plain directory upload would break both and the swap would fail.
 
 ## CI
 

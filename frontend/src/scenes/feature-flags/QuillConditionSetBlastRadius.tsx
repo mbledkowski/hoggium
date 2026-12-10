@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { IconInfo } from '@posthog/icons'
-import { Button, Popover, PopoverContent, PopoverTrigger, Skeleton, Text } from '@posthog/quill'
+import { Button, Popover, PopoverContent, PopoverTrigger, Skeleton, Text } from '@hoggium/quill'
 
 import { clamp } from 'lib/utils/numbers'
 import { pluralize } from 'lib/utils/strings'

@@ -42,7 +42,7 @@ async def test_pushes_coalesce_and_full_requests_survive_an_active_flash_review(
     first = ReviewPRWorkflowInputs(
         team_id=1,
         user_id=1,
-        owner="PostHog",
+        owner="Hoggium",
         repo="posthog",
         pr_number=7,
         review_mode="flash",
@@ -138,7 +138,7 @@ async def test_the_queue_asks_stamphog_about_a_ready_head_once_its_turn_ends(
     draft_opened = ReviewPRWorkflowInputs(
         team_id=1,
         user_id=1,
-        owner="PostHog",
+        owner="Hoggium",
         repo="posthog",
         pr_number=7,
         review_mode="flash",
@@ -243,7 +243,7 @@ def test_a_repeated_full_request_waits_when_it_changes_comment_resolution(
     active = ReviewPRWorkflowInputs(
         team_id=1,
         user_id=1,
-        owner="PostHog",
+        owner="Hoggium",
         repo="posthog",
         pr_number=7,
         review_mode="full",
@@ -265,7 +265,7 @@ def test_a_later_request_for_the_same_waiting_head_keeps_the_pr_ready() -> None:
     running = ReviewPRWorkflowInputs(
         team_id=1,
         user_id=1,
-        owner="PostHog",
+        owner="Hoggium",
         repo="posthog",
         pr_number=7,
         review_mode="flash",

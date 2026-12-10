@@ -13,6 +13,7 @@ import {
 import { loaders } from 'kea-loaders'
 import { subscriptions } from 'kea-subscriptions'
 
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import posthog from 'lib/posthog-typed'
 import { getCurrentTeamId } from 'lib/utils/getAppContext'
 import { dashboardLogic } from 'scenes/dashboard/dashboardLogic'
@@ -52,6 +53,7 @@ export interface dashboardSubscribeNudgeLogicValues {
     notifiedDashboardIds: number[] // dashboardSubscribeNudgeStoreLogic
     suppressedDashboardIds: number[] // dashboardSubscribeNudgeStoreLogic
     viewLog: DashboardViewLog // dashboardSubscribeNudgeStoreLogic
+    proprietaryFeaturesAvailable: boolean // preflightLogic
     hasAvailableFeature: (feature: AvailableFeature, currentUsage?: number) => boolean // userLogic
     freeTierSubscriptionCount: number | null
     freeTierSubscriptionCountLoading: boolean
@@ -143,7 +145,8 @@ export interface dashboardSubscribeNudgeLogicMeta {
         isDashboardEligible: (
             dashboard: DashboardType | null,
             canEditDashboard: boolean,
-            placement: DashboardPlacement
+            placement: DashboardPlacement,
+            proprietaryFeaturesAvailable: boolean
         ) => boolean
         hasSubscriptionsFeature: (
             hasAvailableFeature: (feature: AvailableFeature, currentUsage?: number) => boolean
@@ -186,6 +189,8 @@ export const dashboardSubscribeNudgeLogic = kea<dashboardSubscribeNudgeLogicType
             ['hasAvailableFeature'],
             dashboardSubscribeNudgeStoreLogic({ scope: dashboardNudgeScopeKey() }),
             ['viewLog', 'suppressedDashboardIds', 'notifiedDashboardIds'],
+            preflightLogic,
+            ['proprietaryFeaturesAvailable'],
         ],
         actions: [
             dashboardLogic({ id: props.dashboardId }),
@@ -249,14 +254,22 @@ export const dashboardSubscribeNudgeLogic = kea<dashboardSubscribeNudgeLogicType
             (s) => [s.notifiedDashboardIds, (_, props) => props.dashboardId],
             (notifiedDashboardIds: number[], dashboardId): boolean => notifiedDashboardIds.includes(dashboardId),
         ],
-        // Excludes shared/public/embedded placements — the nudge only makes sense where "set up a
-        // subscription" is an action the viewer can actually take. Free-tier orgs are NOT excluded
-        // here: they can create subscriptions up to SubscriptionFreeTierLimit.COUNT, so their gate
-        // is the count check in `isWithinSubscriptionLimit` instead.
+        // Excludes shared/public/embedded placements and installations without the proprietary
+        // components: the nudge only makes sense where "set up a subscription" is an action the viewer
+        // can actually take. Free-tier orgs are NOT excluded here: they can create subscriptions up to
+        // SubscriptionFreeTierLimit.COUNT, so their gate is the count check in `isWithinSubscriptionLimit` instead.
         isDashboardEligible: [
-            (s) => [s.dashboard, s.canEditDashboard, s.placement],
-            (dashboard: DashboardType | null, canEditDashboard: boolean, placement: DashboardPlacement): boolean =>
-                !!dashboard && canEditDashboard && placement === DashboardPlacement.Dashboard,
+            (s) => [s.dashboard, s.canEditDashboard, s.placement, s.proprietaryFeaturesAvailable],
+            (
+                dashboard: DashboardType | null,
+                canEditDashboard: boolean,
+                placement: DashboardPlacement,
+                proprietaryFeaturesAvailable: boolean
+            ): boolean =>
+                proprietaryFeaturesAvailable &&
+                !!dashboard &&
+                canEditDashboard &&
+                placement === DashboardPlacement.Dashboard,
         ],
         hasSubscriptionsFeature: [
             (s) => [s.hasAvailableFeature],

@@ -5,6 +5,7 @@ import { strictLocalMatches } from 'lib/components/CommandKSearch/commandKRankin
 import { buildSections, emptyRemoteSlots } from 'lib/components/CommandKSearch/commandKSections'
 import { FEATURE_FLAGS, OrganizationMembershipLevel } from 'lib/constants'
 import { featureFlagLogic } from 'lib/logic/featureFlagLogic'
+import { PROPRIETARY_FEATURE_UNAVAILABLE_REASON, preflightLogic } from 'lib/logic/preflightLogic'
 import { organizationLogic } from 'scenes/organizationLogic'
 import { terminalDockLogic } from 'scenes/terminal/terminalDockLogic'
 import { urls } from 'scenes/urls'
@@ -12,7 +13,7 @@ import { urls } from 'scenes/urls'
 import { projectTreeDataLogic } from '~/layout/panel-layout/ProjectTree/projectTreeDataLogic'
 import type { Setting } from '~/scenes/settings/types'
 import { initKeaTests } from '~/test/init'
-import { ActivityTab } from '~/types'
+import { ActivityTab, PreflightStatus } from '~/types'
 
 import { searchListsLogic, searchListsLogicValues } from './searchListsLogic'
 import { filterSearchItems } from './utils'
@@ -86,7 +87,12 @@ describe('searchListsLogic', () => {
     ])('lists a starred product by its visibility when %s', (_case, enabledFlags, expectedHrefs) => {
         featureFlagLogic.actions.setFeatureFlags([], Object.fromEntries(enabledFlags.map((flag) => [flag, true])))
         projectTreeDataLogic.actions.loadShortcutsSuccess([
-            { id: 'star-models', path: 'Models', type: 'product', href: urls.models() },
+            {
+                id: 'star-models',
+                path: 'Models',
+                type: 'product',
+                href: urls.models(),
+            },
         ])
 
         expect(logic.values.starredItems.map((item) => item.href)).toEqual(expectedHrefs)
@@ -102,9 +108,16 @@ describe('searchListsLogic', () => {
         organizationLogic.actions.loadCurrentOrganizationSuccess(
             membershipLevel === null ? null : { ...MOCK_DEFAULT_ORGANIZATION, membership_level: membershipLevel }
         )
-        featureFlagLogic.actions.setFeatureFlags([], { [FEATURE_FLAGS.TAG_MANAGEMENT]: enabled })
+        featureFlagLogic.actions.setFeatureFlags([], {
+            [FEATURE_FLAGS.TAG_MANAGEMENT]: enabled,
+        })
         projectTreeDataLogic.actions.loadShortcutsSuccess([
-            { id: 'star-tags', path: 'Tags', type: 'product', href: urls.tagDefinitions() },
+            {
+                id: 'star-tags',
+                path: 'Tags',
+                type: 'product',
+                href: urls.tagDefinitions(),
+            },
         ])
 
         expect(logic.values.dataManagementItems.some((item) => item.href === urls.tagDefinitions())).toBe(visible)
@@ -138,8 +151,26 @@ describe('searchListsLogic', () => {
         expect(new Set(hrefs).size).toBe(hrefs.length)
     })
 
+    it('disables unavailable product items when proprietary features are unavailable', () => {
+        preflightLogic.actions.loadPreflightSuccess({
+            proprietary_features_available: false,
+        } as PreflightStatus)
+
+        const subscriptions = logic.values.productsItems.find((item) => item.id === 'product-subscriptions')
+        expect(subscriptions?.disabledReason).toBe(PROPRIETARY_FEATURE_UNAVAILABLE_REASON)
+
+        preflightLogic.actions.loadPreflightSuccess({
+            proprietary_features_available: true,
+        } as PreflightStatus)
+
+        const enabledSubscriptions = logic.values.productsItems.find((item) => item.id === 'product-subscriptions')
+        expect(enabledSubscriptions?.disabledReason).toBeUndefined()
+    })
+
     it.each([false, true])('shows Models Usage when its feature flag is enabled=%s', (enabled) => {
-        featureFlagLogic.actions.setFeatureFlags([], { [FEATURE_FLAGS.DATA_MODELING_USAGE]: enabled })
+        featureFlagLogic.actions.setFeatureFlags([], {
+            [FEATURE_FLAGS.DATA_MODELING_USAGE]: enabled,
+        })
 
         expect(logic.values.productsItems.some((item) => item.href === urls.models('usage'))).toBe(enabled)
     })
@@ -163,12 +194,17 @@ describe('searchListsLogic', () => {
             lists
                 .flat()
                 .filter((item) => item.href === urls.alerts())
-                .map((item) => ({ displayName: item.displayName, parentName: item.parentName }))
+                .map((item) => ({
+                    displayName: item.displayName,
+                    parentName: item.parentName,
+                }))
         ).toEqual([{ displayName: 'Alerts', parentName: 'Product analytics' }])
     })
 
     it('shows only the Inbox Scouts destination', () => {
-        featureFlagLogic.actions.setFeatureFlags([], { [FEATURE_FLAGS.PRODUCT_AUTONOMY]: true })
+        featureFlagLogic.actions.setFeatureFlags([], {
+            [FEATURE_FLAGS.PRODUCT_AUTONOMY]: true,
+        })
 
         expect(
             logic.values.productsItems
@@ -184,7 +220,9 @@ describe('searchListsLogic', () => {
         logic.unmount()
         logic = searchListsLogic({ commandPalette: true })
         logic.mount()
-        featureFlagLogic.actions.setFeatureFlags([], { [FEATURE_FLAGS.POSTHOG_TERMINAL]: enabled })
+        featureFlagLogic.actions.setFeatureFlags([], {
+            [FEATURE_FLAGS.POSTHOG_TERMINAL]: enabled,
+        })
 
         expect(logic.values.actionItems.map((item) => [item.displayName, item.category])).toEqual(
             names.map((name) => [name, 'actions'])
@@ -209,7 +247,9 @@ describe('searchListsLogic', () => {
     })
 
     it('finds a setting through its section keyword next to a dashboard named like the search', () => {
-        featureFlagLogic.actions.setFeatureFlags([], { [FEATURE_FLAGS.TODAY_RAIL_NAV]: true })
+        featureFlagLogic.actions.setFeatureFlags([], {
+            [FEATURE_FLAGS.TODAY_RAIL_NAV]: true,
+        })
         const component = {} as JSX.Element
         logic.actions.setSettingsMap([
             {
@@ -220,7 +260,12 @@ describe('searchListsLogic', () => {
                 keywords: ['desktop'],
                 settings: [
                     { id: 'ai-cloud-environments', title: 'Environments', component },
-                    { id: 'ai-cloud-custom-images', title: 'Custom images', keywords: ['dependencies'], component },
+                    {
+                        id: 'ai-cloud-custom-images',
+                        title: 'Custom images',
+                        keywords: ['dependencies'],
+                        component,
+                    },
                 ],
             },
         ])
@@ -277,7 +322,9 @@ describe('searchListsLogic', () => {
     ])(
         'shows one copy of a section gated on a flag and its negation, with the flag %s',
         (_state, flagOn, expectedName, expectsGatedKeyword) => {
-            featureFlagLogic.actions.setFeatureFlags([], { [FEATURE_FLAGS.TODAY_RAIL_NAV]: flagOn })
+            featureFlagLogic.actions.setFeatureFlags([], {
+                [FEATURE_FLAGS.TODAY_RAIL_NAV]: flagOn,
+            })
             const settings = [
                 {
                     id: 'task-agent-my-preference',
@@ -333,7 +380,12 @@ describe('searchListsLogic', () => {
                     },
                 ],
             },
-            { id: 'organization-members', level: 'organization', titleString: 'Members', settings: [] },
+            {
+                id: 'organization-members',
+                level: 'organization',
+                titleString: 'Members',
+                settings: [],
+            },
         ])
 
         expect(logic.values.settingsItems).toEqual([
@@ -344,7 +396,11 @@ describe('searchListsLogic', () => {
                 category: 'settings',
                 href: urls.settings('project-details'),
                 itemType: 'settings',
-                record: { type: 'settings', level: 'project', sectionId: 'project-details' },
+                record: {
+                    type: 'settings',
+                    level: 'project',
+                    sectionId: 'project-details',
+                },
             },
             {
                 id: 'settings-organization-members',
@@ -353,7 +409,11 @@ describe('searchListsLogic', () => {
                 category: 'settings',
                 href: urls.settings('organization-members'),
                 itemType: 'settings',
-                record: { type: 'settings', level: 'organization', sectionId: 'organization-members' },
+                record: {
+                    type: 'settings',
+                    level: 'organization',
+                    sectionId: 'organization-members',
+                },
             },
         ])
     })
@@ -365,7 +425,9 @@ describe('searchListsLogic', () => {
         ['desktop images', 'settings-project-ai-cloud-environments-ai-cloud-custom-images', false],
         ['password', 'settings-user-profile-change-password', true],
     ])('finds the Command K setting row %s', (query, id, ranked) => {
-        featureFlagLogic.actions.setFeatureFlags([], { [FEATURE_FLAGS.TODAY_RAIL_NAV]: true })
+        featureFlagLogic.actions.setFeatureFlags([], {
+            [FEATURE_FLAGS.TODAY_RAIL_NAV]: true,
+        })
         const component = {} as JSX.Element
         logic.actions.setSettingsMap([
             {
@@ -376,7 +438,12 @@ describe('searchListsLogic', () => {
                 keywords: ['desktop'],
                 settings: [
                     { id: 'ai-cloud-environments', title: 'Environments', component },
-                    { id: 'ai-cloud-custom-images', title: 'Custom images', keywords: ['dependencies'], component },
+                    {
+                        id: 'ai-cloud-custom-images',
+                        title: 'Custom images',
+                        keywords: ['dependencies'],
+                        component,
+                    },
                 ],
             },
             {
@@ -389,7 +456,14 @@ describe('searchListsLogic', () => {
                 id: 'environment-customization',
                 level: 'environment',
                 title: 'Customization',
-                settings: [{ id: 'display-name', title: 'Project details', keywords: ['rename'], component }],
+                settings: [
+                    {
+                        id: 'display-name',
+                        title: 'Project details',
+                        keywords: ['rename'],
+                        component,
+                    },
+                ],
             },
             {
                 id: 'user-profile',
@@ -397,7 +471,12 @@ describe('searchListsLogic', () => {
                 title: 'Profile',
                 settings: [
                     { id: '2fa', title: 'Two-factor authentication', component },
-                    { id: 'change-password', title: component, keywords: ['password'], component },
+                    {
+                        id: 'change-password',
+                        title: component,
+                        keywords: ['password'],
+                        component,
+                    },
                 ],
             },
         ])
@@ -423,15 +502,127 @@ describe('searchListsLogic', () => {
         ).toEqual([])
     })
 
+    it.each([false, true])(
+        'lists a proprietary section and its settings, disabled only when proprietary features are unavailable: %s',
+        (available) => {
+            preflightLogic.actions.loadPreflightSuccess({
+                proprietary_features_available: available,
+            } as PreflightStatus)
+            organizationLogic.actions.loadCurrentOrganizationSuccess(MOCK_DEFAULT_ORGANIZATION)
+            logic.actions.setSettingsMap([
+                {
+                    id: 'organization-ssf',
+                    level: 'organization',
+                    title: 'SSF',
+                    proprietaryOnly: true,
+                    settings: [
+                        {
+                            id: 'organization-ssf',
+                            title: 'Shared signals',
+                            component: {} as JSX.Element,
+                        },
+                    ],
+                },
+            ])
+            logic.actions.setSettingsSections([
+                {
+                    id: 'organization-ssf',
+                    level: 'organization',
+                    titleString: 'SSF',
+                    proprietaryOnly: true,
+                    settings: [
+                        {
+                            id: 'organization-ssf',
+                            hasTitle: true,
+                            titleString: 'Shared signals',
+                            descriptionString: null,
+                        },
+                    ],
+                },
+            ])
+
+            const section = logic.values.settingsItems.find((item) => item.id === 'settings-organization-ssf')
+            const commandKSection = logic.values.commandKSettingsItems.find(
+                (item) => item.id === 'settings-organization-ssf'
+            )
+            const commandKSetting = logic.values.commandKSettingsItems.find(
+                (item) => item.id === 'settings-organization-ssf-organization-ssf'
+            )
+
+            expect(section).toBeTruthy()
+            expect(commandKSection).toBeTruthy()
+            expect(commandKSetting).toBeTruthy()
+
+            const expectedReason = available ? undefined : PROPRIETARY_FEATURE_UNAVAILABLE_REASON
+            expect(section?.disabledReason).toBe(expectedReason)
+            expect(commandKSection?.disabledReason).toBe(expectedReason)
+            expect(commandKSetting?.disabledReason).toBe(expectedReason)
+        }
+    )
+
+    it('prefers the enabled section when duplicate settings section ids disagree on disabled state', () => {
+        preflightLogic.actions.loadPreflightSuccess({
+            proprietary_features_available: false,
+        } as PreflightStatus)
+        organizationLogic.actions.loadCurrentOrganizationSuccess(MOCK_DEFAULT_ORGANIZATION)
+        const sections = [
+            {
+                id: 'organization-ssf' as const,
+                level: 'organization' as const,
+                titleString: 'SSF',
+                proprietaryOnly: true,
+                settings: [],
+            },
+            {
+                id: 'organization-ssf' as const,
+                level: 'organization' as const,
+                titleString: 'SSF',
+                proprietaryOnly: false,
+                settings: [],
+            },
+        ]
+        const mapSections = sections.map((section) => ({
+            id: section.id,
+            level: section.level,
+            title: 'SSF',
+            proprietaryOnly: section.proprietaryOnly,
+            settings: [],
+        }))
+
+        logic.actions.setSettingsSections(sections)
+        logic.actions.setSettingsMap(mapSections)
+        expect(logic.values.settingsItems.find((item) => item.id === 'settings-organization-ssf')?.disabledReason).toBe(
+            undefined
+        )
+        expect(
+            logic.values.commandKSettingsItems.find((item) => item.id === 'settings-organization-ssf')?.disabledReason
+        ).toBe(undefined)
+
+        logic.actions.setSettingsSections([...sections].reverse())
+        logic.actions.setSettingsMap([...mapSections].reverse())
+        expect(logic.values.settingsItems.find((item) => item.id === 'settings-organization-ssf')?.disabledReason).toBe(
+            undefined
+        )
+        expect(
+            logic.values.commandKSettingsItems.find((item) => item.id === 'settings-organization-ssf')?.disabledReason
+        ).toBe(undefined)
+    })
+
     it.each([
         ['off', false, 'Model preferences', false],
         ['on', true, 'Agent preferences', true],
     ])(
         'gives Command K one copy of a section gated on a flag and its negation, with the flag %s',
         (_state, flagOn, expectedName, expectsGatedSetting) => {
-            featureFlagLogic.actions.setFeatureFlags([], { [FEATURE_FLAGS.TODAY_RAIL_NAV]: flagOn })
+            featureFlagLogic.actions.setFeatureFlags([], {
+                [FEATURE_FLAGS.TODAY_RAIL_NAV]: flagOn,
+            })
             const settings: Setting[] = [
-                { id: 'task-agent-my-preference', title: 'My default model', component: {} as JSX.Element },
+                {
+                    id: 'task-agent-my-preference',
+                    title: 'My default model',
+                    component: {} as JSX.Element,
+                },
                 {
                     id: 'task-comments-slack-dm',
                     title: 'Gated setting',

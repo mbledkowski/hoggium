@@ -1,7 +1,7 @@
 import { ANALYTICS_EVENTS, buildLoopDeeplink } from "@posthog/shared";
-import type { LoopSchemas } from "@posthog/ui/features/loops/loopSchemas";
-import { toast } from "@posthog/ui/primitives/toast";
-import { track } from "@posthog/ui/shell/analytics";
+import type { LoopSchemas } from "@hoggium/ui/features/loops/loopSchemas";
+import { toast } from "@hoggium/ui/primitives/toast";
+import { track } from "@hoggium/ui/shell/analytics";
 
 /**
  * Copy a deep link (`<scheme>://loop/{loopId}`) for a loop to the clipboard,

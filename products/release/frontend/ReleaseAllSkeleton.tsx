@@ -1,4 +1,4 @@
-import { Skeleton, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@posthog/quill'
+import { Skeleton, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@hoggium/quill'
 
 const COLUMNS: { id: string; label: string }[] = [
     { id: 'name', label: 'Title' },

@@ -15,7 +15,7 @@ import {
     TableHeader,
     TableRow,
     Text,
-} from '@posthog/quill-primitives'
+} from '@hoggium/quill-primitives'
 
 import { TZLabel } from 'lib/components/TZLabel'
 import { IconArrowDown, IconArrowUp } from 'lib/lemon-ui/icons'

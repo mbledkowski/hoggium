@@ -1,6 +1,6 @@
 import { ColumnDef } from '@tanstack/react-table'
 
-import { Card, DataTable, Skeleton } from '@posthog/quill'
+import { Card, DataTable, Skeleton } from '@hoggium/quill'
 
 interface PlaceholderRow {
     id: string

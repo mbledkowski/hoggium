@@ -127,7 +127,7 @@ export function AuthConfirmModal({ visible, onClose }: AuthConfirmModalProps): J
                     <IconX />
                 </button>
                 <div className="UiHostConfigModal__branding">
-                    <Logomark variant="mono" />
+                    <Logomark variant="mono" size="lg" />
                 </div>
                 <h2 id={HEADING_ID} className="UiHostConfigModal__header">
                     Confirm sign in
@@ -139,7 +139,7 @@ export function AuthConfirmModal({ visible, onClose }: AuthConfirmModalProps): J
                 <p className="flex items-center gap-1">
                     <IconWarning className="text-warning shrink-0" />
                     <span>
-                        Only continue if you recognize this domain as your PostHog instance. Signing in elsewhere could
+                        Only continue if you recognize this domain as your Hoggium instance. Signing in elsewhere could
                         expose your account.
                     </span>
                 </p>

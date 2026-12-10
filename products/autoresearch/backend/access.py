@@ -2,7 +2,7 @@
 
 Access is controlled by the `autoresearch` feature flag. The `autoresearch-report-notebook`
 flag gates the report notebook that a training run builds. Rollout is configured on each
-flag in PostHog, so code only asks whether it's enabled for this user/team.
+flag in Hoggium, so code only asks whether it's enabled for this user/team.
 
 `access_refusal()` is the one gate for a training launch, from `/train` and from the daily sweep.
 """

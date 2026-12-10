@@ -216,7 +216,7 @@ class AwsCostAndUsageReportSource(ResumableSource[AwsCostAndUsageReportSourceCon
             name=ExternalDataSourceType.AWSCOSTANDUSAGEREPORT,
             category=DataWarehouseSourceCategory.FINANCE___ACCOUNTING,
             label="AWS Cost and Usage Report",
-            caption="""Sync the line items of an AWS Data Exports export (Cost and Usage Report 2.0 or FOCUS) from its S3 bucket into the PostHog Data warehouse.
+            caption="""Sync the line items of an AWS Data Exports export (Cost and Usage Report 2.0 or FOCUS) from its S3 bucket into the Hoggium Data warehouse.
 
 Create the export in the AWS Billing console under **Data Exports**, delivered to S3 as Parquet or gzip CSV. Parquet keeps the column types of the export; gzip CSV takes them from the export's manifest. Then create an IAM user or role with `s3:ListBucket` on the bucket and `s3:GetObject` on the export's prefix. Connect with the IAM role, or paste an access key ID and secret access key.
 

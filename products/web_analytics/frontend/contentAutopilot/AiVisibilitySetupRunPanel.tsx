@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 import { useEffect } from 'react'
 
-import { Button, Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@posthog/quill'
+import { Button, Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@hoggium/quill'
 
 import { pluralize } from 'lib/utils/strings'
 
@@ -73,11 +73,11 @@ export const AiVisibilitySetupRunPanel = (): JSX.Element | null => {
                     </CardTitle>
                     <CardDescription>
                         {cancelled
-                            ? `PostHog stopped before it finished. What it saved stays: ${pluralize(savedPrompts, 'prompt')} and ${pluralize(setupContext?.keywords ?? 0, 'keyword')}.${runInProgress ? ' The checks already under way are finishing.' : ''}`
+                            ? `Hoggium stopped before it finished. What it saved stays: ${pluralize(savedPrompts, 'prompt')} and ${pluralize(setupContext?.keywords ?? 0, 'keyword')}.${runInProgress ? ' The checks already under way are finishing.' : ''}`
                             : stopRequested
                               ? "Stopping. The checks already under way finish and are kept, and the rest don't run."
                               : settingUp
-                                ? 'This takes a few minutes, and you can leave this page. What PostHog saves shows below as it goes.'
+                                ? 'This takes a few minutes, and you can leave this page. What Hoggium saves shows below as it goes.'
                                 : jobRef?.onlyFirstRun
                                   ? 'This takes a few minutes, and you can leave this page. The first results open when every check is in.'
                                   : 'This takes a few minutes, and you can leave this page. Click Next for the first results once every check is in.'}

@@ -1,7 +1,7 @@
 """Start a single external-data-job run outside the schema's Temporal schedule.
 
 The schedule's stored input is always billable, so a run that must not be charged, or that must
-stage a reset first, cannot go through it. Operators reach this from "Trigger sync" in PostHog Admin; a bulk cleanup
+stage a reset first, cannot go through it. Operators reach this from "Trigger sync" in Hoggium Admin; a bulk cleanup
 reaches it from the `resync_schemas_non_billable` management command. Those two share the sequence
 here so they cannot drift.
 

@@ -7,9 +7,9 @@ import {
   ComboboxList,
 } from "@posthog/quill";
 import type { UserBasic } from "@posthog/shared/domain-types";
-import { UserAvatar } from "@posthog/ui/features/auth/UserAvatar";
-import { useOrgMembers } from "@posthog/ui/features/canvas/hooks/useOrgMembers";
-import { userDisplayName } from "@posthog/ui/features/canvas/utils/userDisplay";
+import { UserAvatar } from "@hoggium/ui/features/auth/UserAvatar";
+import { useOrgMembers } from "@hoggium/ui/features/canvas/hooks/useOrgMembers";
+import { userDisplayName } from "@hoggium/ui/features/canvas/utils/userDisplay";
 import { useMemo } from "react";
 
 export function MemberSearch({

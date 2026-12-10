@@ -14,8 +14,8 @@ import type { ManagedWarehouseTrinoMonitoringSnapshotResponseApi } from 'product
 
 import { TrinoMonitoringTab } from './TrinoMonitoringTab'
 
-jest.mock('@posthog/quill-charts', () => ({
-    ...jest.requireActual('@posthog/quill-charts'),
+jest.mock('@hoggium/quill-charts', () => ({
+    ...jest.requireActual('@hoggium/quill-charts'),
     TimeSeriesLineChart: jest.fn(() => <div data-testid="monitoring-chart" />),
 }))
 

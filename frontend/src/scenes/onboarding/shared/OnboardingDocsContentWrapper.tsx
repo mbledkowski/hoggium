@@ -11,7 +11,7 @@ import {
     TabsList,
     TabsTrigger,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 import { StepProps, StepsProps } from '@posthog/shared-onboarding/steps'
 import { StepDefinition, StepModifier } from '@posthog/shared-onboarding/steps'
 import { PROSE_LANGUAGE } from '@posthog/shared-onboarding/steps'

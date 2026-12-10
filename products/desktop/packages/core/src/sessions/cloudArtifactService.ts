@@ -1,5 +1,5 @@
-import type { ReadFileAsBase64 } from "@posthog/core/editor/cloud-prompt";
-import { base64ToUint8Array } from "@posthog/core/files/base64";
+import type { ReadFileAsBase64 } from "@hoggium/core/editor/cloud-prompt";
+import { base64ToUint8Array } from "@hoggium/core/files/base64";
 import { getFileName } from "@posthog/shared";
 import { inject, injectable } from "inversify";
 import {

@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react'
 
-import { computeVisibleXLabels, useChartLayout } from '@posthog/quill-charts'
+import { computeVisibleXLabels, useChartLayout } from '@hoggium/quill-charts'
 
 import { AnnotationsOverlay, type AnnotationsOverlayProps } from './AnnotationsOverlay'
 import type { AnnotationsChartGeometry } from './useAnnotationsPositioning'

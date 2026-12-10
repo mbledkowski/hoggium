@@ -13,7 +13,7 @@ import {
     SelectTrigger,
     SelectValue,
     Skeleton,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 import type { StepDefinition } from '@posthog/shared-onboarding/steps'
 
 import { LemonSelectSection } from 'lib/lemon-ui/LemonSelect/LemonSelect'

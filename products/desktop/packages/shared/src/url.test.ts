@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { configureCustomCloud } from "@posthog/agent-contracts";
+import { afterEach, describe, expect, it } from "vitest";
 import { isSafeExternalUrl, isSafePostHogUrl } from "./url";
 
 describe("isSafeExternalUrl", () => {
@@ -54,5 +55,33 @@ describe("isSafePostHogUrl", () => {
     "",
   ])("blocks %s", (url) => {
     expect(isSafePostHogUrl(url)).toBe(false);
+  });
+});
+
+describe("isSafePostHogUrl with a configured instance", () => {
+  afterEach(() => {
+    configureCustomCloud(null);
+  });
+
+  it("allows links on the configured instance origin", () => {
+    configureCustomCloud({
+      url: "https://hoggium.example.com",
+      oauthClientId: "client-id",
+    });
+
+    expect(
+      isSafePostHogUrl("https://hoggium.example.com/project/2/insights/abc"),
+    ).toBe(true);
+  });
+
+  it("still rejects another origin over plain HTTP", () => {
+    configureCustomCloud({
+      url: "https://hoggium.example.com",
+      oauthClientId: "client-id",
+    });
+
+    expect(isSafePostHogUrl("http://hoggium.example.com/project/2")).toBe(
+      false,
+    );
   });
 });

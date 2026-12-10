@@ -1,4 +1,4 @@
-import { Item, ItemContent, ItemDescription, Text } from '@posthog/quill'
+import { Item, ItemContent, ItemDescription, Text } from '@hoggium/quill'
 
 import { PropertyFilters } from 'lib/components/PropertyFilters/PropertyFilters'
 import { TaxonomicFilterGroupType } from 'lib/components/TaxonomicFilter/types'

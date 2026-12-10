@@ -1,9 +1,9 @@
 import { Button, cn } from "@posthog/quill";
-import type { SidebarItemAction } from "@posthog/ui/features/sidebar/types";
+import type { SidebarItemAction } from "@hoggium/ui/features/sidebar/types";
 import {
   OverflowTickerText,
   useOverflowTickerReveal,
-} from "@posthog/ui/primitives/OverflowTickerText";
+} from "@hoggium/ui/primitives/OverflowTickerText";
 import type { ComponentPropsWithRef } from "react";
 
 export const INDENT_SIZE = 8;

@@ -380,7 +380,7 @@ pub(crate) fn resolve_backfill_window(
     };
 
     if max_backfill_days == 0 {
-        return Err("This deployment does not accept backdated logs. Remove backfill_days, or contact PostHog support to turn on historical imports.".to_string());
+        return Err("This deployment does not accept backdated logs. Remove backfill_days, or contact your administrator to turn on historical imports.".to_string());
     }
 
     if days == 0 || days > max_backfill_days {

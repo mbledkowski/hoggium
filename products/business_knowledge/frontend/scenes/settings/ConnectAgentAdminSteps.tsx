@@ -1,7 +1,7 @@
 import { useValues } from 'kea'
 
 import { LemonBanner } from '@posthog/lemon-ui'
-import { Item, ItemContent, ItemDescription, Text } from '@posthog/quill'
+import { Item, ItemContent, ItemDescription, Text } from '@hoggium/quill'
 
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 
@@ -16,8 +16,8 @@ export function ConnectAgentAdminSteps(): JSX.Element {
     const todayRailNav = useFeatureFlag('TODAY_RAIL_NAV')
 
     const configStep = createdKey?.value
-        ? 'Add the PostHog MCP server to your agent. This configuration holds your new key:'
-        : 'Add the PostHog MCP server to your agent, and replace the placeholder with the key. Most agents accept this format:'
+        ? 'Add the Hoggium MCP server to your agent. This configuration holds your new key:'
+        : 'Add the Hoggium MCP server to your agent, and replace the placeholder with the key. Most agents accept this format:'
 
     if (todayRailNav) {
         return (
@@ -37,7 +37,7 @@ export function ConnectAgentAdminSteps(): JSX.Element {
                     <Item tone="info" size="sm">
                         <ItemContent>
                             <ItemDescription>
-                                {`Copy the configuration now. PostHog does not show the key "${createdKey.label}" again.`}
+                                {`Copy the configuration now. Hoggium does not show the key "${createdKey.label}" again.`}
                             </ItemDescription>
                         </ItemContent>
                     </Item>
@@ -61,7 +61,7 @@ export function ConnectAgentAdminSteps(): JSX.Element {
             </ol>
             {createdKey?.value && (
                 <LemonBanner type="info">
-                    Copy the configuration now. PostHog does not show the key "{createdKey.label}" again.
+                    Copy the configuration now. Hoggium does not show the key "{createdKey.label}" again.
                 </LemonBanner>
             )}
             <AgentConfigSnippet apiKey={createdKey?.value ?? undefined} />

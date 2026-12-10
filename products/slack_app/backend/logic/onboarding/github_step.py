@@ -32,9 +32,9 @@ class GithubStep(OnboardingStep):
         if self.needs_reconnect(ctx):
             text = (
                 "*Reconnect GitHub*\nYour GitHub access expired, so I can't open pull requests as you. "
-                "Reconnect it in PostHog, then press Continue."
+                "Reconnect it in Hoggium, then press Continue."
             )
-            # Reconnecting needs a PostHog session, so the button opens the same settings page as the Home tab.
+            # Reconnecting needs a Hoggium session, so the button opens the same settings page as the Home tab.
             connect = {
                 "type": "button",
                 "text": {"type": "plain_text", "text": "Reconnect GitHub"},

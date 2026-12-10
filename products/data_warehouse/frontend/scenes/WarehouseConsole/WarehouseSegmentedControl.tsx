@@ -1,4 +1,4 @@
-import { ToggleGroup, ToggleGroupItem } from '@posthog/quill'
+import { ToggleGroup, ToggleGroupItem } from '@hoggium/quill'
 
 export interface SegmentedOption<T extends string> {
     value: T

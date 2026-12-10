@@ -146,7 +146,7 @@ CORRUPTED_PARQUET_METADATA_MESSAGE = (
     "A Parquet file backing this table has corrupted or oversized metadata and can't be read. "
     "This happens when the file is overwritten while it's being read, or when it wasn't written correctly. "
     "Try again, and if it keeps happening, re-sync the source (or re-upload the file if you manage it "
-    "yourself). Contact support if that doesn't fix it."
+    "yourself). Contact your instance administrator if that doesn't fix it."
 )
 
 S3_ACCESS_DENIED_MESSAGE = (
@@ -323,7 +323,7 @@ def unknown_type_error(
     subject = _unreadable_type_subject(family, column_names)
     advice = _unreadable_type_advice(unreadable_type)
     error = CHQueryErrorUnknownType(
-        f"{subject}, which PostHog can't send back in results. {advice}", code=code, code_name="unknown_type"
+        f"{subject}, which Hoggium can't send back in results. {advice}", code=code, code_name="unknown_type"
     )
     error.unreadable_type = unreadable_type
     return error
@@ -333,7 +333,7 @@ def _wrap_unknown_type_error(err: UnknownTypeError) -> "CHQueryErrorUnknownType"
     return unknown_type_error((err.message or "").removeprefix("Unknown type "), code=err.code)
 
 
-# NOT_IMPLEMENTED covers many ClickHouse limits, and PostHog-generated SQL can reach some of them. Only
+# NOT_IMPLEMENTED covers many ClickHouse limits, and Hoggium-generated SQL can reach some of them. Only
 # these message shapes are known to come from the SQL a person wrote. Every other shape stays internal,
 # so error tracking still receives it.
 USER_CAUSED_NOT_IMPLEMENTED_MESSAGES: tuple[tuple[tuple[str, ...], str], ...] = (
@@ -833,7 +833,7 @@ CLICKHOUSE_ERROR_CODE_LOOKUP: dict[int, ErrorCodeMeta] = {
         user_safe="ClickHouse couldn't find a table used in this query. Check the table name in the schema and the scope of any table aliases.",
     ),
     # Stays internal: HogQL validates syntax before ClickHouse, so a raw CH syntax error means
-    # PostHog generated invalid SQL — a bug we want in error tracking, not hidden as user-safe.
+    # Hoggium generated invalid SQL — a bug we want in error tracking, not hidden as user-safe.
     62: ErrorCodeMeta("SYNTAX_ERROR", category=QueryErrorCategory.USER_ERROR),
     63: ErrorCodeMeta(
         "UNKNOWN_AGGREGATE_FUNCTION",
@@ -1319,7 +1319,7 @@ CLICKHOUSE_ERROR_CODE_LOOKUP: dict[int, ErrorCodeMeta] = {
     491: ErrorCodeMeta(
         "UNACCEPTABLE_URL",
         user_safe=(
-            "PostHog can't read from this storage host. Check the files URL pattern on the table points at "
+            "Hoggium can't read from this storage host. Check the files URL pattern on the table points at "
             "S3, Google Cloud Storage, Cloudflare R2, or Azure Blob Storage."
         ),
     ),
@@ -1616,7 +1616,7 @@ _TOO_COMPLEX_MESSAGE = (
 )
 _TEMPORARY_FAILURE_MESSAGE = (
     "The database had a temporary problem while it ran this query. "
-    "Wait a few minutes, then run the query again. If the problem continues, contact support."
+    "Wait a few minutes, then run the query again. If the problem continues, contact your instance administrator."
 )
 
 TRANSIENT_CH_ERROR_NAMES = frozenset(
@@ -1658,12 +1658,12 @@ INTERNAL_CH_ERROR_USER_MESSAGES: dict[str, str] = {
     "TOO_MANY_TEMPORARY_COLUMNS": _TOO_COMPLEX_MESSAGE,
     "TOO_MANY_TEMPORARY_NON_CONST_COLUMNS": _TOO_COMPLEX_MESSAGE,
     "S3_ERROR": (
-        "PostHog couldn't read from storage while running this query. "
-        "Wait a few minutes, then run the query again. If the problem continues, contact support."
+        "Hoggium couldn't read from storage while running this query. "
+        "Wait a few minutes, then run the query again. If the problem continues, contact your instance administrator."
     ),
     "UNSUPPORTED_METHOD": "This operation isn't supported here. Simplify the expression or use a different SQL function.",
     "NOT_IMPLEMENTED": "ClickHouse doesn't support this combination of operations. Try running each subquery separately to isolate the unsupported expression.",
-    "SYNTAX_ERROR": "ClickHouse couldn't parse the SQL generated for this query. Contact support and include the error code SYNTAX_ERROR.",
+    "SYNTAX_ERROR": "ClickHouse couldn't parse the SQL generated for this query. Contact your instance administrator and include the error code SYNTAX_ERROR.",
     "CANNOT_EXTRACT_TABLE_STRUCTURE": "ClickHouse couldn't infer the source table's schema. Check the source file's format and column definitions.",
     "INCORRECT_DATA": "ClickHouse couldn't read the data in the expected format. Check the source format and column types.",
     "UNKNOWN_IDENTIFIER": (
@@ -1705,7 +1705,7 @@ def internal_ch_error_user_message(code_name: str | None) -> str | None:
             case QueryErrorCategory.QUERY_PERFORMANCE_ERROR:
                 return _TOO_MUCH_DATA_MESSAGE
         reference = meta.name
-    return f"ClickHouse couldn't complete this query. Contact support and include the error code {reference}."
+    return f"ClickHouse couldn't complete this query. Contact your instance administrator and include the error code {reference}."
 
 
 def clickhouse_error_message(error: ClickHouseDriverError) -> str:

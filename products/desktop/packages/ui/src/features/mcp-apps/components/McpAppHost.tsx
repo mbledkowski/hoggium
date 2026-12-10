@@ -8,12 +8,12 @@ import { ArrowsIn, ArrowsOut, Plugs, X } from "@phosphor-icons/react";
 import {
   POSTHOG_EXEC_TOOL_KEY,
   resolveResultResourceUri,
-} from "@posthog/core/mcp-apps/schemas";
-import { useService } from "@posthog/di/react";
-import { useHostTRPC } from "@posthog/host-router/react";
-import type { ToolViewProps } from "@posthog/ui/features/sessions/components/session-update/toolCallUtils";
-import { logger } from "@posthog/ui/shell/logger";
-import { useThemeStore } from "@posthog/ui/shell/themeStore";
+} from "@hoggium/core/mcp-apps/schemas";
+import { useService } from "@hoggium/di/react";
+import { useHostTRPC } from "@hoggium/host-router/react";
+import type { ToolViewProps } from "@hoggium/ui/features/sessions/components/session-update/toolCallUtils";
+import { logger } from "@hoggium/ui/shell/logger";
+import { useThemeStore } from "@hoggium/ui/shell/themeStore";
 import { Box, Flex, IconButton, Text } from "@radix-ui/themes";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSubscription } from "@trpc/tanstack-react-query";

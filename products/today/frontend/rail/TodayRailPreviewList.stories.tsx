@@ -1,7 +1,7 @@
 import { Meta, StoryObj } from '@storybook/react'
 
 import { IconGraph, IconNotebook } from '@posthog/icons'
-import { Card } from '@posthog/quill'
+import { Card } from '@hoggium/quill'
 
 import { TodayRailPreviewList } from './TodayRailPreviewList'
 

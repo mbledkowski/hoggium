@@ -1,10 +1,10 @@
 import { cn } from "@posthog/quill";
 import type { BrowserTab } from "@posthog/shared";
-import { usePinnedTabsStore } from "@posthog/ui/features/browser-tabs/pinnedTabsStore";
-import { useTabReorderStore } from "@posthog/ui/features/browser-tabs/tabReorderStore";
-import { useActiveTabId } from "@posthog/ui/features/browser-tabs/useActiveTabId";
-import { useTabsSnapshot } from "@posthog/ui/features/browser-tabs/useBrowserTabs";
-import { useGoToTab } from "@posthog/ui/features/browser-tabs/useGoToTab";
+import { usePinnedTabsStore } from "@hoggium/ui/features/browser-tabs/pinnedTabsStore";
+import { useTabReorderStore } from "@hoggium/ui/features/browser-tabs/tabReorderStore";
+import { useActiveTabId } from "@hoggium/ui/features/browser-tabs/useActiveTabId";
+import { useTabsSnapshot } from "@hoggium/ui/features/browser-tabs/useBrowserTabs";
+import { useGoToTab } from "@hoggium/ui/features/browser-tabs/useGoToTab";
 import {
   Fragment,
   type ReactNode,

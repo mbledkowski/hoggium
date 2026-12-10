@@ -30,7 +30,6 @@ const UNGATED_BY_DESIGN = new Set([
     'dashboards-get-all',
     'data-catalog-metric-run',
     'execute-sql',
-    'experiment-get',
     'feature-flag-get-all',
     'generate-app-url',
     'insight-create',
@@ -152,8 +151,8 @@ describe('exec guidance advertises only resolvable commands', () => {
         expect(unresolvable).toEqual([])
     })
 
-    it('names docs-search when the connection holds it', () => {
-        expect(advertised).toContain('docs-search')
+    it('names query-trends when the connection holds it', () => {
+        expect(advertised).toContain('query-trends')
     })
 
     // Resolvable is not the same as reachable: an agent reading a CLI contract types

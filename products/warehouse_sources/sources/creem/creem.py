@@ -33,8 +33,8 @@ INVALID_KEY_ERROR = (
     "Creem rejected your API key. Check that you copied the whole key and chose the environment it belongs to: "
     "a test mode key works only with Test, and a live key only with Production."
 )
-UNREACHABLE_ERROR = "PostHog couldn't reach Creem to check your API key. Wait a few minutes, then try again."
-UNVERIFIED_KEY_ERROR = "PostHog couldn't verify your Creem API key. Check the key, then try again."
+UNREACHABLE_ERROR = "Hoggium couldn't reach Creem to check your API key. Wait a few minutes, then try again."
+UNVERIFIED_KEY_ERROR = "Hoggium couldn't verify your Creem API key. Check the key, then try again."
 
 # (connect, read) seconds for the one-request credential probe.
 PROBE_TIMEOUT = (10, 30)

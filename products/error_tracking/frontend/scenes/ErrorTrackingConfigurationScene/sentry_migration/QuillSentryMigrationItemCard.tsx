@@ -1,4 +1,4 @@
-import { Badge, Card, CardContent, CardHeader, Checkbox, Text } from '@posthog/quill'
+import { Badge, Card, CardContent, CardHeader, Checkbox, Text } from '@hoggium/quill'
 
 import type { SentryMigrationFitEnumApi } from '../../../generated/api.schemas'
 import { FIT_LABELS, describeSuppressionFilters, formatRateLimit } from './sentryMigrationFormat'
@@ -37,7 +37,7 @@ export function QuillSentryMigrationItemCard({
                             item.already_in_posthog && <Badge variant="completed">Already on</Badge>
                         ) : (
                             <>
-                                {item.already_in_posthog && <Badge variant="completed">Already in PostHog</Badge>}
+                                {item.already_in_posthog && <Badge variant="completed">Already in Hoggium</Badge>}
                                 <Badge variant={FIT_BADGE_VARIANTS[item.fit]}>{FIT_LABELS[item.fit]}</Badge>
                             </>
                         )}
@@ -75,7 +75,7 @@ export function QuillSentryMigrationItemCard({
                     {item.rate_limit ? (
                         <div className="flex flex-col gap-0.5">
                             <Text size="xs" variant="muted" weight="semibold" render={<span />}>
-                                Project rate limit in PostHog
+                                Project rate limit in Hoggium
                             </Text>
                             <Text size="xs" render={<span translate="no" />}>
                                 {formatRateLimit(item.rate_limit)}
@@ -84,7 +84,7 @@ export function QuillSentryMigrationItemCard({
                     ) : filters && filterRows.length > 0 ? (
                         <div className="flex flex-col gap-0.5">
                             <Text size="xs" variant="muted" weight="semibold" render={<span />}>
-                                Manual suppression rule in PostHog, matching {filters.type === 'OR' ? 'any' : 'all'} of
+                                Manual suppression rule in Hoggium, matching {filters.type === 'OR' ? 'any' : 'all'} of
                             </Text>
                             {filterRows.map((row, index) => (
                                 <Text key={index} size="xs" className="break-all" render={<span />}>

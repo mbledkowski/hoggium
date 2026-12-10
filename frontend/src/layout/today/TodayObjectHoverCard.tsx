@@ -2,7 +2,7 @@ import { useActions, useValues } from 'kea'
 import { Fragment, useEffect, useMemo } from 'react'
 
 import { IconArrowRight, IconChevronRight, IconExternal, IconPin, IconPinFilled } from '@posthog/icons'
-import { Badge, Item, ItemContent, ItemSeparator, ItemTitle, Skeleton } from '@posthog/quill'
+import { Badge, Item, ItemContent, ItemSeparator, ItemTitle, Skeleton } from '@hoggium/quill'
 
 import { newInternalTab } from 'lib/utils/newInternalTab'
 import { capitalizeFirstLetter } from 'lib/utils/strings'

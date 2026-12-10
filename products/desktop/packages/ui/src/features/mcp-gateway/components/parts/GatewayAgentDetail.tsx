@@ -4,27 +4,27 @@ import type {
   McpAuditEvent,
   McpGatewayAgentAccess,
   McpGatewayServer,
-} from "@posthog/api-client/posthog-client";
+} from "@hoggium/api-client/posthog-client";
 import {
   AUDIT_DECISION_LABELS,
   agentShareMessage,
   credentialOwnerLabel,
   formatAgo,
   formatAuditTime,
-} from "@posthog/core/mcp-gateway/gatewayServers";
-import { useOptionalAuthenticatedClient } from "@posthog/ui/features/auth/authClient";
-import { useCurrentUser } from "@posthog/ui/features/auth/useCurrentUser";
-import { AgentScopeToggle } from "@posthog/ui/features/mcp-gateway/components/parts/AgentScopeToggle";
+} from "@hoggium/core/mcp-gateway/gatewayServers";
+import { useOptionalAuthenticatedClient } from "@hoggium/ui/features/auth/authClient";
+import { useCurrentUser } from "@hoggium/ui/features/auth/useCurrentUser";
+import { AgentScopeToggle } from "@hoggium/ui/features/mcp-gateway/components/parts/AgentScopeToggle";
 import {
   gatewayUserName,
   RobotAvatar,
-} from "@posthog/ui/features/mcp-gateway/components/parts/avatars";
-import type { GatewayRoute } from "@posthog/ui/features/mcp-gateway/gatewayRoute";
-import { useAgentRecentCalls } from "@posthog/ui/features/mcp-gateway/hooks/useGatewayAudit";
-import { useGatewayServers } from "@posthog/ui/features/mcp-gateway/hooks/useGatewayServers";
-import { useServiceAccounts } from "@posthog/ui/features/mcp-gateway/hooks/useServiceAccounts";
-import { ServerIcon } from "@posthog/ui/features/mcp-servers/components/parts/icons";
-import { LoadingState } from "@posthog/ui/primitives/LoadingState";
+} from "@hoggium/ui/features/mcp-gateway/components/parts/avatars";
+import type { GatewayRoute } from "@hoggium/ui/features/mcp-gateway/gatewayRoute";
+import { useAgentRecentCalls } from "@hoggium/ui/features/mcp-gateway/hooks/useGatewayAudit";
+import { useGatewayServers } from "@hoggium/ui/features/mcp-gateway/hooks/useGatewayServers";
+import { useServiceAccounts } from "@hoggium/ui/features/mcp-gateway/hooks/useServiceAccounts";
+import { ServerIcon } from "@hoggium/ui/features/mcp-servers/components/parts/icons";
+import { LoadingState } from "@hoggium/ui/primitives/LoadingState";
 import { Badge, Button, Flex, Separator, Switch, Text } from "@radix-ui/themes";
 import { useState } from "react";
 

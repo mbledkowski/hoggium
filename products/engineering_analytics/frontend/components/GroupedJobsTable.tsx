@@ -15,7 +15,7 @@ type WorkflowJobGroup = JobGroup<WorkflowJobApi>
 const GROUP_DOT_COLOR: Record<JobGroupConclusion, string> = {
     success: 'var(--success)',
     failure: 'var(--danger)',
-    running: 'var(--brand-blue)',
+    running: 'var(--color-blue-600)',
     cancelled: 'var(--muted)',
     skipped: 'var(--muted)',
 }

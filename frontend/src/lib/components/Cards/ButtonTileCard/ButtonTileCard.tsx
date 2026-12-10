@@ -5,7 +5,7 @@ import { useActions } from 'kea'
 import { router } from 'kea-router'
 import React from 'react'
 
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import { Resizeable } from 'lib/components/Cards/CardMeta'
 import { DashboardTileShell } from 'lib/components/Cards/DashboardTileShell'

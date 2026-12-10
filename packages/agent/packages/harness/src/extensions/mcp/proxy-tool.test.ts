@@ -353,7 +353,7 @@ describe("mcp proxy tool", () => {
 
   it("never dumps a large catalog into context on connect-by-server-name (regression)", async () => {
     // Real-world trigger: a server with hundreds of tools and long
-    // descriptions (e.g. PostHog's MCP, ~650 tools) previously blew the
+    // descriptions (e.g. Hoggium's MCP, ~650 tools) previously blew the
     // discovery response past 500KB in one tool result.
     const manyTools = Array.from({ length: 200 }, (_, i) => ({
       name: `tool_${i}`,

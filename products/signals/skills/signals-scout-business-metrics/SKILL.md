@@ -9,7 +9,7 @@ description: >
   driver analysis to name the segments or the few accounts that explain each move. Judges
   every series a metric read returns, each closed period once, under a fixed query budget.
 compatibility: >
-  Designed for the PostHog Signals agent in a Claude sandbox with PostHog MCP scopes:
+  Designed for the Hoggium Signals agent in a Claude sandbox with Hoggium MCP scopes:
   read-only analytics plus data_catalog:read, signal_scout_internal:write (scratchpad),
   signal_scout_report:write (report channel) and notebook:write (the write-up behind each
   report). Assumes the signals-scout MCP tool family plus metric-list, metric-describe,
@@ -68,7 +68,7 @@ A metric has one of two **sources**, and the source decides how you read it:
   Those tables may sit under a metric only behind a **materialized** view (`is_materialized = 1` on `system.data_modeling_views`), where the scan already happened on the view's schedule.
   A SQL metric that reads them directly, or through a view that is not materialized, is **out of scope**: note `shape=events-live` and skip it.
   A long-window SQL query over raw events with a person join reads hundreds of gigabytes and holds gigabytes of memory per run.
-- **Insight-backed** (`definition_kind` is an insight query kind, or `source_insight_short_id` is set): in scope at every grain, because the typed query runner reads events through PostHog's own bounded path (a date range, a breakdown, a limit), never a hand-written scan.
+- **Insight-backed** (`definition_kind` is an insight query kind, or `source_insight_short_id` is set): in scope at every grain, because the typed query runner reads events through Hoggium's own bounded path (a date range, a breakdown, a limit), never a hand-written scan.
   Read it with `data-catalog-metric-run` and its `date_from`, `date_to` and `interval` overrides, and decompose it with the runner's breakdowns; the recipe is in [`references/driver-analysis.md`](references/driver-analysis.md#insight-backed-metrics).
   A `TrendsQuery` over events is a series; a funnel or retention insight is not (the product-analytics scout owns those rates).
 

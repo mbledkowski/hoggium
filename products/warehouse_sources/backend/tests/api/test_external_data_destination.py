@@ -1261,7 +1261,7 @@ class TestSyncedSources(DestinationAPITestBase):
         # so deleting or editing that destination does affect it.
         get_or_create_warehouse_destination(self.team.pk)
 
-        listed = self._listing()["PostHog warehouse"]
+        listed = self._listing()["Hoggium warehouse"]
 
         assert [entry["source_type"] for entry in listed] == ["Stripe"]
 
@@ -1274,7 +1274,7 @@ class TestSyncedSources(DestinationAPITestBase):
 
         listed = self._listing()
 
-        assert listed["PostHog warehouse"] == []
+        assert listed["Hoggium warehouse"] == []
         assert [entry["source_type"] for entry in listed["analytics postgres"]] == ["Stripe"]
 
     def test_a_deleted_source_is_not_listed(self) -> None:
@@ -1382,7 +1382,7 @@ class TestSyncedSourcesAccessControl(DestinationAPITestBase):
 
         self.client.force_login(self.viewer)
         results = self.client.get(self.base).json()["results"]
-        listed = next(row for row in results if row["name"] == "PostHog warehouse")["synced_sources"]
+        listed = next(row for row in results if row["name"] == "Hoggium warehouse")["synced_sources"]
 
         assert [entry["id"] for entry in listed] == [str(self.source.id)]
         assert str(hidden_source.id) not in [entry["id"] for entry in listed]
@@ -2350,6 +2350,6 @@ class TestDeliveryFailures(DestinationAPITestBase):
 
     def test_the_posthog_warehouse_has_no_delivery_failures(self) -> None:
         warehouse = get_or_create_warehouse_destination(self.team.pk)
-        self._failed_job("PostHog warehouse: boom", destination_ids=[str(warehouse.id)])
+        self._failed_job("Hoggium warehouse: boom", destination_ids=[str(warehouse.id)])
 
         assert self._failures(warehouse) == []

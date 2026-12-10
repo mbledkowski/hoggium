@@ -1,4 +1,4 @@
-import type { SkillAssetStatus, SkillsError } from '@posthog/mcp/src/cli/library-types'
+import type { SkillAssetStatus, SkillsError } from '@hoggium/mcp/src/cli/library-types'
 
 import type { KnownAgent } from '@/core/agent'
 import { EXIT_USAGE, HogError } from '@/core/errors'
@@ -47,7 +47,7 @@ export function skillsError(error: SkillsError): HogError {
 }
 
 const ASSET_NAMES: Record<SkillAssetStatus['name'], string> = {
-    'product-skills': 'the PostHog product skills',
+    'product-skills': 'the Hoggium product skills',
     'context-mill': 'the setup skills, such as posthog:instrument-integration',
 }
 

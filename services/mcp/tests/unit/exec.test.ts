@@ -329,7 +329,7 @@ describe('exec tool', () => {
             // keep its own class rather than be typed as a usage error.
             await expect(exec.handler(mockContext, { command: 'learn posthog:missing' })).rejects.toMatchObject({
                 name: 'SkillsUnavailableError',
-                message: expect.stringContaining('PostHog skills are temporarily unavailable'),
+                message: expect.stringContaining('Hoggium skills are temporarily unavailable'),
             })
             await expect(exec.handler(mockContext, { command: 'tools' })).resolves.toContain('mock-tool')
         })
@@ -696,7 +696,7 @@ describe('exec tool', () => {
             expect(result.__execBuiltPayload).toBe(true)
         })
 
-        // Inline-exec UI-app hosts: PostHog Desktop (via consumer) plus Claude Code (via
+        // Inline-exec UI-app hosts: Hoggium Desktop (via consumer) plus Claude Code (via
         // the client-profile flag). Both surface structuredContent to the model, so it
         // must be dropped and the UI data re-homed onto _meta.
         it.each([
@@ -1170,7 +1170,7 @@ describe('exec tool', () => {
             expect(result).not.toContain('answers the same way')
         })
 
-        // Built-in PostHog skills are a catalog the store never held, so a tool
+        // Built-in Hoggium skills are a catalog the store never held, so a tool
         // description that says "load the `<name>` skill" sends an agent here and
         // the store answers 404. The message above points at `skill-list`, which
         // confirms the wrong conclusion — that the skill does not exist.
@@ -1224,7 +1224,7 @@ describe('exec tool', () => {
             expect(result).toContain(expected)
             // A pinned version proves the caller already holds a store skill, so
             // only the bare name lookup may be answered with the built-in catalog.
-            expect(result.includes('built-in PostHog skill')).toBe(skillName === BUILT_IN_SKILL && !pinnedVersion)
+            expect(result.includes('built-in Hoggium skill')).toBe(skillName === BUILT_IN_SKILL && !pinnedVersion)
         })
 
         // A file belongs to one version row, and a publish replaces the whole set,
@@ -1762,34 +1762,6 @@ describe('exec tool', () => {
             expect(parsed.properties.name.hint).toBeUndefined()
         })
 
-        // The 2026-08 rejections on over-long experiment descriptions came from
-        // exec-mode agents that had no way to see the 3,000-character cap: the
-        // generated schema carries `max(3000)`, but the summary the bare `schema`
-        // view always returns dropped every scalar constraint.
-        it.each(['experiment-create', 'experiment-update'])(
-            'keeps the description cap in the bare schema view and in info for %s',
-            async (name) => {
-                const base = GENERATED_TOOL_MAP[name]!()
-                const exec = createExec([makeMockTool({ name, schema: base.schema })])
-
-                const bare = JSON.parse((await exec.handler(mockContext, { command: `schema ${name}` })) as string)
-                expect(bare.properties.description).toMatchObject({ type: 'string', maxLength: 3000 })
-
-                // `info` summarizes only because these schemas overflow TOKEN_CHAR_LIMIT;
-                // the raw schema would carry `$schema` and nest the cap inside `anyOf`.
-                const info = JSON.parse((await exec.handler(mockContext, { command: `info --json ${name}` })) as string)
-                expect(info.inputSchema.$schema).toBeUndefined()
-                expect(info.inputSchema.properties.description).toMatchObject({ maxLength: 3000 })
-            }
-        )
-
-        // The cap is also stated in prose on all three description-taking tools, so an
-        // agent that reads only the tool description learns it without opening the
-        // schema. Pinned on `experiment-create-from-prompt`, the one whose schema the
-        // constraint assertions above do not cover.
-        it('states the description cap in prose for experiment-create-from-prompt', () => {
-            expect(getToolDefinition('experiment-create-from-prompt').description).toContain('3,000 characters')
-        })
 
         it('does not attach a drill-down directive when no field carries a hint', async () => {
             const tool = makeMockTool({
@@ -2243,7 +2215,7 @@ describe('exec tool', () => {
             }
         )
 
-        it('runs a read-only PostHog tool', async () => {
+        it('runs a read-only Hoggium tool', async () => {
             await expect(exec.handler(mockContext, { command: 'call dashboard-get {}' })).resolves.toBeDefined()
         })
     })
@@ -2268,7 +2240,7 @@ describe('exec tool', () => {
                 flagGatedTools: [{ name: 'notebooks-add-cell', supersededBy: [] }],
             })
             await expect(exec.handler(mockContext, { command: 'call notebooks-add-cell {}' })).rejects.toThrow(
-                /is not enabled on this PostHog connection/
+                /is not enabled on this Hoggium connection/
             )
             await expect(exec.handler(mockContext, { command: 'call notebooks-add-cell {}' })).rejects.not.toThrow(
                 /Unknown tool/
@@ -2282,7 +2254,7 @@ describe('exec tool', () => {
                 flagGatedTools: [{ name: 'notebooks-partial-update', supersededBy: ['notebooks-update-cell'] }],
             })
             await expect(exec.handler(mockContext, { command: 'call notebooks-partial-update {}' })).rejects.toThrow(
-                /is not enabled on this PostHog connection/
+                /is not enabled on this Hoggium connection/
             )
         })
 
@@ -2305,7 +2277,7 @@ describe('exec tool', () => {
                 (error: Error) => error.message
             )
 
-            expect(message).toContain('is retired on this PostHog connection')
+            expect(message).toContain('is retired on this Hoggium connection')
             expect(message.includes(redirectHint)).toBe(kept)
         })
 
@@ -2341,7 +2313,6 @@ describe('exec tool', () => {
             ['query-generate-hogql-from-question', 'execute-sql'],
             ['query-run', 'execute-sql'],
             ['self-driving-inbox-get', 'inbox-reports-list'],
-            ['experiment-get-all', 'experiment-list'],
             ['vision-scanners-suggest-tags', 'vision-scanners-update'],
             ['warehouse-tables-create', 'data-warehouse-source-setup'],
             ['stamphog-review-runs-create', 'code-review-approvals-runs-create'],
@@ -2352,22 +2323,6 @@ describe('exec tool', () => {
             )
         })
 
-        it('runs experiment-list when experiment-get-all is called and experiment-list is available', async () => {
-            const handler = vi.fn(async () => ({ results: [] }))
-            const exec = createExec([makeMockTool({ name: 'experiment-list', handler })])
-            await expect(exec.handler(mockContext, { command: 'call experiment-get-all' })).resolves.toBeDefined()
-            expect(handler).toHaveBeenCalledTimes(1)
-        })
-
-        it.each(['info experiment-get-all', 'schema experiment-get-all'])(
-            'answers %s with the experiment-list tool',
-            async (command) => {
-                const exec = createExec([
-                    makeMockTool({ name: 'experiment-list', schema: z.object({ limit: z.number().optional() }) }),
-                ])
-                await expect(exec.handler(mockContext, { command })).resolves.toMatch(/limit/)
-            }
-        )
 
         it('explains that a workflow test run does not replace a real loop run', async () => {
             const exec = createExec()
@@ -2421,7 +2376,7 @@ describe('exec tool', () => {
         )
 
         it.each([
-            { apiToken: 'pha_test', recovery: 'Reauthorize the PostHog MCP connection and approve these scopes.' },
+            { apiToken: 'pha_test', recovery: 'Reauthorize the Hoggium MCP connection and approve these scopes.' },
             {
                 apiToken: 'phx_test',
                 recovery:
@@ -2429,7 +2384,7 @@ describe('exec tool', () => {
             },
             {
                 apiToken: 'unrecognized-token',
-                recovery: 'Reauthorize the PostHog MCP connection, or add these scopes to the personal API key.',
+                recovery: 'Reauthorize the Hoggium MCP connection, or add these scopes to the personal API key.',
             },
             {
                 apiToken: 'pha_test',
@@ -3493,16 +3448,24 @@ describe('exec tool', () => {
             })
         })
 
-        // Production traces show experiment-update rejections where a metrics
-        // payload failing deep validation read "parameter 'metrics_secondary':
-        // Invalid input: expected null, received array" — the null branch of the
-        // nullable metrics union, not the real error inside the array branch.
+        // A nullable array field whose non-null branch failed deep inside must
+        // name the field inside the array, not the null branch's root
+        // complaint ("expected null"). The synthetic schema mirrors the shape
+        // production traces hit, without depending on one generated tool.
         describe('a nullable field whose non-null branch failed inside', () => {
+            const metricsField = z.union([
+                z.array(z.object({ kind: z.literal('Metric'), metric_type: z.enum(['mean', 'funnel']) })),
+                z.null(),
+            ])
+            const schema = z.object({
+                id: z.number(),
+                metrics: metricsField.optional(),
+                metrics_secondary: metricsField.optional(),
+            })
             const formatFor = (input: unknown): string => {
-                const tool = GENERATED_TOOL_MAP['experiment-update']!()
-                const result = tool.schema.safeParse(input, { reportInput: true })
+                const result = schema.safeParse(input, { reportInput: true })
                 expect(result.success).toBe(false)
-                return formatInputValidationError('experiment-update', result.error!, input, tool.schema)
+                return formatInputValidationError('some-tool', result.error!, input, schema)
             }
 
             // Two invalid entries, not one: a single bad metric yields one array-branch
@@ -3516,8 +3479,8 @@ describe('exec tool', () => {
                     const message = formatFor({
                         id: 1,
                         [field]: [
-                            { kind: 'ExperimentMetric', metric_type: 'bogus' },
-                            { kind: 'ExperimentMetric', metric_type: 'bogus' },
+                            { kind: 'Metric', metric_type: 'bogus' },
+                            { kind: 'Metric', metric_type: 'bogus' },
                         ],
                     })
 
@@ -3527,8 +3490,7 @@ describe('exec tool', () => {
             )
 
             it('still accepts an explicit null', () => {
-                const tool = GENERATED_TOOL_MAP['experiment-update']!()
-                const result = tool.schema.safeParse({ id: 1, metrics_secondary: null }, { reportInput: true })
+                const result = schema.safeParse({ id: 1, metrics_secondary: null }, { reportInput: true })
                 expect(result.success, JSON.stringify(result.error?.issues)).toBe(true)
             })
 
@@ -3538,6 +3500,7 @@ describe('exec tool', () => {
                 expect(message).toContain('metrics_secondary')
                 expect(message).toContain('expected array')
             })
+
 
             // The synthetic shape pins the mechanism down without the generated
             // schema's size: the null branch's single root complaint must lose to

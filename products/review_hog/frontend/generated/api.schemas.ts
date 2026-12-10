@@ -4,7 +4,7 @@
  *   hogli build:openapi
  * Questions or issues? #team-devex on Slack
  *
- * PostHog API - generated
+ * Hoggium API - generated
  * OpenAPI spec version: 1.0.0
  */
 export interface ReviewBlindSpotsConfigApi {
@@ -1045,14 +1045,14 @@ export interface ReviewFindingOutcomeApi {
     reviewed_head: string
     /** The pull request's head commit when it merged. */
     final_head: string
-    /** The tone of the reactions on the finding's comment, without PostHog Review's own. `positive`: 👍, ❤️, 🎉 or 🚀. `negative`: 👎 or 😕. `mixed`: both. Null when no reaction carries a tone.
+    /** The tone of the reactions on the finding's comment, without Hoggium Review's own. `positive`: 👍, ❤️, 🎉 or 🚀. `negative`: 👎 or 😕. `mixed`: both. Null when no reaction carries a tone.
      *
      * * `positive` - Positive
      * * `negative` - Negative
      * * `mixed` - Mixed */
     reaction_sentiment: ReviewFindingReactionSentimentEnumApi | null
     /**
-     * The start of the first reply to the finding's comment that PostHog Review did not write, such as 'Fixed in <sha>' or 'Leaving this as is'. Null without a reply.
+     * The start of the first reply to the finding's comment that Hoggium Review did not write, such as 'Fixed in <sha>' or 'Leaving this as is'. Null without a reply.
      * @nullable
      */
     reply_excerpt: string | null
@@ -1516,9 +1516,9 @@ export const ReviewTriggerRequestRunModeEnumApi = {
 } as const
 
 export interface ReviewTriggerRequestApi {
-    /** GitHub pull request URL to review, e.g. 'https://github.com/PostHog/posthog.com/pull/123'. The repository must be accessible to the project's GitHub App installation. */
+    /** GitHub pull request URL to review, e.g. 'https://github.com/owner/repo/pull/123'. The repository must be accessible to the project's GitHub App installation. */
     pr_url: string
-    /** What to run on the pull request. 'flash' (default) runs a Standard review: a lower-cost model for the review passes and validation, never resolves comments, and is refused once the PR has a published Deep review. 'review' runs a Deep review and, when the pull request owner's resolve_comments setting is on, chains the resolution stage; 'review_only' reviews without resolving regardless of that setting; 'resolve_only' skips the review and only runs the resolution stage on the PR's existing unresolved review threads, which needs the owner's opt-in. The owner is the PR's author, or the Inbox reviewer of a pull request the PostHog app opened.
+    /** What to run on the pull request. 'flash' (default) runs a Standard review: a lower-cost model for the review passes and validation, never resolves comments, and is refused once the PR has a published Deep review. 'review' runs a Deep review and, when the pull request owner's resolve_comments setting is on, chains the resolution stage; 'review_only' reviews without resolving regardless of that setting; 'resolve_only' skips the review and only runs the resolution stage on the PR's existing unresolved review threads, which needs the owner's opt-in. The owner is the PR's author, or the Inbox reviewer of a pull request the Hoggium app opened.
      *
      * * `review` - Review
      * * `review_only` - Review only
@@ -1698,7 +1698,7 @@ export interface ReviewUserSettingsApi {
     urgency_threshold?: UrgencyThresholdEnumApi
     /** Show a fun image in the review comment when a Deep review of the user's pull requests finds nothing to raise. Without the user's own value the project default applies. */
     celebrate_clean_reviews?: boolean
-    /** Review the pull requests the agent opens for Inbox reports assigned to the user: PostHog Review reviews each one and posts its findings to the pull request. Off by default. */
+    /** Review the pull requests the agent opens for Inbox reports assigned to the user: Hoggium Review reviews each one and posts its findings to the pull request. Off by default. */
     review_inbox_prs?: boolean
     /** Also have auto-approval review those same Inbox pull requests: an approve-first review that posts a real GitHub approval when the change passes, and a comment when it doesn't. Only takes effect when the project has a synced, enabled auto-approval repository (see approval_connected). */
     approval_review_inbox_prs?: boolean
@@ -1729,7 +1729,7 @@ export interface PatchedReviewUserSettingsApi {
     urgency_threshold?: UrgencyThresholdEnumApi
     /** Show a fun image in the review comment when a Deep review of the user's pull requests finds nothing to raise. Without the user's own value the project default applies. */
     celebrate_clean_reviews?: boolean
-    /** Review the pull requests the agent opens for Inbox reports assigned to the user: PostHog Review reviews each one and posts its findings to the pull request. Off by default. */
+    /** Review the pull requests the agent opens for Inbox reports assigned to the user: Hoggium Review reviews each one and posts its findings to the pull request. Off by default. */
     review_inbox_prs?: boolean
     /** Also have auto-approval review those same Inbox pull requests: an approve-first review that posts a real GitHub approval when the change passes, and a comment when it doesn't. Only takes effect when the project has a synced, enabled auto-approval repository (see approval_connected). */
     approval_review_inbox_prs?: boolean
@@ -1862,7 +1862,7 @@ export type CodeReviewReviewsPrStatusRetrieveParams = {
      */
     head_sha?: string
     /**
-     * GitHub pull request URL to look up, e.g. 'https://github.com/PostHog/posthog/pull/123'.
+     * GitHub pull request URL to look up, e.g. 'https://github.com/owner/repo/pull/123'.
      * @minLength 1
      */
     pr_url: string

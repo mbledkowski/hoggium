@@ -80,7 +80,7 @@ class GoogleAnalyticsServerError(Exception):
 
     Deliberately NOT matched by `get_non_retryable_errors`, so Temporal retries the activity
     later and the resumable source picks up from the last saved chunk — the right recovery for
-    a transient outage on Google's side, not a PostHog or customer defect. Tagged `(retryable)`
+    a transient outage on Google's side, not a Hoggium or customer defect. Tagged `(retryable)`
     so `GoogleAnalyticsSource.get_retryable_errors` keeps this self-recovering failure out of
     error tracking, the same way `GoogleSearchConsoleServerError` classifies the same shape.
     """
@@ -297,7 +297,7 @@ def _run_report(
             if is_quota:
                 logger.warning("ga4_runreport_quota_exhausted", property_id=pid)
                 raise GoogleAnalyticsQuotaExceededError(
-                    f"{QUOTA_EXHAUSTED_ERROR_PREFIX} '{pid}' is used up. PostHog will retry "
+                    f"{QUOTA_EXHAUSTED_ERROR_PREFIX} '{pid}' is used up. Hoggium will retry "
                     "when the quota refills. If this keeps happening, set a lower 'Days of history to sync "
                     "initially' value on the source, or remove high-cardinality dimensions from your custom "
                     "reports (retryable)"
@@ -306,7 +306,7 @@ def _run_report(
             # retries the activity without paging error tracking for an outage on Google's side.
             raise GoogleAnalyticsServerError(
                 f"{SERVER_ERROR_PREFIX} {response.status_code} for property '{pid}' "
-                "after retries. PostHog will retry automatically (retryable)"
+                "after retries. Hoggium will retry automatically (retryable)"
             )
 
         wait = _runreport_backoff_seconds(response, attempt)

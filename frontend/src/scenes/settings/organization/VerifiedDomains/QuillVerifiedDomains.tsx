@@ -1,7 +1,3 @@
-import type { ColumnDef } from '@tanstack/react-table'
-import { useActions, useValues } from 'kea'
-
-import { IconEllipsis, IconInfo, IconLock, IconTrash, IconWarning } from '@posthog/icons'
 import {
     Badge,
     Button,
@@ -16,7 +12,11 @@ import {
     Tooltip,
     TooltipContent,
     TooltipTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
+import type { ColumnDef } from '@tanstack/react-table'
+import { useActions, useValues } from 'kea'
+
+import { IconEllipsis, IconInfo, IconLock, IconTrash, IconWarning } from '@posthog/icons'
 
 import { PayGateMini } from 'lib/components/PayGateMini/PayGateMini'
 import { RestrictionScope, useRestrictedArea } from 'lib/components/RestrictedArea'
@@ -88,7 +88,7 @@ export function QuillVerifiedDomains(): JSX.Element {
         setScimLogsModalId,
     } = useActions(verifiedDomainsLogic)
     const { promptRemoveDomain } = useActions(verifiedDomainImpactLogic)
-    const { preflight } = useValues(preflightLogic)
+    const { preflight, proprietaryFeaturesAvailable, proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const { featureFlags } = useValues(featureFlagLogic)
     const restrictionReason = useRestrictedArea({
         minimumAccessLevel: OrganizationMembershipLevel.Admin,
@@ -124,10 +124,14 @@ export function QuillVerifiedDomains(): JSX.Element {
                     label="Automatic provisioning"
                     checked={row.original.jit_provisioning_enabled}
                     disabled={updatingDomainLoading}
-                    disabledReason={restrictionReason}
-                    onCheckedChange={(checked) =>
-                        updateDomain({ id: row.original.id, jit_provisioning_enabled: checked })
+                    disabledReason={
+                        !proprietaryFeaturesAvailable ? proprietaryFeaturesDisabledReason : restrictionReason
                     }
+                    onCheckedChange={(checked) => {
+                        if (proprietaryFeaturesAvailable) {
+                            updateDomain({ id: row.original.id, jit_provisioning_enabled: checked })
+                        }
+                    }}
                 />
             ),
         },
@@ -143,6 +147,18 @@ export function QuillVerifiedDomains(): JSX.Element {
                 const { id, sso_enforcement } = row.original
 
                 if (!isSSOEnforcementAvailable) {
+                    if (!proprietaryFeaturesAvailable) {
+                        return (
+                            <Button
+                                variant="link-foreground"
+                                size="sm"
+                                disabledReason={proprietaryFeaturesDisabledReason}
+                            >
+                                <IconLock />
+                                Enforce SSO
+                            </Button>
+                        )
+                    }
                     return (
                         <Button
                             variant="link-foreground"
@@ -214,7 +230,11 @@ export function QuillVerifiedDomains(): JSX.Element {
                                         onClick={() => setConfigureSAMLModalId(id)}
                                         disabledReason={
                                             restrictionReason ||
-                                            (!isSAMLAvailable ? 'Upgrade to enable SAML' : undefined)
+                                            (!proprietaryFeaturesAvailable
+                                                ? proprietaryFeaturesDisabledReason
+                                                : !isSAMLAvailable
+                                                  ? 'Upgrade to enable SAML'
+                                                  : undefined)
                                         }
                                     >
                                         Configure SAML
@@ -223,7 +243,11 @@ export function QuillVerifiedDomains(): JSX.Element {
                                         onClick={() => setConfigureSCIMModalId(id)}
                                         disabledReason={
                                             restrictionReason ||
-                                            (!isSCIMAvailable ? 'Upgrade to enable SCIM' : undefined)
+                                            (!proprietaryFeaturesAvailable
+                                                ? proprietaryFeaturesDisabledReason
+                                                : !isSCIMAvailable
+                                                  ? 'Upgrade to enable SCIM'
+                                                  : undefined)
                                         }
                                     >
                                         Configure SCIM

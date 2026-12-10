@@ -1,18 +1,18 @@
-import { PI_SESSION_CONTROLLER } from "@posthog/core/pi-runtime/identifiers";
-import type { PiSessionController } from "@posthog/core/pi-runtime/piSessionController";
+import { PI_SESSION_CONTROLLER } from "@hoggium/core/pi-runtime/identifiers";
+import type { PiSessionController } from "@hoggium/core/pi-runtime/piSessionController";
 import {
   deriveTaskRunState,
   narrowFullTask,
-} from "@posthog/core/sidebar/buildSidebarData";
-import { isTaskActivelyRunning } from "@posthog/core/sidebar/taskRunning";
-import { useService } from "@posthog/di/react";
+} from "@hoggium/core/sidebar/buildSidebarData";
+import { isTaskActivelyRunning } from "@hoggium/core/sidebar/taskRunning";
+import { useService } from "@hoggium/di/react";
 import type { Task } from "@posthog/shared/domain-types";
-import { useArchiveTask } from "@posthog/ui/features/archive/useArchiveTask";
-import { useSessionSelector } from "@posthog/ui/features/sessions/useSession";
-import { useArchivingTasksStore } from "@posthog/ui/features/sidebar/archivingTasksStore";
-import { ArchiveRunningTaskDialog } from "@posthog/ui/features/sidebar/components/ArchiveRunningTaskDialog";
-import { toast } from "@posthog/ui/primitives/toast";
-import { logger } from "@posthog/ui/shell/logger";
+import { useArchiveTask } from "@hoggium/ui/features/archive/useArchiveTask";
+import { useSessionSelector } from "@hoggium/ui/features/sessions/useSession";
+import { useArchivingTasksStore } from "@hoggium/ui/features/sidebar/archivingTasksStore";
+import { ArchiveRunningTaskDialog } from "@hoggium/ui/features/sidebar/components/ArchiveRunningTaskDialog";
+import { toast } from "@hoggium/ui/primitives/toast";
+import { logger } from "@hoggium/ui/shell/logger";
 import { type ReactElement, useCallback, useState } from "react";
 import { useStore } from "zustand";
 import { shallow } from "zustand/shallow";

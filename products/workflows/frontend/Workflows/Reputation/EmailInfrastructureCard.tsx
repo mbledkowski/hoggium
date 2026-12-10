@@ -34,7 +34,7 @@ export function EmailInfrastructureCard({ className }: { className?: string }): 
             className={clsx('border border-dashed rounded p-4 bg-surface-secondary text-sm', className)}
             data-attr="workflows-reputation-infrastructure"
         >
-            <h3 className="text-sm font-semibold mb-0">PostHog email infrastructure</h3>
+            <h3 className="text-sm font-semibold mb-0">Hoggium email infrastructure</h3>
             <p className="text-secondary text-xs mt-1 mb-0">
                 All email sent by every project in this region in the last 30 days, not only this project's.
             </p>

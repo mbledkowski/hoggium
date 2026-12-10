@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react'
 import { useEffect } from 'react'
 
-import { ToastProvider } from '@posthog/quill'
+import { ToastProvider } from '@hoggium/quill'
 
 import type { SeasonalChecklistApi } from '../generated/api.schemas'
 import { TodaySeasonalChecklist } from './TodaySeasonalChecklist'
@@ -71,10 +71,10 @@ const checklist: SeasonalChecklistApi = {
         },
         {
             key: 'mcp',
-            title: 'Ask PostHog from your phone',
-            description: 'Connect PostHog to the Claude app.',
+            title: 'Ask Hoggium from your phone',
+            description: 'Connect Hoggium to the Claude app.',
             icon: 'plug',
-            action: { kind: 'ask_ai', prompt: 'Help me connect PostHog to the Claude app.' },
+            action: { kind: 'ask_ai', prompt: 'Help me connect Hoggium to the Claude app.' },
             done: true,
             choices: [],
             choices_title: null,

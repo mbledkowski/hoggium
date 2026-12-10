@@ -1,6 +1,3 @@
-import { useActions, useValues } from 'kea'
-
-import { IconEllipsis } from '@posthog/icons'
 import {
     Button,
     DropdownMenu,
@@ -18,7 +15,10 @@ import {
     TabsList,
     TabsTrigger,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
+import { useActions, useValues } from 'kea'
+
+import { IconEllipsis } from '@posthog/icons'
 
 import { TZLabel } from 'lib/components/TZLabel'
 import { copyToClipboard } from 'lib/utils/copyToClipboard'
@@ -200,7 +200,7 @@ export const ContentAutopilotPromptDetail = (): JSX.Element | null => {
                     type="error"
                     action={{ children: 'Try again', onClick: () => openPromptDetail(promptId) }}
                 >
-                    Couldn't load this prompt. Try again, and if it keeps happening contact support.
+                    Couldn't load this prompt. Try again, and if it keeps happening contact your instance administrator.
                 </AiVisibilityBanner>
             ) : !reportReady ? (
                 <ContentAutopilotPromptDetailSkeleton />

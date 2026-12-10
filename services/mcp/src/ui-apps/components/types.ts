@@ -1,6 +1,5 @@
+import type { YAxisFormat } from '@hoggium/quill-charts'
 import type { ReactNode } from 'react'
-
-import type { YAxisFormat } from '@posthog/quill-charts'
 
 // ============================================================================
 // Query-based visualizations

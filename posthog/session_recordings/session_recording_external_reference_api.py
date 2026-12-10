@@ -193,12 +193,12 @@ class SessionRecordingExternalReferenceSerializer(serializers.ModelSerializer):
 
         if integration.kind == IntegrationKind.LINEAR:
             title = config.get("title", "")
-            config["description"] = f"{config.get('description', '')}\n\nPostHog recording: {recording_url}"
+            config["description"] = f"{config.get('description', '')}\n\nHoggium recording: {recording_url}"
             external_context = LinearIntegration(integration).create_issue(recording_url, config)
             external_context["title"] = title
         elif integration.kind == IntegrationKind.GITHUB:
             title = config.get("title", "")
-            config["body"] = f"{config.get('body', '')}\n\n**PostHog recording:** {recording_url}"
+            config["body"] = f"{config.get('body', '')}\n\n**Hoggium recording:** {recording_url}"
             response = GitHubIntegration(
                 integration, source="replay_external_references", priority=Priority.CRITICAL
             ).create_issue(config)
@@ -209,7 +209,7 @@ class SessionRecordingExternalReferenceSerializer(serializers.ModelSerializer):
             }
         elif integration.kind == IntegrationKind.GITLAB:
             title = config.get("title", "")
-            config["body"] = f"{config.get('body', '')}\n\n**PostHog recording:** {recording_url}"
+            config["body"] = f"{config.get('body', '')}\n\n**Hoggium recording:** {recording_url}"
             response = GitLabIntegration(integration).create_issue(config)
             if not response.get("issue_id"):
                 raise ValidationError("Failed to create GitLab issue")
@@ -221,7 +221,7 @@ class SessionRecordingExternalReferenceSerializer(serializers.ModelSerializer):
         elif integration.kind == IntegrationKind.JIRA:
             title = config.get("title", "")
             project_key = config.get("project_key", "")
-            config["description"] = f"{config.get('description', '')}\n\nPostHog recording: {recording_url}"
+            config["description"] = f"{config.get('description', '')}\n\nHoggium recording: {recording_url}"
             response = JiraIntegration(integration).create_issue(config)
             external_context = {
                 "id": response.get("key", ""),

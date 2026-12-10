@@ -34,7 +34,7 @@ import {
     Tooltip,
     TooltipContent,
     TooltipTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { QuillTablePagination } from 'lib/components/QuillTablePagination/QuillTablePagination'
 import { TZLabel } from 'lib/components/TZLabel'
@@ -282,7 +282,7 @@ export function QuillCustomPropertiesConfig({
                                 const expandable = hasSyncRuns(definition)
                                 const isExpanded = expandable && expandedIds.includes(definition.id)
                                 const canonicalReason = definition.is_canonical
-                                    ? "PostHog sets this property automatically, so it can't be edited or deleted."
+                                    ? "Hoggium sets this property automatically, so it can't be edited or deleted."
                                     : undefined
                                 const syncStatus = definition.source ? sourceSyncStatus(definition.source) : null
 
@@ -313,7 +313,7 @@ export function QuillCustomPropertiesConfig({
                                                                 <IconLogomark className="text-lg shrink-0" />
                                                             </TooltipTrigger>
                                                             <TooltipContent>
-                                                                PostHog sets this property automatically
+                                                                Hoggium sets this property automatically
                                                             </TooltipContent>
                                                         </Tooltip>
                                                     )}

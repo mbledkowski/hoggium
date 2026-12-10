@@ -9,7 +9,7 @@ import {
     Text,
     ToggleGroup,
     ToggleGroupItem,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { CampaignFieldPreference, MatchField } from '~/queries/schema/schema-general'
 

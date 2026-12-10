@@ -1,23 +1,14 @@
 import { combineUrl } from 'kea-router'
 
-import * as chartPng from '@posthog/brand/hoggies/png/chart'
-import * as explorerPng from '@posthog/brand/hoggies/png/explorer'
-import * as loopsPng from '@posthog/brand/hoggies/png/loops'
 import { LemonButton, LemonCard } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { urls } from 'scenes/urls'
 
 import { InsightType } from '~/types'
 
-const HedgehogChart = pngHoggie(chartPng)
-const HedgehogExplorer = pngHoggie(explorerPng)
-const HedgehogLoops = pngHoggie(loopsPng)
-
 const analyses = [
     {
         type: InsightType.FUNNELS,
-        Hedgehog: HedgehogChart,
         name: 'Funnels',
         question: 'Where do people drop off?',
         description: 'Measure conversion between the steps people take.',
@@ -25,7 +16,6 @@ const analyses = [
     },
     {
         type: InsightType.PATHS,
-        Hedgehog: HedgehogExplorer,
         name: 'Paths',
         question: 'What do people do next?',
         description: 'See the actions people take before or after an event.',
@@ -33,7 +23,6 @@ const analyses = [
     },
     {
         type: InsightType.STICKINESS,
-        Hedgehog: HedgehogLoops,
         name: 'Stickiness',
         question: 'How often do people come back?',
         description: 'Measure how many days people use a feature.',
@@ -52,16 +41,11 @@ export function HomeTabExplore(): JSX.Element {
                     </h2>
                 </div>
                 <ul className="m-0 flex flex-1 list-none flex-col p-0">
-                    {analyses.map(({ type, Hedgehog, name, question, description, dataAttr }) => (
+                    {analyses.map(({ type, name, question, description, dataAttr }) => (
                         <li
                             key={type}
-                            className="grid flex-1 grid-cols-1 items-center gap-2 border-b border-primary px-4 py-2 last:border-b-0 @min-[19rem]/home-explore:grid-cols-[4rem_minmax(0,1fr)]"
+                            className="flex flex-1 flex-col justify-center border-b border-primary px-4 py-2 last:border-b-0"
                         >
-                            <Hedgehog
-                                className="hidden h-16 w-16 @min-[19rem]/home-explore:block"
-                                aria-hidden="true"
-                                loading="eager"
-                            />
                             <div className="min-w-0">
                                 <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                                     <span className="text-xs font-medium text-secondary">{name}</span>

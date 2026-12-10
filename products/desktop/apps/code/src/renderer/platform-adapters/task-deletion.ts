@@ -4,11 +4,11 @@ import type {
   TaskDeletionFocusSession,
   TaskDeletionView,
   TaskWorkspace,
-} from "@posthog/core/tasks/identifiers";
-import { useFocusStore } from "@posthog/ui/features/focus/focusStore";
-import { pinnedTasksApi } from "@posthog/ui/features/sidebar/taskMetaApi";
-import { getAppViewSnapshot } from "@posthog/ui/router/useAppView";
-import { openTaskInput } from "@posthog/ui/router/useOpenTask";
+} from "@hoggium/core/tasks/identifiers";
+import { useFocusStore } from "@hoggium/ui/features/focus/focusStore";
+import { pinnedTasksApi } from "@hoggium/ui/features/sidebar/taskMetaApi";
+import { getAppViewSnapshot } from "@hoggium/ui/router/useAppView";
+import { openTaskInput } from "@hoggium/ui/router/useOpenTask";
 import { trpcClient } from "@renderer/trpc/client";
 
 export const taskDeletionWorkspaceClient: ITaskDeletionWorkspaceClient = {

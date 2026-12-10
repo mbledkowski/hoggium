@@ -2,12 +2,13 @@ import { MOCK_DEFAULT_ORGANIZATION, MOCK_DEFAULT_TEAM, MOCK_DEFAULT_USER } from 
 
 import { expectLogic } from 'kea-test-utils'
 
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { userLogic } from 'scenes/userLogic'
 
 import { useMocks } from '~/mocks/jest'
 import { groupsModel } from '~/models/groupsModel'
 import { initKeaTests } from '~/test/init'
-import { AvailableFeature, TeamType } from '~/types'
+import { AvailableFeature, PreflightStatus, TeamType } from '~/types'
 
 const ORGANIZATION_WITH_GROUPS = {
     ...MOCK_DEFAULT_ORGANIZATION,
@@ -60,6 +61,19 @@ describe('groupsModel', () => {
         await expectLogic(groupsModel).toFinishAllListeners()
 
         expect(groupTypesRequest).toHaveBeenCalledTimes(1)
+    })
+
+    it('sends no groups request when proprietary features are unavailable', async () => {
+        initKeaTests(true, { ...MOCK_DEFAULT_TEAM, group_types: undefined } as unknown as TeamType)
+        preflightLogic.actions.loadPreflightSuccess({ proprietary_features_available: false } as PreflightStatus)
+        groupsModel.mount()
+        await expectLogic(groupsModel).toFinishAllListeners()
+
+        userLogic.actions.loadUserSuccess({ ...MOCK_DEFAULT_USER, organization: ORGANIZATION_WITH_GROUPS })
+        await expectLogic(groupsModel).toFinishAllListeners()
+
+        expect(groupTypesRequest).not.toHaveBeenCalled()
+        expect(groupsModel.values.groupTypes.size).toBe(0)
     })
 
     it('saves renamed group types and keeps the names the server returns', async () => {

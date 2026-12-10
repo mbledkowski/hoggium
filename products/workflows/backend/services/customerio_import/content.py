@@ -1,7 +1,7 @@
 """What an import needs beyond the automation graph: message content, senders, categories and segment names.
 
 The caller can pass all of it. When it leaves out message content and the team stored a Customer.io App API key
-(the opt-out import saves one), PostHog reads the content itself, so an agent passes only the graph.
+(the opt-out import saves one), Hoggium reads the content itself, so an agent passes only the graph.
 """
 
 import json
@@ -30,7 +30,7 @@ _MESSAGE_ACTION_TYPES = {"email_action", "webhook_action", "attribute_update_act
 
 _PLAIN_TEXT_NOTE = ImportNote(
     level=WorkflowImportNoteLevel.APPROXIMATED,
-    message="PostHog read these emails with your Customer.io App API key, which doesn't return the plain text someone "
+    message="Hoggium read these emails with your Customer.io App API key, which doesn't return the plain text someone "
     "wrote for an email. If an email has its own plain text, import again with its template to keep it.",
 )
 
@@ -83,7 +83,7 @@ def import_content(
                 fetch_notes[str(source.campaign.get("id"))] = (
                     ImportNote(
                         level=WorkflowImportNoteLevel.NEEDS_INPUT,
-                        message=f"PostHog could not read this automation's messages from Customer.io: {error} "
+                        message=f"Hoggium could not read this automation's messages from Customer.io: {error} "
                         "Import again with its templates.",
                     ),
                 )

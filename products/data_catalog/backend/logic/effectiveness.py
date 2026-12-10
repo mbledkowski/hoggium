@@ -6,7 +6,7 @@ when no metric fits. Only a session that asked the catalog at some point gets it
 `did_not_ask` row names a metric only when the session queried before its first catalog call. Each row
 also says what the session searched: the metric catalog, only table descriptions, or nothing. Only a
 search of the metric catalog counts as asking.
-The results go to PostHog's own project as events, so that staff can compare teams. They never go
+The results go to Hoggium's own project as events, so that staff can compare teams. They never go
 into a usage snapshot, because the usage tab and its API show snapshots to the team.
 """
 

@@ -12,7 +12,7 @@ import {
     Item,
     ItemContent,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { OrganizationOAuthApplicationDetailApi } from '~/generated/core/api.schemas'
 
@@ -37,7 +37,7 @@ export function QuillOAuthAppReviewNotePreview({ app }: { app: OrganizationOAuth
                 <DialogHeader>
                     <DialogTitle>Review your note</DialogTitle>
                     <DialogDescription>
-                        PostHog staff read your note in the review of this application, next to what PostHog read from
+                        Hoggium staff read your note in the review of this application, next to what Hoggium read from
                         your metadata document.
                     </DialogDescription>
                 </DialogHeader>

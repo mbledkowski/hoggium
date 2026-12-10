@@ -29,7 +29,7 @@ import { Template, generateChunk, sharedMeta, useAutoSendOnce } from './maxStori
 import { maxThreadLogic } from './maxThreadLogic'
 
 const meta: Meta = {
-    title: 'Scenes-App/PostHog AI/Tools',
+    title: 'Scenes-App/Hoggium AI/Tools',
     ...sharedMeta,
 }
 export default meta

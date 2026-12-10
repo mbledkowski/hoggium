@@ -17,7 +17,7 @@ import {
     Text,
     ToggleGroup,
     ToggleGroupItem,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import type { WorkloadJobSettingsApi, WorkloadProviderApi } from '~/generated/core/api.schemas'
 

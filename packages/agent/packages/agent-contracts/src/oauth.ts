@@ -134,8 +134,6 @@ export const OAUTH_SCOPES = [
   "insight_variable:write",
   "integration:read",
   "integration:write",
-  "legal_document:read",
-  "legal_document:write",
   "llm_analytics:read",
   "llm_analytics:write",
   "ai_observability_clusters:read",
@@ -230,7 +228,7 @@ export const OAUTH_SCOPES = [
   "web_analytics:write",
   "webhook:read",
   "webhook:write",
-  // Privileged: embedded agent model calls go through PostHog's LLM gateway
+  // Privileged: embedded agent model calls go through Hoggium's LLM gateway
   // (gateway.{region}.posthog.com), which requires this scope. Not in the
   // advertised set above; granted via this app's seeded ceiling.
   "llm_gateway:read",

@@ -1,4 +1,4 @@
-import { NumberFieldGroup, NumberFieldInput, NumberFieldRoot } from '@posthog/quill'
+import { NumberFieldGroup, NumberFieldInput, NumberFieldRoot } from '@hoggium/quill'
 
 export interface QuillCheckNumberInputProps {
     id: string

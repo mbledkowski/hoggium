@@ -19,7 +19,7 @@ from posthog.models.event.new_events_schema import events_read_table, use_new_ev
 from posthog.models.organization import Organization
 from posthog.models.property.util import get_property_string_expr
 from posthog.models.team.team import Team
-from posthog.ph_client import PH_US_API_KEY, SYNC_SEND_MAX_RETRIES, SYNC_SEND_TIMEOUT_SECONDS
+from posthog.ph_client import SYNC_SEND_MAX_RETRIES, SYNC_SEND_TIMEOUT_SECONDS
 from posthog.schema_enums import AIEventType
 from posthog.tasks.report_utils import capture_event
 from posthog.tasks.utils import CeleryQueue
@@ -31,16 +31,15 @@ logger = structlog.get_logger(__name__)
 
 
 @cached(cache={})
-def get_ph_client() -> PostHogClient:
-    """Get a PostHog client instance for capturing events.
+def get_ph_client() -> PostHogClient | None:
+    """Capture client for this instance's own project, or None when there is no destination.
 
-    Shares `PH_US_API_KEY` with `internal_reporting_team_id`, which resolves the team the
-    already-reported lookup reads. A separate literal here could drift from that key, and the lookup
-    would then resolve no team, report that it cannot verify, and emit without checking.
+    `internal_reporting_team_id` reads back from the same project, so both resolve through the
+    instance's own self-capture configuration rather than a hosted one.
     """
-    return PostHogClient(
-        PH_US_API_KEY, sync_mode=True, max_retries=SYNC_SEND_MAX_RETRIES, timeout=SYNC_SEND_TIMEOUT_SECONDS
-    )
+    from posthog.ph_client import get_client  # noqa: PLC0415 - keeps the SDK off this module's import path
+
+    return get_client(sync_mode=True, max_retries=SYNC_SEND_MAX_RETRIES, timeout=SYNC_SEND_TIMEOUT_SECONDS)
 
 
 # Only team discovery reads this list: it must pick up customer-emitted core events, never
@@ -821,13 +820,19 @@ def usage_report_dispatch_lock_key(date: str) -> str:
 
 
 def internal_reporting_team_id() -> int | None:
-    """The team whose events hold previously emitted reports, when this region has one.
+    """The team whose events hold previously emitted reports, when this instance has one.
 
-    `get_ph_client` emits with the US project's token from every region, so reports only ever land in
-    that one project and only a worker in the region hosting it can read them back. Everywhere else
-    the token matches no team. Callers must read None as "cannot verify", never as "nothing emitted".
+    Reports are captured into this instance's own self-capture project, so only an install that
+    configured one can read them back. Callers must read None as "cannot verify", never as
+    "nothing emitted".
     """
-    return Team.objects.filter(api_token=PH_US_API_KEY).values_list("id", flat=True).first()
+    from posthog.ph_client import self_capture_credentials  # noqa: PLC0415 - avoids an import cycle
+    from posthog.utils import resolve_self_capture_team  # noqa: PLC0415 - avoids an import cycle
+
+    if self_capture_credentials() is None:
+        return None
+    team = resolve_self_capture_team()
+    return team.id if team is not None else None
 
 
 @timed_log()
@@ -1225,9 +1230,13 @@ def capture_ai_observability_report(
     if not organization_id:
         raise ValueError("organization_id must be provided")
 
-    try:
-        pha_client = get_ph_client()
+    pha_client = get_ph_client()
+    if pha_client is None:
+        # No project on this instance to report into: nothing to emit, and nothing to read back.
+        logger.info("ai_observability_usage_report_skipped_without_destination", organization_id=organization_id)
+        return
 
+    try:
         capture_event(
             pha_client=pha_client,
             name=AI_OBSERVABILITY_USAGE_EVENT,
@@ -1239,7 +1248,7 @@ def capture_ai_observability_report(
     except Exception as err:
         log = logger.error if _is_final_attempt(self) else logger.warning
         log(
-            "[AIO Usage Error] AI observability usage report sent to PostHog for organization failed",
+            "[AIO Usage Error] AI observability usage report sent to Hoggium for organization failed",
             organization_id=organization_id,
             error=str(err),
             event_source="ai_observability_usage_report",

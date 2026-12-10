@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { LemonButton, LemonInput, LemonSegmentedButton, LemonSegmentedButtonOption } from '@posthog/lemon-ui'
 
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { userLogic } from 'scenes/userLogic'
 
 import { AvailableFeature } from '~/types'
@@ -64,6 +65,7 @@ export function LogsRetentionPeriodPicker({
     const { hasAvailableFeature } = useValues(userLogic)
     const hasPaidRetention = hasAvailableFeature(AvailableFeature.LOGS_RETENTION_30D)
     const todayRailNav = useFeatureFlag('TODAY_RAIL_NAV')
+    const { proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
 
     const presetDays = pickerPresetDays(value, allowCustom)
     const valueIsPreset = presetDays.includes(value)
@@ -83,9 +85,16 @@ export function LogsRetentionPeriodPicker({
         }
     }, [value, valueIsPreset, allowCustom])
 
-    const paidTierReason = (days: number): string | undefined =>
-        days > LOGS_RETENTION_DEFAULT_DAYS && !hasPaidRetention ? PAID_TIER_DISABLED_REASON : undefined
-    const customDisabledReason = disabledReason ?? (hasPaidRetention ? undefined : PAID_TIER_DISABLED_REASON)
+    const paidTierReason = (days: number): string | undefined => {
+        if (days <= LOGS_RETENTION_DEFAULT_DAYS || hasPaidRetention) {
+            return undefined
+        }
+        return proprietaryFeaturesDisabledReason ?? PAID_TIER_DISABLED_REASON
+    }
+    const customDisabledReason =
+        disabledReason ??
+        proprietaryFeaturesDisabledReason ??
+        (hasPaidRetention ? undefined : PAID_TIER_DISABLED_REASON)
 
     const options: LemonSegmentedButtonOption<PickerValue>[] = presetDays.map((days) => ({
         value: days,

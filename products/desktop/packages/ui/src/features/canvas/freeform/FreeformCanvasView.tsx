@@ -14,20 +14,20 @@ import {
   historicalCanvasBuild,
   latestFinishedCanvasBuild,
   publishedCanvasBuild,
-} from "@posthog/core/canvas/canvasBuildSchemas";
+} from "@hoggium/core/canvas/canvasBuildSchemas";
 import type {
   CanvasDraft,
   CanvasVersion,
-} from "@posthog/core/canvas/dashboardSchemas";
+} from "@hoggium/core/canvas/dashboardSchemas";
 import {
   type CanvasAgentRequestResult,
   type CanvasAnalyticsConfig,
   type CanvasCommentHighlight,
   canvasAgentRequestInputSchema,
   limitCanvasCommentHighlights,
-} from "@posthog/core/canvas/freeformSchemas";
-import { textToContent } from "@posthog/core/message-editor/content";
-import { useHostTRPC } from "@posthog/host-router/react";
+} from "@hoggium/core/canvas/freeformSchemas";
+import { textToContent } from "@hoggium/core/message-editor/content";
+import { useHostTRPC } from "@hoggium/host-router/react";
 import {
   Badge,
   Button,
@@ -52,54 +52,54 @@ import {
 } from "@posthog/quill";
 import { CANVAS_COMPONENT_PATH, formatRelativeAge } from "@posthog/shared";
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
-import { useOptionalAuthenticatedClient } from "@posthog/ui/features/auth/authClient";
-import { useCurrentUser } from "@posthog/ui/features/auth/useCurrentUser";
-import { CanvasSourceAutosave } from "@posthog/ui/features/canvas/blocks/CanvasBlocks";
-import { CanvasSourceEditor } from "@posthog/ui/features/canvas/blocks/CanvasSourceEditor";
-import { useCanvasSourceSync } from "@posthog/ui/features/canvas/blocks/canvasSourceHooks";
+import { useOptionalAuthenticatedClient } from "@hoggium/ui/features/auth/authClient";
+import { useCurrentUser } from "@hoggium/ui/features/auth/useCurrentUser";
+import { CanvasSourceAutosave } from "@hoggium/ui/features/canvas/blocks/CanvasBlocks";
+import { CanvasSourceEditor } from "@hoggium/ui/features/canvas/blocks/CanvasSourceEditor";
+import { useCanvasSourceSync } from "@hoggium/ui/features/canvas/blocks/canvasSourceHooks";
 import {
   useCanvasSourceEntry,
   useCanvasSourceStore,
-} from "@posthog/ui/features/canvas/blocks/canvasSourceStore";
+} from "@hoggium/ui/features/canvas/blocks/canvasSourceStore";
 import {
   isCanvasGenerating,
   isCanvasGenerationRunning,
-} from "@posthog/ui/features/canvas/freeform/canvasGenerationStatus";
-import { invalidateCanvasLifecycle } from "@posthog/ui/features/canvas/hooks/invalidateCanvasLifecycle";
-import { useCanvasBuilds } from "@posthog/ui/features/canvas/hooks/useCanvasBuilds";
-import { useChannels } from "@posthog/ui/features/canvas/hooks/useChannels";
+} from "@hoggium/ui/features/canvas/freeform/canvasGenerationStatus";
+import { invalidateCanvasLifecycle } from "@hoggium/ui/features/canvas/hooks/invalidateCanvasLifecycle";
+import { useCanvasBuilds } from "@hoggium/ui/features/canvas/hooks/useCanvasBuilds";
+import { useChannels } from "@hoggium/ui/features/canvas/hooks/useChannels";
 import {
   useCanvasDrafts,
   useCanvasSource,
   useCanvasVersions,
   useDashboardMutations,
   usePrimeCanvasView,
-} from "@posthog/ui/features/canvas/hooks/useDashboards";
-import { useCanvasChatPanelStore } from "@posthog/ui/features/canvas/stores/canvasChatPanelStore";
+} from "@hoggium/ui/features/canvas/hooks/useDashboards";
+import { useCanvasChatPanelStore } from "@hoggium/ui/features/canvas/stores/canvasChatPanelStore";
 import {
   dashboardIdOf,
   useFreeformChatStore,
   useFreeformThread,
-} from "@posthog/ui/features/canvas/stores/freeformChatStore";
-import { useDraftStore } from "@posthog/ui/features/message-editor/draftStore";
-import type { EditorHandle } from "@posthog/ui/features/message-editor/types";
+} from "@hoggium/ui/features/canvas/stores/freeformChatStore";
+import { useDraftStore } from "@hoggium/ui/features/message-editor/draftStore";
+import type { EditorHandle } from "@hoggium/ui/features/message-editor/types";
 import {
   canvasCommentFocusKey,
   useCommentNavigationStore,
-} from "@posthog/ui/features/sessions/commentNavigationStore";
+} from "@hoggium/ui/features/sessions/commentNavigationStore";
 import {
   buildCommentThreads,
   readCommentContext,
-} from "@posthog/ui/features/sessions/components/commentViewTypes";
-import { useCommentsQuery } from "@posthog/ui/features/sessions/components/useComments";
-import { useSessionForTask } from "@posthog/ui/features/sessions/useSession";
-import { taskDetailQuery } from "@posthog/ui/features/tasks/queries";
-import { ChromeBar } from "@posthog/ui/primitives/ChromeBar";
-import { LoadingState } from "@posthog/ui/primitives/LoadingState";
-import { ResizableSidebar } from "@posthog/ui/primitives/ResizableSidebar";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
-import { toast } from "@posthog/ui/primitives/toast";
-import { track } from "@posthog/ui/shell/analytics";
+} from "@hoggium/ui/features/sessions/components/commentViewTypes";
+import { useCommentsQuery } from "@hoggium/ui/features/sessions/components/useComments";
+import { useSessionForTask } from "@hoggium/ui/features/sessions/useSession";
+import { taskDetailQuery } from "@hoggium/ui/features/tasks/queries";
+import { ChromeBar } from "@hoggium/ui/primitives/ChromeBar";
+import { LoadingState } from "@hoggium/ui/primitives/LoadingState";
+import { ResizableSidebar } from "@hoggium/ui/primitives/ResizableSidebar";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
+import { toast } from "@hoggium/ui/primitives/toast";
+import { track } from "@hoggium/ui/shell/analytics";
 import {
   Box,
   Flex,

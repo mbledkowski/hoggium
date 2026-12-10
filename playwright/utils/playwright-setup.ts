@@ -1,14 +1,14 @@
 /**
- * PostHog Playwright Setup for Playwright Tests
+ * Hoggium Playwright Setup for Playwright Tests
  *
- * This library helps you create PostHog workspaces (organizations, projects, teams)
+ * This library helps you create Hoggium workspaces (organizations, projects, teams)
  * and test data before running Playwright tests.
  *
  * Key concepts:
  * - Organization: Top-level account (e.g., "Acme Corp")
  * - Project: Container within an org (e.g., "Web App", "Mobile App")
  * - Team: Environment within project where data lives (e.g., "Production", "Staging")
- * - User: Configurable via LOGIN_USERNAME/LOGIN_PASSWORD env vars (defaults: test@posthog.com/12345678)
+ * - User: Configurable via LOGIN_USERNAME/LOGIN_PASSWORD env vars (defaults: test@example.com/12345678)
  */
 import { APIRequestContext, APIResponse, Page, request as playwrightRequest } from '@playwright/test'
 
@@ -127,7 +127,7 @@ class NonRetryableError extends Error {
 }
 
 /**
- * Main class for setting up PostHog workspaces in tests
+ * Main class for setting up Hoggium workspaces in tests
  */
 export class PlaywrightSetup {
     private _requestPromise: Promise<APIRequestContext> | null = null
@@ -240,7 +240,7 @@ export class PlaywrightSetup {
     }
 
     /**
-     * Creates a complete PostHog workspace: Organization → Project → Team + test@posthog.com user
+     * Creates a complete Hoggium workspace: Organization → Project → Team + test@posthog.com user
      *
      * This is the main setup method - creates everything you need for most tests.
      * The test user will be a member of the organization.

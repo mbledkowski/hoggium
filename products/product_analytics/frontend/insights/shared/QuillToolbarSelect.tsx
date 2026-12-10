@@ -10,7 +10,7 @@ import {
     SelectTrigger,
     SelectValue,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 export interface QuillToolbarSelectOption<T> {
     value: T

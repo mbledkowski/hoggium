@@ -1,4 +1,4 @@
-// The PostHog logomark in 5 lines of quadrant blocks. Its outline, with every covered cell as █:
+// The Hoggium logomark in 5 lines of quadrant blocks. Its outline, with every covered cell as █:
 //
 //     ▐█▄ ██▄ ██▄
 //     ▐███████████▖

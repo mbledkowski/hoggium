@@ -10,7 +10,7 @@ import {
     CollapsibleTrigger,
     Dot,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 type Check = { key: string; label: string; ok: boolean }
 

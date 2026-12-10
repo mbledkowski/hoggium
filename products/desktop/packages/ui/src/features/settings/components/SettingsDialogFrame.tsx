@@ -1,5 +1,5 @@
 import { cn } from "@posthog/quill";
-import { useDialogFocus } from "@posthog/ui/features/settings/components/useDialogFocus";
+import { useDialogFocus } from "@hoggium/ui/features/settings/components/useDialogFocus";
 import { type ReactNode, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useHotkeys } from "react-hotkeys-hook";

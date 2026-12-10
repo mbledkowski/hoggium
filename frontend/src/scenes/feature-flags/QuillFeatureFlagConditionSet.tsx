@@ -24,7 +24,7 @@ import {
     Slider,
     Text,
     cn,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { PropertyFilters } from 'lib/components/PropertyFilters/PropertyFilters'
 import { IconArrowDown, IconArrowUp } from 'lib/lemon-ui/icons'

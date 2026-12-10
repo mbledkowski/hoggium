@@ -1,16 +1,16 @@
-import { formatUsdCompact } from "@posthog/core/billing/spendAnalysisFormat";
+import { formatUsdCompact } from "@hoggium/core/billing/spendAnalysisFormat";
 import {
   type SpendLimitPeriod,
   type SpendLimits,
   type SpendLimitsPatch,
   STARTER_SPEND_LINES,
-} from "@posthog/core/billing/spendLimits";
+} from "@hoggium/core/billing/spendLimits";
 import { Switch, Text } from "@posthog/quill";
 import {
   clampSpendLine,
   SpendLimitSlider,
-} from "@posthog/ui/features/settings/sections/SpendLimitSlider";
-import { navigateToSettings } from "@posthog/ui/router/navigationBridge";
+} from "@hoggium/ui/features/settings/sections/SpendLimitSlider";
+import { navigateToSettings } from "@hoggium/ui/router/navigationBridge";
 
 interface SpendLimitCardProps {
   scope: SpendLimitPeriod;

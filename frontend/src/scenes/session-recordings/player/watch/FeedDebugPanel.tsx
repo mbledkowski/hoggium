@@ -3,7 +3,7 @@ import { createContext, useContext } from 'react'
 import { createPortal } from 'react-dom'
 
 import { IconX } from '@posthog/icons'
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import { playerSettingsLogic } from 'scenes/session-recordings/player/playerSettingsLogic'
 import { playerSidebarLogic } from 'scenes/session-recordings/player/sidebar/playerSidebarLogic'

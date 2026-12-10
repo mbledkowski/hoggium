@@ -185,7 +185,7 @@ export function InlineAlertNotifications({ alertId, pagerDutyAvailable }: Inline
     } = useActions(logic)
 
     const messageCustomization = useFeatureFlag('ALERTS_DESTINATION_CUSTOMIZATION')
-    // Going back to the standard message and paging both need PostHog alerts to own the alert.
+    // Going back to the standard message and paging both need Hoggium alerts to own the alert.
     const offersMessageAction = (destination: AlertDestinationListItemApi): boolean =>
         messageCustomization &&
         (pagerDutyAvailable ||

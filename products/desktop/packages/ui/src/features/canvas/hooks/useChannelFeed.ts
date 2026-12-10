@@ -1,5 +1,5 @@
 import type { Task } from "@posthog/shared/domain-types";
-import { useAuthenticatedQuery } from "@posthog/ui/hooks/useAuthenticatedQuery";
+import { useAuthenticatedQuery } from "@hoggium/ui/hooks/useAuthenticatedQuery";
 import { useMemo } from "react";
 import {
   SPACE_QUERY_GC_TIME_MS,

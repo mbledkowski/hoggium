@@ -2,7 +2,7 @@
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "properties": {
         "capture_workflows_engagement_events": {
-            "description": "Capture email sends, opens, clicks and bounces as PostHog events, so they can be used in insights and funnels. These events count toward the project's event usage.",
+            "description": "Capture email sends, opens, clicks and bounces as Hoggium events, so they can be used in insights and funnels. These events count toward the project's event usage.",
             "type": "boolean"
         },
         "email_tracking_consent_mode": {

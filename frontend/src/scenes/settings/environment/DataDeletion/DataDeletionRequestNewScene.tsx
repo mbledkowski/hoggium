@@ -58,13 +58,13 @@ export function DataDeletionRequestNewScene(): JSX.Element {
                 resourceType={{ type: 'settings', forceIcon: <IconTrash /> }}
             />
             <LemonBanner type="warning">
-                Deleted events cannot be recovered. PostHog reviews each request before anything is deleted, and
+                Deleted events cannot be recovered. Hoggium reviews each request before anything is deleted, and
                 deletion runs in the weekend deletion window after approval.
             </LemonBanner>
             <div className="flex flex-col gap-2">
                 <p className="mb-0">
                     Write a query that returns one column of event UUIDs. Run it to check the rows, then check how many
-                    events it matches. PostHog selects the matching events once, when it processes the request, so
+                    events it matches. Hoggium selects the matching events once, when it processes the request, so
                     events captured after that are not deleted.
                 </p>
                 <LemonCollapse

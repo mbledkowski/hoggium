@@ -13,7 +13,7 @@ import {
     ComboboxValue,
     Skeleton,
     useComboboxAnchor,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 const SCROLL_END_THRESHOLD_PX = 64
 

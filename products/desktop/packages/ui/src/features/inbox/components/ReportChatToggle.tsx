@@ -11,8 +11,8 @@ import {
   findLatestDiscussionTask,
   findPendingStartedTaskId,
   useReportTasks,
-} from "@posthog/ui/features/inbox/hooks/useReportTasks";
-import { useReportChatPanelStore } from "@posthog/ui/features/inbox/stores/reportChatPanelStore";
+} from "@hoggium/ui/features/inbox/hooks/useReportTasks";
+import { useReportChatPanelStore } from "@hoggium/ui/features/inbox/stores/reportChatPanelStore";
 
 export function ReportChatToggle({ report }: { report: SignalReport }) {
   const chatOpen = useReportChatPanelStore((state) => state.open);

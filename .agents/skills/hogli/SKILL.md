@@ -1,15 +1,15 @@
 ---
 name: hogli
 description: >
-  PostHog developer CLI and repo tooling reference. Use when the user mentions
+  Hoggium developer CLI and repo tooling reference. Use when the user mentions
   hogli, asks about repo CLI tools, bin scripts, Makefiles, how to run/build/test/lint,
   or any dev environment commands. Also use when the disk is full, a command fails
   with "No space left on device", or the user asks to free disk space.
 ---
 
-# hogli - PostHog Developer CLI
+# hogli - Hoggium Developer CLI
 
-Unified CLI for PostHog development. Wraps all repo scripts, bin commands, and tooling behind a single entry point. There is no Makefile — hogli is the equivalent.
+Unified CLI for Hoggium development. Wraps all repo scripts, bin commands, and tooling behind a single entry point. There is no Makefile — hogli is the equivalent.
 
 Run `hogli --help` to get the full, current command list. Run `hogli <command> --help` for any subcommand.
 
@@ -35,7 +35,6 @@ Preview before deleting anything:
 
 - `hogli doctor:disk --dry-run` estimates each cleanup area: caches, build output, Docker images and the Nix store.
 - `hogli worktrees:clean --before 7d --mode deps,build --dry-run` lists idle worktrees whose dependencies and build output can go.
-- On a devbox, the `setting-up-devbox` skill covers `hogli devbox:cleanup:disk`.
 
 Show the user the estimates, then run what they approve with `--yes` and one `--area` per approved area.
 The cleanup commands need `--yes` or `--dry-run` in an agent shell, because no terminal answers their prompts.
@@ -49,6 +48,6 @@ Ask before these, because they lose data or force a full rebuild:
 ## Key references
 
 - `hogli.yaml` — command definitions (source of truth)
-- `tools/hogli-commands/hogli_commands/` — PostHog-specific lazy Click command modules
+- `tools/hogli-commands/hogli_commands/` — Hoggium-specific lazy Click command modules
 - `tools/hogli/README.md` — framework documentation
-- `tools/hogli-commands/README.md` — PostHog commands documentation
+- `tools/hogli-commands/README.md` — Hoggium commands documentation

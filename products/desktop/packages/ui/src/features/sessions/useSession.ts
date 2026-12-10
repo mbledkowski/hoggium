@@ -2,8 +2,8 @@ import type {
   AvailableCommand,
   SessionConfigOption,
 } from "@agentclientprotocol/sdk";
-import { extractAvailableCommandsFromEvents } from "@posthog/core/sessions/sessionEvents";
-import type { PermissionRequest } from "@posthog/ui/features/sessions/sessionLogTypes";
+import { extractAvailableCommandsFromEvents } from "@hoggium/core/sessions/sessionEvents";
+import type { PermissionRequest } from "@hoggium/ui/features/sessions/sessionLogTypes";
 import { shallow } from "zustand/shallow";
 import {
   type Adapter,

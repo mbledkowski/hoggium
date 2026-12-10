@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 
-import { Sparkline } from '@posthog/quill-charts'
+import { Sparkline } from '@hoggium/quill-charts'
 
 import { useChartTheme } from 'lib/charts/hooks'
 

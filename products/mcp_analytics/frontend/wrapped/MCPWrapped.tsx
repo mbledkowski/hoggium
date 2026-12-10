@@ -3,7 +3,7 @@ import './MCPWrapped.scss'
 import { useActions, useValues } from 'kea'
 
 import { LemonModal } from '@posthog/lemon-ui'
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 
@@ -17,10 +17,9 @@ function WrappedTeaser(): JSX.Element | null {
     if (!wrapped) {
         return null
     }
-    const Hoggie = CARD_THEMES.intro.hoggie
     return (
         <div
-            className="MCPWrapped__teaser relative overflow-hidden rounded-xl p-6 pr-44 text-white"
+            className="MCPWrapped__teaser relative overflow-hidden rounded-xl p-6 text-white"
             style={{ background: CARD_THEMES.intro.background }}
         >
             <div className="MCPWrapped__rise flex flex-col gap-2">
@@ -50,10 +49,6 @@ function WrappedTeaser(): JSX.Element | null {
                         Later
                     </Button>
                 </div>
-            </div>
-            {/* Pinned to the corner at the card's full height, so it fills the space beside the text at any text length. */}
-            <div className="MCPWrapped__pop absolute -bottom-3 -right-2 h-[96%]">
-                <Hoggie className="relative h-full w-auto" loading="eager" />
             </div>
         </div>
     )

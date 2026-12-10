@@ -1,5 +1,5 @@
 import { IconX } from '@posthog/icons'
-import { Button, cn, Popover, PopoverContent } from '@posthog/quill'
+import { Button, cn, Popover, PopoverContent } from '@hoggium/quill'
 
 interface ReplayHintPopoverProps {
     anchor: HTMLElement | null

@@ -1,7 +1,7 @@
 import { BindLogic, useActions, useValues } from 'kea'
 import { useRef } from 'react'
 
-import { Button, Empty, EmptyContent, EmptyHeader, EmptyTitle, Skeleton, Text } from '@posthog/quill'
+import { Button, Empty, EmptyContent, EmptyHeader, EmptyTitle, Skeleton, Text } from '@hoggium/quill'
 
 import { QuillBulkAcceptSuggestionsDialog } from 'products/warehouse_suggestions/frontend/components/QuillBulkAcceptSuggestionsDialog'
 import { QuillBulkDismissSuggestionsDialog } from 'products/warehouse_suggestions/frontend/components/QuillBulkDismissSuggestionsDialog'

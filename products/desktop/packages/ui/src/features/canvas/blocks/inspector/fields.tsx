@@ -10,7 +10,7 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from "@posthog/quill";
-import { settingsToggleItemClassName } from "@posthog/ui/features/settings/components/SettingsSegmented";
+import { settingsToggleItemClassName } from "@hoggium/ui/features/settings/components/SettingsSegmented";
 import { type ReactNode, useEffect, useId, useState } from "react";
 
 export type MathValue = "total" | "dau" | "weekly_active" | "monthly_active";

@@ -1,4 +1,3 @@
-import { IconSearch } from '@posthog/icons'
 import {
     Button,
     Card,
@@ -13,7 +12,9 @@ import {
     Skeleton,
     Text,
     cn,
-} from '@posthog/quill-primitives'
+} from '@hoggium/quill-primitives'
+
+import { IconSearch } from '@posthog/icons'
 
 import type { WizardProgramApi } from '../../../generated/api.schemas'
 import { WIZARD_LOCAL_RUNS_VISIBLE } from '../../../lib/wizardRunDisplay'
@@ -81,7 +82,8 @@ export function WizardProgramList({
                             <EmptyHeader>
                                 <EmptyTitle>No programs are available</EmptyTitle>
                                 <EmptyDescription>
-                                    Refresh the page, or contact support if you expected to see a program.
+                                    Refresh the page, or contact your instance administrator if you expected to see a
+                                    program.
                                 </EmptyDescription>
                             </EmptyHeader>
                         </Empty>

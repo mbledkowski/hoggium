@@ -1904,14 +1904,14 @@ _MCP_TSCONFIG = """
     "compilerOptions": {
         "paths": {
             "products/*": ["../../products/*"],
-            "@posthog/quill-charts": ["../../packages/quill/packages/charts/dist/index.d.ts"]
+            "@hoggium/quill-charts": ["../../packages/quill/packages/charts/dist/index.d.ts"]
         }
     }
 }
 """
 
 _UI_APP_SOURCE = (
-    "import { Chart } from '@posthog/quill-charts'\n"
+    "import { Chart } from '@hoggium/quill-charts'\n"
     "import { transform } from 'products/product_analytics/frontend/insights/trends/transforms'\n"
 )
 
@@ -1993,9 +1993,9 @@ class TestMcpAliasResolution:
         assert _resolve(specifier, {alias: ["products/*"]}) == [target]
 
     def test_an_alias_without_a_wildcard_matches_whole(self) -> None:
-        aliases = {"@posthog/quill": ["packages/quill/dist/index.d.ts"]}
-        assert _resolve("@posthog/quill", aliases) == ["packages/quill/dist/index.d.ts"]
-        assert _resolve("@posthog/quill/extra", aliases) == []
+        aliases = {"@hoggium/quill": ["packages/quill/dist/index.d.ts"]}
+        assert _resolve("@hoggium/quill", aliases) == ["packages/quill/dist/index.d.ts"]
+        assert _resolve("@hoggium/quill/extra", aliases) == []
 
 
 class TestMcpFilterCoverageCheck:
@@ -2409,80 +2409,6 @@ class TestShellSplitActionArgsCheck:
         )
         derived = derive_shell_split_inputs(tmp_path)
         assert derived.get(".github/actions/singlequoted") == frozenset({"flags"}), derived
-
-    @staticmethod
-    def _shipped_split() -> str:
-        """The `set -f` … `set +f` block from the real action, so these cannot drift from it."""
-        from hogli.manifest import REPO_ROOT
-
-        text = (REPO_ROOT / ".github" / "actions" / "semgrep-ci" / "action.yml").read_text(encoding="utf-8")
-        lines = text.splitlines()
-        first = next(i for i, line in enumerate(lines) if line.strip() == "set -f")
-        last = next(i for i in range(first, len(lines)) if lines[i].strip() == "set +f")
-        return textwrap.dedent("\n".join(line.strip() for line in lines[first : last + 1]))
-
-    @staticmethod
-    def _dispatch(script: str, args: str) -> str:
-        done = subprocess.run(
-            ["bash", "-c", script + '\nsh -c \'printf "[%s]" "$@"\' sh "${semgrep_args[@]}"'],
-            env={"SEMGREP_ARGS": args, "PATH": "/usr/bin:/bin"},
-            capture_output=True,
-            text=True,
-        )
-        assert done.returncode == 0, done.stderr
-        return done.stdout
-
-    def test_the_shipped_action_still_passes_arguments_positionally(self) -> None:
-        from hogli.manifest import REPO_ROOT
-
-        text = (REPO_ROOT / ".github" / "actions" / "semgrep-ci" / "action.yml").read_text(encoding="utf-8")
-        assert '"$@"' in text, "the action must hand semgrep positional parameters"
-        assert "$SEMGREP_ARGS" not in text.split("docker run")[1], (
-            "the value must not be spliced into the command the container shell parses"
-        )
-
-    @pytest.mark.parametrize(
-        ("args", "expected"),
-        [
-            ("--config p/python --jobs 4", "[--config][p/python][--jobs][4]"),
-            # the three terminators that used to truncate the scan silently
-            ("--config p/python # note --jobs 4", "[--config][p/python][#][note][--jobs][4]"),
-            ("--config p/python ; --jobs 4", "[--config][p/python][;][--jobs][4]"),
-            ("--config p/python\n--jobs 4", "[--config][p/python][--jobs][4]"),
-            # globs reach semgrep unexpanded; semgrep does its own matching
-            ("--include *.py --exclude tests/**", "[--include][*.py][--exclude][tests/**]"),
-            ("--config p/python\t--jobs 4", "[--config][p/python][--jobs][4]"),
-        ],
-    )
-    def test_the_shipped_split_hands_over_every_argument(self, args: str, expected: str) -> None:
-        assert self._dispatch(self._shipped_split(), args) == expected
-
-    @pytest.mark.parametrize("args", ["", "   ", "\n"])
-    def test_an_empty_args_value_passes_no_arguments_at_all(self, args: str) -> None:
-        # An empty string must not become one EMPTY argument: semgrep would read
-        # that as a target path and scan the wrong tree. Count the arguments
-        # rather than rendering them -- `printf "[%s]"` runs its format once even
-        # with nothing to substitute, so a rendering cannot tell 0 from 1 here.
-        script = self._shipped_split() + '\nsh -c \'printf %s "$#"\' sh "${semgrep_args[@]}"'
-        done = subprocess.run(
-            ["bash", "-c", script],
-            env={"SEMGREP_ARGS": args, "PATH": "/usr/bin:/bin"},
-            capture_output=True,
-            text=True,
-        )
-        assert done.stdout == "0", done.stdout
-
-    def test_the_shipped_split_leaves_globbing_enabled_afterwards(self) -> None:
-        # `set -f` suppresses expansion for the split. Leaving it set would change
-        # every later command in the step.
-        script = self._shipped_split() + "\ncase $- in *f*) echo LEAKED ;; *) echo restored ;; esac"
-        done = subprocess.run(
-            ["bash", "-c", script],
-            env={"SEMGREP_ARGS": "--config p/python", "PATH": "/usr/bin:/bin"},
-            capture_output=True,
-            text=True,
-        )
-        assert done.stdout.strip() == "restored", done.stdout
 
     def test_derivation_follows_an_input_through_an_env_hop(self, tmp_path: Path) -> None:
         # The shape the real action used: `env:` binds the input, the script reads

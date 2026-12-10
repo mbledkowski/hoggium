@@ -1,5 +1,5 @@
 import { IconLock } from '@posthog/icons'
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@posthog/quill'
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@hoggium/quill'
 
 export const ContentAutopilotPromptsDisabled = (): JSX.Element => (
     <Empty>
@@ -9,7 +9,7 @@ export const ContentAutopilotPromptsDisabled = (): JSX.Element => (
             </EmptyMedia>
             <EmptyTitle>Prompt tracking is not turned on</EmptyTitle>
             <EmptyDescription>
-                This project doesn't have access to prompt tracking yet. Ask PostHog support to turn it on.
+                This project doesn't have access to prompt tracking yet. Ask your administrator to turn it on.
             </EmptyDescription>
         </EmptyHeader>
     </Empty>

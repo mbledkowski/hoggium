@@ -1,19 +1,19 @@
 /*
- * Storybook runs as the authoring environment for @posthog/quill, NOT
+ * Storybook runs as the authoring environment for @hoggium/quill, NOT
  * a downstream-consumer sanity check. That distinction drives every
  * decision in this file:
  *
- *   - Tokens come from `@posthog/quill-tokens` directly (workspace
- *     package), not from `@posthog/quill/tokens.css`. The tokens CSS
+ *   - Tokens come from `@hoggium/quill-tokens` directly (workspace
+ *     package), not from `@hoggium/quill/tokens.css`. The tokens CSS
  *     files are watched by vite, and `quillTokensWatcher` in main.ts
  *     regenerates them whenever a `.ts` in packages/tokens/src edits.
  *
  *   - `@source` points at primitives/components/blocks *source*, not
- *     the compiled `@posthog/quill/dist/*.js`. Editing any `.tsx` in
+ *     the compiled `@hoggium/quill/dist/*.js`. Editing any `.tsx` in
  *     those packages hot-reloads instantly — no intermediate build.
  *
  *   - The base reset (`* { border-border outline-ring/50 }`) is
- *     inlined rather than imported from `@posthog/quill/base.css`,
+ *     inlined rather than imported from `@hoggium/quill/base.css`,
  *     again so the tsx → render loop has zero build dependency.
  *
  *   - Pure Tailwind v4 (no `@config`), so native defaults like
@@ -22,11 +22,11 @@
  *     consumers that still use `@config` legacy mode aren't needed
  *     here.
  *
- * Downstream consumers (real apps pinning `@posthog/quill` from npm)
+ * Downstream consumers (real apps pinning `@hoggium/quill` from npm)
  * should instead follow the README and import:
- *     @import "@posthog/quill/tokens.css";
- *     @import "@posthog/quill/base.css";
- *     @import "@posthog/quill/tailwind.css";
+ *     @import "@hoggium/quill/tokens.css";
+ *     @import "@hoggium/quill/base.css";
+ *     @import "@hoggium/quill/tailwind.css";
  */
 
 @import 'tailwindcss';
@@ -36,8 +36,8 @@
 @import 'tailwindcss-scroll-mask';
 
 /* Design tokens — CSS custom property values + the @theme inline block. */
-@import '@posthog/quill-tokens/color-system.css';
-@import '@posthog/quill-tokens/tailwind-lib.css';
+@import '@hoggium/quill-tokens/color-system.css';
+@import '@hoggium/quill-tokens/tailwind-lib.css';
 
 /*
  * Materialize the `@theme inline` vars from tokens as real `:root` custom
@@ -49,7 +49,7 @@
 
 /*
  * Primitive BEM styles, from the built package. Components stories (e.g.
- * DataTable) import primitives via `@posthog/quill-primitives`, whose JS does
+ * DataTable) import primitives via `@hoggium/quill-primitives`, whose JS does
  * NOT inject CSS — so without this they render with classnames but no styles.
  * The primitives' OWN stories import from source and still hot-reload their BEM;
  * this only backstops cross-package consumers. Rebuild primitives to refresh.

@@ -36,6 +36,7 @@ import { openAiPrompt } from 'lib/utils/openAiPrompt'
 import { urls } from 'scenes/urls'
 import { userLogic } from 'scenes/userLogic'
 
+import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
 import { MenuItems } from '~/layout/panel-layout/ProjectTree/menus/MenuItems'
 import type { UserTheme } from '~/types'
 
@@ -135,7 +136,11 @@ interface SearchContextValue {
     searchValue: string
     setSearchValue: (value: string) => void
     filteredItems: SearchItem[]
-    groupedItems: { category: string; items: SearchItem[]; isLoading?: boolean }[]
+    groupedItems: {
+        category: string
+        items: SearchItem[]
+        isLoading?: boolean
+    }[]
     isSearching: boolean
     isActive: boolean
     inputRef: RefObject<HTMLInputElement>
@@ -161,7 +166,11 @@ const useSearchContext = (): SearchContextValue => {
 
 const SEARCH_DEBOUNCE_DELAY = 200
 
-type GroupedItemsEntry = { category: string; items: SearchItem[]; isLoading?: boolean }
+type GroupedItemsEntry = {
+    category: string
+    items: SearchItem[]
+    isLoading?: boolean
+}
 
 function useDebouncedGroupedItems(
     groupedItems: GroupedItemsEntry[],
@@ -242,7 +251,11 @@ function useReRankedGroupedItems(
         for (let gi = 0; gi < groupedItems.length; gi++) {
             for (let ii = 0; ii < groupedItems[gi].items.length; ii++) {
                 if (groupedItems[gi].items[ii].id === incumbentId) {
-                    found = { groupIdx: gi, itemIdx: ii, item: groupedItems[gi].items[ii] }
+                    found = {
+                        groupIdx: gi,
+                        itemIdx: ii,
+                        item: groupedItems[gi].items[ii],
+                    }
                     break
                 }
             }
@@ -257,7 +270,10 @@ function useReRankedGroupedItems(
 
         // Promote: move incumbent to front of its group, move group to front
         const promoted = [...groupedItems]
-        const group = { ...promoted[found.groupIdx], items: [...promoted[found.groupIdx].items] }
+        const group = {
+            ...promoted[found.groupIdx],
+            items: [...promoted[found.groupIdx].items],
+        }
         group.items.splice(found.itemIdx, 1)
         group.items.unshift(found.item)
 
@@ -344,7 +360,10 @@ function SearchRoot({
 
     // Compute filteredItems synchronously to avoid render gap between loading and content
     const filteredItems = useMemo(() => {
-        const normalizedSuggestedItems = suggestedItems.map((item) => ({ ...item, category: 'suggested' }))
+        const normalizedSuggestedItems = suggestedItems.map((item) => ({
+            ...item,
+            category: 'suggested',
+        }))
         let items: SearchItem[]
         if (searchValue.trim()) {
             // Client-side fuzzy filter for recents/tools/starred; keep server results as-is
@@ -452,7 +471,11 @@ function SearchRoot({
     )
 
     const groupedItems = useMemo(() => {
-        const groups: { category: string; items: SearchItem[]; isLoading?: boolean }[] = []
+        const groups: {
+            category: string
+            items: SearchItem[]
+            isLoading?: boolean
+        }[] = []
         const categoryMap = new Map<string, SearchItem[]>()
 
         for (const item of filteredItems) {
@@ -495,7 +518,11 @@ function SearchRoot({
         // Add remaining categories
         for (const [category, items] of categoryMap) {
             if (!orderedCategories.includes(category)) {
-                groups.push({ category, items, isLoading: loadingByCategory.get(category) })
+                groups.push({
+                    category,
+                    items,
+                    isLoading: loadingByCategory.get(category),
+                })
             }
         }
 
@@ -586,6 +613,8 @@ function SearchInput({ autoFocus, className }: SearchInputProps): JSX.Element {
         highlightedItemRef,
         filteredItems,
     } = useSearchContext()
+    const { aiChatBackendAvailable } = useValues(aiShellLogic)
+    const canAskAi = showAskAiLink && aiChatBackendAvailable
 
     const { text: placeholderText, isVisible: placeholderVisible } = useRotatingPlaceholder(isActive && !searchValue)
 
@@ -598,7 +627,7 @@ function SearchInput({ autoFocus, className }: SearchInputProps): JSX.Element {
 
     const handleInputKeyDown = useCallback(
         (e: React.KeyboardEvent) => {
-            if (e.key === 'Tab' && showAskAiLink && searchValue.trim()) {
+            if (e.key === 'Tab' && canAskAi && searchValue.trim()) {
                 e.preventDefault()
                 onAskAiClick?.()
                 void openAiPrompt(searchValue.trim(), { target: 'scene' })
@@ -619,7 +648,7 @@ function SearchInput({ autoFocus, className }: SearchInputProps): JSX.Element {
                 }
             }
         },
-        [showAskAiLink, searchValue, onAskAiClick, handleItemClick, highlightedItemRef, filteredItems]
+        [canAskAi, searchValue, onAskAiClick, handleItemClick, highlightedItemRef, filteredItems]
     )
 
     useEffect(() => {
@@ -641,7 +670,7 @@ function SearchInput({ autoFocus, className }: SearchInputProps): JSX.Element {
                 />
                 {searchValue ? null : (
                     <span className="text-tertiary pointer-events-none absolute left-8 top-1/2 -translate-y-1/2 ">
-                        <span className="text-tertiary">Ask PostHog AI or search </span>
+                        <span className="text-tertiary">{canAskAi ? 'Ask Hoggium AI or search ' : 'Search '}</span>
                         <span
                             className="transition-opacity duration-200"
                             style={{ opacity: placeholderVisible ? 1 : 0 }}
@@ -664,17 +693,20 @@ function SearchInput({ autoFocus, className }: SearchInputProps): JSX.Element {
                     <ButtonPrimitive
                         size="sm"
                         tabIndex={-1}
-                        aria-label="Ask PostHog AI"
+                        aria-label={aiChatBackendAvailable ? 'Ask Hoggium AI' : 'Hoggium AI unavailable'}
+                        disabled={!aiChatBackendAvailable}
                         className="shrink-0 gap-1 text-tertiary hover:text-ai "
                         variant="panel"
                         onClick={() => {
                             onAskAiClick?.()
                             void openAiPrompt(searchValue.trim(), { target: 'scene' })
                         }}
-                        tooltip="Click or press Tab to ask AI"
+                        tooltip={aiChatBackendAvailable ? 'Click or press Tab to ask AI' : AI_CHAT_UNAVAILABLE_REASON}
                     >
                         <IconSparkles className="size-3.5" />
-                        <span className="text-xs whitespace-nowrap flex items-center gap-1">Press Tab to ask AI</span>
+                        <span className="text-xs whitespace-nowrap flex items-center gap-1">
+                            {aiChatBackendAvailable ? 'Press Tab to ask AI' : 'Hoggium AI unavailable'}
+                        </span>
                     </ButtonPrimitive>
                 )}
 
@@ -772,7 +804,8 @@ function SearchResults({
             {!isAnyLoading && (
                 <Autocomplete.Empty className="px-3 py-8 text-center text-muted empty:p-0">
                     <span>
-                        No results for &quot;<span className="italic">{searchValue.trim()}</span>&quot;
+                        No results for &quot;
+                        <span className="italic">{searchValue.trim()}</span>&quot;
                     </span>
                 </Autocomplete.Empty>
             )}

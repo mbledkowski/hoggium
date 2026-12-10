@@ -11,8 +11,8 @@ import {
   GITHUB_CONNECT_PENDING_APPROVAL_CODE,
   isGithubConnectAlreadyLinked,
   isGithubConnectPendingApproval,
-} from "@posthog/core/integrations/connectErrors";
-import { githubInvalidationKeys } from "@posthog/core/integrations/connectMachine";
+} from "@hoggium/core/integrations/connectErrors";
+import { githubInvalidationKeys } from "@hoggium/core/integrations/connectMachine";
 import {
   buildConnectAbandonedProps,
   buildConnectFailedProps,
@@ -25,11 +25,11 @@ import {
   getGithubPanelMessage,
   isAnyIntegrationStale,
   resolveSelectedProjectId,
-} from "@posthog/core/onboarding/githubConnectPanel";
-import type { GithubConnectService } from "@posthog/core/onboarding/githubConnectService";
-import { GITHUB_CONNECT_SERVICE } from "@posthog/core/onboarding/identifiers";
-import { formatGithubAccountLabel } from "@posthog/core/settings/githubRepoSummary";
-import { useService } from "@posthog/di/react";
+} from "@hoggium/core/onboarding/githubConnectPanel";
+import type { GithubConnectService } from "@hoggium/core/onboarding/githubConnectService";
+import { GITHUB_CONNECT_SERVICE } from "@hoggium/core/onboarding/identifiers";
+import { formatGithubAccountLabel } from "@hoggium/core/settings/githubRepoSummary";
+import { useService } from "@hoggium/di/react";
 import {
   Badge,
   Button,
@@ -51,23 +51,23 @@ import {
 } from "@posthog/quill";
 import type { OnboardingGithubConnectFlow } from "@posthog/shared/analytics-events";
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
-import { useAuthStateValue } from "@posthog/ui/features/auth/store";
-import { DisconnectIntegrationDialog } from "@posthog/ui/features/integrations/components/DisconnectIntegrationDialog";
-import { GithubApprovalNotice } from "@posthog/ui/features/integrations/GithubApprovalNotice";
-import { useGithubDisconnect } from "@posthog/ui/features/integrations/useGithubDisconnect";
-import { useGithubInstallRequests } from "@posthog/ui/features/integrations/useGithubInstallRequests";
+import { useAuthStateValue } from "@hoggium/ui/features/auth/store";
+import { DisconnectIntegrationDialog } from "@hoggium/ui/features/integrations/components/DisconnectIntegrationDialog";
+import { GithubApprovalNotice } from "@hoggium/ui/features/integrations/GithubApprovalNotice";
+import { useGithubDisconnect } from "@hoggium/ui/features/integrations/useGithubDisconnect";
+import { useGithubInstallRequests } from "@hoggium/ui/features/integrations/useGithubInstallRequests";
 import {
   describeGithubConnectError,
   useGithubConnect,
-} from "@posthog/ui/features/integrations/useGithubUserConnect";
+} from "@hoggium/ui/features/integrations/useGithubUserConnect";
 import {
   useUserGithubIntegrations,
   useUserRepositoryIntegration,
-} from "@posthog/ui/features/integrations/useIntegrations";
-import { useProjectsWithIntegrations } from "@posthog/ui/features/onboarding/hooks/useProjectsWithIntegrations";
-import { useOnboardingStore } from "@posthog/ui/features/onboarding/onboardingStore";
-import { track } from "@posthog/ui/shell/analytics";
-import { openExternalUrl } from "@posthog/ui/shell/openExternal";
+} from "@hoggium/ui/features/integrations/useIntegrations";
+import { useProjectsWithIntegrations } from "@hoggium/ui/features/onboarding/hooks/useProjectsWithIntegrations";
+import { useOnboardingStore } from "@hoggium/ui/features/onboarding/onboardingStore";
+import { track } from "@hoggium/ui/shell/analytics";
+import { openExternalUrl } from "@hoggium/ui/shell/openExternal";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
@@ -623,7 +623,7 @@ export function GitHubConnectPanel() {
       <DisconnectIntegrationDialog
         open={disconnectTarget !== null}
         title={`Disconnect ${disconnectTarget?.accountName ?? "GitHub"}`}
-        description="This removes your personal GitHub authorization from PostHog. The GitHub app stays installed. Remove it in GitHub if you also want to uninstall the app."
+        description="This removes your personal GitHub authorization from Hoggium. The GitHub app stays installed. Remove it in GitHub if you also want to uninstall the app."
         isPending={isDisconnecting}
         onCancel={() => setDisconnectTarget(null)}
         onConfirm={() => {

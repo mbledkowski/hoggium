@@ -1,7 +1,7 @@
-"""A fake PostHog for hog evals, served through mitmproxy.
+"""A fake Hoggium for hog evals, served through mitmproxy.
 
 hog keeps its default host (us.posthog.com), so the agent sees the same region notes and links as a
-real user. Only PostHog's app, ingestion and release hosts are intercepted; everything else (GitHub
+real user. Only Hoggium's app, ingestion and release hosts are intercepted; everything else (GitHub
 skill downloads, npm, model APIs) is tunnelled untouched.
 
 The port the container's HTTPS_PROXY points at picks the scenario, so one proxy serves every eval.

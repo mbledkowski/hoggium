@@ -10,7 +10,7 @@ class ExternalDataDestinationDelivery(TeamScopedRootMixin, CreatedMetaFields, Up
     Billing sums `bytes_exported` per team over the jobs that finished in a period. The unique
     constraint makes a retried or replayed batch insert nothing, so it is never counted twice.
     It includes `run_uuid` because every attempt of a job numbers its batches from zero again.
-    The PostHog warehouse never gets a row.
+    The Hoggium warehouse never gets a row.
     """
 
     # Overridden from CreatedMetaFields. The delivery path writes every row, so the column is

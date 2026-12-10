@@ -1,4 +1,4 @@
-import { Card, CardContent, Text } from '@posthog/quill'
+import { Card, CardContent, Text } from '@hoggium/quill'
 
 import { WarehouseMeter, type WarehouseMeterProps } from './WarehouseMeter'
 

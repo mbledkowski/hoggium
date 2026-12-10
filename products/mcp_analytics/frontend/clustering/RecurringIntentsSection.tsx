@@ -1,6 +1,6 @@
 import { useValues } from 'kea'
 
-import { Badge, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@posthog/quill-primitives'
+import { Badge, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@hoggium/quill-primitives'
 
 import { humanFriendlyNumber } from 'lib/utils/numbers'
 

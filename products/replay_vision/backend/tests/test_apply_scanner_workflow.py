@@ -354,7 +354,7 @@ async def test_apply_scanner_workflow_bumps_the_stuck_counter_when_a_render_time
             "Failed to fetch block listing: connect ECONNREFUSED 10.0.0.5:6738",
             False,
             FailureKind.INFRA_TRANSIENT,
-            "infra_transient:rasterizer could not reach a PostHog dependency (BLOCK_LISTING_FAILED)",
+            "infra_transient:rasterizer could not reach a Hoggium dependency (BLOCK_LISTING_FAILED)",
         ),
         # A permanent 4xx (auth, bad request) or malformed listing reaches the parent as a non-retryable
         # BLOCK_LISTING_FAILED. Retrying can't heal it, so it must keep the recording-level rasterization_failed

@@ -3,11 +3,9 @@ import { useActions, useValues } from 'kea'
 import { combineUrl } from 'kea-router'
 import { useState } from 'react'
 
-import * as researchPng from '@posthog/brand/hoggies/png/research'
 import { IconChevronDown, IconClock, IconPlusSmall, IconSearch, IconSparkles, IconX } from '@posthog/icons'
 import { LemonButton, LemonInput, LemonMenu, Popover, Spinner } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { DateFilter } from 'lib/components/DateFilter/DateFilter'
 import { teamLogic } from 'scenes/teamLogic'
 import { urls } from 'scenes/urls'
@@ -19,8 +17,6 @@ import { visionScannersListLogic } from '../logics/visionScannersListLogic'
 import { type ReplayScanner, scannerFromApi } from '../replay_scanners/types'
 import { type ObservationSearchLogicProps, observationSearchLogic } from './observationSearchLogic'
 import { SearchResults } from './SearchResults'
-
-const HedgehogResearch = pngHoggie(researchPng)
 
 const FALLBACK_EXAMPLE_QUERIES = ['users who got stuck and gave up', 'rage clicking out of frustration']
 
@@ -242,7 +238,7 @@ export function ObservationSearch({ className }: { className?: string }): JSX.El
         <div className={clsx('@container flex flex-col gap-4', className)} data-attr="vision-search">
             {idle && (
                 <div className="flex flex-col items-center gap-3 pt-4">
-                    <HedgehogResearch className="w-32 h-32" />
+                    <IconSearch className="text-4xl text-muted mb-3" />
                     <h2 className="text-xl font-semibold m-0">What happened in your sessions?</h2>
                     <span className="text-sm text-secondary">
                         Describe a behavior in plain words. Results are ranked by how well they match.
@@ -265,7 +261,7 @@ export function ObservationSearch({ className }: { className?: string }): JSX.El
             </div>
             {results?.length === 0 && !searching && (
                 <div className="rounded bg-surface-secondary px-3 py-6 flex flex-col items-center gap-3 text-center">
-                    <HedgehogResearch className="w-24 h-24" />
+                    <IconSearch className="text-4xl text-muted mb-3" />
                     <div className="flex flex-col items-center gap-3 min-w-0 max-w-2xl">
                         <div className="text-sm text-secondary">
                             {scannerId

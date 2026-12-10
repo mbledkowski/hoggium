@@ -1,6 +1,6 @@
 import { ReactNode } from 'react'
 
-import { cn } from '@posthog/quill'
+import { cn } from '@hoggium/quill'
 
 import { SidebarSection } from '~/layout/today/sidebar/SidebarSection'
 

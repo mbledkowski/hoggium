@@ -1,6 +1,6 @@
 # MCP tool definitions. Tools are opt-in: an operation is exposed only when it has an entry here.
-# List operations without an entry: pnpm --filter=@posthog/mcp run scaffold-yaml -- --candidates --product canvas
-# Add one: pnpm --filter=@posthog/mcp run scaffold-yaml -- --add <operationId> --product canvas
+# List operations without an entry: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --candidates --product canvas
+# Add one: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --add <operationId> --product canvas
 # To keep an operation off on purpose, set enabled: false and give a disabled_reason.
 category: Canvas
 feature: canvas
@@ -147,7 +147,7 @@ tools:
             live version does is rejected with 403 `capability_widening_requires_creator`, whose `capability_widening`
             lists what was added. When that happens, do not retry; tell the user the creator must stage or publish this
             change, or stage it without the added capabilities. Declare runtime capabilities in `project.capabilities`.
-            A project that shows PostHog data must make every figure verifiable before staging: an insight-backed metric
+            A project that shows Hoggium data must make every figure verifiable before staging: an insight-backed metric
             links its saved insight (ph.openExternal with a URL from generate-app-url); an ad-hoc ph.query figure
             exposes the exact query that ran in a modal or collapsed area.
         param_overrides:
@@ -389,9 +389,9 @@ tools:
             the canvas creator can add capabilities: a change that declares more than the live version does is rejected
             with 403 `capability_widening_requires_creator`, whose `capability_widening` lists what was added. When that
             happens, do not retry; tell the user the creator must publish this change, or publish it without the added
-            capabilities. A project that shows PostHog data must make every figure verifiable before publishing: an
+            capabilities. A project that shows Hoggium data must make every figure verifiable before publishing: an
             insight-backed metric links its saved insight (ph.openExternal with a URL from generate-app-url); an ad-hoc
-            ph.query figure exposes the exact query that ran in a modal or collapsed area. The canvas lives in PostHog,
+            ph.query figure exposes the exact query that ran in a modal or collapsed area. The canvas lives in Hoggium,
             not on disk — this tool is what saves it. The response's `build` carries the build status: `ready` means the
             build finished, and the canvas shows it when `canvas.published_build_id` is its id, so do not call
             canvas-builds-retrieve; `failed` lists the build errors to fix; poll canvas-builds-retrieve only while it is

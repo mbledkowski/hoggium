@@ -902,7 +902,7 @@ class TestDeliverSlackReport(SimpleTestCase):
         self.assertEqual(errors, [])
         root_blocks = client.chat_postMessage.call_args_list[0].kwargs["blocks"]
         self.assertIn("/ai-evals/evaluations/eval-1?report_run=run-1|", root_blocks[1]["elements"][0]["text"])
-        self.assertIn("@PostHog", root_blocks[-1]["elements"][0]["text"])
+        self.assertIn("@Hoggium", root_blocks[-1]["elements"][0]["text"])
         self.assertNotIn("blocks", client.chat_postMessage.call_args_list[1].kwargs)
 
     @patch("posthog.models.integration.SlackIntegration")
@@ -933,7 +933,7 @@ class TestDeliverSlackReport(SimpleTestCase):
 
     @parameterized.expand(
         [
-            ("bot_not_in_channel", True, "not_in_channel", False, "#evals: The PostHog app is not in this channel"),
+            ("bot_not_in_channel", True, "not_in_channel", False, "#evals: The Hoggium app is not in this channel"),
             ("revoked_token", True, "token_revoked", False, "Reconnect Slack"),
             ("rate_limited", True, "ratelimited", True, "ratelimited"),
             ("integration_deleted", False, None, False, "Reconnect Slack"),

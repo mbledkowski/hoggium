@@ -1,6 +1,9 @@
+import { useValues } from 'kea'
+
 import { IconChevronDown } from '@posthog/icons'
 import { LemonButton, LemonDropdown, LemonInput } from '@posthog/lemon-ui'
 
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { fullName } from 'lib/utils/strings'
 
 import { AccessControlLevel, APIScopeObject, OrganizationMemberType, RoleType } from '~/types'
@@ -73,6 +76,8 @@ function RolesFilter(props: {
     roles: RoleType[]
     canUseRoles: boolean
 }): JSX.Element {
+    const { proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
+
     return (
         <LemonDropdown
             closeOnClickInside={false}
@@ -95,7 +100,11 @@ function RolesFilter(props: {
                 type="secondary"
                 size="small"
                 sideIcon={<IconChevronDown />}
-                disabledReason={!props.canUseRoles ? 'You must upgrade your plan to use roles' : undefined}
+                disabledReason={
+                    !props.canUseRoles
+                        ? (proprietaryFeaturesDisabledReason ?? 'You must upgrade your plan to use roles')
+                        : undefined
+                }
             >
                 Role{props.selectedRoleIds.length ? ` (${props.selectedRoleIds.length})` : ''}
             </LemonButton>

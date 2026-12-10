@@ -201,7 +201,7 @@ export function captureRapidUrlChangeWarning(
 
     // Console warning for local debugging
     // eslint-disable-next-line no-console
-    console.warn('[PostHog] Rapid URL changes detected - possible infinite loop', {
+    console.warn('[Hoggium] Rapid URL changes detected - possible infinite loop', {
         currentUrl,
         logicPath,
         actionName,
@@ -209,7 +209,7 @@ export function captureRapidUrlChangeWarning(
         sessionReplayUrl,
     })
 
-    // Capture exception to PostHog for monitoring. This runs synchronously inside the write that tripped
+    // Capture exception to Hoggium for monitoring. This runs synchronously inside the write that tripped
     // the detector, so the stack trace shows which code wrote the URL.
     const { message, tag, component } = DETECTOR_ERRORS[detector]
     const error = new Error(message)
@@ -265,7 +265,7 @@ export function trackUrlChange(response: ActionToUrlResponse, logicPath: string,
 
         if (containsSerializationBug(urlString)) {
             // eslint-disable-next-line no-console
-            console.error('[PostHog] Invalid URL detected - contains [object Object]', {
+            console.error('[Hoggium] Invalid URL detected - contains [object Object]', {
                 url: urlString,
                 action: actionName,
                 logic: logicPath,

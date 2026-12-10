@@ -1,9 +1,9 @@
 import {
   SESSION_SERVICE,
   type SessionService,
-} from "@posthog/core/sessions/sessionService";
-import { useService } from "@posthog/di/react";
-import { toast } from "@posthog/ui/primitives/toast";
+} from "@hoggium/core/sessions/sessionService";
+import { useService } from "@hoggium/di/react";
+import { toast } from "@hoggium/ui/primitives/toast";
 import { useCallback, useState } from "react";
 
 export interface ArtifactDownloadRef {

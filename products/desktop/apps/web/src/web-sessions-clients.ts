@@ -1,19 +1,19 @@
-import type { ReadFileAsBase64 } from "@posthog/core/editor/cloud-prompt";
-import { base64ToText } from "@posthog/core/files/base64";
-import type { FileReadClient } from "@posthog/core/files/identifiers";
+import type { ReadFileAsBase64 } from "@hoggium/core/editor/cloud-prompt";
+import { base64ToText } from "@hoggium/core/files/base64";
+import type { FileReadClient } from "@hoggium/core/files/identifiers";
 import type {
   BundleLocalSkill,
   ResolveSkillBundleDependencies,
-} from "@posthog/core/sessions/cloudArtifactIdentifiers";
+} from "@hoggium/core/sessions/cloudArtifactIdentifiers";
 import type {
   GithubPrTitleClient,
   TitleGeneratorLogger,
-} from "@posthog/core/sessions/titleGeneratorIdentifiers";
-import { TEAM_SKILLS_SERVICE } from "@posthog/core/skills/identifiers";
-import type { TeamSkillsService } from "@posthog/core/skills/teamSkillsService";
-import { resolveService } from "@posthog/di/container";
-import type { RootLogger } from "@posthog/di/logger";
-import { getAuthenticatedClient } from "@posthog/ui/features/auth/authClientImperative";
+} from "@hoggium/core/sessions/titleGeneratorIdentifiers";
+import { TEAM_SKILLS_SERVICE } from "@hoggium/core/skills/identifiers";
+import type { TeamSkillsService } from "@hoggium/core/skills/teamSkillsService";
+import { resolveService } from "@hoggium/di/container";
+import type { RootLogger } from "@hoggium/di/logger";
+import { getAuthenticatedClient } from "@hoggium/ui/features/auth/authClientImperative";
 import { getWebAttachmentBase64 } from "./web-attachment-store";
 import { bundleExportedSkill } from "./web-skill-bundler";
 
@@ -60,7 +60,7 @@ export const webGithubPrTitleClient: GithubPrTitleClient = {
 };
 
 // A skill referenced in a cloud-task message is a TEAM skill (the web / menu
-// lists team skills). Fetch its content from the PostHog API and zip it in the
+// lists team skills). Fetch its content from the Hoggium API and zip it in the
 // browser into the same bundle shape the sandbox expects.
 export const webBundleLocalSkill: BundleLocalSkill = async (ref) => {
   const client = await getAuthenticatedClient();

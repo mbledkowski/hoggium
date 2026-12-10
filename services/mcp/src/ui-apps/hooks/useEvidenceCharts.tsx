@@ -1,7 +1,6 @@
+import { Button, Text } from '@hoggium/quill'
 import type { App } from '@modelcontextprotocol/ext-apps'
 import { useCallback, useMemo, useRef, useState } from 'react'
-
-import { Button, Text } from '@posthog/quill'
 
 import type { StoryEvidence } from 'products/product_analytics/mcp/apps/explainChart/explainChartTypes'
 import type { StoryEvidenceCharts } from 'products/product_analytics/mcp/apps/explainChart/ExplainChartView'
@@ -144,7 +143,7 @@ export function useEvidenceCharts(app: App | null, chartClassName: string): Stor
                         {chart?.status === 'error' ? (
                             <div className="flex max-w-xs flex-col items-center gap-2 text-center">
                                 <Text size="sm" variant="muted">
-                                    Couldn't load this chart. Try again, or use Open in PostHog.
+                                    Couldn't load this chart. Try again, or use Open in Hoggium.
                                 </Text>
                                 <Button
                                     variant="outline"

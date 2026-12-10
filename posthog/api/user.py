@@ -331,7 +331,7 @@ class UserSerializer(serializers.ModelSerializer):
         ),
     )
     anonymize_data = ClassicBehaviorBooleanFieldSerializer(
-        help_text="Whether PostHog should anonymize events captured for this user when identified."
+        help_text="Whether Hoggium should anonymize events captured for this user when identified."
     )
     role_at_organization = serializers.ChoiceField(choices=ROLE_CHOICES, required=False)
     # Intentionally NOT declared explicitly — Meta.read_only_fields below is silently ignored
@@ -1292,7 +1292,7 @@ class UserViewSet(
                     reason="token_auth",
                 )
                 raise exceptions.PermissionDenied(
-                    "You can only change your email or password from the PostHog app, not with an API key or token."
+                    "You can only change your email or password from the Hoggium app, not with an API key or token."
                 )
             return
 
@@ -1996,7 +1996,12 @@ def toolbar_oauth_callback(request):
         # replay with the code that claimed the state is the exception: the first callback may have sent it already.
         if not isinstance(exc, ToolbarOAuthStateReplayError):
             OAuthGrant.objects.filter(
-                code=code, user=request.user, application__name=settings.TOOLBAR_OAUTH_APPLICATION_NAME
+                code=code,
+                user=request.user,
+                application__name__in=[
+                    settings.TOOLBAR_OAUTH_APPLICATION_NAME,
+                    *settings.TOOLBAR_OAUTH_LEGACY_APPLICATION_NAMES,
+                ],
             ).delete()
         if exc.code == "invalid_state":
             # The state lives a few minutes, and a sign-in prompt on the way can outlast it. Say how to start over.
@@ -2219,7 +2224,7 @@ def prepare_toolbar_preloaded_flags(request):
 
         # Use Rust flags service. Pass the internal token so this Django -> Rust
         # call bypasses the team's billing limiter and isn't counted as customer
-        # SDK traffic — the toolbar launch is internal PostHog UI, not an SDK call.
+        # SDK traffic — the toolbar launch is internal Hoggium UI, not an SDK call.
         result = get_flags_from_service(
             token=team.api_token,
             distinct_id=distinct_id,

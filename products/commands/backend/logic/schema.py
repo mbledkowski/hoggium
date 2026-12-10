@@ -177,7 +177,7 @@ class Grammar:
 
 @frozen
 class ResourceAccess:
-    """A PostHog access-control resource the commenter needs on a project for the command."""
+    """A Hoggium access-control resource the commenter needs on a project for the command."""
 
     resource: APIScopeObject
     level: AccessLevel
@@ -314,7 +314,7 @@ REVIEW = CommandDeclaration(
     verb="review",
     summary="Start a Standard review of this pull request.",
     args=ReviewArgs,
-    dispatches_to="PostHog Review",
+    dispatches_to="Hoggium Review",
     access=ResourceAccess(resource="code_review", level="editor"),
     accepts_app_authored=True,
 )
@@ -329,9 +329,9 @@ STAMP = CommandDeclaration(
 )
 QA = CommandDeclaration(
     verb="qa",
-    summary="Run frontend QA on this pull request in PostHog Code and post a report.",
+    summary="Run frontend QA on this pull request in Hoggium Code and post a report.",
     args=QaArgs,
-    dispatches_to="PostHog Code",
+    dispatches_to="Hoggium Code",
     access=ResourceAccess(resource="task", level="editor"),
 )
 LOOP = CommandDeclaration(
@@ -372,13 +372,13 @@ RECREATE = CommandDeclaration(
     verb="recreate",
     summary="Re-create this approved fork pull request on a branch in this repository, so CI runs on it.",
     args=RecreateArgs,
-    dispatches_to="PostHog Review",
+    dispatches_to="Hoggium Review",
     access=ResourceAccess(resource="code_review", level="editor"),
     allows_forks=True,
     channels=("github",),
     accepts_app_authored=True,
 )
-# Answered by dispatch itself: it needs no PostHog account, project or pull request state.
+# Answered by dispatch itself: it needs no Hoggium account, project or pull request state.
 HELP = CommandDeclaration(
     verb=HELP_VERB,
     summary="List these commands.",

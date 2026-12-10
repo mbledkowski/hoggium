@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 const selectDirectoryQuery = vi.fn();
 const addFolder = vi.fn().mockResolvedValue(undefined);
 
-vi.mock("@posthog/host-router/react", () => ({
+vi.mock("@hoggium/host-router/react", () => ({
   useHostTRPCClient: () => ({
     os: { selectDirectory: { query: () => selectDirectoryQuery() } },
   }),
@@ -15,7 +15,7 @@ vi.mock("@posthog/host-router/react", () => ({
   }),
 }));
 
-vi.mock("@posthog/ui/features/folders/useFolders", () => ({
+vi.mock("@hoggium/ui/features/folders/useFolders", () => ({
   useFolders: () => ({
     folders: [],
     getRecentFolders: () => [],
@@ -26,7 +26,7 @@ vi.mock("@posthog/ui/features/folders/useFolders", () => ({
   }),
 }));
 
-vi.mock("@posthog/di/react", () => ({
+vi.mock("@hoggium/di/react", () => ({
   useService: () => ({ error: vi.fn() }),
 }));
 
@@ -34,7 +34,7 @@ vi.mock("@tanstack/react-query", () => ({
   useQueries: () => [],
 }));
 
-import type { RegisteredFolder } from "@posthog/ui/features/folders/types";
+import type { RegisteredFolder } from "@hoggium/ui/features/folders/types";
 import { buildFolderRows, FolderPicker } from "./FolderPicker";
 
 /** A promise we resolve by hand, to hold the picker open mid-flight. */
@@ -61,7 +61,7 @@ describe("FolderPicker", () => {
 
   it("shows feedback synchronously while the dialog is open, then commits the path", async () => {
     // The synchronous "Opening..." state both reassures the user and gives
-    // PostHog a DOM mutation, so the open native dialog stops being logged as a
+    // Hoggium a DOM mutation, so the open native dialog stops being logged as a
     // dead click.
     const user = userEvent.setup();
     const pending = deferred<string | null>();

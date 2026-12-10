@@ -88,7 +88,7 @@ export const getReactRouterSteps = (ctx: OnboardingComponentsContext): StepDefin
                     {dedent`
                         In framework mode, loaders, actions, middleware and server rendering run on your server, and their errors never reach the browser: React Router sends the browser "Unexpected Server Error" instead. Install \`posthog-node\` 6.1.0 or later, create one client for the server process, and create the React Router error handler from it.
 
-                        \`enableExceptionAutocapture\` captures errors no request handles, such as a rejected promise nobody awaits, from the moment the client exists: create it when the module loads, not on first use. \`readPostHogCookie\` links page loads, which carry only the PostHog cookie, to the visitor's person and session replay.
+                        \`enableExceptionAutocapture\` captures errors no request handles, such as a rejected promise nobody awaits, from the moment the client exists: create it when the module loads, not on first use. \`readPostHogCookie\` links page loads, which carry only the Hoggium cookie, to the visitor's person and session replay.
                     `}
                 </Markdown>
                 <CodeBlock
@@ -205,7 +205,7 @@ export const getReactRouterSteps = (ctx: OnboardingComponentsContext): StepDefin
 
                     Test with a production build: in \`react-router dev\`, React Router sends the browser the original server error, so each error arrives twice.
 
-                    [Check for exceptions in PostHog](https://app.posthog.com/activity/events)
+                    [Check for exceptions in Hoggium](https://app.posthog.com/activity/events)
                 `}
             </Markdown>
         ),

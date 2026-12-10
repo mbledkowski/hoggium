@@ -13,7 +13,7 @@ import {
     DialogTitle,
     Skeleton,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { ProjectFreshnessIndicator } from 'lib/components/Account/ProjectFreshnessIndicator'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'

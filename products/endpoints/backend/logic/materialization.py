@@ -146,9 +146,7 @@ def prepare_executable_query(saved_query: DataWarehouseSavedQuery) -> None:
     saved_query.save(update_fields=["query", "updated_at"])
 
 
-ELIGIBILITY_CHECK_FAILED_REASON = (
-    "Couldn't check whether this query can be materialized. Try again, and if it keeps happening contact support."
-)
+ELIGIBILITY_CHECK_FAILED_REASON = "Couldn't check whether this query can be materialized. Try again, and if it keeps happening contact your instance administrator."
 
 
 def build_materialization_info(version: EndpointVersion, endpoint_name: str | None = None) -> dict:

@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { IconRedo, IconUndo } from '@posthog/icons'
-import { Badge, Button, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Badge, Button, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import { canvasEditLogic } from '../editing/canvasEditLogic'
 import { canvasSceneLogic } from '../scene/canvasSceneLogic'
@@ -53,7 +53,7 @@ export function CanvasVersionControls(): JSX.Element | null {
     const { sourceEditing, canUndoEdit, canRedoEdit } = useValues(canvasEditLogic)
     const { undoEdit, redoEdit } = useActions(canvasEditLogic)
 
-    // While editing, undo and redo step through local edits instead of published versions, like PostHog Desktop.
+    // While editing, undo and redo step through local edits instead of published versions, like Hoggium Desktop.
     if (sourceEditing) {
         return (
             <div

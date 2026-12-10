@@ -7,7 +7,7 @@ import {
     DropdownMenuItem,
     DropdownMenuSeparator,
     DropdownMenuTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { QuillMathSubMenu } from './QuillMathSubMenu'
 import type { MathSelectorProps } from './types'

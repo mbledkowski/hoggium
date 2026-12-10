@@ -1,7 +1,7 @@
 import { match } from 'ts-pattern'
 
 import { IconPerson } from '@posthog/icons'
-import { Avatar, AvatarFallback } from '@posthog/quill'
+import { Avatar, AvatarFallback } from '@hoggium/quill'
 
 import { QuillPersonAvatar } from 'lib/components/QuillPersonAvatar/QuillPersonAvatar'
 import { fullName } from 'lib/utils/strings'

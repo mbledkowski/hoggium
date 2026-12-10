@@ -19,7 +19,7 @@ import { type InboxEmptyKind, inboxEmptyKind, inboxSetupUrl } from './inboxSetup
 const COPY: Record<InboxEmptyKind, { title: string; message: string; action?: string }> = {
     not_started: {
         title: 'Set up self-driving',
-        message: 'Let PostHog investigate your product data and bring you reports with evidence and next steps.',
+        message: 'Let Hoggium investigate your product data and bring you reports with evidence and next steps.',
         action: 'Continue on web',
     },
     in_progress: {
@@ -41,11 +41,11 @@ const COPY: Record<InboxEmptyKind, { title: string; message: string; action?: st
     },
     pending: {
         title: 'Checking your project',
-        message: 'PostHog is checking which data is available for your first investigation.',
+        message: 'Hoggium is checking which data is available for your first investigation.',
     },
     running: {
         title: 'Looking for your first report',
-        message: 'PostHog is investigating your project for something you can act on. You can come back later.',
+        message: 'Hoggium is investigating your project for something you can act on. You can come back later.',
     },
     no_data: {
         title: 'Waiting for product data',
@@ -60,7 +60,7 @@ const COPY: Record<InboxEmptyKind, { title: string; message: string; action?: st
     },
     no_actionable_finding: {
         title: 'Your first investigation is complete',
-        message: 'PostHog checked your data and did not find anything worth reporting yet.',
+        message: 'Hoggium checked your data and did not find anything worth reporting yet.',
     },
     incomplete: {
         title: "Your first investigation couldn't finish",
@@ -70,11 +70,11 @@ const COPY: Record<InboxEmptyKind, { title: string; message: string; action?: st
     waiting: {
         title: 'Waiting for your first report',
         message:
-            'Self-driving is set up. Reports will appear here when PostHog finds something that needs your attention.',
+            'Self-driving is set up. Reports will appear here when Hoggium finds something that needs your attention.',
     },
     quiet: {
         title: 'Nothing needs you right now',
-        message: 'New reports show up here when PostHog finds something worth a look.',
+        message: 'New reports show up here when Hoggium finds something worth a look.',
     },
 }
 

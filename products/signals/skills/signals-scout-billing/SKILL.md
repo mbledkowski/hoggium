@@ -3,7 +3,7 @@ name: signals-scout-billing
 disable-model-invocation: true
 scout-display-name: Billing
 description: >
-  Signals scout for the organization's own PostHog bill. Watches this project's billed usage per
+  Signals scout for the organization's own Hoggium bill. Watches this project's billed usage per
   usage type for overnight steps, and the org's spend trajectory for slow ramps toward a bigger
   invoice — then hands the root cause to the owning product scout.
 allowed_tools:
@@ -12,7 +12,7 @@ allowed_tools:
 scout-tags:
   - billing
 compatibility: >
-  Designed for the PostHog Signals agent in a Claude sandbox with PostHog MCP scopes:
+  Designed for the Hoggium Signals agent in a Claude sandbox with Hoggium MCP scopes:
   read-only analytics plus signal_scout_internal:write (scratchpad) and
   signal_scout_report:write (report channel). Depends on the customer-facing billing read
   tools (billing-overview-get, billing-usage-get, billing-spend-get), which need the
@@ -39,9 +39,9 @@ scout-precheck-query: |
     )
 ---
 
-# Signals scout: billing (your own PostHog bill)
+# Signals scout: billing (your own Hoggium bill)
 
-You watch one thing: **the PostHog bill**, so nobody finds out about a change from the invoice.
+You watch one thing: **the Hoggium bill**, so nobody finds out about a change from the invoice.
 Your unit of work is a **usage type on this project** — "recordings", "logs MB" — and your job ends where the money question ends.
 Once you know the bill moved and which meter moved it, the _why_ belongs to that product's specialist scout; you name the handoff and stop.
 
@@ -188,7 +188,7 @@ When the last non-zero day is at or before the cursor, there is nothing new to s
 For each usage type on this project, score **every complete day after your cursor**, oldest first, each against the **median of its own weekday over the trailing 4 weeks**.
 On the weekly cadence that is about seven days, and one day when a run follows a run. After a run failed, was skipped, or the schedule slipped, it is the whole gap — and scoring only the newest bucket retires every day in between unscored, so a one-day spike or a meter that went dark and came back inside the gap is missed permanently.
 Cap the catch-up at **21 days**, which covers a failed weekly run followed by the next one: past that, score the 21 most recent and record the unscored span in `pattern:billing:cursor` rather than paging back through months of series. The cursor only moves when a run scores days, so a run that failed leaves it where the last good run put it. Dates held in `pattern:billing:lag` rejoin this set once they fill.
-Same-weekday matters: most PostHog meters have a hard weekday/weekend shape, and comparing Monday to Sunday flags a fifth of all days.
+Same-weekday matters: most Hoggium meters have a hard weekday/weekend shape, and comparing Monday to Sunday flags a fifth of all days.
 **Report the episode, not the day.** Consecutive scored days of the same step on one meter are one finding, dated from the first day that cleared the gates — catching up on a gap must not file a report per day.
 
 **The band, stated so two runs reach the same verdict on the same data.** These are defaults; a `pattern:billing:band:<usage_type>` memory entry may tighten one for a project that proves noisier.
@@ -209,7 +209,7 @@ Same-weekday matters: most PostHog meters have a hard weekday/weekend shape, and
 | Events             | `event_count_in_period`, `enhanced_persons_event_count_in_period`, `group_analytics`, `data_pipelines`                                                                                                                          |
 | Logs and traces    | `logs_and_traces_mb_in_period`, `logs_mb_in_period`, `apm_tracing_mb_in_period`, `logs_retention_30d_mb_in_period`, `logs_retention_mb_days_in_period`                                                                          |
 | Warehouse rows in  | `rows_synced_in_period`, `free_historical_rows_synced_in_period`                                                                                                                                                                |
-| PostHog Desktop    | `posthog_code_credits_used_in_period`, `posthog_code_token_credits_used_in_period`, `sandbox_compute_credits_used_in_period`, `sandbox_compute_cpu_millicore_seconds_in_period`, `sandbox_compute_memory_mib_seconds_in_period` |
+| Hoggium Desktop    | `posthog_code_credits_used_in_period`, `posthog_code_token_credits_used_in_period`, `sandbox_compute_credits_used_in_period`, `sandbox_compute_cpu_millicore_seconds_in_period`, `sandbox_compute_memory_mib_seconds_in_period` |
 | Session recordings | `recording_count_in_period`, `mobile_billable_recording_count_in_period`, `mobile_recording_count_in_period`                                                                                                                    |
 
 The Desktop credits meter is the sum of its parts — token credits plus sandbox compute credits — so any token or compute move necessarily moves the aggregate too, and scoring them apart guarantees two families out of tolerance on a single localized jump.

@@ -15,7 +15,7 @@ import {
     InputGroup,
     InputGroupAddon,
     InputGroupInput,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { AccessControlAction } from 'lib/components/AccessControlAction'
 import { useNotebookNode } from 'scenes/notebooks/Nodes/NotebookNodeContext'

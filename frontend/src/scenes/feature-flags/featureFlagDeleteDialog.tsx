@@ -1,6 +1,7 @@
 import { LemonDialog } from '@posthog/lemon-ui'
 
 import { Link } from 'lib/lemon-ui/Link'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { urls } from 'scenes/urls'
 
 import { FeatureFlagType } from '~/types'
@@ -77,7 +78,21 @@ export function openFeatureFlagDeleteDialog(
                             <li key={index}>
                                 {blocker.kind}:{' '}
                                 {blocker.url ? (
-                                    <Link to={blocker.url}>{blocker.name || 'Untitled'}</Link>
+                                    <Link
+                                        to={
+                                            blocker.kind === 'Running experiment' &&
+                                            preflightLogic.values.proprietaryFeaturesDisabledReason
+                                                ? undefined
+                                                : blocker.url
+                                        }
+                                        disabledReason={
+                                            blocker.kind === 'Running experiment'
+                                                ? preflightLogic.values.proprietaryFeaturesDisabledReason
+                                                : undefined
+                                        }
+                                    >
+                                        {blocker.name || 'Untitled'}
+                                    </Link>
                                 ) : (
                                     blocker.name
                                 )}

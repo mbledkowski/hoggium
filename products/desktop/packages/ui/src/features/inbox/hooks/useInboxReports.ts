@@ -1,9 +1,9 @@
-import type { SuggestedReviewerEdit } from "@posthog/api-client/posthog-client";
+import type { SuggestedReviewerEdit } from "@hoggium/api-client/posthog-client";
 import {
   INBOX_REPORT_DETAIL_STALE_TIME_MS,
   inboxReportKeys,
   resolveInboxReportDetailCache,
-} from "@posthog/core/inbox/inboxQuery";
+} from "@hoggium/core/inbox/inboxQuery";
 import type {
   AvailableSuggestedReviewersResponse,
   SignalReport,
@@ -17,12 +17,12 @@ import type {
 import {
   getAuthIdentity,
   useAuthStateValue,
-} from "@posthog/ui/features/auth/store";
-import { useInboxAvailableSuggestedReviewersStore } from "@posthog/ui/features/inbox/inboxAvailableSuggestedReviewersStore";
-import { useAuthenticatedInfiniteQuery } from "@posthog/ui/hooks/useAuthenticatedInfiniteQuery";
-import { useAuthenticatedMutation } from "@posthog/ui/hooks/useAuthenticatedMutation";
-import { useAuthenticatedQuery } from "@posthog/ui/hooks/useAuthenticatedQuery";
-import { toast } from "@posthog/ui/primitives/toast";
+} from "@hoggium/ui/features/auth/store";
+import { useInboxAvailableSuggestedReviewersStore } from "@hoggium/ui/features/inbox/inboxAvailableSuggestedReviewersStore";
+import { useAuthenticatedInfiniteQuery } from "@hoggium/ui/hooks/useAuthenticatedInfiniteQuery";
+import { useAuthenticatedMutation } from "@hoggium/ui/hooks/useAuthenticatedMutation";
+import { useAuthenticatedQuery } from "@hoggium/ui/hooks/useAuthenticatedQuery";
+import { toast } from "@hoggium/ui/primitives/toast";
 import type { InfiniteData } from "@tanstack/react-query";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo } from "react";

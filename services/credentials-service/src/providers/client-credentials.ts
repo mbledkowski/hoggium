@@ -1,4 +1,4 @@
-// PostHog's own OAuth client for a provider, read from the platform-secret snapshot in process.
+// Hoggium's own OAuth client for a provider, read from the platform-secret snapshot in process.
 // A port of `client_credentials_for_kind` and `fallback_client_credentials_for_kind`.
 
 import type { Secret } from '../types'

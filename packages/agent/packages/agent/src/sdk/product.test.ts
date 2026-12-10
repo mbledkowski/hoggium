@@ -68,13 +68,13 @@ describe("buildPullRequestFooter", () => {
       "unknown client",
       {},
       {},
-      "*Created with [PostHog](https://posthog.com?ref=pr)*",
+      "*Created with [Hoggium](https://github.com/mbledkowski/hoggium)*",
     ],
     [
       "mobile overrides automated",
       { client_platform: "mobile" },
       { automated: true },
-      "*Created with [PostHog Mobile](https://posthog.com?ref=pr)*",
+      "*Created with [Hoggium Mobile](https://github.com/mbledkowski/hoggium)*",
     ],
     [
       "automated with an inbox report",
@@ -83,7 +83,7 @@ describe("buildPullRequestFooter", () => {
         automated: true,
         sources: [{ label: "inbox report", url: "https://example.com/r" }],
       },
-      "*Created with [PostHog](https://posthog.com?ref=pr) from an [inbox report](https://example.com/r)*",
+      "*Created with [Hoggium](https://github.com/mbledkowski/hoggium) from an [inbox report](https://example.com/r)*",
     ],
     [
       "Slack thread",
@@ -92,26 +92,29 @@ describe("buildPullRequestFooter", () => {
         automated: true,
         sources: [{ label: "Slack thread", url: "https://example.com/t" }],
       },
-      "*Created by [PostHog Slack Bot](https://posthog.com/slack?ref=pr) from a [Slack thread](https://example.com/t)*",
+      "*Created by [Hoggium Slack Bot](https://github.com/mbledkowski/hoggium) from a [Slack thread](https://example.com/t)*",
     ],
   ] as const)("formats the %s footer", (_name, options, footer, expected) => {
     expect(buildPullRequestFooter(launch(options), footer)).toBe(expected);
   });
 
-  it("credits PostHog for a task from the web chat", () => {
+  it("credits Hoggium for a task from the web chat", () => {
     const webLaunch = { ...launch(), clientProvenance: "posthog_web" };
-    const source = { label: "PostHog AI chat", url: "https://example.com/c" };
+    const source = { label: "Hoggium AI chat", url: "https://example.com/c" };
 
     expect(buildPullRequestFooter(webLaunch, { sources: [source] })).toBe(
-      "*Created with [PostHog](https://posthog.com?ref=pr) from a [PostHog AI chat](https://example.com/c)*",
+      "*Created with [Hoggium](https://github.com/mbledkowski/hoggium) from a [Hoggium AI chat](https://example.com/c)*",
     );
   });
 
   it.each([
-    ["unknown", "*Created with [PostHog](https://posthog.com?ref=pr)*"],
+    [
+      "unknown",
+      "*Created with [Hoggium](https://github.com/mbledkowski/hoggium)*",
+    ],
     [
       "posthog_desktop",
-      "*Created with [PostHog Desktop](https://posthog.com/desktop?ref=pr)*",
+      "*Created with [Hoggium Desktop](https://github.com/mbledkowski/hoggium)*",
     ],
   ])("requires desktop provenance: %s", (clientProvenance, expected) => {
     expect(buildPullRequestFooter({ ...launch(), clientProvenance })).toBe(
@@ -133,7 +136,7 @@ describe("buildPullRequestFooter", () => {
           },
         ),
       ).toBe(
-        "*Created with [PostHog](https://posthog.com?ref=pr) from an [inbox report](https://example.com/r) via a [Slack thread](https://example.com/t)*",
+        "*Created with [Hoggium](https://github.com/mbledkowski/hoggium) from an [inbox report](https://example.com/r) via a [Slack thread](https://example.com/t)*",
       );
     },
   );

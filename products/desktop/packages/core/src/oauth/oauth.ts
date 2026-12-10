@@ -2,7 +2,7 @@ import {
   ROOT_LOGGER,
   type RootLogger,
   type ScopedLogger,
-} from "@posthog/di/logger";
+} from "@hoggium/di/logger";
 import { CRYPTO_SERVICE, type ICrypto } from "@posthog/platform/crypto";
 import {
   DEEP_LINK_SERVICE,
@@ -39,7 +39,7 @@ const OAUTH_TIMEOUT_MS = 180_000; // 3 minutes
 const TOKEN_FETCH_TIMEOUT_MS = 30_000;
 
 const NETWORK_ERROR_MESSAGE =
-  "Could not connect to PostHog. Please check your internet connection and try again.";
+  "Could not connect to Hoggium. Please check your internet connection and try again.";
 const TOKEN_FETCH_MAX_ATTEMPTS = 3;
 const TOKEN_FETCH_BACKOFF: BackoffOptions = {
   initialDelayMs: 1_000,
@@ -408,7 +408,7 @@ export class OAuthService {
         );
         if (!tokenResponse.success) {
           throw new Error(
-            "PostHog returned an invalid authentication response. Please try again.",
+            "Hoggium returned an invalid authentication response. Please try again.",
           );
         }
         return tokenResponse.data;

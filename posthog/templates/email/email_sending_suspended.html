@@ -9,7 +9,7 @@
         Reason: <b>{{ reason }}</b>
     </p>
     <p>
-        This happens when bounce or spam complaint rates cross critical thresholds and put email deliverability at risk. To get sending re-enabled: open the Reputation tab to find the workflow responsible, remove old or purchased addresses from your lists, stop sending to recipients who never engage, and then contact support.
+        This happens when bounce or spam complaint rates cross critical thresholds and put email deliverability at risk. To get sending re-enabled: open the Reputation tab to find the workflow responsible, remove old or purchased addresses from your lists, stop sending to recipients who never engage, and then contact your instance administrator.
     </p>
     <div class="mb mt text-center">
         <a class="button" href="{% absolute_uri reputation_path %}">View reputation</a>
@@ -24,7 +24,5 @@
 {% endblock %}
 {% block footer %}
     Need help getting re-enabled?
-    <a href="https://posthog.com/questions?{{ utm_tags }}" target="_blank"><b>Contact support</b></a>
-    or
     <a href="https://posthog.com/docs?{{ utm_tags }}" target="_blank"><b>read our documentation</b></a>.
 {% endblock %}

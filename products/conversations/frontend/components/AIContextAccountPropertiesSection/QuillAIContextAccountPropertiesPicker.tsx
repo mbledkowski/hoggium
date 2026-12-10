@@ -15,7 +15,7 @@ import {
     Field,
     Skeleton,
     useComboboxAnchor,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 export function QuillAIContextAccountPropertiesPicker({
     options,

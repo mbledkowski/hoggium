@@ -78,7 +78,7 @@ export const PRIORITY_ACCENT: Record<SignalReportPriority, string> = {
     P4: 'var(--color-text-secondary)',
 }
 
-// Port of desktop `@posthog/ui/features/inbox/filterOptions`. Drives the Source /
+// Port of desktop `@hoggium/ui/features/inbox/filterOptions`. Drives the Source /
 // Sort filter popovers. Source-product values match the backend
 // `source_product` values.
 

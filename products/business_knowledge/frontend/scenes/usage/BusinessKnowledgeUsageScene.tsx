@@ -63,7 +63,7 @@ export function BusinessKnowledgeUsageScene(): JSX.Element {
             >
                 {usageLoadFailed ? (
                     <LemonBanner type="error" action={{ children: 'Try again', onClick: () => loadUsage() }}>
-                        Couldn't load usage. Try again, and if it keeps happening contact support.
+                        Couldn't load usage. Try again, and if it keeps happening contact your instance administrator.
                     </LemonBanner>
                 ) : !usage ? (
                     <div className="flex flex-col gap-2">

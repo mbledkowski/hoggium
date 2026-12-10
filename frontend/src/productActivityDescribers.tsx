@@ -97,10 +97,6 @@ export const productActivityDescribers: Partial<Record<ActivityScope, () => Prom
         import('../../products/product_analytics/frontend/insights/activityDescriptions').then(
             (module) => module.insightActivityDescriber
         ),
-    [ActivityScope.LEGAL_DOCUMENT]: () =>
-        import('scenes/settings/organization/activityDescriptions').then(
-            (module) => module.legalDocumentActivityDescriber
-        ),
     [ActivityScope.LLM_PROMPT]: () =>
         import('../../products/ai_observability/frontend/prompts/promptActivityDescriber').then(
             (module) => module.promptActivityDescriber

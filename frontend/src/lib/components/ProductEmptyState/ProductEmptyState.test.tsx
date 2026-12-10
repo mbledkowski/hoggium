@@ -3,7 +3,6 @@ import { MOCK_DEFAULT_TEAM } from 'lib/api.mock'
 import { cleanup, render, screen } from '@testing-library/react'
 import { expectLogic } from 'kea-test-utils'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { RestrictionScope } from 'lib/components/RestrictedArea'
 import { FEATURE_FLAGS, OrganizationMembershipLevel, TeamMembershipLevel } from 'lib/constants'
 import { featureFlagLogic } from 'lib/logic/featureFlagLogic'
@@ -18,8 +17,6 @@ import { errorTrackingEmptyState } from 'products/error_tracking/frontend/emptyS
 
 import { ProductEmptyState } from './ProductEmptyState'
 import type { ProductEmptyStateConfig } from './types'
-
-const Hedgehog = pngHoggie({ src: 'hedgehog.png', aspectRatio: 1 })
 
 const config: ProductEmptyStateConfig = {
     productKey: ProductKey.EXPERIMENTS,
@@ -239,22 +236,5 @@ describe('ProductEmptyState', () => {
         expect(screen.queryByText(/Run Wizard/)).toBeNull()
         expect(screen.getByText(/Check your SDK integration/)).toBeTruthy()
         expect(screen.getByText('Set up Error tracking')).toBeTruthy()
-    })
-
-    // `beside` renders a pair and a container query hides one of them at any width. A lazy
-    // image with no layout box has nothing to intersect, so the browser can leave it unfetched
-    // until a resize reveals it. The Storybook image gate skips hidden images.
-    it.each([
-        ['above' as const, ['lazy']],
-        ['beside' as const, ['eager', 'eager']],
-    ])('renders a %s hedgehog loading as %s', (hedgehogPlacement, expected) => {
-        const { container } = render(
-            <ProductEmptyState config={{ ...config, hedgehog: Hedgehog, hedgehogPlacement }} mode="needs-setup" />
-        )
-
-        const loading = Array.from(container.querySelectorAll('img[src="hedgehog.png"]')).map((image) =>
-            image.getAttribute('loading')
-        )
-        expect(loading).toEqual(expected)
     })
 })

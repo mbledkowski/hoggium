@@ -4,6 +4,7 @@ import { IconFlask } from '@posthog/icons'
 import { LemonTag } from '@posthog/lemon-ui'
 
 import { Link } from 'lib/lemon-ui/Link'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { urls } from 'scenes/urls'
 
 import { scannerExperimentScope, scopeVariantsLabel } from '../experimentTargeting'
@@ -18,6 +19,7 @@ export interface ExperimentScopeFilterProps {
  * The backend applies it at scan time, so it is not a filter the user can edit here.
  */
 export function ExperimentScopeFilter({ scannerId }: ExperimentScopeFilterProps): JSX.Element | null {
+    const { proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const { scanner, experimentContext } = useValues(replayScannerLogic({ id: scannerId }))
     // Read off the scope, not the type: a scanner carrying its experiment in the `scope` column
     // keeps an answer format of its own, and gating on the type hides this banner for every one
@@ -38,7 +40,12 @@ export function ExperimentScopeFilter({ scannerId }: ExperimentScopeFilterProps)
                 <span className="text-sm font-semibold">
                     People exposed to{' '}
                     {experiment ? (
-                        <Link to={urls.experiment(scope.experimentId)}>{experiment.name}</Link>
+                        <Link
+                            to={urls.experiment(scope.experimentId)}
+                            disabledReason={proprietaryFeaturesDisabledReason}
+                        >
+                            {experiment.name}
+                        </Link>
                     ) : (
                         'this experiment'
                     )}

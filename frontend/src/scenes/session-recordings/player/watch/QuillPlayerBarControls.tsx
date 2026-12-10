@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { IconFastForward } from '@posthog/icons'
-import { Button, cn } from '@posthog/quill'
+import { Button, cn } from '@hoggium/quill'
 
 import { KeyboardShortcut } from 'lib/lemon-ui/KeyboardShortcut/KeyboardShortcut'
 import { playerSettingsLogic } from 'scenes/session-recordings/player/playerSettingsLogic'

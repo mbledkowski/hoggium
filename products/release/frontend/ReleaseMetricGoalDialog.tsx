@@ -15,7 +15,7 @@ import {
     Label,
     RadioGroup,
     RadioGroupItem,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import type { MetricGoalApi, ReleaseGoalDirectionEnumApi } from './generated/api.schemas'
 

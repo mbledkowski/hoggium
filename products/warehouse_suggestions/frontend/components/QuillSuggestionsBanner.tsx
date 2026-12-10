@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { IconChevronRight } from '@posthog/icons'
-import { Button, Item, ItemActions, ItemContent, ItemMedia, Text } from '@posthog/quill'
+import { Button, Item, ItemActions, ItemContent, ItemMedia, Text } from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 

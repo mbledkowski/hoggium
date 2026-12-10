@@ -2,7 +2,7 @@ import '@testing-library/jest-dom'
 
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 
-import { ToastProvider, toast } from '@posthog/quill'
+import { ToastProvider, toast } from '@hoggium/quill'
 
 import { lemonToast } from './LemonToast'
 import { setQuillToasts } from './quillToast'

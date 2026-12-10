@@ -27,7 +27,7 @@ import {
     SelectItem,
     SelectTrigger,
     SelectValue,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { AccessLevelEnumApi } from 'products/access_control/frontend/generated/api.schemas'
 

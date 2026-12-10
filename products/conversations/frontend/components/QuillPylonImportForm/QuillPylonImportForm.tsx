@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 import { useId } from 'react'
 
-import { Field, FieldDescription, FieldLabel, Input, Text } from '@posthog/quill'
+import { Field, FieldDescription, FieldLabel, Input, Text } from '@hoggium/quill'
 
 import { pylonImportLogic } from '../../scenes/settings/pylonImportLogic'
 import { QuillImportInboxField } from '../QuillImportInboxField/QuillImportInboxField'

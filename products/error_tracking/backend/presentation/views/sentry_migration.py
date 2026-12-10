@@ -31,7 +31,7 @@ class SentryConnectionRequestSerializer(serializers.Serializer):
         max_length=1024,
         help_text=(
             "Sentry auth token with the `org:read` and `project:read` scopes. "
-            "PostHog uses it for this request only and doesn't store it."
+            "Hoggium uses it for this request only and doesn't store it."
         ),
     )
     base_url = serializers.CharField(
@@ -52,7 +52,7 @@ class SentryProjectRequestSerializer(SentryConnectionRequestSerializer):
         max_length=2048,
         help_text=(
             "Region URL Sentry reports for the organization, as returned by the projects action. "
-            "PostHog uses it only when it is on the same host as `base_url`."
+            "Hoggium uses it only when it is on the same host as `base_url`."
         ),
     )
 
@@ -90,11 +90,11 @@ class SentryMigrationBuiltInFilterSerializer(serializers.Serializer):
     key = serializers.CharField(
         help_text="Key of the automatic suppression rule, as the built-in filters endpoint lists it."
     )
-    name = serializers.CharField(help_text="Name of the automatic suppression rule in PostHog settings.")
+    name = serializers.CharField(help_text="Name of the automatic suppression rule in Hoggium settings.")
     description = serializers.CharField(help_text="What the automatic suppression rule drops.")
     compared_with_sentry = serializers.ListField(
         child=serializers.CharField(),
-        help_text="Short points on what the PostHog rule adds to the Sentry filter, or does differently.",
+        help_text="Short points on what the Hoggium rule adds to the Sentry filter, or does differently.",
     )
 
 
@@ -108,11 +108,11 @@ class SentryMigrationItemSerializer(serializers.Serializer):
     fit = serializers.ChoiceField(
         choices=SentryMigrationFit.choices,
         help_text=(
-            "How closely PostHog reproduces the setting. `good` matches the same events, `partial` is an "
+            "How closely Hoggium reproduces the setting. `good` matches the same events, `partial` is an "
             "approximation explained in `note`, and `unsupported` can't be imported."
         ),
     )
-    note = serializers.CharField(allow_null=True, help_text="Explains how the PostHog version differs from Sentry.")
+    note = serializers.CharField(allow_null=True, help_text="Explains how the Hoggium version differs from Sentry.")
     suppression_rule_filters = ErrorTrackingSuppressionRuleFiltersField(
         allow_null=True,
         help_text="Filters of the suppression rule that the import creates. Null when the item isn't a suppression rule.",
@@ -136,13 +136,13 @@ class SentryMigrationItemSerializer(serializers.Serializer):
     limits_other_client_keys = serializers.BooleanField(
         help_text=(
             "True for a rate limit when the Sentry project has other client keys. Sentry applied the limit to one "
-            "key, and the PostHog project rate limit also covers exceptions sent with the others."
+            "key, and the Hoggium project rate limit also covers exceptions sent with the others."
         )
     )
 
 
 class SentryMigrationPreviewResponseSerializer(serializers.Serializer):
-    items = SentryMigrationItemSerializer(many=True, help_text="Sentry settings and the PostHog settings they become.")
+    items = SentryMigrationItemSerializer(many=True, help_text="Sentry settings and the Hoggium settings they become.")
 
 
 class SentryMigrationApplyResponseSerializer(serializers.Serializer):
@@ -178,7 +178,7 @@ class SentryMigrationSustainedThrottle(PersonalApiKeyOrUserRateThrottle):
 
 
 class ErrorTrackingSentryMigrationViewSet(TeamAndOrgViewSetMixin, viewsets.ViewSet):
-    """Imports Sentry inbound filters and rate limits as PostHog suppression rules and rate limits."""
+    """Imports Sentry inbound filters and rate limits as Hoggium suppression rules and rate limits."""
 
     scope_object = "error_tracking"
     scope_object_read_actions = ["projects", "preview"]

@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { Button, Item, ItemActions, ItemContent, ItemDescription, Text } from '@posthog/quill'
+import { Button, Item, ItemActions, ItemContent, ItemDescription, Text } from '@hoggium/quill'
 
 import { errorTrackingEditAccessDisabledReason } from '../../../utils'
 import { QuillImportWizardStepActions } from './QuillImportWizardStepActions'
@@ -18,7 +18,7 @@ export function QuillSentryReviewStep(): JSX.Element {
         <>
             <QuillImportWizardStepHeading
                 title="Review and import"
-                description="Check what changes in PostHog. You can change or remove anything you import later, on this page."
+                description="Check what changes in Hoggium. You can change or remove anything you import later, on this page."
             />
             {importResult && (
                 <Item tone="success" size="sm">

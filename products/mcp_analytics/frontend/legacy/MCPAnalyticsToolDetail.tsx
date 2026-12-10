@@ -10,7 +10,7 @@ import {
     type TimeInterval,
     TimeSeriesLineChart,
     type TimeSeriesLineChartConfig,
-} from '@posthog/quill-charts'
+} from '@hoggium/quill-charts'
 import {
     Card,
     CardDescription,
@@ -24,7 +24,7 @@ import {
     TableHeader,
     TableRow,
     cn,
-} from '@posthog/quill-primitives'
+} from '@hoggium/quill-primitives'
 
 import { useChartConfig, useChartTheme } from 'lib/charts/hooks'
 import { TZLabel } from 'lib/components/TZLabel'

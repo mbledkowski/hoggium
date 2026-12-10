@@ -1,4 +1,4 @@
-import { Badge, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Badge, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 export function QuillEventHealthWarning({
     label,

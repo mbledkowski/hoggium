@@ -79,6 +79,7 @@ from products.slack_app.backend.views import (
 )
 from products.streamlit_apps.backend.presentation.bridge_views import StreamlitBridgeView
 from products.surveys.backend.api.survey import public_survey_page
+from products.tasks.backend.facade.agent_proxy import agent_proxy_callback
 from products.tasks.backend.presentation.views.agent_egress import AgentEgressRegistrationView
 from products.tasks.backend.presentation.views.artifact_preview import task_artifact_preview
 from products.tasks.backend.presentation.views.gateway_generation_requests import gateway_generation_request
@@ -99,9 +100,6 @@ from .views import (
     robots_txt,
     stats,
 )
-
-if settings.EE_AVAILABLE:
-    from products.tasks.backend.facade.agent_proxy import agent_proxy_callback
 
 # One view for both paths, so the provider is built once per process rather than once per route.
 github_app_webhook = build_webhook_view(build_github_provider("posthog"))
@@ -147,6 +145,7 @@ urlpatterns = [
     opt_slash_path("_stats", stats),
     opt_slash_path("_preflight", preflight_check),
     opt_slash_path(r"(?:project/\d+/)?_app_context", app_context),
+    *([path("", include("posthog.admin.urls"))] if settings.ADMIN_PORTAL_ENABLED else []),
     # ee
     *ee_urlpatterns,
     path("scim/v2/<str:scim_slug>/Users", csrf_exempt(scim_views.SCIMUsersView.as_view()), name="scim_users"),
@@ -262,11 +261,7 @@ urlpatterns = [
         "api/public_source_configs",
         PublicSourceConfigViewSet.as_view({"get": "list"}),
     ),
-    *(
-        [path("internal/tasks/runs/<str:run_id>/agent-proxy-callback/", csrf_exempt(agent_proxy_callback))]
-        if settings.EE_AVAILABLE
-        else []
-    ),
+    path("internal/tasks/runs/<str:run_id>/agent-proxy-callback/", csrf_exempt(agent_proxy_callback)),
     path(
         "internal/teams/<int:team_id>/task_runs/<str:run_id>/generation_requests/<str:request_id>/",
         csrf_exempt(gateway_generation_request),
@@ -374,11 +369,9 @@ urlpatterns = [
     # Without these, the catch-all route answers with the app's HTML page, which agents read as a broken catalog
     opt_slash_path("ai-catalog.json", not_found),
     opt_slash_path(".well-known/ai-catalog.json", not_found),
-    # posthog.com keeps the one maintained copy, so the contact and expiry date cannot go stale here.
-    opt_slash_path(
-        ".well-known/security.txt",
-        RedirectView.as_view(url="https://posthog.com/.well-known/security.txt", permanent=True),
-    ),
+    # No security.txt is served here. The catch-all would answer with the app's HTML page, which a
+    # reader of the well-known path would take as a rendered document, so refuse it instead.
+    opt_slash_path(".well-known/security.txt", not_found),
     opt_slash_path(".well-known/http-message-signatures-directory", http_message_signatures_directory),
     opt_slash_path(".well-known/apple-app-site-association", apple_app_site_association),
     opt_slash_path(".well-known/assetlinks.json", android_asset_links),
@@ -458,7 +451,7 @@ urlpatterns = [
     re_path("organization/confirm-creation", home),
     re_path("login", home),
     re_path("unsubscribe", home),
-    # Public bridges for desktop-app share links — deep-link into PostHog Desktop.
+    # Public bridges for desktop-app share links — deep-link into Hoggium Desktop.
     re_path(r"code/canvas/[^/]+/[^/]+", home),
     re_path(r"code/task/[^/]+", home),
     re_path("verify_email", home),

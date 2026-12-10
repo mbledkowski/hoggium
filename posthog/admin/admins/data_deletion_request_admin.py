@@ -13,7 +13,7 @@ from posthog.models.team import Team
 
 @admin.register(DataDeletionRequest)
 class DataDeletionRequestAdmin(admin.ModelAdmin):
-    """Read-only browsing. Staff create, edit, duplicate and run requests in PostHog Admin."""
+    """Read-only browsing. Staff create, edit, duplicate and run requests in Hoggium Admin."""
 
     list_display = (
         "id",
@@ -134,10 +134,10 @@ class DataDeletionRequestAdmin(admin.ModelAdmin):
             return False
         return super().has_delete_permission(request, obj)
 
-    @admin.display(description="PostHog Admin")
+    @admin.display(description="Hoggium Admin")
     def console_page(self, obj: DataDeletionRequest) -> str:
         return format_html(
-            '<a href="{}">Open this request in PostHog Admin &#8599;</a>',
+            '<a href="{}">Open this request in Hoggium Admin &#8599;</a>',
             reverse("admin_console_deletion-request", kwargs={"pk": obj.pk}),
         )
 

@@ -14,11 +14,11 @@ import {
   buildAskAboutPrCommentPrompt,
   buildChatAboutPrCommentPrompt,
   buildFixPrCommentPrompt,
-} from "@posthog/core/code-review/reviewPrompts";
+} from "@hoggium/core/code-review/reviewPrompts";
 import { Button } from "@posthog/quill";
 import type { PrReviewComment } from "@posthog/shared";
 import { formatRelativeTimeShort } from "@posthog/shared";
-import { cachedImageUrl } from "@posthog/ui/shell/cachedImageUrl";
+import { cachedImageUrl } from "@hoggium/ui/shell/cachedImageUrl";
 import { Avatar, Badge, Box, Flex, Text } from "@radix-ui/themes";
 import {
   type ReactNode,

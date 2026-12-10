@@ -1,8 +1,8 @@
-"""The PostHog GitHub App's installation, for the stamphog writes that go out as ``posthog[bot]``.
+"""The Hoggium GitHub App's installation, for the stamphog writes that go out as ``posthog[bot]``.
 
 Stamphog's own judgment, and the state of that judgment, goes out as the stamphog App: the approval,
 its dismissal, the verdict review, the 👀, the trigger label. Branch protection counts the approval
-for that App. Coordinating who looks at a pull request goes out as the PostHog App: reviewer routing's
+for that App. Coordinating who looks at a pull request goes out as the Hoggium App: reviewer routing's
 review requests, fork labels and routing comment.
 """
 
@@ -19,17 +19,17 @@ _SOURCE = "stamphog"
 
 
 class PostHogAppNotInstalled(StamphogGitHubError):
-    """The project has no PostHog GitHub App installation on the repository owner."""
+    """The project has no Hoggium GitHub App installation on the repository owner."""
 
 
 def posthog_app_bot_login() -> str | None:
-    """The login the PostHog GitHub App acts under (``<slug>[bot]``), or None when no slug is set."""
+    """The login the Hoggium GitHub App acts under (``<slug>[bot]``), or None when no slug is set."""
     slug = settings.GITHUB_APP_SLUG
     return f"{slug}[bot]" if slug else None
 
 
 class PostHogAppGitHubClient(StamphogGitHubClient):
-    """The stamphog client's operations, sent with the token of a project's PostHog GitHub App integration."""
+    """The stamphog client's operations, sent with the token of a project's Hoggium GitHub App integration."""
 
     def __init__(self, integration: GitHubIntegration, installation_id: str) -> None:
         super().__init__(installation_id)
@@ -45,7 +45,7 @@ class PostHogAppGitHubClient(StamphogGitHubClient):
         # The routing comment is found again by this login, so without it every retry posts another one.
         if posthog_app_bot_login() is None:
             raise PostHogAppNotInstalled(
-                "GITHUB_APP_SLUG is not set, so the PostHog GitHub App's comments cannot be found"
+                "GITHUB_APP_SLUG is not set, so the Hoggium GitHub App's comments cannot be found"
             )
         owner = repository.partition("/")[0].lower()
         for record in IntegrationManager.github.oauth.list(team_id):
@@ -54,7 +54,7 @@ class PostHogAppGitHubClient(StamphogGitHubClient):
                 integration = GitHubIntegration(record, source=_SOURCE, priority=Priority.CRITICAL)
                 return cls(integration, record.integration_id)
         raise PostHogAppNotInstalled(
-            f"The PostHog GitHub App is not installed on {owner} in project {team_id}, "
+            f"The Hoggium GitHub App is not installed on {owner} in project {team_id}, "
             "so reviewer routing cannot request reviews on its repositories."
         )
 

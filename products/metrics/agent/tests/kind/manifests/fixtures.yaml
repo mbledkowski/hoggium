@@ -72,7 +72,7 @@ spec:
                   configMap:
                       name: fixture-payload
 ---
-# In-cluster stand-in for PostHog ingest: OTLP http in, JSON file out.
+# In-cluster stand-in for Hoggium ingest: OTLP http in, JSON file out.
 apiVersion: v1
 kind: ConfigMap
 metadata:

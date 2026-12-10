@@ -1,10 +1,10 @@
+import { Button, cn, Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '@hoggium/quill'
+import { TimeSeriesLineChart } from '@hoggium/quill-charts'
+import type { Series, TimeSeriesLineChartConfig } from '@hoggium/quill-charts'
 import { useActions, useValues } from 'kea'
 import { useMemo } from 'react'
 
 import { IconExternal } from '@posthog/icons'
-import { Button, cn, Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '@posthog/quill'
-import { TimeSeriesLineChart } from '@posthog/quill-charts'
-import type { Series, TimeSeriesLineChartConfig } from '@posthog/quill-charts'
 
 import { useChartTheme } from 'lib/charts/hooks'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
@@ -128,7 +128,7 @@ export const ContentAutopilotRankings = (): JSX.Element => {
                 type="error"
                 action={{ children: 'Try again', onClick: loadRankings, loading: rankingsLoading }}
             >
-                Couldn't load the rankings. Try again, and if it keeps happening contact support.
+                Couldn't load the rankings. Try again, and if it keeps happening contact your instance administrator.
             </AiVisibilityBanner>
         )
     }

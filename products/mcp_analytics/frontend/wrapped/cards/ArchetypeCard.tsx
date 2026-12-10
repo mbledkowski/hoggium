@@ -1,7 +1,7 @@
 import type { MCPWrappedArchetypeCardApi } from '../../generated/api.schemas'
 import { ARCHETYPE_NAMES, ARCHETYPE_TAGLINES, formatDuration, formatPercent } from '../storyCards'
 import { WrappedCard } from '../WrappedCard'
-import { ARCHETYPE_HOGGIES, archetypeTheme } from '../wrappedTheme'
+import { ARCHETYPE_ICONS, archetypeTheme } from '../wrappedTheme'
 
 function describe(card: MCPWrappedArchetypeCardApi): string {
     const evidence = card.evidence ?? 0
@@ -26,14 +26,9 @@ function describe(card: MCPWrappedArchetypeCardApi): string {
 }
 
 export function ArchetypeCard({ card }: { card: MCPWrappedArchetypeCardApi }): JSX.Element {
-    const Hoggie = ARCHETYPE_HOGGIES[card.archetype]
+    const ArchetypeIcon = ARCHETYPE_ICONS[card.archetype]
     return (
-        <WrappedCard
-            cardKey="archetype"
-            kicker="Your server's personality"
-            theme={archetypeTheme(card.archetype)}
-            hideHoggie
-        >
+        <WrappedCard cardKey="archetype" kicker="Your server's personality" theme={archetypeTheme(card.archetype)}>
             <h2 className="MCPWrapped__pop m-0 text-4xl font-semibold leading-tight">
                 {ARCHETYPE_NAMES[card.archetype]}
             </h2>
@@ -42,7 +37,9 @@ export function ArchetypeCard({ card }: { card: MCPWrappedArchetypeCardApi }): J
                 {describe(card)}
             </p>
             <div className="MCPWrapped__pop relative flex flex-1 items-center justify-center">
-                <Hoggie className="MCPWrapped__hero-hoggie relative size-72" loading="eager" />
+                <span className="flex size-32 items-center justify-center rounded-full bg-white/15">
+                    <ArchetypeIcon className="size-16" />
+                </span>
             </div>
         </WrappedCard>
     )

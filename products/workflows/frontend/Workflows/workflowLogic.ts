@@ -30,6 +30,7 @@ import { dayjs } from 'lib/dayjs'
 import { integrationsLogic } from 'lib/integrations/integrationsLogic'
 import { lemonToast } from 'lib/lemon-ui/LemonToast'
 import { type FeatureFlagsSet, featureFlagLogic } from 'lib/logic/featureFlagLogic'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { getAccessControlDisabledReason } from 'lib/utils/accessControlUtils'
 import { objectsEqual } from 'lib/utils/objects'
 import { sanitizeInputs } from 'scenes/hog-functions/configuration/hogFunctionConfigurationLogic'
@@ -159,6 +160,14 @@ export function workflowLogicKey(props: WorkflowLogicProps): string {
 }
 
 export const TRIGGER_NODE_ID = 'trigger_node'
+
+const REPLAY_VISION_TEMPLATE_ID = 'template-posthog-replay-vision'
+
+function workflowHasReplayVisionStep(workflow: HogFlow | null | undefined): boolean {
+    return (workflow?.actions ?? []).some(
+        (action) => 'template_id' in action.config && action.config.template_id === REPLAY_VISION_TEMPLATE_ID
+    )
+}
 export const EXIT_NODE_ID = 'exit_node'
 
 export type TriggerAction = Extract<HogFlowAction, { type: 'trigger' }>
@@ -243,7 +252,7 @@ export const NEW_WORKFLOW: HogFlow = {
 export const PERSON_DEPENDENT_ACTION_TYPES = new Set(['wait_until_condition', 'random_cohort_branch'])
 
 // Trigger types whose runs have no person attached: a synced warehouse row, a materialized view
-// row, and an internal event are all things no PostHog person is attached to. Keep in sync with
+// row, and an internal event are all things no Hoggium person is attached to. Keep in sync with
 // the backend's ROW_SCOPED_TRIGGER_TYPES, which is the authoritative check.
 export const ROW_SCOPED_TRIGGER_TYPES = new Set(['data-warehouse-table', 'data-warehouse-view', 'internal-event'])
 
@@ -527,6 +536,7 @@ function omitWorkflowContent(workflow: HogFlow): Partial<HogFlow> {
 export interface workflowLogicValues {
     featureFlags: FeatureFlagsSet // featureFlagLogic
     integrations: IntegrationType[] | null // integrationsLogic
+    proprietaryFeaturesDisabledReason: string | undefined // preflightLogic
     currentProjectId: number | null // projectLogic
     user: UserType | null // userLogic
     actionValidationErrorsById: Record<string, HogFlowActionValidationResult | null>
@@ -3726,21 +3736,28 @@ export interface workflowLogicMeta {
         emailSendingPause: (originalWorkflow: HogFlow | null) => EmailSendingPause
         showDraftActions: (originalWorkflow: HogFlow | null) => boolean
         publishDisabledReason: (
+            workflow: HogFlow,
             hasStagedDraft: boolean,
             hasUnsavedChanges: boolean,
-            draftActionPending: 'discard' | 'publish' | null
+            draftActionPending: 'discard' | 'publish' | null,
+            proprietaryFeaturesDisabledReason: string | undefined
         ) => string | undefined
         discardDisabledReason: (
             hasStagedDraft: boolean,
             hasUnsavedChanges: boolean,
             draftActionPending: 'discard' | 'publish' | null
         ) => string | undefined
-        statusToggleDisabledReason: (workflow: HogFlow, hasUnsavedChanges: boolean) => string | undefined
+        statusToggleDisabledReason: (
+            workflow: HogFlow,
+            hasUnsavedChanges: boolean,
+            proprietaryFeaturesDisabledReason: string | undefined
+        ) => string | undefined
         manualTriggerDisabledReason: (
             workflow: HogFlow,
             originalWorkflow: HogFlow | null,
             hasUnsavedChanges: boolean,
-            workflowUserAccessLevel: AccessControlLevel | null
+            workflowUserAccessLevel: AccessControlLevel | null,
+            proprietaryFeaturesDisabledReason: string | undefined
         ) => string | undefined
     }
 }
@@ -3853,6 +3870,8 @@ export const workflowLogic = kea<workflowLogicType>([
             ['featureFlags'],
             integrationsLogic,
             ['integrations'],
+            preflightLogic,
+            ['proprietaryFeaturesDisabledReason'],
         ],
         actions: [workflowsLogic, ['archiveWorkflow'], resourceEditedLogic, ['resourceEdited']],
     })),
@@ -4882,11 +4901,19 @@ export const workflowLogic = kea<workflowLogicType>([
         ],
 
         publishDisabledReason: [
-            (s) => [s.hasStagedDraft, s.hasUnsavedChanges, s.draftActionPending],
+            (s) => [
+                s.workflow,
+                s.hasStagedDraft,
+                s.hasUnsavedChanges,
+                s.draftActionPending,
+                s.proprietaryFeaturesDisabledReason,
+            ],
             (
+                workflow: HogFlow,
                 hasStagedDraft: boolean,
                 hasUnsavedChanges: boolean,
-                draftActionPending: 'publish' | 'discard' | null
+                draftActionPending: 'publish' | 'discard' | null,
+                proprietaryFeaturesDisabledReason: string | undefined
             ): string | undefined => {
                 if (draftActionPending === 'discard') {
                     return 'Discarding is in progress'
@@ -4896,7 +4923,13 @@ export const workflowLogic = kea<workflowLogicType>([
                 if (hasUnsavedChanges) {
                     return 'Save your changes first'
                 }
-                return hasStagedDraft ? undefined : 'No changes staged to publish'
+                if (!hasStagedDraft) {
+                    return 'No changes staged to publish'
+                }
+                if (proprietaryFeaturesDisabledReason && workflowHasReplayVisionStep(workflow)) {
+                    return proprietaryFeaturesDisabledReason
+                }
+                return undefined
             },
         ],
 
@@ -4920,24 +4953,42 @@ export const workflowLogic = kea<workflowLogicType>([
         ],
 
         statusToggleDisabledReason: [
-            (s) => [s.workflow, s.hasUnsavedChanges],
-            (workflow: HogFlow, hasUnsavedChanges: boolean): string | undefined => {
+            (s) => [s.workflow, s.hasUnsavedChanges, s.proprietaryFeaturesDisabledReason],
+            (
+                workflow: HogFlow,
+                hasUnsavedChanges: boolean,
+                proprietaryFeaturesDisabledReason: string | undefined
+            ): string | undefined => {
                 // Disabling is always allowed: it changes only the status and keeps the edits in the
                 // form. Enabling would run the saved version, not the edits on screen.
                 if (workflow?.status !== 'active' && hasUnsavedChanges) {
                     return 'Save changes first'
+                }
+                if (
+                    workflow?.status !== 'active' &&
+                    proprietaryFeaturesDisabledReason &&
+                    workflowHasReplayVisionStep(workflow)
+                ) {
+                    return proprietaryFeaturesDisabledReason
                 }
                 return undefined
             },
         ],
 
         manualTriggerDisabledReason: [
-            (s) => [s.workflow, s.originalWorkflow, s.hasUnsavedChanges, s.workflowUserAccessLevel],
+            (s) => [
+                s.workflow,
+                s.originalWorkflow,
+                s.hasUnsavedChanges,
+                s.workflowUserAccessLevel,
+                s.proprietaryFeaturesDisabledReason,
+            ],
             (
                 workflow: HogFlow,
                 originalWorkflow: HogFlow | null,
                 hasUnsavedChanges: boolean,
-                workflowUserAccessLevel: AccessControlLevel | null
+                workflowUserAccessLevel: AccessControlLevel | null,
+                proprietaryFeaturesDisabledReason: string | undefined
             ): string | undefined => {
                 const accessDisabledReason = getAccessControlDisabledReason(
                     AccessControlResourceType.Workflow,
@@ -4957,6 +5008,12 @@ export const workflowLogic = kea<workflowLogicType>([
                 // starts nothing.
                 if (originalWorkflow?.draft && originalWorkflow.trigger?.type !== workflow?.trigger?.type) {
                     return 'Publish your draft first. The live workflow still uses its published trigger.'
+                }
+                if (
+                    proprietaryFeaturesDisabledReason &&
+                    (workflowHasReplayVisionStep(workflow) || workflowHasReplayVisionStep(originalWorkflow))
+                ) {
+                    return proprietaryFeaturesDisabledReason
                 }
                 return undefined
             },
@@ -5780,6 +5837,10 @@ export const workflowLogic = kea<workflowLogicType>([
                 lemonToast.error('You need to save the workflow before triggering it manually.')
                 return
             }
+            if (values.manualTriggerDisabledReason) {
+                lemonToast.warning(values.manualTriggerDisabledReason)
+                return
+            }
 
             lemonToast.info('Triggering workflow...')
 
@@ -5806,6 +5867,30 @@ export const workflowLogic = kea<workflowLogicType>([
         triggerBatchWorkflow: async ({ variables, filters }) => {
             if (!values.workflow.id || values.workflow.id === 'new') {
                 lemonToast.error('You need to save the workflow before triggering it manually.')
+                return
+            }
+            const accessDisabledReason = getAccessControlDisabledReason(
+                AccessControlResourceType.Workflow,
+                AccessControlLevel.Editor,
+                values.workflowUserAccessLevel ?? undefined
+            )
+            if (accessDisabledReason) {
+                lemonToast.warning(accessDisabledReason)
+                return
+            }
+            if (values.hasUnsavedChanges) {
+                lemonToast.warning('Save changes first')
+                return
+            }
+            if (values.originalWorkflow?.draft && values.originalWorkflow.trigger?.type !== values.workflow?.trigger?.type) {
+                lemonToast.warning('Publish your draft first. The live workflow still uses its published trigger.')
+                return
+            }
+            if (
+                values.proprietaryFeaturesDisabledReason &&
+                (workflowHasReplayVisionStep(values.workflow) || workflowHasReplayVisionStep(values.originalWorkflow))
+            ) {
+                lemonToast.warning(values.proprietaryFeaturesDisabledReason)
                 return
             }
 

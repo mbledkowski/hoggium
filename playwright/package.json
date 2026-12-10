@@ -1,12 +1,12 @@
 {
-    "name": "@posthog/playwright",
+    "name": "@hoggium/playwright",
     "scripts": {
-        "build:products": "pnpm --filter=@posthog/frontend build:products",
+        "build:products": "pnpm --filter=@hoggium/frontend build:products",
         "test": "pnpm build:products && playwright test"
     },
     "dependencies": {
         "@playwright/test": "catalog:",
-        "@posthog/frontend": "workspace:*",
+        "@hoggium/frontend": "workspace:*",
         "snappyjs": "^0.7.0"
     },
     "peerDependencies": {}

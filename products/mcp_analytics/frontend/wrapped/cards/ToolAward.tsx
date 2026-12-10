@@ -1,11 +1,9 @@
-import { colors } from '@posthog/brand/colors'
-
 import { cn } from 'lib/utils/css-classes'
 
 import { toolNameSize } from '../storyCards'
 
 // Both tiles on a card share one ground, so the badge colour is what tells the good tool from the bad one.
-const TONE_COLORS = { good: colors.teal.darker, bad: colors.coral.core } as const
+const TONE_COLORS = { good: '#0f766e', bad: '#dc2626' } as const
 
 export interface ToolAwardProps {
     label: string

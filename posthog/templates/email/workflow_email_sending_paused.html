@@ -10,7 +10,7 @@
         Why: <b>{{ reason }}</b>
     </p>
     <p>
-        Spam complaints and emails to addresses that do not exist tell mailbox providers that a sender is not worth delivering, and that judgment follows every PostHog customer sharing our sending reputation. Pausing one workflow's email keeps the rest of your email delivering.
+        Spam complaints and emails to addresses that do not exist tell mailbox providers that a sender is not worth delivering, and that judgment follows every Hoggium customer sharing our sending reputation. Pausing one workflow's email keeps the rest of your email delivering.
     </p>
     <p>
         What to do next: remove old, bought or scraped addresses from this workflow's audience, stop sending to people who never open anything, and check that the content matches what recipients signed up for.{% if resumable %} Then resume sending from the workflow page.{% endif %}
@@ -21,11 +21,11 @@
         </p>
     {% elif staff_pause %}
         <p>
-            PostHog staff paused this workflow's email sending, so only we can resume it. Contact support once you have cleaned up the audience.
+            An instance administrator paused this workflow's email sending, so only an administrator can resume it. Ask them to resume it once you have cleaned up the audience.
         </p>
     {% else %}
         <p>
-            This workflow's email was paused again soon after it was resumed, so only we can resume it now. Contact support once you have cleaned up the audience.
+            This workflow's email was paused again soon after it was resumed, so only an administrator can resume it now. Ask your instance administrator to resume it once you have cleaned up the audience.
         </p>
     {% endif %}
     <div class="mb mt text-center">
@@ -41,7 +41,5 @@
 {% endblock %}
 {% block footer %}
     Need a hand cleaning up your list?
-    <a href="https://posthog.com/questions?{{ utm_tags }}" target="_blank"><b>Contact support</b></a>
-    or
     <a href="https://posthog.com/docs?{{ utm_tags }}" target="_blank"><b>read our documentation</b></a>.
 {% endblock %}

@@ -51,7 +51,7 @@ class DataForSEOSource(ResumableSource[DataForSEOSourceConfig, DataForSEOResumeC
             label="DataForSEO",
             releaseStatus=ReleaseStatus.GA,
             keywords=["seo", "serp", "keyword research", "backlinks", "rank tracking"],
-            caption="""Enter your DataForSEO API credentials and the domains you want to track to pull SEO metrics like Google rankings, keywords, competitors, and backlinks into the PostHog Data warehouse.
+            caption="""Enter your DataForSEO API credentials and the domains you want to track to pull SEO metrics like Google rankings, keywords, competitors, and backlinks into the Hoggium Data warehouse.
 
 Find your API login and password on the [DataForSEO API access page](https://app.dataforseo.com/api-access).
 
@@ -220,7 +220,7 @@ Note: DataForSEO bills per API request, so syncing these tables consumes account
                 "in your DataForSEO dashboard, not your account password, then reconnect."
             )
 
-        return False, "PostHog couldn't reach DataForSEO to check your credentials. Try again in a few minutes."
+        return False, "Hoggium couldn't reach DataForSEO to check your credentials. Try again in a few minutes."
 
     def get_resumable_source_manager(self, inputs: SourceInputs) -> ResumableSourceManager[DataForSEOResumeConfig]:
         return ResumableSourceManager[DataForSEOResumeConfig](inputs, DataForSEOResumeConfig)

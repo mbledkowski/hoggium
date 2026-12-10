@@ -7,7 +7,7 @@ import { mswDecorator } from '~/mocks/browser'
 import { TaskAssigneeFilterMenu } from './TaskAssigneeFilterMenu'
 
 const meta: Meta<typeof TaskAssigneeFilterMenu> = {
-    title: 'Products/PostHog AI/TaskAssigneeFilterMenu',
+    title: 'Products/Hoggium AI/TaskAssigneeFilterMenu',
     component: TaskAssigneeFilterMenu,
     decorators: [
         mswDecorator({

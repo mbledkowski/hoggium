@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import { Button, Input, Popover, PopoverContent, PopoverTrigger, Text, cn } from '@posthog/quill'
+import { Button, Input, Popover, PopoverContent, PopoverTrigger, Text, cn } from '@hoggium/quill'
 
 import { colorDescription } from 'lib/lemon-ui/LemonColor/utils'
 

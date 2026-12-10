@@ -62,7 +62,7 @@ function SelfLearningOrFeedbackBanner({ aiEnabled }: SupportTicketsBannerProps):
             </p>
             <p className="mb-0 font-normal">
                 <Link to={urls.businessKnowledge()}>Business knowledge</Link> is the set of docs, links, and notes the
-                AI agent uses to answer tickets. With self-learning on, PostHog adds reusable answers from your team's
+                AI agent uses to answer tickets. With self-learning on, Hoggium adds reusable answers from your team's
                 public replies on resolved tickets, so the agent can answer more questions. You can review and edit
                 everything it learns.
             </p>

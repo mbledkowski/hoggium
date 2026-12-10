@@ -40,7 +40,7 @@ teams:
             stamphog: false
     team-data-stack:
         slack: '#group-data-stack'
-    # PostHog Desktop's channel kept the name it was created under.
+    # Hoggium Desktop's channel kept the name it was created under.
     team-posthog-desktop:
         slack: '#team-desktop'
     # The derived '#team-replay' is right; the entry exists only to drop the daily

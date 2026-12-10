@@ -3,6 +3,7 @@ import { router } from 'kea-router'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { AIConsentPopoverWrapper } from 'scenes/settings/organization/AIConsentPopoverWrapper'
 import { urls } from 'scenes/urls'
 
@@ -81,6 +82,8 @@ export function TaskComposer({
     disabledReason,
 }: TaskComposerProps): JSX.Element {
     const inline = variant === 'inline'
+    const { proprietaryFeaturesAvailable, proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
+    const effectiveDisabledReason = !proprietaryFeaturesAvailable ? proprietaryFeaturesDisabledReason : disabledReason
     const {
         submitNewTask,
         setNewTaskData,
@@ -243,7 +246,7 @@ export function TaskComposer({
                 {!inline && skin === 'lemon' && (
                     <Welcome headline={displayHeadline} subheadline={composerOverride?.subheadline}>
                         {/* Temporary migration affordance — delete with the rest of the onboarding takeover
-                            once everyone is on the new PostHog AI. */}
+                            once everyone is on the new Hoggium AI. */}
                         {!composerOverride?.hideOnboardingReplay && <OnboardingReplayButton panelId={panelId} />}
                     </Welcome>
                 )}
@@ -274,7 +277,7 @@ export function TaskComposer({
                             onChange={draft.onChange}
                             onSubmit={() => draft.submit(submitNewTask)}
                             loading={isSubmittingTask}
-                            disabledReason={disabledReason}
+                            disabledReason={effectiveDisabledReason}
                             textAreaRef={textAreaRef}
                         >
                             {skin === 'quill' ? (

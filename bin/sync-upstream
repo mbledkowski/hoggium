@@ -6,9 +6,10 @@ usage() {
 Fetch upstream/master and stage changes since the last imported snapshot on a
 clean local main. Use --base for the first sync; later syncs read the latest
 Upstream-Snapshot trailer from main's first-parent history. Upstream changes
-under .github/workflows, .github/actions, .depot, tools/workflow-plan and to
-.github/dependabot.yml (.yaml) are dropped so fork automation is never
-modified, deleted or re-activated. This command never commits or pushes.
+under .github/workflows, .github/actions, .depot, .husky, .gitmodules,
+tools/workflow-plan and to .github/dependabot.yml (.yaml) are dropped so fork
+automation is never modified, deleted or re-activated. This command never
+commits or pushes.
 EOF
 }
 
@@ -77,6 +78,8 @@ protected_paths=(
     .github/workflows
     .github/actions
     .depot
+    .husky
+    .gitmodules
     .github/dependabot.yml
     .github/dependabot.yaml
     tools/workflow-plan
@@ -93,7 +96,7 @@ if [[ -n $automation_changes ]]; then
             git reset --no-refresh -q "$base" -- "${protected_paths[@]}" &&
             git write-tree
     ) || fail 'Could not preserve fork automation in the upstream snapshot.'
-    printf '%s\n' 'Ignored upstream changes to fork automation (.github/workflows, .github/actions, .depot, Dependabot, tools/workflow-plan).' >&2
+    printf '%s\n' 'Ignored upstream changes to fork automation (.github/workflows, .github/actions, .depot, .husky, .gitmodules, Dependabot, tools/workflow-plan).' >&2
 fi
 
 # Give Git a three-way base without attaching upstream history to main.

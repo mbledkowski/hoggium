@@ -10,7 +10,7 @@ import {
     DialogTitle,
     DialogTrigger,
     cn,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { EnrichedEarlyAccessFeature, featurePreviewsLogic } from './featurePreviewsLogic'
 

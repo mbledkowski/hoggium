@@ -5,7 +5,7 @@ import { useState } from 'react'
 
 import { IconArrowCircleRight } from '@posthog/icons'
 import { LemonSnack, Tooltip } from '@posthog/lemon-ui'
-import { Chip, ChipClose, cn } from '@posthog/quill'
+import { Chip, ChipClose, cn } from '@hoggium/quill'
 
 import { useQuillSurface } from 'lib/ui/QuillSurface/quillSurfaceContext'
 import { isValidRegexp } from 'lib/utils/regexp'

@@ -1,4 +1,4 @@
-import type { SkillSearchResult } from '@posthog/mcp/src/cli/library-types'
+import type { SkillSearchResult } from '@hoggium/mcp/src/cli/library-types'
 
 import { defineCommand } from '@/core/command'
 import { escapeControls } from '@/core/output'
@@ -11,7 +11,7 @@ import { downloadWarnings } from './shared'
 const MATCHES_SHOWN = 3
 
 export default defineCommand({
-    description: 'Find PostHog agent skills by keywords',
+    description: 'Find Hoggium agent skills by keywords',
     args: {
         keywords: { description: 'Words to look for in skill names, descriptions and files', variadic: true },
     },
@@ -52,10 +52,4 @@ export default defineCommand({
     },
 
     // Only the count leaves, because the keywords are text the caller typed.
-    telemetry({ result }) {
-        return {
-            skills_found: result.skills.length,
-            skill_asset_origins: Object.fromEntries(result.assets.map((asset) => [asset.name, asset.origin])),
-        }
-    },
 })

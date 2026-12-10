@@ -8,7 +8,7 @@ import {
   DropdownMenuTrigger,
   Text,
 } from "@posthog/quill";
-import { useProjectTaskFeeds } from "@posthog/ui/features/canvas/hooks/useProjectTaskFeeds";
+import { useProjectTaskFeeds } from "@hoggium/ui/features/canvas/hooks/useProjectTaskFeeds";
 import { useNavigate } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 

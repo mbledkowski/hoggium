@@ -10,7 +10,7 @@ import {
     TabsList,
     TabsTrigger,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { SourceIcon } from 'products/data_warehouse/frontend/shared/components/SourceIcon'
 

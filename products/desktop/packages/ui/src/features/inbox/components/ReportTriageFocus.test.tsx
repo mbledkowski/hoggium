@@ -1,12 +1,12 @@
 import type { SignalReport } from "@posthog/shared/types";
-import { useReportChatPanelStore } from "@posthog/ui/features/inbox/stores/reportChatPanelStore";
-import { navigateToInboxReportDetail } from "@posthog/ui/router/navigationBridge";
+import { useReportChatPanelStore } from "@hoggium/ui/features/inbox/stores/reportChatPanelStore";
+import { navigateToInboxReportDetail } from "@hoggium/ui/router/navigationBridge";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createEvent, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ReportTriageFocus } from "./ReportTriageFocus";
 
-vi.mock("@posthog/ui/features/auth/authClient", () => ({
+vi.mock("@hoggium/ui/features/auth/authClient", () => ({
   useOptionalAuthenticatedClient: () => null,
 }));
 
@@ -15,13 +15,13 @@ vi.mock("@tanstack/react-router", async (importOriginal) => ({
   useRouter: () => ({ preloadRoute: vi.fn() }),
 }));
 
-vi.mock("@posthog/ui/router/navigationBridge", () => ({
+vi.mock("@hoggium/ui/router/navigationBridge", () => ({
   navigateToInboxReportDetail: vi.fn(),
 }));
 
-vi.mock("@posthog/ui/shell/analytics", () => ({ track: vi.fn() }));
+vi.mock("@hoggium/ui/shell/analytics", () => ({ track: vi.fn() }));
 
-vi.mock("@posthog/ui/features/inbox/components/ReportVerdictBanner", () => ({
+vi.mock("@hoggium/ui/features/inbox/components/ReportVerdictBanner", () => ({
   ReportVerdictBanner: () => null,
 }));
 

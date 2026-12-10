@@ -153,7 +153,7 @@ class OrganizationAdmin(admin.ModelAdmin):
 
     def usage_posthog(self, organization: Organization):
         return format_html(
-            '<a target="_blank" href="/insights/new?insight=TRENDS&interval=day&display=ActionsLineGraph&events=%5B%7B%22id%22%3A%22%24pageview%22%2C%22name%22%3A%22%24pageview%22%2C%22type%22%3A%22events%22%2C%22order%22%3A0%2C%22math%22%3A%22dau%22%7D%5D&properties=%5B%7B%22key%22%3A%22organization_id%22%2C%22value%22%3A%22{}%22%2C%22operator%22%3A%22exact%22%2C%22type%22%3A%22person%22%7D%5D&actions=%5B%5D&new_entity=%5B%5D">See usage on PostHog →</a>',
+            '<a target="_blank" href="/insights/new?insight=TRENDS&interval=day&display=ActionsLineGraph&events=%5B%7B%22id%22%3A%22%24pageview%22%2C%22name%22%3A%22%24pageview%22%2C%22type%22%3A%22events%22%2C%22order%22%3A0%2C%22math%22%3A%22dau%22%7D%5D&properties=%5B%7B%22key%22%3A%22organization_id%22%2C%22value%22%3A%22{}%22%2C%22operator%22%3A%22exact%22%2C%22type%22%3A%22person%22%7D%5D&actions=%5B%5D&new_entity=%5B%5D">See usage on Hoggium →</a>',
             organization.id,
         )
 
@@ -256,7 +256,7 @@ class OrganizationAdmin(admin.ModelAdmin):
         if not organization.pk:
             return "-"
         return format_html(
-            '<a href="{}">Child model counts: now in PostHog Admin &#8599;</a>', data_tool_url(organization)
+            '<a href="{}">Child model counts: now in Hoggium Admin &#8599;</a>', data_tool_url(organization)
         )
 
     @admin.display(description="AI training opt-in history")

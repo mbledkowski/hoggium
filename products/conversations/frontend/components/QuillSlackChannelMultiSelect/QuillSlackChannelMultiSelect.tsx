@@ -9,7 +9,7 @@ import {
     ComboboxList,
     ComboboxValue,
     useComboboxAnchor,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 // Large workspaces have thousands of channels, so the list shows the top matches only.
 const MAX_CHANNEL_RESULTS = 100

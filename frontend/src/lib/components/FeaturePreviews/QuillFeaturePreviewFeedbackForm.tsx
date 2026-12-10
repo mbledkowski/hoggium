@@ -1,7 +1,7 @@
 import { useActions, useAsyncActions, useValues } from 'kea'
 import { useState } from 'react'
 
-import { Button, Field, FieldLabel, Textarea } from '@posthog/quill'
+import { Button, Field, FieldLabel, Textarea } from '@hoggium/quill'
 
 import { EnrichedEarlyAccessFeature, featurePreviewsLogic } from './featurePreviewsLogic'
 

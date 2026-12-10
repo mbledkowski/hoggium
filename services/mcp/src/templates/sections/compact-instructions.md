@@ -1,4 +1,4 @@
-# PostHog `exec` covers
+# Hoggium `exec` covers
 
 {tool_domains}
 

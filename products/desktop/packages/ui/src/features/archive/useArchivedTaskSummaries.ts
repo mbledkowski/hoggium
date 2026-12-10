@@ -1,5 +1,5 @@
-import type { TaskSummaryDTO } from "@posthog/api-client/task-normalization";
-import { useAuthenticatedInfiniteQuery } from "@posthog/ui/hooks/useAuthenticatedInfiniteQuery";
+import type { TaskSummaryDTO } from "@hoggium/api-client/task-normalization";
+import { useAuthenticatedInfiniteQuery } from "@hoggium/ui/hooks/useAuthenticatedInfiniteQuery";
 import { useMemo } from "react";
 
 const ARCHIVED_TASKS_PAGE_SIZE = 50;

@@ -96,7 +96,7 @@ mod tests {
             (
                 drf,
                 false,
-                format!("{base}. PostHog's error details are hidden in CI. Run the command outside CI to see them."),
+                format!("{base}. Hoggium's error details are hidden in CI. Run the command outside CI to see them."),
             ),
             (
                 r#"{"type":"validation_error\u001b","code":"invalid\u009d","detail":"café\n\tvalue\u0007","attr":"field\u009c"}"#,
@@ -163,7 +163,7 @@ pub fn describe_api_failure(status: u16, url: &Url, body: &str) -> String {
     api_error_message(status, url, body, detailed_diagnostics())
 }
 
-// Only a body in PostHog's error shape is ever shown. Any other body can be a proxy page or text
+// Only a body in Hoggium's error shape is ever shown. Any other body can be a proxy page or text
 // that repeats the request, so it never appears, in CI or outside it.
 fn api_error_message(status: u16, url: &Url, body: &str, show_detail: bool) -> String {
     let mut message = format!("API error: status='{status}' url='{}'", redact_url(url));
@@ -174,7 +174,7 @@ fn api_error_message(status: u16, url: &Url, body: &str, show_detail: bool) -> S
 
     if !show_detail {
         message.push_str(
-            ". PostHog's error details are hidden in CI. Run the command outside CI to see them.",
+            ". Hoggium's error details are hidden in CI. Run the command outside CI to see them.",
         );
         return message;
     }

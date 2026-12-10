@@ -117,7 +117,7 @@ class _QueryBatchMixin:
         return sorted((json.loads(line) for line in content.splitlines() if line.strip()), key=lambda line: line["i"])
 
     def _warm_via_query_endpoint(self, event: str) -> dict:
-        # What a PostHog dashboard sends for a tile over the last 7 days.
+        # What a Hoggium dashboard sends for a tile over the last 7 days.
         response = self.client.post(
             f"/api/environments/{self.team.pk}/query/",
             {

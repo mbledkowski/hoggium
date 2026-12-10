@@ -208,7 +208,7 @@ class ErrorTrackingIssuesListQueryRequestSerializer(serializers.Serializer):
         required=False, help_text="Filter by exact exception fingerprint hash, not fuzzy search."
     )
     user = serializers.CharField(required=False, max_length=500, help_text="Search user/email text.")
-    personId = serializers.UUIDField(required=False, help_text="Filter by exact PostHog person UUID.")
+    personId = serializers.UUIDField(required=False, help_text="Filter by exact Hoggium person UUID.")
     url = serializers.CharField(required=False, max_length=1000, help_text="Filter by current URL substring.")
     filePath = serializers.CharField(
         required=False, max_length=1000, help_text="Search stack-frame source/file path text."
@@ -510,7 +510,7 @@ class ErrorTrackingIssueDetailSerializer(ErrorTrackingIssueListItemSerializer):
         choices=contracts.IssueSummaryStatus.choices,
         help_text=(
             "'ready' means summary is present. 'not_generated' means no summary exists for this issue. A summary is "
-            "written when an issue is created, and when a person asks for one in PostHog. 'unavailable' means no "
+            "written when an issue is created, and when a person asks for one in Hoggium. 'unavailable' means no "
             "summary can be shown, and summary_reason says why."
         ),
     )

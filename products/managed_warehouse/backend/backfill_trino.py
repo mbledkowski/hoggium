@@ -70,7 +70,7 @@ STATEMENT_ATTEMPTS = 4
 # server can end the day's files without reading them.
 HOGLAKE_PARTITION_COLUMNS = {"events": "timestamp", "persons": "_timestamp", "groups": "_timestamp"}
 HOGLAKE_NAMESPACE_MISSING_HINT = (
-    "PostHog cannot create it, because the catalog refuses team namespaces from the backfill. hogtower creates the "
+    "Hoggium cannot create it, because the catalog refuses team namespaces from the backfill. hogtower creates the "
     "namespace when it enables the team for the warehouse, so check the team's hogtower enablement."
 )
 BACKEND_CACHE_TTL_SECONDS = 60.0

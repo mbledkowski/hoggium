@@ -3,8 +3,8 @@ import {
   GithubLogoIcon,
   HeartIcon,
 } from "@phosphor-icons/react";
-import Logo from "@posthog/ui/primitives/Logo";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
+import Logo from "@hoggium/ui/primitives/Logo";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
 import { domAnimation, LazyMotion, m, useReducedMotion } from "framer-motion";
 
 interface GithubConnectionIconProps {
@@ -37,7 +37,7 @@ export function GithubConnectionIcon({
         <div
           key="connected"
           className="relative h-8 w-28"
-          aria-label="PostHog connected to GitHub"
+          aria-label="Hoggium connected to GitHub"
           role="img"
         >
           <m.span
@@ -57,7 +57,7 @@ export function GithubConnectionIcon({
             }}
             transition={movementTransition}
           >
-            <span className="[&>svg]:h-3.5 [&>svg]:w-auto">
+            <span className="[&>img]:h-3.5 [&>img]:w-auto">
               <Logo wordmark={false} />
             </span>
           </m.span>
@@ -105,14 +105,14 @@ export function GithubConnectionIcon({
       ) : paired && !loading ? (
         <div
           className="flex h-8 w-28 items-center justify-center gap-2"
-          aria-label="Connect PostHog to GitHub"
+          aria-label="Connect Hoggium to GitHub"
           role="img"
         >
           <span
             aria-hidden="true"
             className="flex size-8 items-center justify-center rounded-md bg-muted"
           >
-            <span className="[&>svg]:h-3.5 [&>svg]:w-auto">
+            <span className="[&>img]:h-3.5 [&>img]:w-auto">
               <Logo wordmark={false} />
             </span>
           </span>

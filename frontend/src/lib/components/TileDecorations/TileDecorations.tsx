@@ -1,12 +1,8 @@
 import './TileDecorations.scss'
 
-import * as hooligan from '@posthog/brand/hoggies/png/hooligan'
-
-import { pngHoggie } from 'lib/brand/hoggies'
+import { Logomark } from 'lib/brand'
 
 import type { TileBadge } from '~/types'
-
-const CheekyHog = pngHoggie(hooligan)
 
 interface TileDecorationsProps {
     badge?: TileBadge | null
@@ -30,7 +26,7 @@ export function TileDecorations({ badge, groupTitle }: TileDecorationsProps): JS
             )}
             {badge === 'cheeky-hog' && (
                 <div className="TileDecorations__hog" aria-hidden>
-                    <CheekyHog className="w-12 h-12" />
+                    <Logomark size={32} />
                 </div>
             )}
         </>

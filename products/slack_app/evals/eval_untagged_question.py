@@ -92,7 +92,7 @@ ANSWERABLE_CASES = [
     ),
     BaseEvalCase(
         name="product_how_to",
-        prompt="how do I filter out internal users from my insights in PostHog?",
+        prompt="how do I filter out internal users from my insights in Hoggium?",
         expected=_answerable(True),
     ),
     BaseEvalCase(

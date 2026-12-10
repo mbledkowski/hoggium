@@ -4,8 +4,8 @@ if [ -z "$VIRTUAL_ENV" ]; then
         source .venv/bin/activate
     elif [ -d "env" ]; then
         source env/bin/activate
-    elif [ -d ".posthog-dev/venv" ]; then
-        source .posthog-dev/venv/bin/activate
+    elif [ -d ".hoggium-dev/venv" ]; then
+        source .hoggium-dev/venv/bin/activate
     fi
 fi
 

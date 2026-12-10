@@ -30,7 +30,7 @@ const CI_PROVIDER_VARS: [&str; 26] = [
     "BUILDER_OUTPUT",
 ];
 
-// CI logs are often readable by more people than the person who ran the command, and PostHog's error
+// CI logs are often readable by more people than the person who ran the command, and Hoggium's error
 // details and the debug payloads can repeat values from the request. They show only outside CI. The
 // flag starts hidden, so code that runs before `init_detailed_diagnostics`, such as unit tests, hides them.
 static DETAILED_DIAGNOSTICS: AtomicBool = AtomicBool::new(false);

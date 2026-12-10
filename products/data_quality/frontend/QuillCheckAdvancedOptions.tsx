@@ -10,7 +10,7 @@ import {
     RadioGroup,
     RadioGroupItem,
     Textarea,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { TagsCombobox } from 'lib/components/Scenes/TagsCombobox'
 

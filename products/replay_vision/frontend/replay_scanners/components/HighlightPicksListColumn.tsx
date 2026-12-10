@@ -9,9 +9,46 @@ import { HighlightPicksList } from './HighlightPicksList'
 
 interface HighlightPicksListColumnProps {
     recordingsList: ReactNode
+    /** Set when the proprietary gateway is unavailable. The control stays visible and nothing is fetched. */
+    disabledReason?: string
 }
 
-export function HighlightPicksListColumn({ recordingsList }: HighlightPicksListColumnProps): JSX.Element {
+export function HighlightPicksListColumn({
+    recordingsList,
+    disabledReason,
+}: HighlightPicksListColumnProps): JSX.Element {
+    if (disabledReason) {
+        return (
+            <>
+                <LemonSegmentedButton
+                    size="small"
+                    fullWidth
+                    className="mb-2"
+                    value="recordings"
+                    options={[
+                        {
+                            value: 'picks',
+                            label: 'Highlights',
+                            disabledReason,
+                            'data-attr': 'vision-highlight-picks-mode-picks',
+                        },
+                        {
+                            value: 'recordings',
+                            label: 'All recordings',
+                            'data-attr': 'vision-highlight-picks-mode-recordings',
+                        },
+                    ]}
+                />
+                {recordingsList}
+            </>
+        )
+    }
+    return <AvailableHighlightPicksListColumn recordingsList={recordingsList} />
+}
+
+function AvailableHighlightPicksListColumn({
+    recordingsList,
+}: Pick<HighlightPicksListColumnProps, 'recordingsList'>): JSX.Element {
     const picksLogic = useMountedLogic(highlightPicksLogic)
     const { effectiveListMode, unwatchedCount } = useValues(picksLogic)
     const { setListMode } = useActions(picksLogic)

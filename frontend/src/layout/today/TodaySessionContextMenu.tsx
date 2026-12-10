@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 import { ReactNode, useState } from 'react'
 
-import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from '@posthog/quill'
+import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from '@hoggium/quill'
 
 import { CONTEXT_PARTS, SHEET_PARTS } from './todayMenuParts'
 import { useTodayPreviewMenuReport } from './todayPreviewCardContext'
@@ -28,7 +28,7 @@ interface TodaySessionContextMenuProps {
     children: ReactNode
 }
 
-/** The session's actions on right-click, like PostHog Desktop. Its dialogs belong to the owner of `target.menuId`. */
+/** The session's actions on right-click, like Hoggium Desktop. Its dialogs belong to the owner of `target.menuId`. */
 export function TodaySessionContextMenu({
     target,
     surface,

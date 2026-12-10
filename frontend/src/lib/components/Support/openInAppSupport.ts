@@ -12,8 +12,16 @@ import { SidePanelTab } from '~/types'
  * (onboarding, login) would fall through to the support modal, which asks for a message from every
  * plan. Those cases link out to the support options docs instead, tagged with `utmCampaign` so the
  * docs page still reports which surface sent the person.
+ * None of this reaches anyone without the proprietary components, so then it does nothing.
  */
+export function isInAppSupportAvailable(): boolean {
+    return preflightLogic.findMounted()?.values.proprietaryFeaturesAvailable !== false
+}
+
 export function openInAppSupport(utmCampaign?: string): void {
+    if (!isInAppSupportAvailable()) {
+        return
+    }
     const isCloudOrDev = preflightLogic.findMounted()?.values.isCloudOrDev
     const sidePanelAvailable = sidePanelStateLogic.findMounted()?.values.sidePanelAvailable
     if (!isCloudOrDev || !sidePanelAvailable) {
@@ -23,7 +31,7 @@ export function openInAppSupport(utmCampaign?: string): void {
 
     // openSidePanel is the same action every other in-app support entry point calls. It writes the
     // `#panel=support` hash with `replace`, so Back leaves in one press instead of stranding an open
-    // panel. The panel handles the plan itself, so free plans land on PostHog AI and the community
+    // panel. The panel handles the plan itself, so free plans land on Hoggium AI and the community
     // forum rather than a ticket form.
     sidePanelStateLogic.actions.openSidePanel(SidePanelTab.Support)
 }

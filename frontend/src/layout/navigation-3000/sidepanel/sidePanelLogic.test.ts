@@ -3,6 +3,7 @@ import { expectLogic } from 'kea-test-utils'
 
 import api from 'lib/api'
 import { featureFlagLogic } from 'lib/logic/featureFlagLogic'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { sceneLogic } from 'scenes/sceneLogic'
 import { Scene } from 'scenes/sceneTypes'
 import { teamLogic } from 'scenes/teamLogic'
@@ -10,7 +11,7 @@ import { urls } from 'scenes/urls'
 
 import { todayContextPanelLogic } from '~/layout/today/todayContextPanelLogic'
 import { initKeaTests } from '~/test/init'
-import { SidePanelTab } from '~/types'
+import { PreflightStatus, SidePanelTab } from '~/types'
 
 import { sidePanelLogic } from './sidePanelLogic'
 import { sidePanelStateLogic } from './sidePanelStateLogic'
@@ -54,13 +55,28 @@ describe('sidePanelLogic', () => {
             results: [],
         })
         ;(api.update as jest.Mock).mockResolvedValue({ tabs: [], homepage: null })
-        ;(api.recordings.listPlaylists as jest.Mock).mockResolvedValue({ results: [], count: 0, filters: null })
+        ;(api.recordings.listPlaylists as jest.Mock).mockResolvedValue({
+            results: [],
+            count: 0,
+            filters: null,
+        })
         await expectLogic(teamLogic).toDispatchActions(['loadCurrentTeamSuccess'])
         featureFlagLogic.mount()
         sceneLogic.build({ scenes: testScenes }).mount()
         logic = sidePanelLogic.build()
         logic.mount()
         await navigate(urls.eventDefinitions())
+    })
+
+    it('defaults to an available context tab without removing the Hoggium AI tab', () => {
+        expect(logic.values.defaultTab).toBe(SidePanelTab.Max)
+
+        preflightLogic.actions.loadPreflightSuccess({
+            ai_chat_available: false,
+        } as PreflightStatus)
+
+        expect(logic.values.defaultTab).toBe(SidePanelTab.Notebooks)
+        expect(logic.values.visibleTabs).toContain(SidePanelTab.Max)
     })
 
     it('only offers the Discussion tab on scenes that have an activity scope', async () => {
@@ -80,7 +96,9 @@ describe('sidePanelLogic', () => {
     it('closes a context-bound tab when navigating to a different scene', async () => {
         sidePanelStateLogic.actions.openSidePanel(SidePanelTab.Activity)
         await navigate(urls.settings('user'))
-        await expectLogic(sidePanelStateLogic).toMatchValues({ sidePanelOpen: false })
+        await expectLogic(sidePanelStateLogic).toMatchValues({
+            sidePanelOpen: false,
+        })
     })
 
     it.each([SidePanelTab.Max, SidePanelTab.Support, SidePanelTab.Notebooks])(
@@ -88,7 +106,10 @@ describe('sidePanelLogic', () => {
         async (tab) => {
             sidePanelStateLogic.actions.openSidePanel(tab)
             await navigate(urls.settings('user'))
-            await expectLogic(sidePanelStateLogic).toMatchValues({ sidePanelOpen: true, selectedTab: tab })
+            await expectLogic(sidePanelStateLogic).toMatchValues({
+                sidePanelOpen: true,
+                selectedTab: tab,
+            })
         }
     )
 
@@ -96,14 +117,19 @@ describe('sidePanelLogic', () => {
         await navigate(urls.settings('user'))
         sidePanelStateLogic.actions.openSidePanel(SidePanelTab.Discussion)
         await navigate(urls.settings('project'))
-        await expectLogic(sidePanelStateLogic).toMatchValues({ sidePanelOpen: false })
+        await expectLogic(sidePanelStateLogic).toMatchValues({
+            sidePanelOpen: false,
+        })
     })
 
     it('keeps a persisted tab open when navigating between settings sections', async () => {
         await navigate(urls.settings('user'))
         sidePanelStateLogic.actions.openSidePanel(SidePanelTab.Max)
         await navigate(urls.settings('project'))
-        await expectLogic(sidePanelStateLogic).toMatchValues({ sidePanelOpen: true, selectedTab: SidePanelTab.Max })
+        await expectLogic(sidePanelStateLogic).toMatchValues({
+            sidePanelOpen: true,
+            selectedTab: SidePanelTab.Max,
+        })
     })
 
     it('stays open across search param changes within the same settings section', async () => {

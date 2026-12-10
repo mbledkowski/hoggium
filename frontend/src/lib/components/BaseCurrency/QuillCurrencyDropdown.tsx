@@ -13,7 +13,7 @@ import {
     ComboboxList,
     ComboboxSeparator,
     ComboboxTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { cn } from 'lib/utils/css-classes'
 import {

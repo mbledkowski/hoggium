@@ -1,7 +1,6 @@
+import { Badge, Tabs, TabsList, TabsTrigger } from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
 import { ReactNode, useEffect } from 'react'
-
-import { Badge, Tabs, TabsList, TabsTrigger } from '@posthog/quill'
 
 import { ReplayCollectionsSegment } from './ReplayCollectionsSegment'
 import { ReplayListPicksMode, ReplayListSegment, replayListColumnLogic } from './replayListColumnLogic'
@@ -13,6 +12,8 @@ export interface ReplayListColumnProps {
     picksList?: ReactNode
     picksMode: ReplayListPicksMode
     collections?: boolean
+    /** Set when the picks are offered but the vision API is unavailable. */
+    picksDisabledReason?: string
     unwatchedPicksCount?: number
     onPicksSelected?: (selected: boolean) => void
 }
@@ -23,6 +24,7 @@ export function ReplayListColumn({
     picksList,
     picksMode,
     collections = false,
+    picksDisabledReason,
     unwatchedPicksCount = 0,
     onPicksSelected,
 }: ReplayListColumnProps): JSX.Element {
@@ -35,8 +37,9 @@ export function ReplayListColumn({
         settleSegment(picksMode)
     }, [picksMode, settleSegment])
 
-    const options: { value: ReplayListSegment; label: ReactNode; dataAttr: string }[] = [
-        ...(picksList
+    const offersPicks = !!picksList || !!picksDisabledReason
+    const options: { value: ReplayListSegment; label: ReactNode; dataAttr: string; disabledReason?: string }[] = [
+        ...(offersPicks
             ? [
                   {
                       value: 'picks' as const,
@@ -51,6 +54,7 @@ export function ReplayListColumn({
                           </>
                       ),
                       dataAttr: 'list-segment-picks',
+                      disabledReason: picksDisabledReason,
                   },
               ]
             : []),
@@ -80,6 +84,8 @@ export function ReplayListColumn({
                             <TabsTrigger
                                 key={option.value}
                                 value={option.value}
+                                disabled={!!option.disabledReason}
+                                title={option.disabledReason}
                                 className="text-xs data-active:text-(--primary-foreground)"
                                 data-attr={option.dataAttr}
                             >

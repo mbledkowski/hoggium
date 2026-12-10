@@ -1,14 +1,14 @@
-import type { ChannelItemModel } from "@posthog/core/canvas/channelItems";
-import { deriveSessionLifecycleState } from "@posthog/core/sessions/sessionViewState";
+import type { ChannelItemModel } from "@hoggium/core/canvas/channelItems";
+import { deriveSessionLifecycleState } from "@hoggium/core/sessions/sessionViewState";
 import type { Task } from "@posthog/shared/domain-types";
-import { useChannelTaskData } from "@posthog/ui/features/canvas/hooks/useChannelTaskData";
+import { useChannelTaskData } from "@hoggium/ui/features/canvas/hooks/useChannelTaskData";
 import {
   useSessionForTask,
   useSessionStore,
-} from "@posthog/ui/features/sessions/sessionStore";
-import type { TaskStatusInput } from "@posthog/ui/features/sidebar/components/items/taskStatusVocabulary";
-import { useTaskPrStatus } from "@posthog/ui/features/sidebar/useTaskPrStatus";
-import { useWorkspace } from "@posthog/ui/features/workspace/useWorkspace";
+} from "@hoggium/ui/features/sessions/sessionStore";
+import type { TaskStatusInput } from "@hoggium/ui/features/sidebar/components/items/taskStatusVocabulary";
+import { useTaskPrStatus } from "@hoggium/ui/features/sidebar/useTaskPrStatus";
+import { useWorkspace } from "@hoggium/ui/features/workspace/useWorkspace";
 
 export interface TaskStatusOptions {
   /**

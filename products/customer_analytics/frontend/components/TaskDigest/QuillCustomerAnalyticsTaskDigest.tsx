@@ -10,7 +10,7 @@ import {
     SelectTrigger,
     SelectValue,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { QuillSettingSwitch } from 'scenes/settings/components/QuillSettingSwitch'
 

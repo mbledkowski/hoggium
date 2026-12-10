@@ -1,6 +1,6 @@
 import type { parsePatchFiles } from "@pierre/diffs";
-import { contentHash } from "@posthog/core/code-review/contentHash";
-import type { PrCommentThread } from "@posthog/core/code-review/types";
+import { contentHash } from "@hoggium/core/code-review/contentHash";
+import type { PrCommentThread } from "@hoggium/core/code-review/types";
 import { isBinaryFile } from "@posthog/shared";
 import type { ChangedFile } from "@posthog/shared/domain-types";
 import { memo, useCallback, useMemo } from "react";

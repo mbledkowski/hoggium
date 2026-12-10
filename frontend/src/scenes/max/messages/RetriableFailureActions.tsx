@@ -2,7 +2,7 @@ import { useActions } from 'kea'
 
 import { IconRefresh } from '@posthog/icons'
 import { LemonButton } from '@posthog/lemon-ui'
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import { useQuillThread } from 'products/posthog_ai/frontend/api/primitives'
 

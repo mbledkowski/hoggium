@@ -4,15 +4,15 @@ import {
   type NotificationTarget,
 } from "@posthog/platform/notifications";
 import type { TaskActivityKind } from "@posthog/shared/domain-types";
-import { notificationsPaused } from "@posthog/ui/features/settings/settingsStore";
-import { toast } from "@posthog/ui/primitives/toast";
-import { openNotificationTarget } from "@posthog/ui/router/navigationBridge";
-import { logger } from "@posthog/ui/shell/logger";
+import { notificationsPaused } from "@hoggium/ui/features/settings/settingsStore";
+import { toast } from "@hoggium/ui/primitives/toast";
+import { openNotificationTarget } from "@hoggium/ui/router/navigationBridge";
+import { logger } from "@hoggium/ui/shell/logger";
 import {
   playbackRateForTaskDuration,
   playCompletionSound,
   resolveSoundUrl,
-} from "@posthog/ui/utils/sounds";
+} from "@hoggium/ui/utils/sounds";
 import { inject, injectable } from "inversify";
 import { summarizeError } from "./errorDetails";
 import {
@@ -45,7 +45,7 @@ export interface NotificationDescriptor {
   // Extra facts the producer knows about the trigger (which code path raised
   // it, the stop reason, the task run). Logged verbatim beside `reason`.
   debug?: Record<string, unknown>;
-  // Native title; defaults to "PostHog".
+  // Native title; defaults to "Hoggium".
   title?: string;
   body: string;
   // What the notification is about — drives suppression (am I viewing it?) and
@@ -172,7 +172,7 @@ export class NotificationBus {
     // native
     if (settings.desktopNotifications) {
       this.notifications.notify({
-        title: descriptor.title ?? "PostHog",
+        title: descriptor.title ?? "Hoggium",
         body: descriptor.body,
         silent: nativeSilent,
         target: descriptor.target,

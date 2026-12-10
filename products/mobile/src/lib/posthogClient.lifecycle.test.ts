@@ -50,7 +50,9 @@ describe('mobile SDK analytics privacy', () => {
         'posthog://callback?code=example-code&state=example-state',
     ])('omits the initial URL from the SDK queue for %s', async (url) => {
         const originalKey = process.env.EXPO_PUBLIC_POSTHOG_KEY
+        const originalHost = process.env.EXPO_PUBLIC_POSTHOG_HOST
         process.env.EXPO_PUBLIC_POSTHOG_KEY = 'phc_example_mobile_test'
+        process.env.EXPO_PUBLIC_POSTHOG_HOST = 'https://analytics.example.com'
         const network = jest.spyOn(sdkPrototype, 'fetch').mockResolvedValue(new Response('{}', { status: 200 }))
         const initialURL = jest.spyOn(Linking, 'getInitialURL').mockResolvedValue(url)
         const authSubscribe = jest.spyOn(useAuthStore, 'subscribe').mockReturnValue(() => {})
@@ -83,6 +85,11 @@ describe('mobile SDK analytics privacy', () => {
             } else {
                 process.env.EXPO_PUBLIC_POSTHOG_KEY = originalKey
             }
+            if (originalHost === undefined) {
+                delete process.env.EXPO_PUBLIC_POSTHOG_HOST
+            } else {
+                process.env.EXPO_PUBLIC_POSTHOG_HOST = originalHost
+            }
         }
     })
 
@@ -95,7 +102,9 @@ describe('mobile SDK analytics privacy', () => {
         'clears persisted email before SDK hydration loads flags ($status, privacy $preference)',
         async ({ status, preference }) => {
             const originalKey = process.env.EXPO_PUBLIC_POSTHOG_KEY
+            const originalHost = process.env.EXPO_PUBLIC_POSTHOG_HOST
             process.env.EXPO_PUBLIC_POSTHOG_KEY = 'phc_example_mobile_test'
+            process.env.EXPO_PUBLIC_POSTHOG_HOST = 'https://analytics.example.com'
             const network = jest.spyOn(sdkPrototype, 'fetch').mockImplementation(async (input) => {
                 const url = String(input)
                 return new Response(
@@ -173,6 +182,11 @@ describe('mobile SDK analytics privacy', () => {
                     delete process.env.EXPO_PUBLIC_POSTHOG_KEY
                 } else {
                     process.env.EXPO_PUBLIC_POSTHOG_KEY = originalKey
+                }
+                if (originalHost === undefined) {
+                    delete process.env.EXPO_PUBLIC_POSTHOG_HOST
+                } else {
+                    process.env.EXPO_PUBLIC_POSTHOG_HOST = originalHost
                 }
             }
         }

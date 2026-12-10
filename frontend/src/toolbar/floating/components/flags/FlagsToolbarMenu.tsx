@@ -126,7 +126,7 @@ export const FlagsToolbarMenu = (): JSX.Element => {
                                                 comparing={comparingFlagKey === key}
                                                 disabledReason={
                                                     comparingReason ??
-                                                    (posthogClient ? null : 'The page has no PostHog client')
+                                                    (posthogClient ? null : 'The page has no Hoggium client')
                                                 }
                                                 onCompare={() => compareFlag(flag)}
                                                 dataAttr="toolbar-flag-compare"

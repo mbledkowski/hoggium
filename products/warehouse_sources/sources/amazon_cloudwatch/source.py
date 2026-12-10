@@ -192,7 +192,7 @@ class AmazonCloudWatchSource(ResumableSource[AmazonCloudWatchSourceConfig, Amazo
             name=ExternalDataSourceType.AMAZONCLOUDWATCH,
             category=DataWarehouseSourceCategory.ENGINEERING___MONITORING,
             label="Amazon CloudWatch",
-            caption="""Sync CloudWatch log groups, log streams, log events, metric filters, subscription filters, log anomalies, alarms, alarm history, metrics, metric datapoints, dashboards, anomaly detectors and Contributor Insights rules from one AWS region into the PostHog Data warehouse.
+            caption="""Sync CloudWatch log groups, log streams, log events, metric filters, subscription filters, log anomalies, alarms, alarm history, metrics, metric datapoints, dashboards, anomaly detectors and Contributor Insights rules from one AWS region into the Hoggium Data warehouse.
 
 Create an IAM user or role with the `logs:DescribeLogGroups`, `logs:DescribeLogStreams`, `logs:DescribeMetricFilters`, `logs:DescribeSubscriptionFilters`, `logs:FilterLogEvents`, `logs:ListAnomalies`, `cloudwatch:DescribeAlarms`, `cloudwatch:DescribeAlarmHistory`, `cloudwatch:DescribeAnomalyDetectors`, `cloudwatch:DescribeInsightRules`, `cloudwatch:GetMetricData`, `cloudwatch:ListDashboards` and `cloudwatch:ListMetrics` permissions. Connect with the IAM role, or paste an access key ID and secret access key. Add a session token too if you are using temporary credentials.
 

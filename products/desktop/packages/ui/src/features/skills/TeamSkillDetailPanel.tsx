@@ -1,10 +1,10 @@
 import { DownloadSimpleIcon, UsersThreeIcon } from "@phosphor-icons/react";
-import type { TeamSkillInfo } from "@posthog/core/skills/teamSkillsService";
+import type { TeamSkillInfo } from "@hoggium/core/skills/teamSkillsService";
 import { Button } from "@posthog/quill";
 import { stripFrontmatter } from "@posthog/shared";
-import { CodeMirrorEditor } from "@posthog/ui/features/code-editor/components/CodeMirrorEditor";
-import { MarkdownRenderer } from "@posthog/ui/features/editor/components/MarkdownRenderer";
-import { toast } from "@posthog/ui/primitives/toast";
+import { CodeMirrorEditor } from "@hoggium/ui/features/code-editor/components/CodeMirrorEditor";
+import { MarkdownRenderer } from "@hoggium/ui/features/editor/components/MarkdownRenderer";
+import { toast } from "@hoggium/ui/primitives/toast";
 import { useState } from "react";
 import { ReplaceSkillDialog } from "./ReplaceSkillDialog";
 import { SkillFileTree } from "./SkillFileTree";

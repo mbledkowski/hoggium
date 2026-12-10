@@ -2,21 +2,21 @@ import { SparkleIcon } from "@phosphor-icons/react";
 import type {
   ScoutConfig,
   ScoutSuggestionItem,
-} from "@posthog/api-client/posthog-client";
+} from "@hoggium/api-client/posthog-client";
 import {
   suggestionActionLabel,
   suggestionMetaLine,
-} from "@posthog/core/scouts/scoutSuggestions";
+} from "@hoggium/core/scouts/scoutSuggestions";
 import { Badge, Button } from "@posthog/quill";
 import { ANALYTICS_EVENTS } from "@posthog/shared";
-import { AgentTextMarkdown } from "@posthog/ui/features/inbox/components/utils/AgentTextMarkdown";
-import { useProjectTimezone } from "@posthog/ui/features/projects/useProjectTimezone";
-import { formatTimezoneAbbreviation } from "@posthog/ui/primitives/timezone";
-import { track } from "@posthog/ui/shell/analytics";
+import { AgentTextMarkdown } from "@hoggium/ui/features/inbox/components/utils/AgentTextMarkdown";
+import { useProjectTimezone } from "@hoggium/ui/features/projects/useProjectTimezone";
+import { formatTimezoneAbbreviation } from "@hoggium/ui/primitives/timezone";
+import { track } from "@hoggium/ui/shell/analytics";
 import type { ScoutConfigUpdate } from "../hooks/useScoutConfigMutations";
 
 /**
- * What PostHog thinks should watch this project, with the evidence it found.
+ * What Hoggium thinks should watch this project, with the evidence it found.
  * A canonical pick turns an agent that already exists back on; a custom draft
  * hands its brief to the authoring chat. Both leave the list once acted on.
  */

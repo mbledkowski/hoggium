@@ -2,7 +2,7 @@ import { DateTime } from 'luxon'
 import { Summary } from 'prom-client'
 import { gunzip, gzip } from 'zlib'
 
-import { escapeString } from '@posthog/hogvm'
+import { escapeString } from '@hoggium/hogvm'
 
 import { parseJSON } from '~/common/utils/json-parse'
 import { sanitizeForUTF8 } from '~/common/utils/strings'

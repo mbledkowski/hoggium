@@ -1,5 +1,5 @@
-import { captureException } from "@posthog/ui/shell/analytics";
-import { logger } from "@posthog/ui/shell/logger";
+import { captureException } from "@hoggium/ui/shell/analytics";
+import { logger } from "@hoggium/ui/shell/logger";
 import { type RefObject, useEffect } from "react";
 
 const log = logger.scope("app-visibility");

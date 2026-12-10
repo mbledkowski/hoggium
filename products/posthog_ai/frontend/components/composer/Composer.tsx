@@ -20,7 +20,7 @@ import { LemonButton, LemonTextArea } from '@posthog/lemon-ui'
 import { cn } from 'lib/utils/css-classes'
 
 // Radix-style compound composer: a set of logic-free, presentational surfaces that reproduce the
-// PostHog AI input look (see scenes/max/components/QuestionInput.tsx) without any of its conversation
+// Hoggium AI input look (see scenes/max/components/QuestionInput.tsx) without any of its conversation
 // logic. `Composer.Root` owns nothing but the controlled value/submit plumbing it's handed; every
 // other part is a styled slot that reads that plumbing from context. Consumers compose the parts and
 // own all state.
@@ -111,11 +111,13 @@ const ComposerRoot = forwardRef<HTMLFormElement, ComposerRootProps>(function Com
 
     const sendDisabledReason = stopLoading
         ? 'Stopping…'
-        : !value.trim()
-          ? 'Type a message first'
-          : loading
-            ? 'Sending…'
-            : disabledReason
+        : disabledReason
+          ? disabledReason
+          : !value.trim()
+            ? 'Type a message first'
+            : loading
+              ? 'Sending…'
+              : undefined
 
     // While a turn is active with no drafted text, the send button becomes a Stop button (cancel the run)
     // rather than a disabled "Type a message first" — a follow-up with text still sends/queues as usual.

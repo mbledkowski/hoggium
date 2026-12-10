@@ -25,21 +25,21 @@ import {
   X,
 } from "@phosphor-icons/react";
 import { Button, Input, MenuLabel } from "@posthog/quill";
-import { SettingsPageContent } from "@posthog/ui/features/settings/components/SettingsPageContent";
-import { closeSettings } from "@posthog/ui/features/settings/hooks/useOpenSettings";
-import { useSettingsBackupAvailable } from "@posthog/ui/features/settings/hooks/useSettingsBackupAvailable";
+import { SettingsPageContent } from "@hoggium/ui/features/settings/components/SettingsPageContent";
+import { closeSettings } from "@hoggium/ui/features/settings/hooks/useOpenSettings";
+import { useSettingsBackupAvailable } from "@hoggium/ui/features/settings/hooks/useSettingsBackupAvailable";
 import {
   type SettingsSearchEntry,
   searchSettings,
-} from "@posthog/ui/features/settings/settingsSearch";
-import { getHiddenSettingsCategories } from "@posthog/ui/features/settings/settingsVisibility";
-import { useSettingsPageStore } from "@posthog/ui/features/settings/stores/settingsPageStore";
+} from "@hoggium/ui/features/settings/settingsSearch";
+import { getHiddenSettingsCategories } from "@hoggium/ui/features/settings/settingsVisibility";
+import { useSettingsPageStore } from "@hoggium/ui/features/settings/stores/settingsPageStore";
 import {
   SETTINGS_PAGE_LABELS,
   type SettingsCategory,
-} from "@posthog/ui/features/settings/types";
-import * as nav from "@posthog/ui/router/navigationBridge";
-import { useHostCapabilities } from "@posthog/ui/shell/useHostCapabilities";
+} from "@hoggium/ui/features/settings/types";
+import * as nav from "@hoggium/ui/router/navigationBridge";
+import { useHostCapabilities } from "@hoggium/ui/shell/useHostCapabilities";
 import { type ReactNode, useState } from "react";
 
 interface SidebarItem {

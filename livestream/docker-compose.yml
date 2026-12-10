@@ -28,45 +28,31 @@ services:
             timeout: 3s
             retries: 10
 
-    redpanda:
-        image: vectorized/redpanda:v23.2.17
-        command:
-            - redpanda start
-            - --smp 1
-            - --overprovisioned
-            - --node-id 0
-            - --kafka-addr PLAINTEXT://0.0.0.0:29092,OUTSIDE://0.0.0.0:9092
-            - --advertise-kafka-addr PLAINTEXT://redpanda:29092,OUTSIDE://localhost:9092
-            - --pandaproxy-addr 0.0.0.0:8082
-            - --advertise-pandaproxy-addr localhost:8082
-        ports:
-            - 127.0.0.1:8081:8081
-            - 127.0.0.1:8082:8082
-            - 127.0.0.1:9092:9092
-            - 127.0.0.1:29092:29092
-
-    console:
-        image: docker.io/redpandadata/console:v2.3.8
+    kafka:
+        # Apache Kafka in KRaft mode: one node is both broker and controller. The Go service runs on
+        # the host (see configs/configs.example.yml) and reaches the broker on localhost:9092, the
+        # published EXTERNAL listener; in-network clients use kafka:29092.
+        image: apache/kafka:4.1.2
         restart: on-failure
-        entrypoint: /bin/sh
-        command: -c "echo \"$$CONSOLE_CONFIG_FILE\" > /tmp/config.yml; /app/console"
         environment:
-            CONFIG_FILEPATH: /tmp/config.yml
-            CONSOLE_CONFIG_FILE: |
-                kafka:
-                  brokers: ["redpanda:29092"]
-                  schemaRegistry:
-                    enabled: true
-                    urls: ["http://redpanda:8081"]
-                connect:
-                  enabled: true
-                  clusters:
-                    - name: datagen
-                      url: http://connect:8083
+            KAFKA_NODE_ID: '1'
+            KAFKA_PROCESS_ROLES: 'broker,controller'
+            KAFKA_CONTROLLER_QUORUM_VOTERS: '1@kafka:29093'
+            KAFKA_CONTROLLER_LISTENER_NAMES: 'CONTROLLER'
+            KAFKA_LISTENERS: 'INTERNAL://0.0.0.0:29092,EXTERNAL://0.0.0.0:9092,CONTROLLER://0.0.0.0:29093'
+            KAFKA_ADVERTISED_LISTENERS: 'INTERNAL://kafka:29092,EXTERNAL://localhost:9092'
+            KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: 'CONTROLLER:PLAINTEXT,INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT'
+            KAFKA_INTER_BROKER_LISTENER_NAME: 'INTERNAL'
+            KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: '1'
+            KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: '1'
+            KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: '1'
+            KAFKA_SHARE_COORDINATOR_STATE_TOPIC_REPLICATION_FACTOR: '1'
+            KAFKA_SHARE_COORDINATOR_STATE_TOPIC_MIN_ISR: '1'
+            KAFKA_AUTO_CREATE_TOPICS_ENABLE: 'true'
+            KAFKA_LOG_DIRS: '/var/lib/kafka/data'
+            CLUSTER_ID: 'bAiZGmF6SFer_g7_-J0dEQ'
         ports:
-            - '127.0.0.1:8088:8088'
-        depends_on:
-            - redpanda
+            - '127.0.0.1:9092:9092'
 
 volumes:
     redis-data:

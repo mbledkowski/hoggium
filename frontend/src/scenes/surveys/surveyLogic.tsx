@@ -27,6 +27,7 @@ import { SetupTaskId, globalSetupLogic } from 'lib/components/ProductSetup'
 import { FEATURE_FLAGS } from 'lib/constants'
 import { dayjs } from 'lib/dayjs'
 import { FeatureFlagsSet, featureFlagLogic as enabledFlagLogic } from 'lib/logic/featureFlagLogic'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { deleteWithUndo } from 'lib/utils/deleteWithUndo'
 import { isObject } from 'lib/utils/guards'
 import { HogQLQueryString } from 'lib/utils/hogql'
@@ -1591,7 +1592,12 @@ export const surveyLogic = kea<surveyLogicType>([
             null as { headline: string; responses_sampled: number; has_more: boolean } | null,
             {
                 loadSurveyHeadline: async (forceRefresh: boolean = false) => {
-                    if (props.id === NEW_SURVEY.id || !values.survey?.start_date) {
+                    // Headline generation runs in the proprietary backend, so never request it where that is missing.
+                    if (
+                        props.id === NEW_SURVEY.id ||
+                        !values.survey?.start_date ||
+                        !preflightLogic.values.proprietaryFeaturesAvailable
+                    ) {
                         return null
                     }
                     const result = await api.surveys.getSummaryHeadline(props.id, forceRefresh)

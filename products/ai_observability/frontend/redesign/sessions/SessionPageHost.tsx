@@ -39,7 +39,7 @@ export function SessionPageHost({ sessionId }: SessionPageHostProps): JSX.Elemen
             return (
                 <ListErrorState
                     title="Couldn't load this session"
-                    description="Try again. If it keeps happening, contact support."
+                    description="Try again. If it keeps happening, contact your instance administrator."
                     retry={{ onClick: reload, 'data-attr': `${DATA_ATTR}-retry` }}
                 />
             )

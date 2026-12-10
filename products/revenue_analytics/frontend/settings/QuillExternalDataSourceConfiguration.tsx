@@ -18,7 +18,7 @@ import {
     Tooltip,
     TooltipContent,
     TooltipTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { AccessControlAction } from 'lib/components/AccessControlAction'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
@@ -83,9 +83,9 @@ export function QuillExternalDataSourceConfiguration({
             <div className="flex flex-wrap items-start justify-between gap-2">
                 {!hideDescription && (
                     <Text size="xs" render={<p className="m-0 max-w-160" />}>
-                        PostHog can display revenue data in our Revenue Analytics product from the following data
+                        Hoggium can display revenue data in our Revenue Analytics product from the following data
                         warehouse sources. You can enable/disable each source to stop it from being used for revenue
-                        data. You can also configure how we join your revenue data to the PostHog persons table - when
+                        data. You can also configure how we join your revenue data to the Hoggium persons table - when
                         this is set, we'll be able to properly display revenue for a person via the
                         persons.$virt_revenue and persons.$virt_mrr virtual fields.
                     </Text>

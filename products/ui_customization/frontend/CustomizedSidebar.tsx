@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 import { Fragment, Suspense } from 'react'
 
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 import { PostHogErrorBoundary } from '@posthog/react'
 
 import { lazyWithRetry } from 'lib/utils/retryImport'

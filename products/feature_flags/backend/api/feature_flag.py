@@ -256,7 +256,7 @@ def _flag_write_source(request: Any) -> str:
     # below would read it as an unidentified caller.
     if getattr(request, "is_system", False):
         return "internal"
-    # PostHog AI builds its own request shim with no authenticator, so without this it lands
+    # Hoggium AI builds its own request shim with no authenticator, so without this it lands
     # in the same bucket as a caller we failed to identify.
     if getattr(request, "is_posthog_ai", False):
         return "posthog_ai"
@@ -570,7 +570,7 @@ def _validate_behavioral_cohort_for_feature_flag(
                 code=REALTIME_COHORT_NOT_READY_ERROR_CODE,
             )
         raise serializers.ValidationError(
-            detail=f"Cohort '{cohort.name}' isn't ready for feature flags yet. Preparing a cohort usually takes under 30 minutes. Open the cohort to see whether PostHog is still preparing it, and try again once it shows as realtime.",
+            detail=f"Cohort '{cohort.name}' isn't ready for feature flags yet. Preparing a cohort usually takes under 30 minutes. Open the cohort to see whether Hoggium is still preparing it, and try again once it shows as realtime.",
             code=REALTIME_COHORT_NOT_READY_ERROR_CODE,
         )
 
@@ -841,7 +841,7 @@ def check_flag_limits_for_team(
     if flag_count >= count_limit:
         raise serializers.ValidationError(
             f"Maximum of {count_limit:,} feature flags allowed per team. "
-            f"Please delete unused flags or contact support to increase this limit."
+            f"Please delete unused flags or contact your instance administrator to increase this limit."
         )
 
 
@@ -1051,7 +1051,7 @@ class EvaluationContextSerializerMixin(serializers.Serializer):
 
 # Master constructed Property(**prop) on every write, so it accepted any type the Property
 # model knows; the narrower flags-only set belongs to the switch-gated structural tier.
-# Exactly the variants Rust's flag-side PropertyType deserializes. Not the generic PostHog
+# Exactly the variants Rust's flag-side PropertyType deserializes. Not the generic Hoggium
 # PropertyType union, which includes types like "event" that the flag service has no variant
 # for: the hypercache payload is deserialized whole, so one such property fails the team's
 # entire cached flag set. person_metadata is here because Rust accepts it — the narrower
@@ -2080,7 +2080,7 @@ class FeatureFlagSerializer(
             return
         if detect_config_format(self.instance.filters).kind != "v1":
             raise serializers.ValidationError(
-                "This flag's stored configuration cannot be updated through this API. Contact support.",
+                "This flag's stored configuration cannot be updated through this API. Contact your instance administrator.",
                 code="unsupported_config_version",
             )
 
@@ -2813,7 +2813,7 @@ class FeatureFlagSerializer(
         if blockers:
             raise exceptions.ValidationError(
                 f"Cannot reuse key '{flag.key}': a soft-deleted flag with this key is still "
-                f"referenced by {' and '.join(blockers)}. Please contact support."
+                f"referenced by {' and '.join(blockers)}. Please contact your instance administrator."
             )
 
     def _reraise_duplicate_key_violation(self, exc: IntegrityError) -> NoReturn:
@@ -5946,7 +5946,7 @@ class FeatureFlagViewSet(
 
         flag_keys = request.validated_query_data.get("flag_keys") or None
 
-        # PostHog UI debug endpoint, not customer SDK traffic. Pass the internal
+        # Hoggium UI debug endpoint, not customer SDK traffic. Pass the internal
         # token so the call bypasses per-team billing. Retry the transient
         # connection blips (the service occasionally times out or refuses the
         # connection) and turn a persistent failure into a clean error instead of
@@ -6695,7 +6695,7 @@ class FeatureFlagViewSet(
                 {
                     "type": "server_error",
                     "code": "remote_config_decrypt_failed",
-                    "detail": "Failed to decrypt the remote config payload. Please contact support if the problem persists.",
+                    "detail": "Failed to decrypt the remote config payload. Please contact your instance administrator if the problem persists.",
                     "attr": None,
                 },
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -6738,7 +6738,7 @@ class LegacyFeatureFlagViewSet(FeatureFlagViewSet):
 class CanEditFeatureFlag(BasePermission):
     """
     Permission class to check if a user can edit a specific feature flag.
-    This leverages PostHog's existing access control system for feature flags.
+    This leverages Hoggium's existing access control system for feature flags.
     """
 
     def has_object_permission(self, request, view, obj):

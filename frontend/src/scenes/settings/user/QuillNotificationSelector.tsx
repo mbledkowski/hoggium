@@ -1,6 +1,6 @@
 import { ReactNode } from 'react'
 
-import { Button, Collapsible, CollapsibleContent, CollapsibleTrigger, Text } from '@posthog/quill'
+import { Button, Collapsible, CollapsibleContent, CollapsibleTrigger, Text } from '@hoggium/quill'
 
 export interface QuillNotificationBulkActions {
     enableLabel: string

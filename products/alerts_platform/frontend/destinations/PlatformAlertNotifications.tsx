@@ -2,7 +2,7 @@ import { useActions, useValues } from 'kea'
 import { useEffect } from 'react'
 
 import { LemonBanner } from '@posthog/lemon-ui'
-import { Button, Item, ItemActions, ItemContent, ItemDescription } from '@posthog/quill'
+import { Button, Item, ItemActions, ItemContent, ItemDescription } from '@hoggium/quill'
 
 import { slackIntegrationLogic } from 'lib/integrations/slackIntegrationLogic'
 import { useQuillSurface } from 'lib/ui/QuillSurface/quillSurfaceContext'

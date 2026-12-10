@@ -240,7 +240,7 @@ impl Importer<'_> {
                     last_transport_error = Some(error.to_string());
                     Disposition::Retry(backoff(attempt))
                 }
-                Err(error) => return Err(error).context("failed to reach the PostHog logs intake"),
+                Err(error) => return Err(error).context("failed to reach the Hoggium logs intake"),
             };
 
             match disposition {
@@ -290,17 +290,17 @@ mod tests {
         // one day wider than the range's age.
         let from = Utc::now() - Duration::days(540);
 
-        let url = intake_url("https://us.i.posthog.com", from);
+        let url = intake_url("http://localhost:8010", from);
 
         assert!(url.contains("backfill_days=541"), "got {url}");
     }
 
     #[test]
     fn a_trailing_slash_on_the_host_does_not_double_up() {
-        let url = intake_url("https://us.i.posthog.com/", Utc::now() - Duration::days(1));
+        let url = intake_url("http://localhost:8010/", Utc::now() - Duration::days(1));
 
         assert!(
-            url.starts_with("https://us.i.posthog.com/i/v1/logs?"),
+            url.starts_with("http://localhost:8010/i/v1/logs?"),
             "got {url}"
         );
     }

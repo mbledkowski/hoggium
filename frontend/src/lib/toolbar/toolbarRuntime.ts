@@ -23,7 +23,7 @@ export function registerToolbarRuntime(runtime: ToolbarRuntime): () => void {
     }
 }
 
-/** The mounted toolbar, or null when the code runs in the PostHog app. */
+/** The mounted toolbar, or null when the code runs in the Hoggium app. */
 export function getToolbarRuntime(): ToolbarRuntime | null {
     return mountedRuntime
 }

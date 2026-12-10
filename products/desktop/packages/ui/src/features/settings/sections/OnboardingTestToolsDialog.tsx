@@ -21,10 +21,10 @@ import {
   QuestionnaireSubmit,
   QuestionnaireTitle,
 } from "@posthog/quill";
-import { useAuthenticatedClient } from "@posthog/ui/features/auth/authClient";
-import { leaveSettings } from "@posthog/ui/features/settings/hooks/useOpenSettings";
-import { toast } from "@posthog/ui/primitives/toast";
-import { navigateToChannelTask } from "@posthog/ui/router/navigationBridge";
+import { useAuthenticatedClient } from "@hoggium/ui/features/auth/authClient";
+import { leaveSettings } from "@hoggium/ui/features/settings/hooks/useOpenSettings";
+import { toast } from "@hoggium/ui/primitives/toast";
+import { navigateToChannelTask } from "@hoggium/ui/router/navigationBridge";
 import {
   type ChangeEvent,
   type ComponentProps,
@@ -33,7 +33,7 @@ import {
   useState,
 } from "react";
 
-/** What "PostHog is already watching" stands for, so that answer needs no input. */
+/** What "Hoggium is already watching" stands for, so that answer needs no input. */
 const ALREADY_WATCHING = ["error tracking", "web analytics"];
 
 /** What "findings are waiting" stands for, so that answer needs no input. */
@@ -251,7 +251,7 @@ export function OnboardingTestToolsDialog({
                 >
                   Nothing is connected yet
                   <QuestionnaireChoiceDescription>
-                    No data is arriving, so the agent offers to add PostHog and
+                    No data is arriving, so the agent offers to add Hoggium and
                     open a pull request.
                   </QuestionnaireChoiceDescription>
                 </QuestionnaireChoice>
@@ -273,7 +273,7 @@ export function OnboardingTestToolsDialog({
                 >
                   Sources were just switched on
                   <QuestionnaireChoiceDescription>
-                    The agent says what PostHog now watches for.
+                    The agent says what Hoggium now watches for.
                   </QuestionnaireChoiceDescription>
                 </QuestionnaireChoice>
                 <QuestionnaireChoice
@@ -281,7 +281,7 @@ export function OnboardingTestToolsDialog({
                   checked={draft.situation === "already-watching"}
                   onChange={() => patch({ situation: "already-watching" })}
                 >
-                  PostHog is already watching
+                  Hoggium is already watching
                   <QuestionnaireChoiceDescription>
                     The agent says {ALREADY_WATCHING.join(" and ")} are already
                     covered.
@@ -295,13 +295,13 @@ export function OnboardingTestToolsDialog({
               disabled={draft.situation !== "just-switched-on"}
             >
               <QuestionnaireTitle>
-                What does PostHog now watch for?
+                What does Hoggium now watch for?
               </QuestionnaireTitle>
               <QuestionnaireDescription>
                 The agent lists these back. Separate them with commas.
               </QuestionnaireDescription>
               <TextAnswer
-                label="What PostHog now watches for"
+                label="What Hoggium now watches for"
                 placeholder="errors, conversion drops"
                 value={draft.sourcesWatching}
                 onValueChange={(sourcesWatching) => patch({ sourcesWatching })}

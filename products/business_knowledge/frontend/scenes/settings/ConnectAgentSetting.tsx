@@ -1,5 +1,5 @@
 import { LemonBanner } from '@posthog/lemon-ui'
-import { Item, ItemContent, ItemDescription, Text } from '@posthog/quill'
+import { Item, ItemContent, ItemDescription, Text } from '@hoggium/quill'
 
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 
@@ -22,7 +22,7 @@ export function ConnectAgentSetting(): JSX.Element {
                                 {keyStep}
                             </Text>
                             <Text size="xs" render={<li />}>
-                                Add the PostHog MCP server to your agent, and replace the placeholder with the key. Most
+                                Add the Hoggium MCP server to your agent, and replace the placeholder with the key. Most
                                 agents accept this format:
                             </Text>
                         </ol>
@@ -33,7 +33,7 @@ export function ConnectAgentSetting(): JSX.Element {
                 )}
                 <Text size="xs" variant="muted" render={<p className="m-0" />}>
                     The agent gets tools to search your sources, read around a result, list libraries, and search and
-                    read your selected repositories. It cannot change anything, and it cannot read other PostHog data.
+                    read your selected repositories. It cannot change anything, and it cannot read other Hoggium data.
                 </Text>
                 <Item tone="warning" size="sm">
                     <ItemContent>
@@ -54,7 +54,7 @@ export function ConnectAgentSetting(): JSX.Element {
                     <ol className="m-0 pl-5 flex flex-col gap-2 list-decimal">
                         <li>{keyStep}</li>
                         <li>
-                            Add the PostHog MCP server to your agent, and replace the placeholder with the key. Most
+                            Add the Hoggium MCP server to your agent, and replace the placeholder with the key. Most
                             agents accept this format:
                         </li>
                     </ol>
@@ -65,7 +65,7 @@ export function ConnectAgentSetting(): JSX.Element {
             )}
             <p className="m-0 text-secondary">
                 The agent gets tools to search your sources, read around a result, list libraries, and search and read
-                your selected repositories. It cannot change anything, and it cannot read other PostHog data.
+                your selected repositories. It cannot change anything, and it cannot read other Hoggium data.
             </p>
             <LemonBanner type="warning">
                 Keep the key on your server. Anyone who has it can read the business knowledge the key covers, so do not

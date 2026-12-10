@@ -3,7 +3,7 @@ import type {
   CanvasTextSelection,
   CanvasToHostMessage,
   HostToCanvasMessage,
-} from "@posthog/core/canvas/freeformSchemas";
+} from "@hoggium/core/canvas/freeformSchemas";
 import { isSafeGitHubPullRequestUrl, isSafePostHogUrl } from "@posthog/shared";
 
 // Canvas code can post open-external without a gesture, so opens are limited.

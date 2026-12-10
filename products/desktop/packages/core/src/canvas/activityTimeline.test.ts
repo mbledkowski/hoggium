@@ -1,13 +1,13 @@
 import {
   ACTIVITY_EVENTS,
   parseActivityEvent,
-} from "@posthog/core/canvas/activityEvents";
+} from "@hoggium/core/canvas/activityEvents";
 import {
   type ActivityTaskLike,
   buildActivityTimeline,
   type CommentThreadLike,
-} from "@posthog/core/canvas/activityTimeline";
-import type { ThreadMessageLike } from "@posthog/core/canvas/threadTimeline";
+} from "@hoggium/core/canvas/activityTimeline";
+import type { ThreadMessageLike } from "@hoggium/core/canvas/threadTimeline";
 import { describe, expect, it } from "vitest";
 
 const task: ActivityTaskLike = {
@@ -348,7 +348,7 @@ describe("activity events", () => {
     },
   );
 
-  it("keeps PostHog reference artifacts in the timeline", () => {
+  it("keeps Hoggium reference artifacts in the timeline", () => {
     expect(
       parseActivityEvent({
         event: "artifact_created",

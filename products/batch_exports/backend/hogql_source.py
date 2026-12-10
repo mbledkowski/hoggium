@@ -140,7 +140,7 @@ def apply_hogql_batch_export_modifier_defaults(
     not change.
 
     `useNewEventsSchema` has no batch exports default. A HogQL export reads the events table
-    that the same query reads in the rest of PostHog, and connects to the cluster that stores it.
+    that the same query reads in the rest of Hoggium, and connects to the cluster that stores it.
     """
     resolved = modifiers.model_copy() if modifiers is not None else HogQLQueryModifiers()
     team_value = team.modifiers.get("convertToProjectTimezone") if isinstance(team.modifiers, dict) else None

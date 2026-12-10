@@ -1,4 +1,4 @@
-import { ROOT_LOGGER, type RootLogger } from "@posthog/di/logger";
+import { ROOT_LOGGER, type RootLogger } from "@hoggium/di/logger";
 import {
   APP_LIFECYCLE_SERVICE,
   type IAppLifecycle,

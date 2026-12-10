@@ -1,7 +1,7 @@
 import {
   type EditorContent,
   isContentEmpty,
-} from "@posthog/core/message-editor/content";
+} from "@hoggium/core/message-editor/content";
 import { inject, injectable } from "inversify";
 
 export type CommentAgentContext = {

@@ -1,4 +1,4 @@
-import { ToggleGroup, ToggleGroupItem, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { ToggleGroup, ToggleGroupItem, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import type { ScopeAccessLevel } from 'lib/scopes'
 

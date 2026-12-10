@@ -1,6 +1,6 @@
 """Tell people that a mention went unanswered because the Slack install is missing scopes.
 
-Two people need to know. The person who mentioned PostHog gets a notice from the webhook, so
+Two people need to know. The person who mentioned Hoggium gets a notice from the webhook, so
 they know why nothing answers. Someone who can reconnect Slack gets one direct message with a
 link to the conversation, so they can fix the install and follow up with the person who asked.
 """
@@ -51,7 +51,7 @@ def notify_missing_scopes(
 ) -> str | None:
     """Tell the user the install is missing scopes and how to fix it.
 
-    `blocked_action` names what the missing scopes stop PostHog from doing, for a scope
+    `blocked_action` names what the missing scopes stop Hoggium from doing, for a scope
     that disables one feature instead of every reply.
 
     `chat:write` has been part of the base Slack scope set since the integration existed,
@@ -151,7 +151,7 @@ def _deliver_notice(
     settings_url = f"{settings.SITE_URL}/integrations/slack"
     fix = f"A project admin needs to reconnect Slack from project settings: {settings_url}"
     text = (
-        f":warning: PostHog can't {blocked_action} because the Slack integration is missing required "
+        f":warning: Hoggium can't {blocked_action} because the Slack integration is missing required "
         f"permissions: `{missing_list}`.\n{fix}"
     )
 
@@ -177,7 +177,7 @@ def _deliver_notice(
     if slack_user_id:
         where = f" to your message in <#{channel}>" if channel else ""
         dm_text = (
-            f":warning: PostHog can't {blocked_action}{where} because the Slack integration is missing required "
+            f":warning: Hoggium can't {blocked_action}{where} because the Slack integration is missing required "
             f"permissions: `{missing_list}`.\n{fix}"
         )
         try:
@@ -193,7 +193,7 @@ def missing_scopes_admin_slack_user_id(slack: SlackIntegration) -> str | None:
     """The Slack user to tell, or None when nobody can be found.
 
     The message names a person, a channel and a conversation, so it goes only to someone who
-    holds a privileged role now. The PostHog user who connected Slack comes first while they
+    holds a privileged role now. The Hoggium user who connected Slack comes first while they
     still belong to the organization that owns the install, because they can reconnect it. A
     Slack workspace owner or admin is the fallback, confirmed with Slack before it is used.
     Raises when a failed lookup leaves the answer unknown, so the caller can try again later.
@@ -259,7 +259,7 @@ def notify_admin_of_missing_scopes(
 
     A failed lookup or post releases the interval, so the next unanswered mention tries again. No
     admin to tell keeps it, so the lookup runs once per interval instead of on every mention.
-    An admin who is the person that mentioned PostHog already has the notice, so they get no second one.
+    An admin who is the person that mentioned Hoggium already has the notice, so they get no second one.
     """
     integration = slack.integration
     try:
@@ -278,7 +278,7 @@ def notify_admin_of_missing_scopes(
     where = f" in <#{channel}>" if channel else ""
     permalink = thread_permalink(slack, channel, message_ts) if channel and message_ts else None
     lines = [
-        f":warning: {who} mentioned PostHog{where}, but PostHog couldn't answer because the Slack "
+        f":warning: {who} mentioned Hoggium{where}, but Hoggium couldn't answer because the Slack "
         f"integration is missing required permissions: `{', '.join(sorted(missing))}`.",
         f"Reconnect Slack from project settings to fix it: {settings.SITE_URL}/integrations/slack",
     ]

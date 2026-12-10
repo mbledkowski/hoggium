@@ -485,7 +485,7 @@ describe('signupLogic — name handling', () => {
             response: () => HttpResponse.error(),
             expected: {
                 code: 'network_error',
-                detail: "We couldn't reach PostHog. Check your connection and try again. Your details are still filled in.",
+                detail: "We couldn't reach Hoggium. Check your connection and try again. Your details are still filled in.",
             },
         },
     ])('shows $name', async ({ response, expected }) => {

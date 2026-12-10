@@ -1,7 +1,5 @@
-import * as megaphonePng from '@posthog/brand/hoggies/png/megaphone'
 import { IconMegaphone } from '@posthog/icons'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { productSetupStatusLogic } from 'lib/components/ProductEmptyState/productSetupStatusLogic'
 import type { SceneProductEmptyState } from 'lib/components/ProductEmptyState/types'
 import { FEATURE_FLAGS } from 'lib/constants'
@@ -10,8 +8,6 @@ import { ProductKey } from '~/queries/schema/schema-general'
 
 import { MarketingAnalyticsPreview } from './MarketingAnalyticsPreview'
 import { marketingAnalyticsSetupLogic } from './marketingAnalyticsSetupLogic'
-
-const HedgehogMegaphone = pngHoggie(megaphonePng)
 
 export const marketingAnalyticsEmptyState: SceneProductEmptyState = {
     statusLogic: marketingAnalyticsSetupLogic,
@@ -23,7 +19,6 @@ export const marketingAnalyticsEmptyState: SceneProductEmptyState = {
         icon: <IconMegaphone />,
         accentColor: 'var(--color-product-marketing-analytics-light)',
         accentColorDark: 'var(--color-product-marketing-analytics-dark)',
-        hedgehog: HedgehogMegaphone,
         text: {
             'needs-setup': {
                 headline: 'See which ad spend actually converts',

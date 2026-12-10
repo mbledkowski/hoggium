@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { IconExternal, IconGlobe, IconShare, IconShield } from '@posthog/icons'
-import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@posthog/quill'
+import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@hoggium/quill'
 
 import { useFloatingContainer } from 'lib/hooks/useFloatingContainerContext'
 import { getAccessControlDisabledReason } from 'lib/utils/accessControlUtils'

@@ -7,12 +7,12 @@ import {
   useChatMessageScroller,
   useChatMessageScrollerVisibility,
 } from "@posthog/quill";
-import type { ConversationItem } from "@posthog/ui/features/sessions/components/buildConversationItems";
-import { userMessageDisplayText } from "@posthog/ui/features/sessions/components/session-update/userMessageDisplay";
+import type { ConversationItem } from "@hoggium/ui/features/sessions/components/buildConversationItems";
+import { userMessageDisplayText } from "@hoggium/ui/features/sessions/components/session-update/userMessageDisplay";
 import {
   OverflowTickerText,
   useOverflowTickerReveal,
-} from "@posthog/ui/primitives/OverflowTickerText";
+} from "@hoggium/ui/primitives/OverflowTickerText";
 import { useCallback, useMemo, useRef, useState } from "react";
 
 /** Ticks drawn in the collapsed rail. The tick window slides with the reading

@@ -2,7 +2,7 @@ import { useActions, useValues } from 'kea'
 
 import { IconPlus } from '@posthog/icons'
 import { LemonBanner, LemonButton, LemonSelect, LemonSkeleton, LemonSwitch, Link } from '@posthog/lemon-ui'
-import { Skeleton } from '@posthog/quill'
+import { Skeleton } from '@hoggium/quill'
 
 import { EventSelect } from 'lib/components/EventSelect/EventSelect'
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'

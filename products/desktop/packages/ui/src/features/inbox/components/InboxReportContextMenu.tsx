@@ -1,6 +1,6 @@
 import { ContextMenu, ContextMenuTrigger } from "@posthog/quill";
 import type { SignalReport } from "@posthog/shared/types";
-import { InboxReportContextMenuContent } from "@posthog/ui/features/inbox/components/InboxReportContextMenuContent";
+import { InboxReportContextMenuContent } from "@hoggium/ui/features/inbox/components/InboxReportContextMenuContent";
 import { type ReactNode, useState } from "react";
 
 export function InboxReportContextMenu({

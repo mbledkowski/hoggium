@@ -44,9 +44,8 @@ enum PushAction {
     },
 }
 
-/// Push local YAML files to PostHog
+/// Push local YAML files to Hoggium
 pub fn push_endpoints(args: &PushArgs) -> Result<()> {
-    context().capture_command_invoked("endpoints_push");
 
     // 1. Collect and parse all YAML files
     let yaml_files = collect_yaml_files(&args.paths)?;
@@ -79,7 +78,7 @@ pub fn push_endpoints(args: &PushArgs) -> Result<()> {
     }
 
     crate::safe_println!();
-    crate::safe_println!("Comparing local files with PostHog...");
+    crate::safe_println!("Comparing local files with Hoggium...");
     crate::safe_println!();
 
     // 3. Fetch remote endpoints and insight variables (only if needed)

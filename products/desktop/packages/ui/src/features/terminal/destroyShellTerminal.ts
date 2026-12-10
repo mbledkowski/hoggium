@@ -1,9 +1,9 @@
-import { resolveService } from "@posthog/di/container";
+import { resolveService } from "@hoggium/di/container";
 import {
   SHELL_CLIENT,
   type ShellClient,
-} from "@posthog/ui/features/terminal/shellClient";
-import { logger } from "@posthog/ui/shell/logger";
+} from "@hoggium/ui/features/terminal/shellClient";
+import { logger } from "@hoggium/ui/shell/logger";
 import { terminalManager } from "./TerminalManager";
 import { useTerminalStore } from "./terminalStore";
 

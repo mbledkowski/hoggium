@@ -1,4 +1,4 @@
-"""Turns a Resend template into PostHog's Liquid, and says what did not carry over.
+"""Turns a Resend template into Hoggium's Liquid, and says what did not carry over.
 
 Resend writes a variable as `{{{NAME}}}` or `{{NAME}}`, optionally with a fallback: `{{{NAME|there}}}`. Conditions and
 loops aren't part of Resend's documented syntax. Anything else in braces is left as literal text and named in a note,
@@ -147,15 +147,15 @@ def convert_template(template: dict[str, Any]) -> ConvertedTemplate:
     if tags := list(dict.fromkeys(tag for part in parts for tag in part.unsupported_tags)):
         shown = ", ".join(tags[:_MAX_NOTED_TAGS])
         more = f" and {len(tags) - _MAX_NOTED_TAGS} more" if len(tags) > _MAX_NOTED_TAGS else ""
-        notes.append(f"PostHog can't convert {shown}{more}, so it appears as plain text. Rewrite it in Liquid.")
+        notes.append(f"Hoggium can't convert {shown}{more}, so it appears as plain text. Rewrite it in Liquid.")
     contact = list(dict.fromkeys(name for part in parts for name in part.contact_variables))
     if contact:
         send_notes.append(
-            f"Resend fills {', '.join(contact)} from the contact. PostHog doesn't, so your app has to pass the value."
+            f"Resend fills {', '.join(contact)} from the contact. Hoggium doesn't, so your app has to pass the value."
         )
     if dropped := list(dict.fromkeys(name for part in parts for name in part.dropped_fallbacks)):
         notes.append(
-            f"The fallback for {', '.join(dropped)} has characters PostHog can't keep. Add it again in Liquid."
+            f"The fallback for {', '.join(dropped)} has characters Hoggium can't keep. Add it again in Liquid."
         )
     used = {name for part in parts for name in part.variables}
     if without_fallback := sorted(
@@ -163,13 +163,13 @@ def convert_template(template: dict[str, Any]) -> ConvertedTemplate:
     ):
         if missing := [name for name in without_fallback if _has_no_inline_fallback(template, name)]:
             send_notes.append(
-                f"Resend refuses to send without {', '.join(missing)}. PostHog sends with a blank value instead, "
+                f"Resend refuses to send without {', '.join(missing)}. Hoggium sends with a blank value instead, "
                 "so always pass a value or add a default."
             )
     if template.get("status") != "published":
-        notes.append("This template isn't published in Resend. PostHog imported its current draft.")
+        notes.append("This template isn't published in Resend. Hoggium imported its current draft.")
     elif template.get("has_unpublished_versions"):
-        notes.append("This template has unpublished edits in Resend. PostHog imported the published version.")
+        notes.append("This template has unpublished edits in Resend. Hoggium imported the published version.")
     return ConvertedTemplate(
         subject=subject.text,
         html=html.text,

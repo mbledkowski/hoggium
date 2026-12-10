@@ -28,14 +28,14 @@ const templatesTableLogic = dashboardTemplatesLogic({ scope: 'default', template
 
 const POPULAR_TEMPLATE_TOOLTIP = 'One of our most popular templates'
 
-/** Global template with no owning team (PostHog built-ins). Staff may still narrow to the current team via API; used here for delete restrictions. */
+/** Global template with no owning team (Hoggium built-ins). Staff may still narrow to the current team via API; used here for delete restrictions. */
 function isBuiltInOfficialTemplate(record: Pick<DashboardTemplateType, 'scope' | 'team_id'>): boolean {
     return record.scope === 'global' && record.team_id == null
 }
 
 function createdBySortKey(record: DashboardTemplateType): string {
     if (record.scope === 'global') {
-        return 'PostHog'
+        return 'Hoggium'
     }
     return record.created_by?.first_name || record.created_by?.email || ''
 }
@@ -278,7 +278,7 @@ export const DashboardTemplatesTable = (): JSX.Element | null => {
                             <span aria-hidden className="text-base leading-none">
                                 🦔
                             </span>
-                            <span>PostHog</span>
+                            <span>Hoggium</span>
                         </div>
                     )
                 }
@@ -418,7 +418,7 @@ export const DashboardTemplatesTable = (): JSX.Element | null => {
         <>
             <p className="mt-0 mb-4 text-secondary">
                 {isStaffViewer
-                    ? "Templates saved for this project and shared across your organization, plus PostHog's official templates."
+                    ? "Templates saved for this project and shared across your organization, plus Hoggium's official templates."
                     : 'Templates saved for this project and shared across your organization.'}
             </p>
             <div className="flex justify-between gap-2 flex-wrap mb-4">

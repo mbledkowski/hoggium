@@ -3,7 +3,7 @@ import { router } from 'kea-router'
 
 import { IconFolder, IconPlus, IconPlusSmall, IconRefresh, IconTrash } from '@posthog/icons'
 import { LemonBanner, LemonButton, LemonDialog, LemonMenu, LemonTable, LemonTag } from '@posthog/lemon-ui'
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import { NotFound } from 'lib/components/NotFound'
 import { TZLabel } from 'lib/components/TZLabel'

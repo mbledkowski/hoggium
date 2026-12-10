@@ -1,6 +1,6 @@
 import { Check } from "@phosphor-icons/react";
 import { cn } from "@posthog/quill";
-import type { ThemePreference } from "@posthog/ui/shell/themeStore";
+import type { ThemePreference } from "@hoggium/ui/shell/themeStore";
 import type { CSSProperties } from "react";
 
 interface ThemePalette {
@@ -16,14 +16,14 @@ const LIGHT_PALETTE: ThemePalette = {
   canvas: "#fdfdfc",
   sidebar: "#f1f0ee",
   bar: "#d9d7d3",
-  accent: "#f54e00",
+  accent: "#e6313a",
 };
 
 const DARK_PALETTE: ThemePalette = {
   canvas: "#191918",
   sidebar: "#232322",
   bar: "#403f3d",
-  accent: "#f54e00",
+  accent: "#c58aef",
 };
 
 const THEME_OPTIONS: { value: ThemePreference; label: string }[] = [

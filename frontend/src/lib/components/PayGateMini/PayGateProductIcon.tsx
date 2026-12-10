@@ -27,7 +27,7 @@ class LogomarkLoadBoundary extends Component<{ children: ReactNode }, { error: u
     }
 }
 
-/** A feature's product icon, or the theme-aware PostHog logomark when the feature has none. */
+/** A feature's product icon, or the theme-aware Hoggium logomark when the feature has none. */
 export function PayGateProductIcon({
     productIcon,
     iconClassName,

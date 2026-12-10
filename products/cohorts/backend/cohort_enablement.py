@@ -174,7 +174,7 @@ def prepare_again(team_id: int, cohort_id: int) -> list[CohortBackfillKind]:
     ]
     if not queued:
         raise RealtimeTurnOnRefused(
-            "PostHog can't start preparing this cohort again. Contact support to have it prepared."
+            "Hoggium can't start preparing this cohort again. Contact your instance administrator to have it prepared."
         )
     return queued
 
@@ -268,7 +268,7 @@ def _refuse_unless_it_can_be_ready(cohort: Cohort) -> None:
         reason = flag_calls_table_refusal(cohort)
     if reason is not None:
         logger.info("cohort_realtime_turn_on_refused", cohort_id=cohort.id, team_id=cohort.team_id, reason=reason)
-        raise RealtimeTurnOnRefused(f"{refusal}, because PostHog can't prepare one of its criteria in realtime.")
+        raise RealtimeTurnOnRefused(f"{refusal}, because Hoggium can't prepare one of its criteria in realtime.")
 
 
 def backfill_refusal(cohort: Cohort) -> str | None:

@@ -19,7 +19,7 @@ import {
     SelectValue,
     Text,
     Textarea,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { CoreEventCategory } from '~/queries/schema/schema-general'
 

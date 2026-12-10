@@ -1,5 +1,5 @@
 import { BellIcon } from "@phosphor-icons/react";
-import type { TaskActivityItem } from "@posthog/core/canvas/taskActivity";
+import type { TaskActivityItem } from "@hoggium/core/canvas/taskActivity";
 import {
   Autocomplete,
   AutocompleteList,
@@ -13,27 +13,27 @@ import {
 } from "@posthog/quill";
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
 import type { SignalReport } from "@posthog/shared/types";
-import { useArchivedTaskIds } from "@posthog/ui/features/archive/useArchivedTaskIds";
-import { useOptionalAuthenticatedClient } from "@posthog/ui/features/auth/authClient";
-import { useCurrentUser } from "@posthog/ui/features/auth/useCurrentUser";
-import { ActivityActionsMenu } from "@posthog/ui/features/canvas/components/ActivityActionsMenu";
-import { ActivityRow } from "@posthog/ui/features/canvas/components/ActivityRow";
-import { ActivityUnreadsToggle } from "@posthog/ui/features/canvas/components/ActivityUnreadsToggle";
-import { InboxActivityOverflowRow } from "@posthog/ui/features/canvas/components/InboxActivityOverflowRow";
-import { InboxActivityRow } from "@posthog/ui/features/canvas/components/InboxActivityRow";
-import { openActivityItem } from "@posthog/ui/features/canvas/components/openActivityItem";
-import { SidebarSearchHeader } from "@posthog/ui/features/canvas/components/SidebarSearchHeader";
-import { useActivityTaskMenu } from "@posthog/ui/features/canvas/hooks/useActivityTaskMenu";
-import { useBlockedTaskIds } from "@posthog/ui/features/canvas/hooks/useBlockedSessionCount";
-import { useInboxActivityPreview } from "@posthog/ui/features/canvas/hooks/useInboxActivityPreview";
-import { useLocalDayStart } from "@posthog/ui/features/canvas/hooks/useLocalDayStart";
-import { useMarkTaskActivityRead } from "@posthog/ui/features/canvas/hooks/useMarkTaskActivityRead";
-import { useTaskActivity } from "@posthog/ui/features/canvas/hooks/useTaskActivity";
-import { useActivityFilterStore } from "@posthog/ui/features/canvas/stores/activityFilterStore";
-import { useInView } from "@posthog/ui/primitives/hooks/useInView";
-import { LoadingState } from "@posthog/ui/primitives/LoadingState";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
-import { track } from "@posthog/ui/shell/analytics";
+import { useArchivedTaskIds } from "@hoggium/ui/features/archive/useArchivedTaskIds";
+import { useOptionalAuthenticatedClient } from "@hoggium/ui/features/auth/authClient";
+import { useCurrentUser } from "@hoggium/ui/features/auth/useCurrentUser";
+import { ActivityActionsMenu } from "@hoggium/ui/features/canvas/components/ActivityActionsMenu";
+import { ActivityRow } from "@hoggium/ui/features/canvas/components/ActivityRow";
+import { ActivityUnreadsToggle } from "@hoggium/ui/features/canvas/components/ActivityUnreadsToggle";
+import { InboxActivityOverflowRow } from "@hoggium/ui/features/canvas/components/InboxActivityOverflowRow";
+import { InboxActivityRow } from "@hoggium/ui/features/canvas/components/InboxActivityRow";
+import { openActivityItem } from "@hoggium/ui/features/canvas/components/openActivityItem";
+import { SidebarSearchHeader } from "@hoggium/ui/features/canvas/components/SidebarSearchHeader";
+import { useActivityTaskMenu } from "@hoggium/ui/features/canvas/hooks/useActivityTaskMenu";
+import { useBlockedTaskIds } from "@hoggium/ui/features/canvas/hooks/useBlockedSessionCount";
+import { useInboxActivityPreview } from "@hoggium/ui/features/canvas/hooks/useInboxActivityPreview";
+import { useLocalDayStart } from "@hoggium/ui/features/canvas/hooks/useLocalDayStart";
+import { useMarkTaskActivityRead } from "@hoggium/ui/features/canvas/hooks/useMarkTaskActivityRead";
+import { useTaskActivity } from "@hoggium/ui/features/canvas/hooks/useTaskActivity";
+import { useActivityFilterStore } from "@hoggium/ui/features/canvas/stores/activityFilterStore";
+import { useInView } from "@hoggium/ui/primitives/hooks/useInView";
+import { LoadingState } from "@hoggium/ui/primitives/LoadingState";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
+import { track } from "@hoggium/ui/shell/analytics";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import {
   activityFeedSourceDescription,

@@ -1,4 +1,4 @@
-import { Text, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Text, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 export function QuillListDisplay({ list }: { list: string[] }): JSX.Element {
     if (list.length === 0) {

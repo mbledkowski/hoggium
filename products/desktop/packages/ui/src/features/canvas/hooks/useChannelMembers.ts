@@ -1,7 +1,7 @@
 import type { UserBasic } from "@posthog/shared/domain-types";
-import { useOptionalAuthenticatedClient } from "@posthog/ui/features/auth/authClient";
-import { TASK_CHANNELS_QUERY_KEY } from "@posthog/ui/features/canvas/hooks/useTaskChannels";
-import { useAuthenticatedQuery } from "@posthog/ui/hooks/useAuthenticatedQuery";
+import { useOptionalAuthenticatedClient } from "@hoggium/ui/features/auth/authClient";
+import { TASK_CHANNELS_QUERY_KEY } from "@hoggium/ui/features/canvas/hooks/useTaskChannels";
+import { useAuthenticatedQuery } from "@hoggium/ui/hooks/useAuthenticatedQuery";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const channelMembersQueryKey = (channelId: string | null) =>

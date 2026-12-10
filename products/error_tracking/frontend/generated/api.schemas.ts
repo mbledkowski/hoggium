@@ -4,7 +4,7 @@
  *   hogli build:openapi
  * Questions or issues? #team-devex on Slack
  *
- * PostHog API - generated
+ * Hoggium API - generated
  * OpenAPI spec version: 1.0.0
  */
 /**
@@ -1683,7 +1683,7 @@ export interface ErrorTrackingIssueDetailApi {
     external_issues?: ErrorTrackingExternalReferenceResultApi[]
     /** An AI-written summary of the issue. Present only when summary_status is 'ready'. Treat likely_cause as a hypothesis, not a fact. */
     summary?: ErrorTrackingIssueSummaryApi
-    /** 'ready' means summary is present. 'not_generated' means no summary exists for this issue. A summary is written when an issue is created, and when a person asks for one in PostHog. 'unavailable' means no summary can be shown, and summary_reason says why.
+    /** 'ready' means summary is present. 'not_generated' means no summary exists for this issue. A summary is written when an issue is created, and when a person asks for one in Hoggium. 'unavailable' means no summary can be shown, and summary_reason says why.
      *
      * * `ready` - Ready
      * * `not_generated` - Not Generated
@@ -2050,7 +2050,7 @@ export interface ErrorTrackingIssuesListQueryRequestApi {
      * @maxLength 500
      */
     user?: string
-    /** Filter by exact PostHog person UUID. */
+    /** Filter by exact Hoggium person UUID. */
     personId?: string
     /**
      * Filter by current URL substring.
@@ -2175,7 +2175,7 @@ export const SymbolsPlatformEnumApi = {
  * * `file_not_reachable` - Script or source map not reachable
  * * `invalid_source_map` - Source map URL returns something else
  * * `too_large_to_fetch` - Too large to fetch
- * * `bundle_not_injected` - Bundle not processed by the PostHog CLI
+ * * `bundle_not_injected` - Bundle not processed by the Hoggium CLI
  * * `mapping_not_uploaded` - Mapping file not uploaded
  * * `dsym_not_uploaded` - dSYM not uploaded
  * * `debug_symbols_not_uploaded` - Debug symbols not uploaded
@@ -2270,7 +2270,7 @@ export interface MissingSymbolsExampleApi {
      * * `file_not_reachable` - Script or source map not reachable
      * * `invalid_source_map` - Source map URL returns something else
      * * `too_large_to_fetch` - Too large to fetch
-     * * `bundle_not_injected` - Bundle not processed by the PostHog CLI
+     * * `bundle_not_injected` - Bundle not processed by the Hoggium CLI
      * * `mapping_not_uploaded` - Mapping file not uploaded
      * * `dsym_not_uploaded` - dSYM not uploaded
      * * `debug_symbols_not_uploaded` - Debug symbols not uploaded */
@@ -2428,7 +2428,7 @@ export interface PatchedErrorTrackingReleaseUpdateRequestApi {
 
 export interface SentryMigrationApplyRequestApi {
     /**
-     * Sentry auth token with the `org:read` and `project:read` scopes. PostHog uses it for this request only and doesn't store it.
+     * Sentry auth token with the `org:read` and `project:read` scopes. Hoggium uses it for this request only and doesn't store it.
      * @maxLength 1024
      */
     auth_token: string
@@ -2448,7 +2448,7 @@ export interface SentryMigrationApplyRequestApi {
      */
     project_slug: string
     /**
-     * Region URL Sentry reports for the organization, as returned by the projects action. PostHog uses it only when it is on the same host as `base_url`.
+     * Region URL Sentry reports for the organization, as returned by the projects action. Hoggium uses it only when it is on the same host as `base_url`.
      * @maxLength 2048
      * @nullable
      */
@@ -2472,7 +2472,7 @@ export interface SentryMigrationApplyResponseApi {
 
 export interface SentryProjectRequestApi {
     /**
-     * Sentry auth token with the `org:read` and `project:read` scopes. PostHog uses it for this request only and doesn't store it.
+     * Sentry auth token with the `org:read` and `project:read` scopes. Hoggium uses it for this request only and doesn't store it.
      * @maxLength 1024
      */
     auth_token: string
@@ -2492,7 +2492,7 @@ export interface SentryProjectRequestApi {
      */
     project_slug: string
     /**
-     * Region URL Sentry reports for the organization, as returned by the projects action. PostHog uses it only when it is on the same host as `base_url`.
+     * Region URL Sentry reports for the organization, as returned by the projects action. Hoggium uses it only when it is on the same host as `base_url`.
      * @maxLength 2048
      * @nullable
      */
@@ -2538,11 +2538,11 @@ export interface SentryMigrationRateLimitApi {
 export interface SentryMigrationBuiltInFilterApi {
     /** Key of the automatic suppression rule, as the built-in filters endpoint lists it. */
     key: string
-    /** Name of the automatic suppression rule in PostHog settings. */
+    /** Name of the automatic suppression rule in Hoggium settings. */
     name: string
     /** What the automatic suppression rule drops. */
     description: string
-    /** Short points on what the PostHog rule adds to the Sentry filter, or does differently. */
+    /** Short points on what the Hoggium rule adds to the Sentry filter, or does differently. */
     compared_with_sentry: string[]
 }
 
@@ -2560,14 +2560,14 @@ export interface SentryMigrationItemApi {
     sentry_setting: string
     /** Value of the setting in Sentry, such as the filter pattern. */
     sentry_value: string
-    /** How closely PostHog reproduces the setting. `good` matches the same events, `partial` is an approximation explained in `note`, and `unsupported` can't be imported.
+    /** How closely Hoggium reproduces the setting. `good` matches the same events, `partial` is an approximation explained in `note`, and `unsupported` can't be imported.
      *
      * * `good` - Good
      * * `partial` - Partial
      * * `unsupported` - Unsupported */
     fit: SentryMigrationFitEnumApi
     /**
-     * Explains how the PostHog version differs from Sentry.
+     * Explains how the Hoggium version differs from Sentry.
      * @nullable
      */
     note: string | null
@@ -2579,18 +2579,18 @@ export interface SentryMigrationItemApi {
     built_in_filter: SentryMigrationBuiltInFilterApi | null
     /** True when the project already has a suppression rule with the same filters, the same automatic rule turned on, or the same rate limit. */
     already_in_posthog: boolean
-    /** True for a rate limit when the Sentry project has other client keys. Sentry applied the limit to one key, and the PostHog project rate limit also covers exceptions sent with the others. */
+    /** True for a rate limit when the Sentry project has other client keys. Sentry applied the limit to one key, and the Hoggium project rate limit also covers exceptions sent with the others. */
     limits_other_client_keys: boolean
 }
 
 export interface SentryMigrationPreviewResponseApi {
-    /** Sentry settings and the PostHog settings they become. */
+    /** Sentry settings and the Hoggium settings they become. */
     items: SentryMigrationItemApi[]
 }
 
 export interface SentryConnectionRequestApi {
     /**
-     * Sentry auth token with the `org:read` and `project:read` scopes. PostHog uses it for this request only and doesn't store it.
+     * Sentry auth token with the `org:read` and `project:read` scopes. Hoggium uses it for this request only and doesn't store it.
      * @maxLength 1024
      */
     auth_token: string
@@ -2656,7 +2656,7 @@ export interface ErrorTrackingSettingsApi {
     per_issue_rate_limit_bucket_size_minutes?: number | null
     /** Whether the project ingests exception events. When false, ingestion drops every $exception event for this project before it is stored or billed, and the events cannot be recovered. */
     ingestion_enabled?: boolean
-    /** Whether PostHog writes an AI summary of each new issue in this project. Each summary uses the organization's AI credits. Setting it to true fails until the organization approves AI data processing. Setting it to false always succeeds. */
+    /** Whether Hoggium writes an AI summary of each new issue in this project. Each summary uses the organization's AI credits. Setting it to true fails until the organization approves AI data processing. Setting it to false always succeeds. */
     ai_issue_summaries_enabled?: boolean
 }
 
@@ -2689,7 +2689,7 @@ export interface PatchedErrorTrackingSettingsApi {
     per_issue_rate_limit_bucket_size_minutes?: number | null
     /** Whether the project ingests exception events. When false, ingestion drops every $exception event for this project before it is stored or billed, and the events cannot be recovered. */
     ingestion_enabled?: boolean
-    /** Whether PostHog writes an AI summary of each new issue in this project. Each summary uses the organization's AI credits. Setting it to true fails until the organization approves AI data processing. Setting it to false always succeeds. */
+    /** Whether Hoggium writes an AI summary of each new issue in this project. Each summary uses the organization's AI credits. Setting it to true fails until the organization approves AI data processing. Setting it to false always succeeds. */
     ai_issue_summaries_enabled?: boolean
 }
 

@@ -1,6 +1,7 @@
 import { MakeLogicType, actions, connect, kea, listeners, path, reducers } from 'kea'
 
 import { dayjs } from 'lib/dayjs'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import posthog from 'lib/posthog-typed'
 
 import { experimentsActivityRetrieve } from 'products/experiments/frontend/generated/api'
@@ -102,6 +103,9 @@ export const releaseCalendarLogic = kea<releaseCalendarLogicType>([
             const [kind, id] = key.split(':')
             const params = { limit: ACTIVITY_PAGE_SIZE, page }
             if (kind === 'experiment') {
+                if (!preflightLogic.values.proprietaryFeaturesAvailable) {
+                    return Promise.resolve({ results: [], next: null })
+                }
                 return experimentsActivityRetrieve(projectId, Number(id), params, { signal })
             }
             if (kind === 'survey') {

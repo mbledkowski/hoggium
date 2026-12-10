@@ -36,9 +36,7 @@ from products.warehouse_sources.sources.sdk import (
 
 AUTH_ERROR = "LogicMonitor rejected the bearer token. Check the token and its expiration date."
 PERMISSION_ERROR = "LogicMonitor denied access. Give the token's user view permission for the selected resource."
-DENSE_WINDOW_ERROR = (
-    "LogicMonitor returned too many alerts in one second. Contact support to export this alert history."
-)
+DENSE_WINDOW_ERROR = "LogicMonitor returned too many alerts in one second. Contact your instance administrator to export this alert history."
 
 
 @frozen

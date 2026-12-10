@@ -27,7 +27,7 @@ import {
     DropdownMenuSubTrigger,
     Input,
     Spinner,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { MENU_GROUPS, type MenuAction } from './menuAction'
 

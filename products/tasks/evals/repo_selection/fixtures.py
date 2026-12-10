@@ -22,7 +22,7 @@ from posthog.dataclasses import frozen
 FIXTURE_VERSION = "2026-11-24.1"
 
 ORG = "fernhill"
-BOT_MENTION = "@PostHog"
+BOT_MENTION = "@Hoggium"
 
 STOREFRONT = f"{ORG}/storefront"
 CORE_API = f"{ORG}/core-api"

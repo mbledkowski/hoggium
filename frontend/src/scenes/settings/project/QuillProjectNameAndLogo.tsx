@@ -2,7 +2,7 @@ import { MouseEvent } from 'react'
 
 import { IconUpload, IconX } from '@posthog/icons'
 import { LemonFileInput } from '@posthog/lemon-ui'
-import { Button, Field, FieldError, Input } from '@posthog/quill'
+import { Button, Field, FieldError, Input } from '@hoggium/quill'
 
 import { UploadedLogo } from 'lib/lemon-ui/UploadedLogo/UploadedLogo'
 

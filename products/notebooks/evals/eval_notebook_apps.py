@@ -28,7 +28,7 @@ async def eval_notebook_apps(ctx: EvalContext) -> None:
             SandboxedEvalCase(
                 name="variable_driven_app_with_generated_widget",
                 prompt=(
-                    "Build a PostHog notebook app called 'Signup explorer'. Use our signed_up events. "
+                    "Build a Hoggium notebook app called 'Signup explorer'. Use our signed_up events. "
                     "Include a weeks control defaulting to 8, a weekly signup chart, a calculated total, "
                     "and a custom AI-generated widget showing progress toward a target of 1000 signups. "
                     "Make target another app control. The widget's title and progress must use the actual "

@@ -28,7 +28,7 @@ class ClusteringConfigSerializer(serializers.ModelSerializer):
     enabled = serializers.BooleanField(help_text="Whether this project has opted in to automated clustering.")
     event_filters = serializers.ListField(
         child=serializers.DictField(child=serializers.JSONField()),
-        help_text="PostHog property filters that scope automated clustering jobs. Empty array means no saved filters.",
+        help_text="Hoggium property filters that scope automated clustering jobs. Empty array means no saved filters.",
     )
 
     class Meta:
@@ -48,7 +48,7 @@ class ClusteringConfigSerializer(serializers.ModelSerializer):
 class ClusteringConfigSetEventFiltersSerializer(serializers.Serializer):
     event_filters = serializers.ListField(
         child=serializers.DictField(child=serializers.JSONField()),
-        help_text="PostHog property filters to save for automated clustering jobs. Pass an empty array to clear filters.",
+        help_text="Hoggium property filters to save for automated clustering jobs. Pass an empty array to clear filters.",
     )
 
 

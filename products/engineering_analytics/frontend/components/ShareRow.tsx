@@ -49,7 +49,7 @@ export function ShareRow({
             {share !== undefined && (
                 <LemonProgress
                     percent={share * 100}
-                    strokeColor={color ?? 'var(--brand-blue)'}
+                    strokeColor={color ?? 'var(--color-blue-600)'}
                     bgColor="var(--color-bg-fill-tertiary)"
                     smoothing={false}
                     className={fullWidthBar ? 'flex-1' : 'w-40 max-w-[30%] shrink-0'}

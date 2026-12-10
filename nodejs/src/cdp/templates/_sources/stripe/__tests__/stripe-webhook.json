@@ -8,7 +8,7 @@
             "id": "in_1234",
             "object": "invoice",
             "account_country": "US",
-            "account_name": "PostHog",
+            "account_name": "Hoggium",
             "account_tax_ids": null,
             "amount_due": 0,
             "amount_overpaid": 0,

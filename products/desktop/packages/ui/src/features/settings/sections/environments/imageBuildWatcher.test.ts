@@ -1,12 +1,12 @@
-import type { PostHogAPIClient } from "@posthog/api-client/posthog-client";
+import type { PostHogAPIClient } from "@hoggium/api-client/posthog-client";
 import type { SandboxCustomImage } from "@posthog/shared/domain-types";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const notifySpy = vi.fn();
-vi.mock("@posthog/di/container", () => ({
+vi.mock("@hoggium/di/container", () => ({
   resolveServiceOptional: () => ({ notify: notifySpy }),
 }));
-vi.mock("@posthog/ui/features/notifications/notifications", () => ({
+vi.mock("@hoggium/ui/features/notifications/notifications", () => ({
   NotificationBus: class {},
 }));
 

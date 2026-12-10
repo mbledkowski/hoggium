@@ -11,7 +11,7 @@ import {
     ItemMedia,
     ItemTitle,
     Skeleton,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { PayGateMini } from 'lib/components/PayGateMini/PayGateMini'
 

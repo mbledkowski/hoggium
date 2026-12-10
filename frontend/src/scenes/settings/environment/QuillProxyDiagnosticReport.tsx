@@ -1,5 +1,5 @@
 import { IconCheckCircle, IconInfo, IconWarning, IconX } from '@posthog/icons'
-import { Item, ItemContent, ItemMedia, ItemTitle, Text } from '@posthog/quill'
+import { Item, ItemContent, ItemMedia, ItemTitle, Text } from '@hoggium/quill'
 
 import { CodeSnippet, Language } from 'lib/components/CodeSnippet'
 import { LemonMarkdown } from 'lib/lemon-ui/LemonMarkdown'

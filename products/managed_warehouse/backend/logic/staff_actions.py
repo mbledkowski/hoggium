@@ -1,4 +1,4 @@
-"""Warehouse lifecycle actions that staff run by hand, from PostHog Admin or Django admin.
+"""Warehouse lifecycle actions that staff run by hand, from Hoggium Admin or Django admin.
 
 They run the same flows as the in-product API, without the organization's feature flag, so staff can act
 before the organization has the in-product UI.

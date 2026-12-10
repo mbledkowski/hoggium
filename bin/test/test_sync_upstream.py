@@ -121,17 +121,21 @@ class TestSyncUpstream(unittest.TestCase):
         fork_action = Path(".github/actions/fork-action/action.yml")
         fork_depot_workflow = Path(".depot/workflows/fork.yml")
         fork_workflow_plan_readme = Path("tools/workflow-plan/README.md")
+        fork_pre_push = Path(".husky/pre-push")
+        fork_gitmodules = Path(".gitmodules")
         fork_files = (
             (fork_workflow, "name: fork\n"),
             (fork_dependabot, "version: 2\n"),
             (fork_action, "name: fork-action\n"),
             (fork_depot_workflow, "name: fork-depot\n"),
             (fork_workflow_plan_readme, "# fork workflow-plan\n"),
+            (fork_pre_push, "#!/bin/sh\n"),
+            (fork_gitmodules, '[submodule "tools/rust-node-container"]\n\tpath = tools/rust-node-container\n'),
         )
         for path, text in fork_files:
             (self.fork / path).parent.mkdir(parents=True, exist_ok=True)
             (self.fork / path).write_text(text)
-        self.git(self.fork, "add", ".github", ".depot", "tools/workflow-plan")
+        self.git(self.fork, "add", ".github", ".depot", ".husky", ".gitmodules", "tools/workflow-plan")
         self.git(self.fork, "commit", "-m", "fork automation")
 
         # (path, content at automation_base, content at tip; None = absent)
@@ -153,6 +157,9 @@ class TestSyncUpstream(unittest.TestCase):
             (Path(".depot/actions/pnpm-install/action.yml"), "name: before\n", "name: after\n"),
             (Path(".depot/mirror-deltas/setup-pnpm.diff"), "-- before\n", None),
             (Path(".depot/mirror-deltas/added.diff"), None, "-- sneaky\n"),
+            (Path(".husky/pre-push"), "#!/bin/sh\n# before\n", "#!/bin/sh\n# after\n"),
+            (Path(".husky/_/husky.sh"), None, "# sneaky\n"),
+            (Path(".gitmodules"), '[submodule "upstream"]\n', '[submodule "changed"]\n'),
             (Path("tools/workflow-plan/README.md"), "# upstream before\n", "# upstream after\n"),
             (Path("tools/workflow-plan/tests/workflows.test.ts"), "test('before')\n", "test('after')\n"),
             (Path("tools/workflow-plan/tests/backend-diff.test.ts"), "test('doomed')\n", None),
@@ -162,7 +169,7 @@ class TestSyncUpstream(unittest.TestCase):
             if before is not None:
                 (self.upstream / path).parent.mkdir(parents=True, exist_ok=True)
                 (self.upstream / path).write_text(before)
-        self.git(self.upstream, "add", ".github", ".depot", "tools/workflow-plan")
+        self.git(self.upstream, "add", ".github", ".depot", ".husky", ".gitmodules", "tools/workflow-plan")
         self.git(self.upstream, "commit", "-m", "upstream automation")
         automation_base = self.git(self.upstream, "rev-parse", "HEAD")
         self.git(self.fork, "fetch", "upstream")
@@ -179,11 +186,32 @@ class TestSyncUpstream(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("Ignored upstream changes to fork automation", result.stderr)
         self.assertEqual(
-            self.git(self.fork, "diff", "--cached", "--name-only", "--", ".github", ".depot", "tools/workflow-plan"),
+            self.git(
+                self.fork,
+                "diff",
+                "--cached",
+                "--name-only",
+                "--",
+                ".github",
+                ".depot",
+                ".husky",
+                ".gitmodules",
+                "tools/workflow-plan",
+            ),
             "",
         )
         self.assertEqual(
-            self.git(self.fork, "diff", "--name-only", "--", ".github", ".depot", "tools/workflow-plan"),
+            self.git(
+                self.fork,
+                "diff",
+                "--name-only",
+                "--",
+                ".github",
+                ".depot",
+                ".husky",
+                ".gitmodules",
+                "tools/workflow-plan",
+            ),
             "",
         )
         for path, _, _ in upstream_files:
@@ -220,7 +248,18 @@ class TestSyncUpstream(unittest.TestCase):
         self.assertEqual(self.git(self.fork, "diff", "--name-only", "--diff-filter=U"), "shared.txt")
         self.assertEqual(self.git(self.fork, "show", ":tools/workflow-plan-other/legit.txt"), "import me")
         self.assertEqual(
-            self.git(self.fork, "diff", "--cached", "--name-only", "--", ".github", ".depot", "tools/workflow-plan"),
+            self.git(
+                self.fork,
+                "diff",
+                "--cached",
+                "--name-only",
+                "--",
+                ".github",
+                ".depot",
+                ".husky",
+                ".gitmodules",
+                "tools/workflow-plan",
+            ),
             "",
         )
         for excluded in (

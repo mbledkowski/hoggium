@@ -1,7 +1,5 @@
-import * as errorPng from '@posthog/brand/hoggies/png/error'
 import { IconWarning } from '@posthog/icons'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import type { SceneProductEmptyState } from 'lib/components/ProductEmptyState/types'
 import { FEATURE_FLAGS } from 'lib/constants'
 import { teamLogic } from 'scenes/teamLogic'
@@ -12,8 +10,6 @@ import { AccessControlLevel, AccessControlResourceType } from '~/types'
 import { ErrorTrackingPreview } from './ErrorTrackingPreview'
 import { errorTrackingSetupLogic } from './errorTrackingSetupLogic'
 
-const HedgehogError = pngHoggie(errorPng)
-
 export const errorTrackingEmptyState: SceneProductEmptyState = {
     statusLogic: errorTrackingSetupLogic,
     config: {
@@ -22,11 +18,10 @@ export const errorTrackingEmptyState: SceneProductEmptyState = {
         icon: <IconWarning />,
         accentColor: 'var(--color-product-error-tracking-light)',
         accentColorDark: 'var(--color-product-error-tracking-dark)',
-        hedgehog: HedgehogError,
         text: {
             'needs-setup': {
                 headline: 'Catch the errors your users actually hit',
-                lead: 'PostHog captures exceptions from your app and groups them into issues, with stack traces, affected users, and alerts. Triage, assign, and resolve them next to the rest of your product data.',
+                lead: 'Hoggium captures exceptions from your app and groups them into issues, with stack traces, affected users, and alerts. Triage, assign, and resolve them next to the rest of your product data.',
                 hint: 'Already using posthog-js? One click and errors start flowing:',
             },
             'waiting-for-data': {

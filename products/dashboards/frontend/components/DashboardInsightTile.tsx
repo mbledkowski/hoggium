@@ -5,7 +5,7 @@ import { forwardRef, memo, useEffect, useMemo, useRef, useState } from 'react'
 import type { HTMLAttributes, ReactNode } from 'react'
 import { useInView } from 'react-intersection-observer'
 
-import { Card } from '@posthog/quill'
+import { Card } from '@hoggium/quill'
 
 import { DashboardResizeHandles } from 'lib/components/Cards/handles'
 import { InsightCard, InsightCardProps } from 'lib/components/Cards/InsightCard/InsightCard'

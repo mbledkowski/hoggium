@@ -9,7 +9,7 @@ from posthog.permissions import CREATE_ACTIONS
 class PremiumMultiEnvironmentPermission(BasePermission):
     """Enforce one non-demo team per project limit."""
 
-    message = "You have reached the maximum limit of allowed environments for your current plan. Upgrade your plan to be able to create and manage more environments."
+    message = "Creating and managing more environments is not available on this installation."
 
     def has_permission(self, request: request.Request, view) -> bool:
         if view.action not in CREATE_ACTIONS:

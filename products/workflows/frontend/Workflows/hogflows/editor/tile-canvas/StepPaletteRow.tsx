@@ -35,6 +35,7 @@ export function StepPaletteRow({
             {...{ 'aria-selected': active }}
             data-index={index}
             active={active}
+            disabledReason={item.kind === 'step' ? item.unavailableReason : undefined}
             icon={
                 item.kind === 'step' ? (
                     <StepIcon step={item.step} />
@@ -44,7 +45,11 @@ export function StepPaletteRow({
                     </span>
                 )
             }
-            sideIcon={item.kind === 'step' && active ? <IconDrag className="text-secondary" /> : undefined}
+            sideIcon={
+                item.kind === 'step' && active && !item.unavailableReason ? (
+                    <IconDrag className="text-secondary" />
+                ) : undefined
+            }
             onMouseEnter={onHover}
             onClick={onChoose}
         >
@@ -56,7 +61,7 @@ export function StepPaletteRow({
             </span>
         </LemonButton>
     )
-    if (item.kind !== 'step') {
+    if (item.kind !== 'step' || item.unavailableReason) {
         return button
     }
     return (

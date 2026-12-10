@@ -1,8 +1,8 @@
 import { useValues } from 'kea'
 import { useMemo } from 'react'
 
-import { SlopeChart, createXAxisTickCallback } from '@posthog/quill-charts'
-import type { Series, SlopeChartConfig, SlopeSeriesMeta } from '@posthog/quill-charts'
+import { SlopeChart, createXAxisTickCallback } from '@hoggium/quill-charts'
+import type { Series, SlopeChartConfig, SlopeSeriesMeta } from '@hoggium/quill-charts'
 
 import { makeChartErrorHandler } from 'lib/charts/chartErrorHandler'
 import { useChartTheme } from 'lib/charts/hooks'

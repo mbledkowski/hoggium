@@ -15,14 +15,14 @@ if (TEST or DEBUG) and not SIGNALS_SLACK_CHART_CACHE_SIGNING_KEYS:
     SIGNALS_SLACK_CHART_CACHE_SIGNING_KEYS = ["signals-slack-chart-cache-development-key"]
 
 # Hosts a scout may point a Lighthouse audit at. An audit drives a real browser at a real page, so
-# this is an allowlist and not a blocklist. It holds our own marketing and docs site, which is
-# public: no credential ever has to reach the headless browser. The app hosts are absent on
-# purpose — the browser signs in to nothing, so an app URL would measure the login screen and
-# report its LCP as the page's.
+# this is an allowlist and not a blocklist. It is empty by default: a self-hosted install has no
+# public marketing or docs site to audit. Point it at your own public hosts, where no credential
+# ever has to reach the headless browser. The app hosts are absent on purpose — the browser signs
+# in to nothing, so an app URL would measure the login screen and report its LCP as the page's.
 # Lower-cased at parse time because the check compares against a lower-cased hostname; an operator
 # who writes `PostHog.com` would otherwise get a set that silently matches nothing.
 SIGNALS_LIGHTHOUSE_ALLOWED_HOSTS: set[str] = {
-    host.lower() for host in get_set(os.getenv("SIGNALS_LIGHTHOUSE_ALLOWED_HOSTS", "posthog.com,www.posthog.com"))
+    host.lower() for host in get_set(os.getenv("SIGNALS_LIGHTHOUSE_ALLOWED_HOSTS", ""))
 }
 
 # Teams whose scouts may spend an audit. Defaults to the deployment's own internal project on

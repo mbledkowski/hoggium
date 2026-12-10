@@ -2,8 +2,8 @@ import { cn } from "@posthog/quill";
 import {
   formatConventionalCommitTag,
   getConventionalCommitTypeMeta,
-} from "@posthog/ui/features/inbox/components/conventionalCommitTypeMeta";
-import { InboxBadge } from "@posthog/ui/features/inbox/components/utils/InboxBadge";
+} from "@hoggium/ui/features/inbox/components/conventionalCommitTypeMeta";
+import { InboxBadge } from "@hoggium/ui/features/inbox/components/utils/InboxBadge";
 import type { ReactNode } from "react";
 
 interface ConventionalCommitScopeTagProps {

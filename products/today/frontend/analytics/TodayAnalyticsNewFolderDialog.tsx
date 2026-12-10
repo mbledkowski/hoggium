@@ -14,7 +14,7 @@ import {
     Field,
     FieldLabel,
     Input,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { todayAnalyticsLogic } from './todayAnalyticsLogic'
 

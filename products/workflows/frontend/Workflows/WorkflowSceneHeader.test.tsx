@@ -6,6 +6,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { BindLogic, Provider } from 'kea'
 
 import { dayjs } from 'lib/dayjs'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { organizationLogic } from 'scenes/organizationLogic'
 
 import { useMocks } from '~/mocks/jest'
@@ -70,7 +71,10 @@ describe('WorkflowSceneHeader', () => {
             get: {
                 '/api/environments/:team_id/hog_flows/:id/': ACTIVE_WITH_DRAFT,
                 '/api/environments/:team_id/hog_flows/:id/schedules': { results: [] },
-                '/api/projects/:team_id/hog_function_templates/': { results: [], count: 0 },
+                '/api/projects/:team_id/hog_function_templates/': {
+                    results: [],
+                    count: 0,
+                },
             },
         })
         initKeaTests()
@@ -137,7 +141,12 @@ describe('WorkflowSceneHeader', () => {
     })
 
     const serveWorkflow = (overrides: Partial<HogFlow>): Mocks => ({
-        get: { '/api/environments/:team_id/hog_flows/:id/': { ...ACTIVE_WITH_DRAFT, ...overrides } },
+        get: {
+            '/api/environments/:team_id/hog_flows/:id/': {
+                ...ACTIVE_WITH_DRAFT,
+                ...overrides,
+            },
+        },
     })
 
     const reloadWorkflow = async (): Promise<void> => {
@@ -164,9 +173,21 @@ describe('WorkflowSceneHeader', () => {
     })
 
     it.each([
-        { case: 'viewer', userAccessLevel: AccessControlLevel.Viewer, canRename: false },
-        { case: 'editor', userAccessLevel: AccessControlLevel.Editor, canRename: true },
-        { case: 'served without an access level', userAccessLevel: undefined, canRename: true },
+        {
+            case: 'viewer',
+            userAccessLevel: AccessControlLevel.Viewer,
+            canRename: false,
+        },
+        {
+            case: 'editor',
+            userAccessLevel: AccessControlLevel.Editor,
+            canRename: true,
+        },
+        {
+            case: 'served without an access level',
+            userAccessLevel: undefined,
+            canRename: true,
+        },
     ])('lets a workflow $case rename it by clicking the name: $canRename', async ({ userAccessLevel, canRename }) => {
         useMocks(serveWorkflow({ user_access_level: userAccessLevel }))
         await reloadWorkflow()
@@ -175,5 +196,75 @@ describe('WorkflowSceneHeader', () => {
         fireEvent.click(screen.getByText('Header test'))
 
         expect(!!screen.queryByPlaceholderText('Enter name')).toBe(canRename)
+    })
+
+    it('disables publish and manual run for a workflow containing a Replay Vision step when proprietary features are unavailable', async () => {
+        preflightLogic.mount()
+        preflightLogic.actions.loadPreflightSuccess({
+            proprietary_features_available: false,
+        } as unknown as Parameters<typeof preflightLogic.actions.loadPreflightSuccess>[0])
+
+        const actions = [
+            {
+                id: 'trigger_node',
+                type: 'trigger',
+                name: 'Trigger',
+                description: '',
+                created_at: 0,
+                updated_at: 0,
+                config: { type: 'manual', template_id: 'template-manual', inputs: {} },
+            },
+            {
+                id: 'vision_node',
+                type: 'function',
+                name: 'Replay Vision',
+                description: '',
+                created_at: 0,
+                updated_at: 0,
+                config: { template_id: 'template-posthog-replay-vision', inputs: {} },
+            },
+            {
+                id: 'exit_node',
+                type: 'exit',
+                name: 'Exit',
+                description: '',
+                created_at: 0,
+                updated_at: 0,
+                config: { reason: 'Default exit' },
+            },
+        ] satisfies HogFlow['actions']
+        const edges = [
+            { from: 'trigger_node', to: 'vision_node', type: 'continue' as const },
+            { from: 'vision_node', to: 'exit_node', type: 'continue' as const },
+        ]
+
+        useMocks(
+            serveWorkflow({
+                status: 'active',
+                trigger: { type: 'manual' } as HogFlow['trigger'],
+                actions,
+                edges,
+                draft: {
+                    name: 'Header test',
+                    actions,
+                    edges,
+                    trigger: {
+                        type: 'manual',
+                        template_id: 'template-manual',
+                        inputs: {},
+                    },
+                },
+            })
+        )
+        await reloadWorkflow()
+        renderHeader()
+
+        expect(logic.values.publishDisabledReason).toEqual('This feature is unavailable on this installation')
+        expect(logic.values.manualTriggerDisabledReason).toEqual('This feature is unavailable on this installation')
+
+        const trigger = Array.from(document.querySelectorAll('button')).find(
+            (button) => button.textContent === 'Trigger'
+        )
+        expect(trigger).toHaveAttribute('aria-disabled', 'true')
     })
 })

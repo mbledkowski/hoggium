@@ -1,4 +1,4 @@
-import { Button, Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from '@posthog/quill'
+import { Button, Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from '@hoggium/quill'
 
 import { humanFriendlyNumber } from 'lib/utils/numbers'
 import { pluralize } from 'lib/utils/strings'

@@ -56,7 +56,9 @@ class TrainingRunCapReached(Exception):
         self.limit = limit
         self.next_slot_at = next_slot_at
         if limit == 0 or next_slot_at is None:
-            message = "Training runs are turned off for this project. Contact support to turn them on."
+            message = (
+                "Training runs are turned off for this project. Contact your instance administrator to turn them on."
+            )
         else:
             message = (
                 f"This project has used {used} of its daily limit of {limit} training runs. "
@@ -78,7 +80,9 @@ class TrainingBudgetReached(Exception):
         self.limit_usd = limit_usd
         self.resets_at = resets_at
         if limit_usd == 0:
-            message = "Training runs are turned off for this project. Contact support to turn them on."
+            message = (
+                "Training runs are turned off for this project. Contact your instance administrator to turn them on."
+            )
         else:
             message = (
                 f"This project has used ${spent_usd:,.2f} of its ${limit_usd:,} monthly training budget. "
@@ -98,7 +102,9 @@ class LivePipelineCapReached(AutoresearchConflict):
         self.used = used
         self.limit = limit
         if limit == 0:
-            message = "Active models are turned off for this project. Contact support to turn them on."
+            message = (
+                "Active models are turned off for this project. Contact your instance administrator to turn them on."
+            )
         else:
             message = (
                 f"This project has reached its limit of {limit} active models. Pause or delete one to start another."

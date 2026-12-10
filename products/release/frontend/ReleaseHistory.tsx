@@ -1,7 +1,7 @@
 import { useState } from 'react'
 
 import { IconCalendar, IconFlag } from '@posthog/icons'
-import { Card, CardContent, CardHeader, CardTitle, Text, cn } from '@posthog/quill'
+import { Card, CardContent, CardHeader, CardTitle, Text, cn } from '@hoggium/quill'
 
 import { TZLabel } from 'lib/components/TZLabel'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'

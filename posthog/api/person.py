@@ -302,7 +302,7 @@ class PersonBulkDeleteRequestSerializer(serializers.Serializer):
     ids = serializers.ListField(
         child=serializers.CharField(),
         required=False,
-        help_text="A list of PostHog person UUIDs to delete (max 1000).",
+        help_text="A list of Hoggium person UUIDs to delete (max 1000).",
     )
     distinct_ids = serializers.ListField(
         child=serializers.CharField(),
@@ -354,14 +354,16 @@ class PersonBulkDeleteResponseSerializer(serializers.Serializer):
         "the person was deleted, but the activity log entry was not written. For 'publish_clickhouse_tombstone', "
         "the person was deleted, but it can still show in analytics until a weekly cleanup job removes it. "
         "Always empty when the deletion was queued (see persons_queued_for_deletion). "
-        "Contact support if this persists.",
+        "Contact your instance administrator if this persists.",
     )
 
 
 class PersonDeletionFailed(APIException):
     status_code = 503
     default_code = "person_deletion_failed"
-    default_detail = "Couldn't delete this person. Try again, and if it keeps happening contact support."
+    default_detail = (
+        "Couldn't delete this person. Try again, and if it keeps happening contact your instance administrator."
+    )
 
 
 def _no_person_deleted(summary: dict[str, Any]) -> bool:
@@ -1015,8 +1017,8 @@ class PersonViewSet(TeamAndOrgViewSetMixin, viewsets.ModelViewSet):
                 actor_ids = [row[0] for row in actors_runner.calculate().results]
 
                 # If the undocumented include_total param is set to true, we'll return the total count of people
-                # This is extra time and DB load, so we only do this when necessary, which is in PostHog 3000 navigation
-                # TODO: Use a more scalable solution before PostHog 3000 navigation is released, and remove this param
+                # This is extra time and DB load, so we only do this when necessary, which is in Hoggium 3000 navigation
+                # TODO: Use a more scalable solution before Hoggium 3000 navigation is released, and remove this param
                 if include_total:
                     count_inner = actors_runner.to_query()
                     count_inner.limit = None
@@ -1146,7 +1148,7 @@ class PersonViewSet(TeamAndOrgViewSetMixin, viewsets.ModelViewSet):
                 step = summary["deletion_errors"][0]["step"]
                 raise PersonDeletionFailed(
                     f"Couldn't delete this person. The {step} step failed. "
-                    "Try again, and if it keeps happening contact support."
+                    "Try again, and if it keeps happening contact your instance administrator."
                 )
             return response.Response(status=202)
 
@@ -1160,7 +1162,7 @@ class PersonViewSet(TeamAndOrgViewSetMixin, viewsets.ModelViewSet):
     @action(methods=["POST"], detail=False, required_scopes=["person:write"])
     def bulk_delete(self, request: request.Request, pk=None, **kwargs):
         """
-        This endpoint allows you to bulk delete persons, either by the PostHog person IDs or by distinct IDs. You can pass in a maximum of 1000 IDs per call. Only events captured before the request will be deleted.
+        This endpoint allows you to bulk delete persons, either by the Hoggium person IDs or by distinct IDs. You can pass in a maximum of 1000 IDs per call. Only events captured before the request will be deleted.
 
         Person records are removed in the background shortly after the request returns, so a successful response reports them in `persons_queued_for_deletion` and `persons_deleted` is 0.
         """

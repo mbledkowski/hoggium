@@ -1,4 +1,4 @@
-import type { ChannelItemModel } from "@posthog/core/canvas/channelItems";
+import type { ChannelItemModel } from "@hoggium/core/canvas/channelItems";
 import { Card } from "@posthog/quill";
 import type { Task, TaskRun } from "@posthog/shared/domain-types";
 import type { Meta, StoryObj } from "@storybook/react-vite";

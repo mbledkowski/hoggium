@@ -188,9 +188,12 @@ export const getIntegrationNameFromKind = (kind: string): string => {
         case 'email':
             return 'email'
         case 'email_sandbox':
-            return 'PostHog test sender'
+            return 'Hoggium test sender'
         case 'github':
             return 'GitHub'
+        // The `posthog` kind connects to a project on another instance, not to the PostHog product.
+        case 'posthog':
+            return 'project connection'
         case 'helpscout':
             return 'Help Scout'
         case 'firebase':

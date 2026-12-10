@@ -1,4 +1,4 @@
-import { useSettingsStore } from "@posthog/ui/features/settings/settingsStore";
+import { useSettingsStore } from "@hoggium/ui/features/settings/settingsStore";
 
 interface SubmitKeyEvent {
   key: string;

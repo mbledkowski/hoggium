@@ -1,33 +1,31 @@
-# Connect PostHog Desktop to a development environment
+# Connect Hoggium Desktop to a development environment
 
-Development builds can connect to a local PostHog instance or the hosted Dev Cloud deployment.
+Development builds can connect to a local Hoggium instance. Every build can also connect to an instance target you configure.
 
-| Choice | PostHog host | Use it for |
+| Choice | Instance host | Use it for |
 | --- | --- | --- |
 | Local development | `http://localhost:8010` | Local backend changes and local test data |
-| Dev Cloud | `https://app.dev.posthog.dev` | Code deployed to the shared development environment |
 
-Production builds show only US Cloud and EU Cloud. The two development choices appear only in development builds. `VITE_POSTHOG_API_HOST` does not select the data backend. It controls the separate analytics and feature flag client.
+Every build offers the instance target configured with `HOGGIUM_INSTANCE_URL` (or entered on the sign-in screen); development builds also offer a Local target. `VITE_POSTHOG_API_HOST` does not select the data backend. It controls the separate analytics and feature flag client, which stays off unless both `VITE_POSTHOG_API_KEY` and `VITE_POSTHOG_API_HOST` are set.
 
 ## Prerequisites
 
-- For Local development, a running PostHog instance at `http://localhost:8010` ([PostHog local development docs](https://posthog.com/handbook/engineering/developing-locally))
-- For Dev Cloud, access to `https://app.dev.posthog.dev`
+- For Local development, a running Hoggium instance at `http://localhost:8010` (start the stack from the repository root)
 - Node.js 22+
 - pnpm 10+
 
 ## Local development setup
 
-### 1. Set up the OAuth application in PostHog
+### 1. Set up the OAuth application in Hoggium
 
-The desktop app authenticates with PostHog via OAuth. Your local PostHog instance needs an OAuth application registered for the app to connect to it.
+The desktop app authenticates with your instance via OAuth. Your local Hoggium instance needs an OAuth application registered for the app to connect to it.
 
 #### Option A: Generate demo data
 
-PostHog's demo data generator creates a pre-configured OAuth application with the correct client ID:
+Hoggium's demo data generator creates a pre-configured OAuth application with the correct client ID:
 
 ```bash
-# In your PostHog repo
+# In your Hoggium repo
 python manage.py generate_demo_data
 ```
 
@@ -40,7 +38,7 @@ This creates an OAuth application with:
 1. Go to http://localhost:8010/admin/posthog/oauthapplication/
 2. Click **Add OAuth Application**
 3. Set these fields:
-   - **Name**: `PostHog Desktop` (or whatever you like)
+   - **Name**: `Hoggium Desktop` (or whatever you like)
    - **Client ID**: `DC5uRLVbGI02YQ82grxgnK6Qn12SXWpCqdPb60oZ`. This must match `POSTHOG_DEV_CLIENT_ID` in the app source.
    - **Client type**: `Public` (the app is an Electron desktop app)
    - **Authorization grant type**: `Authorization code`
@@ -50,9 +48,9 @@ This creates an OAuth application with:
 
 > **Important**: The client ID must be exactly `DC5uRLVbGI02YQ82grxgnK6Qn12SXWpCqdPb60oZ`. The value is defined in `packages/agent/packages/agent-contracts/src/oauth.ts`.
 
-### 2. Configure RSA keys in PostHog
+### 2. Configure RSA keys in Hoggium
 
-OAuth token signing requires an RSA private key. In your PostHog repo:
+OAuth token signing requires an RSA private key. In your Hoggium repo:
 
 ```bash
 # Copy the RSA key from .env.example to your .env
@@ -65,7 +63,7 @@ Or generate a new one:
 openssl genrsa 2048 | openssl pkcs8 -topk8 -nocrypt -outform PEM | \
   awk 'NF {sub(/\r/, ""); printf "%s\\n",$0;}'
 
-# Add to your PostHog .env as OIDC_RSA_PRIVATE_KEY="<generated_key>"
+# Add to your Hoggium .env as OIDC_RSA_PRIVATE_KEY="<generated_key>"
 ```
 
 ## Bundled agent versions
@@ -93,10 +91,10 @@ cp .env.example .env
 pnpm dev
 ```
 
-Starting fresh? Clone the monorepo. The standalone PostHog/code repo is archived and no longer receives changes.
+Starting fresh? Clone this repository; the desktop workspace lives inside it.
 
 ```bash
-git clone https://github.com/PostHog/posthog.git
+git clone https://github.com/mbledkowski/hoggium.git
 cd posthog/products/desktop
 pnpm install
 cp .env.example .env
@@ -123,29 +121,31 @@ Each new sandbox gets its own skill copy. Skill edits do not change running task
 
 ## Connect
 
-1. Select **Local development** for `localhost:8010`, or select **Dev Cloud** for `app.dev.posthog.dev`.
-2. Desktop opens the selected PostHog host for OAuth authorization.
+1. Select **Local development** for `localhost:8010`, or your configured instance target.
+2. Desktop opens the selected instance for OAuth authorization.
 3. Authorize the application and select the project/organization access level
-4. PostHog redirects to Desktop on its existing localhost callback port.
+4. The instance redirects to Desktop on its existing localhost callback port.
 
 ## How it works
 
-The development build has two separate region values:
+A development build offers one extra region value:
 
-- `dev` remains Local development at `http://localhost:8010` and uses its existing OAuth client ID.
-- `dev-cloud` connects to `https://app.dev.posthog.dev` and uses its dedicated OAuth client ID.
+- `dev` is Local development at `http://localhost:8010` and uses its existing OAuth client ID.
 
-Keeping both values preserves stored Local development sessions. Dev Cloud agent requests use `https://ai-gateway.dev.posthog.dev`.
+The UI offers no hosted PostHog Cloud regions. Every build offers the instance target
+configured with `HOGGIUM_INSTANCE_URL`, `HOGGIUM_OAUTH_CLIENT_ID`, `HOGGIUM_GATEWAY_URL`
+(or entered on the sign-in screen), and a locally stored target takes precedence.
 
-## Custom cloud
+## Your instance
 
-The **Custom** region points at any PostHog instance, for example a self-hosted deployment. The fields appear when you select it, and each one has an information icon.
-The region list holds **Custom** as its last entry in a development build, and in a test build from the **Desktop Build Test** workflow (the `desktop-build-installer` label on a PR).
-A release build does not show it, and a release build ignores a stored target.
-A packaged test build keeps its own user data, under `posthog-code-test`, so its sessions and settings stay apart from a release build on the same machine.
+The **Instance** target points at any Hoggium deployment. The fields appear when you select it, and each one has an information icon.
+Every build offers it: a release build can ship pointed at one with the `HOGGIUM_*`
+variables, and a stored target is honored. A packaged test build keeps its own user
+data, under `posthog-code-test`, so its sessions and settings stay apart from a release
+build on the same machine.
 
 1. On the instance, make an OAuth application. Open `https://<your-instance>/admin/posthog/oauthapplication/` as a staff user, click **Add OAuth application**, and set:
-   - **Name**: anything, for example `PostHog Desktop`.
+   - **Name**: anything, for example `Hoggium Desktop`.
    - **Client type**: `Public`. The app uses PKCE, so it has no client secret.
    - **Authorization grant type**: `Authorization code`. The form fixes this, with `RS256`.
    - **Redirect URIs**: `posthog-code://callback` for a packaged build. Add `http://localhost:8237/callback` for a local development build, `posthog-code-dev://callback` for a packaged development build, and `posthog-code-test://callback` for a test build from the **Desktop Build Test** workflow.
@@ -157,17 +157,16 @@ A packaged test build keeps its own user data, under `posthog-code-test`, so its
    ```
 
    An empty ceiling resolves to the unprivileged scopes, which exclude `llm_gateway:read`. The gateway refuses a token without it, so agent runs fail.
-3. On the sign-in screen, select **Custom** in the region list. It is the last entry, after **Local development**.
+3. On the sign-in screen, select **Instance** in the region list if it is not already selected.
 4. Enter the URL of the instance and the client ID of the OAuth application. The URL must be an `https` origin, for example `https://posthog.example.com`, with no path, query, or fragment. Plain `http` is only accepted for a loopback host, because OAuth tokens cross this origin.
 5. Sign in. The app keeps the values, and applies them to sign-in, API requests, and agent runs.
 
 Agent runs need an AI gateway that accepts a token from your instance, so give the **LLM gateway URL** field the origin of a Go AI gateway ([PostHog/ai-gateway](https://github.com/PostHog/ai-gateway)) that reads your instance's credentials.
-A PostHog Cloud gateway cannot serve a custom instance, because it resolves a token against the Cloud database.
-With the field empty, the app uses the US Cloud gateway, which refuses the token.
+No gateway is assumed: with the field empty, AI features stay unavailable instead of calling a shared gateway.
 
-The PostHog MCP server is absent for a custom instance, because `mcp.posthog.com` cannot read a token from your instance either. `POSTHOG_MCP_URL` names one that can.
+A remote MCP server is absent for an instance target, because a shared server cannot read a token from your instance. `HOGGIUM_MCP_URL` names one that can; otherwise only a local instance uses the local MCP at `localhost:8787`.
 
-The `us`, `eu`, `dev`, and `dev-cloud` regions never read these values, and the instance URL field refuses their hosts.
+The `dev` region never reads these values, and the instance URL field refuses known hosted PostHog Cloud hosts.
 
 For a standalone headless harness run, the environment variables `POSTHOG_CUSTOM_CLOUD_URL`, `POSTHOG_CUSTOM_CLOUD_OAUTH_CLIENT_ID`, and `POSTHOG_CUSTOM_CLOUD_GATEWAY_URL` hold the target, and `POSTHOG_REGION=custom` selects it. The URL and the client ID are both required. Without the region the harness stays on US, and with the region but an incomplete target it fails with a message that names the missing variables.
 
@@ -186,14 +185,15 @@ Source: `apps/code/src/renderer/features/inbox/devtools/inboxDemoConsole.ts`.
 ## Feature flags in local dev
 
 Feature flags are read through posthog-js, configured by the `VITE_POSTHOG_*`
-vars in `.env`. By default these point at PostHog's internal analytics instance,
-so flags you create locally never resolve in the dev build.
+variables in `.env`. Nothing is sent until both the key and the host are set;
+there is no built-in analytics project, so flags you create locally never
+resolve until you point the client at them.
 
-To point the flags/analytics client at your local PostHog so locally-synced
+To point the flags/analytics client at your local instance so locally-synced
 flags take effect:
 
 ```bash
-# In your PostHog repo: create + enable frontend and Desktop flags locally
+# In this checkout: create + enable frontend and Desktop flags locally
 python manage.py sync_feature_flags
 
 # In this repo: rewrite VITE_POSTHOG_* to your local instance, then restart dev
@@ -237,7 +237,7 @@ posthog.featureFlags.override({ "posthog-desktop-onboarding-test-tools": true })
 ### Feature flags never enabled (flag-gated UI missing)
 
 If flag-gated surfaces (e.g. the MCP gateway behind `mcp-gateway`) never show up
-even though the flag is enabled in your PostHog project, check
+even though the flag is enabled in your Hoggium project, check
 `VITE_POSTHOG_API_HOST` in `.env`: it must include the scheme
 (`http://localhost:8010`, not `localhost:8010`). posthog-js concatenates the
 host into request URLs verbatim, so a scheme-less value produces URLs like
@@ -257,11 +257,11 @@ posthog.isFeatureEnabled("mcp-gateway"); // undefined ⇒ flags never loaded
 
 ### "Invalid client_id" error during OAuth
 
-The OAuth application in your local PostHog must have the client ID `DC5uRLVbGI02YQ82grxgnK6Qn12SXWpCqdPb60oZ`. Verify at http://localhost:8010/admin/posthog/oauthapplication/.
+The OAuth application in your local Hoggium must have the client ID `DC5uRLVbGI02YQ82grxgnK6Qn12SXWpCqdPb60oZ`. Verify at http://localhost:8010/admin/posthog/oauthapplication/.
 
 ### "OAuth error: invalid_scope" or "Couldn't check Desktop access"
 
-PostHog Desktop requests an explicit scope list (`OAUTH_SCOPES` in `packages/agent/packages/agent-contracts/src/oauth.ts`),
+Hoggium Desktop requests an explicit scope list (`OAUTH_SCOPES` in `packages/agent/packages/agent-contracts/src/oauth.ts`),
 which includes the privileged scope `llm_gateway:read`.
 `/authorize` never rejects a request over scopes: it clamps the request to the application's
 scope ceiling (`OAuthApplication.scopes`) and grants whatever falls inside
@@ -271,13 +271,13 @@ So an app created manually (option B above) or by an older demo data generator s
 but issues a token without that scope.
 `GET /api/projects/:id/desktop/access/` requires it (`required_scopes` on the desktop access endpoint),
 so the request returns 403 and the app shows "Couldn't check Desktop access".
-On older PostHog checkouts the same misconfiguration failed sign-in with `invalid_scope` instead.
+On older Hoggium checkouts the same misconfiguration failed sign-in with `invalid_scope` instead.
 Once the token has this scope, authenticated users are allowed through the access policy while
 Django runs with `DEBUG=True`; local development does not depend on production billing or flag services.
 (A current `generate_demo_data` seeds a ceiling that already covers the scope.)
 
 Fix: seed the ceiling with the defaults plus that one privileged scope,
-which matches how the production Desktop app is configured. In your PostHog repo:
+which matches how the production Desktop app is configured. In your Hoggium repo:
 
 ```bash
 python manage.py seed_oauth_app_scopes \
@@ -295,11 +295,11 @@ Make sure the OAuth application's redirect URIs include `http://localhost:8237/c
 
 ### OAuth authorization page fails to load
 
-Ensure your local PostHog instance is running at `http://localhost:8010` and that the RSA key is configured (see step 2).
+Ensure your local Hoggium instance is running at `http://localhost:8010` and that the RSA key is configured (see step 2).
 
 ### Existing projects not showing up
 
-After connecting, the app will show projects from your local PostHog instance. If you need test data, run `python manage.py generate_demo_data` in your PostHog repo.
+After connecting, the app will show projects from your local Hoggium instance. If you need test data, run `python manage.py generate_demo_data` in your Hoggium repo.
 
 ### 431 error
 

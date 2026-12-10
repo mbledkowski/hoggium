@@ -1,6 +1,6 @@
 """The notices hog shows after a command, such as a version reaching its end of support.
 
-CLI_NOTICES is the only list of them. The PostHog API sends the ones for a hog's version in a header
+CLI_NOTICES is the only list of them. The Hoggium API sends the ones for a hog's version in a header
 of every answer, and `hogli build:projections` writes the list to `hog/release/notices.generated.json`,
 which every hog release copies into its manifest. "Notices" in `hog/README.md` says what each field does
 and what people see.

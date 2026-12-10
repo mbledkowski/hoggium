@@ -3,7 +3,7 @@ import {
   PackageIcon,
   ShapesIcon,
 } from "@phosphor-icons/react";
-import type { ChannelItemModel } from "@posthog/core/canvas/channelItems";
+import type { ChannelItemModel } from "@hoggium/core/canvas/channelItems";
 import {
   Empty,
   EmptyDescription,
@@ -16,19 +16,19 @@ import {
 } from "@posthog/quill";
 import { LOOPS_FLAG } from "@posthog/shared";
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
-import { ChannelBackRow } from "@posthog/ui/features/canvas/components/ChannelBackRow";
-import { ChannelItemsPane } from "@posthog/ui/features/canvas/components/ChannelItemsPane";
+import { ChannelBackRow } from "@hoggium/ui/features/canvas/components/ChannelBackRow";
+import { ChannelItemsPane } from "@hoggium/ui/features/canvas/components/ChannelItemsPane";
 import {
   type ChannelPageKey,
   channelPageLabel,
-} from "@posthog/ui/features/canvas/components/channelPages";
-import { useChannelItems } from "@posthog/ui/features/canvas/hooks/useChannelItems";
-import { useChannels } from "@posthog/ui/features/canvas/hooks/useChannels";
-import { SHORTCUTS } from "@posthog/ui/features/command/keyboard-shortcuts";
-import { useFeatureFlag } from "@posthog/ui/features/feature-flags/useFeatureFlag";
-import { SidebarKbdHint } from "@posthog/ui/features/sidebar/components/items/SidebarKbdHint";
-import { SidebarItem } from "@posthog/ui/features/sidebar/components/SidebarItem";
-import { track } from "@posthog/ui/shell/analytics";
+} from "@hoggium/ui/features/canvas/components/channelPages";
+import { useChannelItems } from "@hoggium/ui/features/canvas/hooks/useChannelItems";
+import { useChannels } from "@hoggium/ui/features/canvas/hooks/useChannels";
+import { SHORTCUTS } from "@hoggium/ui/features/command/keyboard-shortcuts";
+import { useFeatureFlag } from "@hoggium/ui/features/feature-flags/useFeatureFlag";
+import { SidebarKbdHint } from "@hoggium/ui/features/sidebar/components/items/SidebarKbdHint";
+import { SidebarItem } from "@hoggium/ui/features/sidebar/components/SidebarItem";
+import { track } from "@hoggium/ui/shell/analytics";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 

@@ -16,8 +16,8 @@ import {
     reportTopChunks,
     runExclusiveHeavy,
     startDevServer,
-} from '@posthog/esbuilder'
-import { minifySeparately } from '@posthog/esbuilder/minify.mjs'
+} from '@hoggium/esbuilder'
+import { minifySeparately } from '@hoggium/esbuilder/minify.mjs'
 
 import { AUTHENTICATED_SHELL, ENTRY } from './bin/bootEntries.mjs'
 import { LOGGED_OUT_SCENES, moduleKey, sceneModules } from './bin/loggedOutScenes.mjs'
@@ -40,11 +40,6 @@ copyPublicFolder(path.resolve(__dirname, 'public'), path.resolve(__dirname, 'dis
 copyPublicFolder(
     path.resolve(__dirname, '..', 'products', 'slack_app', 'backend', 'static'),
     path.resolve(__dirname, 'dist')
-)
-
-copyPublicFolder(
-    path.resolve(__dirname, 'node_modules', '@posthog', 'hedgehog-mode', 'assets'),
-    path.resolve(__dirname, 'dist', 'hedgehog-mode')
 )
 copyEmojibaseData()
 copyButtonSounds()

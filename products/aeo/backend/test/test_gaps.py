@@ -75,7 +75,7 @@ class TestListCitationGaps(BaseTest):
             queries=["session replay tools", "open source replay"],
         )
         self._check(gap, "exa-answer", cited_urls=[], failed=True)
-        self._check(gap, "claude-web-search", cited_urls=[], answer_text="From memory: try PostHog.", mode="no_search")
+        self._check(gap, "claude-web-search", cited_urls=[], answer_text="From memory: try Hoggium.", mode="no_search")
 
         always_cited = self._prompt("example pricing")
         self._check(always_cited, "claude-web-search", cited_urls=["https://example.com/pricing"])

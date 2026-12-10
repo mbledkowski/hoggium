@@ -3,6 +3,7 @@ import { loaders } from 'kea-loaders'
 
 import api from 'lib/api'
 import { getInsightId } from 'lib/insights/getInsightId'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { deleteWithUndo } from 'lib/utils/deleteWithUndo'
 
 import { SubscriptionType } from '~/types'
@@ -209,6 +210,10 @@ export const subscriptionsLogic = kea<subscriptionsLogicType>([
     })),
 
     afterMount(({ actions }) => {
-        actions.loadAllSubscriptions()
+        // The subscribe buttons on insights and dashboards mount this logic for a count. Where the
+        // proprietary components are missing the subscriptions API is not served, so nothing loads.
+        if (preflightLogic.values.proprietaryFeaturesAvailable) {
+            actions.loadAllSubscriptions()
+        }
     }),
 ])

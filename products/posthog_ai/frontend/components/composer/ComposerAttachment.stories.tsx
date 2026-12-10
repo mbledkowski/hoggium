@@ -18,7 +18,7 @@ const files = [
 ]
 
 const meta: Meta<typeof ComposerAttachment> = {
-    title: 'Products/PostHog AI/Composer attachments',
+    title: 'Products/Hoggium AI/Composer attachments',
     component: ComposerAttachment,
     args: { uploading: false, onRemove: () => {} },
     render: (args) => (

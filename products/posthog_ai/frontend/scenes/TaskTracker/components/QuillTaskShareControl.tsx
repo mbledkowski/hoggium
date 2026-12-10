@@ -16,7 +16,7 @@ import {
     DropdownMenuItem,
     DropdownMenuSeparator,
     DropdownMenuTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { IconLink } from 'lib/lemon-ui/icons'
 import { teamLogic } from 'scenes/teamLogic'

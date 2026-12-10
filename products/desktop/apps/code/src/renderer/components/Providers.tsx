@@ -1,6 +1,6 @@
-import { HostTRPCProvider } from "@posthog/host-router/react";
-import { ThemeWrapper } from "@posthog/ui/primitives/ThemeWrapper";
-import { WorkspaceClientProvider } from "@posthog/workspace-client/provider";
+import { HostTRPCProvider } from "@hoggium/host-router/react";
+import { ThemeWrapper } from "@hoggium/ui/primitives/ThemeWrapper";
+import { WorkspaceClientProvider } from "@hoggium/workspace-client/provider";
 import {
   hostTrpcClient,
   TRPCProvider,

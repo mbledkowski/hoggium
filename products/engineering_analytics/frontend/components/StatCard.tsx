@@ -1,6 +1,6 @@
 import { IconFilter } from '@posthog/icons'
 import { LemonSkeleton, Tooltip } from '@posthog/lemon-ui'
-import { Metric, MetricSubtitle, MetricTitle, MetricValue } from '@posthog/quill-components/metric'
+import { Metric, MetricSubtitle, MetricTitle, MetricValue } from '@hoggium/quill-components/metric'
 
 import { cn } from 'lib/utils/css-classes'
 import { humanFriendlyNumber } from 'lib/utils/numbers'

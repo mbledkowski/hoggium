@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import { Item, ItemActions, ItemContent, Text } from '@posthog/quill'
+import { Item, ItemActions, ItemContent, Text } from '@hoggium/quill'
 
 export interface QuillMetricCalloutProps {
     tone: 'info' | 'warning' | 'destructive'

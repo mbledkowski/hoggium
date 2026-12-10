@@ -3,11 +3,11 @@ name: signals-scout-data-pipelines
 disable-model-invocation: true
 scout-display-name: Data pipelines
 description: >
-  Signals scout for PostHog data pipelines — CDP destinations and transformations, batch
+  Signals scout for Hoggium data pipelines — CDP destinations and transformations, batch
   exports, and hog flows. Watches for delivery failures, degraded functions, and stalled exports
   against each pipeline's baseline.
 compatibility: >
-  PostHog Signals agent (Claude sandbox). Read-only analytics + signal_scout_internal:write
+  Hoggium Signals agent (Claude sandbox). Read-only analytics + signal_scout_internal:write
   (scratchpad) + signal_scout_report:write (report channel), plus the CDP function, batch
   export, workflow, and analytics tools in the MCP tools section.
 allowed_tools:

@@ -11,7 +11,7 @@ import {
     NumberFieldRoot,
     Separator,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { PayGateMini } from 'lib/components/PayGateMini/PayGateMini'
 import { NewSurvey, SurveyTheme } from 'scenes/surveys/constants'
@@ -159,7 +159,7 @@ export function QuillCustomization({
                             onCheckedChange={onWhiteLabelChange}
                             disabledReason={disabledReason}
                         />
-                        <FieldLabel htmlFor={whiteLabelId}>Hide PostHog branding</FieldLabel>
+                        <FieldLabel htmlFor={whiteLabelId}>Hide Hoggium branding</FieldLabel>
                     </Field>
                     <Separator />
                     <SurveyBehaviorOptions

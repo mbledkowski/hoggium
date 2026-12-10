@@ -1,8 +1,8 @@
+import { BarChart, TimeSeriesBarChart, type BarChartConfig } from '@hoggium/quill-charts'
 import { useActions, useValues } from 'kea'
 import { ReactNode, useRef } from 'react'
 
 import { IconRefresh } from '@posthog/icons'
-import { BarChart, TimeSeriesBarChart, type BarChartConfig } from '@posthog/quill-charts'
 
 import { useChartConfig, useChartTheme } from 'lib/charts/hooks'
 import {
@@ -207,7 +207,10 @@ export function ModelsUsageTab({
             {failed ? (
                 <Card size="sm" className="border-destructive">
                     <CardContent className="flex flex-wrap items-center justify-between gap-3">
-                        <Text>Could not load model usage. Try again, or contact support if this continues.</Text>
+                        <Text>
+                            Could not load model usage. Try again, or contact your instance administrator if this
+                            continues.
+                        </Text>
                         <Button variant="outline" onClick={() => loadUsage()} loading={usageLoading}>
                             Try again
                         </Button>

@@ -1,5 +1,5 @@
 import { Badge } from "@posthog/quill";
-import LogosLandscape from "@posthog/ui/primitives/Logo";
+import LogosLandscape from "@hoggium/ui/primitives/Logo";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useMissionControlStore } from "./missionControlStore";
@@ -42,11 +42,11 @@ export function MissionControlOverlay() {
       data-testid="mission-control-overlay"
       className={`pointer-events-none fixed inset-0 z-[300] flex flex-col items-center justify-center gap-[2.5vh] bg-(--gray-1)/10 backdrop-blur-sm transition-opacity duration-150 ease-out motion-reduce:transition-none ${visible ? "opacity-100" : "opacity-0"}`}
     >
-      <div className="w-[min(18vw,160px)] [&>svg]:h-auto [&>svg]:w-full">
+      <div className="w-[min(18vw,160px)] [&>img]:h-auto [&>img]:w-full">
         <LogosLandscape wordmark={false} />
       </div>
       <p className="font-semibold text-(--gray-12) text-[clamp(16px,2.2vw,28px)] leading-none tracking-tight">
-        PostHog Desktop
+        Hoggium Desktop
       </p>
       {import.meta.env.DEV && (
         // Sized off the viewport like the rest of the overlay so it stays

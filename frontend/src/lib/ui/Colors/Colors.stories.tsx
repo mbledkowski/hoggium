@@ -78,9 +78,9 @@ export function PrimitiveColors(): JSX.Element {
 export function BrandAccentColors(): JSX.Element {
     const { isDarkModeOn } = useValues(themeLogic)
 
-    const [primaryHue, setPrimaryHue] = useState<number>(isDarkModeOn ? 43 : 19)
-    const [primarySaturation, setPrimarySaturation] = useState<number>(isDarkModeOn ? 94 : 100)
-    const [primaryLightness, setPrimaryLightness] = useState<number>(isDarkModeOn ? 57 : 48)
+    const [primaryHue, setPrimaryHue] = useState<number>(isDarkModeOn ? 275 : 357)
+    const [primarySaturation, setPrimarySaturation] = useState<number>(isDarkModeOn ? 76 : 78)
+    const [primaryLightness, setPrimaryLightness] = useState<number>(isDarkModeOn ? 74 : 55)
 
     useEffect(() => {
         document.body.style.setProperty(

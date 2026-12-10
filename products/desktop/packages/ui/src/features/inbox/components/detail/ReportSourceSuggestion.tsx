@@ -1,17 +1,17 @@
 import { ArrowSquareOutIcon } from "@phosphor-icons/react";
-import { reportAgeHours } from "@posthog/core/inbox/engagement";
-import { sourceSuggestionTarget } from "@posthog/core/inbox/sourceSuggestion";
+import { reportAgeHours } from "@hoggium/core/inbox/engagement";
+import { sourceSuggestionTarget } from "@hoggium/core/inbox/sourceSuggestion";
 import { Button } from "@posthog/quill";
 import { ANALYTICS_EVENTS } from "@posthog/shared";
 import type {
   SignalReport,
   SignalReportSourceSuggestion,
 } from "@posthog/shared/types";
-import { AgentTextMarkdown } from "@posthog/ui/features/inbox/components/utils/AgentTextMarkdown";
-import { getSourceProductMeta } from "@posthog/ui/features/inbox/components/utils/source-product-icons";
-import { track } from "@posthog/ui/shell/analytics";
-import { openExternalUrl } from "@posthog/ui/shell/openExternal";
-import { projectPathUrl } from "@posthog/ui/utils/posthogLinks";
+import { AgentTextMarkdown } from "@hoggium/ui/features/inbox/components/utils/AgentTextMarkdown";
+import { getSourceProductMeta } from "@hoggium/ui/features/inbox/components/utils/source-product-icons";
+import { track } from "@hoggium/ui/shell/analytics";
+import { openExternalUrl } from "@hoggium/ui/shell/openExternal";
+import { projectPathUrl } from "@hoggium/ui/utils/posthogLinks";
 import { useEffect, useEffectEvent } from "react";
 
 function suggestionEventProperties(report: SignalReport, product: string) {
@@ -27,7 +27,7 @@ function suggestionEventProperties(report: SignalReport, product: string) {
 
 /**
  * A product the team doesn't use that would have given this report better
- * evidence, shown after the evidence with a link to the product in PostHog.
+ * evidence, shown after the evidence with a link to the product in Hoggium.
  */
 export function ReportSourceSuggestion({
   report,

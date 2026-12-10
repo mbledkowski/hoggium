@@ -67,6 +67,7 @@ import { FEATURE_FLAGS } from 'lib/constants'
 import { IconCohort } from 'lib/lemon-ui/icons'
 import { Link } from 'lib/lemon-ui/Link'
 import { featureFlagLogic } from 'lib/logic/featureFlagLogic'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { isDefinitionStale } from 'lib/utils/definitions'
 import { distinctPrimaryPropertiesForEvents } from 'lib/utils/events'
 import { isString } from 'lib/utils/guards'
@@ -421,7 +422,7 @@ export function demoteValueShortcutGroups(groupTypes: TaxonomicFilterGroupType[]
 export const eventTaxonomicGroupProps: Pick<TaxonomicFilterGroup, 'getPopoverHeader' | 'getIcon'> = {
     getPopoverHeader: (eventDefinition: EventDefinition): string => {
         if (CORE_FILTER_DEFINITIONS_BY_GROUP.events[eventDefinition.name]) {
-            return 'PostHog event'
+            return 'Built-in event'
         }
         return `${eventDefinition.verified ? 'Verified' : 'Unverified'} event`
     },
@@ -434,7 +435,7 @@ export const propertyTaxonomicGroupProps = (
     getPopoverHeader: (propertyDefinition: PropertyDefinition): string => {
         const coreGroup = coreDefinitionsGroup ?? CORE_FILTER_DEFINITIONS_BY_GROUP.event_properties
         if (coreGroup[propertyDefinition.name]) {
-            return 'PostHog property'
+            return 'Built-in property'
         }
         return 'Property'
     },
@@ -518,6 +519,7 @@ export interface taxonomicFilterLogicValues {
     aggregationLabel: (groupTypeIndex: number | null | undefined, deferToUserWording?: boolean) => Noun // groupsModel
     groupTypes: Map<GroupTypeIndex, GroupType> // groupsModel
     columnsJoinedToPersons: PropertyDefinition[] // joinsLogic
+    proprietaryFeaturesAvailable: boolean // preflightLogic
     primaryProperties: Record<string, string> // primaryEventPropertiesModel
     currentProjectId: number | null // projectLogic
     eventMetadataPropertyDefinitions: PropertyDefinition[] // propertyDefinitionsModel
@@ -798,12 +800,14 @@ export interface taxonomicFilterLogicMeta {
         groupAnalyticsTaxonomicGroupNames: (
             groupTypes: Map<GroupTypeIndex, GroupType>,
             currentTeamId: number | null,
-            aggregationLabel: (groupTypeIndex: number | null | undefined, deferToUserWording?: boolean) => Noun // groupsModel
+            aggregationLabel: (groupTypeIndex: number | null | undefined, deferToUserWording?: boolean) => Noun,
+            proprietaryFeaturesAvailable: boolean
         ) => TaxonomicFilterGroup[]
         groupAnalyticsTaxonomicGroups: (
             groupTypes: Map<GroupTypeIndex, GroupType>,
             currentProjectId: number | null,
-            aggregationLabel: (groupTypeIndex: number | null | undefined, deferToUserWording?: boolean) => Noun // groupsModel
+            aggregationLabel: (groupTypeIndex: number | null | undefined, deferToUserWording?: boolean) => Noun,
+            proprietaryFeaturesAvailable: boolean
         ) => TaxonomicFilterGroup[]
         infiniteListLogics: (
             taxonomicGroupTypes: TaxonomicFilterGroupType[],
@@ -872,6 +876,8 @@ export const taxonomicFilterLogic = kea<taxonomicFilterLogicType>([
             ['currentProjectId'],
             groupsModel,
             ['groupTypes', 'aggregationLabel'],
+            preflightLogic,
+            ['proprietaryFeaturesAvailable'],
             dataWarehouseSettingsSceneLogic, // This logic needs to be connected to stop the popover from erroring out
             ['dataWarehouseTables'],
             joinsLogic,
@@ -2372,37 +2378,39 @@ export const taxonomicFilterLogic = kea<taxonomicFilterLogicType>([
             { resultEqualityCheck: objectsEqual },
         ],
         groupAnalyticsTaxonomicGroupNames: [
-            (s) => [s.groupTypes, s.currentTeamId, s.aggregationLabel],
+            (s) => [s.groupTypes, s.currentTeamId, s.aggregationLabel, s.proprietaryFeaturesAvailable],
             (
-                groupTypes: Map<import('~/types').GroupTypeIndex, import('~/types').GroupType>,
+                groupTypes: Map<GroupTypeIndex, GroupType>,
                 teamId: number | null,
-                aggregationLabel: (
-                    groupTypeIndex: number | null | undefined,
-                    deferToUserWording?: boolean
-                ) => import('~/models/groupsModel').Noun
+                aggregationLabel: (groupTypeIndex: number | null | undefined, deferToUserWording?: boolean) => Noun,
+                proprietaryFeaturesAvailable: boolean
             ): TaxonomicFilterGroup[] =>
-                Array.from(groupTypes.values()).map((type) => ({
-                    name: `${capitalizeFirstLetter(aggregationLabel(type.group_type_index).plural)}`,
-                    searchPlaceholder: `${aggregationLabel(type.group_type_index).plural}`,
-                    type: `${TaxonomicFilterGroupType.GroupNamesPrefix}_${type.group_type_index}` as unknown as TaxonomicFilterGroupType,
-                    endpoint: combineUrl(`api/projects/${teamId}/groups/`, {
-                        group_type_index: type.group_type_index,
-                    }).url,
-                    getPopoverHeader: () => `Group Names`,
-                    getName: (group: Group) => groupDisplayId(group.group_key, group.group_properties),
-                    getValue: (group: Group) => group.group_key,
-                    groupTypeIndex: type.group_type_index,
-                })),
+                // The groups list is not served without the proprietary components, so this tab could only fail to load.
+                proprietaryFeaturesAvailable
+                    ? Array.from(groupTypes.values()).map((type) => ({
+                          name: `${capitalizeFirstLetter(aggregationLabel(type.group_type_index).plural)}`,
+                          searchPlaceholder: `${aggregationLabel(type.group_type_index).plural}`,
+                          type: `${TaxonomicFilterGroupType.GroupNamesPrefix}_${type.group_type_index}` as unknown as TaxonomicFilterGroupType,
+                          endpoint: combineUrl(`api/projects/${teamId}/groups/`, {
+                              group_type_index: type.group_type_index,
+                          }).url,
+                          getPopoverHeader: () => `Group Names`,
+                          getName: (group: Group) => groupDisplayId(group.group_key, group.group_properties),
+                          getValue: (group: Group) => group.group_key,
+                          groupTypeIndex: type.group_type_index,
+                      }))
+                    : [],
         ],
         groupAnalyticsTaxonomicGroups: [
-            (s) => [s.groupTypes, s.currentProjectId, s.aggregationLabel],
+            (s) => [s.groupTypes, s.currentProjectId, s.aggregationLabel, s.proprietaryFeaturesAvailable],
             (
                 groupTypes: Map<import('~/types').GroupTypeIndex, import('~/types').GroupType>,
                 projectId: number | null,
                 aggregationLabel: (
                     groupTypeIndex: number | null | undefined,
                     deferToUserWording?: boolean
-                ) => import('~/models/groupsModel').Noun
+                ) => import('~/models/groupsModel').Noun,
+                proprietaryFeaturesAvailable: boolean
             ): TaxonomicFilterGroup[] =>
                 Array.from(groupTypes.values()).map((type) => ({
                     name: `${capitalizeFirstLetter(aggregationLabel(type.group_type_index).singular)} properties`,
@@ -2414,11 +2422,14 @@ export const taxonomicFilterLogic = kea<taxonomicFilterLogicType>([
                         exclude_hidden: true,
                         exclude_restricted: true,
                     }).url,
+                    // Group property values are not served without the proprietary components, so values are typed by hand.
                     valuesEndpoint: (key) =>
-                        `api/projects/${projectId}/groups/property_values?${toParams({
-                            key,
-                            group_type_index: type.group_type_index,
-                        })}`,
+                        proprietaryFeaturesAvailable
+                            ? `api/projects/${projectId}/groups/property_values?${toParams({
+                                  key,
+                                  group_type_index: type.group_type_index,
+                              })}`
+                            : undefined,
                     getName: (group) => group.name,
                     getValue: (group) => group.name,
                     getPopoverHeader: () => `Property`,

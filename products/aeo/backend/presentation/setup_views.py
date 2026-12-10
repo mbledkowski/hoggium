@@ -43,10 +43,10 @@ from products.aeo.backend.presentation.views import AEOEngineSettingSerializer, 
 
 SETUP_DESCRIPTION = (
     "Sets up AI visibility tracking for the project in one job. Requires AI data processing approved for the "
-    "organization. In order, it adds the site as the project's own brand; has PostHog suggest "
+    "organization. In order, it adds the site as the project's own brand; has Hoggium suggest "
     f"{SETUP_PROMPT_COUNT} prompts and saves them, with the competitors the model found saved as suggested "
     "competitors for a person to confirm; queues the first citation check run when run_first_check is set; and has "
-    f"PostHog suggest {SETUP_KEYWORD_COUNT} keywords and saves them. With run_first_check the prompts are saved "
+    f"Hoggium suggest {SETUP_KEYWORD_COUNT} keywords and saves them. With run_first_check the prompts are saved "
     "active and the first run uses the enabled engines; each check is a paid call to every enabled engine, and each "
     "engine keeps checking active prompts on its schedule. Prompts that would pass the project's max_active_prompts "
     "are saved paused. Without run_first_check, new prompts are saved paused, so nothing is checked or spent until "
@@ -65,7 +65,7 @@ class AEOWebsiteCandidateSerializer(DataclassSerializer):
         extra_kwargs = {
             "domain": {"help_text": "A registrable domain the project may be about, for example example.com."},
             "source": {
-                "help_text": "Where PostHog found it: own_brand (an own brand in the catalog), app_urls (the "
+                "help_text": "Where Hoggium found it: own_brand (an own brand in the catalog), app_urls (the "
                 "project's authorized URLs), recording_domains (the domains allowed to record sessions) or "
                 f"pageviews (hosts with pageviews in the last {SETUP_WEBSITE_DAYS} days)."
             },
@@ -128,7 +128,7 @@ class AEOSetupContextSerializer(DataclassSerializer):
             },
             "website_days": {"help_text": "The window, in days, that pageview hosts among the websites cover."},
             "prompt_target": {
-                "help_text": "How many prompts setup asks PostHog to suggest when prompt_count is left out. One run "
+                "help_text": "How many prompts setup asks Hoggium to suggest when prompt_count is left out. One run "
                 "makes about this many checks per enabled engine."
             },
             "prompt_count_max": {
@@ -143,7 +143,7 @@ class AEOSetupRequestSerializer(serializers.Serializer):
         required=False,
         allow_blank=True,
         max_length=200,
-        help_text="The project's site, for example example.com. It becomes the own brand, and PostHog reads it to "
+        help_text="The project's site, for example example.com. It becomes the own brand, and Hoggium reads it to "
         "suggest prompts and keywords. Required unless only_first_run is true.",
     )
     brand = serializers.CharField(
@@ -163,7 +163,7 @@ class AEOSetupRequestSerializer(serializers.Serializer):
         required=False,
         max_length=20,
         help_text="The engines to track, by id. Every other engine is turned off before any run. An engine that is "
-        "not available yet may be chosen: it stays on and PostHog starts checking with it once it is available. "
+        "not available yet may be chosen: it stays on and Hoggium starts checking with it once it is available. "
         "Leave it out to keep the current engine settings.",
     )
     run_first_check = serializers.BooleanField(
@@ -194,7 +194,7 @@ class AEOSetupRequestSerializer(serializers.Serializer):
         default=SETUP_PROMPT_COUNT,
         min_value=1,
         max_value=SETUP_PROMPT_COUNT_MAX,
-        help_text="How many prompts setup asks PostHog to suggest and save. One run makes this many checks per "
+        help_text="How many prompts setup asks Hoggium to suggest and save. One run makes this many checks per "
         "enabled engine, so it sets the cost of each run. Prompts past the project's max_active_prompts are saved "
         "paused.",
     )
@@ -246,7 +246,7 @@ class AEOSetupJobSerializer(DataclassSerializer):
         extra_kwargs = {
             "id": {"help_text": "Job id. Poll GET aeo_setup/<id>/ with it."},
             "status": {
-                "help_text": "pending while PostHog works, then completed or failed. A failed keywords step does not fail the job."
+                "help_text": "pending while Hoggium works, then completed or failed. A failed keywords step does not fail the job."
             },
             "error": {"allow_blank": True, "help_text": "Why the job failed. Empty unless status is failed."},
         }
@@ -264,7 +264,7 @@ class AEOSetupViewSet(_AEOFlagGateMixin, viewsets.GenericViewSet):
         operation_id="aeo_setup_context",
         summary="Get AEO setup context",
         description=(
-            "Gets what PostHog already knows about the project for AI visibility setup: the domains it may be about, "
+            "Gets what Hoggium already knows about the project for AI visibility setup: the domains it may be about, "
             "from its own brands, authorized URLs, recording domains and pageview hosts, and how many prompts, "
             "keywords and checks it has. Use the first website as the default domain for POST aeo_setup/."
         ),

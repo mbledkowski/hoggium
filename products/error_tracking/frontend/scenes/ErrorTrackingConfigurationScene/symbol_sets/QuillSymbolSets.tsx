@@ -20,7 +20,7 @@ import {
     TooltipContent,
     TooltipTrigger,
     cn,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { ErrorTrackingSymbolSet, SymbolSetStatusFilter } from 'lib/components/Errors/types'
 import { QuillTablePagination } from 'lib/components/QuillTablePagination/QuillTablePagination'
@@ -164,7 +164,7 @@ export function QuillSymbolSets(): JSX.Element {
     return (
         <div className="flex flex-col gap-2">
             <Text size="xs" render={<p className="m-0" />}>
-                Source maps are required to demangle any minified code in your exception stack traces. PostHog
+                Source maps are required to demangle any minified code in your exception stack traces. Hoggium
                 automatically retrieves source maps where possible.
             </Text>
             <Text size="xs" render={<p className="m-0" />}>

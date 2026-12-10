@@ -111,7 +111,7 @@ def scopes_within_ceiling(
 
     `allow_wildcard_under_empty_ceiling` is the only resolution difference between
     the callers: `/authorize` passes `True` to grandfather legacy `*` clients (the
-    PostHog Desktop CLI) until wildcard retirement, but not for self-registered (DCR
+    Hoggium Desktop CLI) until wildcard retirement, but not for self-registered (DCR
     or CIMD) clients, which were never part of that; provisioning leaves it `False`
     (the default) since it never granted wildcard, so an unseeded ceiling must not
     silently become one.

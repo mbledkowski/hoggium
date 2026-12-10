@@ -69,7 +69,7 @@ minimumReleaseAgeExclude:
     - '@posthog/quill'
     - '@posthog/quill-charts'
     - '@posthog/quill-tokens'
-    # PostHog packages are released by our own workflows, so dependency automation
+    # Hoggium packages are released by our own workflows, so dependency automation
     # should not delay these package updates.
     - '@posthog/*'
     - posthog-js

@@ -5,7 +5,7 @@ token pin admits. It is read without a network call, so a picker render never wa
 the LLM gateway and a gateway outage never empties a picker.
 
 Every surface that offers a model picker derives from here: the task composer in the
-web app and PostHog Code (`posthog_code`), the Slack App Home picker and the
+web app and Hoggium Code (`posthog_code`), the Slack App Home picker and the
 model-override classifier (`slack_app`). None of them may hardcode a model list, and
 none of them owns the display labels.
 """

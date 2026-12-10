@@ -3,7 +3,7 @@ import './TimeRangePicker.css'
 import { useState } from 'react'
 
 import { IconCalendar } from '@posthog/icons'
-import { Button, DateTimePicker, Popover, PopoverContent, PopoverTrigger } from '@posthog/quill'
+import { Button, DateTimePicker, Popover, PopoverContent, PopoverTrigger } from '@hoggium/quill'
 
 import {
     DEFAULT_TIME_RANGE_PRESETS,

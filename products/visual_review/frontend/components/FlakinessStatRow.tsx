@@ -11,7 +11,7 @@ const COLOR_BY_PRESET: Record<FlakinessPreset, string> = {
     unstable: 'var(--warning-dark)',
     at_risk: 'var(--warning)',
     quiet: 'var(--muted)',
-    quarantined: 'var(--brand-blue)',
+    quarantined: 'var(--color-blue-600)',
 }
 
 const STATS: Array<{ value: FlakinessPreset; label: string; description: string }> = [

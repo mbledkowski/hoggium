@@ -1,7 +1,7 @@
 import { Field as KeaField } from 'kea-forms'
 import type { ReactElement, ReactNode } from 'react'
 
-import { Field, FieldDescription, FieldError, FieldLabel, Text, cn } from '@posthog/quill'
+import { Field, FieldDescription, FieldError, FieldLabel, Text, cn } from '@hoggium/quill'
 
 import type { CheckFormValues } from './dataQualityCheckEditorLogic'
 

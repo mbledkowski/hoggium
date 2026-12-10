@@ -12,7 +12,7 @@ import { ComposerCodexBillingIndicator } from './ComposerCodexBillingIndicator'
 type Story = StoryObj<typeof ComposerCodexBillingIndicator>
 
 const meta: Meta<typeof ComposerCodexBillingIndicator> = {
-    title: 'Products/PostHog AI/Composer billing',
+    title: 'Products/Hoggium AI/Composer billing',
     component: ComposerCodexBillingIndicator,
     parameters: {
         featureFlags: [FEATURE_FLAGS.PHAI_SANDBOX_MODE],

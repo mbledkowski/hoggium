@@ -278,7 +278,7 @@ describe('toolbar toolbarConfigLogic', () => {
             }).toMatchValues({ authConfirmModalVisible: false })
         })
 
-        it('opens the confirm modal for non-PostHog hosts', async () => {
+        it('opens the confirm modal for non-Hoggium hosts', async () => {
             mockTokenExchangeSuccess()
             const logic = toolbarConfigLogic.build({ uiHost: 'https://selfhosted.example.com' } as any)
             logic.mount()
@@ -1638,7 +1638,7 @@ describe('toolbar toolbarConfigLogic', () => {
         })
 
         it('preserves the URL path for reverse-proxy deployments', () => {
-            // Self-hosted customers routing PostHog through a reverse proxy at a
+            // Self-hosted customers routing Hoggium through a reverse proxy at a
             // sub-path like /ingest rely on apiHost keeping that prefix — it gets
             // concatenated with /static/toolbar.css and /i/v1/logs.
             const logic = toolbarConfigLogic.build({ apiURL: 'https://proxy.example.com/ingest/' } as any)

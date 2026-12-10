@@ -479,7 +479,7 @@ class TestWorkloadTokenExchange(APIBaseTest):
         with override_settings(CLOUD_DEPLOYMENT="US"):
             staff_bypass = self._call(
                 "get",
-                f"/api/organizations/{other_org.id}/legal_documents/00000000-0000-0000-0000-000000000000/download/",
+                f"/api/organizations/{other_org.id}/members/",
                 token,
             )
 

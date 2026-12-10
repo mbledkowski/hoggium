@@ -1,16 +1,16 @@
-import { buildThreadTimeline } from "@posthog/core/canvas/threadTimeline";
+import { buildThreadTimeline } from "@hoggium/core/canvas/threadTimeline";
 import type { Task, TaskThreadMessage } from "@posthog/shared/domain-types";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@posthog/ui/features/git-interaction/usePrDetails", () => ({
+vi.mock("@hoggium/ui/features/git-interaction/usePrDetails", () => ({
   usePrDetails: () => ({
     meta: { state: "open", merged: false, draft: false },
   }),
 }));
 
-import type { ConversationItem } from "@posthog/ui/features/sessions/components/buildConversationItems";
-import { useThreadNavigationStore } from "@posthog/ui/features/sessions/threadNavigationStore";
+import type { ConversationItem } from "@hoggium/ui/features/sessions/components/buildConversationItems";
+import { useThreadNavigationStore } from "@hoggium/ui/features/sessions/threadNavigationStore";
 import { ActivityTimeline } from "./ActivityTimeline";
 
 const task = {
@@ -148,7 +148,7 @@ describe("ActivityTimeline", () => {
     expect(useThreadNavigationStore.getState().scrollRequests).toEqual({});
   });
 
-  it("folds injected PostHog app context by default", () => {
+  it("folds injected Hoggium app context by default", () => {
     renderTimeline(true, [
       {
         type: "user_message",
@@ -165,7 +165,7 @@ describe("ActivityTimeline", () => {
       screen.getByRole("button", { name: /How many active users/ }),
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "PostHog context" }));
+    fireEvent.click(screen.getByRole("button", { name: "Hoggium context" }));
 
     expect(screen.getByText(/Weekly active users/)).toBeVisible();
   });

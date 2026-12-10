@@ -13,7 +13,7 @@ from products.slack_app.backend.temporal.schedule import create_slack_app_daily_
 
 TEMPORAL = TemporalRegistration(
     queues=(
-        # PostHog Desktop Slack workflows share this queue with ProcessTaskWorkflow,
+        # Hoggium Desktop Slack workflows share this queue with ProcessTaskWorkflow,
         # which they hand off to once a repo is picked.
         QueueBinding(queue_setting="TASKS_TASK_QUEUE", workflows=tuple(_WORKFLOWS), activities=tuple(_ACTIVITIES)),
     ),

@@ -1,6 +1,6 @@
 import { useValues } from 'kea'
 
-import { Button, DataTable, type DataTableProps, Text } from '@posthog/quill'
+import { Button, DataTable, type DataTableProps, Text } from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 import { urls } from 'scenes/urls'

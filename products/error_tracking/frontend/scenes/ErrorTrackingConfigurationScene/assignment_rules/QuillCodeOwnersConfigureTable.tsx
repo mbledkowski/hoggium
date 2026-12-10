@@ -13,7 +13,7 @@ import {
     Tooltip,
     TooltipContent,
     TooltipTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { QuillAssigneeIconDisplay } from '../../../components/Assignee/QuillAssigneeIconDisplay'
 import { QuillAssigneeLabelDisplay } from '../../../components/Assignee/QuillAssigneeLabelDisplay'
@@ -60,7 +60,7 @@ export function QuillCodeOwnersConfigureTable(): JSX.Element {
             <TableHeader>
                 <TableRow>
                     <TableHead>Owner</TableHead>
-                    <TableHead className="text-right">PostHog role / user</TableHead>
+                    <TableHead className="text-right">Hoggium role / user</TableHead>
                 </TableRow>
             </TableHeader>
             <TableBody>

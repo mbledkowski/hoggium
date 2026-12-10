@@ -5,7 +5,6 @@ import { router } from 'kea-router'
 import { IconGear, IconPlus } from '@posthog/icons'
 
 import api, { ApiError } from 'lib/api'
-import { getProductPushDisplay } from 'lib/components/NavPanelAdvertisement/navPanelProductPushDisplay'
 import { ProductSetupStatus } from 'lib/components/ProductEmptyState/types'
 import { reverseProxyCheckerLogic } from 'lib/components/ReverseProxyChecker/reverseProxyCheckerLogic'
 import { FEATURE_FLAGS } from 'lib/constants'
@@ -63,8 +62,8 @@ export interface ProjectNoticeBlueprint {
 
 const NOTICE_DISMISS_PREFIX = 'project-notice-dismissed.'
 
-// The products we want every provisioned account exploring. Keys resolve in both PRODUCT_BRANDING
-// (label + docs) and PRODUCT_PUSH_DISPLAY (hog illustration), mirroring the welcome dialog's showcase.
+// The products we want every provisioned account exploring. Keys resolve in PRODUCT_BRANDING (label +
+// icon + docs), mirroring the welcome dialog's showcase.
 const FLAGSHIP_PRODUCT_KEYS = [
     'product_analytics',
     'web_analytics',
@@ -73,16 +72,13 @@ const FLAGSHIP_PRODUCT_KEYS = [
     'llm_analytics',
 ]
 
-/** Compact row of flagship-product hogs + labels, echoing the welcome dialog inside the banner. */
+/** Compact row of flagship-product icons + labels, echoing the welcome dialog inside the banner. */
 function ProvisionedProductStrip(): JSX.Element {
     return (
         <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1 align-middle">
             {FLAGSHIP_PRODUCT_KEYS.map((productKey) => {
-                const { Hoggie } = getProductPushDisplay(productKey)
                 const meta = brandingForProduct(productKey)
-                if (!Hoggie) {
-                    return null
-                }
+                const Icon = meta.Icon
                 return (
                     <Link
                         key={productKey}
@@ -92,7 +88,7 @@ function ProvisionedProductStrip(): JSX.Element {
                         className="inline-flex items-center gap-1"
                         data-attr={`provisioned-welcome-${productKey}`}
                     >
-                        <Hoggie className="h-6 w-auto" aria-hidden="true" />
+                        <Icon className="text-base" aria-hidden="true" />
                         <span className="text-xs font-medium">{meta.label}</span>
                     </Link>
                 )
@@ -106,8 +102,8 @@ export function ProvisionedWelcomeMessage(): JSX.Element {
     return (
         <div className="flex flex-col gap-1">
             <span>
-                <b>Welcome to PostHog!</b> We're setting up PostHog in your repo in the background. In the meantime,
-                here's what you can do with it:
+                <b>Welcome to Hoggium!</b> The setup agent is working in your repository. In the meantime, here's what
+                you can do with it:
             </span>
             <ProvisionedProductStrip />
         </div>
@@ -148,15 +144,8 @@ function buildBillingAlertAction(
         return billingAlert.action
     }
 
-    if (billingAlert.contactSupport) {
-        return {
-            to: 'mailto:sales@posthog.com',
-            children: billingAlert.buttonCTA || 'Contact support',
-            onClick: () => billingLogic.actions.reportBillingAlertActionClicked(billingAlert),
-        }
-    }
-
-    if (!canAccessBilling) {
+    // A support alert has no self-serve fix, so showing a billing action here would be misleading.
+    if (billingAlert.contactSupport || !canAccessBilling) {
         return undefined
     }
 
@@ -204,10 +193,7 @@ function buildBillingAlertNotice(
     canAccessBilling: boolean,
     currentLocation: { pathname: string; searchParams: Record<string, any> }
 ): ProjectNoticeBlueprint {
-    const showButton =
-        billingAlert.action ||
-        billingAlert.contactSupport ||
-        !isCurrentBillingAlertBillingUrl(billingAlert, currentLocation)
+    const showButton = billingAlert.action || !isCurrentBillingAlertBillingUrl(billingAlert, currentLocation)
     const action = buildBillingAlertAction(billingAlert, canAccessBilling)
 
     return {
@@ -336,6 +322,7 @@ export interface projectNoticeLogicMeta {
             currentOrganization: OrganizationType | null,
             user: UserType | null,
             canAccessBilling: boolean,
+            proprietaryFeaturesDisabledReason: string | undefined,
             currentLocation: {
                 hash: string
                 hashParams: Record<string, any>
@@ -423,7 +410,10 @@ export const projectNoticeLogic = kea<projectNoticeLogicType>([
             (
                 currentTeam: TeamPublicType | TeamType | null,
                 warehouseSetupStatus: ProductSetupStatus
-            ): { currentTeam: TeamPublicType | TeamType | null; warehouseSetupStatus: ProductSetupStatus } => ({
+            ): {
+                currentTeam: TeamPublicType | TeamType | null
+                warehouseSetupStatus: ProductSetupStatus
+            } => ({
                 currentTeam,
                 warehouseSetupStatus,
             }),
@@ -547,7 +537,7 @@ export const projectNoticeLogic = kea<projectNoticeLogicType>([
                 hasMemberNotice: boolean,
                 hidePostHogNotices: boolean
             ): ProjectNoticeVariant | null => {
-                // The member notice comes last. Members can't dismiss it, and the flag only hides PostHog's notices.
+                // The member notice comes last. Members can't dismiss it, and the flag only hides Hoggium's notices.
                 if (postHogNoticeVariant && !hidePostHogNotices) {
                     return postHogNoticeVariant
                 }
@@ -580,6 +570,7 @@ export const projectNoticeLogic = kea<projectNoticeLogicType>([
                 organizationLogic.selectors.currentOrganization,
                 userLogic.selectors.user,
                 billingLogic.selectors.canAccessBilling,
+                preflightLogic.selectors.proprietaryFeaturesDisabledReason,
                 router.selectors.currentLocation,
                 sceneLogic.selectors.activeSceneProductKey,
             ],
@@ -590,6 +581,7 @@ export const projectNoticeLogic = kea<projectNoticeLogicType>([
                 currentOrganization: null | import('~/types').OrganizationType,
                 user: UserType | null,
                 canAccessBilling: boolean,
+                proprietaryFeaturesDisabledReason: string | undefined,
                 currentLocation: {
                     hash: string
                     hashParams: Record<string, any>
@@ -613,7 +605,11 @@ export const projectNoticeLogic = kea<projectNoticeLogicType>([
                         if (!effectiveBillingAlert) {
                             return null
                         }
-                        const notice = buildBillingAlertNotice(effectiveBillingAlert, canAccessBilling, currentLocation)
+                        const notice = buildBillingAlertNotice(
+                            effectiveBillingAlert,
+                            canAccessBilling && !proprietaryFeaturesDisabledReason,
+                            currentLocation
+                        )
                         const canClose = dismiss || notice.onClose
                         return {
                             ...notice,
@@ -694,7 +690,7 @@ export const projectNoticeLogic = kea<projectNoticeLogicType>([
                         }
                     case 'invite_teammates':
                         return {
-                            message: 'Get more out of PostHog by inviting your team for free',
+                            message: 'Invite your team to Hoggium',
                             action: {
                                 'data-attr': 'invite-warning-cta',
                                 onClick: () => inviteLogic.actions.showInviteModal(),
@@ -716,7 +712,9 @@ export const projectNoticeLogic = kea<projectNoticeLogicType>([
                                     // The email carries a 6-digit code, and only the verify-email scene has the
                                     // entry form. `next` returns the user to this page once the code is accepted.
                                     const { pathname, search, hash } = router.values.location
-                                    router.actions.push(urls.verifyEmail(user.uuid), { next: pathname + search + hash })
+                                    router.actions.push(urls.verifyEmail(user.uuid), {
+                                        next: pathname + search + hash,
+                                    })
                                 },
                                 children: 'Verify email',
                             },
@@ -724,8 +722,7 @@ export const projectNoticeLogic = kea<projectNoticeLogicType>([
                         }
                     case 'internet_connection_issue':
                         return {
-                            message:
-                                'PostHog is having trouble connecting to the server. Please check your connection.',
+                            message: "Hoggium couldn't connect to the server. Check your connection and try again.",
                             type: 'warning',
                             action: {
                                 'data-attr': 'reload-page',
@@ -736,7 +733,7 @@ export const projectNoticeLogic = kea<projectNoticeLogicType>([
                     case 'event_ingestion_restriction':
                         return {
                             message:
-                                'Event ingestion restrictions have been applied to a token in this project. Please contact support.',
+                                'Event ingestion restrictions have been applied to a token in this project. Please contact your instance administrator.',
                             type: 'warning',
                             action: {
                                 onClick: () => projectNoticeLogic.actions.showEventIngestionRestrictionDetails(),

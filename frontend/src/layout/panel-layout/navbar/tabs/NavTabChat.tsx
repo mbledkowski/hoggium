@@ -14,9 +14,11 @@ import { ButtonPrimitive } from 'lib/ui/Button/ButtonPrimitives'
 import { Collapsible } from 'lib/ui/Collapsible/Collapsible'
 import { removeProjectIdIfPresent } from 'lib/utils/kea-router'
 import { AiChatListItem } from 'scenes/max/components/List/AiChatListItem'
+import { MaxNotConfigured } from 'scenes/max/components/MaxNotConfigured'
 import { maxGlobalLogic } from 'scenes/max/maxGlobalLogic'
 import { urls } from 'scenes/urls'
 
+import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
 import type { Conversation } from '~/types'
 
 import { tasksLogic } from 'products/posthog_ai/frontend/api/logics'
@@ -254,6 +256,7 @@ const TaskRow = memo(function TaskRow({
 
 export function NavTabChat(): JSX.Element {
     const searchInputId = useId()
+    const { aiChatBackendAvailable } = useValues(aiShellLogic)
     const {
         conversationHistory,
         conversationHistoryLoading,
@@ -275,6 +278,12 @@ export function NavTabChat(): JSX.Element {
     const { loadTasks, loadMoreTasks, setSearchQuery } = useActions(tasksLogic)
     const { location, searchParams } = useValues(router)
     const tasksEnabled = useFeatureFlag('TASKS') || isPhaiSandboxFlagOn
+    const filterLabel = !aiChatBackendAvailable && tasksEnabled ? 'Filter tasks' : 'Filter chats'
+    const emptyListLabel = !tasksEnabled
+        ? 'No chats found'
+        : aiChatBackendAvailable
+          ? 'No chats or tasks found'
+          : 'No tasks found'
     const [chatSearch, setChatSearch] = useState('')
     const inputValue = tasksEnabled ? searchQuery : chatSearch
     const selectedTaskId =
@@ -283,10 +292,19 @@ export function NavTabChat(): JSX.Element {
             : (location.pathname.match(/\/tasks\/([^/]+)/)?.[1] ?? null)
 
     const historyGroups = useMemo(
-        () => groupAiHistory(conversationHistory, tasksEnabled ? tasks : [], tasksEnabled ? assigneeFilter : 'for_you'),
-        [conversationHistory, tasks, tasksEnabled, assigneeFilter]
+        () =>
+            groupAiHistory(
+                // Without the chat backend, conversations have nowhere to open, so tasks are all the
+                // history this tab can usefully list.
+                aiChatBackendAvailable ? conversationHistory : [],
+                tasksEnabled ? tasks : [],
+                tasksEnabled ? assigneeFilter : 'for_you'
+            ),
+        [aiChatBackendAvailable, conversationHistory, tasks, tasksEnabled, assigneeFilter]
     )
-    const initialLoading = historyGroups.length === 0 && (conversationHistoryLoading || (tasksEnabled && tasksLoading))
+    const initialLoading =
+        historyGroups.length === 0 &&
+        ((aiChatBackendAvailable && conversationHistoryLoading) || (tasksEnabled && tasksLoading))
     // Typing moves the client-side filter at once, but the matching tasks are a debounce plus a round
     // trip behind it. Until they land, an empty filtered list means "still loading", not "none found".
     const taskResultsPending = tasksEnabled && (tasksSearchPending || tasksLoading)
@@ -297,6 +315,10 @@ export function NavTabChat(): JSX.Element {
         } else {
             setChatSearch(value)
         }
+    }
+
+    if (!aiChatBackendAvailable && !tasksEnabled) {
+        return <MaxNotConfigured />
     }
 
     return (
@@ -319,8 +341,8 @@ export function NavTabChat(): JSX.Element {
                             type="search"
                             size="small"
                             className="flex-1 min-w-0 min-h-[30px]"
-                            placeholder="Filter chats"
-                            aria-label="Filter chats"
+                            placeholder={filterLabel}
+                            aria-label={filterLabel}
                             value={inputValue}
                             onChange={setInputValue}
                             fullWidth
@@ -332,16 +354,34 @@ export function NavTabChat(): JSX.Element {
                             }
                         />
                         {tasksEnabled && <TaskAssigneeFilterMenu />}
-                        <Link
-                            to={urls.ai()}
-                            data-attr="nav-chat-new"
-                            buttonProps={{ iconOnly: true, variant: 'outline', className: 'text-ai' }}
-                            // Only the new PostHog AI view puts the task composer behind this link; every
-                            // other cohort lands on the legacy chat, which can only start a conversation.
-                            tooltip={effectivePhaiView === 'new' ? 'New chat or task' : 'New chat'}
-                        >
-                            <IconPlusSmall className="size-4" />
-                        </Link>
+                        {aiChatBackendAvailable ? (
+                            <Link
+                                to={urls.ai()}
+                                data-attr="nav-chat-new"
+                                buttonProps={{
+                                    iconOnly: true,
+                                    variant: 'outline',
+                                    className: 'text-ai',
+                                }}
+                                // Only the new Hoggium AI view puts the task composer behind this link; every
+                                // other cohort lands on the legacy chat, which can only start a conversation.
+                                tooltip={effectivePhaiView === 'new' ? 'New chat or task' : 'New chat'}
+                            >
+                                <IconPlusSmall className="size-4" />
+                            </Link>
+                        ) : (
+                            <ButtonPrimitive
+                                data-attr="nav-chat-new"
+                                iconOnly
+                                variant="outline"
+                                className="text-tertiary"
+                                aria-label={`New chat. ${AI_CHAT_UNAVAILABLE_REASON}`}
+                                disabled
+                                disabledReasons={{ [AI_CHAT_UNAVAILABLE_REASON]: true }}
+                            >
+                                <IconPlusSmall className="size-4" />
+                            </ButtonPrimitive>
+                        )}
                     </div>
 
                     <ScrollableShadows
@@ -409,9 +449,7 @@ export function NavTabChat(): JSX.Element {
                                                     Loading tasks…
                                                 </span>
                                             ) : (
-                                                <p className="text-xs mb-0">
-                                                    {tasksEnabled ? 'No chats or tasks found' : 'No chats found'}
-                                                </p>
+                                                <p className="text-xs mb-0">{emptyListLabel}</p>
                                             )}
                                         </div>
                                     </Combobox.Empty>

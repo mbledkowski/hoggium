@@ -3,7 +3,7 @@
  * MCP service uses these Zod schemas for generated tool handlers.
  * To regenerate: hogli build:openapi
  *
- * PostHog API - MCP 16 enabled ops
+ * Hoggium API - MCP 16 enabled ops
  * OpenAPI spec version: 1.0.0
  */
 import * as zod from 'zod'
@@ -465,8 +465,8 @@ export const IntegrationsDomainConnectCheckRetrieveQueryParams = () => zod.objec
 })
 
 /**
- * Replay an API request against the connected PostHog project. The server injects the connection's token; the response is passed through.
- * @summary Forward a request through a PostHog connection
+ * Replay an API request against the connected Hoggium project. The server injects the connection's token; the response is passed through.
+ * @summary Forward a request through a Hoggium connection
  */
 export const PosthogConnectionsForwardCreateParams = () => zod.object({
     id: zod.string(),

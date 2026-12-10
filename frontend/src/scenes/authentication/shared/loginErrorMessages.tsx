@@ -1,5 +1,4 @@
 import { SSO_PROVIDER_NAMES } from 'lib/constants'
-import { Link } from 'lib/lemon-ui/Link'
 
 import { SSOProvider } from '~/types'
 
@@ -7,25 +6,9 @@ import { SSOProvider } from '~/types'
 export const ERROR_MESSAGES: Record<string, string | JSX.Element> = {
     no_new_organizations:
         'Your email address is not associated with an account. Please ask your administrator for an invite.',
-    invalid_sso_provider: (
-        <>
-            The SSO provider you specified is invalid. Visit{' '}
-            <Link to="https://posthog.com/sso" target="_blank">
-                https://posthog.com/sso
-            </Link>{' '}
-            for details.
-        </>
-    ),
-    improperly_configured_sso: (
-        <>
-            Cannot login with SSO provider because the provider is not configured, or your instance does not have the
-            required license. Please visit{' '}
-            <Link to="https://posthog.com/sso" target="_blank">
-                https://posthog.com/sso
-            </Link>{' '}
-            for details.
-        </>
-    ),
+    invalid_sso_provider: 'The SSO provider you specified is invalid. Please contact your administrator.',
+    improperly_configured_sso:
+        'Cannot log in with this SSO provider because it is not configured on this instance. Please contact your administrator.',
     sso_verification_email_failed:
         "We couldn't send a verification email. Try again later, or contact your administrator if this keeps happening.",
     jit_not_enabled:
@@ -54,7 +37,7 @@ export const ERROR_MESSAGES: Record<string, string | JSX.Element> = {
         'An account with this email address already belongs to this organization. Log in with that account to continue.',
     social_login_failure: 'Login failed. Please try again or contact your administrator.',
     access_blocked:
-        "We couldn't sign you in. If you think this is a mistake, contact support and quote the code access_blocked.",
+        "We couldn't sign you in. If you think this is a mistake, contact your instance administrator and quote the code access_blocked.",
 }
 
 // The server detail for `sso_enforced` holds the internal provider key, so the login form uses this copy instead

@@ -4,7 +4,7 @@ import api from 'lib/api'
 import { featureFlagLogic } from 'lib/logic/featureFlagLogic'
 
 import { initKeaTests } from '~/test/init'
-import { AnyPropertyFilter, LiveEvent, PropertyFilterType, PropertyOperator } from '~/types'
+import { AnyPropertyFilter, AppContext, LiveEvent, PropertyFilterType, PropertyOperator } from '~/types'
 
 import { liveEventsLogic } from './liveEventsLogic'
 
@@ -25,15 +25,20 @@ function eventFilter(key: string, operator: PropertyOperator, value?: AnyPropert
 }
 
 describe('liveEventsLogic', () => {
+    const livestreamHost = 'https://livestream.example.com'
+    let originalAppContext: AppContext | undefined
     let logic: ReturnType<typeof liveEventsLogic.build>
     let flagsLogic: ReturnType<typeof featureFlagLogic.build>
     let streamSpy: jest.SpyInstance
 
     beforeEach(() => {
+        originalAppContext = window.POSTHOG_APP_CONTEXT
         initKeaTests()
+        window.POSTHOG_APP_CONTEXT!.livestream_host = livestreamHost
         streamSpy = jest.spyOn(api, 'stream').mockResolvedValue(undefined as any)
         flagsLogic = featureFlagLogic()
         flagsLogic.mount()
+        flagsLogic.actions.setFeatureFlags([], {})
         logic = liveEventsLogic()
         logic.mount()
     })
@@ -42,6 +47,7 @@ describe('liveEventsLogic', () => {
         logic?.unmount()
         flagsLogic?.unmount()
         streamSpy.mockRestore()
+        window.POSTHOG_APP_CONTEXT = originalAppContext
     })
 
     function lastStreamUrl(): URL {
@@ -93,8 +99,19 @@ describe('liveEventsLogic', () => {
             logic.actions.setFilters({ properties })
 
             const url = lastStreamUrl()
+            expect(url.origin).toBe(livestreamHost)
+            expect(url.pathname).toBe('/events')
             expect(url.searchParams.getAll('property')).toEqual(expectedProperty)
             expect(url.searchParams.has('properties')).toBe(false)
+        })
+
+        it('does not open a stream on filter changes without a configured livestream host', () => {
+            delete window.POSTHOG_APP_CONTEXT!.livestream_host
+            streamSpy.mockClear()
+
+            logic.actions.setFilters({ properties: [eventFilter('$browser', PropertyOperator.Exact, 'Chrome')] })
+
+            expect(streamSpy).not.toHaveBeenCalled()
         })
     })
 })

@@ -47,11 +47,11 @@ class EmailStatusSerializer(serializers.Serializer):
     status = serializers.ChoiceField(
         choices=EmailSendStatus.choices,
         help_text="What happened to the email. `scheduled` means it waits for the time it was scheduled for. "
-        "`queued` means it waits to go out. `sent` means PostHog handed it to the email provider. `failed` means it "
+        "`queued` means it waits to go out. `sent` means Hoggium handed it to the email provider. `failed` means it "
         "was not sent, and `reason` says why. A rerun of the send can still move it to `sent`. `delivered` means the "
         "recipient's mail server accepted it. `bounced` and `complained` come later from the recipient's mail provider.",
     )
-    created_at = serializers.DateTimeField(help_text="When PostHog accepted the send.")
+    created_at = serializers.DateTimeField(help_text="When Hoggium accepted the send.")
     status_at = serializers.DateTimeField(help_text="When the email reached its current status.")
     reason = serializers.CharField(
         allow_null=True,
@@ -135,7 +135,7 @@ class MessagingEmailsViewSet(TeamAndOrgViewSetMixin, viewsets.ViewSet):
             401: OpenApiResponse(description="The request has no project secret API key."),
             404: OpenApiResponse(
                 description="No email of this project has this ID, or it is older than 30 days. In the first "
-                "seconds after a send, it means PostHog accepted the email but hasn't recorded its first status yet."
+                "seconds after a send, it means Hoggium accepted the email but hasn't recorded its first status yet."
             ),
         },
         summary="Get a transactional email's status",
@@ -170,14 +170,14 @@ class MessagingEmailsViewSet(TeamAndOrgViewSetMixin, viewsets.ViewSet):
             401: OpenApiResponse(description="The request has no project secret API key."),
             404: OpenApiResponse(
                 description="No email of this project has this ID or key, or it is older than 30 days. In the first "
-                "seconds after a send, it means PostHog accepted the email but hasn't recorded its first status yet."
+                "seconds after a send, it means Hoggium accepted the email but hasn't recorded its first status yet."
             ),
         },
         summary="Find a transactional email's status",
         description=(
             "Get the status of one transactional email by its `message_id`, or by the `idempotency_key` it was sent "
             "with when the send's response was lost. Name exactly one of them. A key gives the latest send with it "
-            "that PostHog has a status for. Compare the response's `created_at` with when you sent: an earlier time "
+            "that Hoggium has a status for. Compare the response's `created_at` with when you sent: an earlier time "
             "means an earlier send with the same key, not the one whose response was lost. It answers like the read "
             "by `message_id`, for 30 days after the send, and needs the same `transactional_email:read` scope. A 404 "
             "doesn't mean the email wasn't sent: its first status can take a few seconds to arrive. To make sure it "

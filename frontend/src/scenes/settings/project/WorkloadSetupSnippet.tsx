@@ -1,7 +1,7 @@
 import posthog from 'posthog-js'
 
 import { Link } from '@posthog/lemon-ui'
-import { Button, Text } from '@posthog/quill'
+import { Button, Text } from '@hoggium/quill'
 
 import { CodeSnippet, Language } from 'lib/components/CodeSnippet'
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
@@ -41,7 +41,7 @@ export function WorkloadSetupSnippet({
     )
     const hostNote = jobSettings.host_in_posthog_json
         ? `Or, instead of posthog.json, set HOG_HOST=${jobSettings.host} and HOG_PROJECT_ID=${jobSettings.project_id} in the job.`
-        : `This PostHog isn't PostHog Cloud, so the job also needs HOG_HOST=${jobSettings.host}.`
+        : `This Hoggium instance isn't PostHog Cloud, so the job also needs HOG_HOST=${jobSettings.host}.`
 
     if (todayRailNav) {
         return (

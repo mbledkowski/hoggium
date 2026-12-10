@@ -123,7 +123,7 @@ def _raise_translated(error: Exception, location: str) -> NoReturn:
 
 def validate_store_location(config: StoreConfig) -> None:
     """Apply the checks a self-managed warehouse table URL gets: https, no internal hosts, and no
-    bucket that PostHog itself owns."""
+    bucket that Hoggium itself owns."""
     is_valid, error = validate_warehouse_table_url_pattern(config.location_url)
     if not is_valid:
         raise ObjectStorageError(f"{BLOCKED_LOCATION_ERROR}: {error}")

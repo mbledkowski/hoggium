@@ -8,21 +8,21 @@ import {
   setupSteps,
   setupStepsComplete,
   stepError,
-} from "@posthog/core/settings/environmentSetup";
-import { isDirectlyInstallable } from "@posthog/core/settings/imagePreset";
+} from "@hoggium/core/settings/environmentSetup";
+import { isDirectlyInstallable } from "@hoggium/core/settings/imagePreset";
 import { Button, Card, Text } from "@posthog/quill";
 import type { SandboxCustomImage } from "@posthog/shared/domain-types";
-import { AccessStep } from "@posthog/ui/features/settings/sections/environments/setup/steps/AccessStep";
-import { BaseImageStep } from "@posthog/ui/features/settings/sections/environments/setup/steps/BaseImageStep";
+import { AccessStep } from "@hoggium/ui/features/settings/sections/environments/setup/steps/AccessStep";
+import { BaseImageStep } from "@hoggium/ui/features/settings/sections/environments/setup/steps/BaseImageStep";
 import {
   EnvironmentStep,
   type SetupEnvironmentOption,
-} from "@posthog/ui/features/settings/sections/environments/setup/steps/EnvironmentStep";
-import { ImageDetailsStep } from "@posthog/ui/features/settings/sections/environments/setup/steps/ImageDetailsStep";
-import { ReviewStep } from "@posthog/ui/features/settings/sections/environments/setup/steps/ReviewStep";
-import { SetupStep } from "@posthog/ui/features/settings/sections/environments/setup/steps/SetupStep";
-import { ToolsStep } from "@posthog/ui/features/settings/sections/environments/setup/steps/ToolsStep";
-import { Stepper } from "@posthog/ui/primitives/Stepper";
+} from "@hoggium/ui/features/settings/sections/environments/setup/steps/EnvironmentStep";
+import { ImageDetailsStep } from "@hoggium/ui/features/settings/sections/environments/setup/steps/ImageDetailsStep";
+import { ReviewStep } from "@hoggium/ui/features/settings/sections/environments/setup/steps/ReviewStep";
+import { SetupStep } from "@hoggium/ui/features/settings/sections/environments/setup/steps/SetupStep";
+import { ToolsStep } from "@hoggium/ui/features/settings/sections/environments/setup/steps/ToolsStep";
+import { Stepper } from "@hoggium/ui/primitives/Stepper";
 import { type ReactElement, useState } from "react";
 
 /** Write the spec and build it, or hand the plan to a builder session. */

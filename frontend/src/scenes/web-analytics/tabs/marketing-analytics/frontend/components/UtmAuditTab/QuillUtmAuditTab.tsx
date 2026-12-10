@@ -18,7 +18,7 @@ import {
     TooltipContent,
     TooltipTrigger,
     cn,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { marketingAnalyticsSettingsLogic } from '../../logic/marketingAnalyticsSettingsLogic'
 import type { HealthTab } from '../../logic/utmAuditLogic'
@@ -71,7 +71,7 @@ export function QuillUtmAuditTab({
             </div>
 
             <Text size="xs" variant="muted" render={<p className="m-0" />}>
-                PostHog uses UTM parameters (utm_source, utm_campaign) from your pageview events to connect website
+                Hoggium uses UTM parameters (utm_source, utm_campaign) from your pageview events to connect website
                 traffic back to your ad platform campaigns. This connection powers marketing conversion goal{' '}
                 <Tooltip>
                     <TooltipTrigger

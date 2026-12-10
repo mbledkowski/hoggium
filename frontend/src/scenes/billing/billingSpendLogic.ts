@@ -511,7 +511,9 @@ export const billingSpendLogic = kea<billingSpendLogicType>([
                         const isActionable = !!spendError && ACTIONABLE_BILLING_ERROR_CODES.includes(spendError.code)
                         actions.setBillingSpendError(isActionable ? spendError : null)
                         if (!isActionable) {
-                            lemonToast.error('Failed to load billing spend, please try again or contact support.')
+                            lemonToast.error(
+                                'Failed to load billing spend, please try again or contact your instance administrator.'
+                            )
                         }
                         // The toast or the page names the failure, so it does not also go to error tracking.
                         return null

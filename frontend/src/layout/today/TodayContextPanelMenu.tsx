@@ -1,6 +1,3 @@
-import { useActions, useValues } from 'kea'
-
-import { IconEllipsis, IconSidePanel } from '@posthog/icons'
 import {
     Button,
     DropdownMenu,
@@ -10,11 +7,15 @@ import {
     Tooltip,
     TooltipContent,
     TooltipTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
+import { useActions, useValues } from 'kea'
+
+import { IconEllipsis, IconSidePanel } from '@posthog/icons'
 
 import { IconOpenFullScreen, IconUndockPanel } from 'lib/lemon-ui/icons'
 import { PhaiViewSwitchMenuItem } from 'scenes/max/components/PhaiViewSwitchMenuItem'
 
+import { aiShellLogic } from '~/layout/ai/aiShellLogic'
 import { SidePanelTab } from '~/types'
 
 import { DebugLogsMenuItem } from 'products/posthog_ai/frontend/api/menus'
@@ -28,14 +29,18 @@ export function TodayContextPanelMenu({ docked }: { docked: boolean }): JSX.Elem
     const { activeTab, fullScreenUrl: tabFullScreenUrl, canUndock } = useValues(todayContextPanelLogic)
     const { dock, undock, openFullScreen } = useActions(todayContextPanelLogic)
     const { fullScreenUrl: aiFullScreenUrl, onTaskRunner, activeCreation } = useValues(todayAiChatLogic)
+    const { aiChatBackendAvailable } = useValues(aiShellLogic)
     const { carryContextToFullScreen } = useActions(todayAiChatLogic)
     const onAi = activeTab === SidePanelTab.Max
-    const fullScreenUrl = onAi ? aiFullScreenUrl : tabFullScreenUrl
+    const aiUnavailable = onAi && !aiChatBackendAvailable
+    // Full screen is another way into the AI surface, so it goes away with the rest of it.
+    const fullScreenUrl = onAi ? (aiUnavailable ? null : aiFullScreenUrl) : tabFullScreenUrl
     const chatTask = onAi && onTaskRunner ? activeCreation : null
     const canMove = !!fullScreenUrl || !docked || canUndock
 
-    // A docked canvas tab has nowhere to go and no settings, so it gets no menu.
-    if (!canMove && !onAi) {
+    // A docked canvas tab has nowhere to go and no settings, so it gets no menu. A task's menu stays
+    // reachable even without moves, since it is the way into that task.
+    if (!canMove && !chatTask && !(onAi && aiChatBackendAvailable)) {
         return null
     }
 
@@ -100,7 +105,7 @@ export function TodayContextPanelMenu({ docked }: { docked: boolean }): JSX.Elem
                 ) : (
                     <>
                         {placement}
-                        {onAi && (
+                        {onAi && aiChatBackendAvailable && (
                             <>
                                 {canMove && <DropdownMenuSeparator />}
                                 {onTaskRunner && <DebugLogsMenuItem parts={DROPDOWN_PARTS} />}

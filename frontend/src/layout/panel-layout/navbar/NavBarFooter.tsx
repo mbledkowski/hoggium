@@ -9,7 +9,6 @@ import { DebugNotice } from 'lib/components/DebugNotice'
 import { HelpMenu } from 'lib/components/HelpMenu/HelpMenu'
 import { NavPanelAdvertisement } from 'lib/components/NavPanelAdvertisement/NavPanelAdvertisement'
 import { NotificationsMenu } from 'lib/components/NotificationsMenu/NotificationsMenu'
-import { PosthogStatusShownOnlyIfNotOperational } from 'lib/components/PosthogStatus/PosthogStatusShownOnlyIfNotOperational'
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 import { cn } from 'lib/utils/css-classes'
 import { lazyWithRetry } from 'lib/utils/retryImport'
@@ -72,7 +71,6 @@ export function NavBarFooter({ isLayoutNavCollapsed }: { isLayoutNavCollapsed: b
                     {!isLayoutNavCollapsed && 'Settings'}
                 </Link>
                 <HelpMenu iconOnly={isLayoutNavCollapsed} />
-                <PosthogStatusShownOnlyIfNotOperational iconOnly={isLayoutNavCollapsed} />
             </div>
         </div>
     )

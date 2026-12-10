@@ -1,7 +1,7 @@
 import { useValues } from 'kea'
 
 import { IconX } from '@posthog/icons'
-import { Button, Card, CardContent, CardHeader, CardTitle, Field, FieldLabel } from '@posthog/quill'
+import { Button, Card, CardContent, CardHeader, CardTitle, Field, FieldLabel } from '@hoggium/quill'
 
 import { OperandTag } from 'lib/components/PropertyFilters/components/OperandTag'
 import { DEFAULT_TAXONOMIC_GROUP_TYPES } from 'lib/components/PropertyFilters/components/TaxonomicPropertyFilter'

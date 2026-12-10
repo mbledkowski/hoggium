@@ -3,18 +3,18 @@ import type {
   NotificationOptions,
   NotificationTarget,
 } from "@posthog/platform/notifications";
-import { useThreadPanelStore } from "@posthog/ui/features/canvas/stores/threadPanelStore";
+import { useThreadPanelStore } from "@hoggium/ui/features/canvas/stores/threadPanelStore";
 import type {
   IActiveView,
   INotificationSettings,
   NotificationSettings,
-} from "@posthog/ui/features/notifications/identifiers";
-import { resolveActiveNotificationTarget } from "@posthog/ui/features/notifications/routeNotification";
-import { useSettingsStore } from "@posthog/ui/features/settings/settingsStore";
+} from "@hoggium/ui/features/notifications/identifiers";
+import { resolveActiveNotificationTarget } from "@hoggium/ui/features/notifications/routeNotification";
+import { useSettingsStore } from "@hoggium/ui/features/settings/settingsStore";
 import {
   getCurrentMatches,
   openNotificationTarget,
-} from "@posthog/ui/router/navigationBridge";
+} from "@hoggium/ui/router/navigationBridge";
 
 // The Web Notifications API is the browser equivalent of the desktop main
 // process's OS notifications. Clicking a notification focuses the tab and

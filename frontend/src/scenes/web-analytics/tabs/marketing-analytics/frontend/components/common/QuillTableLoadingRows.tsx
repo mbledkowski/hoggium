@@ -1,4 +1,4 @@
-import { Skeleton } from '@posthog/quill'
+import { Skeleton } from '@hoggium/quill'
 
 export function QuillTableLoadingRows(): JSX.Element {
     return (

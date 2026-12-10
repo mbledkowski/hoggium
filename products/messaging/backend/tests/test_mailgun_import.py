@@ -431,7 +431,7 @@ class TestMailgunImport(_MailgunTestCase):
             runs.run_step(self.team.id, run.id, "bounces", attempt=1)
 
         run.refresh_from_db()
-        assert run.progress["bounces"]["last_error"] == "Mailgun kept asking PostHog to slow down. Import again later."
+        assert run.progress["bounces"]["last_error"] == "Mailgun kept asking Hoggium to slow down. Import again later."
         assert run.progress["bounces"]["checkpoint"]["name"] == "news.example.com"
 
     def test_a_failure_on_one_domain_resumes_there_after_a_retry_and_after_a_new_import(self) -> None:

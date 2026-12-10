@@ -1,7 +1,7 @@
 import { IconArrowRight, IconCode, IconDatabase, IconLive, IconPlug, IconTerminal } from '@posthog/icons'
-import { Badge, Text } from '@posthog/quill'
+import { Badge, Text } from '@hoggium/quill'
 
-// The PostHog features that read from the warehouse, as the Warehouse sidebar names them.
+// The Hoggium features that read from the warehouse, as the Warehouse sidebar names them.
 const POSTHOG_FEATURES = ['SQL editor', 'Models', 'Data catalog']
 
 function FlowNode({
@@ -57,17 +57,17 @@ function FlowArrow(): JSX.Element {
     )
 }
 
-/** How data moves: PostHog data and sources go into the warehouse, and queries come out of it. */
+/** How data moves: Hoggium data and sources go into the warehouse, and queries come out of it. */
 export function WarehouseExplainerFlow(): JSX.Element {
     return (
         <div
             role="img"
-            aria-label={`PostHog data and source tables land in the warehouse, which has dedicated query compute for your organization. You use it in PostHog through ${POSTHOG_FEATURES.join(', ')}, or from your own tools through a Trino-compatible connection.`}
+            aria-label={`Hoggium data and source tables land in the warehouse, which has dedicated query compute for your organization. You use it in Hoggium through ${POSTHOG_FEATURES.join(', ')}, or from your own tools through a Trino-compatible connection.`}
             className="grid items-center gap-3 @2xl/warehouse-upsell:grid-cols-[1fr_auto_1fr_auto_1fr]"
             data-attr="warehouse-explainer-flow"
         >
             <div className="flex flex-col gap-2">
-                <FlowNode icon={<IconLive />} title="PostHog data" detail="Events and persons" />
+                <FlowNode icon={<IconLive />} title="Hoggium data" detail="Events and persons" />
                 <FlowNode icon={<IconPlug />} title="Sources" detail="Tables from each sync" />
             </div>
             <FlowArrow />
@@ -81,7 +81,7 @@ export function WarehouseExplainerFlow(): JSX.Element {
             </FlowNode>
             <FlowArrow />
             <div className="flex flex-col gap-2">
-                <FlowNode icon={<IconCode />} title="In PostHog">
+                <FlowNode icon={<IconCode />} title="In Hoggium">
                     <div className="mt-1 flex flex-wrap gap-1">
                         {POSTHOG_FEATURES.map((feature) => (
                             <Badge key={feature} variant="default">

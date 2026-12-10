@@ -1,7 +1,8 @@
-import { useActions } from 'kea'
+import { useActions, useValues } from 'kea'
 
 import { IconDownload } from '@posthog/icons'
 
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { ButtonPrimitive, DisabledReasonsObject } from 'lib/ui/Button/ButtonPrimitives'
 import {
     DropdownMenu,
@@ -25,6 +26,7 @@ import { SubscriptionBaseProps } from 'products/subscriptions/frontend/component
 
 import { TriggerExportProps } from '../../ExportButton/exporter'
 import { exportsLogic } from '../../ExportButton/exportsLogic'
+import { getExportRendererDisabledReason } from '../../ExportButton/exportStatus'
 
 interface SceneExportDropdownMenuProps extends SubscriptionBaseProps {
     disabledReasons?: DisabledReasonsObject
@@ -48,6 +50,7 @@ export function SceneExportDropdownMenu({
     insightShortId,
 }: SceneExportDropdownMenuProps): JSX.Element | null {
     const { startExport } = useActions(exportsLogic)
+    const { preflight } = useValues(preflightLogic)
 
     const onExportClick = async (triggerExportProps: TriggerExportProps): Promise<void> => {
         startExport(triggerExportProps)
@@ -81,8 +84,12 @@ export function SceneExportDropdownMenu({
                 <DropdownMenuGroup>
                     {dropdownMenuItems.map((item, index) => {
                         const rendersInBrowser = !!item.onClick
+                        const rendererDisabledReason = getExportRendererDisabledReason(preflight, item.format)
                         const itemDisabledReasons: DisabledReasonsObject = {
                             ...item.disabledReasons,
+                            ...(rendererDisabledReason && !rendersInBrowser
+                                ? { [rendererDisabledReason]: true }
+                                : {}),
                             ...(!rendersInBrowser && accessControlDisabledReason
                                 ? { [accessControlDisabledReason]: true }
                                 : {}),

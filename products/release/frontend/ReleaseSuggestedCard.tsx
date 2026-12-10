@@ -2,7 +2,7 @@ import { useActions, useValues } from 'kea'
 import { useEffect, useRef, useState } from 'react'
 
 import { IconX } from '@posthog/icons'
-import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Skeleton, Text } from '@posthog/quill'
+import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Skeleton, Text } from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 import posthog from 'lib/posthog-typed'

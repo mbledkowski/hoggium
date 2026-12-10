@@ -1,27 +1,27 @@
-import { isDismissedReport } from "@posthog/core/inbox/reportMembership";
+import { isDismissedReport } from "@hoggium/core/inbox/reportMembership";
 import type { SignalReport } from "@posthog/shared/types";
-import { DismissedReportDetailContent } from "@posthog/ui/features/inbox/components/DismissedReportDetail";
+import { DismissedReportDetailContent } from "@hoggium/ui/features/inbox/components/DismissedReportDetail";
 import {
   InboxReportDetailGate,
   ReportOpenTracker,
-} from "@posthog/ui/features/inbox/components/InboxReportDetailGate";
-import { PullRequestDetailContent } from "@posthog/ui/features/inbox/components/PullRequestDetail";
-import { ReportDetailContent } from "@posthog/ui/features/inbox/components/ReportDetail";
-import { ReportPageContext } from "@posthog/ui/features/inbox/components/ReportPageContext";
-import { useCloseReportWhenTerminal } from "@posthog/ui/features/inbox/hooks/useCloseReport";
-import { useInboxTriageHotkey } from "@posthog/ui/features/inbox/hooks/useInboxTriageHotkey";
-import { LoadingState } from "@posthog/ui/primitives/LoadingState";
+} from "@hoggium/ui/features/inbox/components/InboxReportDetailGate";
+import { PullRequestDetailContent } from "@hoggium/ui/features/inbox/components/PullRequestDetail";
+import { ReportDetailContent } from "@hoggium/ui/features/inbox/components/ReportDetail";
+import { ReportPageContext } from "@hoggium/ui/features/inbox/components/ReportPageContext";
+import { useCloseReportWhenTerminal } from "@hoggium/ui/features/inbox/hooks/useCloseReport";
+import { useInboxTriageHotkey } from "@hoggium/ui/features/inbox/hooks/useInboxTriageHotkey";
+import { LoadingState } from "@hoggium/ui/primitives/LoadingState";
 import {
   resolveNavigationSource,
   useReportSourceHref,
-} from "@posthog/ui/router/reportNavigation";
+} from "@hoggium/ui/router/reportNavigation";
 import { lazy, Suspense } from "react";
 
 // The settings portal statically reaches every settings screen through
 // SettingsPanel. A report read outside settings never mounts it, so keep that
 // ~300-module tree out of the report route's chunk.
 const SettingsLayout = lazy(() =>
-  import("@posthog/ui/features/settings/components/SettingsLayout").then(
+  import("@hoggium/ui/features/settings/components/SettingsLayout").then(
     (m) => ({ default: m.SettingsLayout }),
   ),
 );

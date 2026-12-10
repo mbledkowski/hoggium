@@ -21,7 +21,7 @@ import {
     LemonTextArea,
     Popover,
 } from '@posthog/lemon-ui'
-import { Button, ButtonGroup, SelectTriggerIcon } from '@posthog/quill'
+import { Button, ButtonGroup, SelectTriggerIcon } from '@hoggium/quill'
 
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 import { IconSync } from 'lib/lemon-ui/icons'

@@ -148,8 +148,8 @@ def build_webhook_view(provider: WebhookProvider) -> Callable[[HttpRequest], Htt
             deliveries = provider.deliveries(request, payload, verification.facts)
         except InvalidPayload as error:
             return refuse_payload(error)
-        # One budget for the whole request, not one per delivery: PandaDoc turns a batched body
-        # into many deliveries, and a budget each would hold the request open for the sum. It
+        # One budget for the whole request, not one per delivery: a provider that turns a batched
+        # body into many deliveries would hold the request open for the sum if each had a budget. It
         # starts before the ownership lookups, which read the database and forward on the same
         # request path.
         budget = DeliveryBudget(delivery_budget_seconds())

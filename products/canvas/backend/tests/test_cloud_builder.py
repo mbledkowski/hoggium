@@ -56,7 +56,7 @@ class TestCanvasCloudBuilder(SimpleTestCase):
 
     def test_legacy_canvas_build_compiles_tailwind_and_quill_styles(self) -> None:
         payload = synthetic_source_project(
-            'import { Button } from "@posthog/quill"; '
+            'import { Button } from "@hoggium/quill"; '
             'export default function Canvas() { return <div className="grid gap-4 p-6 md:grid-cols-2">'
             "<Button>Save</Button></div> }"
         )
@@ -97,6 +97,28 @@ class TestCanvasCloudBuilder(SimpleTestCase):
         diagnostics = validate_source_project(payload)
 
         self.assertNotIn("import_not_allowed", [item["code"] for item in diagnostics])
+
+    def test_legacy_canvas_build_accepts_upstream_posthog_quill_import(self) -> None:
+        """Saved canvases may import the upstream package name; resolve to the same Quill build."""
+        payload = synthetic_source_project(
+            'import { Button } from "@posthog/quill"; '
+            'export default function Canvas() { return <div className="grid gap-4 p-6">'
+            "<Button>Save</Button></div> }"
+        )
+
+        diagnostics = validate_source_project(payload)
+        self.assertNotIn("import_not_allowed", [item["code"] for item in diagnostics])
+
+        result = run_cloud_builder(payload)
+
+        self.assertEqual(result["status"], "ready", result["diagnostics"])
+        validate_builder_output(result)
+        stylesheet = next(
+            file
+            for file in result["files"]
+            if file["path"].startswith("assets/canvas-platform-") and file["path"].endswith(".css")
+        )
+        self.assertIn(".quill-button", stylesheet["content"])
 
     def _project(self, source: str) -> dict[str, Any]:
         return {

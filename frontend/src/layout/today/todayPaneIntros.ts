@@ -13,7 +13,7 @@ export const TODAY_PANE_INTROS: Record<TodayIntroPane, TodayPaneIntroCopy> = {
         description: 'What you care about, what you should care about, and what’s happening.',
     },
     spaces: {
-        title: 'Work with PostHog AI',
+        title: 'Work with Hoggium AI',
         description: 'Ask questions, run tasks and pick up past chats.',
     },
     analytics: {
@@ -42,10 +42,10 @@ export const TODAY_PANE_INTROS: Record<TodayIntroPane, TodayPaneIntroCopy> = {
     },
     products: {
         title: 'Every product in one place',
-        description: 'Find any PostHog product, and star the ones you use most.',
+        description: 'Find Hoggium products and star the ones you use most.',
     },
     settings: {
-        title: 'Set up PostHog',
+        title: 'Set up Hoggium',
         description: 'Settings for you, this project and your organization.',
     },
 }

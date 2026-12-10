@@ -1,4 +1,4 @@
-import { useRendererWindowFocusStore } from "@posthog/ui/shell/rendererWindowFocusStore";
+import { useRendererWindowFocusStore } from "@hoggium/ui/shell/rendererWindowFocusStore";
 import {
   act,
   fireEvent,
@@ -21,14 +21,14 @@ const connectState = vi.hoisted(() => ({
   onConnected: null as (() => void) | null,
 }));
 
-vi.mock("@posthog/ui/features/auth/store", () => ({
+vi.mock("@hoggium/ui/features/auth/store", () => ({
   useAuthStateValue: (selector: (state: unknown) => unknown) =>
     selector({ currentProjectId: 1, cloudRegion: "us" }),
 }));
-vi.mock("@posthog/ui/features/integrations/useIntegrations", () => ({
+vi.mock("@hoggium/ui/features/integrations/useIntegrations", () => ({
   useRepositoryIntegration: () => ({ hasGithubIntegration: false }),
 }));
-vi.mock("@posthog/ui/features/integrations/useGithubUserConnect", () => ({
+vi.mock("@hoggium/ui/features/integrations/useGithubUserConnect", () => ({
   useGithubConnect: ({ onConnected }: { onConnected?: () => void }) => {
     connectState.onConnected = onConnected ?? null;
     return connectState;
@@ -36,7 +36,7 @@ vi.mock("@posthog/ui/features/integrations/useGithubUserConnect", () => ({
 }));
 const { openUrlInBrowser } = vi.hoisted(() => ({ openUrlInBrowser: vi.fn() }));
 
-vi.mock("@posthog/ui/utils/browser", () => ({ openUrlInBrowser }));
+vi.mock("@hoggium/ui/utils/browser", () => ({ openUrlInBrowser }));
 
 describe("CloudGithubSetupDialog", () => {
   beforeEach(() => {
@@ -78,7 +78,7 @@ describe("CloudGithubSetupDialog", () => {
     expect(
       screen.getByRole("button", { name: "Details" }).closest("p"),
     ).toHaveTextContent(
-      "Read/write access to authorized repos, plus read access to email addresses and organization membership. PostHog can act as you on GitHub. Details",
+      "Read/write access to authorized repos, plus read access to email addresses and organization membership. Hoggium can act as you on GitHub. Details",
     );
     await user.click(
       screen.getByRole("button", {
@@ -101,7 +101,7 @@ describe("CloudGithubSetupDialog", () => {
       ).toHaveFocus(),
     );
     expect(
-      screen.getByRole("img", { name: "Connect PostHog to GitHub" }),
+      screen.getByRole("img", { name: "Connect Hoggium to GitHub" }),
     ).toBeInTheDocument();
     await user.tab();
     expect(screen.getByRole("button", { name: "Not now" })).toHaveFocus();
@@ -200,7 +200,7 @@ describe("CloudGithubSetupDialog", () => {
 
     expect(screen.getByText("GitHub connected")).toBeInTheDocument();
     expect(
-      screen.getByRole("img", { name: "PostHog connected to GitHub" }),
+      screen.getByRole("img", { name: "Hoggium connected to GitHub" }),
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Close" })).toBeInTheDocument();
     expect(

@@ -3,7 +3,7 @@ rules:
       message: |
           Django admin loads a template under templates/admin/ by its path alone, and a widget or a
           Media class loads files under static/admin/. So this file adds a custom admin page, widget or
-          script without the Python rule seeing it. New staff pages and editors go in the PostHog
+          script without the Python rule seeing it. New staff pages and editors go in the Hoggium
           Admin console; see posthog/admin/console/AGENTS.md. Django admin stays for plain CRUD with
           its default widgets.
           Pre-existing findings are grandfathered; only newly introduced findings block CI.
@@ -17,7 +17,7 @@ rules:
               - '**/templates/admin/**'
               - '**/static/admin/**'
           exclude:
-              # Admin chrome on every page: the favicon, the impersonation banner and the link to PostHog Admin.
+              # Admin chrome on every page: the favicon, the impersonation banner and the link to Hoggium Admin.
               # It adds no staff page or workflow, so it stays when the other overrides are gone.
               - posthog/templates/admin/base_site.html
       metadata:

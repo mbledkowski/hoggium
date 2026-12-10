@@ -254,7 +254,7 @@ def activity_send_proxy_created_email(inputs: SendProxyCreatedEmailInputs):
         user = record.created_by
         message = EmailMessage(
             campaign_key=campaign_key,
-            subject="Your PostHog reverse proxy is ready",
+            subject="Your Hoggium reverse proxy is ready",
             template_name="proxy_provisioned",
             template_context={
                 "user_name": user.first_name,

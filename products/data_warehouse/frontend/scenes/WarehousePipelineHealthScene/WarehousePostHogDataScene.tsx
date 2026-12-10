@@ -10,7 +10,7 @@ export const scene: SceneExport = {
     productKey: ProductKey.DATA_WAREHOUSE,
 }
 
-/** How much of the data PostHog ingests continuously, events and persons, has landed in the warehouse. */
+/** How much of the data Hoggium ingests continuously, events and persons, has landed in the warehouse. */
 export function WarehousePostHogDataScene(): JSX.Element {
     return (
         <WarehousePipelinePage scene={Scene.WarehousePostHogData} page="posthog_data">

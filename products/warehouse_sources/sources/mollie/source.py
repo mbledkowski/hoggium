@@ -63,7 +63,7 @@ class MollieSource(ResumableSource[MollieSourceConfig, MollieResumeConfig]):
             # organization/OAuth access token, which needs an explicit profile a regular API key
             # supplies implicitly. The request shape is fixed, so retrying replays the same failure.
             # The match is any Mollie 400, so the message leads with the common cause but hedges.
-            "400 Client Error: Bad Request for url: https://api.mollie.com": "Mollie rejected the request as a Bad Request (400). The most common cause is connecting an organization or OAuth access token, which needs a specific profile that a regular API key supplies implicitly — reconnect with a regular Mollie API key (starts with `live_` or `test_`). If you are already using a regular API key, contact support so we can investigate.",
+            "400 Client Error: Bad Request for url: https://api.mollie.com": "Mollie rejected the request as a Bad Request (400). The most common cause is connecting an organization or OAuth access token, which needs a specific profile that a regular API key supplies implicitly — reconnect with a regular Mollie API key (starts with `live_` or `test_`). If you are already using a regular API key, contact your instance administrator.",
         }
 
     @property
@@ -72,7 +72,7 @@ class MollieSource(ResumableSource[MollieSourceConfig, MollieResumeConfig]):
             name=ExternalDataSourceType.MOLLIE,
             category=DataWarehouseSourceCategory.PAYMENTS___BILLING,
             label="Mollie",
-            caption="""Enter your Mollie API key to pull your Mollie payments data into the PostHog Data warehouse.
+            caption="""Enter your Mollie API key to pull your Mollie payments data into the Hoggium Data warehouse.
 
 You can find your API key in the [Mollie dashboard](https://my.mollie.com/dashboard/developers/api-keys) under Developers > API keys. Use a live key (`live_...`) for production data — test keys only return test-mode data.
 

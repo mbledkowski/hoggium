@@ -38,8 +38,8 @@ TOKEN_AUTHENTICATIONS = ["pak", "oauth"]
 ALL_AUTHENTICATIONS = [*TOKEN_AUTHENTICATIONS, "session"]
 MISSING_WRITE_SCOPE = "API key missing required scope 'integration:write'"
 NO_ADDRESS = object()
-REDIRECT_OUTSIDE_POSTHOG = "redirect_uri must point back to PostHog."
-SHARED_MAIL_FROM = "Other projects send from this domain, so change its MAIL FROM subdomain in PostHog."
+REDIRECT_OUTSIDE_POSTHOG = "redirect_uri must point back to Hoggium."
+SHARED_MAIL_FROM = "Other projects send from this domain, so change its MAIL FROM subdomain in Hoggium."
 
 
 @override_settings(DOMAIN_CONNECT_PRIVATE_KEY=domain_connect_signing_key_pem(), CLOUD_DEPLOYMENT="US")

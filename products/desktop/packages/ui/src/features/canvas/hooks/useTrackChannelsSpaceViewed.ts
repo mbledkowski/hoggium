@@ -5,8 +5,8 @@ import {
 import {
   type Channel,
   useChannels,
-} from "@posthog/ui/features/canvas/hooks/useChannels";
-import { track } from "@posthog/ui/shell/analytics";
+} from "@hoggium/ui/features/canvas/hooks/useChannels";
+import { track } from "@hoggium/ui/shell/analytics";
 import { useEffect, useRef } from "react";
 
 export function useTrackChannelsSpaceViewed({

@@ -5,7 +5,7 @@ import { apiMutator } from '../../../../frontend/src/lib/api-orval-mutator'
  *   hogli build:openapi
  * Questions or issues? #team-devex on Slack
  *
- * PostHog API - generated
+ * Hoggium API - generated
  * OpenAPI spec version: 1.0.0
  */
 import type {
@@ -377,7 +377,7 @@ export const getCohortsRealtimeCreateUrl = (projectId: string, id: number) => {
 }
 
 /**
- * Turn realtime on or off for a cohort. Turning it on also turns it on for every realtime cohort it includes as criteria, and PostHog prepares them from past events before feature flags can target them. Turning it on for a cohort that is already on, and that nothing is preparing, asks PostHog to prepare it again.
+ * Turn realtime on or off for a cohort. Turning it on also turns it on for every realtime cohort it includes as criteria, and Hoggium prepares them from past events before feature flags can target them. Turning it on for a cohort that is already on, and that nothing is preparing, asks Hoggium to prepare it again.
  */
 export const cohortsRealtimeCreate = async (
     projectId: string,

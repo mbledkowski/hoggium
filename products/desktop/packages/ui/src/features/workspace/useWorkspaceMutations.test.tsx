@@ -9,7 +9,7 @@ const WORKTREES_FILTER = { queryKey: ["worktrees", "/repo"] };
 
 const createFn = vi.hoisted(() => vi.fn());
 
-vi.mock("@posthog/host-router/react", () => ({
+vi.mock("@hoggium/host-router/react", () => ({
   useHostTRPC: () => ({
     workspace: {
       getAll: {

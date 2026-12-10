@@ -190,7 +190,7 @@ def build_parser() -> argparse.ArgumentParser:
         choices=get_args(EvalSurface),
         default=None,
         help=(
-            "Where the agent runs. 'app' runs every case that sets no interaction origin as PostHog AI in the app, "
+            "Where the agent runs. 'app' runs every case that sets no interaction origin as Hoggium AI in the app, "
             "with the in-app system prompt, and needs bundled skill delivery. 'mcp' keeps the skill-delivery default."
         ),
     )

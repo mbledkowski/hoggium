@@ -193,7 +193,7 @@ export function railPaneForPath(pathname: string, featureFlags: FeatureFlagsSet)
 let navProductPages: FileSystemImport[] | null = null
 
 /**
- * The By PostHog entry that owns this page. Its ready-made analytics belong to Analytics. Its other pages, like
+ * The By Hoggium entry that owns this page. Its ready-made analytics belong to Analytics. Its other pages, like
  * Session replay, belong to Products and keep an open Analytics pane open.
  */
 function byPostHogItemForPath(path: string): FileSystemImport | undefined {
@@ -223,7 +223,7 @@ function productsPaneKeepsPath(path: string, routePane: TodayRailPane | null): b
 }
 
 /**
- * Whether an open Analytics pane stays open on this page: a product By PostHog lists, the SQL editor its sidebar links
+ * Whether an open Analytics pane stays open on this page: a product By Hoggium lists, the SQL editor its sidebar links
  * to, a person, group or cohort, an error tracking issue, or an event or property definition, so a drill-in from an
  * insight or a replay does not switch the rail. Each of these opens its own pane when Analytics is not showing.
  */

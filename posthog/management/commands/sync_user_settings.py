@@ -35,7 +35,7 @@ class Command(BaseCommand):
             "--host",
             type=str,
             default="https://us.posthog.com",
-            help="PostHog host to sync from (default: https://us.posthog.com)",
+            help="Hoggium host to sync from (default: https://us.posthog.com)",
         )
         parser.add_argument(
             "--local-email",

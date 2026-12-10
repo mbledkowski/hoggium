@@ -1,6 +1,6 @@
 import './PieLoading.css'
 
-import { Skeleton } from '@posthog/quill'
+import { Skeleton } from '@hoggium/quill'
 
 export function PieLoading(): JSX.Element {
     return (

@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { Badge, Button, cn, Spinner, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Badge, Button, cn, Spinner, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import { MarketingAnalyticsRecommendation } from '~/queries/schema/schema-general'
 

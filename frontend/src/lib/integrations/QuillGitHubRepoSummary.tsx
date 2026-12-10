@@ -1,5 +1,5 @@
 import { IconGear } from '@posthog/icons'
-import { Button, Spinner, Text } from '@posthog/quill'
+import { Button, Spinner, Text } from '@hoggium/quill'
 
 import { IconBranch } from 'lib/lemon-ui/icons'
 

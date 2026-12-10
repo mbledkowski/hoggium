@@ -251,7 +251,7 @@ export const warehouseAlertsLogic = kea<warehouseAlertsLogicType>([
         ],
     }),
     selectors({
-        // What an alert of this kind can watch. Direct connect sources never sync, and the PostHog
+        // What an alert of this kind can watch. Direct connect sources never sync, and the Hoggium
         // warehouse is written by the sync itself, so neither can fail the way an alert checks for.
         targetOptions: [
             (s) => [s.dataWarehouseSources, s.destinations, (_, props) => props.kind],

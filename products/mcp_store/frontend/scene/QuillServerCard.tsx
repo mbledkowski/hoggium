@@ -1,4 +1,4 @@
-import { Button, Card, Text } from '@posthog/quill'
+import { Button, Card, Text } from '@hoggium/quill'
 
 import type { MCPServerInstallationApi, MCPServerTemplateApi } from '../generated/api.schemas'
 import { ServerIcon } from './icons'

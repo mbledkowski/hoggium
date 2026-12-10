@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 
-import { CHUNK_IMPORT_GLOBAL } from '@posthog/esbuilder/cssLoader.mjs'
+import { CHUNK_IMPORT_GLOBAL } from '@hoggium/esbuilder/cssLoader.mjs'
 
 import { moduleKey } from './loggedOutScenes.mjs'
 
@@ -252,7 +252,7 @@ export async function writeStableChunks({
         }
 
         // Imported here, not at the top: esbuild refuses to load under jsdom, where the planning tests run.
-        const { minifySeparately } = await import('@posthog/esbuilder/minify.mjs')
+        const { minifySeparately } = await import('@hoggium/esbuilder/minify.mjs')
         const minified = await minifySeparately(
             [...plan.values()].map(({ file }) => path.resolve(rewrittenDir, file)),
             { inputDir: rewrittenDir, outdir: distDir, target }

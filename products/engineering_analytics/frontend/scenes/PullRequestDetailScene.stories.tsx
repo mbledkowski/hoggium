@@ -294,7 +294,7 @@ const meta: Meta = {
         viewMode: 'story',
         mockDate: '2026-07-02',
         featureFlags: [FEATURE_FLAGS.ENGINEERING_ANALYTICS],
-        pageUrl: urls.engineeringAnalyticsPullRequest('PostHog', 'posthog', MERGED.number),
+        pageUrl: urls.engineeringAnalyticsPullRequest('Hoggium', 'posthog', MERGED.number),
         testOptions: {
             waitForSelector: '[data-attr="engineering-analytics-pr-delivery-timeline"]',
         },
@@ -324,7 +324,7 @@ export const Merged: Story = {
 export const OutOfTheMergeQueue: Story = {
     render: () => <App />,
     parameters: {
-        pageUrl: urls.engineeringAnalyticsPullRequest('PostHog', 'posthog', KICKED.number),
+        pageUrl: urls.engineeringAnalyticsPullRequest('Hoggium', 'posthog', KICKED.number),
     },
     decorators: [
         mswDecorator({

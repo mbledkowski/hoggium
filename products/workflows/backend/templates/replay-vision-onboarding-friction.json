@@ -190,7 +190,7 @@
                         "templating": "hog"
                     },
                     "username": {
-                        "value": "PostHog",
+                        "value": "Hoggium",
                         "templating": "hog"
                     },
                     "blocks": {
@@ -209,7 +209,7 @@
                                         "type": "button",
                                         "text": {
                                             "type": "plain_text",
-                                            "text": "View person in PostHog"
+                                            "text": "View person in Hoggium"
                                         },
                                         "url": "{person.url}"
                                     }

@@ -1,6 +1,3 @@
-import { useActions, useValues } from 'kea'
-
-import { IconChevronLeft, IconChevronRight, IconInfo, IconSearch } from '@posthog/icons'
 import {
     Button,
     InputGroup,
@@ -26,7 +23,10 @@ import {
     Tooltip,
     TooltipContent,
     TooltipTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
+import { useActions, useValues } from 'kea'
+
+import { IconChevronLeft, IconChevronRight, IconInfo, IconSearch } from '@posthog/icons'
 
 import { TagsCombobox } from 'lib/components/Scenes/TagsCombobox'
 
@@ -100,7 +100,7 @@ export const AiVisibilityBrandsSetting = (): JSX.Element => {
                     type="error"
                     action={{ children: 'Try again', onClick: loadBrands, loading: brandsLoading }}
                 >
-                    Couldn't load the brands. Try again, and if it keeps happening contact support.
+                    Couldn't load the brands. Try again, and if it keeps happening contact your instance administrator.
                 </AiVisibilityBanner>
             ) : null}
             <Table fullWidth>

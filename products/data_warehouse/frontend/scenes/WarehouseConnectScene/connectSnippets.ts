@@ -77,7 +77,7 @@ export function buildConnectSnippets(
             label: 'Metabase',
             hint: 'Add a database in Metabase and choose Starburst (Trino) as the type. Fill in these fields.',
             code: [
-                'Display name: PostHog warehouse',
+                'Display name: Hoggium warehouse',
                 `Host: ${host}`,
                 `Port: ${port}`,
                 `Catalog: ${catalog}`,
@@ -92,7 +92,7 @@ export function buildConnectSnippets(
             label: 'Hex',
             hint: 'Add a data connection in Hex and choose Trino as the type. Fill in these fields.',
             code: [
-                'Name: PostHog warehouse',
+                'Name: Hoggium warehouse',
                 `Host: ${host}`,
                 `Port: ${port}`,
                 `Catalog: ${catalog}`,

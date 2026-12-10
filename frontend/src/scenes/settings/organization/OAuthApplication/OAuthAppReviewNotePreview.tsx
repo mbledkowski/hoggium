@@ -17,7 +17,7 @@ export function OAuthAppReviewNotePreview({ app }: { app: OrganizationOAuthAppli
             isOpen={isNotePreviewOpen}
             onClose={closeNotePreview}
             title="Review your note"
-            description="PostHog staff read your note in the review of this application, next to what PostHog read from your metadata document."
+            description="Hoggium staff read your note in the review of this application, next to what Hoggium read from your metadata document."
             width={560}
             footer={
                 <>

@@ -3,7 +3,7 @@
 Scorers, judges, the local log sink, and the run metadata all read the chain from here, so one
 chain looks the same wherever someone compares it: across surfaces, runtimes, models, and runs.
 
-Pure data layer, like ``log_parser``: no Braintrust, PostHog, or model dependency.
+Pure data layer, like ``log_parser``: no Braintrust, Hoggium, or model dependency.
 """
 
 from __future__ import annotations

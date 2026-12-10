@@ -1,12 +1,12 @@
 import {
   type ScoutConfig,
   ScoutRequestError,
-} from "@posthog/api-client/posthog-client";
+} from "@hoggium/api-client/posthog-client";
 import type { ScoutSurface } from "@posthog/shared";
 import { ANALYTICS_EVENTS } from "@posthog/shared";
-import { useAuthenticatedClient } from "@posthog/ui/features/auth/authClient";
-import { toast } from "@posthog/ui/primitives/toast";
-import { track } from "@posthog/ui/shell/analytics";
+import { useAuthenticatedClient } from "@hoggium/ui/features/auth/authClient";
+import { toast } from "@hoggium/ui/primitives/toast";
+import { track } from "@hoggium/ui/shell/analytics";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useState } from "react";
 import { useAuthStateValue } from "../../auth/store";

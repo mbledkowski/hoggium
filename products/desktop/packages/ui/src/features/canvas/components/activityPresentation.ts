@@ -1,10 +1,10 @@
 import {
   channelDisplayLabel,
   PERSONAL_CHANNEL_LABEL,
-} from "@posthog/core/canvas/channelName";
-import type { TaskActivityItem } from "@posthog/core/canvas/taskActivity";
+} from "@hoggium/core/canvas/channelName";
+import type { TaskActivityItem } from "@hoggium/core/canvas/taskActivity";
 import { formatRelativeAge } from "@posthog/shared";
-import { userDisplayName } from "@posthog/ui/features/canvas/utils/userDisplay";
+import { userDisplayName } from "@hoggium/ui/features/canvas/utils/userDisplay";
 
 export type AgentActivityIconKind = "chat" | "check" | "question";
 

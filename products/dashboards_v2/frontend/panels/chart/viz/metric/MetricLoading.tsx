@@ -1,6 +1,6 @@
 import './MetricLoading.css'
 
-import { Skeleton } from '@posthog/quill'
+import { Skeleton } from '@hoggium/quill'
 
 import { SkeletonSvg } from '../../ChartFrameSkeleton'
 

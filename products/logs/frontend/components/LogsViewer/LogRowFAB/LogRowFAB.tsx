@@ -106,7 +106,7 @@ export function LogRowFAB({
                     active={isPrettified}
                     tooltip={isPrettified ? 'Collapse JSON' : 'Prettify JSON'}
                     aria-label={isPrettified ? 'Collapse JSON' : 'Prettify JSON'}
-                    className={cn(isPrettified ? 'text-brand-blue' : 'text-muted')}
+                    className={cn(isPrettified ? 'text-blue-600' : 'text-muted')}
                     disabledReason={log.parsedBody === null ? 'Log body is not valid JSON' : undefined}
                 />
                 <LemonButton

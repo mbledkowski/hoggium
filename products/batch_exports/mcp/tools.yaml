@@ -1,6 +1,6 @@
 # MCP tool definitions. Tools are opt-in: an operation is exposed only when it has an entry here.
-# List operations without an entry: pnpm --filter=@posthog/mcp run scaffold-yaml -- --candidates --product batch_exports
-# Add one: pnpm --filter=@posthog/mcp run scaffold-yaml -- --add <operationId> --product batch_exports
+# List operations without an entry: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --candidates --product batch_exports
+# Add one: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --add <operationId> --product batch_exports
 # To keep an operation off on purpose, set enabled: false and give a disabled_reason.
 category: Data pipelines
 feature: batch_exports
@@ -151,7 +151,7 @@ tools:
             Count the rows a HogQL file download export would produce if started now, without starting an export. Only
             the hogql model is supported; it is in closed beta and enabled per team, and this returns a permission error
             naming HogQL batch exports when the team does not have it enabled, in which case tell the user they can
-            contact PostHog support to request access. Counting runs the full query on ClickHouse, so it can take a
+            contact the instance administrator to request access. Counting runs the full query on ClickHouse, so it can take a
             while and can fail with a timeout for heavy unbounded queries. If the user wishes to estimate the size of an
             export, use it before file-download-batch-exports-create to check a hogql_query returns the amount of data
             the user expects, and tighten its WHERE clause when the count is much larger than expected. Pass the same
@@ -177,7 +177,7 @@ tools:
             modifiers with the same names. Timestamps are exported in UTC unless the export or the project sets
             convertToProjectTimezone, for example {"convertToProjectTimezone": true} to export them in the project
             timezone. It returns a permission error naming HogQL batch exports when the team does not have it enabled,
-            in which case tell the user they can contact PostHog support to request access. Limit hogql_query with a
+            in which case tell the user they can contact the instance administrator to request access. Limit hogql_query with a
             WHERE clause to export only the data the user asked for, because user queries run under stricter resource
             limits than the other models. The export splits into files of about 1024 MiB by default, and a file can go a
             little over; set file.max_size_mb to change that size, or to null to write a single file of any size. Use

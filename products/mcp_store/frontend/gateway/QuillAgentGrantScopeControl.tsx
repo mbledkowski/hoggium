@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { ToggleGroup, ToggleGroupItem, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { ToggleGroup, ToggleGroupItem, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import { MCPAgentGrantScopeEnumApi } from '../generated/api.schemas'
 import { AGENT_GRANT_SCOPE_OPTIONS } from './gatewayUtils'

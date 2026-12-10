@@ -1,7 +1,7 @@
-import { SetupRunService } from "@posthog/core/setup/setupRunService";
-import { useService } from "@posthog/di/react";
+import { SetupRunService } from "@hoggium/core/setup/setupRunService";
+import { useService } from "@hoggium/di/react";
 import { DISCOVERY_RUN_FLAG } from "@posthog/shared";
-import { useFeatureFlag } from "@posthog/ui/features/feature-flags/useFeatureFlag";
+import { useFeatureFlag } from "@hoggium/ui/features/feature-flags/useFeatureFlag";
 import { useEffect } from "react";
 import { useActiveRepoStore } from "../../shell/activeRepoStore";
 

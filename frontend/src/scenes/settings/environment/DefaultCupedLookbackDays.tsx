@@ -2,7 +2,7 @@ import { useActions, useValues } from 'kea'
 import { useEffect, useState } from 'react'
 
 import { LemonInput } from '@posthog/lemon-ui'
-import { NumberFieldGroup, NumberFieldInput, NumberFieldRoot } from '@posthog/quill'
+import { NumberFieldGroup, NumberFieldInput, NumberFieldRoot } from '@hoggium/quill'
 
 import { RestrictionScope, useRestrictedArea } from 'lib/components/RestrictedArea'
 import { TeamMembershipLevel } from 'lib/constants'

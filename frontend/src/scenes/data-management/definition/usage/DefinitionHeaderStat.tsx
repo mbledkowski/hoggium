@@ -1,6 +1,6 @@
 import { IconInfo } from '@posthog/icons'
 import { Spinner, Tooltip } from '@posthog/lemon-ui'
-import { Sparkline } from '@posthog/quill-charts'
+import { Sparkline } from '@hoggium/quill-charts'
 
 import { useChartTheme } from 'lib/charts/hooks'
 import { cn } from 'lib/utils/css-classes'

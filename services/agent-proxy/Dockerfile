@@ -1,4 +1,4 @@
-# PostHog agent-proxy server (Hono / Node.js).
+# Hoggium agent-proxy server (Hono / Node.js).
 #
 # Standalone SSE streaming and NDJSON ingest service — a pure streaming plane
 # backed by Redis, with no Postgres, Temporal, or Celery dependencies.
@@ -37,7 +37,7 @@ COPY patches/ patches/
 COPY services/agent-proxy/package.json services/agent-proxy/package.json
 
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
-    pnpm install --frozen-lockfile --filter @posthog/agent-proxy...
+    pnpm install --frozen-lockfile --filter @hoggium/agent-proxy...
 
 COPY services/agent-proxy/ services/agent-proxy/
 WORKDIR /code/services/agent-proxy

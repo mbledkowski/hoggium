@@ -4,7 +4,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { router } from 'kea-router'
 import { expectLogic } from 'kea-test-utils'
 
-import { findChart, getChartTooltip, setupChartTests } from '@posthog/quill-charts/testing'
+import { findChart, getChartTooltip, setupChartTests } from '@hoggium/quill-charts/testing'
 
 import api from 'lib/api'
 import { ProductEmptyStateGate } from 'lib/components/ProductEmptyState/ProductEmptyStateGate'

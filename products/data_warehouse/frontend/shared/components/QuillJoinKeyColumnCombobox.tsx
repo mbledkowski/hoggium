@@ -9,7 +9,7 @@ import {
     ComboboxItem,
     ComboboxList,
     ComboboxTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { KeySelectOption } from '../logics/viewLinkLogic'
 

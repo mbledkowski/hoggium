@@ -15,7 +15,7 @@ export const getAndroidSteps = (ctx: OnboardingComponentsContext): StepDefinitio
             <>
                 <Markdown>
                     Capture a structured log record with `PostHog.logger`. Requires `com.posthog:posthog-android` 3.46.0
-                    or later. Records are batched and shipped to PostHog's logs product.
+                    or later. Records are batched and shipped to Hoggium's logs product.
                 </Markdown>
                 <CodeBlock
                     blocks={[
@@ -35,7 +35,7 @@ export const getAndroidSteps = (ctx: OnboardingComponentsContext): StepDefinitio
                 />
                 <Markdown>
                     {dedent`
-                        Logs appear in PostHog within a few seconds. Use the [Logs page](https://app.posthog.com/logs) to search and filter
+                        Logs appear in Hoggium within a few seconds. Use the [Logs page](https://app.posthog.com/logs) to search and filter
                         by service name, severity, or any attribute you attach.
                     `}
                 </Markdown>

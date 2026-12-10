@@ -1,5 +1,5 @@
 import { ChatCircleIcon } from "@phosphor-icons/react";
-import type { ChannelItemModel } from "@posthog/core/canvas/channelItems";
+import type { ChannelItemModel } from "@hoggium/core/canvas/channelItems";
 import {
   Avatar,
   AvatarFallback,
@@ -16,27 +16,27 @@ import {
   TooltipTrigger,
 } from "@posthog/quill";
 import { formatAbsoluteDateTime, formatRelativeAge } from "@posthog/shared";
-import { UserAvatar } from "@posthog/ui/features/auth/UserAvatar";
-import { iconForTemplate } from "@posthog/ui/features/canvas/components/canvasTemplateIcon";
+import { UserAvatar } from "@hoggium/ui/features/auth/UserAvatar";
+import { iconForTemplate } from "@hoggium/ui/features/canvas/components/canvasTemplateIcon";
 import {
   TaskRowMenuList,
   type TaskRowMenuProps,
-} from "@posthog/ui/features/canvas/components/TaskRowMenu";
-import { channelItemAuthor } from "@posthog/ui/features/canvas/hooks/useChannelItemFacts";
-import { useChannelTaskStatus } from "@posthog/ui/features/canvas/hooks/useChannelTaskStatus";
-import { useLatestTurnMessage } from "@posthog/ui/features/canvas/hooks/useLatestTurnMessage";
-import { getOriginProductMeta } from "@posthog/ui/features/sidebar/components/items/TaskIcon";
-import { TaskDotMark } from "@posthog/ui/features/sidebar/components/items/TaskStatusDot";
+} from "@hoggium/ui/features/canvas/components/TaskRowMenu";
+import { channelItemAuthor } from "@hoggium/ui/features/canvas/hooks/useChannelItemFacts";
+import { useChannelTaskStatus } from "@hoggium/ui/features/canvas/hooks/useChannelTaskStatus";
+import { useLatestTurnMessage } from "@hoggium/ui/features/canvas/hooks/useLatestTurnMessage";
+import { getOriginProductMeta } from "@hoggium/ui/features/sidebar/components/items/TaskIcon";
+import { TaskDotMark } from "@hoggium/ui/features/sidebar/components/items/TaskStatusDot";
 import {
   type TaskBadge,
   type TaskDot,
   TONE_ICON_VAR,
   taskBadges,
   taskDot,
-} from "@posthog/ui/features/sidebar/components/items/taskStatusVocabulary";
-import { CopyButton } from "@posthog/ui/primitives/CopyButton";
-import { FactLabel, FactList } from "@posthog/ui/primitives/FactList";
-import { openExternalUrl } from "@posthog/ui/shell/openExternal";
+} from "@hoggium/ui/features/sidebar/components/items/taskStatusVocabulary";
+import { CopyButton } from "@hoggium/ui/primitives/CopyButton";
+import { FactLabel, FactList } from "@hoggium/ui/primitives/FactList";
+import { openExternalUrl } from "@hoggium/ui/shell/openExternal";
 import { type ReactNode, useEffect } from "react";
 
 /** Matches the rows' own tooltip delay, so the card doesn't feel slower. */

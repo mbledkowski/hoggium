@@ -379,7 +379,7 @@ impl ServerHandle {
     }
 
     /// POST a v1 analytics batch to `/i/v1/analytics/events` with the full set
-    /// of headers `Context::new` requires (auth + the custom PostHog-* headers).
+    /// of headers `Context::new` requires (auth + the custom Hoggium-* headers).
     pub async fn capture_v1<T: Into<reqwest::Body>>(
         &self,
         token: &str,

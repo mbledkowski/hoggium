@@ -78,7 +78,7 @@ function integrationPages(integrations: unknown[]) {
 const sandboxStatus = (overrides: Record<string, unknown> = {}): Record<string, unknown> => ({
     integration_id: 11,
     from_address: 'sandbox@example.com',
-    display_name: 'Acme via PostHog',
+    display_name: 'Acme via Hoggium',
     organization_blocked: false,
     adoption_enabled: true,
     ...overrides,
@@ -113,7 +113,7 @@ describe('workflowLogic first-run email sender', () => {
             post: {
                 '/api/projects/:team_id/workflow_email_sandbox/provision/': (req: any) => {
                     if (provisionStatus !== 200) {
-                        return [provisionStatus, { detail: "This organization can't use the PostHog test sender." }]
+                        return [provisionStatus, { detail: "This organization can't use the Hoggium test sender." }]
                     }
                     sandboxSenders[req.params.team_id] = 11
                     return [200, { integration_id: 11 }]
@@ -148,7 +148,7 @@ describe('workflowLogic first-run email sender', () => {
                 verifiedSender,
             ],
         ],
-    ])('prefers a verified own sender %s over the PostHog test sender', async (_, integrations) => {
+    ])('prefers a verified own sender %s over the Hoggium test sender', async (_, integrations) => {
         useSenderMocks(integrations, sandboxStatus())
 
         const email = await openTemplate()
@@ -164,7 +164,7 @@ describe('workflowLogic first-run email sender', () => {
             sandboxStatus({ integration_id: null }),
             [{ event: 'workflows sandbox sender provisioned', properties: { surface: 'first_run' } }],
         ],
-    ])('uses the PostHog test sender when the project has no own sender and %s', async (_, status, expectedEvents) => {
+    ])('uses the Hoggium test sender when the project has no own sender and %s', async (_, status, expectedEvents) => {
         useSenderMocks([], status)
 
         const email = await openTemplate()
@@ -179,7 +179,7 @@ describe('workflowLogic first-run email sender', () => {
         expect(events.filter(({ event }) => event.startsWith('workflows sandbox'))).toEqual(expectedEvents)
     })
 
-    it('sets up the PostHog test sender in the selected environment rather than its project', async () => {
+    it('sets up the Hoggium test sender in the selected environment rather than its project', async () => {
         const environmentId = MOCK_DEFAULT_TEAM.id + 1
         useSenderMocks([], sandboxStatus({ integration_id: null }))
 
@@ -222,14 +222,14 @@ describe('workflowLogic first-run email sender', () => {
             {},
         ],
         [
-            'the email has a Reply-To the PostHog test sender would drop',
+            'the email has a Reply-To the Hoggium test sender would drop',
             [],
             sandboxStatus({ integration_id: null }),
             200,
             { replyTo: 'help@example.com' },
         ],
         [
-            'the step id is one the PostHog test sender rejects',
+            'the step id is one the Hoggium test sender rejects',
             [],
             sandboxStatus({ integration_id: null }),
             200,
@@ -237,7 +237,7 @@ describe('workflowLogic first-run email sender', () => {
             'welcome.email',
         ],
         [
-            'the email is sensitive, which the PostHog test sender would drop',
+            'the email is sensitive, which the Hoggium test sender would drop',
             [],
             sandboxStatus({ integration_id: null }),
             200,

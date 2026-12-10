@@ -746,7 +746,7 @@ The recorder sends each remote image URL that the URL policy accepts to the `ai_
 It collects URLs from image sources, the kept candidate of each `srcset`, SVG image links, CSS `url(...)` values and attribute mutations, and skips hidden or 1×1 images as v3 does. Unlike v3, it also collects CSS custom properties and relative CSS URLs, and fetches one `image-set()` candidate of a stored type.
 The topics hold jobs for 24 hours, because jobs carry raw URLs.
 The v4 image fetcher is its own copy of the v3 fetcher under `ai-research/image-fetch-v4/`, with the v3 fetch policy, its own consumer groups and its own `AI_RESEARCH_V4_IMAGE_FETCH_*` settings. It shares no code or table with v3.
-It applies the recorder's URL policy through `@posthog/ai-research-v4-native`, an addon over `replay_core_v4::url_policy`, so it canonicalizes a URL, groups it by registrable domain and refuses private hosts exactly as the recorder does.
+It applies the recorder's URL policy through `@hoggium/ai-research-v4-native`, an addon over `replay_core_v4::url_policy`, so it canonicalizes a URL, groups it by registrable domain and refuses private hosts exactly as the recorder does.
 It stores each image, sealed and unscrubbed, under `images/url/`, and it does not send images to the scrub lane. It parses the image URL reference, seals the frame and computes the response URL HMAC with `replay_core_v4::fetched_image` through the same addon.
 It stores PNG, JPEG, GIF, WebP, still AVIF and SVG as fetched. It only checks the bytes of an AVIF and does not decode them; the image scrub downstream of the dataset decodes it. It does not rasterize an SVG; redaction downstream of the dataset handles SVG text.
 The response must have one of these media types and bytes of that format: a signature for a raster image, an `ftyp` box with the major brand `avif` and no `avis` brand for AVIF, or an SVG root element for SVG. An SVG may carry a byte order mark, comments, processing instructions and a doctype before its root. The doctype may name no internal subset and no external DTD other than a W3C SVG DTD, so that a parser downstream cannot resolve entities from the document. It refuses every other type, and an AVIF animation or an AVIF under another major brand.
@@ -776,7 +776,7 @@ Each recorder pod sends a reference at most once per UTC day. When `AI_RESEARCH_
 - A read that fails or takes more than 5 seconds checks nothing, and its jobs go out. The read does not retry a failed request.
 - `ai_research_v4_recorder_image_fetch_history_total` counts the references it read by `outcome`: `fresh` (marked), `fresh_packed` (marked, with a row for the packed copy), `due` (a refresh or refetch is due today), `absent`, `invalid` and `error`.
 
-`replay_core_v4::fetch_history` holds the drop rule, the 7-day refresh interval and the row parser. The recorder calls it directly, and the fetcher calls it through `@posthog/ai-research-v4-native`.
+`replay_core_v4::fetch_history` holds the drop rule, the 7-day refresh interval and the row parser. The recorder calls it directly, and the fetcher calls it through `@hoggium/ai-research-v4-native`.
 
 #### Packed fetched images
 

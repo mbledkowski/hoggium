@@ -1,4 +1,4 @@
-import { useHostTRPC } from "@posthog/host-router/react";
+import { useHostTRPC } from "@hoggium/host-router/react";
 import type { Workspace } from "@posthog/shared";
 import type { Task } from "@posthog/shared/domain-types";
 import {

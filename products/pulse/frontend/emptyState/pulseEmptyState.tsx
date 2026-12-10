@@ -1,7 +1,5 @@
-import * as doctorPng from '@posthog/brand/hoggies/png/doctor-1'
 import { IconPulse } from '@posthog/icons'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import type { SceneProductEmptyState } from 'lib/components/ProductEmptyState/types'
 import { FEATURE_FLAGS } from 'lib/constants'
 
@@ -10,8 +8,6 @@ import { ProductKey } from '~/queries/schema/schema-general'
 import { PulsePreview } from './PulsePreview'
 import { PulsePrimaryAction } from './PulsePrimaryAction'
 import { pulseSetupLogic } from './pulseSetupLogic'
-
-const HedgehogDoctor = pngHoggie(doctorPng)
 
 export const pulseEmptyState: SceneProductEmptyState = {
     statusLogic: pulseSetupLogic,
@@ -23,7 +19,6 @@ export const pulseEmptyState: SceneProductEmptyState = {
         icon: <IconPulse />,
         accentColor: 'var(--color-product-activity-light)',
         accentColorDark: 'var(--color-product-activity-dark)',
-        hedgehog: HedgehogDoctor,
         text: {
             'needs-setup': {
                 headline: 'Get a brief on what changed and what to do about it',

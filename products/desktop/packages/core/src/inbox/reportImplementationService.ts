@@ -1,5 +1,5 @@
-import type { PostHogAPIClient } from "@posthog/api-client/posthog-client";
-import type { TaskSummaryDTO } from "@posthog/api-client/task-normalization";
+import type { PostHogAPIClient } from "@hoggium/api-client/posthog-client";
+import type { TaskSummaryDTO } from "@hoggium/api-client/task-normalization";
 import type { SignalReport, Task } from "@posthog/shared/types";
 import { injectable } from "inversify";
 import {

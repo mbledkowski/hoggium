@@ -1451,7 +1451,7 @@ function generateToolCode(
     }
     handlerBody += responseFilter.code
 
-    // Response enrichment — adds _posthogUrl for "View in PostHog" links
+    // Response enrichment — adds _posthogUrl for "View in Hoggium" links
     const enrichmentVar = responseFilter.code ? 'filtered' : 'result'
     handlerBody += buildEnrichment(config, category, enrichmentVar)
 
@@ -2824,6 +2824,18 @@ ${spreads}
 }
 `
     fs.writeFileSync(path.join(GENERATED_DIR, 'index.ts'), barrelCode)
+
+    // Prune stale generated modules: a category whose YAML (or its product's
+    // mcp dir) was deleted leaves an orphaned file behind, and `tsc` still
+    // compiles it against a deleted Orval schema. Anything in GENERATED_DIR
+    // that this run did not produce (besides index.ts/hooks.ts) is removed.
+    const expectedFiles = new Set([...generatedModules.map((m) => `${m}.ts`), 'index.ts', 'hooks.ts'])
+    for (const file of fs.readdirSync(GENERATED_DIR)) {
+        if (file.endsWith('.ts') && !expectedFiles.has(file)) {
+            fs.rmSync(path.join(GENERATED_DIR, file))
+            process.stdout.write(`Removed stale generated module ${file}\n`)
+        }
+    }
 
     // Tool definitions JSON (merge OpenAPI-based + query wrapper definitions)
     // Sort keys so output is stable regardless of upstream OpenAPI iteration order.

@@ -8,7 +8,7 @@ import {
     ComboboxItem,
     ComboboxList,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { UploadedLogo } from 'lib/lemon-ui/UploadedLogo'
 

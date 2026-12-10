@@ -6,17 +6,17 @@ import {
   deriveConnectFlags,
   githubInvalidationKeys,
   toConnectError,
-} from "@posthog/core/integrations/connectMachine";
-import type { GithubConnectService } from "@posthog/core/integrations/githubConnectService";
-import { GITHUB_CONNECT_SERVICE } from "@posthog/core/integrations/identifiers";
-import { useService } from "@posthog/di/react";
-import { useAuthStateValue } from "@posthog/ui/features/auth/store";
-import { useIsOrgAdmin } from "@posthog/ui/features/auth/useOrgRole";
+} from "@hoggium/core/integrations/connectMachine";
+import type { GithubConnectService } from "@hoggium/core/integrations/githubConnectService";
+import { GITHUB_CONNECT_SERVICE } from "@hoggium/core/integrations/identifiers";
+import { useService } from "@hoggium/di/react";
+import { useAuthStateValue } from "@hoggium/ui/features/auth/store";
+import { useIsOrgAdmin } from "@hoggium/ui/features/auth/useOrgRole";
 import { type QueryClient, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useReducer, useRef } from "react";
 import { useGitHubIntegrationCallback } from "./useGitHubIntegrationCallback";
 
-export { describeGithubConnectError } from "@posthog/core/integrations/connectErrors";
+export { describeGithubConnectError } from "@hoggium/core/integrations/connectErrors";
 
 const IS_DEV = import.meta.env.DEV;
 

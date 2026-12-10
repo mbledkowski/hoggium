@@ -1,4 +1,4 @@
-# Minimal dbt project skeleton for modeling PostHog + business data.
+# Minimal dbt project skeleton for modeling Hoggium + business data.
 # Copy into a new dbt project and adjust `profile` to match your ~/.dbt/profiles.yml
 # (the profile is where warehouse credentials live — Snowflake/BigQuery/Postgres/DuckDB).
 name: posthog_models

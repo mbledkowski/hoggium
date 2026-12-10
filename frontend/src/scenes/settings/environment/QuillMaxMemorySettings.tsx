@@ -1,5 +1,3 @@
-import { Form, Field as KeaField } from 'kea-forms'
-
 import {
     Button,
     Field,
@@ -12,7 +10,8 @@ import {
     Skeleton,
     Text,
     Textarea,
-} from '@posthog/quill'
+} from '@hoggium/quill'
+import { Form, Field as KeaField } from 'kea-forms'
 
 import { CORE_MEMORY_MAX_CHARACTERS, maxSettingsLogic } from './maxSettingsLogic'
 
@@ -47,7 +46,7 @@ export function QuillMaxMemorySettings({
             className="flex flex-col items-start gap-4 w-full"
         >
             <Text size="xs" variant="muted" render={<p className="m-0 max-w-160" />}>
-                When memory exceeds 5,000 characters, only the first and last 2,500 characters are visible to PostHog
+                When memory exceeds 5,000 characters, only the first and last 2,500 characters are visible to Hoggium
                 AI. The maximum memory size is {CORE_MEMORY_MAX_CHARACTERS.toLocaleString()} characters.
             </Text>
             {loading ? (
@@ -59,7 +58,7 @@ export function QuillMaxMemorySettings({
                 <Item tone="destructive" size="sm" className="max-w-160">
                     <ItemContent>
                         <ItemDescription>
-                            Could not load PostHog AI's memory. This does not mean your memory is empty. Your saved
+                            Could not load Hoggium AI's memory. This does not mean your memory is empty. Your saved
                             memory is safe. {loadError}
                         </ItemDescription>
                     </ItemContent>
@@ -90,7 +89,7 @@ export function QuillMaxMemorySettings({
                     <KeaField name="text" noStyle>
                         {({ value, onChange, error }) => (
                             <Field data-invalid={error ? true : undefined} className="w-full">
-                                <FieldLabel htmlFor={CORE_MEMORY_TEXTAREA_ID}>PostHog AI's memory</FieldLabel>
+                                <FieldLabel htmlFor={CORE_MEMORY_TEXTAREA_ID}>Hoggium AI's memory</FieldLabel>
                                 <Textarea
                                     id={CORE_MEMORY_TEXTAREA_ID}
                                     value={value ?? ''}

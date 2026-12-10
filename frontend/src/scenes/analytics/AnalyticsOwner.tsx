@@ -1,4 +1,4 @@
-import { Avatar, AvatarFallback, Text, Tooltip, TooltipContent, TooltipTrigger, cn } from '@posthog/quill'
+import { Avatar, AvatarFallback, Text, Tooltip, TooltipContent, TooltipTrigger, cn } from '@hoggium/quill'
 
 import { fullName } from 'lib/utils/strings'
 

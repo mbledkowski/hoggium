@@ -12,25 +12,25 @@ import {
   formatUsageQuantity,
   formatUsdAmount,
   isCodeUsageFreeTier,
-} from "@posthog/core/billing/usageDisplay";
-import type { UsageOutput } from "@posthog/core/usage/schemas";
+} from "@hoggium/core/billing/usageDisplay";
+import type { UsageOutput } from "@hoggium/core/usage/schemas";
 import { BILLING_FLAG, CLOUD_COMPUTE_BILLING_FLAG } from "@posthog/shared";
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
-import { useAuthStateValue } from "@posthog/ui/features/auth/store";
-import { UsageMeter } from "@posthog/ui/features/billing/UsageMeter";
+import { useAuthStateValue } from "@hoggium/ui/features/auth/store";
+import { UsageMeter } from "@hoggium/ui/features/billing/UsageMeter";
 import {
   type SpendSnapshot,
   useSpendTotalsState,
-} from "@posthog/ui/features/billing/useSpendTotals";
-import { useUsage } from "@posthog/ui/features/billing/useUsage";
-import { useFeatureFlag } from "@posthog/ui/features/feature-flags/useFeatureFlag";
-import { SettingsSubsection } from "@posthog/ui/features/settings/components/SettingsSubsection";
-import { PersonalSpendTotals } from "@posthog/ui/features/usage/components/PersonalSpendTotals";
-import { SpendAnalysisSection } from "@posthog/ui/features/usage/components/SpendAnalysisSection";
-import { useTrackUsageViewed } from "@posthog/ui/features/usage/useTrackUsageViewed";
-import { LoadingState } from "@posthog/ui/primitives/LoadingState";
-import { track } from "@posthog/ui/shell/analytics";
-import { getBillingUrl } from "@posthog/ui/utils/urls";
+} from "@hoggium/ui/features/billing/useSpendTotals";
+import { useUsage } from "@hoggium/ui/features/billing/useUsage";
+import { useFeatureFlag } from "@hoggium/ui/features/feature-flags/useFeatureFlag";
+import { SettingsSubsection } from "@hoggium/ui/features/settings/components/SettingsSubsection";
+import { PersonalSpendTotals } from "@hoggium/ui/features/usage/components/PersonalSpendTotals";
+import { SpendAnalysisSection } from "@hoggium/ui/features/usage/components/SpendAnalysisSection";
+import { useTrackUsageViewed } from "@hoggium/ui/features/usage/useTrackUsageViewed";
+import { LoadingState } from "@hoggium/ui/primitives/LoadingState";
+import { track } from "@hoggium/ui/shell/analytics";
+import { getBillingUrl } from "@hoggium/ui/utils/urls";
 import { Button, Callout, Flex, Text } from "@radix-ui/themes";
 import { type ReactNode, useEffect, useState } from "react";
 
@@ -197,7 +197,7 @@ export function PlanUsageContent({
             >
               <Text color="gray" className="text-[13px]">
                 {usage
-                  ? "Usage is billed to your organization. View detailed usage and spend in PostHog."
+                  ? "Usage is billed to your organization. View detailed usage and spend in Hoggium."
                   : "Unable to load usage data"}
               </Text>
               {usage && (

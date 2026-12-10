@@ -29,7 +29,7 @@ const result = await build({
 const bundle = result.outputFiles[0].text
 if (process.argv.includes('--check')) {
     if (readFileSync(output, 'utf8') !== bundle) {
-        throw new Error('Run pnpm --filter @posthog/replay-headless build:phone to update the mobile replay bundle.')
+        throw new Error('Run pnpm --filter @hoggium/replay-headless build:phone to update the mobile replay bundle.')
     }
 } else {
     mkdirSync(dirname(output), { recursive: true })

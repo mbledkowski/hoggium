@@ -7,7 +7,7 @@ const MAX_ONBOARDED_PRODUCTS = 12
 
 /**
  * Per-product enablement facts for the active project, so an agent knows which
- * PostHog products it can rely on (and which are off) without calling
+ * Hoggium products it can rely on (and which are off) without calling
  * `project-get` and interpreting a raw settings payload. Facts only, stated
  * neutrally: whether to recommend enabling something is the agent's call.
  */
@@ -17,7 +17,10 @@ function buildProductLines(project: CachedProject): string[] {
     // (feature flags, experiments, ...) are reported via completed onboarding below.
     const optIns = [
         { label: 'session replay', enabled: project.session_recording_opt_in },
-        { label: 'exception autocapture (error tracking)', enabled: project.autocapture_exceptions_opt_in },
+        {
+            label: 'exception autocapture (error tracking)',
+            enabled: project.autocapture_exceptions_opt_in,
+        },
         { label: 'surveys', enabled: project.surveys_opt_in },
         { label: 'heatmaps', enabled: project.heatmaps_opt_in },
     ]
@@ -128,17 +131,17 @@ export function buildActiveEnvironmentContextPrompt(
 
 /**
  * The tools the MCP actually advertises in single-exec mode. Without this the domain
- * index is the only list in the payload, and it names PostHog resources rather than
+ * index is the only list in the payload, and it names Hoggium resources rather than
  * callable tools — so a model that reads `scout|survey|…` as the tool list has no
  * callable name to reach for. `render-ui` is listed only where it is mounted.
  */
 export function buildAvailableToolsBlock(renderUiEnabled?: boolean, splitWrites?: boolean): string {
     const lines = splitWrites
         ? [
-              `${EXEC_READ_TOOL_NAME} – run any PostHog command that reads; its \`command\` description has the syntax.`,
-              `${EXEC_WRITE_TOOL_NAME} – run a \`call\` that changes PostHog data.`,
+              `${EXEC_READ_TOOL_NAME} – run any Hoggium command that reads; its \`command\` description has the syntax.`,
+              `${EXEC_WRITE_TOOL_NAME} – run a \`call\` that changes Hoggium data.`,
           ]
-        : ['exec – run any PostHog command; its `command` description has the syntax.']
+        : ['exec – run any Hoggium command; its `command` description has the syntax.']
     if (renderUiEnabled) {
         lines.push('render-ui – show a tool result as an interactive app.')
     }
@@ -168,7 +171,7 @@ interface ToolItem {
  * segments. A family stays a single domain while it is small enough to scan in
  * one search ({@link MAX_FAMILY_SIZE}); oversized families are split into their
  * sub-family roots one level deeper. So:
- *   - experiment-create / experiment-get / … → "experiment" (one flat family)
+ *   - survey-create / survey-get / … → "survey" (one flat family)
  *   - all 60+ llma-* tools → "llma-evaluation" | "llma-skill" | "llma-prompt" | …
  *   - external-data-schemas-* / external-data-sources-* → "external-data"
  *   - feature-flag-* / feature-flags-* → "feature-flag" (singular/plural merged)
@@ -177,7 +180,7 @@ interface ToolItem {
  */
 export class ToolDomainExtractor {
     /** A family at or below this many tools stays one domain; above it, split
-     *  into sub-family roots. ~25 keeps flat CRUD families (e.g. experiment) whole
+     *  into sub-family roots. ~25 keeps flat CRUD families (e.g. survey) whole
      *  while breaking up large multi-family areas (e.g. AI observability).
      *
      *  This is the preferred split, not a hard one: {@link toCompact} raises the

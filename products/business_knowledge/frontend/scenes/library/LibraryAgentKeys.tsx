@@ -16,7 +16,7 @@ export function LibraryAgentKeys(): JSX.Element {
             {createdKey?.value && (
                 <>
                     <LemonBanner type="info">
-                        Add this configuration to your agent, and copy it now. PostHog does not show the key "
+                        Add this configuration to your agent, and copy it now. Hoggium does not show the key "
                         {createdKey.label}" again.
                     </LemonBanner>
                     <AgentConfigSnippet apiKey={createdKey.value} />

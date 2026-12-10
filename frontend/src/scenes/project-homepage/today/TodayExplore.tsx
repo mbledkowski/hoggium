@@ -1,9 +1,10 @@
+import { Button } from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
 import { useId } from 'react'
 
-import { Button } from '@posthog/quill'
-
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
+import { Tooltip } from 'lib/lemon-ui/Tooltip'
+import { getSceneUnavailableReason } from 'scenes/sceneUnavailable'
 
 import { TodayObjectIcon } from '~/layout/today/TodayObjectIcon'
 import { todayShellLogic } from '~/layout/today/todayShellLogic'
@@ -33,22 +34,29 @@ export function TodayExplore(): JSX.Element {
                 </Button>
             </div>
             <ul className="TodayJumpList TodayJumpList--explore">
-                {exploreItems.slice(0, EXPLORE_SHOWN).map((item, position) => (
-                    <li key={item.product} className="TodayJumpRow">
-                        <TodayObjectIcon type={item.icon} className="TodayJumpRow__icon" />
-                        <div className="min-w-0">
-                            <LinkPrimitive
-                                to={item.to()}
-                                className="TodayJumpRow__link"
-                                onClick={() => exploreOpened(item.product, position)}
-                                data-attr="today-home-explore"
-                            >
-                                {item.name}
-                            </LinkPrimitive>
-                            <span className="TodayJumpRow__meta">{item.description}</span>
-                        </div>
-                    </li>
-                ))}
+                {exploreItems.slice(0, EXPLORE_SHOWN).map((item, position) => {
+                    const disabledReason = getSceneUnavailableReason(item.sceneKey)
+                    const link = (
+                        <LinkPrimitive
+                            to={disabledReason ? undefined : item.to()}
+                            className="TodayJumpRow__link"
+                            disabled={!!disabledReason}
+                            onClick={disabledReason ? undefined : () => exploreOpened(item.product, position)}
+                            data-attr="today-home-explore"
+                        >
+                            {item.name}
+                        </LinkPrimitive>
+                    )
+                    return (
+                        <li key={item.product} className="TodayJumpRow">
+                            <TodayObjectIcon type={item.icon} className="TodayJumpRow__icon" />
+                            <div className="min-w-0">
+                                {disabledReason ? <Tooltip title={disabledReason}>{link}</Tooltip> : link}
+                                <span className="TodayJumpRow__meta">{item.description}</span>
+                            </div>
+                        </li>
+                    )
+                })}
             </ul>
         </section>
     )

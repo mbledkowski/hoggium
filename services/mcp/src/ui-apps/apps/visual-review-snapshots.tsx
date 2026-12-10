@@ -16,7 +16,7 @@ import { AppWrapper } from '../components/AppWrapper'
 
 function VisualReviewSnapshotsApp(): JSX.Element {
     return (
-        <AppWrapper<VisualReviewSnapshotsData> appName="PostHog Visual Review Snapshots">
+        <AppWrapper<VisualReviewSnapshotsData> appName="Hoggium Visual Review Snapshots">
             {({ data, app }) => <VisualReviewSnapshotsContent data={data!} app={app} />}
         </AppWrapper>
     )

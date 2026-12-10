@@ -1,13 +1,13 @@
-import { isUsageExceeded } from "@posthog/core/billing/usageDisplay";
-import type { UsageOutput } from "@posthog/core/usage/schemas";
-import { resolveService } from "@posthog/di/container";
+import { isUsageExceeded } from "@hoggium/core/billing/usageDisplay";
+import type { UsageOutput } from "@hoggium/core/usage/schemas";
+import { resolveService } from "@hoggium/di/container";
 import {
   HOST_TRPC_CLIENT,
   type HostTrpcClient,
-} from "@posthog/host-router/client";
+} from "@hoggium/host-router/client";
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
-import { track } from "@posthog/ui/shell/analytics";
-import { logger } from "@posthog/ui/shell/logger";
+import { track } from "@hoggium/ui/shell/analytics";
+import { logger } from "@hoggium/ui/shell/logger";
 import { type UsageLimitShowArgs, useUsageLimitStore } from "./usageLimitStore";
 
 const log = logger.scope("preflight-cloud-usage");

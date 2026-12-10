@@ -1,4 +1,4 @@
-import { parseInsufficientScopeChallenge } from '@posthog/mcp/src/lib/missing-scope'
+import { parseInsufficientScopeChallenge } from '@hoggium/mcp/src/lib/missing-scope'
 
 import type { Credentials } from './credentials'
 
@@ -31,14 +31,14 @@ export function canStepUp(credentials: Credentials | undefined): boolean {
 
 // A CI job's token gets its scopes from the trusted workload policy, which only an admin can change.
 export function workloadScopesHint(scopes: readonly string[]): string {
-    return `The trusted workload policy doesn't grant ${scopes.join(', ')}. Ask an organization admin to add them to the policy in PostHog, under the project's settings.`
+    return `The trusted workload policy doesn't grant ${scopes.join(', ')}. Ask an organization admin to add them to the policy in Hoggium, under the project's settings.`
 }
 
 export function addToKeyHint(scopes: readonly string[]): string {
-    return `Add ${scopes.join(', ')} to the personal API key in PostHog under Settings > Personal API keys.`
+    return `Add ${scopes.join(', ')} to the personal API key in Hoggium under Settings > Personal API keys.`
 }
 
-// RFC 6750 section 3.1. A newer PostHog can name a scope this hog doesn't know, so only the shape is checked.
+// RFC 6750 section 3.1. A newer Hoggium can name a scope this hog doesn't know, so only the shape is checked.
 export function challengedScopes(header: string | null): string[] | undefined {
     const scopes = parseInsufficientScopeChallenge(header)?.filter(isScopeName)
     return scopes?.length ? scopes : undefined

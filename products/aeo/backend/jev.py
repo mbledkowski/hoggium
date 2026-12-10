@@ -1,4 +1,4 @@
-"""Jev, PostHog's decision model, picks among options the setup steps extract; it writes no text.
+"""Jev, Hoggium's decision model, picks among options the setup steps extract; it writes no text.
 
 The `aeo-decision-model` flag turns it on per team. `shadow` keeps today's competitor suggestions and records what
 the models would have picked. `live` shows Jev's picks for competitors, keywords and imported questions' topics,

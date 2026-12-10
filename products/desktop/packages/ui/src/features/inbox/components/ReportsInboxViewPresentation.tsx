@@ -18,7 +18,7 @@ import {
   TooltipTrigger,
 } from "@posthog/quill";
 import type { SignalReport } from "@posthog/shared/types";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
 import type { ReactNode } from "react";
 
 export interface ReportsInboxViewPresentationProps {
@@ -149,7 +149,7 @@ export function ReportsInboxViewPresentation({
                 </EmptyTitle>
                 <EmptyDescription>
                   {showConfigureAgentsEmptyState
-                    ? "PostHog watches your session replays, errors, and Slack, then opens a pull request when it finds something worth fixing. Connect a source to get started."
+                    ? "Hoggium watches your session replays, errors, and Slack, then opens a pull request when it finds something worth fixing. Connect a source to get started."
                     : hasActiveFilters
                       ? "Clear the filters to check for hidden reports."
                       : "Reports show up here as your agents find things worth acting on."}

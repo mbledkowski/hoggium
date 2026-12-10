@@ -15,3 +15,7 @@
 # agent_platform product database, which is destroyed wholesale rather than
 # migrated down, so there is no table left behind and no fresh-DB divergence.
 products/agent_platform/backend/migrations/
+
+# legal_documents is retired: its migration history moved to posthog/retired_legal_documents so the
+# installed app keeps the historical `legal_documents` label. The files move, none is deleted.
+products/legal_documents/backend/migrations/

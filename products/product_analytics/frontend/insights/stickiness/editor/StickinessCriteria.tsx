@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { LemonInput } from '@posthog/lemon-ui'
-import { Input } from '@posthog/quill'
+import { Input } from '@hoggium/quill'
 
 import { OperatorSelect } from 'lib/components/PropertyFilters/components/OperatorValueSelect'
 import { useQuillSurface } from 'lib/ui/QuillSurface/quillSurfaceContext'

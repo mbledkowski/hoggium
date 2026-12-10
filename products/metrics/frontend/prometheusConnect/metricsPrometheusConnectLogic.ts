@@ -158,7 +158,7 @@ export const metricsPrometheusConnectLogic = kea<metricsPrometheusConnectLogicTy
                 [
                     'apiVersion: 1',
                     'datasources:',
-                    '  - name: PostHog',
+                    '  - name: Hoggium',
                     '    type: prometheus',
                     '    access: proxy',
                     `    url: ${serverUrl}`,

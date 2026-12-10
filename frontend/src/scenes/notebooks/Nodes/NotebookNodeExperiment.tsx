@@ -2,6 +2,9 @@ import { useActions, useValues } from 'kea'
 import { useEffect } from 'react'
 
 import { IconFlag } from '@posthog/icons'
+import { LemonBanner } from '@posthog/lemon-ui'
+
+import { preflightLogic } from 'lib/logic/preflightLogic'
 
 import { experimentLogic } from '~/scenes/experiments/experimentLogic'
 import { createPostHogWidgetNode } from '~/scenes/notebooks/Nodes/NodeWrapper'
@@ -23,7 +26,9 @@ import {
 import { buildFlagContent } from './NotebookNodeFlag'
 import { notebookNodeLogic } from './notebookNodeLogic'
 
-function ExperimentNotebookToolbar({ attributes }: NotebookNodeProps<ExperimentNotebookWidgetAttributes>): null {
+function ExperimentNotebookToolbarAvailable({
+    attributes,
+}: NotebookNodeProps<ExperimentNotebookWidgetAttributes>): null {
     const { experiment } = useValues(experimentLogic({ experimentId: attributes.id }))
     const { nextNode } = useValues(notebookNodeLogic)
     const { insertAfter, setActions, setTitlePlaceholder, setTitleStatus } = useActions(notebookNodeLogic)
@@ -60,9 +65,34 @@ function ExperimentNotebookToolbar({ attributes }: NotebookNodeProps<ExperimentN
     return null
 }
 
+/** Keeps `experimentLogic` unmounted while the experiments product cannot run on this installation. */
+function ExperimentNotebookToolbar(props: NotebookNodeProps<ExperimentNotebookWidgetAttributes>): JSX.Element | null {
+    const unavailableReason = useValues(preflightLogic).proprietaryFeaturesDisabledReason
+    const { setActions, setTitlePlaceholder, setTitleStatus } = useActions(notebookNodeLogic)
+
+    useEffect(() => {
+        if (unavailableReason) {
+            setTitlePlaceholder('Experiment')
+            setTitleStatus(null)
+            setActions([])
+        }
+    }, [setActions, setTitlePlaceholder, setTitleStatus, unavailableReason])
+
+    return unavailableReason ? null : <ExperimentNotebookToolbarAvailable {...props} />
+}
+
 const Component = ({ attributes }: NotebookNodeProps<ExperimentNotebookWidgetAttributes>): JSX.Element => {
     const { id } = attributes
     const { expanded } = useValues(notebookNodeLogic)
+    const unavailableReason = useValues(preflightLogic).proprietaryFeaturesDisabledReason
+
+    if (unavailableReason) {
+        return (
+            <div className="p-2">
+                <LemonBanner type="warning">{unavailableReason}</LemonBanner>
+            </div>
+        )
+    }
 
     return <NotebookExperimentComponent id={id} expanded={expanded} />
 }
@@ -74,7 +104,8 @@ export const NotebookNodeExperiment = createPostHogWidgetNode<ExperimentNotebook
     Component,
     ToolbarComponent: ExperimentNotebookToolbar,
     heightEstimate: '3rem',
-    href: (attrs) => urls.experiment(attrs.id),
+    // Hides the "Open experiment" menu links while the experiments product cannot run on this installation.
+    href: (attrs) => (preflightLogic.values.proprietaryFeaturesDisabledReason ? undefined : urls.experiment(attrs.id)),
     resizeable: false,
     attributes: {
         id: {},

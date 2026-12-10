@@ -108,7 +108,7 @@ _RASTERIZATION_MESSAGES: dict[str, str] = {
     "CAPTURE_ABORTED": "The render stopped before it finished. Try exporting a shorter part of the recording.",
     "BEGINFRAME_DEADLOCK": "The render stopped responding. Try exporting a shorter part of the recording.",
     "NO_SNAPSHOTS": "This recording has no playable data, so there is nothing to export.",
-    "INVALID_INPUT": "This export request was not valid. Contact support if it keeps happening.",
+    "INVALID_INPUT": "This export request was not valid. Contact your instance administrator if it keeps happening.",
     "RECORDING_TOO_LARGE": "This recording is too large to render as a video.",
     "DATA_LOAD_FAILED": "We could not load this recording's data. Try the export again in a few minutes.",
     "S3_UPLOAD_UNDECODABLE_RESPONSE": "The finished video could not be saved. Try the export again.",
@@ -123,7 +123,9 @@ _RASTERIZATION_MESSAGES: dict[str, str] = {
     "ACTIVITY_TIMEOUT": "This recording took too long to render. Try exporting a shorter part of it.",
 }
 
-_RASTERIZATION_FALLBACK_MESSAGE = "The video export failed. Try again, and contact support if it keeps failing."
+_RASTERIZATION_FALLBACK_MESSAGE = (
+    "The video export failed. Try again, and contact your instance administrator if it keeps failing."
+)
 
 
 def classify_rasterization_failure(error_code: str | None) -> str:
@@ -141,9 +143,25 @@ class ExportCancelled(Exception):
 
 
 class BrowserlessUnavailable(Exception):
-    """Raised when the browserless.io render backend is unreachable or drops the connection."""
+    """Raised when the configured browserless-compatible renderer is unreachable or drops the connection."""
 
     pass
+
+
+class RenderBackendNotConfigured(Exception):
+    """Raised when a rendered export needs a page renderer and the operator configured none.
+
+    Classified with the user-query errors only to make it non-retryable and silent in error tracking:
+    retrying cannot conjure a renderer, and the fix is a deployment change, not an application fault.
+    """
+
+    pass
+
+
+IMAGE_EXPORT_RENDERER_REQUIRED = (
+    "Image exports are not configured on this instance. An operator must point "
+    "BROWSERLESS_CDP_URL at a browserless-compatible renderer before rendered exports can run."
+)
 
 
 class ExcelColumnLimitExceeded(Exception):
@@ -161,7 +179,7 @@ class InvalidExportContext(Exception):
 
     def __init__(self, message: str, *, reportable: bool = False):
         super().__init__(message)
-        # Set when PostHog built the context wrong (no target, no handler), not the customer. The SLO
+        # Set when Hoggium built the context wrong (no target, no handler), not the customer. The SLO
         # still counts it as a user failure, but error tracking must see it.
         self.reportable = reportable
 
@@ -188,6 +206,7 @@ USER_QUERY_ERRORS = (
     *COMMON_USER_QUERY_ERRORS,
     ExcelColumnLimitExceeded,
     InvalidExportContext,
+    RenderBackendNotConfigured,
     UserAccessControlError,  # The export creator has no access to a resource the query needs
     CreatorLeftOrganizationError,
 )

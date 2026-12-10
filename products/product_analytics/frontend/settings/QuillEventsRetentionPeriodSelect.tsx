@@ -1,5 +1,5 @@
 import { LemonSelectOptions } from '@posthog/lemon-ui'
-import { Field, FieldLabel, Text } from '@posthog/quill'
+import { Field, FieldLabel, Text } from '@hoggium/quill'
 
 import { IconErrorOutline } from 'lib/lemon-ui/icons'
 

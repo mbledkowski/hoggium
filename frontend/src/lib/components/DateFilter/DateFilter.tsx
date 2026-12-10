@@ -5,7 +5,7 @@ import { forwardRef, useEffect, useRef, useState } from 'react'
 
 import { IconCalendar, IconInfo } from '@posthog/icons'
 import { LemonButton, LemonButtonProps, LemonDivider, LemonSwitch, Popover } from '@posthog/lemon-ui'
-import { Button, SelectTriggerIcon } from '@posthog/quill'
+import { Button, SelectTriggerIcon } from '@hoggium/quill'
 
 import {
     CUSTOM_OPTION_DESCRIPTION,

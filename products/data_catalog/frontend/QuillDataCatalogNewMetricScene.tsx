@@ -2,7 +2,7 @@ import { useActions, useValues } from 'kea'
 import { Form } from 'kea-forms'
 import { useRef } from 'react'
 
-import { Button, Heading, Input, Text, Textarea, ToggleGroup, ToggleGroupItem } from '@posthog/quill'
+import { Button, Heading, Input, Text, Textarea, ToggleGroup, ToggleGroupItem } from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 import { urls } from 'scenes/urls'

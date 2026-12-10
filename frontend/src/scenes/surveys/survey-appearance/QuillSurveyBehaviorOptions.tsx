@@ -1,6 +1,6 @@
 import { useId } from 'react'
 
-import { Checkbox, Field, FieldLabel, Input, Separator } from '@posthog/quill'
+import { Checkbox, Field, FieldLabel, Input, Separator } from '@hoggium/quill'
 
 import { BACK_BUTTON_DEFAULT_TEXT, NewSurvey } from 'scenes/surveys/constants'
 

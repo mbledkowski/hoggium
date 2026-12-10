@@ -16,7 +16,7 @@
 
 mcps:
     - name: posthog
-      description: PostHog hosted MCP — insights, flags, errors, SQL
+      description: Hoggium hosted MCP — insights, flags, errors, SQL
       env:
           - POSTHOG_PERSONAL_API_KEY
       server:

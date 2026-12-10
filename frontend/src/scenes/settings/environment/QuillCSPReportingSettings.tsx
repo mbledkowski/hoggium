@@ -1,6 +1,6 @@
 import { useId } from 'react'
 
-import { Button, Checkbox, Field, FieldLabel, Item, ItemContent, ItemDescription, Text } from '@posthog/quill'
+import { Button, Checkbox, Field, FieldLabel, Item, ItemContent, ItemDescription, Text } from '@hoggium/quill'
 
 import { CodeSnippet, Language } from 'lib/components/CodeSnippet'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
@@ -25,12 +25,12 @@ export function QuillCSPReportingSettings({
                     configure.
                 </Text>
                 <Text size="xs" render={<p className="m-0" />}>
-                    CSP Reporting lets you track your CSP by sending reports to PostHog when a CSP violation occurs.
+                    CSP Reporting lets you track your CSP by sending reports to Hoggium when a CSP violation occurs.
                     This helps you see when CSP misconfiguration, web site changes, or security flaws are causing
                     problems.
                 </Text>
                 <Text size="xs" render={<p className="m-0" />}>
-                    PostHog supports both the{' '}
+                    Hoggium supports both the{' '}
                     <Button
                         variant="link"
                         size="inline"

@@ -1,5 +1,5 @@
 import { IconArrowRight } from '@posthog/icons'
-import { Field, Input, Text } from '@posthog/quill'
+import { Field, Input, Text } from '@hoggium/quill'
 
 import { PathCleanFilterAddItemButton } from 'lib/components/PathCleanFilters/PathCleanFilterAddItemButton'
 import { PathCleanFiltersTable } from 'lib/components/PathCleanFilters/PathCleanFiltersTable'

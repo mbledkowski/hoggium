@@ -12,7 +12,7 @@ description: >
 
 `hogli ci:preflight` scopes a curated set of checks to the files your branch touched — each mapped to a
 CI failure class that has taken master down — plus an always-on branch-freshness check. It is the
-pre-push counterpart to `hogli ci:insights` (what is _already_ broken on master).
+pre-push counterpart to running the same checks and keeping `main` green.
 
 The pre-push hook runs `ci:preflight --strict` automatically and blocks the push on failed checks.
 **Never bypass it with `--no-verify`** — fix what it reports instead.

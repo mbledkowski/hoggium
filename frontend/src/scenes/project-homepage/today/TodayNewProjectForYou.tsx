@@ -20,7 +20,7 @@ export function TodayNewProjectForYou(): JSX.Element {
                 <TodayRow
                     tone="neutral"
                     icon={{ color: 'var(--color-product-product-analytics-light)', glyph: <IconRocket /> }}
-                    title="Install PostHog"
+                    title="Install Hoggium"
                     facts={['Send your first events. Then what needs you shows up here.']}
                     to={urls.onboarding({
                         productKey: ProductKey.PRODUCT_ANALYTICS,

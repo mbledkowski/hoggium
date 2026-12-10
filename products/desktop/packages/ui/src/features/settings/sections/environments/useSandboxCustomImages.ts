@@ -1,4 +1,4 @@
-import { SandboxCustomImagesDisabledError } from "@posthog/api-client/posthog-client";
+import { SandboxCustomImagesDisabledError } from "@hoggium/api-client/posthog-client";
 import { CUSTOM_IMAGES_FEATURE_FLAG } from "@posthog/shared";
 import {
   isImageBuildInProgress,

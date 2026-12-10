@@ -8,7 +8,7 @@ import {
   ItemTitle,
   Kbd,
 } from "@posthog/quill";
-import { FileIcon } from "@posthog/ui/primitives/FileIcon";
+import { FileIcon } from "@hoggium/ui/primitives/FileIcon";
 import {
   forwardRef,
   type ReactNode,

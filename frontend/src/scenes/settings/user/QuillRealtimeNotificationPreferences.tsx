@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { Button, Collapsible, CollapsibleContent, CollapsibleHeader, CollapsibleTrigger, Text } from '@posthog/quill'
+import { Button, Collapsible, CollapsibleContent, CollapsibleHeader, CollapsibleTrigger, Text } from '@hoggium/quill'
 
 import { REALTIME_NOTIFICATION_TYPE_META } from 'lib/components/NotificationsMenu/NotificationRow'
 import { userLogic } from 'scenes/userLogic'

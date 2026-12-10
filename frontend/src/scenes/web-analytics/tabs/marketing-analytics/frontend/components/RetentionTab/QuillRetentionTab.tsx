@@ -15,7 +15,7 @@ import {
     PopoverTrigger,
     Separator,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { CompareFilter } from 'lib/components/CompareFilter/CompareFilter'
 import { DateFilter } from 'lib/components/DateFilter/DateFilter'

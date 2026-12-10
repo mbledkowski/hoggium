@@ -3,11 +3,11 @@ import { act, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AppLoadingScreen } from "./AppLoadingScreen";
 
-vi.mock("@posthog/ui/shell/openExternal", () => ({
+vi.mock("@hoggium/ui/shell/openExternal", () => ({
   openExternalUrl: vi.fn(),
 }));
 
-import { openExternalUrl } from "@posthog/ui/shell/openExternal";
+import { openExternalUrl } from "@hoggium/ui/shell/openExternal";
 
 const STALL_TIMEOUT_MS = 30_000;
 
@@ -34,7 +34,7 @@ describe("AppLoadingScreen", () => {
     expect(screen.getByTestId("app-loading-shell")).toBeInTheDocument();
     expect(screen.queryByTestId("app-loading-logo")).not.toBeInTheDocument();
     expect(
-      screen.queryByText("PostHog is taking longer than expected to start"),
+      screen.queryByText("Hoggium is taking longer than expected to start"),
     ).not.toBeInTheDocument();
   });
 
@@ -52,7 +52,7 @@ describe("AppLoadingScreen", () => {
       vi.advanceTimersByTime(STALL_TIMEOUT_MS);
     });
     expect(
-      screen.getByText("PostHog is taking longer than expected to start"),
+      screen.getByText("Hoggium is taking longer than expected to start"),
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Retry" })).toBeInTheDocument();
     expect(

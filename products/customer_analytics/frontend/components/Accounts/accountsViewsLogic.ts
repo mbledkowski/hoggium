@@ -490,13 +490,13 @@ export const accountsViewsLogic = kea<accountsViewsLogicType>([
                     actions.syncViewStateToUrl()
                 }
                 actions.resetViewForm()
-                posthog.capture(AccountsEvents.ViewSaved, { visibility }) // [PostHog] Event: dynamic event name
+                posthog.capture(AccountsEvents.ViewSaved, { visibility }) // [Hoggium] Event: dynamic event name
             },
         },
     })),
     listeners(({ actions, values, cache }) => ({
         reportColumnResize: () => {
-            posthog.capture(AccountsEvents.ColumnResized) // [PostHog] Event: dynamic event name
+            posthog.capture(AccountsEvents.ColumnResized) // [Hoggium] Event: dynamic event name
         },
         prepareAccountReturn: () => {
             const session = getAccountsViewSession(values.currentTeamId, values.user?.uuid ?? null)
@@ -535,7 +535,7 @@ export const accountsViewsLogic = kea<accountsViewsLogicType>([
             actions.applyViewState(deserializeAccountsView(view), { source: 'saved_view', columns: 'restore' })
             actions.setAwaitingSavedView(false)
             actions.syncViewStateToUrl()
-            posthog.capture(AccountsEvents.ViewSelected, { visibility: view.visibility }) // [PostHog] Event: dynamic event name
+            posthog.capture(AccountsEvents.ViewSelected, { visibility: view.visibility }) // [Hoggium] Event: dynamic event name
         },
         setCurrentViewId: ({ id, remember, name }) => {
             const session = getAccountsViewSession(values.currentTeamId, values.user?.uuid ?? null)
@@ -552,7 +552,7 @@ export const accountsViewsLogic = kea<accountsViewsLogicType>([
         },
         updateViewSuccess: ({ payload }) => {
             lemonToast.success('View updated')
-            posthog.capture(AccountsEvents.ViewUpdated) // [PostHog] Event: dynamic event name
+            posthog.capture(AccountsEvents.ViewUpdated) // [Hoggium] Event: dynamic event name
             if (payload && Object.keys(payload.updates).length > 0) {
                 actions.resetViewForm()
             }
@@ -569,7 +569,7 @@ export const accountsViewsLogic = kea<accountsViewsLogicType>([
                 actions.clearView()
             }
             lemonToast.success('View deleted')
-            posthog.capture(AccountsEvents.ViewDeleted) // [PostHog] Event: dynamic event name
+            posthog.capture(AccountsEvents.ViewDeleted) // [Hoggium] Event: dynamic event name
         },
         deleteViewFailure: ({ error }) => {
             posthog.captureException(error)

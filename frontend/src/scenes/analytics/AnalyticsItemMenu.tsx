@@ -10,7 +10,7 @@ import {
     DropdownMenuItem,
     DropdownMenuSeparator,
     DropdownMenuTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { TagIcon } from 'lib/components/TagIcon'
 import { urls } from 'scenes/urls'

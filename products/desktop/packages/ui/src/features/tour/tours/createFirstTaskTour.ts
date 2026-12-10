@@ -1,5 +1,5 @@
-import type { TourDefinition } from "@posthog/core/tour/types";
-import { hoggiePng } from "@posthog/shared/hoggies";
+import type { TourDefinition } from "@hoggium/core/tour/types";
+import { hoggiePng } from "@hoggium/ui/primitives/hoggies";
 
 export const createFirstTaskTour: TourDefinition = {
   id: "create-first-task",

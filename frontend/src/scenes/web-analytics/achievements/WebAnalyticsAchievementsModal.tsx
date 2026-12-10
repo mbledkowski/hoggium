@@ -2,15 +2,21 @@ import clsx from 'clsx'
 import { useActions, useValues } from 'kea'
 import { type ComponentType, type ReactNode } from 'react'
 
-import * as coffeeRunPng from '@posthog/brand/hoggies/png/coffee-run'
-import * as explorerPng from '@posthog/brand/hoggies/png/explorer'
-import * as heartPng from '@posthog/brand/hoggies/png/heart'
-import * as hooliganPng from '@posthog/brand/hoggies/png/hooligan'
-import * as magnifyingGlassPng from '@posthog/brand/hoggies/png/magnifying-glass'
-import { IconCheck, IconChevronDown, IconCrown, IconInfo, IconLock, IconPerson } from '@posthog/icons'
+import {
+    IconCheck,
+    IconChevronDown,
+    IconCoffee,
+    IconCompass,
+    IconCrown,
+    IconHeart,
+    IconInfo,
+    IconLock,
+    IconPerson,
+    IconSearch,
+    IconStar,
+} from '@posthog/icons'
 import { LemonModal, Tooltip } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { dayjs } from 'lib/dayjs'
 import { Link } from 'lib/lemon-ui/Link'
 import { featureFlagLogic } from 'lib/logic/featureFlagLogic'
@@ -28,12 +34,6 @@ import { isWebAnalyticsAchievementsEnabled } from './gating'
 import { webAnalyticsAchievementsLogic } from './webAnalyticsAchievementsLogic'
 import { webAnalyticsAchievementsPreferencesLogic } from './webAnalyticsAchievementsPreferencesLogic'
 
-const HedgehogCoffeeRun = pngHoggie(coffeeRunPng)
-const HedgehogExplorer = pngHoggie(explorerPng)
-const HedgehogHeart = pngHoggie(heartPng)
-const HedgehogHooligan = pngHoggie(hooliganPng)
-const HedgehogMagnifyingGlass = pngHoggie(magnifyingGlassPng)
-
 const RING_TRACK_COLOR = 'var(--border)'
 const TIER_COLORS = [
     'var(--color-slate-400)',
@@ -44,7 +44,7 @@ const TIER_COLORS = [
 ]
 
 interface TrackMeta {
-    hog: ComponentType<{ className?: string }>
+    icon: ComponentType<{ className?: string }>
     objective: string
     unit: string
     effortPhrase: (remaining: number, nextName: string) => string
@@ -52,28 +52,28 @@ interface TrackMeta {
 
 const TRACK_META: Record<string, TrackMeta> = {
     streak: {
-        hog: HedgehogCoffeeRun,
+        icon: IconCoffee,
         objective: 'Open the Web analytics dashboard on consecutive days to build your streak.',
         unit: 'days',
         effortPhrase: (n, next) =>
             `${humanFriendlyLargeNumber(n)} ${pluralize(n, 'day', 'days', false)} until "${next}"`,
     },
     loyalty: {
-        hog: HedgehogHeart,
+        icon: IconHeart,
         objective: 'Open Web analytics on many separate days over time.',
         unit: 'days',
         effortPhrase: (n, next) =>
             `Visit ${humanFriendlyLargeNumber(n)} more ${pluralize(n, 'day', 'days', false)} to reach "${next}"`,
     },
     explorer: {
-        hog: HedgehogExplorer,
+        icon: IconCompass,
         objective: 'Slice your data by adding a filter or opening a breakdown on the Web analytics dashboard.',
         unit: 'explorations',
         effortPhrase: (n, next) =>
             `Explore ${humanFriendlyLargeNumber(n)} more ${pluralize(n, 'time', 'times', false)} to reach "${next}"`,
     },
     detective: {
-        hog: HedgehogMagnifyingGlass,
+        icon: IconSearch,
         objective: 'Open a session recording from the Web analytics dashboard.',
         unit: 'recordings',
         effortPhrase: (n, next) =>
@@ -127,12 +127,12 @@ function ProgressRing({
 }
 
 function TrackMedallion({
-    hog: Hog,
+    icon: Icon,
     ringColor,
     colorFraction,
     maxed,
 }: {
-    hog: ComponentType<{ className?: string }>
+    icon: ComponentType<{ className?: string }>
     ringColor: string
     colorFraction: number
     maxed: boolean
@@ -150,11 +150,12 @@ function TrackMedallion({
                 <div
                     className="transition-all duration-700"
                     style={{
+                        color: ringColor,
                         filter: `grayscale(${Math.round((1 - colorFraction) * 100)}%)`,
                         opacity: 0.7 + 0.3 * colorFraction,
                     }}
                 >
-                    <Hog className="size-14" />
+                    <Icon className="size-8" />
                 </div>
             </ProgressRing>
         </div>
@@ -220,7 +221,7 @@ function AchievementTrackCard({
     pulsing: boolean
 }): JSX.Element {
     const trackMeta = TRACK_META[track.key]
-    const TrackHog = trackMeta?.hog ?? HedgehogHooligan
+    const TrackIcon = trackMeta?.icon ?? IconStar
     const { total, currentStage, value, maxed, currentName, nextStage, percent, remaining } = deriveTrackProgress(
         track,
         progress
@@ -257,7 +258,7 @@ function AchievementTrackCard({
                 <Tooltip title={progressTooltip}>
                     <span className="inline-flex">
                         <TrackMedallion
-                            hog={TrackHog}
+                            icon={TrackIcon}
                             ringColor={tierColor}
                             colorFraction={colorFraction}
                             maxed={maxed}

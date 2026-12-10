@@ -35,7 +35,7 @@ const CONNECTOR_READ_TTL_SECONDS = 60
 const MAX_STATE_PAGES = 20
 const canvasQuerySchema = z.object({ kind: z.nativeEnum(NodeKind) }).passthrough()
 const CANVAS_QUERY_TAGS = { productKey: 'canvas', scene: 'Canvas' }
-// pinned: `$lib` value on events a canvas captures, shared with PostHog Desktop
+// pinned: `$lib` value on events a canvas captures, shared with Hoggium Desktop
 const CANVAS_CAPTURE_LIB = 'posthog-canvas'
 
 export interface CanvasConnectorPermissionRequest {
@@ -287,7 +287,7 @@ export class CanvasDataBridge {
     }
 
     // Sends to the current project with its public token, never through the web app's
-    // own analytics client, which reports into PostHog's project rather than the user's.
+    // own analytics client, which reports into Hoggium's project rather than the user's.
     private async capture(input: Record<string, unknown>): Promise<{ ok: boolean }> {
         const event = input.event
         if (typeof event !== 'string' || !event) {
@@ -424,7 +424,7 @@ export class CanvasDataBridge {
     // The API refuses agent requests from a web app session, so the request fails here before it asks the viewer to confirm it.
     private agentRequest(payload: unknown): Promise<never> {
         canvasAgentRequestInputSchema.parse(payload)
-        return Promise.reject(new Error('Agent requests run through the PostHog MCP server, not the web app'))
+        return Promise.reject(new Error('Agent requests run through the Hoggium MCP server, not the web app'))
     }
 
     private async connectorCall(payload: unknown): Promise<Omit<CanvasConnectorCallResultApi, 'approval_token'>> {

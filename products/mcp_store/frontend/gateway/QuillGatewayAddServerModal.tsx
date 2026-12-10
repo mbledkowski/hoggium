@@ -29,7 +29,7 @@ import {
     Tooltip,
     TooltipContent,
     TooltipTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { InstallCustomAuthTypeEnumApi } from '../generated/api.schemas'
 import { OAuthRedirectUri } from '../OAuthRedirectUri'
@@ -188,7 +188,7 @@ export function QuillGatewayAddServerModal(): JSX.Element | null {
                                                 }
                                             />
                                             <FieldDescription>
-                                                Leave blank to let PostHog register a client.
+                                                Leave blank to let Hoggium register a client.
                                             </FieldDescription>
                                         </Field>
                                         <Field>

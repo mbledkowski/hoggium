@@ -1,5 +1,5 @@
 import { EnvelopeSimpleIcon } from "@phosphor-icons/react";
-import { groupReportsByAge } from "@posthog/core/inbox/reportAgeGroups";
+import { groupReportsByAge } from "@hoggium/core/inbox/reportAgeGroups";
 import {
   Autocomplete,
   AutocompleteList,
@@ -14,8 +14,8 @@ import {
   MenuLabel,
 } from "@posthog/quill";
 import type { SignalReport } from "@posthog/shared/types";
-import { SidebarSearchHeader } from "@posthog/ui/features/canvas/components/SidebarSearchHeader";
-import { LoadingState } from "@posthog/ui/primitives/LoadingState";
+import { SidebarSearchHeader } from "@hoggium/ui/features/canvas/components/SidebarSearchHeader";
+import { LoadingState } from "@hoggium/ui/primitives/LoadingState";
 import { Fragment, type ReactElement, type ReactNode, useMemo } from "react";
 
 export interface InboxPanePresentationProps {

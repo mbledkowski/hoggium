@@ -25,7 +25,7 @@ class ExperimentMetricsRecalculationAdmin(admin.ModelAdmin):
     list_filter = ("status", "trigger")
     search_fields = ("id", "experiment__id", "team__id")
     ordering = ("-created_at",)
-    # Operators drive state through the PostHog Admin recalculations tool, not field-by-field edits, so every
+    # Operators drive state through the Hoggium Admin recalculations tool, not field-by-field edits, so every
     # field is read-only. This is a pure admin-layer setting — no model or migration change.
     readonly_fields = (
         "id",
@@ -66,15 +66,15 @@ class ExperimentMetricsRecalculationAdmin(admin.ModelAdmin):
             '<a href="{}" target="_blank" rel="noopener">open in Temporal</a>', temporal_workflow_url(str(obj.id))
         )
 
-    @admin.display(description="PostHog Admin")
+    @admin.display(description="Hoggium Admin")
     def console_link(self, obj: ExperimentMetricsRecalculation) -> str:
         return format_html(
-            '<a href="{}?run={}">Mark failed or completed, start a new run: now in PostHog Admin &#8599;</a>',
+            '<a href="{}?run={}">Mark failed or completed, start a new run: now in Hoggium Admin &#8599;</a>',
             reverse("admin_console_tool", kwargs={"tool_key": "experiment-recalculations"}),
             obj.pk,
         )
 
     def has_add_permission(self, request) -> bool:
-        # New runs are created through "Start new recalculation" in PostHog Admin (which also dispatches the
+        # New runs are created through "Start new recalculation" in Hoggium Admin (which also dispatches the
         # workflow), never via the bare admin add form that would leave an orphaned pending row.
         return False

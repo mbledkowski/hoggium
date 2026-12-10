@@ -62,10 +62,10 @@ ACCOUNT_ACCESS_DENIED = (
     "The connected X account cannot access this ad account. Check its ad-account permissions, then reconnect."
 )
 MISSING_INTEGRATION = "The connected X Ads integration is missing or disconnected. Reconnect your X account."
-MISSING_APP = "The PostHog X Ads app is not configured. Contact support."
+MISSING_APP = "The Hoggium X Ads app is not configured. Contact your instance administrator."
 STATS_ENTITY_REJECTED = (
     "X Ads rejected a stats request for a single entity and day. "
-    "Some stats could not be imported. Contact support before re-enabling the sync."
+    "Some stats could not be imported. Contact your instance administrator before re-enabling the sync."
 )
 
 PRIMARY_KEYS = {

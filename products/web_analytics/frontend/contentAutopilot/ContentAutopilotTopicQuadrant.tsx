@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 
-import { ScatterChart } from '@posthog/quill-charts'
-import type { ScatterChartConfig, ScatterSeries } from '@posthog/quill-charts'
+import { ScatterChart } from '@hoggium/quill-charts'
+import type { ScatterChartConfig, ScatterSeries } from '@hoggium/quill-charts'
 
 import { useChartTheme } from 'lib/charts/hooks'
 import { getColorVar } from 'lib/colors'

@@ -1,5 +1,5 @@
 import { IconCopy } from '@posthog/icons'
-import { Button, Field, FieldDescription, FieldLabel, Text } from '@posthog/quill'
+import { Button, Field, FieldDescription, FieldLabel, Text } from '@hoggium/quill'
 
 import { copyForwardingAddress } from '../EmailForwardingAddress/copyForwardingAddress'
 

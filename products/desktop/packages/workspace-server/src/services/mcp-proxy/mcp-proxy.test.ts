@@ -1,4 +1,4 @@
-import type { RootLogger } from "@posthog/di/logger";
+import type { RootLogger } from "@hoggium/di/logger";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { McpProxyService } from "./mcp-proxy";
 import type { McpProxyAuth } from "./ports";
@@ -359,8 +359,8 @@ describe("McpProxyService", () => {
     });
 
     it("passes an installation credential failure through without refreshing", async () => {
-      // The failing credential belongs to the connected vendor, not to PostHog, so a
-      // PostHog token refresh cannot fix it and the retry only hides the real error.
+      // The failing credential belongs to the connected vendor, not to Hoggium, so a
+      // Hoggium token refresh cannot fix it and the retry only hides the real error.
       authServiceMock.authenticatedFetch.mockResolvedValue(
         new Response(JSON.stringify({ error: "Authentication failed" }), {
           status: 401,

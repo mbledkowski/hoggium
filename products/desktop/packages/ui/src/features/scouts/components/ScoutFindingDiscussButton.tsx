@@ -1,9 +1,9 @@
 import { ChatCircleIcon } from "@phosphor-icons/react";
-import type { ScoutEmission } from "@posthog/api-client/posthog-client";
-import { buildScoutFindingDiscussPrompt } from "@posthog/core/scouts/scoutPrompts";
+import type { ScoutEmission } from "@hoggium/api-client/posthog-client";
+import { buildScoutFindingDiscussPrompt } from "@hoggium/core/scouts/scoutPrompts";
 import { Button } from "@posthog/quill";
 import { prettifyScoutSkillName } from "@posthog/shared/scout-names";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
 import { Flex, Popover, Text, TextArea } from "@radix-ui/themes";
 import { useCallback, useMemo, useState } from "react";
 import { useScoutChatTask } from "../hooks/useScoutChatTask";

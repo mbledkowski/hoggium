@@ -1,4 +1,4 @@
-import type { CodexCloudTerminal } from "@posthog/core/integrations/codexCloudAccountService";
+import type { CodexCloudTerminal } from "@hoggium/core/integrations/codexCloudAccountService";
 import {
   Button,
   Dialog,
@@ -8,11 +8,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@posthog/quill";
-import { useConnectCodexCloudAccount } from "@posthog/ui/features/settings/codexCloudAccount";
+import { useConnectCodexCloudAccount } from "@hoggium/ui/features/settings/codexCloudAccount";
 import {
   AuthTerminalPanel,
   type AuthTerminalStatus,
-} from "@posthog/ui/features/settings/components/AuthTerminalPanel";
+} from "@hoggium/ui/features/settings/components/AuthTerminalPanel";
 import { type ReactElement, useCallback, useState } from "react";
 
 interface CodexCloudAuthTerminalDialogProps {
@@ -44,7 +44,7 @@ export function CodexCloudAuthTerminalDialog({
     if (!stopped) return "Finish the login in this terminal.";
     if (connected)
       return "ChatGPT account connected. You can close this window.";
-    return "Handing the login to PostHog.";
+    return "Handing the login to Hoggium.";
   })();
 
   const handleExit = useCallback(
@@ -72,7 +72,7 @@ export function CodexCloudAuthTerminalDialog({
         <DialogBody className="flex flex-col gap-3">
           <p className="text-muted-foreground text-xs leading-relaxed">
             Follow the steps in this terminal. Desktop hands the login to
-            PostHog when it finishes. This login is separate from your local
+            Hoggium when it finishes. This login is separate from your local
             codex login.
           </p>
 

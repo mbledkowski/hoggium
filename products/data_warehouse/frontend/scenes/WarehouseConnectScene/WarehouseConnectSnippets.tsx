@@ -1,7 +1,7 @@
 import posthog from 'posthog-js'
 import { useState } from 'react'
 
-import { Tabs, TabsContent, TabsList, TabsTrigger, Text } from '@posthog/quill'
+import { Tabs, TabsContent, TabsList, TabsTrigger, Text } from '@hoggium/quill'
 
 import type { WarehouseTrinoConnectionApi } from 'products/data_warehouse/frontend/generated/api.schemas'
 

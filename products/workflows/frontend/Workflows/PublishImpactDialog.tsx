@@ -20,7 +20,7 @@ function PublishImpactContent({
         <div className="flex flex-col gap-3">
             {movesToSandboxSender && (
                 <LemonBanner type="warning">
-                    These changes put email steps on the PostHog test sender. Those steps reach only verified members of
+                    These changes put email steps on the Hoggium test sender. Those steps reach only verified members of
                     your organization, and everyone else is skipped.
                 </LemonBanner>
             )}

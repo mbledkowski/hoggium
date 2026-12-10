@@ -10,7 +10,7 @@ import type { BatchExportApi } from 'products/batch_exports/frontend/generated/a
 export const humanizeBatchExportName = (service: BatchExportService['type']): string => {
     switch (service) {
         case 'HTTP':
-            return 'PostHog HTTP'
+            return 'Hoggium HTTP'
         case 'AzureBlob':
             return 'Azure Blob Storage'
         case 'AwsS3':
@@ -175,7 +175,7 @@ export function statusToProgressStrokeColor(status: BatchExportStatus): string {
         case 'ContinuedAsNew':
         case 'Running':
         case 'Starting':
-            return 'var(--brand-blue)'
+            return 'var(--color-blue-600)'
         case 'Cancelled':
         case 'Terminated':
         case 'TimedOut':

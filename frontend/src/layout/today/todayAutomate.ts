@@ -20,6 +20,7 @@ function automateSpecs(): TodayPaneProductSpec[] {
             item: { path: 'Subscriptions', iconType: 'team_activity', href: urls.subscriptions() },
             // pinned: autocapture `data-attr` suffix, `automate-sidebar-product-subscriptions`.
             key: 'subscriptions',
+            proprietaryOnly: true,
         },
         {
             href: urls.inbox('scouts'),

@@ -2,13 +2,13 @@ import {
   buildTaskMap,
   groupWorktrees,
   parseWorktreeLimit,
-} from "@posthog/core/settings/worktreeGrouping";
-import { deleteWorktree as runDeleteWorktree } from "@posthog/core/settings/worktreeMaintenanceService";
-import { useHostTRPC, useHostTRPCClient } from "@posthog/host-router/react";
+} from "@hoggium/core/settings/worktreeGrouping";
+import { deleteWorktree as runDeleteWorktree } from "@hoggium/core/settings/worktreeMaintenanceService";
+import { useHostTRPC, useHostTRPCClient } from "@hoggium/host-router/react";
 import {
   SettingsCard,
   SettingsCardRow,
-} from "@posthog/ui/features/settings/components/SettingsCard";
+} from "@hoggium/ui/features/settings/components/SettingsCard";
 import { Switch, Text, TextField } from "@radix-ui/themes";
 import { useQueries, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useMemo, useState } from "react";

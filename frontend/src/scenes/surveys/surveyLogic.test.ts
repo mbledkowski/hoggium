@@ -6,6 +6,7 @@ import { lemonToast } from '@posthog/lemon-ui'
 import api from 'lib/api'
 import { TaxonomicFilterGroupType } from 'lib/components/TaxonomicFilter/types'
 import { dayjs } from 'lib/dayjs'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import {
     getSurveyTranslationDraftPayload,
     mergeResponsesByQuestion,
@@ -25,6 +26,7 @@ import {
     EventPropertyFilter,
     LinkSurveyQuestion,
     OpenQuestionProcessedResponses,
+    PreflightStatus,
     PropertyFilterType,
     PropertyOperator,
     ResponsesByQuestion,
@@ -2537,6 +2539,51 @@ describe('surveyLogic update that needs approval', () => {
 
         expect(info).toHaveBeenCalled()
     })
+})
+
+describe('surveyLogic headline', () => {
+    let logic: ReturnType<typeof surveyLogic.build>
+
+    beforeEach(async () => {
+        initKeaTests()
+
+        useMocks({
+            get: {
+                '/api/projects/:team/surveys/': () => [200, { count: 0, results: [], next: null, previous: null }],
+                '/api/projects/:team/surveys/test-survey/': () => [200, createPersistedSurvey()],
+                '/api/projects/:team/surveys/test-survey/archived-response-uuids/': () => [200, []],
+            },
+        })
+        jest.spyOn(api, 'queryHogQL').mockResolvedValue({ results: [] })
+
+        logic = surveyLogic({ id: 'test-survey' })
+        logic.mount()
+        await expectLogic(logic).toFinishAllListeners()
+    })
+
+    it.each([
+        ['available', true],
+        ['unavailable', false],
+    ])(
+        'asks the backend to generate a headline only when proprietary features are available (%s)',
+        async (_, available) => {
+            preflightLogic.actions.loadPreflightSuccess({ proprietary_features_available: available } as PreflightStatus)
+            const getSummaryHeadline = jest.spyOn(api.surveys, 'getSummaryHeadline').mockResolvedValue({
+                headline: 'Responses are positive',
+                responses_sampled: 3,
+                has_more: false,
+            })
+
+            await expectLogic(logic, () => {
+                logic.actions.loadSurveyHeadline(true)
+            })
+                .toDispatchActions(['loadSurveyHeadline', 'loadSurveyHeadlineSuccess'])
+                .toMatchValues({ surveyHeadline: available ? partial({ headline: 'Responses are positive' }) : null })
+
+            expect(getSummaryHeadline).toHaveBeenCalledTimes(available ? 1 : 0)
+            expect(logic.values.survey.headline_summary).toBe(available ? 'Responses are positive' : undefined)
+        }
+    )
 })
 
 describe('processResultsForSurveyQuestions', () => {

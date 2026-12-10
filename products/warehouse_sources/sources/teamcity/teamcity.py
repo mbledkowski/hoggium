@@ -121,7 +121,7 @@ def _check_host_safe(host: str, team_id: int) -> None:
 
     On Cloud the Bearer token crosses the public internet, so plain http would expose it to
     on-path capture — require https there (mirrors `custom/source.py:_check_url`). Self-hosted
-    PostHog may sit next to an internal TeamCity server over http, so http stays allowed.
+    Hoggium may sit next to an internal TeamCity server over http, so http stays allowed.
     """
     parsed = urlparse(normalize_host(host))
     if is_cloud() and parsed.scheme != "https":

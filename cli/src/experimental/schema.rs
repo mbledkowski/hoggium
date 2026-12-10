@@ -54,7 +54,7 @@ impl Language {
         match self {
             Language::TypeScript => format!(
                 r#"
-1. Import PostHog from your generated module:
+1. Import the SDK from your generated module:
    import posthog from './{output_path}'
 2. Use typed events with autocomplete and type safety on known events:
    posthog.capture('event_name', {{ property: 'value' }})
@@ -64,7 +64,7 @@ impl Language {
             ),
             Language::Golang => format!(
                 r#"
-1. Install the PostHog Go SDK if you haven't already:
+1. Install the Go SDK if you haven't already:
    go get github.com/posthog/posthog-go
 2. Store the generated Go code in a folder named `typed` (e.g. `/src/lib/typed`):
    mkdir -p <your-directory>/src/lib/typed
@@ -85,7 +85,7 @@ You can add optional properties through the option functions:
 1. Save the generated file in your project (if not generated there already):
    mv {output_path} <your-project>/posthog_typed.py
 
-2. Import and use the typed PostHog client:
+2. Import and use the typed client:
    from posthog_typed import PosthogTyped
 
    client = PosthogTyped("<ph_project_token>", host="<ph_client_api_host>")
@@ -176,7 +176,7 @@ impl Module {
             r#"
 1. Import the event types into your analytics code (no SDK dependency):
    import type {{ EventName, EventProperties }} from './{output_path}'
-2. Use them to type the calls to your PostHog SDK, for example posthog-react-native:
+2. Use them to type the calls to your SDK, for example posthog-react-native:
    function track<K extends EventName>(event: K, properties: EventProperties<K>) {{
        posthog.capture(event, properties)
    }}
@@ -309,7 +309,7 @@ pub fn pull(
     };
 
     info!(
-        "Fetching {} definitions from PostHog...",
+        "Fetching {} definitions from Hoggium...",
         module.display_name()
     );
 
@@ -402,7 +402,7 @@ fn determine_output_path(module: Module, output_override: Option<String>) -> Res
         .unwrap_or_else(|| ".".to_string());
 
     let help_message = format!(
-        "Your app will import PostHog from this file, so it should be accessible \
+        "Your app will import the SDK from this file, so it should be accessible \
          throughout your codebase (e.g., src/lib/, app/lib/, or your project root). \
          This path will be saved in posthog.json and can be changed later. \
          Current directory: {current_dir}"
@@ -439,7 +439,7 @@ fn normalize_output_path(path: &str, module: Module) -> String {
 
 pub fn status() -> Result<()> {
     // Check authentication
-    crate::safe_println!("\nPostHog Schema Sync Status\n");
+    crate::safe_println!("\nHoggium Schema Sync Status\n");
 
     crate::safe_println!("Authentication:");
     let config = context().config.clone();
@@ -524,10 +524,10 @@ fn fetch_definitions(client: &PHClient, module: Module) -> Result<DefinitionsRes
         module.display_name()
     ))?;
 
-    // A PostHog that predates `sdk` ignores the query and sends the posthog-js module, without saying which SDK
+    // A Hoggium that predates `sdk` ignores the query and sends the posthog-js module, without saying which SDK
     if module.types_only() && json.sdk.as_deref() != Some(TypeScriptSdk::TypesOnly.as_str()) {
         anyhow::bail!(
-            "This PostHog instance cannot generate TypeScript types without an SDK yet. Update PostHog, or pull without --sdk none"
+            "This Hoggium instance cannot generate TypeScript types without an SDK yet. Update Hoggium, or pull without --sdk none"
         );
     }
 
@@ -559,7 +559,7 @@ fn select_typescript_sdk() -> Result<TypeScriptSdk> {
         "posthog-js: wrap it so capture() checks your events",
         "Another SDK, such as posthog-react-native: only the event types",
     ];
-    match Select::new("Which PostHog SDK does this app use?", options.clone()).prompt() {
+    match Select::new("Which the SDK does this app use?", options.clone()).prompt() {
         Ok(selected) if selected == options[1] => Ok(TypeScriptSdk::TypesOnly),
         Ok(_) | Err(InquireError::NotTTY) => Ok(TypeScriptSdk::PosthogJs),
         Err(err) => Err(err).context("Failed to select the TypeScript SDK"),

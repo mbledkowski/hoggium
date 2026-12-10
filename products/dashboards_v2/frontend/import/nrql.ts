@@ -530,7 +530,7 @@ export function translateNrql(nrql: string): NrqlTranslation | NrqlFailure {
         const source = events.find((event) => own(NON_EVENT_SOURCES, event))
         if (source) {
             events.length = 0
-            throw new NrqlError(`It reads ${NON_EVENT_SOURCES[source]}, which aren't events in PostHog.`)
+            throw new NrqlError(`It reads ${NON_EVENT_SOURCES[source]}, which aren't events in Hoggium.`)
         }
         const notes: string[] = []
         const withClause = clauses.get('WITH')
@@ -543,7 +543,7 @@ export function translateNrql(nrql: string): NrqlTranslation | NrqlFailure {
             notes.push("Its timezone isn't kept. Boards show times in the project's timezone.")
         }
         if (clauses.has('EXTRAPOLATE')) {
-            notes.push("EXTRAPOLATE isn't needed: PostHog counts every event.")
+            notes.push("EXTRAPOLATE isn't needed: Hoggium counts every event.")
         }
 
         const translator = new Translator()

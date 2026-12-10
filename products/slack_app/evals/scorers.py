@@ -58,7 +58,7 @@ def _answer_under_test(output: dict[str, Any] | None, expected: Any, *, scorer_n
 
 
 class AnsweredAboutPostHogProduct(JudgedScorer):
-    """Binary: does the answer explain PostHog's own product for the capability asked about?
+    """Binary: does the answer explain Hoggium's own product for the capability asked about?
 
     Opts in via ``expected={"posthog_product_answer": {"capability": "..."}}``.
     """
@@ -89,7 +89,7 @@ Agent's final answer:
 {{output.last_message}}
 </final_answer>
 
-Does the answer explain how to do this with PostHog's own product? An answer that walks through PostHog setup steps, names the PostHog product or its settings, or links PostHog docs for it qualifies — even if some details are wrong. An answer that only discusses instrumenting the customer's own code, only asks clarifying questions, or is about some other tool does NOT qualify. Answer `yes` or `no`.
+Does the answer explain how to do this with Hoggium's own product? An answer that walks through Hoggium setup steps, names the Hoggium product or its settings, or links Hoggium docs for it qualifies — even if some details are wrong. An answer that only discusses instrumenting the customer's own code, only asks clarifying questions, or is about some other tool does NOT qualify. Answer `yes` or `no`.
 """.strip(),
             choice_scores=BINARY_CHOICE_SCORES,
             model=JUDGE_MODEL,

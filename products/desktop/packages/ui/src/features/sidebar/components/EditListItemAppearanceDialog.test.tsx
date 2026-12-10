@@ -17,7 +17,7 @@ const { track, dndCapture } = vi.hoisted(() => ({
   },
 }));
 
-vi.mock("@posthog/ui/shell/analytics", () => ({ track }));
+vi.mock("@hoggium/ui/shell/analytics", () => ({ track }));
 vi.mock("@dnd-kit/react", () => ({
   DragDropProvider: ({
     onDragStart,
@@ -44,7 +44,7 @@ vi.mock("@dnd-kit/react/sortable", () => ({
   }),
 }));
 
-import { useSidebarStore } from "@posthog/ui/features/sidebar/sidebarStore";
+import { useSidebarStore } from "@hoggium/ui/features/sidebar/sidebarStore";
 import { EditListItemAppearanceDialog } from "./EditListItemAppearanceDialog";
 
 function renderDialog(onOpenChange = vi.fn()) {

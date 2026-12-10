@@ -2,11 +2,11 @@
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "properties": {
         "date_from": {
-            "description": "Start of the window to aggregate sessions over. PostHog date string — relative (e.g. '-7d', '-24h') or an absolute ISO timestamp. Defaults to '-7d'.",
+            "description": "Start of the window to aggregate sessions over. Hoggium date string — relative (e.g. '-7d', '-24h') or an absolute ISO timestamp. Defaults to '-7d'.",
             "type": "string"
         },
         "date_to": {
-            "description": "End of the window. PostHog date string or absolute ISO timestamp. Defaults to now.",
+            "description": "End of the window. Hoggium date string or absolute ISO timestamp. Defaults to now.",
             "type": "string"
         },
         "feedback_only": {

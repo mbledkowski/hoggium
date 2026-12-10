@@ -50,7 +50,7 @@ export function AIFeaturesSettings(): JSX.Element {
                     </LemonTag>
                 </h3>
                 <p className="text-muted-foreground">
-                    When this is on, PostHog uses AI to summarize issues created after you turn it on: what happened,
+                    When this is on, Hoggium uses AI to summarize issues created after you turn it on: what happened,
                     the likely cause, who is affected, and a next step. Each summary uses your organization's AI
                     credits. Summaries also need your organization to approve AI data processing.
                 </p>

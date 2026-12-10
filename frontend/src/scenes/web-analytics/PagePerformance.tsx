@@ -50,7 +50,7 @@ const TabEmptyState = ({ state }: { state: PagePerformanceTabState }): JSX.Eleme
             }
         >
             <p className="m-0">
-                Install PostHog on your site to see how search engines, AI assistants, and AI crawlers reach your pages.
+                Install Hoggium on your site to see how search engines, AI assistants, and AI crawlers reach your pages.
             </p>
         </PagePerformanceEmptyState>
     ) : (
@@ -64,11 +64,11 @@ const AiTrafficEmptyState = (): JSX.Element => (
         title="No AI referrals in this range"
         action={
             <Link to={CHANNEL_TYPE_DOCS} target="_blank">
-                How PostHog works out where a visit came from
+                How Hoggium works out where a visit came from
             </Link>
         }
     >
-        <p className="m-0">Nobody arrived from an AI assistant that PostHog could attribute.</p>
+        <p className="m-0">Nobody arrived from an AI assistant that Hoggium could attribute.</p>
         <p className="m-0">
             This is a lower bound. Some assistants strip the referrer, and those visits land in Direct instead.
         </p>
@@ -78,7 +78,7 @@ const AiTrafficEmptyState = (): JSX.Element => (
 const CrawlersEmptyState = ({ state }: { state: PagePerformanceCrawlerState }): JSX.Element =>
     state === 'needs-server-logs' ? (
         <PagePerformanceEmptyState
-            title="PostHog can't see your AI crawlers yet"
+            title="Hoggium can't see your AI crawlers yet"
             action={
                 <LemonButton
                     type="primary"
@@ -99,7 +99,7 @@ const CrawlersEmptyState = ({ state }: { state: PagePerformanceCrawlerState }): 
     ) : (
         <PagePerformanceEmptyState title="No AI crawlers in this range">
             <p className="m-0">
-                Your server logs are reaching PostHog, but no AI crawler read these pages. Try a wider date range.
+                Your server logs are reaching Hoggium, but no AI crawler read these pages. Try a wider date range.
             </p>
         </PagePerformanceEmptyState>
     )

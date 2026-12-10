@@ -3,7 +3,7 @@ import { useActions, useValues } from 'kea'
 import { useEffect, useState } from 'react'
 
 import { IconFilter, IconRefresh } from '@posthog/icons'
-import { Badge, Button, Toggle, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Badge, Button, Toggle, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import { useMaxTool } from 'scenes/max/useMaxTool'
 import { sessionRecordingSavedFiltersLogic } from 'scenes/session-recordings/filters/sessionRecordingSavedFiltersLogic'

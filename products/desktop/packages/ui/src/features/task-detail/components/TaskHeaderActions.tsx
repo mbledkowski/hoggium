@@ -1,20 +1,20 @@
 import type { Task } from "@posthog/shared/domain-types";
-import { AutoresearchHeaderButton } from "@posthog/ui/features/autoresearch/AutoresearchHeaderButton";
-import { useDiffStatsToggle } from "@posthog/ui/features/code-review/hooks/useDiffStatsToggle";
+import { AutoresearchHeaderButton } from "@hoggium/ui/features/autoresearch/AutoresearchHeaderButton";
+import { useDiffStatsToggle } from "@hoggium/ui/features/code-review/hooks/useDiffStatsToggle";
 import {
   formatHotkey,
   SHORTCUTS,
-} from "@posthog/ui/features/command/keyboard-shortcuts";
-import { DiffStatsBadge } from "@posthog/ui/features/diff-stats/DiffStatsBadge";
-import { BranchSelector } from "@posthog/ui/features/git-interaction/components/BranchSelector";
-import { TaskActionsMenu } from "@posthog/ui/features/git-interaction/components/TaskActionsMenu";
-import { useReviewInRightPanel } from "@posthog/ui/features/navigation/useReviewInRightPanel";
+} from "@hoggium/ui/features/command/keyboard-shortcuts";
+import { DiffStatsBadge } from "@hoggium/ui/features/diff-stats/DiffStatsBadge";
+import { BranchSelector } from "@hoggium/ui/features/git-interaction/components/BranchSelector";
+import { TaskActionsMenu } from "@hoggium/ui/features/git-interaction/components/TaskActionsMenu";
+import { useReviewInRightPanel } from "@hoggium/ui/features/navigation/useReviewInRightPanel";
 import {
   useIsCloudTask,
   useWorkspace,
   useWorkspaceLoaded,
-} from "@posthog/ui/features/workspace/useWorkspace";
-import { Tooltip } from "@posthog/ui/primitives/Tooltip";
+} from "@hoggium/ui/features/workspace/useWorkspace";
+import { Tooltip } from "@hoggium/ui/primitives/Tooltip";
 import { TaskOverflowMenu } from "./TaskOverflowMenu";
 
 function TaskDiffStatsBadge({ task }: { task: Task }) {

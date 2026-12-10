@@ -33,7 +33,7 @@ describe('extensionPanelState', () => {
             ],
             ['the PostHog app', { tabUrl: 'https://us.posthog.com/project/1' }, { kind: 'posthog-app' }],
             [
-                'the PostHog app as an authorized URL',
+                'the Hoggium app as an authorized URL',
                 { tabUrl: 'https://us.posthog.com/project/1', authorizedUrls: ['https://us.posthog.com'] },
                 { kind: 'ready', origin: 'https://us.posthog.com' },
             ],

@@ -1,5 +1,5 @@
-import type { TaskService } from "@posthog/core/task-detail/taskService";
-import type { RootLogger } from "@posthog/di/logger";
+import type { TaskService } from "@hoggium/core/task-detail/taskService";
+import type { RootLogger } from "@hoggium/di/logger";
 import {
   type AgentConversationEvent,
   agentConversationEventToAcpNotification,

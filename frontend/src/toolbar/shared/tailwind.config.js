@@ -1,5 +1,5 @@
 // eslint-disable-next-line no-undef
-const config = require('@posthog/tailwind/tailwind.config.js')
+const config = require('@hoggium/tailwind/tailwind.config.js')
 
 // The app's list scans every product and scene, which is slow. bin/check-toolbar-graph.mjs fails when
 // the toolbar bundles a file outside this list.

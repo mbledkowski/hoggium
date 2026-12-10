@@ -52,7 +52,7 @@ const rules: GuidanceRule[] = [
         id: 'replay-empty-to-recording-off',
         recordingEnabled: false,
         text: [
-            'Session recording is turned off for this project, so PostHog records no new sessions.',
+            'Session recording is turned off for this project, so Hoggium records no new sessions.',
             'Recordings made before it was turned off stay available until they expire.',
             'Do not turn it on unless the user asks for that.',
         ].join(' '),

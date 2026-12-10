@@ -1,9 +1,3 @@
-import { useActions, useValues } from 'kea'
-import { ReactNode } from 'react'
-
-import * as climber1Png from '@posthog/brand/hoggies/png/climber-1'
-import * as hogpatchPng from '@posthog/brand/hoggies/png/hogpatch'
-import { IconArrowRight, IconCheck, IconInfo, IconWarning } from '@posthog/icons'
 import {
     Button,
     Card,
@@ -28,12 +22,17 @@ import {
     Tooltip,
     TooltipContent,
     TooltipTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
+import { useActions, useValues } from 'kea'
+import { ReactNode } from 'react'
 
-import { pngHoggie } from 'lib/brand/hoggies'
+import { IconArrowRight, IconCheck, IconInfo, IconWarning } from '@posthog/icons'
+
+import { FeatureUnavailable } from 'lib/components/FeatureUnavailable/FeatureUnavailable'
 import { useOnMountEffect } from 'lib/hooks/useOnMountEffect'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 import { billingLogic } from 'lib/logic/billing/billingLogic'
+import { preflightLogic, PROPRIETARY_FEATURE_UNAVAILABLE_REASON } from 'lib/logic/preflightLogic'
 import { eventUsageLogic } from 'lib/utils/eventUsageLogic'
 import { billingProductLogic } from 'scenes/billing/billingProductLogic'
 import { paymentEntryLogic } from 'scenes/billing/paymentEntryLogic'
@@ -43,12 +42,8 @@ import { urls } from 'scenes/urls'
 import { ProductKey } from '~/queries/schema/schema-general'
 import { BillingProductV2Type, StartupProgramLabel } from '~/types'
 
-import { DanglingHedgehog } from './DanglingHedgehog'
 import { StartupProgramForm } from './StartupProgramForm'
 import { StartupProgramLogicProps, startupProgramLogic } from './startupProgramLogic'
-
-const HedgehogHogpatch = pngHoggie(hogpatchPng)
-const HedgehogClimber = pngHoggie(climber1Png)
 
 /** A page that says why the application is unavailable, and sends the reader back to the app. */
 function StartupProgramNotice({ title, children }: { title: ReactNode; children: ReactNode }): JSX.Element {
@@ -61,7 +56,7 @@ function StartupProgramNotice({ title, children }: { title: ReactNode; children:
                 <CardContent className="flex flex-col items-start gap-2">
                     {children}
                     <Button variant="primary" render={<LinkPrimitive to={urls.projectRoot()} />}>
-                        Return to PostHog
+                        Return to Hoggium
                     </Button>
                 </CardContent>
             </Card>
@@ -131,7 +126,8 @@ export function StartupProgram(): JSX.Element {
         shouldShowEmailDomainBlockedGate,
         user,
     } = useValues(startupProgramLogic)
-    const { billing, billingLoading, accountOwner, ycCreditsState } = useValues(billingLogic)
+    const { billing, billingLoading, ycCreditsState } = useValues(billingLogic)
+    const { proprietaryFeaturesAvailable, proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
 
     const expiryDate = billing?.amount_off_expires_at?.format('LL')
     const ycCreditsMessage = {
@@ -153,6 +149,15 @@ export function StartupProgram(): JSX.Element {
         (product) => product.type === ProductKey.PLATFORM_AND_SUPPORT
     )
 
+    if (!proprietaryFeaturesAvailable) {
+        return (
+            <FeatureUnavailable
+                title="Startup program"
+                reason={proprietaryFeaturesDisabledReason ?? PROPRIETARY_FEATURE_UNAVAILABLE_REASON}
+            />
+        )
+    }
+
     // Show early return banner only for non-YC pages when already on a plan
     // For YC pages, we show the full page with a status box instead
     if (isCurrentlyOnStartupPlan && !isYC) {
@@ -160,7 +165,7 @@ export function StartupProgram(): JSX.Element {
             <StartupProgramNotice title={`You are already in the ${currentProgramName}`}>
                 <Text>It looks like your organization is already part of our {currentProgramName}.</Text>
                 {currentStartupProgramLabel === StartupProgramLabel.YC && <Text>{ycCreditsMessage}</Text>}
-                <Text>If you have any questions, please contact our support team.</Text>
+                <Text>If you have any questions, please contact your instance administrator.</Text>
             </StartupProgramNotice>
         )
     }
@@ -171,7 +176,7 @@ export function StartupProgram(): JSX.Element {
             <StartupProgramNotice title="You were already in the Startup Program">
                 <Text>
                     It looks like your organization was already part of our Startup Program. If you have any questions,
-                    please contact our support team.
+                    please contact your instance administrator.
                 </Text>
             </StartupProgramNotice>
         )
@@ -182,10 +187,7 @@ export function StartupProgram(): JSX.Element {
             <StartupProgramNotice title="You are already on an annual plan">
                 <Text>
                     It looks like your organization is already on our annual plan. If you have any questions, please
-                    contact{' '}
-                    {accountOwner?.name && accountOwner?.email
-                        ? `your PostHog human ${accountOwner.name.split(' ')[0]} at ${accountOwner.email}`
-                        : 'our support team'}
+                    contact your instance administrator.
                 </Text>
             </StartupProgramNotice>
         )
@@ -210,38 +212,29 @@ export function StartupProgram(): JSX.Element {
     }
 
     return (
-        <div data-quill className="@container/startup-page flex min-h-full">
-            <div className="@container/startup-content flex-1 min-w-0 px-3 py-6 pb-16 @min-[32rem]/startup-content:px-4">
+        <div data-quill className="min-h-full">
+            <div className="@container/startup-content px-3 py-6 pb-16 @min-[32rem]/startup-content:px-4">
                 <div className="mx-auto flex max-w-[1000px] flex-col gap-8">
-                    <div className="flex flex-col items-center gap-2 @min-[32rem]/startup-content:flex-row @min-[32rem]/startup-content:items-end @min-[32rem]/startup-content:gap-4">
-                        <div className="w-24 shrink-0 @min-[32rem]/startup-content:w-35">
-                            {isYC ? (
-                                <HedgehogHogpatch className="h-auto w-full" />
-                            ) : (
-                                <HedgehogClimber className="h-auto w-full" />
-                            )}
-                        </div>
-                        <div className="flex flex-col gap-2 text-center">
-                            <Heading size="2xl" render={<h1 />}>
-                                {isYC
-                                    ? "You've found our secret Y Combinator offer!"
-                                    : isReferralProgram && referrerDisplayName
-                                      ? `PostHog x ${referrerDisplayName}`
-                                      : "Apply for PostHog's startup program"}
-                            </Heading>
-                            {isYC ? (
-                                <Text variant="muted">
-                                    Get $50,000 in credits <span className="font-semibold">every. year. forever.</span>{' '}
-                                    (plus extras you'll actually use) to help you get to product-market fit. You'll keep
-                                    getting them until you hit $25M in funding.
-                                </Text>
-                            ) : (
-                                <Text variant="muted">
-                                    Get $50,000 in credits (plus extras you'll actually use) to help you get to
-                                    product-market fit.
-                                </Text>
-                            )}
-                        </div>
+                    <div className="flex flex-col items-center gap-2 text-center">
+                        <Heading size="2xl" render={<h1 />}>
+                            {isYC
+                                ? "You've found our secret Y Combinator offer!"
+                                : isReferralProgram && referrerDisplayName
+                                  ? `Hoggium x ${referrerDisplayName}`
+                                  : "Apply for Hoggium's startup program"}
+                        </Heading>
+                        {isYC ? (
+                            <Text variant="muted">
+                                Get $50,000 in credits <span className="font-semibold">every. year. forever.</span>{' '}
+                                (plus extras you'll actually use) to help you get to product-market fit. You'll keep
+                                getting them until you hit $25M in funding.
+                            </Text>
+                        ) : (
+                            <Text variant="muted">
+                                Get $50,000 in credits (plus extras you'll actually use) to help you get to
+                                product-market fit.
+                            </Text>
+                        )}
                     </div>
 
                     <div className="grid items-start gap-4 @min-[56rem]/startup-content:grid-cols-2">
@@ -261,7 +254,7 @@ export function StartupProgram(): JSX.Element {
                                         </ItemMedia>
                                         <ItemContent>
                                             <ItemTitle>
-                                                $50,000 in PostHog credit
+                                                $50,000 in Hoggium credit
                                                 {isYC && (
                                                     <>
                                                         {' '}
@@ -378,7 +371,7 @@ export function StartupProgram(): JSX.Element {
                                         <Text size="xs" variant="muted" className="flex gap-1">
                                             <span className="text-xxs align-super">2</span>
                                             Boring international customs reasons mean users outside US/Canada get a $150
-                                            PostHog merch voucher instead.
+                                            Hoggium merch voucher instead.
                                         </Text>
                                     </div>
                                 )}
@@ -405,9 +398,11 @@ export function StartupProgram(): JSX.Element {
                                                 annually.
                                             </Text>
                                         )}
-                                        <Text>If you have any questions, please contact our support team.</Text>
+                                        <Text>
+                                            If you have any questions, please contact your instance administrator.
+                                        </Text>
                                         <Button variant="primary" render={<LinkPrimitive to={urls.projectRoot()} />}>
-                                            Return to PostHog
+                                            Return to Hoggium
                                         </Button>
                                     </CardContent>
                                 </Card>
@@ -476,7 +471,7 @@ export function StartupProgram(): JSX.Element {
                                                         <EmptyDescription>
                                                             Thank you for your application! We'll review it and get back
                                                             to you as soon as possible. In the meantime, you can
-                                                            continue using PostHog.
+                                                            continue using Hoggium.
                                                         </EmptyDescription>
                                                     </EmptyHeader>
                                                     <EmptyContent>
@@ -484,7 +479,7 @@ export function StartupProgram(): JSX.Element {
                                                             variant="primary"
                                                             render={<LinkPrimitive to={urls.projectRoot()} />}
                                                         >
-                                                            Return to PostHog
+                                                            Return to Hoggium
                                                         </Button>
                                                     </EmptyContent>
                                                 </Empty>
@@ -522,7 +517,6 @@ export function StartupProgram(): JSX.Element {
                     </div>
                 </div>
             </div>
-            <DanglingHedgehog className="hidden @min-[80rem]/startup-page:block" />
         </div>
     )
 }

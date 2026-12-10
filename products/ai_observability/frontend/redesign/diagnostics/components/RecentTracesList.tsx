@@ -83,7 +83,7 @@ export function RecentTracesList({
         return (
             <ListErrorState
                 title="Could not load recent traces"
-                description="Try again. If it keeps happening, contact support."
+                description="Try again. If it keeps happening, contact your instance administrator."
                 retry={{ onClick: onRetry, 'data-attr': `${dataAttr}-recent-traces-retry` }}
             />
         )

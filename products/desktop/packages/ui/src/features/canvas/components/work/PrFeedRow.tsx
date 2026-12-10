@@ -2,15 +2,15 @@ import {
   getPrVisualConfig,
   parsePrNumber,
   summarizePrChecks,
-} from "@posthog/core/git-interaction/prStatus";
-import { taskStarter } from "@posthog/core/tasks/taskStatusPresentation";
+} from "@hoggium/core/git-interaction/prStatus";
+import { taskStarter } from "@hoggium/core/tasks/taskStatusPresentation";
 import { Badge, Card, CardContent } from "@posthog/quill";
 import { formatRelativeTimeShort } from "@posthog/shared";
-import { ActivityPresenceAvatar } from "@posthog/ui/features/canvas/components/ChannelItemPresence";
-import type { SpacePullRequest } from "@posthog/ui/features/canvas/components/work/useSpacePullRequests";
-import { getPrVisualIcon } from "@posthog/ui/features/git-interaction/prIcon";
-import { usePrChecks } from "@posthog/ui/features/pr-review/usePrChecks";
-import { openExternalUrl } from "@posthog/ui/shell/openExternal";
+import { ActivityPresenceAvatar } from "@hoggium/ui/features/canvas/components/ChannelItemPresence";
+import type { SpacePullRequest } from "@hoggium/ui/features/canvas/components/work/useSpacePullRequests";
+import { getPrVisualIcon } from "@hoggium/ui/features/git-interaction/prIcon";
+import { usePrChecks } from "@hoggium/ui/features/pr-review/usePrChecks";
+import { openExternalUrl } from "@hoggium/ui/shell/openExternal";
 
 function CiDot({ ci }: { ci: { label: string; color: string } }) {
   return (

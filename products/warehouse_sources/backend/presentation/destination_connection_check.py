@@ -36,8 +36,8 @@ class CheckFailure(StrEnum):
 # the host and parts of the connection string.
 FAILURE_MESSAGES: dict[CheckFailure, str] = {
     CheckFailure.UNREACHABLE: (
-        "PostHog could not connect to this server. Check the host and port. Then check that the "
-        "server accepts connections from PostHog's IP addresses and has an IPv4 address."
+        "Hoggium could not connect to this server. Check the host and port. Then check that the "
+        "server accepts connections from Hoggium's IP addresses and has an IPv4 address."
     ),
     CheckFailure.AUTHENTICATION: "The server rejected the user name or password. Check them and try again.",
     CheckFailure.UNKNOWN_DATABASE: "The database does not exist on this server. Check the database name and try again.",
@@ -45,7 +45,7 @@ FAILURE_MESSAGES: dict[CheckFailure, str] = {
         "The user cannot create tables in the schema. Grant the CREATE privilege on the schema, or "
         "on the database if the schema does not exist yet, and try again."
     ),
-    CheckFailure.BUSY: "PostHog is already running several connection checks. Wait a minute and try again.",
+    CheckFailure.BUSY: "Hoggium is already running several connection checks. Wait a minute and try again.",
 }
 
 
@@ -169,7 +169,7 @@ MOTHERDUCK_CONNECT_TIMEOUT_SECONDS = 15
 
 # Like the Postgres messages, these never include the driver's text.
 MOTHERDUCK_FAILURE_MESSAGES: dict[CheckFailure, str] = {
-    CheckFailure.UNREACHABLE: "PostHog could not connect to MotherDuck. Check the access token and try again.",
+    CheckFailure.UNREACHABLE: "Hoggium could not connect to MotherDuck. Check the access token and try again.",
     CheckFailure.AUTHENTICATION: (
         "MotherDuck rejected the access token. Create a new access token in MotherDuck and try again."
     ),
@@ -177,10 +177,10 @@ MOTHERDUCK_FAILURE_MESSAGES: dict[CheckFailure, str] = {
         "The database does not exist in this MotherDuck account. Check the database name and try again."
     ),
     CheckFailure.MISSING_PRIVILEGE: (
-        "PostHog cannot create tables in this database. Use a read-write access token and a database you own, "
+        "Hoggium cannot create tables in this database. Use a read-write access token and a database you own, "
         "not a share, and try again."
     ),
-    CheckFailure.BUSY: "PostHog is already running several connection checks. Wait a minute and try again.",
+    CheckFailure.BUSY: "Hoggium is already running several connection checks. Wait a minute and try again.",
 }
 
 

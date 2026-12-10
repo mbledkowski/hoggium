@@ -3,6 +3,8 @@ import { useActions, useValues } from 'kea'
 import { IconRefresh, IconSparkles } from '@posthog/icons'
 import { LemonButton, LemonSkeleton } from '@posthog/lemon-ui'
 
+import { preflightLogic } from 'lib/logic/preflightLogic'
+
 import { AIConsentPopoverWrapper } from 'scenes/settings/organization/AIConsentPopoverWrapper'
 
 import { surveyLogic } from './surveyLogic'
@@ -10,8 +12,10 @@ import { surveyLogic } from './surveyLogic'
 export function SurveyHeadline(): JSX.Element | null {
     const { survey, surveyHeadlineLoading, dataProcessingAccepted } = useValues(surveyLogic)
     const { loadSurveyHeadline } = useActions(surveyLogic)
+    const { proprietaryFeaturesAvailable, proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
+    const headlineUnavailable = !proprietaryFeaturesAvailable
 
-    if (!surveyHeadlineLoading && !survey.headline_summary) {
+    if (!surveyHeadlineLoading && !survey.headline_summary && !headlineUnavailable) {
         return null
     }
 
@@ -21,8 +25,18 @@ export function SurveyHeadline(): JSX.Element | null {
             size="xsmall"
             icon={<IconRefresh />}
             onClick={() => loadSurveyHeadline(true)}
-            tooltip={`Regenerate summary (last generated with ${survey.headline_response_count} responses)`}
-            disabledReason={!dataProcessingAccepted ? 'AI data processing must be approved to regenerate' : undefined}
+            tooltip={
+                survey.headline_summary
+                    ? `Regenerate summary (last generated with ${survey.headline_response_count} responses)`
+                    : 'Generate summary'
+            }
+            disabledReason={
+                headlineUnavailable
+                    ? proprietaryFeaturesDisabledReason
+                    : !dataProcessingAccepted
+                      ? 'AI data processing must be approved to regenerate'
+                      : undefined
+            }
         />
     )
 
@@ -36,7 +50,7 @@ export function SurveyHeadline(): JSX.Element | null {
                     </span>
                 </div>
                 {!surveyHeadlineLoading &&
-                    (dataProcessingAccepted ? (
+                    (dataProcessingAccepted || headlineUnavailable ? (
                         refreshButton
                     ) : (
                         <AIConsentPopoverWrapper showArrow onApprove={() => loadSurveyHeadline(true)}>
@@ -47,7 +61,7 @@ export function SurveyHeadline(): JSX.Element | null {
             {surveyHeadlineLoading ? (
                 <LemonSkeleton className="h-6 w-full" />
             ) : (
-                <div className="text-base">{survey.headline_summary}</div>
+                <div className="text-base">{survey.headline_summary || proprietaryFeaturesDisabledReason}</div>
             )}
         </div>
     )

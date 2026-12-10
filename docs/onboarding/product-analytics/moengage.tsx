@@ -21,7 +21,7 @@ export const getMoEngageSteps = (ctx: OnboardingComponentsContext): StepDefiniti
             badge: 'required',
             content: (
                 <>
-                    <Markdown>When prompted, enter your PostHog project token:</Markdown>
+                    <Markdown>When prompted, enter your Hoggium project token:</Markdown>
                     <CodeBlock
                         blocks={[
                             {
@@ -33,7 +33,7 @@ export const getMoEngageSteps = (ctx: OnboardingComponentsContext): StepDefiniti
                             },
                         ]}
                     />
-                    <Markdown>Enter your PostHog host:</Markdown>
+                    <Markdown>Enter your Hoggium host:</Markdown>
                     <CodeBlock
                         blocks={[
                             {
@@ -53,7 +53,7 @@ export const getMoEngageSteps = (ctx: OnboardingComponentsContext): StepDefiniti
             badge: 'recommended',
             content: (
                 <Markdown>
-                    Once configured, MoEngage will send event data to PostHog, allowing you to analyze customer
+                    Once configured, MoEngage will send event data to Hoggium, allowing you to analyze customer
                     engagement alongside your other product analytics data.
                 </Markdown>
             ),

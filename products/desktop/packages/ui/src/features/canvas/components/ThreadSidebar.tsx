@@ -1,11 +1,11 @@
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
 import type { Task } from "@posthog/shared/domain-types";
-import { ActivityPanel } from "@posthog/ui/features/canvas/components/ActivityPanel";
-import { ThreadPanel } from "@posthog/ui/features/canvas/components/ThreadPanel";
-import { useChannelsLayout } from "@posthog/ui/features/canvas/hooks/useChannelsLayout";
-import { useThreadPanelStore } from "@posthog/ui/features/canvas/stores/threadPanelStore";
-import { ResizableSidebar } from "@posthog/ui/primitives/ResizableSidebar";
-import { track } from "@posthog/ui/shell/analytics";
+import { ActivityPanel } from "@hoggium/ui/features/canvas/components/ActivityPanel";
+import { ThreadPanel } from "@hoggium/ui/features/canvas/components/ThreadPanel";
+import { useChannelsLayout } from "@hoggium/ui/features/canvas/hooks/useChannelsLayout";
+import { useThreadPanelStore } from "@hoggium/ui/features/canvas/stores/threadPanelStore";
+import { ResizableSidebar } from "@hoggium/ui/primitives/ResizableSidebar";
+import { track } from "@hoggium/ui/shell/analytics";
 import { useState } from "react";
 
 // The right-hand dock for a task's thread (collapsible, resizable). Flag on

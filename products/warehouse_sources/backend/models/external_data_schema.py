@@ -62,7 +62,7 @@ LEGACY_SYNC_TYPE_ALIASES: dict[str, ExternalDataSchemaSyncType] = {
 # Matched by `Any_Source_Errors`, so the exception text must keep this prefix.
 UNSUPPORTED_SYNC_TYPE_ERROR = "Unsupported sync type"
 UNSUPPORTED_SYNC_TYPE_DISABLED_MESSAGE = (
-    "This table has a sync type that PostHog does not support. Choose a sync type in the table's "
+    "This table has a sync type that Hoggium does not support. Choose a sync type in the table's "
     "sync settings, then re-enable the sync."
 )
 
@@ -84,7 +84,7 @@ def resolve_sync_type(value: str | None) -> ExternalDataSchemaSyncType | None:
 SYNC_DISABLED_JOB_ERROR = "Sync stopped because syncing was turned off"
 SCHEMA_DELETED_JOB_ERROR = "Sync stopped because the table was deleted"
 WORKER_RESTART_ERROR_MESSAGE = (
-    "This sync run was interrupted too many times by restarts on PostHog's side, so it did not finish. "
+    "This sync run was interrupted too many times by restarts on Hoggium's side, so it did not finish. "
     "It will run again automatically. No action is needed."
 )
 AUTO_DISABLED_JOB_ERROR = "Sync stopped because of an error that retrying would not fix"
@@ -325,7 +325,7 @@ class ExternalDataSchema(  # nosemgrep: semgrep.rules.security.prefer-uuid7-djan
     auto_disabled_at = models.DateTimeField(
         null=True,
         blank=True,
-        help_text="When PostHog stopped syncing this schema itself, after an error that retrying would not fix. "
+        help_text="When Hoggium stopped syncing this schema itself, after an error that retrying would not fix. "
         "Null while syncing is on, and while syncing is off because the user turned it off.",
     )
     latest_error = models.TextField(
@@ -405,7 +405,7 @@ class ExternalDataSchema(  # nosemgrep: semgrep.rules.security.prefer-uuid7-djan
     class Meta:
         db_table = "posthog_externaldataschema"
         indexes = [
-            # Serves the staff list of schemas PostHog stopped itself, newest first. Only those rows carry
+            # Serves the staff list of schemas Hoggium stopped itself, newest first. Only those rows carry
             # a stamp, so the partial index stays small.
             models.Index(
                 fields=["-auto_disabled_at"],
@@ -440,9 +440,9 @@ class ExternalDataSchema(  # nosemgrep: semgrep.rules.security.prefer-uuid7-djan
         return None
 
     def _apply_auto_disabled_marker(self, teardown_kind: str | None, update_fields: Iterable[str] | None) -> bool:
-        """Record whether PostHog stopped this schema itself. Returns whether the value changed.
+        """Record whether Hoggium stopped this schema itself. Returns whether the value changed.
 
-        The failure digest emails a team about a schema PostHog halted, and stays quiet about one
+        The failure digest emails a team about a schema Hoggium halted, and stays quiet about one
         the user switched off, so which of the two happened must outlive the write that stopped
         the schema. Only the auto-disable path supplies an error message through
         ``sync_disable_context``, and that is what tells the two apart. A save that leaves
@@ -1981,7 +1981,7 @@ def update_should_sync(
     if should_sync:
         schema.clear_failure_streak()
     elif not disable_error_message:
-        # Only a disable with an error message is PostHog stopping the schema. Any other disable is a
+        # Only a disable with an error message is Hoggium stopping the schema. Any other disable is a
         # decision to keep it off, so an earlier stop must not leave it eligible for a staff re-enable.
         schema.auto_disabled_at = None
     with sync_disable_context(error_message=disable_error_message, exclude_workflow_id=disable_exclude_workflow_id):
@@ -2551,7 +2551,7 @@ def get_schemas_for_direct_reconciliation(
 # offering the new name as a separate one.
 SCHEMA_RESOURCE_ID_METADATA_KEY = "source_resource_id"
 
-# Set to True in a schema's `schema_metadata` when the schema reads a definition PostHog stored on it,
+# Set to True in a schema's `schema_metadata` when the schema reads a definition Hoggium stored on it,
 # not one that discovery reports (a self-managed table moved into an object storage source reads the
 # exact files of its old URL pattern). Discovery can't report such a schema, so it must not disable it.
 SCHEMA_PINNED_METADATA_KEY = "pinned"

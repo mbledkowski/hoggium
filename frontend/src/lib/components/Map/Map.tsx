@@ -8,16 +8,30 @@ import { Protocol } from 'pmtiles'
 import { useEffect, useRef } from 'react'
 import useResizeObserver from 'use-resize-observer'
 
-import { preflightLogic } from 'lib/logic/preflightLogic'
 import { themeLogic } from 'lib/logic/themeLogic'
+import { getAppContext } from 'lib/utils/getAppContext'
 
 const protocol = new Protocol()
 maplibregl.addProtocol('pmtiles', protocol.tile)
 
-const BASE_URL = 'https://posthog-prod-maps.s3.us-east-1.amazonaws.com'
-// :TRICKY: The URL absolutely needs to be prefixed with `pmtiles://` to work!
-const PMTILES_URL = `pmtiles://${BASE_URL}/20230913.pmtiles`
-const GLYPH_URL = `${BASE_URL}/fonts/pbf/{fontstack}/{range}.pbf`
+/**
+ * Operator-supplied basemap. Hoggium ships no hosted tiles: a deployment that wants maps builds or
+ * hosts its own Protomaps PMTiles archive and glyph set and exposes both URLs in the preflight
+ * payload. Without them the map renders its unavailable state and makes no request.
+ */
+function basemapUrls(): { tiles: string | undefined; glyphs: string | undefined } {
+    const preflight = getAppContext()?.preflight
+    return {
+        tiles: preflight?.map_tiles_url ?? undefined,
+        glyphs: preflight?.map_glyphs_url ?? undefined,
+    }
+}
+
+const SOURCE_ID = 'basemap'
+
+function pmtilesUrl(url: string): string {
+    return url.startsWith('pmtiles://') ? url : `pmtiles://${url}`
+}
 
 /** Latitude and longtitude in degrees (+lat is east, -lat is west, +lon is south, -lon is north). */
 export interface MapProps {
@@ -30,21 +44,26 @@ export interface MapProps {
 }
 
 export function Map({ className, ...rest }: MapProps): JSX.Element {
-    const { isCloudOrDev } = useValues(preflightLogic)
-
-    if (!isCloudOrDev) {
+    const { tiles, glyphs } = basemapUrls()
+    if (!tiles || !glyphs) {
         return (
             <div className={`w-full h-full flex flex-col items-center justify-center text-secondary p-3 ${className}`}>
                 <h1>Map unavailable</h1>
-                <p>The map is currently only available in cloud deployments.</p>
+                <p>This instance has no basemap configured.</p>
             </div>
         )
     }
 
-    return <MapComponent className={className} {...rest} />
+    return <MapComponent className={className} tiles={tiles} glyphs={glyphs} {...rest} />
 }
 
-export function MapComponent({ center, markers, className }: MapProps): JSX.Element {
+export function MapComponent({
+    center,
+    markers,
+    className,
+    tiles,
+    glyphs,
+}: MapProps & { tiles?: string; glyphs?: string }): JSX.Element {
     const mapContainer = useRef<HTMLDivElement>(null)
     const map = useRef<RawMap | null>(null)
 
@@ -55,16 +74,16 @@ export function MapComponent({ center, markers, className }: MapProps): JSX.Elem
             container: mapContainer.current as HTMLElement,
             style: {
                 version: 8,
-                glyphs: GLYPH_URL,
+                glyphs: glyphs ?? '',
                 sources: {
-                    protomaps: {
+                    [SOURCE_ID]: {
                         type: 'vector',
-                        url: PMTILES_URL,
+                        url: pmtilesUrl(tiles ?? ''),
                         attribution:
                             '<a href="https://protomaps.com">Protomaps</a> © <a href="https://openstreetmap.org">OpenStreetMap</a>',
                     },
                 },
-                layers: layers('protomaps', isDarkModeOn ? DARK : LIGHT),
+                layers: layers(SOURCE_ID, isDarkModeOn ? DARK : LIGHT),
             },
             center,
             zoom: 4,

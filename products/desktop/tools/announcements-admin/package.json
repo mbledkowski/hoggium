@@ -1,8 +1,8 @@
 {
-  "name": "@posthog/announcements-admin",
+  "name": "@hoggium/announcements-admin",
   "version": "0.0.0",
   "private": true,
-  "description": "Internal admin for PostHog Desktop in-app announcements — edits the posthog-desktop-announcements flag payload",
+  "description": "Internal admin for Hoggium Desktop in-app announcements — edits the posthog-desktop-announcements flag payload",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -13,6 +13,7 @@
     "@pierre/diffs": "^1.2.11",
     "@posthog/brand": "catalog:",
     "@posthog/shared": "workspace:*",
+    "@hoggium/ui": "workspace:*",
     "posthog-js": "1.456.4",
     "react": "19.2.6",
     "react-dom": "19.2.6",

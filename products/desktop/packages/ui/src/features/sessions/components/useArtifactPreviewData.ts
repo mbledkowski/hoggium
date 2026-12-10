@@ -2,10 +2,10 @@ import {
   getPostHogObjectArtifactMetadata,
   groupRunArtifactVersions,
   type PostHogObjectArtifactMetadata,
-} from "@posthog/core/canvas/runArtifactSchemas";
-import type { SessionService } from "@posthog/core/sessions/sessionService";
+} from "@hoggium/core/canvas/runArtifactSchemas";
+import type { SessionService } from "@hoggium/core/sessions/sessionService";
 import type { TaskRunArtifact } from "@posthog/shared";
-import { AUTH_SCOPED_QUERY_META } from "@posthog/ui/features/auth/useCurrentUser";
+import { AUTH_SCOPED_QUERY_META } from "@hoggium/ui/features/auth/useCurrentUser";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { artifactPreviewBlob } from "./artifactPreviewDocument";

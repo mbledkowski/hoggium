@@ -1,25 +1,25 @@
 import {
   buildChannelItems,
   type ChannelItemModel,
-} from "@posthog/core/canvas/channelItems";
+} from "@hoggium/core/canvas/channelItems";
 import {
   type ChannelPresence,
   liveUuidsFromTasks,
   NO_LIVE_UUIDS,
   presenceByChannel,
-} from "@posthog/core/canvas/presence";
+} from "@hoggium/core/canvas/presence";
 import type { Task, UserBasic } from "@posthog/shared/domain-types";
-import { useArchivedTaskIds } from "@posthog/ui/features/archive/useArchivedTaskIds";
-import { useOptionalAuthenticatedClient } from "@posthog/ui/features/auth/authClient";
-import { AUTH_SCOPED_QUERY_META } from "@posthog/ui/features/auth/useCurrentUser";
-import { useBlockedTaskIds } from "@posthog/ui/features/canvas/hooks/useBlockedSessionCount";
+import { useArchivedTaskIds } from "@hoggium/ui/features/archive/useArchivedTaskIds";
+import { useOptionalAuthenticatedClient } from "@hoggium/ui/features/auth/authClient";
+import { AUTH_SCOPED_QUERY_META } from "@hoggium/ui/features/auth/useCurrentUser";
+import { useBlockedTaskIds } from "@hoggium/ui/features/canvas/hooks/useBlockedSessionCount";
 import {
   type TaskTimestamps,
   wantsAttention,
-} from "@posthog/ui/features/canvas/hooks/useUnreadSessionCount";
-import { usePinnedTasks } from "@posthog/ui/features/sidebar/usePinnedTasks";
-import { useTaskViewed } from "@posthog/ui/features/sidebar/useTaskViewed";
-import { useNow } from "@posthog/ui/hooks/useNow";
+} from "@hoggium/ui/features/canvas/hooks/useUnreadSessionCount";
+import { usePinnedTasks } from "@hoggium/ui/features/sidebar/usePinnedTasks";
+import { useTaskViewed } from "@hoggium/ui/features/sidebar/useTaskViewed";
+import { useNow } from "@hoggium/ui/hooks/useNow";
 import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useMemo, useRef } from "react";
 import {

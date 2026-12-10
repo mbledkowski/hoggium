@@ -397,7 +397,7 @@ export const DEFAULT_OAUTH_SCOPES = ['openid', 'email', 'profile']
 
 export const getScopeDescription = (scope: string): string | undefined => {
     if (scope === '*') {
-        return 'Read and write access to all PostHog data'
+        return 'Read and write access to all Hoggium data'
     }
 
     if (scope === 'openid') {

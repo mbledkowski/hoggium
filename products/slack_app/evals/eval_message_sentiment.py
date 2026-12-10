@@ -89,7 +89,7 @@ NOT_HAPPY_CASES = [
     _case("doubts_answer", "this doesn't look right to me, the trend should be going up", Sentiment.NOT_HAPPY),
     _case(
         "product_complaint",
-        "PostHog keeps logging me out and now the bot can't see my project either",
+        "Hoggium keeps logging me out and now the bot can't see my project either",
         Sentiment.NOT_HAPPY,
     ),
     _case("polite_complaint", "thanks for trying, but this misses the point of my question", Sentiment.NOT_HAPPY),

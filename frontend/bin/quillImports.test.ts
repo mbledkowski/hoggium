@@ -12,7 +12,7 @@ export { useDirection } from "@base-ui/react/direction-provider";
 describe('quillImports', () => {
     const primitives = quillExportMap(INDEX, '/dist')
     const maps = new Map([
-        ['@posthog/quill', primitives],
+        ['@hoggium/quill', primitives],
         ['lib/ui/quill', primitives],
     ])
 
@@ -28,7 +28,7 @@ describe('quillImports', () => {
     it.each([
         {
             name: 'one statement per defining file',
-            source: `import { Button, Drawer, buttonVariants } from '@posthog/quill'\n`,
+            source: `import { Button, Drawer, buttonVariants } from '@hoggium/quill'\n`,
             expected: `import { Button, buttonVariants } from "/dist/button2.js"; import { Drawer } from "/dist/drawer2.js";\n`,
         },
         {
@@ -38,29 +38,29 @@ describe('quillImports', () => {
         },
         {
             name: 'unknown names and inline types stay on the index',
-            source: `import { Button, type ButtonProps, Unknown } from '@posthog/quill'\n`,
-            expected: `import { Button } from "/dist/button2.js"; import { type ButtonProps, Unknown } from '@posthog/quill';\n`,
+            source: `import { Button, type ButtonProps, Unknown } from '@hoggium/quill'\n`,
+            expected: `import { Button } from "/dist/button2.js"; import { type ButtonProps, Unknown } from '@hoggium/quill';\n`,
         },
         {
             // A changed line count would shift every later line in the file's source map.
             name: 'a statement over several lines keeps its line count',
-            source: `import {\n    Button,\n    Drawer,\n} from '@posthog/quill'\nconst after = 1\n`,
+            source: `import {\n    Button,\n    Drawer,\n} from '@hoggium/quill'\nconst after = 1\n`,
             expected: `import { Button } from "/dist/button2.js"; import { Drawer } from "/dist/drawer2.js";\n\n\n\nconst after = 1\n`,
         },
         {
             name: 'only the imports before the first template literal',
-            source: `import { Button } from '@posthog/quill'\nconst text = \`\nimport { Drawer } from '@posthog/quill'\n\`\n`,
-            expected: `import { Button } from "/dist/button2.js";\nconst text = \`\nimport { Drawer } from '@posthog/quill'\n\`\n`,
+            source: `import { Button } from '@hoggium/quill'\nconst text = \`\nimport { Drawer } from '@hoggium/quill'\n\`\n`,
+            expected: `import { Button } from "/dist/button2.js";\nconst text = \`\nimport { Drawer } from '@hoggium/quill'\n\`\n`,
         },
     ])('rewrites $name', ({ source, expected }) => {
         expect(rewriteQuillImports(source, maps)).toEqual(expected)
     })
 
     it.each([
-        ['a type-only import', `import type { ButtonProps } from '@posthog/quill'\n`],
+        ['a type-only import', `import type { ButtonProps } from '@hoggium/quill'\n`],
         ['another package', `import { Button } from '@posthog/lemon-ui'\n`],
-        ['a comment inside the import list', `import {\n    // keep\n    Button,\n} from '@posthog/quill'\n`],
-        ['an import in a string', `const text = "import { Button } from '@posthog/quill'"\n`],
+        ['a comment inside the import list', `import {\n    // keep\n    Button,\n} from '@hoggium/quill'\n`],
+        ['an import in a string', `const text = "import { Button } from '@hoggium/quill'"\n`],
     ])('leaves %s alone', (_name, source) => {
         expect(rewriteQuillImports(source, maps)).toBeNull()
     })

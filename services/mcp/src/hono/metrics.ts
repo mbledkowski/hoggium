@@ -72,7 +72,7 @@ export const toolErrorsTotal = new Counter({
 
 export const posthogCaptureEventsLostTotal = new Counter({
     name: 'mcp_posthog_capture_events_lost_total',
-    help: "Events the server's PostHog client could not deliver, by capture endpoint and reason.",
+    help: "Events the server's Hoggium client could not deliver, by capture endpoint and reason.",
     labelNames: ['endpoint', 'reason'] as const,
 })
 
@@ -156,7 +156,7 @@ export const confirmedActionRuntimeInstalled = new Gauge({
 
 export const clientIpResolutionsTotal = new Counter({
     name: 'mcp_client_ip_resolutions_total',
-    help: 'How the Hono runtime found the end user IP it signs for the PostHog API, by source and edge signature outcome.',
+    help: 'How the Hono runtime found the end user IP it signs for the Hoggium API, by source and edge signature outcome.',
     labelNames: ['source', 'edge_outcome'] as const,
 })
 

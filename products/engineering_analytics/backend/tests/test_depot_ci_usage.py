@@ -26,7 +26,7 @@ class TestDepotCIUsage(_WarehouseMixin):
                 _attempt("cccccccccc", "2026-10-29T10:00:00Z", ""),
                 _attempt("dddddddddd", "2026-10-25T23:59:00Z", "2026-10-26T00:30:00Z"),
                 _attempt("eeeeeeeeee", "2026-11-02T00:00:00Z", "2026-11-02T00:30:00Z"),
-                _attempt("ffffffffff", "2026-10-27T10:00:00Z", "2026-10-27T11:00:00Z", repo="PostHog/other"),
+                _attempt("ffffffffff", "2026-10-27T10:00:00Z", "2026-10-27T11:00:00Z", repo="Hoggium/other"),
             ]
         )
 

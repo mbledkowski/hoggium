@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 
-import { ScatterChart, type ScatterChartConfig } from '@posthog/quill-charts'
+import { ScatterChart, type ScatterChartConfig } from '@hoggium/quill-charts'
 
 import type { DataFrame } from '../../../../query/queryTypes'
 import { scatterFromFrames } from '../../data/frameShapes'

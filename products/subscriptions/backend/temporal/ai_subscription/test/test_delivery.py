@@ -865,7 +865,7 @@ class TestBuildAITeamsCard:
         content = card["attachments"][0]["content"]
 
         assert "This report was shortened to fit." in str(content["body"])
-        assert "Read all of it in PostHog" not in str(content["body"])
+        assert "Read all of it in Hoggium" not in str(content["body"])
 
 
 def _mock_integration(scopes: frozenset[str]) -> MagicMock:
@@ -892,11 +892,11 @@ def _ai_message(*, integration: MagicMock | None = None) -> SlackMessage:
 
 class TestAIExploreHint:
     def test_no_hint_without_integration(self) -> None:
-        assert not any("@PostHog" in t for t in _hint_texts(_ai_message()))
+        assert not any("@Hoggium" in t for t in _hint_texts(_ai_message()))
 
     def test_bot_ready_hint_nudges_mention(self) -> None:
         message = _ai_message(integration=_mock_integration(REQUIRED_SLACK_SCOPES))
-        assert any("@PostHog" in t and "docs/slack-app" not in t for t in _hint_texts(message))
+        assert any("@Hoggium" in t and "docs/slack-app" not in t for t in _hint_texts(message))
 
     def test_bot_not_ready_hint_links_docs(self) -> None:
         texts = _hint_texts(_ai_message(integration=_mock_integration(frozenset({"chat:write"}))))

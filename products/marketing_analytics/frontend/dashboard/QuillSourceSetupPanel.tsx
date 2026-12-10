@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
 
-import * as moneyPng from '@posthog/brand/hoggies/png/money'
 import { IconCheckCircle, IconInfo } from '@posthog/icons'
 import {
     Accordion,
@@ -18,14 +17,11 @@ import {
     Heading,
     Spinner,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 
 import { SourceIcon } from 'products/data_warehouse/frontend/shared/components/SourceIcon'
-
-const HedgehogMoney = pngHoggie(moneyPng)
 
 const STATUS_BADGE = {
     'Sync failed': 'destructive',
@@ -49,7 +45,6 @@ export function QuillSourceSetupPanel({
     busy,
     compact,
     showScanBadge,
-    showIllustration,
     showEmptyHint,
     showIntro,
     showOrganicKeywordsIntro,
@@ -74,7 +69,6 @@ export function QuillSourceSetupPanel({
     busy: boolean
     compact: boolean
     showScanBadge: boolean
-    showIllustration: boolean
     showEmptyHint: boolean
     showIntro: boolean
     showOrganicKeywordsIntro: boolean
@@ -131,15 +125,12 @@ export function QuillSourceSetupPanel({
                             {description}
                         </Text>
                     </div>
-                    {!busy && showIllustration && (
-                        <HedgehogMoney className={compact ? 'w-12 shrink-0' : 'w-20 shrink-0'} />
-                    )}
                     {headerAction}
                 </div>
                 {showEmptyHint && (
                     <Text size="xs" variant="muted" render={<p className="m-0" />}>
                         Make sure your ad links include UTM parameters, such as utm_source and utm_medium, and that
-                        PostHog captures them.
+                        Hoggium captures them.
                     </Text>
                 )}
                 {showIntro && (
@@ -148,7 +139,7 @@ export function QuillSourceSetupPanel({
                             Your marketing data in one place
                         </Text>
                         <Text size="xs" variant="muted" render={<p className="m-0" />}>
-                            Compare campaign performance across your marketing sources. Use PostHog events as conversion
+                            Compare campaign performance across your marketing sources. Use Hoggium events as conversion
                             goals to measure conversion costs and ROAS.
                         </Text>
                         {showOrganicKeywordsIntro && (

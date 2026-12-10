@@ -7,7 +7,7 @@ _registered_all_admin = False
 def register_all_admin():
     """Trigger every admin registration. Called lazily on first
     `admin.site._registry` access via `LazyAdminRegistry`, and directly from the
-    admin URL conf in `ee/urls.py`. Runs its body at most once per process.
+    admin URL conf in `posthog/admin/urls.py`. Runs its body at most once per process.
 
     `INSTALLED_APPS` uses `SimpleAdminConfig` so Django doesn't autodiscover at
     `django.setup()` — we run the same primitive ourselves here, deferred. That
@@ -30,7 +30,7 @@ def register_all_admin():
     # uses `@admin.register(Model)` at module top, which fires here.
     autodiscover_modules("admin")
 
-    # Central PostHog admins live in `posthog/admin/admins/<x>_admin.py` —
+    # Central Hoggium admins live in `posthog/admin/admins/<x>_admin.py` —
     # submodules that `autodiscover_modules('admin')` doesn't recurse into.
     # The package's `__init__.py` re-exports them all, so a single import
     # triggers every `@admin.register` decorator in the central registry.
@@ -63,7 +63,7 @@ def register_all_admin():
 
 
 # :KRUDGE: OAuth models live in the `posthog` app, so by default they appear
-# under "PostHog" in the admin sidebar alongside dozens of unrelated models.
+# under "Hoggium" in the admin sidebar alongside dozens of unrelated models.
 # The "real" fix would be to move these to `products/oauth/` so Django groups
 # them automatically — but every model here is `swappable` (referenced as
 # `OAUTH2_PROVIDER_APPLICATION_MODEL` etc.). Changing the app_label means

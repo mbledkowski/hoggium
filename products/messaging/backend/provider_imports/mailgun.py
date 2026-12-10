@@ -1,6 +1,6 @@
 """Imports suppressions, mailing list opt-outs and members, templates and the domain list from Mailgun.
 
-Mailgun keeps suppressions, mailing lists and templates per region and mostly per domain, while PostHog keeps them per
+Mailgun keeps suppressions, mailing lists and templates per region and mostly per domain, while Hoggium keeps them per
 team. So every step walks a sorted list of targets (a domain, a list, or an account's templates) and its checkpoint
 names the target and the page inside it. Merging domains can only block more email than Mailgun does, never less.
 
@@ -83,8 +83,8 @@ from products.workflows.backend.facade.people_import import MAX_SOURCE_NAME_LENG
 
 # The key check runs on the request path, so it gets a short timeout and doesn't wait out a rate limit.
 CREDENTIAL_CHECK_TIMEOUT_SECONDS = 10
-MISSING_KEY_MESSAGE = "Enter your Mailgun API key. PostHog doesn't keep it between imports."
-EXPIRED_KEY_MESSAGE = "PostHog deleted the Mailgun API key when this import ended. Start a new import."
+MISSING_KEY_MESSAGE = "Enter your Mailgun API key. Hoggium doesn't keep it between imports."
+EXPIRED_KEY_MESSAGE = "Hoggium deleted the Mailgun API key when this import ended. Start a new import."
 INVALID_KEY_MESSAGE = (
     "Mailgun rejected this API key. A domain sending key can't read your data, so use an account API key from your "
     "Mailgun API keys page. Check that you copied all of it and that it's still active."
@@ -96,9 +96,9 @@ CANNOT_READ_MESSAGE = (
 LOST_ACCESS_MESSAGE = (
     "Mailgun stopped accepting this API key during the import. Check it's still active and import again."
 )
-RATE_LIMITED_MESSAGE = "Mailgun kept asking PostHog to slow down. Import again later."
+RATE_LIMITED_MESSAGE = "Mailgun kept asking Hoggium to slow down. Import again later."
 NO_DOMAINS_MESSAGE = (
-    "Mailgun has no domains for this key in the {regions} region. Everything PostHog imports belongs to a domain, so "
+    "Mailgun has no domains for this key in the {regions} region. Everything Hoggium imports belongs to a domain, so "
     "nothing would come across. Check which region your domains are in on Mailgun's domains page and choose it."
 )
 CONTACTS_FLAG = "workflows-mailgun-contacts-import"
@@ -126,7 +126,7 @@ ALL_REGIONS = "both"
 ALL_VERSIONS = "all"
 ACTIVE_VERSION = "active"
 ALL_TAGS = "*"
-# The label PostHog uses for a sender's MAIL FROM subdomain unless the person picks another.
+# The label Hoggium uses for a sender's MAIL FROM subdomain unless the person picks another.
 MAIL_FROM_DEFAULT = "feedback"
 TEMPLATE_KEY_MAX_LENGTH = 400
 VERSIONED_TEMPLATE_PAGE_SIZE = 10
@@ -174,7 +174,7 @@ class MailgunImportProvider(ImportProvider):
     api_key_help = (
         "Use an account API key. A domain sending key can't read your data. If your plan has key roles, choose "
         "Support: it's the smallest role that can read everything here, though Mailgun also lets it make changes. "
-        "PostHog only reads from your account, deletes the key as soon as the import ends, and asks for it again next "
+        "Hoggium only reads from your account, deletes the key as soon as the import ends, and asks for it again next "
         "time."
     )
     api_key_url = "https://app.mailgun.com/settings/api_security"
@@ -183,12 +183,12 @@ class MailgunImportProvider(ImportProvider):
         "stay in Mailgun, so rebuild what you need."
     )
     next_steps = (
-        "Add each sending domain in PostHog and publish its DNS records. PostHog signs mail with its own keys, so "
+        "Add each sending domain in Hoggium and publish its DNS records. Hoggium signs mail with its own keys, so "
         "this needs new records. Leave your Mailgun records in place while you move.",
         "Open each template with notes and fix what they mention, then send yourself a test.",
-        "Mailgun automatically adds an unsubscribe footer on some domains, and PostHog doesn't. Add an unsubscribe "
+        "Mailgun automatically adds an unsubscribe footer on some domains, and Hoggium doesn't. Add an unsubscribe "
         "link to marketing templates if the domain list mentions this.",
-        "Make a template transactional and change your app to send it through PostHog. Pass the values Mailgun took "
+        "Make a template transactional and change your app to send it through Hoggium. Pass the values Mailgun took "
         "from t:variables and recipient-variables as variables. Start with a low-risk email.",
         "Recipients see the imported list and tag names on the email preferences page. Rename any you don't want "
         "them to see.",
@@ -201,7 +201,7 @@ class MailgunImportProvider(ImportProvider):
             key=REGION_SETTING,
             label="Mailgun region",
             help=(
-                "Mailgun keeps data in each region apart. PostHog only sends your key to the region you choose. Your "
+                "Mailgun keeps data in each region apart. Hoggium only sends your key to the region you choose. Your "
                 "domains' page in Mailgun shows which region they're in."
             ),
             choices=(
@@ -229,12 +229,12 @@ class MailgunImportProvider(ImportProvider):
             key="bounces",
             label="Bounces",
             description=(
-                "Adds every bounced address, from every domain, to your PostHog suppression list. These block all "
+                "Adds every bounced address, from every domain, to your Hoggium suppression list. These block all "
                 "email, as they do in Mailgun."
             ),
             count_labels=(
                 ("bounced", "Hard bounces, which block all email"),
-                ("already_present", "Already in PostHog, left as they are"),
+                ("already_present", "Already in Hoggium, left as they are"),
                 ("invalid", "Skipped because the address isn't valid"),
                 ("missing_domains", "Domains Mailgun couldn't find, skipped"),
             ),
@@ -242,10 +242,10 @@ class MailgunImportProvider(ImportProvider):
         ImportStepSpec(
             key="complaints",
             label="Spam complaints",
-            description="Adds every address that complained, from every domain, to your PostHog suppression list.",
+            description="Adds every address that complained, from every domain, to your Hoggium suppression list.",
             count_labels=(
                 ("complained", "Spam complaints, which block marketing email only. Mailgun blocks all email to them."),
-                ("already_present", "Already in PostHog, left as they are"),
+                ("already_present", "Already in Hoggium, left as they are"),
                 ("invalid", "Skipped because the address isn't valid"),
                 ("missing_domains", "Domains Mailgun couldn't find, skipped"),
             ),
@@ -259,7 +259,7 @@ class MailgunImportProvider(ImportProvider):
             ),
             count_labels=(
                 ("opted_out", "People with a new opt-out"),
-                ("already_opted_out", "People already opted out in PostHog, left as they are"),
+                ("already_opted_out", "People already opted out in Hoggium, left as they are"),
                 ("from_tags", "People who only unsubscribed from certain tags"),
                 ("tag_categories", "New categories for tags"),
                 ("invalid", "Skipped because the address isn't valid"),
@@ -270,8 +270,8 @@ class MailgunImportProvider(ImportProvider):
             key="allowlists",
             label="Allowlists",
             description=(
-                "Lists what each domain allows. PostHog has no allowlist, so a bounce here can still suppress these "
-                "addresses. Nothing is changed in PostHog."
+                "Lists what each domain allows. Hoggium has no allowlist, so a bounce here can still suppress these "
+                "addresses. Nothing is changed in Hoggium."
             ),
             count_labels=(
                 ("addresses", "Allowed addresses"),
@@ -288,9 +288,9 @@ class MailgunImportProvider(ImportProvider):
             ),
             count_labels=(
                 ("created", "New categories"),
-                ("already_present", "Already in PostHog, left as they are"),
+                ("already_present", "Already in Hoggium, left as they are"),
                 ("opted_out", "People with a new list opt-out"),
-                ("already_opted_out", "People already opted out in PostHog, left as they are"),
+                ("already_opted_out", "People already opted out in Hoggium, left as they are"),
                 ("members", "List members in Mailgun"),
                 ("missing_lists", "Lists Mailgun couldn't find, skipped"),
             ),
@@ -301,8 +301,8 @@ class MailgunImportProvider(ImportProvider):
             key="contacts",
             label="Contacts",
             description=(
-                "Matches each mailing list member to a person in PostHog by email and fills in their name and list "
-                "variables where PostHog has none. Fills a cohort with the members subscribed to any list, and one "
+                "Matches each mailing list member to a person in Hoggium by email and fills in their name and list "
+                "variables where Hoggium has none. Fills a cohort with the members subscribed to any list, and one "
                 "with each list's subscribed members. Needs Bounces, Spam complaints, Unsubscribes and Mailing lists "
                 "selected too, so no one who left in Mailgun gets marketing email."
             ),
@@ -318,14 +318,14 @@ class MailgunImportProvider(ImportProvider):
             key="templates",
             label="Templates",
             description=(
-                "Copies account and domain templates into your PostHog library, converted to Liquid, and notes "
+                "Copies account and domain templates into your Hoggium library, converted to Liquid, and notes "
                 "anything to review. Templates you already have here stay as they are, and none of them send on "
                 "their own."
             ),
             count_labels=(
                 ("created", "New templates"),
                 ("needs_review", "New templates to review"),
-                ("already_present", "Already in PostHog, left as they are"),
+                ("already_present", "Already in Hoggium, left as they are"),
                 ("no_content", "Skipped because they have no content"),
                 ("missing", "Mailgun couldn't find these, skipped"),
                 ("missing_domains", "Domains Mailgun couldn't find, skipped"),
@@ -335,13 +335,13 @@ class MailgunImportProvider(ImportProvider):
             key="domains",
             label="Sending domains",
             description=(
-                "Lists your Mailgun domains, their DNS records, and which of them can already send from PostHog. "
-                "Domains can't be copied, because PostHog signs mail with its own keys."
+                "Lists your Mailgun domains, their DNS records, and which of them can already send from Hoggium. "
+                "Domains can't be copied, because Hoggium signs mail with its own keys."
             ),
             count_labels=(
-                ("ready", "Ready to send from PostHog"),
+                ("ready", "Ready to send from Hoggium"),
                 ("needs_setup", "Need new DNS records"),
-                ("sandbox", "Mailgun sandbox domains, not for PostHog"),
+                ("sandbox", "Mailgun sandbox domains, not for Hoggium"),
                 ("missing_domains", "Domains Mailgun couldn't find, skipped"),
             ),
         ),
@@ -682,7 +682,7 @@ def _save_allowlist(context: ImportContext, target: _Target, items: list[dict[st
     # at the list.
     notes: list[str] = []
     if addresses:
-        notes.append("Check your PostHog suppression list for any of these addresses you still want to email.")
+        notes.append("Check your Hoggium suppression list for any of these addresses you still want to email.")
     if domains and first:
         notes.append(f"Allowed domains: {', '.join(domains[:_MAX_NOTED_ITEMS])}.")
     return SavedPage(
@@ -695,7 +695,7 @@ def _save_allowlist(context: ImportContext, target: _Target, items: list[dict[st
                     status="listed",
                     url="/workflows/opt-outs",
                     notes=(
-                        "Mailgun never adds these to its bounce list. PostHog has no allowlist, so a bounce here "
+                        "Mailgun never adds these to its bounce list. Hoggium has no allowlist, so a bounce here "
                         "suppresses them. Test addresses that are meant to bounce will need removing.",
                         *notes,
                     ),
@@ -954,7 +954,7 @@ def _save_list_members(context: ImportContext, target: _Target, items: list[dict
             ""
             if "contacts" in context.steps
             else " This import created no people from this list."
-            " To send to this audience, use a cohort of people already in PostHog."
+            " To send to this audience, use a cohort of people already in Hoggium."
         )
         items_out = (
             ImportItem(
@@ -1134,7 +1134,7 @@ def _save_templates(
                         label=label,
                         status="skipped",
                         notes=(
-                            f"A template with the key {key} is already in PostHog, or was deleted there, so it stays as it is.",
+                            f"A template with the key {key} is already in Hoggium, or was deleted there, so it stays as it is.",
                         ),
                     )
                 )
@@ -1210,7 +1210,7 @@ def _other_versions_note(template: dict[str, Any], version: dict[str, Any]) -> t
         return ()
     shown = ", ".join(others[:_MAX_NOTED_ITEMS])
     more = f" and {len(others) - _MAX_NOTED_ITEMS} more" if len(others) > _MAX_NOTED_ITEMS else ""
-    return (f"PostHog imported the active version, {version.get('tag')}. Still in Mailgun: {shown}{more}.",)
+    return (f"Hoggium imported the active version, {version.get('tag')}. Still in Mailgun: {shown}{more}.",)
 
 
 def _missing_versions_note(template: dict[str, Any], version: dict[str, Any]) -> tuple[str, ...]:
@@ -1314,12 +1314,12 @@ def _save_domain(
     is_sandbox = domain.get("type") == "sandbox"
     notes: list[str] = [f"Mailgun region: {target.region.value.upper()}."]
     if is_sandbox:
-        notes.append("This is a Mailgun sandbox domain. It can't send from PostHog.")
+        notes.append("This is a Mailgun sandbox domain. It can't send from Hoggium.")
     elif not ready:
         notes.append(
             "Waiting for DNS. Check the records on this domain's page."
             if senders
-            else "Add this domain in PostHog to get its DNS records."
+            else "Add this domain in Hoggium to get its DNS records."
         )
     if domain.get("is_disabled") or isinstance(domain.get("disabled"), dict):
         notes.append("Mailgun has disabled this domain.")
@@ -1331,13 +1331,13 @@ def _save_domain(
     if _uses_mail_from_label(records, MAIL_FROM_DEFAULT):
         notes.append(
             f"Mailgun already uses the {MAIL_FROM_DEFAULT} subdomain here. Choose a different MAIL FROM subdomain in "
-            "PostHog, or both tools will share one MX record and one of them will break."
+            "Hoggium, or both tools will share one MX record and one of them will break."
         )
     if described := _describe_records(records):
         notes.append(f"Mailgun DNS records to remove after you move: {described}.")
     if _adds_unsubscribe_footer(tracking):
         notes.append(
-            "Mailgun adds an unsubscribe footer to mail from this domain. PostHog doesn't, so add an unsubscribe link "
+            "Mailgun adds an unsubscribe footer to mail from this domain. Hoggium doesn't, so add an unsubscribe link "
             "to its marketing templates."
         )
     counts = {"sandbox" if is_sandbox else "ready" if ready else "needs_setup": 1}

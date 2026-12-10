@@ -6,7 +6,7 @@ import {
   CheckCircleIcon,
   WarningCircleIcon,
 } from "@phosphor-icons/react";
-import { avatarColor } from "@posthog/core/auth/avatarColor";
+import { avatarColor } from "@hoggium/core/auth/avatarColor";
 import {
   Avatar,
   AvatarFallback,
@@ -20,15 +20,15 @@ import {
 } from "@posthog/quill";
 import { formatRelativeTimeShort } from "@posthog/shared";
 import type { UserBasic } from "@posthog/shared/domain-types";
-import { UserAvatar } from "@posthog/ui/features/auth/UserAvatar";
-import { MentionText } from "@posthog/ui/features/canvas/components/MentionText";
-import type { CommentEntry } from "@posthog/ui/features/canvas/components/taskCommentThreads";
-import { githubCommentComponents } from "@posthog/ui/features/editor/components/githubCommentImages";
-import { githubRehypePlugins } from "@posthog/ui/features/editor/components/githubMarkdownPlugins";
-import { MarkdownRenderer } from "@posthog/ui/features/editor/components/MarkdownRenderer";
-import { toast } from "@posthog/ui/primitives/toast";
-import { cachedImageUrl } from "@posthog/ui/shell/cachedImageUrl";
-import { openExternalUrl } from "@posthog/ui/shell/openExternal";
+import { UserAvatar } from "@hoggium/ui/features/auth/UserAvatar";
+import { MentionText } from "@hoggium/ui/features/canvas/components/MentionText";
+import type { CommentEntry } from "@hoggium/ui/features/canvas/components/taskCommentThreads";
+import { githubCommentComponents } from "@hoggium/ui/features/editor/components/githubCommentImages";
+import { githubRehypePlugins } from "@hoggium/ui/features/editor/components/githubMarkdownPlugins";
+import { MarkdownRenderer } from "@hoggium/ui/features/editor/components/MarkdownRenderer";
+import { toast } from "@hoggium/ui/primitives/toast";
+import { cachedImageUrl } from "@hoggium/ui/shell/cachedImageUrl";
+import { openExternalUrl } from "@hoggium/ui/shell/openExternal";
 import {
   type KeyboardEvent,
   type ReactElement,
@@ -55,7 +55,7 @@ function CommentBody({
   return (
     <div>
       <div className="flex min-h-6 items-center gap-2">
-        {/* A PostHog author keeps the avatar and hue they have everywhere else;
+        {/* A Hoggium author keeps the avatar and hue they have everywhere else;
             a GitHub author only ever comes with a url. */}
         {entry.user ? (
           <UserAvatar user={entry.user} size="xs" />

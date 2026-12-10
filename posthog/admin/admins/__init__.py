@@ -1,4 +1,4 @@
-"""Central PostHog model admin classes.
+"""Central Hoggium model admin classes.
 
 Importing this package triggers every ``@admin.register(Model)`` decorator in
 ``posthog/admin/admins/*.py``. ``register_all_admin()`` does ``import
@@ -9,10 +9,8 @@ should import it directly from its submodule, e.g.
 
 Submodules are discovered dynamically so adding a new admin file is a
 one-step operation (drop the file, add the ``@admin.register`` decorator) —
-no central list to keep in sync. Modules without ``@admin.register`` (e.g.
-the ``*_admin.py`` files that back custom admin URLs in ``ee/urls.py``) are
-still imported here, which is harmless: they only register decorators if
-they have any.
+no central list to keep in sync. Modules without ``@admin.register`` are
+also imported during discovery.
 
 Every submodule has to import without the enterprise ``ee`` package: this package
 is imported on every build, so an enterprise import at module level takes the whole

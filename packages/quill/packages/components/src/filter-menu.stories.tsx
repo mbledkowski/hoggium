@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react'
 import * as React from 'react'
 
-import { DropdownMenu, DropdownMenuContent, DropdownMenuSeparator } from '@posthog/quill-primitives'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuSeparator } from '@hoggium/quill-primitives'
 
 import {
     FilterCheckboxSubMenu,

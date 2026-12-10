@@ -52,6 +52,7 @@ export function PropertyStatusControl({
     onChange,
     compact = false,
     isProperty,
+    disabledReason,
 }: {
     verified: boolean
     hidden: boolean
@@ -60,6 +61,7 @@ export function PropertyStatusControl({
     onChange: (status: { verified: boolean; hidden: boolean }) => void
     compact?: boolean
     isProperty: boolean
+    disabledReason?: string
 }): JSX.Element {
     const definitionType = isProperty ? 'property' : 'event'
     const copy = {
@@ -72,7 +74,7 @@ export function PropertyStatusControl({
         hidden: `Hide this ${definitionType} from filters and other selection components by default. Use this for deprecated or irrelevant ${definitionType}s.`,
     }
 
-    const verifiedDisabledCorePropCopy = `Core PostHog ${definitionType}s are inherently treated as if verified, but they can still be hidden.`
+    const verifiedDisabledCorePropCopy = `Built-in ${definitionType}s are inherently treated as if verified, but they can still be hidden.`
 
     const currentStatus: PropertyDefinitionVerificationStatus = hidden ? 'hidden' : verified ? 'verified' : 'visible'
 
@@ -93,13 +95,15 @@ export function PropertyStatusControl({
                         label: 'Verified',
                         tooltip: allowVerification ? copy.verified : undefined,
                         icon: <IconBadge />,
-                        disabledReason: !allowVerification ? verifiedDisabledCorePropCopy : undefined,
+                        disabledReason:
+                            disabledReason ?? (!allowVerification ? verifiedDisabledCorePropCopy : undefined),
                     },
                     {
                         value: 'visible',
                         label: 'Visible',
                         tooltip: copy.visible,
                         icon: <IconEye />,
+                        disabledReason,
                     },
                     ...(showHiddenOption
                         ? [
@@ -108,6 +112,7 @@ export function PropertyStatusControl({
                                   label: 'Hidden',
                                   tooltip: copy.hidden,
                                   icon: <IconHide />,
+                                  disabledReason,
                               },
                           ]
                         : []),

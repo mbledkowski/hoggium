@@ -1,4 +1,4 @@
-import type { PostHogAPIClient } from "@posthog/api-client/posthog-client";
+import type { PostHogAPIClient } from "@hoggium/api-client/posthog-client";
 import type { TaskThreadMessage } from "@posthog/shared/domain-types";
 import { describe, expect, it, vi } from "vitest";
 import { TaskThreadService } from "./taskThreadService";

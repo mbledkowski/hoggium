@@ -1,5 +1,5 @@
 import { Button, cn } from "@posthog/quill";
-import type { FeedQueryKeyChip } from "@posthog/ui/features/command/useFeedQueryCommands";
+import type { FeedQueryKeyChip } from "@hoggium/ui/features/command/useFeedQueryCommands";
 import { useState } from "react";
 
 export function PaletteFilterChips({

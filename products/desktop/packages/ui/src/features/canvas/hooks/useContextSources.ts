@@ -1,8 +1,8 @@
 import {
   type ResolvedContextSource,
   resolveContextSources,
-} from "@posthog/core/canvas/contextSources";
-import { useMcpServers } from "@posthog/ui/features/mcp-servers/hooks/useMcpServers";
+} from "@hoggium/core/canvas/contextSources";
+import { useMcpServers } from "@hoggium/ui/features/mcp-servers/hooks/useMcpServers";
 import { useNavigate } from "@tanstack/react-router";
 import { useMemo } from "react";
 

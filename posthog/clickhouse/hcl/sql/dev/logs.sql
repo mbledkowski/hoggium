@@ -1185,7 +1185,7 @@ CREATE VIEW posthog.custom_metrics_part_counts AS SELECT
   'ClickHouseCustomMetric_MaxPartCountPerPartition' AS name,
   map('instance', hostname(), 'database', database, 'table', `table`, 'partition', partition) AS labels,
   part_count AS value,
-  'Maximum number of active parts for any partition in a PostHog table' AS help,
+  'Maximum number of active parts for any partition in a Hoggium table' AS help,
   'gauge' AS type
 FROM
   (

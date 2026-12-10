@@ -1,4 +1,4 @@
-import { useGitProviderRepositories } from "@posthog/ui/features/integrations/useGitProviderRepositories";
+import { useGitProviderRepositories } from "@hoggium/ui/features/integrations/useGitProviderRepositories";
 import { SourceControlRepositoriesList } from "./SourceControlRepositoriesList";
 
 export function SourceControlRepositoriesSection() {

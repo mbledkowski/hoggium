@@ -28,7 +28,7 @@ interface RenderUiEnvelope {
 
 function RenderUiApp(): JSX.Element {
     return (
-        <AppWrapper<RenderUiEnvelope> appName="PostHog Render UI" readResult={readRenderUiEnvelope}>
+        <AppWrapper<RenderUiEnvelope> appName="Hoggium Render UI" readResult={readRenderUiEnvelope}>
             {({ data, resultMeta, app, openLink }) => (
                 <RenderUiContent envelope={data!} resultMeta={resultMeta} app={app} openLink={openLink} />
             )}

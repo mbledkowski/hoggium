@@ -1,6 +1,6 @@
-"""Handlers for buttons that a product posts in the PostHog Slack app's messages.
+"""Handlers for buttons that a product posts in the Hoggium Slack app's messages.
 
-Slack sends every click on the PostHog Slack app to one interactivity URL, which the slack_app
+Slack sends every click on the Hoggium Slack app to one interactivity URL, which the slack_app
 product serves. A product that posts its own messages registers a handler for the action ids it
 puts on its buttons, so slack_app can dispatch the click without importing that product.
 

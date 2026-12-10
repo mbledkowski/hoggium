@@ -3,7 +3,7 @@ import { within } from '@testing-library/dom'
 import type { ReactElement, ReactNode } from 'react'
 
 import { McpThemeDecorator } from '@posthog/mcp-ui/storybook/decorator'
-import { BarChart, DEFAULT_CHART_COLORS, type Series, TimeSeriesLineChart, useChartTheme } from '@posthog/quill-charts'
+import { BarChart, DEFAULT_CHART_COLORS, type Series, TimeSeriesLineChart, useChartTheme } from '@hoggium/quill-charts'
 
 import {
     buildFunnelStepsBarConfig,

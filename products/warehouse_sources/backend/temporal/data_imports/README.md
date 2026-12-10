@@ -73,13 +73,13 @@ Tuning and gating:
 - CDC tables are excluded for now.
 - Append tables are never split. The budget bounds the working set of a merge, and an append sync never merges, so a split only rewrites every row. Coarsening still applies to them. A split that detection queued for an append table is dropped by the next run, with the temp table of its rewrite (`reason=append_never_merges`). An operator target still runs. The next run also drops a size split that is queued for a keyed-merge table when the recorded largest partition is within the merge budget (`reason=under_merge_split_budget`). Other triggers still run.
 
-Observability: `warehouse_repartition_flagged` / `started` / `completed` / `failed` / `skipped` PostHog events (with full team/schema/source/table context, before→after scheme, sizes, durations, and trigger reason) plus `DELTA_REPARTITION_*` Prometheus metrics.
+Observability: `warehouse_repartition_flagged` / `started` / `completed` / `failed` / `skipped` Hoggium events (with full team/schema/source/table context, before→after scheme, sizes, durations, and trigger reason) plus `DELTA_REPARTITION_*` Prometheus metrics.
 
 The existing admin repartition action now stages a `repartition_pending` target and triggers this cheap in-place path (no reset, no source re-pull) instead of a reset + resync.
 
 ## Admin panel actions
 
-Most day-to-day interventions no longer need a k8s pod — they're operations on the Warehouse sources tool in PostHog Admin (`/admin/console/tools/warehouse-sources/?schema=<schema_id>`), linked from the `ExternalDataSchema` change page in Django admin. The same tool lists the schemas of a source (`?source=<source_id>`).
+Most day-to-day interventions no longer need a k8s pod — they're operations on the Warehouse sources tool in Hoggium Admin (`/admin/console/tools/warehouse-sources/?schema=<schema_id>`), linked from the `ExternalDataSchema` change page in Django admin. The same tool lists the schemas of a source (`?source=<source_id>`).
 All admin-triggered runs are non-billable, and admin-triggered runs auto-pause the per-schema schedule for the duration and auto-unpause it on success.
 
 - **Trigger sync / resync.** Runs an ad-hoc `external-data-job` workflow, with checkboxes for `reset_pipeline` (wipe existing files and re-pull from scratch) and `billable`. This replaces the pod snippets under [How to resync](#how-to-resync) for most cases.

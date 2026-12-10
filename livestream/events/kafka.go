@@ -265,7 +265,7 @@ func (c *PostHogKafkaConsumer) Consume(ctx context.Context) {
 				}
 			}
 			log.Printf("Error consuming message: %v", err)
-			// TODO capture error to PostHog
+			// TODO capture error to Hoggium
 			continue
 		}
 
@@ -415,7 +415,7 @@ func parse(geolocator geo.GeoLocator, classifier *bot.Classifier, kafkaMessage [
 		ipStr = wrapperMessage.Ip
 	}
 
-	if ipStr != "" {
+	if ipStr != "" && geolocator != nil {
 		geoResult, err := geolocator.Lookup(ipStr)
 		if err != nil {
 			metrics.GeoIPLookupFailures.Inc()
@@ -477,7 +477,7 @@ func extractUserAgent(props map[string]interface{}) string {
 
 func (c *PostHogKafkaConsumer) Close() {
 	if err := c.consumer.Close(); err != nil {
-		// TODO capture error to PostHog
+		// TODO capture error to Hoggium
 		log.Printf("Failed to close consumer: %v", err)
 	}
 	close(c.incoming)

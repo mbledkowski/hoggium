@@ -11,7 +11,10 @@ import {
 } from '../../src/lib/side-effects.js'
 
 const cases = JSON.parse(
-    readFileSync(new URL('../../../../ee/hogai/sandbox/turn_event_contract.json', import.meta.url), 'utf8')
+    readFileSync(
+        new URL('../../../../products/tasks/backend/tests/fixtures/turn_event_contract.json', import.meta.url),
+        'utf8'
+    )
 ) as {
     name: string
     event: Record<string, unknown>
@@ -25,8 +28,6 @@ function permissionNotification(params: unknown): Record<string, unknown> {
 }
 
 describe('side-effect predicates', () => {
-    // The fixture also carries expectations for predicates only one side has, so
-    // each side compares the keys it implements.
     describe('turn event contract', () => {
         it.each(cases)('$name', ({ event, expect: expected }) => {
             const actual = {
@@ -36,7 +37,7 @@ describe('side-effect predicates', () => {
                 session_update: isSessionUpdate(event),
                 successful: turnCompletedSuccessfully(event),
             }
-            expect(actual).toEqual(Object.fromEntries(Object.keys(actual).map((key) => [key, expected[key]])))
+            expect(actual).toEqual(expected)
         })
     })
 

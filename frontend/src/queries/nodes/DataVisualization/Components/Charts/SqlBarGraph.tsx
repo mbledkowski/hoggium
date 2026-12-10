@@ -8,7 +8,7 @@ import {
     ValueLabels,
     type PointClickData,
     type ValueLabelContext,
-} from '@posthog/quill-charts'
+} from '@hoggium/quill-charts'
 
 import { makeChartErrorHandler } from 'lib/charts/chartErrorHandler'
 import { AnnotationsLayer } from 'lib/components/AnnotationsOverlay/AnnotationsLayer'

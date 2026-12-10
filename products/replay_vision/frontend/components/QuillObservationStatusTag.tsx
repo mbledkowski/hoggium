@@ -1,4 +1,4 @@
-import { Badge, Spinner, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Badge, Spinner, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import type { ReplayObservationApi } from '../generated/api.schemas'
 import {

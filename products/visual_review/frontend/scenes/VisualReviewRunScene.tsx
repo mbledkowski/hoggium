@@ -1,12 +1,10 @@
 import { useActions, useValues } from 'kea'
 import React from 'react'
 
-import * as magnifyingGlassPng from '@posthog/brand/hoggies/png/magnifying-glass'
-import { IconChevronLeft, IconChevronRight } from '@posthog/icons'
+import { IconChevronLeft, IconChevronRight, IconSearch } from '@posthog/icons'
 import { LemonButton, LemonCheckbox, LemonSkeleton, LemonTag, Link } from '@posthog/lemon-ui'
 import { PostHogCaptureOnViewed } from '@posthog/react'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { NotFound } from 'lib/components/NotFound'
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 import { useKeyboardHotkeys } from 'lib/hooks/useKeyboardHotkeys'
@@ -33,8 +31,6 @@ import { repoFullNameFromParams, runPath, splitRepoFullName } from '../lib/repoP
 import { type DecisionFilter, type FinalizeButtonCopy, countChanges, personName } from '../lib/reviewDecisions'
 import { QuillFinalizeRunActions } from './QuillFinalizeRunActions'
 import { VisualReviewRunSceneLogicProps, visualReviewRunSceneLogic } from './visualReviewRunSceneLogic'
-
-const HedgehogMagnifyingGlass = pngHoggie(magnifyingGlassPng)
 
 export const scene: SceneExport = {
     component: VisualReviewRunScene,
@@ -279,7 +275,7 @@ function RunInProgressEmptyState({
                     )}
                 </LemonBanner>
             ) : null}
-            <HedgehogMagnifyingGlass className="w-32 h-32" />
+            <IconSearch className="size-10 text-muted" />
             <h2 className="m-0">{title}</h2>
             <p className="max-w-md text-tertiary m-0">
                 {copy}

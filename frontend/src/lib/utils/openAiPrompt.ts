@@ -3,6 +3,7 @@ import { router } from 'kea-router'
 import posthog from 'posthog-js'
 
 import { lemonToast } from 'lib/lemon-ui/LemonToast/LemonToast'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { retryImport } from 'lib/utils/retryImport'
 
 import type { AiPromptRequest } from '~/layout/ai/aiPromptRequest'
@@ -19,7 +20,10 @@ type LaunchResult = 'opened' | 'cancelled' | 'failed'
 
 const pendingLaunches = new Map<string, Promise<LaunchResult>>()
 
-function watchForPageChange(target: OpenAiPromptOptions['target']): { left: () => boolean; stop: () => void } {
+function watchForPageChange(target: OpenAiPromptOptions['target']): {
+    left: () => boolean
+    stop: () => void
+} {
     const startPath = router.values.location.pathname
     const startPanel = target === 'sidepanel' || !target ? router.values.hashParams.panel : undefined
     const changed = (): boolean =>
@@ -33,6 +37,11 @@ function watchForPageChange(target: OpenAiPromptOptions['target']): { left: () =
 }
 
 export function openAiPrompt(prompt: string, options: OpenAiPromptOptions = {}): Promise<boolean> {
+    if (preflightLogic.findMounted()?.values.preflight?.ai_chat_available === false) {
+        lemonToast.info('This installation does not include the Hoggium AI chat backend.')
+        return Promise.resolve(false)
+    }
+
     const page = watchForPageChange(options.target)
     const launchOptions: OpenAiPromptOptions = {
         ...options,
@@ -70,7 +79,7 @@ async function launchAiPrompt(prompt: string, options: OpenAiPromptOptions): Pro
     } catch (error) {
         posthog.captureException(error)
         popup?.close()
-        lemonToast.error("Couldn't open PostHog AI. Reload the page to try again.")
+        lemonToast.error("Couldn't open Hoggium AI. Reload the page to try again.")
         return 'failed'
     }
 }

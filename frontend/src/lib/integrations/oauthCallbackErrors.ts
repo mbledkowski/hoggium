@@ -8,7 +8,7 @@
 // pinned: URL search param — the callback redirect and the landing page both read it.
 export const INTEGRATION_ERROR_PARAM = 'integration_error'
 
-// Not a provider code: PostHog's own CSRF state cookie outlived the authorization round-trip, so
+// Not a provider code: Hoggium's own CSRF state cookie outlived the authorization round-trip, so
 // the callback can't be verified. It rides the same param as the provider codes to reach whichever
 // page the user lands on.
 // pinned: URL search param value — the callback redirect and the landing page both read it.
@@ -32,7 +32,7 @@ const OAUTH_CALLBACK_ERROR_MESSAGES: Record<string, string> = {
 const OAUTH_CALLBACK_ERROR_MESSAGES_BY_KIND: Record<string, Record<string, string>> = {
     slack: {
         access_denied:
-            'PostHog was not added to your Slack workspace. Either the install was declined, or your workspace requires an admin to approve new apps and the request is now waiting for one. Once an admin approves it, come back to this page and click "Add to Slack" again.',
+            'Hoggium was not added to your Slack workspace. Either the install was declined, or your workspace requires an admin to approve new apps and the request is now waiting for one. Once an admin approves it, come back to this page and click "Add to Slack" again.',
     },
     // Microsoft redirects with `invalid_client` when the user's Entra tenant has no service principal for
     // the Microsoft Advertising API (AADSTS650052). Only a tenant admin can fix that, so a retry fails the same way.

@@ -1,4 +1,4 @@
-import { publicProcedure, router } from "@posthog/host-trpc/trpc";
+import { publicProcedure, router } from "@hoggium/host-trpc/trpc";
 import {
   DISK_CACHE_SERVICE,
   type IDiskCache,

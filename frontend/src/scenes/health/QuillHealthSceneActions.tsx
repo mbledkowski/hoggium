@@ -1,6 +1,3 @@
-import { useActions, useValues } from 'kea'
-
-import { IconBell, IconEllipsis, IconRefresh, IconSparkles, IconSupport } from '@posthog/icons'
 import {
     Button,
     DropdownMenu,
@@ -8,12 +5,17 @@ import {
     DropdownMenuContent,
     DropdownMenuItem,
     DropdownMenuTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
+import { useActions, useValues } from 'kea'
+
+import { IconBell, IconEllipsis, IconRefresh, IconSparkles, IconSupport } from '@posthog/icons'
 
 import { supportLogic } from 'lib/components/Support/supportLogic'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 import { openAiPrompt } from 'lib/utils/openAiPrompt'
 import { urls } from 'scenes/urls'
+
+import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
 
 import { healthSceneLogic } from './healthSceneLogic'
 import { buildHealthOverviewPrompt, HEALTH_OVERVIEW_QUESTIONS } from './healthUtils'
@@ -30,6 +32,7 @@ export function QuillHealthSceneActions({
     cooldownLabel,
 }: QuillHealthSceneActionsProps): JSX.Element {
     const { showDismissed, healthIssuesLoading, isRefreshInFlight, issues } = useValues(healthSceneLogic)
+    const { aiChatBackendAvailable } = useValues(aiShellLogic)
     const { refreshHealthData, setShowDismissed } = useActions(healthSceneLogic)
     const { openSupportForm } = useActions(supportLogic)
 
@@ -47,10 +50,16 @@ export function QuillHealthSceneActions({
             {askAiEnabled && (
                 <DropdownMenu>
                     <DropdownMenuTrigger
-                        render={<Button variant="outline" tooltip="Ask PostHog AI about your health issues" />}
+                        render={
+                            <Button
+                                variant="outline"
+                                tooltip="Ask Hoggium AI about your health issues"
+                                disabledReason={aiChatBackendAvailable ? undefined : AI_CHAT_UNAVAILABLE_REASON}
+                            />
+                        }
                     >
                         <IconSparkles />
-                        Ask PostHog AI
+                        Ask Hoggium AI
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="min-w-56">
                         {HEALTH_OVERVIEW_QUESTIONS.map((question) => (

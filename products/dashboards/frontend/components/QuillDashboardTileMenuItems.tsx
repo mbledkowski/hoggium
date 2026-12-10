@@ -6,7 +6,7 @@ import {
     DropdownMenuSub,
     DropdownMenuSubContent,
     DropdownMenuSubTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import type { InsightCardMenuPlacement } from 'lib/components/Cards/InsightCard/insightCardMenu'
 import { QuillDashboardWidgetPlacementMenus } from 'lib/components/Cards/InsightCard/QuillDashboardWidgetPlacementMenus'

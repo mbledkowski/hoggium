@@ -57,7 +57,7 @@ export function SourceMapsExamplesModal(): JSX.Element {
                         </div>
                     ) : examplesFailed || !examples ? (
                         <Text size="xs" variant="destructive">
-                            Couldn't load the examples. If it keeps failing, contact support.{' '}
+                            Couldn't load the examples. If it keeps failing, contact your instance administrator.{' '}
                             <Button variant="link" size="inline" onClick={retry}>
                                 Try again
                             </Button>

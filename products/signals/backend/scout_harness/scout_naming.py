@@ -69,7 +69,7 @@ _WORD_CASING = {
     "mcp": "MCP",
     "mrr": "MRR",
     "nps": "NPS",
-    "posthog": "PostHog",
+    "posthog": "Hoggium",
     "pr": "PR",
     "qa": "QA",
     "rag": "RAG",

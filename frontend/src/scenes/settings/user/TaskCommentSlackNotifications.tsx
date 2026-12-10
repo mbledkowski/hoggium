@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { LemonSwitch, LemonTag, Link } from '@posthog/lemon-ui'
-import { Badge, Button, Text } from '@posthog/quill'
+import { Badge, Button, Text } from '@hoggium/quill'
 
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'

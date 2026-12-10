@@ -1,7 +1,7 @@
 import { useValues } from 'kea'
 
 import { IconLock, IconPeople, IconShieldLock, IconShuffle } from '@posthog/icons'
-import { Badge, Text, Tooltip as QuillTooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Badge, Text, Tooltip as QuillTooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import { FEATURE_FLAGS } from 'lib/constants'
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
@@ -9,6 +9,7 @@ import { LemonTag, LemonTagType } from 'lib/lemon-ui/LemonTag/LemonTag'
 import { Link, LinkPrimitive } from 'lib/lemon-ui/Link'
 import { Tooltip } from 'lib/lemon-ui/Tooltip'
 import { featureFlagLogic } from 'lib/logic/featureFlagLogic'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { urls } from 'scenes/urls'
 
 import { ConfigScopeEnumApi } from '~/generated/core/api.schemas'
@@ -76,6 +77,7 @@ export function VerifiedDomainIntegrations({ id }: { id: string }): JSX.Element 
     const { isSAMLAvailable, isOIDCAvailable, isSCIMAvailable, isXAAAuthenticationAvailable, identityProviderConfigs } =
         useValues(verifiedDomainsLogic)
     const { featureFlags } = useValues(featureFlagLogic)
+    const { proprietaryFeaturesAvailable, proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const todayRailNav = useFeatureFlag('TODAY_RAIL_NAV')
 
     const showXAAControls = !!featureFlags[FEATURE_FLAGS.XAA_AUTHENTICATION] && isXAAAuthenticationAvailable
@@ -93,8 +95,12 @@ export function VerifiedDomainIntegrations({ id }: { id: string }): JSX.Element 
                 label="SAML"
                 type="muted"
                 icon={SAML_ICON}
-                tooltip="Upgrade your plan to enable SAML"
-                to={billingLink}
+                tooltip={
+                    !proprietaryFeaturesAvailable
+                        ? (proprietaryFeaturesDisabledReason ?? 'This feature is unavailable on this installation')
+                        : 'Upgrade your plan to enable SAML'
+                }
+                to={!proprietaryFeaturesAvailable ? undefined : billingLink}
             />
         )
     } else if (samlConfig?.has_saml) {
@@ -115,12 +121,14 @@ export function VerifiedDomainIntegrations({ id }: { id: string }): JSX.Element 
             icon={<IconLock />}
             tooltip={
                 !isOIDCAvailable
-                    ? 'Upgrade your plan to enable OIDC'
+                    ? !proprietaryFeaturesAvailable
+                        ? (proprietaryFeaturesDisabledReason ?? 'This feature is unavailable on this installation')
+                        : 'Upgrade your plan to enable OIDC'
                     : oidcConfig?.has_oidc
                       ? 'OIDC is enabled'
                       : 'OIDC is not enabled'
             }
-            to={!isOIDCAvailable ? billingLink : undefined}
+            to={!isOIDCAvailable && proprietaryFeaturesAvailable ? billingLink : undefined}
         />
     )
 
@@ -131,8 +139,12 @@ export function VerifiedDomainIntegrations({ id }: { id: string }): JSX.Element 
                 label="SCIM"
                 type="muted"
                 icon={SCIM_ICON}
-                tooltip="Upgrade your plan to enable SCIM"
-                to={billingLink}
+                tooltip={
+                    !proprietaryFeaturesAvailable
+                        ? (proprietaryFeaturesDisabledReason ?? 'This feature is unavailable on this installation')
+                        : 'Upgrade your plan to enable SCIM'
+                }
+                to={!proprietaryFeaturesAvailable ? undefined : billingLink}
             />
         )
     } else if (scimConfig?.has_scim) {

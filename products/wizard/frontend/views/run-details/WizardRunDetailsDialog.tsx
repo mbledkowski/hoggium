@@ -1,7 +1,3 @@
-import { useActions, useValues } from 'kea'
-import { Suspense } from 'react'
-
-import { IconArrowLeft, IconCopy, IconFolder, IconGithub, IconRefresh, IconStopFilled } from '@posthog/icons'
 import {
     Button,
     Dialog,
@@ -14,10 +10,15 @@ import {
     ItemContent,
     ItemDescription,
     Skeleton,
-} from '@posthog/quill-primitives'
+} from '@hoggium/quill-primitives'
+import { useActions, useValues } from 'kea'
+import { Suspense } from 'react'
+
+import { IconArrowLeft, IconCopy, IconFolder, IconGithub, IconRefresh, IconStopFilled } from '@posthog/icons'
 
 import { TZLabel } from 'lib/components/TZLabel'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { lazyWithRetry } from 'lib/utils/retryImport'
 import { userLogic } from 'scenes/userLogic'
 
@@ -83,6 +84,7 @@ export function WizardRunDetailsDialog({
     tasks?: readonly WizardRunTaskApi[]
 }): JSX.Element {
     const { user } = useValues(userLogic)
+    const { proprietaryFeaturesAvailable, proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const {
         cancelRunRequestLoading,
         runArtifactsError,
@@ -284,7 +286,23 @@ export function WizardRunDetailsDialog({
                                             {onRunAgain &&
                                             run.status === 'failed' &&
                                             (WIZARD_LOCAL_RUNS_VISIBLE || run.environment === 'cloud') ? (
-                                                <Button size="sm" onClick={() => onRunAgain?.(run)}>
+                                                <Button
+                                                    size="sm"
+                                                    onClick={() => {
+                                                        if (
+                                                            run.environment === 'cloud' &&
+                                                            !proprietaryFeaturesAvailable
+                                                        ) {
+                                                            return
+                                                        }
+                                                        onRunAgain?.(run)
+                                                    }}
+                                                    disabledReason={
+                                                        run.environment === 'cloud' && !proprietaryFeaturesAvailable
+                                                            ? proprietaryFeaturesDisabledReason
+                                                            : undefined
+                                                    }
+                                                >
                                                     Run again
                                                 </Button>
                                             ) : wizardRunIsActive(run) ? (
@@ -316,7 +334,20 @@ export function WizardRunDetailsDialog({
                             ) : onRunAgain &&
                               run.status === 'failed' &&
                               (WIZARD_LOCAL_RUNS_VISIBLE || run.environment === 'cloud') ? (
-                                <Button variant="primary" onClick={() => onRunAgain?.(run)}>
+                                <Button
+                                    variant="primary"
+                                    onClick={() => {
+                                        if (run.environment === 'cloud' && !proprietaryFeaturesAvailable) {
+                                            return
+                                        }
+                                        onRunAgain?.(run)
+                                    }}
+                                    disabledReason={
+                                        run.environment === 'cloud' && !proprietaryFeaturesAvailable
+                                            ? proprietaryFeaturesDisabledReason
+                                            : undefined
+                                    }
+                                >
                                     Run again
                                 </Button>
                             ) : null}

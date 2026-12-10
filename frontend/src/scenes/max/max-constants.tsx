@@ -278,9 +278,9 @@ export const TOOL_DEFINITIONS: Record<AssistantTool, ToolDefinition> = {
         },
     },
     search: {
-        name: 'Search PostHog data',
+        name: 'Search Hoggium data',
         description:
-            'Search PostHog data for documentation, insights, dashboards, cohorts, actions, experiments, feature flags, notebooks, error tracking issues, surveys, and other.',
+            'Search Hoggium data for documentation, insights, dashboards, cohorts, actions, experiments, feature flags, notebooks, error tracking issues, surveys, and other.',
         icon: <IconSearch />,
         displayFormatter: function readDataDisplayFormatter(
             toolCall: EnhancedToolCall,
@@ -307,7 +307,7 @@ export const TOOL_DEFINITIONS: Record<AssistantTool, ToolDefinition> = {
         subtools: {
             docs: {
                 name: 'Search docs',
-                description: 'Search docs for answers regarding PostHog',
+                description: 'Search docs for answers regarding Hoggium',
                 icon: <IconBook />,
                 displayFormatter: (toolCall) => {
                     if (toolCall.status === 'completed') {
@@ -563,7 +563,7 @@ export const TOOL_DEFINITIONS: Record<AssistantTool, ToolDefinition> = {
     },
     list_data: {
         name: 'List data',
-        description: 'List data with pagination to browse PostHog entities',
+        description: 'List data with pagination to browse Hoggium entities',
         icon: <IconSearch />,
         displayFormatter: (toolCall) => {
             const kind = typeof toolCall.args?.kind === 'string' ? toolCall.args.kind : null
@@ -1500,7 +1500,7 @@ export const MODE_DEFINITIONS: Record<
     },
     [AgentMode.SQL]: {
         name: 'SQL',
-        description: 'Generates and executes SQL queries for your PostHog data and connected data warehouse sources.',
+        description: 'Generates and executes SQL queries for your Hoggium data and connected data warehouse sources.',
         icon: iconForType('sql_editor'),
         scenes: new Set([Scene.SQLEditor]),
     },
@@ -1591,7 +1591,7 @@ export const SPECIAL_MODES: Record<string, ModeDefinition> = {
     },
     sandbox: {
         name: 'Sandbox',
-        description: 'Spawns a cloud coding agent to work on the PostHog codebase.',
+        description: 'Spawns a cloud coding agent to work on the Hoggium codebase.',
         icon: <IconCloud />,
         flag: 'PHAI_SANDBOX_MODE',
         alpha: true,
@@ -1625,7 +1625,7 @@ export const AI_GENERALLY_CAN: { icon: JSX.Element; description: string }[] = [
 
 export const AI_GENERALLY_CANNOT: string[] = [
     'Access your source code or third‑party tools',
-    'See data outside this PostHog project',
+    'See data outside this Hoggium project',
     'Guarantee correctness',
     'Order tungsten cubes',
 ]

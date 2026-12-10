@@ -44,7 +44,7 @@ const TEST_EMAIL_FAILURE_REASONS: [RegExp, string][] = [
     [/^Recipient has opted out/, 'recipient_opted_out'],
     [/^Skipping send: the domain ".*" has no reachable mail servers/s, 'recipient_unreachable'],
     [/^Skipping send: ".*" is not a valid email address/s, 'recipient_invalid'],
-    [/^Skipping send: PostHog doesn't deliver to the domain/, 'recipient_domain_blocked'],
+    [/^Skipping send: Hoggium doesn't deliver to the domain/, 'recipient_domain_blocked'],
     [/^Skipping send: .* on the suppression list/s, 'suppressed_recipient'],
     [
         /^Skipping send: (email sending is suspended|our email provider paused sending) for this project/,

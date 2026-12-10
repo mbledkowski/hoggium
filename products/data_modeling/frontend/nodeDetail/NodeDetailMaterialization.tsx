@@ -1,9 +1,7 @@
 import { useActions, useValues } from 'kea'
 
-import * as doctor from '@posthog/brand/hoggies/png/doctor-1'
 import { LemonButton } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { ProductIntroduction } from 'lib/components/ProductIntroduction/ProductIntroduction'
 import { materializationJobsLogic } from 'scenes/data-warehouse/saved_queries/materializationJobsLogic'
 import { MaterializationStatusPanel } from 'scenes/data-warehouse/saved_queries/MaterializationStatusPanel'
@@ -11,8 +9,6 @@ import { MaterializationStatusPanel } from 'scenes/data-warehouse/saved_queries/
 import { MaterializationLoading } from 'products/data_warehouse/frontend/shared/components/MaterializationLoading'
 
 import { nodeDetailSceneLogic } from './nodeDetailSceneLogic'
-
-const HedgehogDoctor = pngHoggie(doctor)
 
 export function NodeDetailMaterialization({ id }: { id: string }): JSX.Element | null {
     const { node, savedQuery, savedQueryError, savedQueryLoading } = useValues(nodeDetailSceneLogic({ id }))
@@ -46,10 +42,6 @@ export function NodeDetailMaterialization({ id }: { id: string }): JSX.Element |
                 thingName="materialization settings"
                 titleOverride="Couldn't load materialization settings"
                 description="Try again to load this model's refresh settings and run history."
-                customHog={HedgehogDoctor}
-                hogLayout="responsive"
-                useMainContentContainerQueries
-                hogClassName="w-32 sm:w-32 lg:w-32 mb-0"
                 className="border-solid border rounded-lg my-0"
                 actionElementOverride={
                     <LemonButton type="secondary" onClick={retry} loading={savedQueryLoading}>

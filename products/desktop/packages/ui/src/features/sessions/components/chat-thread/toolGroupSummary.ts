@@ -2,11 +2,11 @@ import {
   piSubagentToolDetailsSchema,
   readAgentToolName,
 } from "@posthog/shared";
-import type { ConversationItem } from "@posthog/ui/features/sessions/components/buildConversationItems";
+import type { ConversationItem } from "@hoggium/ui/features/sessions/components/buildConversationItems";
 import {
   isSubagentSpawnTool,
   isWorkflowTool,
-} from "@posthog/ui/features/sessions/components/session-update/collaborationTools";
+} from "@hoggium/ui/features/sessions/components/session-update/collaborationTools";
 
 type GroupCounts = {
   execute: number;

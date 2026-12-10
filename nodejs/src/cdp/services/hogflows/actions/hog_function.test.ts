@@ -40,6 +40,7 @@ import { SesWebhookHandler } from '../../messaging/helpers/ses'
 import { EmailTrackingCodeSigner } from '../../messaging/helpers/tracking-code'
 import { RecipientPreferencesService } from '../../messaging/recipient-preferences.service'
 import { RecipientTokensService } from '../../messaging/recipient-tokens.service'
+import { selfLoopIngestHosts } from '../../self-loop-guard'
 import { CdpUsageReporterService } from '../../usage/cdp-usage-reporter.service'
 import { HogFlowFunctionsService } from '../hogflow-functions.service'
 import { TRANSACTIONAL_EMAIL_EVENT } from '../hogflow-sensitivity'
@@ -119,6 +120,7 @@ describe('HogFunctionHandler', () => {
                 fetchBackoffMaxMs: hub.CDP_FETCH_BACKOFF_MAX_MS,
                 siteUrl: hub.SITE_URL,
                 internalApiBaseUrl: hub.INTERNAL_API_BASE_URL,
+                ingestHosts: selfLoopIngestHosts(hub.SITE_URL, hub.CAPTURE_INTERNAL_URL),
             },
             {
                 teamManager: hub.teamManager,
@@ -1369,6 +1371,7 @@ describe('HogFunctionHandler', () => {
                     fetchBackoffMaxMs: hub.CDP_FETCH_BACKOFF_MAX_MS,
                     siteUrl: hub.SITE_URL,
                     internalApiBaseUrl: hub.INTERNAL_API_BASE_URL,
+                    ingestHosts: selfLoopIngestHosts(hub.SITE_URL, hub.CAPTURE_INTERNAL_URL),
                 },
                 {
                     teamManager: hub.teamManager,

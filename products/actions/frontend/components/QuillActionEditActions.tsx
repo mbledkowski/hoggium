@@ -1,6 +1,6 @@
 import { router } from 'kea-router'
 
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import { urls } from 'scenes/urls'
 

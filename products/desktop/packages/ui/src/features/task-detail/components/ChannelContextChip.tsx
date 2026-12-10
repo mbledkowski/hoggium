@@ -1,4 +1,4 @@
-import { channelDisplayLabel } from "@posthog/core/canvas/channelName";
+import { channelDisplayLabel } from "@hoggium/core/canvas/channelName";
 import {
   Chip,
   ChipClose,

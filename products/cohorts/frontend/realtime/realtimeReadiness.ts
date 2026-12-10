@@ -36,7 +36,7 @@ export function dailyReasonSentence(realtime: CohortRealtimeReadinessApi): strin
     }
 }
 
-/** Why PostHog can't prepare a cohort's criteria in realtime, as a sentence, or null when the reason is not one of those. */
+/** Why Hoggium can't prepare a cohort's criteria in realtime, as a sentence, or null when the reason is not one of those. */
 export function unpreparableReasonSentence(realtime: CohortRealtimeReadinessApi): string | null {
     switch (realtime.reason) {
         case 'unsupported_time_range':
@@ -50,7 +50,7 @@ export function unpreparableReasonSentence(realtime: CohortRealtimeReadinessApi)
     }
 }
 
-/** What feature flags can't do with an `off` cohort that can't be turned on or a `needs_attention` cohort PostHog can't prepare, and why, or null for any other cohort. */
+/** What feature flags can't do with an `off` cohort that can't be turned on or a `needs_attention` cohort Hoggium can't prepare, and why, or null for any other cohort. */
 export function unpreparableExplanation(realtime: CohortRealtimeReadinessApi): string | null {
     switch (realtime.state) {
         case 'off':

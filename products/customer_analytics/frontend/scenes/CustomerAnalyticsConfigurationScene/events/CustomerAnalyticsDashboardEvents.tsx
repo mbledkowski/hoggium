@@ -3,7 +3,7 @@ import posthog from 'posthog-js'
 
 import { IconPlus, IconPlusSmall } from '@posthog/icons'
 import { LemonButton, LemonLabel, Link } from '@posthog/lemon-ui'
-import { Button, Heading, Text } from '@posthog/quill'
+import { Button, Heading, Text } from '@hoggium/quill'
 
 import { RestrictionScope, useRestrictedArea } from 'lib/components/RestrictedArea'
 import { TaxonomicFilterGroupType } from 'lib/components/TaxonomicFilter/types'

@@ -1,7 +1,11 @@
 package core
 
 import (
+	"errors"
 	"fmt"
+	"os"
+	"regexp"
+	"strings"
 	"time"
 )
 
@@ -37,12 +41,17 @@ type InstallStep struct {
 func GetInstallSteps() []InstallStep {
 	return []InstallStep{
 		{
-			Name: "Send telemetry",
+			Name: "Prepare install directory",
 			Run: func(cfg InstallConfig) InstallResult {
-				SendInstallStartEvent(cfg.Domain)
-				return InstallResult{Detail: "sent"}
+				if err := RejectLegacyInstall(); err != nil {
+					return InstallResult{Err: err}
+				}
+				PinInstalledComposeProject()
+				if err := EnsureGeoIPDir(); err != nil {
+					return InstallResult{Err: err}
+				}
+				return InstallResult{Detail: "ready"}
 			},
-			Hidden: true,
 		},
 		{
 			Name: "Setup git",
@@ -54,15 +63,15 @@ func GetInstallSteps() []InstallStep {
 			},
 		},
 		{
-			Name: "Clone/update PostHog repository",
+			Name: "Clone/update Hoggium repository",
 			Run: func(cfg InstallConfig) InstallResult {
-				if DirExists("posthog") {
-					if err := UpdatePostHog(); err != nil {
+				if DirExists(InstallDir) {
+					if err := UpdateHoggium(); err != nil {
 						return InstallResult{Err: err}
 					}
 					return InstallResult{Detail: "updated"}
 				}
-				if err := ClonePostHog(); err != nil {
+				if err := CloneHoggium(); err != nil {
 					return InstallResult{Err: err}
 				}
 				return InstallResult{Detail: "cloned"}
@@ -79,6 +88,42 @@ func GetInstallSteps() []InstallStep {
 				}
 				commit, _ := GetCurrentCommit()
 				return InstallResult{Detail: fmt.Sprintf("at %s", commit)}
+			},
+		},
+		{
+			Name: "Setup Docker",
+			Run: func(cfg InstallConfig) InstallResult {
+				detail := "Docker ready"
+				if !IsDockerInstalled() {
+					if err := InstallDocker(); err != nil {
+						return InstallResult{Err: err}
+					}
+					if err := InstallDockerCompose(); err != nil {
+						return InstallResult{Err: err}
+					}
+					detail = "installed"
+				} else if !IsDockerRunning() {
+					// Docker installed but not running - try to start it
+					if err := StartDockerDaemon(); err != nil {
+						return InstallResult{Err: err}
+					}
+					detail = "daemon started"
+				}
+
+				if err := EnsureBuildx(); err != nil {
+					return InstallResult{Err: err}
+				}
+
+				return InstallResult{Detail: detail}
+			},
+		},
+		{
+			Name: "Check existing stack data",
+			Run: func(cfg InstallConfig) InstallResult {
+				if err := checkServiceMigration(); err != nil {
+					return InstallResult{Err: err}
+				}
+				return InstallResult{Detail: "this version can take it over"}
 			},
 		},
 		{
@@ -123,15 +168,12 @@ func GetInstallSteps() []InstallStep {
 			},
 		},
 		{
-			Name: "Download GeoIP database",
+			Name: "Prepare GeoIP directory",
 			Run: func(cfg InstallConfig) InstallResult {
 				if GeoIPExists() {
-					return InstallResult{Detail: "already exists"}
+					return InstallResult{Detail: "database present"}
 				}
-				if err := DownloadGeoIP(); err != nil {
-					return InstallResult{Err: err}
-				}
-				return InstallResult{Detail: "downloaded"}
+				return InstallResult{Detail: "optional, no database"}
 			},
 		},
 		{
@@ -150,33 +192,6 @@ func GetInstallSteps() []InstallStep {
 					return InstallResult{Err: err}
 				}
 				return InstallResult{Detail: "copied"}
-			},
-		},
-		{
-			Name: "Setup Docker",
-			Run: func(cfg InstallConfig) InstallResult {
-				detail := "Docker ready"
-				if !IsDockerInstalled() {
-					if err := InstallDocker(); err != nil {
-						return InstallResult{Err: err}
-					}
-					if err := InstallDockerCompose(); err != nil {
-						return InstallResult{Err: err}
-					}
-					detail = "installed"
-				} else if !IsDockerRunning() {
-					// Docker installed but not running - try to start it
-					if err := StartDockerDaemon(); err != nil {
-						return InstallResult{Err: err}
-					}
-					detail = "daemon started"
-				}
-
-				if err := EnsureBuildx(); err != nil {
-					return InstallResult{Err: err}
-				}
-
-				return InstallResult{Detail: detail}
 			},
 		},
 		{
@@ -199,7 +214,7 @@ func GetInstallSteps() []InstallStep {
 			},
 		},
 		{
-			Name: "Start PostHog stack",
+			Name: "Start Hoggium stack",
 			Run: func(cfg InstallConfig) InstallResult {
 				_ = DockerComposeStop()
 				if err := DockerComposeUpWithRetry(3); err != nil {
@@ -209,21 +224,52 @@ func GetInstallSteps() []InstallStep {
 			},
 		},
 		{
-			Name: "Wait for PostHog to be ready",
+			Name: "Wait for Hoggium to be ready",
 			Run: func(cfg InstallConfig) InstallResult {
 				if err := WaitForHealth(45 * time.Minute); err != nil {
 					return InstallResult{Err: err}
 				}
-				return InstallResult{Detail: "PostHog is up!"}
+				return InstallResult{Detail: "Hoggium is up!"}
 			},
-		},
-		{
-			Name: "Send completion telemetry",
-			Run: func(cfg InstallConfig) InstallResult {
-				SendInstallCompleteEvent(cfg.Domain)
-				return InstallResult{Detail: "sent"}
-			},
-			Hidden: true,
 		},
 	}
+}
+
+// checkServiceMigration refuses a version whose Compose files cannot take over the data of the
+// stack in this directory: Apache Kafka cannot read a Redpanda data directory, and dropping the
+// Elasticsearch service leaves its Temporal visibility index behind. The rule lives in the
+// repository, so that bin/deploy-hobby and bin/upgrade-hobby apply the same one.
+func checkServiceMigration() error {
+	PinInstalledComposeProject()
+	composeFiles := []string{InstallDir + "/docker-compose.base.yml", InstallDir + "/docker-compose.hobby.yml"}
+	helper := InstallDir + "/bin/helpers/check-hobby-service-migration.sh"
+	if FileExists(helper) {
+		// The helper prints the reason of a refusal to stdout, one sentence per line.
+		out, err := runCmd("bash", append([]string{helper}, composeFiles...)...)
+		if err == nil {
+			return nil
+		}
+		if reason := strings.Join(strings.Fields(out), " "); reason != "" {
+			return errors.New(reason)
+		}
+		return err
+	}
+
+	if !FileExists("docker-compose.yml") {
+		return errors.New("the selected version has no service migration check; choose a version with the check before installing")
+	}
+	var compose strings.Builder
+	for _, file := range composeFiles {
+		data, err := os.ReadFile(file)
+		if err != nil {
+			return err
+		}
+		compose.Write(data)
+		compose.WriteByte('\n')
+	}
+	removesElasticsearch := !regexp.MustCompile(`(?m)^[[:space:]]{4}elasticsearch:`).MatchString(compose.String())
+	if strings.Contains(compose.String(), "apache/kafka") || removesElasticsearch {
+		return errors.New("🛑 The version being installed replaces Redpanda with Apache Kafka or removes Elasticsearch, but it has no check that it can take over the data of the stack in this directory. No containers or volumes were stopped or removed, and no Compose file was replaced.")
+	}
+	return nil
 }

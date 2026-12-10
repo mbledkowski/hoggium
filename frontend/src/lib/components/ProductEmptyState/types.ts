@@ -1,7 +1,6 @@
 import type { LogicWrapper } from 'kea'
 import type { ComponentType, ReactNode } from 'react'
 
-import type { HoggiePngProps } from 'lib/brand/hoggies'
 import type { RestrictionScope } from 'lib/components/RestrictedArea'
 import type { FeatureFlagKey, TeamMembershipLevel } from 'lib/constants'
 
@@ -113,15 +112,6 @@ export interface ProductEmptyStateConfig {
     accentColor: string
     /** Dark-mode accent override; falls back to `accentColor` */
     accentColorDark?: string
-    /** A `pngHoggie(...)`-wrapped hedgehog, rendered above the product name */
-    hedgehog?: ComponentType<Pick<HoggiePngProps, 'className' | 'style' | 'loading'>>
-    /**
-     * Where the hedgehog sits: `above` (default) is a small illustration above the
-     * product name; `beside` renders it large next to the text and install command,
-     * for wide scene-setting illustrations. `beside` needs a wide scene to work in,
-     * so on a narrower one it falls back to `above` rather than squeezing the copy.
-     */
-    hedgehogPlacement?: 'above' | 'beside'
     text: ProductEmptyStateTextByMode
     WaitingForData?: ComponentType<{ onDocs: () => void }>
     /**
@@ -138,7 +128,7 @@ export interface ProductEmptyStateConfig {
     primaryAction?: ProductEmptyStatePrimaryAction | ProductEmptyStatePrimaryActionByMode
     /**
      * Rendered in the primary-action slot instead of the `primaryAction` button, for
-     * actions that need hooks - e.g. a create flow that opens PostHog AI via `useMaxTool`.
+     * actions that need hooks - e.g. a create flow that opens Hoggium AI via `useMaxTool`.
      * Takes precedence over `primaryAction`. With `wizard` also set, the terminal card
      * stays the hero and this renders under the "or" divider.
      */
@@ -189,8 +179,8 @@ export type ProductEmptyStateOverride = Partial<
 
 /**
  * Declared on a scene's `SceneExport` to opt into the app-shell empty-state gate.
- * These fields live in the scene's lazy chunk, so heavy assets (hedgehog PNGs,
- * preview widgets) never enter the eager graph.
+ * These fields live in the scene's lazy chunk, so heavy assets (preview widgets)
+ * never enter the eager graph.
  */
 export interface SceneProductEmptyState {
     config: ProductEmptyStateConfig

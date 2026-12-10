@@ -83,3 +83,7 @@ ai_observability.0089_remove_tagger_state
 # scanner row locks are held briefly. Each batch is an upsert from the scanner row, which stays the
 # source of truth, so a re-run after a partial failure copies every scanner's current values again.
 replay_vision.0161_backfill_replayscannersweepstate
+# Drops the two foreign keys of the retired legal documents table one per transaction, so each
+# drop locks one busy parent and the child instead of both parents at once. Re-running is a no-op:
+# DropForeignKey reads what is left from pg_constraint.
+legal_documents.0007_remove_legaldocument_state

@@ -10,7 +10,7 @@ import {
     ComboboxList,
     ComboboxTrigger,
     Spinner,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { QuillPersonAvatar } from 'lib/components/QuillPersonAvatar/QuillPersonAvatar'
 import { fullName } from 'lib/utils/strings'

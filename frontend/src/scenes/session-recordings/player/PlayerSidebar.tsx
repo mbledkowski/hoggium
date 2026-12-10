@@ -13,7 +13,10 @@ import { capitalizeFirstLetter, splitKebabCase } from 'lib/utils/strings'
 
 import { SessionRecordingSidebarStacking, SessionRecordingSidebarTab } from '~/types'
 
-import { useVisionSurfaceShown } from 'products/replay_vision/frontend/utils/useVisionSurfaceShown'
+import {
+    useVisionSurfaceShown,
+    useVisionSurfaceUnavailableReason,
+} from 'products/replay_vision/frontend/utils/useVisionSurfaceShown'
 
 import { playerSettingsLogic } from './playerSettingsLogic'
 import { sessionRecordingPlayerLogic } from './sessionRecordingPlayerLogic'
@@ -47,6 +50,7 @@ export function PlayerSidebar({
     const setOpen = tabs ? setDebugMode : setSidebarOpen
     const { sessionPlayerMetaData } = useValues(sessionRecordingPlayerLogic)
     const visionSurfaceShown = useVisionSurfaceShown()
+    const visionUnavailableReason = useVisionSurfaceUnavailableReason()
     const linkedIssuesAvailable = useLinkedIssuesAvailable()
     const { featureFlags } = useValues(featureFlagLogic)
 
@@ -85,6 +89,13 @@ export function PlayerSidebar({
     if (!tabs && linkedIssuesAvailable) {
         sidebarTabs.push(SessionRecordingSidebarTab.LINKED_ISSUES)
     }
+
+    // The Observations tab is the only one an installation may lack. A shared link can still select it by name, so
+    // the sidebar then shows Overview instead of a disabled tab with nothing to show.
+    const disabledTabReasons: Partial<Record<SessionRecordingSidebarTab, string>> = {
+        [SessionRecordingSidebarTab.OBSERVATIONS]: visionUnavailableReason,
+    }
+    const shownTab = disabledTabReasons[activeTab] ? SessionRecordingSidebarTab.OVERVIEW : activeTab
 
     return (
         <div
@@ -143,12 +154,13 @@ export function PlayerSidebar({
                         <div className="w-2.5 border-b shrink-0" />
                         <LemonTabs
                             data-attr="player-sidebar-tabs"
-                            activeKey={activeTab}
+                            activeKey={shownTab}
                             onChange={(tabId) => setTab(tabId)}
                             tabs={sidebarTabs.map((tabId) => ({
                                 key: tabId,
                                 label: capitalizeFirstLetter(splitKebabCase(tabId)),
                                 'data-attr': `player-sidebar-tab-${tabId}`,
+                                disabledReason: disabledTabReasons[tabId],
                             }))}
                             // The root scrolls, not the bar, so the scrollbar cannot collide with the bar's bottom-anchored underline
                             barClassName="!mb-0 w-max min-w-full !overflow-x-visible"
@@ -179,7 +191,7 @@ export function PlayerSidebar({
                             />
                         </div>
                     </div>
-                    <PlayerSidebarTab />
+                    <PlayerSidebarTab tab={shownTab} />
                 </div>
             )}
         </div>

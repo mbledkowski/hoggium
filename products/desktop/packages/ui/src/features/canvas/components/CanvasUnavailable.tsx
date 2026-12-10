@@ -7,9 +7,9 @@ import {
   EmptyTitle,
 } from "@posthog/quill";
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
-import { useCanvasAvailability } from "@posthog/ui/features/canvas/hooks/useDashboards";
-import { LoadingState } from "@posthog/ui/primitives/LoadingState";
-import { track } from "@posthog/ui/shell/analytics";
+import { useCanvasAvailability } from "@hoggium/ui/features/canvas/hooks/useDashboards";
+import { LoadingState } from "@hoggium/ui/primitives/LoadingState";
+import { track } from "@hoggium/ui/shell/analytics";
 import { useEffect } from "react";
 
 // Shown in place of a canvas that would not open. A canvas link carries no

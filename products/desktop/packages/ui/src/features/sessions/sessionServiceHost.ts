@@ -1,24 +1,24 @@
 import { DEFAULT_GATEWAY_MODEL } from "@posthog/agent/gateway-models";
-import { getIsOnline } from "@posthog/core/connectivity/connectivityStore";
+import { getIsOnline } from "@hoggium/core/connectivity/connectivityStore";
 import {
   AGENT_SESSION_NOTIFIER,
   type AgentSessionNotifier,
-} from "@posthog/core/notification/agentSessionNotifications";
-import { CloudArtifactService } from "@posthog/core/sessions/cloudArtifactService";
+} from "@hoggium/core/notification/agentSessionNotifications";
+import { CloudArtifactService } from "@hoggium/core/sessions/cloudArtifactService";
 import {
   combineQueuedCloudPrompts,
   getCloudPromptTransport,
-} from "@posthog/core/sessions/cloudPrompt";
+} from "@hoggium/core/sessions/cloudPrompt";
 import {
   SessionService,
   type SessionServiceDeps,
-} from "@posthog/core/sessions/sessionService";
-import { extractSkillButtonId } from "@posthog/core/skill-buttons/prompts";
-import { resolveService } from "@posthog/di/container";
+} from "@hoggium/core/sessions/sessionService";
+import { extractSkillButtonId } from "@hoggium/core/skill-buttons/prompts";
+import { resolveService } from "@hoggium/di/container";
 import {
   HOST_TRPC_CLIENT,
   type HostTrpcClient,
-} from "@posthog/host-router/client";
+} from "@hoggium/host-router/client";
 import {
   BEDROCK_GATEWAY_VARIANTS,
   BEDROCK_LLM_GATEWAY_FLAG,
@@ -30,33 +30,33 @@ import {
 import {
   createAuthenticatedClient,
   getAuthenticatedClient,
-} from "@posthog/ui/features/auth/authClientImperative";
-import { fetchAuthState } from "@posthog/ui/features/auth/authQueries";
-import { useUsageLimitStore } from "@posthog/ui/features/billing/usageLimitStore";
+} from "@hoggium/ui/features/auth/authClientImperative";
+import { fetchAuthState } from "@hoggium/ui/features/auth/authQueries";
+import { useUsageLimitStore } from "@hoggium/ui/features/billing/usageLimitStore";
 import {
   FEATURE_FLAGS,
   type FeatureFlags,
-} from "@posthog/ui/features/feature-flags/identifiers";
-import { useAddDirectoryDialogStore } from "@posthog/ui/features/folder-picker/addDirectoryDialogStore";
-import { SpeechNotifier } from "@posthog/ui/features/notifications/speechNotifier";
-import { useSessionAdapterStore } from "@posthog/ui/features/sessions/sessionAdapterStore";
+} from "@hoggium/ui/features/feature-flags/identifiers";
+import { useAddDirectoryDialogStore } from "@hoggium/ui/features/folder-picker/addDirectoryDialogStore";
+import { SpeechNotifier } from "@hoggium/ui/features/notifications/speechNotifier";
+import { useSessionAdapterStore } from "@hoggium/ui/features/sessions/sessionAdapterStore";
 import {
   getPersistedConfigOptions,
   removePersistedConfigOptions,
   setPersistedConfigOptions,
-} from "@posthog/ui/features/sessions/sessionConfigStore";
-import { sessionStoreSetters } from "@posthog/ui/features/sessions/sessionStore";
+} from "@hoggium/ui/features/sessions/sessionConfigStore";
+import { sessionStoreSetters } from "@hoggium/ui/features/sessions/sessionStore";
 import {
   getEffectiveCustomInstructions,
   useSettingsStore,
-} from "@posthog/ui/features/settings/settingsStore";
-import { taskViewedApi } from "@posthog/ui/features/sidebar/taskMetaApi";
-import { WORKSPACE_QUERY_KEY } from "@posthog/ui/features/workspace/identifiers";
-import { toast } from "@posthog/ui/primitives/toast";
+} from "@hoggium/ui/features/settings/settingsStore";
+import { taskViewedApi } from "@hoggium/ui/features/sidebar/taskMetaApi";
+import { WORKSPACE_QUERY_KEY } from "@hoggium/ui/features/workspace/identifiers";
+import { toast } from "@hoggium/ui/primitives/toast";
 import {
   buildPermissionToolMetadata,
   track,
-} from "@posthog/ui/shell/posthogAnalyticsImpl";
+} from "@hoggium/ui/shell/posthogAnalyticsImpl";
 import { logger } from "../../shell/logger";
 import {
   IMPERATIVE_QUERY_CLIENT,
@@ -78,7 +78,7 @@ export function shouldEnableSpokenNarration(
 
 /**
  * Narrow the raw flag value to a known variant. An unmatched flag, an
- * unresolved one, or a variant added in PostHog that this build does not know
+ * unresolved one, or a variant added in Hoggium that this build does not know
  * about all yield undefined, which leaves the session on the gateway's default
  * provider rather than guessing.
  *

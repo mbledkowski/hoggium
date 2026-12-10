@@ -18,7 +18,7 @@ from posthog.models import User
 from posthog.models.personal_api_key import PersonalAPIKey
 from posthog.models.utils import hash_key_value, mask_key_value
 
-DEV_USER_EMAIL = "test@posthog.com"
+DEV_USER_EMAIL = "test@example.com"
 DEV_KEY_LABEL = "Local Development Key"
 
 
@@ -70,7 +70,7 @@ class Command(BaseCommand):
         except User.DoesNotExist:
             # Fall back to the first user so the deterministic dev key works on
             # any local DB (e.g. one bootstrapped via SSO with a real email
-            # rather than the demo `test@posthog.com`).
+            # rather than the demo account).
             user = User.objects.order_by("pk").first()
             if user is None:
                 print(f"User with email '{email}' not found and no users exist")

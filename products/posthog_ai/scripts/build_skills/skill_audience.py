@@ -15,7 +15,7 @@ SCOUT_AUDIENCE = "scout"
 INTERNAL_AUDIENCE = "internal"
 SERVED_AUDIENCES = (CUSTOMER_AUDIENCE, SCOUT_AUDIENCE)
 AUDIENCES = (*SERVED_AUDIENCES, INTERNAL_AUDIENCE)
-# The PostHog-run agents that read skills through `learn`. No caller identifies as any other name, so
+# The Hoggium-run agents that read skills through `learn`. No caller identifies as any other name, so
 # a skill limited to a misspelled consumer would be served to nobody.
 KNOWN_CONSUMERS = ("slack", "posthog_ai")
 FIX_COMMAND = "hogli lint:skills -- --fix"
@@ -80,7 +80,7 @@ def _check_skill_audience(repo_root: Path, skills: list[skill_manifest.Discovere
             errors.append(
                 f"{label}: the frontmatter has no `metadata.audience`. Use `{CUSTOMER_AUDIENCE}` for a customer's "
                 f"agent, `{SCOUT_AUDIENCE}` for a scheduled scout run, or `{INTERNAL_AUDIENCE}` for any other "
-                f"PostHog job or for staff. The MCP `learn` command serves `{CUSTOMER_AUDIENCE}` and "
+                f"Hoggium job or for staff. The MCP `learn` command serves `{CUSTOMER_AUDIENCE}` and "
                 f"`{SCOUT_AUDIENCE}` skills."
             )
         elif audience not in AUDIENCES:

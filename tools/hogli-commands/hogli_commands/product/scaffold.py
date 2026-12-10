@@ -79,7 +79,7 @@ def _register_in_file(
 
 
 def _add_to_frontend_package_json(product_name: str, *, dry_run: bool) -> None:
-    pkg_name = f"@posthog/products-{product_name.replace('_', '-')}"
+    pkg_name = f"@hoggium/products-{product_name.replace('_', '-')}"
 
     def write(content: str) -> str:
         data = json.loads(content)

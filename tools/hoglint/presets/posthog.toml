@@ -1,13 +1,13 @@
-# PostHog preset: fields, assignments, zones, exports, registries, rules and levels.
+# Hoggium preset: fields, assignments, zones, exports, registries, rules and levels.
 # Nothing here is built into Hoglint core. The repo root hoglint.toml extends it next to the
-# Django and PostHog packs (`hoglint:django`, `hoglint:posthog`) and adds discovery, `[django]`,
+# Django and Hoggium packs (`hoglint:django`, `hoglint:posthog`) and adds discovery, `[django]`,
 # providers, the ledger and outputs.
 schema = 1
 
-# Also in the PostHog pack's pack.toml: rules here name `drives`, and a config may extend this preset alone.
+# Also in the Hoggium pack's pack.toml: rules here name `drives`, and a config may extend this preset alone.
 [vocabulary]
 edge_kinds = ["drives"]
-sections   = ["posthog"]  # the PostHog pack (hoglint:posthog): drives
+sections   = ["posthog"]  # the Hoggium pack (hoglint:posthog): drives
 
 # These decorators make a dataclass: its fields are slots of the class's `__init__`. The house
 # `frozen` always makes it frozen; the others do when they pass `frozen=True`.
@@ -52,7 +52,7 @@ reference_names = ["django.db.transaction.atomic", "posthog.models.scoping.unsco
 # migrations stay prod, labelled as history below.
 migrations = [
   "ee/migrations/**", "posthog/migrations/**", "posthog/session/migrations/**", "products/*/backend/migrations/**",
-  "posthog/rbac/migrations/**",
+  "posthog/rbac/migrations/**", "posthog/retired_legal_documents/migrations/**",
 ]
 
 # The cross-package relation, named once: a first-party destination in another package.
@@ -224,7 +224,7 @@ match = [
 set = { zone = "composition" }
 
 [[assign]]
-match = ["posthog/settings/**", "ee/settings.py"]
+match = ["posthog/settings/**"]
 set   = { settings = true }
 
 [[assign]]
@@ -450,7 +450,7 @@ data-api       = { parent = "facade", paths = ["backend/facade/api*.py"] }
 fixtures       = { parent = "facade", paths = ["backend/facade/testing.py"] }
 # Where core runs a product's code: what a facade module hands out from here makes it a capability.
 wiring         = { parent = "backend", paths = ["backend/hogql_queries/**", "backend/max_tools.py", "backend/temporal/**", "backend/tasks.py"] }
-# routes.py and console.py are the presentation that a core registry loads by name: URL routes and PostHog Admin panels.
+# routes.py and console.py are the presentation that a core registry loads by name: URL routes and Hoggium Admin panels.
 presentation   = { parent = "backend", paths = ["backend/presentation/**", "backend/routes.py", "backend/console.py", "backend/console/**"] }
 # Viewsets that have not moved to presentation/ yet.
 api            = { parent = "backend", paths = ["backend/api/**", "backend/api.py"] }
@@ -966,7 +966,7 @@ growth_key = ["dst.module", "src.package"]
 [rules.aio-logic-no-drf]
 primitive  = "edge"
 doc        = "AI observability's backend/logic/ never imports DRF."
-why        = "Logic serves HTTP, Temporal, MCP and PostHog AI alike. Request parsing, serializers and HTTP errors belong to presentation. See products/ai_observability/AGENTS.md."
+why        = "Logic serves HTTP, Temporal, MCP and Hoggium AI alike. Request parsing, serializers and HTTP errors belong to presentation. See products/ai_observability/AGENTS.md."
 ways       = [
   { safety = "care", text = "Raise a product error from logic. Map it to an HTTP response in the view." },
   { safety = "care", text = "Move the parsing or the serializer to backend/presentation/. Pass typed values into logic." },
@@ -1461,7 +1461,7 @@ within_group = ["presentation-uses-facade"]
 # under the zones below, and the package `__init__.py` files above them; `hoglint watched` prints it.
 watch_zones  = ["facade", "presentation", "migrations"]
 
-# ── PostHog Admin ──────────────────────────────────────────────
+# ── Hoggium Admin ──────────────────────────────────────────────
 
 # Who may import the staff console (posthog.admin.console): the admin shell itself, the code that
 # mounts it (URL conf, template tag, system check, dev bootstrap command), and each product's console
@@ -1469,7 +1469,6 @@ watch_zones  = ["facade", "presentation", "migrations"]
 [[assign]]
 match = [
   "posthog/admin/**",
-  "ee/urls.py",
   "posthog/templatetags/admin_console.py",
   "posthog/management/commands/ensure_migration_defaults.py",
   "posthog/management/commands/test/test_ensure_migration_defaults.py",
@@ -1487,7 +1486,7 @@ set   = { console_user = "moved-button" }
 [rules.admin-console-consumers]
 primitive  = "edge"
 doc        = "Code imports posthog.admin.console only from the admin shell, the code that mounts it and their tests, a product's backend/console.py and the product's tests of it, and Django settings by string. A product's Django admin may import posthog.admin.console.moved for MovedToConsole."
-why        = "PostHog Admin is a staff-only surface. Product and core code that imports it couples staff tooling into request paths, tasks and APIs that do not run under the admin step-up."
+why        = "Hoggium Admin is a staff-only surface. Product and core code that imports it couples staff tooling into request paths, tasks and APIs that do not run under the admin step-up."
 ways       = [
   { safety = "care", text = "Put the panel, tool or operation in products/<product>/backend/console.py. Call the product's facade from there." },
   { safety = "care", text = "If a Django admin button must point at the console, use MovedToConsole from posthog.admin.console.moved in the product's admin module." },

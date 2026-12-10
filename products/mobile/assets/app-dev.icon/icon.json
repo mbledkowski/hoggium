@@ -18,7 +18,7 @@
                 {
                     "glass": false,
                     "image-name": "logo.png",
-                    "name": "PostHog",
+                    "name": "Hoggium",
                     "opacity-specializations": [
                         {
                             "value": 1
@@ -44,7 +44,7 @@
                         }
                     ],
                     "image-name": "logo-mono.png",
-                    "name": "Monochrome PostHog",
+                    "name": "Monochrome Hoggium",
                     "opacity-specializations": [
                         {
                             "value": 0
@@ -62,7 +62,7 @@
                 {
                     "glass": false,
                     "image-name": "logo-dark.png",
-                    "name": "White PostHog",
+                    "name": "White Hoggium",
                     "opacity-specializations": [
                         {
                             "value": 0

@@ -3,7 +3,7 @@ import { restrictToVerticalAxis } from '@dnd-kit/modifiers'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 
 import { IconPlus } from '@posthog/icons'
-import { Button, Skeleton, Table, TableBody, TableEmpty, TableHead, TableHeader, TableRow, cn } from '@posthog/quill'
+import { Button, Skeleton, Table, TableBody, TableEmpty, TableHead, TableHeader, TableRow, cn } from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 

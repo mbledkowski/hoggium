@@ -1,5 +1,5 @@
 import { IconGithub } from '@posthog/icons'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill-primitives'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill-primitives'
 
 export interface QuillRunRepositoryChipProps {
     repository: string

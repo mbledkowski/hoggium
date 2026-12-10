@@ -1,7 +1,5 @@
 import type { McpAgent } from '@/commands/mcp/clients'
-import type { RegionId } from '@/posthog/host'
 import type { ProjectToken } from '@/posthog/tokens'
-import type { HogVersionInfo } from '@/updates/check'
 
 import type { WrittenFile } from './agents-md'
 import type { Product, ProductId } from './products'
@@ -12,7 +10,6 @@ export interface SetupInput {
     next: boolean
     reason?: string
     products?: ProductId[]
-    region?: RegionId
     reviewed?: boolean
 }
 
@@ -51,7 +48,7 @@ export interface SkillInfo {
     description: string
 }
 
-// Whether the agent running setup has PostHog's MCP server. `agent` is null when no agent hog can add
+// Whether the agent running setup has Hoggium's MCP server. `agent` is null when no agent hog can add
 // the server to is running it, and `command` then leaves the agent for the person to name.
 export interface McpContext {
     agent: McpAgent | null
@@ -66,7 +63,7 @@ export interface SetupContext {
     host: string | null
     projectId: string | null
     loggedIn: boolean
-    // The host of the latest hog login, which setup uses when nothing names a host and no --region is given.
+    // The host of the latest hog login, which setup uses when nothing names a host.
     lastLoginHost?: string
     token?: ProjectToken
     apiHost?: string
@@ -74,7 +71,7 @@ export interface SetupContext {
     events?: EventsContext
     products?: (Product & { chosen: boolean })[]
     enabled?: string[]
-    // PostHog skills that could help in later sessions, at the products step. Agents get the names only.
+    // Hoggium skills that could help in later sessions, at the products step. Agents get the names only.
     skills?: SkillInfo[]
     mcp?: McpContext
     warnings: string[]
@@ -88,9 +85,6 @@ export interface SetupResult {
     done: DoneStep[]
     next: NextAction
     context: SetupContext
-    // The running hog and the latest release. Setup stops with `hog_outdated` before it gets here
-    // when a newer release exists, so `updateAvailable` is false unless the release couldn't be read.
-    hog?: HogVersionInfo
 }
 
 export interface Stop {

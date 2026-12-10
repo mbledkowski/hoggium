@@ -1,6 +1,6 @@
 import { useValues } from 'kea'
 
-import { Card, CardContent, CardHeader, CardTitle, Text } from '@posthog/quill'
+import { Card, CardContent, CardHeader, CardTitle, Text } from '@hoggium/quill'
 
 import { CodeSnippet, Language } from 'lib/components/CodeSnippet'
 import { DomainConnectBanner } from 'lib/components/DomainConnect'

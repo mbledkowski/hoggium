@@ -2,6 +2,7 @@ import { match } from 'ts-pattern'
 
 import { ActivityChange } from 'lib/components/ActivityLog/humanizeActivity'
 import { Link } from 'lib/lemon-ui/Link'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { urls } from 'scenes/urls'
 
 import { SharedMetric } from 'products/experiments/frontend/scenes/sharedMetricLogic'
@@ -11,7 +12,18 @@ import { SharedMetric } from 'products/experiments/frontend/scenes/sharedMetricL
  */
 export const nameOrLinkToSharedMetric = (name: string | null, id?: string): JSX.Element | string => {
     if (id) {
-        return <Link to={urls.experimentsSharedMetric(id)}>{name}</Link>
+        return (
+            <Link
+                to={
+                    preflightLogic.values.proprietaryFeaturesDisabledReason
+                        ? undefined
+                        : urls.experimentsSharedMetric(id)
+                }
+                disabledReason={preflightLogic.values.proprietaryFeaturesDisabledReason}
+            >
+                {name}
+            </Link>
+        )
     }
 
     return name || '(unknown)'

@@ -14,7 +14,7 @@ import React from 'react'
 import { v4 as uuidv4 } from 'uuid'
 
 import { IconCollapse, IconExpand, IconPlus } from '@posthog/icons'
-import { Button, Item, ItemContent, ItemDescription, Text } from '@posthog/quill'
+import { Button, Item, ItemContent, ItemDescription, Text } from '@hoggium/quill'
 
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 

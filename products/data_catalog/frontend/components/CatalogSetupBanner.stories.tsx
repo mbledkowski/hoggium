@@ -17,7 +17,7 @@ const meta: Meta<typeof CatalogSetupBanner> = {
     component: CatalogSetupBanner,
     parameters: {
         viewMode: 'story',
-        // The setup button needs the PostHog AI sandbox runtime.
+        // The setup button needs the Hoggium AI sandbox runtime.
         featureFlags: [FEATURE_FLAGS.PHAI_SANDBOX_MODE],
         // Used on one scene only, with no layout a regression broke before, so it renders without a baseline.
         testOptions: { snapshotBrowsers: [] },

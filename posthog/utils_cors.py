@@ -1,5 +1,6 @@
 from urllib.parse import urlparse
 
+from django.conf import settings
 from django.http import HttpRequest, HttpResponse
 
 import structlog
@@ -30,14 +31,11 @@ CORS_ALLOWED_TRACING_HEADERS = (
     "b3",
 )
 
-# Temporary list of known good origins for monitoring
+# Origins this checkout serves in local development, kept only so the monitoring line below does not
+# flag them. The configured SITE_URL origin is added at call time; there is no hosted set to know.
 KNOWN_ORIGINS = {
-    "app.posthog.com",
-    "us.posthog.com",
-    "eu.posthog.com",
     "localhost:8000",
     "localhost:8010",
-    "app.dev.posthog.dev",
 }
 
 
@@ -55,7 +53,8 @@ def cors_response(request: HttpRequest, response: HttpResponse) -> HttpResponse:
     else:
         response["Access-Control-Allow-Origin"] = f"{url.scheme}://{url.netloc}"
         # Log unknown origins for monitoring
-        if url.netloc not in KNOWN_ORIGINS:
+        site_origin = urlparse(settings.SITE_URL).netloc
+        if url.netloc not in KNOWN_ORIGINS and url.netloc != site_origin:
             logger.info(
                 "cors_unknown_origin",
                 origin=url.netloc,

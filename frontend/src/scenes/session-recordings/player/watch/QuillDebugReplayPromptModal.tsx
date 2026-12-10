@@ -11,7 +11,7 @@ import {
     DialogHeader,
     DialogTitle,
     Textarea,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { buildDebugReplayPrompt } from 'scenes/session-recordings/player/player-meta/debugReplayPrompt'
 import { sessionRecordingPlayerLogic } from 'scenes/session-recordings/player/sessionRecordingPlayerLogic'
@@ -38,9 +38,9 @@ export function QuillDebugReplayPromptModal({ onClose }: { onClose: () => void }
         <Dialog open onOpenChange={(open: boolean) => !open && onClose()}>
             <DialogContent className="max-w-[40rem]">
                 <DialogHeader>
-                    <DialogTitle>Debug this replay with PostHog AI</DialogTitle>
+                    <DialogTitle>Debug this replay with Hoggium AI</DialogTitle>
                     <DialogDescription>
-                        Edit the prompt if you want to. PostHog AI gets the recording data along with it.
+                        Edit the prompt if you want to. Hoggium AI gets the recording data along with it.
                     </DialogDescription>
                 </DialogHeader>
                 <DialogBody>
@@ -69,7 +69,7 @@ export function QuillDebugReplayPromptModal({ onClose }: { onClose: () => void }
                         disabledReason={trimmedPrompt ? undefined : 'Write a prompt first'}
                         data-attr="replay-debug-prompt-submit"
                     >
-                        Send to PostHog AI
+                        Send to Hoggium AI
                     </Button>
                 </DialogFooter>
             </DialogContent>

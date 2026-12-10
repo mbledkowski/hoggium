@@ -42,7 +42,7 @@ logger = logging.getLogger(__name__)
 
 # Small public repo cloned into the sandbox to bootstrap. Could be removed later
 # when sandboxes can start without a repository.
-REPO_SELECTION_DUMMY_REPOSITORY = "PostHog/.github"
+REPO_SELECTION_DUMMY_REPOSITORY = "Hoggium/.github"
 
 _MAX_GITHUB_REPOS = 1000
 
@@ -581,7 +581,7 @@ The list contains only repositories this request may go to. {ACTIVITY_PROMPT_GUI
 ## The cache (your source of truth — query it before answering)
 
 A Postgres-backed cache of every candidate repo's README, full file-tree paths, and metadata lives
-in `system.integration_repository_cache`. Use the PostHog `execute-sql` tool to query it.
+in `system.integration_repository_cache`. Use the Hoggium `execute-sql` tool to query it.
 
 Schema:
 
@@ -664,8 +664,8 @@ repository, is not affected by that rule.
 
 ### Example 1 — same-domain ambiguity (cache query required)
 
-Request: "Session replay is crashing on mobile after upgrading PostHog Android 4.2.0 → 4.3.0 and
-PostHog iOS 3.18.0 → 3.19.0."
+Request: "Session replay is crashing on mobile after upgrading Hoggium Android 4.2.0 → 4.3.0 and
+Hoggium iOS 3.18.0 → 3.19.0."
 Candidates include `posthog/posthog-android` and `posthog/posthog-ios`.
 
 Both repos plausibly match, so grep `tree_paths` in both for replay config files:
@@ -866,7 +866,7 @@ async def select_repository(
         user_id=user_id,
         repository=REPO_SELECTION_DUMMY_REPOSITORY,
         sandbox_environment_id=sandbox_environment_id,
-        # Read-only PostHog scopes so the agent can call `execute-sql` against `system.integration_repository_cache`.
+        # Read-only Hoggium scopes so the agent can call `execute-sql` against `system.integration_repository_cache`.
         posthog_mcp_scopes="read_only",
         github_read_access=True,
         disable_skills=True,

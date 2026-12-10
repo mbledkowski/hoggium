@@ -2,8 +2,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { useValues } from 'kea'
 import { useMemo } from 'react'
 
-import * as magnifyingGlassPng from '@posthog/brand/hoggies/png/magnifying-glass'
-import { IconLeave } from '@posthog/icons'
+import { IconLaptop, IconLeave } from '@posthog/icons'
 import {
     Badge,
     Button,
@@ -15,16 +14,13 @@ import {
     EmptyTitle,
     Skeleton,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { humanFriendlyDetailedTime } from 'lib/utils/datetime'
 
 import { UserAuthSessionApi } from '~/generated/core/api.schemas'
 
 import { loginSessionsLogic } from './loginSessionsLogic'
-
-const HedgehogMagnifyingGlass = pngHoggie(magnifyingGlassPng)
 
 function MutedValue({ children }: { children: string }): JSX.Element {
     return (
@@ -139,8 +135,8 @@ export function QuillLoginSessions({
                         empty={
                             <Empty>
                                 <EmptyHeader>
-                                    <EmptyMedia>
-                                        <HedgehogMagnifyingGlass className="w-16 h-16" />
+                                    <EmptyMedia variant="icon">
+                                        <IconLaptop />
                                     </EmptyMedia>
                                     <EmptyTitle>No active logins found</EmptyTitle>
                                     <EmptyDescription>

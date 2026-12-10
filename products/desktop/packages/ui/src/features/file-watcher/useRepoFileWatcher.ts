@@ -1,6 +1,6 @@
-import { useService } from "@posthog/di/react";
+import { useService } from "@hoggium/di/react";
 import { toRelativePath } from "@posthog/shared";
-import type { FileWatcherEvent } from "@posthog/workspace-client/types";
+import type { FileWatcherEvent } from "@hoggium/workspace-client/types";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect } from "react";
 import { logger } from "../../shell/logger";

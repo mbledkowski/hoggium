@@ -766,14 +766,14 @@ continued line
     })
 
     it('round-trips markdown image blocks as image components', () => {
-        const markdown = '![PostHog engineering](https://res.cloudinary.com/demo/image/upload/posthog.png)'
+        const markdown = '![Hoggium engineering](https://res.cloudinary.com/demo/image/upload/posthog.png)'
         const document = parseMarkdownNotebook(markdown)
 
         expect(document.nodes[0]).toMatchObject({
             type: 'component',
             tagName: 'Image',
             props: {
-                alt: 'PostHog engineering',
+                alt: 'Hoggium engineering',
                 src: 'https://res.cloudinary.com/demo/image/upload/posthog.png',
             },
         })
@@ -784,10 +784,10 @@ continued line
         expect(
             serializeMarkdownNotebook(
                 parseMarkdownNotebook(
-                    '<Image src="https://res.cloudinary.com/demo/image/upload/posthog.png" alt="PostHog engineering" />'
+                    '<Image src="https://res.cloudinary.com/demo/image/upload/posthog.png" alt="Hoggium engineering" />'
                 )
             )
-        ).toEqual('![PostHog engineering](https://res.cloudinary.com/demo/image/upload/posthog.png)')
+        ).toEqual('![Hoggium engineering](https://res.cloudinary.com/demo/image/upload/posthog.png)')
     })
 
     it('round-trips nested markdown lists', () => {
@@ -2446,7 +2446,7 @@ Intro paragraph
             {
                 tagName: 'Broken',
                 label: 'Broken',
-                category: 'PostHog',
+                category: 'Hoggium',
                 ViewComponent: () => {
                     throw new Error('Broken node render failed')
                 },
@@ -2454,7 +2454,7 @@ Intro paragraph
             {
                 tagName: 'Safe',
                 label: 'Safe',
-                category: 'PostHog',
+                category: 'Hoggium',
                 ViewComponent: () => createElement('div', { 'data-testid': 'safe-component' }, 'Safe output'),
             },
         ])
@@ -2486,7 +2486,7 @@ Intro paragraph
                 tagName: 'Embed',
                 label: 'Embed',
                 category: 'Media',
-                defaultProps: { src: 'https://posthog.com', title: 'PostHog' },
+                defaultProps: { src: 'https://posthog.com', title: 'Hoggium' },
                 ViewComponent: () => {
                     renderComponent()
                     useEffect(() => {
@@ -4254,7 +4254,7 @@ Current AI paragraph`),
         const onChange = jest.fn()
         const { container } = render(
             createElement(MarkdownNotebook, {
-                value: `${TEST_NOTEBOOK_TITLE_MARKDOWN}\n\n<Prompt question="What is PostHog?" />`,
+                value: `${TEST_NOTEBOOK_TITLE_MARKDOWN}\n\n<Prompt question="What is Hoggium?" />`,
                 onAskAI,
                 onChange,
                 aiPromptAuthorName: 'Avery',
@@ -4274,17 +4274,17 @@ Current AI paragraph`),
 
         expect(keepQuestionButton.getAttribute('aria-pressed')).toEqual('false')
         expect(onChange).toHaveBeenLastCalledWith(
-            `${TEST_NOTEBOOK_TITLE_MARKDOWN}\n\n<Prompt question="What is PostHog?" keepQuestion={false} />`
+            `${TEST_NOTEBOOK_TITLE_MARKDOWN}\n\n<Prompt question="What is Hoggium?" keepQuestion={false} />`
         )
 
         fireEvent.click(keepQuestionButton)
         expect(keepQuestionButton.getAttribute('aria-pressed')).toEqual('true')
         expect(onChange).toHaveBeenLastCalledWith(
-            `${TEST_NOTEBOOK_TITLE_MARKDOWN}\n\n<Prompt question="What is PostHog?" keepQuestion />`
+            `${TEST_NOTEBOOK_TITLE_MARKDOWN}\n\n<Prompt question="What is Hoggium?" keepQuestion />`
         )
         fireEvent.click(container.querySelector('[aria-label="Send prompt"]') as HTMLButtonElement)
 
-        const markdownWithResponse = `${TEST_NOTEBOOK_TITLE_MARKDOWN}\n\n**Avery:** What is PostHog?\n\nThinking...`
+        const markdownWithResponse = `${TEST_NOTEBOOK_TITLE_MARKDOWN}\n\n**Avery:** What is Hoggium?\n\nThinking...`
         expect(onChange).toHaveBeenLastCalledWith(markdownWithResponse)
         expect(onAskAI).toHaveBeenCalledWith(
             expect.objectContaining({
@@ -6204,7 +6204,7 @@ First paragraph
 
     it('adds a link from the formatting toolbar', () => {
         const onChange = jest.fn()
-        const { container } = render(createElement(MarkdownNotebook, { value: 'PostHog docs', onChange }))
+        const { container } = render(createElement(MarkdownNotebook, { value: 'Hoggium docs', onChange }))
         const textBlock = container.querySelector(NOTEBOOK_TEST_EDITABLE_SELECTOR) as HTMLElement
 
         selectTextNode(getFirstTextNode(textBlock), 0, 7, true)
@@ -6275,7 +6275,7 @@ First paragraph
     })
 
     it('keeps the formatting toolbar available after adding or removing a link on the row', () => {
-        const { container } = render(createElement(MarkdownNotebook, { value: 'PostHog docs' }))
+        const { container } = render(createElement(MarkdownNotebook, { value: 'Hoggium docs' }))
         const textBlock = container.querySelector(NOTEBOOK_TEST_EDITABLE_SELECTOR) as HTMLElement
 
         selectTextNode(getFirstTextNode(textBlock), 0, 7, true)
@@ -7448,21 +7448,21 @@ Tail with **bold** text`)
 
     it('pastes a URL over selected text as a link', () => {
         const onChange = jest.fn()
-        const { container } = render(createElement(MarkdownNotebook, { value: 'PostHog docs', onChange }))
+        const { container } = render(createElement(MarkdownNotebook, { value: 'Hoggium docs', onChange }))
         const textBlock = container.querySelector(NOTEBOOK_TEST_EDITABLE_SELECTOR) as HTMLElement
 
         selectTextInElement(textBlock, 0, 7)
         pastePlainText(textBlock, 'https://posthog.com/docs')
 
         expect(textBlock.querySelector('a')?.getAttribute('href')).toEqual('https://posthog.com/docs')
-        expect(textBlock.textContent).toEqual('PostHog docs')
+        expect(textBlock.textContent).toEqual('Hoggium docs')
         expect(onChange).toHaveBeenLastCalledWith('# [PostHog](https://posthog.com/docs) docs')
     })
 
     it('pastes a URL over selected list item text as a link', () => {
         const onChange = jest.fn()
         const { container } = render(
-            createElement(MarkdownNotebook, { value: withNotebookTitle('- PostHog docs'), onChange })
+            createElement(MarkdownNotebook, { value: withNotebookTitle('- Hoggium docs'), onChange })
         )
         const listItem = container.querySelector('.MarkdownNotebook__list-item-content') as HTMLElement
 
@@ -7470,7 +7470,7 @@ Tail with **bold** text`)
         pastePlainText(listItem, 'https://posthog.com/docs')
 
         expect(listItem.querySelector('a')?.getAttribute('href')).toEqual('https://posthog.com/docs')
-        expect(listItem.textContent).toEqual('PostHog docs')
+        expect(listItem.textContent).toEqual('Hoggium docs')
         expect(onChange).toHaveBeenLastCalledWith(
             `${TEST_NOTEBOOK_TITLE_MARKDOWN}\n\n- [PostHog](https://posthog.com/docs) docs`
         )
@@ -7492,7 +7492,7 @@ Tail with **bold** text`)
         pastePlainText(cells[2], 'https://posthog.com/docs')
 
         expect(cells[2].querySelector('a')?.getAttribute('href')).toEqual('https://posthog.com/docs')
-        expect(cells[2].textContent).toEqual('PostHog')
+        expect(cells[2].textContent).toEqual('Hoggium')
         expect(onChange).toHaveBeenLastCalledWith(`${TEST_NOTEBOOK_TITLE_MARKDOWN}
 
 | Name | Count |
@@ -10161,7 +10161,7 @@ After component`,
 
         expect(inputs).toHaveLength(2)
         expect(inputs[0].placeholder).toEqual('Title')
-        expect(inputs[0].value).toEqual('PostHog docs')
+        expect(inputs[0].value).toEqual('Hoggium docs')
         expect(inputs[1].placeholder).toEqual('https://example.com/embed')
         expect(inputs[1].value).toEqual('https://posthog.com/docs')
     })

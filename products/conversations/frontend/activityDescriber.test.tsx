@@ -75,7 +75,7 @@ describe('ticketActivityDescriber', () => {
         after: 'open',
     }
 
-    it('attributes a workflow-triggered change to the workflow, not PostHog', () => {
+    it('attributes a workflow-triggered change to the workflow, not Hoggium', () => {
         const result = ticketActivityDescriber(
             ticketLogItem({
                 detail: {
@@ -96,7 +96,7 @@ describe('ticketActivityDescriber', () => {
                 .container.querySelector('a')
                 ?.getAttribute('href')
         ).toContain('/2043')
-        expect(text).not.toContain('PostHog')
+        expect(text).not.toContain('Hoggium')
     })
 
     it('attributes a non-workflow change to the acting user', () => {

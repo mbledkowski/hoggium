@@ -1,6 +1,6 @@
 ---
 name: Performance issue report
-about: Long response times, high resource usage? Ensuring PostHog's scalable is our top priority
+about: Report slow responses or high resource usage in Hoggium
 labels: performance
 ---
 
@@ -16,9 +16,12 @@ _Please describe._
 
 ## Environment
 
-- [ ] PostHog Cloud
-- [ ] PostHog self-hosted with Kubernetes (deprecated, see ["Sunsetting Kubernetes support"](https://posthog.com/blog/sunsetting-helm-support-posthog)), version/commit: [please provide]
+- [ ] Hoggium Hobby with Docker Compose
+- [ ] Hoggium local development stack
+- [ ] Another Hoggium setup (describe it)
+
+Version or commit:
 
 ## Additional context
 
-#### _Thank you_ for your performance issue report – we want PostHog to go supersonic!
+#### _Thank you_ for your performance issue report – we want Hoggium to go supersonic!

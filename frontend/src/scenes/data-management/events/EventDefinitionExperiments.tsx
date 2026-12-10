@@ -5,6 +5,7 @@ import { LemonTableColumns } from 'lib/lemon-ui/LemonTable'
 import { LemonTable } from 'lib/lemon-ui/LemonTable'
 import { LemonTableLink } from 'lib/lemon-ui/LemonTable/LemonTableLink'
 import { Link } from 'lib/lemon-ui/Link'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import {
     EXPERIMENTS_PER_PAGE,
     type ExperimentBasicApi,
@@ -17,7 +18,12 @@ import { EventDefinition, ExperimentStatus } from '~/types'
 
 import { StatusTag } from 'products/experiments/frontend/components/StatusTag'
 
-export function EventDefinitionExperiments({ definition }: { definition: EventDefinition }): JSX.Element {
+export function EventDefinitionExperiments({ definition }: { definition: EventDefinition }): JSX.Element | null {
+    const { proprietaryFeaturesAvailable } = useValues(preflightLogic)
+    return proprietaryFeaturesAvailable ? <AvailableEventDefinitionExperiments definition={definition} /> : null
+}
+
+function AvailableEventDefinitionExperiments({ definition }: { definition: EventDefinition }): JSX.Element {
     const event = definition.name
     const { page, experiments, experimentsLoading } = useValues(eventExperimentsLogic({ event }))
     const { setPage } = useActions(eventExperimentsLogic({ event }))

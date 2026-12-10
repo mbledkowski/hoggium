@@ -34,7 +34,7 @@ export const FIT_LABELS: Record<SentryMigrationFitEnumApi, string> = {
     unsupported: "Can't import",
 }
 
-/** One line for each kind of change that an import of the selected settings makes in PostHog. */
+/** One line for each kind of change that an import of the selected settings makes in Hoggium. */
 export function describeImportPlan(importPlan: SentryImportPlan): string[] {
     const changes: string[] = []
     if (importPlan.rateLimit) {

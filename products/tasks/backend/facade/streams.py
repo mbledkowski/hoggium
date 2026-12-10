@@ -6,9 +6,8 @@ app mounts the ingest handler, and Max's sandbox mode reads a run's live stream 
 stream client. The SSE stream view also reads the connection-wait tuning constants and the
 dedicated-stream flag helper from here.
 
-The ingest handler loads in every edition: it resolves the agent's turn-event contract from
-``ee.hogai.sandbox`` per request, after authorization, so core's ASGI and WSGI apps mount it
-where the enterprise package is absent too.
+The ingest handler reads the agent's turn-event contract from
+``products.tasks.backend.sandbox_turn_contract``.
 """
 
 from products.tasks.backend.feature_flags import run_stream_presence_gated, run_stream_thin_tail

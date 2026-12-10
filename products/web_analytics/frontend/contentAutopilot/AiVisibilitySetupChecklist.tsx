@@ -1,5 +1,5 @@
 import { IconCheck, IconMinus, IconX } from '@posthog/icons'
-import { Spinner } from '@posthog/quill'
+import { Spinner } from '@hoggium/quill'
 
 import type { AEOSetupJobApi, AEOSetupStepApi } from 'products/web_analytics/frontend/generated/api.schemas'
 

@@ -364,7 +364,7 @@ class DocsGitHub:
             return MagicMock(status_code=self.listing_status_code)
         head = (kwargs.get("params") or {}).get("head")
         if head is not None:
-            return _replied([listed for listed in self.listed if f"PostHog:{listed['head']['ref']}" == head])
+            return _replied([listed for listed in self.listed if f"Hoggium:{listed['head']['ref']}" == head])
         return _replied(self.listed)
 
     def create_ref(self, ref: dict) -> MagicMock:
@@ -497,7 +497,7 @@ def _read_uploaded_artifact(run_id, task_id, team_id, *, storage_path: str):
 @pytest.fixture
 def writer_env(team, user):
     Integration.objects.create(
-        team=team, kind="github", integration_id="31337", config={"account": {"name": "PostHog"}}
+        team=team, kind="github", integration_id="31337", config={"account": {"name": "Hoggium"}}
     )
     with (
         override_settings(GITHUB_APP_SLUG="posthog-app"),

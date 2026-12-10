@@ -2,7 +2,7 @@ import './ChartFrameSkeleton.css'
 
 import type { ReactNode } from 'react'
 
-import { Skeleton } from '@posthog/quill'
+import { Skeleton } from '@hoggium/quill'
 
 const GRID_LINES = 4
 

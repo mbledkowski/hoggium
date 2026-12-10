@@ -1,7 +1,7 @@
 import './Today.scss'
 
 import { IconArrowRight, IconHide, IconSparkles } from '@posthog/icons'
-import { Button, Heading, Text } from '@posthog/quill'
+import { Button, Heading, Text } from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 import { cn } from 'lib/utils/css-classes'

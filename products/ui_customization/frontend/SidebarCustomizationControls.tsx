@@ -1,12 +1,14 @@
+import { Button, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
 import posthog from 'posthog-js'
 
 import { IconSparkles } from '@posthog/icons'
-import { Button, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
 
 import { FEATURE_FLAGS } from 'lib/constants'
 import { featureFlagLogic } from 'lib/logic/featureFlagLogic'
 import { openAiPrompt } from 'lib/utils/openAiPrompt'
+
+import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
 
 import { SidebarCustomizationProps, sidebarCustomizationLogic } from './sidebarCustomizationLogic'
 
@@ -22,7 +24,8 @@ export function SidebarCustomizationControls(props: SidebarCustomizationControls
     const { resetSidebar } = useActions(logic)
 
     const { featureFlags } = useValues(featureFlagLogic)
-    // Only the PostHog AI that runs in a sandbox has the tools that save a layout.
+    const { aiChatBackendAvailable } = useValues(aiShellLogic)
+    // Only the Hoggium AI that runs in a sandbox has the tools that save a layout.
     const canCustomize = !!featureFlags[FEATURE_FLAGS.PHAI_SANDBOX_MODE]
 
     if (!sidebarCustomizationEnabled || (!canCustomize && !sidebarCustomized)) {
@@ -38,9 +41,10 @@ export function SidebarCustomizationControls(props: SidebarCustomizationControls
                                 size="row"
                                 left
                                 className="text-muted-foreground"
+                                disabledReason={aiChatBackendAvailable ? undefined : AI_CHAT_UNAVAILABLE_REASON}
                                 onClick={() => {
                                     posthog.capture(props.customizeEvent, { customized: sidebarCustomized })
-                                    // The side panel keeps the sidebar in view while PostHog AI changes it.
+                                    // The side panel keeps the sidebar in view while Hoggium AI changes it.
                                     void openAiPrompt(props.customizePrompt)
                                 }}
                                 data-attr={`${props.dataAttrPrefix}-customize`}
@@ -48,7 +52,7 @@ export function SidebarCustomizationControls(props: SidebarCustomizationControls
                         }
                     >
                         <IconSparkles />
-                        Personalize with PostHog AI
+                        Personalize with Hoggium AI
                     </TooltipTrigger>
                     <TooltipContent side="right">GenUI, so hot right now</TooltipContent>
                 </Tooltip>

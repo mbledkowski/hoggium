@@ -74,5 +74,4 @@ export default defineCommand({
         out.json({ endpoints: result.endpoints.map(summary), count: result.count, nextOffset: result.nextOffset })
     },
 
-    telemetry: ({ result }) => ({ endpoint_count: result.endpoints.length, has_next: result.nextOffset !== null }),
 })

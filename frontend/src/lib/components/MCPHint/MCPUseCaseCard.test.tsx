@@ -2,6 +2,7 @@ import '@testing-library/jest-dom'
 
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { copyToClipboard } from 'lib/utils/copyToClipboard'
 
 import { initKeaTests } from '~/test/init'
@@ -39,5 +40,16 @@ describe('MCPUseCaseCard', () => {
 
         expect(screen.getByText('"How many users triggered signup_completed yesterday?"')).toBeInTheDocument()
         expect(screen.queryByLabelText('Copy to clipboard')).not.toBeInTheDocument()
+    })
+
+    it('does not render when the MCP server is unavailable', () => {
+        preflightLogic.actions.loadPreflightSuccess({
+            ...preflightLogic.values.preflight!,
+            webmcp_available: false,
+        })
+
+        render(<MCPUseCaseCard surfaceKey="ai_observability_evaluations.create" />)
+
+        expect(screen.queryByText('Or do it from your agent')).not.toBeInTheDocument()
     })
 })

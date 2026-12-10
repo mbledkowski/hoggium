@@ -9,7 +9,7 @@ import {
     DropdownMenuItem,
     DropdownMenuSeparator,
     DropdownMenuTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import type { DataCatalogMetricApi } from '../generated/api.schemas'
 import { approveDisabledReason, bulkBusyReason, deleteDisabledReason } from '../metricActionGuards'

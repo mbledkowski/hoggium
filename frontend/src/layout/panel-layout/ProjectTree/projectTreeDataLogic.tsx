@@ -13,6 +13,7 @@ import { lemonToast } from 'lib/lemon-ui/LemonToast'
 import { TreeDataItem } from 'lib/lemon-ui/LemonTree/LemonTree'
 import { Spinner } from 'lib/lemon-ui/Spinner'
 import { featureFlagLogic } from 'lib/logic/featureFlagLogic'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { getEntryAccessDisabledReason, getProductAccessDisabledReason } from 'lib/utils/accessControlUtils'
 import { withTimeout } from 'lib/utils/async'
 import { isFileSystemImportShown } from 'lib/utils/fileSystemImportFlags'
@@ -689,6 +690,12 @@ export type projectTreeDataLogicType = MakeLogicType<
     Record<string, any>,
     projectTreeDataLogicMeta
 >
+
+/** Links into the groups pages stay listed but do not navigate while this installation cannot load them. */
+function groupsDisabledReason(item: { href?: string }, groupHrefs: string[]): string | undefined {
+    const reason = preflightLogic.values.proprietaryFeaturesDisabledReason
+    return reason && item.href && groupHrefs.includes(item.href) ? reason : undefined
+}
 
 export const projectTreeDataLogic = kea<projectTreeDataLogicType>([
     path(['layout', 'panel-layout', 'ProjectTree', 'projectTreeDataLogic']),
@@ -1667,6 +1674,7 @@ export const projectTreeDataLogic = kea<projectTreeDataLogicType>([
             ): ((searchTerm: string, onlyFolders: boolean) => TreeDataItem[]) => {
                 // Hide a starred product while its flag is off, but keep the star so it comes back with the flag.
                 const hiddenHrefs = hiddenProductHrefs(featureFlags, !!isAdminOrOwner)
+                const groupViewHrefs = shortcutData.filter(isGroupViewShortcut).map((shortcut) => shortcut.href || '')
                 return function getStaticItems(searchTerm: string, onlyFolders: boolean): TreeDataItem[] {
                     const newShortcutData = []
                     for (const shortcut of shortcutData.filter(
@@ -1684,6 +1692,7 @@ export const projectTreeDataLogic = kea<projectTreeDataLogicType>([
                             foldersFirst: true,
                             disabledReason: (item) =>
                                 getEntryAccessDisabledReason(item) ??
+                                groupsDisabledReason(item, groupViewHrefs) ??
                                 (onlyFolders && item.type !== 'folder' ? 'Only folders can be selected' : undefined),
                         })[0]
 
@@ -1699,6 +1708,7 @@ export const projectTreeDataLogic = kea<projectTreeDataLogicType>([
                                 searchTerm,
                                 disabledReason: (item) =>
                                     getEntryAccessDisabledReason(item) ??
+                                    groupsDisabledReason(item, groupViewHrefs) ??
                                     (onlyFolders && item.type !== 'folder'
                                         ? 'Only folders can be selected'
                                         : undefined),
@@ -1750,6 +1760,7 @@ export const projectTreeDataLogic = kea<projectTreeDataLogicType>([
                 groupItems: FileSystemImport[],
                 isAdminOrOwner: boolean | null
             ): ((searchTerm: string, onlyFolders: boolean) => TreeDataItem[]) => {
+                const groupHrefs = groupItems.flatMap((groupItem) => (groupItem.href ? [groupItem.href] : []))
                 const convert = (
                     imports: FileSystemImport[],
                     protocol: string,
@@ -1771,6 +1782,7 @@ export const projectTreeDataLogic = kea<projectTreeDataLogicType>([
                         searchTerm,
                         disabledReason: (item) =>
                             getProductAccessDisabledReason(item as FileSystemImport) ??
+                            groupsDisabledReason(item, groupHrefs) ??
                             (onlyFolders && item.type !== 'folder' ? 'Only folders can be selected' : undefined),
                     })
                 return function getStaticItems(searchTerm: string, onlyFolders: boolean): TreeDataItem[] {

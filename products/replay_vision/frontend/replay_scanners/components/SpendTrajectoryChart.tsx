@@ -1,6 +1,6 @@
 import { memo, useMemo } from 'react'
 
-import { TimeSeriesLineChart } from '@posthog/quill-charts'
+import { TimeSeriesLineChart } from '@hoggium/quill-charts'
 
 import { makeChartErrorHandler } from 'lib/charts/chartErrorHandler'
 import { useChartConfig, useChartTheme } from 'lib/charts/hooks'

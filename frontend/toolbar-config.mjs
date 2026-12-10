@@ -2,7 +2,7 @@ import { zipSync } from 'fflate'
 import * as fs from 'fs'
 import * as path from 'path'
 
-import { commonConfig, copyRRWebWorkerFiles, createHashlessEntrypoints, esbuildBuild, isDev } from '@posthog/esbuilder'
+import { commonConfig, copyRRWebWorkerFiles, createHashlessEntrypoints, esbuildBuild, isDev } from '@hoggium/esbuilder'
 
 import { escapeRegExp } from './bin/quillImports.mjs'
 
@@ -41,7 +41,7 @@ const shimmedModules = {
     // every product manifest into the bundle.
     'scenes/urls': 'src/toolbar/shared/urls.ts',
     // Not a kea shim: the same Tailwind theme, scanning only the files the toolbar bundles.
-    '@posthog/tailwind/tailwind.css': 'src/toolbar/shared/tailwind.css',
+    '@hoggium/tailwind/tailwind.css': 'src/toolbar/shared/tailwind.css',
 }
 
 // Modules replaced with an inert proxy that logs access in debug mode
@@ -339,7 +339,7 @@ export function getToolbarExtensionBuildConfig(dirname) {
         name: 'Toolbar extension',
         entryPoints: { panel: 'src/toolbar/extension/panel.tsx' },
         format: 'esm',
-        // Keeps lazily imported code (such as hedgehog mode, reached through lemon-ui) out of panel.js.
+        // Keeps lazily imported code out of panel.js.
         splitting: true,
         chunkNames: 'chunks/[name]-[hash]',
         extraPlugins: [createToolbarModulePlugin(dirname), watchExtensionPagesPlugin(dirname)],
@@ -361,9 +361,7 @@ export function getToolbarExtensionScriptsBuildConfig(dirname) {
         },
         format: 'iife',
         splitting: false,
-        // An IIFE inlines every lazy import. The content script never runs hedgehog mode (pixi needs `new Function`,
-        // which Manifest V3 forbids), so it stays out of every page it's injected into.
-        extraPlugins: [createToolbarModulePlugin(dirname, [/^@posthog\/hedgehog-mode$/])],
+        extraPlugins: [createToolbarModulePlugin(dirname)],
     }
 }
 
@@ -372,20 +370,20 @@ export function getToolbarExtensionScriptsBuildConfig(dirname) {
 function buildToolbarExtensionManifest() {
     return {
         manifest_version: 3,
-        name: 'PostHog',
-        description: 'Use the PostHog toolbar in a side panel next to your website.',
+        name: 'Hoggium',
+        description: 'Use the Hoggium toolbar in a side panel next to your website.',
         version: TOOLBAR_EXTENSION_VERSION,
         icons: TOOLBAR_EXTENSION_ICONS,
         action: {
-            default_title: 'Open PostHog',
+            default_title: 'Open Hoggium',
             default_icon: TOOLBAR_EXTENSION_ICONS,
         },
         permissions: ['scripting', 'storage', 'sidePanel'],
         host_permissions: ['http://*/*', 'https://*/*'],
         web_accessible_resources: [{ resources: ['content.css', 'assets/*'], matches: ['http://*/*', 'https://*/*'] }],
         side_panel: { default_path: 'panel.html' },
-        // The PostHog app asks whether the extension is installed, and asks it to open an authorized URL. Only the cloud
-        // app hosts, because a sender also sets the extension's PostHog host.
+        // The Hoggium app asks whether the extension is installed, and asks it to open an authorized URL. Only the cloud
+        // app hosts, because a sender also sets the extension's Hoggium host.
         externally_connectable: {
             matches: ['https://us.posthog.com/*', 'https://eu.posthog.com/*', 'https://app.posthog.com/*'],
         },

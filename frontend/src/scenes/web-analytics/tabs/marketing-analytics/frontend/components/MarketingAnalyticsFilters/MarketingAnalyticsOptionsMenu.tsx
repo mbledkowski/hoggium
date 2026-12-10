@@ -2,7 +2,7 @@ import { useActions, useValues } from 'kea'
 
 import { IconPencil } from '@posthog/icons'
 import { LemonButton, LemonDivider, LemonSwitch } from '@posthog/lemon-ui'
-import { Button, Separator, Switch, Text } from '@posthog/quill'
+import { Button, Separator, Switch, Text } from '@hoggium/quill'
 
 import { QuillTestAccountFilterSwitch } from 'lib/components/QuillTestAccountFilterSwitch'
 import { RestrictionScope, useRestrictedArea } from 'lib/components/RestrictedArea'

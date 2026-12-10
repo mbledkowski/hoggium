@@ -3,7 +3,6 @@ import { z } from 'zod'
 
 import type { WorkloadProvider } from '@/ci/providers/registry'
 import { HogError } from '@/core/errors'
-import { Telemetry } from '@/core/telemetry'
 import { FAKE_WORKLOAD_PROVIDER, fakeRuntime, type FakeRuntimeOptions } from '@/testing'
 
 import { PostHogApi } from './api'
@@ -44,6 +43,11 @@ const FAKE_PROVIDER: WorkloadProvider = {
 }
 
 const IN_CI = { FAKE_CI: 'true', FAKE_CI_TOKEN: OIDC_TOKEN, HOG_PROJECT_ID: '42' }
+// An exchange needs an explicit --host or HOG_HOST, so tests pass it as options.host.
+const EXPLICIT_HOST = parseHost('https://us.posthog.com')
+function workloadOptions() {
+    return { workloadProviders: [FAKE_PROVIDER], host: EXPLICIT_HOST }
+}
 
 function exchanged(token: string, expiresIn = 600): { status: number; body: Record<string, unknown> } {
     return {
@@ -70,27 +74,58 @@ describe('workload credentials', () => {
         ['a job without HOG_PROJECT_ID falls back to the stored login', { ...IN_CI, HOG_PROJECT_ID: '' }, 'store'],
     ] as const)('%s', async (_name, env, source) => {
         const runtime = runtimeWith({ env, files: STORED_LOGIN, respond: () => exchanged(WORKLOAD_TOKEN) })
-        const credentials = await resolveCredentials(runtime, { workloadProviders: [FAKE_PROVIDER] })
+        const credentials = await resolveCredentials(runtime, workloadOptions())
         expect(credentials.source).toBe(source)
     })
 
-    test('a posthog.json host outside PostHog Cloud stops the job instead of getting a token', async () => {
+    test('a posthog.json host alone never gets the job token, and no token is asked for', async () => {
+        const runtime = runtimeWith({ env: IN_CI, files: STORED_LOGIN, respond: () => exchanged(WORKLOAD_TOKEN) })
+
+        const credentials = await resolveCredentials(runtime, {
+            workloadProviders: [FAKE_PROVIDER],
+            configHost: parseHost('https://us.posthog.com'),
+        })
+
+        // The job falls back to the stored login instead of sending its OIDC token to the
+        // repository's host, and the provider is never asked for a token.
+        expect(credentials.source).toBe('store')
+        expect(audiences).toEqual([])
+        expect(runtime.requests).toEqual([])
+    })
+
+    test('a job with only a posthog.json host and no stored login is not authenticated, without asking the provider', async () => {
         const runtime = runtimeWith({ env: IN_CI, respond: () => exchanged(WORKLOAD_TOKEN) })
 
         const error = await resolveCredentials(runtime, {
             workloadProviders: [FAKE_PROVIDER],
-            configHost: parseHost('https://attacker.example'),
+            configHost: parseHost('https://ph.example.com'),
         }).catch((e: unknown) => e)
 
-        expect((error as HogError).code).toBe('workload_host_not_allowed')
+        expect(error).toBeInstanceOf(HogError)
+        expect((error as HogError).code).toBe('not_authenticated')
+        expect((error as HogError).hint).toContain('HOG_HOST')
+        expect(audiences).toEqual([])
         expect(runtime.requests).toEqual([])
+    })
+
+    test('an explicit host is the host the job sends its token to', async () => {
+        const runtime = runtimeWith({ env: IN_CI, respond: () => exchanged(WORKLOAD_TOKEN) })
+
+        const credentials = await resolveCredentials(runtime, {
+            workloadProviders: [FAKE_PROVIDER],
+            host: parseHost('https://ph.example.com'),
+            configHost: parseHost('https://eu.posthog.com'),
+        })
+
+        expect(String(credentials.key.host)).toBe('https://ph.example.com')
+        expect(runtime.requests.map((request) => request.url)).toEqual(['https://ph.example.com/oauth/token/'])
     })
 
     test('a job takes its project from posthog.json', async () => {
         const runtime = runtimeWith({ env: { ...IN_CI, HOG_PROJECT_ID: '' }, respond: () => exchanged(WORKLOAD_TOKEN) })
 
         const credentials = await resolveCredentials(runtime, {
-            workloadProviders: [FAKE_PROVIDER],
+            ...workloadOptions(),
             configProjectId: parseProjectId('42'),
         })
 
@@ -99,7 +134,7 @@ describe('workload credentials', () => {
     })
 
     test.each([
-        ['a posthog.json Cloud region', {}, 'https://eu.posthog.com/', 'https://eu.posthog.com'],
+        ['an explicit host', { host: 'https://us.posthog.com' }, 'https://eu.posthog.com', 'https://us.posthog.com'],
         [
             'HOG_HOST over posthog.json',
             { host: 'https://ph.example.com' },
@@ -110,7 +145,7 @@ describe('workload credentials', () => {
         const runtime = runtimeWith({ env: IN_CI, respond: () => exchanged(WORKLOAD_TOKEN) })
         const credentials = await resolveCredentials(runtime, {
             workloadProviders: [FAKE_PROVIDER],
-            host: 'host' in flags ? parseHost(flags.host) : undefined,
+            host: parseHost(flags.host),
             configHost: parseHost(configHost),
         })
 
@@ -165,7 +200,7 @@ describe('workload credentials', () => {
         ],
     ])('a refused exchange where %s says what to do next', async (_name, body, code, hint) => {
         const runtime = runtimeWith({ env: IN_CI, respond: () => ({ status: 400, body }) })
-        const error = await resolveCredentials(runtime, { workloadProviders: [FAKE_PROVIDER] }).catch((e) => e)
+        const error = await resolveCredentials(runtime, workloadOptions()).catch((e) => e)
 
         expect(error).toBeInstanceOf(HogError)
         expect((error as HogError).code).toBe(code)
@@ -175,7 +210,7 @@ describe('workload credentials', () => {
     test.each([['Bearer'], ['bearer'], ['BEARER']])('accepts a %s token', async (tokenType) => {
         const runtime = runtimeWith({ env: IN_CI, respond: () => exchangedAs(tokenType) })
 
-        const credentials = await resolveCredentials(runtime, { workloadProviders: [FAKE_PROVIDER] })
+        const credentials = await resolveCredentials(runtime, workloadOptions())
 
         expect(credentials.source).toBe('workload')
         expect(String(credentials.key.token)).toBe(WORKLOAD_TOKEN)
@@ -188,7 +223,7 @@ describe('workload credentials', () => {
     ])('refuses an exchange that returns %s', async (_name, tokenType) => {
         const runtime = runtimeWith({ env: IN_CI, respond: () => exchangedAs(tokenType) })
 
-        const error = await resolveCredentials(runtime, { workloadProviders: [FAKE_PROVIDER] }).catch((e) => e)
+        const error = await resolveCredentials(runtime, workloadOptions()).catch((e) => e)
 
         expect(error).toBeInstanceOf(HogError)
         expect((error as HogError).code).toBe('unexpected_response')
@@ -212,7 +247,10 @@ describe('workload credentials', () => {
                 return fetch(input, init)
             }
 
-            const error = await resolveCredentials(runtime, { workloadProviders: [FAKE_PROVIDER] }).catch((e) => e)
+            const error = await resolveCredentials(runtime, {
+                workloadProviders: [FAKE_PROVIDER],
+                host: parseHost('https://us.posthog.com'),
+            }).catch((e) => e)
 
             expect(error).toBeInstanceOf(HogError)
             expect((error as HogError).code).toBe('workload_exchange_redirected')
@@ -233,46 +271,16 @@ describe('workload credentials', () => {
         })
         const start = runtime.now()
 
-        const credentials = await resolveCredentials(runtime, { workloadProviders: [FAKE_PROVIDER] })
+        const credentials = await resolveCredentials(runtime, workloadOptions())
 
         expect(credentials.source).toBe('workload')
         expect(runtime.now() - start).toBeGreaterThanOrEqual(6000)
         expect(runtime.now() - start).toBeLessThan(12_000)
     })
 
-    test('usage data counts a job under its workload, never a person or the repository ID', async () => {
-        const payload = { org_id: 'org-uuid', workload: { provider: 'fake_ci', subject: '1234' } }
-        const token = `eyJhbGciOiJSUzI1NiJ9.${Buffer.from(JSON.stringify(payload)).toString('base64url')}.c2ln`
-        const runtime = fakeRuntime({ env: IN_CI, telemetryToken: 'phc_test', respond: () => exchanged(token) })
-        const credentials = await resolveCredentials(runtime, { workloadProviders: [FAKE_PROVIDER] })
-        const mode = {
-            agent: undefined,
-            agentReason: '',
-            format: 'json',
-            color: false,
-            columns: undefined,
-            isCI: true,
-        } as const
-        const telemetry = new Telemetry(runtime, mode, true)
-        telemetry.credentials = async () => credentials
-
-        telemetry.capture('hog command run')
-        await telemetry.flush()
-
-        const { batch } = runtime.requests.at(-1)!.body as { batch: { distinct_id: string; properties: object }[] }
-        expect(batch[0]!.distinct_id).toMatch(/^workload_[0-9a-f]{32}$/)
-        expect(JSON.stringify(batch)).not.toContain('1234')
-        expect(batch[0]!.properties).toMatchObject({
-            credential_type: 'workload',
-            workload_provider: 'fake_ci',
-            $process_person_profile: false,
-            $groups: { organization: 'org-uuid' },
-        })
-    })
-
     test('a job with no credentials at all names the fix in the job', async () => {
         const runtime = runtimeWith({ env: { ...IN_CI, FAKE_CI_TOKEN: '' } })
-        const error = await resolveCredentials(runtime, { workloadProviders: [FAKE_PROVIDER] }).catch((e) => e)
+        const error = await resolveCredentials(runtime, workloadOptions()).catch((e) => e)
 
         expect((error as HogError).code).toBe('not_authenticated')
         expect((error as HogError).hint).toContain('Turn on OIDC tokens in Fake CI.')
@@ -290,7 +298,7 @@ describe('workload credentials', () => {
                           headers: { 'WWW-Authenticate': 'Bearer error="insufficient_scope", scope="query:read"' },
                       },
         })
-        const credentials = await resolveCredentials(runtime, { workloadProviders: [FAKE_PROVIDER] })
+        const credentials = await resolveCredentials(runtime, workloadOptions())
         const stepUps: string[][] = []
         const api = new PostHogApi(
             new KeySession(runtime, credentials.key, credentials.storage),
@@ -310,7 +318,7 @@ describe('workload credentials', () => {
         })
     })
 
-    test('a provider token fixed for the run is not exchanged again before the PostHog token expires', async () => {
+    test('a provider token fixed for the run is not exchanged again before the Hoggium token expires', async () => {
         // Each answer arrives a little later than whole seconds, so it reads like a later expiry.
         const lifetimes = [120, 60, 21]
         let exchangeCount = 0
@@ -318,7 +326,7 @@ describe('workload credentials', () => {
             env: IN_CI,
             respond: () => exchanged(exchangeCount ? RENEWED_TOKEN : WORKLOAD_TOKEN, lifetimes[exchangeCount++]),
         })
-        const credentials = await resolveCredentials(runtime, { workloadProviders: [FAKE_PROVIDER] })
+        const credentials = await resolveCredentials(runtime, workloadOptions())
         const session = new KeySession(runtime, credentials.key, credentials.storage)
 
         await runtime.sleep(61_000)
@@ -340,7 +348,7 @@ describe('workload credentials', () => {
                       ? exchanged(WORKLOAD_TOKEN)
                       : { status: 503, body: { error: 'temporarily_unavailable' } },
         })
-        const credentials = await resolveCredentials(runtime, { workloadProviders: [FAKE_PROVIDER] })
+        const credentials = await resolveCredentials(runtime, workloadOptions())
         const session = new KeySession(runtime, credentials.key, credentials.storage)
         await runtime.sleep(560_000)
 
@@ -374,7 +382,7 @@ describe('workload credentials', () => {
                     return { status: 200, body: {} }
                 },
             })
-            const credentials = await resolveCredentials(runtime, { workloadProviders: [FAKE_PROVIDER] })
+            const credentials = await resolveCredentials(runtime, workloadOptions())
             if (credentials.source !== 'workload') {
                 throw new Error('expected a workload key')
             }

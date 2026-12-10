@@ -66,7 +66,7 @@ export function WorkloadConditionRows(): JSX.Element {
             helpText:
                 preset?.help_text ||
                 claim?.help_text ||
-                (preset || claim ? '' : "PostHog doesn't support this condition anymore. Remove it to save."),
+                (preset || claim ? '' : "Hoggium doesn't support this condition anymore. Remove it to save."),
         }
     }
 

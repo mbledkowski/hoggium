@@ -14,7 +14,7 @@ import {
     RadioGroup,
     RadioGroupItem,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { logsAlertFormLogic } from './logsAlertFormLogic'
 import {

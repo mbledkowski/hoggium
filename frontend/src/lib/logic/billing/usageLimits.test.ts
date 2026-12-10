@@ -57,8 +57,9 @@ describe('getUsageLimitConsequence', () => {
         expect(getUsageLimitConsequence('Feature flags & Experiments')).toEqual('feature flags will not evaluate')
     })
 
-    it('should return specific message for PostHog AI', () => {
-        expect(getUsageLimitConsequence('PostHog AI')).toEqual('PostHog AI will be unavailable')
+    it('should return specific message for Hoggium AI', () => {
+        expect(getUsageLimitConsequence('Hoggium AI')).toEqual('Hoggium AI will be unavailable')
+        expect(getUsageLimitConsequence('Hoggium AI')).toEqual('Hoggium AI will be unavailable')
     })
 
     it('should return specific message for the self-driving inbox', () => {
@@ -108,11 +109,11 @@ describe('buildUsageLimitReachedMessage', () => {
         )
     })
 
-    it('should build message for PostHog AI with specific consequence', () => {
-        const result = buildUsageLimitReachedMessage([{ name: 'PostHog AI', subscribed: true }])
+    it('should build message for Hoggium AI with specific consequence', () => {
+        const result = buildUsageLimitReachedMessage([{ name: 'Hoggium AI', subscribed: true }])
         expect(result.title).toEqual('Usage limit reached')
         expect(result.message).toEqual(
-            'You have reached the usage limit for PostHog AI. Please increase your billing limit or PostHog AI will be unavailable.'
+            'You have reached the usage limit for Hoggium AI. Please increase your billing limit or Hoggium AI will be unavailable.'
         )
     })
 
@@ -124,14 +125,14 @@ describe('buildUsageLimitReachedMessage', () => {
         )
     })
 
-    it('should build message for PostHog AI with other products', () => {
+    it('should build message for Hoggium AI with other products', () => {
         const result = buildUsageLimitReachedMessage([
-            { name: 'PostHog AI', subscribed: true },
+            { name: 'Hoggium AI', subscribed: true },
             { name: 'Session replay', subscribed: true },
         ])
         expect(result.title).toEqual('Usage limits reached')
         expect(result.message).toEqual(
-            'You have reached the usage limit for PostHog AI and Session replay. Please increase your billing limit or PostHog AI will be unavailable and data loss may occur.'
+            'You have reached the usage limit for Hoggium AI and Session replay. Please increase your billing limit or Hoggium AI will be unavailable and data loss may occur.'
         )
     })
 

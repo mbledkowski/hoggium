@@ -6,7 +6,8 @@ import {
     MOCK_USER_UUID,
 } from 'lib/api.mock'
 
-import { afterMount, kea, path } from 'kea'
+import { waitFor } from '@testing-library/react'
+import { afterMount, beforeUnmount, kea, path } from 'kea'
 import { router } from 'kea-router'
 import { expectLogic, partial, testUtilsContext, truth } from 'kea-test-utils'
 import posthog from 'posthog-js'
@@ -53,8 +54,21 @@ jest.mock('lib/api', () => ({
 }))
 
 const Component = (): JSX.Element => <div />
-const testLogic = kea<testLogicType>([path(['scenes', 'sceneLogic', 'test'])])
-const sceneImport = (): any => ({ scene: { component: Component, logic: testLogic } })
+// Kea forgets a built logic once it unmounts, so `wrapper.isMounted()` misses a scene logic that was
+// unmounted and mounted again. Count the lifecycle events instead.
+let testLogicMounts = 0
+const testLogic = kea<testLogicType>([
+    path(['scenes', 'sceneLogic', 'test']),
+    afterMount(() => {
+        testLogicMounts += 1
+    }),
+    beforeUnmount(() => {
+        testLogicMounts -= 1
+    }),
+])
+const sceneImport = (): any => ({
+    scene: { component: Component, logic: testLogic },
+})
 
 const failingLogic = kea<testLogicType>([
     path(['scenes', 'sceneLogic', 'testFailingLogic']),
@@ -87,9 +101,12 @@ const testScenes: Record<string, () => any> = {
     Inbox: sceneImport,
     ScoutTrials: sceneImport,
     ReplayVision: sceneImport,
+    [Scene.Experiment]: sceneImport,
     [Scene.ProjectFiles]: sceneImport,
     [Scene.Surveys]: (): any => Promise.reject(new Error('scene import failed')),
-    [Scene.Cohorts]: (): any => ({ scene: { component: Component, logic: failingLogic } }),
+    [Scene.Cohorts]: (): any => ({
+        scene: { component: Component, logic: failingLogic },
+    }),
     [Scene.Experiments]: (): any =>
         new Promise((_resolve, reject) => {
             pendingImportRejection = reject
@@ -127,7 +144,10 @@ describe('sceneLogic', () => {
     // A scene that never mounts must not leave the address bar on it with the previous scene still
     // rendered, and must leave something error tracking can count.
     describe('a scene that fails to load', () => {
-        const exceptionEvent = { uuid: 'scene-load-exception', event: '$exception' }
+        const exceptionEvent = {
+            uuid: 'scene-load-exception',
+            event: '$exception',
+        }
         let captureExceptionSpy: jest.SpyInstance
 
         beforeEach(() => {
@@ -284,7 +304,9 @@ describe('sceneLogic', () => {
 
                 expect(removeProjectIdIfPresent(router.values.location.pathname)).toEqual('/inbox/scout-trials')
                 expect(router.values.searchParams).toEqual({ source: 'bookmark' })
-                expect(router.values.hashParams).toEqual({ comparison: 'comparison-1' })
+                expect(router.values.hashParams).toEqual({
+                    comparison: 'comparison-1',
+                })
                 if (inbox) {
                     expect(inbox.values.selectedScoutSkillName).toBeNull()
                 }
@@ -418,30 +440,108 @@ describe('sceneLogic', () => {
         expect(removeProjectIdIfPresent(router.values.location.pathname)).toEqual(urls.replayVision())
     })
 
-    it.each([
-        ['sends a self-hosted install to the Move to PostHog Cloud page', false, false, urls.moveToPostHogCloud()],
-        [
-            'sends a self-hosted install away once preflight loads after the scene opened',
-            false,
-            true,
-            urls.moveToPostHogCloud(),
-        ],
-        ['keeps a cloud install on the scene', true, false, urls.replayVision()],
-        ['keeps a cloud install on the scene once preflight loads after it opened', true, true, urls.replayVision()],
-    ])('cloud-only scene: %s', async (_, cloud, preflightLoadsAfterOpen, expectedPath) => {
-        await expectLogic(preflightLogic).toDispatchActions(['loadPreflightSuccess'])
-        const loadPreflight = (): void => {
-            preflightLogic.actions.loadPreflightSuccess({ ...preflightJson, cloud, is_debug: false } as any)
+    // A scene that cannot run on this installation stays on its address and shows why, instead of
+    // sending the reader to another page. `cloudOnly` scenes go by `isHobby`, so a dev install keeps them,
+    // but `proprietaryOnly` scenes also go by `proprietary_features_available`, which a dev install can lack.
+    describe('a scene that cannot run on this installation', () => {
+        let mountsAtStart = 0
+
+        beforeEach(async () => {
+            jest.spyOn(taxonomyLoader, 'loadCoreFilterDefinitions').mockResolvedValue()
+            preflightLogic.mount()
+            await expectLogic(preflightLogic).toDispatchActions(['loadPreflightSuccess'])
+            mountsAtStart = testLogicMounts
+        })
+
+        afterEach(() => {
+            jest.restoreAllMocks()
+        })
+
+        const loadPreflight = (overrides: Record<string, unknown>): void => {
+            preflightLogic.actions.loadPreflightSuccess({
+                ...preflightJson,
+                is_debug: false,
+                ...overrides,
+            } as any)
         }
-        if (!preflightLoadsAfterOpen) {
-            loadPreflight()
-        }
-        router.actions.push(urls.replayVision())
-        if (preflightLoadsAfterOpen) {
-            loadPreflight()
-        }
-        await expectLogic(logic).delay(1)
-        expect(removeProjectIdIfPresent(router.values.location.pathname)).toEqual(expectedPath)
+
+        it.each([
+            [
+                'on a cloud install with the proprietary components',
+                { cloud: true, proprietary_features_available: true },
+                Scene.ReplayVision,
+            ],
+            [
+                'on a dev install with the proprietary components',
+                { cloud: false, is_debug: true, proprietary_features_available: true },
+                Scene.ReplayVision,
+            ],
+            [
+                'on a dev install without the proprietary components',
+                { cloud: false, is_debug: true, proprietary_features_available: false },
+                Scene.ErrorFeatureUnavailable,
+            ],
+            ['on a Hobby install', { cloud: false }, Scene.ErrorFeatureUnavailable],
+        ])('replay vision shows %s', async (_, overrides, expectedScene) => {
+            preflightLogic.mount()
+            loadPreflight(overrides)
+            router.actions.push(urls.replayVision())
+            await expectLogic(logic).delay(1)
+
+            expect(logic.values.activeSceneId).toEqual(expectedScene)
+            expect(removeProjectIdIfPresent(router.values.location.pathname)).toEqual(urls.replayVision())
+            expect(testLogicMounts).toBe(expectedScene === Scene.ReplayVision ? mountsAtStart : mountsAtStart - 1)
+        })
+
+        it('keeps the address and unmounts the scene logic once preflight says it cannot run', async () => {
+            preflightLogic.mount()
+            loadPreflight({ cloud: true })
+            router.actions.push(urls.replayVision())
+            await expectLogic(logic).delay(1)
+            expect(logic.values.activeSceneId).toEqual(Scene.ReplayVision)
+            expect(testLogicMounts).toBe(mountsAtStart)
+
+            preflightLogic.mount()
+            loadPreflight({ cloud: false })
+            await expectLogic(logic).delay(1)
+
+            expect(logic.values.activeSceneId).toEqual(Scene.ErrorFeatureUnavailable)
+            expect(removeProjectIdIfPresent(router.values.location.pathname)).toEqual(urls.replayVision())
+            expect(testLogicMounts).toBe(mountsAtStart - 1)
+        })
+
+        it('never mounts a scene whose import finishes after preflight refused it', async () => {
+            const { promise, resolve } = Promise.withResolvers<{
+                scene: { component: typeof Component; logic: typeof testLogic }
+            }>()
+            const importer = jest.fn(() => promise)
+            testScenes[Scene.Experiment] = importer
+            try {
+                preflightLogic.mount()
+                loadPreflight({ cloud: true, proprietary_features_available: true })
+                router.actions.push(urls.experiment('1'))
+                await waitFor(() => expect(importer).toHaveBeenCalled())
+                loadPreflight({ cloud: true, proprietary_features_available: false })
+                resolve({ scene: { component: Component, logic: testLogic } })
+                await waitFor(() => expect(logic.values.activeSceneId).toEqual(Scene.ErrorFeatureUnavailable))
+                expect(testLogicMounts).toBe(mountsAtStart - 1)
+            } finally {
+                testScenes[Scene.Experiment] = sceneImport
+            }
+        })
+
+        it.each([
+            ['refuses them', { proprietary_features_available: false }, Scene.ErrorFeatureUnavailable],
+            ['allows them', { proprietary_features_available: true }, Scene.Experiment],
+        ])('%s a proprietary-only scene when preflight %s it', async (_, overrides, expectedScene) => {
+            preflightLogic.mount()
+            loadPreflight(overrides)
+            router.actions.push(urls.experiment('1'))
+            await expectLogic(logic).delay(1)
+
+            expect(logic.values.activeSceneId).toEqual(expectedScene)
+            expect(removeProjectIdIfPresent(router.values.location.pathname)).toEqual(urls.experiment('1'))
+        })
     })
 
     // ?review=<report id> is a permanent public contract baked into GitHub PR comments, and saved
@@ -508,7 +608,10 @@ describe('sceneLogic', () => {
         await expectLogic(logic).delay(1)
         expect(removeProjectIdIfPresent(router.values.location.pathname)).toEqual(newPath())
         expect(router.values.location.pathname).toEqual(`/project/${projectId}${newPath()}`)
-        expect(router.values.searchParams).toMatchObject({ source: 'source-1', repo: 'PostHog/posthog' })
+        expect(router.values.searchParams).toMatchObject({
+            source: 'source-1',
+            repo: 'PostHog/posthog',
+        })
         expect(router.values.hashParams.panel).toEqual('max:inspect')
     })
 
@@ -618,7 +721,9 @@ describe('sceneLogic', () => {
                 searchParams: {},
                 hashParams: {},
             })
-            await expectLogic(logic).toMatchValues({ activeSceneId: expectedScene })
+            await expectLogic(logic).toMatchValues({
+                activeSceneId: expectedScene,
+            })
         } finally {
             window.POSTHOG_APP_CONTEXT = priorAppContext
         }
@@ -635,7 +740,11 @@ describe('sceneLogic', () => {
                 },
             } as AppContext
 
-            logic.actions.setScene(Scene.Alerts, 'alerts', { params: {}, searchParams: {}, hashParams: {} })
+            logic.actions.setScene(Scene.Alerts, 'alerts', {
+                params: {},
+                searchParams: {},
+                hashParams: {},
+            })
 
             await expectLogic(logic).toMatchValues({
                 sceneId: Scene.Alerts,
@@ -705,11 +814,17 @@ describe('sceneLogic', () => {
                     has_completed_onboarding_for: {},
                 },
                 MOCK_DEFAULT_PROJECT,
-                { ...MOCK_DEFAULT_ORGANIZATION, teams: [MOCK_DEFAULT_TEAM] } as OrganizationType
+                {
+                    ...MOCK_DEFAULT_ORGANIZATION,
+                    teams: [MOCK_DEFAULT_TEAM],
+                } as OrganizationType
             )
             await expectLogic(teamLogic).toDispatchActions(['loadCurrentTeamSuccess'])
             featureFlagLogic.mount()
-            window.POSTHOG_APP_CONTEXT = { ...window.POSTHOG_APP_CONTEXT, project_access_denied: '12345' } as AppContext
+            window.POSTHOG_APP_CONTEXT = {
+                ...window.POSTHOG_APP_CONTEXT,
+                project_access_denied: '12345',
+            } as AppContext
             const refusedLink = `/project/12345${removeProjectIdIfPresent(urls.eventDefinitions())}`
             router.actions.push(refusedLink)
             logic = sceneLogic.build({ scenes: testScenes })
@@ -729,7 +844,11 @@ describe('sceneLogic', () => {
             logic.unmount()
             window.POSTHOG_APP_CONTEXT = {
                 ...priorAppContext,
-                current_user: { ...MOCK_DEFAULT_USER, organization: MOCK_DEFAULT_ORGANIZATION, is_impersonated: true },
+                current_user: {
+                    ...MOCK_DEFAULT_USER,
+                    organization: MOCK_DEFAULT_ORGANIZATION,
+                    is_impersonated: true,
+                },
             } as AppContext
             initKeaTests(true, {
                 ...MOCK_DEFAULT_TEAM,
@@ -838,7 +957,9 @@ describe('sceneLogic', () => {
 
             expect(logic.values.homepage?.id).toBe(dashboardHomepage.id)
             expect(successToast).toHaveBeenCalledWith('Homepage updated')
-            expect(capture).toHaveBeenCalledWith('dashboard set as homepage', { source: 'dashboards list' })
+            expect(capture).toHaveBeenCalledWith('dashboard set as homepage', {
+                source: 'dashboards list',
+            })
             capture.mockRestore()
             successToast.mockRestore()
             sharedView.mockRestore()
@@ -887,7 +1008,11 @@ describe('sceneLogic', () => {
 
             logic.actions.setHomepage(dashboardHomepage, 'dashboards list')
             await saveStarted
-            const latestHomepage = { ...dashboardHomepage, id: 'homepage-dashboard-43', pathname: urls.dashboard(43) }
+            const latestHomepage = {
+                ...dashboardHomepage,
+                id: 'homepage-dashboard-43',
+                pathname: urls.dashboard(43),
+            }
             logic.actions.setHomepage(latestHomepage)
             expect(logic.values.homepage?.id).toBe(latestHomepage.id)
 
@@ -937,7 +1062,10 @@ describe('sceneLogic', () => {
                     homepage: dashboardHomepage,
                 } as unknown as AppContext
                 ;(api.get as jest.Mock).mockResolvedValue({ tabs: [], homepage: null })
-                ;(api.update as jest.Mock).mockResolvedValue({ tabs: [], homepage: null })
+                ;(api.update as jest.Mock).mockResolvedValue({
+                    tabs: [],
+                    homepage: null,
+                })
                 await expectLogic(teamLogic).toDispatchActions(['loadCurrentTeamSuccess'])
                 featureFlagLogic.mount()
                 router.actions.push(urls.eventDefinitions())
@@ -977,7 +1105,10 @@ describe('sceneLogic', () => {
                     },
                 } as unknown as AppContext
                 ;(api.get as jest.Mock).mockResolvedValue({ tabs: [], homepage: null })
-                ;(api.update as jest.Mock).mockResolvedValue({ tabs: [], homepage: null })
+                ;(api.update as jest.Mock).mockResolvedValue({
+                    tabs: [],
+                    homepage: null,
+                })
                 await expectLogic(teamLogic).toDispatchActions(['loadCurrentTeamSuccess'])
                 featureFlagLogic.mount()
                 router.actions.push(urls.eventDefinitions())
@@ -1054,7 +1185,10 @@ describe('sceneLogic', () => {
 
         it('forwards allow-listed query params onto the homepage redirect and drops the rest', async () => {
             logic.actions.setHomepage(dashboardHomepage)
-            router.actions.push(urls.projectHomepage(), { modal: 'feature', other: 'dropped' })
+            router.actions.push(urls.projectHomepage(), {
+                modal: 'feature',
+                other: 'dropped',
+            })
             await expectLogic(logic).delay(1)
             expect(removeProjectIdIfPresent(router.values.location.pathname)).toEqual(urls.dashboard(42))
             expect(router.values.searchParams).toEqual({ modal: 'feature' })
@@ -1083,7 +1217,9 @@ describe('sceneLogic', () => {
             router.actions.push('/', {}, { panel: 'max:what is my dau' })
             await expectLogic(logic).delay(1)
             expect(removeProjectIdIfPresent(router.values.location.pathname)).toEqual(expectedPathname)
-            expect(router.values.hashParams).toEqual({ panel: 'max:what is my dau' })
+            expect(router.values.hashParams).toEqual({
+                panel: 'max:what is my dau',
+            })
         })
 
         // A configured homepage can carry its own hash (e.g. a dashboard tab). Forwarding the
@@ -1095,7 +1231,10 @@ describe('sceneLogic', () => {
         ])(
             'keeps a configured homepage hash across the / redirect with %s',
             async (_desc, incomingHash, expectedHash) => {
-                logic.actions.setHomepage({ ...dashboardHomepage, hash: '#tab=configured' })
+                logic.actions.setHomepage({
+                    ...dashboardHomepage,
+                    hash: '#tab=configured',
+                })
                 router.actions.push('/', {}, incomingHash)
                 await expectLogic(logic).delay(1)
                 expect(removeProjectIdIfPresent(router.values.location.pathname)).toEqual(urls.dashboard(42))
@@ -1124,7 +1263,11 @@ describe('sceneLogic', () => {
                 urls.myTickets(),
                 urls.myTickets(),
                 'MyTickets',
-                { ingested_event: false, completed_snippet_onboarding: false, has_completed_onboarding_for: {} },
+                {
+                    ingested_event: false,
+                    completed_snippet_onboarding: false,
+                    has_completed_onboarding_for: {},
+                },
             ],
         ])('%s', async (_name, target, expectedRoute, expectedScene, team: Partial<TeamType> = {}) => {
             logic.unmount()
@@ -1238,7 +1381,10 @@ describe('sceneLogic', () => {
             logic.mount()
             await expectLogic(logic).delay(1)
             const originalLocation = Object.getOwnPropertyDescriptor(window, 'location')!
-            Object.defineProperty(window, 'location', { configurable: true, value: { ...window.location, href: '' } })
+            Object.defineProperty(window, 'location', {
+                configurable: true,
+                value: { ...window.location, href: '' },
+            })
             try {
                 router.actions.push('/project/424242/dashboard')
                 await expectLogic(logic).delay(1)

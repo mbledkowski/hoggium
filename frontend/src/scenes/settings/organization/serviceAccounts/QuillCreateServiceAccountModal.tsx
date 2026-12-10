@@ -14,7 +14,7 @@ import {
     FieldLabel,
     Input,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { ServiceAccountsLogicProps, serviceAccountsLogic } from './serviceAccountsLogic'
 

@@ -1,7 +1,7 @@
 import { Field as KeaField } from 'kea-forms'
 import { ReactElement, ReactNode } from 'react'
 
-import { Field, FieldDescription, FieldError, FieldLabel } from '@posthog/quill'
+import { Field, FieldDescription, FieldError, FieldLabel } from '@hoggium/quill'
 
 export interface QuillConfigurationFormFieldControl {
     id: string

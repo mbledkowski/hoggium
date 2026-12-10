@@ -219,7 +219,7 @@ class CodeReviewApprovalRepositorySerializer(DataclassSerializer):
                 "required": False,
                 "help_text": "SCM provider this config talks to. Defaults to 'github'.",
             },
-            "repository": {"help_text": "Repository full name, e.g. 'PostHog/posthog'."},
+            "repository": {"help_text": "Repository full name, e.g. 'owner/repo'."},
             "enabled": {"help_text": "Whether auto-approval actively reviews pull requests for this repo."},
             # Read-only on purpose: an installation id may only ever be set by the verified
             # sync_installation flow, which proves the caller owns the installation before binding it.
@@ -248,10 +248,10 @@ class CodeReviewApprovalRepositorySerializer(DataclassSerializer):
             "review_on_clean_external_review": {
                 "read_only": True,
                 "help_text": (
-                    "Whether a clean PostHog Review run on a pull request that opened or was marked ready starts a "
+                    "Whether a clean Hoggium Review run on a pull request that opened or was marked ready starts a "
                     "silent auto-approval review of that head, whatever review_mode says. A silent review posts only an "
                     "approval: any other verdict is stored and nothing is written to the pull request. Only for review_mode "
-                    "'label' in a repository where PostHog Review runs automatic reviews: 'all' refuses it, and setting "
+                    "'label' in a repository where Hoggium Review runs automatic reviews: 'all' refuses it, and setting "
                     "review_mode to 'all' turns it off. With routing_mode 'fallback', a head waits for that silent "
                     "review before routing. Defaults to false."
                 ),
@@ -435,7 +435,7 @@ class CodeReviewApprovalAddRepositorySerializer(serializers.Serializer):
 
     repository = serializers.CharField(
         help_text=(
-            "Repository full name, e.g. 'PostHog/posthog'. It must be in one of the project's connected "
+            "Repository full name, e.g. 'owner/repo'. It must be in one of the project's connected "
             "GitHub installations, as available_repositories lists them. A repository the project already "
             "has is turned back on."
         ),
@@ -762,7 +762,7 @@ class ReviewRunSerializer(DataclassSerializer):
         read_only=True,
         help_text=(
             "What caused this run to exist: self-driving inbox provenance, a manual request through the API, a clean "
-            "PostHog Review run (a silent review that posts only an approval), the repo's trigger label, or the repo "
+            "Hoggium Review run (a silent review that posts only an approval), the repo's trigger label, or the repo "
             "reviewing every PR event."
         ),
     )
@@ -897,7 +897,7 @@ class ReviewRequestSerializer(serializers.Serializer):
     """Request body for asking auto-approval to review one pull request."""
 
     repository = serializers.CharField(
-        help_text="Full name of the GitHub repository, e.g. 'PostHog/posthog'. It must be connected and enabled for auto-approval."
+        help_text="Full name of the GitHub repository, e.g. 'owner/repo'. It must be connected and enabled for auto-approval."
     )
     pr_number = serializers.IntegerField(min_value=1, help_text="Pull request number on GitHub.")
     allow_broadcast = serializers.BooleanField(
@@ -972,7 +972,7 @@ class _DigestSummaryPRSerializer(serializers.Serializer):
         read_only=True, default="", help_text="The one-line summary of the change that the digest posted."
     )
     repository = serializers.CharField(
-        read_only=True, default="", help_text="Repository full name, e.g. 'PostHog/posthog'. Blank on older runs."
+        read_only=True, default="", help_text="Repository full name, e.g. 'owner/repo'. Blank on older runs."
     )
 
 
@@ -1060,7 +1060,7 @@ class DigestRunSerializer(DataclassSerializer):
         ]
         extra_kwargs = {
             "audience_key": {
-                "help_text": "Digest bucket this run drained, e.g. a team slug or 'repo:PostHog/posthog'."
+                "help_text": "Digest bucket this run drained, e.g. a team slug or 'repo:owner/repo'."
             },
             "slack_channel_id": {"help_text": "Slack channel this digest was posted to, e.g. 'C012AB3CD'."},
             "slack_channel_name": {"help_text": "Human-readable name of that channel, for display."},
@@ -1089,7 +1089,7 @@ class CodeReviewApprovalRepositoryWriteSerializer(serializers.Serializer):
         help_text="SCM provider this config talks to. Defaults to 'github'. Set on create only, an update ignores it.",
     )
     repository = serializers.CharField(
-        help_text="Repository full name, e.g. 'PostHog/posthog'. Set on create only, an update ignores it."
+        help_text="Repository full name, e.g. 'owner/repo'. Set on create only, an update ignores it."
     )
     enabled = serializers.BooleanField(
         required=False, help_text="Whether auto-approval actively reviews pull requests for this repo."
@@ -1132,10 +1132,10 @@ class CodeReviewApprovalRepositoryWriteSerializer(serializers.Serializer):
     review_on_clean_external_review = serializers.BooleanField(
         required=False,
         help_text=(
-            "Whether a clean PostHog Review run on a pull request that opened or was marked ready starts a "
+            "Whether a clean Hoggium Review run on a pull request that opened or was marked ready starts a "
             "silent auto-approval review of that head, whatever review_mode says. A silent review posts only an "
             "approval: any other verdict is stored and nothing is written to the pull request. Only for review_mode "
-            "'label' in a repository where PostHog Review runs automatic reviews: 'all' refuses it, and setting "
+            "'label' in a repository where Hoggium Review runs automatic reviews: 'all' refuses it, and setting "
             "review_mode to 'all' turns it off. With routing_mode 'fallback', a head waits for that silent "
             "review before routing. Defaults to false."
         ),
@@ -1318,7 +1318,7 @@ class CodeReviewApprovalRoutingRunsQuerySerializer(serializers.Serializer):
     """Query parameters for listing reviewer routing runs."""
 
     repository = serializers.CharField(
-        required=False, help_text="Filter by repository full name, e.g. 'PostHog/posthog'."
+        required=False, help_text="Filter by repository full name, e.g. 'owner/repo'."
     )
     pr_number = serializers.IntegerField(required=False, help_text="Filter by pull request number.")
     owner = serializers.CharField(

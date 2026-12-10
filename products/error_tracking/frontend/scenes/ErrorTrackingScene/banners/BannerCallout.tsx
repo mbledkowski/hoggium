@@ -6,7 +6,7 @@ import { BannerAction, BannerActionButton } from './BannerActionButton'
 import { BannerDismissButton } from './BannerDismissButton'
 
 export interface BannerCalloutProps {
-    illustration: ComponentType<{ className?: string; loading?: 'lazy' | 'eager' }>
+    illustration?: ComponentType<{ className?: string; loading?: 'lazy' | 'eager' }>
     title: string
     description: ReactNode
     primaryAction: BannerAction
@@ -30,10 +30,12 @@ export function BannerCallout({
         // Inside quill's scope these tokens resolve to the page background, so the shell stays outside it.
         <div className="@container rounded border border-primary bg-surface-primary">
             <Item className="flex-wrap border-transparent">
-                {/* `eager` because a lazy image hidden by a container query never loads. */}
-                <ItemMedia className="hidden @2xl:flex">
-                    <Illustration className="size-12" loading="eager" />
-                </ItemMedia>
+                {Illustration && (
+                    // `eager` because a lazy image hidden by a container query never loads.
+                    <ItemMedia className="hidden @2xl:flex">
+                        <Illustration className="size-12" loading="eager" />
+                    </ItemMedia>
+                )}
                 <ItemContent className="basis-72">
                     <ItemTitle>{title}</ItemTitle>
                     <ItemDescription>{description}</ItemDescription>

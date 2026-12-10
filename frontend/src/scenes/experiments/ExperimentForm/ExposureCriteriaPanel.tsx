@@ -289,7 +289,7 @@ function ExposureCriteriaFields({
                 </div>
             </div>
 
-            {/* Test account filters read PostHog person and event properties, which warehouse rows do not have */}
+            {/* Test account filters read Hoggium person and event properties, which warehouse rows do not have */}
             {!getWarehouseNativeExposure(experiment.exposure_criteria) && (
                 <div>
                     <TestAccountFilterSwitch
@@ -543,7 +543,7 @@ export function ExposureCriteriaPanel({
                     />
                 </div>
 
-                {/* Test account filters read PostHog person and event properties, which warehouse rows do not have */}
+                {/* Test account filters read Hoggium person and event properties, which warehouse rows do not have */}
                 {!warehouseExposure && (
                     // As tall as the small selects above, so the three labels are evenly spaced
                     <div className="flex min-h-[2.0625rem] items-center">

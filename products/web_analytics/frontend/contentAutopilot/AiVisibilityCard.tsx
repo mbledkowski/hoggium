@@ -12,7 +12,7 @@ import {
     TooltipContent,
     TooltipTrigger,
     cn,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 export interface AiVisibilityCardProps {
     title?: string

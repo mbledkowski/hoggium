@@ -1,17 +1,17 @@
-import type { PostHogAPIClient } from "@posthog/api-client/posthog-client";
-import type { SpendAnalysisResponse } from "@posthog/api-client/spend-analysis";
+import type { PostHogAPIClient } from "@hoggium/api-client/posthog-client";
+import type { SpendAnalysisResponse } from "@hoggium/api-client/spend-analysis";
 import {
   type SpendAnalysisWindow,
   windowToDateFrom,
   windowToDays,
-} from "@posthog/core/billing/spendAnalysisFormat";
+} from "@hoggium/core/billing/spendAnalysisFormat";
 import {
   averageDailySpend,
   spendTotalsFromDays,
   utcDayIso,
-} from "@posthog/core/billing/spendLimits";
-import { useOptionalAuthenticatedClient } from "@posthog/ui/features/auth/authClient";
-import { AUTH_SCOPED_QUERY_META } from "@posthog/ui/features/auth/useCurrentUser";
+} from "@hoggium/core/billing/spendLimits";
+import { useOptionalAuthenticatedClient } from "@hoggium/ui/features/auth/authClient";
+import { AUTH_SCOPED_QUERY_META } from "@hoggium/ui/features/auth/useCurrentUser";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 

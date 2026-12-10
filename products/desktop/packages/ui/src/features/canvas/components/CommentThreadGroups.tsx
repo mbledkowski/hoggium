@@ -4,13 +4,13 @@ import {
   GitPullRequestIcon,
 } from "@phosphor-icons/react";
 import { Button, cn } from "@posthog/quill";
-import { iconForTemplate } from "@posthog/ui/features/canvas/components/canvasTemplateIcon";
+import { iconForTemplate } from "@hoggium/ui/features/canvas/components/canvasTemplateIcon";
 import type {
   SourceKind,
   TaskCommentThread,
-} from "@posthog/ui/features/canvas/components/taskCommentThreads";
-import { moveThreadFocus } from "@posthog/ui/features/sessions/components/threadListFocus";
-import { FileIcon } from "@posthog/ui/primitives/FileIcon";
+} from "@hoggium/ui/features/canvas/components/taskCommentThreads";
+import { moveThreadFocus } from "@hoggium/ui/features/sessions/components/threadListFocus";
+import { FileIcon } from "@hoggium/ui/primitives/FileIcon";
 import {
   type ReactElement,
   type ReactNode,

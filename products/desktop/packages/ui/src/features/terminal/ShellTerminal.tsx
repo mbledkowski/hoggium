@@ -1,5 +1,5 @@
-import { useTerminalStore } from "@posthog/ui/features/terminal/terminalStore";
-import { secureRandomString } from "@posthog/ui/utils/random";
+import { useTerminalStore } from "@hoggium/ui/features/terminal/terminalStore";
+import { secureRandomString } from "@hoggium/ui/utils/random";
 import { useMemo } from "react";
 import { Terminal } from "./Terminal";
 

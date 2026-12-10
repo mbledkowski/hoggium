@@ -32,10 +32,9 @@ var (
 	colorBrightYellow = sharedpalette.ColorBrightYellow
 	selectionDark     = sharedpalette.SelectionDark
 	selectionLight    = sharedpalette.SelectionLight
-	brandYellow       = sharedpalette.BrandYellow
-	brandBlue         = sharedpalette.BrandBlue
 	brandRed          = sharedpalette.BrandRed
-	brandBlack        = sharedpalette.BrandBlack
+	brandGreen        = sharedpalette.BrandGreen
+	brandPurple       = sharedpalette.BrandPurple
 )
 
 // Outer width of the process list column (including border)
@@ -60,12 +59,11 @@ var (
 			Padding(0, 1)
 
 	stripesStyle = lipgloss.NewStyle().
-			PaddingLeft(1).
+			Padding(0, 1).
 			Render(
-			lipgloss.NewStyle().Background(brandBlue).Render(" ") +
-				lipgloss.NewStyle().Background(brandRed).Render(" ") +
-				lipgloss.NewStyle().Background(brandYellow).Render(" ") +
-				lipgloss.NewStyle().Background(brandBlack).Render(" "),
+			lipgloss.NewStyle().Background(brandRed).Render(" ") +
+				lipgloss.NewStyle().Background(brandGreen).Render(" ") +
+				lipgloss.NewStyle().Background(brandPurple).Render(" "),
 		)
 
 	labelStyle = lipgloss.NewStyle().

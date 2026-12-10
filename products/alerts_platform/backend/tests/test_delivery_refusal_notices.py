@@ -111,10 +111,10 @@ class TestRefusalNotices(BaseTest):
             (
                 "slack",
                 DestinationRefused(
-                    "Slack refused the message: not_in_channel. The PostHog app is not in this channel.",
-                    remedy="Invite it with /invite @PostHog in the channel.",
+                    "Slack refused the message: not_in_channel. The Hoggium app is not in this channel.",
+                    remedy="Invite it with /invite @Hoggium in the channel.",
                 ),
-                "Invite it with /invite @PostHog in the channel.",
+                "Invite it with /invite @Hoggium in the channel.",
             ),
         ]
     )

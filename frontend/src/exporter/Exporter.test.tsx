@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react'
 
-import { DashboardLoadingState } from '@posthog/products-dashboards/frontend/components/DashboardLoadingState/DashboardLoadingState'
+import { DashboardLoadingState } from '@hoggium/products-dashboards/frontend/components/DashboardLoadingState/DashboardLoadingState'
 
 import { Exporter } from '~/exporter/Exporter'
 import { ExportType, ExportedData } from '~/exporter/types'
@@ -26,18 +26,18 @@ function makeDashboardExport(overrides: Partial<ExportedData> = {}): ExportedDat
 }
 
 describe('Exporter (shared dashboard)', () => {
-    it('sets document title with PostHog suffix by default', () => {
+    it('sets document title with Hoggium suffix by default', () => {
         const initialTitle = document.title
 
         render(<Exporter {...makeDashboardExport()} />)
 
-        expect(document.title).toBe('My shared dashboard • PostHog')
+        expect(document.title).toBe('My shared dashboard • Hoggium')
 
         // restore to avoid leaking between tests
         document.title = initialTitle
     })
 
-    it('omits PostHog suffix from title when whitelabel is enabled', () => {
+    it('omits Hoggium suffix from title when whitelabel is enabled', () => {
         const initialTitle = document.title
 
         render(<Exporter {...makeDashboardExport({ whitelabel: true })} />)

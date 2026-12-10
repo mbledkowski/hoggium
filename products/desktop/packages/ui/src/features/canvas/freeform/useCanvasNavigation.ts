@@ -1,15 +1,15 @@
 import {
   type CanvasNavIntent,
   canvasConnectorProviderSchema,
-} from "@posthog/core/canvas/freeformSchemas";
-import { useCreateAndOpenDashboard } from "@posthog/ui/features/canvas/hooks/useDashboards";
-import type { SettingsCategory } from "@posthog/ui/features/settings/types";
+} from "@hoggium/core/canvas/freeformSchemas";
+import { useCreateAndOpenDashboard } from "@hoggium/ui/features/canvas/hooks/useDashboards";
+import type { SettingsCategory } from "@hoggium/ui/features/settings/types";
 import {
   navigateToChannelDashboard,
   navigateToChannelTask,
   navigateToSettings,
-} from "@posthog/ui/router/navigationBridge";
-import { openTaskInput } from "@posthog/ui/router/useOpenTask";
+} from "@hoggium/ui/router/navigationBridge";
+import { openTaskInput } from "@hoggium/ui/router/useOpenTask";
 import { useCallback } from "react";
 
 /** The settings page where a viewer connects a connector provider. */

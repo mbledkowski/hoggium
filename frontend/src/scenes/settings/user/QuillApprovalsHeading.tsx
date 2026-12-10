@@ -1,5 +1,5 @@
 import { IconQuestion } from '@posthog/icons'
-import { Button, Heading, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Button, Heading, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import { APPROVALS_TOOLTIP } from './emailPreferencesCopy'
 

@@ -1,7 +1,7 @@
 import { useValues } from 'kea'
 import { Form } from 'kea-forms'
 
-import { Skeleton } from '@posthog/quill'
+import { Skeleton } from '@hoggium/quill'
 
 import { QuillConfigurationSubsection } from '../QuillConfigurationSubsection'
 import { issueRateLimitConfigLogic } from './issueRateLimitConfigLogic'

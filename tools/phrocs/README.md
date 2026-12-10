@@ -1,17 +1,17 @@
 # phrocs
 
-PostHog-branded dev process runner built with [Bubble Tea](https://github.com/charmbracelet/bubbletea).
+Hoggium-branded dev process runner built with [Bubble Tea](https://github.com/charmbracelet/bubbletea).
 Drop-in replacement for `mprocs` — reads the same YAML config that `hogli dev:generate` produces.
 
 ## Install
 
-If you develop PostHog with **mise**, you already have phrocs: activation builds
+If you develop Hoggium with **mise**, you already have phrocs: activation builds
 it from source (`make -C tools/phrocs build`) and `bin/start` runs that build
 directly from `tools/phrocs/dist/phrocs`. The source build is canonical — it
 always matches your checkout, so there's nothing to install or keep up to date,
 and a stray Homebrew/curl install can't shadow it.
 
-Outside the PostHog development environment, install a prebuilt binary:
+Outside the Hoggium development environment, install a prebuilt binary:
 
 **Homebrew** (macOS and Linux):
 

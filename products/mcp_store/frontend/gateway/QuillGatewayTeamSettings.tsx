@@ -17,7 +17,7 @@ import {
     Separator,
     Switch,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import {
     GatewayTeamSettingsProps,
@@ -119,7 +119,7 @@ export function QuillGatewayTeamSettings({ onOpenServer }: GatewayTeamSettingsPr
                                 Allow members to manage agent access
                             </FieldLabel>
                             <FieldDescription>
-                                Members can share connections with PostHog agents and choose which tools those agents
+                                Members can share connections with Hoggium agents and choose which tools those agents
                                 may call. Turn this off to make those controls admin-only.
                             </FieldDescription>
                         </FieldContent>

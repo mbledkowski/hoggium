@@ -1,9 +1,8 @@
 import { useActions, useMountedLogic } from 'kea'
 
-import * as directorPng from '@posthog/brand/hoggies/png/director'
+import { IconVideoCamera } from '@posthog/icons'
 import { LemonButton, Link } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { urls } from 'scenes/urls'
 
 import { ProductKey } from '~/queries/schema/schema-general'
@@ -12,14 +11,12 @@ import { OnboardingStepKey } from '~/types'
 import { highlightPicksLogic } from '../highlightPicksLogic'
 import { HighlightPicksStateFrame } from './HighlightPicksStateFrame'
 
-const HedgehogDirector = pngHoggie(directorPng)
-
 export function HighlightPicksNoRecordingsState({ size }: { size: 'small' | 'large' }): JSX.Element {
     const { emptyStateAction } = useActions(useMountedLogic(highlightPicksLogic))
     return (
         <HighlightPicksStateFrame
             size={size}
-            image={HedgehogDirector}
+            icon={IconVideoCamera}
             title="No recordings to scan yet"
             body="Scanners watch recordings, so there is nothing for them to see until sessions arrive. Highlights show up once recording starts."
             dataAttr="vision-highlight-picks-no-recordings"

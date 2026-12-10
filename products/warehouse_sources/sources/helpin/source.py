@@ -67,7 +67,7 @@ class HelpinSource(ResumableSource[HelpinSourceConfig, HelpinResumeConfig], Vali
             category=DataWarehouseSourceCategory.CUSTOMER_SUPPORT,
             label="Helpin",
             releaseStatus=ReleaseStatus.BETA,
-            caption="""Sync your Helpin support conversations, CRM records, tasks, planning and docs into the PostHog Data warehouse.
+            caption="""Sync your Helpin support conversations, CRM records, tasks, planning and docs into the Hoggium Data warehouse.
 
 In Helpin, a workspace manager creates an automation account under **Settings > MCP access > Service accounts**, then creates a token for it. The token starts with `hmp_` and is shown once. Give the account read scopes for the tables you want:
 

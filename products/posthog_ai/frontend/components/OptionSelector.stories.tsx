@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react'
 import { OptionSelector } from './OptionSelector'
 
 const meta: Meta<typeof OptionSelector> = {
-    title: 'Products/PostHog AI/OptionSelector',
+    title: 'Products/Hoggium AI/OptionSelector',
     component: OptionSelector,
     // The global `^on[A-Z].*` action inference would inject an `onSkip` handler, which keeps the footer open.
     parameters: { actions: { argTypesRegex: null } },

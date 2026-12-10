@@ -34,7 +34,7 @@ export function SlackAppWorkspaceSettings(): JSX.Element {
     const defaultUntaggedOption = {
         value: NO_DEFAULT,
         label: 'Default',
-        tooltip: `PostHog default: ${replyModeLabel(UNTAGGED_MODE_OPTIONS, POSTHOG_DEFAULT_UNTAGGED_MODE)}`,
+        tooltip: `Hoggium default: ${replyModeLabel(UNTAGGED_MODE_OPTIONS, POSTHOG_DEFAULT_UNTAGGED_MODE)}`,
     }
 
     return (
@@ -42,7 +42,7 @@ export function SlackAppWorkspaceSettings(): JSX.Element {
             <SlackAppSettingsGroup title="Defaults">
                 <SlackAppSettingRow
                     label="Default project"
-                    description="The project PostHog uses when someone tags it and hasn't picked their own."
+                    description="The project Hoggium uses when someone tags it and hasn't picked their own."
                 >
                     <LemonSelect
                         className="w-64"
@@ -71,7 +71,7 @@ export function SlackAppWorkspaceSettings(): JSX.Element {
                 </SlackAppSettingRow>
                 <SlackAppSettingRow
                     label="Greeting in new channels"
-                    description="Where PostHog says hello when someone adds it to a channel."
+                    description="Where Hoggium says hello when someone adds it to a channel."
                 >
                     <LemonSelect
                         className="w-64"
@@ -90,7 +90,7 @@ export function SlackAppWorkspaceSettings(): JSX.Element {
             >
                 <SlackAppSettingRow
                     label="Replies in threads"
-                    description="Someone replies in a thread started with PostHog, without tagging it."
+                    description="Someone replies in a thread started with Hoggium, without tagging it."
                 >
                     <LemonSegmentedButton
                         size="small"
@@ -108,7 +108,7 @@ export function SlackAppWorkspaceSettings(): JSX.Element {
                 </SlackAppSettingRow>
                 <SlackAppSettingRow
                     label="Questions in channels"
-                    description="Someone asks a question in a channel without tagging PostHog."
+                    description="Someone asks a question in a channel without tagging Hoggium."
                 >
                     <LemonSegmentedButton
                         size="small"
@@ -126,7 +126,7 @@ export function SlackAppWorkspaceSettings(): JSX.Element {
                 </SlackAppSettingRow>
                 <SlackAppSettingRow
                     label="Others in threads"
-                    description="Someone else tags PostHog in a thread another person started."
+                    description="Someone else tags Hoggium in a thread another person started."
                 >
                     <LemonSelect
                         className="w-64"
@@ -150,7 +150,7 @@ export function SlackAppWorkspaceSettings(): JSX.Element {
             <SlackAppSettingsGroup title="Shared channels">
                 <SlackAppSettingRow
                     label="Reply in channels shared with other organizations"
-                    description="When this is off, PostHog stays quiet in Slack Connect channels. When it is on, someone in each shared channel still approves PostHog the first time."
+                    description="When this is off, Hoggium stays quiet in Slack Connect channels. When it is on, someone in each shared channel still approves Hoggium the first time."
                 >
                     <LemonSwitch
                         checked={workspace.external_channels_enabled}

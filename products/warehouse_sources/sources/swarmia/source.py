@@ -45,7 +45,7 @@ class SwarmiaSource(ResumableSource[SwarmiaSourceConfig, SwarmiaResumeConfig]):
             label="Swarmia",
             releaseStatus=ReleaseStatus.GA,
             keywords=["dora", "engineering metrics", "developer productivity"],
-            caption="""Enter your Swarmia API token to pull your engineering metrics reports (pull requests, code metrics, DORA, AI adoption, investment balance, software capitalization, and effort) and your teams into the PostHog Data warehouse.
+            caption="""Enter your Swarmia API token to pull your engineering metrics reports (pull requests, code metrics, DORA, AI adoption, investment balance, software capitalization, and effort) and your teams into the Hoggium Data warehouse.
 
 You can create an API token in your Swarmia workspace under **Settings** → **API tokens**.
 

@@ -94,7 +94,7 @@ function emptyPayloadMessage(
 ): JSX.Element | string {
     return payloadCaptureIsEnabled ? (
         item.is_initial ? (
-            `${label} captured before PostHog was initialized`
+            `${label} captured before Hoggium was initialized`
         ) : (
             `No ${label.toLowerCase()} body captured`
         )
@@ -119,7 +119,7 @@ function StartedAt({ item }: { item: PerformanceEvent }): JSX.Element | null {
 
 export function hasNoRecordedResponse(item: PerformanceEvent): boolean {
     // A captured fetch/XHR (method present) that recorded no response. Skip navigations and
-    // requests captured before PostHog started. A fetch that throws records no status, while a
+    // requests captured before Hoggium started. A fetch that throws records no status, while a
     // successful opaque cross-origin fetch records 0, so for fetch only an absent status means
     // no response. An XHR cannot be opaque, so it reports status 0 when it recorded none.
     //
@@ -431,12 +431,12 @@ export function BodyDisplay({
     return isAutoRedactedBody(displayContent) ? (
         <>
             <p>
-                This content was redacted by PostHog to protect sensitive data.{' '}
+                This content was redacted by Hoggium to protect sensitive data.{' '}
                 <Link
                     to="https://posthog.com/docs/session-replay/network-recording?utm_medium=in-product"
                     target="_blank"
                 >
-                    Learn how to override PostHog's automatic redaction code.
+                    Learn how to override Hoggium's automatic redaction code.
                 </Link>
             </p>
             <pre>received: {displayContent}</pre>
@@ -461,7 +461,7 @@ export function HeadersDisplay({
     const isHeadersCaptureEnabled =
         currentTeam?.capture_performance_opt_in &&
         currentTeam?.session_recording_network_payload_capture_config?.recordHeaders
-    const emptyMessage = isInitial ? 'captured before PostHog was initialized' : 'No headers captured'
+    const emptyMessage = isInitial ? 'captured before Hoggium was initialized' : 'No headers captured'
 
     return (
         <div className="flex flex-col w-full">

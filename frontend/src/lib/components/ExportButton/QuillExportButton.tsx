@@ -1,7 +1,7 @@
 import { useMountedLogic } from 'kea'
 
 import { IconChevronDown } from '@posthog/icons'
-import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@posthog/quill'
+import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@hoggium/quill'
 
 import { exportsLogic } from 'lib/components/ExportButton/exportsLogic'
 import { getAccessControlDisabledReason } from 'lib/utils/accessControlUtils'

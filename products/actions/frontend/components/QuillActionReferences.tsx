@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 import { useMemo } from 'react'
 
-import { Button, DataTable, DataTableProps, Empty, EmptyHeader, EmptyTitle, SkeletonText, Text } from '@posthog/quill'
+import { Button, DataTable, DataTableProps, Empty, EmptyHeader, EmptyTitle, SkeletonText, Text } from '@hoggium/quill'
 
 import { TZLabel } from 'lib/components/TZLabel'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'

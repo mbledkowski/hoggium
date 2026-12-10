@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { IconPause, IconPlay } from '@posthog/icons'
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import { autoresearchPipelineLogic } from '../autoresearchPipelineLogic'
 

@@ -32,13 +32,10 @@ const rules: GuidanceRule[] = [
         id: 'error-tracking-empty-to-setup',
         flag: MCP_GUIDANCE_ERROR_TRACKING_EMPTY_SETUP_FLAG,
         tool: ERROR_TRACKING_ISSUES_LIST_TOOL,
-        suppressIfCalled: ['docs-search'],
-        requiresTool: ['docs-search'],
         when: async ({ productState }) => (await productState.hasErrorTrackingIssues()) === false,
         text: [
-            'PostHog holds no error tracking issues for this project, with any filter or date range.',
+            'Hoggium holds no error tracking issues for this project, with any filter or date range.',
             'This result does not show whether an SDK tries to capture exceptions.',
-            '`docs-search` finds the setup and troubleshooting steps for an SDK.',
         ].join(' '),
     }),
     emptyResultRule({

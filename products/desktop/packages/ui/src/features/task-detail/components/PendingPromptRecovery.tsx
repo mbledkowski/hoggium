@@ -1,6 +1,6 @@
-import { recoverPendingPrompt } from "@posthog/ui/features/task-detail/pendingPromptActions";
-import { logger } from "@posthog/ui/shell/logger";
-import { pendingTaskPromptStoreApi } from "@posthog/ui/shell/pendingTaskPromptStore";
+import { recoverPendingPrompt } from "@hoggium/ui/features/task-detail/pendingPromptActions";
+import { logger } from "@hoggium/ui/shell/logger";
+import { pendingTaskPromptStoreApi } from "@hoggium/ui/shell/pendingTaskPromptStore";
 import { useEffect } from "react";
 
 const log = logger.scope("pending-prompt-recovery");

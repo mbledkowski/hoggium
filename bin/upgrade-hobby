@@ -2,13 +2,32 @@
 
 set -e
 
-# docker-compose reads its settings from .env, but a variable set in the calling shell wins over .env.
-# A shell set up for another compose project, such as the PostHog dev stack, can carry these.
-# COMPOSE_PROJECT_NAME would point this upgrade at that project's containers and volumes.
-unset COMPOSE_PROJECT_NAME COMPOSE_FILE COMPOSE_PROFILES CADDY_HOST CADDY_TLS_BLOCK
+# Fresh installs only: an old checkout or secret file is a different installation, and changing it
+# in place could stop, overwrite, or reuse its data. Refuse before sudo, Compose, or git runs.
+if [ -d posthog ] || { [ -f .env ] && grep -qE '^[[:space:]]*POSTHOG_SECRET=' .env; }; then
+    echo "Install Hoggium in a new directory. Existing installations are not upgraded in place." >&2
+    exit 1
+fi
 
-echo "Upgrading PostHog. This will cause a few minutes of downtime."
-read -r -p "Do you want to upgrade PostHog? [y/N] " response
+# docker-compose reads its settings from .env, but a variable set in the calling shell wins over .env.
+# A shell set up for another compose project can carry these, so never trust the ambient values.
+# An existing install without a recorded project may have used a directory-derived name
+# or an explicit project flag. Refuse rather than select the wrong volumes.
+unset COMPOSE_PROJECT_NAME COMPOSE_FILE COMPOSE_PROFILES CADDY_HOST CADDY_TLS_BLOCK
+INSTALLED_COMPOSE_PROJECT=""
+if [ -f .env ]; then
+    INSTALLED_COMPOSE_PROJECT="$(grep -E '^COMPOSE_PROJECT_NAME=' .env 2>/dev/null | tail -n 1 | cut -d= -f2- | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e 's/^["'\'']//' -e 's/["'\'']$//')"
+fi
+if [ -f docker-compose.yml ] && [ -z "$INSTALLED_COMPOSE_PROJECT" ]; then
+    echo "Cannot determine the existing Compose project. Set COMPOSE_PROJECT_NAME in .env to the project used by this installation before retrying." >&2
+    exit 1
+fi
+export COMPOSE_PROJECT_NAME="${INSTALLED_COMPOSE_PROJECT:-hoggium-hobby}"
+export HOGGIUM_COMPOSE_PROJECT="$COMPOSE_PROJECT_NAME"
+readonly HOGGIUM_CHECKOUT=hoggium
+
+echo "Upgrading Hoggium. This will cause a few minutes of downtime."
+read -r -p "Do you want to upgrade Hoggium? [y/N] " response
 if [[ "$response" =~ ^([yY][eE][sS]|[yY])+$ ]]
 then
     echo "OK!"
@@ -16,18 +35,8 @@ else
     exit
 fi
 
-# Versioned releases (they ship posthog/version.py) may have pending async migrations,
-# which current PostHog can no longer run. Checked before anything stops the stack or touches a volume.
-if [ -f posthog/posthog/version.py ] && [[ ! "${SKIP_ASYNC_MIGRATIONS_GUARD:-}" =~ ^([yY][eE][sS]|[yY]|1|[tT][rR][uU][eE])$ ]]; then
-    echo "Detected an old versioned PostHog release ($(grep VERSION posthog/posthog/version.py || true))."
-    echo "Newer PostHog no longer runs async migrations. Before upgrading, open /instance/async_migrations"
-    echo "on your current install and complete every pending migration."
-    echo "Then rerun this script with SKIP_ASYNC_MIGRATIONS_GUARD=1."
-    exit 1
-fi
-
-CALLER_POSTHOG_APP_TAG="${POSTHOG_APP_TAG:-}"
-CALLER_POSTHOG_NODE_TAG="${POSTHOG_NODE_TAG:-}"
+CALLER_HOGGIUM_APP_TAG="${HOGGIUM_APP_TAG:-}"
+CALLER_HOGGIUM_NODE_TAG="${HOGGIUM_NODE_TAG:-}"
 
 run_as_root() {
     if [ "$(id -u)" -eq 0 ]; then
@@ -52,22 +61,6 @@ remove_env_key() {
     if grep -qE "^${key}=" .env; then
         sed -i -E "/^${key}=/d" .env
     fi
-}
-
-migrate_legacy_registries() {
-    local app_reg node_reg
-    app_reg="$(read_env_value REGISTRY_URL)"
-    case "$(printf '%s' "$app_reg" | tr '[:upper:]' '[:lower:]')" in
-        posthog/posthog|docker.io/posthog/posthog|ghcr.io/posthog/posthog)
-            persist_env_value REGISTRY_URL "hoggium-local/app"
-            ;;
-    esac
-    node_reg="$(read_env_value NODE_IMAGES_REGISTRY_URL)"
-    case "$(printf '%s' "$node_reg" | tr '[:upper:]' '[:lower:]')" in
-        ghcr.io/posthog/posthog-node)
-            persist_env_value NODE_IMAGES_REGISTRY_URL "hoggium-local/node"
-            ;;
-    esac
 }
 
 sync_compose_file_env() {
@@ -127,48 +120,63 @@ sync_compose_file_env() {
         remove_env_key COMPOSE_FILE
     fi
 }
-echo "Checking for named postgres and clickhouse volumes to avoid data loss when upgrading from < 1.39"
-if docker volume ls | grep -Pzoq 'clickhouse-data\n(.|\n)*postgres-data\n'
-then
-    DOCKER_VOLUMES_MISSING=FALSE
-    echo "Found postgres and clickhouse volumes, proceeding..."
-else
-    DOCKER_VOLUMES_MISSING=TRUE
-    echo ""
-    echo ""
-    echo "🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨"
-    echo "🚨🚨🚨 WARNING: POTENTIAL DATA LOSS 🚨🚨🚨🚨🚨"
-    echo "🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨"
-    echo ""
-    echo ""
-    echo "We were unable to find named clickhouse and postgres volumes."
-    echo "If you created your PostHog stack PRIOR TO August 12th, 2022 / v1.39.0, the Postgres and Clickhouse containers did NOT have persistent named volumes by default."
-    echo "If you choose to upgrade, you 💣 will likely lose data 💣 contained in these anonymous volumes."
-    echo ""
-    echo "See the discussion here for more information: https://github.com/PostHog/posthog/pull/11256"
-    echo ""
-    echo "WE STRONGLY RECOMMEND YOU:"
-    echo ""
-    echo "🛑 Stop this script and do not proceed"
-    echo "✅ Back up your entire environment/installation (vm, host, etc.), including all docker containers and volumes:"
-    echo "✅ Specifically back up the contents of :"
-    echo "  ☑ /var/lib/postgresql/data in the postgres (*_db_1) container"
-    echo "  ☑ /var/lib/clickhouse in the clickhouse (*_clickhouse_1) container"
-    echo "and be ready to check/recopy the data before you boot PostHog next."
-    read -r -p "Do you want to proceed anyway? [y/N] " response
-    if [[ "$response" =~ ^([yY][eE][sS]|[yY])+$ ]]
-    then
-        echo "OK!"
-    else
-        exit
-    fi
+if [ ! -d hoggium ]; then
+    echo "No Hoggium checkout found in this directory. Install Hoggium in a new directory." >&2
+    exit 1
 fi
 
+# HOGGIUM_REPO_URL names the source to clone (automation may point it at its own checkout). It does not
+# redirect an existing checkout: its origin is kept, because another repository may not carry its branch.
+HOGGIUM_REPO_URL="${HOGGIUM_REPO_URL:-https://github.com/mbledkowski/hoggium.git}"
+cd "$HOGGIUM_CHECKOUT"
+installed_origin="$(git remote get-url origin)"
+if [[ "${HOGGIUM_REPO_URL:-}" != "$installed_origin" && "$installed_origin" =~ ^[^#]*github\.com[:/][Pp]ost[Hh]og/posthog(\.git)?/?$ ]]
+then
+    echo "This source checkout tracks PostHog/posthog, whose compose files pull prebuilt images"
+    echo "instead of building them. This upgrade cannot change it in place, so nothing was stopped."
+    echo "Install Hoggium in a new directory. Existing installations are not upgraded in place."
+    exit 1
+fi
+# Refuse, while the old stack is still running and before any Compose file is copied, when the
+# new Compose files cannot take over this install's existing data. Nothing is stopped or removed.
+# The check belongs to the version being installed, so both it and the Compose files are read
+# from the same fetched revision that the upgrade will use.
+upgrade_target_ref=HEAD
+if [ -n "$(git rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2> /dev/null)" ]; then
+    git fetch --prune
+    upgrade_target_ref='@{u}'
+fi
+check_dir="$(mktemp -d)"
+trap 'rm -rf "$check_dir"' EXIT
+git show "$upgrade_target_ref:docker-compose.base.yml" "$upgrade_target_ref:docker-compose.hobby.yml" > "$check_dir/compose.yml"
+if git show "$upgrade_target_ref:bin/helpers/check-hobby-service-migration.sh" > "$check_dir/check.sh" 2> /dev/null; then
+    (cd .. && bash "$check_dir/check.sh" "$check_dir/compose.yml")
+elif grep -q 'apache/kafka' "$check_dir/compose.yml" || ! grep -qE '^[[:space:]]{4}elasticsearch:' "$check_dir/compose.yml"; then
+    # A version without the check is older than it. It is allowed only when it changes neither
+    # service, matched more broadly than the check itself matches them.
+    echo ""
+    echo "🛑 The version being installed replaces Redpanda with Apache Kafka or removes Elasticsearch,"
+    echo "   but it has no check that it can take over the data of the stack in this directory."
+    echo "   No containers or volumes were stopped or removed, and no Compose file was replaced."
+    exit 1
+fi
+if [ "$upgrade_target_ref" = HEAD ]; then
+    git pull --prune
+else
+    git merge --ff-only "$upgrade_target_ref"
+fi
+# The compose files build from a pinned submodule; a commit without the declaration has none.
+git submodule update --init --recursive
+# The source build copies Git LFS assets from the checkout; a clone made before the source build has pointers.
+if ! command -v git-lfs >/dev/null 2>&1; then
+    run_as_root env DEBIAN_FRONTEND=noninteractive apt-get update
+    run_as_root env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends git-lfs
+fi
+git lfs install && git lfs pull
+cd ../
 # Upgrading pulls the service images and builds the application images from source, which needs
 # significant free disk. A nearly full disk fails the build or leaves containers crashing mid-upgrade,
 # so check up front and offer to prune old images before anything is changed.
-# This runs after the data-loss volume check above so the user has acknowledged
-# that warning before `docker system prune` removes any stopped containers.
 DOCKER_ROOT_DIR=$(docker info --format '{{ .DockerRootDir }}' 2>/dev/null || echo /var/lib/docker)
 disk_use_pct() {
     df -P "$DOCKER_ROOT_DIR" 2>/dev/null | awk 'NR==2 { gsub(/%/,""); print $5 }'
@@ -178,13 +186,8 @@ if [ -n "$DISK_USE" ] && [ "$DISK_USE" -ge 80 ]; then
     echo ""
     echo "⚠️  The disk holding Docker data ($DOCKER_ROOT_DIR) is ${DISK_USE}% full."
     echo "The upgrade pulls service images, builds the application images and may fail or leave the stack broken without enough free space."
-    read -r -p "Remove unused Docker images and build cache now? (docker system prune -a --force) [y/N] " response
-    if [[ "$response" =~ ^([yY][eE][sS]|[yY])+$ ]]; then
-        docker system prune -a --force
-        DISK_USE=$(disk_use_pct)
-        echo "Disk is now ${DISK_USE:-unknown}% full."
-    fi
-    if [ -n "$DISK_USE" ] && [ "$DISK_USE" -ge 90 ]; then
+    echo "Free space first (for example 'docker system prune -a' after confirming the orphans are yours), then run the upgrade again. This script never prunes for you: pruning is host-wide and could remove another project's containers or images."
+    if [ "$DISK_USE" -ge 90 ]; then
         read -r -p "Disk is still ${DISK_USE}% full. Continue with the upgrade anyway? [y/N] " response
         if [[ ! "$response" =~ ^([yY][eE][sS]|[yY])+$ ]]; then
             echo "Upgrade cancelled. Free up disk space and try again."
@@ -238,6 +241,10 @@ if [[ -f ".env" ]] && [ -z "$(read_env_value CADDY_TLS_BLOCK)" ]; then
         echo "Added missing CADDY_TLS_BLOCK to .env file"
     fi
 fi
+if [[ -f ".env" ]] && [ -z "$(read_env_value COMPOSE_PROJECT_NAME)" ]; then
+    persist_env_value COMPOSE_PROJECT_NAME "$COMPOSE_PROJECT_NAME"
+    echo "Set COMPOSE_PROJECT_NAME=$COMPOSE_PROJECT_NAME in .env file"
+fi
 
 if [[ -f ".env" ]]; then
     # An .env edited by hand can still hold the shared object storage keys from the public
@@ -248,7 +255,7 @@ if [[ -f ".env" ]]; then
     . ./.env         # or: source .env
     set +a
 else
-    echo "No .env file found. Please create it with POSTHOG_SECRET and DOMAIN set."
+    echo "No .env file found. Please create it with HOGGIUM_SECRET and DOMAIN set."
     exit 1
 fi
 
@@ -275,12 +282,13 @@ else
 fi
 
 # Secrets that each get their own random value. A leak of a service-to-service secret from one
-# container cannot yield POSTHOG_SECRET (Django's SECRET_KEY). The object storage keys sign
+# container cannot yield HOGGIUM_SECRET (Django's SECRET_KEY). The object storage keys sign
 # requests that Caddy forwards from the internet to objectstorage, so every install needs keys of
 # its own. Installs from before a secret existed have none, so add it. Keep this list in step with
-# dedicatedSecretKeys in bin/hobby-installer.
-for key in INTERNAL_REQUEST_TOKEN BROWSERLESS_SECRET RECORDING_API_JWT_SECRET \
-    OBJECT_STORAGE_ACCESS_KEY_ID OBJECT_STORAGE_SECRET_ACCESS_KEY; do
+# dedicatedSecretKeys in bin/hobby-installer. PAGE_RENDERER_TOKEN authenticates application
+# containers to the bundled page renderer, which has no published port.
+for key in INTERNAL_REQUEST_TOKEN RECORDING_API_JWT_SECRET \
+    OBJECT_STORAGE_ACCESS_KEY_ID OBJECT_STORAGE_SECRET_ACCESS_KEY PAGE_RENDERER_TOKEN; do
     if ! grep -qE "^$key=.+" .env; then
         echo "$key=$(openssl rand -hex 32)" >> .env
         echo "Added missing $key to .env file"
@@ -298,7 +306,7 @@ fi
 # .env holds Django's SECRET_KEY and the object storage keys, so only its owner may read it.
 chmod 600 .env || echo "Could not restrict .env to its owner. Run: chmod 600 .env"
 
-# PostHog's AI features (the Max assistant, SQL/regex assist) run on your own LLM provider key.
+# Hoggium's AI features (the assistant, SQL/regex assist) run on your own LLM provider key.
 # If none is configured yet, offer to add one. Existing keys are never touched — we only append
 # when the key is absent, so this is safe to run on every upgrade.
 # Only prompt on an interactive terminal so a non-interactive upgrade doesn't block on stdin.
@@ -306,8 +314,8 @@ chmod 600 .env || echo "Could not restrict .env to its owner. Run: chmod 600 .en
 # skipped the key at install still gets prompted. Read silently (-s) — these are secrets.
 if [ -t 0 ] && ! grep -qE "^ANTHROPIC_API_KEY=.+" .env; then
     echo ""
-    echo "PostHog AI runs on an Anthropic API key, which isn't configured yet."
-    read -rsp "Enter an Anthropic API key to enable PostHog AI (leave blank to skip): " ANTHROPIC_API_KEY_INPUT
+    echo "Hoggium AI runs on an Anthropic API key, which isn't configured yet."
+    read -rsp "Enter an Anthropic API key to enable Hoggium AI (leave blank to skip): " ANTHROPIC_API_KEY_INPUT
     echo
     if [ -n "$ANTHROPIC_API_KEY_INPUT" ]; then
         echo "ANTHROPIC_API_KEY=$ANTHROPIC_API_KEY_INPUT" >> .env
@@ -344,8 +352,10 @@ if ! docker-compose exec -T db psql -U posthog -d posthog -tAc "SELECT 1" >/dev/
     exit 1
 else
     UNMOVED=""
+    # An install upgraded from PostHog keeps these rows under constance:posthog:, so read both prefixes;
+    # the constance:hoggium: row wins when a key exists under both.
     for KEY in $MOVED_SETTINGS; do
-        if ! VALUE=$(docker-compose exec -T db psql -U posthog -d posthog -tAc "SELECT raw_value FROM posthog_instancesetting WHERE key = 'constance:posthog:$KEY'" 2>/dev/null); then
+        if ! VALUE=$(docker-compose exec -T db psql -U posthog -d posthog -tAc "SELECT COALESCE((SELECT raw_value FROM posthog_instancesetting WHERE key = 'constance:hoggium:$KEY'), (SELECT raw_value FROM posthog_instancesetting WHERE key = 'constance:posthog:$KEY'))" 2>/dev/null); then
             UNMOVED="$UNMOVED $KEY"
             continue
         fi
@@ -384,179 +394,6 @@ else
     fi
 fi
 
-# MinIO is no longer in the stack. This asks for a decision while the old stack still
-# runs, because the objects cannot be moved after the swap without a temporary MinIO
-# container. The marker also covers the older SESSION_RECORDING_STORAGE_MIGRATED_TO_SEAWEEDFS
-# prompt, whose migration script read the same MinIO service.
-if ! grep -q "OBJECT_STORAGE_MINIO_REMOVED" .env; then
-  echo ""
-  echo ""
-  echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-  echo "📦 OBJECT STORAGE UPDATE: MinIO is removed"
-  echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-  echo ""
-  echo "MinIO stopped publishing Docker images, so this version replaces it with"
-  echo "SeaweedFS. SeaweedFS starts on a new volume and cannot read the MinIO format."
-  echo ""
-  echo "Your objects stay on disk in the 'objectstorage' volume, but the stack stops"
-  echo "reading them. Until you copy them across, these are unavailable:"
-  echo ""
-  echo "  - exported assets (CSV, PNG, PDF, video)"
-  echo "  - uploaded media, such as images in notebooks"
-  echo "  - error tracking symbol sets"
-  echo "  - session recordings that are still in MinIO"
-  echo ""
-  echo "Postgres and ClickHouse are untouched, so events, persons, insights, dashboards,"
-  echo "feature flags and experiments all survive the upgrade."
-  echo ""
-  echo "You have two options:"
-  echo ""
-  echo "1. ⏸  Stop here and stay on your current version."
-  echo "   Copy the objects out of MinIO yourself, then run this upgrade again."
-  echo ""
-  echo "2. ▶️  Continue the upgrade."
-  echo "   The old volume is kept. Copy the objects into SeaweedFS afterwards with:"
-  echo ""
-  echo "     ./posthog/bin/migrate-storage-hobby"
-  echo ""
-  echo "   Run it from this directory. It reads the old volume through a temporary MinIO"
-  echo "   container, so it pulls the MinIO image once."
-  echo ""
-  echo "Both options are described in detail here:"
-  echo "https://github.com/PostHog/posthog/blob/master/docs/internal/hobby-minio-removal.md"
-  echo ""
-  echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-  echo ""
-  read -r -p "Continue the upgrade? [y/N] " response
-  if [[ ! "$response" =~ ^([yY][eE][sS]|[yY])+$ ]]
-  then
-    echo "Upgrade cancelled. No changes made."
-    exit 1
-  fi
-  echo "OBJECT_STORAGE_MINIO_REMOVED=acknowledged" >> .env
-  source .env
-fi
-
-
-# Check if current compose file uses postgres:12-alpine (needs migration before upgrade)
-if grep -qE 'postgres:12-alpine|postgres:12' posthog/docker-compose.hobby.yml 2>/dev/null; then
-    echo ""
-    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-    echo "🐘 PostgreSQL 12 → 15 UPGRADE REQUIRED"
-    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-    echo ""
-    echo "Your docker-compose stack is using postgres:12-alpine."
-    echo "The new PostHog version requires PostgreSQL 15."
-    echo ""
-    echo "⚠️  This migration deletes data, and isn't tested in your envronment. Reject auto-update to receive manual upgrade instructions."
-    echo ""
-    read -r -p "Do you want to automatically upgrade PostgreSQL 12 → 15? [y/N] " pg_response
-    if [[ "$pg_response" =~ ^([yY][eE][sS]|[yY])+$ ]]; then
-        echo ""
-        echo "Step 1: Creating backup..."
-        BACKUP_FILE="backup_pg12_$(date +%Y%m%d_%H%M%S).sql.gz"
-
-        if ! docker-compose exec -T db pg_dumpall --clean -U posthog | gzip > "$BACKUP_FILE"; then
-            echo "❌ Backup command failed!"
-            rm -f "$BACKUP_FILE"
-            exit 1
-        fi
-
-        if [ ! -f "$BACKUP_FILE" ]; then
-            echo "❌ Backup file was not created!"
-            exit 1
-        fi
-
-        BACKUP_SIZE_BYTES=$(stat -f%z "$BACKUP_FILE" 2>/dev/null || stat -c%s "$BACKUP_FILE" 2>/dev/null || echo "0")
-        if [ "$BACKUP_SIZE_BYTES" -lt 1000 ]; then
-            echo "❌ Backup file is too small (${BACKUP_SIZE_BYTES} bytes) - backup likely failed!"
-            echo "   Expected at least 1KB for a valid PostgreSQL dump."
-            rm -f "$BACKUP_FILE"
-            exit 1
-        fi
-
-        if ! gunzip -t "$BACKUP_FILE" 2>/dev/null; then
-            echo "❌ Backup file is corrupted (gzip integrity check failed)!"
-            rm -f "$BACKUP_FILE"
-            exit 1
-        fi
-
-        BACKUP_SIZE=$(du -h "$BACKUP_FILE" | cut -f1)
-        echo "✅ Backup complete and verified: $BACKUP_FILE ($BACKUP_SIZE)"
-
-        echo ""
-        echo "Step 2: Stopping docker-compose stack..."
-        docker-compose down
-
-        echo ""
-        echo "Step 3: Removing postgres-data volume..."
-        docker volume rm postgres-data || true
-
-        # Save backup filename to a flag file for restore after git pull
-        echo "$BACKUP_FILE" > .pg12_migration_pending
-        echo ""
-        echo "✅ Backup saved. Continuing with PostHog upgrade..."
-        echo "   Data will be restored after the new database starts."
-        echo ""
-    else
-        echo ""
-        echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-        echo "Manual upgrade steps:"
-        echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-        echo ""
-        echo "  1. Backup:"
-        echo "     docker-compose exec -T db pg_dumpall --clean -U posthog | gzip > backup.sql.gz"
-        echo ""
-        echo "  2. Stop:"
-        echo "     docker-compose down"
-        echo ""
-        echo "  3. Remove volume:"
-        echo "     docker volume rm postgres-data"
-        echo ""
-        echo "  4. Upgrade PostHog code (git pull - pulls postgres:15 compose files)"
-        echo ""
-        echo "  5. Start:"
-        echo "     docker-compose up -d db"
-        echo ""
-        echo "  6. Restore:"
-        echo "     gunzip -c backup.sql.gz | docker-compose exec -T db psql -U posthog"
-        echo ""
-        echo "  7. Upgrade password to SCRAM-SHA-256:"
-        echo "     docker compose exec -T db psql -U posthog -c \"ALTER USER posthog WITH PASSWORD 'posthog';\" > /dev/null 2>&1"
-        echo ""
-        echo "Please complete the manual upgrade before continuing."
-        exit 1
-    fi
-fi
-
-# POSTHOG_REPO_URL names the source to clone (automation may point it at its own checkout). It does not
-# redirect an existing checkout: its origin is kept, because another repository may not carry its branch.
-POSTHOG_REPO_URL="${POSTHOG_REPO_URL:-https://github.com/mbledkowski/hoggium.git}"
-cd posthog
-installed_origin="$(git remote get-url origin)"
-if [[ "${POSTHOG_REPO_URL:-}" != "$installed_origin" && "$installed_origin" =~ ^[^#]*github\.com[:/][Pp]ost[Hh]og/posthog(\.git)?/?$ ]]
-then
-    echo "This install's source checkout tracks PostHog/posthog, whose compose files pull prebuilt images"
-    echo "instead of building them. This upgrade cannot change it in place, so nothing was stopped."
-    echo "Replace only the checkout, leaving .env and the Docker volumes alone:"
-    echo "  mv posthog posthog.old && git clone --filter=blob:none https://github.com/mbledkowski/hoggium.git posthog"
-    echo "Then run the upgrade again."
-    exit 1
-fi
-git pull --prune
-# The compose files build from a pinned submodule; a commit without the declaration has none.
-git submodule update --init --recursive
-# The source build copies Git LFS assets from the checkout; a clone made before the source build has pointers.
-if ! command -v git-lfs >/dev/null 2>&1; then
-    run_as_root env DEBIAN_FRONTEND=noninteractive apt-get update
-    run_as_root env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends git-lfs
-fi
-git lfs install && git lfs pull
-cd ../
-
-# Migrate known legacy upstream PostHog registries to local source-build image names,
-# while leaving intentional mirrors (including this fork's own GHCR packages) untouched.
-migrate_legacy_registries
 
 EFFECTIVE_REGISTRY_URL="$(read_env_value REGISTRY_URL)"
 EFFECTIVE_NODE_REGISTRY_URL="$(read_env_value NODE_IMAGES_REGISTRY_URL)"
@@ -578,59 +415,45 @@ fi
 
 # Respect explicit caller tag overrides (persisting them to .env), transition the source `:local`
 # default to `latest` when switching to a mirror, and preserve explicitly pinned tags.
-EXISTING_APP_TAG="$(read_env_value POSTHOG_APP_TAG)"
-if [ -n "$CALLER_POSTHOG_APP_TAG" ]; then
-    POSTHOG_APP_TAG="$CALLER_POSTHOG_APP_TAG"
-    persist_env_value POSTHOG_APP_TAG "$POSTHOG_APP_TAG"
+EXISTING_APP_TAG="$(read_env_value HOGGIUM_APP_TAG)"
+if [ -n "$CALLER_HOGGIUM_APP_TAG" ]; then
+    HOGGIUM_APP_TAG="$CALLER_HOGGIUM_APP_TAG"
+    persist_env_value HOGGIUM_APP_TAG "$HOGGIUM_APP_TAG"
 elif [ -z "$EXISTING_APP_TAG" ] || { [ "$APP_MIRRORED" -eq 1 ] && [ "$EXISTING_APP_TAG" = "local" ]; }; then
     if [ "$APP_MIRRORED" -eq 1 ]; then
-        POSTHOG_APP_TAG="latest"
+        HOGGIUM_APP_TAG="latest"
     else
-        POSTHOG_APP_TAG="local"
+        HOGGIUM_APP_TAG="local"
     fi
-    persist_env_value POSTHOG_APP_TAG "$POSTHOG_APP_TAG"
+    persist_env_value HOGGIUM_APP_TAG "$HOGGIUM_APP_TAG"
 else
-    POSTHOG_APP_TAG="$EXISTING_APP_TAG"
+    HOGGIUM_APP_TAG="$EXISTING_APP_TAG"
 fi
-export POSTHOG_APP_TAG
+export HOGGIUM_APP_TAG
 
-EXISTING_NODE_TAG="$(read_env_value POSTHOG_NODE_TAG)"
-if [ -n "$CALLER_POSTHOG_NODE_TAG" ]; then
-    POSTHOG_NODE_TAG="$CALLER_POSTHOG_NODE_TAG"
-    persist_env_value POSTHOG_NODE_TAG "$POSTHOG_NODE_TAG"
-    export POSTHOG_NODE_TAG
+EXISTING_NODE_TAG="$(read_env_value HOGGIUM_NODE_TAG)"
+if [ -n "$CALLER_HOGGIUM_NODE_TAG" ]; then
+    HOGGIUM_NODE_TAG="$CALLER_HOGGIUM_NODE_TAG"
+    persist_env_value HOGGIUM_NODE_TAG "$HOGGIUM_NODE_TAG"
+    export HOGGIUM_NODE_TAG
 elif [ "$NODE_MIRRORED" -eq 1 ]; then
     if [ -z "$EXISTING_NODE_TAG" ] || [ "$EXISTING_NODE_TAG" = "local" ]; then
-        POSTHOG_NODE_TAG="latest"
-        persist_env_value POSTHOG_NODE_TAG "$POSTHOG_NODE_TAG"
+        HOGGIUM_NODE_TAG="latest"
+        persist_env_value HOGGIUM_NODE_TAG "$HOGGIUM_NODE_TAG"
     else
-        POSTHOG_NODE_TAG="$EXISTING_NODE_TAG"
+        HOGGIUM_NODE_TAG="$EXISTING_NODE_TAG"
     fi
-    export POSTHOG_NODE_TAG
+    export HOGGIUM_NODE_TAG
 else
-    unset POSTHOG_NODE_TAG
+    unset HOGGIUM_NODE_TAG
 fi
 
-# Redis containers consolidated: redis (6.2) removed, only redis7 (7.2) remains
-if docker volume ls -q | grep -q '^redis-data$'; then
-    echo ""
-    echo "ℹ️  Redis consolidated to single container (7.2). Old 'redis-data' volume can be removed:"
-    echo "   docker volume rm redis-data"
-    echo ""
-fi
-
-# Download GeoLite2-City.mmdb if it doesn't exist
+# GeoIP is optional local input. Create the directory for an operator-supplied database, but
+# never download or synthesize one.
 mkdir -p ./share
 if [ ! -f ./share/GeoLite2-City.mmdb ]; then
-    echo "Downloading GeoIP database file"
-    if ! command -v curl >/dev/null 2>&1 || ! command -v brotli >/dev/null 2>&1; then
-        run_as_root env DEBIAN_FRONTEND=noninteractive apt-get update
-        run_as_root env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends curl ca-certificates brotli
-    fi
-    curl -L 'https://mmdbcdn.posthog.net/' --http1.1 | brotli --decompress --output=./share/GeoLite2-City.mmdb
-    echo '{"date": "'"$(date +%Y-%m-%d)"'"}' > ./share/GeoLite2-City.json
-    chmod 644 ./share/GeoLite2-City.mmdb
-    chmod 644 ./share/GeoLite2-City.json
+    echo "No GeoIP database found at ./share/GeoLite2-City.mmdb; IP geolocation stays disabled."
+    echo "Place a licensed GeoLite2-City database there and restart to enable it."
 fi
 
 # Upgrade Docker Compose to version 2.33.1
@@ -653,18 +476,18 @@ if ! docker buildx version >/dev/null 2>&1; then
 fi
 
 rm -f docker-compose.yml docker-compose.mirror-app.yml docker-compose.mirror-node.yml
-cp posthog/docker-compose.base.yml docker-compose.base.yml
-cp posthog/docker-compose.hobby.yml docker-compose.yml.tmpl
-cp posthog/docker-compose.hobby.mirror-app.yml docker-compose.mirror-app.yml
-cp posthog/docker-compose.hobby.mirror-node.yml docker-compose.mirror-node.yml
-cp posthog/.env.services .env.services
-bash posthog/bin/helpers/render-hobby-compose.sh < docker-compose.yml.tmpl > docker-compose.yml
+cp "$HOGGIUM_CHECKOUT/docker-compose.base.yml" docker-compose.base.yml
+cp "$HOGGIUM_CHECKOUT/docker-compose.hobby.yml" docker-compose.yml.tmpl
+cp "$HOGGIUM_CHECKOUT/docker-compose.hobby.mirror-app.yml" docker-compose.mirror-app.yml
+cp "$HOGGIUM_CHECKOUT/docker-compose.hobby.mirror-node.yml" docker-compose.mirror-node.yml
+cp "$HOGGIUM_CHECKOUT/.env.services" .env.services
+bash "$HOGGIUM_CHECKOUT/bin/helpers/render-hobby-compose.sh" < docker-compose.yml.tmpl > docker-compose.yml
 rm docker-compose.yml.tmpl
 
 sync_compose_file_env "$APP_MIRRORED" "$NODE_MIRRORED"
 
 # Service images (and mirrored Django/Node images when mirror override files clear their `build:`
-# sections) come from their registries. Non-mirrored application images are built from ./posthog here,
+# sections) come from their registries. Non-mirrored application images are built from ./hoggium here,
 # while the old stack still runs, so the build time does not add to the downtime.
 docker-compose "${COMPOSE_FILE_ARGS[@]}" pull --ignore-buildable
 docker-compose "${COMPOSE_FILE_ARGS[@]}" build
@@ -681,21 +504,7 @@ cat > compose/start <<EOF
 ./bin/docker-server
 EOF
 
-if [ ${DOCKER_VOLUMES_MISSING} == 'TRUE' ];
-then
-    echo ""
-    echo ""
-    echo "🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨"
-    echo "🚨🚨🚨🚨WARNING: LAST CHANCE TO AVOID DATA LOSS 🚨🚨🚨"
-    echo "🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨🚨"
-    echo ""
-    echo ""
-    echo "Before we restart the stack, you should restore data you have backed up from the previous warning."
-    echo ""
-    echo ""
-fi
-
-read -r -p "Do you want to restart the PostHog stack now ? (docker-compose up) [y/N] " response
+read -r -p "Do you want to restart the Hoggium stack now ? (docker-compose up) [y/N] " response
 if [[ "$response" =~ ^([yY][eE][sS]|[yY])+$ ]]
 then
     echo "OK, Restarting the stack!"
@@ -705,46 +514,9 @@ else
     exit
 fi
 
-# Restore PostgreSQL data if we did a pg12 -> pg15 migration
-if [ -f ".pg12_migration_pending" ]; then
-    PG12_BACKUP_FILE=$(cat .pg12_migration_pending)
-    rm -f .pg12_migration_pending
-
-    echo ""
-    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-    echo "🐘 Restoring PostgreSQL data from backup"
-    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-    echo ""
-    echo "Waiting for PostgreSQL 15 to be ready..."
-    sleep 20
-
-    echo "Restoring data from $PG12_BACKUP_FILE..."
-    if gunzip -c "$PG12_BACKUP_FILE" | docker-compose exec -T db psql -U posthog; then
-        echo "✅ Data restored successfully!"
-
-        echo ""
-        echo "Upgrading password to SCRAM-SHA-256..."
-        docker-compose exec -T db psql -U posthog -c "ALTER USER posthog WITH PASSWORD 'posthog';" > /dev/null 2>&1
-
-        echo ""
-        echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-        echo "✅ PostgreSQL 12 → 15 migration complete!"
-        echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-        echo ""
-        echo "Backup saved at: $PG12_BACKUP_FILE"
-        echo "You can delete it once you've verified everything works."
-        echo ""
-    else
-        echo "❌ Data restore failed!"
-        echo ""
-        echo "Your backup is saved at: $PG12_BACKUP_FILE"
-        echo ""
-        echo "To manually restore, run:"
-        echo "  gunzip -c $PG12_BACKUP_FILE | docker-compose exec -T db psql -U posthog"
-        echo ""
-        exit 1
-    fi
-fi
-
 echo "Consider running 'docker system prune -a' to clean up old images and free disk space"
-echo "PostHog upgraded successfully!"
+echo ""
+echo "Page rendering (image exports, heatmap screenshots) uses the bundled renderer by default."
+echo "BROWSERLESS_CDP_URL, HEATMAP_BROWSERLESS_URL and their tokens in .env still point it at a"
+echo "browserless-compatible service of your own; unset them to return to the bundled renderer."
+echo "Hoggium upgraded successfully!"

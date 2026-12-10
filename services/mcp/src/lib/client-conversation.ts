@@ -1,6 +1,6 @@
 /**
  * Client conversation ids: a value an MCP client puts in a `tools/call` request's `_meta` to name
- * the conversation the call belongs to. Ported from `@posthog/mcp`'s `client-conversation.ts`, row
+ * the conversation the call belongs to. Ported from `@hoggium/mcp`'s `client-conversation.ts`, row
  * for row. Delete this once the SDK reads all six rows from the `requestMeta` it takes on
  * `captureToolCall`.
  *

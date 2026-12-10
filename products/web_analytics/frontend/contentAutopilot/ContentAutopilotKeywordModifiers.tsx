@@ -1,6 +1,5 @@
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Skeleton, Text } from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
-
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Skeleton, Text } from '@posthog/quill'
 
 import { pluralize } from 'lib/utils/strings'
 
@@ -62,7 +61,8 @@ export const ContentAutopilotKeywordModifiers = (): JSX.Element => {
                         type="error"
                         action={{ children: 'Try again', onClick: loadModifiers, loading: modifiersLoading }}
                     >
-                        Couldn't load the search words. Try again, and if it keeps happening contact support.
+                        Couldn't load the search words. Try again, and if it keeps happening contact your instance
+                        administrator.
                     </AiVisibilityBanner>
                 ) : !modifiers ? (
                     <Skeleton className="h-24 w-full" />

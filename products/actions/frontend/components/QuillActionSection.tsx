@@ -1,4 +1,4 @@
-import { Collapsible, CollapsibleContent, CollapsibleHeader, CollapsibleTrigger, Text } from '@posthog/quill'
+import { Collapsible, CollapsibleContent, CollapsibleHeader, CollapsibleTrigger, Text } from '@hoggium/quill'
 
 /** One section of the action page: a title and a line of description, with a chevron that opens and closes it. */
 export function QuillActionSection({

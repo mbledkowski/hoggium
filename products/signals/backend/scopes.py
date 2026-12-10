@@ -25,7 +25,6 @@ SCOPE_DOCS = (
         plural="self-driving usage",
         description="Self-driving usage over the last 30 days, broken down by scout and by signal source.",
         group="AI & context management tools",
-        docs_url="https://posthog.com/docs/self-driving/pricing",
         actions=("read",),
     ),
 )

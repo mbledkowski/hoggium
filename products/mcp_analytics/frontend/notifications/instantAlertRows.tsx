@@ -48,7 +48,7 @@ export const INSTANT_ALERT_USE_CASES: InstantAlertUseCase[] = [
         covers: [
             'Which tool failed and which harness called it',
             'What the agent was trying to do',
-            'A link to the tool in PostHog',
+            'A link to the tool in Hoggium',
         ],
     },
 ]

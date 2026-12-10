@@ -3,7 +3,7 @@ import {
   type GatewayModelRow,
   gatewayModelRowsFromTaskModels,
 } from "@posthog/agent/gateway-models";
-import type { ScopedLogger } from "@posthog/di/logger";
+import type { ScopedLogger } from "@hoggium/di/logger";
 import {
   aiGatewayDenialCode,
   aiGatewayRemintReason,
@@ -308,7 +308,7 @@ export class GatewaySessionHandler {
         void response.body?.cancel().catch(() => {});
         jsonError(res, 502, {
           type: "api_error",
-          message: "Unexpected redirect from the PostHog gateway",
+          message: "Unexpected redirect from the Hoggium gateway",
         });
         return;
       }

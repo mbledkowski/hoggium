@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 import { useId } from 'react'
 
-import { Button, Field, FieldDescription, FieldLabel, Heading, Input, Skeleton, Text } from '@posthog/quill'
+import { Button, Field, FieldDescription, FieldLabel, Heading, Input, Skeleton, Text } from '@hoggium/quill'
 
 import { AiVisibilityBanner } from './AiVisibilityBanner'
 import { AiVisibilitySetupWizardFooter } from './AiVisibilitySetupWizardFooter'
@@ -25,7 +25,7 @@ export const AiVisibilitySetupWebsiteStep = (): JSX.Element => {
                         Set up AI visibility
                     </Heading>
                     <Text size="sm" variant="muted" render={<p className="m-0 mt-1" />}>
-                        PostHog reads your site, saves the questions your buyers ask AI assistants and the keywords to
+                        Hoggium reads your site, saves the questions your buyers ask AI assistants and the keywords to
                         track, and checks how often Claude and ChatGPT name or cite you. You review everything it set up
                         before the next run.
                     </Text>

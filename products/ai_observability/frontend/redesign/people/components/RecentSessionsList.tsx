@@ -31,7 +31,7 @@ export function RecentSessionsList({
         return (
             <ListErrorState
                 title="Couldn't load recent sessions"
-                description="Try again. If it keeps happening, contact support."
+                description="Try again. If it keeps happening, contact your instance administrator."
                 retry={{ onClick: onRetry, 'data-attr': `${dataAttr}-recent-sessions-retry` }}
             />
         )

@@ -15,7 +15,7 @@ pub mod upload;
 pub enum SourcemapCommand {
     /// Inject each bundled chunk with a posthog chunk ID
     Inject(InjectArgs),
-    /// Upload the bundled chunks to PostHog
+    /// Upload the bundled chunks to Hoggium
     Upload(upload::Args),
     /// Run inject and upload in one command
     Process(ProcessArgs),

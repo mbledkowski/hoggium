@@ -36,9 +36,9 @@ from .serializers import (
 )
 
 SECRET_DESCRIPTIONS: dict[SecretKind, str] = {
-    SecretKind.POSTHOG_PERSONAL_API_KEY: "a PostHog personal API key",
-    SecretKind.POSTHOG_SECRET_KEY: "a PostHog secret key",
-    SecretKind.POSTHOG_OAUTH_TOKEN: "a PostHog OAuth token",
+    SecretKind.POSTHOG_PERSONAL_API_KEY: "a Hoggium personal API key",
+    SecretKind.POSTHOG_SECRET_KEY: "a Hoggium secret key",
+    SecretKind.POSTHOG_OAUTH_TOKEN: "a Hoggium OAuth token",
     SecretKind.PROVIDER_API_KEY: "an AI provider API key",
     SecretKind.AWS_ACCESS_KEY_ID: "an AWS access key ID",
     SecretKind.GITHUB_TOKEN: "a GitHub token",

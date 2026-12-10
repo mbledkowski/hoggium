@@ -2,7 +2,7 @@ import { File, Folder, Warning } from "@phosphor-icons/react";
 import {
   hasMentionTags,
   SLASH_COMMAND_START,
-} from "@posthog/core/sessions/promptContent";
+} from "@hoggium/core/sessions/promptContent";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@posthog/quill";
 import { unescapeXmlAttr } from "@posthog/shared";
 import { Text } from "@radix-ui/themes";

@@ -4,7 +4,6 @@ import { Linking } from 'react-native'
 import { track } from '@/lib/analytics'
 import { AiConsentSheet } from './AiConsentSheet'
 import { AiOrgNotice } from './AiOrgNotice'
-import { PRIVACY_POLICY_URL } from './aiAccess'
 import { useChatAccess } from './useChatAccess'
 
 interface ChatAccessGateProps {
@@ -68,9 +67,6 @@ export function ChatAccessGate({ onDecline, children }: ChatAccessGateProps): Re
                 visible={access.kind === 'needs_consent' && !declined}
                 onContinue={accepted}
                 onNotNow={decline}
-                onOpenPrivacyPolicy={() => {
-                    Linking.openURL(PRIVACY_POLICY_URL).catch(() => undefined)
-                }}
             />
         </>
     )

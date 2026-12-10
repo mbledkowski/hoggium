@@ -79,7 +79,7 @@ export const PKCE_STORAGE_KEY = '_postHogToolbarPKCE'
 export interface ToolbarAuthParams {
     code: string
     clientId: string
-    /** Null when the PostHog that issued the code does not name the project in the callback. */
+    /** Null when the Hoggium that issued the code does not name the project in the callback. */
     project: ToolbarProject | null
 }
 
@@ -242,7 +242,7 @@ function computeElementQuery(element: HTMLElement, dataAttributes: string[]): st
 
         if (querySelectorAllDeep(escapedSelector).length == 1) {
             // if we return the _valid_ escaped CSS,
-            // the action matching in PostHog might not match it
+            // the action matching in Hoggium might not match it
             // because it's not really CSS matching
             return unescapedSelector
         }
@@ -255,7 +255,7 @@ function computeElementQuery(element: HTMLElement, dataAttributes: string[]): st
             seedMinLength: 5,
             attr: (name, value) => {
                 // preference to data attributes if they exist
-                // that aren't in the PostHog preferred list - they were returned early above
+                // that aren't in the Hoggium preferred list - they were returned early above
                 return name.startsWith('data-') && value.length < 100 && !containsUnstableGeneratedId(value)
             },
             // the combination guard tripped and cut the candidate search short -

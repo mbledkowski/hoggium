@@ -27,7 +27,7 @@ import {
     SelectItem,
     SelectTrigger,
     SelectValue,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { toSentenceCase } from 'lib/utils/strings'
 

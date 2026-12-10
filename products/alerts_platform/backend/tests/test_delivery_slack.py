@@ -341,7 +341,7 @@ class TestSlackTransport(APIBaseTest):
 
     @parameterized.expand(
         [
-            ("not_in_channel", True, "misconfigured", "The PostHog app is not in this channel."),
+            ("not_in_channel", True, "misconfigured", "The Hoggium app is not in this channel."),
             ("account_inactive", True, "misconfigured", "The Slack connection is no longer active."),
             ("ratelimited", False, "failed", None),
             ("internal_error", False, "failed", None),

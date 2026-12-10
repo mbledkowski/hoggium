@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { LemonInput, Tooltip, lemonToast } from '@posthog/lemon-ui'
-import { Input, Tooltip as QuillTooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Input, Tooltip as QuillTooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import { useQuillSurface } from 'lib/ui/QuillSurface/quillSurfaceContext'
 import { insightLogic } from 'scenes/insights/insightLogic'

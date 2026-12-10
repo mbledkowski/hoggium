@@ -1,6 +1,6 @@
 import { EventType, IncrementalSource } from 'posthog-js/rrweb-types'
 
-import { LoadBatch, SnapshotStore } from '@posthog/replay-shared'
+import { LoadBatch, SnapshotStore } from '@hoggium/replay-shared'
 
 import { RecordingSegment, RecordingSnapshot, SessionRecordingSnapshotSource } from '~/types'
 

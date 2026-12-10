@@ -4,7 +4,7 @@ import clsx from 'clsx'
 import { BindLogic, useActions, useValues } from 'kea'
 import { useEffect, useRef } from 'react'
 
-import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@posthog/quill'
+import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@hoggium/quill'
 
 import { FEATURE_FLAGS } from 'lib/constants'
 import { FloatingContainerContext } from 'lib/hooks/useFloatingContainerContext'

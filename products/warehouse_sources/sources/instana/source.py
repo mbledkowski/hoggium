@@ -81,7 +81,7 @@ class InstanaSource(ResumableSource[InstanaSourceConfig, InstanaResumeConfig]):
             label="IBM Instana Observability",
             releaseStatus=ReleaseStatus.BETA,
             keywords=["ibm", "apm", "observability", "monitoring"],
-            caption="""Enter your Instana tenant URL and API token to pull your Instana data into the PostHog Data warehouse.
+            caption="""Enter your Instana tenant URL and API token to pull your Instana data into the Hoggium Data warehouse.
 
 Your base URL is the address you use to open the Instana UI, e.g. `https://unit-tenant.instana.io` (or your self-hosted domain). Create an API token under **Settings → Team Settings → API Tokens**; the token's permission scopes control which tables can be synced.""",
             iconPath="/static/services/instana.png",
@@ -121,9 +121,9 @@ Your base URL is the address you use to open the Instana UI, e.g. `https://unit-
             # per-tenant, so match only the stable status text.
             "401 Client Error: Unauthorized": "Your Instana API token is invalid or has been revoked. Create a new API token under Settings → Team Settings → API Tokens, then reconnect.",
             "403 Client Error: Forbidden": "Your Instana API token is missing the permission scopes needed to sync this data. Grant the required scopes on the token, then reconnect.",
-            RESPONSE_TOO_LARGE_ERROR: "Instana returned a response that was too large to process. Please contact support if this persists.",
+            RESPONSE_TOO_LARGE_ERROR: "Instana returned a response that was too large to process. Please contact your instance administrator if this persists.",
             RESPONSE_TOO_SLOW_ERROR: "Instana took too long to send a response. Check that the base URL points at a healthy Instana instance, then reconnect.",
-            PAGINATION_LIMIT_ERROR: "Instana returned an unexpectedly large catalog that exceeded the pagination limit. Please contact support if this persists.",
+            PAGINATION_LIMIT_ERROR: "Instana returned an unexpectedly large catalog that exceeded the pagination limit. Please contact your instance administrator if this persists.",
         }
 
     def get_schemas(

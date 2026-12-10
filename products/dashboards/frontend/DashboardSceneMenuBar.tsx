@@ -1,3 +1,4 @@
+import { Button } from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
 import { router } from 'kea-router'
 
@@ -16,10 +17,10 @@ import {
     IconRedo,
     IconUndo,
 } from '@posthog/icons'
-import { Button } from '@posthog/quill'
 
 import { AccessControlAction } from 'lib/components/AccessControlAction'
 import { exportsLogic } from 'lib/components/ExportButton/exportsLogic'
+import { getExportRendererDisabledReason } from 'lib/components/ExportButton/exportStatus'
 import { metalyticsLogic } from 'lib/components/Metalytics/metalyticsLogic'
 import { SceneMenuBarFileItems } from 'lib/components/Scenes/SceneMenuBarFileItems'
 import { SceneMenuBarPinItem } from 'lib/components/Scenes/SceneMenuBarPinItem'
@@ -29,6 +30,7 @@ import { RenderKeybind } from 'lib/components/Shortcuts/RenderKeybind'
 import { keyBinds } from 'lib/components/Shortcuts/shortcuts'
 import { FEATURE_FLAGS } from 'lib/constants'
 import { featureFlagLogic } from 'lib/logic/featureFlagLogic'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { getAccessControlDisabledReason, userHasAccess } from 'lib/utils/accessControlUtils'
 import { DashboardEventSource } from 'lib/utils/eventUsageLogic'
 import { newInternalTab } from 'lib/utils/newInternalTab'
@@ -113,6 +115,7 @@ function DashboardSceneMenuBarInner(): JSX.Element | null {
     const { user } = useValues(userLogic)
     const { canCopyToProject } = useValues(interProjectCopyLogic)
     const { featureFlags } = useValues(featureFlagLogic)
+    const { preflight, proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const hasDashboardColors = !!featureFlags[FEATURE_FLAGS.PRODUCT_ANALYTICS_DASHBOARD_COLORS]
     const showMetalytics = dashboard != null && metalyticsInstanceId != null && !!featureFlags[FEATURE_FLAGS.METALYTICS]
 
@@ -175,7 +178,12 @@ function DashboardSceneMenuBarInner(): JSX.Element | null {
                                     </SceneMenuBarItem>
                                     {tiles.length > 0 && (
                                         <SceneMenuBarItem
-                                            onClick={() => push(urlForSubscriptions({ dashboardId: dashboard.id }))}
+                                            disabledReason={proprietaryFeaturesDisabledReason}
+                                            onClick={() => {
+                                                if (!proprietaryFeaturesDisabledReason) {
+                                                    push(urlForSubscriptions({ dashboardId: dashboard.id }))
+                                                }
+                                            }}
                                             data-attr={`${RESOURCE_TYPE}-menubar-subscribe`}
                                         >
                                             <IconBell />
@@ -253,28 +261,33 @@ function DashboardSceneMenuBarInner(): JSX.Element | null {
                                 {[
                                     { format: ExporterFormat.PNG, label: 'PNG' },
                                     { format: ExporterFormat.PDF, label: 'PDF' },
-                                ].map(({ format, label }) => (
-                                    <SceneMenuBarItem
-                                        key={format}
-                                        disabled={!!exportAccessControlDisabledReason}
-                                        tooltip={exportAccessControlDisabledReason ?? undefined}
-                                        onClick={() =>
-                                            startExport({
-                                                export_format: format,
-                                                dashboard: dashboard.id,
-                                                export_context: {
-                                                    path: apiUrl(),
-                                                    variables_override: currentDashboardVariables,
-                                                    filters_override: effectiveRefreshFilters,
-                                                },
-                                            })
-                                        }
-                                        data-attr={`${RESOURCE_TYPE}-menubar-export-${label.toLowerCase()}`}
-                                    >
-                                        <IconDownload />
-                                        {label}
-                                    </SceneMenuBarItem>
-                                ))}
+                                ].map(({ format, label }) => {
+                                    const disabledReason =
+                                        exportAccessControlDisabledReason ??
+                                        getExportRendererDisabledReason(preflight, format)
+                                    return (
+                                        <SceneMenuBarItem
+                                            key={format}
+                                            disabled={!!disabledReason}
+                                            tooltip={disabledReason ?? undefined}
+                                            onClick={() =>
+                                                startExport({
+                                                    export_format: format,
+                                                    dashboard: dashboard.id,
+                                                    export_context: {
+                                                        path: apiUrl(),
+                                                        variables_override: currentDashboardVariables,
+                                                        filters_override: effectiveRefreshFilters,
+                                                    },
+                                                })
+                                            }
+                                            data-attr={`${RESOURCE_TYPE}-menubar-export-${label.toLowerCase()}`}
+                                        >
+                                            <IconDownload />
+                                            {label}
+                                        </SceneMenuBarItem>
+                                    )
+                                })}
                                 {user?.is_staff && (
                                     <SceneMenuBarItem
                                         onClick={() =>

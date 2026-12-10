@@ -1,5 +1,5 @@
 import { IconCode } from '@posthog/icons'
-import { Badge, Button, Card, CardGroup, Text, cn } from '@posthog/quill'
+import { Badge, Button, Card, CardGroup, Text, cn } from '@hoggium/quill'
 
 import { iconForType } from '~/layout/panel-layout/ProjectTree/defaultTree'
 import { FileSystemIconType } from '~/queries/schema/schema-general'

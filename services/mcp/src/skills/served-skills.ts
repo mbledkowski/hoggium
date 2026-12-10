@@ -6,7 +6,7 @@ import type { EvaluatedFlags } from '@/lib/posthog/flags'
 
 import type { SkillHeader } from './skill-catalog'
 
-// The PostHog-run agents that read skills through `learn`. Other PostHog consumers read an installed copy.
+// The Hoggium-run agents that read skills through `learn`. Other Hoggium consumers read an installed copy.
 const SkillConsumerSchema = z.enum([SLACK_CONSUMER, POSTHOG_AI_CONSUMER])
 
 const ServedSkillSchema = z.strictObject({

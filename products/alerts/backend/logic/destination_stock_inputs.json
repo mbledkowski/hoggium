@@ -52,7 +52,7 @@
                     "elements": [
                         {
                             "text": {
-                                "text": "View Person in PostHog",
+                                "text": "View Person in Hoggium",
                                 "type": "plain_text"
                             },
                             "type": "button",
@@ -82,7 +82,7 @@
                     "elements": [
                         {
                             "text": {
-                                "text": "View Person in PostHog",
+                                "text": "View Person in Hoggium",
                                 "type": "plain_text"
                             },
                             "type": "button",
@@ -868,7 +868,7 @@
                         "elements": [
                             {
                                 "text": {
-                                    "text": "View Person in PostHog",
+                                    "text": "View Person in Hoggium",
                                     "type": "plain_text"
                                 },
                                 "type": "button",
@@ -893,7 +893,7 @@
             "*{person.name}* triggered event: '{event.event}'",
             "Alert triggered: {event.properties.insight_name}"
         ],
-        "username": ["PostHog"],
+        "username": ["Hoggium"],
         "attachments": [
             [
                 {

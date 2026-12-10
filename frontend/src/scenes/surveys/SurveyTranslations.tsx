@@ -3,6 +3,8 @@ import { useActions, useValues } from 'kea'
 import { IconSparkles, IconTrash } from '@posthog/icons'
 import { LemonButton, LemonDialog, LemonInputSelect, LemonTag } from '@posthog/lemon-ui'
 
+import { preflightLogic } from 'lib/logic/preflightLogic'
+
 import { BaseLanguagePicker } from './BaseLanguagePicker'
 import {
     COMMON_LANGUAGES,
@@ -23,6 +25,7 @@ export function SurveyTranslations(): JSX.Element {
         dataProcessingAccepted,
     } = useValues(surveyLogic)
     const { setEditingLanguage, generateTranslationDrafts } = useActions(surveyLogic)
+    const { proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
 
     const {
         baseLanguage,
@@ -84,13 +87,14 @@ export function SurveyTranslations(): JSX.Element {
                         icon={<IconSparkles />}
                         loading={generatingTranslationDrafts}
                         disabledReason={
-                            !editingLanguage
+                            proprietaryFeaturesDisabledReason ??
+                            (!editingLanguage
                                 ? 'Add or select a language before generating translations'
                                 : survey.id === 'new'
                                   ? 'Save the survey before generating translations'
                                   : !dataProcessingAccepted
                                     ? 'AI data processing must be approved to generate translations'
-                                    : undefined
+                                    : undefined)
                         }
                         onClick={() => editingLanguage && generateTranslationDrafts(editingLanguage)}
                     >

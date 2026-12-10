@@ -33,7 +33,7 @@ export function runNoteSubmitDisabledReason(running: boolean, note: string): str
     return running ? 'Starting a run' : !note.trim() ? 'Write a note, or use Run now for a plain run' : undefined
 }
 
-/** Rubrics are a staff tool on the PostHog project only. */
+/** Rubrics are a staff tool on the Hoggium project only. */
 export function canEditScoutRubrics(currentTeamId: number | null, user: UserType | null): boolean {
     return currentTeamId === 2 && !!user?.is_staff
 }

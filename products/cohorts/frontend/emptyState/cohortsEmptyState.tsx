@@ -1,7 +1,5 @@
-import * as partyPng from '@posthog/brand/hoggies/png/party'
 import { IconPeople } from '@posthog/icons'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import type { SceneProductEmptyState } from 'lib/components/ProductEmptyState/types'
 import { urls } from 'scenes/urls'
 
@@ -9,8 +7,6 @@ import { ProductKey } from '~/queries/schema/schema-general'
 
 import { CohortsPreview } from './CohortsPreview'
 import { cohortsSetupLogic } from './cohortsSetupLogic'
-
-const HedgehogParty = pngHoggie(partyPng)
 
 export const cohortsEmptyState: SceneProductEmptyState = {
     statusLogic: cohortsSetupLogic,
@@ -20,7 +16,6 @@ export const cohortsEmptyState: SceneProductEmptyState = {
         icon: <IconPeople />,
         accentColor: 'var(--color-product-cohorts-light)',
         accentColorDark: 'var(--color-product-cohorts-dark)',
-        hedgehog: HedgehogParty,
         text: {
             'needs-setup': {
                 headline: 'Save the group of people you keep filtering for',

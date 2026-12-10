@@ -1,4 +1,4 @@
-import { GithubConnectionRequiredDialog } from "@posthog/ui/features/integrations/components/GithubConnectionRequiredDialog";
+import { GithubConnectionRequiredDialog } from "@hoggium/ui/features/integrations/components/GithubConnectionRequiredDialog";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 const meta: Meta<typeof GithubConnectionRequiredDialog> = {
@@ -25,6 +25,6 @@ export const PendingApproval: Story = {
     ...Default.args,
     approvalPending: true,
     connectionMessage:
-      "GitHub sent your request to your organization owners. Once an owner approves the PostHog app, we'll finish connecting here.",
+      "GitHub sent your request to your organization owners. Once an owner approves the Hoggium app, we'll finish connecting here.",
   },
 };

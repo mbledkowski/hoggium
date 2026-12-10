@@ -1,6 +1,3 @@
-import { useActions, useMountedLogic, useValues } from 'kea'
-
-import { IconExternal, IconFeatures, IconHelmet, IconInfo, IconMap } from '@posthog/icons'
 import {
     Button,
     Heading,
@@ -12,17 +9,18 @@ import {
     Skeleton,
     Text,
     cn,
-} from '@posthog/quill'
+} from '@hoggium/quill'
+import { useActions, useMountedLogic, useValues } from 'kea'
+
+import { IconInfo } from '@posthog/icons'
 
 import { FEATURE_FLAGS } from 'lib/constants'
-import { LinkPrimitive } from 'lib/lemon-ui/Link'
 import { billingLogic } from 'lib/logic/billing/billingLogic'
 import { featureFlagLogic } from 'lib/logic/featureFlagLogic'
 import { preflightLogic } from 'lib/logic/preflightLogic'
-import { urls } from 'scenes/urls'
 
-import { ProductKey } from '~/queries/schema/schema-general'
-import { BillingPlan, SidePanelTab } from '~/types'
+import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
+import { SidePanelTab } from '~/types'
 
 import { QuillSupportTickets } from 'products/conversations/frontend/components/QuillSidePanel/QuillSupportTickets'
 import {
@@ -31,8 +29,6 @@ import {
 } from 'products/conversations/frontend/components/SidePanel/sidepanelTicketsLogic'
 
 import { todayContextPanelLogic } from './todayContextPanelLogic'
-import { TodaySupportResponseTimes } from './TodaySupportResponseTimes'
-import { TodaySupportStatusAlert } from './TodaySupportStatusAlert'
 
 // Set through the `support-message-override` feature flag, for times like an offsite or the holidays.
 const SUPPORT_MESSAGE_OVERRIDE_TITLE = "We're making improvements:"
@@ -49,24 +45,10 @@ const SUPPORT_MESSAGE_OVERRIDE_BODY =
 //const SUPPORT_MESSAGE_OVERRIDE_BODY =
 //    "We're offering reduced support while we celebrate the holidays. Responses may be slower than normal over the holiday period (22nd December to the 5th January). Thanks for your patience!"
 
-const FEEDBACK_LINKS = [
-    { label: "See what we're building", href: 'https://posthog.com/wip', Icon: IconHelmet },
-    { label: 'Vote on our roadmap', href: 'https://posthog.com/roadmap', Icon: IconMap },
-    { label: 'Request a feature', href: 'https://posthog.com/roadmap?idea=new', Icon: IconFeatures },
-]
-
-function ExternalLinkButton({ href, children }: { href: string; children: React.ReactNode }): JSX.Element {
-    return (
-        // eslint-disable-next-line react/forbid-elements
-        <Button variant="outline" render={<a href={href} target="_blank" rel="noopener noreferrer" />}>
-            {children}
-        </Button>
-    )
-}
-
 export function TodaySupportPanel(): JSX.Element {
     const { preflight } = useValues(preflightLogic)
-    const { billing, billingLoading, billingPlan } = useValues(billingLogic)
+    const { aiChatBackendAvailable } = useValues(aiShellLogic)
+    const { billing, billingLoading } = useValues(billingLogic)
     useMountedLogic(liveTicketsLogic)
     const { canAccessTickets, canCreateTicket, view } = useValues(sidepanelTicketsLogic)
     const { featureFlags } = useValues(featureFlagLogic)
@@ -99,18 +81,20 @@ export function TodaySupportPanel(): JSX.Element {
                         {isCloudOrDev && (
                             <section className="flex flex-col gap-2">
                                 <Heading size="sm" render={<h3 className="m-0" />}>
-                                    Ask PostHog AI
+                                    Chat with Hoggium AI
                                 </Heading>
                                 <Text size="xs" variant="muted">
-                                    PostHog AI can answer most of the support questions we receive. It reads our docs
-                                    for you, and writes SQL queries, expressions and regex patterns.
+                                    {aiChatBackendAvailable
+                                        ? "Hoggium AI can answer most questions by reading this instance's docs, and can write SQL queries, expressions and regex patterns."
+                                        : `${AI_CHAT_UNAVAILABLE_REASON}.`}
                                 </Text>
                                 <Button
                                     variant="primary"
+                                    disabledReason={aiChatBackendAvailable ? undefined : AI_CHAT_UNAVAILABLE_REASON}
                                     onClick={() => togglePanelTab(SidePanelTab.Max)}
                                     data-attr="support-panel-chat-with-ai"
                                 >
-                                    Chat with PostHog AI
+                                    Chat with Hoggium AI
                                 </Button>
                             </section>
                         )}
@@ -118,9 +102,8 @@ export function TodaySupportPanel(): JSX.Element {
                         {showTickets ? (
                             <section className="flex flex-col gap-2">
                                 <Heading size="sm" render={<h3 className="m-0" />}>
-                                    {canCreateTicket ? 'Contact us' : 'Your tickets'}
+                                    {canCreateTicket ? 'Contact your instance administrator' : 'Your tickets'}
                                 </Heading>
-                                <TodaySupportStatusAlert />
                                 {featureFlags[FEATURE_FLAGS.SUPPORT_MESSAGE_OVERRIDE] && (
                                     <Item variant="outline" tone="info">
                                         <ItemMedia variant="icon">
@@ -136,7 +119,9 @@ export function TodaySupportPanel(): JSX.Element {
                                 )}
                                 <Text size="xs" variant="muted">
                                     {canCreateTicket
-                                        ? "Can't find what you need, and PostHog AI couldn't help? Message our support engineers."
+                                        ? aiChatBackendAvailable
+                                            ? "Can't find what you need, and Hoggium AI couldn't help? Message our support engineers."
+                                            : "Can't find what you need? Message our support engineers."
                                         : 'You can keep replying to tickets you already have open.'}
                                 </Text>
                                 <QuillSupportTickets />
@@ -144,61 +129,16 @@ export function TodaySupportPanel(): JSX.Element {
                         ) : (
                             <section className="flex flex-col gap-2">
                                 <Heading size="sm" render={<h3 className="m-0" />}>
-                                    Can't find what you need in the docs?
+                                    Support is not configured
                                 </Heading>
                                 <Text size="xs" variant="muted">
-                                    With the free plan you can ask the community, or explore your upgrade choices to
-                                    message our support engineers.
+                                    This instance has no support sender configured. Your administrator can configure one
+                                    explicitly.
                                 </Text>
                             </section>
                         )}
                     </>
                 )}
-
-                <section className="flex flex-col gap-2">
-                    <Heading size="sm" render={<h3 className="m-0" />}>
-                        Ask the community
-                    </Heading>
-                    <Text size="xs" variant="muted">
-                        Questions about features, how-tos, or use cases? There are thousands of discussions in our
-                        community forums.
-                    </Text>
-                    <ExternalLinkButton href="https://posthog.com/questions">
-                        Ask the community
-                        <IconExternal />
-                    </ExternalLinkButton>
-                </section>
-
-                <section className="flex flex-col gap-2">
-                    <Heading size="sm" render={<h3 className="m-0" />}>
-                        Support is open Monday to Friday
-                    </Heading>
-                    <TodaySupportResponseTimes />
-                    {billingPlan !== BillingPlan.Enterprise && (
-                        <Button
-                            variant="link"
-                            size="sm"
-                            className="self-end p-0"
-                            render={<LinkPrimitive to={urls.organizationBilling([ProductKey.PLATFORM_AND_SUPPORT])} />}
-                        >
-                            Upgrade support plan
-                        </Button>
-                    )}
-                </section>
-
-                <section className="flex flex-col gap-2">
-                    <Heading size="sm" render={<h3 className="m-0" />}>
-                        Share feedback
-                    </Heading>
-                    <div className="flex flex-col items-start gap-2">
-                        {FEEDBACK_LINKS.map(({ label, href, Icon }) => (
-                            <ExternalLinkButton key={href} href={href}>
-                                <Icon />
-                                {label}
-                            </ExternalLinkButton>
-                        ))}
-                    </div>
-                </section>
             </div>
         </div>
     )

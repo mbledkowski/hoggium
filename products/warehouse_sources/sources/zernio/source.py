@@ -63,7 +63,7 @@ class ZernioSource(ResumableSource[ZernioSourceConfig, ZernioResumeConfig]):
             keywords=["late", "getlate", "social media"],
             label="Zernio",
             releaseStatus=ReleaseStatus.BETA,
-            caption="""Enter your Zernio API key to pull your profiles, connected accounts, posts, contacts, inbox conversations and ads into the PostHog Data warehouse.
+            caption="""Enter your Zernio API key to pull your profiles, connected accounts, posts, contacts, inbox conversations and ads into the Hoggium Data warehouse.
 
 Create a key on the [API keys](https://zernio.com/dashboard/api-keys) page of the Zernio dashboard. The key starts with `sk_`.
 

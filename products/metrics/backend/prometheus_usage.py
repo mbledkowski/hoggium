@@ -2,7 +2,7 @@
 
 A Grafana dashboard sends one request per panel on every refresh, so the event is sent at most one
 time per window for each team, user, auth method and client. The event shows which teams query
-their metrics from outside PostHog, not how many requests they send.
+their metrics from outside Hoggium, not how many requests they send.
 """
 
 from django.core.cache import caches

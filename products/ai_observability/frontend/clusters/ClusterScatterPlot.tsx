@@ -1,8 +1,8 @@
 import { useActions, useValues } from 'kea'
 import { useEffect, useMemo, useState } from 'react'
 
-import { ScatterChart } from '@posthog/quill-charts'
-import type { ScatterAreaSelection, ScatterChartConfig, ScatterPointDatum } from '@posthog/quill-charts'
+import { ScatterChart } from '@hoggium/quill-charts'
+import type { ScatterAreaSelection, ScatterChartConfig, ScatterPointDatum } from '@hoggium/quill-charts'
 
 import { makeChartErrorHandler } from 'lib/charts/chartErrorHandler'
 import { useChartTheme } from 'lib/charts/hooks'

@@ -5,7 +5,7 @@ import { apiMutator } from '../../../../frontend/src/lib/api-orval-mutator'
  *   hogli build:openapi
  * Questions or issues? #team-devex on Slack
  *
- * PostHog API - generated
+ * Hoggium API - generated
  * OpenAPI spec version: 1.0.0
  */
 import type {
@@ -268,7 +268,7 @@ export const getTodaySeasonalChecklistProgressDestroyUrl = (projectId: string) =
 }
 
 /**
- * Forgets the items the person ticked and whether they hid the checklist, for the active campaign. Items PostHog sees as done stay done. 403 when the caller cannot reach the project that owns this environment. 404 when the person does not have the new navigation or the seasonal checklist flag, or when no campaign is active.
+ * Forgets the items the person ticked and whether they hid the checklist, for the active campaign. Items Hoggium sees as done stay done. 403 when the caller cannot reach the project that owns this environment. 404 when the person does not have the new navigation or the seasonal checklist flag, or when no campaign is active.
  * @summary Reset the person's seasonal checklist progress
  */
 export const todaySeasonalChecklistProgressDestroy = async (

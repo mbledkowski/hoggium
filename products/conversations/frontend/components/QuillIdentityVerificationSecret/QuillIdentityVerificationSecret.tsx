@@ -1,5 +1,6 @@
+import { Button, Card, CardContent, Item, ItemActions, ItemContent, ItemDescription, Skeleton } from '@hoggium/quill'
+
 import { IconRefresh } from '@posthog/icons'
-import { Button, Card, CardContent, Item, ItemActions, ItemContent, ItemDescription, Skeleton } from '@posthog/quill'
 
 import { CodeSnippet } from 'lib/components/CodeSnippet'
 import { TZLabel } from 'lib/components/TZLabel'
@@ -41,7 +42,7 @@ export function QuillIdentityVerificationSecret({
                             <ItemContent>
                                 <ItemDescription>
                                     Couldn't load the identity verification secret. Retry, and if it keeps happening
-                                    contact support.
+                                    contact your instance administrator.
                                 </ItemDescription>
                             </ItemContent>
                             <ItemActions>

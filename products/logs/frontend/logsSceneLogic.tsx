@@ -3,7 +3,7 @@ import { MakeLogicType, actions, connect, kea, listeners, path, reducers, select
 import { router, urlToAction } from 'kea-router'
 
 import { lemonToast } from '@posthog/lemon-ui'
-import { syncSearchParams, updateSearchParams } from '@posthog/products-error-tracking/frontend/utils'
+import { syncSearchParams, updateSearchParams } from '@hoggium/products-error-tracking/frontend/utils'
 
 import { DEFAULT_UNIVERSAL_GROUP_FILTER } from 'lib/components/UniversalFilters/constants'
 import { trackedActionToUrl } from 'lib/logic/scenes/trackedActionToUrl'

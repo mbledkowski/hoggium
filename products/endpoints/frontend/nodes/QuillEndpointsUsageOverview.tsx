@@ -1,4 +1,4 @@
-import { Badge, Card, Skeleton, Text, cn } from '@posthog/quill'
+import { Badge, Card, Skeleton, Text, cn } from '@hoggium/quill'
 import {
     Metric,
     MetricDelta,
@@ -6,7 +6,7 @@ import {
     MetricSubtitle,
     MetricTitle,
     MetricValue,
-} from '@posthog/quill-components/metric'
+} from '@hoggium/quill-components/metric'
 
 import { EndpointsUsageOverviewItem, EndpointsUsageOverviewItemKey } from '~/queries/schema/schema-general'
 

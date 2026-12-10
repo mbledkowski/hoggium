@@ -1,4 +1,4 @@
-import { Heading, Text } from '@posthog/quill'
+import { Heading, Text } from '@hoggium/quill'
 
 import IngestionControls from 'lib/components/IngestionControls'
 import { QuillFlagTriggerSelector } from 'lib/components/IngestionControls/triggers/FlagTrigger/QuillFlagTriggerSelector'

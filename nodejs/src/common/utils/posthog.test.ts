@@ -20,7 +20,7 @@ const captureError = (drops: (string | undefined)[], undelivered: number): Captu
         retryExhausted: Array.from({ length: undelivered }, (_, index) => `undelivered-${index}`),
     })
 
-describe('PostHog client', () => {
+describe('The client', () => {
     it.each([
         ['nothing lost', captureError([], 0), {}],
         [
@@ -124,6 +124,59 @@ describe('PostHog client', () => {
                     events: [event],
                 }))
             )
+        })
+    })
+
+    // Self-capture is opt-in and must never reach an endpoint the operator did not configure:
+    // a token alone must not produce a client pointed at an SDK-hosted default.
+    describe('self-capture configuration', () => {
+        const loadIsolated = (key: string, host: string) => {
+            const constructed: { key: string; host: unknown }[] = []
+            const previous = { key: process.env.POSTHOG_API_KEY, host: process.env.POSTHOG_HOST_URL }
+            process.env.POSTHOG_API_KEY = key
+            process.env.POSTHOG_HOST_URL = host
+            let analytics: typeof import('~/common/utils/posthog')
+            try {
+                jest.isolateModules(() => {
+                    jest.doMock('posthog-node', () => ({
+                        PostHog: class {
+                            constructor(clientKey: string, options: { host?: unknown }) {
+                                constructed.push({ key: clientKey, host: options?.host })
+                            }
+                            on(): () => void {
+                                return () => {}
+                            }
+                            disable(): Promise<void> {
+                                return Promise.resolve()
+                            }
+                            shutdown(): Promise<void> {
+                                return Promise.resolve()
+                            }
+                        },
+                        CaptureError: jest.requireActual<typeof import('posthog-node')>('posthog-node').CaptureError,
+                    }))
+                    analytics = jest.requireActual('~/common/utils/posthog')
+                })
+            } finally {
+                jest.dontMock('posthog-node')
+                process.env.POSTHOG_API_KEY = previous.key
+                process.env.POSTHOG_HOST_URL = previous.host
+            }
+            return { analytics: analytics!, constructed }
+        }
+
+        it('stays disabled when a key is set without a host', () => {
+            const { analytics, constructed } = loadIsolated(TOKEN, '')
+
+            expect(constructed).toEqual([])
+            expect(analytics.shutdown()).toBeNull()
+        })
+
+        it('constructs the client against the configured host', () => {
+            const { analytics, constructed } = loadIsolated(TOKEN, 'https://app.hoggium.test')
+
+            expect(constructed).toEqual([{ key: TOKEN, host: 'https://app.hoggium.test' }])
+            expect(analytics.shutdown()).not.toBeNull()
         })
     })
 })

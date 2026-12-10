@@ -1,5 +1,5 @@
 import { SparkleIcon } from "@phosphor-icons/react";
-import { SCOUT_FLEET_OVERVIEW_PROMPT } from "@posthog/core/scouts/scoutPrompts";
+import { SCOUT_FLEET_OVERVIEW_PROMPT } from "@hoggium/core/scouts/scoutPrompts";
 import { Button } from "@posthog/quill";
 import { useScoutChatTask } from "../hooks/useScoutChatTask";
 

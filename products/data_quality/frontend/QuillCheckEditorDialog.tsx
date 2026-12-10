@@ -18,7 +18,7 @@ import {
     Spinner,
     Text,
     cn,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { checkTypeLabel } from './checksConstants'
 import { dataQualityCheckEditorLogic } from './dataQualityCheckEditorLogic'

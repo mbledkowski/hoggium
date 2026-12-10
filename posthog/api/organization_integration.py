@@ -23,8 +23,7 @@ logger = structlog.get_logger(__name__)
 class OpenInvoicesError(APIException):
     status_code = status.HTTP_409_CONFLICT
     default_detail = (
-        "This integration has unpaid invoices that must be resolved before disconnecting. "
-        "Please contact support@posthog.com for help."
+        "This integration has unpaid invoices that must be resolved before disconnecting. Please try again later."
     )
     default_code = "open_invoices_error"
 
@@ -33,7 +32,7 @@ class BillingDeauthorizationError(APIException):
     status_code = status.HTTP_502_BAD_GATEWAY
     default_detail = (
         "Couldn't end the Vercel subscription, so the integration is still connected. "
-        "Try again, and if it keeps failing contact support@posthog.com."
+        "Try again, and if it keeps failing please try again later."
     )
     default_code = "billing_deauthorization_failed"
 
@@ -59,15 +58,15 @@ class OrganizationIntegrationSerializer(serializers.ModelSerializer):
 
 class EnvironmentMappingUpdateSerializer(serializers.Serializer):
     production = serializers.IntegerField(
-        required=True, help_text="ID of the PostHog project that receives the Vercel production environment."
+        required=True, help_text="ID of the Hoggium project that receives the Vercel production environment."
     )
     preview = serializers.IntegerField(
         required=False,
-        help_text="ID of the PostHog project for the Vercel preview environment. Defaults to the production project.",
+        help_text="ID of the Hoggium project for the Vercel preview environment. Defaults to the production project.",
     )
     development = serializers.IntegerField(
         required=False,
-        help_text="ID of the PostHog project for the Vercel development environment. Defaults to the production project.",
+        help_text="ID of the Hoggium project for the Vercel development environment. Defaults to the production project.",
     )
 
 
@@ -195,7 +194,7 @@ class OrganizationIntegrationViewSet(
         from ee.vercel.integration import get_or_create_connectable_resource
 
         # Vercel keeps the previous projects' secrets until the import below runs, so a mapping saved
-        # without a token would point Vercel and PostHog at different projects.
+        # without a token would point Vercel and Hoggium at different projects.
         client: VercelAPIClient | None = None
         if integration.integration_id:
             try:

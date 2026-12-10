@@ -3,22 +3,22 @@ import {
   type ISetupStore,
   SETUP_RUN_SERVICE,
   SETUP_STORE,
-} from "@posthog/core/setup/identifiers";
-import { buildDiscoveryPrompt } from "@posthog/core/setup/prompts";
+} from "@hoggium/core/setup/identifiers";
+import { buildDiscoveryPrompt } from "@hoggium/core/setup/prompts";
 import {
   handleSessionUpdate,
   nextActivityId,
-} from "@posthog/core/setup/sessionUpdate";
+} from "@hoggium/core/setup/sessionUpdate";
 import {
   buildPosthogSetupSuggestion,
   buildSdkHealthSuggestion,
   buildStaleFlagSuggestion,
-} from "@posthog/core/setup/suggestions";
+} from "@hoggium/core/setup/suggestions";
 import {
   buildTaskDiscoverySchema,
   type DiscoveredTask,
-} from "@posthog/core/setup/types";
-import { ROOT_LOGGER, type RootLogger } from "@posthog/di/logger";
+} from "@hoggium/core/setup/types";
+import { ROOT_LOGGER, type RootLogger } from "@hoggium/di/logger";
 import { inject, injectable } from "inversify";
 
 function sleep(ms: number, signal?: AbortSignal): Promise<void> {

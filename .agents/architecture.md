@@ -25,7 +25,7 @@ Each rule is tagged with what catches a violation.
 
 ## Transactions and locking
 
-- **There is no implicit per-request transaction** — PostHog does not enable `ATOMIC_REQUESTS`. `[review]` Every operation runs in autocommit unless wrapped. Put `with transaction.atomic():` around the specific writes that must succeed or fail together, never around a whole view method. Keep irreversible side effects out of the block: an email sent or an API called before a rollback has already happened. Schedule them after the commit, or dispatch Celery tasks with `transaction.on_commit()`.
+- **There is no implicit per-request transaction** — Hoggium does not enable `ATOMIC_REQUESTS`. `[review]` Every operation runs in autocommit unless wrapped. Put `with transaction.atomic():` around the specific writes that must succeed or fail together, never around a whole view method. Keep irreversible side effects out of the block: an email sent or an API called before a rollback has already happened. Schedule them after the commit, or dispatch Celery tasks with `transaction.on_commit()`.
 - **Do not use `Team` or `Organization` rows as mutexes.** `[lint: hot-parent-row-select-for-update]` PostgreSQL takes `KEY SHARE` locks on parent rows for foreign-key checks, and `FOR UPDATE` conflicts with them, so an unrelated child-row write can wait behind a transaction holding a hot parent row. Lock the product's `Team<Product>Config` extension row instead, reached through `get_or_create_team_extension` so the row exists first. For a per-team count limit or number allocation, use a unique constraint, a conditional update, or a dedicated allocation row. Otherwise lock the quiet child row, or take a transaction-scoped advisory lock. Lock `Team` or `Organization` only when the transaction updates or deletes that row, and keep it short — no network calls, no input-sized loops. Each exception needs a short `nosemgrep` justification.
 
 ## API schemas and generated types
@@ -55,8 +55,8 @@ Each rule is tagged with what catches a violation.
   An existing template that a display method renders does not depend on that markup.
   It stays until the console adds something for staff, such as a gate, an audit log or a view they need. Converting it to `format_html` alone gains nothing.
   A Python tweak of a field or a form stays in the admin when the alternative is a console page: a display method that returns `format_html` with no `<script>`, `<form>` or `<button>`, a documented hook such as `get_form` or `formfield_for_foreignkey`, or a small widget subclass.
-  These go into PostHog Admin: a staff page or custom view, a URL added in `get_urls`, a template override, admin JavaScript or CSS, and a save that starts a workflow.
-  Read [`posthog/admin/console/AGENTS.md`](../posthog/admin/console/AGENTS.md) when you move one of these into PostHog Admin.
+  These go into Hoggium Admin: a staff page or custom view, a URL added in `get_urls`, a template override, admin JavaScript or CSS, and a save that starts a workflow.
+  Read [`posthog/admin/console/AGENTS.md`](../posthog/admin/console/AGENTS.md) when you move one of these into Hoggium Admin.
 - **A new `ForeignKey`/`OneToOneField` on an admin-exposed model needs explicit widget config.** `[review]` List the field in `autocomplete_fields`, `raw_id_fields`, or `readonly_fields` on **every** admin class that renders the model, including inlines attached to a related admin. Otherwise the default `<select>` loads the entire target table per row on each change-page render. Declare it on a shared base inline so per-parent variants inherit it.
 
 ## LLM gateway

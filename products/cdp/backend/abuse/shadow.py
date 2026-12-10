@@ -53,7 +53,7 @@ FLAG = "cdp-abuse-classifier"
 BACKFILL_FLAG = "cdp-abuse-classifier-backfill"
 EVENT = "cdp abuse classification"
 CLASSIFIED_TYPES = frozenset({HogFunctionType.DESTINATION, HogFunctionType.TRANSFORMATION})
-# A legacy plugin transformation runs PostHog's plugin code, chosen by its template id, so its `hog` field never
+# A legacy plugin transformation runs Hoggium's plugin code, chosen by its template id, so its `hog` field never
 # runs. Its inputs are still evaluated first.
 _LEGACY_PLUGIN_PREFIX = "plugin-"
 _HASH_TTL_SECONDS = 30 * 24 * 60 * 60
@@ -289,7 +289,7 @@ def is_scorable(hog_function: HogFunction) -> bool:
 def scorable_hog_functions(*, enabled_only: bool = True) -> QuerySet[HogFunction]:
     """Destinations, and transformations that may run code a customer wrote. `enabled_only` keeps the running ones.
 
-    A transformation runs without network access, so one that runs a template's code unchanged is PostHog's code.
+    A transformation runs without network access, so one that runs a template's code unchanged is Hoggium's code.
     A destination from a template is still scored: its inputs, such as a webhook URL, can make it abusive.
     Input expressions cannot be told apart in SQL, and secret inputs are encrypted, so a template transformation
     with any inputs or a secret input is a candidate, and `runs_customer_code` decides.
@@ -528,6 +528,6 @@ def _capture(hog_function: HogFunction, scored: ScoredHogFunction, outcome: dict
         "admin_url": absolute_uri(f"/admin/cdp/hogfunction/{hog_function.id}/change/"),
         **outcome,
     }
-    # Every region reports to PostHog's US project, so the region rides along as a property.
+    # Every region reports to Hoggium's US project, so the region rides along as a property.
     with ph_scoped_capture(event_region=get_instance_region(), raise_on_error=True) as capture:
         capture(distinct_id=str(team.uuid), event=EVENT, properties=properties, groups=groups(team=team))

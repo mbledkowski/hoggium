@@ -251,7 +251,7 @@ const withReauthenticationRequired: Decorator = function ReauthenticationRequire
 
 const reauthenticationDecorators = [
     withReauthenticationRequired,
-    withOAuthApplication({ name: 'PostHog Code', required_scopes: [] }),
+    withOAuthApplication({ name: 'Hoggium Code', required_scopes: [] }),
     mswDecorator({ post: { '/api/login/precheck': { sso_enforcement: null, saml_available: false } } }),
 ]
 

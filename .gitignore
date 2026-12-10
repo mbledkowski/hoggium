@@ -19,6 +19,7 @@ __pycache__/
 pbt-divergences.jsonl
 posthog/hogql/test/fixtures/real_queries/
 .posthog/
+/.hoggium-dev
 /.posthog-dev
 .postgres-backups/
 .python-version

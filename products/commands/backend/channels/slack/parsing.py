@@ -1,4 +1,4 @@
-"""Reads one command out of a Slack message that mentions the PostHog app.
+"""Reads one command out of a Slack message that mentions the Hoggium app.
 
 The Slack app removes its own mention and hands over plain text. What is left must be the command
 and the URL of its subject, in either order: a pull request on GitHub, or an error tracking issue

@@ -205,11 +205,11 @@ class AutoresearchPipelineViewSet(TeamAndOrgViewSetMixin, viewsets.ModelViewSet)
         # rule to its own launches.
         if self.action == "start_training":
             raise PermissionDenied(
-                "Training cannot be started from inside a sandbox. Start training from the pipeline's page in PostHog."
+                "Training cannot be started from inside a sandbox. Start training from the pipeline's page in Hoggium."
             )
         # A sandbox token carries team-wide autoresearch:write, and the training agent writes only
         # through its run, so a confused or injected agent must not reach pipeline writes. A
-        # user-driven sandbox, such as a PostHog AI task, can do what its user can do.
+        # user-driven sandbox, such as a Hoggium AI task, can do what its user can do.
         if _is_training_agent_sandbox(request, self.team_id):
             raise PermissionDenied("Pipelines cannot be changed from inside a sandbox.")
 

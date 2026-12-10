@@ -3,7 +3,7 @@ import './ResultMenu.scss'
 import { KeyboardEvent, MouseEvent, ReactNode, RefObject, useCallback, useEffect, useRef } from 'react'
 
 import { Popover } from '@posthog/lemon-ui'
-import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem } from '@posthog/quill'
+import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem } from '@hoggium/quill'
 
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 import { LemonMenuItem, LemonMenuOverlay } from 'lib/lemon-ui/LemonMenu/LemonMenu'

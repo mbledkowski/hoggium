@@ -1,5 +1,4 @@
 import { useActions, useValues } from 'kea'
-import { useRef, useState } from 'react'
 
 import { IconCheckCircle, IconCopy, IconTerminal, IconThumbsDown, IconThumbsUp } from '@posthog/icons'
 import { LemonButton, LemonModal, LemonSegmentedButton, LemonTextArea } from '@posthog/lemon-ui'
@@ -9,18 +8,15 @@ import { copyToClipboard } from 'lib/utils/copyToClipboard'
 import { cn } from 'lib/utils/css-classes'
 
 import { RATING_SCALE, sourceMapsFixWizardLogic } from './sourceMapsFixWizardLogic'
-import { WizardHog } from './sourceMapsWizardVisuals'
 
 export function SourceMapsFixModal(): JSX.Element {
     const { isModalOpen } = useValues(sourceMapsFixWizardLogic)
     const { closeModal } = useActions(sourceMapsFixWizardLogic)
-    const [castKey, setCastKey] = useState(0)
 
     return (
         <LemonModal isOpen={isModalOpen} onClose={closeModal} width={540} simple>
             <div className="relative">
                 <div className="flex flex-col items-center gap-2 px-6 pt-8 pb-6 text-center bg-[radial-gradient(ellipse_at_top_left,rgba(43,111,244,0.18),transparent_55%),radial-gradient(ellipse_at_bottom_right,rgba(255,101,31,0.16),transparent_55%)]">
-                    <WizardHog castKey={castKey} className="w-24 h-24" />
                     <h3 className="text-xl font-bold mb-0">Readable stack traces in one command</h3>
                     <p className="text-secondary text-sm mb-0 max-w-sm">
                         The wizard detects your framework, sets up automatic source map uploads in your project, and
@@ -29,7 +25,7 @@ export function SourceMapsFixModal(): JSX.Element {
                 </div>
                 <div className="flex flex-col gap-3 px-6 pb-6 pt-2">
                     <div className="flex justify-center">
-                        <WizardCommand onCopy={setCastKey} />
+                        <WizardCommand />
                     </div>
                     <p className="text-xs text-muted text-center mb-0">Run it in your project's root directory</p>
                     <WizardFeedbackSection />
@@ -41,14 +37,11 @@ export function SourceMapsFixModal(): JSX.Element {
 
 // Local command renderer instead of CommandBlock: same rainbow text, but no
 // scale bounce or color flash on click, and a theme-aware hairline border.
-function WizardCommand({ onCopy }: { onCopy: (key: number) => void }): JSX.Element {
+function WizardCommand(): JSX.Element {
     const { wizardCommand } = useValues(sourceMapsFixWizardLogic)
-    const copyCount = useRef(0)
 
     const handleCopy = (): void => {
         void copyToClipboard(wizardCommand, 'Wizard command')
-        copyCount.current += 1
-        onCopy(copyCount.current)
     }
 
     return (

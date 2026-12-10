@@ -9,20 +9,20 @@ const { useTeamSkills, openTaskInput } = vi.hoisted(() => ({
   openTaskInput: vi.fn(),
 }));
 
-vi.mock("@posthog/ui/features/auth/authClient", () => ({
+vi.mock("@hoggium/ui/features/auth/authClient", () => ({
   useOptionalAuthenticatedClient: () => null,
 }));
-vi.mock("@posthog/ui/features/auth/store", () => ({
+vi.mock("@hoggium/ui/features/auth/store", () => ({
   getAuthIdentity: vi.fn(),
   useAuthStateValue: () => "project-1",
 }));
-vi.mock("@posthog/ui/features/auth/useCurrentUser", () => ({
+vi.mock("@hoggium/ui/features/auth/useCurrentUser", () => ({
   useCurrentUser: () => ({ data: { uuid: "user-1" } }),
 }));
-vi.mock("@posthog/ui/features/skills/useTeamSkills", () => ({
+vi.mock("@hoggium/ui/features/skills/useTeamSkills", () => ({
   useTeamSkills,
 }));
-vi.mock("@posthog/ui/router/useOpenTask", () => ({ openTaskInput }));
+vi.mock("@hoggium/ui/router/useOpenTask", () => ({ openTaskInput }));
 vi.mock("@tanstack/react-router", () => ({
   Link: ({ children }: { children: React.ReactNode }) => (
     <a href="/settings/skills">{children}</a>
@@ -66,7 +66,7 @@ describe("PrSkillMenu", () => {
     ).not.toBeInTheDocument();
     await user.click(screen.getByRole("option", { name: "pr-shepherd" }));
     expect(openTaskInput).toHaveBeenCalledWith({
-      initialPrompt: `Run the pr-shepherd skill from the PostHog skills store for this pull request: ${prUrl}`,
+      initialPrompt: `Run the pr-shepherd skill from the Hoggium skills store for this pull request: ${prUrl}`,
       initialCloudRepository: "PostHog/posthog",
     });
     expect(usePrSkillUsageStore.getState().countsByScope[scope]).toEqual({
@@ -175,7 +175,7 @@ describe("PrSkillMenu", () => {
     );
 
     expect(openTaskInput).toHaveBeenCalledWith({
-      initialPrompt: `Run the pr-shepherd skill from the PostHog skills store for this pull request: ${prUrl}`,
+      initialPrompt: `Run the pr-shepherd skill from the Hoggium skills store for this pull request: ${prUrl}`,
       initialCloudRepository: "PostHog/posthog",
     });
   });

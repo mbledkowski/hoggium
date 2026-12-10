@@ -11,7 +11,7 @@ import {
     EmptyMedia,
     EmptyTitle,
     Skeleton,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { humanizeScope } from 'lib/components/ActivityLog/humanizeActivity'
 import { CommentsLogicProps, commentsLogic } from 'lib/components/Comments/commentsLogic'

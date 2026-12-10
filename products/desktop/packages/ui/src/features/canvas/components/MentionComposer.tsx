@@ -1,14 +1,14 @@
 import { RobotIcon } from "@phosphor-icons/react";
 import { Avatar, AvatarFallback, InputGroup } from "@posthog/quill";
 import type { UserBasic } from "@posthog/shared/domain-types";
-import { UserAvatar } from "@posthog/ui/features/auth/UserAvatar";
+import { UserAvatar } from "@hoggium/ui/features/auth/UserAvatar";
 import {
   type ComposerMentionCandidate,
   contentToDoc,
   docToContent,
   filterComposerMentionCandidates,
-} from "@posthog/ui/features/canvas/utils/mentionComposer";
-import { userDisplayName } from "@posthog/ui/features/canvas/utils/userDisplay";
+} from "@hoggium/ui/features/canvas/utils/mentionComposer";
+import { userDisplayName } from "@hoggium/ui/features/canvas/utils/userDisplay";
 import Mention, { type MentionNodeAttrs } from "@tiptap/extension-mention";
 import Placeholder from "@tiptap/extension-placeholder";
 import { EditorContent, useEditor } from "@tiptap/react";

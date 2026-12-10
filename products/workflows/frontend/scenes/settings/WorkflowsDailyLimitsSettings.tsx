@@ -26,6 +26,8 @@ export interface WorkflowsDailyLimitsSettingsProps {
     unit: string
     /** Prefix for the inputs' ids and `data-attr`s. */
     attrPrefix: string
+    /** Why the product these limits apply to cannot run on this installation. Disables the inputs and the save. */
+    unavailableReason?: string
 }
 
 // Kept in step with the ceilings on TeamWorkflowsConfigSerializer, which reject anything higher.
@@ -43,6 +45,7 @@ export function WorkflowsDailyLimitsSettings({
     defaultPerProject,
     unit,
     attrPrefix,
+    unavailableReason,
 }: WorkflowsDailyLimitsSettingsProps): JSX.Element {
     const { currentTeam, currentTeamLoading } = useValues(teamLogic)
     const { updateCurrentTeam } = useActions(teamLogic)
@@ -57,6 +60,8 @@ export function WorkflowsDailyLimitsSettings({
         scope: RestrictionScope.Project,
         minimumAccessLevel: TeamMembershipLevel.Admin,
     })
+    // An unavailable product disables the limits ahead of the membership restriction.
+    const limitsDisabledReason = unavailableReason ?? restrictedReason
 
     const savedPerWorkflow = toInputValue(currentTeam?.workflows_config?.[perWorkflowField])
     const savedPerProject = toInputValue(currentTeam?.workflows_config?.[perProjectField])
@@ -81,7 +86,7 @@ export function WorkflowsDailyLimitsSettings({
         }
         // Support can set a value above the ceiling; leaving it untouched is not an error.
         if (limit > max && limit !== saved) {
-            return `Contact support to go above ${max.toLocaleString()} ${unit} a day`
+            return `Contact your instance administrator to go above ${max.toLocaleString()} ${unit} a day`
         }
         return undefined
     }
@@ -114,7 +119,7 @@ export function WorkflowsDailyLimitsSettings({
                         value={perWorkflow ?? undefined}
                         onChange={(value) => setPerWorkflow(toInputValue(value))}
                         placeholder={`${defaultPerWorkflow}`}
-                        disabledReason={restrictedReason}
+                        disabledReason={limitsDisabledReason}
                         data-attr={`${attrPrefix}-limit-per-workflow`}
                     />
                 </LemonField.Pure>
@@ -131,9 +136,8 @@ export function WorkflowsDailyLimitsSettings({
                         min={0}
                         max={maxPerProject}
                         value={perProject ?? undefined}
-                        onChange={(value) => setPerProject(toInputValue(value))}
                         placeholder={`${defaultPerProject}`}
-                        disabledReason={restrictedReason}
+                        disabledReason={limitsDisabledReason}
                         data-attr={`${attrPrefix}-limit-per-project`}
                     />
                 </LemonField.Pure>
@@ -151,7 +155,7 @@ export function WorkflowsDailyLimitsSettings({
                         })
                     }
                     disabledReason={
-                        restrictedReason ??
+                        limitsDisabledReason ??
                         (perWorkflowError || perProjectError
                             ? 'Fix the limits above to save'
                             : unchanged

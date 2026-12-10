@@ -1,7 +1,7 @@
 import { ArrowDown, ArrowUp, ChevronsUpDown } from 'lucide-react'
 import { ReactNode } from 'react'
 
-import { Button, cn } from '@posthog/quill'
+import { Button, cn } from '@hoggium/quill'
 
 import { Sorting } from 'lib/lemon-ui/LemonTable/sorting'
 

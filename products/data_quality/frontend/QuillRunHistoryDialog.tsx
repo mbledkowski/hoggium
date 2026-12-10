@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { Dialog, DialogBody, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@posthog/quill'
+import { Dialog, DialogBody, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@hoggium/quill'
 
 import { CHECKS_CONTAINER } from './checkTableLayout'
 import { DataQualityChecksLogicProps, dataQualityChecksLogic } from './dataQualityChecksLogic'

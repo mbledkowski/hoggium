@@ -1,6 +1,6 @@
-import type { TaskActivityItem } from "@posthog/core/canvas/taskActivity";
+import type { TaskActivityItem } from "@hoggium/core/canvas/taskActivity";
 import type { SignalReport } from "@posthog/shared/types";
-import { getRouterOrNull } from "@posthog/ui/router/routerRef";
+import { getRouterOrNull } from "@hoggium/ui/router/routerRef";
 import { useRouterState } from "@tanstack/react-router";
 
 export type ActivitySelection =

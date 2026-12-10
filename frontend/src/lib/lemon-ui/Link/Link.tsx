@@ -39,7 +39,7 @@ export type LinkPrimitiveProps = Pick<
     onMouseLeave?: (event: React.MouseEvent<HTMLElement>) => void
     onKeyDown?: (event: React.KeyboardEvent<HTMLElement>) => void
     onFocus?: (event: React.FocusEvent<HTMLElement>) => void
-    /** Disables the rendered control. Only meaningful with no `to` (renders a `<button>`). */
+    /** Disables the rendered control: it cannot navigate or take focus. With a `to`, say why through `Link`'s `disabledReason`. */
     disabled?: boolean
     /** Accessibility role of the link. */
     role?: string
@@ -155,6 +155,11 @@ export const LinkPrimitive: React.FC<LinkPrimitiveProps & React.RefAttributes<HT
         const { elementProps: draggableProps } = useLinkDrag(typeof to === 'string' ? to : undefined)
 
         const onClick = (event: React.MouseEvent<HTMLElement>): void => {
+            if (disabled) {
+                event.preventDefault()
+                return
+            }
+
             if (event.metaKey || event.ctrlKey) {
                 event.stopPropagation()
                 return
@@ -195,7 +200,8 @@ export const LinkPrimitive: React.FC<LinkPrimitiveProps & React.RefAttributes<HT
         }
 
         const rel = typeof to === 'string' && isPostHogDomain(to) ? 'noopener' : 'noopener noreferrer'
-        const href = resolveHref(to, disableClientSideRouting)
+        // No href at all while disabled, so no click, key press or drag can still open the target.
+        const href = disabled ? undefined : resolveHref(to, disableClientSideRouting)
         const resource = href && href.startsWith('/') ? urlToResource(removeProjectIdIfPresent(href)) : null
 
         return (
@@ -209,10 +215,16 @@ export const LinkPrimitive: React.FC<LinkPrimitiveProps & React.RefAttributes<HT
                 target={target}
                 rel={target === '_blank' ? rel : undefined}
                 role={role}
-                tabIndex={tabIndex}
+                tabIndex={disabled ? -1 : tabIndex}
+                aria-disabled={disabled || undefined}
                 {...props}
-                {...draggableProps}
-                {...(resource ? { 'data-resource-type': resource.type, 'data-resource-ref': resource.ref } : undefined)}
+                {...(disabled ? {} : draggableProps)}
+                {...(resource
+                    ? {
+                          'data-resource-type': resource.type,
+                          'data-resource-ref': resource.ref,
+                      }
+                    : undefined)}
             >
                 {children}
             </a>
@@ -291,7 +303,7 @@ export const Link: React.FC<LinkProps & React.RefAttributes<HTMLElement>> = Reac
         )
 
         // Wrap with tooltip first (before context menu) so trigger props can be applied to the element
-        if ((tooltip && to) || tooltipDocLink) {
+        if (((tooltip && to) || tooltipDocLink) && !disabledReason) {
             element = (
                 <Tooltip
                     title={tooltip}
@@ -304,7 +316,7 @@ export const Link: React.FC<LinkProps & React.RefAttributes<HTMLElement>> = Reac
             )
         }
 
-        if (!to) {
+        if (!to || disabledReason) {
             element = (
                 <Tooltip
                     title={disabledReason ? <span className="italic">{disabledReason}</span> : tooltip || undefined}

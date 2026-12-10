@@ -11,7 +11,7 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
     anchoredToast,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { addProjectIdIfMissing } from 'lib/utils/kea-router'
 import { navigateToHref } from 'lib/utils/navigateToHref'

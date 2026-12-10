@@ -1,7 +1,7 @@
 import clsx from 'clsx'
 import { useMemo } from 'react'
 
-import { BarChart, TimeSeriesBarChart, type TimeSeriesBarChartConfig } from '@posthog/quill-charts'
+import { BarChart, TimeSeriesBarChart, type TimeSeriesBarChartConfig } from '@hoggium/quill-charts'
 
 import type { DataFrame } from '../../../../query/queryTypes'
 import { categoriesFromFrames } from '../../data/frameShapes'

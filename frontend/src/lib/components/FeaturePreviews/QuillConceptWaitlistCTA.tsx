@@ -2,7 +2,7 @@ import { useActions, useValues } from 'kea'
 import { useState } from 'react'
 
 import { IconBell, IconCheck } from '@posthog/icons'
-import { Button, Input, Text } from '@posthog/quill'
+import { Button, Input, Text } from '@hoggium/quill'
 
 import { hasConceptWaitlistSurvey, hasJoinedConceptWaitlist } from './ConceptWaitlistCTA'
 import { EnrichedEarlyAccessFeature, featurePreviewsLogic } from './featurePreviewsLogic'

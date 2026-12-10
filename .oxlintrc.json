@@ -118,17 +118,8 @@
                         "message": "Import CodeEditor from lib/monaco/CodeEditor instead — the lazy facade keeps monaco out of your chunk."
                     },
                     {
-                        "name": "@posthog/brand/hoggies",
-                        "message": "Inline-SVG hoggies bundle up to ~1 MB of JS each. Use the PNG export instead: import * as name from '@posthog/brand/hoggies/png/<name>' and wrap with pngHoggie from lib/brand/hoggies. If you truly need vector output, add an oxlint-disable comment stating why.",
-                        "allowTypeImports": true
-                    },
-                    {
-                        "name": "@posthog/brand/hoggies/svg",
-                        "message": "Inline-SVG hoggies bundle up to ~1 MB of JS each. Use the PNG export instead: import * as name from '@posthog/brand/hoggies/png/<name>' and wrap with pngHoggie from lib/brand/hoggies. If you truly need vector output, add an oxlint-disable comment stating why."
-                    },
-                    {
-                        "name": "@posthog/brand/hoggies/png",
-                        "message": "Import the per-asset stub instead: import * as name from '@posthog/brand/hoggies/png/<name>'. The barrel pulls every hoggie's stub into the graph."
+                        "name": "@posthog/brand",
+                        "message": "@posthog/brand is under a restricted upstream license. Use lib/brand or @posthog/icons instead."
                     },
                     {
                         "name": "storybook/preview-api",
@@ -142,8 +133,8 @@
                 ],
                 "patterns": [
                     {
-                        "group": ["@posthog/brand/hoggies/svg/*"],
-                        "message": "Inline-SVG hoggies bundle up to ~1 MB of JS each. Use the PNG export instead: import * as name from '@posthog/brand/hoggies/png/<name>' and wrap with pngHoggie from lib/brand/hoggies. If you truly need vector output, add an oxlint-disable comment stating why."
+                        "group": ["@posthog/brand/*"],
+                        "message": "@posthog/brand is under a restricted upstream license. Use lib/brand or @posthog/icons instead."
                     }
                 ]
             }
@@ -444,17 +435,8 @@
                                 "message": "Import CodeEditor from lib/monaco/CodeEditor instead — the lazy facade keeps monaco out of your chunk."
                             },
                             {
-                                "name": "@posthog/brand/hoggies",
-                                "message": "Inline-SVG hoggies bundle up to ~1 MB of JS each. Use the PNG export instead: import * as name from '@posthog/brand/hoggies/png/<name>' and wrap with pngHoggie from lib/brand/hoggies. If you truly need vector output, add an oxlint-disable comment stating why.",
-                                "allowTypeImports": true
-                            },
-                            {
-                                "name": "@posthog/brand/hoggies/svg",
-                                "message": "Inline-SVG hoggies bundle up to ~1 MB of JS each. Use the PNG export instead: import * as name from '@posthog/brand/hoggies/png/<name>' and wrap with pngHoggie from lib/brand/hoggies. If you truly need vector output, add an oxlint-disable comment stating why."
-                            },
-                            {
-                                "name": "@posthog/brand/hoggies/png",
-                                "message": "Import the per-asset stub instead: import * as name from '@posthog/brand/hoggies/png/<name>'. The barrel pulls every hoggie's stub into the graph."
+                                "name": "@posthog/brand",
+                                "message": "@posthog/brand is under a restricted upstream license. Use lib/brand or @posthog/icons instead."
                             },
                             {
                                 "name": "storybook/preview-api",
@@ -468,12 +450,12 @@
                         ],
                         "patterns": [
                             {
-                                "group": ["@posthog/brand/hoggies/svg/*"],
-                                "message": "Inline-SVG hoggies bundle up to ~1 MB of JS each. Use the PNG export instead: import * as name from '@posthog/brand/hoggies/png/<name>' and wrap with pngHoggie from lib/brand/hoggies. If you truly need vector output, add an oxlint-disable comment stating why."
+                                "group": ["@posthog/brand/*"],
+                                "message": "@posthog/brand is under a restricted upstream license. Use lib/brand or @posthog/icons instead."
                             },
                             {
                                 "group": ["lib/lemon-ui/**", "~/lib/lemon-ui/**"],
-                                "message": "Dashboards v2 is built on quill only. Use the @posthog/quill component (see packages/quill/packages/primitives/AGENTS.md), or build a quill primitive in products/dashboards_v2."
+                                "message": "Dashboards v2 is built on quill only. Use the @hoggium/quill component (see packages/quill/packages/primitives/AGENTS.md), or build a quill primitive in products/dashboards_v2."
                             },
                             {
                                 "group": [
@@ -482,7 +464,7 @@
                                     "lib/components/PropertyFilters/**",
                                     "~/lib/components/PropertyFilters/**"
                                 ],
-                                "message": "Dashboards v2 is built on quill only. Use the @posthog/quill component (see packages/quill/packages/primitives/AGENTS.md), or build a quill primitive in products/dashboards_v2. Filters pick fields with FieldSearch and values with ValueList."
+                                "message": "Dashboards v2 is built on quill only. Use the @hoggium/quill component (see packages/quill/packages/primitives/AGENTS.md), or build a quill primitive in products/dashboards_v2. Filters pick fields with FieldSearch and values with ValueList."
                             }
                         ]
                     }

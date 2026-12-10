@@ -2,13 +2,13 @@ import type {
   LinkedSignalReport,
   ScoutEmission,
   ScoutRun,
-} from "@posthog/api-client/posthog-client";
-import { scoutRunOutputCount } from "@posthog/core/scouts/scoutPresentation";
-import { SCOUT_RUNS_WINDOW_LABEL } from "@posthog/core/scouts/scoutRunsWindow";
+} from "@hoggium/api-client/posthog-client";
+import { scoutRunOutputCount } from "@hoggium/core/scouts/scoutPresentation";
+import { SCOUT_RUNS_WINDOW_LABEL } from "@hoggium/core/scouts/scoutRunsWindow";
 import { ANALYTICS_EVENTS } from "@posthog/shared";
-import { RelativeTimestamp } from "@posthog/ui/primitives/RelativeTimestamp";
-import { track } from "@posthog/ui/shell/analytics";
-import { getPostHogUrl } from "@posthog/ui/utils/urls";
+import { RelativeTimestamp } from "@hoggium/ui/primitives/RelativeTimestamp";
+import { track } from "@hoggium/ui/shell/analytics";
+import { getPostHogUrl } from "@hoggium/ui/utils/urls";
 import { useMemo, useState } from "react";
 import { useScoutEmissionReports } from "../hooks/useScoutEmissionReports";
 import { useScoutRunEmissions } from "../hooks/useScoutRunEmissions";

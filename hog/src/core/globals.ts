@@ -29,7 +29,7 @@ export const GLOBAL_OPTIONS = {
         placeholder: 'url',
         env: ['HOG_HOST'],
         parse: parseHost,
-        description: 'The PostHog host to use instead of the one in your credentials',
+        description: 'The Hoggium host to use instead of the one in your credentials',
     },
     dotenvFile: {
         type: 'string',
@@ -65,15 +65,7 @@ export const GLOBAL_OPTIONS = {
     skipSslVerification: {
         type: 'boolean',
         env: ['HOG_SKIP_SSL_VERIFICATION'],
-        description: 'Accept any TLS certificate, for a self-hosted PostHog with a self-signed one',
-    },
-    noTelemetry: {
-        type: 'boolean',
-        env: ['HOG_NO_TELEMETRY', 'DO_NOT_TRACK'],
-        config: 'cli.telemetry',
-        negate: true,
-        lenient: true,
-        description: 'Send no anonymous usage data to PostHog',
+        description: 'Accept any TLS certificate, for a self-hosted Hoggium with a self-signed one',
     },
     rateLimit: {
         type: 'string',

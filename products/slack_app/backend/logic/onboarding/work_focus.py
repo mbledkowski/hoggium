@@ -100,7 +100,7 @@ BOT_LOOKUP_BUDGET = Budget(burst=MAX_BOT_LOOKUPS, per_hour=1800)
 # The same text decides the size of the cache query, so it reads at most this many users at a time.
 MAX_PRIMED_USERS = 200
 
-# The model calls spend the team's PostHog AI credits, the same as the other Slack app calls.
+# The model calls spend the team's Hoggium AI credits, the same as the other Slack app calls.
 WORK_FOCUS_AI_PRODUCT = "slack_app"
 # Every Slack app call shares the product, so the captured generation carries this property to say which run made it.
 WORK_FOCUS_FLOW_PROPERTY = "slack_app_flow"
@@ -119,13 +119,13 @@ MAX_CANDIDATES = 5
 RANK_INSTRUCTIONS = (
     "`person` is the person the digest is for. `messages` holds Slack messages from other people that mention them. "
     "For the message this question names, "
-    "decide whether it describes work that PostHog could do for this person now: answer a product data question, "
+    "decide whether it describes work that Hoggium could do for this person now: answer a product data question, "
     "investigate a bug or an error, or change code in a connected repository."
 )
 RANK_TRUE = "The message asks for, reports or plans work of that kind."
 RANK_FALSE = (
-    "The message is chat, a greeting, a status note, work someone handed to PostHog, another AI agent or another app, "
-    "or work that PostHog cannot help with."
+    "The message is chat, a greeting, a status note, work someone handed to Hoggium, another AI agent or another app, "
+    "or work that Hoggium cannot help with."
 )
 RESOLVE_MIN_PROBABILITY = 0.5
 RESOLVE_INSTRUCTIONS = (
@@ -155,7 +155,7 @@ _CHANNEL_TYPE_SCOPES = {
     "mpim": "search:read.mpim",
 }
 
-WRITE_INSTRUCTIONS = """You write a short, friendly direct message from PostHog to one person in Slack. PostHog is an \
+WRITE_INSTRUCTIONS = """You write a short, friendly direct message from Hoggium to one person in Slack. Hoggium is an \
 AI agent that answers questions from product data (analytics, session replay, errors, feature flags, experiments) and \
 opens pull requests in connected repositories. The numbered messages are recent Slack messages from other people that \
 mention the person. The numbered threads, when given, are threads from the channels they are in that moved since \
@@ -168,10 +168,10 @@ Return:
 items, name only what those items cover, such as "👀 Since yesterday: pricing calls, a workflows check and two database fixes." \
 When there are none, lead into the suggestions, such as "👀 A couple of asks for you came in." Never call the items \
 the person's own work unless the person did them. Start it with one fitting emoji. At most 120 characters.
-- "suggestions": at most 3 tasks that PostHog could do for them, the most useful first. Each task has:
+- "suggestions": at most 3 tasks that Hoggium could do for them, the most useful first. Each task has:
   - "offer": one short line in the second person that ends with a question. At most 100 characters. For example: \
 "Chart previews ignore edited query params. Want me to find out why?"
-  - "request": the full task, written as the person would ask PostHog, such as "Find out why chart link previews \
+  - "request": the full task, written as the person would ask Hoggium, such as "Find out why chart link previews \
 ignore edited query parameters, and open a pull request with the fix." At most 500 characters.
   - "source": the number of the message the task comes from.
 - "summary": at most 5 one-line items on what happened in the threads, the ones the person is in first, then the \
@@ -188,8 +188,8 @@ blocker or a request is never just a status note, even when its latest message i
 list when no threads are given.
 
 Keep it short and friendly, with no other emoji and no em dashes. Never quote a message, never write a person's name, \
-and never copy private details. Never offer work that someone handed to PostHog, another AI agent or another app, or \
-that a thread already answered. Suggest nothing when no message shows work that PostHog can help with."""
+and never copy private details. Never offer work that someone handed to Hoggium, another AI agent or another app, or \
+that a thread already answered. Suggest nothing when no message shows work that Hoggium can help with."""
 
 _RESPONSE_FORMAT: ResponseFormatJSONSchema = {
     "type": "json_schema",
@@ -623,7 +623,7 @@ def _thread_ts_in(permalink: object) -> str | None:
 
 
 class _BotLookup:
-    """Whether a Slack user is an app, such as PostHog or another AI agent. Slack marks every app user with is_bot,
+    """Whether a Slack user is an app, such as Hoggium or another AI agent. Slack marks every app user with is_bot,
     so no list of agent names goes stale. An unknown user answers False, so a failed lookup never hides work: at worst
     the DM offers work that someone already handed to an agent. That is why a rate limit stops the lookups instead of
     retrying the run, which would spend the searches and AI credits again."""
@@ -839,7 +839,7 @@ def _collect(found: dict[tuple[str, str], FoundMessage], message: dict[str, Any]
 def rank_messages(
     team_id: int, messages: list[FoundMessage], *, flow: WorkFocusFlow, person: DigestPerson
 ) -> list[FoundMessage]:
-    """The messages most likely to hold work for PostHog, most likely first."""
+    """The messages most likely to hold work for Hoggium, most likely first."""
     client = _jev_client(team_id, flow=flow, classifier="work_focus_rank")
     scored: list[tuple[float, int]] = []
     for batch_start in range(0, len(messages), RANK_BATCH_SIZE):
@@ -966,7 +966,7 @@ def _clean_suggestions(raw: Any, candidates: list[FoundMessage]) -> list[WorkFoc
 
 def source_line(suggestion: WorkFocusSuggestion, slack_user_id: str) -> str | None:
     """A link to the message a suggestion came from. The author shows as a mention, so Slack renders the name and
-    PostHog keeps none."""
+    Hoggium keeps none."""
     if not suggestion.source_permalink:
         return None
     where = f" in #{suggestion.source_channel_name}" if suggestion.source_channel_name else ""

@@ -13,7 +13,7 @@ import {
     SelectSeparator,
     SelectTrigger,
     SelectValue,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { QuillChartOptionLabel } from 'lib/components/ChartOptions/QuillChartOptionLabel'
 import { BIN_COUNT_AUTO } from 'lib/constants'

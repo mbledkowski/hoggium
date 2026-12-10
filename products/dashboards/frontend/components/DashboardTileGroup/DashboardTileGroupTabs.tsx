@@ -1,5 +1,5 @@
 import { IconPlusSmall } from '@posthog/icons'
-import { Button, Skeleton, Tabs, TabsContent, TabsList, TabsTrigger } from '@posthog/quill'
+import { Button, Skeleton, Tabs, TabsContent, TabsList, TabsTrigger } from '@hoggium/quill'
 
 import type { DashboardWidgetPlacementDestination } from 'lib/components/Cards/InsightCard/DashboardWidgetPlacementMenu'
 import { Tooltip } from 'lib/lemon-ui/Tooltip'

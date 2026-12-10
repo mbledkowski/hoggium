@@ -1,5 +1,5 @@
 
-import { Button, Text } from '@posthog/quill'
+import { Button, Text } from '@hoggium/quill'
 
 import { useTimeFilter } from '../../filters/time/timeFilterSpec'
 

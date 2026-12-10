@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { IconSparkles } from '@posthog/icons'
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import { cn } from 'lib/utils/css-classes'
 import { inStorybook } from 'lib/utils/dom'
@@ -35,14 +35,14 @@ export function QuillDashboardTemplateDetailActions({
                         : !previewDashboardId
                           ? 'Open the preview first'
                           : !dataProcessingAccepted
-                            ? (dataProcessingApprovalDisabledReason ?? 'Approve AI data processing to use PostHog AI')
+                            ? (dataProcessingApprovalDisabledReason ?? 'Approve AI data processing to use Hoggium AI')
                             : undefined
                 }
                 data-attr="metrics-dashboard-review-edit-with-ai"
             >
                 <IconSparkles className="text-ai" />
                 <span className={cn('rainbow-text font-semibold', !inStorybook() && 'rainbow-text-animating')}>
-                    Edit with PostHog AI
+                    Edit with Hoggium AI
                 </span>
             </Button>
             {regenerable && (

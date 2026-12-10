@@ -1,62 +1,15 @@
-import { useActions, useValues } from 'kea'
+import { useValues } from 'kea'
 import posthog from 'posthog-js'
 import { useEffect, useMemo, useState } from 'react'
 
 import { IconInfo } from '@posthog/icons'
-import { LemonBanner, LemonButton, Tooltip } from '@posthog/lemon-ui'
+import { LemonButton, Tooltip } from '@posthog/lemon-ui'
 
-import { LemonDialog } from 'lib/lemon-ui/LemonDialog'
 import { LemonModal } from 'lib/lemon-ui/LemonModal'
 import { withInertLinks } from 'scenes/hog-functions/email-templater/emailPreviewHtml'
 import { emailTemplaterLogic } from 'scenes/hog-functions/email-templater/emailTemplaterLogic'
 
-import { emailDocumentFromValue } from '../emailDocument'
 import { renderEmailHtml } from '../renderEmailHtml'
-import { EmailEditorSwitchBackFeedback } from './EmailEditorSwitchBackFeedback'
-
-function captureSwitch(to: 'old' | 'new', emailType: string, source: string): void {
-    // pinned: analytics event name and properties, renaming breaks dashboards
-    posthog.capture('email editor switched', { to, email_type: emailType, source })
-}
-
-/** Next to the new editor's other controls: the way back, for anyone who needs it. */
-function UseOldButton(): JSX.Element {
-    const { logicProps, convertedEmailDocument } = useValues(emailTemplaterLogic)
-    const { setPrefersOldEmailEditor } = useActions(emailTemplaterLogic)
-    const savedInNewEditor = !!emailDocumentFromValue(logicProps.value).document
-    // A modal that only saves on Save holds its edits in the canvas, and switching drops them.
-    const holdsUnsavedEdits = !logicProps.liveChanges && logicProps.layout !== 'inline'
-    const switchToOld = (): void => {
-        captureSwitch(
-            'old',
-            logicProps.type,
-            savedInNewEditor ? 'document' : convertedEmailDocument ? 'converted' : 'new'
-        )
-        setPrefersOldEmailEditor(true)
-    }
-    return (
-        <LemonButton
-            size="xsmall"
-            data-attr="email-editor-use-old"
-            onClick={() => {
-                if (!savedInNewEditor && !holdsUnsavedEdits) {
-                    switchToOld()
-                    return
-                }
-                LemonDialog.open({
-                    title: 'Use the old editor?',
-                    description: savedInNewEditor
-                        ? "This email was made in the new editor. The old one opens it with the same blocks, and saving there replaces the new editor's version. Changes you haven't saved here won't carry over."
-                        : "Changes you haven't saved here won't carry over to the old editor.",
-                    primaryButton: { children: 'Use the old editor', onClick: switchToOld },
-                    secondaryButton: { children: 'Keep the new editor' },
-                })
-            }}
-        >
-            Use old editor
-        </LemonButton>
-    )
-}
 
 /** Shown on an old-editor email in the new editor, where it's converted but not yet saved. */
 function ConvertedNotice(): JSX.Element | null {
@@ -134,45 +87,4 @@ function ConvertedNotice(): JSX.Element | null {
     )
 }
 
-/** Above the old editor: why this email is here, and the way to the new one when it can open there. */
-function OldEditorBar(): JSX.Element | null {
-    const { logicProps, prefersOldEmailEditor, emailConversion } = useValues(emailTemplaterLogic)
-    const { setPrefersOldEmailEditor } = useActions(emailTemplaterLogic)
-    if (prefersOldEmailEditor) {
-        return (
-            <div
-                className="flex items-center justify-between gap-2 px-2 py-1 border-b shrink-0 flex-wrap"
-                data-attr="email-editor-old-bar"
-            >
-                <span className="flex items-center gap-1">
-                    <span className="text-xs text-secondary">You're using the old editor.</span>
-                    <EmailEditorSwitchBackFeedback />
-                </span>
-                <LemonButton
-                    size="xsmall"
-                    type="secondary"
-                    data-attr="email-editor-use-new"
-                    onClick={() => {
-                        captureSwitch('new', logicProps.type, 'old')
-                        setPrefersOldEmailEditor(false)
-                    }}
-                >
-                    Use new editor
-                </LemonButton>
-            </div>
-        )
-    }
-    if (emailConversion?.unsupported.length) {
-        return (
-            <div data-attr="email-editor-convert-unsupported">
-                <LemonBanner type="info" className="rounded-none">
-                    This email stays on the old editor because the new one doesn't support{' '}
-                    {emailConversion.unsupported.join(', ')} yet.
-                </LemonBanner>
-            </div>
-        )
-    }
-    return null
-}
-
-export const EmailEditorSwitch = { UseOldButton, ConvertedNotice, OldEditorBar }
+export const EmailEditorSwitch = { ConvertedNotice }

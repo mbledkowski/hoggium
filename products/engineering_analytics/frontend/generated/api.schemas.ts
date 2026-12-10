@@ -4,7 +4,7 @@
  *   hogli build:openapi
  * Questions or issues? #team-devex on Slack
  *
- * PostHog API - generated
+ * Hoggium API - generated
  * OpenAPI spec version: 1.0.0
  */
 export interface AuthorApi {
@@ -1869,7 +1869,7 @@ export interface QuarantineRequestApi {
     repo?: string | null
     /** Why the test is quarantined. Required for quarantine and extend; ignored by remove. */
     reason?: string
-    /** GitHub team or user handle responsible for the fix, e.g. '@PostHog/team-x'. Required for quarantine and extend. */
+    /** GitHub team or user handle responsible for the fix, e.g. '@org/team-x'. Required for quarantine and extend. */
     owner?: string
     /** Existing tracking issue URL, carried forward on extend and remove. Ignored by quarantine, which files a fresh issue. */
     issue?: string

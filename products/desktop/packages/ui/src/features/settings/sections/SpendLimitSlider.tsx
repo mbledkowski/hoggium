@@ -1,13 +1,13 @@
 import {
   formatUsd,
   formatUsdCompact,
-} from "@posthog/core/billing/spendAnalysisFormat";
+} from "@hoggium/core/billing/spendAnalysisFormat";
 import {
   niceCeil,
   type SpendLimitLevel,
   spendTickIncrement,
-} from "@posthog/core/billing/spendLimits";
-import { SpendKnobValue } from "@posthog/ui/features/settings/sections/SpendKnobValue";
+} from "@hoggium/core/billing/spendLimits";
+import { SpendKnobValue } from "@hoggium/ui/features/settings/sections/SpendKnobValue";
 import { useRef, useState } from "react";
 
 function isPositive(value: number | null): value is number {

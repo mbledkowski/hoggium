@@ -1,4 +1,4 @@
-import { Badge, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Badge, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import { SourceStatus } from '../../logic/marketingAnalyticsLogic'
 import { getStatusDisplay } from './StatusIcon'

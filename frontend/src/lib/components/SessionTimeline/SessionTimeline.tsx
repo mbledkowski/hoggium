@@ -26,7 +26,7 @@ export interface SessionTimelineHandle {
     scrollToItem: (itemId: string) => void
 }
 
-export type TimelineMarkerColor = 'blue' | 'yellow' | 'red'
+export type TimelineMarkerColor = 'green' | 'purple' | 'red'
 
 export interface SessionTimelineProps {
     collector: ItemCollector
@@ -41,7 +41,7 @@ export const SessionTimeline = forwardRef<SessionTimelineHandle, SessionTimeline
     {
         collector,
         selectedItemId,
-        selectedItemMarkerColor = 'yellow',
+        selectedItemMarkerColor = 'purple',
         className,
         onTimeClick,
         categoryControlsPosition = 'sidebar',
@@ -267,8 +267,8 @@ const itemContainer = cva({
             false: null,
         },
         markerColor: {
-            blue: 'before:bg-brand-blue',
-            yellow: 'before:bg-brand-yellow',
+            green: 'before:bg-brand-green',
+            purple: 'before:bg-brand-purple',
             red: 'before:bg-brand-red',
         },
     },

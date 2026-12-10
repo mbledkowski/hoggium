@@ -1,15 +1,16 @@
+import { Button, Text } from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
 import { Form } from 'kea-forms'
 
 import { IconPlus } from '@posthog/icons'
 import { LemonButton, LemonInput, LemonModal, LemonSelect } from '@posthog/lemon-ui'
-import { Button, Text } from '@posthog/quill'
 
 import { RestrictionScope, useRestrictedArea } from 'lib/components/RestrictedArea'
 import { ScopeAccessRow } from 'lib/components/ScopeAccessRow/ScopeAccessRow'
 import { TeamMembershipLevel } from 'lib/constants'
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 import { LemonField } from 'lib/lemon-ui/LemonField'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import type { ScopeAccessLevel } from 'lib/scopes'
 
 import { APIKeyTable } from '../shared/APIKeyTable'
@@ -30,6 +31,7 @@ function EditKeyModal(): JSX.Element {
     } = useValues(projectSecretAPIKeysLogic)
     const { setEditingKeyId, setScopeRadioValue, submitEditingKey, setSearchTerm } =
         useActions(projectSecretAPIKeysLogic)
+    const { proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const todayRailNav = useFeatureFlag('TODAY_RAIL_NAV')
 
     const isNew = editingKeyId === 'new'
@@ -44,8 +46,10 @@ function EditKeyModal(): JSX.Element {
 
     const closeModal = (): void => setEditingKeyId(null)
     const renderScopeRow = ({ key, label, info, disabledActions }: (typeof filteredScopes)[number]): JSX.Element => {
+        const unavailableReason = key === 'billing' ? proprietaryFeaturesDisabledReason : undefined
         const disabledReason = (action: 'read' | 'write'): string | undefined =>
-            disabledActions?.includes(action) ? 'Not available for project secret API keys' : undefined
+            unavailableReason ??
+            (disabledActions?.includes(action) ? 'Not available for project secret API keys' : undefined)
         return (
             <ScopeAccessRow
                 key={key}

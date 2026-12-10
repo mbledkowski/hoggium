@@ -1,11 +1,9 @@
 import { useActions, useValues } from 'kea'
 import { router } from 'kea-router'
 
-import * as mailboxPng from '@posthog/brand/hoggies/png/mailbox'
-import { IconPlus } from '@posthog/icons'
+import { IconBell, IconPlus } from '@posthog/icons'
 import { LemonBanner, LemonButton, LemonDropdown, LemonInput, LemonSkeleton, LemonSwitch } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { ConfirmDeleteButton } from 'lib/components/ConfirmDeleteButton'
 import { HogFunctionIcon } from 'scenes/hog-functions/configuration/HogFunctionIcon'
 import { getNotificationDescription } from 'scenes/hog-functions/list/notificationDescription'
@@ -14,8 +12,6 @@ import {
     surveyNotificationsListLogic,
 } from 'scenes/surveys/surveyNotificationsListLogic'
 import { urls } from 'scenes/urls'
-
-const HedgehogMailbox = pngHoggie(mailboxPng)
 
 function surveyNotificationsUrl(surveyId: string, params: Record<string, string> = {}): string {
     const search = new URLSearchParams({ tab: 'notifications', ...params }).toString()
@@ -156,7 +152,7 @@ export function SurveyNotificationsList(): JSX.Element {
                     </LemonBanner>
                 ) : null}
                 <section className="flex flex-col items-center gap-5 px-6 py-12 text-center">
-                    <HedgehogMailbox className="h-32 w-auto" />
+                    <IconBell className="text-4xl text-muted" />
                     <div className="flex flex-col gap-1.5 max-w-md">
                         <h3 className="m-0 text-base font-semibold">Get notified when responses land</h3>
                         <p className="m-0 text-sm text-muted">

@@ -280,7 +280,7 @@ def test_routing_skips_quietly(
 
 
 # An App can edit or delete only its own comments, so stamphog deletes a routing comment it posted
-# and the PostHog App posts the new one.
+# and the Hoggium App posts the new one.
 _REPLACES_STAMPHOG_COMMENT = [("delete_comment", STAMPHOG_TOKEN), ("issue_comment", POSTHOG_APP_TOKEN)]
 _DELETES_STAMPHOG_COMMENT = [("delete_comment", STAMPHOG_TOKEN)]
 
@@ -696,7 +696,7 @@ def test_fallback_approval_requests_only_pinned_owners(
 def test_the_clean_review_switch_waits_for_reviewhog(
     name: str, before_call: str | None, expect_routed: bool, team, user, routing_chain, safety_net
 ) -> None:
-    # Label mode without the label: only a silent review after a clean PostHog Review can review this head.
+    # Label mode without the label: only a silent review after a clean Hoggium Review can review this head.
     repo_config = _setup(routing_chain, team, user, routing_mode="fallback", review_mode=ReviewMode.LABEL)
     with team_scope(team.id):
         StamphogRepoConfig.objects.for_team(team.id).filter(id=repo_config.id).update(

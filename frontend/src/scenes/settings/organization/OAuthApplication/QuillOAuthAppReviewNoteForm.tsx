@@ -1,7 +1,7 @@
 import { useActions } from 'kea'
 import { Form, Field as KeaField } from 'kea-forms'
 
-import { Button, Field, FieldDescription, FieldError, FieldLabel, Textarea } from '@posthog/quill'
+import { Button, Field, FieldDescription, FieldError, FieldLabel, Textarea } from '@hoggium/quill'
 
 import { OrganizationOAuthApplicationDetailApi } from '~/generated/core/api.schemas'
 
@@ -21,7 +21,7 @@ export function QuillOAuthAppReviewNoteForm({ app }: { app: OrganizationOAuthApp
             <KeaField name="note" noStyle>
                 {({ id, value, onChange, error }) => (
                     <Field data-invalid={error ? true : undefined}>
-                        <FieldLabel htmlFor={id}>Note to PostHog staff</FieldLabel>
+                        <FieldLabel htmlFor={id}>Note to Hoggium staff</FieldLabel>
                         <Textarea
                             id={id}
                             value={value ?? ''}

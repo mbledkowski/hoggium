@@ -2,18 +2,18 @@ import type { AvailableCommand } from "@agentclientprotocol/sdk";
 import {
   AI_FEEDBACK_TEXT_MAX_LENGTH,
   buildSlashFeedbackEvents,
-} from "@posthog/core/analytics/aiFeedback";
+} from "@hoggium/core/analytics/aiFeedback";
 import {
   basename,
   parseCommandLine,
-} from "@posthog/core/message-editor/commands";
+} from "@hoggium/core/message-editor/commands";
 import { escapeXmlAttr, type SkillSource } from "@posthog/shared";
 import {
   ANALYTICS_EVENTS,
   type FeedbackType,
 } from "@posthog/shared/analytics-events";
-import { useAddDirectoryDialogStore } from "@posthog/ui/features/folder-picker/addDirectoryDialogStore";
-import { toast } from "@posthog/ui/primitives/toast";
+import { useAddDirectoryDialogStore } from "@hoggium/ui/features/folder-picker/addDirectoryDialogStore";
+import { toast } from "@hoggium/ui/primitives/toast";
 import type { Editor } from "@tiptap/core";
 import { track } from "../../shell/analytics";
 import { selectDirectory } from "./hostApi";

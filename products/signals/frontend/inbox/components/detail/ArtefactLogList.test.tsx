@@ -184,7 +184,7 @@ describe('ArtefactLogList', () => {
             expect(screen.queryByText(url)).not.toBeInTheDocument()
         }
         expect(screen.getByText('PR replacement needs attention')).toBeInTheDocument()
-        expect(screen.getByText(/Not closed by PostHog/)).toBeInTheDocument()
+        expect(screen.getByText(/Not closed by Hoggium/)).toBeInTheDocument()
         expect(screen.queryByText('Internal lease')).not.toBeInTheDocument()
     })
 

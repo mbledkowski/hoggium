@@ -17,7 +17,7 @@
             "description": "The Fivetran account info response, unchanged. Send it once, with the first upload."
         },
         "connections": {
-            "description": "At most 25 connections. A connection uploaded again replaces its plan, unless it is already created in PostHog or skipped.",
+            "description": "At most 25 connections. A connection uploaded again replaces its plan, unless it is already created in Hoggium or skipped.",
             "items": {
                 "properties": {
                     "connection": {
@@ -51,7 +51,7 @@
             "type": "array"
         },
         "destinations": {
-            "description": "Fivetran destination details responses, unchanged. Send them before the connections that use them, so PostHog reads each connection's sync time in its destination's time zone.",
+            "description": "Fivetran destination details responses, unchanged. Send them before the connections that use them, so Hoggium reads each connection's sync time in its destination's time zone.",
             "items": {
                 "additionalProperties": {},
                 "propertyNames": {

@@ -7,7 +7,7 @@ import {
 } from '@tanstack/react-table'
 import * as React from 'react'
 
-import { Badge, Checkbox, Field, Label } from '@posthog/quill-primitives'
+import { Badge, Checkbox, Field, Label } from '@hoggium/quill-primitives'
 
 import { DataTable } from './data-table'
 

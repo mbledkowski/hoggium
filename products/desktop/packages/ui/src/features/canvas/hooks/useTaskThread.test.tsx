@@ -14,10 +14,10 @@ const mockTaskThreadService = vi.hoisted(() => ({
   postMessageToAgent: vi.fn(),
 }));
 
-vi.mock("@posthog/ui/features/auth/authClient", () => ({
+vi.mock("@hoggium/ui/features/auth/authClient", () => ({
   useOptionalAuthenticatedClient: () => mockClient,
 }));
-vi.mock("@posthog/di/react", () => ({
+vi.mock("@hoggium/di/react", () => ({
   useService: () => mockTaskThreadService,
 }));
 

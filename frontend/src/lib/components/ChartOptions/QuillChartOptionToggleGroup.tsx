@@ -1,6 +1,6 @@
 import { useId } from 'react'
 
-import { Field, ToggleGroup, ToggleGroupItem } from '@posthog/quill'
+import { Field, ToggleGroup, ToggleGroupItem } from '@hoggium/quill'
 
 import type { ChartOptionToggleGroupProps } from './ChartOptionToggleGroup'
 import { QuillChartOptionLabel } from './QuillChartOptionLabel'

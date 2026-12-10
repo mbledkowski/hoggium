@@ -179,7 +179,7 @@ export class ResolutionError extends Error {
 export class ConnectionRateLimitError extends Error {
     constructor(address: string) {
         super(
-            `PostHog opened too many new connections to ${address} in a short time, so this request did not start. This usually means the destination is timing out or closing connections.`
+            `Hoggium opened too many new connections to ${address} in a short time, so this request did not start. This usually means the destination is timing out or closing connections.`
         )
         this.name = 'ConnectionRateLimitError'
     }

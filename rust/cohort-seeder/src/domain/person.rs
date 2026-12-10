@@ -1272,12 +1272,12 @@ mod tests {
             "both conditions are still decided without the VM"
         );
 
-        // Every person satisfies one leaf or the other — a PostHog address through `is_set`, a
+        // Every person satisfies one leaf or the other — a Hoggium address through `is_set`, a
         // missing one through `not_icontains` — which is what makes this cohort the whole team and
         // why no row of it can be dropped.
         let (outcome, _) = quiet.evaluate_row(&person, r#"{"email":"a@posthog.com"}"#, &ctx);
         let PersonRowOutcome::Seed(seed) = outcome else {
-            panic!("a PostHog address still satisfies is_set, got {outcome:?}");
+            panic!("a Hoggium address still satisfies is_set, got {outcome:?}");
         };
         assert_eq!(seed.matched(), &[hash(HASH_A)]);
     }

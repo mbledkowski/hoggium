@@ -1,5 +1,5 @@
 import { IconDatabase, IconPeople, IconServer, IconShieldLock, IconToggle } from '@posthog/icons'
-import { DropdownMenuItem, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger } from '@posthog/quill'
+import { DropdownMenuItem, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger } from '@hoggium/quill'
 
 import { urls } from 'scenes/urls'
 

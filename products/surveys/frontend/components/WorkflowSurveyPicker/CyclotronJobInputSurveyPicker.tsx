@@ -32,7 +32,7 @@ function NoRecentSurveysShownWarning(): JSX.Element | null {
     return (
         <LemonBanner type="warning">
             No survey has been shown in this project in the last 30 days. Check that your app loads surveys and uses a
-            recent PostHog SDK, or people may not see this one.
+            recent SDK, or people may not see this one.
         </LemonBanner>
     )
 }

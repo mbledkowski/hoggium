@@ -1,9 +1,9 @@
-import { resolveService } from "@posthog/di/container";
+import { resolveService } from "@hoggium/di/container";
 import {
   HOST_TRPC_CLIENT,
   type HostTrpcClient,
-} from "@posthog/host-router/client";
-import type { HostRouter } from "@posthog/host-router/router";
+} from "@hoggium/host-router/client";
+import type { HostRouter } from "@hoggium/host-router/router";
 import type { GithubRef } from "@posthog/shared";
 import {
   createTRPCOptionsProxy,

@@ -14,6 +14,8 @@ import { featureFlagLogic } from 'lib/logic/featureFlagLogic'
 import { openAiPrompt } from 'lib/utils/openAiPrompt'
 import { SceneExport } from 'scenes/sceneTypes'
 
+import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
+
 import type {
     GoalApi,
     RecapHighlightApi,
@@ -164,6 +166,7 @@ function RecapPlaceholder({
 
 export function WebAnalyticsRecapScene(): JSX.Element {
     const { featureFlags } = useValues(featureFlagLogic)
+    const { aiChatBackendAvailable } = useValues(aiShellLogic)
     const { recap: loadedRecap, recapLoading, recapLoadFailed } = useValues(webAnalyticsRecapLogic)
     const recap = loadedRecap as WebAnalyticsRecapResponseApi | null
     const {
@@ -224,7 +227,7 @@ export function WebAnalyticsRecapScene(): JSX.Element {
         return (
             <RecapPlaceholder
                 title="Couldn't load your recap"
-                description="Something went wrong while building this recap. Try again, and if it keeps happening contact support."
+                description="Something went wrong while building this recap. Try again, and if it keeps happening contact your instance administrator."
                 action={
                     <LemonButton
                         type="primary"
@@ -475,18 +478,19 @@ export function WebAnalyticsRecapScene(): JSX.Element {
                             <IconSparkles className="text-4xl text-accent mx-auto" />
                             <h3 className="font-title text-2xl font-bold mt-3">Curious what's behind the numbers?</h3>
                             <p className="text-secondary mt-2">
-                                PostHog AI can explain what changed this week and what to look at next.
+                                Hoggium AI can explain what changed this week and what to look at next.
                             </p>
                             <LemonButton
                                 type="primary"
                                 className="mt-5 mx-auto"
                                 icon={<IconSparkles />}
+                                disabledReason={aiChatBackendAvailable ? undefined : AI_CHAT_UNAVAILABLE_REASON}
                                 onClick={() => {
                                     recordCtaClicked('ask_posthog_ai')
                                     void openAiPrompt(buildRecapMaxPrompt(recap))
                                 }}
                             >
-                                Ask PostHog AI about your week
+                                Ask Hoggium AI about your week
                             </LemonButton>
                         </div>
                     </Reveal>

@@ -1,5 +1,5 @@
 import { IconPiggyBank, IconPlus } from '@posthog/icons'
-import { Button, Empty, EmptyContent, EmptyHeader, EmptyTitle, IconStack, IconStackItem, Text } from '@posthog/quill'
+import { Button, Empty, EmptyContent, EmptyHeader, EmptyTitle, IconStack, IconStackItem, Text } from '@hoggium/quill'
 
 import { AccessControlAction } from 'lib/components/AccessControlAction'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'

@@ -413,7 +413,7 @@ export interface ReportArtefactWriteApi {
 }
 
 /** `PriorityAssessment` requires a non-empty explanation. */
-export const MANUAL_PRIORITY_EXPLANATION = 'Priority set by hand from the PostHog mobile app'
+export const MANUAL_PRIORITY_EXPLANATION = 'Priority set by hand from the Hoggium mobile app'
 
 /** `POST signals/reports/{id}/artefacts/` with a `priority_judgment`: the newest one is the report's priority. */
 export function postPriorityJudgment(

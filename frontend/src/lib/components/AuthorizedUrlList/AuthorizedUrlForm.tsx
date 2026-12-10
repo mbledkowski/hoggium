@@ -36,8 +36,8 @@ export function AuthorizedUrlForm({
     const quillSurface = useQuillSurface()
 
     const placeholder = allowWildCards
-        ? 'Enter a URL or wildcard subdomain (e.g. https://*.posthog.com)'
-        : 'Enter a URL (e.g. https://posthog.com)'
+        ? 'Enter a URL or wildcard subdomain (e.g. https://*.example.com)'
+        : 'Enter a URL (e.g. https://example.com)'
 
     if (quillSurface) {
         return (

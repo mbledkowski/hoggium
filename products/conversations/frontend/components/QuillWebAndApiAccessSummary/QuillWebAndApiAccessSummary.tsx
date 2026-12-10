@@ -1,4 +1,4 @@
-import { Button, Item, ItemActions, ItemContent, ItemDescription } from '@posthog/quill'
+import { Button, Item, ItemActions, ItemContent, ItemDescription } from '@hoggium/quill'
 
 export function QuillWebAndApiAccessSummary({
     domainsSummary,

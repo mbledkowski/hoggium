@@ -27,7 +27,8 @@ export function TrainingTab(): JSX.Element {
                         'data-attr': 'autoresearch-model-training-runs-retry',
                     }}
                 >
-                    Couldn't load this model's training runs. Try again, and if it keeps happening contact support.
+                    Couldn't load this model's training runs. Try again, and if it keeps happening contact your instance
+                    administrator.
                 </LemonBanner>
             ) : trainingRuns.length === 0 ? (
                 <EmptyTab icon={<IconRefresh />} title="No training runs yet">

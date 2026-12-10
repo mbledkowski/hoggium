@@ -126,7 +126,7 @@ export function TransactionalEmailsTable(): JSX.Element {
                             options={[
                                 { value: 'all', label: 'All' },
                                 { value: 'code', label: 'Code', icon: <IconCode /> },
-                                { value: 'posthog', label: 'PostHog', icon: <IconLetter /> },
+                                { value: 'posthog', label: 'Hoggium', icon: <IconLetter /> },
                             ]}
                             data-attr="transactional-emails-managed-by-filter"
                         />

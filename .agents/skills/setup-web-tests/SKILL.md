@@ -80,7 +80,7 @@ echo "127.0.0.1 kafka clickhouse clickhouse-coordinator objectstorage" | sudo te
 
 ## Environment variables
 
-The workflow-level `env:` section in [`.depot/workflows/ci-backend.yml`](../../../.depot/workflows/ci-backend.yml) defines the test environment variables.
+The workflow-level `env:` section of the backend test job in CI defines the test environment variables.
 For local development defaults, copy `.env.example` to `.env`.
 
 ## Additional Setup
@@ -117,7 +117,7 @@ Default ignores: `--ignore=posthog/user_scripts --ignore=services/stripe-mock --
 
 ## Debugging installation issues
 
-Compare your setup with [`.depot/workflows/ci-backend.yml`](../../../.depot/workflows/ci-backend.yml) when installation fails.
+Compare your setup with the backend test job in CI when installation fails.
 It defines:
 
 - Exact Python version used in CI

@@ -1,8 +1,8 @@
+import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@hoggium/quill'
 import { useValues } from 'kea'
 import { useEffect } from 'react'
 
 import { IconMCP } from '@posthog/icons'
-import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@posthog/quill'
 
 import { CommandBlock } from 'lib/components/CommandBlock/CommandBlock'
 import { agentConnectionLogic } from 'lib/components/MCPHint/agentConnectionLogic'
@@ -10,13 +10,15 @@ import { MCP_INSTALL_COMMAND } from 'lib/components/MCPHint/constants'
 import { captureMcpCardEvent } from 'lib/components/NavPanelAdvertisement/navPanelAdEvents'
 import { NAV_PANEL_PLACEMENT } from 'lib/components/NavPanelAdvertisement/navPanelAdShared'
 import { MCP_AD_LOGIC_PROPS } from 'lib/components/NavPanelAdvertisement/NavPanelMcpCard'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 
 import { TodayPromoDismissButton } from './TodayPromoDismissButton'
 
 export function TodayMcpCallout(): JSX.Element | null {
     const { hasConnectedAgent } = useValues(agentConnectionLogic)
+    const { mcpServerAvailable } = useValues(preflightLogic)
     // `null` means no lookup has succeeded, which never counts as eligible.
-    const shouldShow = hasConnectedAgent === false
+    const shouldShow = mcpServerAvailable && hasConnectedAgent === false
 
     useEffect(() => {
         if (shouldShow) {
@@ -36,7 +38,7 @@ export function TodayMcpCallout(): JSX.Element | null {
             <ItemContent className="min-w-0">
                 <ItemTitle>Connect your AI agent</ItemTitle>
                 <ItemDescription className="line-clamp-none">
-                    Let Claude Code, Cursor, or Codex work with your PostHog data. Run this in your terminal:
+                    Let Claude Code, Cursor, or Codex work with your Hoggium data. Run this in your terminal:
                 </ItemDescription>
                 <CommandBlock
                     command={MCP_INSTALL_COMMAND}

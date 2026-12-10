@@ -13,12 +13,12 @@ function boldOutline(strokeWidth: number): SVGProps<SVGSVGElement> {
 }
 
 // @posthog/icons icons leave padding inside their 24x24 box and the brand marks do not, so the icons are
-// scaled up to match. The PostHog mark is wide and short, so it needs more scale.
+// scaled up to match. The Hoggium mark is wide and short, so it needs more scale.
 const ICON_MARKS: Record<
     IconMarkName,
     { Icon: typeof IconLogomark; className?: string; outline?: SVGProps<SVGSVGElement> }
 > = {
-    PostHog: { Icon: IconLogomark, className: 'scale-[1.18]' },
+    Hoggium: { Icon: IconLogomark, className: 'scale-[1.18]' },
     'Unbranded model': { Icon: IconBrain, className: 'scale-110', outline: boldOutline(0.2) },
     'Other harnesses': { Icon: IconLaptop, className: 'scale-110', outline: boldOutline(0.15) },
     'Unidentified client': { Icon: IconQuestion },

@@ -160,10 +160,10 @@ class ExperimentAdmin(admin.ModelAdmin):
             )
         return ""
 
-    @admin.display(description="PostHog Admin")
+    @admin.display(description="Hoggium Admin")
     def console_link(self, experiment: Experiment):
         return format_html(
-            '<a href="{}?experiment={}">Repairs, migration and recalculations: now in PostHog Admin &#8599;</a>',
+            '<a href="{}?experiment={}">Repairs, migration and recalculations: now in Hoggium Admin &#8599;</a>',
             reverse("admin_console_tool", kwargs={"tool_key": "experiments"}),
             experiment.pk,
         )

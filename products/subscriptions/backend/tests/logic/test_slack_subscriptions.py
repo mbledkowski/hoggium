@@ -104,7 +104,7 @@ class TestSlackSubscriptionsTasks(APIBaseTest):
                 "elements": [
                     {
                         "type": "button",
-                        "text": {"type": "plain_text", "text": "View in PostHog"},
+                        "text": {"type": "plain_text", "text": "View in Hoggium"},
                         "url": "http://localhost:8010/insights/123456?utm_source=posthog&utm_campaign=subscription_report&utm_medium=slack",
                     },
                     {
@@ -119,7 +119,7 @@ class TestSlackSubscriptionsTasks(APIBaseTest):
                 "elements": [
                     {
                         "type": "mrkdwn",
-                        "text": "💬 <https://posthog.com/docs/slack-app?utm_source=posthog&utm_campaign=subscription_report&utm_medium=slack|Set up the @PostHog bot> to ask follow-up questions about your reports here.",
+                        "text": "💬 <https://posthog.com/docs/slack-app?utm_source=posthog&utm_campaign=subscription_report&utm_medium=slack|Set up the @Hoggium bot> to ask follow-up questions about your reports here.",
                     }
                 ],
             },
@@ -143,13 +143,13 @@ class TestSlackSubscriptionsTasks(APIBaseTest):
                 "new_without_title",
                 None,
                 True,
-                "This channel has been subscribed to the Insight *My Test subscription* on PostHog! 🎉\n\nThe next one will be sent on Wednesday February 02, 2022",
+                "This channel has been subscribed to the Insight *My Test subscription* on Hoggium! 🎉\n\nThe next one will be sent on Wednesday February 02, 2022",
             ),
             (
                 "new_with_title",
                 "Weekly KPI Report",
                 True,
-                "This channel has been subscribed to *Weekly KPI Report* (Insight: My Test subscription) on PostHog! 🎉\n\nThe next one will be sent on Wednesday February 02, 2022",
+                "This channel has been subscribed to *Weekly KPI Report* (Insight: My Test subscription) on Hoggium! 🎉\n\nThe next one will be sent on Wednesday February 02, 2022",
             ),
             (
                 "recurring_with_failed_export",
@@ -269,7 +269,7 @@ class TestSlackSubscriptionsTasks(APIBaseTest):
                 "elements": [
                     {
                         "type": "button",
-                        "text": {"type": "plain_text", "text": "View in PostHog"},
+                        "text": {"type": "plain_text", "text": "View in Hoggium"},
                         "url": f"http://localhost:8010/dashboard/{self.dashboard.id}?utm_source=posthog&utm_campaign=subscription_report&utm_medium=slack",
                     },
                     {
@@ -284,7 +284,7 @@ class TestSlackSubscriptionsTasks(APIBaseTest):
                 "elements": [
                     {
                         "type": "mrkdwn",
-                        "text": "💬 <https://posthog.com/docs/slack-app?utm_source=posthog&utm_campaign=subscription_report&utm_medium=slack|Set up the @PostHog bot> to ask follow-up questions about your reports here.",
+                        "text": "💬 <https://posthog.com/docs/slack-app?utm_source=posthog&utm_campaign=subscription_report&utm_medium=slack|Set up the @Hoggium bot> to ask follow-up questions about your reports here.",
                     }
                 ],
             },
@@ -337,7 +337,7 @@ class TestSlackSubscriptionsTasks(APIBaseTest):
                 "type": "section",
                 "text": {
                     "type": "mrkdwn",
-                    "text": f"Showing 3 of 10 Insights. <http://localhost:8010/dashboard/{self.dashboard.id}?utm_source=posthog&utm_campaign=subscription_report&utm_medium=slack|View the rest in PostHog>",
+                    "text": f"Showing 3 of 10 Insights. <http://localhost:8010/dashboard/{self.dashboard.id}?utm_source=posthog&utm_campaign=subscription_report&utm_medium=slack|View the rest in Hoggium>",
                 },
             }
         ]
@@ -802,7 +802,7 @@ class TestSlackErrorTruncation(APIBaseTest):
         assert "*Next steps*" in error_blocks[2]["text"]["text"]
         assert error_blocks[3]["elements"][0]["text"]["text"] == "Open report"
         assert error_blocks[3]["elements"][0]["url"] == "https://app.posthog.com/insights/123456"
-        assert error_blocks[3]["elements"][1]["text"]["text"] == "Contact support"
+        assert len(error_blocks[3]["elements"]) == 1
         assert "truncated" not in block["elements"][1]["elements"][0]["text"]
         assert len(block["elements"][1]["elements"][0]["text"]) < 3000
 
@@ -984,7 +984,7 @@ class TestSlackPostAllInMainMessage(APIBaseTest):
             }
         ]
         assert links == (expected_links if is_dashboard else [])
-        assert "View in PostHog" in gallery.initial_comment
+        assert "View in Hoggium" in gallery.initial_comment
         # Failed assets are listed by name with a "Could not generate" notice
         assert "Could not generate" in gallery.initial_comment
         assert "Second insight" in gallery.initial_comment
@@ -1099,7 +1099,7 @@ class TestSlackPostAllInMainMessage(APIBaseTest):
         gallery = _prepare_slack_gallery(
             subscription, assets, total_asset_count=1, integration=self._make_integration(ai_enabled)
         )
-        assert ("@PostHog" in gallery.initial_comment) is expect_hint
+        assert ("@Hoggium" in gallery.initial_comment) is expect_hint
 
     def test_prepare_slack_gallery_no_explore_hint_without_integration(self) -> None:
         subscription = self._subscription(post_all_in_main=True)
@@ -1108,7 +1108,7 @@ class TestSlackPostAllInMainMessage(APIBaseTest):
         )
         assets = list(ExportedAsset.objects.filter(id=asset.id).select_related("insight"))
         gallery = _prepare_slack_gallery(subscription, assets, total_asset_count=1)
-        assert "@PostHog" not in gallery.initial_comment
+        assert "@Hoggium" not in gallery.initial_comment
 
     def test_default_threaded_keeps_only_first_image_in_main(self) -> None:
         assets = [
@@ -1174,7 +1174,7 @@ class TestSlackExploreHint(APIBaseTest):
 
     def test_bot_ready_hint_nudges_mention(self) -> None:
         texts = self._hint_texts(self._make_integration(REQUIRED_SLACK_SCOPES))
-        assert any("@PostHog" in t and "docs/slack-app" not in t for t in texts)
+        assert any("@Hoggium" in t and "docs/slack-app" not in t for t in texts)
 
     def test_bot_not_ready_hint_links_docs(self) -> None:
         texts = self._hint_texts(self._make_integration(frozenset({"chat:write"})))

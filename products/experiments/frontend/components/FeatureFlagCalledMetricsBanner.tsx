@@ -40,7 +40,7 @@ export function FeatureFlagCalledMetricsBanner(): JSX.Element | null {
         <LemonBanner className="mb-4" type="warning">
             <div>
                 <strong>
-                    We're reducing how long PostHog keeps <code>$feature_flag_called</code> events
+                    We're reducing how long Hoggium keeps <code>$feature_flag_called</code> events
                 </strong>
             </div>
             <div>

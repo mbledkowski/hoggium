@@ -3,7 +3,7 @@ import { combineUrl } from 'kea-router'
 import { useEffect, useState } from 'react'
 
 import { LemonBanner, LemonButton } from '@posthog/lemon-ui'
-import { Button, Card, DataTable, type DataTableProps } from '@posthog/quill'
+import { Button, Card, DataTable, type DataTableProps } from '@hoggium/quill'
 
 import { TZLabel } from 'lib/components/TZLabel'
 import { formatPercentage } from 'lib/utils/numbers'

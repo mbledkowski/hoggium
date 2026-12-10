@@ -457,7 +457,7 @@ class NodeSerializer(serializers.ModelSerializer):
         # maintains them directly via the ORM and bypasses this serializer. Block users from
         # editing those nodes via the API.
         if self.instance is not None and self.instance.belongs_to_managed_viewset:
-            raise serializers.ValidationError("Nodes of views PostHog manages cannot be modified.")
+            raise serializers.ValidationError("Nodes of views Hoggium manages cannot be modified.")
         if self.instance is not None and self.instance.type == NodeType.METRIC:
             raise serializers.ValidationError("Metric nodes are maintained by the data catalog.")
         if self.writes_cadence(attrs) and (self.instance is None or self.instance.saved_query_id is None):
@@ -769,9 +769,9 @@ class NodeViewSet(
         self._require_warehouse_access(level="editor", message=DELETE_DENIED)
         self._require_view_edit_access(instance.saved_query)
         if instance.belongs_to_managed_viewset:
-            raise serializers.ValidationError("Nodes of views PostHog manages cannot be deleted.")
+            raise serializers.ValidationError("Nodes of views Hoggium manages cannot be deleted.")
         if _feeds_a_managed_view(instance):
-            raise serializers.ValidationError("A view PostHog manages reads from this node, so it can't be deleted.")
+            raise serializers.ValidationError("A view Hoggium manages reads from this node, so it can't be deleted.")
         if instance.type == NodeType.METRIC:
             raise serializers.ValidationError("Metric nodes are deleted by deleting their metric.")
         delete_node(instance.team_id, instance.pk)
@@ -857,10 +857,10 @@ class NodeViewSet(
                 description="You can't edit every view in the run, or a view in it reads a table you don't have access to."
             ),
             409: OpenApiResponse(
-                description="The run started from the PostHog app and a view it would build is still running."
+                description="The run started from the Hoggium app and a view it would build is still running."
             ),
             429: OpenApiResponse(
-                description="Every view this run would build ran too recently and has not changed since. Runs started from the PostHog app have no such limit. The Retry-After header gives the wait in seconds."
+                description="Every view this run would build ran too recently and has not changed since. Runs started from the Hoggium app have no such limit. The Retry-After header gives the wait in seconds."
             ),
         },
     )
@@ -988,9 +988,9 @@ class NodeViewSet(
         responses={
             200: OpenApiResponse(description="Materialization started. The response has no body."),
             400: OpenApiResponse(description="The node is not a view, materialized view or endpoint node."),
-            409: OpenApiResponse(description="The run started from the PostHog app and the view is still running."),
+            409: OpenApiResponse(description="The run started from the Hoggium app and the view is still running."),
             429: OpenApiResponse(
-                description="The view's latest run started too recently and the query has not changed since. Runs started from the PostHog app have no such limit. The Retry-After header gives the wait in seconds."
+                description="The view's latest run started too recently and the query has not changed since. Runs started from the Hoggium app have no such limit. The Retry-After header gives the wait in seconds."
             ),
         },
     )
@@ -1069,7 +1069,7 @@ class NodeViewSet(
         """Watching a view or table means getting its failure details, so it needs the same read access as naming it."""
         target = _description_target(node)
         if target.saved_query_id is None and target.warehouse_table_id is None:
-            return  # a metric or a PostHog table: any caller who can reach the node can read it
+            return  # a metric or a Hoggium table: any caller who can reach the node can read it
         readable = self._readable_resources(
             {str(target.saved_query_id)} if target.saved_query_id else set(),
             {target.warehouse_table_id} if target.warehouse_table_id else set(),

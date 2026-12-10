@@ -16,7 +16,7 @@ import {
     ItemDescription,
     Skeleton,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 import { userLogic } from 'scenes/userLogic'

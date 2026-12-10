@@ -2,11 +2,11 @@ import {
   formatUsd,
   formatWindow,
   windowDays,
-} from "@posthog/core/billing/spendAnalysisFormat";
+} from "@hoggium/core/billing/spendAnalysisFormat";
 import type {
   SpendAnalysisFilledDay,
   SpendAnalysisResponse,
-} from "@posthog/core/billing/spendAnalysisTypes";
+} from "@hoggium/core/billing/spendAnalysisTypes";
 import { MetricCard, useChartTheme } from "@posthog/quill-charts";
 import type { ReactNode } from "react";
 import { spendDayLabel } from "./spendDayLabel";

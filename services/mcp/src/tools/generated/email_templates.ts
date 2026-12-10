@@ -264,7 +264,7 @@ const WorkflowsSendEmailSchema = () => {
             "HTML body of the email, exactly as the recipient should see it. Through this tool the whole request as JSON, html and text included, must stay under 1 MiB, and quotes and line breaks count twice. A larger email can't be sent here."
         ),
         text: MessagingSendEmailCreateBody.shape['text'].describe(
-            'Plain text body of the email. Without it, PostHog derives the text from html. Through this tool the whole request as JSON, html and text included, must stay under 1 MiB.'
+            'Plain text body of the email. Without it, Hoggium derives the text from html. Through this tool the whole request as JSON, html and text included, must stay under 1 MiB.'
         ),
         distinct_id: MessagingSendEmailCreateBody.shape['distinct_id'].describe(
             "Distinct ID the email's engagement events (sent, delivered, opened, clicked, bounced) are captured under. Defaults to the recipient's email address. The events join the person who has this ID, or start a new person when nobody has it, so pass the ID your app uses for this recipient to see the email on their person. No events are captured when the project's engagement events setting is off or when tracking turns engagement off for this send. The email goes out either way."
@@ -294,7 +294,7 @@ const workflowsSendEmailPrepare = (): ToolBase<
             inputSchema: WorkflowsSendEmailSchema(),
             actionLabel: 'send email',
             messageTemplate:
-                "About to send the email '{subject}' to {to}. If this project has no verified sending domain, PostHog may send it from the PostHog test sender instead, only to members of your organization, and ignore from and reply_to. Reply 'confirm' to send it.\n",
+                "About to send the email '{subject}' to {to}. If this project has no verified sending domain, Hoggium may send it from the Hoggium test sender instead, only to members of your organization, and ignore from and reply_to. Reply 'confirm' to send it.\n",
             codec: __runtime.codec,
             stash: __runtime.stash,
             boundScope: { projectId: String(__scopeProjectId) },

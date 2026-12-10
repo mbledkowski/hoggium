@@ -559,7 +559,7 @@ def _reads_beyond_posthog_tables(prop: Mapping[str, Any]) -> bool:
 
 
 def selection_database(team: Team, selection: TraceSelection) -> Database | None:
-    """The catalog of PostHog's own tables, which skips loading every warehouse table, when no filter of the selection
+    """The catalog of Hoggium's own tables, which skips loading every warehouse table, when no filter of the selection
     reads beyond them. None when one does, so the read loads the full catalog."""
     test_account_filters = (team.test_account_filters or []) if filters_test_accounts(team, selection) else []
     filters = [prop.model_dump() for prop in selection.properties] + list(test_account_filters)

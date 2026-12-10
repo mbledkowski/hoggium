@@ -11,7 +11,6 @@ from rest_framework.exceptions import APIException, PermissionDenied, Throttled,
 from rest_framework.response import Response
 
 from posthog.clickhouse.query_tagging import get_query_tags
-from posthog.cloud_utils import is_cloud
 from posthog.exceptions_capture import capture_exception
 from posthog.scopes.ceilings import scopes_within_ceiling
 from posthog.scopes.checks import scopes_covered_by_legacy_fallback, scopes_not_covered
@@ -52,16 +51,8 @@ class EnterpriseFeatureException(APIException):
     default_code = "payment_required"
 
     def __init__(self, feature: Optional[str] = None) -> None:
-        super().__init__(
-            detail=(
-                f"{feature.capitalize().replace('_', ' ') if feature else 'This feature'} is part of the premium PostHog offering. "
-                + (
-                    "To use it, subscribe to PostHog Cloud with a generous free tier."
-                    if is_cloud()
-                    else "Self-hosted licenses are no longer available for purchase. Please contact sales@posthog.com to discuss options."
-                )
-            )
-        )
+        feature_name = feature.capitalize().replace("_", " ") if feature else "This feature"
+        super().__init__(detail=f"{feature_name} is not available on this installation.")
 
 
 class PaidFeatureException(APIException):
@@ -70,7 +61,7 @@ class PaidFeatureException(APIException):
 
     def __init__(self, feature: Optional[str] = None) -> None:
         feature_name = feature.capitalize().replace("_", " ") if feature else "This feature"
-        super().__init__(detail=f"{feature_name} requires a paid PostHog plan. Please upgrade to access this feature.")
+        super().__init__(detail=f"{feature_name} is not available on this installation.")
 
 
 class InsufficientScope(PermissionDenied):
@@ -102,7 +93,9 @@ class DatabaseSchemaUnavailable(APIException):
     # like an empty project. A stable code lets the client tell "we couldn't read your schema" apart
     # from any other server error.
     status_code = 503
-    default_detail = "Couldn't load your project's schema. Try again, and if it keeps happening contact support."
+    default_detail = (
+        "Couldn't load your project's schema. Try again, and if it keeps happening contact your instance administrator."
+    )
     default_code = "database_schema_unavailable"
 
 

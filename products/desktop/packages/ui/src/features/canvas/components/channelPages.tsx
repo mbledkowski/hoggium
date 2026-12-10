@@ -6,7 +6,7 @@ import {
   type IconProps,
   ShapesIcon,
 } from "@phosphor-icons/react";
-import { LoopIcon } from "@posthog/ui/primitives/LoopIcon";
+import { LoopIcon } from "@hoggium/ui/primitives/LoopIcon";
 import type { ComponentType, ReactNode } from "react";
 
 /**

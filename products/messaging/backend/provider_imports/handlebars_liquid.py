@@ -1,4 +1,4 @@
-"""Turns a parsed Handlebars template into PostHog's Liquid one tag at a time.
+"""Turns a parsed Handlebars template into Hoggium's Liquid one tag at a time.
 
 A tag with a Liquid form that prints what Handlebars prints converts. Any other tag stays as written, and its source
 lands in `unsupported` so the import can name it. A block that stays as written keeps everything inside it as written

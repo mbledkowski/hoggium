@@ -9,7 +9,7 @@ const { getSignalReport, preloadRoute } = vi.hoisted(() => ({
   preloadRoute: vi.fn(),
 }));
 
-vi.mock("@posthog/ui/features/auth/authClient", () => ({
+vi.mock("@hoggium/ui/features/auth/authClient", () => ({
   useOptionalAuthenticatedClient: () => ({ getSignalReport }),
 }));
 
@@ -17,7 +17,7 @@ vi.mock("@tanstack/react-router", () => ({
   useRouter: () => ({ preloadRoute }),
 }));
 
-import { inboxReportDetailQueryKey } from "@posthog/core/inbox/inboxQuery";
+import { inboxReportDetailQueryKey } from "@hoggium/core/inbox/inboxQuery";
 import { useInboxReportDetailPrefetch } from "./useInboxReportDetailPrefetch";
 import { useInboxReportById } from "./useInboxReports";
 

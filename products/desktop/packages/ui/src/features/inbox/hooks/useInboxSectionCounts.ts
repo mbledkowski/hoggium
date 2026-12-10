@@ -1,9 +1,9 @@
-import { inboxReportKeys } from "@posthog/core/inbox/inboxQuery";
+import { inboxReportKeys } from "@hoggium/core/inbox/inboxQuery";
 import type {
   SignalReportSectionCounts,
   SignalReportSectionCountsParams,
 } from "@posthog/shared/types";
-import { useAuthenticatedQuery } from "@posthog/ui/hooks/useAuthenticatedQuery";
+import { useAuthenticatedQuery } from "@hoggium/ui/hooks/useAuthenticatedQuery";
 
 /**
  * Backend counts of the ready reports with and without an implementation PR,

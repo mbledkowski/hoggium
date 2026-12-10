@@ -32,7 +32,9 @@ function createMockContext(): Context {
             // Staff-only tools require their OAuth-hidden scope explicitly on the key
             // (`*` alone does not match) plus a staff user, so grant both here to keep
             // their schemas in the snapshot surface.
-            getApiKey: async () => ({ scopes: ['*', ...OAUTH_SCOPES_HIDDEN, 'signal_scout_monitoring:write'] }),
+            getApiKey: async () => ({
+                scopes: ['*', ...OAUTH_SCOPES_HIDDEN, 'signal_scout_monitoring:write'],
+            }),
             getAiConsentGiven: async () => true,
             getUser: async () => ({ is_staff: true }),
         } as any,
@@ -71,13 +73,18 @@ async function listSnapshotFiles(root: string): Promise<string[]> {
 function isSnapshotUpdateAll(): boolean {
     // Vitest strips CLI flags from process.argv in worker threads, so we read
     // the snapshot-update mode from vitest's internal state instead.
-    const state = expect.getState() as unknown as { snapshotState?: { _updateSnapshot?: string } }
+    const state = expect.getState() as unknown as {
+        snapshotState?: { _updateSnapshot?: string }
+    }
     return state.snapshotState?._updateSnapshot === 'all'
 }
 
 async function formatSnapshotJson(snapshotPath: string, schema: unknown): Promise<string> {
     const content = `${JSON.stringify(schema, null, 4)}\n`
-    const result = await format(snapshotPath, content, { tabWidth: 4, printWidth: 120 })
+    const result = await format(snapshotPath, content, {
+        tabWidth: 4,
+        printWidth: 120,
+    })
 
     if (result.errors.length > 0) {
         const errorMessage = result.errors.map((error) => error.message ?? 'unknown formatting error').join('; ')
@@ -88,9 +95,9 @@ async function formatSnapshotJson(snapshotPath: string, schema: unknown): Promis
 }
 
 async function loadSnapshotTools(): Promise<Tool<ZodObjectAny>[]> {
-    // Enable flag-gated tools we snapshot here: tracing (APM spans), tasks, loops,
-    // experiment setup context. Other flag-gated tools (logs-alerts,
-    // visual-review, etc.) stay off to keep the surface stable.
+    // Enable flag-gated tools we snapshot here: tracing (APM spans), tasks, loops.
+    // Other flag-gated tools (logs-alerts, visual-review, etc.) stay off to
+    // keep the surface stable.
     // agent-feedback is always_available and no longer flag-gated, so it appears regardless.
     const featureFlags = {
         'notebook-app-builder': true,
@@ -103,7 +110,6 @@ async function loadSnapshotTools(): Promise<Tool<ZodObjectAny>[]> {
         'tasks-mcp-agent-run-start': true,
         loops: true,
         'agent-platform': true,
-        'experiment-setup-context': true,
         'scout-trials': true,
         'scout-scratchpad-discard-mcp': true,
         'scout-config-retrieve-mcp': true,
@@ -116,7 +122,6 @@ async function loadSnapshotTools(): Promise<Tool<ZodObjectAny>[]> {
         'warehouse-suggestions': true,
         'workflows-destination-suggestion': true,
         'scouts-tool-access': true,
-        'subscription-source-summaries': true,
         'marketing-analytics-conversion-setup-ai': true,
         'marketing-analytics-recommendations': true,
         'insight-data-checks': true,
@@ -186,15 +191,13 @@ describe('Tool schema snapshots', () => {
 
     describe('schema budgets', () => {
         // Ratchet: the number of oversized tool schemas may only go down.
-        const OVERSIZED_SCHEMA_COUNT = 38
+        const OVERSIZED_SCHEMA_COUNT = 36
         // Ratchet: the share of nested properties with a description may only go up.
         const NESTED_DESCRIPTION_COVERAGE_FLOOR_PERCENT = 55
         const TOOL_SCHEMA_CHAR_BUDGET = 40_000
         // Ratchet: existing offenders at their size rounded up to 1,000 chars. Never add a tool here.
         const OVERSIZED_TOOL_SCHEMA_CEILINGS: Record<string, number> = {
-            'experiment-update': 99_000,
             'project-settings-update': 76_000,
-            'experiment-create': 65_000,
             'query-trends-actors': 65_000,
             'query-trends': 63_000,
             'query-funnel-actors': 54_000,
@@ -258,7 +261,10 @@ describe('Tool schema snapshots', () => {
                         inputSchema: compactPropertyFilterSchema(toMcpInputSchema(tool.schema)),
                     }))
                 )
-                .map((entry) => ({ name: entry.name, size: JSON.stringify(entry.inputSchema).length }))
+                .map((entry) => ({
+                    name: entry.name,
+                    size: JSON.stringify(entry.inputSchema).length,
+                }))
                 .sort((a, b) => b.size - a.size)
         }
 
@@ -280,10 +286,10 @@ describe('Tool schema snapshots', () => {
             const tools = await loadSnapshotTools()
             const changed = tools
                 .filter((tool) => {
-                    const rendered = z.toJSONSchema(tool.schema, { io: 'input', target: 'draft-7' }) as Record<
-                        string,
-                        unknown
-                    >
+                    const rendered = z.toJSONSchema(tool.schema, {
+                        io: 'input',
+                        target: 'draft-7',
+                    }) as Record<string, unknown>
                     const advertised = dedupeRepeatedDescriptions({ ...rendered })
                     return !isDeepStrictEqual(withoutDescriptions(advertised), withoutDescriptions(rendered))
                 })
@@ -350,7 +356,10 @@ describe('Tool schema snapshots', () => {
             const tools = await loadSnapshotTools()
             const nested: DescriptionCoverage = { described: 0, total: 0 }
             for (const tool of tools) {
-                const schema = z.toJSONSchema(tool.schema, { io: 'input', reused: 'inline' })
+                const schema = z.toJSONSchema(tool.schema, {
+                    io: 'input',
+                    reused: 'inline',
+                })
                 countNestedProperties(schema, 0, nested)
             }
             expect(

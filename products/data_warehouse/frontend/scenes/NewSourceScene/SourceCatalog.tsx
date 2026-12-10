@@ -241,7 +241,7 @@ export function SourceCatalog({ allowedSources }: SourceCatalogProps): JSX.Eleme
                                 .
                             </div>
                         )}
-                        {/* Sources bring data into PostHog; users after an export (e.g. searching
+                        {/* Sources bring data into Hoggium; users after an export (e.g. searching
                             "webhook") land here by mistake, so point them at destinations. */}
                         <div className="text-muted text-sm">
                             Trying to send data out to another tool?{' '}

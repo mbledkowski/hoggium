@@ -86,10 +86,10 @@ enum ChartResolver {
     static let shareWindow: TimeInterval = 5 * 60
     static let rateLimitPause: TimeInterval = 60
 
-    static let signedOut = ChartSlot.State.message("Sign in to see your pins", detail: "Open PostHog to sign in")
-    static let reauthenticate = ChartSlot.State.message("Open PostHog to update", detail: nil)
+    static let signedOut = ChartSlot.State.message("Sign in to see your pins", detail: "Open Hoggium to sign in")
+    static let reauthenticate = ChartSlot.State.message("Open Hoggium to update", detail: nil)
     static let notConfigured = ChartSlot.State.message("No pinned views available", detail: "Open Views to pin an insight or choose a dashboard tile")
-    static let noResult = ChartSlot.State.message("Open it in PostHog to load this insight", detail: nil)
+    static let noResult = ChartSlot.State.message("Open it in Hoggium to load this insight", detail: nil)
 
     static func selections(primary: ChartSelection?, extras: [ChartSelection], family: ChartFamily, catalog: ChartCatalog? = nil) -> (ChartSelection?, [ChartSelection]) {
         let primary = primary ?? catalog?.pickerPins.first.map { ChartSelection(id: $0.id, name: $0.name) }
@@ -163,7 +163,7 @@ enum ChartResolver {
     ) -> ChartSlot {
         guard let selection else {
             if store.catalog == nil {
-                return ChartSlot(title: nil, state: .message("Open PostHog to load your pins", detail: nil), link: links.root)
+                return ChartSlot(title: nil, state: .message("Open Hoggium to load your pins", detail: nil), link: links.root)
             }
             return ChartSlot(title: nil, state: notConfigured, link: links.root)
         }
@@ -211,7 +211,7 @@ enum ChartResolver {
     private static func otherProject(title: String, projectName: String?, links: ChartLinks) -> ChartSlot {
         ChartSlot(
             title: title,
-            state: .message("In another project", detail: "Switch to \(projectName ?? "that project") in PostHog"),
+            state: .message("In another project", detail: "Switch to \(projectName ?? "that project") in Hoggium"),
             link: links.root
         )
     }

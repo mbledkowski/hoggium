@@ -1,53 +1,67 @@
-from typing import cast
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import pytest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from django.contrib.gis.geoip2 import GeoIP2, GeoIP2Exception
 from django.test import SimpleTestCase
 
-from posthog.geoip import geoip, get_geoip_properties
+from posthog.geoip import get_geoip_location, get_geoip_properties, load_geoip
 
-australia_ip = "13.106.122.3"
-uk_ip = "31.28.64.3"
-us_ip_v6 = "2600:6c52:7a00:11c:1b6:b7b0:ea19:6365"
+FIXTURE_PATH = Path(__file__).resolve().parents[3] / "share" / "test-fixtures" / "GeoLite2-City-Test.mmdb"
+
+us_ip = "216.160.83.56"
+se_ip = "89.160.20.129"
+uk_ip = "2.125.160.216"
+jp_ip_v6 = "2001:218::1"
 localhost_ip = "127.0.0.1"
 local_network_ip = "192.168.97.2"
-mexico_ip = "187.188.10.252"
-australia_ip_2 = "13.106.122.3"
 
 
 @pytest.mark.parametrize(
-    "test_input,expected_country",
+    "test_input,expected_country,expected_code",
     [
-        (australia_ip, "Australia"),
-        (uk_ip, "United Kingdom"),
-        (us_ip_v6, "United States"),
-        (mexico_ip, "Mexico"),
-        (australia_ip, "Australia"),
+        (us_ip, "United States", "US"),
+        (se_ip, "Sweden", "SE"),
+        (uk_ip, "United Kingdom", "GB"),
+        (jp_ip_v6, "Japan", "JP"),
     ],
 )
-def test_geoip_results(test_input, expected_country):
-    properties = get_geoip_properties(test_input)
+def test_geoip_results(test_input, expected_country, expected_code):
+    fixture_geoip = load_geoip(FIXTURE_PATH)
+    assert fixture_geoip is not None
+    with patch("posthog.geoip.geoip", fixture_geoip):
+        properties = get_geoip_properties(test_input)
     assert properties["$geoip_country_name"] == expected_country
-    # GeoIP databases may have varying levels of detail for different IPs
-    # Minimum properties: country_code, country_name, continent_code, continent_name, time_zone
-    # Optional properties: city_name, city_confidence (depend on database version/coverage)
+    assert properties["$geoip_country_code"] == expected_code
     assert len(properties) >= 5
 
 
-class TestGeoIPDBError(SimpleTestCase):
-    def setUp(self) -> None:
-        self.geoip_city_method = cast(GeoIP2, geoip).city
-        geoip.city = Mock(side_effect=GeoIP2Exception("GeoIP file not found"))  # type: ignore
-
-    def tearDown(self) -> None:
-        geoip.city = self.geoip_city_method  # type: ignore
-
+class TestGeoIPDBLoadAndError(SimpleTestCase):
     def test_geoip_with_invalid_database_file_returns_successfully(self):
-        properties = get_geoip_properties(australia_ip)
+        mock_geoip = Mock(spec=GeoIP2)
+        mock_geoip.city.side_effect = GeoIP2Exception("GeoIP file not found")
+        with patch("posthog.geoip.geoip", mock_geoip):
+            properties = get_geoip_properties(us_ip)
 
         self.assertEqual(properties, {})
+
+    def test_load_geoip_returns_none_when_file_missing(self):
+        with TemporaryDirectory() as tmpdir:
+            self.assertIsNone(load_geoip(tmpdir))
+            with patch("posthog.geoip.geoip", None):
+                self.assertEqual(get_geoip_properties(us_ip), {})
+                self.assertEqual(get_geoip_location(us_ip), {})
+
+    def test_load_geoip_logs_and_returns_none_when_file_corrupt(self):
+        with TemporaryDirectory() as tmpdir:
+            corrupt_path = Path(tmpdir) / "GeoLite2-City.mmdb"
+            corrupt_path.write_bytes(b"not a valid mmdb")
+            with patch("posthog.geoip.logger.error") as mock_error:
+                self.assertIsNone(load_geoip(tmpdir))
+            mock_error.assert_called_once()
+            self.assertEqual(mock_error.call_args.args[0], "geoip_database_load_failed")
 
 
 class TestGeoIPError(SimpleTestCase):

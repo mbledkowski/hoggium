@@ -1,11 +1,9 @@
 import { useActions, useValues } from 'kea'
 
-import * as puzzlePng from '@posthog/brand/hoggies/png/puzzle'
 import { IconInfo, IconLightBulb, IconPlug } from '@posthog/icons'
 import { LemonBanner, LemonButton, LemonTag } from '@posthog/lemon-ui'
-import { Card, DataTable, type DataTableProps } from '@posthog/quill'
+import { Card, DataTable, type DataTableProps } from '@hoggium/quill'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { BrandMark } from 'lib/components/BrandMark/BrandMark'
 import { ProductEmptyState } from 'lib/components/ProductEmptyState/ProductEmptyState'
 import type { ProductEmptyStateConfig } from 'lib/components/ProductEmptyState/types'
@@ -36,8 +34,6 @@ import { MissingCapabilitiesPreview } from './MissingCapabilitiesPreview'
 import { MissingCapabilitySessionDrawer } from './MissingCapabilitySessionDrawer'
 
 const MISSING_CAPABILITY_DOCS_URL = 'https://posthog.com/docs/mcp-analytics/missing-capability'
-
-const HedgehogPuzzle = pngHoggie(puzzlePng)
 
 // Reports carry the client and, from send_feedback, the model, but no tool, error or duration.
 const REPORT_FACET_CONTROLS: readonly McpFacetControl[] = ['harness', 'model']
@@ -116,7 +112,6 @@ const NO_REPORTS_EMPTY_STATE: ProductEmptyStateConfig = {
     icon: <IconPlug />,
     accentColor: 'var(--color-product-mcp-analytics-light)',
     accentColorDark: 'var(--color-product-mcp-analytics-dark)',
-    hedgehog: HedgehogPuzzle,
     text: {
         'needs-setup': {
             headline: "Hear what your agents couldn't do",

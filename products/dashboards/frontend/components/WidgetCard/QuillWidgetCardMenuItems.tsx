@@ -6,7 +6,7 @@ import {
     DropdownMenuSub,
     DropdownMenuSubContent,
     DropdownMenuSubTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { QuillDashboardWidgetPlacementMenus } from 'lib/components/Cards/InsightCard/QuillDashboardWidgetPlacementMenus'
 import { TZLabel } from 'lib/components/TZLabel'

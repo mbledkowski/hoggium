@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react'
 
-import { semanticColors } from '@posthog/quill-tokens'
+import { semanticColors } from '@hoggium/quill-tokens'
 
 const meta = {
     title: 'Tokens/Colors Comparison',
@@ -11,9 +11,9 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 /**
- * PostHog color values — sourced from `frontend/src/styles/base.scss`.
+ * Hoggium color values — sourced from `frontend/src/styles/base.scss`.
  * Hardcoded as static values so this story renders without loading
- * PostHog's stylesheet. Update if `base.scss` changes.
+ * Hoggium's stylesheet. Update if `base.scss` changes.
  */
 type PhValue = { light: string; dark: string }
 const ph: Record<string, PhValue> = {
@@ -27,7 +27,7 @@ const ph: Record<string, PhValue> = {
     'text-secondary': { light: 'hsl(0 0% 25%)', dark: 'hsl(0 0% 65%)' },
     'text-tertiary': { light: 'hsl(0 0% 40%)', dark: 'hsl(0 0% 60%)' },
     // ── Brand ───────────────────────────────────────────
-    accent: { light: 'hsl(19 100% 48%)', dark: 'hsl(43 94% 57%)' },
+    accent: { light: 'hsl(357 78.4% 54.7%)', dark: 'hsl(275 76% 74%)' },
     // ── Status fills (secondary) ────────────────────────
     'bg-fill-error-secondary': {
         light: 'oklch(0.936 0.032 17.717deg)',

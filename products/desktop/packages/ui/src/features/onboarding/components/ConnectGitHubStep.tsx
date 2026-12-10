@@ -1,14 +1,14 @@
 import { ArrowLeft, ArrowRight } from "@phosphor-icons/react";
-import { isAnyIntegrationStale } from "@posthog/core/onboarding/githubConnectPanel";
+import { isAnyIntegrationStale } from "@hoggium/core/onboarding/githubConnectPanel";
 import { Button, Heading, Text } from "@posthog/quill";
 import type { OnboardingStepCompletedProperties } from "@posthog/shared/analytics-events";
-import { GithubConnectionEmpty } from "@posthog/ui/features/integrations/components/GithubConnectionEmpty";
+import { GithubConnectionEmpty } from "@hoggium/ui/features/integrations/components/GithubConnectionEmpty";
 import {
   useUserGithubIntegrations,
   useUserRepositoryIntegration,
-} from "@posthog/ui/features/integrations/useIntegrations";
-import { OptionalBadge } from "@posthog/ui/features/onboarding/components/OptionalBadge";
-import { StepActions } from "@posthog/ui/features/onboarding/components/StepActions";
+} from "@hoggium/ui/features/integrations/useIntegrations";
+import { OptionalBadge } from "@hoggium/ui/features/onboarding/components/OptionalBadge";
+import { StepActions } from "@hoggium/ui/features/onboarding/components/StepActions";
 import { motion, useReducedMotion } from "framer-motion";
 import { GitHubConnectPanel } from "./GitHubConnectPanel";
 
@@ -67,7 +67,7 @@ export function ConnectGitHubStep({ onNext, onBack }: ConnectGitHubStepProps) {
               description={
                 isConnected
                   ? "GitHub connected"
-                  : "Gives PostHog Desktop read access to your repos"
+                  : "Gives Hoggium read access to your repos"
               }
             >
               <GitHubConnectPanel />

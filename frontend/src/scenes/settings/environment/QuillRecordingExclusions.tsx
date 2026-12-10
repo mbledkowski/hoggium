@@ -1,6 +1,6 @@
 import { ReactNode } from 'react'
 
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Heading, Text } from '@posthog/quill'
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Heading, Text } from '@hoggium/quill'
 
 import { QuillSince } from './QuillSince'
 import { QuillTriggerPanelHeader } from './QuillTriggerPanelHeader'

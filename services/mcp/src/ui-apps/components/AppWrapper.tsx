@@ -1,8 +1,7 @@
+import { Button } from '@hoggium/quill'
 import type { App } from '@modelcontextprotocol/ext-apps'
 import { Maximize2, Minimize2 } from 'lucide-react'
 import { type ReactElement, type ReactNode, useCallback, useEffect, useState } from 'react'
-
-import { Button } from '@posthog/quill'
 
 import { useToolResult, type UseToolResultOptions, type UseToolResultReturn } from '../hooks/useToolResult'
 import { PostHogLogo } from './PostHogLogo'
@@ -76,7 +75,7 @@ export function AppWrapper<T>({ children, ...options }: AppWrapperProps<T>): Rea
 
     useEffect(() => {
         if (error) {
-            console.error('[PostHog MCP App] AppWrapper error:', error.message, error)
+            console.error('[Hoggium MCP App] AppWrapper error:', error.message, error)
         }
     }, [error])
 
@@ -131,7 +130,7 @@ export function AppWrapper<T>({ children, ...options }: AppWrapperProps<T>): Rea
                             className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
                         >
                             <PostHogLogo size={16} />
-                            <span>View in PostHog</span>
+                            <span>View in Hoggium</span>
                         </a>
                     ) : (
                         <PostHogLogo size={16} />

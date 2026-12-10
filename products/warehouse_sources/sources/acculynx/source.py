@@ -170,6 +170,6 @@ class AcculynxSource(ResumableSource[AcculynxSourceConfig, AcculynxResumeConfig]
         return {
             "401 Client Error": "Your AccuLynx API key is invalid or deactivated. Create a new key and reconnect.",
             "403 Client Error": "Your AccuLynx API key cannot access this table. Check its permissions with your administrator.",
-            "AccuLynx job date window exceeds": "Too many jobs share a creation date for AccuLynx's offset limit. Contact support.",
+            "AccuLynx job date window exceeds": "Too many jobs share a creation date for AccuLynx's offset limit. Contact your instance administrator.",
             "AccuLynx tables support full refresh only": None,
         }

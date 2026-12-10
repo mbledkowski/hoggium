@@ -3,6 +3,7 @@ import { loaders } from 'kea-loaders'
 
 import api, { CountedPaginatedResponse } from 'lib/api'
 import { Sorting } from 'lib/lemon-ui/LemonTable'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { objectsEqual } from 'lib/utils/objects'
 import { toParams } from 'lib/utils/url'
 import { teamLogic } from 'scenes/teamLogic'
@@ -100,6 +101,9 @@ export const addExperimentsToNotebookModalLogic = kea<addExperimentsToNotebookMo
         experiments: {
             __default: { results: [] as Experiment[], count: 0 } as CountedPaginatedResponse<Experiment>,
             loadExperiments: async (_, breakpoint) => {
+                if (!preflightLogic.values.proprietaryFeaturesAvailable) {
+                    return { results: [], count: 0 }
+                }
                 await breakpoint(300)
 
                 const { order, page = 1, search } = values.filters

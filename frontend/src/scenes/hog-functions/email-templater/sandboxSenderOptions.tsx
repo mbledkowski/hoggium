@@ -6,8 +6,8 @@ import type { LemonInputSelectOption } from 'lib/lemon-ui/LemonInputSelect/Lemon
 import type { SandboxSenderChoice } from './SandboxSenderChoiceContext'
 
 export const SANDBOX_SENDER_VALUE = -2
-const SANDBOX_SENDER_LABEL = 'PostHog test sender'
-const SANDBOX_RECIPIENTS_NOTE = 'Only verified members of your organization receive email from the PostHog test sender.'
+const SANDBOX_SENDER_LABEL = 'Hoggium test sender'
+const SANDBOX_RECIPIENTS_NOTE = 'Only verified members of your organization receive email from the Hoggium test sender.'
 
 export function sandboxSenderGroups(sandbox: SandboxSenderChoice | null): LemonSelectSection<number>[] {
     if (!sandbox) {
@@ -15,7 +15,7 @@ export function sandboxSenderGroups(sandbox: SandboxSenderChoice | null): LemonS
     }
     return [
         {
-            title: 'PostHog',
+            title: 'Hoggium',
             options: [
                 {
                     label: SANDBOX_SENDER_LABEL,
@@ -63,7 +63,7 @@ export function sandboxSenderHint(sandbox: SandboxSenderChoice | null): JSX.Elem
                     size="xsmall"
                     noPadding
                     icon={<IconInfo className="text-secondary" />}
-                    aria-label="About PostHog test sender recipients"
+                    aria-label="About Hoggium test sender recipients"
                     data-attr="workflow-email-sandbox-recipients-help"
                     className="shrink-0"
                 />

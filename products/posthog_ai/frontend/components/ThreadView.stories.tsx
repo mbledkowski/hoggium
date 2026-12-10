@@ -19,7 +19,7 @@ interface ThreadFixtureProps {
 }
 
 const meta: Meta<ThreadFixtureProps> = {
-    title: 'Products/PostHog AI/ThreadView',
+    title: 'Products/Hoggium AI/ThreadView',
     args: {
         streamKey: 'synthetic-conversation',
         toolName: 'notebooks-create',

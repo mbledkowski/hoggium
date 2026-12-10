@@ -47,7 +47,7 @@ SDK_FETCH_FUNCTIONS: dict[SdkTypes, Callable[[], dict[str, Any]]] = {
     "posthog-unity": lambda: fetch_sdk_data_from_releases(
         "PostHog/posthog-unity", tag_prefixes=[UNPREFIXED_SEMVER_TAG]
     ),
-    "posthog-node-mcp": lambda: fetch_sdk_data_from_releases("PostHog/posthog-js", tag_prefixes=["@posthog/mcp@"]),
+    "posthog-node-mcp": lambda: fetch_sdk_data_from_releases("PostHog/posthog-js", tag_prefixes=["@hoggium/mcp@"]),
     "posthog-python-mcp": lambda: fetch_python_sdk_data(),
     "posthog-edge": lambda: fetch_node_sdk_data(),
     "posthog-convex": lambda: fetch_sdk_data_from_releases("PostHog/posthog-js", tag_prefixes=["@posthog/convex@"]),
@@ -380,7 +380,7 @@ def fetch_dotnet_sdk_data() -> dict[str, Any]:
     # `PostHog.AspNetCore-v*` and `PostHog.AI-v*` that must not match; `v`-prefixed and
     # bare tags are historical
     return fetch_sdk_data_from_releases(
-        "PostHog/posthog-dotnet", tag_prefixes=prefixed_or_unprefixed_semver_tags("PostHog-v", "v")
+        "PostHog/posthog-dotnet", tag_prefixes=prefixed_or_unprefixed_semver_tags("Hoggium-v", "v")
     )
 
 

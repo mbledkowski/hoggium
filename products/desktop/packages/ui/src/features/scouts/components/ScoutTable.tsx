@@ -1,8 +1,8 @@
-import type { ScoutConfig } from "@posthog/api-client/posthog-client";
+import type { ScoutConfig } from "@hoggium/api-client/posthog-client";
 import type {
   ScoutCreatorIndex,
   ScoutRollup,
-} from "@posthog/core/scouts/scoutPresentation";
+} from "@hoggium/core/scouts/scoutPresentation";
 import {
   Table,
   TableBody,
@@ -11,7 +11,7 @@ import {
   TableHeader,
   TableRow,
 } from "@posthog/quill";
-import { useMinuteNow } from "@posthog/ui/hooks/useMinuteNow";
+import { useMinuteNow } from "@hoggium/ui/hooks/useMinuteNow";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useRef } from "react";
 import type { ScoutConfigUpdate } from "../hooks/useScoutConfigMutations";

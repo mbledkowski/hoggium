@@ -2,7 +2,7 @@ import type { TaskRunArtifact } from "@posthog/shared";
 import {
   countArtifacts,
   isAgentWorking,
-} from "@posthog/ui/features/sessions/useSessionArtifactCount";
+} from "@hoggium/ui/features/sessions/useSessionArtifactCount";
 import { describe, expect, it } from "vitest";
 
 describe("isAgentWorking", () => {
@@ -89,7 +89,7 @@ describe("countArtifacts", () => {
       expected: 2,
     },
     {
-      name: "adds PostHog references to the artifact count",
+      name: "adds Hoggium references to the artifact count",
       manifest: [
         {
           id: "phref-1",

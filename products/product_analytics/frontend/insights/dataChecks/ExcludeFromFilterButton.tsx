@@ -11,7 +11,7 @@ import {
     AlertDialogTrigger,
     Button,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { TaxonomicFilterGroupType } from 'lib/components/TaxonomicFilter/types'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'

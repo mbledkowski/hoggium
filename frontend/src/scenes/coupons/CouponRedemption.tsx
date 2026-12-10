@@ -5,11 +5,13 @@ import { IconArrowRight, IconCheck } from '@posthog/icons'
 import { LemonButton, LemonInput, Spinner } from '@posthog/lemon-ui'
 
 import { BillingUpgradeCTA } from 'lib/components/BillingUpgradeCTA'
+import { FeatureUnavailable } from 'lib/components/FeatureUnavailable/FeatureUnavailable'
 import { NotFound } from 'lib/components/NotFound'
 import { dayjs } from 'lib/dayjs'
 import { LemonBanner } from 'lib/lemon-ui/LemonBanner'
 import { LemonField } from 'lib/lemon-ui/LemonField'
 import { billingLogic } from 'lib/logic/billing/billingLogic'
+import { preflightLogic, PROPRIETARY_FEATURE_UNAVAILABLE_REASON } from 'lib/logic/preflightLogic'
 import { billingProductLogic } from 'scenes/billing/billingProductLogic'
 import { paymentEntryLogic } from 'scenes/billing/paymentEntryLogic'
 import { urls } from 'scenes/urls'
@@ -67,8 +69,17 @@ export function CouponRedemption({
         getClaimedCouponForCampaign,
     } = useValues(logic)
     const { billing, billingLoading } = useValues(billingLogic)
+    const { proprietaryFeaturesAvailable, proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const alreadyClaimed = getClaimedCouponForCampaign(campaign)
 
+    if (!proprietaryFeaturesAvailable) {
+        return (
+            <FeatureUnavailable
+                title="Redeem coupon"
+                reason={proprietaryFeaturesDisabledReason ?? PROPRIETARY_FEATURE_UNAVAILABLE_REASON}
+            />
+        )
+    }
     if (!config) {
         return (
             <NotFound
@@ -100,7 +111,7 @@ export function CouponRedemption({
                         admin for assistance.
                     </p>
                     <LemonButton type="primary" to={urls.projectHomepage()} className="mt-2">
-                        Return to PostHog
+                        Return to Hoggium
                     </LemonButton>
                 </LemonBanner>
             </div>
@@ -228,7 +239,7 @@ export function CouponRedemption({
                                             to={urls.projectHomepage()}
                                             disableClientSideRouting
                                         >
-                                            Return to PostHog
+                                            Return to Hoggium
                                         </LemonButton>
                                     </div>
                                 )}
@@ -266,7 +277,7 @@ export function CouponRedemption({
                             >
                                 <LemonField
                                     name="organization_name"
-                                    label="PostHog organization"
+                                    label="Hoggium organization"
                                     info="To claim for a different organization, switch to that organization first"
                                 >
                                     <LemonInput disabled />

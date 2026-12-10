@@ -18,7 +18,7 @@ export const ToolDefinitionSchema = z
         title: z.string(),
         required_scopes: z.array(z.string()),
         requires_ai_consent: z.boolean().optional(),
-        /** PostHog feature flag key that gates this tool. */
+        /** Hoggium feature flag key that gates this tool. */
         feature_flag: z.string().optional(),
         /** How the flag gates the tool: 'enable' (default) or 'disable'. */
         feature_flag_behavior: z.enum(['enable', 'disable']).optional(),

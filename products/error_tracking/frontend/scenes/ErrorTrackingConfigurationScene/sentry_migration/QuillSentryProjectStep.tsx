@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { Button, Item, ItemActions, ItemContent, ItemDescription, Spinner, Text } from '@posthog/quill'
+import { Button, Item, ItemActions, ItemContent, ItemDescription, Spinner, Text } from '@hoggium/quill'
 
 import { QuillImportWizardStepActions } from './QuillImportWizardStepActions'
 import { QuillImportWizardStepHeading } from './QuillImportWizardStepHeading'
@@ -18,7 +18,7 @@ export function QuillSentryProjectStep(): JSX.Element {
         <>
             <QuillImportWizardStepHeading
                 title="Choose a Sentry project"
-                description="PostHog reads the filters and rate limits of this project. Nothing changes until you import."
+                description="Hoggium reads the filters and rate limits of this project. Nothing changes until you import."
             />
             {projects && projects.length === 0 ? (
                 <Item tone="warning" size="sm">
@@ -67,7 +67,7 @@ export function QuillSentryProjectStep(): JSX.Element {
                         <Item tone="info" size="sm">
                             <ItemContent>
                                 <ItemDescription>
-                                    This Sentry project has no filters or rate limits that PostHog can import.
+                                    This Sentry project has no filters or rate limits that Hoggium can import.
                                 </ItemDescription>
                             </ItemContent>
                         </Item>
@@ -82,7 +82,7 @@ export function QuillSentryProjectStep(): JSX.Element {
                             render={<p className="m-0" />}
                             data-attr="error-tracking-sentry-migration-omitted-filters"
                         >
-                            {`PostHog can't import these Sentry filters, so exceptions they dropped in Sentry will reach PostHog: ${omittedFilterNames.join(', ')}.`}
+                            {`Hoggium can't import these Sentry filters, so exceptions they dropped in Sentry will reach Hoggium: ${omittedFilterNames.join(', ')}.`}
                         </Text>
                     )}
                 </>

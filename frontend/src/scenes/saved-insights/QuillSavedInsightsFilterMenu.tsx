@@ -9,7 +9,7 @@ import {
     FilterMenuTrigger,
     FilterOption,
     FilterRadioSubMenu,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { QuillTagsFilterSubMenu } from 'lib/components/QuillTagsFilterSubMenu'
 import { AnalyticsCreatedBySubMenu } from 'scenes/analytics/AnalyticsCreatedBySubMenu'

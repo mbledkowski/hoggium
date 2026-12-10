@@ -1,7 +1,7 @@
 import { waitFor } from '@testing-library/react'
 import { router } from 'kea-router'
 
-import { toast } from '@posthog/quill'
+import { toast } from '@hoggium/quill'
 
 import { removeProjectIdIfPresent } from 'lib/utils/kea-router'
 import { urls } from 'scenes/urls'
@@ -14,8 +14,8 @@ import { initKeaTests } from '~/test/init'
 import type { SeasonalChecklistApi } from '../generated/api.schemas'
 import { todaySeasonalChecklistLogic } from './todaySeasonalChecklistLogic'
 
-jest.mock('@posthog/quill', () => ({
-    ...jest.requireActual('@posthog/quill'),
+jest.mock('@hoggium/quill', () => ({
+    ...jest.requireActual('@hoggium/quill'),
     toast: Object.assign(jest.fn(), { error: jest.fn() }),
 }))
 

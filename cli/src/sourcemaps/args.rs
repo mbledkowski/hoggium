@@ -58,7 +58,7 @@ impl TryFrom<FileSelectionArgs> for FileSelection {
 /// thousands of paths, and printing them all produces a log line larger than the pipe
 /// buffer (16-64 KiB depending on the platform), which kills the process with EAGAIN
 /// when stderr is a non-blocking pipe (e.g. inherited from a Node.js parent, as the
-/// PostHog bundler plugins do). The count cap keeps the line readable; the byte budget
+/// Hoggium bundler plugins do). The count cap keeps the line readable; the byte budget
 /// bounds it even when the individual paths are long.
 const MAX_DISPLAYED_ROOTS: usize = 8;
 const MAX_DISPLAY_BYTES: usize = 1024;

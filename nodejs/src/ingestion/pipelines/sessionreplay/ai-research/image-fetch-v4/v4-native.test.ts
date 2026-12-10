@@ -4,7 +4,7 @@ import {
     politenessKey,
     publicFontRefOf,
     tryCanonicalizeUrl,
-} from '@posthog/ai-research-v4-native'
+} from '@hoggium/ai-research-v4-native'
 
 import vector from '~/ingestion/pipelines/sessionreplay/ai-research/v4-keys/encryption-vector-v4.json'
 import { parseImageRef } from '~/ingestion/pipelines/sessionreplay/ml-mirror-image-scrub/content-ref'
@@ -92,7 +92,7 @@ describe('the v4 url policy addon', () => {
     it.each(['urlJob', 'isUrlHistoryValue', 'parseV4UrlRef', 'sealFetchedImage', 'imageUrlHash', 'publicUrlHash'])(
         'stops the fetch pod at startup when index.node has no %s',
         (missing) => {
-            const nativePath = require.resolve('@posthog/ai-research-v4-native/index.node')
+            const nativePath = require.resolve('@hoggium/ai-research-v4-native/index.node')
             jest.isolateModules(() => {
                 jest.doMock(nativePath, () => {
                     const { [missing]: _missing, ...stale } = jest.requireActual(nativePath)

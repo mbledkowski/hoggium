@@ -1,6 +1,6 @@
 import { IconCheck, IconShieldLock, IconX } from '@posthog/icons'
 import { LemonSegmentedButton } from '@posthog/lemon-ui'
-import { ToggleGroup, ToggleGroupItem } from '@posthog/quill'
+import { ToggleGroup, ToggleGroupItem } from '@hoggium/quill'
 
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 

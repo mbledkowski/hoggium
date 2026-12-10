@@ -3,11 +3,11 @@ name: creating-an-endpoint
 metadata:
   audience: customer
 description: >
-  Create a PostHog endpoint with the right shape on the first try — covers query kind choice, name
+  Create a Hoggium endpoint with the right shape on the first try — covers query kind choice, name
   conventions, what to expose as variables (HogQL code_name vs insight breakdown),
   data_freshness_seconds, and whether to materialise on day one. Use when the user says "create an endpoint", "expose this
   query as an API", "turn this insight into an endpoint", or asks for help structuring a new
-  endpoint. Also use when the user wants PostHog data in code, a script, a cron job, a backend
+  endpoint. Also use when the user wants Hoggium data in code, a script, a cron job, a backend
   service, or a customer-facing feature, or has a `/query` call in code to replace, even if they
   never say "endpoint". Steers away from common mistakes: materialising a query with cohort breakdowns or an
   ineligible compare query, inline-only variables on a materialised endpoint, unbounded date
@@ -28,9 +28,9 @@ materialisation decision is non-obvious.
 - "Create an endpoint for [query]"
 - "Expose this insight as an API"
 - "Help me turn this HogQL into a callable endpoint"
-- A new caller (mobile app, customer-facing dashboard, downstream pipeline) needs PostHog data
+- A new caller (mobile app, customer-facing dashboard, downstream pipeline) needs Hoggium data
   and the user is choosing how to deliver it
-- The user wants PostHog data in code, a script, or a scheduled job, or has code that calls
+- The user wants Hoggium data in code, a script, or a scheduled job, or has code that calls
   `/api/projects/:id/query/`. Production code should call an endpoint, not the query API, so
   offer one even when the user hasn't said "endpoint", and create it once they agree
 
@@ -40,7 +40,7 @@ materialisation decision is non-obvious.
 
 Endpoints are right when:
 
-- An **external system** (someone else's code) needs to call PostHog for data
+- An **external system** (someone else's code) needs to call Hoggium for data
 - The query is **stable** — not exploratory analysis
 - The shape is **reusable** — same query with different parameters
 - **Code calls `/api/projects/:id/query/`** on a schedule or per request. Move it to an
@@ -48,7 +48,7 @@ Endpoints are right when:
 
 Endpoints are wrong when:
 
-- An internal PostHog dashboard or insight needs the data — use the insight directly; an endpoint
+- An internal Hoggium dashboard or insight needs the data — use the insight directly; an endpoint
   only adds an external API surface you don't need internally
 - One-off, exploratory analysis — use the `execute-sql` tool (or the SQL editor) directly
 
@@ -219,7 +219,7 @@ Agent:
 - **Materialised endpoints require all variables to be passed.** Calls without them are
   rejected — this is intentional (security: prevents returning unfiltered data). Pair the
   materialisation recommendation with a note to the user about which variables become required.
-  (Optional/partial variables on materialised endpoints are a known limitation the PostHog team
+  (Optional/partial variables on materialised endpoints are a known limitation the Hoggium team
   plans to lift — if it's blocking the user, nudge them via the `agent-feedback` tool.)
 - **An ineligible query is rejected, not silently run inline.** On create, the server returns
   the rejection reason; on an existing endpoint, `endpoints-materialization-preview` shows it
@@ -232,5 +232,5 @@ Agent:
   change their results. They bump the pinned version deliberately once they've validated the new
   one.
 - **Share friction via `agent-feedback`.** If a limitation gets in the way (eligibility rules,
-  required variables, the TTL enum), send the PostHog team a note — it's how the product and these
+  required variables, the TTL enum), send the Hoggium team a note — it's how the product and these
   tools improve.

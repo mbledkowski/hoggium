@@ -31,8 +31,7 @@ if TYPE_CHECKING:
 if settings.EE_AVAILABLE:
     import ee.billing.quota_limiting as quota_limiting
 else:
-    # A build without `ee` has no billing service. Nothing there can be billed, so the gates refuse paid
-    # work instead of letting it through with no limit.
+    # Without a billing service there is no billing quota to enforce.
     quota_limiting = None
 
 logger = structlog.get_logger(__name__)
@@ -64,8 +63,8 @@ def is_team_signals_quota_limited(team_api_token: str, resource: "QuotaResource"
     Synchronous (Redis read); wrap in `sync_to_async` when calling from async code.
     """
     if quota_limiting is None:
-        # Without a quota limiter no read can clear the team, so it counts as over its quota.
-        return True
+        # Without a billing service there is no billing quota to enforce.
+        return False
     try:
         return quota_limiting.is_team_limited(
             team_api_token, resource, quota_limiting.QuotaLimitingCaches.QUOTA_LIMITER_CACHE_KEY
@@ -190,11 +189,10 @@ def _self_driving_admission(
             reason=reason,
         )
     if quota_limiting is None:
-        # Paid work needs the billing service. Without it the work is refused, whatever the enforcement
-        # flag says: the flag is the dark launch of a limit, not a licence to run unbilled work.
+        # Without a billing service there is no billing quota to enforce.
         return SelfDrivingAdmission(
             team=team,
-            gate=SelfDrivingQuotaGate(limited=True, enforced=True),
+            gate=allowed,
             parent=TrialFunding(funding="existing"),
         )
     limited = is_team_signals_quota_limited(
@@ -221,7 +219,7 @@ def self_driving_quota_gate(
 
 def self_driving_limit_name(team: "Team") -> str:
     """Use the same cutover for customer-facing limit units and enforcement."""
-    # Without `ee` no org made the billing cutover, so the limit is the pull request one.
+    # Without a billing service, fall back to the pull request limit label.
     resource = quota_limiting.self_driving_quota_resource(team.organization) if quota_limiting is not None else None
     if resource is not None and resource == quota_limiting.QuotaResource.SIGNALS_SPEND_CREDITS:
         return "spending limit"

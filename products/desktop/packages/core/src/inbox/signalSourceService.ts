@@ -3,7 +3,7 @@ import type {
   ExternalDataSourceSchema,
   PostHogAPIClient,
   SignalSourceConfig,
-} from "@posthog/api-client/posthog-client";
+} from "@hoggium/api-client/posthog-client";
 import {
   EXTERNAL_INBOX_SOURCES,
   type SignalRecordKind,

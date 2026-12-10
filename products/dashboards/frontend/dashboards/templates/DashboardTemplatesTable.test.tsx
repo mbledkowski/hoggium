@@ -233,7 +233,7 @@ describe('DashboardTemplatesTable', () => {
         mountTable({ isStaff, templates: [makeTemplate('team')] })
         const expectedCount = showsOfficial ? 1 : 0
 
-        expect(screen.queryAllByText(/PostHog's official templates/)).toHaveLength(expectedCount)
+        expect(screen.queryAllByText(/Hoggium's official templates/)).toHaveLength(expectedCount)
         expect(document.querySelectorAll('[data-attr="dashboard-templates-filter-official"]')).toHaveLength(
             expectedCount
         )
@@ -244,7 +244,7 @@ describe('DashboardTemplatesTable', () => {
             mountTable({ isStaff: false, templates: [] })
 
             expect(screen.getByText('No templates yet')).toBeInTheDocument()
-            expect(screen.getByText('Browse PostHog templates')).toBeInTheDocument()
+            expect(screen.getByText('Browse Hoggium templates')).toBeInTheDocument()
         })
 
         it.each([

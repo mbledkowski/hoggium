@@ -63,7 +63,7 @@ export function GlobalShortcuts(): null {
     useShortcut({
         name: 'TogglePostHogTeamCohort',
         keybind: [],
-        intent: 'Toggle PostHog Team cohort',
+        intent: 'Toggle Hoggium Team cohort',
         interaction: 'function',
         callback: () => setExcludedFromPostHogTeamCohort(!excludedFromPostHogTeamCohort),
         disabled: !user?.is_staff,

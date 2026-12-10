@@ -1,6 +1,6 @@
-import type { SessionStartupPhase } from "@posthog/core/sessions/sessionStartup";
+import type { SessionStartupPhase } from "@hoggium/core/sessions/sessionStartup";
 import { cn } from "@posthog/quill";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
 
 export type SessionStartupTarget = "cloud" | "local";
 

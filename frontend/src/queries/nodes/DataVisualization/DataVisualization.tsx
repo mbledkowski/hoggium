@@ -6,7 +6,7 @@ import { createPortal } from 'react-dom'
 
 import { IconGear } from '@posthog/icons'
 import { LemonBanner, LemonButton, LemonDivider } from '@posthog/lemon-ui'
-import { createXAxisTickCallback } from '@posthog/quill-charts'
+import { createXAxisTickCallback } from '@hoggium/quill-charts'
 
 import 'lib/components/Cards/InsightCard/InsightCard.scss'
 import { ChartAxisControls } from 'lib/charts/ChartAxisControls'

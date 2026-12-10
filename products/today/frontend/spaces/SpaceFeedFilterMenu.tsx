@@ -6,7 +6,7 @@ import {
     DropdownMenuItem,
     DropdownMenuSeparator,
     FilterMenuTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { RECENT_CREATED_BY_OPTIONS, RECENT_STATUS_OPTIONS } from '~/layout/today/todayRecentFilters'
 import { DEFAULT_RECENT_SORT, RECENT_SORT_OPTIONS } from '~/layout/today/todayRecentOrder'
@@ -37,7 +37,7 @@ const ENVIRONMENT_OPTIONS: { value: SpaceFeedEnvironmentFilter; label: string }[
     { value: 'cloud', label: 'Cloud' },
 ]
 
-/** The space feed's sort, grouping and filters behind the funnel button, like PostHog Desktop's. */
+/** The space feed's sort, grouping and filters behind the funnel button, like Hoggium Desktop's. */
 export function SpaceFeedFilterMenu({ sourceOptions }: { sourceOptions: string[] }): JSX.Element {
     const { filters, filtersActive, sort, grouping } = useValues(spaceFeedViewLogic)
     const { setFilters, clearFilters, setSort, setGrouping } = useActions(spaceFeedViewLogic)

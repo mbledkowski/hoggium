@@ -1,6 +1,5 @@
+import { Button, Item, ItemActions, ItemContent, ItemDescription, Skeleton, Text } from '@hoggium/quill'
 import { useValues } from 'kea'
-
-import { Button, Item, ItemActions, ItemContent, ItemDescription, Skeleton, Text } from '@posthog/quill'
 
 import { pluralize } from 'lib/utils/strings'
 import { userLogic } from 'scenes/userLogic'
@@ -27,7 +26,8 @@ export function QuillMemberNotifications({
             <Item tone="destructive" size="sm" data-attr="notification-governance-load-failed">
                 <ItemContent>
                     <ItemDescription>
-                        Couldn't load your members. Try again, and if it keeps happening contact support.
+                        Couldn't load your members. Try again, and if it keeps happening contact your instance
+                        administrator.
                     </ItemDescription>
                 </ItemContent>
                 <ItemActions>

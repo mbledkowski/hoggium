@@ -1870,7 +1870,7 @@ fn extract_wall_clock(vm: &HogVM, value: &HogValue) -> Result<Option<NaiveDateTi
 /// time-only strings. Each of the three VMs used to accept some subset of these — only 4 of 13
 /// tested inputs agreed across all three. Because this coercion is *implicit* (it changes the
 /// meaning of comparisons the filter author never marked as date comparisons), the grammar is
-/// deliberately narrow: it covers exactly what HogQL/ClickHouse and PostHog's filter globals emit
+/// deliberately narrow: it covers exactly what HogQL/ClickHouse and Hoggium's filter globals emit
 /// (`YYYY-MM-DD`, ClickHouse `YYYY-MM-DD HH:MM:SS`, and JS `YYYY-MM-DDTHH:MM:SS.sssZ`), and every
 /// rejected form is either ambiguous with an ordinary string property or vanishingly rare. A
 /// time-only `12:30` resolving to *today's* date, as luxon did, is the failure mode to avoid.

@@ -1,6 +1,6 @@
 import type { ComponentProps } from 'react'
 
-import type { Badge } from '@posthog/quill'
+import type { Badge } from '@hoggium/quill'
 
 import type { DataQualitySuiteRunApi } from './generated/api.schemas'
 

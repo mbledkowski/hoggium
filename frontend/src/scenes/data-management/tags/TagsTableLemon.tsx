@@ -84,7 +84,7 @@ export function TagsTableLemon(): JSX.Element {
                     emptyState={
                         search
                             ? 'No tags match your search.'
-                            : 'No tags yet. Add tags to items in PostHog to see them here.'
+                            : 'No tags yet. Add tags to items in Hoggium to see them here.'
                     }
                     sorting={{ columnKey: ordering.replace('-', ''), order: ordering.startsWith('-') ? -1 : 1 }}
                     onSort={(sorting) =>

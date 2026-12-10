@@ -1,7 +1,7 @@
 import { useValues } from 'kea'
 
 import { IconPullRequest, type IconProps } from '@posthog/icons'
-import { Badge, Card, Text, cn } from '@posthog/quill'
+import { Badge, Card, Text, cn } from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 
@@ -30,7 +30,7 @@ interface SpaceFeedPullRequestRowProps {
     listRow: boolean
 }
 
-/** A pull request in the feed's PRs view, as a card or a list row, like PostHog Desktop's. It opens on GitHub or GitLab. */
+/** A pull request in the feed's PRs view, as a card or a list row, like Hoggium Desktop's. It opens on GitHub or GitLab. */
 export function SpaceFeedPullRequestRow({
     pullRequest,
     pullRequestTitle,

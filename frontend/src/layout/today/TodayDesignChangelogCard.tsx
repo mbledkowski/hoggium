@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { Button, Card, Text } from '@posthog/quill'
+import { Button, Card, Text } from '@hoggium/quill'
 
 import { todayDesignChangelogLogic } from './todayDesignChangelogLogic'
 import { TODAY_RAIL_WIDTH } from './todayShellSizes'

@@ -1,7 +1,7 @@
 import { LemonTag } from 'lib/lemon-ui/LemonTag'
 import { Tooltip } from 'lib/lemon-ui/Tooltip'
 
-export const INTERNAL_TAG_TOOLTIP = 'Only PostHog staff can see this.'
+export const INTERNAL_TAG_TOOLTIP = 'Only Hoggium staff can see this.'
 
 export function InternalTag(): JSX.Element {
     return (

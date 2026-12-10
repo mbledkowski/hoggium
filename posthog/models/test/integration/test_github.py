@@ -1607,7 +1607,7 @@ class TestGitHubIntegrationModel(BaseTest):
         with patch.object(
             github, "_installation_authenticated_get_pages", return_value=([first, second], complete)
         ) as mock_pages:
-            result = github.list_team_members("PostHog", "team-devex")
+            result = github.list_team_members("Hoggium", "team-devex")
         assert {key: result[key] for key in expected} == expected
         assert mock_pages.call_args.args[0] == "https://api.github.com/orgs/PostHog/teams/team-devex/members"
 
@@ -1873,8 +1873,8 @@ class TestGitHubIntegrationModel(BaseTest):
 
     @parameterized.expand(
         [
-            ("numeric_placeholder", {"type": None, "name": "INSTALL"}, True, "PostHog"),
-            ("missing_account", None, True, "PostHog"),
+            ("numeric_placeholder", {"type": None, "name": "INSTALL"}, True, "Hoggium"),
+            ("missing_account", None, True, "Hoggium"),
             ("already_resolved", {"type": "Organization", "name": "PostHog"}, False, "PostHog"),
         ]
     )
@@ -1950,7 +1950,7 @@ class TestGitHubIntegrationModel(BaseTest):
         assert GitHubIntegration(integration, source="test", priority=Priority.CRITICAL).ensure_account_name() is True
 
         integration.refresh_from_db()
-        assert integration.config["account"]["name"] == "PostHog"
+        assert integration.config["account"]["name"] == "Hoggium"
         assert integration.config["repository_selection"] == "selected"
 
     @patch("posthog.models.github_integration_base.GitHubIntegrationBase.client_request")

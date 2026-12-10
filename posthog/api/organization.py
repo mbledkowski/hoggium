@@ -78,13 +78,12 @@ from products.authorization.backend.facade import api as authorization
 from products.authorization.backend.facade.contracts import Resource, Subject
 from products.authorization.backend.facade.enums import Action
 from products.authorization.backend.presentation.querysets import filter_projects
-from products.legal_documents.backend.facade.api import SIGNED_BAA_ANNOTATION, annotate_signed_baa, has_signed_baa
 
 
 class PremiumMultiorganizationPermission(permissions.BasePermission):
     """Require user to have all necessary premium features on their plan for create access to the endpoint."""
 
-    message = "You must upgrade your PostHog plan to be able to create and manage multiple organizations."
+    message = "Creating and managing multiple organizations is not available on this installation."
 
     def has_permission(self, request: Request, view) -> bool:
         user = cast(User, request.user)
@@ -182,7 +181,7 @@ MEMBER_NOTICE_ALLOWED_ATTRIBUTES = {"a": {"href", "title"}}
 MEMBER_NOTICE_MAX_LENGTH = 1000
 
 AI_DATA_PROCESSING_LOCKED_MESSAGE = (
-    "AI data processing is locked for this organization by admin request. Contact PostHog support to change this."
+    "AI data processing is locked for this organization by admin request. Contact your administrator to change this."
 )
 
 
@@ -229,7 +228,7 @@ class OrganizationMemberNoticeField(serializers.JSONField):
 
 class OrganizationExternalProjectLinkSerializer(serializers.ModelSerializer):
     name = serializers.CharField(read_only=True, help_text="Name shown for the project in the project switcher.")
-    url = serializers.URLField(read_only=True, help_text="Full URL of the project on the other PostHog instance.")
+    url = serializers.URLField(read_only=True, help_text="Full URL of the project on the other Hoggium instance.")
 
     class Meta:
         model = OrganizationExternalProjectLink
@@ -286,9 +285,6 @@ class OrganizationSerializer(
         allow_null=True,
         help_text="Notice shown in a banner to every member of the organization. Set to null to remove it.",
     )
-    has_signed_baa = serializers.SerializerMethodField(
-        help_text="Whether the organization has a countersigned Business Associate Agreement on file. When true, AI training stays opted out and cannot be changed."
-    )
     ip_restrictions = serializers.ListField(
         child=serializers.CharField(max_length=64),
         max_length=MAX_IP_RESTRICTIONS,
@@ -306,7 +302,7 @@ class OrganizationSerializer(
     external_project_links = OrganizationExternalProjectLinkSerializer(
         many=True,
         read_only=True,
-        help_text="Projects on other PostHog instances, such as another cloud region, shown in the project switcher. Set by PostHog staff.",
+        help_text="Projects on other Hoggium instances, such as another cloud region, shown in the project switcher. Set by Hoggium staff.",
     )
 
     class Meta:
@@ -342,7 +338,6 @@ class OrganizationSerializer(
             "is_ai_training_opted_in",
             "is_ai_training_locked",
             "is_ai_training_cta_shown",
-            "has_signed_baa",
             "default_anonymize_ips",
             "default_role_id",
             "is_active",
@@ -376,7 +371,6 @@ class OrganizationSerializer(
             "is_ai_data_processing_locked",
             "is_ai_training_locked",
             "is_ai_training_cta_shown",
-            "has_signed_baa",
             "uses_most_specific_access_resolution",
         ]
         extra_kwargs = {
@@ -414,7 +408,7 @@ class OrganizationSerializer(
                 # the organization back with the rejection.
                 if not organization.is_feature_available(AvailableFeature.IP_RESTRICTIONS):
                     raise serializers.ValidationError(
-                        "You must upgrade your plan to configure IP restrictions.",
+                        "IP restrictions is not available on this installation.",
                         code="payment_required",
                     )
                 organization._state.fields_cache["ip_restrictions_config"] = OrganizationIPRestrictions.objects.create(
@@ -515,15 +509,6 @@ class OrganizationSerializer(
         visible_projects = instance.projects.filter(id__in=self.user_permissions.project_ids_visible_for_user)
         return list(ProjectBasicSerializer(visible_projects, context=self.context, many=True).data)
 
-    @extend_schema_field(serializers.BooleanField())
-    def get_has_signed_baa(self, instance: Organization) -> bool:
-        # The list route annotates this in the organizations query. The single-organization
-        # routes do not go through that queryset, so they fall back to one lookup.
-        annotated = getattr(instance, SIGNED_BAA_ANNOTATION, None)
-        if annotated is not None:
-            return annotated
-        return has_signed_baa(instance.id)
-
     @extend_schema_field(serializers.DictField(child=serializers.CharField()))
     def get_metadata(self, instance: Organization) -> dict[str, Union[str, int, object]]:
         return {
@@ -534,7 +519,7 @@ class OrganizationSerializer(
         if self.instance and self.instance.members_can_invite != value:
             if not self.instance.is_feature_available(AvailableFeature.ORGANIZATION_INVITE_SETTINGS):
                 raise serializers.ValidationError(
-                    "You must upgrade your plan to configure who can send invites.",
+                    "Who can send invites is not available on this installation.",
                     code="payment_required",
                 )
         return value
@@ -544,7 +529,7 @@ class OrganizationSerializer(
         if self.instance and self.instance.members_can_create_projects != value:
             if not self.instance.is_feature_available(AvailableFeature.ORGANIZATION_INVITE_SETTINGS):
                 raise serializers.ValidationError(
-                    "You must upgrade your plan to configure who can create projects.",
+                    "Who can create projects is not available on this installation.",
                     code="payment_required",
                 )
         return value
@@ -553,7 +538,7 @@ class OrganizationSerializer(
         if self.instance and self.instance.enforce_2fa != value:
             if not self.instance.is_feature_available(AvailableFeature.TWO_FACTOR_ENFORCEMENT):
                 raise serializers.ValidationError(
-                    "You must upgrade your plan to enforce 2FA.",
+                    "Two-factor authentication enforcement is not available on this installation.",
                     code="payment_required",
                 )
         return value
@@ -608,7 +593,7 @@ class OrganizationSerializer(
 
         if not self.instance.is_feature_available(AvailableFeature.AUTOMATIC_PROVISIONING):
             raise serializers.ValidationError(
-                "You must upgrade your plan to restrict members to verified domains.",
+                "Verified domain enforcement is not available on this installation.",
                 code="payment_required",
             )
 
@@ -626,7 +611,7 @@ class OrganizationSerializer(
         if self.instance and self.instance.allow_publicly_shared_resources != value:
             if not self.instance.is_feature_available(AvailableFeature.ORGANIZATION_SECURITY_SETTINGS):
                 raise serializers.ValidationError(
-                    "You must upgrade your plan to configure public sharing settings.",
+                    "Public sharing settings is not available on this installation.",
                     code="payment_required",
                 )
         return value
@@ -643,14 +628,9 @@ class OrganizationSerializer(
 
     def validate_is_ai_training_opted_in(self, value: bool | None) -> bool | None:
         if self.instance and self.instance.is_ai_training_opted_in != value:
-            if has_signed_baa(self.instance.id):
-                raise serializers.ValidationError(
-                    "Organizations with a signed BAA stay opted out of AI training. Contact PostHog support if you need to change this.",
-                    code="locked",
-                )
             if self.instance.is_ai_training_locked:
                 raise serializers.ValidationError(
-                    "AI training opt-in is locked for this organization and cannot be changed. Contact PostHog support if you need to update this setting.",
+                    "AI training opt-in is locked for this organization and cannot be changed. Contact your administrator if you need to update this setting.",
                     code="locked",
                 )
         return value
@@ -659,7 +639,7 @@ class OrganizationSerializer(
         if self.instance and self.instance.members_can_use_personal_api_keys != value:
             if not self.instance.is_feature_available(AvailableFeature.ORGANIZATION_SECURITY_SETTINGS):
                 raise serializers.ValidationError(
-                    "You must upgrade your plan to configure personal API key permissions.",
+                    "Personal API key permissions is not available on this installation.",
                     code="payment_required",
                 )
         return value
@@ -668,7 +648,7 @@ class OrganizationSerializer(
         if self.instance and self.instance.members_can_see_org_members != value:
             if not self.instance.is_feature_available(AvailableFeature.ORGANIZATION_SECURITY_SETTINGS):
                 raise serializers.ValidationError(
-                    "You must upgrade your plan to configure member list visibility.",
+                    "Member list visibility is not available on this installation.",
                     code="payment_required",
                 )
         return value
@@ -696,13 +676,13 @@ class OrganizationSerializer(
             return None
         return (
             f"Your current IP address ({ip or 'unknown'}) is not in this allowlist, "
-            "so this session can no longer access PostHog. Ask another organization admin to update the list."
+            "so this session can no longer access Hoggium. Ask another organization admin to update the list."
         )
 
     def _validate_ip_restrictions_entitlement(self) -> None:
         if self.instance and not self.instance.is_feature_available(AvailableFeature.IP_RESTRICTIONS):
             raise serializers.ValidationError(
-                "You must upgrade your plan to configure IP restrictions.",
+                "IP restrictions is not available on this installation.",
                 code="payment_required",
             )
 
@@ -723,7 +703,7 @@ class OrganizationSerializer(
         if self.instance and self.instance.read_only_mcp_access != value:
             if not self.instance.is_feature_available(AvailableFeature.ORGANIZATION_SECURITY_SETTINGS):
                 raise serializers.ValidationError(
-                    "You must upgrade your plan to configure MCP access.",
+                    "MCP access is not available on this installation.",
                     code="payment_required",
                 )
         return value
@@ -835,7 +815,7 @@ class OrganizationViewSet(TeamAndOrgViewSetMixin, viewsets.ModelViewSet):
 
             return update_permissions
 
-        # Any org member may ask an admin to enable PostHog AI — enabling still requires admin.
+        # Any org member may ask an admin to enable Hoggium AI — enabling still requires admin.
         if self.action == "request_ai_access":
             return [
                 permission()
@@ -857,7 +837,7 @@ class OrganizationViewSet(TeamAndOrgViewSetMixin, viewsets.ModelViewSet):
         if scoped_organizations := get_authenticator_scoped_organization_ids(self.request.successful_authenticator):
             queryset = queryset.filter(id__in=scoped_organizations)
 
-        return annotate_signed_baa(queryset)
+        return queryset
 
     def safely_get_object(self, queryset):
         return self.organization
@@ -1011,23 +991,23 @@ class OrganizationViewSet(TeamAndOrgViewSetMixin, viewsets.ModelViewSet):
         throttle_classes=[PostHogAIAccessRequestUserThrottle, PostHogAIAccessRequestIPThrottle],
     )
     def request_ai_access(self, request: Request, **kwargs) -> Response:
-        """Notify organization admins that a member is requesting PostHog AI be enabled."""
+        """Notify organization admins that a member is requesting Hoggium AI be enabled."""
         organization = self.get_object()
         user = cast(User, request.user)
 
-        # Nothing to request if PostHog AI is already enabled for the org.
+        # Nothing to request if Hoggium AI is already enabled for the org.
         if organization.is_ai_data_processing_approved:
-            raise exceptions.ValidationError("PostHog AI is already enabled for this organization.")
+            raise exceptions.ValidationError("Hoggium AI is already enabled for this organization.")
 
         if organization.is_ai_data_processing_locked:
             raise exceptions.ValidationError(AI_DATA_PROCESSING_LOCKED_MESSAGE, code="locked")
 
-        # Members only — admins can enable PostHog AI themselves, so there's nobody to ask.
+        # Members only — admins can enable Hoggium AI themselves, so there's nobody to ask.
         resource, subject = Resource.organization(organization.id), request_subject(request)
         if not authorization.check(resource=resource, action=Action.VIEW, subject=subject) or authorization.check(
             resource=resource, action=Action.EDIT, subject=subject
         ):
-            raise exceptions.PermissionDenied("Only members can request access; admins can enable PostHog AI directly.")
+            raise exceptions.PermissionDenied("Only members can request access; admins can enable Hoggium AI directly.")
 
         send_posthog_ai_access_request.delay(
             organization_id=str(organization.id),

@@ -15,7 +15,7 @@ import {
     Tooltip,
     TooltipContent,
     TooltipTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { CANVAS_GENERATE_SUGGESTIONS } from './canvasGenerateSuggestions'
 

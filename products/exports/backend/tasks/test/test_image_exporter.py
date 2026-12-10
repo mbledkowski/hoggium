@@ -793,11 +793,20 @@ class TestImageExporter(APIBaseTest):
 @patch("os.remove")
 @override_settings(BROWSERLESS_CDP_URL="wss://chrome.browserless.example")
 class TestHeatmapExportURLEncoding(APIBaseTest):
+    @parameterized.expand(
+        [
+            ("bundled", "ws://page-export:3000", "http://proxy:8000"),
+            ("operator", "wss://chrome.browserless.example", "https://hoggium.example.com"),
+        ]
+    )
     def test_heatmap_urls_with_query_params_are_encoded_in_exporter_url(
         self,
         mock_remove: Any,
         mock_open: Any,
         mock_screenshot_asset: Any,
+        _name: str,
+        cdp_url: str,
+        expected_origin: str,
     ) -> None:
         data_url = "/api/environments/1/heatmap_screenshots/abc/content/?width=1024&format=jpeg"
         self.team.app_urls = ["https://example.com"]
@@ -812,8 +821,14 @@ class TestHeatmapExportURLEncoding(APIBaseTest):
         )
 
         with (
-            self.settings(OBJECT_STORAGE_ENABLED=False),
+            self.settings(
+                OBJECT_STORAGE_ENABLED=False,
+                BROWSERLESS_CDP_URL=cdp_url,
+                PAGE_EXPORT_SITE_URL="http://proxy:8000/",
+                SITE_URL="https://hoggium.example.com",
+            ),
             mock_anti_ssrf_dns_lookup(),
+            patch("products.exports.backend.tasks.image_exporter.log_error_if_site_url_not_reachable"),
         ):
             image_exporter.export_image(exported_asset)
 
@@ -822,6 +837,8 @@ class TestHeatmapExportURLEncoding(APIBaseTest):
         # Verify URL parsing recovers the full values (same as browser URL parsing)
 
         parsed = urlparse(url_to_render)
+        assert f"{parsed.scheme}://{parsed.netloc}" == expected_origin
+        assert parsed.path == "/exporter"
         params = parse_qs(parsed.query)
 
         assert params["pageURL"] == ["https://example.com/page?tab=home"]

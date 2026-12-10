@@ -208,7 +208,7 @@ class TeamSerializer(serializers.ModelSerializer, UserPermissionsSerializerMixin
     managed_viewsets = serializers.SerializerMethodField()
     flag_evaluations_mode = serializers.SerializerMethodField(
         help_text=(
-            "Which table this project's feature flag usage data is read from. PostHog sets it for the "
+            "Which table this project's feature flag usage data is read from. Hoggium sets it for the "
             "whole organization. 0 reads the events table. 1 and 2 read the flag_evaluations table. An "
             "organization whose every project reads the native JSON events table reads as 2."
         )
@@ -224,7 +224,7 @@ class TeamSerializer(serializers.ModelSerializer, UserPermissionsSerializerMixin
     available_setup_task_ids = serializers.SerializerMethodField()
     api_host = serializers.SerializerMethodField(
         help_text=(
-            "Host the PostHog SDKs send events to, set as their `api_host` option. It is "
+            "Host the SDKs send events to, set as their `api_host` option. It is "
             "`https://us.i.posthog.com` on US Cloud, `https://eu.i.posthog.com` on EU Cloud, "
             "and the instance URL when self-hosted."
         )

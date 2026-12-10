@@ -96,7 +96,7 @@ class TestPostSlackThreadReply:
         client.chat_postMessage.assert_called_once_with(channel="C001", text="hello")
 
     def test_root_placed_reply_is_still_checked_against_its_trigger(self):
-        # Top-level @PostHog commands answer at channel root on purpose, so the anchor is
+        # Top-level @Hoggium commands answer at channel root on purpose, so the anchor is
         # empty. The command message they answer must still be checked, or deleting it
         # leaves the reply posting to the whole channel.
         client = MagicMock()

@@ -7,7 +7,7 @@ import { ReactNode, useLayoutEffect, useRef, useState } from 'react'
 
 import { IconSidebarClose } from '@posthog/icons'
 import { LemonBadge, LemonBanner, LemonButton, LemonDivider, Tooltip } from '@posthog/lemon-ui'
-import { Heading, Text } from '@posthog/quill'
+import { Heading, Text } from '@hoggium/quill'
 
 import { useResizeBreakpoints } from 'lib/hooks/useResizeObserver'
 import { LemonTableLoader } from 'lib/lemon-ui/LemonTable/LemonTableLoader'

@@ -177,7 +177,7 @@ class Memberships:
 class TeamRecord(RecordType):
     """A team, which staff and the app call a project.
 
-    A project once held several teams, one per environment. PostHog no longer creates more than one, so the console
+    A project once held several teams, one per environment. Hoggium no longer creates more than one, so the console
     shows a team and its project as one record, at the team's ID. The first team of a project has the project's ID.
     """
 
@@ -220,7 +220,7 @@ class TeamRecord(RecordType):
                 rows=lambda pk: Organization.objects.filter(team=pk),
                 inverse="projects",
             ),
-            # Only projects made before PostHog stopped adding environments have more than one team.
+            # Only projects made before Hoggium stopped adding environments have more than one team.
             Relation(
                 key="environments",
                 label="Other environments",

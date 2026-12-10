@@ -56,7 +56,7 @@ export function AnomaliesTab(): JSX.Element {
             ) : loadError === 'failed' ? (
                 <EmptyMessage
                     title="Couldn't load anomalies"
-                    description="Try again, and if it keeps happening contact support."
+                    description="Try again, and if it keeps happening contact your instance administrator."
                     buttonText="Try again"
                     buttonOnClick={() => loadAnomalies()}
                     buttonDataAttr="anomalies-tab-retry"

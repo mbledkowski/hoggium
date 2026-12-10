@@ -32,7 +32,7 @@ with workflow.unsafe.imports_passed_through():
     )
 
 
-IMPORT_FAILED_MESSAGE = "The import failed. Please try again or contact support if it persists."
+IMPORT_FAILED_MESSAGE = "The import failed. Please try again or contact your instance administrator if it persists."
 IMPORT_CANCELLED_MESSAGE = "The import was cancelled."
 
 

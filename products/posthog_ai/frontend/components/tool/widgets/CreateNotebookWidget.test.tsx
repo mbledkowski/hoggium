@@ -29,7 +29,7 @@ describe('CreateNotebookWidget', () => {
         'notebooks-app-update',
     ])('resolves %s to the notebook widget', (key) => {
         expect(toolRegistry.lookup(key)?.displayName).toBe('Notebook')
-        // The notebook widget is gated on a trusted PostHog-exec origin, so pass `fromPostHogExec`.
+        // The notebook widget is gated on a trusted Hoggium-exec origin, so pass `fromPostHogExec`.
         expect(lookupToolRenderer(key, true).displayName).toBe('Notebook')
     })
 

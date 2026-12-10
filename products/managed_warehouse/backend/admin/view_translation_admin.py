@@ -13,7 +13,7 @@ from products.managed_warehouse.backend.models import (
 )
 
 
-# Starting and retrying jobs live on the Managed warehouse panel in PostHog Admin. The add URL redirects there.
+# Starting and retrying jobs live on the Managed warehouse panel in Hoggium Admin. The add URL redirects there.
 @admin.register(ManagedWarehouseViewTranslationJob)
 class ManagedWarehouseViewTranslationJobAdmin(admin.ModelAdmin):
     list_display = (
@@ -57,7 +57,7 @@ class ManagedWarehouseViewTranslationJobAdmin(admin.ModelAdmin):
     )
     readonly_fields = fields
 
-    @admin.display(description="PostHog Admin")
+    @admin.display(description="Hoggium Admin")
     def posthog_admin(self, obj: ManagedWarehouseViewTranslationJob) -> SafeString:
         return MovedToConsole.action("organization", obj.organization, "managed-warehouse", "Start or retry a job")
 
@@ -108,7 +108,7 @@ class ManagedWarehouseViewTranslationResultAdmin(admin.ModelAdmin):
     def get_queryset(self, request: HttpRequest) -> QuerySet[ManagedWarehouseViewTranslationResult]:
         return ManagedWarehouseViewTranslationResult.all_teams.select_related("job__organization", "team")
 
-    @admin.display(description="PostHog Admin")
+    @admin.display(description="Hoggium Admin")
     def posthog_admin(self, obj: ManagedWarehouseViewTranslationResult) -> SafeString:
         return MovedToConsole.action("organization", obj.job.organization, "managed-warehouse", "Retry translations")
 

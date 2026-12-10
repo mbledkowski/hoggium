@@ -1,7 +1,7 @@
 import type { Context } from '@/core/context'
 import { EXIT_USAGE, HogError } from '@/core/errors'
 import type { PostHogApi } from '@/posthog/api'
-import { cloudRegion, REGIONS, sameHost, type Host } from '@/posthog/host'
+import { DEFAULT_HOST, sameHost, type Host } from '@/posthog/host'
 import type { ProjectId } from '@/posthog/ids'
 import { loginFor, readSettings, type LoginRecord } from '@/posthog/settings'
 
@@ -56,16 +56,16 @@ export class SetupRun {
         return this.input.next && this.firstStep === step
     }
 
-    // The host something names: --host or HOG_HOST, or posthog.json when it names PostHog Cloud.
+    // The host something names: --host or HOG_HOST, or the host in posthog.json.
     async namedHost(): Promise<Host | undefined> {
-        return this.ctx.globals.host ?? cloudRegion((await this.ctx.config())?.config.host)
+        return this.ctx.globals.host ?? (await this.ctx.config())?.config.host
     }
 
     // The host and project this folder's login is for. HOG_PROJECT_ID overrides posthog.json, as it
     // does for every command. The project is undefined until one of them names it.
     async target(): Promise<{ host: Host; projectId: ProjectId | undefined }> {
         const [named, query] = await Promise.all([this.namedHost(), this.ctx.loginQuery()])
-        const host = named ?? this.state?.host ?? REGIONS.us
+        const host = named ?? this.state?.host ?? DEFAULT_HOST
 
         const { configHost, configProjectId } = query
         const fromConfig = configHost === undefined || sameHost(configHost, host) ? configProjectId : undefined
@@ -129,7 +129,6 @@ export class SetupRun {
             return !base || base.completed.includes(step) ? base : { ...base, completed: [...base.completed, step] }
         })
 
-        this.ctx.telemetry.capture('hog setup step completed', { step })
     }
 
     async fillLoginContext(): Promise<void> {

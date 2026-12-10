@@ -10,11 +10,11 @@ import {
 import {
   channelDisplayLabel,
   channelDisplayReference,
-} from "@posthog/core/canvas/channelName";
+} from "@hoggium/core/canvas/channelName";
 import type {
   InjectedBlock,
   InjectedBlockKind,
-} from "@posthog/core/editor/injectedBlocks";
+} from "@hoggium/core/editor/injectedBlocks";
 
 export interface InjectedBlockPresentation {
   icon: Icon;
@@ -58,11 +58,11 @@ export const INJECTED_BLOCK_PRESENTATION: Record<
   },
   "posthog-context": {
     icon: AppWindow,
-    label: () => "PostHog context",
+    label: () => "Hoggium context",
     chip: true,
     tab: {
       intro: () =>
-        "Sent with this message from PostHog, exactly as the agent received it.",
+        "Sent with this message from Hoggium, exactly as the agent received it.",
       format: "raw",
     },
   },
@@ -73,9 +73,9 @@ export const INJECTED_BLOCK_PRESENTATION: Record<
   },
   "onboarding-brief": {
     icon: Robot,
-    label: () => "Getting started with PostHog Desktop",
+    label: () => "Getting started with Hoggium",
     tooltip:
-      "The agent is looking over your project to help set up the PostHog Desktop experience.",
+      "The agent is looking over your project to help set up the Hoggium experience.",
     chip: true,
   },
   "slack-thread": {

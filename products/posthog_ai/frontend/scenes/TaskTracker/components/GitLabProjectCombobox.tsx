@@ -12,7 +12,7 @@ import {
     ComboboxTrigger,
     Spinner,
     Text,
-} from '@posthog/quill-primitives'
+} from '@hoggium/quill-primitives'
 
 import { ComboboxSearchField } from 'lib/integrations/ComboboxSearchChrome'
 import { cn } from 'lib/utils/css-classes'

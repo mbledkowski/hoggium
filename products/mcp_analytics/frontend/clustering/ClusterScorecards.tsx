@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { Card, CardContent, Skeleton } from '@posthog/quill-primitives'
+import { Card, CardContent, Skeleton } from '@hoggium/quill-primitives'
 
 import { cn } from 'lib/utils/css-classes'
 

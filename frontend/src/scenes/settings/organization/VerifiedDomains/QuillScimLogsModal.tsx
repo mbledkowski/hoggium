@@ -18,7 +18,7 @@ import {
     Text,
     ToggleGroup,
     ToggleGroupItem,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { CodeSnippet, Language } from 'lib/components/CodeSnippet'
 import { QuillTablePagination } from 'lib/components/QuillTablePagination/QuillTablePagination'

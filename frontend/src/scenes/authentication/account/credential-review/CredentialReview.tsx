@@ -1,9 +1,7 @@
 import { useActions, useValues } from 'kea'
 
-import * as heartPng from '@posthog/brand/hoggies/png/heart'
 import { LemonButton } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { AuthCardTitle } from 'scenes/authentication/shared/authScene/AuthCardTitle'
 import { AUTH_NOTES } from 'scenes/authentication/shared/authScene/authNotes'
 import { AuthScene, AuthSceneCard } from 'scenes/authentication/shared/authScene/AuthScene'
@@ -17,7 +15,6 @@ export const scene: SceneExport = {
     logic: credentialReviewLogic,
 }
 
-const HedgehogHeart = pngHoggie(heartPng)
 
 export function CredentialReview(): JSX.Element {
     const { markComplete } = useActions(credentialReviewLogic)
@@ -26,9 +23,6 @@ export function CredentialReview(): JSX.Element {
     return (
         <AuthScene notes={AUTH_NOTES.credentialReview.default} wide>
             <AuthSceneCard>
-                <div className="max-w-40 mx-auto mb-4">
-                    <HedgehogHeart className="w-full h-full" />
-                </div>
                 <AuthCardTitle
                     title="One more thing"
                     sub="Your account was set up with the credentials and connected apps below. Review them and revoke anything you don't recognize before continuing."
@@ -46,7 +40,7 @@ export function CredentialReview(): JSX.Element {
                     disabledReason={continueDisabledReason}
                     data-attr="credential-review-continue"
                 >
-                    Continue to PostHog
+                    Continue to Hoggium
                 </LemonButton>
             </AuthSceneCard>
         </AuthScene>

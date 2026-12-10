@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { Button, CardGroup } from '@posthog/quill'
+import { Button, CardGroup } from '@hoggium/quill'
 
 import { QuillImportWizardStepActions } from './QuillImportWizardStepActions'
 import { QuillImportWizardStepHeading } from './QuillImportWizardStepHeading'

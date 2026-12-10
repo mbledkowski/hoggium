@@ -1,9 +1,9 @@
 {
-    "name": "@posthog/canvas-builder",
+    "name": "@hoggium/canvas-builder",
     "private": true,
     "type": "module",
     "dependencies": {
-        "@posthog/quill": "0.3.0-beta.18",
+        "@hoggium/quill": "npm:@posthog/quill@0.3.0-beta.18",
         "@tailwindcss/oxide": "4.3.1",
         "@tanstack/react-table": "8.21.3",
         "@tanstack/react-virtual": "3.14.9",

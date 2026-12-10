@@ -2,16 +2,16 @@ import {
   type ReconcileSessionState,
   SESSION_SERVICE,
   type SessionService,
-} from "@posthog/core/sessions/sessionService";
-import { useService } from "@posthog/di/react";
+} from "@hoggium/core/sessions/sessionService";
+import { useService } from "@hoggium/di/react";
 import type { Task } from "@posthog/shared/domain-types";
-import { useOptionalAuthenticatedClient } from "@posthog/ui/features/auth/authClient";
-import { useAuthStateValue } from "@posthog/ui/features/auth/store";
-import { useCurrentUser } from "@posthog/ui/features/auth/useCurrentUser";
-import type { AgentSession } from "@posthog/ui/features/sessions/sessionStore";
-import { useConnectivity } from "@posthog/ui/hooks/useConnectivity";
-import { useUserPresence } from "@posthog/ui/hooks/useUserPresence";
-import { logger } from "@posthog/ui/shell/logger";
+import { useOptionalAuthenticatedClient } from "@hoggium/ui/features/auth/authClient";
+import { useAuthStateValue } from "@hoggium/ui/features/auth/store";
+import { useCurrentUser } from "@hoggium/ui/features/auth/useCurrentUser";
+import type { AgentSession } from "@hoggium/ui/features/sessions/sessionStore";
+import { useConnectivity } from "@hoggium/ui/hooks/useConnectivity";
+import { useUserPresence } from "@hoggium/ui/hooks/useUserPresence";
+import { logger } from "@hoggium/ui/shell/logger";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo } from "react";
 import { useChatTitleGenerator } from "./useChatTitleGenerator";

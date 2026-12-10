@@ -16,7 +16,7 @@ const TONE_DOT: Record<StatusTone, string> = {
 
 type StatusLabel = { label: string; tone: StatusTone }
 
-// A person's own turn-off stays a quiet "Off"; one PostHog made names its cause so it isn't mistaken for a choice.
+// A person's own turn-off stays a quiet "Off"; one Hoggium made names its cause so it isn't mistaken for a choice.
 const OFF_LABEL: Record<ScannerDisabledReasonEnumApi, StatusLabel> = {
     manual: { label: 'Off', tone: 'muted' },
     free_credits_used: { label: 'Stopped', tone: 'danger' },

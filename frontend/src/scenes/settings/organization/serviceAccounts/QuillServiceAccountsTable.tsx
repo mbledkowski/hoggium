@@ -3,7 +3,7 @@ import { useActions, useValues } from 'kea'
 import { useMemo } from 'react'
 
 import { IconPlus } from '@posthog/icons'
-import { Badge, Button, DataTable, InputGroup, InputGroupInput, Skeleton, Text } from '@posthog/quill'
+import { Badge, Button, DataTable, InputGroup, InputGroupInput, Skeleton, Text } from '@hoggium/quill'
 
 import { TZLabel } from 'lib/components/TZLabel'
 

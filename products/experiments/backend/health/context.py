@@ -444,7 +444,7 @@ class MetricCompiles:
 
     metric_count: int
     failures: tuple[MetricCompileFailure, ...]
-    # The metrics whose compile raised an error that names no problem of the metric, such as a defect of PostHog.
+    # The metrics whose compile raised an error that names no problem of the metric, such as a defect of Hoggium.
     unknown_count: int
     # The metrics that read a warehouse table or view that the reader may not query.
     no_access_count: int
@@ -658,7 +658,7 @@ class ExposureEvents:
 
 @frozen
 class BillingLimits:
-    """The organization's billing limits that a running experiment depends on, as PostHog applies them to the project.
+    """The organization's billing limits that a running experiment depends on, as Hoggium applies them to the project.
 
     Each is when the limit stops, or None when no limit is in force. A limit can also lift earlier, for example when the
     organization raises it.
@@ -688,18 +688,18 @@ class HealthContext:
     # Whether the reader may read the flag's recorded calls, by `flag_calls_readable`. When False, the `flag_called*`
     # fields and `flag_last_called_at` are None.
     can_read_flag_calls: bool
-    # Whether PostHog has recorded a call of the flag. None when the experiment has no flag, or when PostHog can't
+    # Whether Hoggium has recorded a call of the flag. None when the experiment has no flag, or when Hoggium can't
     # record the calls of this organization's flags.
     flag_called: bool | None
-    # Whether PostHog has recorded a call of the flag between launch and the end, or until now while the experiment
+    # Whether Hoggium has recorded a call of the flag between launch and the end, or until now while the experiment
     # runs. A flag that served an earlier experiment can carry only calls from before launch, so `flag_called` doesn't
     # answer this. None before launch, when the experiment has no flag, when the flag's latest call came after the
-    # end, or when PostHog can't record the calls of this organization's flags.
+    # end, or when Hoggium can't record the calls of this organization's flags.
     flag_called_during_run: bool | None
-    # Whether PostHog has recorded a call of the flag after the end and in the last ENDED_FLAG_QUIET_PERIOD, so that
+    # Whether Hoggium has recorded a call of the flag after the end and in the last ENDED_FLAG_QUIET_PERIOD, so that
     # one stray call doesn't count as a flag that is still read. False only once that period after the end is over.
     # None before the end, when the experiment has no flag, before that period is over without a call, or when
-    # PostHog can't record the calls of this organization's flags.
+    # Hoggium can't record the calls of this organization's flags.
     flag_called_after_end: bool | None
     # The flag's latest recorded call. None when the experiment has no flag, or the flag has no recorded call.
     flag_last_called_at: datetime | None
@@ -723,7 +723,7 @@ class HealthContext:
     # None without a start date.
     daily_calculation_ends_at: datetime | None
     metric_events: tuple[MetricEvents, ...]
-    # Whether PostHog keeps `$feature_flag_called` events for a shorter time than other events, and copies each call of
+    # Whether Hoggium keeps `$feature_flag_called` events for a shorter time than other events, and copies each call of
     # a multivariate flag to `$experiment_exposure`. Both hold on PostHog Cloud only: self-hosted ingestion makes no
     # copy and keeps flag calls in the events table.
     flag_calls_kept_shorter: bool

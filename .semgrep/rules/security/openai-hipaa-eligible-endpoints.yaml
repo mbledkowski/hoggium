@@ -6,7 +6,7 @@
 #   - Realtime API  (/v1/realtime)
 #   - Legacy text completions (/v1/completions — distinct from /v1/chat/completions)
 #
-# Anything PostHog routes through the OpenAI SDK must hit only HIPAA-eligible
+# Anything Hoggium routes through the OpenAI SDK must hit only HIPAA-eligible
 # endpoints while we are under the BAA. New code that needs one of the above
 # must be gated off the HIPAA-customer surface OR refactored onto an eligible
 # endpoint (chat completions, responses, embeddings, audio, moderation, ...).

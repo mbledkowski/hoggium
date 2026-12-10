@@ -1,11 +1,11 @@
-import type { EvidencePreview } from "@posthog/api-client/evidence-previews";
-import type { ContextObject } from "@posthog/core/canvas/contextDocument";
-import { parsePostHogObjectUrl } from "@posthog/core/canvas/contextDocument";
+import type { EvidencePreview } from "@hoggium/api-client/evidence-previews";
+import type { ContextObject } from "@hoggium/core/canvas/contextDocument";
+import { parsePostHogObjectUrl } from "@hoggium/core/canvas/contextDocument";
 import {
   EVIDENCE_PREVIEW_STALE_TIME,
   evidencePreviewQueryKey,
-} from "@posthog/ui/features/editor/evidencePreview";
-import { useAuthenticatedQuery } from "@posthog/ui/hooks/useAuthenticatedQuery";
+} from "@hoggium/ui/features/editor/evidencePreview";
+import { useAuthenticatedQuery } from "@hoggium/ui/hooks/useAuthenticatedQuery";
 import { usePostHogHost } from "./usePostHogHost";
 
 export function useWatchedObjectPreview(object: ContextObject) {

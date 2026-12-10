@@ -3,12 +3,11 @@ from datetime import timedelta
 from importlib import import_module
 
 from posthog.test.base import BaseTest
-from unittest.mock import patch
 
 from django.conf import settings
 from django.contrib.auth import BACKEND_SESSION_KEY, SESSION_KEY
 from django.core.cache import cache
-from django.test import RequestFactory
+from django.test import RequestFactory, override_settings
 from django.utils import timezone
 
 from loginas import settings as la_settings
@@ -67,11 +66,11 @@ class TestSessionActivity(BaseTest):
 
     @parameterized.expand(
         [
-            ("own_session", "user", False, False, {"$ip", "session_public_id"}),
-            ("another_users_session", "other", False, False, {"$ip"}),
-            ("anonymous_session", None, False, False, {"$ip"}),
-            ("token_request_carrying_the_users_session_cookie", "user", True, False, {"$ip"}),
-            ("self_hosted", "user", False, True, set()),
+            ("own_session", "user", False, True, {"$ip", "session_public_id"}),
+            ("another_users_session", "other", False, True, {"$ip"}),
+            ("anonymous_session", None, False, True, {"$ip"}),
+            ("token_request_carrying_the_users_session_cookie", "user", True, True, {"$ip"}),
+            ("no_self_capture", "user", False, False, set()),
         ]
     )
     def test_client_attribution_names_only_the_users_own_session(
@@ -79,7 +78,7 @@ class TestSessionActivity(BaseTest):
         _name: str,
         session_owner: str | None,
         token_authenticated: bool,
-        self_hosted: bool,
+        self_capture: bool,
         expected_keys: set[str],
     ):
         user = self._make_user()
@@ -94,7 +93,7 @@ class TestSessionActivity(BaseTest):
         if token_authenticated:
             request = Request(request, authenticators=[_AcceptingTokenAuthentication(user)])
 
-        with patch("posthog.session.activity.self_hosted_capture_reaches_posthog", return_value=self_hosted):
+        with override_settings(SELF_CAPTURE=self_capture):
             properties = client_attribution_properties(request, user)
 
         expected = {"$ip": "127.0.0.1", "session_public_id": str(session_public_id(key))}

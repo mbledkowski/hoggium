@@ -40,7 +40,7 @@ async def _emit_within(timeout_s: float, **signal: Any) -> None:
 def emit_observation_signal_summaries(
     inputs: EmitObservationSignalInputs, timeout_s: float = SIGNAL_EMISSION_TIMEOUT_SECONDS
 ) -> list[EmittedSignal]:
-    """Emit the observation's side-mission findings as PostHog Signals; fails soft, returns each signal it
+    """Emit the observation's side-mission findings as Hoggium Signals; fails soft, returns each signal it
     actually emitted, in emission order. Findings below the confidence floor and findings whose emission
     fails are left out, so the caller's count and types stay in step. The highlight feed names the returned
     signals on the card and weighs them by confidence when it ranks."""

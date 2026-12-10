@@ -1,5 +1,3 @@
-import { useActions, useValues } from 'kea'
-
 import {
     Button,
     Dialog,
@@ -9,7 +7,8 @@ import {
     DialogHeader,
     DialogTitle,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
+import { useActions, useValues } from 'kea'
 
 import { dateFilterToText } from 'lib/utils/dateFilters'
 import { pluralize } from 'lib/utils/strings'
@@ -53,7 +52,7 @@ export const ContentAutopilotCitationsModal = (): JSX.Element => {
                     type="error"
                     action={{ children: 'Try again', onClick: loadCitations, loading: citationsLoading }}
                 >
-                    Couldn't load the answers. Try again, and if it keeps happening contact support.
+                    Couldn't load the answers. Try again, and if it keeps happening contact your instance administrator.
                 </AiVisibilityBanner>
             ) : (
                 <>
@@ -83,7 +82,8 @@ export const ContentAutopilotCitationsModal = (): JSX.Element => {
                     ) : null}
                     {citationsFailed && citations ? (
                         <Text size="xs" variant="destructive" render={<span className="m-0" role="alert" />}>
-                            Couldn't load more answers. Try again, and if it keeps happening contact support.
+                            Couldn't load more answers. Try again, and if it keeps happening contact your instance
+                            administrator.
                         </Text>
                     ) : null}
                 </>

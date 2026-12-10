@@ -1,15 +1,15 @@
-import type { AuthState } from "@posthog/core/auth/schemas";
-import { resolveService } from "@posthog/di/container";
+import type { AuthState } from "@hoggium/core/auth/schemas";
+import { resolveService } from "@hoggium/di/container";
 import {
   HOST_TRPC_CLIENT,
   type HostTrpcClient,
-} from "@posthog/host-router/client";
-import { useIntegrationStore } from "@posthog/ui/features/integrations/store";
-import { clearQuerySnapshots } from "@posthog/ui/hooks/useQuerySnapshot";
+} from "@hoggium/host-router/client";
+import { useIntegrationStore } from "@hoggium/ui/features/integrations/store";
+import { clearQuerySnapshots } from "@hoggium/ui/hooks/useQuerySnapshot";
 import {
   IMPERATIVE_QUERY_CLIENT,
   type ImperativeQueryClient,
-} from "@posthog/ui/shell/queryClient";
+} from "@hoggium/ui/shell/queryClient";
 import { getAuthIdentity, useAuthStore } from "./store";
 
 export type { AuthState };

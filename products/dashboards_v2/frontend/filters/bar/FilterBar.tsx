@@ -3,7 +3,7 @@ import './FilterBar.css'
 import { useLayoutEffect, useRef, useState } from 'react'
 
 import { IconChevronDown, IconFilter } from '@posthog/icons'
-import { Button, Popover, PopoverContent, PopoverTrigger, Separator, Text } from '@posthog/quill'
+import { Button, Popover, PopoverContent, PopoverTrigger, Separator, Text } from '@hoggium/quill'
 
 import type { SavedFilter } from '../../dashboard/document/dashboardTypes'
 import type { FilterDefinition } from '../filterDefinition'

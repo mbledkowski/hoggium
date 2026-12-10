@@ -42,9 +42,9 @@ pub fn random_string(prefix: &str, length: usize) -> String {
 }
 
 /// Generate the HyperCache key for team metadata.
-/// Format: posthog:1:cache/team_tokens/{api_token}/team_metadata/full_metadata.json
+/// Format: hoggium:1:cache/team_tokens/{api_token}/team_metadata/full_metadata.json
 pub fn team_token_hypercache_key(api_token: &str) -> String {
-    format!("posthog:1:cache/team_tokens/{api_token}/team_metadata/full_metadata.json")
+    format!("hoggium:1:cache/team_tokens/{api_token}/team_metadata/full_metadata.json")
 }
 
 /// Update team data in HyperCache with proper pickle encoding.
@@ -215,7 +215,7 @@ pub async fn write_flags_wire_json_to_redis(
     let pickled_bytes =
         serde_pickle::to_vec(&wire_json, Default::default()).expect("Failed to pickle flags");
 
-    let cache_key = format!("posthog:1:cache/teams/{team_id}/feature_flags/flags.json");
+    let cache_key = format!("hoggium:1:cache/teams/{team_id}/feature_flags/flags.json");
     client.set_bytes(cache_key, pickled_bytes, None).await?;
 
     Ok(())
@@ -550,9 +550,9 @@ pub async fn setup_config_hypercache_reader(
 }
 
 /// Generate the HyperCache key for remote config.
-/// Format: posthog:1:cache/team_tokens/{api_token}/array/config.json
+/// Format: hoggium:1:cache/team_tokens/{api_token}/array/config.json
 pub fn config_hypercache_key(api_token: &str) -> String {
-    format!("posthog:1:cache/team_tokens/{api_token}/array/config.json")
+    format!("hoggium:1:cache/team_tokens/{api_token}/array/config.json")
 }
 
 /// Insert remote config data in HyperCache for testing.
@@ -2004,9 +2004,9 @@ impl TestContext {
         redis: Arc<dyn RedisClientTrait + Send + Sync>,
         team_id: i32,
     ) -> Result<(), Error> {
-        // Cache key format: posthog:1:cache/teams/{team_id}/feature_flags/flags_with_cohorts.json
+        // Cache key format: hoggium:1:cache/teams/{team_id}/feature_flags/flags_with_cohorts.json
         let cache_key =
-            format!("posthog:1:cache/teams/{team_id}/feature_flags/flags_with_cohorts.json");
+            format!("hoggium:1:cache/teams/{team_id}/feature_flags/flags_with_cohorts.json");
 
         // Create minimal valid flag definitions response
         let flags_data = json!({
@@ -2033,7 +2033,7 @@ impl TestContext {
     ) -> Result<(), Error> {
         let redis_client = setup_redis_client(Some(self.config.redis_url.clone())).await;
         let cache_key =
-            format!("posthog:1:cache/teams/{team_id}/feature_flags/flags_with_cohorts.json");
+            format!("hoggium:1:cache/teams/{team_id}/feature_flags/flags_with_cohorts.json");
         let payload = serde_json::to_string(&flags_data)?;
         redis_client
             .set(cache_key, payload)
@@ -2107,7 +2107,7 @@ impl TestContext {
         etag: &str,
     ) -> Result<(), Error> {
         let etag_key =
-            format!("posthog:1:cache/teams/{team_id}/feature_flags/flags_with_cohorts.json:etag");
+            format!("hoggium:1:cache/teams/{team_id}/feature_flags/flags_with_cohorts.json:etag");
         let pickled_etag =
             serde_pickle::to_vec(&etag, Default::default()).expect("Failed to pickle ETag");
         redis_client
@@ -2126,7 +2126,7 @@ impl TestContext {
         etag: Option<&str>,
     ) -> Result<(), Error> {
         let cache_key =
-            format!("posthog:1:cache/teams/{team_id}/feature_flags/flags_with_cohorts_v2.json");
+            format!("hoggium:1:cache/teams/{team_id}/feature_flags/flags_with_cohorts_v2.json");
         if let Some(payload) = payload {
             redis_client
                 .set(cache_key.clone(), payload)
@@ -2207,7 +2207,7 @@ impl TestContext {
     /// Uses the constance prefix matching Django's CONSTANCE_DATABASE_PREFIX.
     pub async fn set_instance_setting(&self, key: &str, value: &str) -> Result<(), Error> {
         let mut conn = self.non_persons_writer.get_connection().await?;
-        let full_key = format!("constance:posthog:{key}");
+        let full_key = format!("constance:hoggium:{key}");
         sqlx::query(
             "INSERT INTO posthog_instancesetting (key, raw_value)
              VALUES ($1, $2)
@@ -2224,7 +2224,7 @@ impl TestContext {
     /// Deletes a value from the posthog_instancesetting table.
     pub async fn delete_instance_setting(&self, key: &str) -> Result<(), Error> {
         let mut conn = self.non_persons_writer.get_connection().await?;
-        let full_key = format!("constance:posthog:{key}");
+        let full_key = format!("constance:hoggium:{key}");
         sqlx::query("DELETE FROM posthog_instancesetting WHERE key = $1")
             .bind(&full_key)
             .execute(&mut *conn)

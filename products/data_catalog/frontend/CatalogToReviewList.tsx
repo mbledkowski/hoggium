@@ -2,7 +2,7 @@ import { useValues } from 'kea'
 import { combineUrl } from 'kea-router'
 
 import { IconChevronRight } from '@posthog/icons'
-import { Button, Heading, Item, ItemActions, ItemContent, ItemGroup, Text } from '@posthog/quill'
+import { Button, Heading, Item, ItemActions, ItemContent, ItemGroup, Text } from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 import { pluralize } from 'lib/utils/strings'

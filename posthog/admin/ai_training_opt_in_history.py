@@ -16,8 +16,6 @@ from posthog.exceptions_capture import capture_exception
 from posthog.models.activity_logging.activity_log import ActivityLog
 from posthog.models.organization import Organization
 
-from products.legal_documents.backend.facade.api import has_signed_baa
-
 # This value matches `detail.changes[].field`. That key holds the display name from
 # `field_name_overrides`. It equals the model field name because Organization sets no override for
 # this field. An override would empty this panel. `test_manual_opt_in_then_opt_out...` catches that.
@@ -73,7 +71,7 @@ def _was_system(entry: ActivityLog) -> bool:
 def _describe_actor(entry: ActivityLog) -> str:
     if entry.user is not None:
         if entry.was_impersonated:
-            return f"{entry.user.email} (acting-as, PostHog staff member not recorded)"
+            return f"{entry.user.email} (acting-as, Hoggium staff member not recorded)"
         return entry.user.email
     return "system" if _was_system(entry) else "user since deleted"
 
@@ -167,20 +165,6 @@ def _build_headline(current: Optional[bool], was_opted_in: bool) -> str:
     return f"{headline} (value is null)" if current is None else headline
 
 
-def _baa_conflict_warning(organization: Organization) -> Optional[str]:
-    # The replay ML mirror reads is_ai_training_opted_in alone. That gate is in
-    # nodejs/src/ingestion/pipelines/sessionreplay/ai-training-optin-filter-step.ts. No code in that
-    # pipeline reads the BAA. Change this warning if that gate starts to read it.
-    if organization.is_ai_training_opted_in is not True or not has_signed_baa(organization.id):
-        return None
-    return (
-        "A signed BAA is on file, but the AI training opt-in is on. The training pipeline reads the "
-        "opt-in and does not check the BAA, so this organization's session recordings are eligible "
-        "for training. Their settings page shows them as opted out, and the API blocks them from "
-        "changing it themselves. Turn the opt-in off here if that is wrong."
-    )
-
-
 def get_ai_training_opt_in_history(organization: Organization) -> OptInHistory:
     try:
         # This savepoint rolls a failed query back cleanly. The admin runs each change-form POST in
@@ -196,6 +180,5 @@ def get_ai_training_opt_in_history(organization: Organization) -> OptInHistory:
     return OptInHistory(
         headline=_build_headline(organization.is_ai_training_opted_in, was_opted_in),
         changes=changes,
-        warning=_baa_conflict_warning(organization),
         truncated=truncated,
     )

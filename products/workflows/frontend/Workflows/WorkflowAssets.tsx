@@ -2,10 +2,9 @@ import { useActions, useValues } from 'kea'
 import { router } from 'kea-router'
 import { useEffect } from 'react'
 
-import * as greekPng from '@posthog/brand/hoggies/png/greek'
+import { IconLetter } from '@posthog/icons'
 import { LemonCollapse, LemonInput, LemonTable, ProfilePicture, Spinner } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { TZLabel } from 'lib/components/TZLabel'
 
 import { batchWorkflowJobsLogic } from './batchWorkflowJobsLogic'
@@ -15,12 +14,10 @@ import { MessageAsset } from './messageAssetsApi'
 import { workflowAssetsLogic } from './workflowAssetsLogic'
 import { WorkflowLogicProps, workflowLogic } from './workflowLogic'
 
-const HedgehogGreek = pngHoggie(greekPng)
-
 function EmptyAssets(): JSX.Element {
     return (
         <div className="flex flex-col bg-surface-primary rounded px-4 py-8 items-center text-center mx-auto">
-            <HedgehogGreek width="100" height="100" className="mb-4" />
+            <IconLetter className="text-4xl text-muted mb-3" />
             <h2 className="text-xl leading-tight">No emails sent yet</h2>
             <p className="text-sm text-balance text-tertiary">
                 Every email this workflow sends is captured here, so you can see exactly what each person received.

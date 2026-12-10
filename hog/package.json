@@ -2,7 +2,7 @@
     "name": "hog",
     "version": "1.0.1",
     "private": true,
-    "description": "hog, the PostHog command line. Successor to posthog-cli in cli/",
+    "description": "hog, the Hoggium command line. Successor to posthog-cli in cli/",
     "bin": {
         "hog": "./src/index.ts"
     },
@@ -14,11 +14,11 @@
         "unit": "pnpm run build:worker && bun test",
         "build:worker": "cargo build --release --locked --manifest-path worker/Cargo.toml --target-dir worker/target",
         "schema": "bun scripts/write-schema.ts",
-        "build:mcp": "pnpm --filter @posthog/mcp build:cli:library"
+        "build:mcp": "pnpm --filter @hoggium/mcp build:cli:library"
     },
     "dependencies": {
         "@clack/prompts": "1.8.1",
-        "@posthog/mcp": "workspace:*",
+        "@hoggium/mcp": "workspace:*",
         "cli-table3": "0.6.5",
         "commander": "15.0.0",
         "diff": "9.0.0",

@@ -1,12 +1,12 @@
-import { buildCreateCanvasReportPrompt } from "@posthog/core/inbox/reportActions";
-import { buildPostHogUrl } from "@posthog/core/settings/posthogUrl";
-import type { TaskCreationInput } from "@posthog/core/task-detail/taskService";
+import { buildCreateCanvasReportPrompt } from "@hoggium/core/inbox/reportActions";
+import { buildPostHogUrl } from "@hoggium/core/settings/posthogUrl";
+import type { TaskCreationInput } from "@hoggium/core/task-detail/taskService";
 import type { Task } from "@posthog/shared/types";
-import { useAuthStateValue } from "@posthog/ui/features/auth/store";
+import { useAuthStateValue } from "@hoggium/ui/features/auth/store";
 import {
   type InboxCloudTaskInputContext,
   useInboxCloudTaskRunner,
-} from "@posthog/ui/features/inbox/hooks/useInboxCloudTaskRunner";
+} from "@hoggium/ui/features/inbox/hooks/useInboxCloudTaskRunner";
 import { useCallback, useRef } from "react";
 
 interface UseCreateCanvasReportOptions {

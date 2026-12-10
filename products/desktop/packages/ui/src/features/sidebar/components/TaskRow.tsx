@@ -1,9 +1,9 @@
-import type { TaskData } from "@posthog/core/sidebar/sidebarData.types";
-import { useFilingTasksStore } from "@posthog/ui/features/canvas/stores/filingTasksStore";
-import { useArchivingTasksStore } from "@posthog/ui/features/sidebar/archivingTasksStore";
-import { TaskItem } from "@posthog/ui/features/sidebar/components/items/TaskItem";
-import { useTaskPrStatus } from "@posthog/ui/features/sidebar/useTaskPrStatus";
-import { useWorkspace } from "@posthog/ui/features/workspace/useWorkspace";
+import type { TaskData } from "@hoggium/core/sidebar/sidebarData.types";
+import { useFilingTasksStore } from "@hoggium/ui/features/canvas/stores/filingTasksStore";
+import { useArchivingTasksStore } from "@hoggium/ui/features/sidebar/archivingTasksStore";
+import { TaskItem } from "@hoggium/ui/features/sidebar/components/items/TaskItem";
+import { useTaskPrStatus } from "@hoggium/ui/features/sidebar/useTaskPrStatus";
+import { useWorkspace } from "@hoggium/ui/features/workspace/useWorkspace";
 
 interface TaskRowProps {
   task: TaskData;

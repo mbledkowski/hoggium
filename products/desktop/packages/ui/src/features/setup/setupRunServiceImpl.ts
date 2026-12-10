@@ -1,16 +1,16 @@
-import type { PostHogAPIClient } from "@posthog/api-client/posthog-client";
+import type { PostHogAPIClient } from "@hoggium/api-client/posthog-client";
 import type {
   DiscoveryFailureReason,
   DiscoverySignalSource,
   ISetupRunService,
-} from "@posthog/core/setup/identifiers";
-import type { StaleFlagPayload } from "@posthog/core/setup/suggestions";
-import type { DiscoveredTask } from "@posthog/core/setup/types";
-import { resolveService } from "@posthog/di/container";
+} from "@hoggium/core/setup/identifiers";
+import type { StaleFlagPayload } from "@hoggium/core/setup/suggestions";
+import type { DiscoveredTask } from "@hoggium/core/setup/types";
+import { resolveService } from "@hoggium/di/container";
 import {
   HOST_TRPC_CLIENT,
   type HostTrpcClient,
-} from "@posthog/host-router/client";
+} from "@hoggium/host-router/client";
 import { getCloudUrlFromRegion } from "@posthog/shared";
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
 import {
@@ -24,7 +24,7 @@ import { fetchAuthState } from "../auth/authQueries";
 
 /**
  * Renderer adapter for the setup discovery/enrichment orchestration. Wraps the
- * host tRPC client (agent/enrichment), the authenticated PostHog API client
+ * host tRPC client (agent/enrichment), the authenticated Hoggium API client
  * (task runs), analytics, and build/env flags. Holds the authenticated client
  * created at getDiscoveryContext() time for the duration of the (one-at-a-time)
  * run. Stays host-agnostic: no electron, no @renderer, host capabilities flow

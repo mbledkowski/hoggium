@@ -1,12 +1,11 @@
 use maxminddb::Reader;
 use serde_json::Value;
+use std::io::ErrorKind;
 use std::net::IpAddr;
 use std::str::FromStr;
 use std::{collections::HashMap, path::PathBuf};
 use thiserror::Error;
-use tracing::debug;
-
-use tracing::log::info;
+use tracing::{debug, error, info};
 
 #[derive(Error, Debug)]
 pub enum GeoIpError {
@@ -15,7 +14,7 @@ pub enum GeoIpError {
 }
 
 pub struct GeoIpClient {
-    reader: Reader<Vec<u8>>,
+    reader: Option<Reader<Vec<u8>>>,
 }
 
 impl GeoIpClient {
@@ -27,7 +26,62 @@ impl GeoIpClient {
         let reader = Reader::open_readfile(&db_path)?;
         info!("Successfully opened GeoIP database");
 
-        Ok(GeoIpClient { reader })
+        Ok(GeoIpClient {
+            reader: Some(reader),
+        })
+    }
+
+    /// Creates a disabled GeoIpClient that omits geolocation enrichment.
+    pub fn disabled() -> Self {
+        GeoIpClient { reader: None }
+    }
+
+    /// Opens an optional local GeoIP database. Missing files disable enrichment without failing
+    /// startup; present but unreadable or corrupt files log a diagnostic and disable enrichment.
+    pub fn open_optional(db_path: PathBuf) -> Self {
+        if db_path.as_os_str().is_empty() {
+            info!("GeoIP database path is not configured; GeoIP enrichment disabled");
+            return Self::disabled();
+        }
+
+        debug!("Attempting to open GeoIP database at: {:?}", db_path);
+        match std::fs::read(&db_path) {
+            Ok(bytes) => match Reader::from_source(bytes) {
+                Ok(reader) => {
+                    info!("Successfully opened GeoIP database");
+                    GeoIpClient {
+                        reader: Some(reader),
+                    }
+                }
+                Err(e) => {
+                    error!(
+                        path = %db_path.display(),
+                        error = %e,
+                        "Failed to parse GeoIP database; GeoIP enrichment disabled"
+                    );
+                    Self::disabled()
+                }
+            },
+            Err(e) if e.kind() == ErrorKind::NotFound => {
+                info!(
+                    path = %db_path.display(),
+                    "GeoIP database not found; GeoIP enrichment disabled"
+                );
+                Self::disabled()
+            }
+            Err(e) => {
+                error!(
+                    path = %db_path.display(),
+                    error = %e,
+                    "Failed to read GeoIP database; GeoIP enrichment disabled"
+                );
+                Self::disabled()
+            }
+        }
+    }
+
+    pub fn is_available(&self) -> bool {
+        self.reader.is_some()
     }
 
     /// Checks if the given IP address is valid.
@@ -43,9 +97,10 @@ impl GeoIpClient {
 
     /// Returns a dictionary of geoip properties for the given ip address.
     pub fn get_geoip_properties(&self, ip: &str) -> Option<HashMap<String, String>> {
+        let reader = self.reader.as_ref()?;
         let ip = self.parse_ip(ip)?;
 
-        self.reader
+        reader
             .lookup::<Value>(ip)
             .map(|city| extract_properties(&city))
             .ok()
@@ -95,7 +150,8 @@ mod tests {
             .parent()
             .unwrap()
             .join("share")
-            .join("GeoLite2-City.mmdb")
+            .join("test-fixtures")
+            .join("GeoLite2-City-Test.mmdb")
     }
 
     fn create_test_service() -> GeoIpClient {
@@ -106,12 +162,42 @@ mod tests {
     fn test_geoip_service_creation() {
         let service_result = GeoIpClient::new(get_db_path());
         assert!(service_result.is_ok());
+        assert!(service_result.unwrap().is_available());
     }
 
     #[test]
     fn test_geoip_service_creation_failure() {
         let service_result = GeoIpClient::new(PathBuf::from("/non/existant/path"));
         assert!(service_result.is_err());
+    }
+
+    #[test]
+    fn test_open_optional_missing_file_disables_enrichment() {
+        let service = GeoIpClient::open_optional(PathBuf::from("/non/existant/path"));
+        assert!(!service.is_available());
+        assert!(service.get_geoip_properties("216.160.83.56").is_none());
+    }
+
+    #[test]
+    fn test_open_optional_corrupt_file_disables_enrichment() {
+        let corrupt_path = std::env::temp_dir().join(format!(
+            "hoggium-corrupt-geoip-{}.mmdb",
+            std::process::id()
+        ));
+        std::fs::write(&corrupt_path, b"not a valid mmdb").unwrap();
+        let service = GeoIpClient::open_optional(corrupt_path.clone());
+        let _ = std::fs::remove_file(&corrupt_path);
+
+        assert!(!service.is_available());
+        assert!(service.get_geoip_properties("216.160.83.56").is_none());
+    }
+
+    #[test]
+    fn test_open_optional_valid_fixture_resolves() {
+        let service = GeoIpClient::open_optional(get_db_path());
+        assert!(service.is_available());
+        let result = service.get_geoip_properties("216.160.83.56").unwrap();
+        assert_eq!(result.get("$geoip_country_code"), Some(&"US".to_string()));
     }
 
     #[test]
@@ -132,27 +218,20 @@ mod tests {
     fn test_geoip_results() {
         let service = create_test_service();
         let test_cases = vec![
-            ("13.106.122.3", "Australia"),
-            ("31.28.64.3", "United Kingdom"),
-            ("2600:6c52:7a00:11c:1b6:b7b0:ea19:6365", "United States"),
-            ("187.188.10.252", "Mexico"),
+            ("216.160.83.56", "United States"),
+            ("89.160.20.129", "Sweden"),
+            ("2.125.160.216", "United Kingdom"),
+            ("2001:218::1", "Japan"),
         ];
 
         let allowed_keys = HashSet::<&str>::from_iter(GEOIP_FIELDS.iter().map(|(field, _)| *field));
 
         for (ip, expected_country) in test_cases {
             let result = service.get_geoip_properties(ip).unwrap();
-            println!("GeoIP lookup result for IP {ip}: {result:?}");
-            println!(
-                "Expected country: {}, Actual country: {:?}",
-                expected_country,
-                result.get("$geoip_country_name")
-            );
             assert_eq!(
                 result.get("$geoip_country_name"),
                 Some(&expected_country.to_string())
             );
-            // GeoIP databases may differ in how many fields they populate; ensure we have a sensible minimum
             assert!(result.len() >= 5);
             assert!(result.len() <= GEOIP_FIELDS.len());
             for key in result.keys() {

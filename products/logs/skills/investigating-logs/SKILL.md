@@ -3,7 +3,7 @@ name: investigating-logs
 metadata:
   audience: customer
 description: >
-  Investigate logs in a PostHog project: verify a service or deployment is healthy, explain an error spike,
+  Investigate logs in a Hoggium project: verify a service or deployment is healthy, explain an error spike,
   triage an incident, or understand what a log stream is saying. Use when the user asks to "check the logs",
   asks whether a service, deploy, release, or change is working or broke anything, asks why errors are up or
   what changed, wants the logs of one trace or run, or wants a daily service health report. Routes the logs

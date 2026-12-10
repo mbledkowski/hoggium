@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
-import { Button, Spinner, Text } from '@posthog/quill'
+import { Button, Spinner, Text } from '@hoggium/quill'
 
 const PREFETCH_DISTANCE_PX = 240
 

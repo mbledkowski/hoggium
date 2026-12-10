@@ -1,4 +1,4 @@
-import type { SpaceSetupDraft } from "@posthog/core/canvas/spaceSetup";
+import type { SpaceSetupDraft } from "@hoggium/core/canvas/spaceSetup";
 import {
   Field,
   FieldDescription,
@@ -11,7 +11,7 @@ import type {
   SpaceGoalDirection,
   SpaceGoalPeriod,
 } from "@posthog/shared/domain-types";
-import { SettingsSegmented } from "@posthog/ui/features/settings/components/SettingsSegmented";
+import { SettingsSegmented } from "@hoggium/ui/features/settings/components/SettingsSegmented";
 
 const DIRECTIONS: { value: SpaceGoalDirection; label: string }[] = [
   { value: "at_least", label: "At least" },

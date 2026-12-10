@@ -26,9 +26,7 @@ SELF_DRIVING_FREE_TRIAL_FLAG = "self-driving-free-trial"
 
 # Shown wherever a trial org asks for a pull request: the disabled Create PR button and the
 # refused create-from-report call. One sentence, so it reads the same on every surface.
-FREE_TRIAL_PR_MESSAGE = (
-    "During your free trial, Self-driving writes reports but doesn't open pull requests. Contact us to upgrade."
-)
+FREE_TRIAL_PR_MESSAGE = "During your free trial, Self-driving writes reports but doesn't open pull requests. Contact your instance administrator."
 
 
 class FreeTrialPullRequestRefused(APIException):

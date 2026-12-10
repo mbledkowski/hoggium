@@ -1,5 +1,5 @@
-import { ShellLayout } from "@posthog/ui/features/canvas/components/ShellLayout";
-import { useShellOwnsHeader } from "@posthog/ui/features/canvas/hooks/useShellOwnsHeader";
+import { ShellLayout } from "@hoggium/ui/features/canvas/components/ShellLayout";
+import { useShellOwnsHeader } from "@hoggium/ui/features/canvas/hooks/useShellOwnsHeader";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 
 /**

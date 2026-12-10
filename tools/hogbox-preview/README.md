@@ -1,8 +1,8 @@
 # hogbox-preview
 
-Per-PR PostHog preview environments, the layer-agnostic way.
+Per-PR Hoggium preview environments, the layer-agnostic way.
 
-Spins PostHog up inside a disposable box and serves it at a **stable URL** that
+Spins Hoggium up inside a disposable box and serves it at a **stable URL** that
 survives the box being recreated. Today the box is a
 [hogland](https://github.com/PostHog/hogland) hogbox (Firecracker microVM,
 reachable over the tailnet). It used to be a DigitalOcean droplet
@@ -15,7 +15,7 @@ The thing that changes when we swap providers is small and isolated:
 - **Layer** (`backend.py`, `*_backend.py`) — _which box_: how to provision it,
   how to run commands / write files in it, what its URL is, how to destroy it.
   Swapping providers = one new `PreviewBackend`.
-- **Stack** (`stack.py`) — _what runs in the box_: the PostHog docker-compose
+- **Stack** (`stack.py`) — _what runs in the box_: the Hoggium docker-compose
   recipe (image, override, frontend, migrate, seed, health). It talks to the box
   only through the backend interface and **never changes when the layer changes**.
 
@@ -29,12 +29,12 @@ print(url)  # https://pen-….boxes.hogland.dev.posthog.dev/  (stable across reb
 
 ## How it actually works
 
-By default every PostHog application image is **built from the checkout**: `web`,
+By default every Hoggium application image is **built from the checkout**: `web`,
 the Celery `worker`, the temporal worker, the Node services (CDP `plugins`,
 `ingestion-*`) and the Rust services (personhog, `feature-flags`, `capture`,
 property-defs) through the `build:` definitions in `docker-compose.dev-full.yml`
 / `docker-compose.base.yml`, plus the sqlx migrator and `ingestion-metrics`
-from the override. A cold repo needs no PostHog-published app image; only the
+from the override. A cold repo needs no Hoggium-published app image; only the
 infrastructure images (postgres, clickhouse, redis, kafka, temporal, …) are
 pulled. `build_app` builds all of them first, and every `up` then passes
 `--build` (a cache hit) instead of `--no-build`, which would fail on a missing
@@ -48,9 +48,9 @@ in that the PR's code is baked in rather than mounted, and the image's own
 staticfiles/GeoLite2 are copied out of the built web image.
 
 1. **Restore a warm golden** (`alias:posthog-preview-golden`) — a Firecracker
-   snapshot of PostHog already running on the `ghcr.io/posthog/posthog:master`
+   snapshot of Hoggium already running on the `ghcr.io/posthog/posthog:master`
    image, pg + ClickHouse migrated, demo-data seeded. A warm restore resumes a
-   live, serving PostHog in ~30s (no cold boot, no rebuild). Sizing must match
+   live, serving Hoggium in ~30s (no cold boot, no rebuild). Sizing must match
    the golden (8 vCPU / 16 GiB / 100 GiB).
 2. **Mount the PR's backend** (`posthog`, `ee`, `products`) over the image's
    `/code` — so the backend runs the PR code with **no per-PR image build**.
@@ -139,8 +139,8 @@ Pure stdlib + the SDK; run with `uv run` or plain `python`. Subcommands mirror
 ```bash
 cd tools/hogbox-preview
 
-# one-shot: provision (pen + box) + bring PostHog up, print the URL. Builds every
-# app image from the checkout; add --image <published ref> to run PostHog's
+# one-shot: provision (pen + box) + bring Hoggium up, print the URL. Builds every
+# app image from the checkout; add --image <published ref> to run Hoggium's
 # published image with the PR backend mounted instead. The CI flow omits
 # --frontend-dist and swaps the frontend in afterwards (below) so the FE build
 # runs in parallel; the flag stays for a single-shot local build.
@@ -168,7 +168,7 @@ The image-pull + full migrate is a one-time cost baked into the golden, not paid
 per-PR. The golden is built on the **hogland** side by `scripts/posthog-preview-setup.sh`
 via `snapshot-build` (a cold-boot seed — **never** `box snapshot` of a restored
 box, which bakes the source TAP name and won't re-restore) and is left **warm**
-(stack running) so restores resume a serving PostHog. It bakes `JS_URL=""` +
+(stack running) so restores resume a serving Hoggium. It bakes `JS_URL=""` +
 wildcard CSRF so any box's edge URL serves without a per-box rewrite. The DB
 travels with the image it was migrated by — don't reuse a stale golden DB against
 a newer image; re-bake instead. Timing details + the warm-vs-cold analysis live

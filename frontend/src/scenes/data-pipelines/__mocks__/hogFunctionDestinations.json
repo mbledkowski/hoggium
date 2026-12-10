@@ -169,7 +169,7 @@
                     "required": true,
                     "secret": false,
                     "hidden": false,
-                    "description": "Select the channel to post to (e.g. #general). The PostHog app must be installed in the workspace. For private channels, the PostHog app must be a member of the channel.",
+                    "description": "Select the channel to post to (e.g. #general). The Hoggium app must be installed in the workspace. For private channels, the Hoggium app must be a member of the channel.",
                     "integration_key": "slack_workspace",
                     "integration_field": "slack_channel"
                 },
@@ -187,7 +187,7 @@
                     "key": "username",
                     "label": "Bot name",
                     "required": false,
-                    "default": "PostHog",
+                    "default": "Hoggium",
                     "secret": false,
                     "hidden": false
                 },
@@ -210,7 +210,7 @@
                                 {
                                     "url": "{person.url}",
                                     "text": {
-                                        "text": "View Person in PostHog",
+                                        "text": "View Person in Hoggium",
                                         "type": "plain_text"
                                     },
                                     "type": "button"
@@ -464,7 +464,7 @@
                         "integration_key": "slack_workspace",
                         "integration_field": "slack_channel",
                         "label": "Channel to post to",
-                        "description": "Select the channel to post to (e.g. #general). The PostHog app must be installed in the workspace. For private channels, the PostHog app must be a member of the channel.",
+                        "description": "Select the channel to post to (e.g. #general). The Hoggium app must be installed in the workspace. For private channels, the Hoggium app must be a member of the channel.",
                         "secret": false,
                         "hidden": false,
                         "required": true
@@ -482,7 +482,7 @@
                         "key": "username",
                         "type": "string",
                         "label": "Bot name",
-                        "default": "PostHog",
+                        "default": "Hoggium",
                         "required": false,
                         "secret": false,
                         "hidden": false
@@ -506,7 +506,7 @@
                                     {
                                         "url": "{person.url}",
                                         "text": {
-                                            "text": "View Person in PostHog",
+                                            "text": "View Person in Hoggium",
                                             "type": "plain_text"
                                         },
                                         "type": "button"

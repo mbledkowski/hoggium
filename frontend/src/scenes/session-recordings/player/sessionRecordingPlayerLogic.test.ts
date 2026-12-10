@@ -357,7 +357,7 @@ describe('sessionRecordingPlayerLogic', () => {
         })
     })
 
-    describe('debug with PostHog AI', () => {
+    describe('debug with Hoggium AI', () => {
         const startDebugHandoff = (): {
             attachments: ReturnType<typeof composerAttachmentsLogic.build>
             releaseChunk: () => void
@@ -686,7 +686,7 @@ describe('sessionRecordingPlayerLogic', () => {
                 },
                 playerError: 'loadSnapshotSourcesFailure',
             })
-            expect(consoleErrorSpy).toHaveBeenCalledWith('PostHog Recording Playback Error: No snapshots loaded')
+            expect(consoleErrorSpy).toHaveBeenCalledWith('Hoggium Recording Playback Error: No snapshots loaded')
 
             consoleErrorSpy.mockRestore()
             resumeKeaLoadersErrors()

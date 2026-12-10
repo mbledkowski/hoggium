@@ -4,6 +4,8 @@ import { useEffect } from 'react'
 import { IconFlask } from '@posthog/icons'
 import { LemonInput, LemonSelect } from '@posthog/lemon-ui'
 
+import { preflightLogic } from 'lib/logic/preflightLogic'
+
 import type { ExperimentBasicApi } from 'products/experiments/frontend/generated/api.schemas'
 
 import { experimentScannerPickerLogic } from '../experimentScannerPickerLogic'
@@ -19,6 +21,7 @@ export function ScannerGoalExperimentStarter({
     disabledReason,
     onChange,
 }: ScannerGoalExperimentStarterProps): JSX.Element | null {
+    const { proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const { experimentOptions, experimentOptionsLoading, hasLoadedOptions, loadFailed, search } =
         useValues(experimentScannerPickerLogic)
     const { ensureOptionsLoaded, setSearch } = useActions(experimentScannerPickerLogic)
@@ -29,13 +32,20 @@ export function ScannerGoalExperimentStarter({
             : experimentOptions
 
     useEffect(() => {
-        ensureOptionsLoaded()
-    }, [ensureOptionsLoaded])
+        if (!proprietaryFeaturesDisabledReason) {
+            ensureOptionsLoaded()
+        }
+    }, [ensureOptionsLoaded, proprietaryFeaturesDisabledReason])
 
     // Hidden until the first load answers, and when the project runs no experiment to pick. A failed load
     // still shows the starter so that opening the menu can retry. A picked experiment always shows, so that
     // the user can clear it.
-    if (!experiment && !loadFailed && (!hasLoadedOptions || (!search && options.length === 0))) {
+    if (
+        !proprietaryFeaturesDisabledReason &&
+        !experiment &&
+        !loadFailed &&
+        (!hasLoadedOptions || (!search && options.length === 0))
+    ) {
         return null
     }
 
@@ -47,7 +57,7 @@ export function ScannerGoalExperimentStarter({
             icon={<IconFlask />}
             active={!!experiment}
             tooltip="The scanner watches the users in this experiment and describes how each variant plays out for them."
-            disabledReason={disabledReason ?? undefined}
+            disabledReason={proprietaryFeaturesDisabledReason ?? disabledReason ?? undefined}
             loading={experimentOptionsLoading}
             value={experiment?.id ?? null}
             renderButtonContent={() => (experiment ? `Experiment: ${experiment.name}` : 'Track an experiment')}
@@ -93,7 +103,9 @@ export function ScannerGoalExperimentStarter({
                               ],
                 },
             ]}
-            onChange={(id) => onChange(options.find((option) => option.id === id) ?? null)}
+            onChange={(id) =>
+                !proprietaryFeaturesDisabledReason && onChange(options.find((option) => option.id === id) ?? null)
+            }
             data-attr="vision-goal-starter-experiment"
         />
     )

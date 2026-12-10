@@ -21,7 +21,7 @@ import {
     Tooltip,
     TooltipContent,
     TooltipTrigger,
-} from '@posthog/quill-primitives'
+} from '@hoggium/quill-primitives'
 
 export interface FilterOption<Value extends string = string> {
     value: Value

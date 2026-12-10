@@ -1,7 +1,7 @@
 import { ReactNode } from 'react'
 
 import { IconArrowRight } from '@posthog/icons'
-import { Badge, Card, CardDescription, CardHeader, CardTitle } from '@posthog/quill'
+import { Badge, Card, CardDescription, CardHeader, CardTitle } from '@hoggium/quill'
 
 interface Step {
     title: string
@@ -23,7 +23,7 @@ const STEPS: Step[] = [
     {
         title: 'Use',
         status: <Badge variant="success">Approved</Badge>,
-        description: 'PostHog AI and agents compute the number from this definition, so everyone gets the same answer.',
+        description: 'Hoggium AI and agents compute the number from this definition, so everyone gets the same answer.',
     },
 ]
 

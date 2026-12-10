@@ -1,5 +1,5 @@
 import { IconFunnels, IconPlusSmall } from '@posthog/icons'
-import { Button, Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '@posthog/quill'
+import { Button, Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 
@@ -43,7 +43,7 @@ export function QuillFunnelSingleStepState({
                         />
                     }
                 >
-                    Learn more about funnels in PostHog docs
+                    Learn more about funnels in Hoggium docs
                 </Button>
             </EmptyContent>
         </Empty>

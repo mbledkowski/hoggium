@@ -103,7 +103,7 @@ STRIPE_OAUTH_REFRESH_FAILED_ERROR = (
 STRIPE_OAUTH_MISSING_SCOPE_PATTERN = "Having the 'read_only' scope"
 STRIPE_OAUTH_MISSING_SCOPE_NEXT_STEP = "Connect Stripe with a restricted API key that has read access instead."
 STRIPE_OAUTH_MISSING_SCOPE_ERROR = (
-    f"The PostHog Stripe app doesn't have access to this table. {STRIPE_OAUTH_MISSING_SCOPE_NEXT_STEP}"
+    f"The Hoggium Stripe app doesn't have access to this table. {STRIPE_OAUTH_MISSING_SCOPE_NEXT_STEP}"
 )
 # get_non_retryable_errors has no auth method, so this copy also has to hold for an API key.
 STRIPE_READ_ONLY_SCOPE_SYNC_ERROR = (
@@ -156,7 +156,7 @@ PERMISSIONS = [
 # Stripe's 403 text names the scope that would allow the request, e.g. "Having the 'rak_event_read' permission..."
 STRIPE_PERMISSION_NAME_PATTERN = re.compile(r"\brak_[a-z0-9_]+")
 
-STRIPE_API_KEYS_URL = f"{STRIPE_BASE_URL}/apikeys/create?name=PostHog&{'&'.join([f'permissions[{i}]={permission}' for i, permission in enumerate(PERMISSIONS)])}"
+STRIPE_API_KEYS_URL = f"{STRIPE_BASE_URL}/apikeys/create?name=Hoggium&{'&'.join([f'permissions[{i}]={permission}' for i, permission in enumerate(PERMISSIONS)])}"
 
 
 @SourceRegistry.register
@@ -319,7 +319,7 @@ class StripeSource(
         return SourceConfig(
             name=ExternalDataSourceType.STRIPE,
             category=DataWarehouseSourceCategory.PAYMENTS___BILLING,
-            caption=f"Connect your Stripe account to automatically sync your Stripe data into PostHog. You can choose between OAuth (recommended) or legacy RAK Stripe keys. If you choose the latter, you will need your [Stripe account ID]({STRIPE_ACCOUNT_URL}), and create a [restricted API key]({STRIPE_API_KEYS_URL})",
+            caption=f"Connect your Stripe account to automatically sync your Stripe data into Hoggium. You can choose between OAuth (recommended) or legacy RAK Stripe keys. If you choose the latter, you will need your [Stripe account ID]({STRIPE_ACCOUNT_URL}), and create a [restricted API key]({STRIPE_API_KEYS_URL})",
             permissionsCaption="""Currently, **read permissions are required** for the following resources:
             - Under the **Core** resource type, select *read* for **Balance transaction sources**, **Charges**, **Customers**, **Disputes**, **Events**, **PaymentIntents**, **Payment methods**, **Payouts**, **Products**, and **SetupIntents**
             - Under the **Billing** resource type, select *read* for **Credit notes**, **Invoices**, **Prices**, and **Subscriptions**
@@ -459,9 +459,9 @@ If automatic creation failed with a permissions error, the fix depends on how yo
             "The request does not have valid authentication credentials": None,
             "Invalid API Key provided": None,
             # Stripe rejects the request when the restricted key has an IP allowlist that doesn't
-            # include PostHog's egress IPs. This is a customer-side key configuration that retrying
+            # include Hoggium's egress IPs. This is a customer-side key configuration that retrying
             # can never satisfy, so stop retrying. Match the stable phrase, not the appended IP.
-            "does not allow requests from your IP address": "Your Stripe API key restricts requests by IP address and is blocking PostHog. Remove the IP restriction on your restricted key in Stripe (or allowlist PostHog's IP addresses), then try again.",
+            "does not allow requests from your IP address": "Your Stripe API key restricts requests by IP address and is blocking Hoggium. Remove the IP restriction on your restricted key in Stripe (or allowlist Hoggium's IP addresses), then try again.",
             STRIPE_OAUTH_MISSING_SCOPE_PATTERN: STRIPE_READ_ONLY_SCOPE_SYNC_ERROR,
             # Restricted key is missing a read scope for the endpoint being synced (e.g. "Prices Read"
             # / 'plan_read'). The customer must add the scope in Stripe — retrying won't help. Surface
@@ -678,7 +678,7 @@ If automatic creation failed with a permissions error, the fix depends on how yo
             ):
                 return (
                     False,
-                    f"The PostHog Stripe app doesn't have access to {', '.join(e.missing_permissions.keys())}. "
+                    f"The Hoggium Stripe app doesn't have access to {', '.join(e.missing_permissions.keys())}. "
                     f"{STRIPE_OAUTH_MISSING_SCOPE_NEXT_STEP}",
                 )
             # Other 403s, such as revoked app access, have curated copy.

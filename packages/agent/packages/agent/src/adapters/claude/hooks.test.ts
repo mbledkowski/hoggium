@@ -413,7 +413,7 @@ describe("createPreToolUseHook", () => {
   const posthogExecPermissionRegex =
     /(^|-)(partial-update|update|patch|delete|destroy)(-|$)/i;
 
-  test("defers destructive PostHog exec sub-tool to canUseTool via ask", async () => {
+  test("defers destructive Hoggium exec sub-tool to canUseTool via ask", async () => {
     const settingsManager = buildSettingsManagerStub({
       decision: "allow",
       rule: "mcp__posthog__exec",
@@ -441,7 +441,7 @@ describe("createPreToolUseHook", () => {
     });
   });
 
-  test("allows non-destructive PostHog exec sub-tool via settings rule", async () => {
+  test("allows non-destructive Hoggium exec sub-tool via settings rule", async () => {
     const settingsManager = buildSettingsManagerStub({
       decision: "allow",
       rule: "mcp__posthog__exec",

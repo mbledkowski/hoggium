@@ -463,8 +463,8 @@ class TestCustomerIOContacts(ClickhouseTestMixin, _CustomerIOTestCase):
 
     @parameterized.expand(
         [
-            ("a_value_past_the_csv_field_limit", "csv_limit", "larger than PostHog reads"),
-            ("a_row_too_wide_to_hold", "line_limit", "more data than PostHog reads"),
+            ("a_value_past_the_csv_field_limit", "csv_limit", "larger than Hoggium reads"),
+            ("a_row_too_wide_to_hold", "line_limit", "more data than Hoggium reads"),
         ]
     )
     def test_a_person_too_large_to_read_is_not_retried(self, _name: str, limit: str, message: str) -> None:

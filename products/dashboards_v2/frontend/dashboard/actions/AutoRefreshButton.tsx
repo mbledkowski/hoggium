@@ -10,7 +10,7 @@ import {
     DropdownMenuRadioItem,
     DropdownMenuSeparator,
     DropdownMenuTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 export const DEFAULT_REFRESH_INTERVALS = [60, 300, 900, 1800, 3600]
 

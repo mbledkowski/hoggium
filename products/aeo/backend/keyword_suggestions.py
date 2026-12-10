@@ -1,8 +1,8 @@
 """Suggest keywords for a project's keyword list with Claude, through the AI gateway.
 
 Claude ranks the keywords from the site, the tracked prompts and topics, and the web searches the engines ran
-while answering those prompts. PostHog has no search-volume data, so the only number on a suggestion is how many
-answers searched for it, which PostHog counts itself the way the keyword report does.
+while answering those prompts. Hoggium has no search-volume data, so the only number on a suggestion is how many
+answers searched for it, which Hoggium counts itself the way the keyword report does.
 
 Generation runs in a Celery task, and the result waits in the cache for the client to poll. Suggestions are never
 saved as keywords. A person reviews them and adds the ones they keep.

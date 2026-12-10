@@ -14,7 +14,7 @@ import { NotebookRunAllButton } from 'scenes/notebooks/Notebook/NotebookRunAllBu
 import { notebookRunLogic } from 'scenes/notebooks/Notebook/notebookRunLogic'
 import { urls } from 'scenes/urls'
 
-import { aiShellLogic } from '~/layout/ai/aiShellLogic'
+import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
 import { sidePanelStateLogic } from '~/layout/navigation-3000/sidepanel/sidePanelStateLogic'
 import { SidePanelTab } from '~/types'
 
@@ -39,7 +39,7 @@ export function NotebookAppBuilder({ shortId }: { shortId: string }): JSX.Elemen
     const [templateModalOpen, setTemplateModalOpen] = useState(false)
     const { staleNodeIds } = useValues(notebookNodeStalenessLogic({ shortId }))
     const { isRunning, progressLabel } = useValues(notebookRunLogic({ shortId }))
-    const { isPhaiSandboxFlagOn } = useValues(aiShellLogic)
+    const { isPhaiSandboxFlagOn, aiChatBackendAvailable } = useValues(aiShellLogic)
     const { setPhaiViewMode } = useActions(aiShellLogic)
     const { openSidePanel } = useActions(sidePanelStateLogic)
     const { notebookLoading, localContent } = useValues(notebookLogic({ shortId }))
@@ -142,9 +142,11 @@ export function NotebookAppBuilder({ shortId }: { shortId: string }): JSX.Elemen
                                 type="secondary"
                                 size="small"
                                 disabledReason={
-                                    (!isPhaiSandboxFlagOn
-                                        ? 'App building requires access to PostHog AI 2.0.'
-                                        : undefined) ||
+                                    (!aiChatBackendAvailable
+                                        ? AI_CHAT_UNAVAILABLE_REASON
+                                        : !isPhaiSandboxFlagOn
+                                          ? 'App building requires access to Hoggium AI 2.0.'
+                                          : undefined) ||
                                     sourceSavingReason ||
                                     (savedNotebookLoading ? 'Wait for the app to finish saving.' : undefined) ||
                                     (dirty ? 'Save your draft before asking AI to edit it.' : undefined)

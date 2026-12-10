@@ -1,4 +1,3 @@
-import { IconInfo, IconPlus } from '@posthog/icons'
 import {
     Badge,
     Button,
@@ -18,7 +17,9 @@ import {
     Tooltip,
     TooltipContent,
     TooltipTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
+
+import { IconInfo, IconPlus } from '@posthog/icons'
 
 import { VerticalNestedDND } from 'lib/components/VerticalNestedDND/VerticalNestedDND'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
@@ -153,7 +154,7 @@ export function QuillCustomBotRules({
         <div className="flex flex-col gap-4">
             <Text size="xs" render={<p className="m-0" />}>
                 A bot you add here counts as a bot everywhere <code>Is bot</code> is available, including insights, web
-                analytics, and SQL. PostHog's built-in list already covers crawlers that identify themselves, like
+                analytics, and SQL. Hoggium's built-in list already covers crawlers that identify themselves, like
                 GPTBot and Googlebot. Your rules are checked first, so you can give one of those a different name or
                 category.
             </Text>
@@ -173,7 +174,7 @@ export function QuillCustomBotRules({
 
             {rules.length === 0 ? (
                 <Text size="xs" variant="muted" render={<p className="m-0" />}>
-                    No bots added yet. PostHog's built-in list still applies. Add one to extend it.
+                    No bots added yet. Hoggium's built-in list still applies. Add one to extend it.
                 </Text>
             ) : null}
 
@@ -182,7 +183,8 @@ export function QuillCustomBotRules({
                     <ItemContent>
                         <ItemDescription>
                             {droppedCount === 1 ? 'One saved rule' : `${droppedCount} saved rules`} could not be read
-                            and will be removed if you save. Contact support if you did not expect this.
+                            and will be removed if you save. Contact your instance administrator if you did not expect
+                            this.
                         </ItemDescription>
                     </ItemContent>
                 </Item>
@@ -345,7 +347,7 @@ export function QuillCustomBotRules({
                                 <IconInfo />
                             </TooltipTrigger>
                             <TooltipContent className="max-w-80">
-                                Only your own bots are checked here. A real query also matches PostHog's built-in list,
+                                Only your own bots are checked here. A real query also matches Hoggium's built-in list,
                                 after your rules.
                             </TooltipContent>
                         </Tooltip>
@@ -381,7 +383,7 @@ export function QuillCustomBotRules({
                         </span>
                     ) : hasTestInput ? (
                         <Text size="xs" variant="muted" render={<p className="m-0" />}>
-                            No custom rule matched. PostHog's built-in list still applies.
+                            No custom rule matched. Hoggium's built-in list still applies.
                         </Text>
                     ) : null}
                 </div>

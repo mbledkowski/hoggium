@@ -1,7 +1,7 @@
 import { DownloadSimpleIcon } from "@phosphor-icons/react";
 import { Button, buttonGroupVariants, cn } from "@posthog/quill";
-import { FileIcon } from "@posthog/ui/primitives/FileIcon";
-import { Tooltip } from "@posthog/ui/primitives/Tooltip";
+import { FileIcon } from "@hoggium/ui/primitives/FileIcon";
+import { Tooltip } from "@hoggium/ui/primitives/Tooltip";
 import type { ReactNode } from "react";
 
 /**

@@ -35,7 +35,7 @@ export function EngagementEventsBanner(): JSX.Element | null {
                 },
             }}
         >
-            This project captures email sends, opens, clicks and bounces as PostHog events, so you can use them in
+            This project captures email sends, opens, clicks and bounces as Hoggium events, so you can use them in
             insights and funnels. These events count toward your event usage and are billed like any other event.
         </LemonBanner>
     )

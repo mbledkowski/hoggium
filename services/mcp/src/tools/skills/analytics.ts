@@ -66,7 +66,7 @@ function recordableBodyOffset(value: unknown): number | undefined {
  * `learn` name that does not exist (`unknown`) or that the served-skills filter hides (`not_served`).
  *
  * Every miss looks the same in the data today, so an agent sent to the store for
- * a built-in PostHog skill is indistinguishable from an agent that mistyped a
+ * a built-in Hoggium skill is indistinguishable from an agent that mistyped a
  * name. A breakdown by this property separates the two, which is how the next
  * catalog the store does not hold gets noticed.
  */

@@ -3,7 +3,7 @@
  *
  * Quill primitives use Tailwind v4 utility class names like `bg-card`,
  * `text-foreground`, `text-muted-foreground`, `bg-primary`, `border`, etc.
- * The main PostHog Storybook still runs Tailwind v3, so these aren't
+ * The main Hoggium Storybook still runs Tailwind v3, so these aren't
  * generated automatically. This file provides the missing classes,
  * driven by ext-apps host CSS variables injected by the McpThemeDecorator,
  * so MCP UI stories render correctly in Storybook snapshots.
@@ -128,7 +128,7 @@
     font-family: var(--font-mono, ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace);
 }
 
-/* PostHog's Tailwind marks `bg-muted` important over the `[data-quill]` bridge, and an important rule in an earlier layer beats one in `utilities`. */
+/* Hoggium's Tailwind marks `bg-muted` important over the `[data-quill]` bridge, and an important rule in an earlier layer beats one in `utilities`. */
 @layer base {
     [data-mcp-storybook] .bg-muted {
         background-color: var(--color-background-tertiary, #f2f4f7) !important;

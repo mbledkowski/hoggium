@@ -36,8 +36,8 @@ export type todayHomeClassicComposerLogicType = MakeLogicType<
 >
 
 /**
- * The home composer for people without PostHog AI 2.0. It holds the draft, the mode and the picked context
- * until the person sends, and then gives all three to the PostHog AI chat.
+ * The home composer for people without Hoggium AI 2.0. It holds the draft, the mode and the picked context
+ * until the person sends, and then gives all three to the Hoggium AI chat.
  */
 export const todayHomeClassicComposerLogic = kea<todayHomeClassicComposerLogicType>([
     path(['scenes', 'project-homepage', 'today', 'todayHomeClassicComposerLogic']),

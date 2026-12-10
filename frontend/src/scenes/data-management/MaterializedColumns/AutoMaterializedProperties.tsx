@@ -5,7 +5,7 @@ import { Spinner } from 'lib/lemon-ui/Spinner/Spinner'
 
 import { AutoMaterializedColumn, materializedColumnsLogic } from './materializedColumnsLogic'
 
-/** The properties PostHog already materializes, on the materialized columns page. */
+/** The properties Hoggium already materializes, on the materialized columns page. */
 export function AutoMaterializedProperties(): JSX.Element {
     const { autoMaterializedColumns, autoMaterializedColumnsLoading } = useValues(materializedColumnsLogic)
 
@@ -13,7 +13,7 @@ export function AutoMaterializedProperties(): JSX.Element {
         <div>
             <h3 className="text-lg font-semibold mb-2">Auto-materialized properties</h3>
             <p className="text-sm text-muted mb-4">
-                These properties are already automatically materialized by PostHog. You're already getting all the
+                These properties are already automatically materialized by Hoggium. You're already getting all the
                 performance gains we can provide!
             </p>
             {autoMaterializedColumnsLoading ? (

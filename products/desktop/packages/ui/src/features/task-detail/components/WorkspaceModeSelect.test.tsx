@@ -16,17 +16,17 @@ const cloudTargetOptionsState = vi.hoisted(() => ({
   toggleFavorite: vi.fn(),
 }));
 
-vi.mock("@posthog/ui/features/settings/adapterSubscription", () => ({
+vi.mock("@hoggium/ui/features/settings/adapterSubscription", () => ({
   useAdapterSubscription: () => ({
     flagEnabled: false,
     subscriptionOn: false,
     loggedIn: false,
   }),
 }));
-vi.mock("@posthog/ui/features/settings/hooks/useOpenSettings", () => ({
+vi.mock("@hoggium/ui/features/settings/hooks/useOpenSettings", () => ({
   openSettings: vi.fn(),
 }));
-vi.mock("@posthog/ui/shell/useHostCapabilities", () => ({
+vi.mock("@hoggium/ui/shell/useHostCapabilities", () => ({
   useHostCapabilities: () => ({ localWorkspaces: true }),
 }));
 vi.mock("../hooks/useCloudModeEnabled", () => ({
@@ -78,7 +78,7 @@ describe("WorkspaceModeSelect", () => {
     expect(await screen.findByText("Run location")).toBeInTheDocument();
     expect(
       screen.getByText(
-        "Runs on PostHog servers. Your local files do not change.",
+        "Runs on Hoggium servers. Your local files do not change.",
       ),
     ).toBeInTheDocument();
     expect(screen.getByText("Requires GitHub")).toBeInTheDocument();
@@ -150,7 +150,7 @@ describe("WorkspaceModeSelect", () => {
 
     expect(
       await screen.findByText(
-        "Runs on PostHog servers. Your local files do not change.",
+        "Runs on Hoggium servers. Your local files do not change.",
       ),
     ).toBeInTheDocument();
     expect(screen.queryByText("Connect GitHub")).not.toBeInTheDocument();
@@ -176,7 +176,7 @@ describe("WorkspaceModeSelect", () => {
 
     expect(
       await screen.findByText(
-        "Runs on PostHog servers. Your local files do not change.",
+        "Runs on Hoggium servers. Your local files do not change.",
       ),
     ).toBeInTheDocument();
     expect(screen.queryByText("Connect GitHub")).not.toBeInTheDocument();

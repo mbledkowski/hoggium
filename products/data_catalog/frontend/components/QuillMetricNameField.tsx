@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 
-import { Button, Field, FieldDescription, FieldError, FieldLabel, Input, Text } from '@posthog/quill'
+import { Button, Field, FieldDescription, FieldError, FieldLabel, Input, Text } from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 import { urls } from 'scenes/urls'

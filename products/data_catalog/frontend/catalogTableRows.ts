@@ -69,7 +69,7 @@ export function dataQualityUrl(tableName: string): string {
 }
 
 export const KIND_LABELS: Record<TableKind, string> = {
-    posthog: 'PostHog',
+    posthog: 'Hoggium',
     source: 'Source table',
     self_managed: 'Self-managed',
     view: 'View',

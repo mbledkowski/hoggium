@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 
 import { DescriptionList, formatDate } from '@posthog/mcp-ui'
-import { Badge, Card, CardContent } from '@posthog/quill'
+import { Badge, Card, CardContent } from '@hoggium/quill'
 
 import { STATUS_VARIANTS } from './utils'
 
@@ -74,7 +74,7 @@ export function WorkflowView({ workflow }: WorkflowViewProps): ReactElement {
 
                 <div className="rounded-md border bg-muted/50 px-3 py-2">
                     <span className="text-xs text-muted-foreground">
-                        View in PostHog for the full visual workflow editor
+                        View in Hoggium for the full visual workflow editor
                     </span>
                 </div>
             </div>

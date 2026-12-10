@@ -1,7 +1,7 @@
 import { defineCommand } from '@/core/command'
 import { escapeControls } from '@/core/output'
 
-const DEFAULT_TEXT = "Hi, I'm hog, the PostHog command line."
+const DEFAULT_TEXT = "Hi, I'm hog, the Hoggium command line."
 const BUBBLE_WIDTH = 40
 // Where the hedgehog's head starts in the logo, so the tail points at it.
 const HEAD_COLUMN = 12
@@ -35,7 +35,7 @@ function bubble(lines: readonly string[], tail?: number): string[] {
 }
 
 export default defineCommand({
-    description: 'Have the PostHog hedgehog say something',
+    description: 'Have the Hoggium hedgehog say something',
     args: {
         words: { description: 'What to say', optional: true, variadic: true },
     },

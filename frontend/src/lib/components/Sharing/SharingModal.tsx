@@ -137,7 +137,7 @@ export function SharingModalContent({
         sharingLogic(logicProps)
     )
     const { guardAvailableFeature } = useValues(upgradeModalLogic)
-    const { preflight } = useValues(preflightLogic)
+    const { preflight, proprietaryFeaturesAvailable, proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const siteUrl = preflight?.site_url || window.location.origin
     const { featureFlags } = useValues(featureFlagLogic)
     const passwordProtectedSharesEnabled = !!featureFlags[FEATURE_FLAGS.PASSWORD_PROTECTED_SHARES]
@@ -290,7 +290,7 @@ export function SharingModalContent({
                                             label={
                                                 <div className="flex items-center">
                                                     Password protect
-                                                    {!accessControlAvailable && (
+                                                    {proprietaryFeaturesAvailable && !accessControlAvailable && (
                                                         <Tooltip title="This is a premium feature, click to learn more.">
                                                             <IconLock className="ml-1.5 text-muted text-lg" />
                                                         </Tooltip>
@@ -298,6 +298,9 @@ export function SharingModalContent({
                                                 </div>
                                             }
                                             onChange={(passwordRequired: boolean) => {
+                                                if (!proprietaryFeaturesAvailable) {
+                                                    return
+                                                }
                                                 if (passwordRequired) {
                                                     guardAvailableFeature(AvailableFeature.ACCESS_CONTROL, () =>
                                                         setPasswordRequired(passwordRequired)
@@ -307,7 +310,11 @@ export function SharingModalContent({
                                                 }
                                             }}
                                             checked={sharingConfiguration.password_required}
-                                            disabledReason={sharingManageDisabledReason}
+                                            disabledReason={
+                                                !proprietaryFeaturesAvailable
+                                                    ? proprietaryFeaturesDisabledReason
+                                                    : sharingManageDisabledReason
+                                            }
                                         />
                                         {sharingConfiguration.password_required && (
                                             <div className="mt-1 w-full">
@@ -316,7 +323,11 @@ export function SharingModalContent({
                                                     insightId={insight?.id}
                                                     recordingId={recordingId}
                                                     notebookShortId={notebookShortId}
-                                                    disabledReason={sharingManageDisabledReason}
+                                                    disabledReason={
+                                                        !proprietaryFeaturesAvailable
+                                                            ? proprietaryFeaturesDisabledReason
+                                                            : sharingManageDisabledReason
+                                                    }
                                                 />
                                             </div>
                                         )}
@@ -389,7 +400,7 @@ export function SharingModalContent({
                                                 label={
                                                     <div className="flex items-center">
                                                         <span>Show branding</span>
-                                                        {!whitelabelAvailable && (
+                                                        {proprietaryFeaturesAvailable && !whitelabelAvailable && (
                                                             <Tooltip title="This is a premium feature, click to learn more.">
                                                                 <IconLock className="ml-1.5 text-secondary text-lg" />
                                                             </Tooltip>
@@ -397,6 +408,9 @@ export function SharingModalContent({
                                                     </div>
                                                 }
                                                 onChange={(showBranding: boolean) => {
+                                                    if (!proprietaryFeaturesAvailable) {
+                                                        return
+                                                    }
                                                     const newWhitelabelValue = !showBranding
                                                     if (newWhitelabelValue) {
                                                         guardAvailableFeature(AvailableFeature.WHITE_LABELLING, () =>
@@ -407,6 +421,11 @@ export function SharingModalContent({
                                                     }
                                                 }}
                                                 checked={!value}
+                                                disabledReason={
+                                                    !proprietaryFeaturesAvailable
+                                                        ? proprietaryFeaturesDisabledReason
+                                                        : undefined
+                                                }
                                             />
                                         )}
                                     </LemonField>
@@ -545,7 +564,7 @@ export function SharingModalContent({
                                 defaultExpanded={false}
                                 templateLink={renderQuerySnippet}
                                 heading="Static iframe embed with pre-computed data"
-                                piiWarning="Add this iframe to any site to embed a static PostHog chart. It will look identical to the chart you see here, but nothing will be editable. If any data is sensitive, consider that before sharing."
+                                piiWarning="Add this iframe to any site to embed a static Hoggium chart. It will look identical to the chart you see here, but nothing will be editable. If any data is sensitive, consider that before sharing."
                             />
                             {apiQuerySnippet && (
                                 <TemplateLinkSection
@@ -588,7 +607,7 @@ function createRenderQuerySnippet({
     const escapedResults = escapeScriptJson(serializedResults)
     const escapedQuery = escapeScriptJson(serializedQuery)
 
-    return `<iframe id="${iframeId}" title="PostHog embedded query" src="${renderQueryUrl}" style="width: ${!imageSizeError(size) && size.width ? `${size.width}px` : '100%'}; height: ${!imageSizeError(size) && size.height ? size.height : 600}px; border: 0;" loading="lazy"></iframe>
+    return `<iframe id="${iframeId}" title="Hoggium embedded query" src="${renderQueryUrl}" style="width: ${!imageSizeError(size) && size.width ? `${size.width}px` : '100%'}; height: ${!imageSizeError(size) && size.height ? size.height : 600}px; border: 0;" loading="lazy"></iframe>
 <script>
   (function () {
     const iframe = document.getElementById('${iframeId}')

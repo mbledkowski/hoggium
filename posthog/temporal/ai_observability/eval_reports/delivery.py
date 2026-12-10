@@ -75,11 +75,11 @@ _EMAIL_NO_ADDRESSES_ERROR = (
 _SLACK_RECONNECT_HINT = "The Slack connection no longer works. Reconnect Slack in your project settings."
 # Slack errors that no retry can fix, each with the step the user must take.
 _SLACK_CONFIG_ERROR_HINTS = {
-    "not_in_channel": "The PostHog app is not in this channel. Invite it with /invite @PostHog.",
+    "not_in_channel": "The Hoggium app is not in this channel. Invite it with /invite @Hoggium.",
     "is_archived": "This channel is archived. Pick a different channel for this report.",
     # Slack also returns channel_not_found for a private channel that the app is not a member of.
     "channel_not_found": (
-        "Slack can't find this channel. If the channel is private, invite the PostHog app with /invite @PostHog. "
+        "Slack can't find this channel. If the channel is private, invite the Hoggium app with /invite @Hoggium. "
         "Otherwise, pick a different channel for this report."
     ),
     **dict.fromkeys(
@@ -410,7 +410,6 @@ def deliver_email_report(
                         "report_body": body_html,
                         "evaluation_url": evaluation_url,
                     },
-                    reply_to="hey@posthog.com",
                 )
                 message.add_recipient(email=email_addr)
                 message.send()
@@ -480,7 +479,7 @@ def deliver_slack_report(
     report_url = _report_url(project_id, evaluation_id, str(report_run.id))
     period_line = (
         f"*{escape_slack_mrkdwn(name)}*  ·  {_format_period_for_display(period_start)} → {_format_period_for_display(period_end)}"
-        f"  ·  <{report_url}|Open in PostHog>"
+        f"  ·  <{report_url}|Open in Hoggium>"
     )
 
     team = Team.objects.select_related("organization").get(id=team_id)

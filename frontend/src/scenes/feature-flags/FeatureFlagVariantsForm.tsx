@@ -1,4 +1,4 @@
-import 'kea'
+import { useValues } from 'kea'
 
 import { IconBalance, IconMessage, IconPlus, IconTrash } from '@posthog/icons'
 import { LemonButton, LemonDivider, LemonInput } from '@posthog/lemon-ui'
@@ -8,6 +8,7 @@ import ViewRecordingsPlaylistButton from 'lib/components/ViewRecordingButton/Vie
 import { LemonField } from 'lib/lemon-ui/LemonField'
 import { Lettermark, LettermarkColor } from 'lib/lemon-ui/Lettermark'
 import { Link } from 'lib/lemon-ui/Link'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { alphabet } from 'lib/utils/strings'
 import { JSONEditorInput } from 'scenes/feature-flags/JSONEditorInput'
 import { PercentageInput } from 'scenes/feature-flags/PercentageInput'
@@ -70,11 +71,16 @@ export function FeatureFlagVariantsForm({
     variantErrors,
     surveys,
 }: FeatureFlagVariantsFormProps): JSX.Element {
+    const { proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const rolloutSumError = validateVariantRolloutSum(variants)
     const areVariantRolloutsValid = !rolloutSumError
 
     const experimentLink = experimentId ? (
-        <Link target="_blank" to={urls.experiment(experimentId)}>
+        <Link
+            target="_blank"
+            to={proprietaryFeaturesDisabledReason ? undefined : urls.experiment(experimentId)}
+            disabledReason={proprietaryFeaturesDisabledReason}
+        >
             {experimentName ?? 'an experiment'}
         </Link>
     ) : (

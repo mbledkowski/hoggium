@@ -1,12 +1,12 @@
 {
-    "name": "@posthog/products-experiments",
+    "name": "@hoggium/products-experiments",
     "scripts": {
         "backend:test": "pytest -c ../../pytest.ini --rootdir ../.. backend/ stats/tests -v --tb=short"
     },
     "dependencies": {
         "@base-ui/react": "catalog:",
         "@posthog/brand": "catalog:",
-        "@posthog/quill": "workspace:*",
+        "@hoggium/quill": "workspace:*",
         "fast-equals": "catalog:",
         "kea": "catalog:",
         "kea-loaders": "catalog:",

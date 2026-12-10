@@ -144,7 +144,7 @@ export function TracesListHost(): JSX.Element {
                 errorState={
                     <ListErrorState
                         title="Could not load traces"
-                        description="Try again. If it keeps happening, contact support."
+                        description="Try again. If it keeps happening, contact your instance administrator."
                         retry={{ onClick: reload, 'data-attr': `${DATA_ATTR}-retry` }}
                     />
                 }

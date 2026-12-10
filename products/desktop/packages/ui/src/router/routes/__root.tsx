@@ -3,84 +3,84 @@ import {
   CaretLeftIcon,
   CaretRightIcon,
 } from "@phosphor-icons/react";
-import { useHostTRPC, useHostTRPCClient } from "@posthog/host-router/react";
+import { useHostTRPC, useHostTRPCClient } from "@hoggium/host-router/react";
 import { Button, ButtonGroup, cn } from "@posthog/quill";
 import { BILLING_FLAG } from "@posthog/shared";
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
 import { isContentlessTask } from "@posthog/shared/domain-types";
-import { AnnouncementBanner } from "@posthog/ui/features/announcements/AnnouncementBanner";
-import { AnnouncementsHost } from "@posthog/ui/features/announcements/AnnouncementsHost";
-import { useServerArchiveSync } from "@posthog/ui/features/archive/useServerArchiveSync";
-import { useAuthStateValue } from "@posthog/ui/features/auth/store";
-import { UsageButton } from "@posthog/ui/features/billing/UsageButton";
-import { UsageLimitModal } from "@posthog/ui/features/billing/UsageLimitModal";
-import { useSpendGuardrails } from "@posthog/ui/features/billing/useSpendGuardrails";
-import { BrowserTabStrip } from "@posthog/ui/features/browser-tabs/BrowserTabStrip";
-import { BrowserTabsDndProvider } from "@posthog/ui/features/browser-tabs/BrowserTabsDnd";
-import { ChannelHotkeys } from "@posthog/ui/features/canvas/components/ChannelHotkeys";
-import { ChannelRouteSync } from "@posthog/ui/features/canvas/components/ChannelRouteSync";
-import { ChannelsSidebar } from "@posthog/ui/features/canvas/components/ChannelsSidebar";
-import { NavRail } from "@posthog/ui/features/canvas/components/NavRail";
-import { CanvasConnectorPermissionDialog } from "@posthog/ui/features/canvas/freeform/CanvasConnectorPermissionDialog";
-import { useCanvasDeepLink } from "@posthog/ui/features/canvas/hooks/useCanvasDeepLink";
-import { useChannelDeepLink } from "@posthog/ui/features/canvas/hooks/useChannelDeepLink";
-import { useChannelsLayout } from "@posthog/ui/features/canvas/hooks/useChannelsLayout";
-import { useChannelsWorld } from "@posthog/ui/features/canvas/hooks/useChannelsWorld";
-import { useRailSurface } from "@posthog/ui/features/canvas/hooks/useRailSurface";
-import { useShareLinkInterceptor } from "@posthog/ui/features/canvas/hooks/useShareLinkInterceptor";
-import { useShellOwnsHeader } from "@posthog/ui/features/canvas/hooks/useShellOwnsHeader";
-import { usePostHogWebFeedbackStore } from "@posthog/ui/features/canvas/stores/posthogWebFeedbackStore";
-import { CommandMenu } from "@posthog/ui/features/command/CommandMenu";
-import { GlobalFilePicker } from "@posthog/ui/features/command/GlobalFilePicker";
-import { KeyboardShortcutsSheet } from "@posthog/ui/features/command/KeyboardShortcutsSheet";
-import { ConnectivityBanner } from "@posthog/ui/features/connectivity/ConnectivityBanner";
-import { useNewTaskDeepLink } from "@posthog/ui/features/deep-links/useNewTaskDeepLink";
-import { useOpenTargetDeepLink } from "@posthog/ui/features/deep-links/useOpenTargetDeepLink";
-import { useTaskDeepLink } from "@posthog/ui/features/deep-links/useTaskDeepLink";
-import { useFeatureFlag } from "@posthog/ui/features/feature-flags/useFeatureFlag";
-import { useFeedbackStore } from "@posthog/ui/features/feedback/feedbackStore";
-import { useInboxDeepLink } from "@posthog/ui/features/inbox/hooks/useInboxDeepLink";
-import { useIntegrations } from "@posthog/ui/features/integrations/useIntegrations";
-import { useLoopDeepLink } from "@posthog/ui/features/loops/hooks/useLoopDeepLink";
-import { useScoutDeepLink } from "@posthog/ui/features/scouts/hooks/useScoutDeepLink";
-import { useSetupDiscovery } from "@posthog/ui/features/setup/useSetupDiscovery";
+import { AnnouncementBanner } from "@hoggium/ui/features/announcements/AnnouncementBanner";
+import { AnnouncementsHost } from "@hoggium/ui/features/announcements/AnnouncementsHost";
+import { useServerArchiveSync } from "@hoggium/ui/features/archive/useServerArchiveSync";
+import { useAuthStateValue } from "@hoggium/ui/features/auth/store";
+import { UsageButton } from "@hoggium/ui/features/billing/UsageButton";
+import { UsageLimitModal } from "@hoggium/ui/features/billing/UsageLimitModal";
+import { useSpendGuardrails } from "@hoggium/ui/features/billing/useSpendGuardrails";
+import { BrowserTabStrip } from "@hoggium/ui/features/browser-tabs/BrowserTabStrip";
+import { BrowserTabsDndProvider } from "@hoggium/ui/features/browser-tabs/BrowserTabsDnd";
+import { ChannelHotkeys } from "@hoggium/ui/features/canvas/components/ChannelHotkeys";
+import { ChannelRouteSync } from "@hoggium/ui/features/canvas/components/ChannelRouteSync";
+import { ChannelsSidebar } from "@hoggium/ui/features/canvas/components/ChannelsSidebar";
+import { NavRail } from "@hoggium/ui/features/canvas/components/NavRail";
+import { CanvasConnectorPermissionDialog } from "@hoggium/ui/features/canvas/freeform/CanvasConnectorPermissionDialog";
+import { useCanvasDeepLink } from "@hoggium/ui/features/canvas/hooks/useCanvasDeepLink";
+import { useChannelDeepLink } from "@hoggium/ui/features/canvas/hooks/useChannelDeepLink";
+import { useChannelsLayout } from "@hoggium/ui/features/canvas/hooks/useChannelsLayout";
+import { useChannelsWorld } from "@hoggium/ui/features/canvas/hooks/useChannelsWorld";
+import { useRailSurface } from "@hoggium/ui/features/canvas/hooks/useRailSurface";
+import { useShareLinkInterceptor } from "@hoggium/ui/features/canvas/hooks/useShareLinkInterceptor";
+import { useShellOwnsHeader } from "@hoggium/ui/features/canvas/hooks/useShellOwnsHeader";
+import { usePostHogWebFeedbackStore } from "@hoggium/ui/features/canvas/stores/posthogWebFeedbackStore";
+import { CommandMenu } from "@hoggium/ui/features/command/CommandMenu";
+import { GlobalFilePicker } from "@hoggium/ui/features/command/GlobalFilePicker";
+import { KeyboardShortcutsSheet } from "@hoggium/ui/features/command/KeyboardShortcutsSheet";
+import { ConnectivityBanner } from "@hoggium/ui/features/connectivity/ConnectivityBanner";
+import { useNewTaskDeepLink } from "@hoggium/ui/features/deep-links/useNewTaskDeepLink";
+import { useOpenTargetDeepLink } from "@hoggium/ui/features/deep-links/useOpenTargetDeepLink";
+import { useTaskDeepLink } from "@hoggium/ui/features/deep-links/useTaskDeepLink";
+import { useFeatureFlag } from "@hoggium/ui/features/feature-flags/useFeatureFlag";
+import { useFeedbackStore } from "@hoggium/ui/features/feedback/feedbackStore";
+import { useInboxDeepLink } from "@hoggium/ui/features/inbox/hooks/useInboxDeepLink";
+import { useIntegrations } from "@hoggium/ui/features/integrations/useIntegrations";
+import { useLoopDeepLink } from "@hoggium/ui/features/loops/hooks/useLoopDeepLink";
+import { useScoutDeepLink } from "@hoggium/ui/features/scouts/hooks/useScoutDeepLink";
+import { useSetupDiscovery } from "@hoggium/ui/features/setup/useSetupDiscovery";
 import {
   UpdateBanner,
   useUpdateBannerVisible,
-} from "@posthog/ui/features/sidebar/components/UpdateBanner";
-import { useNavRailMetrics } from "@posthog/ui/features/sidebar/navRailSize";
+} from "@hoggium/ui/features/sidebar/components/UpdateBanner";
+import { useNavRailMetrics } from "@hoggium/ui/features/sidebar/navRailSize";
 import {
   beginSidebarPeek,
   cancelSidebarPeek,
   useSidebarPeekStore,
-} from "@posthog/ui/features/sidebar/sidebarPeekStore";
-import { useSidebarStore } from "@posthog/ui/features/sidebar/sidebarStore";
-import { useSidebarData } from "@posthog/ui/features/sidebar/useSidebarData";
-import { useVisualTaskOrder } from "@posthog/ui/features/sidebar/useVisualTaskOrder";
-import { TileLayout } from "@posthog/ui/features/tab-tiling/TileLayout";
-import { useInTile } from "@posthog/ui/features/tab-tiling/tileContext";
-import { ExistingWorktreeDialog } from "@posthog/ui/features/task-detail/components/ExistingWorktreeDialog";
-import { RemoteBranchCheckoutDialog } from "@posthog/ui/features/task-detail/components/RemoteBranchCheckoutDialog";
-import { useTasks } from "@posthog/ui/features/tasks/useTasks";
-import { TourOverlay } from "@posthog/ui/features/tour/components/TourOverlay";
-import { WhatsNewModal } from "@posthog/ui/features/updates/WhatsNewModal";
-import { useWorkspaces } from "@posthog/ui/features/workspace/useWorkspace";
-import { AnimatedLogo } from "@posthog/ui/primitives/AnimatedLogo";
-import { useSettingsOverlay } from "@posthog/ui/router/reportNavigation";
-import { useAppView } from "@posthog/ui/router/useAppView";
-import { openTask, openTaskInput } from "@posthog/ui/router/useOpenTask";
-import { track } from "@posthog/ui/shell/analytics";
-import { ContentHeader } from "@posthog/ui/shell/ContentHeader";
-import { useCommandMenuStore } from "@posthog/ui/shell/commandMenuStore";
-import { GlobalEventHandlers } from "@posthog/ui/shell/GlobalEventHandlers";
-import { HedgehogMode } from "@posthog/ui/shell/HedgehogMode";
-import { logger } from "@posthog/ui/shell/logger";
-import { SpaceSwitcher } from "@posthog/ui/shell/SpaceSwitcher";
-import { useShortcutsSheetStore } from "@posthog/ui/shell/shortcutsSheetStore";
-import { useHostCapabilities } from "@posthog/ui/shell/useHostCapabilities";
-import { openUrlInBrowser } from "@posthog/ui/utils/browser";
-import { isMac, isWindows } from "@posthog/ui/utils/platform";
-import { getPostHogUrl } from "@posthog/ui/utils/urls";
+} from "@hoggium/ui/features/sidebar/sidebarPeekStore";
+import { useSidebarStore } from "@hoggium/ui/features/sidebar/sidebarStore";
+import { useSidebarData } from "@hoggium/ui/features/sidebar/useSidebarData";
+import { useVisualTaskOrder } from "@hoggium/ui/features/sidebar/useVisualTaskOrder";
+import { TileLayout } from "@hoggium/ui/features/tab-tiling/TileLayout";
+import { useInTile } from "@hoggium/ui/features/tab-tiling/tileContext";
+import { ExistingWorktreeDialog } from "@hoggium/ui/features/task-detail/components/ExistingWorktreeDialog";
+import { RemoteBranchCheckoutDialog } from "@hoggium/ui/features/task-detail/components/RemoteBranchCheckoutDialog";
+import { useTasks } from "@hoggium/ui/features/tasks/useTasks";
+import { TourOverlay } from "@hoggium/ui/features/tour/components/TourOverlay";
+import { WhatsNewModal } from "@hoggium/ui/features/updates/WhatsNewModal";
+import { useWorkspaces } from "@hoggium/ui/features/workspace/useWorkspace";
+import { AnimatedLogo } from "@hoggium/ui/primitives/AnimatedLogo";
+import { useSettingsOverlay } from "@hoggium/ui/router/reportNavigation";
+import { useAppView } from "@hoggium/ui/router/useAppView";
+import { openTask, openTaskInput } from "@hoggium/ui/router/useOpenTask";
+import { track } from "@hoggium/ui/shell/analytics";
+import { ContentHeader } from "@hoggium/ui/shell/ContentHeader";
+import { useCommandMenuStore } from "@hoggium/ui/shell/commandMenuStore";
+import { GlobalEventHandlers } from "@hoggium/ui/shell/GlobalEventHandlers";
+import { HedgehogMode } from "@hoggium/ui/shell/HedgehogMode";
+import { logger } from "@hoggium/ui/shell/logger";
+import { SpaceSwitcher } from "@hoggium/ui/shell/SpaceSwitcher";
+import { useShortcutsSheetStore } from "@hoggium/ui/shell/shortcutsSheetStore";
+import { useHostCapabilities } from "@hoggium/ui/shell/useHostCapabilities";
+import { openUrlInBrowser } from "@hoggium/ui/utils/browser";
+import { isMac, isWindows } from "@hoggium/ui/utils/platform";
+import { getPostHogUrl } from "@hoggium/ui/utils/urls";
 import { Box, Flex } from "@radix-ui/themes";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -101,7 +101,7 @@ const log = logger.scope("root-route");
 
 // On Windows the frameless window overlays the min/max/close controls on the
 // top-right of the title bar (see window.ts titleBarOverlay). Reserve that strip
-// so the tab strip / PostHog Web button never render under the native controls.
+// so the tab strip / Hoggium Web button never render under the native controls.
 const WINDOWS_TITLEBAR_INSET = 140;
 
 export const Route = createRootRoute({
@@ -143,7 +143,7 @@ function RootLayout() {
 
   // The user's current project on the correct cloud (region comes from
   // cloudRegion via getPostHogUrl), falling back to the account root. `null`
-  // when the region is unknown — the "PostHog Web" button is disabled then, so
+  // when the region is unknown — the "Hoggium Web" button is disabled then, so
   // a click can never silently no-op.
   const posthogWebUrl = getPostHogUrl(
     currentProjectId ? `/project/${currentProjectId}` : "/",
@@ -189,7 +189,7 @@ function RootLayout() {
   const reconcilingTaskIds = useRef<Set<string>>(new Set());
   const billingEnabled = useFeatureFlag(BILLING_FLAG);
   useSpendGuardrails();
-  // "PostHog Web" is a channels-world affordance — show it only while the user
+  // "Hoggium Web" is a channels-world affordance — show it only while the user
   // is actually seeing channels.
   const channelsWorld = useChannelsWorld();
   // The new channels layout has exactly one gate: its feature flag (no
@@ -290,7 +290,7 @@ function RootLayout() {
         className="bg-chrome"
         inert={isSettingsRoute}
       >
-        {/* Full-width title bar: a window-drag region carrying the PostHog
+        {/* Full-width title bar: a window-drag region carrying the Hoggium
             mark. The left section sizes to its controls so the tab strip sits
             beside the history buttons; its padding clears the macOS stoplights
             via env(titlebar-area-x), the system-reported right edge of the
@@ -379,7 +379,7 @@ function RootLayout() {
                   onClick={handleOpenPostHogWeb}
                 >
                   <ArrowSquareOut size={14} />
-                  PostHog Web
+                  Hoggium Web
                 </Button>
               )}
             </Flex>

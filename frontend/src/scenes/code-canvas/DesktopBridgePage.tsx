@@ -1,7 +1,6 @@
 import { IconLaptop } from '@posthog/icons'
 
 import { LemonButton } from 'lib/lemon-ui/LemonButton'
-import { Link } from 'lib/lemon-ui/Link'
 import { AuthCardTitle } from 'scenes/authentication/shared/authScene/AuthCardTitle'
 import { AUTH_NOTES } from 'scenes/authentication/shared/authScene/authNotes'
 import { AuthScene, AuthSceneCard } from 'scenes/authentication/shared/authScene/AuthScene'
@@ -29,7 +28,7 @@ export function DesktopBridgePage({ subject, deepLink, webUrl }: DesktopBridgePa
                 <div className="flex justify-center mb-3">
                     <IconLaptop className="text-5xl" />
                 </div>
-                <AuthCardTitle title="Opening in PostHog Desktop…" sub={desktopBridgeDescription(subject, !!webUrl)} />
+                <AuthCardTitle title="Opening in Hoggium Desktop…" sub={desktopBridgeDescription(subject, !!webUrl)} />
                 <div className="flex flex-col gap-2">
                     {deepLink && (
                         <LemonButton
@@ -55,15 +54,6 @@ export function DesktopBridgePage({ subject, deepLink, webUrl }: DesktopBridgePa
                         </LemonButton>
                     )}
                 </div>
-                <p className="mt-4 mb-0 text-sm text-center">
-                    <Link
-                        to="https://posthog.com/desktop"
-                        target="_blank"
-                        className="font-semibold no-underline cursor-pointer hover:underline hover:underline-offset-2 text-warning"
-                    >
-                        Download PostHog Desktop
-                    </Link>
-                </p>
             </AuthSceneCard>
         </AuthScene>
     )

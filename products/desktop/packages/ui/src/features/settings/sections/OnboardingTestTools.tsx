@@ -1,14 +1,14 @@
 import { Button } from "@posthog/quill";
-import { useAuthenticatedClient } from "@posthog/ui/features/auth/authClient";
+import { useAuthenticatedClient } from "@hoggium/ui/features/auth/authClient";
 import {
   SettingsCard,
   SettingsCardRow,
   SettingsSection,
-} from "@posthog/ui/features/settings/components/SettingsCard";
-import { leaveSettings } from "@posthog/ui/features/settings/hooks/useOpenSettings";
-import { OnboardingTestToolsDialog } from "@posthog/ui/features/settings/sections/OnboardingTestToolsDialog";
-import { toast } from "@posthog/ui/primitives/toast";
-import { navigateToChannelDashboard } from "@posthog/ui/router/navigationBridge";
+} from "@hoggium/ui/features/settings/components/SettingsCard";
+import { leaveSettings } from "@hoggium/ui/features/settings/hooks/useOpenSettings";
+import { OnboardingTestToolsDialog } from "@hoggium/ui/features/settings/sections/OnboardingTestToolsDialog";
+import { toast } from "@hoggium/ui/primitives/toast";
+import { navigateToChannelDashboard } from "@hoggium/ui/router/navigationBridge";
 import { type ReactElement, useState } from "react";
 
 export function OnboardingTestTools(): ReactElement {

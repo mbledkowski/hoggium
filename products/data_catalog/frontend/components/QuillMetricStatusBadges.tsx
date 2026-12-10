@@ -1,4 +1,4 @@
-import { Badge } from '@posthog/quill'
+import { Badge } from '@hoggium/quill'
 
 import type { DataCatalogMetricApi } from '../generated/api.schemas'
 

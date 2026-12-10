@@ -128,7 +128,7 @@ function StepTriggerConfigurationGithubEvent({ node }: { node: any }): JSX.Eleme
             <LemonField.Pure
                 label="Repositories"
                 error={validationResult?.errors?.repository}
-                info="PostHog only receives events from repositories the GitHub app is installed on."
+                info="Hoggium only receives events from repositories the GitHub app is installed on."
             >
                 <GithubRepositoriesSelect
                     integrationId={githubIntegrations[0].id}

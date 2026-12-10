@@ -520,7 +520,7 @@ export type CodexIntegrationStatus =
   | "connected"
   | "reauth_required";
 
-/** `GET /api/users/@me/integrations/codex/`: the ChatGPT account PostHog holds for the user's cloud Codex runs. */
+/** `GET /api/users/@me/integrations/codex/`: the ChatGPT account Hoggium holds for the user's cloud Codex runs. */
 export interface UserCodexIntegration {
   status: CodexIntegrationStatus;
   plan_type: string | null;
@@ -575,7 +575,7 @@ export interface GithubInstallRequestItem {
 
 export interface GithubInstallRequestsResponse {
   results: GithubInstallRequestItem[];
-  /** App install page with no PostHog state, for an org owner to open. */
+  /** App install page with no Hoggium state, for an org owner to open. */
   install_url?: string | null;
 }
 
@@ -701,7 +701,7 @@ export interface ScoutConfig {
    */
   display_name?: string;
   /**
-   * Where the scout came from: "canonical" for a scout PostHog ships and
+   * Where the scout came from: "canonical" for a scout Hoggium ships and
    * maintains (seeded from products/signals/skills), "custom" for one a team
    * hand-authored. The serializer defaults to "custom" when the skill is absent;
    * the field itself is absent entirely on backends predating it.
@@ -729,7 +729,7 @@ export interface ScoutSuggestionProposedConfig {
 
 export interface ScoutSuggestionItem {
   id: string;
-  /** `canonical` turns on a PostHog scout that is off; `custom` creates a drafted one. */
+  /** `canonical` turns on a Hoggium scout that is off; `custom` creates a drafted one. */
   kind: "canonical" | "custom";
   skill_name: string;
   title: string;
@@ -2379,7 +2379,7 @@ export class PostHogAPIClient {
   }
 
   /**
-   * `POST /api/users/@me/integrations/codex/`. PostHog refreshes the chain once and keeps
+   * `POST /api/users/@me/integrations/codex/`. Hoggium refreshes the chain once and keeps
    * the rotated tokens, so the local `auth.json` is stale after this call.
    */
   async connectCodexUserIntegration(
@@ -2664,7 +2664,7 @@ export class PostHogAPIClient {
   /**
    * The project-wide default. Readable by any member; only project admins may change
    * it, which is why this client offers no writer for it — the settings page links to
-   * PostHog rather than presenting a control that would 403.
+   * Hoggium rather than presenting a control that would 403.
    */
   async getTeamTaskRunPreferences(
     projectId: number,
@@ -2928,7 +2928,7 @@ export class PostHogAPIClient {
   }
 
   /**
-   * The pre-computed "Suggested for this project" batch: PostHog scouts worth
+   * The pre-computed "Suggested for this project" batch: Hoggium scouts worth
    * turning on, and drafts worth creating, each with the evidence behind it.
    * A coordinator refreshes it on a schedule, so this read never waits on one.
    */
@@ -8072,7 +8072,7 @@ export class PostHogAPIClient {
           flag = page.results.find((entry) => entry.key === id);
         }
         if (!flag) return null;
-        // Depth: PostHog's own staleness verdict, whether anything still
+        // Depth: Hoggium's own staleness verdict, whether anything still
         // evaluates the flag (7-day call volume), and the people behind any
         // distinct ids the flag targets directly, so the page can name them.
         const [status, volume, people] = await Promise.all([
@@ -8189,7 +8189,7 @@ export class PostHogAPIClient {
           }).catch(() => ({})),
         ]);
         if (!("id" in issue))
-          throw new Error("This issue moved. Open it in PostHog.");
+          throw new Error("This issue moved. Open it in Hoggium.");
         const preview = shapeErrorIssuePreview(issue);
         const totalRow = gridRows(totals)[0];
         const facts = [...(preview.facts ?? [])];

@@ -1,5 +1,5 @@
 {
-    "name": "@posthog/products-games",
+    "name": "@hoggium/products-games",
     "dependencies": {
         "kea": "catalog:",
         "kea-loaders": "catalog:",

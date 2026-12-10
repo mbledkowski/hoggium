@@ -1,5 +1,5 @@
 {
-    "name": "@posthog/products-product-tours",
+    "name": "@hoggium/products-product-tours",
     "scripts": {
         "backend:test": "pytest -c ../../pytest.ini --rootdir ../.. backend/ -v --tb=short"
     }

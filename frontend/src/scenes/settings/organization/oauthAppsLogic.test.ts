@@ -26,7 +26,7 @@ const MOCK_APPS = [
     },
     {
         id: 'app-2',
-        name: 'PostHog Toolbar',
+        name: 'Hoggium Toolbar',
         client_id: 'https://partner.example.com/.well-known/client.json',
         redirect_uris_list: ['https://partner.example.com/callback'],
         is_verified: false,
@@ -45,7 +45,7 @@ const MOCK_APPS = [
 ]
 
 const REGISTRATION = {
-    client_name: 'PostHog Toolbar',
+    client_name: 'Hoggium Toolbar',
     client_uri: '',
     logo_uri: '',
     tos_uri: '',
@@ -118,7 +118,7 @@ describe('oauthAppsLogic', () => {
 
     it.each([
         ['sent', 200, '', 'waiting_for_staff'],
-        ['refused', 400, 'PostHog blocked provisioning for this application.', 'blocked'],
+        ['refused', 400, 'Hoggium blocked provisioning for this application.', 'blocked'],
     ] as const)('a review note that is %s lands on the app or on the form', async (_name, code, formError, status) => {
         const sentNotes: unknown[] = []
         const answered = { ...MOCK_APPS[1], provisioning_status: 'changes_requested' as const }
@@ -172,11 +172,11 @@ describe('oauthAppsLogic', () => {
         noteLogic.actions.openNotePreview()
 
         expect(noteLogic.values.isNotePreviewOpen).toBe(false)
-        expect(noteLogic.values.reviewNoteErrors.note).toEqual('Write a note for PostHog staff')
+        expect(noteLogic.values.reviewNoteErrors.note).toEqual('Write a note for Hoggium staff')
     })
 
     it.each([
-        ['review', 'provisioning review', 'Waiting for PostHog staff'],
+        ['review', 'provisioning review', 'Waiting for Hoggium staff'],
         ['verification', 'verify our OAuth application', "Our product's website:"],
     ] as const)('opens a %s request that any plan can send', async (request, opening, prompt) => {
         supportLogic.mount()

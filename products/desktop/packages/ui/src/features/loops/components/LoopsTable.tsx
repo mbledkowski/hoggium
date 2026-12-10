@@ -8,12 +8,12 @@ import {
   TableHeader,
   TableRow,
 } from "@posthog/quill";
-import { channelGlyph } from "@posthog/ui/features/canvas/components/channelGlyph";
-import type { LoopSchemas } from "@posthog/ui/features/loops/loopSchemas";
-import { Badge } from "@posthog/ui/primitives/Badge";
-import { LoopIcon } from "@posthog/ui/primitives/LoopIcon";
-import { RelativeTimestamp } from "@posthog/ui/primitives/RelativeTimestamp";
-import { Tooltip } from "@posthog/ui/primitives/Tooltip";
+import { channelGlyph } from "@hoggium/ui/features/canvas/components/channelGlyph";
+import type { LoopSchemas } from "@hoggium/ui/features/loops/loopSchemas";
+import { Badge } from "@hoggium/ui/primitives/Badge";
+import { LoopIcon } from "@hoggium/ui/primitives/LoopIcon";
+import { RelativeTimestamp } from "@hoggium/ui/primitives/RelativeTimestamp";
+import { Tooltip } from "@hoggium/ui/primitives/Tooltip";
 import { Link } from "@tanstack/react-router";
 import { useSetLoopEnabled } from "../hooks/useLoopMutations";
 import {

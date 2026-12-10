@@ -14,7 +14,7 @@ import {
     FilterOption,
     FilterRadioSubMenu,
     FilterSearchSubMenu,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { QuillTagsFilterSubMenu } from 'lib/components/QuillTagsFilterSubMenu'
 import { fullName } from 'lib/utils/strings'

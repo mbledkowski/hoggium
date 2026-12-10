@@ -38,7 +38,7 @@ const multiContents =
 const numItems = '{arrayReduce((acc, curr) -> acc + curr.quantity, event.properties.products ?? [], 0)}'
 
 // Meta's _fbc cookie value, `fb.<subdomainIndex>.<clickTimeMs>.<fbclid>`. Candidates in order: a
-// value the event carries, a value the site stores on the person, and the $fbc PostHog stamps when it
+// value the event carries, a value the site stores on the person, and the $fbc Hoggium stamps when it
 // sees the fbclid. The code sends the newest one Meta would accept, and falls back to an fbclid on
 // this event when none is valid.
 const fbc = '{[event.properties.fbc, person.properties.fbc, person.properties.$fbc]}'
@@ -47,7 +47,7 @@ const NINETY_DAYS_MS = 90 * 24 * 60 * 60 * 1000
 const CLOCK_SKEW_TOLERANCE_MS = 5 * 60 * 1000
 
 // Meta's _fbp cookie value, `fb.<subdomainIndex>.<creationTimeMs>.<randomNumber>`. It identifies a
-// browser rather than a click, so PostHog cannot derive it. Candidates in order: values the event
+// browser rather than a click, so Hoggium cannot derive it. Candidates in order: values the event
 // carries, then values on the person, each first the site's own and then the $fbp the SDK reads
 // from the cookie the pixel mints. The code sends the first well-formed one.
 const fbp = '{[event.properties.fbp, event.properties.$fbp, person.properties.fbp, person.properties.$fbp]}'

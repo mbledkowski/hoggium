@@ -7,7 +7,7 @@ import { Identifier, Navigation } from './navigation'
 // `mode: "run"` is enforced separately by playwright.quarantine.reporter.ts.
 const quarantineEntries = loadActiveEntries()
 
-export const LOGIN_USERNAME = process.env.LOGIN_USERNAME || 'test@posthog.com'
+export const LOGIN_USERNAME = process.env.LOGIN_USERNAME || 'test@example.com'
 export const LOGIN_PASSWORD = process.env.LOGIN_PASSWORD || '12345678'
 
 declare module '@playwright/test' {

@@ -33,7 +33,7 @@ export interface ImpactLift {
 }
 
 const TAGGED_LINKS =
-    'In a sensitive send, PostHog tags only links to your sending domain without a query. PostHog adds no tag to a link with a query, such as a reset or sign-in link.'
+    'In a sensitive send, Hoggium tags only links to your sending domain without a query. Hoggium adds no tag to a link with a query, such as a reset or sign-in link.'
 
 const SENSITIVE_SESSIONS: Record<Exclude<SensitiveSends, 'none'>, { detail: string; clicksOff: string }> = {
     'every-send': {
@@ -90,7 +90,7 @@ function sessionStep(
     return {
         ...step,
         value: impact.sessions,
-        note: `${from}. PostHog doesn't tag links with a query in sensitive sends.`,
+        note: `${from}. Hoggium doesn't tag links with a query in sensitive sends.`,
         noteDetail: sensitiveSessions.detail + untagged,
     }
 }
@@ -102,10 +102,10 @@ function sessionNote(cappedAt: number | null | undefined): string {
 }
 
 const TRACKING_OFF_DETAIL =
-    "Every send in this period went out with tracking off, so PostHog couldn't record opens or clicks."
+    "Every send in this period went out with tracking off, so Hoggium couldn't record opens or clicks."
 
 const CLICKS_OFF_DETAIL =
-    "Every send in this period went out with click tracking off, so PostHog couldn't record clicks."
+    "Every send in this period went out with click tracking off, so Hoggium couldn't record clicks."
 
 function share(value: number, of: number): number | null {
     return of > 0 ? value / of : null
@@ -237,7 +237,7 @@ function noClickToFollow(impact: TransactionalEmailImpactApi): Pick<ImpactStep, 
                 : `any of the ${humanFriendlyNumber(impact.clicked)} clicked sends`
         return {
             missing: 'None followed',
-            missingDetail: `PostHog couldn't tie ${sends} in this period to a person.`,
+            missingDetail: `Hoggium couldn't tie ${sends} in this period to a person.`,
         }
     }
     if (everySendClicksOff(impact)) {
@@ -267,7 +267,7 @@ function conversionBase(followed: number, of: number): Pick<ImpactStep, 'shareOf
     }
     return {
         shareOf: `${humanFriendlyNumber(followed)} followed`,
-        shareDetail: `PostHog follows the sends that name a person, and only the most recent ones on a busy email, so this counts ${humanFriendlyNumber(followed)} of ${humanFriendlyNumber(of)} clicked sends.`,
+        shareDetail: `Hoggium follows the sends that name a person, and only the most recent ones on a busy email, so this counts ${humanFriendlyNumber(followed)} of ${humanFriendlyNumber(of)} clicked sends.`,
     }
 }
 
@@ -294,6 +294,6 @@ export function followedSendsNote(impact: TransactionalEmailImpactApi): string |
         )
     }
     return parts.length > 0
-        ? `Counted over ${parts.join(' and ')}: PostHog follows the sends that name a person, and only the most recent ones on a busy email.`
+        ? `Counted over ${parts.join(' and ')}: Hoggium follows the sends that name a person, and only the most recent ones on a busy email.`
         : null
 }

@@ -6,9 +6,11 @@ import { Tooltip } from '@posthog/lemon-ui'
 
 import { RenderKeybind } from 'lib/components/Shortcuts/RenderKeybind'
 import { keyBinds } from 'lib/components/Shortcuts/shortcuts'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { ButtonPrimitive } from 'lib/ui/Button/ButtonPrimitives'
 import { cn } from 'lib/utils/css-classes'
 
+import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
 import { SidePanelTab } from '~/types'
 
 import { sidePanelLogic } from './sidePanelLogic'
@@ -24,6 +26,8 @@ interface SidePanelNavigationProps {
 export function SidePanelNavigation({ activeTab, onTabChange, children }: SidePanelNavigationProps): JSX.Element {
     const { openSidePanel, closeSidePanel } = useActions(sidePanelStateLogic)
     const { visibleTabs, deprecatedTabs } = useValues(sidePanelLogic)
+    const { aiChatBackendAvailable } = useValues(aiShellLogic)
+    const { proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     // The first deprecated tab takes the auto margin, which pushes it and the rest to the far end.
     const firstDeprecatedTab = visibleTabs.find((tab) => deprecatedTabs.includes(tab))
 
@@ -40,33 +44,54 @@ export function SidePanelNavigation({ activeTab, onTabChange, children }: SidePa
             <Tabs.List className="h-[50px] flex items-center justify-between gap-1 pl-2 pr-1.5 border-b border-primary shrink-0 relative z-0 grow overflow-x-auto">
                 {visibleTabs.map((tab) => {
                     const { Icon, label } = SIDE_PANEL_TABS[tab]!
+                    // Access control needs the proprietary components. Keep the active tab of an unavailable
+                    // panel selectable so its "unavailable" state is reachable and the user can move off it.
+                    const unavailableReason =
+                        tab === SidePanelTab.Max && !aiChatBackendAvailable
+                            ? AI_CHAT_UNAVAILABLE_REASON
+                            : (tab === SidePanelTab.AccessControl || tab === SidePanelTab.AccessDetail) &&
+                                proprietaryFeaturesDisabledReason
+                              ? proprietaryFeaturesDisabledReason
+                              : undefined
+                    const tabDisabled = !!unavailableReason && tab !== activeTab
+                    const aiUnavailable = !!unavailableReason
                     return (
                         <Tooltip
                             key={tab}
                             title={
-                                deprecatedTabs.includes(tab)
-                                    ? `${label} (moving to the menus next to the page title)`
-                                    : label
+                                unavailableReason
+                                    ? unavailableReason
+                                    : deprecatedTabs.includes(tab)
+                                      ? `${label} (moving to the menus next to the page title)`
+                                      : label
                             }
                             delayMs={100}
                         >
                             <Tabs.Tab
                                 value={tab}
+                                disabled={tabDisabled}
                                 render={(props) => (
                                     <ButtonPrimitive
                                         {...props}
+                                        disabled={tabDisabled}
+                                        disabledReasons={tabDisabled ? { [unavailableReason!]: true } : undefined}
                                         onClick={() => openSidePanel(tab as SidePanelTab)}
+                                        aria-label={unavailableReason ? `${label}. ${unavailableReason}` : label}
                                         data-attr={`context-panel-tab-${tab}`}
                                         className={cn(
                                             'size-[33px] @[660px]/side-panel:w-auto hover:bg-transparent group justify-center @[660px]/side-panel:justify-normal',
                                             deprecatedTabs.includes(tab) && 'opacity-50 hover:opacity-100',
+                                            !!unavailableReason && 'opacity-50',
                                             tab === firstDeprecatedTab && 'ml-auto'
                                         )}
                                     >
                                         {tab === SidePanelTab.Max ? (
                                             <IconSparkles
                                                 className={cn(
-                                                    'text-ai size-4 -mt-[1px] ml-[2px] group-hover/button-primitive:animate-hue-rotate'
+                                                    'size-4 -mt-[1px] ml-[2px]',
+                                                    aiUnavailable
+                                                        ? 'text-tertiary'
+                                                        : 'text-ai group-hover/button-primitive:animate-hue-rotate'
                                                 )}
                                             />
                                         ) : (
@@ -79,8 +104,12 @@ export function SidePanelNavigation({ activeTab, onTabChange, children }: SidePa
                                         )}
                                         <span
                                             className={cn(
-                                                'hidden @[660px]/side-panel:block text-tertiary group-hover:text-primary',
-                                                activeTab === tab ? 'text-primary' : 'text-tertiary'
+                                                'hidden @[660px]/side-panel:block',
+                                                aiUnavailable
+                                                    ? 'text-tertiary'
+                                                    : activeTab === tab
+                                                      ? 'text-primary'
+                                                      : 'text-tertiary group-hover:text-primary'
                                             )}
                                         >
                                             {label}

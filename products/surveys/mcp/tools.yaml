@@ -1,6 +1,6 @@
 # MCP tool definitions. Tools are opt-in: an operation is exposed only when it has an entry here.
-# List operations without an entry: pnpm --filter=@posthog/mcp run scaffold-yaml -- --candidates --product surveys
-# Add one: pnpm --filter=@posthog/mcp run scaffold-yaml -- --add <operationId> --product surveys
+# List operations without an entry: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --candidates --product surveys
+# Add one: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --add <operationId> --product surveys
 # To keep an operation off on purpose, set enabled: false and give a disabled_reason.
 category: Surveys
 feature: surveys
@@ -406,7 +406,7 @@ tools:
             idempotent: false
         title: Summarize survey responses (per question, or survey-wide headline).
         description: >
-            Summarize survey responses using PostHog's LLM summarization. Pass question_id (preferred) or question_index
+            Summarize survey responses using Hoggium's LLM summarization. Pass question_id (preferred) or question_index
             to get a per-question theme summary. Omit both to get the survey-wide headline summary instead — the
             endpoint dispatches automatically based on what you pass.
 

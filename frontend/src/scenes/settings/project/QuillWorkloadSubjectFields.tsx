@@ -1,7 +1,7 @@
 import { Field as KeaField } from 'kea-forms'
 
 import { IconSearch } from '@posthog/icons'
-import { Button, Field, FieldDescription, FieldError, FieldLabel, Input } from '@posthog/quill'
+import { Button, Field, FieldDescription, FieldError, FieldLabel, Input } from '@hoggium/quill'
 
 export function QuillWorkloadSubjectFields({
     subjectNameLabel,

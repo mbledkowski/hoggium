@@ -1,8 +1,8 @@
 import { useMemo } from 'react'
 
-import { Button, Text } from '@posthog/quill'
-import { ProportionBar } from '@posthog/quill-charts'
-import type { ProportionBarConfig, Series } from '@posthog/quill-charts'
+import { Button, Text } from '@hoggium/quill'
+import { ProportionBar } from '@hoggium/quill-charts'
+import type { ProportionBarConfig, Series } from '@hoggium/quill-charts'
 
 import { useChartTheme } from 'lib/charts/hooks'
 import { getColorVar } from 'lib/colors'

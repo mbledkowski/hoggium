@@ -134,7 +134,7 @@ export function getEffectiveMCPClientContext(
  * it drives session-scoped tool behavior): a single server multiplexes concurrent
  * requests from different clients, so a live value on this request always wins
  * over a possibly-stale session-pinned one, and only a genuinely absent field falls
- * back. Mirrors the `@posthog/mcp` SDK's own capture-side precedence
+ * back. Mirrors the `@hoggium/mcp` SDK's own capture-side precedence
  * (`packages/mcp/src/extensions/capture.ts`) and the read-path classifier's field
  * order (`mcp_harness.py`: `$mcp_client_name` before `mcp_session_client_name`).
  */

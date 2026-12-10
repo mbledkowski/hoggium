@@ -59,7 +59,7 @@ class MCPRegistryServer(UUIDModel):
     either side alone or both; `listed_in_registry` / `is_measured` record provenance.
     """
 
-    # Reverse-DNS name from the official registry (e.g. "io.github.PostHog/mcp").
+    # Reverse-DNS name from the official registry (e.g. "io.github.Hoggium/mcp").
     # Empty for measured-only servers that never appeared in the registry.
     registry_name = models.CharField(max_length=400, blank=True, default="")
     display_name = models.CharField(max_length=400)
@@ -75,7 +75,7 @@ class MCPRegistryServer(UUIDModel):
     # Raw official-registry metadata (version, publishedAt, updatedAt, status).
     registry_meta = models.JSONField(default=dict, blank=True)
     is_measured = models.BooleanField(default=False)
-    # Whether measured stats may be shown outside PostHog. Stays False until the
+    # Whether measured stats may be shown outside Hoggium. Stays False until the
     # server owner opts in, because it is their analytics data.
     measured_public = models.BooleanField(default=False)
     # Which project a standalone (non-registry) row belongs to. Registry rows are global and

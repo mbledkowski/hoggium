@@ -2,6 +2,7 @@ import { MakeLogicType, actions, afterMount, connect, kea, key, path, props, red
 import { loaders } from 'kea-loaders'
 
 import { dayjs } from 'lib/dayjs'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { teamLogic } from 'scenes/teamLogic'
 
 import { experimentsSessionContextRetrieve } from 'products/experiments/frontend/generated/api'
@@ -144,7 +145,7 @@ export const sessionRecordingExperimentContextLogic = kea<sessionRecordingExperi
             null as ExperimentSessionContextResponseApi | null,
             {
                 loadExperimentContext: async () => {
-                    if (!props.sessionRecordingId) {
+                    if (!props.sessionRecordingId || !preflightLogic.values.proprietaryFeaturesAvailable) {
                         return null
                     }
                     try {

@@ -1,7 +1,7 @@
 import { useValues } from 'kea'
 
 import { LemonButton } from '@posthog/lemon-ui'
-import { Button, Kbd } from '@posthog/quill'
+import { Button, Kbd } from '@hoggium/quill'
 
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 import { KeyboardShortcut } from 'lib/lemon-ui/KeyboardShortcut/KeyboardShortcut'

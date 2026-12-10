@@ -4,9 +4,21 @@
  *   hogli build:openapi
  * Questions or issues? #team-devex on Slack
  *
- * PostHog API - generated
+ * Hoggium API - generated
  * OpenAPI spec version: 1.0.0
  */
+/**
+ * * `allow` - Allow
+ * * `reject` - Reject
+ */
+export type SchemaEnforcementModeEnumApi =
+    (typeof SchemaEnforcementModeEnumApi)[keyof typeof SchemaEnforcementModeEnumApi]
+
+export const SchemaEnforcementModeEnumApi = {
+    Allow: 'allow',
+    Reject: 'reject',
+} as const
+
 /**
  * * `engineering` - Engineering
  * * `data` - Data
@@ -64,18 +76,6 @@ export interface UserBasicApi {
     role_at_organization?: RoleAtOrganizationEnumApi | BlankEnumApi | null
 }
 
-/**
- * * `allow` - Allow
- * * `reject` - Reject
- */
-export type SchemaEnforcementModeEnumApi =
-    (typeof SchemaEnforcementModeEnumApi)[keyof typeof SchemaEnforcementModeEnumApi]
-
-export const SchemaEnforcementModeEnumApi = {
-    Allow: 'allow',
-    Reject: 'reject',
-} as const
-
 export interface QueryUsageDayApi {
     /** Day in the project's timezone. */
     date: string
@@ -98,164 +98,6 @@ export interface QueryUsageApi {
 /**
  * Serializer mixin that handles tags for objects.
  */
-export interface EnterpriseEventDefinitionApi {
-    readonly id: string
-    /** @maxLength 400 */
-    name: string
-    /** The user responsible for the event, or null when it has no owner. */
-    readonly owner?: UserBasicApi | null
-    /** @nullable */
-    description?: string | null
-    tags?: unknown[]
-    /** @nullable */
-    readonly created_at: string | null
-    /** @nullable */
-    readonly updated_at: string | null
-    readonly updated_by: UserBasicApi
-    /** @nullable */
-    readonly last_seen_at: string | null
-    readonly last_updated_at: string
-    verified?: boolean
-    /** @nullable */
-    readonly verified_at: string | null
-    readonly verified_by: UserBasicApi
-    /** @nullable */
-    hidden?: boolean | null
-    /** @nullable */
-    readonly scheduled_deletion_at: string | null
-    enforcement_mode?: SchemaEnforcementModeEnumApi
-    /**
-     * Name of a single property on this event that PostHog UIs should display alongside the event (for example `$pathname` on `$pageview`). When set, surfaces like the session replay inspector show the property's value next to the event name without the user having to open the event.
-     * @maxLength 400
-     * @nullable
-     */
-    primary_property?: string | null
-    readonly is_action: boolean
-    readonly action_id: number
-    readonly is_calculating: boolean
-    readonly last_calculated_at: string
-    readonly created_by: UserBasicApi
-    post_to_slack?: boolean
-    default_columns?: string[]
-    readonly media_preview_urls: readonly string[]
-    /** How often queries used this definition in the last 30 days. Only computed when the request passes `include=query_usage`, and null when it doesn't or when the counts could not be loaded in time. */
-    readonly query_usage: QueryUsageApi | null
-}
-
-export interface PaginatedEnterpriseEventDefinitionListApi {
-    count: number
-    /** @nullable */
-    next?: string | null
-    /** @nullable */
-    previous?: string | null
-    results: EnterpriseEventDefinitionApi[]
-    /** True when `count` stopped at a cap, so it is a lower bound and `next` keeps paging past it. */
-    count_is_capped?: boolean
-}
-
-/**
- * Serializer mixin that handles tags for objects.
- */
-export interface EnterpriseEventDefinitionRequestApi {
-    readonly id: string
-    /** @maxLength 400 */
-    name: string
-    /**
-     * ID of the user responsible for the event. Null removes the owner.
-     * @nullable
-     */
-    owner?: number | null
-    /** @nullable */
-    description?: string | null
-    tags?: unknown[]
-    /** @nullable */
-    readonly created_at: string | null
-    /** @nullable */
-    readonly updated_at: string | null
-    readonly updated_by: UserBasicApi
-    /** @nullable */
-    readonly last_seen_at: string | null
-    readonly last_updated_at: string
-    verified?: boolean
-    /** @nullable */
-    readonly verified_at: string | null
-    readonly verified_by: UserBasicApi
-    /** @nullable */
-    hidden?: boolean | null
-    /** @nullable */
-    readonly scheduled_deletion_at: string | null
-    enforcement_mode?: SchemaEnforcementModeEnumApi
-    /**
-     * Name of a single property on this event that PostHog UIs should display alongside the event (for example `$pathname` on `$pageview`). When set, surfaces like the session replay inspector show the property's value next to the event name without the user having to open the event.
-     * @maxLength 400
-     * @nullable
-     */
-    primary_property?: string | null
-    readonly is_action: boolean
-    readonly action_id: number
-    readonly is_calculating: boolean
-    readonly last_calculated_at: string
-    readonly created_by: UserBasicApi
-    post_to_slack?: boolean
-    default_columns?: string[]
-    readonly media_preview_urls: readonly string[]
-    /** How often queries used this definition in the last 30 days. Only computed when the request passes `include=query_usage`, and null when it doesn't or when the counts could not be loaded in time. */
-    readonly query_usage: QueryUsageApi | null
-}
-
-/**
- * Serializer mixin that handles tags for objects.
- */
-export interface PatchedEnterpriseEventDefinitionApi {
-    readonly id?: string
-    /** @maxLength 400 */
-    name?: string
-    /**
-     * ID of the user responsible for the event. Null removes the owner.
-     * @nullable
-     */
-    owner?: number | null
-    /** @nullable */
-    description?: string | null
-    tags?: unknown[]
-    /** @nullable */
-    readonly created_at?: string | null
-    /** @nullable */
-    readonly updated_at?: string | null
-    readonly updated_by?: UserBasicApi
-    /** @nullable */
-    readonly last_seen_at?: string | null
-    readonly last_updated_at?: string
-    verified?: boolean
-    /** @nullable */
-    readonly verified_at?: string | null
-    readonly verified_by?: UserBasicApi
-    /** @nullable */
-    hidden?: boolean | null
-    /** @nullable */
-    readonly scheduled_deletion_at?: string | null
-    enforcement_mode?: SchemaEnforcementModeEnumApi
-    /**
-     * Name of a single property on this event that PostHog UIs should display alongside the event (for example `$pathname` on `$pageview`). When set, surfaces like the session replay inspector show the property's value next to the event name without the user having to open the event.
-     * @maxLength 400
-     * @nullable
-     */
-    primary_property?: string | null
-    readonly is_action?: boolean
-    readonly action_id?: number
-    readonly is_calculating?: boolean
-    readonly last_calculated_at?: string
-    readonly created_by?: UserBasicApi
-    post_to_slack?: boolean
-    default_columns?: string[]
-    readonly media_preview_urls?: readonly string[]
-    /** How often queries used this definition in the last 30 days. Only computed when the request passes `include=query_usage`, and null when it doesn't or when the counts could not be loaded in time. */
-    readonly query_usage?: QueryUsageApi | null
-}
-
-/**
- * Serializer mixin that handles tags for objects.
- */
 export interface EventDefinitionRecordApi {
     readonly id: string
     /** @maxLength 400 */
@@ -268,7 +110,7 @@ export interface EventDefinitionRecordApi {
     tags?: unknown[]
     enforcement_mode?: SchemaEnforcementModeEnumApi
     /**
-     * Name of a single property on this event that PostHog UIs should display alongside the event (for example `$pathname` on `$pageview`). When set, surfaces like the session replay inspector show the property's value next to the event name without the user having to open the event.
+     * Name of a single property on this event that Hoggium UIs should display alongside the event (for example `$pathname` on `$pageview`). When set, surfaces like the session replay inspector show the property's value next to the event name without the user having to open the event.
      * @maxLength 400
      * @nullable
      */
@@ -281,6 +123,47 @@ export interface EventDefinitionRecordApi {
     post_to_slack?: boolean
     /** How often queries used this definition in the last 30 days. Only computed when the request passes `include=query_usage`, and null when it doesn't or when the counts could not be loaded in time. */
     readonly query_usage: QueryUsageApi | null
+}
+
+export interface PaginatedEventDefinitionRecordListApi {
+    count: number
+    /** @nullable */
+    next?: string | null
+    /** @nullable */
+    previous?: string | null
+    results: EventDefinitionRecordApi[]
+    /** True when `count` stopped at a cap, so it is a lower bound and `next` keeps paging past it. */
+    count_is_capped?: boolean
+}
+
+/**
+ * Serializer mixin that handles tags for objects.
+ */
+export interface PatchedEventDefinitionRecordApi {
+    readonly id?: string
+    /** @maxLength 400 */
+    name?: string
+    /** @nullable */
+    created_at?: string | null
+    /** @nullable */
+    last_seen_at?: string | null
+    readonly last_updated_at?: string
+    tags?: unknown[]
+    enforcement_mode?: SchemaEnforcementModeEnumApi
+    /**
+     * Name of a single property on this event that Hoggium UIs should display alongside the event (for example `$pathname` on `$pageview`). When set, surfaces like the session replay inspector show the property's value next to the event name without the user having to open the event.
+     * @maxLength 400
+     * @nullable
+     */
+    primary_property?: string | null
+    readonly is_action?: boolean
+    readonly action_id?: number
+    readonly is_calculating?: boolean
+    readonly last_calculated_at?: string
+    readonly created_by?: UserBasicApi
+    post_to_slack?: boolean
+    /** How often queries used this definition in the last 30 days. Only computed when the request passes `include=query_usage`, and null when it doesn't or when the counts could not be loaded in time. */
+    readonly query_usage?: QueryUsageApi | null
 }
 
 export interface EventDefinitionBulkUpdateHiddenRequestApi {
@@ -408,7 +291,7 @@ export interface GeneratedGolangDefinitionsApi {
     schema_hash: string
     /** The version of the generator that wrote the module. */
     generator_version: string
-    /** The posthog-go major the package imports. Clients check it to detect a PostHog that ignores `sdk`.
+    /** The posthog-go major the package imports. Clients check it to detect a Hoggium that ignores `sdk`.
      *
      * * `posthog-go` - posthog-go 1.x
      * * `posthog-go-v2` - posthog-go 2.x */
@@ -445,7 +328,7 @@ export interface GeneratedDefinitionsApi {
     schema_hash: string
     /** The version of the generator that wrote the module. */
     generator_version: string
-    /** TypeScript only: the SDK the module wraps. Clients check it to detect a PostHog that ignores `sdk`.
+    /** TypeScript only: the SDK the module wraps. Clients check it to detect a Hoggium that ignores `sdk`.
      *
      * * `posthog-js` - posthog-js
      * * `none` - None */
@@ -504,7 +387,7 @@ export type EventDefinitionsListParams = {
      */
     tags?: string
     /**
-     * When true, keep only verified events and core PostHog events. When false, keep the rest (Enterprise only).
+     * When true, keep only verified events and core Hoggium events. When false, keep the rest (Enterprise only).
      */
     verified?: boolean
 }

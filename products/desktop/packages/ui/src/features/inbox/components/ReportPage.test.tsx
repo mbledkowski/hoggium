@@ -27,11 +27,11 @@ vi.mock("@tanstack/react-router", () => ({
     }),
 }));
 
-vi.mock("@posthog/ui/router/routerRef", () => ({
+vi.mock("@hoggium/ui/router/routerRef", () => ({
   getRouterOrNull: () => ({ navigate: mocks.routerNavigate }),
 }));
 
-vi.mock("@posthog/ui/features/inbox/components/InboxReportDetailGate", () => ({
+vi.mock("@hoggium/ui/features/inbox/components/InboxReportDetailGate", () => ({
   InboxReportDetailGate: (props: {
     children: (report: SignalReport) => ReactNode;
   }) => {
@@ -41,7 +41,7 @@ vi.mock("@posthog/ui/features/inbox/components/InboxReportDetailGate", () => ({
   ReportOpenTracker: mocks.tracker,
 }));
 
-vi.mock("@posthog/ui/features/settings/components/SettingsLayout", () => ({
+vi.mock("@hoggium/ui/features/settings/components/SettingsLayout", () => ({
   SettingsLayout: ({
     category,
     childBackHref,
@@ -60,15 +60,15 @@ vi.mock("@posthog/ui/features/settings/components/SettingsLayout", () => ({
   ),
 }));
 
-vi.mock("@posthog/ui/features/inbox/components/ReportDetail", () => ({
+vi.mock("@hoggium/ui/features/inbox/components/ReportDetail", () => ({
   ReportDetailContent: () => <div>Report content</div>,
 }));
 
-vi.mock("@posthog/ui/features/inbox/components/PullRequestDetail", () => ({
+vi.mock("@hoggium/ui/features/inbox/components/PullRequestDetail", () => ({
   PullRequestDetailContent: () => <div>PR content</div>,
 }));
 
-vi.mock("@posthog/ui/features/inbox/components/DismissedReportDetail", () => ({
+vi.mock("@hoggium/ui/features/inbox/components/DismissedReportDetail", () => ({
   DismissedReportDetailContent: () => <div>Archived content</div>,
 }));
 

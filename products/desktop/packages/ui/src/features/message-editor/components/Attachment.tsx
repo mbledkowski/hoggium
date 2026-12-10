@@ -6,8 +6,8 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@posthog/quill";
-import { fileExtensionLabel } from "@posthog/ui/features/message-editor/fileKind";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
+import { fileExtensionLabel } from "@hoggium/ui/features/message-editor/fileKind";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
 import type { ReactNode } from "react";
 
 export type AttachmentUploadStatus = "uploading" | "error";

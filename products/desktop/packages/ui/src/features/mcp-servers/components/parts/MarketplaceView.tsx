@@ -4,12 +4,12 @@ import {
   type McpCategory,
   type McpRecommendedServer,
   type McpServerInstallation,
-} from "@posthog/api-client/posthog-client";
+} from "@hoggium/api-client/posthog-client";
 import {
   filterServersByCategory,
   filterServersByQuery,
-} from "@posthog/core/mcp-servers/filters";
-import { LoadingState } from "@posthog/ui/primitives/LoadingState";
+} from "@hoggium/core/mcp-servers/filters";
+import { LoadingState } from "@hoggium/ui/primitives/LoadingState";
 import {
   Button,
   Flex,
@@ -73,7 +73,7 @@ export function MarketplaceView({
         <Flex direction="column" gap="1" className="min-w-0">
           <Heading className="font-bold text-2xl">Marketplace</Heading>
           <Text color="gray" className="text-sm">
-            Connect MCP servers to make them available to in PostHog on desktop
+            Connect MCP servers to make them available to in Hoggium on desktop
             and in the cloud.
           </Text>
         </Flex>

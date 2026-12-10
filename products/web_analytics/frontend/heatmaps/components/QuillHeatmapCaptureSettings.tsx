@@ -1,3 +1,5 @@
+import { useValues } from 'kea'
+
 import {
     Button,
     Field,
@@ -16,10 +18,11 @@ import {
     Text,
     ToggleGroup,
     ToggleGroupItem,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { TagsCombobox } from 'lib/components/Scenes/TagsCombobox'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { urls } from 'scenes/urls'
 
 import type { HeatmapCapturePageApi, HeatmapCaptureSettingsApi } from '../../generated/api.schemas'
@@ -60,6 +63,7 @@ export function QuillHeatmapCaptureSettings({
     onRetryPages: () => void
     onSave: () => void
 }): JSX.Element {
+    const { proprietaryFeaturesAvailable, proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const isAllowlist = captureMode === 'url_allowlist'
     const emptyAllowlist = isAllowlist && urlAllowlist.length === 0
     const atUrlLimit = captureUrlLimit != null && urlAllowlist.length >= captureUrlLimit
@@ -76,14 +80,15 @@ export function QuillHeatmapCaptureSettings({
                     <ItemContent>
                         <ItemDescription>
                             Your plan captures heatmaps on up to {captureUrlLimit} URLs. Pick the pages that matter
-                            most, or upgrade to capture every page.
+                            most{proprietaryFeaturesAvailable ? ', or upgrade to capture every page' : ''}.
                         </ItemDescription>
                     </ItemContent>
                     <ItemActions>
                         <Button
                             variant="outline"
                             nativeButton={false}
-                            render={<LinkPrimitive to={urls.organizationBilling()} />}
+                            render={proprietaryFeaturesAvailable ? <LinkPrimitive to={urls.organizationBilling()} /> : undefined}
+                            disabledReason={proprietaryFeaturesDisabledReason}
                         >
                             Upgrade
                         </Button>
@@ -133,7 +138,10 @@ export function QuillHeatmapCaptureSettings({
                     <ToggleGroupItem
                         value="all"
                         disabledReason={
-                            restrictedReason ?? (canCaptureAllUrls ? undefined : 'Upgrade to capture all pages')
+                            restrictedReason ??
+                            (canCaptureAllUrls
+                                ? undefined
+                                : proprietaryFeaturesDisabledReason ?? 'Upgrade to capture all pages')
                         }
                     >
                         Allow all URLs

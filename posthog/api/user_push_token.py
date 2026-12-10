@@ -2,7 +2,7 @@
 
 The mobile app uploads its Expo push token after the user grants notification
 permission. The backend fans out push notifications to every stored token
-belonging to a user when something relevant happens (e.g. a PostHog Desktop task
+belonging to a user when something relevant happens (e.g. a Hoggium Desktop task
 run finishes or needs the user's input).
 
 This is **device self-registration only**: every request acts on the
@@ -49,7 +49,7 @@ class UserPushTokenRegisterRequestSerializer(serializers.Serializer):
 
 
 class UserPushTokenItemSerializer(serializers.Serializer):
-    id = serializers.UUIDField(help_text="PostHog UserPushToken row id.")
+    id = serializers.UUIDField(help_text="Hoggium UserPushToken row id.")
     platform = serializers.ChoiceField(
         choices=UserPushToken.Platform.choices,
         help_text="Device platform the token was issued for.",

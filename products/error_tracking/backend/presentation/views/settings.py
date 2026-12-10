@@ -47,7 +47,7 @@ class ErrorTrackingSettingsSerializer(serializers.Serializer):
     ai_issue_summaries_enabled = serializers.BooleanField(
         required=False,
         help_text=(
-            "Whether PostHog writes an AI summary of each new issue in this project. Each summary uses the "
+            "Whether Hoggium writes an AI summary of each new issue in this project. Each summary uses the "
             "organization's AI credits. Setting it to true fails until the organization approves AI data "
             "processing. Setting it to false always succeeds."
         ),

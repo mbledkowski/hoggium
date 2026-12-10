@@ -1,4 +1,4 @@
-// Ported from PostHog Desktop `packages/core/src/scouts/scoutRunsWindow.ts`
+// Ported from Hoggium Desktop `packages/core/src/scouts/scoutRunsWindow.ts`
 // and `scoutPresentation.ts`. Pure metrics + display helpers over scout runs and
 // configs; no I/O. Two different run sets feed them: the per-scout stats read
 // `scoutFleetLogic.loadScoutRuns` (each scout's last N runs, one request), while the
@@ -74,7 +74,7 @@ export function runResponseCoversFleet(scoutCount: number): boolean {
 
 /** Empty-state copy for a scout the run response could not speak for. */
 export const SCOUT_RUN_HISTORY_UNAVAILABLE =
-    "Run history isn't available for this scout right now. Refresh the page, and if it keeps happening contact support."
+    "Run history isn't available for this scout right now. Refresh the page, and if it keeps happening contact your instance administrator."
 
 /**
  * What an empty run strip reads: still loading, genuinely empty, or empty only because the response
@@ -937,7 +937,7 @@ export function sortConfigsForDisplay(configs: SignalScoutConfig[]): SignalScout
 export function buildScoutCheckinPrompt(skillName: string, displayName: string): string {
     return `How is my ${displayName} scout performing?
 
-Use the exploring-scouts skill from the PostHog MCP to dig into the \`${skillName}\` scout on this project:
+Use the exploring-scouts skill from the Hoggium MCP to dig into the \`${skillName}\` scout on this project:
 
 - Its config: enabled, cadence, dry-run posture
 - Recent run history: successes, failures, timeouts, durations

@@ -3,7 +3,7 @@ import { useValues } from 'kea'
 import { useMemo } from 'react'
 
 import { IconWarning } from '@posthog/icons'
-import { type ChartScales, useChartLayout } from '@posthog/quill-charts'
+import { type ChartScales, useChartLayout } from '@hoggium/quill-charts'
 
 import type { Dayjs } from 'lib/dayjs'
 import { LemonTag } from 'lib/lemon-ui/LemonTag'

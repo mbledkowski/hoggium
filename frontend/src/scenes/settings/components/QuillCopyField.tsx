@@ -9,7 +9,7 @@ import {
     InputGroupAddon,
     InputGroupButton,
     InputGroupInput,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { copyToClipboard } from 'lib/utils/copyToClipboard'
 

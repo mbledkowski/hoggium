@@ -1,8 +1,8 @@
-import { useFileSearchStore } from "@posthog/ui/features/command/fileSearchStore";
-import { usePanelLayoutStore } from "@posthog/ui/features/panels/panelLayoutStore";
-import { useCwd } from "@posthog/ui/features/sidebar/useCwd";
-import { useAppView } from "@posthog/ui/router/useAppView";
-import { useActiveRepoStore } from "@posthog/ui/shell/activeRepoStore";
+import { useFileSearchStore } from "@hoggium/ui/features/command/fileSearchStore";
+import { usePanelLayoutStore } from "@hoggium/ui/features/panels/panelLayoutStore";
+import { useCwd } from "@hoggium/ui/features/sidebar/useCwd";
+import { useAppView } from "@hoggium/ui/router/useAppView";
+import { useActiveRepoStore } from "@hoggium/ui/shell/activeRepoStore";
 import { useCallback } from "react";
 
 export interface FileSearchContext {

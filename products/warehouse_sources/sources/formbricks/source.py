@@ -66,7 +66,7 @@ class FormbricksSource(ResumableSource[FormbricksSourceConfig, FormbricksResumeC
             category=DataWarehouseSourceCategory.PRODUCTIVITY,
             label="Formbricks",
             releaseStatus=ReleaseStatus.BETA,
-            caption="""Sync surveys, responses, contacts, and more from Formbricks into the PostHog Data warehouse.
+            caption="""Sync surveys, responses, contacts, and more from Formbricks into the Hoggium Data warehouse.
 
 Create an API key under **Organization settings → API keys** in Formbricks. API keys are scoped to a single environment, so the connector imports that environment's data.
 For self-hosted Formbricks, set your instance URL (for example `https://formbricks.example.com`); leave it empty for Formbricks Cloud.""",
@@ -109,7 +109,7 @@ For self-hosted Formbricks, set your instance URL (for example `https://formbric
             "403 Client Error": "Your Formbricks API key does not have access to this data. Check the key's environment permissions, then reconnect.",
             HOST_NOT_ALLOWED_ERROR: "The Formbricks host is not allowed. Please use a publicly reachable instance URL.",
             HTTP_NOT_ALLOWED_ERROR: "The Formbricks host must use HTTPS. Please update the instance URL to use https://.",
-            RESPONSE_TOO_LARGE_ERROR: "Formbricks returned a response that was too large to process. Please contact support if this persists.",
+            RESPONSE_TOO_LARGE_ERROR: "Formbricks returned a response that was too large to process. Please contact your instance administrator if this persists.",
             RESPONSE_TOO_SLOW_ERROR: "Formbricks took too long to send a response. Check that the instance URL points at a healthy Formbricks server, then reconnect.",
         }
 

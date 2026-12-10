@@ -34,7 +34,7 @@ const envSchema = z.object({
   POSTHOG_PERSONAL_API_KEY: z
     .string({
       error:
-        "POSTHOG_PERSONAL_API_KEY is required for authenticating with PostHog services",
+        "POSTHOG_PERSONAL_API_KEY is required for authenticating with Hoggium services",
     })
     .min(1, "POSTHOG_PERSONAL_API_KEY cannot be empty"),
   POSTHOG_PROJECT_ID: z
@@ -84,7 +84,7 @@ const envSchema = z.object({
     .enum(["debug", "info", "warn", "error"])
     .optional(),
   POSTHOG_AGENT_LOG_FORMAT: z.enum(["text", "json"]).optional(),
-  // OTLP pair for shipping run metadata to PostHog Logs; telemetry stays off
+  // OTLP pair for shipping run metadata to Hoggium Logs; telemetry stays off
   // unless both are set. The traces URL additionally enables APM spans.
   POSTHOG_AGENT_OTEL_LOGS_URL: z.url().optional(),
   POSTHOG_AGENT_OTEL_LOGS_TOKEN: z.string().min(1).optional(),
@@ -181,7 +181,7 @@ function parseStringOption(
 
 program
   .name("agent-server")
-  .description("PostHog cloud agent server - runs in sandbox environments")
+  .description("Hoggium cloud agent server - runs in sandbox environments")
   .option("--port <port>", "HTTP server port", "3001")
   .option(
     "--mode <mode>",
@@ -210,7 +210,7 @@ program
   )
   .option(
     "--posthogExecPermissionRegex <regex>",
-    "Case-insensitive regex for PostHog exec sub-tools that require client approval",
+    "Case-insensitive regex for Hoggium exec sub-tools that require client approval",
     DEFAULT_POSTHOG_EXEC_PERMISSION_REGEX_SOURCE,
   )
   .option("--createPr <boolean>", "Whether this run may publish changes")

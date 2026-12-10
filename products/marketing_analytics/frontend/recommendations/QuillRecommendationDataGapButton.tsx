@@ -1,7 +1,7 @@
 import { useValues } from 'kea'
 
 import { IconInfo } from '@posthog/icons'
-import { Button, Popover, PopoverContent, PopoverTrigger } from '@posthog/quill'
+import { Button, Popover, PopoverContent, PopoverTrigger } from '@hoggium/quill'
 
 import { RecommendationsActionLocation } from 'scenes/web-analytics/tabs/marketing-analytics/frontend/logic/marketingAnalyticsLogic'
 

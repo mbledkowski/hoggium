@@ -1,4 +1,4 @@
-import { Text } from '@posthog/quill'
+import { Text } from '@hoggium/quill'
 
 import { AccessControlAction } from 'lib/components/AccessControlAction'
 import { BASE_CURRENCY_DESCRIPTION, BaseCurrency } from 'lib/components/BaseCurrency/BaseCurrency'

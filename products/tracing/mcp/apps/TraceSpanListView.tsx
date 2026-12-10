@@ -1,7 +1,7 @@
 import { type ReactElement, type ReactNode } from 'react'
 
 import { DataTable, type DataTableColumn, ListDetailView } from '@posthog/mcp-ui'
-import { Badge, Button } from '@posthog/quill'
+import { Badge, Button } from '@hoggium/quill'
 
 import { TraceSpanView, type TraceSpanData } from './TraceSpanView'
 
@@ -152,7 +152,7 @@ export function TraceSpanListView({ data, onSpanClick }: TraceSpanListViewProps)
                                 defaultSort={{ key: 'timestamp', direction: 'desc' }}
                                 emptyMessage={
                                     data.summary
-                                        ? 'Open the trace in PostHog to see every span'
+                                        ? 'Open the trace in Hoggium to see every span'
                                         : 'No trace spans found'
                                 }
                             />

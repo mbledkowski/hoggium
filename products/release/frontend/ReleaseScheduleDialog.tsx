@@ -11,7 +11,7 @@ import {
     DialogTitle,
     Spinner,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 import { featureFlagLogic } from 'scenes/feature-flags/featureFlagLogic'
@@ -74,7 +74,7 @@ function ScheduleDialog({ flagId }: { flagId: number }): JSX.Element {
                 <DialogHeader>
                     <DialogTitle>{flag ? `Schedule a change for ${flag.key}` : 'Schedule a change'}</DialogTitle>
                     <DialogDescription>
-                        PostHog changes the flag at the time you set. The change shows on the release timeline.
+                        Hoggium changes the flag at the time you set. The change shows on the release timeline.
                     </DialogDescription>
                 </DialogHeader>
                 <DialogBody>

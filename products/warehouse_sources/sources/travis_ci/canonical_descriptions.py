@@ -55,7 +55,7 @@ CANONICAL_DESCRIPTIONS: CanonicalDescriptions = {
             "stages": "The stages of the build.",
             "created_by": "The user or organization that created the build.",
             "updated_at": "When the build was last updated.",
-            "repository_id": "Id of the repository the build belongs to (added by PostHog for joins).",
+            "repository_id": "Id of the repository the build belongs to (added by Hoggium for joins).",
         },
     },
     "jobs": {
@@ -77,8 +77,8 @@ CANONICAL_DESCRIPTIONS: CanonicalDescriptions = {
             "created_at": "When the job was created.",
             "updated_at": "When the job was last updated.",
             "private": "Whether or not the job is private.",
-            "build_id": "Id of the build the job belongs to (added by PostHog; the incremental cursor).",
-            "repository_id": "Id of the repository the job belongs to (added by PostHog for joins).",
+            "build_id": "Id of the build the job belongs to (added by Hoggium; the incremental cursor).",
+            "repository_id": "Id of the repository the job belongs to (added by Hoggium for joins).",
         },
     },
     "stages": {
@@ -91,8 +91,8 @@ CANONICAL_DESCRIPTIONS: CanonicalDescriptions = {
             "state": "Current state of the stage.",
             "started_at": "When the stage started.",
             "finished_at": "When the stage finished.",
-            "build_id": "Id of the build the stage belongs to (added by PostHog; the incremental cursor).",
-            "repository_id": "Id of the repository the stage belongs to (added by PostHog for joins).",
+            "build_id": "Id of the build the stage belongs to (added by Hoggium; the incremental cursor).",
+            "repository_id": "Id of the repository the stage belongs to (added by Hoggium for joins).",
         },
     },
     "requests": {
@@ -113,7 +113,7 @@ CANONICAL_DESCRIPTIONS: CanonicalDescriptions = {
             "base_commit": "The base commit the request is associated with.",
             "head_commit": "The head commit the request is associated with.",
             "config": "Build configuration (as parsed from .travis.yml).",
-            "repository_id": "Id of the repository the request belongs to (added by PostHog for joins).",
+            "repository_id": "Id of the repository the request belongs to (added by Hoggium for joins).",
         },
     },
     "messages": {
@@ -127,8 +127,8 @@ CANONICAL_DESCRIPTIONS: CanonicalDescriptions = {
             "args": "The message's args.",
             "src": "The config source the message refers to.",
             "line": "The line in the config source the message refers to.",
-            "request_id": "Id of the request the message belongs to (added by PostHog; the incremental cursor).",
-            "repository_id": "Id of the repository the message belongs to (added by PostHog for joins).",
+            "request_id": "Id of the request the message belongs to (added by Hoggium; the incremental cursor).",
+            "repository_id": "Id of the repository the message belongs to (added by Hoggium for joins).",
         },
     },
     "crons": {
@@ -144,7 +144,7 @@ CANONICAL_DESCRIPTIONS: CanonicalDescriptions = {
             "next_run": "When the cron is scheduled to run next.",
             "created_at": "When the cron was created.",
             "active": "Whether the cron is active.",
-            "repository_id": "Id of the repository the cron belongs to (added by PostHog for joins).",
+            "repository_id": "Id of the repository the cron belongs to (added by Hoggium for joins).",
         },
     },
     "branches": {
@@ -156,7 +156,7 @@ CANONICAL_DESCRIPTIONS: CanonicalDescriptions = {
             "exists_on_github": "Whether or not the branch still exists on GitHub.",
             "last_build": "Last build on the branch.",
             "repository": "GitHub user or organization the branch belongs to.",
-            "repository_id": "Id of the repository the branch belongs to (added by PostHog; part of the primary key).",
+            "repository_id": "Id of the repository the branch belongs to (added by Hoggium; part of the primary key).",
         },
     },
     "caches": {

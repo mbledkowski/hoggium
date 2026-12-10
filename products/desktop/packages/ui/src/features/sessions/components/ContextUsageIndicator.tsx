@@ -6,14 +6,14 @@ import {
   Text,
 } from "@posthog/quill";
 import { TASK_COST_VISIBLE_FLAG } from "@posthog/shared";
-import { useFeatureFlag } from "@posthog/ui/features/feature-flags/useFeatureFlag";
+import { useFeatureFlag } from "@hoggium/ui/features/feature-flags/useFeatureFlag";
 import {
   formatCostUsd,
   formatTokensCompact,
   getOverallUsageColor,
-} from "@posthog/ui/features/sessions/contextColors";
-import type { ContextUsage } from "@posthog/ui/features/sessions/hooks/useContextUsage";
-import { useTaskUsage } from "@posthog/ui/features/sessions/hooks/useTaskUsage";
+} from "@hoggium/ui/features/sessions/contextColors";
+import type { ContextUsage } from "@hoggium/ui/features/sessions/hooks/useContextUsage";
+import { useTaskUsage } from "@hoggium/ui/features/sessions/hooks/useTaskUsage";
 import { ContextBreakdownPopover } from "./ContextBreakdownPopover";
 
 const CIRCLE_SIZE = 20;

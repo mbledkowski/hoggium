@@ -42,7 +42,7 @@ describe('replay activity descriptions', () => {
         const { container } = render(<>{humanized.description}</>)
 
         expect(container.textContent).toBe(
-            'PostHog exported session recordings to s3://customer/exports as role arn:aws:iam::123456789012:role/r, approved by approver@example.com'
+            'Hoggium exported session recordings to s3://customer/exports as role arn:aws:iam::123456789012:role/r, approved by approver@example.com'
         )
     })
 })

@@ -1,14 +1,14 @@
-import type { ScoutDetailTab } from "@posthog/core/scouts/scoutDetailTabs";
+import type { ScoutDetailTab } from "@hoggium/core/scouts/scoutDetailTabs";
 import {
   computeScoutRollups,
   getScoutOrigin,
   prettifyScoutSkillName,
   resolveScoutRouteName,
   scoutDisplayName,
-} from "@posthog/core/scouts/scoutPresentation";
+} from "@hoggium/core/scouts/scoutPresentation";
 import { ANALYTICS_EVENTS } from "@posthog/shared";
-import { useAgentsPageActions } from "@posthog/ui/features/agents/agentsPageStore";
-import { track } from "@posthog/ui/shell/analytics";
+import { useAgentsPageActions } from "@hoggium/ui/features/agents/agentsPageStore";
+import { track } from "@hoggium/ui/shell/analytics";
 import { useEffect, useMemo, useRef } from "react";
 import { useAuthStateValue } from "../../auth/store";
 import { useScoutConfigMutations } from "../hooks/useScoutConfigMutations";

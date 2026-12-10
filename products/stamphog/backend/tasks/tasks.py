@@ -130,7 +130,7 @@ def _is_base_retarget(payload: dict[str, Any]) -> bool:
 # follows here (the trigger label is absent), so the copy tells the author how to request one.
 _LABEL_SKIP_DISMISS_MESSAGE = (
     "New commits were pushed, so the auto-approval from an earlier commit is dismissed. "
-    "To request a fresh review, ask through the PostHog MCP or comment `@posthog stamp`."
+    "To request a fresh review, ask through the Hoggium MCP or comment `@posthog stamp`."
 )
 
 _AUTHOR_SKIP_DISMISS_MESSAGE = (
@@ -216,7 +216,7 @@ def _self_driving_pr_author_login() -> str | None:
     """The GitHub login that authors genuine self-driving PRs on this instance.
 
     Signal-report implementation runs push with ``PrAuthorshipMode.BOT``, so the PR is opened by the
-    team's PostHog GitHub App and authored by its machine user, ``<slug>[bot]``. Returns ``None``
+    team's Hoggium GitHub App and authored by its machine user, ``<slug>[bot]``. Returns ``None``
     when the App slug isn't configured, so callers fail closed instead of trusting an identity they
     can't verify (the same posture as ``allow_any_bot=False`` on the approval writes).
     """
@@ -228,7 +228,7 @@ def _is_self_driving_pr(pr: dict[str, Any], repo: str) -> bool:
     """Check that a PR really is a self-driving inbox PR, using facts only GitHub can attest.
 
     Before granting the bot/fork/mode/write bypass, confirm two things no team member can forge:
-    the PR was opened by this instance's PostHog GitHub App machine user, and its head is in the
+    the PR was opened by this instance's Hoggium GitHub App machine user, and its head is in the
     base repo, never a fork (a fork's head.ref is attacker-controlled while
     ``repository.full_name`` stays the base repo). The repo-native requirement is also what makes
     the run->PR binding sound: ``find_signal_implementation_run`` matches the head ref against the
@@ -793,7 +793,7 @@ def _label_cooldown_message(trigger_label: str) -> str:
         f"**No review started.** A review of this pull request started less than "
         f"{STAMPHOG_LABEL_REREVIEW_COOLDOWN_SECONDS // 60} minutes ago, and a label can request at most one "
         f"review per {STAMPHOG_LABEL_REREVIEW_COOLDOWN_SECONDS // 60} minutes. "
-        f"The `{trigger_label}` label has been removed. To request another review, ask through the PostHog MCP "
+        f"The `{trigger_label}` label has been removed. To request another review, ask through the Hoggium MCP "
         "or comment `@posthog stamp`."
     )
 
@@ -2093,7 +2093,7 @@ def _label_request_notice(repo_config: StamphogRepoConfig, run: ReviewRun, *, ev
     return (
         "**No new review started.** There are no new comments, reviews, resolved threads or description "
         f"edits since the last review of this commit. {removed} To request another review, answer the review's "
-        "findings, edit the description or resolve review threads, then ask through the PostHog MCP or comment "
+        "findings, edit the description or resolve review threads, then ask through the Hoggium MCP or comment "
         "`@posthog stamp`."
     )
 
@@ -2193,7 +2193,7 @@ def request_manual_review(
     *,
     allow_broadcast: BroadcastRequestAsk | None = None,
 ) -> QueuedReview:
-    """Queue a review of one PR because a PostHog user asked for it, and return the run that covers it.
+    """Queue a review of one PR because a Hoggium user asked for it, and return the run that covers it.
 
     The request stands in for the trigger label, so it bypasses the repo's review mode and nothing
     else. Every other webhook gate still applies: open state, the draft, bot-author and

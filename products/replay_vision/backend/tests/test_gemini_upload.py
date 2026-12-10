@@ -98,7 +98,7 @@ class TestClassifyGeminiError:
         assert classify_gemini_error(error) is FailureKind.PROVIDER_TRANSIENT
 
     def test_leaves_non_provider_exceptions_unclassified(self) -> None:
-        # Claiming a kind here would be worse than the status quo: a PostHog bug would be blamed on the provider,
+        # Claiming a kind here would be worse than the status quo: a Hoggium bug would be blamed on the provider,
         # and for the transient kinds it would burn the retry budget before failing anyway.
         assert classify_gemini_error(ValueError("bad arg")) is None
 
@@ -282,4 +282,4 @@ class TestGeminiErrorRedaction:
                     ),
                 )
         assert exc_info.value.kind is FailureKind.PROVIDER_TRANSIENT
-        assert exc_info.value.message == "PostHog could not reach the AI provider (ConnectError)"
+        assert exc_info.value.message == "Hoggium could not reach the AI provider (ConnectError)"

@@ -27,7 +27,7 @@ import {
     Link,
     LemonDivider,
 } from '@posthog/lemon-ui'
-import { Button, Spinner as QuillSpinner } from '@posthog/quill'
+import { Button, Spinner as QuillSpinner } from '@hoggium/quill'
 
 import { AccessControlAction } from 'lib/components/AccessControlAction'
 import { AnimatedCollapsible } from 'lib/components/AnimatedCollapsible'
@@ -38,6 +38,7 @@ import { useAttachedLogic } from 'lib/logic/scenes/useAttachedLogic'
 import { CodeEditorResizeable } from 'lib/monaco/CodeEditorResizable'
 import { copyToClipboard } from 'lib/utils/copyToClipboard'
 import { humanFriendlyDuration } from 'lib/utils/durations'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { sceneConfigurations } from 'scenes/scenes'
 import { Scene, SceneExport } from 'scenes/sceneTypes'
 import { urls } from 'scenes/urls'
@@ -277,6 +278,7 @@ function RateLimitBanner(): JSX.Element | null {
 
 function SubscriptionRequiredBanner(): JSX.Element | null {
     const { subscriptionRequired } = useValues(llmPlaygroundRunLogic)
+    const { proprietaryFeaturesAvailable } = useValues(preflightLogic)
 
     if (!subscriptionRequired) {
         return null
@@ -285,9 +287,13 @@ function SubscriptionRequiredBanner(): JSX.Element | null {
     return (
         <LemonBanner type="warning" className="mb-4">
             The playground requires a{' '}
-            <Link to="/organization/billing" className="font-semibold">
-                valid payment method
-            </Link>{' '}
+            {proprietaryFeaturesAvailable ? (
+                <Link to={urls.organizationBilling()} className="font-semibold">
+                    valid payment method
+                </Link>
+            ) : (
+                'valid payment method'
+            )}{' '}
             on file to prevent abuse.
         </LemonBanner>
     )

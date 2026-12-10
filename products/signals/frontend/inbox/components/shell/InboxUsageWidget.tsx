@@ -5,6 +5,7 @@ import { LemonButton, LemonInput, LemonModal, LemonSkeleton, LemonTag, Tooltip }
 
 import { BillingUpgradeCTA } from 'lib/components/BillingUpgradeCTA'
 import { LemonField } from 'lib/lemon-ui/LemonField'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { billingProductLogic } from 'scenes/billing/billingProductLogic'
 import { paymentEntryLogic } from 'scenes/billing/paymentEntryLogic'
 import { teamLogic } from 'scenes/teamLogic'
@@ -20,7 +21,7 @@ import { SelfDrivingTrialUsage } from './SelfDrivingTrialUsage'
 // Usage-bar fill colour by status. Main-app semantic Tailwind classes (not quill `--*` tokens —
 // those only resolve inside `[data-quill]` subtrees).
 const FILL_CLASS: Record<InboxUsageStatus, string> = {
-    normal: 'bg-brand-blue',
+    normal: 'bg-blue-600',
     warning: 'bg-warning',
     limit: 'bg-danger',
 }
@@ -146,6 +147,7 @@ function EditLimitModal(): JSX.Element {
 export function InboxUsageWidget(): JSX.Element | null {
     const { currentTeamId } = useValues(teamLogic)
     const { trial, trialEnabled } = useValues(selfDrivingTrialLogic({ teamId: currentTeamId! }))
+    const { proprietaryFeaturesAvailable } = useValues(preflightLogic)
     const {
         product,
         spendProduct,
@@ -195,10 +197,12 @@ export function InboxUsageWidget(): JSX.Element | null {
                     {quotaLimited && (
                         <span className="text-xs text-secondary">
                             New work is paused. Work already underway will finish.
-                            {!canAccessBilling && ' Ask an organization admin to change the limit.'}
+                            {!canAccessBilling &&
+                                proprietaryFeaturesAvailable &&
+                                ' Ask an organization admin to change the limit.'}
                         </span>
                     )}
-                    {canAccessBilling && (
+                    {canAccessBilling && proprietaryFeaturesAvailable && (
                         <LemonButton size="small" type="secondary" to={urls.organizationBilling()}>
                             View usage and limits
                         </LemonButton>
@@ -221,7 +225,7 @@ export function InboxUsageWidget(): JSX.Element | null {
                         <LemonTag type="muted" size="small">
                             Free plan
                         </LemonTag>
-                    ) : canAccessBilling && !atLimit ? (
+                    ) : canAccessBilling && !atLimit && proprietaryFeaturesAvailable ? (
                         <button
                             type="button"
                             onClick={openModal}
@@ -267,7 +271,7 @@ export function InboxUsageWidget(): JSX.Element | null {
                         New work is paused until the limit is raised or usage resets. Work already underway will finish.
                     </span>
                 )}
-                {canAccessBilling ? (
+                {proprietaryFeaturesAvailable && canAccessBilling ? (
                     !isSubscribed ? (
                         <UpgradeButton product={product} />
                     ) : (
@@ -277,7 +281,7 @@ export function InboxUsageWidget(): JSX.Element | null {
                             </LemonButton>
                         )
                     )
-                ) : (
+                ) : proprietaryFeaturesAvailable ? (
                     (!isSubscribed || atLimit) && (
                         <span className="text-xs text-muted">
                             {isSubscribed
@@ -285,9 +289,9 @@ export function InboxUsageWidget(): JSX.Element | null {
                                 : 'Contact an organization admin to upgrade.'}
                         </span>
                     )
-                )}
+                ) : null}
             </div>
-            {canAccessBilling && <EditLimitModal />}
+            {canAccessBilling && proprietaryFeaturesAvailable && <EditLimitModal />}
         </>
     )
 }

@@ -156,17 +156,14 @@ export class PushApiServer implements NodeServer {
         }
         const { value: geoipService, stop } = await new GeoIPServiceComponent(
             this.config.MMDB_FILE_LOCATION,
-            isProdEnv() ? 'required' : 'optional'
+            'required'
         ).start()
         this.stopGeoIPService = stop
         const geoip = await geoipService.get()
-        // A database that places no address would let every blocked region through.
-        if (!geoip.city('8.8.8.8')) {
-            const message = 'push-api could not load the GeoIP database, so blocked regions are not enforced'
-            if (isProdEnv()) {
-                throw new Error(message)
-            }
-            logger.error(message, { location: this.config.MMDB_FILE_LOCATION })
+        if (!geoipService.isAvailable) {
+            throw new Error(
+                `push-api requires a valid GeoIP database when BLOCKED_GEOIP_REGIONS is configured: ${this.config.MMDB_FILE_LOCATION}`
+            )
         }
         logger.info('push-api blocks registrations from regions', { countries })
         const signingKeys = this.config.MANAGED_PROXY_SIGNING_KEYS.split(',').map((key) => key.trim())

@@ -107,7 +107,7 @@ class EventsTable(EventsRetentionTable):
         "event": StringDatabaseField(
             name="event",
             nullable=False,
-            description="Event name, e.g. '$pageview' or 'purchase'. Autocapture/PostHog events are prefixed with '$'.",
+            description="Event name, e.g. '$pageview' or 'purchase'. Autocapture/Hoggium events are prefixed with '$'.",
         ),
         "properties": StringJSONDatabaseField(
             name="properties",
@@ -131,7 +131,7 @@ class EventsTable(EventsRetentionTable):
         "created_at": DateTimeDatabaseField(
             name="created_at",
             nullable=False,
-            description="When the event was ingested by PostHog (server timestamp); differs from `timestamp`.",
+            description="When the event was ingested by Hoggium (server timestamp); differs from `timestamp`.",
         ),
         "$session_id": StringDatabaseField(
             name="$session_id", nullable=False, description="Session this event belongs to; join to `sessions`."

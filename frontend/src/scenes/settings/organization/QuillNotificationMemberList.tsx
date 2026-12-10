@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { Badge, Button, InputGroup, InputGroupInput, Text, ToggleGroup, ToggleGroupItem } from '@posthog/quill'
+import { Badge, Button, InputGroup, InputGroupInput, Text, ToggleGroup, ToggleGroupItem } from '@hoggium/quill'
 
 import { membershipLevelToName } from 'lib/utils/permissioning'
 import { pluralize } from 'lib/utils/strings'

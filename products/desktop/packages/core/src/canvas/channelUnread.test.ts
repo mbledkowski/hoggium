@@ -3,8 +3,8 @@ import {
   countSessionsByChannel,
   latestActivityForChannel,
   unreadChannelIds,
-} from "@posthog/core/canvas/channelUnread";
-import type { MentionActivityItem } from "@posthog/core/canvas/mentionActivity";
+} from "@hoggium/core/canvas/channelUnread";
+import type { MentionActivityItem } from "@hoggium/core/canvas/mentionActivity";
 import { describe, expect, it } from "vitest";
 
 function mention(

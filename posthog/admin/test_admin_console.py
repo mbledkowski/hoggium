@@ -138,8 +138,6 @@ CONSOLE_HOME = "/admin/console/"
 INTENTIONAL_ADMIN_OVERRIDES = frozenset(
     {
         "admin/posthog/user/<int:pk>/delete/",
-        "admin/legal_documents/legaldocument/<path:object_id>/delete/",
-        "admin/legal_documents/legaldocument/add/",
         "admin/posthog/datadeletionrequest/add/",
         "admin/account_audits/accountauditcredential/add/",
         "admin/managed_warehouse/managedwarehouseviewtranslationjob/add/",
@@ -996,7 +994,7 @@ class TestAdminConsoleViews(BaseTest):
     @parameterized.expand(
         [
             ("without_its_key", None, 410, "The key for this result is missing", True),
-            ("stored_by_another_version", KeyError("RenamedBlock"), 410, "PostHog was updated", False),
+            ("stored_by_another_version", KeyError("RenamedBlock"), 410, "Hoggium was updated", False),
         ]
     )
     def test_a_result_that_cannot_be_opened_explains_why(
@@ -1691,7 +1689,7 @@ class TestAdminConsoleViews(BaseTest):
 
         assert response.redirect_chain == [("/admin/console/tools/events-retention/", 302)]
         content = response.content.decode()
-        assert "Events retention moved to PostHog Admin" in content
+        assert "Events retention moved to Hoggium Admin" in content
         assert f"/admin/console/projects/{self.team.pk}/" in content
         assert "Organization default" in content
         assert "September 2025" in content
@@ -1719,7 +1717,7 @@ class TestAdminConsoleViews(BaseTest):
         assert response.redirect_chain == [("/admin/console/tools/tophog/?preset=1h&pipeline=analytics", 302)]
         assert query_metrics.call_args.kwargs == {"pipeline": "analytics", "lane": None}
         content = response.content.decode()
-        assert "TopHog moved to PostHog Admin" in content
+        assert "TopHog moved to Hoggium Admin" in content
         assert "emitted_events (sum)" in content
         entry_url = (
             f"/admin/console/tools/tophog/?token={self.team.api_token}"
@@ -1913,7 +1911,7 @@ class TestAdminConsoleViews(BaseTest):
 
         assert response.redirect_chain == [(f"/admin/console/projects/{self.team.pk}/tools/remote-config-cache/", 302)]
         content = response.content.decode()
-        assert "The cached config view moved to PostHog Admin" in content
+        assert "The cached config view moved to Hoggium Admin" in content
         assert "cache/team_tokens/config.json" in content
         assert expected in content
 
@@ -1953,7 +1951,7 @@ class TestAdminConsoleViews(BaseTest):
         assert response.status_code == 200
         console_url = f"/admin/console/{plural}/{obj.pk}/" if obj is not None else "/admin/console/"
         content = response.content.decode()
-        assert f'<a href="{console_url}">Open PostHog Admin</a>' in content
+        assert f'<a href="{console_url}">Open Hoggium Admin</a>' in content
         for text in expected:
             assert text in content
 

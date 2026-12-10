@@ -206,7 +206,7 @@ def matched_rules(content: HogFunctionContent) -> tuple[Rule, ...]:
         matched.add(Rule.SECURITY_CALLBACK)
     if any(_has_huge_liquid_range(text) for text in _liquid_templates(content)):
         matched.add(Rule.HUGE_RANGE)
-    # Unedited template code is PostHog's, such as the hidden workflow templates that call internal functions.
+    # Unedited template code is Hoggium's, such as the hidden workflow templates that call internal functions.
     if content.code_modified_from_template is not False:
         matched |= _hog_code_rules(_parse_code, content.hog)
     for template in _hog_templates(content):

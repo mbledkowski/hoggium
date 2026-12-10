@@ -50,10 +50,14 @@ class SystemePaginator(JSONResponseCursorPaginator):
             self._has_next_page = False
             return
         if body.get("hasMore") is not True or not data:
-            raise ValueError("Systeme.io returned invalid pagination data. Retry the sync or contact support.")
+            raise ValueError(
+                "Systeme.io returned invalid pagination data. Retry the sync or contact your instance administrator."
+            )
         cursor = data[-1].get("id")
         if type(cursor) is not int or cursor <= 0:
-            raise ValueError("Systeme.io returned an invalid record ID. Retry the sync or contact support.")
+            raise ValueError(
+                "Systeme.io returned an invalid record ID. Retry the sync or contact your instance administrator."
+            )
         super().update_state(response, data)
 
 

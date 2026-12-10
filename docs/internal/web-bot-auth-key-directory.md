@@ -18,7 +18,7 @@ When the variable is present, each web worker schedules validation on a daemon t
 ASGI workers schedule validation during lifespan startup.
 WSGI workers schedule validation during the first post-fork request, which includes readiness probes.
 An empty or invalid value does not stop startup.
-PostHog Error Tracking receives a sanitized configuration error, and the endpoint returns `503` without exposing key material.
+Hoggium Error Tracking receives a sanitized configuration error, and the endpoint returns `503` without exposing key material.
 
 ## Outbound request signing
 

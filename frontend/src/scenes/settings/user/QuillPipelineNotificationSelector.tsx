@@ -1,4 +1,4 @@
-import { Badge, Spinner, Text } from '@posthog/quill'
+import { Badge, Spinner, Text } from '@hoggium/quill'
 
 import { lockedDisabledReason } from '../shared/notificationLocks'
 import { PIPELINE_HINT } from './emailPreferencesCopy'

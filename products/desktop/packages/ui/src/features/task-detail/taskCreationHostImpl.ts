@@ -1,12 +1,12 @@
 import type { ContentBlock } from "@agentclientprotocol/sdk";
-import { CLOUD_USAGE_LIMIT_ERROR_MESSAGE } from "@posthog/api-client/posthog-client";
+import { CLOUD_USAGE_LIMIT_ERROR_MESSAGE } from "@hoggium/api-client/posthog-client";
 import {
   CLOUD_ARTIFACT_SERVICE,
   type CloudArtifactClient,
-} from "@posthog/core/sessions/cloudArtifactIdentifiers";
-import type { CloudArtifactService } from "@posthog/core/sessions/cloudArtifactService";
-import { getCloudPromptTransport } from "@posthog/core/sessions/cloudPrompt";
-import type { TaskCreationApiClient } from "@posthog/core/task-detail/taskCreationApiClient";
+} from "@hoggium/core/sessions/cloudArtifactIdentifiers";
+import type { CloudArtifactService } from "@hoggium/core/sessions/cloudArtifactService";
+import { getCloudPromptTransport } from "@hoggium/core/sessions/cloudPrompt";
+import type { TaskCreationApiClient } from "@hoggium/core/task-detail/taskCreationApiClient";
 import type {
   CloudPromptTransport,
   CreatedWorkspaceInfo,
@@ -18,12 +18,12 @@ import type {
   SetupActionDispatch,
   TaskEnvironment,
   TaskFolderInfo,
-} from "@posthog/core/task-detail/taskCreationHost";
-import { resolveService } from "@posthog/di/container";
+} from "@hoggium/core/task-detail/taskCreationHost";
+import { resolveService } from "@hoggium/di/container";
 import {
   HOST_TRPC_CLIENT,
   type HostTrpcClient,
-} from "@posthog/host-router/client";
+} from "@hoggium/host-router/client";
 import { expandTildePath, type Workspace } from "@posthog/shared";
 import { injectable } from "inversify";
 import { track } from "../../shell/analytics";

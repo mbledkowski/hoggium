@@ -1,11 +1,11 @@
-import type { TaskUsage } from "@posthog/api-client/posthog-client";
+import type { TaskUsage } from "@hoggium/api-client/posthog-client";
 import {
   CONTEXT_CATEGORIES,
   formatCostUsd,
   formatTokensCompact,
   getOverallUsageColor,
-} from "@posthog/ui/features/sessions/contextColors";
-import type { ContextUsage } from "@posthog/ui/features/sessions/hooks/useContextUsage";
+} from "@hoggium/ui/features/sessions/contextColors";
+import type { ContextUsage } from "@hoggium/ui/features/sessions/hooks/useContextUsage";
 
 interface ContextBreakdownPopoverProps {
   usage: ContextUsage;

@@ -7,12 +7,14 @@ import { LemonButton, LemonCheckbox, LemonMenu, LemonInput } from '@posthog/lemo
 import { LemonSelect } from '@posthog/lemon-ui'
 
 import { DateFilter } from 'lib/components/DateFilter/DateFilter'
+import { FeatureUnavailable } from 'lib/components/FeatureUnavailable/FeatureUnavailable'
 import { RestrictionScope, useRestrictedArea } from 'lib/components/RestrictedArea'
 import { LemonBanner } from 'lib/lemon-ui/LemonBanner'
 import { LemonInputSelect } from 'lib/lemon-ui/LemonInputSelect/LemonInputSelect'
 import { LemonLabel } from 'lib/lemon-ui/LemonLabel/LemonLabel'
 import { Tooltip } from 'lib/lemon-ui/Tooltip'
 import { billingLogic } from 'lib/logic/billing/billingLogic'
+import { preflightLogic, PROPRIETARY_FEATURE_UNAVAILABLE_REASON } from 'lib/logic/preflightLogic'
 import { getAccessControlDisabledReason } from 'lib/utils/accessControlUtils'
 
 import { AccessControlLevel, AccessControlResourceType } from '~/types'
@@ -27,12 +29,12 @@ import { BillingChart } from './BillingChart'
 import { BillingDataTable } from './BillingDataTable'
 import { BillingEarlyAccessBanner } from './BillingEarlyAccessBanner'
 import { BillingEmptyState } from './BillingEmptyState'
-import { BillingNoAccess } from './BillingNoAccess'
 import { billingSpendLogic } from './billingSpendLogic'
 import { TOP_PROJECTS_OPTIONS } from './constants'
 import type { BillingChartType } from './types'
 
 export function BillingSpendView(): JSX.Element {
+    const { proprietaryFeaturesAvailable, proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const { minimumUsageSpendReadAccessLevel } = useValues(billingLogic)
     const restrictionReason = useRestrictedArea({
         minimumAccessLevel: minimumUsageSpendReadAccessLevel,
@@ -73,8 +75,17 @@ export function BillingSpendView(): JSX.Element {
         resetFilters,
     } = useActions(logic)
 
+    if (!proprietaryFeaturesAvailable) {
+        return (
+            <FeatureUnavailable
+                title="Spend"
+                reason={proprietaryFeaturesDisabledReason ?? PROPRIETARY_FEATURE_UNAVAILABLE_REASON}
+            />
+        )
+    }
+
     if (restrictionReason) {
-        return <BillingNoAccess title="Spend" reason={restrictionReason} />
+        return <FeatureUnavailable title="Spend" reason={restrictionReason} />
     }
 
     // Creating an export requires editor access to the export resource.
@@ -120,7 +131,9 @@ export function BillingSpendView(): JSX.Element {
                                 className="w-50 h-10"
                                 value={(filters.team_ids || []).map(String)}
                                 onChange={(value: string[]) =>
-                                    setFilters({ team_ids: value.map(Number).filter((n: number) => !isNaN(n)) })
+                                    setFilters({
+                                        team_ids: value.map(Number).filter((n: number) => !isNaN(n)),
+                                    })
                                 }
                                 placeholder="All projects"
                                 options={teamOptions}
@@ -309,7 +322,7 @@ export function BillingSpendView(): JSX.Element {
                 {showEmptyState && (
                     <BillingEmptyState
                         heading="We couldn't find any spend data for your current query."
-                        detail="Try adjusting the filters. If you think something is wrong, contact us!"
+                        detail="Try adjusting the filters. If you think something is wrong, contact your instance administrator!"
                     />
                 )}
             </div>

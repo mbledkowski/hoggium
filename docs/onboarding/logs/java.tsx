@@ -12,7 +12,7 @@ export const getJavaSteps = (ctx: OnboardingComponentsContext): StepDefinition[]
             content: (
                 <>
                     <Markdown>
-                        PostHog logs uses the standard OpenTelemetry SDK — no PostHog-specific packages required. Add
+                        Hoggium logs use the standard OpenTelemetry SDK — no Hoggium-specific packages required. Add
                         the OTel SDK BOM and the OTLP log exporter:
                     </Markdown>
                     <CodeBlock
@@ -66,7 +66,7 @@ export const getJavaSteps = (ctx: OnboardingComponentsContext): StepDefinition[]
             badge: 'required',
             content: (
                 <>
-                    <Markdown>Configure the OpenTelemetry log exporter to send logs to PostHog:</Markdown>
+                    <Markdown>Configure the OpenTelemetry log exporter to send logs to Hoggium:</Markdown>
                     <CodeBlock
                         blocks={[
                             {
@@ -147,7 +147,7 @@ export const getJavaSteps = (ctx: OnboardingComponentsContext): StepDefinition[]
                         ]}
                     />
                     <Markdown>
-                        Logs appear in PostHog within a few seconds. Use the [Logs page](https://app.posthog.com/logs)
+                        Logs appear in Hoggium within a few seconds. Use the [Logs page](https://app.posthog.com/logs)
                         to search and filter by service name, severity, or any attribute you attach.
                     </Markdown>
                 </>

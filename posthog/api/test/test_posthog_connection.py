@@ -6,9 +6,11 @@ import pytest
 from unittest.mock import MagicMock, patch
 
 from django.core.cache import cache
+from django.test import override_settings
 from django.test.client import Client as HttpClient
 from django.utils import timezone
 
+from pytest_django.fixtures import Settings
 from rest_framework import status
 
 from posthog.api.posthog_connection import CONNECTION_MAX_INFLIGHT_PER_CONNECTION
@@ -20,6 +22,8 @@ from posthog.temporal.oauth import ARRAY_APP_CLIENT_ID_DEV
 from posthog.test.id_jag import id_jag_access_token
 
 FORWARD_PATH = "posthog.api.posthog_connection.requests.request"
+# The SDK's refresh operation; every token refresh of a connection goes through it.
+REFRESH_PATH = "posthog.integrations.accessors.OAuthAccessor.refresh_access_token"
 
 
 def _mock_response(status_code: int, body: dict, chunks: list[bytes] | None = None) -> MagicMock:
@@ -575,6 +579,12 @@ class TestPostHogConnectionForward:
         assert second.json() == first.json()
         assert mock_request.call_count == calls_for_first
 
+        with override_settings(POSTHOG_CONNECT_BASE_URL_EU=""), patch(FORWARD_PATH) as mock_request:
+            disabled = client.get(self._target_url())
+
+        assert disabled.status_code == status.HTTP_503_SERVICE_UNAVAILABLE
+        mock_request.assert_not_called()
+
     def test_target_resolves_again_after_a_reconnect(self, client: HttpClient):
         # A reconnect can pick another project at consent, and the old answer must not outlive it.
         client.force_login(self.user)
@@ -623,6 +633,40 @@ class TestPostHogConnectionForward:
 
         assert response.status_code == status.HTTP_200_OK
         assert response.json()["project_id"] == 4242
+
+    @pytest.mark.parametrize("action", ["forward", "target"])
+    @pytest.mark.parametrize("token_state", ["current", "expired"])
+    def test_unconfigured_region_is_503_without_refresh_or_outbound_request(
+        self, client: HttpClient, settings: Settings, action: str, token_state: str
+    ) -> None:
+        settings.POSTHOG_CONNECT_BASE_URL_EU = ""
+        settings.POSTHOG_CONNECT_OAUTH_CLIENT_ID_EU = ""
+        settings.POSTHOG_CONNECT_OAUTH_CLIENT_SECRET_EU = ""
+        if token_state == "expired":
+            self.integration.config = {
+                **self.integration.config,
+                "refreshed_at": int(time.time()) - 7200,
+                "expires_in": 3600,
+            }
+            self.integration.save(update_fields=["config"])
+        client.force_login(self.user)
+
+        with patch(REFRESH_PATH) as mock_refresh, patch(FORWARD_PATH) as mock_request:
+            if action == "forward":
+                response = client.post(
+                    self._forward_url(),
+                    {"method": "GET", "path": "api/projects/2/insights/"},
+                    content_type="application/json",
+                )
+            else:
+                response = client.get(self._target_url())
+
+        assert response.status_code == status.HTTP_503_SERVICE_UNAVAILABLE, response.content
+        assert response.json()["code"] == "posthog_connection_not_configured"
+        mock_refresh.assert_not_called()
+        mock_request.assert_not_called()
+        self.integration.refresh_from_db()
+        assert self.integration.sensitive_config == {"refresh_token": "RT", "access_token": "AT"}
 
     def test_target_rejects_non_creator(self, client: HttpClient):
         # The connection acts as its creator, so reading where it points is as restricted as using it.

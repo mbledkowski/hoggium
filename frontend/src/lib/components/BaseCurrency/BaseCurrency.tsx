@@ -12,7 +12,7 @@ import { CurrencyDropdown } from './CurrencyDropdown'
 import { QuillCurrencyDropdown } from './QuillCurrencyDropdown'
 
 export const BASE_CURRENCY_DESCRIPTION =
-    "PostHog will convert all currency values for the entire team to this currency before displaying them to you. If we can't properly detect your currency, we'll assume it's in this currency as well."
+    "Hoggium will convert all currency values for the entire team to this currency before displaying them to you. If we can't properly detect your currency, we'll assume it's in this currency as well."
 
 interface BaseCurrencyProps {
     hideTitle?: boolean

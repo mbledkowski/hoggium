@@ -1,4 +1,4 @@
-import { ReferenceLine, useChartLayout } from '@posthog/quill-charts'
+import { ReferenceLine, useChartLayout } from '@hoggium/quill-charts'
 
 import { healthLabelGroups } from './healthChartLabels'
 

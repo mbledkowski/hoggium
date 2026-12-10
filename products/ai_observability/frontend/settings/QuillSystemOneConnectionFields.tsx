@@ -1,4 +1,4 @@
-import { Field, FieldError, FieldGroup, FieldLabel, Input, Text } from '@posthog/quill'
+import { Field, FieldError, FieldGroup, FieldLabel, Input, Text } from '@hoggium/quill'
 
 export function QuillSystemOneConnectionFields({
     baseUrl,

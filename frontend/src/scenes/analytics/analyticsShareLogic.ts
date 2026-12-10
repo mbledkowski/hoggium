@@ -3,7 +3,7 @@ import { loaders } from 'kea-loaders'
 import { router } from 'kea-router'
 import posthog from 'posthog-js'
 
-import { toast } from '@posthog/quill'
+import { toast } from '@hoggium/quill'
 
 import api from 'lib/api'
 import { removeProjectIdIfPresent } from 'lib/utils/kea-router'

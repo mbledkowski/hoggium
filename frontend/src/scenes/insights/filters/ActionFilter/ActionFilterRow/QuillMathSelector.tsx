@@ -1,4 +1,4 @@
-import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuTrigger, SelectTriggerIcon, cn } from '@posthog/quill'
+import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuTrigger, SelectTriggerIcon, cn } from '@hoggium/quill'
 
 import { QuillMathOptionItems } from './QuillMathOptionItems'
 import type { MathSelectorSection } from './types'

@@ -1,7 +1,7 @@
 import clsx from 'clsx'
 
-import { ProportionBar } from '@posthog/quill-charts'
-import type { ProportionBarConfig } from '@posthog/quill-charts'
+import { ProportionBar } from '@hoggium/quill-charts'
+import type { ProportionBarConfig } from '@hoggium/quill-charts'
 
 import { makeChartErrorHandler } from 'lib/charts/chartErrorHandler'
 import { useChartConfig } from 'lib/charts/hooks'

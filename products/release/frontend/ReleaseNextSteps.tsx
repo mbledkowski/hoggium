@@ -2,7 +2,7 @@ import { useActions, useValues } from 'kea'
 import { type ReactNode, useState } from 'react'
 
 import { IconFlask, IconMegaphone, IconMessage, IconPlus, IconRocket, IconToggle } from '@posthog/icons'
-import { Button, IconStack, IconStackItem, Text } from '@posthog/quill'
+import { Button, IconStack, IconStackItem, Text } from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 import { urls } from 'scenes/urls'

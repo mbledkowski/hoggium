@@ -1,6 +1,5 @@
+import { Skeleton, Text } from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
-
-import { Skeleton, Text } from '@posthog/quill'
 
 import { TZLabel } from 'lib/components/TZLabel'
 
@@ -18,7 +17,8 @@ export const ContentAutopilotPromptVersions = ({ promptId }: { promptId: string 
             type="error"
             action={{ children: 'Try again', onClick: () => loadAeoPromptVersions(promptId) }}
         >
-            Couldn't load the versions of this prompt. Try again, and if it keeps happening contact support.
+            Couldn't load the versions of this prompt. Try again, and if it keeps happening contact your instance
+            administrator.
         </AiVisibilityBanner>
     )
 

@@ -1,14 +1,14 @@
 import {
   classifyIntegrations,
   type Integration,
-} from "@posthog/core/integrations/selectors";
+} from "@hoggium/core/integrations/selectors";
 import {
   getAuthIdentity,
   useAuthStateValue,
-} from "@posthog/ui/features/auth/store";
+} from "@hoggium/ui/features/auth/store";
 import { create } from "zustand";
 
-export type { Integration } from "@posthog/core/integrations/selectors";
+export type { Integration } from "@hoggium/core/integrations/selectors";
 
 interface IntegrationStore {
   integrations: Integration[];

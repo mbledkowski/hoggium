@@ -1,5 +1,5 @@
-import { reportKeys } from "@posthog/ui/features/inbox/hooks/useInboxReports";
-import { useAuthenticatedMutation } from "@posthog/ui/hooks/useAuthenticatedMutation";
+import { reportKeys } from "@hoggium/ui/features/inbox/hooks/useInboxReports";
+import { useAuthenticatedMutation } from "@hoggium/ui/hooks/useAuthenticatedMutation";
 import { useQueryClient } from "@tanstack/react-query";
 
 /** Take over the claim a teammate holds on a report, then refresh the lists that show who holds it. */

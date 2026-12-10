@@ -1,7 +1,6 @@
 import type { ReactElement } from 'react'
 import { Text, View } from 'react-native'
 import { LiveFilterButton } from '@/features/live/LiveFilterButton'
-import type { PostHogStatus } from '@/features/status/usePostHogStatus'
 import { HEADER_FADE, HeaderBackdrop } from '@/ui/HeaderBackdrop'
 import { AnimatedLogomark } from '@/ui/icons/AnimatedLogomark'
 import { FilterIcon } from '@/ui/icons/FilterIcon'
@@ -45,7 +44,6 @@ interface TabsHeaderProps {
     tab: TabKey
     /** Null until the tab's screen publishes its header state. */
     slot: TabHeaderSlot | null
-    status: PostHogStatus
     onMore: () => void
     nativeRail?: boolean
 }
@@ -58,7 +56,6 @@ interface TabsHeaderProps {
 export function TabsHeader({
     tab,
     slot,
-    status: { summary: statusUpdate, indicatorColor },
     onMore,
     nativeRail = false,
 }: TabsHeaderProps): ReactElement {
@@ -89,7 +86,7 @@ export function TabsHeader({
                     <View
                         accessible
                         accessibilityRole="image"
-                        accessibilityLabel="PostHog"
+                        accessibilityLabel="Hoggium"
                         accessibilityState={{ busy: slot?.refreshing ?? false }}
                         testID="tabs-logomark"
                     >
@@ -139,18 +136,12 @@ export function TabsHeader({
                     <Pressable44
                         onPress={onMore}
                         accessibilityLabel="More"
-                        accessibilityValue={
-                            statusUpdate ? { text: `PostHog status update: ${statusUpdate}` } : undefined
-                        }
                         pressedBackground={colors.background}
                         style={styles.button}
                         testID="tabs-more"
                     >
                         <View>
                             <MoreIcon size={22} />
-                            {statusUpdate && indicatorColor ? (
-                                <View style={[styles.filterDot, { backgroundColor: colors[indicatorColor] }]} />
-                            ) : null}
                         </View>
                     </Pressable44>
                 </PillControl>

@@ -15,7 +15,7 @@ import {
     Tooltip,
     TooltipContent,
     TooltipTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { getAccessControlTooltip } from 'lib/utils/accessControlUtils'
 import { toSentenceCase } from 'lib/utils/strings'

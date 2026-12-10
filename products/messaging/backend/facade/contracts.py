@@ -133,7 +133,7 @@ class FieldNotAccepted(TransactionalEmailError):
     code = "field_not_accepted"
 
     def __init__(self, field: str) -> None:
-        super().__init__(f"PostHog doesn't take `{field}` yet.")
+        super().__init__(f"Hoggium doesn't take `{field}` yet.")
         self.field = field
 
 
@@ -141,7 +141,7 @@ class MessageTooLarge(TransactionalEmailError):
     code = "message_too_large"
 
     def __init__(self, largest_file_sha256: str | None) -> None:
-        super().__init__("These files make the email larger than PostHog can send.")
+        super().__init__("These files make the email larger than Hoggium can send.")
         self.largest_file_sha256 = largest_file_sha256
 
 
@@ -286,7 +286,7 @@ class DeliveryUnavailable(Exception):
 
 
 class SendWarningCode(LabeledStrEnum):
-    SANDBOX_SENDER = "sandbox_sender", "Sent from the PostHog test sender"
+    SANDBOX_SENDER = "sandbox_sender", "Sent from the Hoggium test sender"
 
 
 @frozen

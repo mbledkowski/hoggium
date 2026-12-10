@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 const trackMock = vi.hoisted(() => vi.fn());
 
-vi.mock("@posthog/ui/shell/analytics", () => ({ track: trackMock }));
+vi.mock("@hoggium/ui/shell/analytics", () => ({ track: trackMock }));
 
 import {
   type TrackUsageViewedInput,

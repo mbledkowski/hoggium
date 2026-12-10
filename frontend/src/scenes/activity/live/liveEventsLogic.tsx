@@ -215,7 +215,11 @@ export const liveEventsLogic = kea<liveEventsLogicType>([
             }
 
             const { eventType, properties } = values.filters
-            const url = new URL(`${liveEventsHostOrigin()}/events`)
+            const host = liveEventsHostOrigin()
+            if (!host) {
+                return
+            }
+            const url = new URL(`${host}/events`)
             if (eventType) {
                 url.searchParams.append('eventType', eventType)
             }

@@ -6,19 +6,19 @@ import {
   EyeSlashIcon,
   GitPullRequestIcon,
 } from "@phosphor-icons/react";
-import { extractRepoSelectionRepository } from "@posthog/core/inbox/artefacts";
+import { extractRepoSelectionRepository } from "@hoggium/core/inbox/artefacts";
 import {
   resolveInboxReportDetailCache,
   updateInboxReportCaches,
-} from "@posthog/core/inbox/inboxQuery";
-import { canCreateImplementationPr } from "@posthog/core/inbox/reportActions";
+} from "@hoggium/core/inbox/inboxQuery";
+import { canCreateImplementationPr } from "@hoggium/core/inbox/reportActions";
 import {
   deriveReportImplementationState,
   needsImplementationDecision,
   REPORT_IMPLEMENTATION_LABELS,
-} from "@posthog/core/inbox/reportImplementation";
-import { parsePrUrl } from "@posthog/core/inbox/reportPresentation";
-import { deriveReportVerdict } from "@posthog/core/inbox/reportVerdict";
+} from "@hoggium/core/inbox/reportImplementation";
+import { parsePrUrl } from "@hoggium/core/inbox/reportPresentation";
+import { deriveReportVerdict } from "@hoggium/core/inbox/reportVerdict";
 import {
   Button,
   Field,
@@ -32,26 +32,26 @@ import {
 import { canResolveReport, isTerminalReport } from "@posthog/shared";
 import type { InboxReportActionSurface } from "@posthog/shared/analytics-events";
 import type { SignalReport, Task } from "@posthog/shared/types";
-import { useTaskChannels } from "@posthog/ui/features/canvas/hooks/useTaskChannels";
-import { ReportVerdictCallout } from "@posthog/ui/features/inbox/components/ReportVerdictCallout";
-import { useCreatePrReport } from "@posthog/ui/features/inbox/hooks/useCreatePrReport";
-import { useDiscussReport } from "@posthog/ui/features/inbox/hooks/useDiscussReport";
-import { useInboxReportDismissAction } from "@posthog/ui/features/inbox/hooks/useInboxReportDismissAction";
-import { useInboxReportResolveAction } from "@posthog/ui/features/inbox/hooks/useInboxReportResolveAction";
-import { useInboxReportArtefacts } from "@posthog/ui/features/inbox/hooks/useInboxReports";
-import { useReportActionTracker } from "@posthog/ui/features/inbox/hooks/useReportActionTracker";
+import { useTaskChannels } from "@hoggium/ui/features/canvas/hooks/useTaskChannels";
+import { ReportVerdictCallout } from "@hoggium/ui/features/inbox/components/ReportVerdictCallout";
+import { useCreatePrReport } from "@hoggium/ui/features/inbox/hooks/useCreatePrReport";
+import { useDiscussReport } from "@hoggium/ui/features/inbox/hooks/useDiscussReport";
+import { useInboxReportDismissAction } from "@hoggium/ui/features/inbox/hooks/useInboxReportDismissAction";
+import { useInboxReportResolveAction } from "@hoggium/ui/features/inbox/hooks/useInboxReportResolveAction";
+import { useInboxReportArtefacts } from "@hoggium/ui/features/inbox/hooks/useInboxReports";
+import { useReportActionTracker } from "@hoggium/ui/features/inbox/hooks/useReportActionTracker";
 import {
   findContinuableImplementationTask,
   findLatestDiscussionTask,
   findPendingStartedTaskId,
   getTaskPrUrl,
   useReportTasks,
-} from "@posthog/ui/features/inbox/hooks/useReportTasks";
-import { useReportChatPanelStore } from "@posthog/ui/features/inbox/stores/reportChatPanelStore";
-import { taskDetailQuery } from "@posthog/ui/features/tasks/queries";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
-import { openTaskInput, useOpenTask } from "@posthog/ui/router/useOpenTask";
-import { openExternalUrl } from "@posthog/ui/shell/openExternal";
+} from "@hoggium/ui/features/inbox/hooks/useReportTasks";
+import { useReportChatPanelStore } from "@hoggium/ui/features/inbox/stores/reportChatPanelStore";
+import { taskDetailQuery } from "@hoggium/ui/features/tasks/queries";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
+import { openTaskInput, useOpenTask } from "@hoggium/ui/router/useOpenTask";
+import { openExternalUrl } from "@hoggium/ui/shell/openExternal";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useState } from "react";
 

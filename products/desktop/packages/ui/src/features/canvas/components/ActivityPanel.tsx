@@ -9,14 +9,14 @@ import type { Task } from "@posthog/shared/domain-types";
 import {
   ActivityPanelBody,
   type ActivityTab,
-} from "@posthog/ui/features/canvas/components/ActivityPanelBody";
-import { TaskSummaryRow } from "@posthog/ui/features/canvas/components/ChannelFeedView";
-import { ThreadLoadingState } from "@posthog/ui/features/canvas/components/ThreadPanel";
-import { useTaskThread } from "@posthog/ui/features/canvas/hooks/useTaskThread";
-import { useThreadPanelStore } from "@posthog/ui/features/canvas/stores/threadPanelStore";
-import { useCommentFocusRequest } from "@posthog/ui/features/sessions/useCommentFocusRequest";
-import { taskDetailQuery } from "@posthog/ui/features/tasks/queries";
-import { track } from "@posthog/ui/shell/analytics";
+} from "@hoggium/ui/features/canvas/components/ActivityPanelBody";
+import { TaskSummaryRow } from "@hoggium/ui/features/canvas/components/ChannelFeedView";
+import { ThreadLoadingState } from "@hoggium/ui/features/canvas/components/ThreadPanel";
+import { useTaskThread } from "@hoggium/ui/features/canvas/hooks/useTaskThread";
+import { useThreadPanelStore } from "@hoggium/ui/features/canvas/stores/threadPanelStore";
+import { useCommentFocusRequest } from "@hoggium/ui/features/sessions/useCommentFocusRequest";
+import { taskDetailQuery } from "@hoggium/ui/features/tasks/queries";
+import { track } from "@hoggium/ui/shell/analytics";
 import { useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useState } from "react";
 

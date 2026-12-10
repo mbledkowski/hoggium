@@ -13,6 +13,7 @@ import { TextareaPrimitive } from 'lib/ui/TextareaPrimitive/TextareaPrimitive'
 import { cn } from 'lib/utils/css-classes'
 import { uuid } from 'lib/utils/dom'
 import { FillInHint } from 'scenes/max/components/FillInHint'
+import { MaxNotConfigured } from 'scenes/max/components/MaxNotConfigured'
 import { SidebarQuestionInput } from 'scenes/max/components/SidebarQuestionInput'
 import { SuggestionCard } from 'scenes/max/components/SuggestionCard'
 import { SUGGESTION_CARDS_HEIGHT_PX, COLORFUL_ICONS, TopicBadges } from 'scenes/max/components/TopicBadges'
@@ -41,6 +42,7 @@ import { SUGGESTIONS_LIMIT } from './homepageSuggestions'
 
 function IdleInput(): JSX.Element {
     const { query, fillInHint } = useValues(aiFirstHomepageLogic)
+    const { aiChatBackendAvailable } = useValues(maxGlobalLogic)
     const { setQuery, submitQuery, enterAiMode, setFillInHint } = useActions(aiFirstHomepageLogic)
     const inputRef = useRef<HTMLTextAreaElement>(null)
 
@@ -54,6 +56,11 @@ function IdleInput(): JSX.Element {
 
     const submitAi = (): void => {
         if (!query.trim()) {
+            return
+        }
+        if (!aiChatBackendAvailable) {
+            posthog.capture('homepage query submitted', { mode: 'search' })
+            submitQuery('search')
             return
         }
         posthog.capture('homepage query submitted', { mode: 'ai' })
@@ -75,10 +82,14 @@ function IdleInput(): JSX.Element {
                 <div className="flex w-full py-1 px-1 max-h-[300px] items-end gap-1">
                     {!query && !fillInHint && (
                         <span className="text-tertiary pointer-events-none absolute left-2.5 top-2 flex items-center gap-1">
-                            <span className="text-tertiary">What can I help you with?</span>
-                            <span className="text-tertiary opacity-50 contrast-more:opacity-100 hidden @xl/main-content:inline">
-                                / for commands
+                            <span className="text-tertiary">
+                                {aiChatBackendAvailable ? 'What can I help you with?' : 'Search this project'}
                             </span>
+                            {aiChatBackendAvailable && (
+                                <span className="text-tertiary opacity-50 contrast-more:opacity-100 hidden @xl/main-content:inline">
+                                    / for commands
+                                </span>
+                            )}
                         </span>
                     )}
                     {/* Postfix cue after the typed-in prefix (aligned to the textarea text origin). */}
@@ -96,7 +107,7 @@ function IdleInput(): JSX.Element {
                         onChange={(e) => {
                             const value = e.target.value
                             // Typing / or @ as the first character enters AI mode without sending
-                            if (value === '/' || value === '@') {
+                            if (aiChatBackendAvailable && (value === '/' || value === '@')) {
                                 posthog.capture('homepage ai mode entered', { trigger: value })
                                 enterAiMode(value)
                                 return
@@ -151,18 +162,20 @@ function IdleInput(): JSX.Element {
                                 size="xs"
                                 className="text-tertiary hover:text-primary shrink-0"
                                 onClick={() => {
-                                    posthog.capture('homepage query submitted', { mode: 'search' })
+                                    posthog.capture('homepage query submitted', {
+                                        mode: 'search',
+                                    })
                                     submitQuery('search')
                                 }}
                             >
                                 <span className="text-xxs">Tab to search</span>
                             </ButtonPrimitive>
-                            <Tooltip title={!query.trim() ? 'Try asking a question' : undefined}>
+                            <Tooltip
+                                title={!query.trim() && aiChatBackendAvailable ? 'Try asking a question' : undefined}
+                            >
                                 <ButtonPrimitive
-                                    onClick={() => {
-                                        posthog.capture('homepage query submitted', { mode: 'ai' })
-                                        submitQuery('ai')
-                                    }}
+                                    onClick={submitAi}
+                                    aria-label={aiChatBackendAvailable ? 'Send' : 'Search'}
                                     iconOnly
                                     className="-mr-0.5 shrink-0"
                                     disabled={!query.trim()}
@@ -205,15 +218,19 @@ export function HomepageAiInput(): JSX.Element {
             <div className="border border-primary rounded-lg bg-surface-primary p-4 flex flex-col gap-2">
                 <p className="font-medium text-pretty m-0">
                     {isAdmin
-                        ? 'PostHog AI needs your approval to potentially process identifying user data with external AI providers.'
-                        : 'PostHog AI needs an organization admin to approve processing identifying user data with external AI providers.'}
+                        ? 'Hoggium AI needs your approval to potentially process identifying user data with external AI providers.'
+                        : 'Hoggium AI needs an organization admin to approve processing identifying user data with external AI providers.'}
                 </p>
                 <p className="text-muted text-xs m-0">Your data won't be used for training third-party models.</p>
                 {isAdmin ? (
                     <LemonButton
                         type="primary"
                         size="small"
-                        onClick={() => openAIConsentLegalDialog({ onConfirm: () => acceptDataProcessing() })}
+                        onClick={() =>
+                            openAIConsentLegalDialog({
+                                onConfirm: () => acceptDataProcessing(),
+                            })
+                        }
                         sideIcon={<IconArrowRight />}
                     >
                         I allow AI analysis in this organization
@@ -403,6 +420,7 @@ function IdleGrid(): JSX.Element {
         suggestionItemsLoading,
         selectedTopic,
     } = useValues(aiFirstHomepageLogic)
+    const { aiChatBackendAvailable } = useValues(maxGlobalLogic)
     const { activateGridItem } = useActions(aiFirstHomepageLogic)
 
     // [col, row] position of the highlighted item, null = nothing highlighted.
@@ -427,10 +445,16 @@ function IdleGrid(): JSX.Element {
 
     const columns = useMemo(
         () => [
-            { key: 'suggestions', items: displayedSuggestionItems },
-            { key: 'rail', items: [...railItemsByKind.dashboard, ...railItemsByKind.recent] },
+            {
+                key: 'suggestions',
+                items: aiChatBackendAvailable ? displayedSuggestionItems : [],
+            },
+            {
+                key: 'rail',
+                items: [...railItemsByKind.dashboard, ...railItemsByKind.recent],
+            },
         ],
-        [displayedSuggestionItems, railItemsByKind]
+        [aiChatBackendAvailable, displayedSuggestionItems, railItemsByKind]
     )
 
     // Persist item counts when loading finishes so skeletons match on next visit
@@ -591,36 +615,38 @@ function IdleGrid(): JSX.Element {
             {/* Suggestions list, or the selected topic's suggestions in the same slot */}
             {/* The key remounts the column on every topic change, so the fade replays and the swap
                 reads as an answer to the badge click. Deselecting remounts without the class. */}
-            <div
-                key={selectedTopic ?? 'default'}
-                role="rowgroup"
-                className={cn(
-                    'flex-[2] min-w-0 flex flex-col gap-px',
-                    COLORFUL_ICONS,
-                    selectedTopic && 'animate-fade-in motion-reduce:animate-none'
-                )}
-                data-attr="homepage-grid-column-suggestion"
-                style={{ minHeight: SUGGESTION_CARDS_HEIGHT_PX }}
-            >
-                <Label className="px-2 mb-1 flex items-center gap-1" intent="menu">
-                    <IconSparkles className="size-3" />
-                    Ask PostHog AI
-                </Label>
-                {/* The static fill means the list is never empty, so gate on the sources
+            {aiChatBackendAvailable && (
+                <div
+                    key={selectedTopic ?? 'default'}
+                    role="rowgroup"
+                    className={cn(
+                        'flex-[2] min-w-0 flex flex-col gap-px',
+                        COLORFUL_ICONS,
+                        selectedTopic && 'animate-fade-in motion-reduce:animate-none'
+                    )}
+                    data-attr="homepage-grid-column-suggestion"
+                    style={{ minHeight: SUGGESTION_CARDS_HEIGHT_PX }}
+                >
+                    <Label className="px-2 mb-1 flex items-center gap-1" intent="menu">
+                        <IconSparkles className="size-3" />
+                        Ask Hoggium AI
+                    </Label>
+                    {/* The static fill means the list is never empty, so gate on the sources
                     having resolved; a selected topic is static data and never loads */}
-                {!selectedTopic && suggestionItemsLoading ? (
-                    <GridSkeletons kind="suggestion" counts={skeletonCounts} />
-                ) : (
-                    displayedSuggestionItems.map((item, rowIndex) => (
-                        <SuggestionRow
-                            key={item.id}
-                            item={item}
-                            highlighted={visibleHighlight?.[0] === 0 && visibleHighlight?.[1] === rowIndex}
-                            onHighlight={(over) => highlightFromPointer(over ? [0, rowIndex] : null)}
-                        />
-                    ))
-                )}
-            </div>
+                    {!selectedTopic && suggestionItemsLoading ? (
+                        <GridSkeletons kind="suggestion" counts={skeletonCounts} />
+                    ) : (
+                        displayedSuggestionItems.map((item, rowIndex) => (
+                            <SuggestionRow
+                                key={item.id}
+                                item={item}
+                                highlighted={visibleHighlight?.[0] === 0 && visibleHighlight?.[1] === rowIndex}
+                                onHighlight={(over) => highlightFromPointer(over ? [0, rowIndex] : null)}
+                            />
+                        ))
+                    )}
+                </div>
+            )}
 
             {/* Navigation rail: pinned dashboards and recents */}
             <div role="rowgroup" className="flex-1 min-w-0 flex flex-col gap-px" data-attr="homepage-grid-column-nav">
@@ -663,6 +689,7 @@ function IdleGrid(): JSX.Element {
 
 export function HomepageInput(): JSX.Element {
     const { mode, query, selectedTopic } = useValues(aiFirstHomepageLogic)
+    const { aiChatBackendAvailable } = useValues(maxGlobalLogic)
     const { setSelectedTopic } = useActions(aiFirstHomepageLogic)
     const { user } = useValues(userLogic)
 
@@ -686,18 +713,20 @@ export function HomepageInput(): JSX.Element {
                             gap-6 spaces the badges from the row below — it's part of the flex column's
                             laid-out height, so it's counted in the collapse and the vertical centering. */}
                         <div className="overflow-hidden flex flex-col items-center gap-6">
-                            <TopicBadges
-                                className="shrink-0"
-                                topics={HOMEPAGE_SUGGESTION_TOPICS}
-                                selectedKey={selectedTopic}
-                                onSelect={setSelectedTopic}
-                            />
+                            {aiChatBackendAvailable && (
+                                <TopicBadges
+                                    className="shrink-0"
+                                    topics={HOMEPAGE_SUGGESTION_TOPICS}
+                                    selectedKey={selectedTopic}
+                                    onSelect={setSelectedTopic}
+                                />
+                            )}
                             <IdleGrid />
                         </div>
                     </div>
                 </div>
             )}
-            {mode === 'ai' && <HomepageAiInput />}
+            {mode === 'ai' && (aiChatBackendAvailable ? <HomepageAiInput /> : <MaxNotConfigured />)}
             {mode === 'search' && <Search.Input autoFocus />}
         </div>
     )

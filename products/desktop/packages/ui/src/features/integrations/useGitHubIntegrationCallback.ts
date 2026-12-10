@@ -1,7 +1,7 @@
-import { classifyGithubCallback } from "@posthog/core/integrations/connectEligibility";
-import type { IntegrationCallback } from "@posthog/core/integrations/github";
-import { useHostTRPCClient } from "@posthog/host-router/react";
-import { logger } from "@posthog/ui/shell/logger";
+import { classifyGithubCallback } from "@hoggium/core/integrations/connectEligibility";
+import type { IntegrationCallback } from "@hoggium/core/integrations/github";
+import { useHostTRPCClient } from "@hoggium/host-router/react";
+import { logger } from "@hoggium/ui/shell/logger";
 import { useEffect, useRef } from "react";
 
 const log = logger.scope("github-integration-callback-hook");

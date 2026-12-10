@@ -1,6 +1,6 @@
 import { useValues } from 'kea'
 
-import { Skeleton } from '@posthog/quill'
+import { Skeleton } from '@hoggium/quill'
 
 import { CopyToClipboardInline } from 'lib/components/CopyToClipboard'
 import { TaxonomicFilterGroupType } from 'lib/components/TaxonomicFilter/types'

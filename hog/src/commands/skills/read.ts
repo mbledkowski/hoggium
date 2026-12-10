@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import type { SkillReadResult, SkillsError } from '@posthog/mcp/src/cli/library-types'
+import type { SkillReadResult, SkillsError } from '@hoggium/mcp/src/cli/library-types'
 
 import { defineCommand } from '@/core/command'
 import { EXIT_USAGE, HogError } from '@/core/errors'
@@ -37,7 +37,7 @@ export function toHogError(error: SkillsError): HogError {
 }
 
 export default defineCommand({
-    description: 'Read a PostHog agent skill, or one file in it',
+    description: 'Read a Hoggium agent skill, or one file in it',
     args: {
         skill: { description: 'A skill from `hog skills list`, such as instrument-integration' },
     },
@@ -86,11 +86,4 @@ export default defineCommand({
 
     // Skill names come from the published catalog, and a read only counts once it served, so these
     // never carry text the caller typed. File paths stay out.
-    telemetry({ result }) {
-        return {
-            skills_read: [...new Set(result.reads.map((read) => `${read.source}:${read.skill}`))].sort(),
-            read_kinds: [...new Set(result.reads.map((read) => read.readKind))].sort(),
-            skill_asset_origins: Object.fromEntries(result.assets.map((asset) => [asset.name, asset.origin])),
-        }
-    },
 })

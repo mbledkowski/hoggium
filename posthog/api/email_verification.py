@@ -27,7 +27,7 @@ class EmailVerificationCodeUndeliverable(exceptions.APIException):
     status_code = status.HTTP_400_BAD_REQUEST
     default_detail = (
         "We can't send email to this address, so we can't send you a verification code. "
-        "Use a different email address or contact support."
+        "Use a different email address or contact your instance administrator."
     )
     default_code = "email_verification_code_undeliverable"
 

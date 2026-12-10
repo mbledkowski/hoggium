@@ -113,10 +113,7 @@
                 <p class="error-message">{{ error_message }}</p>
             </div>
         </div>
-        <a class="footer-branding"
-           href="https://posthog.com/surveys?utm_source=survey-error"
-           target="_blank"
-           rel="noopener">Survey by PostHog</a>
+        <span class="footer-branding">Survey by Hoggium</span>
         {% if appearance %}
             {{ appearance|json_script:"survey-appearance" }}
             {% include "surveys/_appearance_helpers.html" %}

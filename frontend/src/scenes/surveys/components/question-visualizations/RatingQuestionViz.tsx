@@ -207,9 +207,9 @@ function ThumbsBreakdownViz({ thumbsBreakdown }: { thumbsBreakdown: ThumbsBreakd
             icon: IconThumbsUp,
             count: thumbsBreakdown.thumbsUp,
             label: 'Positive',
-            bgClass: 'bg-brand-blue/10',
-            textClass: 'text-brand-blue',
-            barClass: 'bg-brand-blue',
+            bgClass: 'bg-blue-600/10',
+            textClass: 'text-blue-600',
+            barClass: 'bg-blue-600',
         },
         {
             icon: IconThumbsDown,

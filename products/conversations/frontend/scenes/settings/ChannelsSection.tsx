@@ -2,7 +2,7 @@ import { useValues } from 'kea'
 import { router } from 'kea-router'
 
 import { LemonTab, LemonTabs, LemonTag } from '@posthog/lemon-ui'
-import { Badge, Tabs, TabsContent, TabsList, TabsTrigger } from '@posthog/quill'
+import { Badge, Tabs, TabsContent, TabsList, TabsTrigger } from '@hoggium/quill'
 
 import { FEATURE_FLAGS } from 'lib/constants'
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'

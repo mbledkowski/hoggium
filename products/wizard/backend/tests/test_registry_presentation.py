@@ -15,7 +15,7 @@ class TestWizardRegistryViewSet(APIBaseTest):
         programs = [
             {
                 "id": "posthog-integration",
-                "name": "PostHog integration",
+                "name": "Hoggium integration",
                 "description": "Set up the PostHog SDK integration",
                 "wizard_version": "2.60.0",
                 "command": [],

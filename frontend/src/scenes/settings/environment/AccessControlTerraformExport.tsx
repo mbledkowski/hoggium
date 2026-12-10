@@ -3,7 +3,7 @@ import { useState } from 'react'
 
 import { IconCode2 } from '@posthog/icons'
 import { LemonButton } from '@posthog/lemon-ui'
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import { QuillTerraformExportModal } from 'lib/components/TerraformExporter/QuillTerraformExportModal'
 import { TerraformExportModal } from 'lib/components/TerraformExporter/TerraformExportModal'

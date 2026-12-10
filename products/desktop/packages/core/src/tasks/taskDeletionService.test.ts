@@ -1,4 +1,4 @@
-import type { RootLogger } from "@posthog/di/logger";
+import type { RootLogger } from "@hoggium/di/logger";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type {
   ITaskDeletionHost,

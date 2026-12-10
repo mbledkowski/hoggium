@@ -9,7 +9,7 @@ import {
     Item,
     ItemContent,
     ItemGroup,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 export function QuillIntegrationList({
     isEmpty,

@@ -4,9 +4,9 @@ import { runInNewContext } from 'node:vm'
 
 import { logger } from '~/common/utils/logger'
 
-let rustAddon: typeof import('@posthog/replay-anonymizer') | null = null
+let rustAddon: typeof import('@hoggium/replay-anonymizer') | null = null
 try {
-    rustAddon = require('@posthog/replay-anonymizer')
+    rustAddon = require('@hoggium/replay-anonymizer')
 } catch (e) {
     if (process.env.CI) {
         throw new Error(`replay-anonymizer addon failed to load; the native task test cannot run in CI: ${String(e)}`)

@@ -18,7 +18,7 @@ CATALOGUE = (
     ),
     ModelChoice(runtime_adapter="codex", model="gpt-5.5", label="GPT 5.5", supported_efforts=("low", "high")),
     ModelChoice(runtime_adapter="claude", model="claude-sonnet-4-6", label="Claude Sonnet 4.6", supported_efforts=()),
-    # Served to PostHog Code, but outside the posthog_ai pin a PostHog AI run mints its token under.
+    # Served to Hoggium Code, but outside the posthog_ai pin a Hoggium AI run mints its token under.
     ModelChoice(runtime_adapter="codex", model="zai-org/glm-5.3", label="GLM 5.3", supported_efforts=()),
 )
 CODEX_SELECTION = RunModelSelection(runtime_adapter="codex", model="gpt-5.5", initial_permission_mode="full-access")

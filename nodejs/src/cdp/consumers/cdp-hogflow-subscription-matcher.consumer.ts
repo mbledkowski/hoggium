@@ -316,7 +316,7 @@ type MatchedJob = {
     eventTimestamp?: string
     nextMatch?: WaitMatchEvent
     // Distinct id + name/uuid of the event that satisfied the conversion goal, so the matcher can
-    // emit the `$workflows_conversion` PostHog event for the converting person.
+    // emit the `$workflows_conversion` Hoggium event for the converting person.
     conversionDistinctId?: string
     conversionEventName?: string
     conversionEventUuid?: string

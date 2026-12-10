@@ -1,5 +1,5 @@
 import { IconCheckCircle } from '@posthog/icons'
-import { Text } from '@posthog/quill'
+import { Text } from '@hoggium/quill'
 
 import { cn } from 'lib/utils/css-classes'
 

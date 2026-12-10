@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { Badge, Button, Checkbox, TableCell, TableHead, TableRow } from '@posthog/quill'
+import { Badge, Button, Checkbox, TableCell, TableHead, TableRow } from '@hoggium/quill'
 
 import { EntityFilterInfo } from 'lib/components/EntityFilterInfo'
 import { percentage } from 'lib/utils/numbers'

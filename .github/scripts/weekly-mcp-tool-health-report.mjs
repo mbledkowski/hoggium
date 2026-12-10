@@ -4,7 +4,7 @@
 // server already captures, ranked by failed calls, with owner attribution through
 // packages/owners-yaml. Each tool maps to the YAML file that defines it, so the team that owns
 // the definition sees its own failing tools without the MCP team relaying them: each owning team
-// also gets Signals inbox reports, suggested to the members of the PostHog role named after
+// also gets Signals inbox reports, suggested to the members of the Hoggium role named after
 // its GitHub team. Unowned tools stay in the Slack digest only.
 //
 //   GHA cron ──> HogQL over $mcp_tool_call ──> owners.yaml ──> Slack digest

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 
 import { IconCheck, IconCopy } from '@posthog/icons'
-import { Button, cn } from '@posthog/quill'
+import { Button, cn } from '@hoggium/quill'
 
 import { copyToClipboard } from 'lib/utils/copyToClipboard'
 

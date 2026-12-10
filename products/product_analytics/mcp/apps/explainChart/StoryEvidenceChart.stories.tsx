@@ -2,7 +2,7 @@ import type { Meta, StoryFn, StoryObj } from '@storybook/react'
 import type { ReactElement } from 'react'
 
 import { McpThemeDecorator } from '@posthog/mcp-ui/storybook/decorator'
-import { useChartTheme } from '@posthog/quill-charts'
+import { useChartTheme } from '@hoggium/quill-charts'
 
 import { sqlEvidenceChart } from './sqlEvidenceChart'
 import { StoryEvidenceChart } from './StoryEvidenceChart'

@@ -2,7 +2,7 @@ import { useActions, useValues } from 'kea'
 import { ReactNode, useState } from 'react'
 
 import { IconClock, IconEye, IconPerson } from '@posthog/icons'
-import { Button, Chip, ChipClose } from '@posthog/quill'
+import { Button, Chip, ChipClose } from '@hoggium/quill'
 
 import { convertSecondsToDuration } from 'lib/components/DurationPicker/DurationPicker'
 import { playerSettingsLogic } from 'scenes/session-recordings/player/playerSettingsLogic'

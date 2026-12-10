@@ -9,7 +9,7 @@ import {
     ItemMedia,
     ItemTitle,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 import { getTagProps } from 'scenes/max/components/MaxChangelog'
@@ -37,7 +37,7 @@ export function QuillMaxChangelogSettings({
     if (!hasEntries) {
         return (
             <Text size="xs" variant="muted" render={<p className="m-0" />}>
-                No changelog entries available. Check back later for updates on new PostHog AI features.
+                No changelog entries available. Check back later for updates on new Hoggium AI features.
             </Text>
         )
     }
@@ -45,7 +45,7 @@ export function QuillMaxChangelogSettings({
     return (
         <div className="flex flex-col gap-4">
             <QuillSettingSwitch
-                label="Show 'What's new' button in PostHog AI"
+                label="Show 'What's new' button in Hoggium AI"
                 checked={enabled}
                 onCheckedChange={onToggle}
             />
@@ -75,7 +75,7 @@ export function QuillMaxChangelogSettings({
                     })}
                 </ItemGroup>
                 <Text size="xs" variant="muted" render={<p className="m-0" />}>
-                    See the{' '}
+                    See the upstream PostHog AI{' '}
                     <Button
                         variant="link"
                         size="inline"
@@ -84,7 +84,7 @@ export function QuillMaxChangelogSettings({
                     >
                         complete changelog
                     </Button>{' '}
-                    for all PostHog AI updates.
+                    for more updates.
                 </Text>
             </div>
         </div>

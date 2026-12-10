@@ -107,7 +107,7 @@ export function WorkflowOverviewSuggestions({ id }: { id: string }): JSX.Element
                 <WorkflowSuggestionsReadiness id={id} compact />
             ) : watching ? (
                 <span className="text-sm text-muted">
-                    No suggestions yet. PostHog is watching this workflow and will suggest changes here.
+                    No suggestions yet. Hoggium is watching this workflow and will suggest changes here.
                 </span>
             ) : (
                 <span className="text-sm text-muted">

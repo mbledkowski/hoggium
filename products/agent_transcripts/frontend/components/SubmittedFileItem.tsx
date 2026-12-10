@@ -1,5 +1,5 @@
 import { IconDocument } from '@posthog/icons'
-import { Badge, Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@posthog/quill'
+import { Badge, Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@hoggium/quill'
 
 import { TZLabel } from 'lib/components/TZLabel'
 

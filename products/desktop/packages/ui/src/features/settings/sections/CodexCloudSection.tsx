@@ -1,17 +1,17 @@
-import type { CodexCloudTerminal } from "@posthog/core/integrations/codexCloudAccountService";
+import type { CodexCloudTerminal } from "@hoggium/core/integrations/codexCloudAccountService";
 import { Button, Switch } from "@posthog/quill";
 import { ANALYTICS_EVENTS } from "@posthog/shared";
-import { setCloudSubscriptionOn } from "@posthog/ui/features/settings/adapterSubscription";
+import { setCloudSubscriptionOn } from "@hoggium/ui/features/settings/adapterSubscription";
 import {
   useCodexCloudAccount,
   useCodexCloudAccountService,
   useDisconnectCodexCloudAccount,
-} from "@posthog/ui/features/settings/codexCloudAccount";
-import { CodexCloudAuthTerminalDialog } from "@posthog/ui/features/settings/sections/CodexCloudAuthTerminalDialog";
-import { destroyTerminalSession } from "@posthog/ui/features/terminal/destroyShellTerminal";
-import { toast } from "@posthog/ui/primitives/toast";
-import { track } from "@posthog/ui/shell/analytics";
-import { secureRandomString } from "@posthog/ui/utils/random";
+} from "@hoggium/ui/features/settings/codexCloudAccount";
+import { CodexCloudAuthTerminalDialog } from "@hoggium/ui/features/settings/sections/CodexCloudAuthTerminalDialog";
+import { destroyTerminalSession } from "@hoggium/ui/features/terminal/destroyShellTerminal";
+import { toast } from "@hoggium/ui/primitives/toast";
+import { track } from "@hoggium/ui/shell/analytics";
+import { secureRandomString } from "@hoggium/ui/utils/random";
 import { useMutation } from "@tanstack/react-query";
 import {
   type ReactElement,
@@ -101,7 +101,7 @@ export function CodexCloudSection({
         />
       </div>
       <span className="text-muted-foreground text-xs">
-        PostHog keeps your ChatGPT login and gives each cloud task a short-lived
+        Hoggium keeps your ChatGPT login and gives each cloud task a short-lived
         token. Tasks run when Desktop is closed. Compute is billed separately.
       </span>
       {account.isPending ? (

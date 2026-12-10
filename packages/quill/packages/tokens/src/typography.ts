@@ -1,5 +1,5 @@
 /**
- * PostHog Design System — Typography Tokens
+ * Hoggium Design System — Typography Tokens
  */
 
 import { fontFamilyValue } from './css'

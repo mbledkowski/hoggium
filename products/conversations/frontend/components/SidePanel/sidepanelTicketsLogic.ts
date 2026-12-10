@@ -25,7 +25,7 @@ import {
     warnIfMessageTooLong,
     warnSupportWidgetUnavailable,
 } from 'lib/components/Support/supportLogic'
-import { EMAIL_SUPPORT_BUTTON, lemonToast } from 'lib/lemon-ui/LemonToast/LemonToast'
+import { lemonToast } from 'lib/lemon-ui/LemonToast/LemonToast'
 import { billingLogic } from 'lib/logic/billing/billingLogic'
 import { preflightLogic } from 'lib/logic/preflightLogic'
 import { removeProjectIdIfPresent } from 'lib/utils/kea-router'
@@ -330,7 +330,10 @@ export const sidepanelTicketsLogic = kea<sidepanelTicketsLogicType>([
         setNewTicketContext: (context: string | null) => ({ context }),
         startTicketFromSupportForm: true,
         openPendingTicket: true,
-        sendMessage: (content: string, onSuccess: () => void) => ({ content, onSuccess }),
+        sendMessage: (content: string, onSuccess: () => void) => ({
+            content,
+            onSuccess,
+        }),
         openTicketById: (ticketId: string) => ({ ticketId }),
         setPendingTicketId: (ticketId: string | null) => ({ ticketId }),
         requestRestoreLink: (email: string) => ({ email }),
@@ -527,7 +530,7 @@ export const sidepanelTicketsLogic = kea<sidepanelTicketsLogicType>([
             },
         ],
         // Opening a ticket is the paid part of support. Reading and replying to tickets already in
-        // the account isn't — free plans can end up with tickets via billing questions or PostHog AI
+        // the account isn't — free plans can end up with tickets via billing questions or Hoggium AI
         // bug reports, and abandoning those threads helps nobody.
         canCreateTicket: [
             (s) => [s.billing, s.isCurrentOrganizationNew, s.hasSupportExemption, s.earnsSupportExemption],
@@ -558,7 +561,7 @@ export const sidepanelTicketsLogic = kea<sidepanelTicketsLogicType>([
             (s) => [s.billing, s.billingLoading],
             (billing: BillingType | null, billingLoading: boolean): boolean => !billingLoading && billing !== null,
         ],
-        // Free plans can't open new tickets, but tickets they already have (billing questions, PostHog AI
+        // Free plans can't open new tickets, but tickets they already have (billing questions, Hoggium AI
         // bug reports) stay readable and repliable.
         canAccessTickets: [
             (s) => [s.canCreateTicket, s.tickets],
@@ -644,7 +647,9 @@ export const sidepanelTicketsLogic = kea<sidepanelTicketsLogicType>([
             try {
                 const tickets = await loadTicketsAcrossTabs(
                     async () => {
-                        const response = await posthog.conversations.getTickets({ limit: 50 })
+                        const response = await posthog.conversations.getTickets({
+                            limit: 50,
+                        })
                         return response ? (response.results as ConversationTicket[]) : null
                     },
                     { force, maxAgeMs: POLL_INTERVAL_THREAD }
@@ -789,9 +794,7 @@ export const sidepanelTicketsLogic = kea<sidepanelTicketsLogicType>([
                         message: content,
                         is_new_ticket: values.view === 'new',
                     })
-                    lemonToast.error('Failed to send message. Please try again.', {
-                        button: EMAIL_SUPPORT_BUTTON,
-                    })
+                    lemonToast.error('Failed to send message. Please try again.')
                 }
             } catch (e) {
                 console.error('Failed to send message:', e)
@@ -802,7 +805,7 @@ export const sidepanelTicketsLogic = kea<sidepanelTicketsLogicType>([
                     error: e,
                     is_new_ticket: values.view === 'new',
                 })
-                lemonToast.error('Failed to send message. Please try again.', { button: EMAIL_SUPPORT_BUTTON })
+                lemonToast.error('Failed to send message. Please try again.')
             } finally {
                 actions.setMessageSending(false)
             }
@@ -928,7 +931,10 @@ export const sidepanelTicketsLogic = kea<sidepanelTicketsLogicType>([
             if (!conversations?.requestRestoreLink) {
                 // Returning quietly left the button idle with no explanation. This form already renders
                 // restoreError inline, which beats a toast for something the user has to act on.
-                captureSupportWidgetLoadFailed({ surface: 'restore_form', reason: 'extension_missing' })
+                captureSupportWidgetLoadFailed({
+                    surface: 'restore_form',
+                    reason: 'extension_missing',
+                })
                 actions.setRestoreError(
                     `${SUPPORT_WIDGET_UNAVAILABLE_MESSAGE} Try turning it off for this site and reloading.`
                 )
@@ -942,7 +948,11 @@ export const sidepanelTicketsLogic = kea<sidepanelTicketsLogicType>([
             } catch (e: any) {
                 // Someone who lost their tickets and can't get the restore link has no way back to a
                 // conversation they already started, so it's worth the same visibility as a dead panel
-                captureSupportWidgetLoadFailed({ surface: 'restore_form', reason: 'restore_link_failed', error: e })
+                captureSupportWidgetLoadFailed({
+                    surface: 'restore_form',
+                    reason: 'restore_link_failed',
+                    error: e,
+                })
                 const message =
                     e?.status === 429
                         ? 'Too many requests. Please try again later.'

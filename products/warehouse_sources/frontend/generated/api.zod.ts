@@ -4,7 +4,7 @@
  *   hogli build:openapi
  * Questions or issues? #team-devex on Slack
  *
- * PostHog API - generated
+ * Hoggium API - generated
  * OpenAPI spec version: 1.0.0
  */
 import * as zod from 'zod'
@@ -31,10 +31,10 @@ export const ExternalDataDestinationsCreateBody = /* @__PURE__ */ zod.object({
             'MotherDuck',
         ])
         .describe(
-            '\* `PostHogWarehouse` - PostHog warehouse\n\* `Redshift` - Redshift\n\* `Snowflake` - Snowflake\n\* `BigQuery` - BigQuery\n\* `Postgres` - Postgres\n\* `Databricks` - Databricks\n\* `AzureBlob` - Azure Blob\n\* `S3` - S3\n\* `MotherDuck` - MotherDuck'
+            '\* `PostHogWarehouse` - Hoggium warehouse\n\* `Redshift` - Redshift\n\* `Snowflake` - Snowflake\n\* `BigQuery` - BigQuery\n\* `Postgres` - Postgres\n\* `Databricks` - Databricks\n\* `AzureBlob` - Azure Blob\n\* `S3` - S3\n\* `MotherDuck` - MotherDuck'
         )
         .describe(
-            'Where synced rows are written. The PostHog warehouse is managed for you, so you cannot create one here.\n\n\* `PostHogWarehouse` - PostHog warehouse\n\* `Redshift` - Redshift\n\* `Snowflake` - Snowflake\n\* `BigQuery` - BigQuery\n\* `Postgres` - Postgres\n\* `Databricks` - Databricks\n\* `AzureBlob` - Azure Blob\n\* `S3` - S3\n\* `MotherDuck` - MotherDuck'
+            'Where synced rows are written. The Hoggium warehouse is managed for you, so you cannot create one here.\n\n\* `PostHogWarehouse` - Hoggium warehouse\n\* `Redshift` - Redshift\n\* `Snowflake` - Snowflake\n\* `BigQuery` - BigQuery\n\* `Postgres` - Postgres\n\* `Databricks` - Databricks\n\* `AzureBlob` - Azure Blob\n\* `S3` - S3\n\* `MotherDuck` - MotherDuck'
         ),
     name: zod
         .string()
@@ -50,13 +50,13 @@ export const ExternalDataDestinationsCreateBody = /* @__PURE__ */ zod.object({
         .number()
         .nullish()
         .describe(
-            "Integration holding this destination's credentials. Required for every type except the PostHog warehouse."
+            "Integration holding this destination's credentials. Required for every type except the Hoggium warehouse."
         ),
     migration_item_id: zod
         .uuid()
         .optional()
         .describe(
-            'The warehouse migration item that planned this destination. The integration must keep every setting the connect page prefilled from it, or creation fails before PostHog connects anywhere.'
+            'The warehouse migration item that planned this destination. The integration must keep every setting the connect page prefilled from it, or creation fails before Hoggium connects anywhere.'
         ),
 })
 
@@ -82,10 +82,10 @@ export const ExternalDataDestinationsUpdateBody = /* @__PURE__ */ zod.object({
             'MotherDuck',
         ])
         .describe(
-            '\* `PostHogWarehouse` - PostHog warehouse\n\* `Redshift` - Redshift\n\* `Snowflake` - Snowflake\n\* `BigQuery` - BigQuery\n\* `Postgres` - Postgres\n\* `Databricks` - Databricks\n\* `AzureBlob` - Azure Blob\n\* `S3` - S3\n\* `MotherDuck` - MotherDuck'
+            '\* `PostHogWarehouse` - Hoggium warehouse\n\* `Redshift` - Redshift\n\* `Snowflake` - Snowflake\n\* `BigQuery` - BigQuery\n\* `Postgres` - Postgres\n\* `Databricks` - Databricks\n\* `AzureBlob` - Azure Blob\n\* `S3` - S3\n\* `MotherDuck` - MotherDuck'
         )
         .describe(
-            'Where synced rows are written. The PostHog warehouse is managed for you, so you cannot create one here.\n\n\* `PostHogWarehouse` - PostHog warehouse\n\* `Redshift` - Redshift\n\* `Snowflake` - Snowflake\n\* `BigQuery` - BigQuery\n\* `Postgres` - Postgres\n\* `Databricks` - Databricks\n\* `AzureBlob` - Azure Blob\n\* `S3` - S3\n\* `MotherDuck` - MotherDuck'
+            'Where synced rows are written. The Hoggium warehouse is managed for you, so you cannot create one here.\n\n\* `PostHogWarehouse` - Hoggium warehouse\n\* `Redshift` - Redshift\n\* `Snowflake` - Snowflake\n\* `BigQuery` - BigQuery\n\* `Postgres` - Postgres\n\* `Databricks` - Databricks\n\* `AzureBlob` - Azure Blob\n\* `S3` - S3\n\* `MotherDuck` - MotherDuck'
         ),
     name: zod
         .string()
@@ -101,13 +101,13 @@ export const ExternalDataDestinationsUpdateBody = /* @__PURE__ */ zod.object({
         .number()
         .nullish()
         .describe(
-            "Integration holding this destination's credentials. Required for every type except the PostHog warehouse."
+            "Integration holding this destination's credentials. Required for every type except the Hoggium warehouse."
         ),
     migration_item_id: zod
         .uuid()
         .optional()
         .describe(
-            'The warehouse migration item that planned this destination. The integration must keep every setting the connect page prefilled from it, or creation fails before PostHog connects anywhere.'
+            'The warehouse migration item that planned this destination. The integration must keep every setting the connect page prefilled from it, or creation fails before Hoggium connects anywhere.'
         ),
 })
 
@@ -133,11 +133,11 @@ export const ExternalDataDestinationsPartialUpdateBody = /* @__PURE__ */ zod.obj
             'MotherDuck',
         ])
         .describe(
-            '\* `PostHogWarehouse` - PostHog warehouse\n\* `Redshift` - Redshift\n\* `Snowflake` - Snowflake\n\* `BigQuery` - BigQuery\n\* `Postgres` - Postgres\n\* `Databricks` - Databricks\n\* `AzureBlob` - Azure Blob\n\* `S3` - S3\n\* `MotherDuck` - MotherDuck'
+            '\* `PostHogWarehouse` - Hoggium warehouse\n\* `Redshift` - Redshift\n\* `Snowflake` - Snowflake\n\* `BigQuery` - BigQuery\n\* `Postgres` - Postgres\n\* `Databricks` - Databricks\n\* `AzureBlob` - Azure Blob\n\* `S3` - S3\n\* `MotherDuck` - MotherDuck'
         )
         .optional()
         .describe(
-            'Where synced rows are written. The PostHog warehouse is managed for you, so you cannot create one here.\n\n\* `PostHogWarehouse` - PostHog warehouse\n\* `Redshift` - Redshift\n\* `Snowflake` - Snowflake\n\* `BigQuery` - BigQuery\n\* `Postgres` - Postgres\n\* `Databricks` - Databricks\n\* `AzureBlob` - Azure Blob\n\* `S3` - S3\n\* `MotherDuck` - MotherDuck'
+            'Where synced rows are written. The Hoggium warehouse is managed for you, so you cannot create one here.\n\n\* `PostHogWarehouse` - Hoggium warehouse\n\* `Redshift` - Redshift\n\* `Snowflake` - Snowflake\n\* `BigQuery` - BigQuery\n\* `Postgres` - Postgres\n\* `Databricks` - Databricks\n\* `AzureBlob` - Azure Blob\n\* `S3` - S3\n\* `MotherDuck` - MotherDuck'
         ),
     name: zod
         .string()
@@ -154,13 +154,13 @@ export const ExternalDataDestinationsPartialUpdateBody = /* @__PURE__ */ zod.obj
         .number()
         .nullish()
         .describe(
-            "Integration holding this destination's credentials. Required for every type except the PostHog warehouse."
+            "Integration holding this destination's credentials. Required for every type except the Hoggium warehouse."
         ),
     migration_item_id: zod
         .uuid()
         .optional()
         .describe(
-            'The warehouse migration item that planned this destination. The integration must keep every setting the connect page prefilled from it, or creation fails before PostHog connects anywhere.'
+            'The warehouse migration item that planned this destination. The integration must keep every setting the connect page prefilled from it, or creation fails before Hoggium connects anywhere.'
         ),
 })
 
@@ -519,7 +519,7 @@ export const ExternalDataSourcesCreateBody = /* @__PURE__ */ zod.object({
         .max(externalDataSourcesCreateBodyPrefixMax)
         .nullish()
         .describe(
-            'Prefix added to the table names PostHog creates in HogQL. Does not filter which tables are imported.'
+            'Prefix added to the table names Hoggium creates in HogQL. Does not filter which tables are imported.'
         ),
     description: zod
         .string()
@@ -538,7 +538,7 @@ export const ExternalDataSourcesCreateBody = /* @__PURE__ */ zod.object({
         .describe('\* `web` - web\n\* `api` - api\n\* `mcp` - mcp')
         .default(externalDataSourcesCreateBodyCreatedViaDefault)
         .describe(
-            'Where the request came from: `web` for the in-app UI, `api` for direct API callers, `mcp` for agent\/MCP tool calls. `wizard` and `self_driving` cannot be set directly — they are derived server-side for wizard- and PostHog Desktop-driven MCP calls. Defaults to `api`.\n\n\* `web` - web\n\* `api` - api\n\* `mcp` - mcp'
+            'Where the request came from: `web` for the in-app UI, `api` for direct API callers, `mcp` for agent\/MCP tool calls. `wizard` and `self_driving` cannot be set directly — they are derived server-side for wizard- and Hoggium Desktop-driven MCP calls. Defaults to `api`.\n\n\* `web` - web\n\* `api` - api\n\* `mcp` - mcp'
         ),
     direct_query_enabled: zod
         .boolean()
@@ -550,7 +550,7 @@ export const ExternalDataSourcesCreateBody = /* @__PURE__ */ zod.object({
         .array(zod.uuid())
         .optional()
         .describe(
-            'Destinations every table on this source writes to. Set here rather than afterwards, so the opening sync already carries them. Omit to write to the PostHog warehouse only.'
+            'Destinations every table on this source writes to. Set here rather than afterwards, so the opening sync already carries them. Omit to write to the Hoggium warehouse only.'
         ),
 })
 
@@ -578,7 +578,7 @@ export const ExternalDataSourcesUpdateBody = /* @__PURE__ */ zod
             ])
             .optional()
             .describe(
-                "How this source was created. Defaults to `api` on create when omitted. `web` for the in-app UI, `api` for direct API callers, `mcp` for agent\/MCP tool calls, `wizard` for the setup wizard and `self_driving` for the PostHog Desktop app (both derived server-side from the caller's user agent). Ignored on update.\n\n\* `web` - web\n\* `api` - api\n\* `mcp` - mcp\n\* `wizard` - wizard\n\* `self_driving` - self_driving"
+                "How this source was created. Defaults to `api` on create when omitted. `web` for the in-app UI, `api` for direct API callers, `mcp` for agent\/MCP tool calls, `wizard` for the setup wizard and `self_driving` for the Hoggium Desktop app (both derived server-side from the caller's user agent). Ignored on update.\n\n\* `web` - web\n\* `api` - api\n\* `mcp` - mcp\n\* `wizard` - wizard\n\* `self_driving` - self_driving"
             ),
         client_secret: zod.string(),
         account_id: zod.string(),
@@ -648,7 +648,7 @@ export const ExternalDataSourcesPartialUpdateBody = /* @__PURE__ */ zod
             ])
             .optional()
             .describe(
-                "How this source was created. Defaults to `api` on create when omitted. `web` for the in-app UI, `api` for direct API callers, `mcp` for agent\/MCP tool calls, `wizard` for the setup wizard and `self_driving` for the PostHog Desktop app (both derived server-side from the caller's user agent). Ignored on update.\n\n\* `web` - web\n\* `api` - api\n\* `mcp` - mcp\n\* `wizard` - wizard\n\* `self_driving` - self_driving"
+                "How this source was created. Defaults to `api` on create when omitted. `web` for the in-app UI, `api` for direct API callers, `mcp` for agent\/MCP tool calls, `wizard` for the setup wizard and `self_driving` for the Hoggium Desktop app (both derived server-side from the caller's user agent). Ignored on update.\n\n\* `web` - web\n\* `api` - api\n\* `mcp` - mcp\n\* `wizard` - wizard\n\* `self_driving` - self_driving"
             ),
         client_secret: zod.string().optional(),
         account_id: zod.string().optional(),
@@ -695,7 +695,7 @@ export const ExternalDataSourcesPartialUpdateBody = /* @__PURE__ */ zod
     .describe('Mixin for serializers to add user access control fields')
 
 /**
- * Creates a table in an object storage source (Amazon S3, Google Cloud Storage, Azure Blob Storage or Cloudflare R2) from a folder, a file or a wildcard pattern in the source's bucket. PostHog reads only that location to check the files, and does not sync data. The new table is turned off. Turn it on with a schema update to start syncing it.
+ * Creates a table in an object storage source (Amazon S3, Google Cloud Storage, Azure Blob Storage or Cloudflare R2) from a folder, a file or a wildcard pattern in the source's bucket. Hoggium reads only that location to check the files, and does not sync data. The new table is turned off. Turn it on with a schema update to start syncing it.
  * @summary Add a table to an object storage source by its path
  */
 export const externalDataSourcesAddTableCreateBodyNameMax = 128
@@ -874,7 +874,7 @@ export const ExternalDataSourcesCheckCdcPrerequisitesForSourceCreateBody = /* @_
             ])
             .optional()
             .describe(
-                "How this source was created. Defaults to `api` on create when omitted. `web` for the in-app UI, `api` for direct API callers, `mcp` for agent\/MCP tool calls, `wizard` for the setup wizard and `self_driving` for the PostHog Desktop app (both derived server-side from the caller's user agent). Ignored on update.\n\n\* `web` - web\n\* `api` - api\n\* `mcp` - mcp\n\* `wizard` - wizard\n\* `self_driving` - self_driving"
+                "How this source was created. Defaults to `api` on create when omitted. `web` for the in-app UI, `api` for direct API callers, `mcp` for agent\/MCP tool calls, `wizard` for the setup wizard and `self_driving` for the Hoggium Desktop app (both derived server-side from the caller's user agent). Ignored on update.\n\n\* `web` - web\n\* `api` - api\n\* `mcp` - mcp\n\* `wizard` - wizard\n\* `self_driving` - self_driving"
             ),
         client_secret: zod.string(),
         account_id: zod.string(),
@@ -956,10 +956,10 @@ export const externalDataSourcesEnableCdcCreateBodyCdcManagementModeDefault = `p
 export const ExternalDataSourcesEnableCdcCreateBody = /* @__PURE__ */ zod.object({
     cdc_management_mode: zod
         .enum(['posthog', 'self_managed'])
-        .describe('\* `posthog` - PostHog\n\* `self_managed` - Self managed')
+        .describe('\* `posthog` - Hoggium\n\* `self_managed` - Self managed')
         .default(externalDataSourcesEnableCdcCreateBodyCdcManagementModeDefault)
         .describe(
-            "Who owns the replication slot and publication. 'posthog' (default) lets PostHog create and drop them, which needs a database user that can manage replication. 'self_managed' expects the customer to have created the publication already; PostHog only creates the slot.\n\n\* `posthog` - PostHog\n\* `self_managed` - Self managed"
+            "Who owns the replication slot and publication. 'posthog' (default) lets Hoggium create and drop them, which needs a database user that can manage replication. 'self_managed' expects the customer to have created the publication already; Hoggium only creates the slot.\n\n\* `posthog` - Hoggium\n\* `self_managed` - Self managed"
         ),
     cdc_slot_name: zod
         .string()
@@ -975,7 +975,7 @@ export const ExternalDataSourcesEnableCdcCreateBody = /* @__PURE__ */ zod.object
         .boolean()
         .optional()
         .describe(
-            "Whether PostHog drops the replication slot automatically when lag is critical, to protect the source database disk. Only applies in 'posthog' management mode. Defaults to true."
+            "Whether Hoggium drops the replication slot automatically when lag is critical, to protect the source database disk. Only applies in 'posthog' management mode. Defaults to true."
         ),
     cdc_lag_warning_threshold_mb: zod
         .number()
@@ -1013,7 +1013,7 @@ export const ExternalDataSourcesRefreshSchemasCreateBody = /* @__PURE__ */ zod
             ])
             .optional()
             .describe(
-                "How this source was created. Defaults to `api` on create when omitted. `web` for the in-app UI, `api` for direct API callers, `mcp` for agent\/MCP tool calls, `wizard` for the setup wizard and `self_driving` for the PostHog Desktop app (both derived server-side from the caller's user agent). Ignored on update.\n\n\* `web` - web\n\* `api` - api\n\* `mcp` - mcp\n\* `wizard` - wizard\n\* `self_driving` - self_driving"
+                "How this source was created. Defaults to `api` on create when omitted. `web` for the in-app UI, `api` for direct API callers, `mcp` for agent\/MCP tool calls, `wizard` for the setup wizard and `self_driving` for the Hoggium Desktop app (both derived server-side from the caller's user agent). Ignored on update.\n\n\* `web` - web\n\* `api` - api\n\* `mcp` - mcp\n\* `wizard` - wizard\n\* `self_driving` - self_driving"
             ),
         client_secret: zod.string(),
         account_id: zod.string(),
@@ -1083,7 +1083,7 @@ export const ExternalDataSourcesReloadCreateBody = /* @__PURE__ */ zod
             ])
             .optional()
             .describe(
-                "How this source was created. Defaults to `api` on create when omitted. `web` for the in-app UI, `api` for direct API callers, `mcp` for agent\/MCP tool calls, `wizard` for the setup wizard and `self_driving` for the PostHog Desktop app (both derived server-side from the caller's user agent). Ignored on update.\n\n\* `web` - web\n\* `api` - api\n\* `mcp` - mcp\n\* `wizard` - wizard\n\* `self_driving` - self_driving"
+                "How this source was created. Defaults to `api` on create when omitted. `web` for the in-app UI, `api` for direct API callers, `mcp` for agent\/MCP tool calls, `wizard` for the setup wizard and `self_driving` for the Hoggium Desktop app (both derived server-side from the caller's user agent). Ignored on update.\n\n\* `web` - web\n\* `api` - api\n\* `mcp` - mcp\n\* `wizard` - wizard\n\* `self_driving` - self_driving"
             ),
         client_secret: zod.string(),
         account_id: zod.string(),
@@ -1161,7 +1161,7 @@ export const ExternalDataSourcesUpdateCdcSettingsCreateBody = /* @__PURE__ */ zo
         .boolean()
         .optional()
         .describe(
-            "Whether PostHog drops the replication slot automatically when lag is critical. Only applies in 'posthog' management mode."
+            "Whether Hoggium drops the replication slot automatically when lag is critical. Only applies in 'posthog' management mode."
         ),
     cdc_lag_warning_threshold_mb: zod
         .number()
@@ -1187,17 +1187,17 @@ export const ExternalDataSourcesUpdateWebhookInputsCreateBody = /* @__PURE__ */ 
 })
 
 /**
- * Create the planned PostHog source for one migration item, then set its sync schedule.
+ * Create the planned Hoggium source for one migration item, then set its sync schedule.
  */
 export const externalDataSourcesApplyMigrationItemCreateBodyPrefixMax = 100
 
 export const externalDataSourcesApplyMigrationItemCreateBodyCreatedViaDefault = `api`
 
 export const ExternalDataSourcesApplyMigrationItemCreateBody = /* @__PURE__ */ zod.object({
-    item_id: zod.uuid().describe('The migration item to create a PostHog source for.'),
+    item_id: zod.uuid().describe('The migration item to create a Hoggium source for.'),
     credential_id: zod
         .uuid()
-        .describe("Stored credential from the source connect page, for the item's PostHog source type."),
+        .describe("Stored credential from the source connect page, for the item's Hoggium source type."),
     prefix: zod
         .string()
         .max(externalDataSourcesApplyMigrationItemCreateBodyPrefixMax)
@@ -1206,7 +1206,7 @@ export const ExternalDataSourcesApplyMigrationItemCreateBody = /* @__PURE__ */ z
     destination_ids: zod
         .array(zod.uuid())
         .optional()
-        .describe('Destinations to write the new source to. Omit to write to the PostHog warehouse.'),
+        .describe('Destinations to write the new source to. Omit to write to the Hoggium warehouse.'),
     table_overrides: zod
         .array(
             zod.object({
@@ -1218,7 +1218,7 @@ export const ExternalDataSourcesApplyMigrationItemCreateBody = /* @__PURE__ */ z
                 posthog_table: zod
                     .string()
                     .nullable()
-                    .describe('The PostHog table to sync it as. Null leaves the table out.'),
+                    .describe('The Hoggium table to sync it as. Null leaves the table out.'),
             })
         )
         .optional()
@@ -1254,7 +1254,7 @@ export const ExternalDataSourcesCheckCdcPrerequisitesCreateBody = /* @__PURE__ *
         .string()
         .optional()
         .describe(
-            "Who owns the replication slot and publication: 'posthog' (default, PostHog creates them) or 'self_managed' (the user created them)."
+            "Who owns the replication slot and publication: 'posthog' (default, Hoggium creates them) or 'self_managed' (the user created them)."
         ),
     tables: zod
         .array(zod.string())
@@ -1504,7 +1504,7 @@ export const ExternalDataSourcesSetupCreateBody = /* @__PURE__ */ zod.object({
         .max(externalDataSourcesSetupCreateBodyPrefixMax)
         .nullish()
         .describe(
-            "Prefix added to the table names PostHog creates in HogQL, e.g. 'stripe' produces stripe_charges. Does not filter which tables are imported. Defaults to the source type."
+            "Prefix added to the table names Hoggium creates in HogQL, e.g. 'stripe' produces stripe_charges. Does not filter which tables are imported. Defaults to the source type."
         ),
     description: zod
         .string()
@@ -1550,7 +1550,7 @@ export const ExternalDataSourcesSourcePrefixCreateBody = /* @__PURE__ */ zod
             ])
             .optional()
             .describe(
-                "How this source was created. Defaults to `api` on create when omitted. `web` for the in-app UI, `api` for direct API callers, `mcp` for agent\/MCP tool calls, `wizard` for the setup wizard and `self_driving` for the PostHog Desktop app (both derived server-side from the caller's user agent). Ignored on update.\n\n\* `web` - web\n\* `api` - api\n\* `mcp` - mcp\n\* `wizard` - wizard\n\* `self_driving` - self_driving"
+                "How this source was created. Defaults to `api` on create when omitted. `web` for the in-app UI, `api` for direct API callers, `mcp` for agent\/MCP tool calls, `wizard` for the setup wizard and `self_driving` for the Hoggium Desktop app (both derived server-side from the caller's user agent). Ignored on update.\n\n\* `web` - web\n\* `api` - api\n\* `mcp` - mcp\n\* `wizard` - wizard\n\* `self_driving` - self_driving"
             ),
         client_secret: zod.string(),
         account_id: zod.string(),
@@ -1599,7 +1599,7 @@ export const ExternalDataSourcesSourcePrefixCreateBody = /* @__PURE__ */ zod
 /**
  * Validate and store credentials for a data warehouse source without creating the source.
  *
- * Backs the source connect page: the user enters credentials directly in PostHog, they are
+ * Backs the source connect page: the user enters credentials directly in Hoggium, they are
  * checked against a live connection, then stashed encrypted in a temporary store. The returned
  * credential id can be passed to `setup` as {'credential_id': <id>} to create the source — so
  * secrets never travel through an agent conversation. The stash is single-use: it is deleted
@@ -1616,7 +1616,7 @@ export const ExternalDataSourcesStoreCredentialsCreateBody = /* @__PURE__ */ zod
         .uuid()
         .optional()
         .describe(
-            'The migration item whose prefilled settings the connect page showed. Every prefilled setting must keep its value, or the request is rejected before PostHog connects anywhere.'
+            'The migration item whose prefilled settings the connect page showed. Every prefilled setting must keep its value, or the request is rejected before Hoggium connects anywhere.'
         ),
 })
 
@@ -1682,7 +1682,7 @@ export const WarehouseAlertsDestinationsDeleteCreateBody = /* @__PURE__ */ zod.o
 })
 
 /**
- * Import a team's Fivetran setup and plan the PostHog sources that replace it.
+ * Import a team's Fivetran setup and plan the Hoggium sources that replace it.
  */
 export const WarehouseMigrationsCreateBody = /* @__PURE__ */ zod.object({
     provider: zod
@@ -1710,7 +1710,7 @@ export const WarehouseMigrationsConnectionsCreateBody = /* @__PURE__ */ zod.obje
         .max(warehouseMigrationsConnectionsCreateBodyDestinationsMax)
         .optional()
         .describe(
-            "Fivetran destination details responses, unchanged. Send them before the connections that use them, so PostHog reads each connection's sync time in its destination's time zone."
+            "Fivetran destination details responses, unchanged. Send them before the connections that use them, so Hoggium reads each connection's sync time in its destination's time zone."
         ),
     connections: zod
         .array(
@@ -1731,7 +1731,7 @@ export const WarehouseMigrationsConnectionsCreateBody = /* @__PURE__ */ zod.obje
         .max(warehouseMigrationsConnectionsCreateBodyConnectionsMax)
         .optional()
         .describe(
-            'At most 25 connections. A connection uploaded again replaces its plan, unless it is already created in PostHog or skipped.'
+            'At most 25 connections. A connection uploaded again replaces its plan, unless it is already created in Hoggium or skipped.'
         ),
 })
 

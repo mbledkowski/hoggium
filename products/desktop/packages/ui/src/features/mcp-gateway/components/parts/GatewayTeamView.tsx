@@ -3,16 +3,16 @@ import type {
   McpGatewayMemberSummary,
   McpGatewayServer,
   McpServiceAccount,
-} from "@posthog/api-client/posthog-client";
-import { UserAvatar } from "@posthog/ui/features/auth/UserAvatar";
+} from "@hoggium/api-client/posthog-client";
+import { UserAvatar } from "@hoggium/ui/features/auth/UserAvatar";
 import {
   gatewayUserName,
   RobotAvatar,
-} from "@posthog/ui/features/mcp-gateway/components/parts/avatars";
-import type { GatewayRoute } from "@posthog/ui/features/mcp-gateway/gatewayRoute";
-import { useGatewayMembers } from "@posthog/ui/features/mcp-gateway/hooks/useGatewayMembers";
-import { useGatewayServers } from "@posthog/ui/features/mcp-gateway/hooks/useGatewayServers";
-import { useServiceAccounts } from "@posthog/ui/features/mcp-gateway/hooks/useServiceAccounts";
+} from "@hoggium/ui/features/mcp-gateway/components/parts/avatars";
+import type { GatewayRoute } from "@hoggium/ui/features/mcp-gateway/gatewayRoute";
+import { useGatewayMembers } from "@hoggium/ui/features/mcp-gateway/hooks/useGatewayMembers";
+import { useGatewayServers } from "@hoggium/ui/features/mcp-gateway/hooks/useGatewayServers";
+import { useServiceAccounts } from "@hoggium/ui/features/mcp-gateway/hooks/useServiceAccounts";
 import {
   Badge,
   Flex,
@@ -57,7 +57,7 @@ export function GatewayTeamView({
       <Flex direction="column" gap="1">
         <Heading className="font-bold text-2xl">Team & agents</Heading>
         <Text color="gray" className="max-w-[560px] text-sm">
-          Control access for your team members and PostHog agents.
+          Control access for your team members and Hoggium agents.
         </Text>
       </Flex>
 

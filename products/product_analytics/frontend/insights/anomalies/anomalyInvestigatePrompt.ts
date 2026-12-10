@@ -69,7 +69,7 @@ export function anomalyInvestigateContextItems(
     ]
 }
 
-/** One message for the PostHog AI views that take a plain prompt and no context items. */
+/** One message for the Hoggium AI views that take a plain prompt and no context items. */
 export function anomalyInvestigateMessage(contextItems: AttachedContextItem[]): string {
     return wrapWithPosthogContext(ANOMALY_INVESTIGATE_PROMPT, contextItems)
 }

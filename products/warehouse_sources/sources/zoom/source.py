@@ -194,7 +194,7 @@ class ZoomSource(ResumableSource[ZoomSourceConfig, ZoomResumeConfig]):
             category=DataWarehouseSourceCategory.COMMUNICATION,
             label="Zoom",
             releaseStatus=ReleaseStatus.GA,
-            caption="""Sync your Zoom users, groups, meetings, webinars, registrants, panelists, attendance, poll and Q&A results, usage reports, AI meeting summaries, and cloud recordings into the PostHog Data warehouse.
+            caption="""Sync your Zoom users, groups, meetings, webinars, registrants, panelists, attendance, poll and Q&A results, usage reports, AI meeting summaries, and cloud recordings into the Hoggium Data warehouse.
 
 Create a **Server-to-Server OAuth** app in the [Zoom App Marketplace](https://marketplace.zoom.us/develop/create) and copy its Account ID, Client ID, and Client Secret below.
 

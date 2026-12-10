@@ -1,4 +1,4 @@
-import { type ValueDomain } from '@posthog/quill-charts'
+import { type ValueDomain } from '@hoggium/quill-charts'
 
 import { formatPercentage } from 'lib/utils/numbers'
 

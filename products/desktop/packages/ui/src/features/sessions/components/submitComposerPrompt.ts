@@ -1,8 +1,8 @@
 import {
   contentToXml,
   type EditorContent,
-} from "@posthog/core/message-editor/content";
-import type { EditorHandle } from "@posthog/ui/features/message-editor/types";
+} from "@hoggium/core/message-editor/content";
+import type { EditorHandle } from "@hoggium/ui/features/message-editor/types";
 
 type ComposerEditor = Pick<EditorHandle, "clear" | "isEmpty" | "setContent">;
 

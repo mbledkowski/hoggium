@@ -86,7 +86,7 @@ _COMMA_TABLE_RE = re.compile(
 # A CTE name read later in the query is not a table, so the system-table check drops it.
 _CTE_NAME_RE = re.compile(r"(?:\bwith|,)\s*(\w+)\s+as\s*\(")
 _INFO_SYNTHETIC_PREFIX = "__info__:"
-# Matches the PostHog MCP namespace across regional server names —
+# Matches the Hoggium MCP namespace across regional server names —
 # ``mcp__posthog__``, ``mcp__posthog_us__``, ``mcp__posthog_eu__``, etc.
 _POSTHOG_MCP_RE = re.compile(r"^mcp__posthog(_[a-z0-9]+)*__")
 _TOOL_DISCOVERY_COMMANDS = frozenset({"info", "learn", "schema", "search", "tools"})
@@ -1067,7 +1067,7 @@ class NoncanonicalBadgeShown(Scorer):
     """
 
     def _name(self) -> str:
-        # Both badges report under one name because PostHog upload accepts only registered scorer versions.
+        # Both badges report under one name because Hoggium upload accepts only registered scorer versions.
         return "proposed_badge"
 
     def _run_eval_sync(self, output: dict | None, expected: dict | None = None, **kwargs) -> Score:

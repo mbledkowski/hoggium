@@ -1,5 +1,5 @@
 import { CaretDownIcon, SparkleIcon } from "@phosphor-icons/react";
-import { parsePrUrl } from "@posthog/core/inbox/reportPresentation";
+import { parsePrUrl } from "@hoggium/core/inbox/reportPresentation";
 import {
   Button,
   Combobox,
@@ -10,15 +10,15 @@ import {
   ComboboxList,
   ComboboxTrigger,
 } from "@posthog/quill";
-import { useOptionalAuthenticatedClient } from "@posthog/ui/features/auth/authClient";
+import { useOptionalAuthenticatedClient } from "@hoggium/ui/features/auth/authClient";
 import {
   getAuthIdentity,
   useAuthStateValue,
-} from "@posthog/ui/features/auth/store";
-import { useCurrentUser } from "@posthog/ui/features/auth/useCurrentUser";
-import { useTeamSkills } from "@posthog/ui/features/skills/useTeamSkills";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
-import { openTaskInput } from "@posthog/ui/router/useOpenTask";
+} from "@hoggium/ui/features/auth/store";
+import { useCurrentUser } from "@hoggium/ui/features/auth/useCurrentUser";
+import { useTeamSkills } from "@hoggium/ui/features/skills/useTeamSkills";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
+import { openTaskInput } from "@hoggium/ui/router/useOpenTask";
 import { Link } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { usePrSkillUsageStore } from "./prSkillUsageStore";
@@ -56,7 +56,7 @@ export function PrSkillMenu({ prUrl }: { prUrl: string }) {
     if (!name) return;
     if (scope) recordChoice(scope, name);
     openTaskInput({
-      initialPrompt: `Run the ${name} skill from the PostHog skills store for this pull request: https://github.com/${pr.repoSlug}/pull/${pr.number}`,
+      initialPrompt: `Run the ${name} skill from the Hoggium skills store for this pull request: https://github.com/${pr.repoSlug}/pull/${pr.number}`,
       initialCloudRepository: pr.repoSlug,
     });
     setOpen(false);

@@ -11,7 +11,7 @@ from posthog.admin.console.organization_tools import DeactivationReasonForm, dea
 from posthog.admin.console.panels import MAX_FACTS_PER_PANEL, Fact, Operation, Owner, Panel, Tone
 from posthog.admin.console.registry import console
 from posthog.models.organization import Organization
-from posthog.settings.ee import EE_AVAILABLE
+from posthog.settings import EE_AVAILABLE
 
 logger = structlog.get_logger(__name__)
 

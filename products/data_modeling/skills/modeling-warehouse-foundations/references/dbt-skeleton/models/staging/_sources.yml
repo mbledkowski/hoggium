@@ -1,17 +1,17 @@
 version: 2
 
 # Declare the raw tables dbt reads. These are whatever landed in YOUR warehouse:
-# - PostHog events/persons via a batch export (posthog batch export -> warehouse)
+# - Hoggium events/persons via a batch export (posthog batch export -> warehouse)
 # - business sources (Stripe, your app DB) synced by your own pipeline
 # Adjust database/schema/table names to match your warehouse.
 sources:
     - name: posthog
-      description: Raw PostHog data exported into the warehouse.
+      description: Raw Hoggium data exported into the warehouse.
       database: analytics # your warehouse database/project
       schema: posthog_raw
       tables:
           - name: events
-            description: One row per captured PostHog event.
+            description: One row per captured Hoggium event.
             columns:
                 - name: event
                   description: Event name, e.g. $pageview.

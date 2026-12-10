@@ -6,7 +6,7 @@ import {
   PlayIcon,
   TagIcon,
 } from "@phosphor-icons/react";
-import type { RecordingExport } from "@posthog/api-client/posthog-client";
+import type { RecordingExport } from "@hoggium/api-client/posthog-client";
 import {
   Button,
   Dialog,
@@ -22,18 +22,18 @@ import {
   stripScoutPrefix,
 } from "@posthog/shared/scout-names";
 import type { Signal, SignalFindingContent } from "@posthog/shared/types";
-import { useAuthStateValue } from "@posthog/ui/features/auth/store";
-import { MarkdownRenderer } from "@posthog/ui/features/editor/components/MarkdownRenderer";
-import { getSourceProductMeta } from "@posthog/ui/features/inbox/components/utils/source-product-icons";
-import { useScoutNamesBySkill } from "@posthog/ui/features/scouts/hooks/useScoutNamesBySkill";
-import { useAuthenticatedQuery } from "@posthog/ui/hooks/useAuthenticatedQuery";
-import { RelativeTimestamp } from "@posthog/ui/primitives/RelativeTimestamp";
+import { useAuthStateValue } from "@hoggium/ui/features/auth/store";
+import { MarkdownRenderer } from "@hoggium/ui/features/editor/components/MarkdownRenderer";
+import { getSourceProductMeta } from "@hoggium/ui/features/inbox/components/utils/source-product-icons";
+import { useScoutNamesBySkill } from "@hoggium/ui/features/scouts/hooks/useScoutNamesBySkill";
+import { useAuthenticatedQuery } from "@hoggium/ui/hooks/useAuthenticatedQuery";
+import { RelativeTimestamp } from "@hoggium/ui/primitives/RelativeTimestamp";
 import {
   colonOffsetToSeconds,
   errorTrackingIssueUrl,
   sessionRecordingUrl,
   supportTicketUrl,
-} from "@posthog/ui/utils/posthogLinks";
+} from "@hoggium/ui/utils/posthogLinks";
 import { Badge, Box, Flex, Text } from "@radix-ui/themes";
 import { type ReactNode, useCallback, useMemo, useRef, useState } from "react";
 import { clipTimeForMoment } from "./recordingClipTime";
@@ -919,7 +919,7 @@ function SessionRecordingPreview({
               {momentLabel == null
                 ? "The rendered clip from this session."
                 : momentReachable === false
-                  ? `The clip stops before ${momentLabel}. Open the session in PostHog to reach that moment.`
+                  ? `The clip stops before ${momentLabel}. Open the session in Hoggium to reach that moment.`
                   : `The rendered clip, at ${momentLabel} in the session.`}
             </DialogDescription>
           </DialogHeader>
@@ -969,7 +969,7 @@ function SessionRecordingPreview({
                 rel="noreferrer"
                 className="inline-flex items-center gap-1 text-[12px] text-gray-10 no-underline hover:text-gray-12"
               >
-                Open in PostHog
+                Open in Hoggium
                 <ArrowSquareOutIcon size={12} />
               </a>
             )}

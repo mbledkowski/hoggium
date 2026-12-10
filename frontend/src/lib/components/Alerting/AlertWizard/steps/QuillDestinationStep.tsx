@@ -10,7 +10,7 @@ import {
     Heading,
     Skeleton,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { lazyWithRetry } from 'lib/utils/retryImport'
 

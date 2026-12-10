@@ -37,7 +37,7 @@ DEFAULT_LAYOUT = AnalyticsFragmentLayout(
         AnalyticsFragmentSection(id="recents", title="Recents", items=[_list(AnalyticsListSource.RECENTS)]),
         AnalyticsFragmentSection(
             id="by-posthog",
-            title="By PostHog",
+            title="By Hoggium",
             icon=FragmentIcon.POSTHOG,
             items=[_list(AnalyticsListSource.BY_POSTHOG)],
         ),

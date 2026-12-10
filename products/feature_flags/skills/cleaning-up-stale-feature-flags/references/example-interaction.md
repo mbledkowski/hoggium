@@ -43,9 +43,9 @@ Agent steps:
    Nothing calls the generic isEnabled helper now. I left it in place, because removing
    it changes the flag abstraction rather than this flag. Delete it if you want to.
 
-   I have not changed the flag in PostHog, and archiving is not automated yet. Once
+   I have not changed the flag in Hoggium, and archiving is not automated yet. Once
    this PR is deployed (merged is not enough), come back and I'll check whether any
-   other repository still references the flag. Then archive it in PostHog yourself.
+   other repository still references the flag. Then archive it in Hoggium yourself.
 
    Want me to do beta-dashboard-v2 next?"
 ```

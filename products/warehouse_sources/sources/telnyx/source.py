@@ -136,7 +136,7 @@ class TelnyxSource(ResumableSource[TelnyxSourceConfig, TelnyxResumeConfig]):
             caption=(
                 "Enter your Telnyx API v2 key to pull messaging, voice, verify, wireless, and media "
                 "storage detail records, plus the phone numbers, messaging profiles, connections, "
-                "conferences, Verify profiles, and SIM cards they reference, into the PostHog Data warehouse. "
+                "conferences, Verify profiles, and SIM cards they reference, into the Hoggium Data warehouse. "
                 "Generate a key from **API Keys** in the Telnyx portal."
             ),
             iconPath="/static/services/telnyx.png",

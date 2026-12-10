@@ -1,10 +1,10 @@
 ---
-title: Send AWS CloudWatch logs to PostHog
+title: Send AWS CloudWatch logs to Hoggium
 sidebar: Docs
 showTitle: true
 ---
 
-PostHog has an HTTP endpoint that accepts deliveries from an [Amazon Data Firehose](https://docs.aws.amazon.com/firehose/latest/dev/what-is-this-service.html) stream, so you don't have to run a forwarder. A CloudWatch subscription filter copies a log group into the stream, and the stream posts batches to PostHog. Everything runs in your AWS account.
+Hoggium has an HTTP endpoint that accepts deliveries from an [Amazon Data Firehose](https://docs.aws.amazon.com/firehose/latest/dev/what-is-this-service.html) stream, so you don't have to run a forwarder. A CloudWatch subscription filter copies a log group into the stream, and the stream posts batches to Hoggium. Everything runs in your AWS account.
 
 This works for any CloudWatch log group: Lambda, RDS, ECS, API Gateway, VPC flow logs, and anything your own code writes.
 
@@ -33,7 +33,7 @@ The template below creates the stream, the roles, a backup bucket, a log group f
 
 1. Save it as `posthog-cloudwatch-logs.yaml`.
 2. Open **CloudFormation > Create stack > With new resources**, choose **Upload a template file**, and pick the file.
-3. Fill in `PostHogEndpointUrl`, `PostHogAccessKey` (your project API key), and `LogGroupName`. Optionally set `FilterPattern` to forward only some lines.
+3. Fill in `HoggiumEndpointUrl`, `HoggiumAccessKey` (your project API key), and `LogGroupName`. Optionally set `FilterPattern` to forward only some lines.
 4. Create the stack.
 
 To add more log groups, run one command per group with the stack's `DeliveryStreamArn` and `LogsToFirehoseRoleArn` outputs. They share the stream, so you don't need a second stack. Each group can have its own filter pattern. This one forwards only warnings and errors:
@@ -52,21 +52,21 @@ If you manage several log groups, the [Terraform configuration](#set-it-up-with-
 ```yaml
 AWSTemplateFormatVersion: '2010-09-09'
 Description: >-
-  Streams one CloudWatch log group into PostHog Logs through an Amazon Data Firehose
+  Streams one CloudWatch log group into Hoggium Logs through an Amazon Data Firehose
   HTTP endpoint destination. Add more subscription filters that point at the same stream
   to include more log groups.
 
 Parameters:
-  PostHogEndpointUrl:
+  HoggiumEndpointUrl:
     Type: String
     Description: >-
-      PostHog Firehose endpoint URL. Amazon Data Firehose delivers only to HTTPS endpoints,
-      so a self-hosted PostHog must be reachable from AWS over HTTPS.
+      Hoggium Firehose endpoint URL. Amazon Data Firehose delivers only to HTTPS endpoints,
+      so a self-hosted Hoggium must be reachable from AWS over HTTPS.
     AllowedPattern: '^https://.+'
-  PostHogAccessKey:
+  HoggiumAccessKey:
     Type: String
     NoEcho: true
-    Description: Your PostHog project API key.
+    Description: Your Hoggium project API key.
   LogGroupName:
     Type: String
     Description: CloudWatch log group to stream, for example /aws/lambda/checkout-api.
@@ -81,7 +81,7 @@ Parameters:
     Default: 1
     MinValue: 1
     MaxValue: 4
-    Description: Firehose buffer size in MB. PostHog rejects a delivery above 8 MB, and Firehose base64-encodes each record on the way out, so 1 leaves room for that.
+    Description: Firehose buffer size in MB. Hoggium rejects a delivery above 8 MB, and Firehose base64-encodes each record on the way out, so 1 leaves room for that.
   BufferIntervalSeconds:
     Type: Number
     Default: 60
@@ -139,7 +139,7 @@ Resources:
               Bool:
                 aws:SecureTransport: false
 
-  # Firehose writes PostHog's response here when a delivery fails, which is what
+  # Firehose writes Hoggium's response here when a delivery fails, which is what
   # the stream's Error logs tab reads.
   FirehoseErrorLogGroup:
     Type: AWS::Logs::LogGroup
@@ -203,9 +203,9 @@ Resources:
         KeyType: AWS_OWNED_CMK
       HttpEndpointDestinationConfiguration:
         EndpointConfiguration:
-          Name: PostHog
-          Url: !Ref PostHogEndpointUrl
-          AccessKey: !Ref PostHogAccessKey
+          Name: Hoggium
+          Url: !Ref HoggiumEndpointUrl
+          AccessKey: !Ref HoggiumAccessKey
         RequestConfiguration:
           ContentEncoding: GZIP
         BufferingHints:
@@ -269,10 +269,10 @@ Outputs:
     Description: Role to reuse for additional subscription filters.
     Value: !GetAtt LogsToFirehoseRole.Arn
   BackupBucketName:
-    Description: Deliveries that PostHog could not accept land here.
+    Description: Deliveries that Hoggium could not accept land here.
     Value: !Ref BackupBucket
   ErrorLogGroupName:
-    Description: Firehose writes PostHog's response here when a delivery fails.
+    Description: Firehose writes Hoggium's response here when a delivery fails.
     Value: !Ref FirehoseErrorLogGroup
 ```
 
@@ -310,7 +310,7 @@ Filter patterns are case-sensitive. See the [CloudWatch filter pattern syntax](h
 To add or remove a log group, edit `log_groups` and run `terraform apply` again.
 
 ```hcl
-# Streams CloudWatch log groups into PostHog Logs through an Amazon Data Firehose
+# Streams CloudWatch log groups into Hoggium Logs through an Amazon Data Firehose
 # HTTP endpoint destination, with one subscription filter per entry in log_groups.
 #
 # The project API key is stored in Terraform state, so keep state somewhere private.
@@ -328,7 +328,7 @@ terraform {
 variable "posthog_endpoint_url" {
   type        = string
   default     = "https://us.i.posthog.com/i/v1/logs/aws/firehose"
-  description = "PostHog Firehose endpoint URL. Use https://eu.i.posthog.com/i/v1/logs/aws/firehose for PostHog Cloud EU."
+  description = "Hoggium Firehose endpoint URL. Use https://eu.i.posthog.com/i/v1/logs/aws/firehose for PostHog Cloud EU."
   validation {
     condition     = startswith(var.posthog_endpoint_url, "https://")
     error_message = "Amazon Data Firehose delivers only to HTTPS endpoints."
@@ -338,7 +338,7 @@ variable "posthog_endpoint_url" {
 variable "posthog_access_key" {
   type        = string
   sensitive   = true
-  description = "Your PostHog project API key."
+  description = "Your Hoggium project API key."
 }
 
 variable "log_groups" {
@@ -358,7 +358,7 @@ variable "buffer_size_mb" {
   description = "Firehose buffer size in MB."
   validation {
     condition     = var.buffer_size_mb >= 1 && var.buffer_size_mb <= 4
-    error_message = "PostHog rejects a delivery above 8 MB, and Firehose base64-encodes records on the way out. Keep this between 1 and 4."
+    error_message = "Hoggium rejects a delivery above 8 MB, and Firehose base64-encodes records on the way out. Keep this between 1 and 4."
   }
 }
 
@@ -441,7 +441,7 @@ resource "aws_s3_bucket_policy" "backup" {
   depends_on = [aws_s3_bucket_public_access_block.backup]
 }
 
-# Firehose writes PostHog's response here when a delivery fails, which is what
+# Firehose writes Hoggium's response here when a delivery fails, which is what
 # the stream's Error logs tab reads.
 resource "aws_cloudwatch_log_group" "firehose_errors" {
   name              = "/aws/kinesisfirehose/${var.stream_name}"
@@ -513,7 +513,7 @@ resource "aws_kinesis_firehose_delivery_stream" "posthog" {
   }
 
   http_endpoint_configuration {
-    name               = "PostHog"
+    name               = "Hoggium"
     url                = var.posthog_endpoint_url
     access_key         = var.posthog_access_key
     buffering_size     = var.buffer_size_mb
@@ -621,15 +621,15 @@ Repeat step 3 for each log group you want to send.
 
 | Setting          | Value            | Why                                                                 |
 | ---------------- | ---------------- | ------------------------------------------------------------------- |
-| Buffer size      | 1 MB             | Stays under PostHog's 8 MB limit once Firehose encodes the records. |
+| Buffer size      | 1 MB             | Stays under Hoggium's 8 MB limit once Firehose encodes the records. |
 | Buffer interval  | 60 seconds       | Logs arrive within about a minute.                                  |
 | Content encoding | GZIP             | Fewer bytes on the wire.                                            |
 | Retry duration   | 300 seconds      | Retries for five minutes before writing to the backup bucket.       |
-| S3 backup        | Failed data only | Keeps a copy of what PostHog could not accept.                      |
+| S3 backup        | Failed data only | Keeps a copy of what Hoggium could not accept.                      |
 
 ## What your logs look like
 
-Each CloudWatch log event becomes one log in PostHog. The message is the log body, and the event keeps its original CloudWatch timestamp.
+Each CloudWatch log event becomes one log in Hoggium. The message is the log body, and the event keeps its original CloudWatch timestamp.
 
 These attributes describe where the log came from. They are the same for every log in a log group:
 
@@ -650,19 +650,19 @@ These describe the individual event:
 
 **Service name** comes from the log group. `/aws/lambda/checkout-api` becomes `checkout-api`, `/aws/rds/instance/orders-db/postgresql` becomes `orders-db`, and `/aws/vpc/flowlogs` becomes `vpc-flow-logs`. A log group outside the AWS naming conventions keeps its full name, so `my-app-logs` stays `my-app-logs`. To set the name yourself, add a `service.name` common attribute to the Firehose stream.
 
-**Severity** comes from a `level`, `severity`, `log.level`, `config.log_level` or `levelname` key when the message is JSON, checked in that order. In a plain-text line PostHog reads the first three words for a level such as `ERROR`, `WARN` or `DEBUG`, so `ERROR payment declined` and `2026-09-16T10:00:00Z INFO started` both resolve. Common spellings such as `warning`, `err` and `critical` are recognized. Anything else is stored as `info`, so `plain line with error later in it` stays `info`.
+**Severity** comes from a `level`, `severity`, `log.level`, `config.log_level` or `levelname` key when the message is JSON, checked in that order. In a plain-text line Hoggium reads the first three words for a level such as `ERROR`, `WARN` or `DEBUG`, so `ERROR payment declined` and `2026-09-16T10:00:00Z INFO started` both resolve. Common spellings such as `warning`, `err` and `critical` are recognized. Anything else is stored as `info`, so `plain line with error later in it` stays `info`.
 
 Logs appear in the [Logs view](https://app.posthog.com/logs) within a couple of minutes, depending on your buffer settings. Filter by `service.name`, severity, or any of the attributes above.
 
 ## Limits and failures
 
-- PostHog rejects a delivery above 8 MB, and Firehose writes it to the backup bucket instead of retrying. A 1 MB buffer stays well under.
-- Delivery is at-least-once. If PostHog fails part way through a batch, Firehose resends the whole batch and some lines can appear twice. Copies of the same event share an `aws.log.event.id`, so you can tell a duplicate from two events that happen to carry the same message.
-- A record that PostHog can't decode is skipped, and the rest of the batch is still accepted.
+- Hoggium rejects a delivery above 8 MB, and Firehose writes it to the backup bucket instead of retrying. A 1 MB buffer stays well under.
+- Delivery is at-least-once. If Hoggium fails part way through a batch, Firehose resends the whole batch and some lines can appear twice. Copies of the same event share an `aws.log.event.id`, so you can tell a duplicate from two events that happen to carry the same message.
+- A record that Hoggium can't decode is skipped, and the rest of the batch is still accepted.
 
 ## Troubleshooting
 
-**No logs arrive.** Open the stream's **Monitoring** tab in the Firehose console. If `DeliveryToHttpEndpoint.Success` is flat, check the log group's subscription filter exists and points at this stream. If deliveries are failing, the **Error logs** tab shows PostHog's response.
+**No logs arrive.** Open the stream's **Monitoring** tab in the Firehose console. If `DeliveryToHttpEndpoint.Success` is flat, check the log group's subscription filter exists and points at this stream. If deliveries are failing, the **Error logs** tab shows Hoggium's response.
 
 **Every delivery fails with 401.** The access key isn't a valid project API key. Copy it again from **Settings > Project > Project API key**, and check it belongs to the project you're looking at.
 

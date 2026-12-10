@@ -14,7 +14,7 @@ git diff --cached --quiet -- 'posthog/*.py' 'ee/*.py' 'products/*.py' 'common/*.
 # The script parses the repo's Python, which uses syntax an older system python3 rejects,
 # so prefer the project venv. worktree-borrow sets VIRTUAL_ENV in a light worktree.
 python=""
-for candidate in "${VIRTUAL_ENV:+$VIRTUAL_ENV/bin/python}" .posthog-dev/venv/bin/python; do
+for candidate in "${VIRTUAL_ENV:+$VIRTUAL_ENV/bin/python}" .hoggium-dev/venv/bin/python .posthog-dev/venv/bin/python; do
     if [ -n "$candidate" ] && [ -x "$candidate" ]; then
         python="$candidate"
         break

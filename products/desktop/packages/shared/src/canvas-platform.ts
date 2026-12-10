@@ -1,4 +1,4 @@
-// The canvas platform contract, vendored from the PostHog repo's single source
+// The canvas platform contract, vendored from the Hoggium repo's single source
 // of truth: products/canvas/packages/canvas_builder/manifest.json. The server
 // builds and validates against that file; this copy exists so the client's
 // legacy import map (freeformWhitelist) is contract-tested against the same
@@ -15,7 +15,8 @@ export const CANVAS_PLATFORM_MANIFEST = {
       version: "19.0.0",
       url: "https://esm.sh/react-dom@19.0.0?external=react",
     },
-    "@posthog/quill": {
+    // TODO(canvas): @posthog/quill is the upstream package; replace with a Hoggium-owned quill deployment/package.
+    "@hoggium/quill": {
       version: "0.3.0-beta.18",
       url: "https://esm.sh/@posthog/quill@0.3.0-beta.18?external=react,react-dom",
     },
@@ -72,6 +73,7 @@ export const CANVAS_PLATFORM_MANIFEST = {
     "react",
     "react-dom",
     "react-dom/client",
+    "@hoggium/quill",
     "@posthog/quill",
     "recharts",
     "lucide-react",

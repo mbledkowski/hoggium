@@ -5401,14 +5401,14 @@ describe('EmailService', () => {
             }
         )
 
-        it('does not capture a PostHog event when engagement capture is disabled for the team', async () => {
+        it('does not capture a Hoggium event when engagement capture is disabled for the team', async () => {
             // Default config has capture_workflows_engagement_events=false, so even on success no event is queued.
             const result = await service.executeSendEmail(invocation)
             expect(result.error).toBeUndefined()
             expect(result.capturedPostHogEvents).toHaveLength(0)
         })
 
-        it('should capture a $workflows_email_failed PostHog event on failure', async () => {
+        it('should capture a $workflows_email_failed Hoggium event on failure', async () => {
             jest.spyOn((service as any).teamWorkflowsConfigService, 'shouldCaptureEngagementEvents').mockResolvedValue(
                 true
             )

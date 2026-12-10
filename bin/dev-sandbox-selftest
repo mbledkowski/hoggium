@@ -330,10 +330,10 @@ if git init -q "$wt_root/origin" 2>/dev/null &&
     # entries inside a real .git directory must stay writable or the dev stack breaks.
     wt_write_allowed "echo x > '$wt_root/origin/.git/DEV_SANDBOX_PROBE'" \
         "entry inside a real .git dir (the deny is the node, not a subpath)"
-    # Positive control: .posthog-dev holds the venv, which the dev stack writes, so
+    # Positive control: .hoggium-dev holds the venv, which the dev stack writes, so
     # it stays writable (only bin/, the activators and the mise store are denied).
-    mkdir -p "$wt_root/wt/.posthog-dev"
-    wt_write_allowed "echo x > .posthog-dev/DEV_SANDBOX_PROBE" "entry inside .posthog-dev (venv lives there)"
+    mkdir -p "$wt_root/wt/.hoggium-dev"
+    wt_write_allowed "echo x > .hoggium-dev/DEV_SANDBOX_PROBE" "entry inside .hoggium-dev (venv lives there)"
     # mise config + direnv rc are read by the developer's own shell (hooks, PATH),
     # in both the worktree and its main repo.
     wt_write_blocked "echo x > mise.toml" "mise.toml (sourced outside the sandbox)"

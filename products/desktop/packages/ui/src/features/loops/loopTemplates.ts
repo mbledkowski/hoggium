@@ -12,8 +12,8 @@ import {
   TestTube,
   Warning,
 } from "@phosphor-icons/react";
-import type { LoopSchemas } from "@posthog/ui/features/loops/loopSchemas";
-import { systemTimezone } from "@posthog/ui/primitives/timezone";
+import type { LoopSchemas } from "@hoggium/ui/features/loops/loopSchemas";
+import { systemTimezone } from "@hoggium/ui/primitives/timezone";
 import {
   type LoopFormValues,
   type LoopTriggerDraft,
@@ -244,7 +244,7 @@ export const LOOP_TEMPLATES: LoopTemplate[] = [
     description:
       "Summarize key product metrics week over week and flag notable changes.",
     triggerLabel: "Runs Mondays at 9:00",
-    worksWith: ["PostHog", "Slack"],
+    worksWith: ["Hoggium", "Slack"],
     tone: "purple",
     build: () => ({
       name: "Metrics digest",

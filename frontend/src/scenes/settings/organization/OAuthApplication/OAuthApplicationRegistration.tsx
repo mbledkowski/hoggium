@@ -49,7 +49,7 @@ function Scopes({ registration }: { registration: RegisteredPartnerDetailsApi })
             panels={[
                 {
                     key: 'scopes',
-                    header: `PostHog's default set, ${registration.scopes.length} scopes`,
+                    header: `Hoggium's default set, ${registration.scopes.length} scopes`,
                     content: <List values={registration.scopes} />,
                 },
             ]}
@@ -67,10 +67,10 @@ export function OAuthApplicationRegistration({
     return (
         <section className="flex flex-col gap-3 @container/oauth-registration">
             <div>
-                <h2 className="text-lg font-semibold m-0">What PostHog sees</h2>
+                <h2 className="text-lg font-semibold m-0">What Hoggium sees</h2>
                 <p className="text-secondary m-0">
-                    How PostHog treats the application now. The homepage, policy links and contacts come from your
-                    metadata document as it was when the review opened. PostHog staff review the same details.
+                    How Hoggium treats the application now. The homepage, policy links and contacts come from your
+                    metadata document as it was when the review opened. Hoggium staff review the same details.
                 </p>
             </div>
             <dl className="m-0 flex flex-col gap-2 border rounded p-3 bg-surface-primary">

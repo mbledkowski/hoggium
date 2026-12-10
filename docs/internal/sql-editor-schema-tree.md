@@ -1,11 +1,11 @@
 # SQL editor schema tree
 
 The Sources tree starts with Popular, containing `events`, `groups`, `persons`, and `sessions`.
-PostHog follows with the full PostHog catalog, sorted by name and qualified with `posthog.`, including those four tables.
+Hoggium follows with the full Hoggium catalog, sorted by name and qualified with `posthog.`, including those four tables.
 Qualified entries use the same schema fields as their unqualified shortcuts.
 Search includes both categories, and table actions use the name shown in the tree.
 
-The PostHog catalog includes `posthog.ai_events` for AI observability, `posthog.session_replay_events` for recordings, and `posthog.trace_spans` for tracing.
+The Hoggium catalog includes `posthog.ai_events` for AI observability, `posthog.session_replay_events` for recordings, and `posthog.trace_spans` for tracing.
 `posthog.metrics` contains metric data points; join `posthog.metric_series` for their labels.
 `posthog.flag_evaluations` appears for every organization on PostHog Cloud. On a self-hosted instance it appears only when the organization's flag_evaluations mode reads that table.
 These tables come from the backend catalog without a separate sidebar allowlist.
@@ -56,7 +56,7 @@ Saved-query lists expose metadata only; refreshing them preserves the query and 
 When the window regains focus, the saved-query and folder lists reload, so views saved in another browser tab appear.
 The catalog refreshes on focus only when a view was added, removed, or renamed, because a catalog reload empties the tree while it runs.
 
-In PostHog Warehouse, sidebar search accepts `status:failed`, `status:running`, and `status:completed` to filter materialized views by their latest run status.
+In Hoggium Warehouse, sidebar search accepts `status:failed`, `status:running`, and `status:completed` to filter materialized views by their latest run status.
 The Models tab accepts the same status tokens and combines them with its name and lineage search syntax.
 The funnel menu beside search inserts and removes the same tokens. Select multiple statuses to include views matching any of them. **Failed** includes views paused after repeated failures.
 Status tokens combine with a name search, and matching views retain their folders and expandable columns. The funnel button highlights while a status filter is active.

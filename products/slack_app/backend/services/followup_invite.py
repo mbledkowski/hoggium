@@ -1,4 +1,4 @@
-"""The line under a PostHog-authored Slack message that invites the reader to ask a follow-up.
+"""The line under a Hoggium-authored Slack message that invites the reader to ask a follow-up.
 
 What the line says depends on the install: a workspace whose bot can answer a mention is invited to
 send one, and a workspace whose bot cannot is offered the setup link instead. Other products reach
@@ -21,7 +21,7 @@ def build_followup_invite_text(
     ai_enabled: bool,
     subject: str | None = None,
 ) -> str | None:
-    """mrkdwn nudging the channel to @PostHog this report (or to set the bot up).
+    """mrkdwn nudging the channel to @Hoggium this report (or to set the bot up).
 
     Returns ``None`` when there's no Slack install or the org hasn't approved AI data processing —
     we don't nudge people toward the AI bot when their org hasn't opted into AI. Plain-text variant
@@ -42,8 +42,8 @@ def build_followup_invite_text(
     if integration is None or not ai_enabled:
         return None
     if bot_is_ready(integration):
-        return f"💬 Reply in this thread and mention *@PostHog* with a question to dig into {subject or 'this report'}."
-    return f"💬 <{BOT_SETUP_DOCS_URL}?{utm_tags}|Set up the @PostHog bot> to ask follow-up questions about {subject or 'your reports'} here."
+        return f"💬 Reply in this thread and mention *@Hoggium* with a question to dig into {subject or 'this report'}."
+    return f"💬 <{BOT_SETUP_DOCS_URL}?{utm_tags}|Set up the @Hoggium bot> to ask follow-up questions about {subject or 'your reports'} here."
 
 
 def build_followup_invite(
@@ -53,7 +53,7 @@ def build_followup_invite(
     ai_enabled: bool,
     subject: str | None = None,
 ) -> dict[str, Any] | None:
-    """Slack context block nudging the channel to @PostHog this report (or to set the bot up).
+    """Slack context block nudging the channel to @Hoggium this report (or to set the bot up).
 
     Returns ``None`` in the same cases as ``build_followup_invite_text``.
     """

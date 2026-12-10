@@ -228,7 +228,7 @@ describe('markdownToTiptap', () => {
                     content: [
                         {
                             type: 'text',
-                            text: 'PostHog',
+                            text: 'Hoggium',
                             marks: [{ type: 'link', attrs: { href: 'https://posthog.com', title: null } }],
                         },
                     ],

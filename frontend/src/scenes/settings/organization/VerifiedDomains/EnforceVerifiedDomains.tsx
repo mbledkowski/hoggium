@@ -1,12 +1,12 @@
+import { Text } from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
-
-import { Text } from '@posthog/quill'
 
 import { PayGateMini } from 'lib/components/PayGateMini/PayGateMini'
 import { RestrictionScope, useRestrictedArea } from 'lib/components/RestrictedArea'
 import { OrganizationMembershipLevel } from 'lib/constants'
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 import { LemonSwitch } from 'lib/lemon-ui/LemonSwitch/LemonSwitch'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { organizationLogic } from 'scenes/organizationLogic'
 import { QuillSettingSwitch } from 'scenes/settings/components/QuillSettingSwitch'
 
@@ -22,6 +22,7 @@ export function EnforceVerifiedDomains(): JSX.Element {
     const { verifiedDomains, verifiedDomainsLoading, ownVerifiedDomain } = useValues(verifiedDomainsLogic)
     const { enforcementImpactLoading } = useValues(verifiedDomainImpactLogic)
     const { promptEnforceVerifiedDomains } = useActions(verifiedDomainImpactLogic)
+    const { proprietaryFeaturesAvailable, proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
 
     const restrictionReason = useRestrictedArea({
         minimumAccessLevel: OrganizationMembershipLevel.Admin,
@@ -41,9 +42,13 @@ export function EnforceVerifiedDomains(): JSX.Element {
         }
     }
 
-    const handleChange = (enforce_verified_domains: boolean): void =>
+    const handleChange = (enforce_verified_domains: boolean): void => {
+        if (!proprietaryFeaturesAvailable) {
+            return
+        }
         // Turning it on can remove members, so it goes through an impact check and confirmation first.
         enforce_verified_domains ? promptEnforceVerifiedDomains() : updateOrganization({ enforce_verified_domains })
+    }
 
     if (todayRailNav) {
         return (
@@ -58,7 +63,11 @@ export function EnforceVerifiedDomains(): JSX.Element {
                         checked={!!currentOrganization?.enforce_verified_domains}
                         onCheckedChange={handleChange}
                         disabled={currentOrganizationLoading || enforcementImpactLoading}
-                        disabledReason={restrictionReason ?? enableBlockedReason}
+                        disabledReason={
+                            !proprietaryFeaturesAvailable
+                                ? proprietaryFeaturesDisabledReason
+                                : (restrictionReason ?? enableBlockedReason)
+                        }
                     />
                 </div>
                 <EnforceVerifiedDomainsModal />
@@ -78,7 +87,11 @@ export function EnforceVerifiedDomains(): JSX.Element {
                 checked={!!currentOrganization?.enforce_verified_domains}
                 onChange={handleChange}
                 loading={currentOrganizationLoading || enforcementImpactLoading}
-                disabledReason={restrictionReason ?? enableBlockedReason}
+                disabledReason={
+                    !proprietaryFeaturesAvailable
+                        ? proprietaryFeaturesDisabledReason
+                        : (restrictionReason ?? enableBlockedReason)
+                }
             />
             <EnforceVerifiedDomainsModal />
         </PayGateMini>

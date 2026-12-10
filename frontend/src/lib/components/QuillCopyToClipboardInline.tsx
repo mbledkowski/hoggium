@@ -1,7 +1,7 @@
 import React from 'react'
 
 import { IconCopy } from '@posthog/icons'
-import { Button, cn } from '@posthog/quill'
+import { Button, cn } from '@hoggium/quill'
 
 export interface QuillCopyToClipboardInlineProps {
     children?: React.ReactNode

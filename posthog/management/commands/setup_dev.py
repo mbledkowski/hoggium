@@ -28,7 +28,7 @@ class Command(BaseCommand):
         with transaction.atomic():
             _, team, user = User.objects.bootstrap(
                 organization_name=ORGANIZATION_NAME,
-                email="test@posthog.com",
+                email="test@example.com",
                 password="12345678",
                 first_name="Jane Doe",
                 is_staff=True,

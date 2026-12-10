@@ -19,7 +19,7 @@ import {
     InputGroupText,
     ToggleGroup,
     ToggleGroupItem,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { RichContentEditorType } from 'lib/components/RichContentEditor/types'
 

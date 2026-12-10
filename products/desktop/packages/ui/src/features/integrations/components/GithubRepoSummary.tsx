@@ -5,10 +5,10 @@ import {
   GithubLogoIcon,
   WarningIcon,
 } from "@phosphor-icons/react";
-import type { GithubRepoAccessSummary } from "@posthog/core/settings/githubRepoSummary";
-import { formatRepoPreview } from "@posthog/core/settings/githubRepoSummary";
+import type { GithubRepoAccessSummary } from "@hoggium/core/settings/githubRepoSummary";
+import { formatRepoPreview } from "@hoggium/core/settings/githubRepoSummary";
 import { Button, Text } from "@posthog/quill";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
 import type { ReactNode } from "react";
 import { useState } from "react";
 
@@ -156,7 +156,7 @@ export function GithubRepoSummary({
       {isUnavailable ? (
         <div className="ml-9 rounded-(--radius-2) border border-(--red-6) bg-(--red-2) px-3 py-2">
           <Text size="xs" className="text-(--red-11)">
-            The PostHog app was removed from GitHub. Remove this connection,
+            The Hoggium app was removed from GitHub. Remove this connection,
             then connect again if you still need it.
           </Text>
         </div>

@@ -9,10 +9,10 @@ import {
   openRightPanelSide,
   SIDE_ORDER,
   SIDES,
-} from "@posthog/ui/features/navigation/rightPanelSide";
-import type { RightPanelSide } from "@posthog/ui/features/navigation/rightPanelStore";
-import { TIP_KEYS } from "@posthog/ui/features/settings/tipKeys";
-import { TeachingTip } from "@posthog/ui/primitives/TeachingTip";
+} from "@hoggium/ui/features/navigation/rightPanelSide";
+import type { RightPanelSide } from "@hoggium/ui/features/navigation/rightPanelStore";
+import { TIP_KEYS } from "@hoggium/ui/features/settings/tipKeys";
+import { TeachingTip } from "@hoggium/ui/primitives/TeachingTip";
 
 /** The one lesson this switcher teaches: where a run's deliverables land. */
 const ARTIFACTS_PANEL_TIP = TIP_KEYS.sessionArtifactsLocation;

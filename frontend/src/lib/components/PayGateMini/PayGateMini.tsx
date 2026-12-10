@@ -71,7 +71,7 @@ export function PayGateMini({
     loadingSkeleton,
     handleSubmit,
 }: PayGateMiniProps): JSX.Element | null {
-    const { productWithFeature, gateVariant, isGated, ctaLabel } = useValues(
+    const { productWithFeature, gateVariant, isGated, ctaLabel, unavailableReason } = useValues(
         payGateMiniLogic({ feature, currentUsage })
     )
     const { setBypassPaywall } = useActions(payGateMiniLogic({ feature, currentUsage }))
@@ -142,6 +142,20 @@ export function PayGateMini({
 
     if (gateVariant && preflight?.instance_preferences?.disable_paid_fs) {
         return null // Don't show anything if paid features are explicitly disabled
+    }
+
+    if (isGated && !overrideShouldShowGate && unavailableReason) {
+        return (
+            <div
+                className={clsx(
+                    className,
+                    background && 'bg-primary border border-primary',
+                    'PayGateMini rounded flex flex-col items-center p-4 text-center'
+                )}
+            >
+                <p>{unavailableReason}</p>
+            </div>
+        )
     }
 
     if (isGated && !overrideShouldShowGate) {
@@ -237,6 +251,7 @@ function PayGateContent({
         gateVariant,
         isAddonProduct,
         featureInfoOnNextPlan,
+        proprietaryFeaturesDisabledReason,
     } = useValues(payGateMiniLogic({ feature, currentUsage }))
 
     if (!productWithFeature || !featureInfo) {
@@ -255,14 +270,18 @@ function PayGateContent({
                 <PayGateProductIcon productIcon={productIconFor(featureInfo.icon_key)} iconClassName="text-warning" />
             </div>
             <h2>{featureInfo.name}</h2>
-            {renderUsageLimitMessage(
-                featureAvailableOnOrg,
-                featureInfoOnNextPlan,
-                gateVariant,
-                featureInfo,
-                productWithFeature,
-                isAddonProduct,
-                handleCtaClick
+            {proprietaryFeaturesDisabledReason ? (
+                <p className="max-w-140">{proprietaryFeaturesDisabledReason}</p>
+            ) : (
+                renderUsageLimitMessage(
+                    featureAvailableOnOrg,
+                    featureInfoOnNextPlan,
+                    gateVariant,
+                    featureInfo,
+                    productWithFeature,
+                    isAddonProduct,
+                    handleCtaClick
+                )
             )}
             {isGrandfathered && <GrandfatheredMessage />}
             {featureInfo.docsUrl && <DocsLink url={featureInfo.docsUrl} />}
@@ -367,7 +386,7 @@ const DocsLink = ({ url }: { url: string }): JSX.Element => {
     return (
         <div className="mb-4">
             <Link to={url} target="_blank">
-                Learn more in PostHog Docs.
+                Learn more in the docs.
             </Link>
         </div>
     )

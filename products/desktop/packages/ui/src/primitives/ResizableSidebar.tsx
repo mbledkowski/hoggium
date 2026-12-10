@@ -1,6 +1,6 @@
-import { SIDEBAR_MIN_WIDTH } from "@posthog/ui/features/sidebar/constants";
-import { PEEK_CLOSE_MARGIN } from "@posthog/ui/primitives/hooks/useSidebarEdgeHoverPeek";
-import { ResizeHandle } from "@posthog/ui/primitives/ResizeHandle";
+import { SIDEBAR_MIN_WIDTH } from "@hoggium/ui/features/sidebar/constants";
+import { PEEK_CLOSE_MARGIN } from "@hoggium/ui/primitives/hooks/useSidebarEdgeHoverPeek";
+import { ResizeHandle } from "@hoggium/ui/primitives/ResizeHandle";
 import React from "react";
 
 // Linear-style drag-to-close: dragging the handle clamps at SIDEBAR_MIN_WIDTH,

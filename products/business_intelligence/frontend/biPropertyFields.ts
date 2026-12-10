@@ -1,6 +1,6 @@
 import { escapeRawPropertyAsHogQLIdentifier } from 'lib/utils/hogql'
 
-import { EnterprisePropertyDefinitionApi } from '~/generated/core/api.schemas'
+import type { PropertyDefinitionApi } from '~/generated/core/api.schemas'
 import { BIField } from '~/queries/schema/schema-business-intelligence'
 
 import {
@@ -21,7 +21,7 @@ export function getBIPropertyTarget(field: BIField): SidebarPropertyDefinitionTa
     })
 }
 
-export function buildBIPropertyFields(field: BIField, definitions: EnterprisePropertyDefinitionApi[]): BIField[] {
+export function buildBIPropertyFields(field: BIField, definitions: PropertyDefinitionApi[]): BIField[] {
     return definitions.map((definition) => ({
         id: `${field.id}:${JSON.stringify(definition.name)}`,
         name: `${field.name}.${definition.name}`,

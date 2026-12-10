@@ -25,7 +25,7 @@ export function SendFromCodeEmptyState(): JSX.Element {
                     <h2 className="m-0 text-xl font-bold">Send your first email from code</h2>
                     <p className="m-0 text-secondary">
                         Password resets, receipts and sign-in codes: one API call from your server sends the email, and
-                        PostHog links it to the person who got it.
+                        Hoggium links it to the person who got it.
                     </p>
                 </div>
                 <SendingDomainRow />
@@ -36,7 +36,7 @@ export function SendFromCodeEmptyState(): JSX.Element {
                 <FirstSendStatus surface="transactional" />
                 {canCreateTemplate ? (
                     <p className="m-0 text-center text-secondary text-sm">
-                        Want to design the email in PostHog instead?{' '}
+                        Want to design the email in Hoggium instead?{' '}
                         <Link to={urls.transactionalNew()} data-attr="send-from-code-create-template">
                             Create a template
                         </Link>

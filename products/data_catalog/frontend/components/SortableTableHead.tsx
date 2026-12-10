@@ -1,5 +1,5 @@
 import { IconSort } from '@posthog/icons'
-import { Button, TableHead, cn } from '@posthog/quill'
+import { Button, TableHead, cn } from '@hoggium/quill'
 
 import { IconArrowDown, IconArrowUp } from 'lib/lemon-ui/icons'
 

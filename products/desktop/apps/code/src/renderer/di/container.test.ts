@@ -1,4 +1,4 @@
-import { WARM_TASK_SERVICE } from "@posthog/core/task-detail/warmTaskService";
+import { WARM_TASK_SERVICE } from "@hoggium/core/task-detail/warmTaskService";
 import { expect, test, vi } from "vitest";
 import { container } from "./container";
 import "../desktop-services";

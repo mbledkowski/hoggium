@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 import { Form } from 'kea-forms'
 
-import { Button, Card, CardContent } from '@posthog/quill'
+import { Button, Card, CardContent } from '@hoggium/quill'
 
 import { HarnessIconMask } from '../components/HarnessIconMask'
 import { mcpCustomHarnessesLogic } from './mcpCustomHarnessesLogic'

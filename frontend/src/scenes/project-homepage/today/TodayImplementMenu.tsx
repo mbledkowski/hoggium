@@ -1,8 +1,8 @@
+import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuTrigger, Text } from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
 import { useState } from 'react'
 
 import { IconChevronDown, IconCode, IconCopy, IconLogomark, IconSearch } from '@posthog/icons'
-import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuTrigger, Text } from '@posthog/quill'
 
 import { copyToClipboard } from 'lib/utils/copyToClipboard'
 
@@ -32,7 +32,7 @@ export function TodayImplementMenu({
     postHogDisabledReason: string | null
 }): JSX.Element {
     const { isCreatingPr, isDiscussing } = useValues(inboxTaskKickoffLogic)
-    const { startWithPostHog } = useActions(todayReportLogic({ reportId: report.id }))
+    const { startWithHoggium } = useActions(todayReportLogic({ reportId: report.id }))
     const { phoneLayout } = useValues(todayShellLogic)
     const [sheetOpen, setSheetOpen] = useState(false)
     const starting = isCreatingPr || isDiscussing
@@ -72,13 +72,13 @@ export function TodayImplementMenu({
     const items = ({ Item, Separator }: TodayMenuParts): JSX.Element => (
         <>
             <Item
-                onClick={() => startWithPostHog()}
+                onClick={() => startWithHoggium()}
                 disabled={!!postHogDisabledReason || starting}
                 dataAttr="today-report-start-task"
             >
                 <span className="grid grid-cols-[auto_1fr] items-center gap-x-2 text-left">
                     <IconLogomark className="size-4" />
-                    <span>PostHog</span>
+                    <span>Hoggium</span>
                     {postHogDisabledReason && (
                         <Text size="xs" variant="muted" render={<span />} className="col-start-2">
                             {postHogDisabledReason}

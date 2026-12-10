@@ -1,5 +1,5 @@
 import { IconGraph, IconPencil, IconPlay, IconServer } from '@posthog/icons'
-import { Button, Collapsible, CollapsibleContent, CollapsibleTrigger, Text } from '@posthog/quill'
+import { Button, Collapsible, CollapsibleContent, CollapsibleTrigger, Text } from '@hoggium/quill'
 
 import { Language } from 'lib/components/CodeSnippet'
 import { LemonMarkdown } from 'lib/lemon-ui/LemonMarkdown'

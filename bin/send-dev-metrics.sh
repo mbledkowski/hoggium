@@ -133,7 +133,7 @@ case "${1:-once}" in
         echo "trace_id: ${TRACE_ID}"
         echo "span_id:  ${SPAN_ID}"
         echo
-        echo "Verify in the dev PostHog SQL editor:"
+        echo "Verify in the dev Hoggium SQL editor:"
         echo
         cat <<SQL
   SELECT metric_name, value, service_name, metric_type,

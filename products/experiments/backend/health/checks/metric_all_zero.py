@@ -257,7 +257,7 @@ def _detail(worded: list[_Worded], *, hours_of_data: float, has_ended: bool) -> 
     sentences = [item.detail for item in worded]
     without_a_cause = [item.metric for item in worded if item.cause is None]
     if without_a_cause:
-        # The stored zero can't tell an outcome that hasn't happened yet from one that PostHog can't match to the
+        # The stored zero can't tell an outcome that hasn't happened yet from one that Hoggium can't match to the
         # exposures, so the words name both. After the end, a later outcome no longer counts.
         if not has_ended:
             sentences.append(
@@ -290,9 +290,9 @@ def _usual_causes(metrics: list[ZeroMetric]) -> list[str]:
 
 def _warehouse_native_id_causes() -> list[str]:
     return [
-        "PostHog counts a row of a warehouse-native query only for an entity_id that the exposure query returned, and "
+        "Hoggium counts a row of a warehouse-native query only for an entity_id that the exposure query returned, and "
         "only after that entity's first exposure.",
-        "Check that the metric query returns the same entity_id values as the exposure query. PostHog compares them "
+        "Check that the metric query returns the same entity_id values as the exposure query. Hoggium compares them "
         'as text, so 123 and "0123" don\'t match.',
     ]
 
@@ -304,7 +304,7 @@ def _id_causes(metrics: list[ZeroMetric]) -> list[str]:
     reads_events = bool(events) or any(not metric.warehouse_tables for metric in metrics)
     counted = joined([*(["an event"] if reads_events else []), *(["a warehouse row"] if tables else [])], "or")
     sentences = [
-        f"PostHog counts {counted} only for the person or group that was exposed, and only after their first exposure."
+        f"Hoggium counts {counted} only for the person or group that was exposed, and only after their first exposure."
     ]
     if reads_events:
         event = f"the event {quoted(events)}" if len(events) == 1 else "the metric events"

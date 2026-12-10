@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { IconX } from '@posthog/icons'
-import { Button, Item, ItemActions, ItemContent, ItemDescription, ItemMedia, Spinner } from '@posthog/quill'
+import { Button, Item, ItemActions, ItemContent, ItemDescription, ItemMedia, Spinner } from '@hoggium/quill'
 
 import { passkeySettingsLogic } from './passkeySettingsLogic'
 

@@ -6,9 +6,11 @@ from datetime import datetime, timedelta
 from typing import Any, ClassVar
 from uuid import UUID, uuid4
 
+from unittest import skipUnless
 from unittest.mock import AsyncMock, MagicMock, patch
 
 from django.apps import apps
+from django.conf import settings
 from django.db import close_old_connections, connection, transaction
 from django.test import SimpleTestCase, TestCase, TransactionTestCase, override_settings
 from django.utils import timezone as django_timezone
@@ -413,7 +415,7 @@ class TestFacadeReadsAndMappers(TestCase):
                 "end_run_when_done": True,
                 "store_skills": [{"name": "my-skill", "description": "Mine.", "version": 1}],
                 "store_skills_bridge": True,
-                "systemPrompt": {"type": "preset", "preset": "claude_code", "append": "PostHog AI"},
+                "systemPrompt": {"type": "preset", "preset": "claude_code", "append": "Hoggium AI"},
                 "sandbox_jwt_kid": "secret",
                 "unknown_server_context": {"title": "Saved context"},
                 "posthog_mcp_scopes": "read_only",
@@ -1192,7 +1194,7 @@ class TestFacadeReadsAndMappers(TestCase):
         )
 
         # The runs this path prefetches already carry the earlier PR, so finding it costs
-        # no second trip to the database. One of the four is the read exclusion PostHog AI registers.
+        # no second trip to the database. One of the four is the read exclusion Hoggium AI registers.
         with self.assertNumQueries(4):
             dto = facade.get_task_detail(task.id, self.team.id, self.user.id)
 
@@ -1445,7 +1447,7 @@ class TestFacadeReadsAndMappers(TestCase):
             TaskRun.objects.create(task=task, team=self.team, status=TaskRun.Status.COMPLETED)
 
         # The page costs one inherited-PR query, whatever the number of tasks on it. One of the
-        # seven is the read exclusion PostHog AI registers.
+        # seven is the read exclusion Hoggium AI registers.
         with self.assertNumQueries(7):
             dtos = facade.list_tasks(self.team.id, self.user.id, filters={})
 
@@ -2728,7 +2730,7 @@ class TestRecentWizardCloudRunTimes(TestCase):
     ) -> TaskRun:
         task = Task.objects.create(
             team=team or self.team,
-            title="Set up PostHog",
+            title="Set up Hoggium",
             description="wizard",
             origin_product=origin_product,
             created_by=created_by or self.user,
@@ -2951,6 +2953,13 @@ class TestSelfDrivingQuotaRefreshDispatch(TestCase):
         )
         return TaskRun.objects.create(task=task, team=self.team, status=TaskRun.Status.IN_PROGRESS)
 
+    @override_settings(EE_AVAILABLE=False)
+    def test_self_hosted_first_pr_skips_billing_refresh(self):
+        run = self._self_driving_run()
+        run.output = {"pr_url": "https://github.com/x/y/pull/1"}
+        with self.assertNumQueries(0):
+            facade._refresh_self_driving_quota_for_pr(run, None)
+
     @parameterized.expand(
         [
             # First PR URL on a self-driving-origin run is the billable moment: re-evaluate now.
@@ -2968,6 +2977,7 @@ class TestSelfDrivingQuotaRefreshDispatch(TestCase):
             ("non_github_pr_url_skipped", None, {"pr_url": "https://evil.example/pr/1"}, False),
         ]
     )
+    @skipUnless(settings.EE_AVAILABLE, "Enterprise quota refresh task required")
     @patch("ee.tasks.quota_limiting.refresh_org_self_driving_quota_task")
     def test_refresh_dispatch_on_first_pr(self, _name, old_pr_url, output, expect_dispatch, task_mock):
         run = self._self_driving_run()
@@ -2979,6 +2989,7 @@ class TestSelfDrivingQuotaRefreshDispatch(TestCase):
         if expect_dispatch:
             self.assertEqual(task_mock.delay.call_args.args, (str(self.organization.id),))
 
+    @skipUnless(settings.EE_AVAILABLE, "Enterprise quota refresh task required")
     @patch("ee.tasks.quota_limiting.refresh_org_self_driving_quota_task")
     def test_refresh_swallows_lookup_failure(self, task_mock):
         # The refresh is best-effort (the quota cron is the backstop): a transient DB fault must
@@ -2991,6 +3002,7 @@ class TestSelfDrivingQuotaRefreshDispatch(TestCase):
             facade._refresh_self_driving_quota_for_pr(run, None)
         task_mock.delay.assert_not_called()
 
+    @skipUnless(settings.EE_AVAILABLE, "Enterprise quota refresh task required")
     @patch("ee.tasks.quota_limiting.refresh_org_self_driving_quota_task")
     def test_refresh_dispatch_skipped_for_other_origins(self, task_mock):
         run = self._self_driving_run()

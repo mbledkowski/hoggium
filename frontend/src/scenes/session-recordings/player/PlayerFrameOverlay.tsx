@@ -8,6 +8,7 @@ import { IconEmoji, IconPlay, IconRewindPlay, IconWarning } from '@posthog/icons
 import { openInAppSupport } from 'lib/components/Support/openInAppSupport'
 import { IconSkipBackward } from 'lib/lemon-ui/icons'
 import { LemonButton } from 'lib/lemon-ui/LemonButton'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { cn } from 'lib/utils/css-classes'
 import { humanizeBytes } from 'lib/utils/numbers'
 import { sessionRecordingPlayerLogic } from 'scenes/session-recordings/player/sessionRecordingPlayerLogic'
@@ -91,7 +92,7 @@ function playerFrameFailureMessage(restarts: number): string {
     if (restarts === 0) {
         return "The player didn't start in your browser. Retry usually fixes this."
     }
-    return "The player still didn't start. A browser extension or security setting may be blocking it. Turn off extensions for PostHog, or try another browser."
+    return "The player still didn't start. A browser extension or security setting may be blocking it. Turn off extensions for Hoggium, or try another browser."
 }
 
 const PlayerFrameOverlayContent = (): JSX.Element | null => {
@@ -106,6 +107,7 @@ const PlayerFrameOverlayContent = (): JSX.Element | null => {
         sessionPlayerMetaData,
         matchingEventSkipTarget,
     } = useValues(sessionRecordingPlayerLogic)
+    const { proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const { setPlay, retryLoadingSnapshots, restartPlayerFrameLoad } = useActions(sessionRecordingPlayerLogic)
 
     const handlePlay = (e: MouseEvent): void => {
@@ -166,13 +168,13 @@ const PlayerFrameOverlayContent = (): JSX.Element | null => {
                     {playerFrameDocumentFailed
                         ? playerFrameFailureMessage(playerFrameLoadRestarts)
                         : isMissingFullSnapshot
-                          ? 'This part of the recording is missing the snapshot data needed to render it. The data never reached PostHog, usually because the browser was closed or went offline before the recording finished uploading.'
+                          ? 'This part of the recording is missing the snapshot data needed to render it. The data never reached Hoggium, usually because the browser was closed or went offline before the recording finished uploading.'
                           : isUnauthorized
                             ? 'Your session has expired. Sign in again to keep watching this recording.'
                             : playerError === 'snapshotRateLimited'
                               ? "You've loaded a lot of recording data in a short time. Wait a few minutes, then retry."
                               : isRecoverable
-                                ? "We couldn't fetch the recording data. This is usually a temporary network problem. Retry, and if it keeps failing contact support."
+                                ? "We couldn't fetch the recording data. This is usually a temporary network problem. Retry, and if it keeps failing contact your instance administrator."
                                 : 'An error occurred that is preventing this recording from being played. You can refresh the page to reload the recording.'}
                 </div>
                 {isUnauthorized && (
@@ -223,12 +225,17 @@ const PlayerFrameOverlayContent = (): JSX.Element | null => {
                 )}
                 <LemonButton
                     data-attr="replay-overlay-contact-support"
-                    onClick={() => openInAppSupport('recording-not-found')}
+                    onClick={() => {
+                        if (!proprietaryFeaturesDisabledReason) {
+                            openInAppSupport('recording-not-found')
+                        }
+                    }}
+                    disabledReason={proprietaryFeaturesDisabledReason}
                     type="secondary"
                     fullWidth
                     center
                 >
-                    Contact support
+                    Contact your instance administrator
                 </LemonButton>
             </div>
         )

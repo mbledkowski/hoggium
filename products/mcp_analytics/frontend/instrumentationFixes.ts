@@ -7,7 +7,7 @@ export interface InstrumentationFix {
 }
 
 const SDK =
-    'My MCP server is instrumented with PostHog MCP analytics (@posthog/mcp for TypeScript or posthog.mcp for Python)'
+    'My MCP server is instrumented with Hoggium MCP analytics (@hoggium/mcp for TypeScript or posthog.mcp for Python)'
 
 const DOCS = {
     intent: 'https://posthog.com/docs/mcp-analytics/intent',
@@ -53,6 +53,6 @@ export const INSTRUMENTATION_FIXES: Record<InstrumentationFix['key'], Instrument
             title: "Users aren't identified",
             detail: 'Calls are tied to anonymous session IDs, not people. Add identify to see who uses your server.',
         },
-        prompt: `${SDK}, but every tool call is attributed to an anonymous session ID instead of a person. Add an identify callback to instrument() that reads the request's auth (with getRequestHeaders in TypeScript) and returns the user's distinct ID, with their email and name as properties. Use the same distinct ID my product already uses for this user in PostHog. Follow ${DOCS.identify}.`,
+        prompt: `${SDK}, but every tool call is attributed to an anonymous session ID instead of a person. Add an identify callback to instrument() that reads the request's auth (with getRequestHeaders in TypeScript) and returns the user's distinct ID, with their email and name as properties. Use the same distinct ID my product already uses for this user in Hoggium. Follow ${DOCS.identify}.`,
     },
 }

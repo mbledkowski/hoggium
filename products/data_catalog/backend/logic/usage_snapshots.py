@@ -71,7 +71,7 @@ def payload_from_json(data: dict[str, Any]) -> UsageSnapshotPayload:
 
 
 def usage_scans_supported() -> bool:
-    """The scan reads MCP telemetry from PostHog's own project on US Cloud, so other deployments cannot scan."""
+    """The scan reads MCP telemetry from Hoggium's own project on US Cloud, so other deployments cannot scan."""
     return settings.CLOUD_DEPLOYMENT == "US" or settings.DEBUG or settings.TEST
 
 

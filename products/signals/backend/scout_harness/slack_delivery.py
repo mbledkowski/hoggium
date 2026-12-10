@@ -298,7 +298,7 @@ def build_scout_slack_message(emission: SignalScoutEmission) -> tuple[list[dict]
             "elements": [
                 {
                     "type": "button",
-                    "text": {"type": "plain_text", "text": "View signal in PostHog"},
+                    "text": {"type": "plain_text", "text": "View signal in Hoggium"},
                     "url": finding_url,
                 }
             ],
@@ -368,7 +368,7 @@ def _send_shortening_markdown(
     """Send the blocks, and send them again with shorter markdown if Slack says they are too long.
 
     Slack counts its markdown budget in its own way, so text inside our budget can still go over.
-    The report link stays in the message, so a reader still reaches the full text in PostHog."""
+    The report link stays in the message, so a reader still reaches the full text in Hoggium."""
     try:
         return send(blocks)
     except SlackApiError as exc:
@@ -391,7 +391,7 @@ def _report_link_block(report: SignalReport) -> dict:
         "elements": [
             {
                 "type": "button",
-                "text": {"type": "plain_text", "text": "View report in PostHog"},
+                "text": {"type": "plain_text", "text": "View report in Hoggium"},
                 "url": report_url,
             }
         ],
@@ -993,7 +993,7 @@ def build_scout_message_slack_message(message: SignalScoutMessage) -> tuple[list
         buttons.append(
             {
                 "type": "button",
-                "text": {"type": "plain_text", "text": "View report in PostHog"},
+                "text": {"type": "plain_text", "text": "View report in Hoggium"},
                 "url": build_report_url(message.team_id, message.report_id, ReportLinkSource.SLACK_SCOUT),
             }
         )

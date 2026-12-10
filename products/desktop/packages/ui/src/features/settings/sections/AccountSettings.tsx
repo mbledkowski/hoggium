@@ -1,27 +1,27 @@
 import { ArrowSquareOut, ArrowsClockwise, Camera } from "@phosphor-icons/react";
-import { avatarColor } from "@posthog/core/auth/avatarColor";
-import { getGravatarRefresh } from "@posthog/core/auth/gravatarRefresh";
-import { buildPostHogUrl } from "@posthog/core/settings/posthogUrl";
+import { avatarColor } from "@hoggium/core/auth/avatarColor";
+import { getGravatarRefresh } from "@hoggium/core/auth/gravatarRefresh";
+import { buildPostHogUrl } from "@hoggium/core/settings/posthogUrl";
 import { Avatar, AvatarFallback, Button, cn } from "@posthog/quill";
-import { useOptionalAuthenticatedClient } from "@posthog/ui/features/auth/authClient";
-import { useGravatarRefreshStore } from "@posthog/ui/features/auth/gravatarRefreshStore";
-import { useAuthStateValue } from "@posthog/ui/features/auth/store";
-import type { AvatarPerson } from "@posthog/ui/features/auth/UserAvatar";
-import { useCurrentUser } from "@posthog/ui/features/auth/useCurrentUser";
-import { useGravatarUrl } from "@posthog/ui/features/auth/useGravatarUrl";
+import { useOptionalAuthenticatedClient } from "@hoggium/ui/features/auth/authClient";
+import { useGravatarRefreshStore } from "@hoggium/ui/features/auth/gravatarRefreshStore";
+import { useAuthStateValue } from "@hoggium/ui/features/auth/store";
+import type { AvatarPerson } from "@hoggium/ui/features/auth/UserAvatar";
+import { useCurrentUser } from "@hoggium/ui/features/auth/useCurrentUser";
+import { useGravatarUrl } from "@hoggium/ui/features/auth/useGravatarUrl";
 import {
   type ImageProbeResult,
   useImageProbe,
-} from "@posthog/ui/features/auth/useImageProbe";
-import { getUserInitials } from "@posthog/ui/features/auth/userInitials";
-import { userDisplayName } from "@posthog/ui/features/canvas/utils/userDisplay";
+} from "@hoggium/ui/features/auth/useImageProbe";
+import { getUserInitials } from "@hoggium/ui/features/auth/userInitials";
+import { userDisplayName } from "@hoggium/ui/features/canvas/utils/userDisplay";
 import {
   SettingsCard,
   SettingsCardRow,
   SettingsSection,
-} from "@posthog/ui/features/settings/components/SettingsCard";
-import { Spin } from "@posthog/ui/primitives/Spinner";
-import { Tooltip } from "@posthog/ui/primitives/Tooltip";
+} from "@hoggium/ui/features/settings/components/SettingsCard";
+import { Spin } from "@hoggium/ui/primitives/Spinner";
+import { Tooltip } from "@hoggium/ui/primitives/Tooltip";
 import { useCallback } from "react";
 
 const GRAVATAR_MANAGE_URL = "https://gravatar.com/profile/avatars";
@@ -170,8 +170,8 @@ export function AccountSettingsView({
       <SettingsCard>
         <ProfilePictureRow {...pictureProps} />
         <SettingsCardRow
-          label="PostHog account"
-          description="Account and billing details are managed on PostHog"
+          label="Hoggium account"
+          description="Account and billing details are managed on Hoggium"
         >
           <Button
             type="button"

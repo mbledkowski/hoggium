@@ -38,7 +38,7 @@ describe('repoIds', () => {
             wanted: 'PostHog/posthog',
             expected: 'newer',
         },
-        { name: 'returns null for an unknown name', repos: [older], wanted: 'PostHog/unknown', expected: null },
+        { name: 'returns null for an unknown name', repos: [older], wanted: 'Hoggium/unknown', expected: null },
     ])('findRepoByFullName $name', ({ repos, wanted, expected }) => {
         expect(findRepoByFullName(repos, wanted)?.id ?? null).toBe(expected)
     })
@@ -61,7 +61,7 @@ describe('repoIds', () => {
         expect(await resolveRepoId('1', 'PostHog/posthog.com')).toBe('other')
         expect(requests).toBe(2)
 
-        await expect(resolveRepoId('1', 'PostHog/missing')).rejects.toBeInstanceOf(RepoNotFoundError)
+        await expect(resolveRepoId('1', 'Hoggium/missing')).rejects.toBeInstanceOf(RepoNotFoundError)
         expect(requests).toBe(3)
     })
 

@@ -692,7 +692,7 @@ class TestTransactionalEmail(APIBaseTest):
         assert response.json()["code"] == expected_code
         setup_url = f"{settings.SITE_URL}/project/{self.team.id}/workflows/channels/email/new"
         assert (setup_url in response.json()["detail"]) == pipeline_code.startswith("sandbox_")
-        assert ("PostHog test sender" in response.json()["detail"]) == pipeline_code.startswith("sandbox_")
+        assert ("Hoggium test sender" in response.json()["detail"]) == pipeline_code.startswith("sandbox_")
 
     @parameterized.expand(
         [
@@ -2701,7 +2701,7 @@ class TestTransactionalEmail(APIBaseTest):
             "subject": "A new subject",
             "html": "<p>New</p>",
             # A templated address is only known at send time, so publish accepts it.
-            "from": {"integrationId": security.id, "name": "PostHog Security", "email": "{{ variables.alias }}"},
+            "from": {"integrationId": security.id, "name": "Hoggium Security", "email": "{{ variables.alias }}"},
             "replyTo": "security@example.com",
         }
         with self.captureOnCommitCallbacks(execute=True):
@@ -2721,7 +2721,7 @@ class TestTransactionalEmail(APIBaseTest):
         assert (email["subject"], email["html"]) == ("A new subject", "<p>New</p>")
         assert email["from"] == {
             "integrationId": security.id,
-            "name": "PostHog Security",
+            "name": "Hoggium Security",
             "email": "{{ variables.alias }}",
         }
         assert email["replyTo"] == "security@example.com"

@@ -1,5 +1,5 @@
 import { IconExternal } from '@posthog/icons'
-import { Button, Item, ItemActions, ItemContent, ItemDescription, ItemMedia } from '@posthog/quill'
+import { Button, Item, ItemActions, ItemContent, ItemDescription, ItemMedia } from '@hoggium/quill'
 
 import { DomainConnectProviderName } from '~/queries/schema/schema-general'
 

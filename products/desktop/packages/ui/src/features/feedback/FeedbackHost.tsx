@@ -1,10 +1,10 @@
-import { useService } from "@posthog/di/react";
+import { useService } from "@hoggium/di/react";
 import {
   FEEDBACK_CONTEXT_SERVICE,
   type IFeedbackContext,
 } from "@posthog/platform/feedback-context";
-import { FeedbackModal } from "@posthog/ui/features/feedback/FeedbackModal";
-import { useFeedbackStore } from "@posthog/ui/features/feedback/feedbackStore";
+import { FeedbackModal } from "@hoggium/ui/features/feedback/FeedbackModal";
+import { useFeedbackStore } from "@hoggium/ui/features/feedback/feedbackStore";
 
 export function FeedbackHost() {
   const mode = useFeedbackStore((state) => state.mode);

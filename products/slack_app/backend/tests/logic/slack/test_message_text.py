@@ -238,8 +238,8 @@ class TestSlackMessageToText:
             ),
             (
                 "legacy_attachment_with_only_fallback",
-                {"attachments": [{"fallback": "PostHog alert: signups dropped week over week"}]},
-                "PostHog alert: signups dropped week over week",
+                {"attachments": [{"fallback": "Hoggium alert: signups dropped week over week"}]},
+                "Hoggium alert: signups dropped week over week",
             ),
             (
                 "unknown_block_type_falls_back_to_its_text",

@@ -9,19 +9,19 @@ const mocks = vi.hoisted(() => ({
   timestamps: {} as Record<string, { lastViewedAt: number | null }>,
 }));
 
-vi.mock("@posthog/ui/features/auth/authClient", () => ({
+vi.mock("@hoggium/ui/features/auth/authClient", () => ({
   useOptionalAuthenticatedClient: () => ({ getTasksPage: mocks.getTasksPage }),
 }));
-vi.mock("@posthog/ui/features/archive/useArchivedTaskIds", () => ({
+vi.mock("@hoggium/ui/features/archive/useArchivedTaskIds", () => ({
   useArchivedTaskIds: () => EMPTY_IDS,
 }));
-vi.mock("@posthog/ui/features/sidebar/usePinnedTasks", () => ({
+vi.mock("@hoggium/ui/features/sidebar/usePinnedTasks", () => ({
   usePinnedTasks: () => ({ pinnedTaskIds: EMPTY_IDS }),
 }));
-vi.mock("@posthog/ui/features/sidebar/useTaskViewed", () => ({
+vi.mock("@hoggium/ui/features/sidebar/useTaskViewed", () => ({
   useTaskViewed: () => ({ timestamps: mocks.timestamps }),
 }));
-vi.mock("@posthog/ui/features/canvas/hooks/useBlockedSessionCount", () => ({
+vi.mock("@hoggium/ui/features/canvas/hooks/useBlockedSessionCount", () => ({
   useBlockedTaskIds: () => EMPTY_IDS,
 }));
 

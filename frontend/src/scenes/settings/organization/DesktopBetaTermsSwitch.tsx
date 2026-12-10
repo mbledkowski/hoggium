@@ -5,6 +5,7 @@ import { LemonSwitch } from '@posthog/lemon-ui'
 import { useRestrictedArea } from 'lib/components/RestrictedArea'
 import { OrganizationMembershipLevel } from 'lib/constants'
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { QuillSettingSwitch } from 'scenes/settings/components/QuillSettingSwitch'
 
 import { desktopBetaTermsLogic } from './desktopBetaTermsLogic'
@@ -14,14 +15,17 @@ export function DesktopBetaTermsSwitch({ projectId }: { projectId: string }): JS
     const logic = desktopBetaTermsLogic({ projectId })
     const { desktopBetaTermsAccepted, desktopBetaTermsAcceptedLoading } = useValues(logic)
     const { acceptDesktopBetaTerms } = useActions(logic)
+    const { proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const restrictionReason = useRestrictedArea({ minimumAccessLevel: OrganizationMembershipLevel.Admin })
     const todayRailNav = useFeatureFlag('TODAY_RAIL_NAV')
 
-    const disabledReason = restrictionReason
-        ? ORG_ADMIN_REQUIRED_TOOLTIP
-        : desktopBetaTermsAccepted
-          ? 'The PostHog Desktop beta terms have already been accepted for this organization.'
-          : undefined
+    const disabledReason =
+        proprietaryFeaturesDisabledReason ??
+        (restrictionReason
+            ? ORG_ADMIN_REQUIRED_TOOLTIP
+            : desktopBetaTermsAccepted
+              ? 'The Hoggium Desktop beta terms have already been accepted for this organization.'
+              : undefined)
 
     const handleChange = (checked: boolean): void => {
         if (checked) {

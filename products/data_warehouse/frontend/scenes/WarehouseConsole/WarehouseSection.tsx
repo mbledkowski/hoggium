@@ -1,4 +1,4 @@
-import { Card, Text } from '@posthog/quill'
+import { Card, Text } from '@hoggium/quill'
 
 // A pinned table column matches the card, and shows its edge only while the table is scrolled under it.
 const TABLE_BODY_CLASS =

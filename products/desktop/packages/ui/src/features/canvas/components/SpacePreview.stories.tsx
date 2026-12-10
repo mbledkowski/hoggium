@@ -127,8 +127,8 @@ export const ManyRepos: Story = {
       repositories: [
         "PostHog/posthog",
         "PostHog/posthog.com",
-        "PostHog/charts",
-        "PostHog/vector",
+        "Hoggium/charts",
+        "Hoggium/vector",
       ],
       createdBy: null,
     },

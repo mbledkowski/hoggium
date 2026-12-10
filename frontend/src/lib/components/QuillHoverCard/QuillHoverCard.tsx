@@ -1,6 +1,6 @@
 import { ComponentProps, ReactNode, SyntheticEvent, useRef, useState } from 'react'
 
-import { Popover, PopoverContent, PopoverTrigger } from '@posthog/quill'
+import { Popover, PopoverContent, PopoverTrigger } from '@hoggium/quill'
 
 // Hover cards sit on names and times that appear all over a page, so one only opens once the pointer settles.
 const OPEN_DELAY_MS = 500

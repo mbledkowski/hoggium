@@ -35,7 +35,7 @@
                         "description": "Optional short evidence for why this reviewer was chosen. Omitted entries keep the prior reason for reviewers already on the report."
                     },
                     "user_uuid": {
-                        "description": "PostHog user UUID. Must be an org member on this team; a linked GitHub account is not required. Required unless `github_login` is given. If supplied together with `github_login`, the user's own identity wins.",
+                        "description": "Hoggium user UUID. Must be an org member on this team; a linked GitHub account is not required. Required unless `github_login` is given. If supplied together with `github_login`, the user's own identity wins.",
                         "type": "string"
                     }
                 },
@@ -115,7 +115,7 @@
                         "description": "Optional short evidence for why this reviewer was chosen. Omitted entries keep the prior reason for reviewers already on the report."
                     },
                     "user_uuid": {
-                        "description": "PostHog user UUID. Must be an org member on this team; a linked GitHub account is not required. Required unless `github_login` is given. If supplied together with `github_login`, the user's own identity wins.",
+                        "description": "Hoggium user UUID. Must be an org member on this team; a linked GitHub account is not required. Required unless `github_login` is given. If supplied together with `github_login`, the user's own identity wins.",
                         "type": "string"
                     }
                 },

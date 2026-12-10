@@ -13,7 +13,7 @@ import {
     Tooltip,
     TooltipContent,
     TooltipTrigger,
-} from '@posthog/quill-primitives'
+} from '@hoggium/quill-primitives'
 
 import { TaxonomicFilter } from 'lib/components/TaxonomicFilter/TaxonomicFilter'
 import { type TaxonomicFilterProps, TaxonomicFilterGroupType } from 'lib/components/TaxonomicFilter/types'
@@ -122,7 +122,7 @@ export function QuillAttachedContextPicker({
                             />
                         }
                     />
-                    <TooltipContent>Add context to help PostHog AI answer your question</TooltipContent>
+                    <TooltipContent>Add context to help Hoggium AI answer your question</TooltipContent>
                 </Tooltip>
             )}
             <PopoverContent

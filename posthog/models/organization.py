@@ -218,12 +218,12 @@ class Organization(ModelActivityMixin, UUIDTModel):
             "Terms of service violation",
         )
         TERMS_OF_SERVICE_VIOLATION_SECURITY = (
-            "Account deactivated due to activity violating our Terms of Service. If you believe this is in error, "
-            "contact security-reports@posthog.com",
+            "Account deactivated due to activity violating our terms of service. If you believe this is an error, "
+            "contact your instance administrator.",
             "Terms of service violation (security)",
         )
         DESKTOP_ABUSE = (
-            "Suspected PostHog Desktop abuse. Contact PostHog support if you think this is a mistake.",
+            "Suspected Hoggium Desktop abuse. Contact your administrator if you think this is a mistake.",
             "Desktop abuse",
         )
 
@@ -286,7 +286,7 @@ class Organization(ModelActivityMixin, UUIDTModel):
         default=True,
         null=True,
         blank=True,
-        help_text="When True, this organization allows its data to be used to train PostHog AI models.",
+        help_text="When True, this organization allows its data to be used to train Hoggium AI models.",
     )
     is_ai_training_locked = models.BooleanField(
         default=False,
@@ -335,7 +335,7 @@ class Organization(ModelActivityMixin, UUIDTModel):
         default=False,
         null=True,
         blank=True,
-        help_text="When True, requests through the PostHog MCP server can read but not change this organization's data.",
+        help_text="When True, requests through the Hoggium MCP server can read but not change this organization's data.",
     )
     default_role = models.ForeignKey(
         "ee.Role",

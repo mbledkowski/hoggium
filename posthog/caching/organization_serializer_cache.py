@@ -4,7 +4,7 @@ The OrganizationSerializer caches expensive per-org fields (teams, projects, mem
 under a per-organization version number; writes to any membership-shaped model bump the
 version. The receivers must connect at django.setup() — background writes (celery, temporal,
 migrate) invalidate too, not just API mutations — so this lives in its own import-light
-module wired from PostHogConfig.ready(), not in the API module whose import the lazy router
+module wired from HoggiumConfig.ready(), not in the API module whose import the lazy router
 no longer triggers at setup.
 
 Sources whose model is absent from this build (EE-only models) are resolved through the app

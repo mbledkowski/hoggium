@@ -3,8 +3,8 @@ name: managing-llm-prompts
 metadata:
   audience: customer
 description: >
-  Create, version, release, and wire up LLM prompts with PostHog prompt management.
-  Use when a user asks to create or edit a prompt in PostHog, move hardcoded prompts
+  Create, version, release, and wire up LLM prompts with Hoggium prompt management.
+  Use when a user asks to create or edit a prompt in Hoggium, move hardcoded prompts
   out of their code, change a prompt without a deploy, release or roll back a prompt
   version with a label such as production, or fetch prompts at runtime with the
   Python or Node SDK. Covers the order of the llma-prompt tools, safe edits of
@@ -14,10 +14,10 @@ description: >
 
 # Managing LLM prompts
 
-Prompt management stores prompts in PostHog as immutable versions.
+Prompt management stores prompts in Hoggium as immutable versions.
 The application fetches a prompt at runtime, so a prompt change needs no deploy.
 
-A prompt that exists in PostHog but that no code fetches changes nothing for the user.
+A prompt that exists in Hoggium but that no code fetches changes nothing for the user.
 The job is complete only when the application fetches the prompt, or when the user has said they will connect it themselves.
 If you only create the prompt, say plainly that the application does not use it yet and offer to connect it.
 
@@ -29,7 +29,7 @@ This skill covers the order of work and the checks.
 - **Prompts hardcoded in the code.** Find the prompt strings the application sends to a model.
   Move the ones the user names. If the user names none, list what you found and ask which to move.
 - **A new prompt.** Create it, then connect the code that will use it.
-- **A prompt that already exists in PostHog.** Go to [Change an existing prompt](#change-an-existing-prompt).
+- **A prompt that already exists in Hoggium.** Go to [Change an existing prompt](#change-an-existing-prompt).
 
 Call `posthog:llma-prompt-list` first in every case.
 A prompt with the same purpose may already exist, and names must be unique.
@@ -114,9 +114,9 @@ Rules that are easy to get wrong:
   `Prompts` takes its host from the PostHog client you pass in.
   If the existing client captures events through an ingestion host, construct `Prompts` directly with the personal API key, the project token, and the app host instead.
 - **Keep the original prompt text in the code as the `fallback`.**
-  The SDK returns it when PostHog cannot be reached and nothing is cached, so the application keeps working.
+  The SDK returns it when Hoggium cannot be reached and nothing is cached, so the application keeps working.
 - **Create one `Prompts` client for the process**, at module level. Each client has its own cache. A client created per request fetches on every request.
-- **Link fetches to traces.** If the application sends LLM events to PostHog, pass `$ai_prompt_name` and `$ai_prompt_version` (from `result.name` and `result.version`) as PostHog properties on the model call.
+- **Link fetches to traces.** If the application sends LLM events to Hoggium, pass `$ai_prompt_name` and `$ai_prompt_version` (from `result.name` and `result.version`) as Hoggium properties on the model call.
   The prompt page then shows the traces of each version.
 - An application that uses many prompts can load them all in one request at startup. Read "Fetching all prompts in one request" in the docs.
 
@@ -126,8 +126,8 @@ A wrong key or host does not raise an error when a fallback is set. The SDK logs
 Check before you report success.
 
 1. Run the code path once, if you can run the application or its tests against the real API.
-2. Read `result.source`. `api` or `cache` means the prompt came from PostHog. `code_fallback` means the fetch failed.
-3. Confirm from the PostHog side with `posthog:execute-sql`:
+2. Read `result.source`. `api` or `cache` means the prompt came from Hoggium. `code_fallback` means the fetch failed.
+3. Confirm from the Hoggium side with `posthog:execute-sql`:
 
    ```sql
    SELECT timestamp, properties.prompt_version, properties.prompt_label
@@ -150,4 +150,4 @@ If you cannot run the application, say that the fetch is not verified, and give 
 - The prompt name, the version, and which label points at it.
 - The environment variable they must set, and that the key needs the `llm_prompt:read` scope.
 - Whether the fetch is verified, and how you checked.
-- How to change the prompt from now on: publish a new version in PostHog, then move the `production` label to release it.
+- How to change the prompt from now on: publish a new version in Hoggium, then move the `production` label to release it.

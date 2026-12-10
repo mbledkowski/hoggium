@@ -7,8 +7,8 @@ import {
   type Icon,
   MagnifyingGlass,
 } from "@phosphor-icons/react";
-import { ALL_WORKSPACE_MODES } from "@posthog/core/sidebar/buildSidebarData";
-import { useHostTRPCClient } from "@posthog/host-router/react";
+import { ALL_WORKSPACE_MODES } from "@hoggium/core/sidebar/buildSidebarData";
+import { useHostTRPCClient } from "@hoggium/host-router/react";
 import {
   Button,
   DropdownMenu,
@@ -26,16 +26,16 @@ import {
 } from "@posthog/quill";
 import type { WorkspaceMode } from "@posthog/shared";
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
-import { useMeQuery } from "@posthog/ui/features/auth/useMeQuery";
-import { useFolders } from "@posthog/ui/features/folders/useFolders";
-import { EditListItemAppearanceDialog } from "@posthog/ui/features/sidebar/components/EditListItemAppearanceDialog";
-import { useSidebarStore } from "@posthog/ui/features/sidebar/sidebarStore";
-import { useHoldSidebarPeek } from "@posthog/ui/features/sidebar/useHoldSidebarPeek";
-import { Tooltip } from "@posthog/ui/primitives/Tooltip";
-import { toast } from "@posthog/ui/primitives/toast";
-import { track } from "@posthog/ui/shell/analytics";
-import { useCommandMenuStore } from "@posthog/ui/shell/commandMenuStore";
-import { logger } from "@posthog/ui/shell/logger";
+import { useMeQuery } from "@hoggium/ui/features/auth/useMeQuery";
+import { useFolders } from "@hoggium/ui/features/folders/useFolders";
+import { EditListItemAppearanceDialog } from "@hoggium/ui/features/sidebar/components/EditListItemAppearanceDialog";
+import { useSidebarStore } from "@hoggium/ui/features/sidebar/sidebarStore";
+import { useHoldSidebarPeek } from "@hoggium/ui/features/sidebar/useHoldSidebarPeek";
+import { Tooltip } from "@hoggium/ui/primitives/Tooltip";
+import { toast } from "@hoggium/ui/primitives/toast";
+import { track } from "@hoggium/ui/shell/analytics";
+import { useCommandMenuStore } from "@hoggium/ui/shell/commandMenuStore";
+import { logger } from "@hoggium/ui/shell/logger";
 import { useState } from "react";
 
 const log = logger.scope("tasks-header");

@@ -7,7 +7,7 @@ import {
   Laptop as LaptopIcon,
   MagnifyingGlass,
 } from "@phosphor-icons/react";
-import type { RestoreOutcome } from "@posthog/core/archive/archivedTasksController";
+import type { RestoreOutcome } from "@hoggium/core/archive/archivedTasksController";
 import {
   type ArchivedTaskWithDetails,
   deriveUniqueRepos,
@@ -16,12 +16,12 @@ import {
   type ArchiveSortColumn as SortColumn,
   type ArchiveSortState as SortState,
   withRepoNames,
-} from "@posthog/core/archive/archiveListView";
-import { useHostTRPC } from "@posthog/host-router/react";
+} from "@hoggium/core/archive/archiveListView";
+import { useHostTRPC } from "@hoggium/host-router/react";
 import type { WorkspaceMode } from "@posthog/shared";
-import { taskDetailQuery } from "@posthog/ui/features/tasks/queries";
-import { LoadingState } from "@posthog/ui/primitives/LoadingState";
-import { openTask } from "@posthog/ui/router/useOpenTask";
+import { taskDetailQuery } from "@hoggium/ui/features/tasks/queries";
+import { LoadingState } from "@hoggium/ui/primitives/LoadingState";
+import { openTask } from "@hoggium/ui/router/useOpenTask";
 import {
   AlertDialog,
   Box,

@@ -2108,7 +2108,7 @@ class _ThreeOrgUsageReportTest(ClickhouseDestroyTablesMixin, TestCase, Clickhous
         return super().setUp()
 
     def _setup_teams(self) -> None:
-        self.analytics_org = Organization.objects.create(name="PostHog")
+        self.analytics_org = Organization.objects.create(name="Hoggium")
         self.org_1 = Organization.objects.create(name="Org 1")
         self.org_2 = Organization.objects.create(name="Org 2")
 
@@ -2123,8 +2123,7 @@ class _ThreeOrgUsageReportTest(ClickhouseDestroyTablesMixin, TestCase, Clickhous
 class TestFeatureFlagsUsageReport(_ThreeOrgUsageReportTest):
     @snapshot_clickhouse_queries
     @patch("posthog.tasks.usage_report.get_ph_client")
-    @patch("posthog.tasks.usage_report.send_report_to_billing_service")
-    def test_usage_report_decide_requests(self, billing_task_mock: MagicMock, posthog_capture_mock: MagicMock) -> None:
+    def test_usage_report_decide_requests(self, posthog_capture_mock: MagicMock) -> None:
         self._setup_teams()
         for i in range(10):
             _create_event(
@@ -2200,9 +2199,8 @@ class TestFeatureFlagsUsageReport(_ThreeOrgUsageReportTest):
         assert org_2_report["teams"]["5"]["billable_feature_flag_requests_count_in_period"] == 0
 
     @patch("posthog.tasks.usage_report.get_ph_client")
-    @patch("posthog.tasks.usage_report.send_report_to_billing_service")
     def test_usage_report_local_evaluation_requests(
-        self, billing_task_mock: MagicMock, posthog_capture_mock: MagicMock
+        self, posthog_capture_mock: MagicMock
     ) -> None:
         self._setup_teams()
         for i in range(10):
@@ -2299,9 +2297,8 @@ class TestFeatureFlagsUsageReport(_ThreeOrgUsageReportTest):
                 assert {int(team_id): count for team_id, count in query(period.start, period.end)} == expected
 
     @patch("posthog.tasks.usage_report.get_ph_client")
-    @patch("posthog.tasks.usage_report.send_report_to_billing_service")
     def test_active_hog_destinations_and_transformations_per_team(
-        self, billing_task_mock: MagicMock, posthog_capture_mock: MagicMock
+        self, posthog_capture_mock: MagicMock
     ) -> None:
         from products.cdp.backend.models.hog_functions.hog_function import HogFunction, HogFunctionType
 
@@ -2382,8 +2379,7 @@ class TestFeatureFlagsUsageReport(_ThreeOrgUsageReportTest):
 @time_machine.travel("2022-01-10T00:01:00Z", tick=False)
 class TestSurveysUsageReport(_ThreeOrgUsageReportTest):
     @patch("posthog.tasks.usage_report.get_ph_client")
-    @patch("posthog.tasks.usage_report.send_report_to_billing_service")
-    def test_usage_report_survey_responses(self, billing_task_mock: MagicMock, posthog_capture_mock: MagicMock) -> None:
+    def test_usage_report_survey_responses(self, posthog_capture_mock: MagicMock) -> None:
         self._setup_teams()
         for i in range(10):
             _create_event(
@@ -2459,9 +2455,8 @@ class TestSurveysUsageReport(_ThreeOrgUsageReportTest):
         assert org_2_report["teams"]["5"]["survey_responses_count_in_period"] == 1
 
     @patch("posthog.tasks.usage_report.get_ph_client")
-    @patch("posthog.tasks.usage_report.send_report_to_billing_service")
     def test_survey_events_are_not_double_charged(
-        self, billing_task_mock: MagicMock, posthog_capture_mock: MagicMock
+        self, posthog_capture_mock: MagicMock
     ) -> None:
         self._setup_teams()
         for i in range(5):
@@ -2663,9 +2658,8 @@ class TestCaptureReportTrimsOversizePayload(TestCase):
 @time_machine.travel("2022-01-10T00:01:00Z", tick=False)
 class TestExternalDataSyncUsageReport(_ThreeOrgUsageReportTest):
     @patch("posthog.tasks.usage_report.get_ph_client")
-    @patch("posthog.tasks.usage_report.send_report_to_billing_service")
     def test_external_data_rows_synced_free_period_response(
-        self, billing_task_mock: MagicMock, posthog_capture_mock: MagicMock
+        self, posthog_capture_mock: MagicMock
     ) -> None:
         with time_machine.travel("2025-11-01T00:00:00Z", tick=False):
             self._setup_teams()
@@ -2725,9 +2719,8 @@ class TestExternalDataSyncUsageReport(_ThreeOrgUsageReportTest):
             assert org_2_report["free_historical_rows_synced_in_period"] == 0
 
     @patch("posthog.tasks.usage_report.get_ph_client")
-    @patch("posthog.tasks.usage_report.send_report_to_billing_service")
     def test_external_data_rows_synced_after_free_period_response(
-        self, billing_task_mock: MagicMock, posthog_capture_mock: MagicMock
+        self, posthog_capture_mock: MagicMock
     ) -> None:
         self._setup_teams()
 
@@ -2799,9 +2792,8 @@ class TestExternalDataSyncUsageReport(_ThreeOrgUsageReportTest):
             assert org_2_report["free_historical_rows_synced_in_period"] == 0
 
     @patch("posthog.tasks.usage_report.get_ph_client")
-    @patch("posthog.tasks.usage_report.send_report_to_billing_service")
     def test_external_data_rows_synced_before_free_period_response(
-        self, billing_task_mock: MagicMock, posthog_capture_mock: MagicMock
+        self, posthog_capture_mock: MagicMock
     ) -> None:
         with time_machine.travel("2025-10-28T23:59:00Z", tick=False):
             self._setup_teams()
@@ -2861,9 +2853,8 @@ class TestExternalDataSyncUsageReport(_ThreeOrgUsageReportTest):
             assert org_2_report["free_historical_rows_synced_in_period"] == 0
 
     @patch("posthog.tasks.usage_report.get_ph_client")
-    @patch("posthog.tasks.usage_report.send_report_to_billing_service")
     def test_external_data_rows_synced_response(
-        self, billing_task_mock: MagicMock, posthog_capture_mock: MagicMock
+        self, posthog_capture_mock: MagicMock
     ) -> None:
         self._setup_teams()
 
@@ -2918,9 +2909,8 @@ class TestExternalDataSyncUsageReport(_ThreeOrgUsageReportTest):
         assert org_2_report["rows_synced_in_period"] == 0
 
     @patch("posthog.tasks.usage_report.get_ph_client")
-    @patch("posthog.tasks.usage_report.send_report_to_billing_service")
     def test_external_data_free_historical_rows_synced_response(
-        self, billing_task_mock: MagicMock, posthog_capture_mock: MagicMock
+        self, posthog_capture_mock: MagicMock
     ) -> None:
         self._setup_teams()
 
@@ -2987,9 +2977,8 @@ class TestExternalDataSyncUsageReport(_ThreeOrgUsageReportTest):
         assert org_2_report["rows_synced_in_period"] == 0
 
     @patch("posthog.tasks.usage_report.get_ph_client")
-    @patch("posthog.tasks.usage_report.send_report_to_billing_service")
     def test_active_external_data_schemas_in_period(
-        self, billing_task_mock: MagicMock, posthog_capture_mock: MagicMock
+        self, posthog_capture_mock: MagicMock
     ) -> None:
         # created at doesn't matter. just what's running or completed at run time
         self._setup_teams()
@@ -3029,9 +3018,8 @@ class TestExternalDataSyncUsageReport(_ThreeOrgUsageReportTest):
         assert org_2_report["active_external_data_schemas_in_period"] == 0
 
     @patch("posthog.tasks.usage_report.get_ph_client")
-    @patch("posthog.tasks.usage_report.send_report_to_billing_service")
     def test_active_batch_exports_in_period(
-        self, billing_task_mock: MagicMock, posthog_capture_mock: MagicMock
+        self, posthog_capture_mock: MagicMock
     ) -> None:
         # created at doesn't matter. just what's running or completed at run time
         self._setup_teams()
@@ -3064,9 +3052,8 @@ class TestExternalDataSyncUsageReport(_ThreeOrgUsageReportTest):
         assert org_2_report["active_batch_exports_in_period"] == 0
 
     @patch("posthog.tasks.usage_report.get_ph_client")
-    @patch("posthog.tasks.usage_report.send_report_to_billing_service")
     def test_batch_export_rows_exported_in_period(
-        self, billing_task_mock: MagicMock, posthog_capture_mock: MagicMock
+        self, posthog_capture_mock: MagicMock
     ) -> None:
         self._setup_teams()
 
@@ -3136,9 +3123,8 @@ class TestExternalDataSyncUsageReport(_ThreeOrgUsageReportTest):
         assert org_1_report["teams"]["3"]["rows_exported_in_period"] == 1200
 
     @patch("posthog.tasks.usage_report.get_ph_client")
-    @patch("posthog.tasks.usage_report.send_report_to_billing_service")
     def test_batch_export_rows_exported_in_period_excludes_workflows(
-        self, billing_task_mock: MagicMock, posthog_capture_mock: MagicMock
+        self, posthog_capture_mock: MagicMock
     ) -> None:
         self._setup_teams()
 
@@ -3182,9 +3168,8 @@ class TestExternalDataSyncUsageReport(_ThreeOrgUsageReportTest):
         assert org_1_report["teams"]["3"]["rows_exported_in_period"] == 0
 
     @patch("posthog.tasks.usage_report.get_ph_client")
-    @patch("posthog.tasks.usage_report.send_report_to_billing_service")
     def test_external_data_rows_synced_failed_jobs(
-        self, billing_task_mock: MagicMock, posthog_capture_mock: MagicMock
+        self, posthog_capture_mock: MagicMock
     ) -> None:
         self._setup_teams()
 
@@ -3239,9 +3224,8 @@ class TestExternalDataSyncUsageReport(_ThreeOrgUsageReportTest):
         assert org_2_report["rows_synced_in_period"] == 0
 
     @patch("posthog.tasks.usage_report.get_ph_client")
-    @patch("posthog.tasks.usage_report.send_report_to_billing_service")
     def test_external_data_rows_synced_response_with_v2_jobs(
-        self, billing_task_mock: MagicMock, posthog_capture_mock: MagicMock
+        self, posthog_capture_mock: MagicMock
     ) -> None:
         self._setup_teams()
 
@@ -3300,8 +3284,7 @@ class TestExternalDataSyncUsageReport(_ThreeOrgUsageReportTest):
 @time_machine.travel("2022-01-10T00:01:00Z", tick=False)
 class TestDWHStorageUsageReport(_ThreeOrgUsageReportTest):
     @patch("posthog.tasks.usage_report.get_ph_client")
-    @patch("posthog.tasks.usage_report.send_report_to_billing_service")
-    def test_data_in_s3_response(self, billing_task_mock: MagicMock, posthog_capture_mock: MagicMock) -> None:
+    def test_data_in_s3_response(self, posthog_capture_mock: MagicMock) -> None:
         self._setup_teams()
 
         source = ExternalDataSource.objects.create(team_id=3, source_type="Stripe")
@@ -3340,9 +3323,8 @@ class TestDWHStorageUsageReport(_ThreeOrgUsageReportTest):
         assert org_2_report["dwh_tables_storage_in_s3_in_mib"] == 0
 
     @patch("posthog.tasks.usage_report.get_ph_client")
-    @patch("posthog.tasks.usage_report.send_report_to_billing_service")
     def test_data_in_s3_response_with_deleted_tables(
-        self, billing_task_mock: MagicMock, posthog_capture_mock: MagicMock
+        self, posthog_capture_mock: MagicMock
     ) -> None:
         self._setup_teams()
 
@@ -3385,9 +3367,8 @@ class TestDWHStorageUsageReport(_ThreeOrgUsageReportTest):
         assert org_2_report["dwh_tables_storage_in_s3_in_mib"] == 0
 
     @patch("posthog.tasks.usage_report.get_ph_client")
-    @patch("posthog.tasks.usage_report.send_report_to_billing_service")
     def test_data_in_s3_response_with_no_source_tables(
-        self, billing_task_mock: MagicMock, posthog_capture_mock: MagicMock
+        self, posthog_capture_mock: MagicMock
     ) -> None:
         self._setup_teams()
 
@@ -3428,9 +3409,8 @@ class TestDWHStorageUsageReport(_ThreeOrgUsageReportTest):
         assert org_2_report["dwh_tables_storage_in_s3_in_mib"] == 0
 
     @patch("posthog.tasks.usage_report.get_ph_client")
-    @patch("posthog.tasks.usage_report.send_report_to_billing_service")
     def test_data_in_s3_response_with_mat_views(
-        self, billing_task_mock: MagicMock, posthog_capture_mock: MagicMock
+        self, posthog_capture_mock: MagicMock
     ) -> None:
         self._setup_teams()
 
@@ -3512,8 +3492,7 @@ class TestHogFunctionUsageReports(ClickhouseDestroyTablesMixin, TestCase, Clickh
         self.org_1_team_2 = Team.objects.create(pk=4, organization=self.org_1, name="Team 2 org 1")
 
     @patch("posthog.tasks.usage_report.get_ph_client")
-    @patch("posthog.tasks.usage_report.send_report_to_billing_service")
-    def test_hog_function_usage_metrics(self, billing_task_mock: MagicMock, posthog_capture_mock: MagicMock) -> None:
+    def test_hog_function_usage_metrics(self, posthog_capture_mock: MagicMock) -> None:
         self._setup_teams()
 
         create_app_metric2(
@@ -3630,8 +3609,7 @@ class TestHogFunctionUsageReports(ClickhouseDestroyTablesMixin, TestCase, Clickh
         }
 
     @patch("posthog.tasks.usage_report.get_ph_client")
-    @patch("posthog.tasks.usage_report.send_report_to_billing_service")
-    def test_workflow_usage_metrics(self, billing_task_mock: MagicMock, posthog_capture_mock: MagicMock) -> None:
+    def test_workflow_usage_metrics(self, posthog_capture_mock: MagicMock) -> None:
         self._setup_teams()
 
         # Create workflow metrics for org 1 team 1
@@ -3803,13 +3781,11 @@ class TestHogFunctionUsageReports(ClickhouseDestroyTablesMixin, TestCase, Clickh
         ]
     )
     @patch("posthog.tasks.usage_report.get_ph_client")
-    @patch("posthog.tasks.usage_report.send_report_to_billing_service")
     def test_logs_usage_metrics(
         self,
         _name: str,
         metrics: dict[str, int],
         expected: dict[str, int],
-        billing_task_mock: MagicMock,
         posthog_capture_mock: MagicMock,
     ) -> None:
         self._setup_teams()
@@ -3862,8 +3838,7 @@ class TestHogFunctionUsageReports(ClickhouseDestroyTablesMixin, TestCase, Clickh
         return lines
 
     @patch("posthog.tasks.usage_report.get_ph_client")
-    @patch("posthog.tasks.usage_report.send_report_to_billing_service")
-    def test_logs_per_sdk_usage_metrics(self, billing_task_mock: MagicMock, posthog_capture_mock: MagicMock) -> None:
+    def test_logs_per_sdk_usage_metrics(self, posthog_capture_mock: MagicMock) -> None:
         self._setup_teams()
         # A team only shows per-SDK counts if it also has an app_metrics2 logs row: the per-SDK query
         # is pre-filtered to those team_ids to stay under the Logs cluster scan-bytes limit.
@@ -4046,14 +4021,12 @@ class TestHogFunctionUsageReports(ClickhouseDestroyTablesMixin, TestCase, Clickh
         ]
     )
     @patch("posthog.tasks.usage_report.get_ph_client")
-    @patch("posthog.tasks.usage_report.send_report_to_billing_service")
     def test_apm_tracing_usage_metrics(
         self,
         _name: str,
         metrics: dict[str, int],
         logs_bytes: int,
         expected: dict[str, int],
-        billing_task_mock: MagicMock,
         posthog_capture_mock: MagicMock,
     ) -> None:
         self._setup_teams()
@@ -4087,10 +4060,8 @@ class TestHogFunctionUsageReports(ClickhouseDestroyTablesMixin, TestCase, Clickh
             assert team_1_report[field] == value, field
 
     @patch("posthog.tasks.usage_report.get_ph_client")
-    @patch("posthog.tasks.usage_report.send_report_to_billing_service")
     def test_metrics_usage_metrics(
         self,
-        billing_task_mock: MagicMock,
         posthog_capture_mock: MagicMock,
     ) -> None:
         self._setup_teams()
@@ -4131,9 +4102,8 @@ class TestHogFunctionUsageReports(ClickhouseDestroyTablesMixin, TestCase, Clickh
 @time_machine.travel("2022-01-10T10:00:00Z", tick=False)
 class TestErrorTrackingUsageReport(_ThreeOrgUsageReportTest):
     @patch("posthog.tasks.usage_report.get_ph_client")
-    @patch("posthog.tasks.usage_report.send_report_to_billing_service")
     def test_posthog_exceptions_captured_response(
-        self, billing_task_mock: MagicMock, posthog_capture_mock: MagicMock
+        self, posthog_capture_mock: MagicMock
     ) -> None:
         self._setup_teams()
 
@@ -4246,9 +4216,8 @@ class TestAIEventsUsageReport(ClickhouseDestroyTablesMixin, TestCase, Clickhouse
         )
 
     @patch("posthog.tasks.usage_report.get_ph_client")
-    @patch("posthog.tasks.usage_report.send_report_to_billing_service")
     def test_llm_observability_usage_metrics(
-        self, billing_task_mock: MagicMock, posthog_capture_mock: MagicMock
+        self, posthog_capture_mock: MagicMock
     ) -> None:
         self._setup_teams()
 
@@ -4366,7 +4335,7 @@ class TestAIEventsUsageReport(ClickhouseDestroyTablesMixin, TestCase, Clickhouse
         mock_region.return_value = "US"
         self._setup_teams()
         # Create analytics team (team_id=2 for billing)
-        analytics_org = Organization.objects.create(name="PostHog Analytics")
+        analytics_org = Organization.objects.create(name="Hoggium Analytics")
         analytics_team = Team.objects.create(pk=2, organization=analytics_org, name="Analytics")
         self._setup_instance_group_mapping(analytics_team)
 
@@ -4427,7 +4396,7 @@ class TestAIEventsUsageReport(ClickhouseDestroyTablesMixin, TestCase, Clickhouse
         mock_region.return_value = "US"
         self._setup_teams()
         # Create analytics team (team_id=2 for billing)
-        analytics_org = Organization.objects.create(name="PostHog Analytics")
+        analytics_org = Organization.objects.create(name="Hoggium Analytics")
         analytics_team = Team.objects.create(pk=2, organization=analytics_org, name="Analytics")
         self._setup_instance_group_mapping(analytics_team)
 
@@ -4485,7 +4454,7 @@ class TestAIEventsUsageReport(ClickhouseDestroyTablesMixin, TestCase, Clickhouse
 
         mock_region.return_value = "US"
         self._setup_teams()
-        analytics_org = Organization.objects.create(name="PostHog Analytics")
+        analytics_org = Organization.objects.create(name="Hoggium Analytics")
         analytics_team = Team.objects.create(pk=2, organization=analytics_org, name="Analytics")
         self._setup_instance_group_mapping(analytics_team)
 
@@ -4545,7 +4514,7 @@ class TestAIEventsUsageReport(ClickhouseDestroyTablesMixin, TestCase, Clickhouse
 
         mock_region.return_value = "US"
         self._setup_teams()
-        analytics_org = Organization.objects.create(name="PostHog Analytics")
+        analytics_org = Organization.objects.create(name="Hoggium Analytics")
         analytics_team = Team.objects.create(pk=2, organization=analytics_org, name="Analytics")
         self._setup_instance_group_mapping(analytics_team)
 
@@ -4605,7 +4574,7 @@ class TestAIEventsUsageReport(ClickhouseDestroyTablesMixin, TestCase, Clickhouse
 
         mock_region.return_value = "US"
         self._setup_teams()
-        analytics_org = Organization.objects.create(name="PostHog Analytics")
+        analytics_org = Organization.objects.create(name="Hoggium Analytics")
         analytics_team = Team.objects.create(pk=2, organization=analytics_org, name="Analytics")
         self._setup_instance_group_mapping(analytics_team)
 
@@ -4672,7 +4641,7 @@ class TestAIEventsUsageReport(ClickhouseDestroyTablesMixin, TestCase, Clickhouse
         mock_region.return_value = "US"
         self._setup_teams()
         # Create analytics team (team_id=2 for billing)
-        analytics_org = Organization.objects.create(name="PostHog Analytics")
+        analytics_org = Organization.objects.create(name="Hoggium Analytics")
         analytics_team = Team.objects.create(pk=2, organization=analytics_org, name="Analytics")
         self._setup_instance_group_mapping(analytics_team)
 
@@ -4738,7 +4707,7 @@ class TestAIEventsUsageReport(ClickhouseDestroyTablesMixin, TestCase, Clickhouse
         mock_region.return_value = "US"
         self._setup_teams()
         # Create analytics team (team_id=2 for billing)
-        analytics_org = Organization.objects.create(name="PostHog Analytics")
+        analytics_org = Organization.objects.create(name="Hoggium Analytics")
         analytics_team = Team.objects.create(pk=2, organization=analytics_org, name="Analytics")
         self._setup_instance_group_mapping(analytics_team)
 
@@ -4812,7 +4781,7 @@ class TestAIEventsUsageReport(ClickhouseDestroyTablesMixin, TestCase, Clickhouse
         mock_region.return_value = "US"
         self._setup_teams()
         # Create analytics team (team_id=2 for billing)
-        analytics_org = Organization.objects.create(name="PostHog Analytics")
+        analytics_org = Organization.objects.create(name="Hoggium Analytics")
         analytics_team = Team.objects.create(pk=2, organization=analytics_org, name="Analytics")
         self._setup_instance_group_mapping(analytics_team)
 
@@ -4911,7 +4880,7 @@ class TestAIEventsUsageReport(ClickhouseDestroyTablesMixin, TestCase, Clickhouse
         mock_region.return_value = "US"
         self._setup_teams()
         # Create analytics team (team_id=2 for billing)
-        analytics_org = Organization.objects.create(name="PostHog Analytics")
+        analytics_org = Organization.objects.create(name="Hoggium Analytics")
         analytics_team = Team.objects.create(pk=2, organization=analytics_org, name="Analytics")
         self._setup_instance_group_mapping(analytics_team)
 
@@ -4998,7 +4967,7 @@ class TestAIEventsUsageReport(ClickhouseDestroyTablesMixin, TestCase, Clickhouse
 
         self._setup_teams()
         # Create analytics team for US (team_id=2)
-        analytics_org = Organization.objects.create(name="PostHog Analytics")
+        analytics_org = Organization.objects.create(name="Hoggium Analytics")
         analytics_team_us = Team.objects.create(pk=2, organization=analytics_org, name="Analytics US")
 
         period = get_previous_day(at=now() + relativedelta(days=1))
@@ -5088,7 +5057,7 @@ class TestAIEventsUsageReport(ClickhouseDestroyTablesMixin, TestCase, Clickhouse
 
         self._setup_teams()
         # Create analytics team for EU (team_id=1)
-        analytics_org = Organization.objects.create(name="PostHog Analytics EU")
+        analytics_org = Organization.objects.create(name="Hoggium Analytics EU")
         analytics_team_eu = Team.objects.create(pk=1, organization=analytics_org, name="Analytics EU")
 
         period = get_previous_day(at=now() + relativedelta(days=1))
@@ -5167,12 +5136,12 @@ class TestAIEventsUsageReport(ClickhouseDestroyTablesMixin, TestCase, Clickhouse
 
     @patch("posthog.tasks.usage_report.get_instance_region")
     def test_signals_ai_product_excluded_from_ai_credits(self, mock_region: MagicMock) -> None:
-        """Generations tagged ai_product='signals' must not count toward PostHog AI credits."""
+        """Generations tagged ai_product='signals' must not count toward Hoggium AI credits."""
         from posthog.tasks.usage_report import get_teams_with_ai_credits_used_in_period
 
         mock_region.return_value = "US"
         self._setup_teams()
-        analytics_org = Organization.objects.create(name="PostHog Analytics")
+        analytics_org = Organization.objects.create(name="Hoggium Analytics")
         analytics_team = Team.objects.create(pk=2, organization=analytics_org, name="Analytics")
         self._setup_instance_group_mapping(analytics_team)
 
@@ -5207,7 +5176,7 @@ class TestAIEventsUsageReport(ClickhouseDestroyTablesMixin, TestCase, Clickhouse
 
         mock_region.return_value = "US"
         self._setup_teams()
-        analytics_org = Organization.objects.create(name="PostHog Analytics")
+        analytics_org = Organization.objects.create(name="Hoggium Analytics")
         analytics_team = Team.objects.create(pk=2, organization=analytics_org, name="Analytics")
         self._setup_instance_group_mapping(analytics_team)
 
@@ -5341,7 +5310,7 @@ class TestAIEventsUsageReport(ClickhouseDestroyTablesMixin, TestCase, Clickhouse
 
         mock_region.return_value = "US"
         self._setup_teams()
-        analytics_org = Organization.objects.create(name="PostHog Analytics")
+        analytics_org = Organization.objects.create(name="Hoggium Analytics")
         analytics_team = Team.objects.create(pk=2, organization=analytics_org, name="Analytics")
         self._setup_instance_group_mapping(analytics_team)
 
@@ -5387,7 +5356,7 @@ class TestAIEventsUsageReport(ClickhouseDestroyTablesMixin, TestCase, Clickhouse
 
         mock_region.return_value = "US"
         self._setup_teams()
-        analytics_org = Organization.objects.create(name="PostHog Analytics")
+        analytics_org = Organization.objects.create(name="Hoggium Analytics")
         analytics_team = Team.objects.create(pk=2, organization=analytics_org, name="Analytics")
         self._setup_instance_group_mapping(analytics_team)
 
@@ -5418,18 +5387,18 @@ class TestAIEventsUsageReport(ClickhouseDestroyTablesMixin, TestCase, Clickhouse
 
     @patch("posthog.tasks.usage_report.get_instance_region")
     def test_posthog_code_ai_product_excluded_from_ai_credits(self, mock_region: MagicMock) -> None:
-        """Generations tagged ai_product='posthog_code' must not count toward PostHog AI credits."""
+        """Generations tagged ai_product='posthog_code' must not count toward Hoggium AI credits."""
         from posthog.tasks.usage_report import get_teams_with_ai_credits_used_in_period
 
         mock_region.return_value = "US"
         self._setup_teams()
-        analytics_org = Organization.objects.create(name="PostHog Analytics")
+        analytics_org = Organization.objects.create(name="Hoggium Analytics")
         analytics_team = Team.objects.create(pk=2, organization=analytics_org, name="Analytics")
         self._setup_instance_group_mapping(analytics_team)
 
         period = get_previous_day(at=now() + relativedelta(days=1))
 
-        # Billable generation tagged as posthog_code — should be excluded from PostHog AI credits.
+        # Billable generation tagged as posthog_code — should be excluded from Hoggium AI credits.
         _create_event(
             event="$ai_generation",
             team=analytics_team,
@@ -5458,13 +5427,13 @@ class TestAIEventsUsageReport(ClickhouseDestroyTablesMixin, TestCase, Clickhouse
 
         mock_region.return_value = "US"
         self._setup_teams()
-        analytics_org = Organization.objects.create(name="PostHog Analytics")
+        analytics_org = Organization.objects.create(name="Hoggium Analytics")
         analytics_team = Team.objects.create(pk=2, organization=analytics_org, name="Analytics")
         self._setup_instance_group_mapping(analytics_team)
 
         period = get_previous_day(at=now() + relativedelta(days=1))
 
-        # PostHog Desktop event — should appear only in posthog_code credits
+        # Hoggium Desktop event — should appear only in posthog_code credits
         _create_event(
             event="$ai_generation",
             team=analytics_team,
@@ -5547,14 +5516,14 @@ class TestAIEventsUsageReport(ClickhouseDestroyTablesMixin, TestCase, Clickhouse
     ) -> None:
         """A traceless posthog_code generation bills via the empty-trace fallback only when billable.
 
-        PostHog Desktop never emits a matching $ai_trace event, so the LEFT JOIN never matches and the
+        Hoggium Desktop never emits a matching $ai_trace event, so the LEFT JOIN never matches and the
         empty-trace fallback is what makes posthog_code billable at all — but only for $ai_billable=true.
         """
         from posthog.tasks.usage_report import get_teams_with_posthog_code_credits_used_in_period
 
         mock_region.return_value = "US"
         self._setup_teams()
-        analytics_org = Organization.objects.create(name="PostHog Analytics")
+        analytics_org = Organization.objects.create(name="Hoggium Analytics")
         analytics_team = Team.objects.create(pk=2, organization=analytics_org, name="Analytics")
         self._setup_instance_group_mapping(analytics_team)
 
@@ -6460,7 +6429,7 @@ class TestQuerySplitting(ClickhouseDestroyTablesMixin, ClickhouseTestMixin, Test
         # Create analytics team for AI credits tests (team 2 for US region). The explicit
         # pk doesn't advance the id sequence, so bump it past the max to keep the auto-pk
         # team below from being handed id 2 and colliding.
-        analytics_org = Organization.objects.create(name="PostHog Analytics")
+        analytics_org = Organization.objects.create(name="Hoggium Analytics")
         self.analytics_team = Team.objects.create(id=2, organization=analytics_org, name="Analytics")
         with connection.cursor() as cursor:
             cursor.execute(

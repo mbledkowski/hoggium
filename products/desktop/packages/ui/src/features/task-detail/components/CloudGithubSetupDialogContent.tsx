@@ -6,7 +6,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@posthog/quill";
-import { GithubConnectionIcon } from "@posthog/ui/features/integrations/components/GithubConnectionIcon";
+import { GithubConnectionIcon } from "@hoggium/ui/features/integrations/components/GithubConnectionIcon";
 import type { ReactElement } from "react";
 
 interface CloudGithubSetupDialogContentProps {
@@ -103,7 +103,7 @@ export function CloudGithubSetupDialogContent({
               </Button>
               <p className="mt-2 text-balance text-center text-muted-foreground text-xs">
                 Read/write access to authorized repos, plus read access to email
-                addresses and organization membership. PostHog can act as you on
+                addresses and organization membership. Hoggium can act as you on
                 GitHub.{" "}
                 <Button
                   type="button"

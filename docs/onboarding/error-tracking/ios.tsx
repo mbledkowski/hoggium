@@ -34,7 +34,7 @@ export const getIOSSteps = (ctx: OnboardingComponentsContext): StepDefinition[] 
                 <Markdown>
                     {dedent`
                         You can autocapture exceptions by setting the \`errorTrackingConfig.autoCapture\` 
-                        argument to \`true\` when initializing the PostHog SDK.
+                        argument to \`true\` when initializing the SDK.
                     `}
                 </Markdown>
                 <CodeBlock
@@ -165,7 +165,7 @@ export const getIOSSteps = (ctx: OnboardingComponentsContext): StepDefinition[] 
             <>
                 <Markdown>
                     {dedent`
-                        By default, PostHog marks frames from your app's executable as "in-app" in stack traces, so you can focus on your code rather than system and third-party frameworks. Code linked statically into your app, such as most Swift packages, is part of the executable.
+                        By default, Hoggium marks frames from your app's executable as "in-app" in stack traces, so you can focus on your code rather than system and third-party frameworks. Code linked statically into your app, such as most Swift packages, is part of the executable.
                         
                         You can customize this behavior with \`errorTrackingConfig\`:
                     `}
@@ -231,9 +231,9 @@ export const getIOSSteps = (ctx: OnboardingComponentsContext): StepDefinition[] 
         content: (
             <Markdown>
                 {dedent`
-                    Before proceeding, let's make sure exception events are being captured and sent to PostHog. You should see events appear in the activity feed.
+                    Before proceeding, let's make sure exception events are being captured and sent to Hoggium. You should see events appear in the activity feed.
 
-                    [Check for exceptions in PostHog](https://app.posthog.com/activity/events)
+                    [Check for exceptions in Hoggium](https://app.posthog.com/activity/events)
                 `}
             </Markdown>
         ),

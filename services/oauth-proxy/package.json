@@ -1,5 +1,5 @@
 {
-    "name": "@posthog/auth-proxy",
+    "name": "@hoggium/auth-proxy",
     "version": "1.0.0",
     "description": "Cross-region OAuth proxy for PostHog Cloud (oauth.posthog.com)",
     "keywords": [

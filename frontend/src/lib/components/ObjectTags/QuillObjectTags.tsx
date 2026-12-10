@@ -1,5 +1,5 @@
 import { IconPencil, IconPlus } from '@posthog/icons'
-import { Badge, Button, Popover, PopoverContent, PopoverTrigger, Text, cn } from '@posthog/quill'
+import { Badge, Button, Popover, PopoverContent, PopoverTrigger, Text, cn } from '@hoggium/quill'
 
 import type { LoadTags } from 'lib/components/tagSelectLogic'
 

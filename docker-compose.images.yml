@@ -1,9 +1,9 @@
 x-publish-build: &publish-build
     context: .
     args:
-        COMMIT_HASH: ${POSTHOG_BUILD_COMMIT:-}
+        COMMIT_HASH: ${HOGGIUM_BUILD_COMMIT:-}
     labels:
-        org.opencontainers.image.source: ${POSTHOG_BUILD_SOURCE:-}
+        org.opencontainers.image.source: ${HOGGIUM_BUILD_SOURCE:-}
 
 services:
     rust-node-toolchain:
@@ -12,11 +12,11 @@ services:
             service: rust-node-toolchain
 
     app:
-        image: ${POSTHOG_BUILD_REPOSITORY:-hoggium-local/app}:${POSTHOG_BUILD_TAG:-local}
+        image: ${HOGGIUM_BUILD_REPOSITORY:-hoggium-local/app}:${HOGGIUM_BUILD_TAG:-local}
         build: *publish-build
 
     node:
-        image: ${POSTHOG_BUILD_REPOSITORY:-hoggium-local/app}-node:${POSTHOG_BUILD_TAG:-local}
+        image: ${HOGGIUM_BUILD_REPOSITORY:-hoggium-local/app}-node:${HOGGIUM_BUILD_TAG:-local}
         build:
             <<: *publish-build
             dockerfile: Dockerfile.node
@@ -24,7 +24,7 @@ services:
                 rust_node_toolchain: service:rust-node-toolchain
 
     rasterizer:
-        image: ${POSTHOG_RASTERIZER_IMAGE:-recording-rasterizer:local}
+        image: ${HOGGIUM_RASTERIZER_IMAGE:-hoggium-local/recording-rasterizer:local}
         build:
             context: .
             dockerfile: Dockerfile.recording-rasterizer

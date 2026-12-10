@@ -6,7 +6,7 @@ import {
   DropdownMenuTrigger,
 } from "@posthog/quill";
 import type { SignalReport } from "@posthog/shared/types";
-import { copyInboxReportLink } from "@posthog/ui/features/inbox/utils/copyInboxReportLink";
+import { copyInboxReportLink } from "@hoggium/ui/features/inbox/utils/copyInboxReportLink";
 import type { ReactElement } from "react";
 
 interface InboxReportCopyLinkMenuProps {

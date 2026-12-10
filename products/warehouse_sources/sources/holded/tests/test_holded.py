@@ -179,7 +179,10 @@ class TestHoldedValidateCredentials:
             ),
             (
                 always(requests.ConnectionError("connection refused")),
-                (False, "Couldn't connect to Holded. Try again, and if it keeps happening contact support."),
+                (
+                    False,
+                    "Couldn't connect to Holded. Try again, and if it keeps happening contact your instance administrator.",
+                ),
             ),
         ],
     )

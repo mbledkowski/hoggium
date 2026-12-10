@@ -10,7 +10,7 @@ import { validationError } from '@/core/schema'
 import { PersonalAPIKey, type AccessKey } from '@/posthog/access-key'
 import { CI_CREDENTIALS_HINT } from '@/posthog/credentials'
 import { LOGIN_SCOPES, READ_ONLY_LOGIN_SCOPES } from '@/posthog/device-auth'
-import { cloudRegion, HostSchema, parseHost, REGION_CHOICES, REGION_IDS, REGIONS } from '@/posthog/host'
+import { DEFAULT_HOST, HostSchema, HOST_CHOICES, parseHost } from '@/posthog/host'
 import { parseProjectId, ProjectIdSchema } from '@/posthog/ids'
 import { finishLogin, type FinishedLogin } from '@/posthog/login/finish'
 import { LOGIN_COMMAND, loginFlow, loginWait } from '@/posthog/login/flow'
@@ -29,8 +29,8 @@ async function finish(ctx: Context, key: AccessKey): Promise<LoginResult> {
 }
 
 async function keyLogin(ctx: Context, prompts: Prompts): Promise<LoginResult> {
-    const host = await prompts.text('PostHog host', {
-        initialValue: REGIONS.us,
+    const host = await prompts.text('Hoggium host', {
+        initialValue: DEFAULT_HOST,
         validate: (value) => validationError(HostSchema, value),
     })
     const projectId = await prompts.text('Project ID (the number in your project URL)', {
@@ -48,16 +48,9 @@ async function keyLogin(ctx: Context, prompts: Prompts): Promise<LoginResult> {
 }
 
 export default defineCommand({
-    description: 'Log in to PostHog in the browser',
+    description: 'Log in to Hoggium in the browser',
     writes: true,
     options: {
-        region: {
-            type: 'string',
-            choices: REGION_IDS,
-            placeholder: 'region',
-            description:
-                'Where your PostHog account is hosted: `us` for us.posthog.com, `eu` for eu.posthog.com. Use `--host` for self-hosted PostHog',
-        },
         wait: {
             type: 'boolean',
             description: 'Wait for approval of the login an agent or script started, then save the token',
@@ -69,14 +62,14 @@ export default defineCommand({
         },
     },
     notes: [
-        'At a terminal, hog asks where your PostHog account is hosted and opens the browser to approve the login.',
+        'At a terminal, hog asks where your Hoggium account is hosted and opens the browser to approve the login.',
         'Agents and scripts get a link and a code to hand to a person, then finish with `hog auth login --wait`.',
         'You pick one project when you approve the login. The token only works in that project and renews automatically.',
         'Each project has its own login. The closest `posthog.json` decides which login a command uses. Login writes the host and project to the closest `posthog.json`, or creates one in this folder.',
         'hog stores the token in the system keychain. If no keychain is available, such as over SSH, it stores the token in a file only you can read.',
         'In CI, skip login. Run `hog ci setup` once so jobs use their OIDC token. Or set `HOG_PERSONAL_API_KEY` and `HOG_HOST`, and put the project ID in `posthog.json` as `"projectId"` or in `HOG_PROJECT_ID`.',
     ].join('\n'),
-    examples: ['hog auth login', 'hog auth login --region eu', 'hog auth login --read-only', 'hog auth login --wait'],
+    examples: ['hog auth login', 'hog auth login --read-only', 'hog auth login --wait'],
 
     async run({ options, ctx }): Promise<LoginResult> {
         const prompts = ctx.prompts
@@ -95,44 +88,41 @@ export default defineCommand({
 
         refuseInCi(ctx, LOGIN_COMMAND, CI_CREDENTIALS_HINT)
 
-        let host =
-            ctx.globals.host ??
-            (options.region ? REGIONS[options.region] : undefined) ??
-            cloudRegion((await ctx.config())?.config.host)
+        let host = ctx.globals.host ?? (await ctx.config())?.config.host
         if (!host) {
             if (!prompts) {
                 throw new HogError(
-                    'region_required',
-                    "hog doesn't know where your PostHog account is hosted.",
-                    'Ask the user whether their PostHog address starts with us.posthog.com or eu.posthog.com. Then run `hog auth login --region us` or `hog auth login --region eu`. For self-hosted PostHog, pass `--host`.'
+                    'host_required',
+                    "hog doesn't know where your Hoggium account is hosted.",
+                    `Ask the user for the URL of their Hoggium instance, then run \`hog auth login --host <url>\`. For a local instance, use ${DEFAULT_HOST}.`
                 )
             }
             const choice = await prompts.select(
-                'Where is your PostHog account hosted?',
+                'Where is your Hoggium account hosted?',
                 [
-                    ...REGION_CHOICES,
+                    ...HOST_CHOICES,
                     {
                         value: 'key',
-                        label: 'Paste a personal API key',
-                        hint: 'for self-hosted PostHog, or without a browser',
+                        label: 'Enter a host and paste a personal API key',
+                        hint: 'for a self-hosted instance, or without a browser',
                     },
                 ],
                 {
-                    help: 'Check the PostHog address in your browser. It starts with us.posthog.com or eu.posthog.com.',
+                    help: `Enter the URL you open Hoggium at, or use ${DEFAULT_HOST} for a local instance.`,
                 }
             )
             if (choice === 'key') {
                 if (options.readOnly) {
                     throw new HogError(
                         'read_only_with_key',
-                        "`--read-only` doesn't apply to a personal API key. The key keeps the scopes set in PostHog.",
+                        "`--read-only` doesn't apply to a personal API key. The key keeps the scopes set in Hoggium.",
                         'Log in through the browser instead, or create a key with read scopes only.',
                         EXIT_USAGE
                     )
                 }
                 return keyLogin(ctx, prompts)
             }
-            host = REGIONS[choice]
+            host = parseHost(choice)
         }
 
         const scopes = options.readOnly ? READ_ONLY_LOGIN_SCOPES : LOGIN_SCOPES

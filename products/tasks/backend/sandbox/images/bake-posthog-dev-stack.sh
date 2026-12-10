@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Bakes a warm PostHog dev stack into a VM sandbox so its filesystem snapshot can be
-# published as the default base image for PostHog-internal cloud task runs (see
+# Bakes a warm Hoggium dev stack into a VM sandbox so its filesystem snapshot can be
+# published as the default base image for Hoggium-internal cloud task runs (see
 # products/tasks/backend/logic/services/dev_stack_image.py).
 #
 # What ends up in the image:
@@ -11,8 +11,7 @@
 #     behavioral-cohorts / flags-read-store databases) and ClickHouse fully migrated,
 #     with the data living in the compose project's volumes/containers under
 #     /var/lib/docker
-#   - the dev toolchain `hogli start` needs but the VM base image lacks: brotli
-#     (bin/download-mmdb), phrocs (the process manager bin/start requires), Go and the
+#   - the dev toolchain `hogli start` needs but the VM base image lacks: brotli, phrocs (the process manager bin/start requires), Go and the
 #     Rust toolchain — with rustfmt/clippy (hogli format:rust, CI-parity cargo clippy)
 #     and sqlx-cli (bin/start-go-service / bin/start-rust-service and the rust/bin
 #     migrators) — plus warm cargo-registry and Go-module caches for the workspaces
@@ -35,7 +34,7 @@
 # the migrations that landed after the bake, instead of the full history from scratch.
 #
 # The toolchain lives here rather than in Dockerfile.sandbox-vm on purpose: the plain
-# VM base serves every org's VM runs and stays lean; only the PostHog-internal prebaked
+# VM base serves every org's VM runs and stays lean; only the Hoggium-internal prebaked
 # image needs a full dev toolchain.
 #
 # Runs as root inside a Modal VM sandbox created from SandboxTemplate.VM_BASE.
@@ -220,8 +219,8 @@ pnpm install --prefer-offline --frozen-lockfile --ignore-scripts
 log "smoke-testing Desktop cloud-task bootstrap"
 # Exercise the same branch-correct preparation that task provisioning runs after
 # checkout. This keeps the nightly publish from succeeding when a fresh dev-stack
-# task cannot resolve the built workspace exports needed by @posthog/ui.
-(cd products/desktop && pnpm bootstrap:cloud-task && pnpm --filter @posthog/ui --filter code typecheck)
+# task cannot resolve the built workspace exports needed by @hoggium/ui.
+(cd products/desktop && pnpm bootstrap:cloud-task && pnpm --filter @hoggium/ui --filter code typecheck)
 
 log "installing playwright chromium (+ system deps)"
 # Storybook builds and screenshot runs drive Playwright's Chromium. Browsers land in
@@ -335,7 +334,7 @@ log "installing task-time bootstrap helper"
 # the checkout) because it configures the VM itself, independent of any clone.
 cat > /usr/local/bin/bootstrap-dev-stack << EOF
 #!/usr/bin/env bash
-# Task-time bootstrap for the prebaked PostHog dev stack (written by
+# Task-time bootstrap for the prebaked Hoggium dev stack (written by
 # bake-posthog-dev-stack.sh). Idempotent — safe to re-run.
 set -euo pipefail
 # Pin PATH to system dirs: a directory resume can mount an untrusted workspace and a

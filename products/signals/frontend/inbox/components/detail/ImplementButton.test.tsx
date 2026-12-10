@@ -79,11 +79,11 @@ describe('ImplementButton', () => {
         const user = userEvent.setup()
         render(<ImplementButton report={makeReport()} />)
         await user.click(screen.getByTestId('inbox-report-create-pr-steer'))
-        await waitFor(() => expect(screen.getByText('Implement with PostHog')).toBeInTheDocument())
+        await waitFor(() => expect(screen.getByText('Implement with Hoggium')).toBeInTheDocument())
         return user
     }
 
-    it('starts a PostHog agent from the main button without opening the options', async () => {
+    it('starts a Hoggium agent from the main button without opening the options', async () => {
         const user = userEvent.setup()
         const capture = jest.spyOn(posthog, 'capture')
         jest.mocked(captureInboxReportAction).mockImplementation(
@@ -159,7 +159,7 @@ describe('ImplementButton', () => {
             expect(createPrFromReport).not.toHaveBeenCalled()
             expect(screen.getByTestId('inbox-report-create-pr-submit')).toHaveAttribute('aria-disabled', 'true')
             await user.type(
-                screen.getByPlaceholderText('Add instructions for the PostHog agent (optional)'),
+                screen.getByPlaceholderText('Add instructions for the Hoggium agent (optional)'),
                 'Keep the API{Enter}'
             )
             expect(createPrFromReport).not.toHaveBeenCalled()
@@ -224,7 +224,7 @@ describe('ImplementButton', () => {
             />
         )
 
-        await waitFor(() => expect(screen.getByText('Implement with PostHog')).toBeInTheDocument())
+        await waitFor(() => expect(screen.getByText('Implement with Hoggium')).toBeInTheDocument())
         expect(onChoicesOpenedFromLink).toHaveBeenCalled()
         expect(createPrFromReport).not.toHaveBeenCalled()
 
@@ -363,13 +363,13 @@ describe('ImplementButton', () => {
         {
             status: TaskRunStatus.QUEUED,
             createdBy: null,
-            tooltip: 'Opens the existing run in the PostHog AI sidebar. It does not start a new one.',
+            tooltip: 'Opens the existing run in the Hoggium AI sidebar. It does not start a new one.',
         },
         {
             status: TaskRunStatus.IN_PROGRESS,
             createdBy: teammateClaim.user,
             tooltip:
-                'Robin started this implementation. Opens the existing run in the PostHog AI sidebar. It does not start a new one.',
+                'Robin started this implementation. Opens the existing run in the Hoggium AI sidebar. It does not start a new one.',
         },
     ])('opens the existing $status task instead of starting another', async ({ status, createdBy, tooltip }) => {
         const user = userEvent.setup()
@@ -462,7 +462,7 @@ describe('ImplementButton', () => {
 
     it.each([
         [
-            'the PostHog button',
+            'the Hoggium button',
             (user: ReturnType<typeof userEvent.setup>) =>
                 user.click(screen.getByTestId('inbox-report-create-pr-submit')),
         ],
@@ -475,7 +475,7 @@ describe('ImplementButton', () => {
         const user = await openMenu()
 
         await user.type(
-            screen.getByPlaceholderText('Add instructions for the PostHog agent (optional)'),
+            screen.getByPlaceholderText('Add instructions for the Hoggium agent (optional)'),
             '  Keep the existing API  '
         )
         await submit(user)
@@ -536,7 +536,7 @@ describe('ImplementButton', () => {
 
         await user.click(screen.getByLabelText('Open prompt in an agent'))
 
-        expect(screen.queryByText('PostHog AI')).not.toBeInTheDocument()
+        expect(screen.queryByText('Hoggium AI')).not.toBeInTheDocument()
         await user.click(screen.getByText('Claude Code CLI'))
 
         expect(open).toHaveBeenCalledWith(expect.stringMatching(/^claude-cli:\/\/open\?q=/), '_blank')

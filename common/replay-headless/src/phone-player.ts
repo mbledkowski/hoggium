@@ -22,7 +22,7 @@ import {
     SnapshotSourceType,
     type SourceKey,
     speedDependentStyleRules,
-} from '@posthog/replay-shared'
+} from '@hoggium/replay-shared'
 
 import type { PhoneHostCommand, PhonePlayerMessage, PhoneSource } from './phone-protocol'
 import { ViewportScaler } from './viewport-scaler'

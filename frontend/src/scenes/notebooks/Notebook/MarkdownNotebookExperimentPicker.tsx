@@ -1,9 +1,10 @@
-import { useActions } from 'kea'
+import { useActions, useValues } from 'kea'
 import { useEffect } from 'react'
 
 import { LemonButton } from '@posthog/lemon-ui'
 
 import { LemonModal } from 'lib/lemon-ui/LemonModal'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 
 import { addExperimentsToNotebookModalLogic } from '../AddExperimentsToNotebookModal/addExperimentsToNotebookModalLogic'
 import { ExperimentsNotebookTable } from '../AddExperimentsToNotebookModal/ExperimentsNotebookTable'
@@ -21,18 +22,19 @@ export function MarkdownNotebookExperimentPicker({
     onClose,
     onSelect,
 }: MarkdownNotebookExperimentPickerProps): JSX.Element {
+    const { proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const { loadExperiments, closeModal } = useActions(addExperimentsToNotebookModalLogic)
 
     // The table reads from the shared experiments logic, so this picker drives its lifecycle: load on
     // open, and reset filters on close so a stale search query doesn't carry over to the next open.
     // `closeModal` resets the filters without triggering a fetch (no listener).
     useEffect(() => {
-        if (isOpen) {
+        if (isOpen && !proprietaryFeaturesDisabledReason) {
             loadExperiments()
         } else {
             closeModal()
         }
-    }, [isOpen, loadExperiments, closeModal])
+    }, [isOpen, loadExperiments, closeModal, proprietaryFeaturesDisabledReason])
 
     return (
         <LemonModal
@@ -45,7 +47,11 @@ export function MarkdownNotebookExperimentPicker({
                 </LemonButton>
             }
         >
-            <ExperimentsNotebookTable onSelect={onSelect} />
+            {proprietaryFeaturesDisabledReason ? (
+                <p>{proprietaryFeaturesDisabledReason}</p>
+            ) : (
+                <ExperimentsNotebookTable onSelect={onSelect} />
+            )}
         </LemonModal>
     )
 }

@@ -23,7 +23,9 @@ from products.exports.backend.facade.api import (
 )
 
 DATASET_EXPORT_STUCK_AFTER = EXPORT_WORKFLOW_TIMEOUT + timedelta(seconds=30)
-DATASET_EXPORT_STUCK_MESSAGE = "This export took too long to finish. Try again. If it keeps failing, contact support."
+DATASET_EXPORT_STUCK_MESSAGE = (
+    "This export took too long to finish. Try again. If it keeps failing, contact your instance administrator."
+)
 
 
 class DatasetExportUnavailableError(Exception):

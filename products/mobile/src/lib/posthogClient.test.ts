@@ -56,7 +56,7 @@ function setup({
     jest.doMock('./environment', () => ({
         isInternalBuild: internal,
         appVariant: 'development',
-        hostKind: () => 'cloud-us',
+        hostKind: () => 'custom',
     }))
     jest.doMock('react-native', () => ({
         AppState: { addEventListener: jest.fn() },
@@ -70,6 +70,7 @@ function setup({
     demoStore.getState.mockImplementation(() => demo)
     demoStore.persist.hasHydrated.mockReturnValue(hydrated)
     process.env.EXPO_PUBLIC_POSTHOG_KEY = 'phc_example'
+    process.env.EXPO_PUBLIC_POSTHOG_HOST = 'https://analytics.example.com'
     process.env.EXPO_PUBLIC_POSTHOG_REPLAY = replay
     const { initAnalytics } = jest.requireActual<typeof import('./posthogClient')>('./posthogClient')
     return {
@@ -85,7 +86,15 @@ function setup({
 describe('mobile replay integration', () => {
     afterEach(() => {
         delete process.env.EXPO_PUBLIC_POSTHOG_KEY
+        delete process.env.EXPO_PUBLIC_POSTHOG_HOST
         delete process.env.EXPO_PUBLIC_POSTHOG_REPLAY
+    })
+
+    it('does not initialize without an operator-supplied host', () => {
+        const app = setup()
+        delete process.env.EXPO_PUBLIC_POSTHOG_HOST
+        app.init()
+        expect(app.constructor).not.toHaveBeenCalled()
     })
 
     it.each<SetupOptions>([

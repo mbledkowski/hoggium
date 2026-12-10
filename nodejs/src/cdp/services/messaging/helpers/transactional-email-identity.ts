@@ -7,7 +7,7 @@ export const SES_TEMPLATE_ID_TAG = 'ph_template_id'
 export const SES_TEMPLATE_KEY_TAG = 'ph_template_key'
 
 export const SES_TAG_VALUE = /^[A-Za-z0-9_-]{1,256}$/
-// A caller's own tags ride under this prefix, so they never collide with the tags PostHog reads.
+// A caller's own tags ride under this prefix, so they never collide with the tags Hoggium reads.
 const SES_CALLER_TAG_PREFIX = 'ph_tag_'
 
 type TemplateConfig = { template_uuid?: unknown; template_key?: unknown } | undefined

@@ -5,7 +5,6 @@ from kombu import Exchange, Queue
 
 from posthog.settings.base_variables import TEST
 from posthog.settings.data_stores import REDIS_URL
-from posthog.settings.ee import EE_AVAILABLE
 from posthog.settings.utils import get_from_env, str_to_bool
 
 # Freeze the worker parent's objects before the prefork pool forks, so the pool children keep sharing
@@ -39,14 +38,11 @@ CELERY_IMPORTS: list[str] = [
     # Not a `<app>/tasks.py`, so autodiscovery walks past it — the app package holds a `tasks/`
     # namespace package instead, and importing that doesn't reach the module inside.
     "products.tasks.backend.tasks.tasks",
-    "products.legal_documents.backend.tasks.tasks",
     "products.aeo.backend.tasks.tasks",
     "products.business_knowledge.backend.tasks.tasks",
     "products.alerts.backend.tasks.tasks",
     "products.ai_gateway.backend.tasks.tasks",
 ]
-if EE_AVAILABLE:
-    CELERY_IMPORTS.insert(0, "ee.tasks.quota_limiting")
 
 
 _CERT_REQS_ALIASES = {"cert_required": "required", "cert_optional": "optional", "cert_none": "none"}

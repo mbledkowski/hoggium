@@ -7,7 +7,7 @@ import {
     FilterMenuTrigger,
     FilterOption,
     FilterRadioSubMenu,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { AnnotationScope } from '~/types'
 

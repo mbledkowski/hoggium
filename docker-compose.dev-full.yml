@@ -4,7 +4,7 @@
 # For more info, see:
 # https://posthog.com/handbook/engineering/developing-locally
 #
-# PostHog has sunset support for self-hosted K8s deployments.
+# Hoggium has sunset support for self-hosted K8s deployments.
 # See: https://posthog.com/blog/sunsetting-helm-support-posthog
 #
 
@@ -20,6 +20,13 @@ services:
             service: proxy
         ports:
             - 8010:8000
+        networks:
+            default: {}
+            # Lets the export renderer (profile browser_rendering) load the exporter page from the
+            # proxy over PAGE_EXPORT_SITE_URL instead of through a published port.
+            page-export:
+                aliases:
+                    - proxy
         depends_on:
             - replay-capture
             - capture
@@ -66,22 +73,39 @@ services:
             - ./docker/clickhouse/user_defined_function.xml:/etc/clickhouse-server/user_defined_function.xml
             - ./posthog/user_scripts:/var/lib/clickhouse/user_scripts
         depends_on:
-            - kafka
-            - zookeeper
+            kafka:
+                condition: service_healthy
+            kafka-init:
+                condition: service_completed_successfully
+            zookeeper:
+                condition: service_started
 
     zookeeper:
         extends:
             file: docker-compose.base.yml
             service: zookeeper
 
+    kafka-legacy-check:
+        extends:
+            file: docker-compose.base.yml
+            service: kafka-legacy-check
+
     kafka:
         extends:
             file: docker-compose.base.yml
             service: kafka
+        environment:
+            # Host-run services reach the broker through a published EXTERNAL listener: the host
+            # port stays 9092, the container side is 19092.
+            KAFKA_LISTENERS: 'INTERNAL://0.0.0.0:9092,CONTROLLER://0.0.0.0:29093,EXTERNAL://0.0.0.0:19092'
+            KAFKA_ADVERTISED_LISTENERS: 'INTERNAL://kafka:9092,EXTERNAL://127.0.0.1:9092'
         ports:
-            - '9092:9092'
-        depends_on:
-            - zookeeper
+            - '127.0.0.1:9092:19092'
+
+    kafka-init:
+        extends:
+            file: docker-compose.base.yml
+            service: kafka-init
 
     objectstorage:
         extends:
@@ -125,6 +149,19 @@ services:
             - FEATURE_FLAGS_SERVICE_URL=http://feature-flags:3001
             - CLICKHOUSE_LOGS_CLUSTER_HOST=clickhouse
             - CLICKHOUSE_LOGS_CLUSTER_SECURE=false
+            # BROWSERLESS_CDP_URL=ws://page-export:3000, HEATMAP_BROWSERLESS_URL=http://page-screenshot:3000
+            # and PAGE_EXPORT_SITE_URL=http://proxy:8000 in .env, next to COMPOSE_PROFILES=browser_rendering,
+            # point this stack at the bundled page renderers below; PAGE_RENDERER_TOKEN, if set, is their
+            # credential. Unset, both features stay off.
+            - BROWSERLESS_CDP_URL
+            - HEATMAP_BROWSERLESS_URL
+            - PAGE_EXPORT_SITE_URL
+            - PAGE_RENDERER_TOKEN
+        networks:
+            default: {}
+            # The renderers have no address on the default network.
+            page-export: {}
+            heatmap-ingress: {}
 
     web:
         extends:
@@ -144,6 +181,11 @@ services:
             - FEATURE_FLAGS_SERVICE_URL=http://feature-flags:3001
             - CLICKHOUSE_LOGS_CLUSTER_HOST=clickhouse
             - CLICKHOUSE_LOGS_CLUSTER_SECURE=false
+            # See the worker for the renderer variables.
+            - BROWSERLESS_CDP_URL
+            - HEATMAP_BROWSERLESS_URL
+            - PAGE_EXPORT_SITE_URL
+            - PAGE_RENDERER_TOKEN
         depends_on:
             - db
             - redis7
@@ -245,18 +287,14 @@ services:
             - DEBUG=1
 
     # Temporal containers
-    elasticsearch:
-        extends:
-            file: docker-compose.base.yml
-            service: elasticsearch
-        expose:
-            - 9200
     temporal:
         extends:
             file: docker-compose.base.yml
             service: temporal
         ports:
             - 7233:7233
+        volumes:
+            - ./docker/temporal/dynamicconfig:/etc/temporal/config/dynamicconfig
     temporal-admin-tools:
         extends:
             file: docker-compose.base.yml
@@ -285,6 +323,15 @@ services:
             - FEATURE_FLAGS_SERVICE_URL=http://feature-flags:3001
             - CLICKHOUSE_LOGS_CLUSTER_HOST=clickhouse
             - CLICKHOUSE_LOGS_CLUSTER_SECURE=false
+            # See the worker for the renderer variables.
+            - BROWSERLESS_CDP_URL
+            - HEATMAP_BROWSERLESS_URL
+            - PAGE_EXPORT_SITE_URL
+            - PAGE_RENDERER_TOKEN
+        networks:
+            default: {}
+            page-export: {}
+            heatmap-ingress: {}
         depends_on:
             - db
             - redis7
@@ -310,11 +357,47 @@ services:
             file: docker-compose.base.yml
             service: dynamodb
 
+    # Bundled page renderers, behind the browser_rendering profile so that a stack started without
+    # them is unaffected.
+    page-export:
+        extends:
+            file: docker-compose.base.yml
+            service: page-export
+        profiles: [browser_rendering]
+        security_opt:
+            - seccomp=./services/page-renderer/seccomp-profile.json
+        environment:
+            # The exporter page comes straight from the proxy (PAGE_EXPORT_SITE_URL).
+            RENDERER_PROXY_BYPASS: proxy
+
+    page-screenshot:
+        extends:
+            file: docker-compose.base.yml
+            service: page-screenshot
+        profiles: [browser_rendering]
+        security_opt:
+            - seccomp=./services/page-renderer/seccomp-profile.json
+
+    page-screenshot-egress:
+        extends:
+            file: docker-compose.base.yml
+            service: page-screenshot-egress
+        profiles: [browser_rendering]
+
 networks:
     otel_network:
+        driver: bridge
+    page-export:
+        internal: true
+    heatmap-ingress:
+        internal: true
+    renderer-egress:
         driver: bridge
 
 volumes:
     postgres-15-data:
+    kafka-data:
     redpanda-data:
+        labels:
+            io.hoggium.kafka-guard: 'true'
     objectstorage-data:

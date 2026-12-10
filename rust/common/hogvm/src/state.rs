@@ -1,6 +1,6 @@
 //! Suspend/resume state serialization — the async-coroutine half of Node-VM parity.
 //!
-//! The reference VM (`@posthog/hogvm`) is a suspendable coroutine: when a program calls a registered
+//! The reference VM (`@hoggium/hogvm`) is a suspendable coroutine: when a program calls a registered
 //! async function (`fetch`, `email`, `sleep`) it returns a fully-serializable `VMState`; the host
 //! performs the side effect out-of-band (often across a queue) and resumes by re-entering with that
 //! state. CDP hog functions (destinations) depend on this. This module snapshots the live

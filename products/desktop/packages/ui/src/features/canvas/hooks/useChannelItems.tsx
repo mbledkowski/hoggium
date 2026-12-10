@@ -4,30 +4,30 @@ import {
   type ChannelItemOwner,
   type ChannelSessionFacts,
   type ChannelWorkspaceFacts,
-} from "@posthog/core/canvas/channelItems";
-import { formatBulkResult } from "@posthog/core/sidebar/selection";
+} from "@hoggium/core/canvas/channelItems";
+import { formatBulkResult } from "@hoggium/core/sidebar/selection";
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
-import { useArchivedTaskIds } from "@posthog/ui/features/archive/useArchivedTaskIds";
-import { useArchiveTask } from "@posthog/ui/features/archive/useArchiveTask";
-import { useOptionalAuthenticatedClient } from "@posthog/ui/features/auth/authClient";
-import { useCurrentUser } from "@posthog/ui/features/auth/useCurrentUser";
-import type { ChannelItemActions } from "@posthog/ui/features/canvas/components/ChannelItemRow";
-import { deleteCanvasWithUndo } from "@posthog/ui/features/canvas/deleteCanvasWithUndo";
-import { useChannelFeed } from "@posthog/ui/features/canvas/hooks/useChannelFeed";
-import { useChannels } from "@posthog/ui/features/canvas/hooks/useChannels";
-import { useChannelTasks } from "@posthog/ui/features/canvas/hooks/useChannelTasks";
+import { useArchivedTaskIds } from "@hoggium/ui/features/archive/useArchivedTaskIds";
+import { useArchiveTask } from "@hoggium/ui/features/archive/useArchiveTask";
+import { useOptionalAuthenticatedClient } from "@hoggium/ui/features/auth/authClient";
+import { useCurrentUser } from "@hoggium/ui/features/auth/useCurrentUser";
+import type { ChannelItemActions } from "@hoggium/ui/features/canvas/components/ChannelItemRow";
+import { deleteCanvasWithUndo } from "@hoggium/ui/features/canvas/deleteCanvasWithUndo";
+import { useChannelFeed } from "@hoggium/ui/features/canvas/hooks/useChannelFeed";
+import { useChannels } from "@hoggium/ui/features/canvas/hooks/useChannels";
+import { useChannelTasks } from "@hoggium/ui/features/canvas/hooks/useChannelTasks";
 import {
   useDashboardMutations,
   useDashboards,
   usePrimeCanvasView,
-} from "@posthog/ui/features/canvas/hooks/useDashboards";
-import { usePinnedTasks } from "@posthog/ui/features/sidebar/usePinnedTasks";
-import { useSidebarSessionMap } from "@posthog/ui/features/sidebar/useSidebarSessionMap";
-import { useTaskViewed } from "@posthog/ui/features/sidebar/useTaskViewed";
-import { useTasks } from "@posthog/ui/features/tasks/useTasks";
-import { useWorkspaces } from "@posthog/ui/features/workspace/useWorkspace";
-import { toast } from "@posthog/ui/primitives/toast";
-import { track } from "@posthog/ui/shell/analytics";
+} from "@hoggium/ui/features/canvas/hooks/useDashboards";
+import { usePinnedTasks } from "@hoggium/ui/features/sidebar/usePinnedTasks";
+import { useSidebarSessionMap } from "@hoggium/ui/features/sidebar/useSidebarSessionMap";
+import { useTaskViewed } from "@hoggium/ui/features/sidebar/useTaskViewed";
+import { useTasks } from "@hoggium/ui/features/tasks/useTasks";
+import { useWorkspaces } from "@hoggium/ui/features/workspace/useWorkspace";
+import { toast } from "@hoggium/ui/primitives/toast";
+import { track } from "@hoggium/ui/shell/analytics";
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useMemo } from "react";
 

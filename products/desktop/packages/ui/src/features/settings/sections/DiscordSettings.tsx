@@ -1,19 +1,19 @@
 import { ArrowSquareOutIcon } from "@phosphor-icons/react";
-import { useService } from "@posthog/di/react";
+import { useService } from "@hoggium/di/react";
 import { Switch } from "@posthog/quill";
 import { ANALYTICS_EVENTS } from "@posthog/shared";
 import {
   DISCORD_PRESENCE_CLIENT,
   type DiscordPresenceClient,
   type DiscordPresenceState,
-} from "@posthog/ui/features/discord-presence/identifiers";
+} from "@hoggium/ui/features/discord-presence/identifiers";
 import {
   SettingsCard,
   SettingsCardRow,
   SettingsSection,
-} from "@posthog/ui/features/settings/components/SettingsCard";
-import { track } from "@posthog/ui/shell/analytics";
-import { openUrlInBrowser } from "@posthog/ui/utils/browser";
+} from "@hoggium/ui/features/settings/components/SettingsCard";
+import { track } from "@hoggium/ui/shell/analytics";
+import { openUrlInBrowser } from "@hoggium/ui/utils/browser";
 import { useEffect, useState } from "react";
 import { DiscordPresencePreview } from "./DiscordPresencePreview";
 
@@ -88,7 +88,7 @@ export function DiscordSettings() {
   };
 
   const statusDescription = !enabled ? (
-    "Show what you're working on in PostHog on your profile"
+    "Show what you're working on in Hoggium on your profile"
   ) : !configured ? (
     <span className="text-(--amber-11)">
       No Discord application is configured for this build, so nothing will

@@ -1,4 +1,4 @@
-"""Customer.io Liquid rewritten for PostHog's Liquid globals."""
+"""Customer.io Liquid rewritten for Hoggium's Liquid globals."""
 
 import re
 
@@ -18,13 +18,13 @@ _SNIPPET_TAG = re.compile(
 _UNSUBSCRIBE_LINK_TAG = re.compile(r"\{%-?\s*unsubscribe\s*-?%\}")
 _TRACKED_LINK_TAG = re.compile(r"\{%-?\s*cio_link\b((?:(?!%\}).){0,1000})%\}", re.DOTALL)
 _TRACKED_LINK_URL = re.compile(r"\burl:\s*(?:\"([^\"]+)\"|'([^']+)'|((?:\{\{[^{}]{0,500}\}\}|[^\s\"'{}])+))")
-# Customer.io tags that PostHog's Liquid doesn't know. One of them in an email stops the whole email from sending.
+# Customer.io tags that Hoggium's Liquid doesn't know. One of them in an email stops the whole email from sending.
 _UNKNOWN_TAG = re.compile(
     r"\{%-?\s*(cio_link|cio_link_id|countdown|generate_uuid|opt_out_url|random|render_liquid|subscription_topic_name"
     r"|tracking_consent_url|view_in_browser_url)\b(?:(?!%\}).){0,1000}%\}",
     re.DOTALL,
 )
-# Customer.io filters that PostHog's Liquid skips without an error, so the value prints unchanged.
+# Customer.io filters that Hoggium's Liquid skips without an error, so the value prints unchanged.
 _UNKNOWN_FILTER = re.compile(
     r"\|\s*(add_day|add_month|add_year|subtract_day|subtract_month|subtract_year|base64|base64_url_safe_decode"
     r"|base64_url_safe_encode|format_number|from_json|hex_base64|hmac_sha1|htmlencode|json_array_uniq|md5|pluralize"
@@ -35,7 +35,7 @@ _QUOTED = re.compile(r"(\"[^\"]*\"|'[^']*')")
 _OUTPUT_TAG = re.compile(r"\{\{(.{0,1000}?)\}\}", re.DOTALL)
 _RAW_FILTER = re.compile(r"\|\s*raw\s*$")
 LiquidRenames = tuple[tuple[re.Pattern[str], str], ...]
-# Customer.io's `customer.id` is the id the team identifies people with, which is the distinct id in PostHog.
+# Customer.io's `customer.id` is the id the team identifies people with, which is the distinct id in Hoggium.
 AUTOMATION_RENAMES: LiquidRenames = (
     (re.compile(r"(?<![\w.])customer\.id\b"), "event.distinct_id"),
     (re.compile(r"(?<![\w.])customer(?=[.\[])"), "person.properties"),
@@ -65,7 +65,7 @@ _UNSUPPORTED = {
 @frozen
 class RewrittenLiquid:
     text: str
-    # Customer.io globals the text uses that PostHog has no value for, like `journey`.
+    # Customer.io globals the text uses that Hoggium has no value for, like `journey`.
     unsupported_globals: tuple[str, ...] = ()
     # Snippets the text includes that the import was not given.
     missing_snippets: tuple[str, ...] = ()
@@ -137,7 +137,7 @@ def _tracked_link(match: re.Match[str]) -> str:
 
 
 def _print_captures_raw(text: str) -> str:
-    # PostHog escapes HTML in every output and Customer.io does not, so captured markup would print as text.
+    # Hoggium escapes HTML in every output and Customer.io does not, so captured markup would print as text.
     captured = set(_CAPTURE_TAG.findall(text))
     if not captured:
         return text

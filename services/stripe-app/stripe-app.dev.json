@@ -9,7 +9,7 @@
     "ui_extension": {
         "content_security_policy": {
             "connect-src": ["http://localhost:8010/api"],
-            "purpose": "Connect to local PostHog API to populate the UI with PostHog data"
+            "purpose": "Connect to local Hoggium API to populate the UI with Hoggium data"
         }
     }
 }

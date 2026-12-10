@@ -1,6 +1,6 @@
 import type { SessionConfigOption } from "@agentclientprotocol/sdk";
-import type { TaskRunDefaults } from "@posthog/api-client/posthog-client";
-import { flattenConfigValues } from "@posthog/core/task-detail/configOptions";
+import type { TaskRunDefaults } from "@hoggium/api-client/posthog-client";
+import { flattenConfigValues } from "@hoggium/core/task-detail/configOptions";
 import { type Adapter, PI_RUNTIME } from "@posthog/shared";
 import { EFFORT_LEVELS } from "@posthog/shared/domain-types";
 

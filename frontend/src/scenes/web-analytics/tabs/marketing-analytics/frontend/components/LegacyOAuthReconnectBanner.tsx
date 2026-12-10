@@ -2,7 +2,7 @@ import { useValues } from 'kea'
 import { combineUrl } from 'kea-router'
 
 import { LemonBanner } from '@posthog/lemon-ui'
-import { Button, Item, ItemActions, ItemContent, ItemDescription } from '@posthog/quill'
+import { Button, Item, ItemActions, ItemContent, ItemDescription } from '@hoggium/quill'
 
 import api from 'lib/api'
 import { RestrictionScope, useRestrictedArea } from 'lib/components/RestrictedArea'

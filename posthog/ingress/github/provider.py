@@ -1,6 +1,6 @@
-"""GitHub App deliveries, for every App PostHog runs.
+"""GitHub App deliveries, for every App Hoggium runs.
 
-Two apps share this incarnation: the customer-facing PostHog App (`posthog`) and the Stamphog
+Two apps share this incarnation: the customer-facing Hoggium App (`posthog`) and the Stamphog
 review App (`stamphog`), each with its own webhook secret. Both secrets are read from the
 credentials service first, and from the environment while the service does not hold them.
 """
@@ -125,7 +125,7 @@ def _run_installation_repositories(delivery: WebhookDelivery) -> None:
     handle_installation_repositories_event(dict(delivery.payload))
 
 
-# Core owns the installation lifecycle: it is what keeps PostHog's own integration rows in
+# Core owns the installation lifecycle: it is what keeps Hoggium's own integration rows in
 # step with GitHub, so no product registers it.
 CORE_CONSUMERS = (
     WebhookConsumer(

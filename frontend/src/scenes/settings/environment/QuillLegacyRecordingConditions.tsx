@@ -1,6 +1,6 @@
 import { ReactNode } from 'react'
 
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Heading } from '@posthog/quill'
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Heading } from '@hoggium/quill'
 
 import { QuillMatchTypeSelect } from 'lib/components/IngestionControls/QuillMatchTypeSelect'
 

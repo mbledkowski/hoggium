@@ -143,7 +143,7 @@ export const oauthAppReviewNoteLogic = kea<oauthAppReviewNoteLogicType>([
             // Previewing an empty note touches the field, so its error shows before anything is sent.
             options: { showErrorsOnTouch: true },
             errors: ({ note }) => ({
-                note: !note.trim() ? 'Write a note for PostHog staff' : undefined,
+                note: !note.trim() ? 'Write a note for Hoggium staff' : undefined,
             }),
             submit: async ({ note }) => {
                 try {
@@ -163,13 +163,13 @@ export const oauthAppReviewNoteLogic = kea<oauthAppReviewNoteLogicType>([
                         oauthAppsLogic.findMounted()?.actions.loadOAuthApps()
                     } else {
                         lemonToast.error(
-                            "Couldn't send the note. Try again, and if it keeps happening contact support."
+                            "Couldn't send the note. Try again, and if it keeps happening contact your instance administrator."
                         )
                     }
                     throw error
                 }
                 actions.resetReviewNote()
-                lemonToast.success('Sent. PostHog staff will review the application again.')
+                lemonToast.success('Sent. Hoggium staff will review the application again.')
             },
         },
     })),

@@ -37,7 +37,7 @@ function FieldTypeGlyph({ field, measure }: { field: BIField; measure: boolean }
         <span
             className={cn(
                 'flex w-7 shrink-0 justify-center font-mono text-[10px] font-semibold',
-                measure ? 'text-success' : 'text-brand-blue'
+                measure ? 'text-success' : 'text-blue-600'
             )}
         >
             {glyph}

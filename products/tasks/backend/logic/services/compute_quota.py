@@ -57,9 +57,9 @@ def is_billable_sandbox_session(session: "SandboxSession") -> bool:
 
 
 def ai_credits_compute_origins() -> frozenset[str]:
-    """Task origins whose sandbox compute bills into the PostHog AI `ai_credits` meter.
+    """Task origins whose sandbox compute bills into the Hoggium AI `ai_credits` meter.
 
-    Empty unless AI_CREDITS_COMPUTE_BILLED_ORIGINS is set. PostHog Desktop's own origins are
+    Empty unless AI_CREDITS_COMPUTE_BILLED_ORIGINS is set. Hoggium Desktop's own origins are
     dropped, so a misconfiguration can never bill one session into both meters.
     """
     return frozenset(settings.AI_CREDITS_COMPUTE_BILLED_ORIGINS) - POSTHOG_CODE_COMPUTE_ORIGINS
@@ -67,7 +67,7 @@ def ai_credits_compute_origins() -> frozenset[str]:
 
 def bills_compute_to_ai_credits(origin_product: str | None) -> bool:
     # Client provenance is deliberately ignored: Slack tasks have none, and these origins are
-    # billed for the product they run in, not for the PostHog Desktop client that opened them.
+    # billed for the product they run in, not for the Hoggium Desktop client that opened them.
     return origin_product in ai_credits_compute_origins()
 
 

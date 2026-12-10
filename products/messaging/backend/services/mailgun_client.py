@@ -211,7 +211,7 @@ class MailgunClient:
                 raise MailgunAPIError(f"Couldn't reach Mailgun ({type(e).__name__}).") from None
             if response.status_code == 429:
                 if waits >= self._max_rate_limit_waits:
-                    raise MailgunRateLimited("Mailgun asked PostHog to slow down.", status_code=429)
+                    raise MailgunRateLimited("Mailgun asked Hoggium to slow down.", status_code=429)
                 waits += 1
                 time.sleep(_reset_wait_seconds(response) or min(2**waits, MAX_WAIT_SECONDS))
                 continue

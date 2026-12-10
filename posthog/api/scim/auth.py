@@ -69,7 +69,7 @@ class SCIMBearerTokenAuthentication(ActivityCredentialMixin, BaseAuthentication)
             raise exceptions.AuthenticationFailed("SCIM is not enabled on a verified domain for this configuration")
 
         if not config.organization.is_feature_available(AvailableFeature.SCIM):
-            raise exceptions.AuthenticationFailed("Your organization does not have the required license to use SCIM")
+            raise exceptions.AuthenticationFailed("SCIM is not available on this installation")
 
         if not check_password(token, hashed_token):
             raise exceptions.AuthenticationFailed("Invalid bearer token")

@@ -11,7 +11,7 @@ import {
     CredenzaHeader,
     CredenzaTitle,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { ContentAutopilotKeywordAddForm } from './ContentAutopilotKeywordAddForm'
 import { contentAutopilotKeywordsLogic } from './contentAutopilotKeywordsLogic'

@@ -15,7 +15,7 @@ const LoginRecordBaseSchema = z.object({
     // another host or project.
     store: StoreChoiceSchema,
     projectId: ProjectIdSchema,
-    // The host the login was made for, with the path a self-hosted PostHog sits under. Logins are
+    // The host the login was made for, with the path a self-hosted Hoggium sits under. Logins are
     // keyed by origin, so a posthog.json path on the same origin can't send one elsewhere.
     host: HostSchema,
     // Epoch milliseconds of the `hog auth login` that saved it. Renewals keep it. Without a project in

@@ -1,10 +1,7 @@
 import { useActions, useValues } from 'kea'
 
-import * as burningMoneyHogPng from '@posthog/brand/hoggies/png/burning-money'
-import * as magnifyingGlassPng from '@posthog/brand/hoggies/png/magnifying-glass'
 import { LemonSelect, LemonSkeleton } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { DateFilter } from 'lib/components/DateFilter/DateFilter'
 
 import { Query } from '~/queries/Query/Query'
@@ -14,18 +11,12 @@ import { AccountBillingChart, canRenderBillingChart } from './AccountBillingChar
 import { AccountBillingKind, accountBillingLogic } from './accountBillingLogic'
 import type { AccountViewTileLogicProps } from './accountViewTileConfig'
 
-const HedgehogBurningMoney = pngHoggie(burningMoneyHogPng)
-const HedgehogMagnifyingGlass = pngHoggie(magnifyingGlassPng)
-
 function BillingInsightNotFound({ kind }: { kind: AccountBillingKind }): JSX.Element {
-    const Hog = kind === 'spend' ? HedgehogBurningMoney : HedgehogMagnifyingGlass
-
     return (
         <div
             className="flex flex-col items-center justify-center gap-2 p-8 text-center"
             data-attr="account-billing-insight-not-found"
         >
-            <Hog className="w-24 h-24" />
             <h4 className="mb-0">No billing {kind} insight here</h4>
             <p className="text-secondary max-w-sm mb-0">
                 We couldn't find the saved billing {kind} insight in this environment.

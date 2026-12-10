@@ -1,5 +1,5 @@
-import type { GoalStatus } from "@posthog/core/canvas/contextDocument";
-import { useThemeStore } from "@posthog/ui/shell/themeStore";
+import type { GoalStatus } from "@hoggium/core/canvas/contextDocument";
+import { useThemeStore } from "@hoggium/ui/shell/themeStore";
 
 export interface GoalPalette {
   green: string;

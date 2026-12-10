@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/posthog/posthog/bin/hobby-installer/ci"
-	"github.com/posthog/posthog/bin/hobby-installer/core"
-	"github.com/posthog/posthog/bin/hobby-installer/tui"
+	"github.com/mbledkowski/hoggium/bin/hobby-installer/ci"
+	"github.com/mbledkowski/hoggium/bin/hobby-installer/core"
+	"github.com/mbledkowski/hoggium/bin/hobby-installer/tui"
 )
 
 type config struct {
@@ -19,8 +19,8 @@ type config struct {
 
 func parseArgs() config {
 	ciFlag := flag.Bool("ci", false, "Run in non-interactive CI mode")
-	version := flag.String("version", "latest", "PostHog version to install")
-	domain := flag.String("domain", "", "Domain where PostHog will be accessible")
+	version := flag.String("version", "latest", "Hoggium version to install")
+	domain := flag.String("domain", "", "Domain where Hoggium will be accessible")
 	flag.Parse()
 
 	versionExplicit := false
@@ -69,7 +69,10 @@ func runTUI() error {
 }
 
 func main() {
-	defer core.CloseTelemetry()
+	if err := core.RejectLegacyInstall(); err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		os.Exit(1)
+	}
 	if err := core.InitLogFile(); err != nil {
 		fmt.Fprintf(os.Stderr, "Warning: could not create log file: %v\n", err)
 	}

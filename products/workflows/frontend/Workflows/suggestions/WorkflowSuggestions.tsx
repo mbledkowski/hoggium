@@ -18,7 +18,7 @@ function SuggestionsOffNotice(): JSX.Element {
         <div className="flex flex-col gap-2">
             <h3 className="mb-0">Suggestions are off for this workflow</h3>
             <p className="mb-0 text-secondary">
-                Turn on "Suggest improvements" in the workflow menu to have PostHog read how this workflow performs and
+                Turn on "Suggest improvements" in the workflow menu to have Hoggium read how this workflow performs and
                 suggest changes. Only the workflows you turn on are read.
             </p>
         </div>

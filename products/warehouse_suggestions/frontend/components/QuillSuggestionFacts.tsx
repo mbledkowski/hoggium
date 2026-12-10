@@ -1,6 +1,6 @@
 import { ReactNode } from 'react'
 
-import { Card, CardContent, Text } from '@posthog/quill'
+import { Card, CardContent, Text } from '@hoggium/quill'
 
 export interface SuggestionFact {
     label: string

@@ -1,8 +1,8 @@
 {
-    "name": "@posthog/products-business-intelligence",
+    "name": "@hoggium/products-business-intelligence",
     "private": true,
     "dependencies": {
-        "@posthog/quill": "workspace:*",
+        "@hoggium/quill": "workspace:*",
         "fast-equals": "catalog:",
         "kea": "catalog:",
         "kea-loaders": "catalog:",

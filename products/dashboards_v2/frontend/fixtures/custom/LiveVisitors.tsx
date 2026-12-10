@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-import { Dot, Progress, ProgressLabel, ProgressValue, Text } from '@posthog/quill'
+import { Dot, Progress, ProgressLabel, ProgressValue, Text } from '@hoggium/quill'
 
 const TICK_MS = 2000
 const DAILY_GOAL = 2000

@@ -93,8 +93,8 @@ class TestDetectTestType:
 
     @parameterized.expand(
         [
-            ("frontend/src/scenes/dashboard/Dashboard.test.tsx", "@posthog/frontend"),
-            ("frontend/src/lib/utils.test.ts", "@posthog/frontend"),
+            ("frontend/src/scenes/dashboard/Dashboard.test.tsx", "@hoggium/frontend"),
+            ("frontend/src/lib/utils.test.ts", "@hoggium/frontend"),
         ]
     )
     def test_frontend_jest(self, file_path: str, expected_filter: str) -> None:
@@ -111,7 +111,7 @@ class TestDetectTestType:
     def test_product_frontend_jest_routes_to_frontend(self, file_path: str) -> None:
         config = detect_test_type(file_path)
         assert config.test_type == "jest"
-        assert config.command == ["pnpm", "--filter=@posthog/frontend", "exec", "jest", file_path]
+        assert config.command == ["pnpm", "--filter=@hoggium/frontend", "exec", "jest", file_path]
 
     @parameterized.expand(
         [
@@ -198,7 +198,7 @@ class TestDetectTestType:
         assert config.test_type == "jest"
         assert config.command == [
             "pnpm",
-            "--filter=@posthog/frontend",
+            "--filter=@hoggium/frontend",
             "exec",
             "jest",
             "frontend/src/lib/utils.test.ts",
@@ -209,13 +209,13 @@ class TestDetectTestType:
     def test_nodejs_jest(self) -> None:
         config = detect_test_type("nodejs/tests/cdp/cdp-api.test.ts")
         assert config.test_type == "jest"
-        assert config.command[:4] == ["pnpm", "--filter=@posthog/nodejs", "exec", "jest"]
+        assert config.command[:4] == ["pnpm", "--filter=@hoggium/nodejs", "exec", "jest"]
 
     @parameterized.expand(
         [
-            ("common/hogvm/typescript/src/__tests__/execute.test.ts", "@posthog/hogvm"),
-            ("common/replay-shared/src/replay.test.ts", "@posthog/replay-shared"),
-            ("common/replay-headless/src/render.test.ts", "@posthog/replay-headless"),
+            ("common/hogvm/typescript/src/__tests__/execute.test.ts", "@hoggium/hogvm"),
+            ("common/replay-shared/src/replay.test.ts", "@hoggium/replay-shared"),
+            ("common/replay-headless/src/render.test.ts", "@hoggium/replay-headless"),
         ]
     )
     def test_common_jest_packages(self, file_path: str, expected_filter: str) -> None:
@@ -334,7 +334,7 @@ class TestDetectTestType:
     def test_jest_directory(self) -> None:
         config = detect_test_type("frontend/src/scenes/dashboard")
         assert config.test_type == "jest"
-        assert config.command[:4] == ["pnpm", "--filter=@posthog/frontend", "exec", "jest"]
+        assert config.command[:4] == ["pnpm", "--filter=@hoggium/frontend", "exec", "jest"]
 
     def test_playwright_directory(self) -> None:
         config = detect_test_type("playwright/e2e")
@@ -346,12 +346,12 @@ class TestDetectTestType:
     def test_product_root_uses_turbo(self) -> None:
         config = detect_test_type("products/alerts")
         assert config.test_type == "turbo"
-        assert config.command == ["pnpm", "turbo", "run", "backend:test", "--filter=@posthog/products-alerts"]
+        assert config.command == ["pnpm", "turbo", "run", "backend:test", "--filter=@hoggium/products-alerts"]
 
     def test_product_root_trailing_slash_uses_turbo(self) -> None:
         config = detect_test_type("products/alerts/")
         assert config.test_type == "turbo"
-        assert config.command == ["pnpm", "turbo", "run", "backend:test", "--filter=@posthog/products-alerts"]
+        assert config.command == ["pnpm", "turbo", "run", "backend:test", "--filter=@hoggium/products-alerts"]
 
     def test_product_subdirectory_uses_pytest(self) -> None:
         config = detect_test_type("products/error_tracking/backend/test")
@@ -532,9 +532,9 @@ class TestRunChanged:
 
         assert mock_run.call_count == 2
         commands = [call[0][0] for call in mock_run.call_args_list]
-        # One call for @posthog/frontend, one for @posthog/nodejs
-        frontend_cmd = next(c for c in commands if "--filter=@posthog/frontend" in c)
-        nodejs_cmd = next(c for c in commands if "--filter=@posthog/nodejs" in c)
+        # One call for @hoggium/frontend, one for @hoggium/nodejs
+        frontend_cmd = next(c for c in commands if "--filter=@hoggium/frontend" in c)
+        nodejs_cmd = next(c for c in commands if "--filter=@hoggium/nodejs" in c)
         assert "frontend/src/scenes/dashboard/Dashboard.test.tsx" in frontend_cmd
         assert "frontend/src/lib/utils.test.ts" in frontend_cmd
         assert "nodejs/tests/cdp/cdp-api.test.ts" in nodejs_cmd
@@ -629,8 +629,8 @@ class TestRunGrouped:
         _run_grouped(detected, [])
         assert mock_run.call_count == 2
         commands = [call[0][0] for call in mock_run.call_args_list]
-        frontend_cmd = next(c for c in commands if "--filter=@posthog/frontend" in c)
-        nodejs_cmd = next(c for c in commands if "--filter=@posthog/nodejs" in c)
+        frontend_cmd = next(c for c in commands if "--filter=@hoggium/frontend" in c)
+        nodejs_cmd = next(c for c in commands if "--filter=@hoggium/nodejs" in c)
         assert "frontend/src/scenes/dashboard/Dashboard.test.tsx" in frontend_cmd
         assert "frontend/src/lib/utils.test.ts" in frontend_cmd
         assert "nodejs/tests/cdp/cdp-api.test.ts" in nodejs_cmd

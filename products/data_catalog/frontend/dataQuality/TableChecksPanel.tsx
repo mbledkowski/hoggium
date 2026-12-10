@@ -1,7 +1,7 @@
 import { useActions } from 'kea'
 
 import { IconPlus } from '@posthog/icons'
-import { Button, Text, cn } from '@posthog/quill'
+import { Button, Text, cn } from '@hoggium/quill'
 
 import { CHECKS_CONTAINER } from 'products/data_quality/frontend/checkTableLayout'
 import { dataQualityCheckEditorLogic } from 'products/data_quality/frontend/dataQualityCheckEditorLogic'

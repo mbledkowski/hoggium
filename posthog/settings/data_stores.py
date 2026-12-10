@@ -567,11 +567,7 @@ if get_from_env("POSTHOG_REPLAY_VISION_REDIS_HOST", ""):
 
 
 if not REDIS_URL:
-    raise ImproperlyConfigured(
-        "Env var REDIS_URL or POSTHOG_REDIS_HOST is absolutely required to run this software.\n"
-        "If upgrading from PostHog 1.0.10 or earlier, see here: "
-        "https://posthog.com/docs/deployment/upgrading-posthog#upgrading-from-before-1011"
-    )
+    raise ImproperlyConfigured("Env var REDIS_URL or POSTHOG_REDIS_HOST is absolutely required to run this software.")
 
 # Socket timeouts for the central Redis clients (posthog/redis.py). The connect timeout is kept
 # small so a dead node fails fast. The read timeout must comfortably exceed the largest server-side
@@ -601,9 +597,9 @@ PLUGINS_RELOAD_REDIS_URL = os.getenv("PLUGINS_RELOAD_REDIS_URL", REDIS_URL)
 CDP_API_URL = get_from_env("CDP_API_URL", "")
 
 if not CDP_API_URL:
-    CDP_API_URL = (
-        "http://localhost:6738" if DEBUG or TEST else "http://ingestion-cdp-api.posthog.svc.cluster.local"
-    )  # localhost is correct — plugin server runs on host in dev
+    # localhost is correct — plugin server runs on host in dev. Elsewhere an operator names the
+    # service; there is no cluster-internal hostname to fall back to.
+    CDP_API_URL = "http://localhost:6738" if DEBUG or TEST else ""
 
 # Shared secret for internal API authentication between Django and Node.js services.
 # Only the services that make/serve internal calls get this injected, so a missing value must not
@@ -727,7 +723,7 @@ EMBEDDING_API_URL = get_from_env("EMBEDDING_API_URL", "")
 
 # Used to generate embeddings on the fly, for use with the document embeddings table
 if not EMBEDDING_API_URL:
-    EMBEDDING_API_URL = "http://localhost:3305" if DEBUG else "http://embedding-api.posthog.svc.cluster.local"
+    EMBEDDING_API_URL = "http://localhost:3305" if DEBUG else ""
 
 # Dedicated Redis for feature flags
 # This allows feature-flags service to have dedicated Redis for better resource isolation
@@ -784,7 +780,7 @@ CACHES: dict[str, dict[str, Any]] = {
             "CLIENT_CLASS": "django_redis.client.DefaultClient",
             "COMPRESSOR": "posthog.caching.zstd_compressor.ZstdCompressor",
         },
-        "KEY_PREFIX": "posthog",
+        "KEY_PREFIX": "hoggium",
     }
 }
 
@@ -883,7 +879,7 @@ CACHES["warehouse_destination_connect"] = {
     "LOCATION": REDIS_URL,
 }
 
-# A PostHog Admin result is read once, right after the operation stores it. A lagging replica would report it
+# A Hoggium Admin result is read once, right after the operation stores it. A lagging replica would report it
 # as already shown, and a result can hold a password that the control plane returns only once.
 CACHES["admin_console_results"] = {
     **CACHES["default"],
@@ -959,7 +955,7 @@ if FLAGS_REDIS_URL:
             "CLIENT_CLASS": "django_redis.client.DefaultClient",
             "COMPRESSOR": "posthog.caching.zstd_compressor.ZstdCompressor",
         },
-        "KEY_PREFIX": "posthog",
+        "KEY_PREFIX": "hoggium",
     }
 
 # Dedicated cache for the ai-gateway service (if configured)
@@ -973,7 +969,7 @@ if AI_GATEWAY_REDIS_URL:
             "CLIENT_CLASS": "django_redis.client.DefaultClient",
             "COMPRESSOR": "posthog.caching.zstd_compressor.ZstdCompressor",
         },
-        "KEY_PREFIX": "posthog",
+        "KEY_PREFIX": "hoggium",
     }
 
 if TASKS_REDIS_URL:
@@ -986,7 +982,7 @@ if TASKS_REDIS_URL:
             "CLIENT_CLASS": "django_redis.client.DefaultClient",
             "COMPRESSOR": "posthog.caching.zstd_compressor.ZstdCompressor",
         },
-        "KEY_PREFIX": "posthog",
+        "KEY_PREFIX": "hoggium",
     }
 
 QUERY_CACHE_REDIS_CLUSTER_URL: str | None = os.getenv("QUERY_CACHE_REDIS_CLUSTER_URL", None)
@@ -1001,7 +997,7 @@ if QUERY_CACHE_REDIS_CLUSTER_URL:
             "CONNECTION_FACTORY": "posthog.caching.redis_cluster_connection_factory.RedisClusterConnectionFactory",
             "COMPRESSOR": "posthog.caching.zstd_compressor.ZstdCompressor",
         },
-        "KEY_PREFIX": "posthog",
+        "KEY_PREFIX": "hoggium",
     }
 else:
     CACHES["query_cache"] = CACHES["default"]

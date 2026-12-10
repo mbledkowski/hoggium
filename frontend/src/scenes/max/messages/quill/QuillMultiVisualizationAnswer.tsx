@@ -1,5 +1,5 @@
 import { IconExpand } from '@posthog/icons'
-import { Button, Card, CardContent, CardHeader, CardTitle } from '@posthog/quill'
+import { Button, Card, CardContent, CardHeader, CardTitle } from '@hoggium/quill'
 
 import { cn } from 'lib/utils/css-classes'
 import { pluralize } from 'lib/utils/strings'

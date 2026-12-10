@@ -6,7 +6,7 @@ import {
     FilterCheckboxSubMenu,
     FilterClearItem,
     FilterMenuTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { DataModelingNodeType } from '~/types'
 

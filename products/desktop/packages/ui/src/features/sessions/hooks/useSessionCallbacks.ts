@@ -2,39 +2,39 @@ import {
   isContentEmpty,
   textToContent,
   xmlToContent,
-} from "@posthog/core/message-editor/content";
+} from "@hoggium/core/message-editor/content";
 import {
   combineQueuedCloudPrompts,
   promptToQueuedEditorContent,
-} from "@posthog/core/sessions/cloudPrompt";
+} from "@hoggium/core/sessions/cloudPrompt";
 import {
   SESSION_SERVICE,
   type SessionService,
-} from "@posthog/core/sessions/sessionService";
-import { useService } from "@posthog/di/react";
-import { useHostTRPCClient } from "@posthog/host-router/react";
+} from "@hoggium/core/sessions/sessionService";
+import { useService } from "@hoggium/di/react";
+import { useHostTRPCClient } from "@hoggium/host-router/react";
 import { sessionSupportsSideQuestion } from "@posthog/shared";
 import type { Task } from "@posthog/shared/domain-types";
 import {
   resolveLocalSkillPrompt,
   rewriteLocalSkillCommandPrompt,
   tryExecuteCodeCommand,
-} from "@posthog/ui/features/message-editor/commands";
-import { useDraftStore } from "@posthog/ui/features/message-editor/draftStore";
-import { useMessagingMode } from "@posthog/ui/features/sessions/hooks/useMessagingMode";
+} from "@hoggium/ui/features/message-editor/commands";
+import { useDraftStore } from "@hoggium/ui/features/message-editor/draftStore";
+import { useMessagingMode } from "@hoggium/ui/features/sessions/hooks/useMessagingMode";
 import {
   type AgentSession,
   sessionStoreSetters,
-} from "@posthog/ui/features/sessions/sessionStore";
-import { fireSideQuestion } from "@posthog/ui/features/sessions/sideQuestionStore";
-import { useTaskViewed } from "@posthog/ui/features/sidebar/useTaskViewed";
+} from "@hoggium/ui/features/sessions/sessionStore";
+import { fireSideQuestion } from "@hoggium/ui/features/sessions/sideQuestionStore";
+import { useTaskViewed } from "@hoggium/ui/features/sidebar/useTaskViewed";
 import {
   SHELL_CLIENT,
   type ShellClient,
-} from "@posthog/ui/features/terminal/shellClient";
-import { toast } from "@posthog/ui/primitives/toast";
-import { getAppViewSnapshot } from "@posthog/ui/router/useAppView";
-import { logger } from "@posthog/ui/shell/logger";
+} from "@hoggium/ui/features/terminal/shellClient";
+import { toast } from "@hoggium/ui/primitives/toast";
+import { getAppViewSnapshot } from "@hoggium/ui/router/useAppView";
+import { logger } from "@hoggium/ui/shell/logger";
 import { useCallback, useRef } from "react";
 
 const log = logger.scope("session-callbacks");

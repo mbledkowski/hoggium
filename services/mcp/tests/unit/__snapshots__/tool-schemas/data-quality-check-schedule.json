@@ -16,7 +16,7 @@
             "type": "string"
         },
         "subject_uuid": {
-            "description": "Id of the table, view, metric, or PostHog table.",
+            "description": "Id of the table, view, metric, or Hoggium table.",
             "type": "string"
         }
     },

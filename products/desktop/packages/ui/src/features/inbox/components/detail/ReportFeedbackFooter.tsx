@@ -5,7 +5,7 @@ import type { SignalReport } from "@posthog/shared/types";
 import {
   FEEDBACK_NOTE_MAX_LENGTH,
   useReportFeedbackTracker,
-} from "@posthog/ui/features/inbox/hooks/useReportFeedbackTracker";
+} from "@hoggium/ui/features/inbox/hooks/useReportFeedbackTracker";
 import { Flex, Text, TextArea } from "@radix-ui/themes";
 import { useCallback, useState } from "react";
 

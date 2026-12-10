@@ -352,7 +352,7 @@ def turn_on_daily_focus_by_default(integration: WorkspaceIntegration, slack_user
 
 
 def turn_on_daily_focus_on_mention(integration: WorkspaceIntegration, slack_user_id: str) -> None:
-    """The default for a person who only tags PostHog and never opens the Home tab, at most once a day."""
+    """The default for a person who only tags Hoggium and never opens the Home tab, at most once a day."""
     if cache.add(
         f"slack_app:daily_focus_default:{integration.integration_id}:{slack_user_id}", 1, DEFAULT_ON_CHECK_SECONDS
     ):

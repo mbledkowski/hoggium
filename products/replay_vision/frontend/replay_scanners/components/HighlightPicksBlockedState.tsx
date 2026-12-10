@@ -1,10 +1,9 @@
 import { useActions, useMountedLogic, useValues } from 'kea'
 import { useState } from 'react'
 
-import * as asleepPng from '@posthog/brand/hoggies/png/asleep'
+import { IconPause } from '@posthog/icons'
 import { LemonBanner, LemonButton, LemonSwitch, Link } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { TZLabel } from 'lib/components/TZLabel'
 import { urls } from 'scenes/urls'
 
@@ -17,8 +16,6 @@ import { highlightPicksStaleLogic } from '../highlightPicksStaleLogic'
 import { stoppedByFreeCredits } from '../scannerCopy'
 import { suggestedCreditLimit } from '../suggestedCreditLimit'
 import { HighlightPicksStateFrame } from './HighlightPicksStateFrame'
-
-const HedgehogAsleep = pngHoggie(asleepPng)
 
 export function HighlightPicksBlockedState({
     reason,
@@ -39,7 +36,7 @@ export function HighlightPicksBlockedState({
         return (
             <HighlightPicksStateFrame
                 size={size}
-                image={HedgehogAsleep}
+                icon={IconPause}
                 title="None of your scanners are running"
                 body="Turn one on and picks appear after the next matching recording."
                 dataAttr="vision-highlight-picks-block-disabled"

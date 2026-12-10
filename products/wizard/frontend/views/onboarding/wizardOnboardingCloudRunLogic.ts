@@ -5,6 +5,7 @@ import posthog from 'posthog-js'
 import { ApiError } from 'lib/api-error'
 import { resolveTeamGitHubIntegration } from 'lib/integrations/GitHubIntegrationHelpers'
 import { integrationsLogic } from 'lib/integrations/integrationsLogic'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { uuid } from 'lib/utils/dom'
 import { onboardingLogic } from 'scenes/onboarding/onboardingLogic'
 import { wizardInstallStepLogic } from 'scenes/onboarding/sdks/OnboardingInstallStep/wizardInstallStepLogic'
@@ -227,7 +228,7 @@ export const wizardOnboardingCloudRunLogic = kea<wizardOnboardingCloudRunLogicTy
         startLabel: [
             (s) => [s.run],
             (run: WizardRunApi | null): string =>
-                run && ['failed', 'cancelled'].includes(run.status) ? 'Retry cloud setup' : 'Install PostHog here',
+                run && ['failed', 'cancelled'].includes(run.status) ? 'Retry cloud setup' : 'Install Hoggium here',
         ],
         runActive: [(s) => [s.run], (run: WizardRunApi | null): boolean => !!run && wizardRunIsActive(run)],
         connectGitHubUrl: [
@@ -250,6 +251,7 @@ export const wizardOnboardingCloudRunLogic = kea<wizardOnboardingCloudRunLogicTy
         },
         startCloudRun: () => {
             if (
+                !preflightLogic.values.proprietaryFeaturesAvailable ||
                 !values.cloudRunEnabled ||
                 values.runActive ||
                 values.createRunRequestLoading ||

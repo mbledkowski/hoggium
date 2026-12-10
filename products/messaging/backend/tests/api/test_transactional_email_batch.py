@@ -493,7 +493,7 @@ class TestTransactionalEmailBatch(APIBaseTest):
         assert "results" not in response.json()
         assert (response.json() == single.json()) == as_single_send
         if pipeline_code == "sandbox_fields_unsupported":
-            assert "PostHog test sender" in response.json()["detail"]
+            assert "Hoggium test sender" in response.json()["detail"]
         assert [(event["outcome"], event["error_code"]) for event in analytics.properties_of(SEND_EVENT)] == [
             ("rejected", public_code)
         ]

@@ -3,6 +3,8 @@ import { useState } from 'react'
 
 import { LemonButton, LemonModal, LemonTextArea } from '@posthog/lemon-ui'
 
+import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
+
 import { inboxTaskKickoffLogic } from '../../inboxTaskKickoffLogic'
 import { SignalReport } from '../../types'
 
@@ -21,11 +23,14 @@ export function ReportCheckMetricSuggestionModal({
     const { openReportDiscussion, discussReport } = useActions(inboxTaskKickoffLogic)
     const { aiConsentDisabledReason, metricCheckReplacementDisabledReason, isDiscussing, isCreatingPr } =
         useValues(inboxTaskKickoffLogic)
+    const { aiChatBackendAvailable } = useValues(aiShellLogic)
+    const unavailableReason = aiChatBackendAvailable ? undefined : AI_CHAT_UNAVAILABLE_REASON
 
     const submit = (): void => {
         const request = description.trim()
         if (
             !request ||
+            !aiChatBackendAvailable ||
             isDiscussing ||
             isCreatingPr ||
             aiConsentDisabledReason ||
@@ -55,6 +60,7 @@ export function ReportCheckMetricSuggestionModal({
                         onClick={submit}
                         loading={isDiscussing}
                         disabledReason={
+                            unavailableReason ??
                             aiConsentDisabledReason ??
                             metricCheckReplacementDisabledReason ??
                             (isCreatingPr ? 'An implementation is starting.' : undefined) ??

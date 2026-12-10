@@ -1,7 +1,7 @@
 import { expectLogic } from 'kea-test-utils'
 
 import * as api from '~/generated/core/api'
-import { EnterprisePropertyDefinitionApi } from '~/generated/core/api.schemas'
+import type { PropertyDefinitionApi } from '~/generated/core/api.schemas'
 import { BIField } from '~/queries/schema/schema-business-intelligence'
 import { initKeaTests } from '~/test/init'
 
@@ -18,16 +18,17 @@ const field: BIField = {
 }
 const definition = (
     name: string,
-    property_type: EnterprisePropertyDefinitionApi['property_type'] = 'String'
-): EnterprisePropertyDefinitionApi => ({ name, property_type }) as EnterprisePropertyDefinitionApi
+    property_type: PropertyDefinitionApi['property_type'] = 'String'
+): PropertyDefinitionApi => ({ name, property_type }) as PropertyDefinitionApi
 
 describe('BI properties', () => {
     beforeEach(() => initKeaTests())
 
     it('loads related properties on expansion, pages, searches, and keeps the root table in generated SQL', async () => {
-        const list = jest
-            .spyOn(api, 'propertyDefinitionsList')
-            .mockResolvedValue({ count: 2, results: [definition('profile.country')] })
+        const list = jest.spyOn(api, 'propertyDefinitionsList').mockResolvedValue({
+            count: 2,
+            results: [definition('profile.country')],
+        })
         const logic = biPropertyFieldsLogic({ tabId: 'properties', field })
         logic.mount()
         try {
@@ -35,14 +36,22 @@ describe('BI properties', () => {
             await expectLogic(logic, () => logic.actions.toggleExpanded()).toFinishAllListeners()
             expect(list).toHaveBeenCalledWith(
                 '997',
-                expect.objectContaining({ type: 'person', exclude_hidden: true, exclude_restricted: true, offset: 0 })
+                expect.objectContaining({
+                    type: 'person',
+                    exclude_hidden: true,
+                    exclude_restricted: true,
+                    offset: 0,
+                })
             )
             expect(logic.values.fields[0]).toMatchObject({
                 expression: 'person.properties."profile.country"',
                 source: field.source,
                 type: 'string',
             })
-            list.mockResolvedValue({ count: 2, results: [definition('annual_spend', 'Numeric')] })
+            list.mockResolvedValue({
+                count: 2,
+                results: [definition('annual_spend', 'Numeric')],
+            })
             await expectLogic(logic, () => logic.actions.loadPage({ offset: 1 })).toFinishAllListeners()
             expect(logic.values.fields).toHaveLength(2)
             const query = buildBIQuery({
@@ -61,12 +70,20 @@ describe('BI properties', () => {
             logic.actions.toggleExpanded()
             list.mockResolvedValue({ count: 1, results: [definition('plan')] })
             await expectLogic(logic, () => {
-                biPropertyFieldsLogic({ tabId: 'properties', field, dataPaneSearch: 'plan' })
+                biPropertyFieldsLogic({
+                    tabId: 'properties',
+                    field,
+                    dataPaneSearch: 'plan',
+                })
             }).toFinishAllListeners()
             expect(logic.values.fields[0].name).toContain('plan')
             const callsBeforeClear = list.mock.calls.length
             await expectLogic(logic, () => {
-                biPropertyFieldsLogic({ tabId: 'properties', field, dataPaneSearch: '' })
+                biPropertyFieldsLogic({
+                    tabId: 'properties',
+                    field,
+                    dataPaneSearch: '',
+                })
             }).toFinishAllListeners()
             expect(logic.values.expanded).toBe(false)
             expect(logic.values.page).toEqual(localPage)
@@ -102,13 +119,22 @@ describe('BI properties', () => {
         ['persons', 'properties', 'person', 'profile.country'],
         ['events', 'person.properties', 'person', 'plan'],
     ])('finds %s %s through the Data pane search', async (table, name, type, property) => {
-        const rootField: BIField = { ...field, name, expression: name, type: 'json', source: { table } }
+        const rootField: BIField = {
+            ...field,
+            name,
+            expression: name,
+            type: 'json',
+            source: { table },
+        }
         const list = jest.spyOn(api, 'propertyDefinitionsList').mockResolvedValue({
             count: 1,
             results: [definition(property)],
         })
         const logicProps = { tabId: 'search', field: rootField }
-        const logic = biPropertyFieldsLogic({ ...logicProps, dataPaneSearch: property })
+        const logic = biPropertyFieldsLogic({
+            ...logicProps,
+            dataPaneSearch: property,
+        })
         expect(matchesBIFieldSearch(rootField, property)).toBe(true)
         await expectLogic(logic, () => {
             logic.mount()
@@ -127,12 +153,19 @@ describe('BI properties', () => {
             )
             const propertyField = logic.values.fields[0]
             expect(propertyField.source).toEqual({ table })
-            expect(buildBIQuery({ ...DEFAULT_BI_CONFIG, source: { table }, rows: [propertyField] })?.query).toContain(
-                `FROM ${table}`
-            )
+            expect(
+                buildBIQuery({
+                    ...DEFAULT_BI_CONFIG,
+                    source: { table },
+                    rows: [propertyField],
+                })?.query
+            ).toContain(`FROM ${table}`)
             expect(propertyField.expression).toBe(`${name}.${property.includes('.') ? `"${property}"` : property}`)
 
-            list.mockResolvedValue({ count: 1, results: [definition('$pathname')] })
+            list.mockResolvedValue({
+                count: 1,
+                results: [definition('$pathname')],
+            })
             await expectLogic(logic, () => {
                 biPropertyFieldsLogic({ ...logicProps, dataPaneSearch: '$pathname' })
             }).toFinishAllListeners()
@@ -150,7 +183,10 @@ describe('BI properties', () => {
             expect(list).toHaveBeenLastCalledWith('997', expect.objectContaining({ search: undefined, offset: 0 }))
             await expectLogic(logic, () => logic.actions.setSearch('local')).toFinishAllListeners()
             await expectLogic(logic, () => {
-                biPropertyFieldsLogic({ ...logicProps, dataPaneSearch: 'PROPERTIES' })
+                biPropertyFieldsLogic({
+                    ...logicProps,
+                    dataPaneSearch: 'PROPERTIES',
+                })
             }).toFinishAllListeners()
             expect(list).toHaveBeenLastCalledWith('997', expect.objectContaining({ search: undefined }))
             await expectLogic(logic, () => {

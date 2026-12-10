@@ -473,7 +473,7 @@ class TestMarketingRecommendations(SimpleTestCase):
             ("leaking_brand_spend", 800, 2, {"brand_leak"}),
             # The negated leak card counts as applied and leaves the list, so the spend advice comes back.
             ("leak_already_negated", 800, 2, {"brand_leak", "scale_campaign", "budget_constrained"}, True),
-            # PostHog conversions keep the brand sign ups from before the negative, so the advice still waits.
+            # Hoggium conversions keep the brand sign ups from before the negative, so the advice still waits.
             ("leak_negated_with_posthog_conversions", 800, 2, {"brand_leak"}, True, True),
             ("no_brand_spend", 0, 0, {"scale_campaign", "budget_constrained"}),
         ]

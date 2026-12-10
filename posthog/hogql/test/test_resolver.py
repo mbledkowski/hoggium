@@ -1565,7 +1565,7 @@ class TestResolver(BaseTest):
             name="event",
             array=None,
             nullable=False,
-            description="Event name, e.g. '$pageview' or 'purchase'. Autocapture/PostHog events are prefixed with '$'.",
+            description="Event name, e.g. '$pageview' or 'purchase'. Autocapture/Hoggium events are prefixed with '$'.",
         )
         assert cast(ast.FieldType, node.select[1].type).resolve_database_field(self.context) == UUIDDatabaseField(
             name="person_id",
@@ -1580,7 +1580,7 @@ class TestResolver(BaseTest):
             name="created_at",
             array=None,
             nullable=False,
-            description="When the person was first seen by PostHog.",
+            description="When the person was first seen by Hoggium.",
         )
         for person_index, poe_index in ((1, 4), (3, 5)):
             assert cast(ast.FieldType, node.select[poe_index].type).resolve_database_field(self.context) == cast(

@@ -1,7 +1,7 @@
 import { CaretDownIcon, CaretRightIcon, Plus } from "@phosphor-icons/react";
 import { Button } from "@posthog/quill";
-import { INDENT_SIZE } from "@posthog/ui/features/sidebar/components/SidebarItem";
-import { Tooltip } from "@posthog/ui/primitives/Tooltip";
+import { INDENT_SIZE } from "@hoggium/ui/features/sidebar/components/SidebarItem";
+import { Tooltip } from "@hoggium/ui/primitives/Tooltip";
 import * as Collapsible from "@radix-ui/react-collapsible";
 import { useState } from "react";
 

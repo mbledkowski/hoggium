@@ -1,7 +1,7 @@
 import clsx from 'clsx'
 import { useMemo } from 'react'
 
-import { TimeSeriesComboChart } from '@posthog/quill-charts'
+import { TimeSeriesComboChart } from '@hoggium/quill-charts'
 
 import type { DataFrame } from '../../../../query/queryTypes'
 import { useTimeSeriesChart, useZoomToTimeRange } from '../../data/useTimeSeriesChart'

@@ -8,7 +8,7 @@ import { BindLogic, useActions, useValues } from 'kea'
 import React, { useEffect } from 'react'
 
 import { IconPlus, IconPlusSmall } from '@posthog/icons'
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import {
     DataWarehousePopoverField,

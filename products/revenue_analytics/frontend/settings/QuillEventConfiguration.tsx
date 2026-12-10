@@ -12,7 +12,7 @@ import {
     TableHeader,
     TableRow,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { AccessControlAction } from 'lib/components/AccessControlAction'
 import { CURRENCY_SYMBOL_TO_EMOJI_MAP, getCurrencySymbol } from 'lib/utils/currency'
@@ -59,7 +59,7 @@ export function QuillEventConfiguration({
             <div className="flex flex-wrap items-start justify-between gap-2">
                 {!hideDescription && (
                     <Text size="xs" render={<p className="m-0 max-w-160" />}>
-                        PostHog can display revenue data in our Revenue Analytics product from any event. You can
+                        Hoggium can display revenue data in our Revenue Analytics product from any event. You can
                         configure as many events as you want, and specify the revenue property and currency for each
                         event individually.
                     </Text>

@@ -15,7 +15,6 @@ import { emailDomainLogic } from '../emailDomainLogic'
 import { emailDomainManualSetupLogic } from '../emailDomainManualSetupLogic'
 import { emailDomainSenderLogic } from '../emailDomainSenderLogic'
 import { emailDomainStatusLogic } from '../emailDomainStatusLogic'
-import { HedgehogMagnifyingGlass, HedgehogWizard } from '../hoggies'
 
 const RECORDS_EXPLAINER =
     'Each setting is a DNS record. Add them exactly as shown, name and value, and keep the rest of your DNS as it is.'
@@ -178,7 +177,6 @@ function FindingHost({ domain, count }: { domain: string | null; count: number }
     return (
         <div className="flex flex-col gap-8">
             <StepHeading
-                Hoggie={HedgehogMagnifyingGlass}
                 busy
                 title={`Finding where ${domain}'s DNS lives…`}
                 lead="This tells us whether we can add the settings for you."
@@ -203,7 +201,7 @@ export function SettingsStep(): JSX.Element {
     }
 
     const lead = supportsDomainConnect
-        ? `${hostName} runs ${domain}'s DNS and lets PostHog add settings for you.`
+        ? `${hostName} runs ${domain}'s DNS and lets Hoggium add settings for you.`
         : hostName
           ? `${hostName} runs ${domain}'s DNS. Add these there, then come back.`
           : `We could not tell who runs ${domain}'s DNS. Open your DNS provider's settings and add these.`
@@ -211,7 +209,6 @@ export function SettingsStep(): JSX.Element {
     return (
         <div className="flex flex-col gap-8">
             <StepHeading
-                Hoggie={HedgehogWizard}
                 title={count ? `Add ${count} settings at ${host}` : 'Get your settings from the email provider'}
                 lead={lead}
             />

@@ -2,13 +2,13 @@ import { ANALYTICS_EVENTS } from "@posthog/shared";
 import {
   SettingsCard,
   SettingsCardRow,
-} from "@posthog/ui/features/settings/components/SettingsCard";
+} from "@hoggium/ui/features/settings/components/SettingsCard";
 import {
   type TerminalFont,
   useSettingsStore,
-} from "@posthog/ui/features/settings/settingsStore";
-import { useDebounce } from "@posthog/ui/primitives/hooks/useDebounce";
-import { track } from "@posthog/ui/shell/analytics";
+} from "@hoggium/ui/features/settings/settingsStore";
+import { useDebounce } from "@hoggium/ui/primitives/hooks/useDebounce";
+import { track } from "@hoggium/ui/shell/analytics";
 import { Flex, Select, Switch, Text, TextField } from "@radix-ui/themes";
 import { useEffect, useState } from "react";
 

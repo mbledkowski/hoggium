@@ -1,4 +1,4 @@
-import { DropdownMenuCheckboxItem, DropdownMenuSeparator, ItemCheckbox, filterSummary } from '@posthog/quill'
+import { DropdownMenuCheckboxItem, DropdownMenuSeparator, ItemCheckbox, filterSummary } from '@hoggium/quill'
 
 import { recentSourceLabel } from './todayRecentFilters'
 import { TodayRecentFilterSubmenu } from './TodayRecentFilterSubmenu'

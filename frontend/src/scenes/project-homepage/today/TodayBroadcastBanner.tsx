@@ -1,8 +1,8 @@
+import { Button, Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@hoggium/quill'
 import { useValues } from 'kea'
 import { useEffect } from 'react'
 
 import { IconExternal, IconMegaphone } from '@posthog/icons'
-import { Button, Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@posthog/quill'
 
 import { LazyBroadcastHtml } from 'lib/components/NavPanelAdvertisement/LazyBroadcastHtml'
 import { broadcastCtaClickHandlers, captureBroadcastEvent } from 'lib/components/NavPanelAdvertisement/navPanelAdEvents'
@@ -12,7 +12,6 @@ import {
     broadcastDismissKey,
 } from 'lib/components/NavPanelAdvertisement/navPanelAdShared'
 import { navPanelAdvertisementLogic } from 'lib/components/NavPanelAdvertisement/NavPanelAdvertisementLogic'
-import { findProductPushDisplay } from 'lib/components/NavPanelAdvertisement/navPanelProductPushDisplay'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 import { isExternalLink } from 'lib/utils/url'
 
@@ -22,7 +21,6 @@ export function TodayBroadcastBanner({ broadcast }: { broadcast: BroadcastPayloa
     const dismissKey = broadcastDismissKey(broadcast)
     const { hidden } = useValues(navPanelAdvertisementLogic({ dismissKey }))
     const { broadcast: slug, productKey } = broadcast
-    const Hoggie = findProductPushDisplay(productKey)?.Hoggie
 
     useEffect(() => {
         if (!hidden) {
@@ -37,8 +35,8 @@ export function TodayBroadcastBanner({ broadcast }: { broadcast: BroadcastPayloa
     return (
         <Item variant="outline" className="mb-8" data-attr="today-broadcast-banner">
             {/* Pinned to the top because quill only top-aligns media next to an ItemDescription, and an HTML body has none. */}
-            <ItemMedia variant={Hoggie ? 'default' : 'icon'} className="self-start">
-                {Hoggie ? <Hoggie className="h-12 w-auto" aria-hidden="true" /> : <IconMegaphone />}
+            <ItemMedia variant="icon" className="self-start">
+                <IconMegaphone />
             </ItemMedia>
             {/* flex-1 has a zero basis, so the actions would never wrap and would squeeze the text to one word per line on mobile. */}
             <ItemContent className="min-w-0 flex-[1_1_12rem]">

@@ -116,7 +116,7 @@ class TestResolveGitHubTables(BaseTest):
         )
         ExternalDataSchema.objects.filter(source=source).update(last_synced_at=_SYNCED_AT)
         if has_depot:
-            depot = create_depot_source(self.team, prefix="ci", repository="posthog/PostHog")
+            depot = create_depot_source(self.team, prefix="ci", repository="posthog/Hoggium")
             schema = link_schema(
                 self.team,
                 depot,
@@ -505,7 +505,7 @@ class TestMultiRepoGitHubResolution(BaseTest):
             },
         )
         # The Depot source attaches to one entry for its repository: the entry that has the PR snapshot.
-        depot = create_depot_source(self.team, prefix="ci", repository="posthog/PostHog")
+        depot = create_depot_source(self.team, prefix="ci", repository="posthog/Hoggium")
         link_schema(
             self.team,
             depot,

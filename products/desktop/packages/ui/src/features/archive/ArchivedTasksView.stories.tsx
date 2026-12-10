@@ -3,7 +3,7 @@ import type { Task } from "@posthog/shared/domain-types";
 import {
   ArchivedTasksViewPresentation,
   type ArchivedTaskWithDetails,
-} from "@posthog/ui/features/archive/ArchivedTasksView";
+} from "@hoggium/ui/features/archive/ArchivedTasksView";
 import { Box } from "@radix-ui/themes";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 

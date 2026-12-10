@@ -44,7 +44,7 @@ export const PendingPolicyRequestSchema = PendingApprovalSchema.extend({
     subject: z.string(),
     conditions: z.record(z.string(), z.string()),
     scopes: z.array(z.string()),
-    // Whether the person who ran hog may approve it, as PostHog says.
+    // Whether the person who ran hog may approve it, as Hoggium says.
     canApprove: z.boolean(),
     approvers: z.array(z.string()),
     // An admin approved it already, so nobody has to, and the first poll returns the policy.
@@ -80,7 +80,7 @@ export async function resolveSubject(
     conditions: WorkloadConditions
 ): Promise<ResolvedSubject> {
     const query = new URLSearchParams({ issuer: settings.issuer, subject_name: subjectName })
-    // PostHog refuses a lookup the policy's conditions rule out, like a repository on another forge.
+    // Hoggium refuses a lookup the policy's conditions rule out, like a repository on another forge.
     for (const [claim, value] of Object.entries(conditions)) {
         query.append('condition', `${claim}=${value}`)
     }
@@ -194,7 +194,7 @@ export function policyRequestWait(
                     return { state: 'pending' }
                 case 'approved':
                     if (!current.policy_id) {
-                        throw new HogError('unexpected_response', 'PostHog approved the request without a policy.')
+                        throw new HogError('unexpected_response', 'Hoggium approved the request without a policy.')
                     }
                     return {
                         state: 'approved',

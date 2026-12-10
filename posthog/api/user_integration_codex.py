@@ -41,7 +41,7 @@ class UserCodexAuthTokensSerializer(serializers.Serializer):
 class UserCodexConnectRequestSerializer(serializers.Serializer):
     tokens = UserCodexAuthTokensSerializer(
         help_text=(
-            "The `tokens` object of the `auth.json` that `codex login` wrote. PostHog refreshes the chain once, "
+            "The `tokens` object of the `auth.json` that `codex login` wrote. Hoggium refreshes the chain once, "
             "stores the rotated tokens, and refreshes them for cloud runs from then on."
         )
     )
@@ -74,7 +74,7 @@ class OpenAIUnavailable(exceptions.APIException):
 class DesktopAccessUnavailable(exceptions.APIException):
     status_code = status.HTTP_503_SERVICE_UNAVAILABLE
     default_code = "desktop_access_unavailable"
-    default_detail = "We couldn't verify PostHog Desktop access. Try again."
+    default_detail = "We couldn't verify Hoggium Desktop access. Try again."
 
 
 def serialize_codex_integration(integration: CodexUserIntegration | None) -> dict[str, str | None]:

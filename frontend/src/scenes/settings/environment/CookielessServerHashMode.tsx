@@ -2,7 +2,7 @@ import { useActions, useValues } from 'kea'
 import { useState } from 'react'
 
 import { LemonBanner, LemonSwitch } from '@posthog/lemon-ui'
-import { Button, Item, ItemContent, ItemDescription } from '@posthog/quill'
+import { Button, Item, ItemContent, ItemDescription } from '@hoggium/quill'
 
 import { RestrictionScope, useRestrictedArea } from 'lib/components/RestrictedArea'
 import { TeamMembershipLevel } from 'lib/constants'

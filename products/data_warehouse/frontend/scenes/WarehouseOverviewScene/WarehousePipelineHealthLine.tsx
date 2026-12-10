@@ -1,7 +1,7 @@
 import { useValues } from 'kea'
 import posthog from 'posthog-js'
 
-import { Text } from '@posthog/quill'
+import { Text } from '@hoggium/quill'
 
 import { urls } from 'scenes/urls'
 
@@ -9,7 +9,7 @@ import { managedWarehouseDataStatusLogic } from '../DataOpsScene/tabs/managedWar
 import { WarehouseSectionLink } from '../WarehouseConsole/WarehouseSectionLink'
 import { landingSummary, landingTotals } from '../WarehousePipelineHealthScene/pipelineHealthStats'
 
-/** One muted line under the Pipelines heading on how much has landed in the warehouse, with links to the PostHog data and Source data pages. */
+/** One muted line under the Pipelines heading on how much has landed in the warehouse, with links to the Hoggium data and Source data pages. */
 export function WarehousePipelineHealthLine(): JSX.Element | null {
     const { managedWarehouseDataStatus } = useValues(managedWarehouseDataStatusLogic)
 
@@ -31,7 +31,7 @@ export function WarehousePipelineHealthLine(): JSX.Element | null {
                     }}
                     data-attr="warehouse-overview-posthog-data-link"
                 >
-                    PostHog data
+                    Hoggium data
                 </WarehouseSectionLink>
                 <WarehouseSectionLink
                     to={urls.warehouseSourceData()}

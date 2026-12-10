@@ -1,5 +1,5 @@
 #
-# Dagster ML image: the main PostHog image plus the `inbox-ranking` dependency group (CPU-only
+# Dagster ML image: the main Hoggium image plus the `inbox-ranking` dependency group (CPU-only
 # torch, onnx, onnxruntime). The inbox ranking training code location runs it, so it must carry
 # the same application code as the main locations. CI builds it FROM the main image digest of the
 # same commit, see the dagster_ml_build jobs in .github/workflows/container-images-cd.yml and

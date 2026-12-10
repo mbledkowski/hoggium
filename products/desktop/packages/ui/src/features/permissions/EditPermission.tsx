@@ -1,5 +1,5 @@
-import { getFilename } from "@posthog/ui/features/sessions/components/session-update/toolCallUtils";
-import { ActionSelector } from "@posthog/ui/primitives/ActionSelector";
+import { getFilename } from "@hoggium/ui/features/sessions/components/session-update/toolCallUtils";
+import { ActionSelector } from "@hoggium/ui/primitives/ActionSelector";
 import { Code } from "@radix-ui/themes";
 import {
   type BasePermissionProps,

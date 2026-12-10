@@ -26,7 +26,7 @@ CANONICAL_DESCRIPTIONS: CanonicalDescriptions = {
         "docs_url": "https://docs.wise.com/api-reference/balance/balancelist",
         "columns": {
             "id": "Balance ID.",
-            "profileId": "ID of the profile that owns the balance. Added by PostHog from the parent profile.",
+            "profileId": "ID of the profile that owns the balance. Added by Hoggium from the parent profile.",
             "currency": "Currency code (ISO 4217 alphabetic code).",
             "type": "Type of balance account: STANDARD or SAVINGS.",
             "name": "Name of the balance. Required for SAVINGS balances.",
@@ -62,7 +62,7 @@ CANONICAL_DESCRIPTIONS: CanonicalDescriptions = {
         "docs_url": "https://docs.wise.com/api-reference/transfer/transferlist",
         "columns": {
             "id": "Transfer ID.",
-            "profileId": "ID of the profile the transfer was listed for. Added by PostHog from the parent profile.",
+            "profileId": "ID of the profile the transfer was listed for. Added by Hoggium from the parent profile.",
             "user": "ID of the user who created the transfer.",
             "targetAccount": "Recipient account ID.",
             "sourceAccount": "Refund recipient account ID.",
@@ -108,7 +108,7 @@ CANONICAL_DESCRIPTIONS: CanonicalDescriptions = {
         "docs_url": "https://docs.wise.com/api-reference/activity/activitylist",
         "columns": {
             "id": "Activity ID.",
-            "profileId": "ID of the profile the activity belongs to. Added by PostHog from the parent profile.",
+            "profileId": "ID of the profile the activity belongs to. Added by Hoggium from the parent profile.",
             "type": "Type of activity, such as TRANSFER or CARD_PAYMENT.",
             "resource": "Type and ID of the resource associated with the activity.",
             "title": "Title of the activity. Can contain custom emphasis tags.",

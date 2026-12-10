@@ -4,7 +4,7 @@
 #
 # Provisioning lives in bin/setup-gateway-e2e: enable the team, mint the phs_,
 # publish the credential blob to the gateway's valkey, set resolver mode, fund
-# the ledger. We run it (retried until PostHog's DB/migrations are ready), start
+# the ledger. We run it (retried until Hoggium's DB/migrations are ready), start
 # the gateway on the host under air, then once it's up — and has created its
 # ledger schema on first boot — re-run setup so the topup lands on a truly fresh
 # stack. The runner picks up the gateway from its dev config defaults (no
@@ -26,21 +26,21 @@ EOF
     exit 1
 fi
 
-# Pin the sibling gateway's compose project to its own name — PostHog's dev env
+# Pin the sibling gateway's compose project to its own name — Hoggium's dev env
 # exports COMPOSE_PROJECT_NAME=posthog, which would otherwise scope the gateway's
 # containers under the posthog project. Inherited by setup-gateway-e2e and the
 # sibling's `bin/start gateway` below.
 export COMPOSE_PROJECT_NAME=ai-gateway
 
 # Provision (deps + resolver mode + phs_ + blob; ledger funding is best-effort
-# until the gateway has booted once). Retry until PostHog's DB/migrations ready.
+# until the gateway has booted once). Retry until Hoggium's DB/migrations ready.
 provisioned=false
 for i in $(seq 1 10); do
     if "$REPO_ROOT/bin/setup-gateway-e2e"; then
         provisioned=true
         break
     fi
-    echo "[start-ai-gateway] waiting for PostHog (db/migrations) before provisioning (attempt $i/10)..."
+    echo "[start-ai-gateway] waiting for Hoggium (db/migrations) before provisioning (attempt $i/10)..."
     sleep 3
 done
 

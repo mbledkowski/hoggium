@@ -244,7 +244,7 @@ class SchemaPage:
             return ()
         return (
             Notice(
-                text=f"PostHog stopped syncing this schema at {_time(schema.auto_disabled_at)} UTC, after an error "
+                text=f"Hoggium stopped syncing this schema at {_time(schema.auto_disabled_at)} UTC, after an error "
                 "that retrying would not fix. Fix the cause before you re-enable syncing, or the next sync stops it "
                 "again.",
                 tone=Tone.WARNING,
@@ -577,7 +577,7 @@ class WarehouseSourcesTool(ConsoleTool):
                     label="Re-enable syncing",
                     handler=reenable_schema,
                     description=(
-                        f"Turns syncing back on for {schema.name}, which PostHog stopped after an error. The "
+                        f"Turns syncing back on for {schema.name}, which Hoggium stopped after an error. The "
                         "schedule is unpaused and the failure streak resets, so the next sync runs on the normal "
                         "cadence."
                     ),
@@ -673,7 +673,7 @@ def _schema_rows(rows: tuple[AutoDisabledSchemaRow, ...]) -> tuple[Row, ...]:
 
 class ReenableToolPage:
     INTRO = (
-        "PostHog stops syncing a schema when a sync fails with an error that retrying would not fix. This tool "
+        "Hoggium stops syncing a schema when a sync fails with an error that retrying would not fix. This tool "
         "lists those schemas, and not the schemas a customer turned off. Fix the cause before you re-enable a "
         "group, or the next sync stops the schemas again."
     )
@@ -891,7 +891,7 @@ class ReenableAutoDisabledSchemasTool(ConsoleTool):
     owner = WAREHOUSE_SOURCES
     group = "Data warehouse"
     description = (
-        "Schemas PostHog stopped syncing after an error that retrying would not fix. Re-enables them after a preview."
+        "Schemas Hoggium stopped syncing after an error that retrying would not fix. Re-enables them after a preview."
     )
 
     def page(self, request: HttpRequest) -> Page:

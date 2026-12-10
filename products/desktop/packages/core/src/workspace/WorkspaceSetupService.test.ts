@@ -1,4 +1,4 @@
-import type { RootLogger } from "@posthog/di/logger";
+import type { RootLogger } from "@hoggium/di/logger";
 import { describe, expect, it, vi } from "vitest";
 import type { WorkspaceSetupGitClient } from "./identifiers";
 import type { DetectedRepoFullName } from "./repoMismatch";
@@ -52,7 +52,7 @@ describe("WorkspaceSetupService.evaluateFolderSelection", () => {
     const service = makeService(vi.fn().mockResolvedValue(detected));
 
     const result = await service.evaluateFolderSelection(
-      "PostHog/other",
+      "Hoggium/other",
       "/repo",
     );
 

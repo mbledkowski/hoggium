@@ -8,6 +8,8 @@ from django.db import models
 
 from posthog.settings import CONSTANCE_CONFIG, CONSTANCE_DATABASE_PREFIX
 
+LEGACY_CONSTANCE_DATABASE_PREFIX = "constance:posthog:"
+
 
 class InstanceSetting(models.Model):
     key = models.CharField(max_length=128, null=False, blank=False)
@@ -55,6 +57,8 @@ def get_instance_setting(key: str) -> Any:
 
     # Fetch outside the lock so a slow query doesn't block other readers.
     saved_setting = InstanceSetting.objects.filter(key=CONSTANCE_DATABASE_PREFIX + key).first()
+    if saved_setting is None:
+        saved_setting = InstanceSetting.objects.filter(key=LEGACY_CONSTANCE_DATABASE_PREFIX + key).first()
     value = saved_setting.value if saved_setting is not None else CONSTANCE_CONFIG[key][0]
 
     with _instance_setting_cache_lock:
@@ -70,12 +74,21 @@ def get_instance_settings(keys: list[str]) -> Any:
     for key in keys:
         assert key in CONSTANCE_CONFIG, f"Unknown dynamic setting: {repr(key)}"
 
-    saved_settings = InstanceSetting.objects.filter(key__in=[CONSTANCE_DATABASE_PREFIX + key for key in keys]).all()
+    new_keys = [CONSTANCE_DATABASE_PREFIX + key for key in keys]
+    legacy_keys = [LEGACY_CONSTANCE_DATABASE_PREFIX + key for key in keys]
+    saved_settings = list(InstanceSetting.objects.filter(key__in=[*new_keys, *legacy_keys]))
     response = {key: CONSTANCE_CONFIG[key][0] for key in keys}
-
+    seen_new = set()
     for setting in saved_settings:
-        key = setting.key.replace(CONSTANCE_DATABASE_PREFIX, "")
-        response[key] = setting.value
+        if setting.key.startswith(CONSTANCE_DATABASE_PREFIX):
+            key = setting.key.removeprefix(CONSTANCE_DATABASE_PREFIX)
+            response[key] = setting.value
+            seen_new.add(key)
+    for setting in saved_settings:
+        if setting.key.startswith(LEGACY_CONSTANCE_DATABASE_PREFIX):
+            key = setting.key.removeprefix(LEGACY_CONSTANCE_DATABASE_PREFIX)
+            if key not in seen_new:
+                response[key] = setting.value
 
     return response
 

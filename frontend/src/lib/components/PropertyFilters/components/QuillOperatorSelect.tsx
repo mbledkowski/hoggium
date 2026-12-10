@@ -12,7 +12,7 @@ import {
     SelectTrigger,
     SelectValue,
     cn,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { allOperatorsMapping } from 'lib/utils/operators'
 

@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 
-import { ProportionBar } from '@posthog/quill-charts'
+import { ProportionBar } from '@hoggium/quill-charts'
 
 import type { DataFrame } from '../../../../query/queryTypes'
 import { categoriesFromFrames } from '../../data/frameShapes'

@@ -1,7 +1,7 @@
 import type { SessionConfigOption } from "@agentclientprotocol/sdk";
-import { AUTORESEARCH_MAX_ITERATIONS_LIMIT } from "@posthog/core/autoresearch/schemas";
+import { AUTORESEARCH_MAX_ITERATIONS_LIMIT } from "@hoggium/core/autoresearch/schemas";
 import { isDefaultSelectOption, selectOptionDocsUrl } from "@posthog/shared";
-import { ReasoningLevelDropdown } from "@posthog/ui/features/sessions/components/ReasoningLevelDropdown";
+import { ReasoningLevelDropdown } from "@hoggium/ui/features/sessions/components/ReasoningLevelDropdown";
 import { Select } from "@radix-ui/themes";
 import { flattenSelectOptions } from "../sessions/sessionStore";
 

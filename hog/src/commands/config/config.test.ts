@@ -28,6 +28,12 @@ describe('hog config', () => {
             { status: 'valid', path: '/posthog.json' },
         ],
         [
+            'deprecated telemetry and updateCheck, which are accepted and ignored',
+            { '/work/posthog.json': JSON.stringify({ cli: { telemetry: false, updateCheck: false } }) },
+            EXIT_SUCCESS,
+            { status: 'valid', path: '/work/posthog.json' },
+        ],
+        [
             'no file up to the git root',
             { '/work/.git/HEAD': 'ref: refs/heads/main', '/posthog.json': VALID },
             EXIT_FAILURE,

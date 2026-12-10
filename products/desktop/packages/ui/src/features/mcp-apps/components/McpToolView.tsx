@@ -2,7 +2,7 @@ import { Plugs } from "@phosphor-icons/react";
 import {
   getPostHogExecDisplay,
   isPostHogExecTool,
-} from "@posthog/core/sessions/posthogExecDisplay";
+} from "@hoggium/core/sessions/posthogExecDisplay";
 import { readMcpToolDescriptor } from "@posthog/shared";
 import { ToolRow } from "../../sessions/components/session-update/ToolRow";
 import {

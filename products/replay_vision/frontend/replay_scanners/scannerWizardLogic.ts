@@ -22,6 +22,7 @@ import api from 'lib/api'
 import { FEATURE_FLAGS } from 'lib/constants'
 import { lemonToast } from 'lib/lemon-ui/LemonToast'
 import { featureFlagLogic } from 'lib/logic/featureFlagLogic'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { objectsEqual } from 'lib/utils/objects'
 import { organizationLogic } from 'scenes/organizationLogic'
 import { teamLogic } from 'scenes/teamLogic'
@@ -630,6 +631,14 @@ export const scannerWizardLogic: LogicWrapper<scannerWizardLogicType> = kea<scan
                     // draft this user may already have for the next plain entry.
                     cache.restoringDraft = true
                     try {
+                        if (!preflightLogic.values.proprietaryFeaturesAvailable) {
+                            lemonToast.error(preflightLogic.values.proprietaryFeaturesDisabledReason!)
+                            actions.loadScannerSuccess({
+                                ...newScanner(teamName),
+                                ...(prefillQuery ? { query: prefillQuery } : {}),
+                            })
+                            return
+                        }
                         const experiment = await api.experiments.get(experimentParams.experimentId)
                         const context: ExperimentScannerContext = {
                             experiment,

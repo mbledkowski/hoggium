@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { Badge, Card, CardGroup, Heading, Text } from '@posthog/quill'
+import { Badge, Card, CardGroup, Heading, Text } from '@hoggium/quill'
 
 import type { MCPServerInstallationApi } from '../generated/api.schemas'
 import { mcpStoreLogic } from '../mcpStoreLogic'

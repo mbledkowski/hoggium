@@ -55,7 +55,7 @@ class TestHelpScoutSource:
         [
             "401 Client Error: Unauthorized for url: https://api.stripe.com/v1/customers",
             "500 Server Error for url: https://api.helpscout.net/v2/conversations",
-            # The worker has no Help Scout client credentials: a PostHog fault, so the schema must stay enabled.
+            # The worker has no Help Scout client credentials: a Hoggium fault, so the schema must stay enabled.
             "NotImplementedError: Help Scout app not configured",
         ],
     )

@@ -370,7 +370,7 @@ class TestGetSandboxMcpConfigs(SimpleTestCase):
     def test_describes_posthog_capabilities_for_agent_discovery(self) -> None:
         # A pi agent searches its configured servers before connecting to any of them, matching
         # only the server name and this description. Without capability words, an agent looking
-        # for "insights" or "feature flags" concludes it has no PostHog tools.
+        # for "insights" or "feature flags" concludes it has no Hoggium tools.
         with patch("products.tasks.backend.temporal.process_task.utils.settings") as mock_settings:
             mock_settings.SANDBOX_MCP_URL = None
             mock_settings.MCP_SERVER_URL = "https://mcp.us.posthog.com/mcp"
@@ -961,7 +961,7 @@ class TestGetGitIdentityEnvVars(TestCase):
         user.get_full_name.return_value = ""
         task = self._make_task(Task.OriginProduct.USER_CREATED, user=user)
         result = get_git_identity_env_vars(task)
-        assert result["GIT_AUTHOR_NAME"] == "PostHog User"
+        assert result["GIT_AUTHOR_NAME"] == "Hoggium User"
         assert result["GIT_AUTHOR_EMAIL"] == "anon@example.com"
 
 
@@ -1022,8 +1022,8 @@ class TestGetGithubToken(TestCase):
         [
             ("renamed_account", "OldAcme", ["acme/api"], ["api"], "ghs_scoped"),
             ("dedupes_owner_and_case", "Acme", ["Acme/API", "acme/api", "acme/web"], ["api", "web"], "ghs_scoped"),
-            ("drops_public_bootstrap_repo", "Acme", ["acme/web", "PostHog/.github"], ["web"], "ghs_scoped"),
-            ("public_bootstrap_only_keeps_shared_token", "Acme", ["PostHog/.github"], None, "ghs_shared"),
+            ("drops_public_bootstrap_repo", "Acme", ["acme/web", "Hoggium/.github"], ["web"], "ghs_scoped"),
+            ("public_bootstrap_only_keeps_shared_token", "Acme", ["Hoggium/.github"], None, "ghs_shared"),
             ("drops_repo_another_account_owns", "Acme", ["acme/web", "evilorg/api"], ["web"], "ghs_scoped"),
             ("another_account_only_gets_no_token", "Acme", ["evilorg/api"], None, None),
             ("placeholder_account_rejects_other_owner", "INSTALL", ["evilorg/api"], None, None),
@@ -1826,7 +1826,7 @@ class TestGetRelayedMcpServerNames(SimpleTestCase):
     def test_drops_names_colliding_with_resolved_configs(self):
         task_run = self._task_run([{"name": "posthog"}, {"name": "grafana"}, {"name": "playwright"}])
 
-        # Names taken by already-resolved MCP configs (PostHog MCP, MCP Store, imported) win.
+        # Names taken by already-resolved MCP configs (Hoggium MCP, MCP Store, imported) win.
         assert get_relayed_mcp_server_names(task_run, {"posthog", "grafana"}) == ["playwright"]
 
     def test_collision_detection_is_case_insensitive(self):

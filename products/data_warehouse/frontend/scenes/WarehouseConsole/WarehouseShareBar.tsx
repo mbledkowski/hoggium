@@ -1,4 +1,4 @@
-import { Progress } from '@posthog/quill'
+import { Progress } from '@hoggium/quill'
 
 /** A thin share bar: light track, accent fill. One style for every share column. */
 export function WarehouseShareBar({ fraction, label }: { fraction: number; label: string }): JSX.Element {

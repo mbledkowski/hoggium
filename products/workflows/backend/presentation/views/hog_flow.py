@@ -1919,11 +1919,11 @@ class HogFlowActionSerializer(serializers.Serializer):
             "function_email also accepts click_tracking_enabled?: <bool> (defaults to false when sensitive is true, "
             "true otherwise) to override link click tracking without turning off opens. "
             "function_push also accepts sensitive?: <bool> (default false) - when true, the notification is "
-            "still sent but PostHog keeps no copy of its title, subtitle, body or image, and the run keeps "
+            "still sent but Hoggium keeps no copy of its title, subtitle, body or image, and the run keeps "
             "no variables, so it can't be rerun. "
             "email_sandbox: {message_category_id?, message_category_type?: marketing|transactional, "
             "inputs: {email: {templating: hog|liquid, value: {to: {email, name?}, subject, preheader?, text?, "
-            "html?, design?}}}}. Sends from the PostHog test sender to members of the organization only, "
+            "html?, design?}}}}. Sends from the Hoggium test sender to members of the organization only, "
             "so it takes no sender, reply-to, template, headers or attachments. Needs text or html. "
             "Only workflows, not broadcasts or templates, can hold it. "
             "Dictionary input values are template strings too — write booleans/numbers as single-expression "
@@ -3258,7 +3258,7 @@ class WorkflowEmailSendingRatesSerializer(EmailSendingRatesSerializer):
     email_sending_paused = serializers.BooleanField(
         read_only=True,
         help_text=(
-            "True when PostHog paused this workflow's email automatically because its complaint or "
+            "True when Hoggium paused this workflow's email automatically because its complaint or "
             "hard bounce rate crossed a threshold. Independent of the AWS tenant verdict and of the "
             "project-wide suspension."
         ),
@@ -3311,7 +3311,7 @@ class AwsTenantReputationSerializer(serializers.Serializer):
         help_text=(
             "Overall health derived from AWS's verdicts: healthy (no findings), warning (low-impact "
             "findings), critical (high-impact findings — sending may be paused), suspended (the SES "
-            "tenant's sending is paused). Reflects AWS state only; PostHog-initiated suspensions are "
+            "tenant's sending is paused). Reflects AWS state only; Hoggium-initiated suspensions are "
             "reported separately via email_sending_suspended."
         ),
     )
@@ -3495,12 +3495,12 @@ class EmailSendingAllowanceSerializer(serializers.Serializer):
     next_tier = EmailSendingNextTierSerializer(
         read_only=True,
         allow_null=True,
-        help_text="How to reach the next tier. Null at the top tier or when PostHog set the tier by hand.",
+        help_text="How to reach the next tier. Null at the top tier or when Hoggium set the tier by hand.",
     )
     recent_rates = EmailSendingRecentRatesSerializer(
         read_only=True,
         allow_null=True,
-        help_text="The rates the daily tier check demotes on. Null when PostHog set the tier by hand.",
+        help_text="The rates the daily tier check demotes on. Null when Hoggium set the tier by hand.",
     )
     recent_changes = EmailSendingAllowanceChangeSerializer(
         many=True, read_only=True, help_text="Allowance changes from the last 90 days, newest first, at most 5."
@@ -3508,7 +3508,7 @@ class EmailSendingAllowanceSerializer(serializers.Serializer):
 
 
 class EmailInfrastructureHealthSerializer(serializers.Serializer):
-    """How email from every project in this PostHog region fared, from AWS SES's own delivery data."""
+    """How email from every project in this Hoggium region fared, from AWS SES's own delivery data."""
 
     emails_sent_at_least = serializers.IntegerField(
         read_only=True,
@@ -3604,7 +3604,7 @@ class TeamEmailReputationResponseSerializer(serializers.Serializer):
         allow_null=True,
         read_only=True,
         help_text=(
-            "Sending health across every project in this PostHog region over the last 30 whole days, which "
+            "Sending health across every project in this Hoggium region over the last 30 whole days, which "
             "all send through the same infrastructure. Null when AWS is unreachable or has no data, when "
             "the region sent too few emails for its totals to stay private, or while the feature is not "
             "yet released to this project."
@@ -3632,7 +3632,7 @@ class EmailSendingSuspensionStatusSerializer(serializers.Serializer):
 
 
 class WorkflowEmailPauseStatusSerializer(serializers.Serializer):
-    """Whether PostHog paused this one workflow's email sending, and why."""
+    """Whether Hoggium paused this one workflow's email sending, and why."""
 
     email_sending_paused = serializers.BooleanField(
         read_only=True,
@@ -3703,7 +3703,7 @@ class HogFlowWarningSerializer(serializers.Serializer):
         choices=HogFlowWarningCode.choices,
         read_only=True,
         help_text=(
-            "test_sender_live: the workflow is enabled and at least one email step sends from the PostHog "
+            "test_sender_live: the workflow is enabled and at least one email step sends from the Hoggium "
             "test sender. Those steps reach only verified members of the organization."
         ),
     )
@@ -3725,7 +3725,7 @@ def _test_sender_live_warning(team_id: int, steps: list[dict]) -> dict[str, str]
     return {
         "code": HogFlowWarningCode.TEST_SENDER_LIVE,
         "message": (
-            "This live workflow has email steps on the PostHog test sender. They reach only verified members "
+            "This live workflow has email steps on the Hoggium test sender. They reach only verified members "
             f"of your organization, and everyone else is skipped. To reach your users, {_test_sender_next_step(steps)}. "
             f"If you don't have a verified sender yet, set up your sending domain: {setup_url}"
         ),
@@ -4081,7 +4081,7 @@ class HogFlowSerializer(HogFlowMinimalSerializer):
         read_only=True,
         allow_null=True,
         help_text=(
-            "When PostHog paused this workflow's email automatically because its spam complaint or hard "
+            "When Hoggium paused this workflow's email automatically because its spam complaint or hard "
             "bounce rate crossed a threshold. Null when sending is not paused. Read-only: only the "
             "resume_email_sending endpoint clears a pause, so a normal update or publish can't lift it."
         ),
@@ -4095,13 +4095,13 @@ class HogFlowSerializer(HogFlowMinimalSerializer):
         read_only=True,
         allow_blank=True,
         help_text=(
-            'Who paused it: "auto" for the deliverability detector, "staff" for PostHog staff. A staff '
+            'Who paused it: "auto" for the deliverability detector, "staff" for Hoggium staff. A staff '
             "pause can only be resumed by staff, so the resume endpoint refuses it. Empty when not paused."
         ),
     )
     email_sending_pause_requires_support = serializers.SerializerMethodField(
         help_text=(
-            "True when only PostHog staff can lift the current pause: staff placed it, or it landed "
+            "True when only Hoggium staff can lift the current pause: staff placed it, or it landed "
             "shortly after a resume, so another self-serve resume is not offered. False when not "
             "paused or when the resume endpoint would accept the caller."
         ),
@@ -4416,7 +4416,7 @@ class HogFlowSerializer(HogFlowMinimalSerializer):
         ):
             raise serializers.ValidationError(
                 {
-                    "actions": "Only workflows can use the PostHog test sender. Choose a verified email sender for this step."
+                    "actions": "Only workflows can use the Hoggium test sender. Choose a verified email sender for this step."
                 }
             )
         require_viewer_access_to_added_actions(
@@ -4516,7 +4516,7 @@ class HogFlowSerializer(HogFlowMinimalSerializer):
             data["exit_condition"] = runs
 
         # Some triggers are person-less ("row-scoped"): a synced warehouse row, a materialized view row,
-        # and a Slack poster are all things no PostHog person is attached to. Person-dependent steps and
+        # and a Slack poster are all things no Hoggium person is attached to. Person-dependent steps and
         # person-aware exit conditions would silently assume person data, so we block them here — the
         # serializer is the source of truth, so the API, MCP, and frontend can't bypass it. We force
         # exit_only_at_end since the other exit conditions re-evaluate trigger/conversion filters that
@@ -4819,7 +4819,7 @@ class HogFlowActionEmailUpdateSerializer(serializers.Serializer):
             "Partial email fields deep-merged into the step's email (a null leaf deletes the key): subject, "
             "preheader, text, to, from, replyTo, cc, bcc. The sender is from: {integrationId, email?, name?}, "
             "where email and name are optional templated overrides resolved per invocation; the address must "
-            "resolve to the selected sender's verified domain or the send fails. A PostHog test sender step (type "
+            "resolve to the selected sender's verified domain or the send fails. A Hoggium test sender step (type "
             "email_sandbox) takes only subject, preheader, text and to. The design is edited via "
             "operations, and html is always re-rendered from it."
         ),
@@ -4828,9 +4828,9 @@ class HogFlowActionEmailUpdateSerializer(serializers.Serializer):
         choices=EmailStepSender.choices,
         required=False,
         help_text=(
-            "Switch the step's sender. 'sandbox' moves it to the PostHog test sender, which sends only to "
+            "Switch the step's sender. 'sandbox' moves it to the Hoggium test sender, which sends only to "
             "verified members of the organization and needs no verified domain; it is set up for the project "
-            "on first use. 'own' moves a PostHog test sender step back to one of the project's verified senders, named in "
+            "on first use. 'own' moves a Hoggium test sender step back to one of the project's verified senders, named in "
             "email_patch.from.integrationId. The step keeps its id, recipient, content and category."
         ),
     )
@@ -4838,7 +4838,7 @@ class HogFlowActionEmailUpdateSerializer(serializers.Serializer):
         required=False,
         default=False,
         help_text=(
-            "With sender 'sandbox': drop the settings the PostHog test sender can't keep (custom from address or "
+            "With sender 'sandbox': drop the settings the Hoggium test sender can't keep (custom from address or "
             "name, several senders, replyTo, cc, bcc, turned-off tracking, turned-off run_link_tag_enabled, UTM tags). "
             "Without it, the switch is refused and the error lists them, so confirm with the user before setting it."
         ),
@@ -5037,7 +5037,7 @@ def _apply_action_email_edit(
         if own_only:
             raise exceptions.ValidationError(
                 {
-                    "email_patch": f"A PostHog test sender step can't set {', '.join(own_only)}. To send from one of "
+                    "email_patch": f"A Hoggium test sender step can't set {', '.join(own_only)}. To send from one of "
                     "the project's own senders, set sender: 'own' with email_patch.from.integrationId."
                 }
             )
@@ -5065,14 +5065,14 @@ def _switched_to_sandbox(action: dict, drop_own_sender_settings: bool) -> dict:
     if not valid_sandbox_action_id(action.get("id")):
         raise exceptions.ValidationError(
             {
-                "sender": f"{INVALID_ACTION_ID} Add a new email step with such an ID on the PostHog test sender, "
+                "sender": f"{INVALID_ACTION_ID} Add a new email step with such an ID on the Hoggium test sender, "
                 "then remove this one."
             }
         )
     if is_sensitive(action):
         raise exceptions.ValidationError(
             {
-                "sender": "This step is sensitive, and the PostHog test sender would store its email. "
+                "sender": "This step is sensitive, and the Hoggium test sender would store its email. "
                 "Keep it on one of the project's own senders."
             }
         )
@@ -5080,7 +5080,7 @@ def _switched_to_sandbox(action: dict, drop_own_sender_settings: bool) -> dict:
     if dropped and not drop_own_sender_settings:
         raise exceptions.ValidationError(
             {
-                "sender": f"The PostHog test sender can't keep these settings: {', '.join(dropped)}. Clear them first, "
+                "sender": f"The Hoggium test sender can't keep these settings: {', '.join(dropped)}. Clear them first, "
                 "or send drop_own_sender_settings: true to drop them."
             }
         )
@@ -5155,7 +5155,7 @@ class HogFlowPublishRequestSerializer(serializers.Serializer):
         allow_null=True,
         help_text=(
             "With confirm=true, whether the preview's moves_to_sandbox_sender warning was shown. False refuses "
-            "the publish (409) when the live workflow changed so that it now moves steps onto the PostHog test "
+            "the publish (409) when the live workflow changed so that it now moves steps onto the Hoggium test "
             "sender. Omit it to skip that check."
         ),
     )
@@ -5271,7 +5271,7 @@ class HogFlowPublishResponseSerializer(serializers.Serializer):
     moves_to_sandbox_sender = serializers.BooleanField(
         allow_null=True,
         help_text=(
-            "Whether publishing moves email steps of the enabled workflow onto the PostHog test sender, which "
+            "Whether publishing moves email steps of the enabled workflow onto the Hoggium test sender, which "
             "reaches only verified members of the organization. Only set on previews."
         ),
     )
@@ -5352,10 +5352,10 @@ WORKFLOW_PROPOSAL_EVIDENCE_SCHEMA = {
         "string); `unit`, either `rate` or `count`, since 1.0 is either every message or one of them; "
         "`n`, the denominator that value was computed over; and `guardrails`, a list of "
         "{metric, value, n, unit} counter-metrics read over the same window, empty only if none apply. "
-        "PostHog then reads the step's own metrics at `base_version` when the suggestion is filed and stores "
+        "Hoggium then reads the step's own metrics at `base_version` when the suggestion is filed and stores "
         "them under `measured`; the page shows that reading and flags a disagreement with yours. "
         "Also conventional: target_value, window (a relative one such as `-7d`, or an ISO 8601 "
-        "interval `start/end` with offsets, which PostHog reads back exactly), query, app_source_id. "
+        "interval `start/end` with offsets, which Hoggium reads back exactly), query, app_source_id. "
         "A rate with no denominator lets a reviewer mistake noise for a result, a target with no "
         "counter-metrics hides a change that lifts one number by harming another, and a number under a "
         "key of your own reads to a person as no evidence at all."
@@ -5379,7 +5379,7 @@ class SuggestionsScoutStatus(models.TextChoices):
 class SuggestionsSampleSerializer(serializers.Serializer):
     reached = serializers.BooleanField(
         read_only=True,
-        help_text="Whether an email step of the live version has enough sends, over enough time, for PostHog to "
+        help_text="Whether an email step of the live version has enough sends, over enough time, for Hoggium to "
         "judge it. Only tracked sends count unless `reads_conversion` is true.",
     )
     tracked_sends = serializers.IntegerField(
@@ -5394,16 +5394,16 @@ class SuggestionsSampleSerializer(serializers.Serializer):
     )
     reads_conversion = serializers.BooleanField(
         read_only=True,
-        help_text="Whether PostHog can read this workflow's conversion goal. When true, sends without open tracking "
+        help_text="Whether Hoggium can read this workflow's conversion goal. When true, sends without open tracking "
         "count toward `required_sends` too, because suggestions can aim at conversion instead of opens.",
     )
     required_sends = serializers.IntegerField(
         read_only=True,
-        help_text="Sends an email step needs before PostHog judges it: tracked sends, or all sends when "
+        help_text="Sends an email step needs before Hoggium judges it: tracked sends, or all sends when "
         "`reads_conversion` is true.",
     )
     version_live_since = serializers.DateTimeField(
-        read_only=True, help_text="When the live version was published. PostHog waits 48 hours before judging it."
+        read_only=True, help_text="When the live version was published. Hoggium waits 48 hours before judging it."
     )
 
 
@@ -5422,7 +5422,7 @@ class SuggestionsScheduleSerializer(serializers.Serializer):
 
 
 class HogFlowOptimizationSerializer(serializers.Serializer):
-    enabled = serializers.BooleanField(help_text="Whether PostHog may suggest changes to this workflow.")
+    enabled = serializers.BooleanField(help_text="Whether Hoggium may suggest changes to this workflow.")
     scout_status = serializers.ChoiceField(
         choices=SuggestionsScoutStatus.choices,
         read_only=True,
@@ -5433,7 +5433,7 @@ class HogFlowOptimizationSerializer(serializers.Serializer):
     sample = SuggestionsSampleSerializer(
         read_only=True,
         allow_null=True,
-        help_text="How close the live version is to the sample PostHog needs before it suggests anything. Null "
+        help_text="How close the live version is to the sample Hoggium needs before it suggests anything. Null "
         "while suggestions are on but the scout is not running, or when the workflow has no email step.",
     )
     schedule = SuggestionsScheduleSerializer(
@@ -6680,7 +6680,7 @@ class HogFlowViewSet(
         ):
             self._sync_suggestions_scout(self.request)
 
-        # PostHog capture for hog_flow activated (draft -> active)
+        # Hoggium capture for hog_flow activated (draft -> active)
         if result.previous.get("status") == HogFlowState.DRAFT and serializer.instance.status == HogFlowState.ACTIVE:
             self._report_workflow_action(
                 "hog_flow_activated",
@@ -6924,7 +6924,7 @@ class HogFlowViewSet(
             raise exceptions.ValidationError(
                 {
                     "sender": "That sender's domain isn't verified yet. Verify it in the project's email settings, "
-                    "or keep the PostHog test sender until then."
+                    "or keep the Hoggium test sender until then."
                 }
             )
 
@@ -6992,10 +6992,10 @@ class HogFlowViewSet(
 
     def _check_sandbox_sender_available(self, request: Request) -> None:
         if not isinstance(request.user, User):
-            raise exceptions.ValidationError({"sender": "Switching to the PostHog test sender needs a signed-in user."})
+            raise exceptions.ValidationError({"sender": "Switching to the Hoggium test sender needs a signed-in user."})
         if not _can_set_up_sandbox_sender(self.team, request.user):
             raise exceptions.PermissionDenied(
-                "Setting up the PostHog test sender needs edit access to all workflows in this project."
+                "Setting up the Hoggium test sender needs edit access to all workflows in this project."
             )
         try:
             check_sandbox_sender_available(self.team, request.user)
@@ -7386,7 +7386,7 @@ class HogFlowViewSet(
                     {"step_id": "Name a step this workflow has, or one the suggestion adds."}
                 )
 
-        # The producer's numbers are its own claim; PostHog's reading of the same step and version sits beside them.
+        # The producer's numbers are its own claim; Hoggium's reading of the same step and version sits beside them.
         # `measured` is the server's word, so a producer's own copy of that key never survives a failed read.
         evidence = dict(params.get("evidence") or {})
         evidence.pop("measured", None)
@@ -7573,7 +7573,7 @@ class HogFlowViewSet(
     def _measure_evidence(
         self, hog_flow: WorkflowEditState, base_version: int, step_id: Optional[str], evidence: dict
     ) -> Optional[dict]:
-        """PostHog's own reading of the metrics a suggestion is about, taken when it is filed.
+        """Hoggium's own reading of the metrics a suggestion is about, taken when it is filed.
 
         Same read as the outcome's "before" side, over the producer's window when it names a
         relative one or an absolute interval. A read that fails leaves the suggestion filed with
@@ -7645,7 +7645,7 @@ class HogFlowViewSet(
     @extend_schema(request=HogFlowOptimizationSerializer, responses={200: HogFlowOptimizationSerializer})
     @action(detail=True, methods=["GET", "POST"], url_path="optimization", filter_backends=[])
     def optimization(self, request: Request, *args, **kwargs):
-        """Whether PostHog may suggest changes to this workflow.
+        """Whether Hoggium may suggest changes to this workflow.
 
         Turning it off stops new suggestions. Suggestions already made are left alone: someone
         still has them to resolve.
@@ -8529,7 +8529,7 @@ class HogFlowViewSet(
     @action(detail=True, methods=["POST"], pagination_class=None, filter_backends=[], url_path="resume_email_sending")
     def resume_email_sending(self, request: Request, **kwargs) -> Response:
         """
-        Resume email sending for a workflow PostHog paused automatically.
+        Resume email sending for a workflow Hoggium paused automatically.
 
         Self-serve on purpose. Resuming re-arms the detector rather than exempting the workflow, so
         a workflow that is still generating complaints or hard bounces pauses again within minutes,
@@ -8542,7 +8542,7 @@ class HogFlowViewSet(
             )
         except StaffPausedError:
             raise exceptions.PermissionDenied(
-                "This pause can only be lifted by PostHog. Contact support to get sending re-enabled."
+                "This pause can only be lifted by Hoggium. Contact your instance administrator to get sending re-enabled."
             )
         if resumed_at is None:
             raise exceptions.ValidationError({"detail": "Email sending is not paused for this workflow."})
@@ -8911,7 +8911,7 @@ class HogFlowViewSet(
         if trigger_type == "manual" and not WORKFLOWS_MANUAL_RUN_JWT_PURPOSE.enabled():
             return Response(
                 {
-                    "detail": "Manual triggers are not set up on this PostHog instance. "
+                    "detail": "Manual triggers are not set up on this Hoggium instance. "
                     "An admin needs to set WORKFLOWS_CANCEL_JWT_SECRET on the web and plugin servers."
                 },
                 status=503,
@@ -9007,7 +9007,9 @@ def _manual_run_refusal(response: requests.Response) -> Response:
     # frontend would read it as an expired session.
     if response.status_code in (401, 403):
         return Response(
-            {"detail": "The workflow engine refused the call. Try again, and contact support if it keeps happening."},
+            {
+                "detail": "The workflow engine refused the call. Try again, and contact your instance administrator if it keeps happening."
+            },
             status=502,
         )
     if response.status_code >= 500:

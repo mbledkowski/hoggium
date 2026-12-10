@@ -1,4 +1,4 @@
-import { cn } from '@posthog/quill-primitives'
+import { cn } from '@hoggium/quill-primitives'
 
 /**
  * Classes that draw a quill card's border as an inset ring on an overlay above its content. The card's own

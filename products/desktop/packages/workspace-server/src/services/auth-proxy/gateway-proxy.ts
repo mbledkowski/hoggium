@@ -2,7 +2,7 @@ import type { AuthProxyService } from "./auth-proxy";
 import type { GatewayCredentialSource } from "./ports";
 
 export const NO_PROJECT_GATEWAY_ERROR =
-  "Select a PostHog project to use the PostHog gateway.";
+  "Select a Hoggium project to use the Hoggium gateway.";
 
 export interface ResolvedGatewayProxy {
   proxyUrl: string;

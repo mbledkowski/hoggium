@@ -1,4 +1,4 @@
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import type { LemonButtonProps } from 'lib/lemon-ui/LemonButton'
 import { quillButtonVariant } from 'lib/lemon-ui/LemonButton/quillButtonVariant'

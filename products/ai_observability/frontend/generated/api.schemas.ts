@@ -4,7 +4,7 @@
  *   hogli build:openapi
  * Questions or issues? #team-devex on Slack
  *
- * PostHog API - generated
+ * Hoggium API - generated
  * OpenAPI spec version: 1.0.0
  */
 export interface _SummaryApi {
@@ -36,7 +36,7 @@ export interface _ProductBreakdownRowApi {
     event_count: number
     /** Total cost in USD for this product over the lookback window. */
     cost_usd: number
-    /** Whether this product is eligible for PostHog AI or Desktop credit billing, independent of event-level billing rules. */
+    /** Whether this product is eligible for Hoggium AI or Desktop credit billing, independent of event-level billing rules. */
     billable: boolean
 }
 
@@ -5445,7 +5445,7 @@ export type ClusteringConfigApiEventFiltersItem = { [key: string]: unknown }
 export interface ClusteringConfigApi {
     /** Whether this project has opted in to automated clustering. */
     enabled: boolean
-    /** PostHog property filters that scope automated clustering jobs. Empty array means no saved filters. */
+    /** Hoggium property filters that scope automated clustering jobs. Empty array means no saved filters. */
     event_filters: ClusteringConfigApiEventFiltersItem[]
     readonly created_at: string
     readonly updated_at: string
@@ -5459,7 +5459,7 @@ export interface ClusteringConfigSetEnabledApi {
 export type ClusteringConfigSetEventFiltersApiEventFiltersItem = { [key: string]: unknown }
 
 export interface ClusteringConfigSetEventFiltersApi {
-    /** PostHog property filters to save for automated clustering jobs. Pass an empty array to clear filters. */
+    /** Hoggium property filters to save for automated clustering jobs. Pass an empty array to clear filters. */
     event_filters: ClusteringConfigSetEventFiltersApiEventFiltersItem[]
 }
 
@@ -5484,7 +5484,7 @@ export interface ClusteringJobApi {
     /** @maxLength 100 */
     name: string
     analysis_level: ClusteringAnalysisLevelEnumApi
-    /** PostHog property filters that scope this clustering job. Empty array means no filters. */
+    /** Hoggium property filters that scope this clustering job. Empty array means no filters. */
     event_filters?: ClusteringJobApiEventFiltersItem[]
     enabled?: boolean
     readonly created_at: string
@@ -5507,7 +5507,7 @@ export interface PatchedClusteringJobApi {
     /** @maxLength 100 */
     name?: string
     analysis_level?: ClusteringAnalysisLevelEnumApi
-    /** PostHog property filters that scope this clustering job. Empty array means no filters. */
+    /** Hoggium property filters that scope this clustering job. Empty array means no filters. */
     event_filters?: PatchedClusteringJobApiEventFiltersItem[]
     enabled?: boolean
     readonly created_at?: string
@@ -5639,7 +5639,7 @@ export interface ClusteringRunRequestApi {
      * * `pca` - pca
      * * `tsne` - tsne */
     visualization_method?: VisualizationMethodEnumApi
-    /** Property filters to scope which traces are included in clustering (PostHog standard format) */
+    /** Property filters to scope which traces are included in clustering (Hoggium standard format) */
     event_filters?: ClusteringRunRequestApiEventFiltersItem[]
     /**
      * If provided, use this clustering job's analysis_level and event_filters instead of request params
@@ -6252,7 +6252,7 @@ export interface LLMProviderModelsSummaryApi {
     provider: string
     /** How many of this provider's models appear in `models`. */
     model_count: number
-    /** True when this provider's models can only be listed by passing `key_id` for one of the team's provider keys, so `model_count` is 0 until a key is supplied. False means PostHog funds some of the provider's models in the playground. LLM-judge evaluations always run on one of the team's own provider keys, whatever this value is. */
+    /** True when this provider's models can only be listed by passing `key_id` for one of the team's provider keys, so `model_count` is 0 until a key is supplied. False means Hoggium funds some of the provider's models in the playground. LLM-judge evaluations always run on one of the team's own provider keys, whatever this value is. */
     requires_provider_key: boolean
 }
 
@@ -7382,7 +7382,7 @@ export type LlmAnalyticsPersonalSpendListParams = {
      */
     bucket_minutes?: LlmAnalyticsPersonalSpendListBucketMinutes
     /**
-     * Start of the spend window. Accepts absolute dates (`2026-04-23`) or relative strings (`-7d`, `-1m`, etc.) — same parser used elsewhere in PostHog. Defaults to `-30d`. The window between `date_from` and `date_to` cannot exceed 90 days.
+     * Start of the spend window. Accepts absolute dates (`2026-04-23`) or relative strings (`-7d`, `-1m`, etc.) — same parser used elsewhere in Hoggium. Defaults to `-30d`. The window between `date_from` and `date_to` cannot exceed 90 days.
      * @minLength 1
      * @maxLength 32
      */

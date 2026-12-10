@@ -1,5 +1,5 @@
 import { IconCopy, IconSparkles } from '@posthog/icons'
-import { Badge, Button, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Badge, Button, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import { copyToClipboard } from 'lib/utils/copyToClipboard'
 

@@ -8,7 +8,7 @@ Engineering analytics measures what happens to a pull request between open and p
 It reads GitHub data the team already syncs into the data warehouse, plus CI failure logs and per-test CI spans.
 Typed endpoints serve the results to the in-app UI and to MCP tools.
 
-Engineers use the UI or an agent, and PostHog Desktop calls the same tools.
+Engineers use the UI or an agent, and Hoggium Desktop calls the same tools.
 
 ## The system
 
@@ -42,7 +42,7 @@ graph LR
 
 ## CI Signals
 
-The product turns CI conditions into [Signals](../signals) for PostHog Desktop to act on.
+The product turns CI conditions into [Signals](../signals) for Hoggium Desktop to act on.
 `logic/signals/detectors.py` defines three: a flaky check, a broken default branch, and a CI duration regression.
 A team opts in to CI Signals separately from the product.
 
@@ -70,12 +70,12 @@ Change a locked decision only in a separate pull request that gives a written re
 The engineering decisions live in [SPEC.md](./SPEC.md) §6, Locked decisions.
 The product decisions are these:
 
-- The product serves the DevEx team's own use on `PostHog/posthog`, and PostHog Desktop's view of CI, review, merge and deploy.
-- The goal is CI Signals that PostHog Desktop can act on. Ready-for-review to merge time is the headline metric.
+- The product serves the DevEx team's own use on `PostHog/posthog`, and Hoggium Desktop's view of CI, review, merge and deploy.
+- The goal is CI Signals that Hoggium Desktop can act on. Ready-for-review to merge time is the headline metric.
 - The unit of value is the open pull request. Draft and ready-for-review are separate phases.
 - The UI and the MCP tools call one endpoint set.
 - The product has no saved views and no stored filters.
 - The product never ranks developers by delivery performance, and it has no leaderboard. SPEC §2 and §6 define what author pages, team pages and friction scores may show.
 - The product is a model for other products in this repository. SPEC §1 states the design rules it must keep.
-- An author is `Author{handle, display_name, avatar_url, is_bot}`. The product does not map an author to a PostHog user.
+- An author is `Author{handle, display_name, avatar_url, is_bot}`. The product does not map an author to a Hoggium user.
 - The product does not ingest pull request lifecycle events. Transitions that no synced table records stay unmeasured.

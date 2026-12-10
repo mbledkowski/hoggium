@@ -470,7 +470,7 @@ class TestGetRowsReportingEvents:
         # Pin the actual message, not just that one pattern matched — a key that mapped to None
         # or the wrong text would otherwise still pass.
         assert matches == [
-            "Chatwoot rejected a request while syncing this data. Please contact support if this persists."
+            "Chatwoot rejected a request while syncing this data. Please contact your instance administrator if this persists."
         ]
 
 

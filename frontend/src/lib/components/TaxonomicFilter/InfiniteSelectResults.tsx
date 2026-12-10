@@ -12,6 +12,7 @@ import {
     TaxonomicFilterLogicProps,
 } from 'lib/components/TaxonomicFilter/types'
 import { Spinner } from 'lib/lemon-ui/Spinner/Spinner'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { cn } from 'lib/utils/css-classes'
 import { eventUsageLogic } from 'lib/utils/eventUsageLogic'
 import { userLogic } from 'scenes/userLogic'
@@ -32,7 +33,8 @@ export interface InfiniteSelectResultsProps {
 export function getCategoryPillDisabledReason(
     canInteract: boolean,
     groupType: TaxonomicFilterGroupType,
-    hasPathsAdvanced: boolean
+    hasPathsAdvanced: boolean,
+    proprietaryFeaturesDisabledReason?: string
 ): string | null {
     if (canInteract) {
         return null
@@ -40,7 +42,7 @@ export function getCategoryPillDisabledReason(
     // Wildcard groups (paths) are gated behind Advanced paths — explain the paygate rather than a generic "No results".
     // Paid users with no wildcards defined still see "No results" since they can add them.
     if (groupType === TaxonomicFilterGroupType.Wildcards && !hasPathsAdvanced) {
-        return 'Wildcard groups are only available on paid plans'
+        return proprietaryFeaturesDisabledReason ?? 'Wildcard groups are only available on paid plans'
     }
     return 'No results'
 }
@@ -58,6 +60,7 @@ function CategoryPillContent({
 }): JSX.Element {
     const { taxonomicGroups } = useValues(taxonomicFilterLogic)
     const { hasAvailableFeature } = useValues(userLogic)
+    const { proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const {
         totalResultCount,
         totalListCount,
@@ -80,7 +83,12 @@ function CategoryPillContent({
     const showLoading = (isLoading && hasRemoteDataSource) || isLocalDataLoading
 
     const hasPathsAdvanced = hasAvailableFeature(AvailableFeature.PATHS_ADVANCED)
-    const disabledReason = getCategoryPillDisabledReason(canInteract, groupType, hasPathsAdvanced)
+    const disabledReason = getCategoryPillDisabledReason(
+        canInteract,
+        groupType,
+        hasPathsAdvanced,
+        proprietaryFeaturesDisabledReason
+    )
     // Wildcard groups are gated behind Advanced paths. LemonTag's `disabledReason` only renders as a slow
     // native `title`, so surface the upgrade hint via a proper Tooltip (below) instead. Other groups keep the
     // existing `disabledReason` ("No results") behavior.

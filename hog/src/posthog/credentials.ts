@@ -8,14 +8,14 @@ import { chooseLogin, ProjectMismatch, type LoginChoice, type LoginQuery } from 
 import { loginStorage, readLogin } from '@/posthog/login/stored'
 
 import { MemoryKeyStorage, PersonalAPIKey, type AccessKey, type AccessKeyStorage } from './access-key'
-import { cloudRegion, hostKey, INGESTION_HOSTS, parseHost, REGIONS, type Host } from './host'
+import { DEFAULT_HOST, hostKey, parseHost, type Host } from './host'
 import { parseProjectId, type ProjectId } from './ids'
 import { fallbackHost, readSettings } from './settings'
 import { parsePersonalApiKey } from './tokens'
 import { exchangeWorkloadToken } from './workload'
 
-// posthog-cli falls back to this host when neither --host nor the credentials name one.
-export const DEFAULT_HOST = INGESTION_HOSTS.us
+// The host a key with no host of its own talks to: the local development origin, never a hosted one.
+export { DEFAULT_HOST }
 
 export type Credentials = { key: AccessKey } & (
     | { source: 'env'; storage: null }
@@ -38,7 +38,7 @@ export const PERSONAL_API_KEY_ENV_VAR = 'HOG_PERSONAL_API_KEY'
 
 export const PROJECT_SETTINGS_HINT = 'Put the project ID in posthog.json as "projectId", or set HOG_PROJECT_ID'
 export const CI_CREDENTIALS_HINT =
-    'Run `hog ci setup` on your machine so the job exchanges its CI provider\'s OIDC token for a PostHog token and stores no key. Or set `HOG_PERSONAL_API_KEY` in the job, and put the project ID and host in `posthog.json` as `"projectId"` and `"host"`. Never put the key in `posthog.json`.'
+    'Run `hog ci setup` on your machine so the job exchanges its CI provider\'s OIDC token for a Hoggium token and stores no key. Or set `HOG_PERSONAL_API_KEY` in the job, and put the project ID in `posthog.json` as `"projectId"` and the host in `HOG_HOST` or `--host`. Never put the key in `posthog.json`.'
 
 // The host only counts when it comes from the same source as the key, so a stray host cannot
 // redirect a key from somewhere else. The project ID only picks a project the key can already reach,
@@ -149,7 +149,7 @@ export interface CredentialOptions {
     configPath?: string
     configHost?: Host
     configProjectId?: ProjectId
-    // For callers that must never open the keychain or get a token, like telemetry.
+    // For callers that must never open the keychain or get a token.
     envOnly?: boolean
     workloadProviders?: readonly WorkloadProvider[]
 }
@@ -216,9 +216,13 @@ export async function resolveCredentials(runtime: Runtime, options: CredentialOp
     }
 
     const { provider: workloadProvider, projectId: workloadProjectId } = workloadJob(runtime, options)
-    if (!options.envOnly && workloadProvider && workloadProjectId) {
+    // A workload exchange sends the job's OIDC token to the host, so only an explicit --host or
+    // HOG_HOST (options.host) may name it. A host in posthog.json comes with the repository and
+    // could send the token to a server that replays it, and with no explicit host the job has no
+    // trusted instance to send a token to, not even the local default.
+    if (!options.envOnly && workloadProvider && workloadProjectId && options.host) {
         const key = await exchangeWorkloadToken(runtime, {
-            host: workloadHost(options),
+            host: options.host,
             projectId: workloadProjectId,
             provider: workloadProvider,
         })
@@ -233,7 +237,7 @@ export async function resolveCredentials(runtime: Runtime, options: CredentialOp
             if (error instanceof HogError && error.code === 'no_home_directory') {
                 throw new HogError(
                     'not_authenticated',
-                    "hog couldn't find PostHog credentials or a home folder to read them from.",
+                    "hog couldn't find Hoggium credentials or a home folder to read them from.",
                     `${error.hint} Or set HOG_PERSONAL_API_KEY to skip logging in. ${PROJECT_SETTINGS_HINT}.`
                 )
             }
@@ -247,7 +251,7 @@ export async function resolveCredentials(runtime: Runtime, options: CredentialOp
         if (login) {
             // Before a renewal, so hog never renews a key it then refuses to send.
             checkConfigHost(login.key.host)
-            // Logins are kept per origin, so another path on it is another PostHog the login isn't for.
+            // Logins are kept per origin, so another path on it is another Hoggium the login isn't for.
             if (options.host !== undefined && options.host !== login.key.host) {
                 throw new HogError(
                     'host_mismatch',
@@ -277,8 +281,8 @@ export async function resolveCredentials(runtime: Runtime, options: CredentialOp
 
     throw new HogError(
         'not_authenticated',
-        "hog couldn't find PostHog credentials.",
-        notAuthenticatedHint(workloadProvider, workloadProjectId)
+        "hog couldn't find Hoggium credentials.",
+        notAuthenticatedHint(workloadProvider, workloadProjectId, options.host !== undefined)
     )
 }
 
@@ -292,35 +296,23 @@ function workloadJob(
 
 export function workloadExchangeHost(runtime: Runtime, options: CredentialOptions): Host | undefined {
     const { provider, projectId } = workloadJob(runtime, options)
-    return provider && projectId ? workloadHost(options) : undefined
-}
-
-// posthog.json comes with the repository, so a host in it outside PostHog Cloud could send a job's token
-// to a server that replays it at PostHog. Such a host needs HOG_HOST or --host.
-function workloadHost(options: { host?: Host; configHost?: Host }): Host {
-    if (options.host !== undefined) {
-        return options.host
-    }
-    if (options.configHost !== undefined && cloudRegion(options.configHost) === undefined) {
-        throw new HogError(
-            'workload_host_not_allowed',
-            `posthog.json names ${options.configHost}, and a CI job sends its token only to PostHog Cloud from posthog.json.`,
-            `Set HOG_HOST to ${options.configHost} in the job to send its token there.`,
-            EXIT_USAGE
-        )
-    }
-    return cloudRegion(options.configHost) ?? REGIONS.us
+    // Only an explicit --host or HOG_HOST names a host a job may send its OIDC token to.
+    return provider && projectId ? options.host : undefined
 }
 
 function notAuthenticatedHint(
     workloadProvider: WorkloadProvider | undefined,
-    projectId: ProjectId | undefined
+    projectId: ProjectId | undefined,
+    explicitHost: boolean
 ): string {
     if (workloadProvider === undefined) {
         return `Run \`hog auth login\`, or set HOG_PERSONAL_API_KEY. ${PROJECT_SETTINGS_HINT}.`
     }
+    if (projectId && !explicitHost) {
+        return `Set HOG_HOST or pass --host in the job, so hog can exchange the job's ${workloadProvider.name} OIDC token for a Hoggium token. A host in posthog.json alone is not enough. Or set HOG_PERSONAL_API_KEY.`
+    }
     const fix = projectId
         ? workloadProvider.missingTokenHint
-        : `${PROJECT_SETTINGS_HINT} in the job, so hog can exchange the job's ${workloadProvider.name} OIDC token for a PostHog token.`
+        : `${PROJECT_SETTINGS_HINT} in the job, so hog can exchange the job's ${workloadProvider.name} OIDC token for a Hoggium token.`
     return `${fix} Or set HOG_PERSONAL_API_KEY.`
 }

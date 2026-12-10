@@ -168,7 +168,7 @@ impl Authorizer {
                     signal,
                     "invalid_token",
                     unauthorized(format!(
-                        "Invalid project API key ({reason}). Use your project API key, which you can find in your PostHog project settings."
+                        "Invalid project API key ({reason}). Use your project API key, which you can find in your Hoggium project settings."
                     )),
                 ));
             }

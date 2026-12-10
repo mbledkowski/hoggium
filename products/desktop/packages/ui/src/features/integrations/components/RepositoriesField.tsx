@@ -7,9 +7,9 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@posthog/quill";
-import { GitHubRepoPicker } from "@posthog/ui/features/folder-picker/GitHubRepoPicker";
-import { useIntegrationSelectors } from "@posthog/ui/features/integrations/store";
-import { useGithubRepositories } from "@posthog/ui/features/integrations/useIntegrations";
+import { GitHubRepoPicker } from "@hoggium/ui/features/folder-picker/GitHubRepoPicker";
+import { useIntegrationSelectors } from "@hoggium/ui/features/integrations/store";
+import { useGithubRepositories } from "@hoggium/ui/features/integrations/useIntegrations";
 import { useState } from "react";
 
 export const MAX_REPOSITORIES = 10;

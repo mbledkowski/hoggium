@@ -33,7 +33,8 @@ export function OAuthApps(): JSX.Element {
                 className="mt-4"
                 action={{ children: 'Try again', onClick: loadOAuthApps, 'data-attr': 'oauth-apps-retry' }}
             >
-                Couldn't load your OAuth applications. Try again, and if it keeps happening contact support.
+                Couldn't load your OAuth applications. Try again, and if it keeps happening contact your instance
+                administrator.
             </LemonBanner>
         )
     }

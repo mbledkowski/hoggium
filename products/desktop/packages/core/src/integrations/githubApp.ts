@@ -1,4 +1,5 @@
-// GitHub's per-installation settings page for an org install is owner-only and
-// 404s for members, so org installs point at the app page, which loads for
-// anyone (owners get Configure, members get request access).
-export const POSTHOG_GITHUB_APP_URL = "https://github.com/apps/posthog";
+// Hoggium publishes no GitHub App. Org installs have no member-readable app
+// page, so they point at GitHub's installation settings, where an owner can
+// manage the installation.
+export const GITHUB_INSTALLATIONS_SETTINGS_URL =
+  "https://github.com/settings/installations";

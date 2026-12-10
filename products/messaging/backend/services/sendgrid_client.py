@@ -46,7 +46,7 @@ DOWNLOAD_TOO_LARGE_MESSAGE = (
     "SendGrid's contact export is larger than one import takes. Upload your people as a CSV file instead."
 )
 INCOMPLETE_DOWNLOAD_MESSAGE = "SendGrid's contact export arrived incomplete."
-UNFOLLOWED_LINK_MESSAGE = "SendGrid sent a download link PostHog won't follow."
+UNFOLLOWED_LINK_MESSAGE = "SendGrid sent a download link Hoggium won't follow."
 GZIP_MAGIC = b"\x1f\x8b"
 USER_AGENT = "posthog-messaging-import/1.0"
 
@@ -255,7 +255,7 @@ class SendGridClient:
                 response.close()
             if response.status_code == 429:
                 if waits >= self._max_rate_limit_waits:
-                    raise SendGridRateLimited("SendGrid asked PostHog to slow down.", status_code=429)
+                    raise SendGridRateLimited("SendGrid asked Hoggium to slow down.", status_code=429)
                 waits += 1
                 time.sleep(_seconds_until_reset(response))
                 continue
@@ -321,7 +321,7 @@ def _unpacked(packed: IO[bytes], unpacked: IO[bytes]) -> IO[bytes]:
 
 
 def _next_page_token(body: dict[str, Any]) -> str | None:
-    # Only the token leaves the response. PostHog never requests a URL SendGrid sends, because the key would go with it.
+    # Only the token leaves the response. Hoggium never requests a URL SendGrid sends, because the key would go with it.
     next_url = (body.get("_metadata") or {}).get("next")
     if not isinstance(next_url, str) or not next_url:
         return None

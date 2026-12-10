@@ -1,4 +1,4 @@
-import { connectivityStore } from "@posthog/core/connectivity/connectivityStore";
+import { connectivityStore } from "@hoggium/core/connectivity/connectivityStore";
 import { createSelectors } from "./createSelectors";
 
 const connectivity = createSelectors(connectivityStore);

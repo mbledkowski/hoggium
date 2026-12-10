@@ -1,7 +1,7 @@
 import type { MouseEvent } from 'react'
 
 import { Tooltip } from '@posthog/lemon-ui'
-import { useChartLayout } from '@posthog/quill-charts'
+import { useChartLayout } from '@hoggium/quill-charts'
 
 import { getColorVar } from 'lib/colors'
 import { dayjs } from 'lib/dayjs'
@@ -11,7 +11,7 @@ export interface MetricsExemplar {
     /** Emission time of the traced sample, as epoch ms. */
     timeMs: number
     onClick: (event: MouseEvent) => void
-    /** Design-token color name. Defaults to 'brand-blue'; error-spike markers pass 'danger' so the
+    /** Design-token color name. Defaults to 'data-color-1'; error-spike markers pass 'danger' so the
      * two kinds sharing this overlay stay distinguishable. */
     color?: string
     /** Shown in a hover tooltip and as the button's aria-label — what this dot is, before
@@ -53,7 +53,7 @@ export function MetricsExemplarMarkers({ exemplars }: { exemplars: MetricsExempl
                 if (x === null) {
                     return null
                 }
-                const color = colorFor(exemplar.color ?? 'brand-blue')
+                const color = colorFor(exemplar.color ?? 'data-color-1')
                 return (
                     <Tooltip key={`${exemplar.timeMs}-${index}`} title={exemplar.tooltipLabel}>
                         <button

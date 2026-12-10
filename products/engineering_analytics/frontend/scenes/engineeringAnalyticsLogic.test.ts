@@ -632,7 +632,7 @@ describe('engineeringAnalyticsLogic', () => {
         logic.actions.setPullRequestJumpText('PostHog/posthog#42')
         expect(logic.values.pullRequestJumpFailure).toBeNull()
         logic.actions.submitPullRequestJump()
-        expect(routedPath()).toBe(urls.engineeringAnalyticsCIExplorer('PostHog', 'posthog', 42))
+        expect(routedPath()).toBe(urls.engineeringAnalyticsCIExplorer('Hoggium', 'posthog', 42))
     })
 
     it.each([

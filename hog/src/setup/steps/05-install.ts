@@ -1,7 +1,6 @@
 import { z } from 'zod'
 
 import { SKILL_COMMANDS } from '@/core/skill-commands'
-import { INGESTION_HOSTS, regionOf } from '@/posthog/host'
 import { ProjectTokenSchema } from '@/posthog/tokens'
 
 import { INSTALL_SKILL, type Product } from '../products'
@@ -21,10 +20,9 @@ export function readCommand({ skill, path }: SkillFile): string {
 async function fillInstallContext(run: SetupRun): Promise<void> {
     const [{ host }, api] = await Promise.all([run.requireLogin(), run.api()])
     const project = await api.get('', ProjectSchema)
-    const region = regionOf(host)
 
     run.context.token = project.api_token
-    run.context.apiHost = region ? INGESTION_HOSTS[region] : host
+    run.context.apiHost = host
 }
 
 async function productReads(run: SetupRun): Promise<Product[]> {
@@ -40,12 +38,12 @@ function productNote(picked: readonly Product[]): string {
         return ''
     }
     const skills = picked.map((product) => `${product.label} with \`${product.command}\``).join(', ')
-    return ` The user picked more products. Once PostHog is installed, read the skill for each one in full and set the product up in the app and in PostHog as it describes: ${skills}.`
+    return ` The user picked more products. Once Hoggium is installed, read the skill for each one in full and set the product up in the app and in Hoggium as it describes: ${skills}.`
 }
 
 // `hog skills read` records the reads. Both files count only when read whole.
 export const install: Step = {
-    summary: () => 'Installed PostHog with the install skill',
+    summary: () => 'Installed Hoggium with the install skill',
 
     async advance(run) {
         await fillInstallContext(run)
@@ -61,7 +59,7 @@ export const install: Step = {
         if (read) {
             return runNext(
                 'setup_install_pending',
-                `Install PostHog in this app as the skill describes, with \`context.token\` and \`context.apiHost\`.${productNote(picked)} Then run \`${SETUP_COMMAND}\`.`
+                `Install Hoggium in this app as the skill describes, with \`context.token\` and \`context.apiHost\`.${productNote(picked)} Then run \`${SETUP_COMMAND}\`.`
             )
         }
 
@@ -71,7 +69,7 @@ export const install: Step = {
                 kind: 'read',
                 read: [readCommand(SKILL_READ), readCommand(RULES_READ), ...picked.map((product) => product.command)],
                 command: SETUP_COMMAND,
-                instructions: `Run ${picked.length > 0 ? 'the first two commands' : 'both commands'} and read each file in full, without \`--lines\`. Install PostHog in this app as the skill describes, with \`context.token\` and \`context.apiHost\`.${productNote(picked)} Then run \`${SETUP_COMMAND}\`.`,
+                instructions: `Run ${picked.length > 0 ? 'the first two commands' : 'both commands'} and read each file in full, without \`--lines\`. Install Hoggium in this app as the skill describes, with \`context.token\` and \`context.apiHost\`.${productNote(picked)} Then run \`${SETUP_COMMAND}\`.`,
             },
         }
     },

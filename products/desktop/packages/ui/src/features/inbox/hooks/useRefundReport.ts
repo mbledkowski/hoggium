@@ -1,14 +1,14 @@
-import { inboxReportKeys } from "@posthog/core/inbox/inboxQuery";
-import { computeRefundEligibility } from "@posthog/core/inbox/refundEligibility";
+import { inboxReportKeys } from "@hoggium/core/inbox/inboxQuery";
+import { computeRefundEligibility } from "@hoggium/core/inbox/refundEligibility";
 import { SIGNALS_PR_REFUNDS_FLAG } from "@posthog/shared";
 import type {
   SignalReport,
   SignalReportRefundReason,
 } from "@posthog/shared/types";
-import { useAuthenticatedClient } from "@posthog/ui/features/auth/authClient";
-import { useFeatureFlag } from "@posthog/ui/features/feature-flags/useFeatureFlag";
-import { useReportActionTracker } from "@posthog/ui/features/inbox/hooks/useReportActionTracker";
-import { toast } from "@posthog/ui/primitives/toast";
+import { useAuthenticatedClient } from "@hoggium/ui/features/auth/authClient";
+import { useFeatureFlag } from "@hoggium/ui/features/feature-flags/useFeatureFlag";
+import { useReportActionTracker } from "@hoggium/ui/features/inbox/hooks/useReportActionTracker";
+import { toast } from "@hoggium/ui/primitives/toast";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 /**

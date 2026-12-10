@@ -8,6 +8,7 @@ import { LemonField } from 'lib/lemon-ui/LemonField'
 import { LemonInputSelect } from 'lib/lemon-ui/LemonInputSelect/LemonInputSelect'
 import { useMaxTool } from 'scenes/max/useMaxTool'
 
+import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
 import { iconForType } from '~/layout/panel-layout/ProjectTree/defaultTree'
 
 import { useAttachedContext } from 'products/posthog_ai/frontend/api/logics'
@@ -49,6 +50,7 @@ function ScannerPromptField({
     const logic = replayScannerLogic({ id: scannerId })
     const { scanner, isNew } = useValues(logic)
     const { goalDraft } = useValues(scannerWizardLogic({ id: scannerId }))
+    const { aiChatBackendAvailable } = useValues(aiShellLogic)
     const { setScannerValue } = useActions(logic)
     // The AI already wrote this prompt one step ago, so offering to write it reads as a no-op.
     const promptWasDrafted = isNew && !!goalDraft
@@ -103,9 +105,10 @@ function ScannerPromptField({
                         type="secondary"
                         icon={<IconAI />}
                         onClick={() => openMax()}
+                        disabledReason={aiChatBackendAvailable ? undefined : AI_CHAT_UNAVAILABLE_REASON}
                         data-attr="replay-vision-write-prompt-with-ai"
                     >
-                        {promptWasDrafted ? 'Rewrite with PostHog AI' : 'Write with PostHog AI'}
+                        {promptWasDrafted ? 'Rewrite with Hoggium AI' : 'Write with Hoggium AI'}
                     </LemonButton>
                 )}
             </div>

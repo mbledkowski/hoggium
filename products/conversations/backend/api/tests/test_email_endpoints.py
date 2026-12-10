@@ -354,7 +354,7 @@ class TestEmailChannelPermissions(BaseTest):
         )
 
         assert response.status_code == 503
-        assert response.json() == {"error": "Email verification is not configured on this PostHog instance."}
+        assert response.json() == {"error": "Email verification is not configured on this Hoggium instance."}
 
     @patch("products.conversations.backend.api.email_settings.cache.delete")
     @patch("products.conversations.backend.api.email_settings.cache.add", return_value=True)

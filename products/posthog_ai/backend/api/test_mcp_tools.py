@@ -381,19 +381,19 @@ class TestMCPToolsAPI(APIBaseTest):
             param(
                 CHQueryErrorS3Error("Storage read failed", code=499),
                 "api_5xx",
-                "Tool failed: MaxToolTransientError: PostHog couldn't read from storage while running this query. Wait a few minutes, then run the query again. If the problem continues, contact support. You may retry this operation once without changes.",
+                "Tool failed: MaxToolTransientError: Hoggium couldn't read from storage while running this query. Wait a few minutes, then run the query again. If the problem continues, contact your instance administrator. You may retry this operation once without changes.",
                 error_code="s3_error",
             ),
             param(
                 InternalCHQueryError("Too many parts", code=252, code_name="caller-supplied-name"),
                 "api_5xx",
-                "Tool failed: MaxToolTransientError: The database had a temporary problem while it ran this query. Wait a few minutes, then run the query again. If the problem continues, contact support. You may retry this operation once without changes.",
+                "Tool failed: MaxToolTransientError: The database had a temporary problem while it ran this query. Wait a few minutes, then run the query again. If the problem continues, contact your instance administrator. You may retry this operation once without changes.",
                 error_code="too_many_parts",
             ),
             param(
                 InternalCHQueryError("Unknown failure", code=99999, code_name="s3_error"),
                 "internal",
-                "Tool failed: MaxToolFatalError: ClickHouse couldn't complete this query. Contact support and include the error code 99999.",
+                "Tool failed: MaxToolFatalError: ClickHouse couldn't complete this query. Contact your instance administrator and include the error code 99999.",
                 error_code="clickhouse_99999",
             ),
             (
@@ -504,8 +504,8 @@ class TestMCPToolsAPI(APIBaseTest):
                 None,
                 None,
                 "S3_ERROR",
-                "Tool failed: MaxToolTransientError: PostHog couldn't read from storage while running this query. "
-                "Wait a few minutes, then run the query again. If the problem continues, contact support. "
+                "Tool failed: MaxToolTransientError: Hoggium couldn't read from storage while running this query. "
+                "Wait a few minutes, then run the query again. If the problem continues, contact your instance administrator. "
                 "You may retry this operation once without changes.",
                 expected_error_code="s3_error",
                 expected_error_type="api_5xx",

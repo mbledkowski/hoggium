@@ -1,7 +1,7 @@
 import './AnnotationsOverlay.scss'
 
 import { IconPencil, IconTrash } from '@posthog/icons'
-import { Badge, Button, Item, ItemActions, ItemContent, ItemHeader, ItemTitle, Text } from '@posthog/quill'
+import { Badge, Button, Item, ItemActions, ItemContent, ItemHeader, ItemTitle, Text } from '@hoggium/quill'
 
 import { QuillPersonAvatar } from 'lib/components/QuillPersonAvatar/QuillPersonAvatar'
 import { LazyTextContent } from 'lib/components/RichContentEditor/LazyRichContent'
@@ -61,7 +61,7 @@ export function QuillAnnotationCard({
             </ItemHeader>
             <ItemContent className="min-w-0 basis-full">
                 <div className="flex items-start gap-2">
-                    {isSystemAnnotation && <Badge variant="info">PostHog</Badge>}
+                    {isSystemAnnotation && <Badge variant="info">System</Badge>}
                     <LazyTextContent
                         text={content}
                         className="min-w-0 flex-1"

@@ -33,6 +33,7 @@ from posthog.health import is_clickhouse_connected, is_kafka_connected
 from posthog.helpers.dev_login import is_dev_login_allowed
 from posthog.models import Organization, User
 from posthog.models.integration import SlackIntegration
+from posthog.settings.exports import is_heatmap_screenshot_available, is_image_export_available
 from posthog.utils import (
     get_available_timezones_with_offsets,
     get_can_create_org,
@@ -154,7 +155,16 @@ def llms_txt(request: HttpRequest) -> HttpResponse:
     if is_hobby():
         return HttpResponseNotFound()
 
-    return render(request, "llms_txt.md", {"site_url": settings.SITE_URL}, content_type="text/markdown; charset=utf-8")
+    from products.webmcp.backend.facade import (  # noqa: PLC0415 - circular via posthog.api.oauth, which imports this module
+        api as webmcp_api,
+    )
+
+    return render(
+        request,
+        "llms_txt.md",
+        {"site_url": settings.SITE_URL, "webmcp_available": webmcp_api.is_available()},
+        content_type="text/markdown; charset=utf-8",
+    )
 
 
 def not_found(request: HttpRequest) -> HttpResponse:
@@ -163,7 +173,7 @@ def not_found(request: HttpRequest) -> HttpResponse:
 
 @xframe_options_exempt
 def render_query(request: HttpRequest) -> HttpResponse:
-    """Render a lightweight container for third parties to display PostHog visualizations."""
+    """Render a lightweight container for third parties to display Hoggium visualizations."""
     from posthog.api.sharing import get_global_themes
 
     payload = {"query": None, "cachedResults": None, "context": None, "insight": None, "themes": get_global_themes()}
@@ -237,8 +247,15 @@ def preflight_check(request: HttpRequest) -> JsonResponse:
             "salesforce": {"client_id": salesforce_client_id},
         },
         "object_storage": in_cloud or _traced("preflight.is_object_storage_available", is_object_storage_available),
+        # Both features need an operator-provided page renderer, which no default stack includes.
+        "image_exports_available": is_image_export_available(),
+        "heatmap_screenshots_available": is_heatmap_screenshot_available(),
+        "map_tiles_url": settings.MAP_TILES_URL or None,
+        "map_glyphs_url": settings.MAP_GLYPHS_URL or None,
         "public_egress_ip_addresses": settings.PUBLIC_EGRESS_IP_ADDRESSES,
         "wizard_cloud_run_available": bool(settings.WIZARD_CLOUD_RUN_OAUTH_CLIENT_ID),
+        "ai_chat_available": settings.EE_AVAILABLE,
+        "proprietary_features_available": settings.EE_AVAILABLE,
     }
     auth_brand = normalize_auth_brand(request.COOKIES.get(AUTH_BRAND_COOKIE))
     if auth_brand:

@@ -3,7 +3,7 @@
     "start": "mise trust && mise install && sudo service docker start && bin/dev-exec docker compose -f docker-compose.dev.yml up -d",
     "terminals": [
         {
-            "name": "PostHog dev shell",
+            "name": "Hoggium dev shell",
             "command": "eval \"$(mise activate bash)\""
         }
     ]

@@ -1,13 +1,9 @@
 import { useValues } from 'kea'
 import { router } from 'kea-router'
 
-import * as chartPng from '@posthog/brand/hoggies/png/chart'
-import * as explorerPng from '@posthog/brand/hoggies/png/explorer'
-import * as loopsPng from '@posthog/brand/hoggies/png/loops'
 import { IconX } from '@posthog/icons'
 import { LemonButton, LemonCard } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { Link } from 'lib/lemon-ui/Link'
 
 import { isInsightVizNode } from '~/queries/schema/node-guards'
@@ -15,12 +11,6 @@ import { Node, NodeKind } from '~/queries/schema/schema-general'
 import { InsightType } from '~/types'
 
 type GuidedInsightType = InsightType.FUNNELS | InsightType.PATHS | InsightType.STICKINESS
-
-const GUIDE_ARTWORK = {
-    [InsightType.FUNNELS]: pngHoggie(chartPng),
-    [InsightType.PATHS]: pngHoggie(explorerPng),
-    [InsightType.STICKINESS]: pngHoggie(loopsPng),
-}
 
 const GUIDE_QUERY_KIND: Record<GuidedInsightType, NodeKind> = {
     [InsightType.FUNNELS]: NodeKind.FunnelsQuery,
@@ -95,7 +85,6 @@ export function InsightHomeGuide({ query }: { query: Node | null }): JSX.Element
     }
 
     const guide = GUIDE_CONTENT[requestedType]
-    const Hedgehog = GUIDE_ARTWORK[requestedType]
 
     const dismiss = (): void => {
         const nextSearchParams = { ...searchParams }
@@ -116,11 +105,6 @@ export function InsightHomeGuide({ query }: { query: Node | null }): JSX.Element
                 className="absolute right-2 top-2"
             />
             <div className="flex items-center gap-4 px-4 py-4 pr-10 @min-[32rem]/insight-home-guide:px-5 @min-[32rem]/insight-home-guide:pr-10">
-                <Hedgehog
-                    className="hidden h-20 w-20 shrink-0 @min-[32rem]/insight-home-guide:block @min-[48rem]/insight-home-guide:h-24 @min-[48rem]/insight-home-guide:w-24"
-                    aria-hidden="true"
-                    loading="eager"
-                />
                 <div className="min-w-0">
                     <h2 className="m-0 mb-1 text-lg font-semibold">{guide.title}</h2>
                     <p className="m-0 text-sm">{guide.explanation}</p>

@@ -553,7 +553,7 @@ class TestProcessSingle:
                 "Prod",
                 PostgreSQLConnectionError(
                     "The database did not answer on the host and port given. Check the host and "
-                    "port on the destination, and allow PostHog's IP addresses through your firewall."
+                    "port on the destination, and allow Hoggium's IP addresses through your firewall."
                 ),
             ),
             DestinationDeliveryError("Prod", PostgreSQLConnectionError(CONNECTION_CLOSED_DETAIL)),
@@ -593,7 +593,7 @@ class TestProcessSingle:
                 'connection to server at "10.0.0.5", port 5432 failed: server closed the connection unexpectedly'
             ),
             # deliver_batch_to_destinations wraps every exception it sees as a
-            # DestinationDeliveryError, including a Django ORM read against PostHog's own app
+            # DestinationDeliveryError, including a Django ORM read against Hoggium's own app
             # DB (loading the destination's integration, the S3 writer's Team lookup, ...),
             # not only a failed destination connect — the cause here is a plain
             # django.db OperationalError, not PostgreSQLClient.connect's PostgreSQLConnectionError.
@@ -609,7 +609,7 @@ class TestProcessSingle:
     @pytest.mark.asyncio
     async def test_connection_drop_text_still_reported_when_not_a_destination_error(self, error: Exception):
         # DESTINATION_CONNECT_EXHAUSTED_PATTERNS matches generic libpq wording that an
-        # OperationalError against PostHog's own app DB or PgBouncer can carry too, not only a
+        # OperationalError against Hoggium's own app DB or PgBouncer can carry too, not only a
         # destination connect failure. That must still reach error tracking once retries exhaust.
         consumer = _make_consumer(max_attempts=2)
         batch = _make_batch(latest_attempt=1)
@@ -5170,7 +5170,7 @@ class TestCoalesceGroup:
         ids=["warehouse_only", "two_warehouse_rows"],
     )
     def test_batches_bound_only_for_the_warehouse_still_share_a_write(self, destination_ids: list[str]):
-        # Every run now snapshots the PostHog warehouse, which delta writes rather than a
+        # Every run now snapshots the Hoggium warehouse, which delta writes rather than a
         # destination writer delivers. Reading a non-empty snapshot as "has destinations" would
         # stop the whole fleet coalescing.
         batches = [

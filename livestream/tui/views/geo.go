@@ -124,8 +124,8 @@ func (v *GeoView) aggregated() []countryCount {
 }
 
 var countryColors = []lipgloss.Color{
-	"#F54E00", // PostHog orange
-	"#1D4AFF", // PostHog blue
+	"#F54E00", // Hoggium orange
+	"#1D4AFF", // Hoggium blue
 	"#77B96C", // green
 	"#E040FB", // purple
 	"#00BCD4", // cyan

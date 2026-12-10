@@ -182,7 +182,7 @@ class PostmarkClient:
                 raise PostmarkAPIError(f"Couldn't reach Postmark ({type(e).__name__}).") from None
             if response.status_code == 429:
                 if waits >= self._max_rate_limit_waits:
-                    raise PostmarkRateLimited("Postmark asked PostHog to slow down.", status_code=429)
+                    raise PostmarkRateLimited("Postmark asked Hoggium to slow down.", status_code=429)
                 time.sleep(_rate_limit_wait_seconds(response, waits))
                 waits += 1
                 continue
@@ -200,7 +200,7 @@ def _read_capped(response: requests.Response, max_bytes: int) -> bytes:
         for chunk in response.iter_content(chunk_size=1024 * 1024):
             size += len(chunk)
             if size > max_bytes:
-                raise PostmarkResponseTooLarge("Postmark sent more data than PostHog reads in one response.")
+                raise PostmarkResponseTooLarge("Postmark sent more data than Hoggium reads in one response.")
             chunks.append(chunk)
     return b"".join(chunks)
 
@@ -258,7 +258,7 @@ def _parse(response: requests.Response, content: bytes | None = None) -> dict[st
         body = None
     if response.ok:
         if not isinstance(body, dict):
-            raise PostmarkAPIError("Postmark sent a response PostHog couldn't read.", status_code=response.status_code)
+            raise PostmarkAPIError("Postmark sent a response Hoggium couldn't read.", status_code=response.status_code)
         return body
     if not isinstance(body, dict):
         body = {}

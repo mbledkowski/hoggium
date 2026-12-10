@@ -793,14 +793,14 @@ describe('scoutFleetLogic', () => {
         {
             refusal: 'the team usage limit',
             makeError: () =>
-                new ApiError("You've reached your PostHog Desktop usage limit.", 429, new Headers(), {
+                new ApiError("You've reached your Hoggium Desktop usage limit.", 429, new Headers(), {
                     type: 'rate_limited',
                     code: 'usage_limit_exceeded',
-                    error: "You've reached your PostHog Desktop usage limit.",
+                    error: "You've reached your Hoggium Desktop usage limit.",
                     reset_at: new Date(Date.now() + 3600 * 1000).toISOString(),
                 }),
             code: 'usage_limit_exceeded',
-            reason: /^You've reached your PostHog Desktop usage limit\. Try again after /,
+            reason: /^You've reached your Hoggium Desktop usage limit\. Try again after /,
         },
     ])('disables every scout chat after $refusal refusal until its retry time', async ({ makeError, code, reason }) => {
         jest.useFakeTimers()

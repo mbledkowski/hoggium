@@ -11,6 +11,7 @@ from posthog.dataclasses import frozen
 from posthog.event_usage import EventSource, groups
 from posthog.query_creator_access import CreatorLeftOrganizationError, assert_creator_can_run
 from posthog.settings import HOGQL_INCREASED_MAX_EXECUTION_TIME
+from posthog.settings.exports import is_image_export_available
 from posthog.tasks.utils import CeleryQueue
 
 from products.exports.backend.facade.exporters import get_export_format_handler
@@ -18,7 +19,9 @@ from products.exports.backend.models.exported_asset import ExportedAsset
 from products.exports.backend.source_authentication import assert_export_authorization
 from products.exports.backend.tasks.failure_handler import (
     FAILURE_TYPE_USER,
+    IMAGE_EXPORT_RENDERER_REQUIRED,
     InvalidExportContext,
+    RenderBackendNotConfigured,
     RetryableExportError,
     classify_failure_type,
 )
@@ -232,7 +235,8 @@ def export_asset_direct(
             csv_exporter.export_tabular(exported_asset, limit=limit, source=run.source)
         elif exported_asset.export_format == ExportedAsset.ExportFormat.JSONL:
             raise InvalidExportContext(
-                "This export can't be generated. Contact support if this keeps happening.", reportable=True
+                "This export can't be generated. Contact your instance administrator if this keeps happening.",
+                reportable=True,
             )
         else:
             image_exporter.export_image(exported_asset, max_height_pixels=max_height_pixels, source=run.source)
@@ -253,6 +257,12 @@ def export_image_assets_batched(
     exported_assets: list[ExportedAsset], source: Optional[EventSource], should_stop: Callable[[], bool]
 ) -> dict[int, Exception]:
     from products.exports.backend.tasks import image_exporter
+
+    # Check before opening a session: a missing renderer is a deployment error for every asset,
+    # not a connection failure to retry, and an empty endpoint would otherwise be dialled.
+    if not is_image_export_available():
+        error = RenderBackendNotConfigured(IMAGE_EXPORT_RENDERER_REQUIRED)
+        return {exported_asset.id: error for exported_asset in exported_assets}
 
     batch_props = {"render_mode": "batched", "render_batch_size": len(exported_assets)}
     errors: dict[int, Exception] = {}

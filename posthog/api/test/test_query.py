@@ -237,19 +237,19 @@ class TestQuery(ClickhouseTestMixin, APIBaseTest):
             (
                 "syntax_error",
                 62,
-                "ClickHouse couldn't parse the SQL generated for this query. Contact support and include the error code SYNTAX_ERROR.",
+                "ClickHouse couldn't parse the SQL generated for this query. Contact your instance administrator and include the error code SYNTAX_ERROR.",
             ),
             (
                 "unknown_code",
                 999_999,
-                "ClickHouse couldn't complete this query. Contact support and include the error code 999999.",
+                "ClickHouse couldn't complete this query. Contact your instance administrator and include the error code 999999.",
             ),
             *[
                 (
                     storage_error,
                     499,
-                    "PostHog couldn't read from storage while running this query. Wait a few minutes, "
-                    "then run the query again. If the problem continues, contact support.",
+                    "Hoggium couldn't read from storage while running this query. Wait a few minutes, "
+                    "then run the query again. If the problem continues, contact your instance administrator.",
                     f"DB::Exception: {storage_error} reading managed/table.parquet (S3_ERROR)",
                 )
                 for storage_error in ["SlowDown", "InternalError"]
@@ -1714,12 +1714,12 @@ class TestQueryRetrieve(APIBaseTest):
                 "server_failure",
                 "too_many_parts",
                 "The database had a temporary problem while it ran this query. Wait a few minutes, "
-                "then run the query again. If the problem continues, contact support.",
+                "then run the query again. If the problem continues, contact your instance administrator.",
             ),
             (
                 "future_error",
                 "clickhouse_999999",
-                "ClickHouse couldn't complete this query. Contact support and include the error code 999999.",
+                "ClickHouse couldn't complete this query. Contact your instance administrator and include the error code 999999.",
             ),
             (
                 "internal_query_rejection",

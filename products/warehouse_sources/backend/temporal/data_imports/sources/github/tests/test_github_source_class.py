@@ -53,14 +53,14 @@ class TestGithubSource:
     def test_get_oauth_accounts_maps_repositories(self, mock_get_oauth, mock_github_integration):
         mock_get_oauth.return_value = mock.MagicMock()
         mock_github_integration.return_value.list_cached_repositories.return_value = (
-            [{"full_name": "PostHog/posthog"}, {"full_name": "PostHog/code"}],
+            [{"full_name": "Hoggium/posthog"}, {"full_name": "Hoggium/code"}],
             False,
         )
 
         accounts = self.source.get_oauth_accounts(1, self.team_id)
 
-        assert [a.value for a in accounts] == ["PostHog/posthog", "PostHog/code"]
-        assert [a.display_name for a in accounts] == ["PostHog/posthog", "PostHog/code"]
+        assert [a.value for a in accounts] == ["Hoggium/posthog", "Hoggium/code"]
+        assert [a.display_name for a in accounts] == ["Hoggium/posthog", "Hoggium/code"]
         mock_get_oauth.assert_called_once_with(1, self.team_id)
 
     @mock.patch(_GITHUB_INTEGRATION_PATH)
@@ -79,13 +79,13 @@ class TestGithubSource:
     def test_get_oauth_accounts_skips_repos_without_full_name(self, mock_get_oauth, mock_github_integration):
         mock_get_oauth.return_value = mock.MagicMock()
         mock_github_integration.return_value.list_cached_repositories.return_value = (
-            [{"full_name": "PostHog/posthog"}, {"full_name": ""}, {"id": 1}],
+            [{"full_name": "Hoggium/posthog"}, {"full_name": ""}, {"id": 1}],
             False,
         )
 
         accounts = self.source.get_oauth_accounts(1, self.team_id)
 
-        assert [a.value for a in accounts] == ["PostHog/posthog"]
+        assert [a.value for a in accounts] == ["Hoggium/posthog"]
 
     @mock.patch.object(GithubSource, "get_oauth_integration")
     def test_get_oauth_accounts_missing_integration_raises(self, mock_get_oauth):
@@ -588,8 +588,8 @@ class TestGithubSource:
         [
             # Legacy single-repo sources fall back to `repository` — breaking this breaks
             # sync routing for every pre-multi-repo source.
-            ("PostHog/posthog", None, ["posthog/posthog"]),
-            (None, ["PostHog/posthog", "posthog/posthog", " Other/Repo "], ["posthog/posthog", "other/repo"]),
+            ("Hoggium/posthog", None, ["posthog/posthog"]),
+            (None, ["Hoggium/posthog", "posthog/posthog", " Other/Repo "], ["posthog/posthog", "other/repo"]),
             # A non-empty `repositories` is the authoritative set; `repository` only marks bare naming.
             ("posthog/posthog", ["a/b"], ["a/b"]),
             # A repo pasted as a GitHub URL must route to the same storage as `owner/repo`, or the

@@ -21,7 +21,7 @@ export function FirstSendStatus({ surface }: { surface: SendFromCodeSurface }): 
             >
                 <IconCheckCircle className="text-success text-lg shrink-0" />
                 <span className="flex-1 min-w-0">
-                    <b>PostHog got the first email from your code.</b> Open{' '}
+                    <b>Hoggium got the first email from your code.</b> Open{' '}
                     <code className="break-all">{firstCodeSend.codeEmail.key}</code> to see whether it was delivered.
                 </span>
                 <LemonButton

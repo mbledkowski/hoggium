@@ -1,6 +1,6 @@
 # MCP tool definitions. Tools are opt-in: an operation is exposed only when it has an entry here.
-# List operations without an entry: pnpm --filter=@posthog/mcp run scaffold-yaml -- --candidates --product product_analytics
-# Add one: pnpm --filter=@posthog/mcp run scaffold-yaml -- --add <operationId> --product product_analytics
+# List operations without an entry: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --candidates --product product_analytics
+# Add one: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --add <operationId> --product product_analytics
 # To keep an operation off on purpose, set enabled: false and give a disabled_reason.
 category: Product analytics
 feature: product_analytics
@@ -12,7 +12,7 @@ ui_apps:
         link_prop: openLink
     explain-chart:
         type: custom
-        app_name: PostHog Chart Explanation
+        app_name: Hoggium Chart Explanation
         description: A trends chart with the moments that stand out highlighted, explained one chapter at a time.
         render_ui:
             component_import: ../components/ExplainChart
@@ -78,7 +78,7 @@ tools:
 
             `retention_months_choices` lists the periods events-retention-update-prepare accepts, and the period also
             has to be between `min_retention_months` and `max_retention_months`. If the current period isn't one of the
-            choices, PostHog support set it.
+            choices, an administrator set it.
     events-retention-update:
         operation: events_retention_update
         enabled: true
@@ -111,7 +111,7 @@ tools:
             Before you prepare the change, call events-retention-get and tell the user the current and new period. If
             the new period is shorter and isn't the default period, call events-retention-deletion-count and tell the
             user how many events are deleted and when. If the current period isn't one of `retention_months_choices`,
-            PostHog support set it. Tell the user that they need to contact support to get that period back after they
+            an administrator set it. Tell the user that they need to contact support to get that period back after they
             change it.
         param_overrides:
             retention_months:
@@ -577,7 +577,7 @@ tools:
 
             `retention_months_choices` lists the periods organization-events-retention-update-prepare accepts, and the
             period also has to be between `min_retention_months` and `max_retention_months`. If the current period isn't
-            one of the choices, PostHog support set it.
+            one of the choices, an administrator set it.
     organization-events-retention-update:
         operation: organization_events_retention_update
         enabled: true
@@ -609,7 +609,7 @@ tools:
             Before you prepare the change, call organization-events-retention-get and tell the user the current and new
             period. If the new period is shorter and isn't the default period, call
             organization-events-retention-deletion-count and tell the user how many events are deleted and when. If the
-            current period isn't one of `retention_months_choices`, PostHog support set it. Tell the user that they need
+            current period isn't one of `retention_months_choices`, an administrator set it. Tell the user that they need
             to contact support to get that period back after they change it.
         param_overrides:
             retention_months:

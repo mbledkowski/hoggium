@@ -7,11 +7,11 @@ import {
   Heading,
   Text,
 } from "@posthog/quill";
-import { hoggiePng } from "@posthog/shared/hoggies";
+import { hoggiePng } from "@hoggium/ui/primitives/hoggies";
 import {
   buildErrorReport,
   summarizeError,
-} from "@posthog/ui/primitives/errorReport";
+} from "@hoggium/ui/primitives/errorReport";
 import { useEffect, useRef, useState } from "react";
 
 /** How long the copy button confirms before it returns to its resting label. */
@@ -80,7 +80,7 @@ export function ErrorBoundaryFallback({
         <div className="flex w-full flex-col items-center gap-2">
           <Heading size="lg">Something went wrong</Heading>
           <Text size="sm" variant="muted" className="text-balance">
-            PostHog hit an error it could not recover from. Refresh the app to
+            Hoggium hit an error it could not recover from. Refresh the app to
             try again. If it keeps happening, copy the error details and send
             them to us.
           </Text>

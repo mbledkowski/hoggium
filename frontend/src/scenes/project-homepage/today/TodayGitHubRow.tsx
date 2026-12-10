@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { IconGithub } from '@posthog/icons'
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 import { urls } from 'scenes/urls'
@@ -22,8 +22,8 @@ export function TodayGitHubRow({ fixCount }: { fixCount: number }): JSX.Element 
             title="Connect GitHub to get pull requests"
             meta={
                 fixCount === 1
-                    ? '1 report below has a fix PostHog can open as a pull request.'
-                    : `${fixCount} reports below have fixes PostHog can open as pull requests.`
+                    ? '1 report below has a fix Hoggium can open as a pull request.'
+                    : `${fixCount} reports below have fixes Hoggium can open as pull requests.`
             }
             dataAttr="today-github-row"
             actions={

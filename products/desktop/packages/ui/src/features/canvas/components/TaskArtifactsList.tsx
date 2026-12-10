@@ -7,13 +7,13 @@ import {
   PackageIcon,
   SlackLogoIcon,
 } from "@phosphor-icons/react";
-import type { ResourceComment } from "@posthog/api-client/posthog-client";
+import type { ResourceComment } from "@hoggium/api-client/posthog-client";
 import {
   getPostHogObjectArtifactMetadata,
   type RunArtifactVersions,
   runArtifactVersionKey,
-} from "@posthog/core/canvas/runArtifactSchemas";
-import type { ThreadTimelineRow } from "@posthog/core/canvas/threadTimeline";
+} from "@hoggium/core/canvas/runArtifactSchemas";
+import type { ThreadTimelineRow } from "@hoggium/core/canvas/threadTimeline";
 import {
   Badge,
   Button,
@@ -32,37 +32,37 @@ import {
 } from "@posthog/quill";
 import { formatRelativeTimeShort } from "@posthog/shared";
 import type { Task, TaskThreadMessage } from "@posthog/shared/domain-types";
-import { useMeQuery } from "@posthog/ui/features/auth/useMeQuery";
-import { iconForTemplate } from "@posthog/ui/features/canvas/components/canvasTemplateIcon";
+import { useMeQuery } from "@hoggium/ui/features/auth/useMeQuery";
+import { iconForTemplate } from "@hoggium/ui/features/canvas/components/canvasTemplateIcon";
 import {
   type ArtifactRow,
   buildRows,
   commentTargets,
   orderRows,
   type RunFile,
-} from "@posthog/ui/features/canvas/components/taskArtifactRows";
-import { useTaskRuns } from "@posthog/ui/features/canvas/hooks/useTaskRuns";
-import { canvasArtifactOpenHandler } from "@posthog/ui/features/canvas/utils/canvasArtifactNavigation";
-import { openPrInReview } from "@posthog/ui/features/code-review/openPrInReview";
-import { usePrArtifact } from "@posthog/ui/features/git-interaction/usePrArtifact";
-import { useOpenInboxReport } from "@posthog/ui/features/inbox/hooks/useOpenInboxReport";
-import { usePanelLayoutStore } from "@posthog/ui/features/panels/panelLayoutStore";
-import { usePrComments } from "@posthog/ui/features/pr-review/usePrComments";
-import { usePrReviewThreads } from "@posthog/ui/features/pr-review/usePrReviewThreads";
-import { buildCommentThreads } from "@posthog/ui/features/sessions/components/commentViewTypes";
-import { useCompletedArtifactUploads } from "@posthog/ui/features/sessions/components/countArtifactUploads";
-import { useCommentsForTargetsQuery } from "@posthog/ui/features/sessions/components/useComments";
-import { useSessionSelector } from "@posthog/ui/features/sessions/sessionStore";
-import { useArtifactDownload } from "@posthog/ui/features/sessions/useArtifactDownload";
-import { stopCardOpen } from "@posthog/ui/primitives/ArtifactCard";
-import { ArtifactListRow } from "@posthog/ui/primitives/ArtifactListRow";
-import { FileIcon } from "@posthog/ui/primitives/FileIcon";
-import { openExternalUrl } from "@posthog/ui/shell/openExternal";
-import { formatFileSize } from "@posthog/ui/utils/formatFileSize";
+} from "@hoggium/ui/features/canvas/components/taskArtifactRows";
+import { useTaskRuns } from "@hoggium/ui/features/canvas/hooks/useTaskRuns";
+import { canvasArtifactOpenHandler } from "@hoggium/ui/features/canvas/utils/canvasArtifactNavigation";
+import { openPrInReview } from "@hoggium/ui/features/code-review/openPrInReview";
+import { usePrArtifact } from "@hoggium/ui/features/git-interaction/usePrArtifact";
+import { useOpenInboxReport } from "@hoggium/ui/features/inbox/hooks/useOpenInboxReport";
+import { usePanelLayoutStore } from "@hoggium/ui/features/panels/panelLayoutStore";
+import { usePrComments } from "@hoggium/ui/features/pr-review/usePrComments";
+import { usePrReviewThreads } from "@hoggium/ui/features/pr-review/usePrReviewThreads";
+import { buildCommentThreads } from "@hoggium/ui/features/sessions/components/commentViewTypes";
+import { useCompletedArtifactUploads } from "@hoggium/ui/features/sessions/components/countArtifactUploads";
+import { useCommentsForTargetsQuery } from "@hoggium/ui/features/sessions/components/useComments";
+import { useSessionSelector } from "@hoggium/ui/features/sessions/sessionStore";
+import { useArtifactDownload } from "@hoggium/ui/features/sessions/useArtifactDownload";
+import { stopCardOpen } from "@hoggium/ui/primitives/ArtifactCard";
+import { ArtifactListRow } from "@hoggium/ui/primitives/ArtifactListRow";
+import { FileIcon } from "@hoggium/ui/primitives/FileIcon";
+import { openExternalUrl } from "@hoggium/ui/shell/openExternal";
+import { formatFileSize } from "@hoggium/ui/utils/formatFileSize";
 import {
   getObjectKind,
   POSTHOG_OBJECT_ICON_COLOR,
-} from "@posthog/ui/utils/objectKinds";
+} from "@hoggium/ui/utils/objectKinds";
 import { useMemo, useState } from "react";
 
 const EMPTY_COMMENTS: ResourceComment[] = [];

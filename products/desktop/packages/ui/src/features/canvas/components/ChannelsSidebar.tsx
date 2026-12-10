@@ -1,67 +1,67 @@
 import { ArchiveIcon } from "@phosphor-icons/react";
 import { cn, Separator } from "@posthog/quill";
-import { useArchivedTaskIds } from "@posthog/ui/features/archive/useArchivedTaskIds";
-import { usePendingTabViewState } from "@posthog/ui/features/browser-tabs/usePendingTabViewState";
-import { ActivityFeedList } from "@posthog/ui/features/canvas/components/ActivityFeedList";
-import { CanvasesPane } from "@posthog/ui/features/canvas/components/CanvasesPane";
-import { ChannelItemPreviewCardProvider } from "@posthog/ui/features/canvas/components/ChannelItemHoverCard";
-import { ChannelSidebar } from "@posthog/ui/features/canvas/components/ChannelSidebar";
-import { ChannelsFab } from "@posthog/ui/features/canvas/components/ChannelsFab";
-import { ChannelsList } from "@posthog/ui/features/canvas/components/ChannelsList";
-import { useChannelsSidebarStore } from "@posthog/ui/features/canvas/components/channelsSidebarStore";
-import { openActivityItemInRail } from "@posthog/ui/features/canvas/components/openActivityItem";
-import { TaskFeedPane } from "@posthog/ui/features/canvas/components/TaskFeedPane";
-import { WorkActivityColumn } from "@posthog/ui/features/canvas/components/work/WorkActivityColumn";
-import { WorkColumn } from "@posthog/ui/features/canvas/components/work/WorkColumn";
-import { useChannelPaneSwipe } from "@posthog/ui/features/canvas/hooks/useChannelPaneSwipe";
-import { useChannelsLayout } from "@posthog/ui/features/canvas/hooks/useChannelsLayout";
-import { useChannelsWorld } from "@posthog/ui/features/canvas/hooks/useChannelsWorld";
-import { useCurrentChannel } from "@posthog/ui/features/canvas/hooks/useCurrentChannel";
-import { useMarkChannelSeen } from "@posthog/ui/features/canvas/hooks/useMarkChannelSeen";
-import { useRailSurface } from "@posthog/ui/features/canvas/hooks/useRailSurface";
-import { useTrackChannelsSpaceViewed } from "@posthog/ui/features/canvas/hooks/useTrackChannelsSpaceViewed";
-import { useWorkLayout } from "@posthog/ui/features/canvas/hooks/useWorkLayout";
+import { useArchivedTaskIds } from "@hoggium/ui/features/archive/useArchivedTaskIds";
+import { usePendingTabViewState } from "@hoggium/ui/features/browser-tabs/usePendingTabViewState";
+import { ActivityFeedList } from "@hoggium/ui/features/canvas/components/ActivityFeedList";
+import { CanvasesPane } from "@hoggium/ui/features/canvas/components/CanvasesPane";
+import { ChannelItemPreviewCardProvider } from "@hoggium/ui/features/canvas/components/ChannelItemHoverCard";
+import { ChannelSidebar } from "@hoggium/ui/features/canvas/components/ChannelSidebar";
+import { ChannelsFab } from "@hoggium/ui/features/canvas/components/ChannelsFab";
+import { ChannelsList } from "@hoggium/ui/features/canvas/components/ChannelsList";
+import { useChannelsSidebarStore } from "@hoggium/ui/features/canvas/components/channelsSidebarStore";
+import { openActivityItemInRail } from "@hoggium/ui/features/canvas/components/openActivityItem";
+import { TaskFeedPane } from "@hoggium/ui/features/canvas/components/TaskFeedPane";
+import { WorkActivityColumn } from "@hoggium/ui/features/canvas/components/work/WorkActivityColumn";
+import { WorkColumn } from "@hoggium/ui/features/canvas/components/work/WorkColumn";
+import { useChannelPaneSwipe } from "@hoggium/ui/features/canvas/hooks/useChannelPaneSwipe";
+import { useChannelsLayout } from "@hoggium/ui/features/canvas/hooks/useChannelsLayout";
+import { useChannelsWorld } from "@hoggium/ui/features/canvas/hooks/useChannelsWorld";
+import { useCurrentChannel } from "@hoggium/ui/features/canvas/hooks/useCurrentChannel";
+import { useMarkChannelSeen } from "@hoggium/ui/features/canvas/hooks/useMarkChannelSeen";
+import { useRailSurface } from "@hoggium/ui/features/canvas/hooks/useRailSurface";
+import { useTrackChannelsSpaceViewed } from "@hoggium/ui/features/canvas/hooks/useTrackChannelsSpaceViewed";
+import { useWorkLayout } from "@hoggium/ui/features/canvas/hooks/useWorkLayout";
 import {
   type NavRailPane,
   railPaneFoldsIntoWork,
-} from "@posthog/ui/features/canvas/railPane";
+} from "@hoggium/ui/features/canvas/railPane";
 import {
   selectActivityReport,
   useActivitySelection,
-} from "@posthog/ui/features/canvas/stores/activityDetailStore";
+} from "@hoggium/ui/features/canvas/stores/activityDetailStore";
 import {
   showChannelList,
   showChannelPane,
   useChannelPaneStore,
-} from "@posthog/ui/features/canvas/stores/channelPaneStore";
-import { useCurrentChannelStore } from "@posthog/ui/features/canvas/stores/currentChannelStore";
-import { useWorkActivityStore } from "@posthog/ui/features/canvas/stores/workActivityStore";
-import { InboxPane } from "@posthog/ui/features/inbox/components/InboxPane";
-import { useOnboardingStore } from "@posthog/ui/features/onboarding/onboardingStore";
-import { NavResizeTooltip } from "@posthog/ui/features/sidebar/components/NavResizeTooltip";
-import { ProjectSwitcher } from "@posthog/ui/features/sidebar/components/ProjectSwitcher";
-import { SidebarMenu } from "@posthog/ui/features/sidebar/components/SidebarMenu";
-import { SidebarNavSection } from "@posthog/ui/features/sidebar/components/SidebarNavSection";
-import { TasksHeader } from "@posthog/ui/features/sidebar/components/TasksHeader";
-import { UpdateBanner } from "@posthog/ui/features/sidebar/components/UpdateBanner";
-import { CHANNELS_SIDEBAR_MIN_WIDTH } from "@posthog/ui/features/sidebar/constants";
-import { useNavRailMetrics } from "@posthog/ui/features/sidebar/navRailSize";
+} from "@hoggium/ui/features/canvas/stores/channelPaneStore";
+import { useCurrentChannelStore } from "@hoggium/ui/features/canvas/stores/currentChannelStore";
+import { useWorkActivityStore } from "@hoggium/ui/features/canvas/stores/workActivityStore";
+import { InboxPane } from "@hoggium/ui/features/inbox/components/InboxPane";
+import { useOnboardingStore } from "@hoggium/ui/features/onboarding/onboardingStore";
+import { NavResizeTooltip } from "@hoggium/ui/features/sidebar/components/NavResizeTooltip";
+import { ProjectSwitcher } from "@hoggium/ui/features/sidebar/components/ProjectSwitcher";
+import { SidebarMenu } from "@hoggium/ui/features/sidebar/components/SidebarMenu";
+import { SidebarNavSection } from "@hoggium/ui/features/sidebar/components/SidebarNavSection";
+import { TasksHeader } from "@hoggium/ui/features/sidebar/components/TasksHeader";
+import { UpdateBanner } from "@hoggium/ui/features/sidebar/components/UpdateBanner";
+import { CHANNELS_SIDEBAR_MIN_WIDTH } from "@hoggium/ui/features/sidebar/constants";
+import { useNavRailMetrics } from "@hoggium/ui/features/sidebar/navRailSize";
 import {
   beginSidebarPeek,
   cancelSidebarPeek,
   endSidebarPeek,
   useSidebarPeekStore,
-} from "@posthog/ui/features/sidebar/sidebarPeekStore";
-import { useSidebarStore } from "@posthog/ui/features/sidebar/sidebarStore";
-import { useWorkspaces } from "@posthog/ui/features/workspace/useWorkspace";
-import { ErrorBoundary } from "@posthog/ui/primitives/ErrorBoundary";
-import { useSidebarEdgeHoverPeek } from "@posthog/ui/primitives/hooks/useSidebarEdgeHoverPeek";
-import { ResizableSidebar } from "@posthog/ui/primitives/ResizableSidebar";
-import { navigateToArchived } from "@posthog/ui/router/navigationBridge";
+} from "@hoggium/ui/features/sidebar/sidebarPeekStore";
+import { useSidebarStore } from "@hoggium/ui/features/sidebar/sidebarStore";
+import { useWorkspaces } from "@hoggium/ui/features/workspace/useWorkspace";
+import { ErrorBoundary } from "@hoggium/ui/primitives/ErrorBoundary";
+import { useSidebarEdgeHoverPeek } from "@hoggium/ui/primitives/hooks/useSidebarEdgeHoverPeek";
+import { ResizableSidebar } from "@hoggium/ui/primitives/ResizableSidebar";
+import { navigateToArchived } from "@hoggium/ui/router/navigationBridge";
 import {
   reportSourceHrefFromLocation,
   resolveNavigationSource,
-} from "@posthog/ui/router/reportNavigation";
+} from "@hoggium/ui/router/reportNavigation";
 import { useParams, useRouterState } from "@tanstack/react-router";
 import {
   type ComponentProps,

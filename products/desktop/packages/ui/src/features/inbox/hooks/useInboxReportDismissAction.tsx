@@ -14,10 +14,10 @@ import type { SignalReport } from "@posthog/shared/types";
 import {
   DismissReportDialog,
   type DismissReportDialogResult,
-} from "@posthog/ui/features/inbox/components/DismissReportDialog";
-import { useInboxBulkActions } from "@posthog/ui/features/inbox/hooks/useInboxBulkActions";
-import { useInboxReportActionDraftStore } from "@posthog/ui/features/inbox/stores/inboxReportActionDraftStore";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
+} from "@hoggium/ui/features/inbox/components/DismissReportDialog";
+import { useInboxBulkActions } from "@hoggium/ui/features/inbox/hooks/useInboxBulkActions";
+import { useInboxReportActionDraftStore } from "@hoggium/ui/features/inbox/stores/inboxReportActionDraftStore";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
 import {
   type ReactElement,
   useCallback,

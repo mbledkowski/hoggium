@@ -2,7 +2,7 @@ import '@testing-library/jest-dom'
 
 import { cleanup, fireEvent, render } from '@testing-library/react'
 
-import { ensureJsdom, getChart, waitForChartTooltip } from '@posthog/quill-charts/testing'
+import { ensureJsdom, getChart, waitForChartTooltip } from '@hoggium/quill-charts/testing'
 
 import { StackedBar, type StackedBarSegment } from './StackedBar'
 

@@ -1,6 +1,6 @@
 import { ReactNode } from 'react'
 
-import { Badge, Heading } from '@posthog/quill'
+import { Badge, Heading } from '@hoggium/quill'
 
 export interface CatalogMetricsLayerProps {
     title: string

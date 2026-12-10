@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 
-import { type ChartTheme, type TooltipContext } from '@posthog/quill-charts'
+import { type ChartTheme, type TooltipContext } from '@hoggium/quill-charts'
 
 import { formatPercentage } from 'lib/utils/numbers'
 

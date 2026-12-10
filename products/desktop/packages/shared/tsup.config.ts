@@ -10,7 +10,6 @@ export default defineConfig({
     "src/dismissalReasons.ts",
     "src/domain-types.ts",
     "src/schemas.ts",
-    "src/hoggies.ts",
     "src/mcp-sandbox-proxy.ts",
     "src/model-catalog.ts",
     "src/posthog-property-headers.ts",

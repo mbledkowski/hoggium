@@ -1,10 +1,6 @@
 import React from 'react'
 
-import * as errorPng from '@posthog/brand/hoggies/png/error'
-
-import { pngHoggie } from 'lib/brand/hoggies'
-
-const HedgehogError = pngHoggie(errorPng)
+import { IconArchive } from '@posthog/icons'
 
 export interface BillingEmptyStateProps {
     heading?: string
@@ -20,7 +16,7 @@ export function BillingEmptyState({
             data-attr="billing-empty-state"
             className="flex flex-col bg-white rounded px-4 py-8 items-center text-center mx-auto"
         >
-            <HedgehogError width="100" height="100" className="mb-4" />
+            <IconArchive className="text-4xl text-muted mb-3" />
             <h2 className="text-xl leading-tight">{heading}</h2>
             {typeof detail === 'string' ? (
                 <p className="text-sm text-balance text-tertiary">{detail}</p>

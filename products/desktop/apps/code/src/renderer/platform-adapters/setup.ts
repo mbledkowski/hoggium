@@ -1,17 +1,17 @@
-import type { ISetupStore } from "@posthog/core/setup/identifiers";
-import type { ActivityEntry } from "@posthog/core/setup/setupState";
-import type { DiscoveredTask } from "@posthog/core/setup/types";
+import type { ISetupStore } from "@hoggium/core/setup/identifiers";
+import type { ActivityEntry } from "@hoggium/core/setup/setupState";
+import type { DiscoveredTask } from "@hoggium/core/setup/types";
 import {
   selectRepoDiscovery,
   selectRepoEnricher,
   useSetupStore,
-} from "@posthog/ui/features/setup/setupStore";
+} from "@hoggium/ui/features/setup/setupStore";
 
 /**
  * Host delegate exposing the setup zustand store to the core
  * `SetupRunService`. Inverts the store coupling (the connectivity getValue()
  * pattern): core writes UI state through this narrow interface instead of
- * importing `@posthog/ui`.
+ * importing `@hoggium/ui`.
  */
 export const setupStore: ISetupStore = {
   getDiscoveryStatus: (repoPath) =>

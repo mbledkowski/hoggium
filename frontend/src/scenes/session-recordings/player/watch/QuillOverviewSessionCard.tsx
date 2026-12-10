@@ -1,6 +1,6 @@
 import { useValues } from 'kea'
 
-import { Skeleton, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Skeleton, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import { TaxonomicFilterGroupType } from 'lib/components/TaxonomicFilter/types'
 import { cn } from 'lib/utils/css-classes'

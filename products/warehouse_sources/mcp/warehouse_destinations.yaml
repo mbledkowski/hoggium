@@ -1,6 +1,6 @@
 # MCP tool definitions. Tools are opt-in: an operation is exposed only when it has an entry here.
-# List operations without an entry: pnpm --filter=@posthog/mcp run scaffold-yaml -- --candidates --product warehouse_sources
-# Add one: pnpm --filter=@posthog/mcp run scaffold-yaml -- --add <operationId> --product warehouse_sources --file ../../products/warehouse_sources/mcp/warehouse_destinations.yaml
+# List operations without an entry: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --candidates --product warehouse_sources
+# Add one: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --add <operationId> --product warehouse_sources --file ../../products/warehouse_sources/mcp/warehouse_destinations.yaml
 # To keep an operation off on purpose, set enabled: false and give a disabled_reason.
 category: Warehouse destinations
 feature: warehouse_sources
@@ -23,12 +23,12 @@ tools:
             with their own destination override: they keep the override and ignore this link. Before attaching, check
             the destination's status with external-data-destinations-retrieve: do not attach to a failing or paused
             destination until the user fixed it. Then call external-data-sources-destinations-retrieve for each source.
-            When destination_ids holds only the PostHog warehouse destination (is_posthog_warehouse in
-            external-data-destinations-list), the source may write there by default and would stop updating its PostHog
+            When destination_ids holds only the Hoggium warehouse destination (is_posthog_warehouse in
+            external-data-destinations-list), the source may write there by default and would stop updating its Hoggium
             tables after this call. If the user wants to keep them and no destination in external-data-destinations-list
             is paused, first call external-data-sources-destinations-update with that same list: it makes the warehouse
             an explicit link. If a destination is paused, tell the user instead. When destination_ids is empty, tell the
-            user the PostHog tables stop updating. Call external-data-schemas-destinations-retrieve for each of the
+            user the Hoggium tables stop updating. Call external-data-schemas-destinations-retrieve for each of the
             source's tables and tell the user which have inherits_from_source false: those will not reach this
             destination. Sources already attached, or already at the destination limit, come back in skipped with a
             reason. An attached source sends only rows from its next syncs, so the destination holds no history until
@@ -48,7 +48,7 @@ tools:
         title: Get a secure connect link for a destination
         description: >
             First step to add a warehouse destination (Postgres, Redshift, Snowflake, BigQuery, Databricks, S3, Azure
-            Blob or MotherDuck). Returns a browser link where the user enters the credentials in PostHog, a
+            Blob or MotherDuck). Returns a browser link where the user enters the credentials in Hoggium, a
             connect_token, and the next steps in `instructions`. For S3-compatible storage (MinIO, Wasabi, R2, GCS),
             pass integration_kind='s3-compatible'. After you share the link, poll
             external-data-destinations-connect-link-status with the connect_token to get the saved integration id. When
@@ -120,10 +120,10 @@ tools:
         description: >
             Delete a warehouse destination and detach it from every source and table that syncs to it. Those tables stop
             writing there from their next sync, and no new rows reach the destination. Rows already written stay in the
-            external system: PostHog does not delete them. A sync already running finishes its current run. The PostHog
+            external system: Hoggium does not delete them. A sync already running finishes its current run. The Hoggium
             warehouse destination cannot be deleted. Before you call it, read external-data-destinations-retrieve and
             look at synced_sources: tell the user which sources and tables stop syncing there, and get their
-            confirmation. If a source would then have no destination, it falls back to the PostHog warehouse, so check
+            confirmation. If a source would then have no destination, it falls back to the Hoggium warehouse, so check
             that this is what the user wants. The call needs editor access to every table wired to the destination. Get
             the id from external-data-destinations-list. Returns nothing on success.
         feature_flag: warehouse-multi-destination
@@ -157,7 +157,7 @@ tools:
             idempotent: true
         title: List warehouse destinations
         description: >
-            List the places this project's warehouse sources can write synced rows to. The PostHog warehouse is one of
+            List the places this project's warehouse sources can write synced rows to. The Hoggium warehouse is one of
             them, and it is where a source writes when nothing else is configured.
         feature_flag: warehouse-multi-destination
     external-data-destinations-retrieve:

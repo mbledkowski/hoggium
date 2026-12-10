@@ -43,7 +43,7 @@ export function requestsSlackInReviewScopes(preflight: PreflightStatus | null | 
     return !!preflight?.is_debug || preflight?.region === Region.DEV
 }
 
-/** Scopes PostHog asks for on the authorize URL, for the kinds where the frontend knows the full list. */
+/** Scopes Hoggium asks for on the authorize URL, for the kinds where the frontend knows the full list. */
 export function requestedScopesForKind(kind: IntegrationKind, preflight: PreflightStatus | null | undefined): string[] {
     return kind === 'slack' ? slackRequestedScopes(requestsSlackInReviewScopes(preflight)) : []
 }
@@ -54,7 +54,7 @@ export function describeScopeShortfall(kind: IntegrationKind, missingScopes: str
     // The instructions go before the scope list because the toast clips long messages at its max height.
     return (
         `${name} is connected, but it did not grant ${missingScopes.length} ${permissions}. ` +
-        `Reconnecting again will not fix this. Ask a ${name} workspace admin to approve or reinstall the PostHog app, then reconnect. ` +
+        `Reconnecting again will not fix this. Ask a ${name} workspace admin to approve or reinstall the Hoggium app, then reconnect. ` +
         `Missing: ${missingScopes.join(', ')}.`
     )
 }

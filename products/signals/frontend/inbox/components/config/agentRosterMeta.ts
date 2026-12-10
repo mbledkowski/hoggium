@@ -73,7 +73,7 @@ export interface AgentRosterGroup {
 export const AGENT_ROSTER_GROUPS: AgentRosterGroup[] = [
     {
         id: 'posthog',
-        label: 'PostHog data',
+        label: 'Hoggium data',
         agents: [
             {
                 source: 'error_tracking',

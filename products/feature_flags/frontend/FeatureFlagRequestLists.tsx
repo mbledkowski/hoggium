@@ -1,7 +1,7 @@
 import { useValues } from 'kea'
 
 import { LemonSkeleton } from '@posthog/lemon-ui'
-import { Skeleton } from '@posthog/quill'
+import { Skeleton } from '@hoggium/quill'
 
 import { RestrictionScope, useRestrictedArea } from 'lib/components/RestrictedArea'
 import { TeamMembershipLevel } from 'lib/constants'

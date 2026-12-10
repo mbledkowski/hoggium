@@ -12,7 +12,7 @@ import {
   InputGroupAddon,
   Text,
 } from "@posthog/quill";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
 import { type RefObject, useRef } from "react";
 
 interface GitLabProjectPickerProps {

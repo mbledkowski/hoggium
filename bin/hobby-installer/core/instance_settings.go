@@ -27,7 +27,10 @@ var movedSecretSettings = map[string]bool{
 	"GROWTH_RESCORE_WEBHOOK_SECRET": true,
 }
 
-const instanceSettingPrefix = "constance:posthog:"
+const instanceSettingPrefix = "constance:hoggium:"
+
+// An install upgraded from Hoggium keeps its instance settings under this prefix.
+const legacyInstanceSettingPrefix = "constance:posthog:"
 
 func decodeStoredSetting(raw string) string {
 	var decoded any
@@ -62,20 +65,13 @@ func psql(sql string) (string, error) {
 }
 
 func CopyInstanceSettingsToEnv() ([]string, error) {
-	for _, key := range append([]string{"COMPOSE_PROJECT_NAME", "COMPOSE_FILE"}, movedInstanceSettings...) {
-		_ = os.Unsetenv(key)
-	}
-	out, err := psql("SELECT key, raw_value FROM posthog_instancesetting WHERE key LIKE '" + instanceSettingPrefix + "%'")
+	PinInstalledComposeProject()
+	_ = os.Unsetenv("COMPOSE_FILE")
+	out, err := psql("SELECT key, raw_value FROM posthog_instancesetting WHERE key LIKE '" + instanceSettingPrefix + "%' OR key LIKE '" + legacyInstanceSettingPrefix + "%'")
 	if err != nil {
 		return nil, fmt.Errorf("could not read instance settings: %w", err)
 	}
-	stored := map[string]string{}
-	for _, line := range strings.Split(out, "\n") {
-		parts := strings.SplitN(line, "\t", 2)
-		if len(parts) == 2 {
-			stored[strings.TrimPrefix(parts[0], instanceSettingPrefix)] = parts[1]
-		}
-	}
+	stored := parseInstanceSettings(out)
 
 	var copied, unmoved []string
 	for _, key := range movedInstanceSettings {
@@ -114,6 +110,27 @@ func CopyInstanceSettingsToEnv() ([]string, error) {
 		return copied, fmt.Errorf("these settings are saved on the instance settings page, but .env has a different value or needs it in single quotes, or the value has a quote, backslash or newline: %s. Put the value you want in .env, delete the setting's row from posthog_instancesetting if it differs, then run the upgrade again", strings.Join(unmoved, " "))
 	}
 	return copied, nil
+}
+
+// parseInstanceSettings maps each setting to the raw value psql printed for it. Rows arrive in no
+// defined order, so the value under instanceSettingPrefix replaces the legacy one after all rows are read.
+func parseInstanceSettings(out string) map[string]string {
+	stored, current := map[string]string{}, map[string]string{}
+	for _, line := range strings.Split(out, "\n") {
+		parts := strings.SplitN(line, "\t", 2)
+		if len(parts) != 2 {
+			continue
+		}
+		if key, ok := strings.CutPrefix(parts[0], instanceSettingPrefix); ok {
+			current[key] = parts[1]
+		} else if key, ok := strings.CutPrefix(parts[0], legacyInstanceSettingPrefix); ok {
+			stored[key] = parts[1]
+		}
+	}
+	for key, value := range current {
+		stored[key] = value
+	}
+	return stored
 }
 
 func envAssignment(key string) string {

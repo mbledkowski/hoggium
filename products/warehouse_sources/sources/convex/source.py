@@ -56,9 +56,9 @@ class ConvexSource(ResumableSource[ConvexSourceConfig, ConvexResumeConfig], Curs
             category=DataWarehouseSourceCategory.DATABASES,
             label="Convex",
             releaseStatus=ReleaseStatus.GA,
-            caption="""Enter your Convex deployment URL and deploy key to sync your Convex tables into PostHog.
+            caption="""Enter your Convex deployment URL and deploy key to sync your Convex tables into Hoggium.
 
-In your [Convex Dashboard](https://dashboard.convex.dev/), open your production deployment's **Settings** page and copy the deployment URL. Under **Deploy keys**, click **Generate a deploy key** and turn on the `deployment:data:view` permission so PostHog can read your tables.
+In your [Convex Dashboard](https://dashboard.convex.dev/), open your production deployment's **Settings** page and copy the deployment URL. Under **Deploy keys**, click **Generate a deploy key** and turn on the `deployment:data:view` permission so Hoggium can read your tables.
 
 **Note:** This integration requires the [Convex Professional plan](https://www.convex.dev/plans) for streaming export access.
 """,
@@ -139,7 +139,7 @@ In your [Convex Dashboard](https://dashboard.convex.dev/), open your production 
             # surfaces transient edge problems as the 52x/530 family instead (retried in
             # `_CONVEX_RETRY`), so a 404 is never a transient blip that this could disable a sync over.
             "404 Client Error": (
-                "PostHog couldn't find this table in your Convex deployment. It was likely deleted, so "
+                "Hoggium couldn't find this table in your Convex deployment. It was likely deleted, so "
                 "turn off syncing for this table, then re-enable the sync."
             ),
             "StreamingExportNotEnabled": "Streaming export requires the Convex Professional plan. See https://www.convex.dev/plans to upgrade.",
@@ -153,17 +153,17 @@ In your [Convex Dashboard](https://dashboard.convex.dev/), open your production 
                 "object types). Change that field's type in your Convex schema, then retry."
             ),
             # A deploy key that cannot be encoded into an Authorization header is rejected before
-            # any request leaves PostHog, so every retry rebuilds the same unsendable request. The
+            # any request leaves Hoggium, so every retry rebuilds the same unsendable request. The
             # user has to re-enter the key, which makes this a credential error rather than a blip.
-            "contains characters PostHog can't send to Convex": (
-                "PostHog can't send your Convex deploy key. Copy the key again from your Convex "
+            "contains characters Hoggium can't send to Convex": (
+                "Hoggium can't send your Convex deploy key. Copy the key again from your Convex "
                 "dashboard, then update this source's credentials."
             ),
             # Convex treats a `list_snapshot` cursor conflict as deterministic rather than transient. It
             # surfaces when a data import or backup restore invalidates the cursor's position, so every
             # retry replays the same request against the same now-invalid cursor.
             "409 Client Error": (
-                "PostHog's sync position for this table no longer matches your Convex deployment. "
+                "Hoggium's sync position for this table no longer matches your Convex deployment. "
                 "This can happen after a data import or backup restore. Trigger a full resync of "
                 "this source to continue syncing."
             ),

@@ -276,7 +276,7 @@ class EmailTemplateSerializer(serializers.Serializer):
     )
     design = UnlayerDesignField(
         required=False,
-        help_text="Design JSON for PostHog's visual email editor — the authoring surface and source of "
+        help_text="Design JSON for Hoggium's visual email editor — the authoring surface and source of "
         "truth. The server renders the sent email from it, and it opens as editable blocks in the editor. "
         "Full schema in the designing-email-templates skill.",
     )
@@ -463,11 +463,11 @@ class MessageTemplateSerializer(serializers.Serializer):
     )
     sensitive = OmittableBooleanField(
         required=False,
-        help_text="For emails that carry login codes, reset links or other secrets. PostHog keeps no copy of each sent "
+        help_text="For emails that carry login codes, reset links or other secrets. Hoggium keeps no copy of each sent "
         "email's body or filled-in subject, turns click tracking off by default, and records only the site address "
         "when click tracking is on. With click tracking and the project's workflow link tagging on, a link to the "
         "sender's domain without a query can also get the workflow run tag, so its clicks can count as sessions. "
-        "PostHog adds no run tag to a link with a query. Can change at any time.",
+        "Hoggium adds no run tag to a link with a query. Can change at any time.",
     )
     click_tracking_enabled = NullableOmittableBooleanField(
         required=False,
@@ -681,7 +681,7 @@ class SendTransactionalEmailSerializer(TransactionalEmailMessageSerializer):
                 fix = "Leave out"
             raise serializers.ValidationError(
                 {
-                    "scheduled_at": "This route doesn't schedule emails, so PostHog didn't send this one. "
+                    "scheduled_at": "This route doesn't schedule emails, so Hoggium didn't send this one. "
                     f"{fix} `scheduled_at` to send it now."
                 }
             )
@@ -699,11 +699,11 @@ SCHEDULED_AT_SHAPE = re.compile(
 
 class ScheduledAtField(serializers.DateTimeField):
     default_error_messages = {
-        "no_offset": "Add a UTC offset to the time, such as `Z` or `+01:00`, so PostHog knows when to send it.",
+        "no_offset": "Add a UTC offset to the time, such as `Z` or `+01:00`, so Hoggium knows when to send it.",
         "invalid_offset": "Use a UTC offset whose minutes run from 00 to 59, such as `+01:30`.",
         "invalid_format": "Use a time like `YYYY-MM-DDThh:mm:ss.sss` followed by a UTC offset, such as "
         "`2026-11-20T09:00:00Z` or `2026-11-20T10:00:00+01:00`. Seconds and their fraction are optional.",
-        "repeated": "Send `scheduled_at` once, so PostHog knows which time to send the email at.",
+        "repeated": "Send `scheduled_at` once, so Hoggium knows which time to send the email at.",
         "too_early": "Use a time from `0001-01-01T00:00:00Z` on.",
     }
 
@@ -785,7 +785,7 @@ class SendEmailSerializer(TransactionalEmailMessageSerializer):
         required=False,
         help_text="Names an email whose content your code rendered, such as `order-shipped`, so its metrics, logs "
         "and status group under it. Letters, numbers, hyphens (-) and underscores (_) only, at most "
-        f"{SES_TAG_VALUE_MAX_LENGTH} characters. Send it with `subject` and `html` or `text`. PostHog sends the "
+        f"{SES_TAG_VALUE_MAX_LENGTH} characters. Send it with `subject` and `html` or `text`. Hoggium sends the "
         "content as is and never stores it as a template.",
     )
     distinct_id = serializers.CharField(
@@ -804,7 +804,7 @@ class SendEmailSerializer(TransactionalEmailMessageSerializer):
         required=False,
         allow_blank=True,
         trim_whitespace=False,
-        help_text="Plain text body of the email your code rendered, at most 5 MiB as UTF-8. Without it, PostHog "
+        help_text="Plain text body of the email your code rendered, at most 5 MiB as UTF-8. Without it, Hoggium "
         "derives the text from `html`.",
     )
     from_address = serializers.CharField(
@@ -814,7 +814,7 @@ class SendEmailSerializer(TransactionalEmailMessageSerializer):
         help_text="Sender of the email your code rendered, as `security@example.com` or "
         "`Example <security@example.com>`, on a verified domain of the project. Without it, the email goes out from "
         "the project's default sender, or from its only verified sender when it has no default. A project with no "
-        "verified sending domain can send from the PostHog test sender only when PostHog offers that sender to its "
+        "verified sending domain can send from the Hoggium test sender only when Hoggium offers that sender to its "
         "organization, and then only to members of the organization. That sender ignores this field and says so in "
         "the response's `warnings`.",
     )
@@ -823,7 +823,7 @@ class SendEmailSerializer(TransactionalEmailMessageSerializer):
         required=False,
         allow_empty=False,
         max_length=10,
-        help_text="Addresses replies to the email your code rendered go to. The PostHog test sender ignores them and "
+        help_text="Addresses replies to the email your code rendered go to. The Hoggium test sender ignores them and "
         "says so in the response's `warnings`.",
     )
     cc = AddressListField(
@@ -857,9 +857,9 @@ class SendEmailSerializer(TransactionalEmailMessageSerializer):
     )
     tracking = EmailTrackingField(
         required=False,
-        help_text="What PostHog tracks for the email your code rendered. `true` tracks opens and clicks and captures "
+        help_text="What Hoggium tracks for the email your code rendered. `true` tracks opens and clicks and captures "
         "engagement events. `false` turns off all of it, now and for any kind of tracking added later. An object "
-        "sets each kind on its own, and a kind it leaves out keeps its default. Without `clicks`, PostHog follows "
+        "sets each kind on its own, and a kind it leaves out keeps its default. Without `clicks`, Hoggium follows "
         "the matched template's `click_tracking_enabled` setting (unless the send marks `sensitive: true` on a "
         "non-sensitive template), and otherwise tracks clicks only when the email is not sensitive. Pass "
         "`tracking: true` or `tracking: { clicks: true }` to opt a sensitive email into click tracking, or "
@@ -875,15 +875,15 @@ class SendEmailSerializer(TransactionalEmailMessageSerializer):
         allow_null=True,
         help_text="Extra headers for the email your code rendered, as an object of name and value: up to 8 of "
         "`In-Reply-To`, `References`, `List-Unsubscribe`, `List-Unsubscribe-Post`, `List-Id` and your own `X-` "
-        "headers. `X-PostHog-` and `X-SES-` are reserved. A header PostHog sets itself, such as the "
-        "`List-Unsubscribe` of a marketing email, keeps PostHog's value.",
+        "headers. `X-PostHog-` and `X-SES-` are reserved. A header Hoggium sets itself, such as the "
+        "`List-Unsubscribe` of a marketing email, keeps Hoggium's value.",
     )
     tags = EmailTagsField(
         required=False,
         allow_null=True,
         help_text="Tags for the email your code rendered, as an object of name and value, such as "
         '`{"plan": "pro"}`: up to 10, each a name of 1 to 64 and a value of 1 to 256 letters, numbers, `_` and `-`, '
-        "with the name starting with a letter or digit. Needs a JSON body. PostHog adds them as `$email_tags` to "
+        "with the name starting with a letter or digit. Needs a JSON body. Hoggium adds them as `$email_tags` to "
         "the email's sent, delivered, opened, clicked and bounced events. Break down by one with "
         "`properties.$email_tags.plan`.",
     )
@@ -891,7 +891,7 @@ class SendEmailSerializer(TransactionalEmailMessageSerializer):
         required=False,
         allow_null=True,
         help_text="When to send the email, as `YYYY-MM-DDThh:mm:ss.sss` followed by a UTC offset, such as "
-        "`2026-11-20T09:00:00Z` or `2026-11-20T10:00:00+01:00`. Seconds and their fraction are optional. PostHog holds the email until then, at most 7 days after the request, and "
+        "`2026-11-20T09:00:00Z` or `2026-11-20T10:00:00+01:00`. Seconds and their fraction are optional. Hoggium holds the email until then, at most 7 days after the request, and "
         "rounds a finer time up to the next millisecond. A time that has passed sends the email now. Leave it out "
         "or send null to send now. Send it once: a JSON body that repeats it keeps the last value, and a form body "
         "that repeats it gets a 400. Scheduling is on only in some projects so far, and a project without it "
@@ -904,7 +904,7 @@ class SendEmailSerializer(TransactionalEmailMessageSerializer):
         "template opted in or `tracking` enables clicks), record only the site address of a clicked link when click "
         "tracking is on, and keep the content out of logs. With click tracking and the project's workflow link "
         "tagging on, a link to the sender's domain without a query can also get the workflow run tag, so its clicks "
-        "can count as sessions, and PostHog adds no run tag to a link with a query. Pass `tracking: { clicks: false }` to keep "
+        "can count as sessions, and Hoggium adds no run tag to a link with a query. Pass `tracking: { clicks: false }` to keep "
         "links direct "
         "even on a sensitive template that opted in. Defaults to the matched template's setting, or true when no "
         "template matches. It can't be false when the matched template is sensitive.",
@@ -971,7 +971,7 @@ class SendEmailSerializer(TransactionalEmailMessageSerializer):
         unknown = next((field for field in sorted(sent) if field not in self.fields), None)
         if unknown is not None:
             raise serializers.ValidationError(
-                {unknown: "PostHog doesn't take this field, so it doesn't send the email without it."}
+                {unknown: "Hoggium doesn't take this field, so it doesn't send the email without it."}
             )
         if "tracking" in sent and "capture_engagement" in sent:
             raise serializers.ValidationError(
@@ -1047,7 +1047,7 @@ class MakeTransactionalSerializer(serializers.Serializer):
 class SendWarningSerializer(serializers.Serializer):
     code = serializers.ChoiceField(
         choices=SendWarningCode.choices,
-        help_text="What the warning is about. `sandbox_sender`: the email goes out from the PostHog test sender "
+        help_text="What the warning is about. `sandbox_sender`: the email goes out from the Hoggium test sender "
         "because the project has no verified sending domain, so it only reaches members of the organization.",
     )
     message = serializers.CharField(help_text="What happened and what to do next, in words a person can read.")
@@ -1056,7 +1056,7 @@ class SendWarningSerializer(serializers.Serializer):
         "sender when it has one, otherwise the page that adds a new one."
     )
     agent_action = serializers.CharField(
-        help_text="The next step for an AI agent that made the send: what to tell the user, and which PostHog MCP "
+        help_text="The next step for an AI agent that made the send: what to tell the user, and which Hoggium MCP "
         "tool starts the domain setup."
     )
 
@@ -1132,7 +1132,7 @@ def unconfirmed_email_send() -> ExplainedRefusal:
         "that time, may send it twice.",
         code="delivery_unavailable",
         status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-        why="PostHog's email pipeline or its file storage didn't confirm that the email was queued.",
+        why="Hoggium's email pipeline or its file storage didn't confirm that the email was queued.",
         fix="Send it again within 24 hours with the same `Idempotency-Key`, so it goes out once.",
     )
 
@@ -1251,11 +1251,11 @@ SEND_RESPONSES: dict[int, ResponseDeclaration] = {
         description="A field is invalid, the template isn't transactional or its email is paused, the sender isn't "
         "verified, the recipient can't be used, the Idempotency-Key is invalid, the email is too large to send, or "
         "the project has reached its limit of template keys and the `template_key` is new. When a code send from a "
-        "project with no verified sending domain would go out from the PostHog test sender, that sender refuses "
+        "project with no verified sending domain would go out from the Hoggium test sender, that sender refuses "
         "`cc`, `bcc` and `attachments`"
     ),
     403: OpenApiResponse(
-        description="The project has no verified sending domain, and the PostHog test sender isn't available for its "
+        description="The project has no verified sending domain, and the Hoggium test sender isn't available for its "
         "organization"
     ),
     404: OpenApiResponse(description="Template not found"),
@@ -1263,7 +1263,7 @@ SEND_RESPONSES: dict[int, ResponseDeclaration] = {
     422: OpenApiResponse(
         description="The email can't go out: the recipient is suppressed or can't receive email, sending is "
         "suspended for the project or paused for this transactional email, or the Idempotency-Key was already "
-        "used for a different request, or the email would go out from the PostHog test sender to someone outside the "
+        "used for a different request, or the email would go out from the Hoggium test sender to someone outside the "
         "organization"
     ),
     429: OpenApiResponse(description="Rate limited, or the project is over its email quota"),
@@ -1363,17 +1363,17 @@ class TransactionalEmailSendMixin(RequestBodyCapMixin):
         if not scheduled_sends_on:
             raise serializers.ValidationError(
                 {
-                    "scheduled_at": "Scheduled sends are off for this project, so PostHog didn't send this request's "
-                    "email. An email PostHog already scheduled still goes out at its time. To send this one now, leave "
+                    "scheduled_at": "Scheduled sends are off for this project, so Hoggium didn't send this request's "
+                    "email. An email Hoggium already scheduled still goes out at its time. To send this one now, leave "
                     "out `scheduled_at`."
                 }
             )
         if lead > SCHEDULED_SEND_MAX_LEAD:
             raise ExplainedRefusal(
-                "`scheduled_at` is more than 7 days away, so PostHog didn't send the email.",
+                "`scheduled_at` is more than 7 days away, so Hoggium didn't send the email.",
                 code="scheduled_too_far",
                 attr="scheduled_at",
-                why="PostHog holds a scheduled email for at most 7 days after the request.",
+                why="Hoggium holds a scheduled email for at most 7 days after the request.",
                 fix="Pick a time within 7 days, or send the email closer to the time.",
             )
 
@@ -1926,7 +1926,7 @@ class MessagingSendViewSet(TransactionalEmailSendMixin, TeamAndOrgViewSetMixin, 
         description=(
             "Send one transactional email to one recipient. Name a template made transactional in `template_id`, "
             "and `message_data` fills its `{{ variables.* }}` placeholders. Or send content your code rendered with "
-            "a `template_key`, a `subject` and `html` or `text`: PostHog sends it as is, and its metrics and run "
+            "a `template_key`, a `subject` and `html` or `text`: Hoggium sends it as is, and its metrics and run "
             "history group under the key. Transactional emails skip opt-outs and frequency caps. Send an "
             "`Idempotency-Key` header to retry safely without sending the email twice. Needs the "
             "`transactional_email:write` scope. A key with `hog_flow:write` also works, but that scope reaches the "
@@ -1969,7 +1969,7 @@ class MessagingSendViewSet(TransactionalEmailSendMixin, TeamAndOrgViewSetMixin, 
     def _require_categories_flag(self, data: Mapping[str, Any]) -> None:
         if "category" in data and not _flag_enabled(self.team, CODE_SEND_CATEGORIES_FLAG):
             raise serializers.ValidationError(
-                {"category": "Categories are off for this project, so PostHog didn't send the email."}
+                {"category": "Categories are off for this project, so Hoggium didn't send the email."}
             )
 
     def _send_category(self, data: Mapping[str, Any], idempotency_key: str | None) -> EmailCategory | None:
@@ -1985,7 +1985,7 @@ class MessagingSendViewSet(TransactionalEmailSendMixin, TeamAndOrgViewSetMixin, 
                 row = get_category_by_key(self.team_id, key, deleted=True)
         except MessageCategoryMissing:
             raise ExplainedRefusal(
-                f"This project has no message category with the key `{key}`, so PostHog didn't send the email.",
+                f"This project has no message category with the key `{key}`, so Hoggium didn't send the email.",
                 code="category_not_found",
                 attr="category",
                 why="A send names a category by the key it has in the project's message categories.",
@@ -1994,10 +1994,10 @@ class MessagingSendViewSet(TransactionalEmailSendMixin, TeamAndOrgViewSetMixin, 
         copies = next((field for field in ("cc", "bcc") if data.get(field)), None)
         if row.category_type == MARKETING_CATEGORY_TYPE and copies:
             raise ExplainedRefusal(
-                f"A marketing email can't have `{copies}`, so PostHog didn't send it.",
+                f"A marketing email can't have `{copies}`, so Hoggium didn't send it.",
                 code="marketing_copies_unsupported",
                 attr=copies,
-                why="PostHog checks opt-outs and builds the unsubscribe link for the `to` recipient only.",
+                why="Hoggium checks opt-outs and builds the unsubscribe link for the `to` recipient only.",
                 fix="Send each copy as its own email, with its recipient in `to`.",
             )
         return EmailCategory(id=row.id, type=row.category_type, archived=row.deleted)

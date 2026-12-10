@@ -24,11 +24,11 @@ vi.mock("@posthog/quill", () => ({ toast: quill }));
 
 const settings = vi.hoisted(() => ({ toastNotifications: true }));
 
-vi.mock("@posthog/ui/features/settings/settingsStore", () => ({
+vi.mock("@hoggium/ui/features/settings/settingsStore", () => ({
   useSettingsStore: { getState: () => settings },
 }));
 
-import { useErrorDetailsStore } from "@posthog/ui/features/notifications/errorDetailsStore";
+import { useErrorDetailsStore } from "@hoggium/ui/features/notifications/errorDetailsStore";
 import { toast } from "./toast";
 
 beforeEach(() => {

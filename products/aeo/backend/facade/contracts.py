@@ -1092,7 +1092,7 @@ class KeywordSuggestionRequest:
 class KeywordSuggestion:
     keyword: str
     reason: str
-    # Recent answers whose web searches contain the keyword, counted by PostHog rather than the model.
+    # Recent answers whose web searches contain the keyword, counted by Hoggium rather than the model.
     searched_checks: int
 
 
@@ -1198,7 +1198,7 @@ MAX_SETUP_WEBSITES = 5
 
 
 class WebsiteSource(LabeledStrEnum):
-    """Where PostHog found a website the project may be about."""
+    """Where Hoggium found a website the project may be about."""
 
     OWN_BRAND = "own_brand"
     APP_URLS = "app_urls"
@@ -1222,7 +1222,7 @@ class EngineCheckCount:
 
 @frozen
 class SetupContext:
-    """What PostHog already knows about the project, so setup can start from it."""
+    """What Hoggium already knows about the project, so setup can start from it."""
 
     websites: tuple[WebsiteCandidate, ...]
     own_domains: tuple[str, ...]

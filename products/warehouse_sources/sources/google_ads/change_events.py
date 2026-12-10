@@ -52,7 +52,9 @@ class ChangeEventReader(Generic[Row]):
             self.safe_point()
             seconds = int((end - start).total_seconds())
             if seconds <= 1:
-                raise ValueError("Google Ads change history reached 10,000 changes in one second. Contact support.")
+                raise ValueError(
+                    "Google Ads change history reached 10,000 changes in one second. Contact your instance administrator."
+                )
             middle = start + dt.timedelta(seconds=seconds // 2)
             yield from self.read(start, middle)
             yield from self.read(middle, end)

@@ -2,13 +2,12 @@ package ui
 
 import "github.com/charmbracelet/lipgloss"
 
-const posthogBanner = `
- ____           _   _   _             
-|  _ \ ___  ___| |_| | | | ___   __ _ 
-| |_) / _ \/ __| __| |_| |/ _ \ / _` + "`" + ` |
-|  __/ (_) \__ \ |_|  _  | (_) | (_| |
-|_|   \___/|___/\__|_| |_|\___/ \__, |
-                                |___/ 
+const hoggiumBanner = `
+ _   _  ___  ___  ___ ___ _   _ __  __
+| | | |/ _ \|  _|/ _ \_ _| | | |  \/  |
+| |_| | (_) | |_| (_) | || |_| | |\/| |
+|  _  |\___/|  _|\___/___|\___/|_|  |_|
+|_| |_|     |_|
 `
 
 var bannerStyle = lipgloss.NewStyle().
@@ -16,7 +15,7 @@ var bannerStyle = lipgloss.NewStyle().
 	Bold(true)
 
 func GetBanner() string {
-	return bannerStyle.Render(posthogBanner)
+	return bannerStyle.Render(hoggiumBanner)
 }
 
 func GetWelcomeArt() string {

@@ -7,7 +7,7 @@ import {
     Tooltip,
     TooltipContent,
     TooltipTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 export function PhaiQuillOverflowMenu({ children }: { children: React.ReactNode }): JSX.Element {
     return (

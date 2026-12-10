@@ -23,6 +23,11 @@ from products.tasks.backend.logic.stream.redis_stream import (
     get_task_run_stream_key,
 )
 from products.tasks.backend.models import TaskRun as TaskRunModel
+from products.tasks.backend.sandbox_turn_contract import (
+    is_background_turn_complete,
+    is_turn_complete,
+    turn_complete_trace_id,
+)
 
 # Reuse the ACP event helpers, signal dispatcher, and SSE reconnect tuning from relay_sandbox_events
 # so the two relays derive/emit signals and drive their SSE transport from identical logic.
@@ -65,11 +70,6 @@ class SlackAgentDesignSignalEmitter:
         turn_active: bool = False,
         awaiting_turn: bool = True,
     ) -> None:
-        # ee.hogai.sandbox owns the turn-event contract. Resolved per emitter rather than at module
-        # level so this module loads without the enterprise package; only workers with it register
-        # the relay (see temporal/__init__.py).
-        from ee.hogai.sandbox import is_background_turn_complete, is_turn_complete, turn_complete_trace_id
-
         self._is_turn_complete = is_turn_complete
         self._is_background_turn_complete = is_background_turn_complete
         self._turn_complete_trace_id = turn_complete_trace_id

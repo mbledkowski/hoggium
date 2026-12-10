@@ -1,5 +1,5 @@
-import type { ContextWikiPageProposal } from "@posthog/api-client/posthog-client";
-import { LoadingState } from "@posthog/ui/primitives/LoadingState";
+import type { ContextWikiPageProposal } from "@hoggium/api-client/posthog-client";
+import { LoadingState } from "@hoggium/ui/primitives/LoadingState";
 import { type ReactElement, useState } from "react";
 import {
   useApplyContextWikiProposal,

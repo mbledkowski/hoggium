@@ -331,7 +331,7 @@ describe('workflowsLogic', () => {
                 updated_at: STORED_AT,
             }) as unknown as HogFlow
 
-        const ENABLE_DIALOG = 'Enable on the PostHog test sender?'
+        const ENABLE_DIALOG = 'Enable on the Hoggium test sender?'
         const toggleFromList = async (row: HogFlow): Promise<void> => {
             jest.mocked(LemonDialog.open).mockRestore()
             await expectLogic(logic, () => logic.actions.toggleWorkflowStatus(row)).toFinishAllListeners()

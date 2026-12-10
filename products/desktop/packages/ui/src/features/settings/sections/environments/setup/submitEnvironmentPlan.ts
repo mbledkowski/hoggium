@@ -1,7 +1,7 @@
-import type { EnvironmentSetupPlan } from "@posthog/core/settings/environmentSetup";
+import type { EnvironmentSetupPlan } from "@hoggium/core/settings/environmentSetup";
 import type { SandboxCustomImage } from "@posthog/shared/domain-types";
-import type { ImageFromPlan } from "@posthog/ui/features/settings/sections/environments/setup/useImageFromPlan";
-import { toast } from "@posthog/ui/primitives/toast";
+import type { ImageFromPlan } from "@hoggium/ui/features/settings/sections/environments/setup/useImageFromPlan";
+import { toast } from "@hoggium/ui/primitives/toast";
 
 export interface SubmitEnvironmentPlanDeps {
   image: ImageFromPlan;

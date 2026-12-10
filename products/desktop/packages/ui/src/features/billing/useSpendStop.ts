@@ -1,14 +1,14 @@
-import { formatUsd } from "@posthog/core/billing/spendAnalysisFormat";
+import { formatUsd } from "@hoggium/core/billing/spendAnalysisFormat";
 import {
   evaluateSpendLimits,
   maskStops,
   type SpendLimitCrossing,
   spendPeriodLabel,
   utcDayIso,
-} from "@posthog/core/billing/spendLimits";
-import { useSpendTotals } from "@posthog/ui/features/billing/useSpendTotals";
-import { useSpendLimitAvailable } from "@posthog/ui/features/billing/useUserSpendLimit";
-import { useSettingsStore } from "@posthog/ui/features/settings/settingsStore";
+} from "@hoggium/core/billing/spendLimits";
+import { useSpendTotals } from "@hoggium/ui/features/billing/useSpendTotals";
+import { useSpendLimitAvailable } from "@hoggium/ui/features/billing/useUserSpendLimit";
+import { useSettingsStore } from "@hoggium/ui/features/settings/settingsStore";
 
 /**
  * The user's own stop line currently holding new agent work, or null. Null

@@ -5,7 +5,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@posthog/quill";
-import { ChromeBar } from "@posthog/ui/primitives/ChromeBar";
+import { ChromeBar } from "@hoggium/ui/primitives/ChromeBar";
 import { type ReactElement, type ReactNode, useState } from "react";
 
 interface DocumentPreviewHeaderProps {

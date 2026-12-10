@@ -12,7 +12,7 @@ export const getGoSteps = (ctx: OnboardingComponentsContext): StepDefinition[] =
             content: (
                 <>
                     <Markdown>
-                        PostHog logs uses the standard OpenTelemetry SDK. No PostHog-specific packages required.
+                        Hoggium logs use the standard OpenTelemetry SDK. No Hoggium-specific packages required.
                     </Markdown>
                     <CodeBlock
                         blocks={[
@@ -37,7 +37,7 @@ export const getGoSteps = (ctx: OnboardingComponentsContext): StepDefinition[] =
             badge: 'required',
             content: (
                 <>
-                    <Markdown>Configure the OpenTelemetry log exporter to send logs to PostHog:</Markdown>
+                    <Markdown>Configure the OpenTelemetry log exporter to send logs to Hoggium:</Markdown>
                     <CodeBlock
                         blocks={[
                             {
@@ -134,7 +134,7 @@ export const getGoSteps = (ctx: OnboardingComponentsContext): StepDefinition[] =
                         ]}
                     />
                     <Markdown>
-                        Logs appear in PostHog within a few seconds. Use the [Logs page](https://app.posthog.com/logs)
+                        Logs appear in Hoggium within a few seconds. Use the [Logs page](https://app.posthog.com/logs)
                         to search and filter by service name, severity, or any attribute you attach.
                     </Markdown>
                 </>

@@ -31,7 +31,7 @@ export function NewSessionScene(): JSX.Element {
 
     return (
         <SceneContent className="flex-1">
-            {/* Like PostHog Desktop, the middle of the block sits 34% down the pane: the shrink weights take half the block's height from each spacer. */}
+            {/* Like Hoggium Desktop, the middle of the block sits 34% down the pane: the shrink weights take half the block's height from each spacer. */}
             <div className="flex flex-1 flex-col" data-quill>
                 <div aria-hidden className="min-h-4 shrink-[66] basis-[34%]" />
                 <div className="mx-auto flex w-full max-w-150 shrink-0 flex-col">

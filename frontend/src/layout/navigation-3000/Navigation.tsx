@@ -40,7 +40,7 @@ export function Navigation({
     useLayoutEffect(() => (todayRail ? todayPanelChatSessionLogic.mount() : undefined), [todayRail])
 
     /**
-     * 'Today' is the new scene shell for PostHog.
+     * 'Today' is the new scene shell for Hoggium.
      *
      * Controlled under 'today-rail-nav' flag.
      */

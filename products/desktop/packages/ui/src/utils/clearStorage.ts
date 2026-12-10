@@ -1,9 +1,9 @@
-import { resolveService } from "@posthog/di/container";
+import { resolveService } from "@hoggium/di/container";
 import {
   HOST_TRPC_CLIENT,
   type HostTrpcClient,
-} from "@posthog/host-router/client";
-import { logger } from "@posthog/ui/shell/logger";
+} from "@hoggium/host-router/client";
+import { logger } from "@hoggium/ui/shell/logger";
 
 const log = logger.scope("clear-storage");
 

@@ -1,10 +1,10 @@
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
-import { CanvasUnavailable } from "@posthog/ui/features/canvas/components/CanvasUnavailable";
-import { FreeformCanvasView } from "@posthog/ui/features/canvas/freeform/FreeformCanvasView";
-import { GridCanvasView } from "@posthog/ui/features/canvas/grid/GridCanvasView";
-import { useDashboard } from "@posthog/ui/features/canvas/hooks/useDashboards";
-import { useIsDashboardEditing } from "@posthog/ui/features/canvas/stores/dashboardEditStore";
-import { track } from "@posthog/ui/shell/analytics";
+import { CanvasUnavailable } from "@hoggium/ui/features/canvas/components/CanvasUnavailable";
+import { FreeformCanvasView } from "@hoggium/ui/features/canvas/freeform/FreeformCanvasView";
+import { GridCanvasView } from "@hoggium/ui/features/canvas/grid/GridCanvasView";
+import { useDashboard } from "@hoggium/ui/features/canvas/hooks/useDashboards";
+import { useIsDashboardEditing } from "@hoggium/ui/features/canvas/stores/dashboardEditStore";
+import { track } from "@hoggium/ui/shell/analytics";
 import { useEffect, useRef } from "react";
 
 // Renders a canvas's app in a sandboxed iframe (view + edit). Edit mode adds

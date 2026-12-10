@@ -4,7 +4,6 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler'
 
 import { AiConsentSheet } from '@/features/chat/AiConsentSheet'
 import { AiOrgNotice } from '@/features/chat/AiOrgNotice'
-import { PRIVACY_POLICY_URL } from '@/features/chat/aiAccess'
 import { BottomSheet } from '@/ui/BottomSheet'
 import { OverlayHost } from '@/ui/OverlayPortal'
 import { createStyles } from '@/ui/theme'
@@ -28,10 +27,9 @@ export function AiApprovalDialog(): ReactElement | null {
                             pending={request.checking}
                             onContinue={() => void checkAiApproval(true)}
                             onNotNow={cancelAiApproval}
-                            onOpenPrivacyPolicy={() => void Linking.openURL(PRIVACY_POLICY_URL).catch(() => undefined)}
                         />
                     ) : (
-                        <BottomSheet visible onClose={cancelAiApproval} accessibilityLabel="PostHog AI access">
+                        <BottomSheet visible onClose={cancelAiApproval} accessibilityLabel="Hoggium AI access">
                             <AiOrgNotice
                                 reason={access.kind === 'org_unknown' ? 'unknown' : 'not_approved'}
                                 organizationName={access.kind === 'org_blocked' ? access.organizationName : null}

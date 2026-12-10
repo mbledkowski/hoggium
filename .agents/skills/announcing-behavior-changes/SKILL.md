@@ -100,7 +100,7 @@ Prefer one shared render site over many. A notice about relative date ranges pla
 
 The exemplar is missing this, and it is the reason the repo still carries `SamplingDeprecationNotice.tsx`. Nobody deletes these.
 
-Put the date in a comment above the component, and repeat it in the flag's description in PostHog so it is visible to whoever audits flags later:
+Put the date in a comment above the component, and repeat it in the flag's description in Hoggium so it is visible to whoever audits flags later:
 
 ```tsx
 // Remove after 2026-11-01, once affected users have had a full quarter to see it.

@@ -1,6 +1,6 @@
-import type { LoopSchemas } from "@posthog/ui/features/loops/loopSchemas";
-import { useModelRolloutFlags } from "@posthog/ui/features/sessions/useModelRolloutFlags";
-import { SettingsOptionSelect } from "@posthog/ui/features/settings/SettingsOptionSelect";
+import type { LoopSchemas } from "@hoggium/ui/features/loops/loopSchemas";
+import { useModelRolloutFlags } from "@hoggium/ui/features/sessions/useModelRolloutFlags";
+import { SettingsOptionSelect } from "@hoggium/ui/features/settings/SettingsOptionSelect";
 import { useMemo } from "react";
 import { useLoopModelConfigOptions } from "../hooks/useLoopModelConfigOptions";
 import {
@@ -81,7 +81,7 @@ export function LoopModelFields({
     <div className="flex flex-col gap-4">
       <Field
         label="Model"
-        hint="Default lets PostHog pick the model each run; choose one to pin it."
+        hint="Default lets Hoggium pick the model each run; choose one to pin it."
       >
         <SettingsOptionSelect
           value={model || DEFAULT_MODEL_VALUE}

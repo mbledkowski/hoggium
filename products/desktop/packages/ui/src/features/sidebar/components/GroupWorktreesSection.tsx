@@ -1,10 +1,10 @@
 import { GitBranch, TreeStructure } from "@phosphor-icons/react";
-import { SidebarItem } from "@posthog/ui/features/sidebar/components/SidebarItem";
-import { SidebarSection } from "@posthog/ui/features/sidebar/components/SidebarSection";
-import { useSidebarStore } from "@posthog/ui/features/sidebar/sidebarStore";
-import { useAdoptableWorktrees } from "@posthog/ui/features/sidebar/useAdoptableWorktrees";
-import { useStartTaskFromWorktree } from "@posthog/ui/features/sidebar/useStartTaskFromWorktree";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
+import { SidebarItem } from "@hoggium/ui/features/sidebar/components/SidebarItem";
+import { SidebarSection } from "@hoggium/ui/features/sidebar/components/SidebarSection";
+import { useSidebarStore } from "@hoggium/ui/features/sidebar/sidebarStore";
+import { useAdoptableWorktrees } from "@hoggium/ui/features/sidebar/useAdoptableWorktrees";
+import { useStartTaskFromWorktree } from "@hoggium/ui/features/sidebar/useStartTaskFromWorktree";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
 
 interface GroupWorktreesSectionProps {
   groupId: string;

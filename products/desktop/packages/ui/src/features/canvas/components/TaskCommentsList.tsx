@@ -1,7 +1,7 @@
 import { ChatCircleIcon } from "@phosphor-icons/react";
-import type { ResourceComment } from "@posthog/api-client/posthog-client";
-import type { ThreadTimelineRow } from "@posthog/core/canvas/threadTimeline";
-import { commentTargetKey } from "@posthog/core/comments/anchors";
+import type { ResourceComment } from "@hoggium/api-client/posthog-client";
+import type { ThreadTimelineRow } from "@hoggium/core/canvas/threadTimeline";
+import { commentTargetKey } from "@hoggium/core/comments/anchors";
 import {
   Empty,
   EmptyDescription,
@@ -18,55 +18,55 @@ import {
   ALL_SOURCES,
   CommentListHeader,
   type CommentStateFilter,
-} from "@posthog/ui/features/canvas/components/CommentListHeader";
-import { CommentThreadGroups } from "@posthog/ui/features/canvas/components/CommentThreadGroups";
+} from "@hoggium/ui/features/canvas/components/CommentListHeader";
+import { CommentThreadGroups } from "@hoggium/ui/features/canvas/components/CommentThreadGroups";
 import {
   buildRows,
   type CommentSource,
   commentSources,
   taskCommentTarget,
-} from "@posthog/ui/features/canvas/components/taskArtifactRows";
+} from "@hoggium/ui/features/canvas/components/taskArtifactRows";
 import {
   byNewestThread,
   prCommentThreads,
   resourceCommentThreads,
   type TaskCommentThread,
   threadSourceOptions,
-} from "@posthog/ui/features/canvas/components/taskCommentThreads";
-import { useOrgMembers } from "@posthog/ui/features/canvas/hooks/useOrgMembers";
-import { useTaskRuns } from "@posthog/ui/features/canvas/hooks/useTaskRuns";
-import { canvasArtifactOpenHandler } from "@posthog/ui/features/canvas/utils/canvasArtifactNavigation";
-import { usePrCommentActions } from "@posthog/ui/features/code-review/hooks/usePrCommentActions";
-import { openPrInReview } from "@posthog/ui/features/code-review/openPrInReview";
-import { useReviewNavigationStore } from "@posthog/ui/features/code-review/reviewNavigationStore";
-import { usePrTitles } from "@posthog/ui/features/git-interaction/usePrDetails";
+} from "@hoggium/ui/features/canvas/components/taskCommentThreads";
+import { useOrgMembers } from "@hoggium/ui/features/canvas/hooks/useOrgMembers";
+import { useTaskRuns } from "@hoggium/ui/features/canvas/hooks/useTaskRuns";
+import { canvasArtifactOpenHandler } from "@hoggium/ui/features/canvas/utils/canvasArtifactNavigation";
+import { usePrCommentActions } from "@hoggium/ui/features/code-review/hooks/usePrCommentActions";
+import { openPrInReview } from "@hoggium/ui/features/code-review/openPrInReview";
+import { useReviewNavigationStore } from "@hoggium/ui/features/code-review/reviewNavigationStore";
+import { usePrTitles } from "@hoggium/ui/features/git-interaction/usePrDetails";
 import {
   useActiveArtifactId,
   usePanelLayoutStore,
-} from "@posthog/ui/features/panels/panelLayoutStore";
-import { usePrCommentsForUrls } from "@posthog/ui/features/pr-review/usePrCommentsForUrls";
-import { usePrReviewThreadsForUrls } from "@posthog/ui/features/pr-review/usePrReviewThreadsForUrls";
+} from "@hoggium/ui/features/panels/panelLayoutStore";
+import { usePrCommentsForUrls } from "@hoggium/ui/features/pr-review/usePrCommentsForUrls";
+import { usePrReviewThreadsForUrls } from "@hoggium/ui/features/pr-review/usePrReviewThreadsForUrls";
 import {
   type CommentResource,
   commentAgentContext,
-} from "@posthog/ui/features/sessions/commentAgentContext";
+} from "@hoggium/ui/features/sessions/commentAgentContext";
 import {
   canvasCommentFocusKey,
   useCommentNavigationStore,
-} from "@posthog/ui/features/sessions/commentNavigationStore";
-import { CommentComposer } from "@posthog/ui/features/sessions/components/CommentComposer";
-import { CommentThreadCard } from "@posthog/ui/features/sessions/components/CommentThreadCard";
-import type { HighlightResolution } from "@posthog/ui/features/sessions/components/commentViewTypes";
-import { readCommentContext } from "@posthog/ui/features/sessions/components/commentViewTypes";
+} from "@hoggium/ui/features/sessions/commentNavigationStore";
+import { CommentComposer } from "@hoggium/ui/features/sessions/components/CommentComposer";
+import { CommentThreadCard } from "@hoggium/ui/features/sessions/components/CommentThreadCard";
+import type { HighlightResolution } from "@hoggium/ui/features/sessions/components/commentViewTypes";
+import { readCommentContext } from "@hoggium/ui/features/sessions/components/commentViewTypes";
 import {
   isOptimisticComment,
   useCommentsForTargetsQuery,
   useCommentsQuery,
   useCreateComment,
   useSetCommentResolved,
-} from "@posthog/ui/features/sessions/components/useComments";
-import { sendCommentToAgent } from "@posthog/ui/features/sessions/sendCommentToAgent";
-import { LoadingState } from "@posthog/ui/primitives/LoadingState";
+} from "@hoggium/ui/features/sessions/components/useComments";
+import { sendCommentToAgent } from "@hoggium/ui/features/sessions/sendCommentToAgent";
+import { LoadingState } from "@hoggium/ui/primitives/LoadingState";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 const EMPTY_COMMENTS: ResourceComment[] = [];
@@ -150,7 +150,7 @@ function sendSourceCommentToAgent(
 }
 
 /**
- * A PostHog comment thread. Its own component so it can hold the mutations for
+ * A Hoggium comment thread. Its own component so it can hold the mutations for
  * its thread's resource — the list spans several, each with its own target.
  */
 function ResourceThreadRow({
@@ -216,7 +216,7 @@ function ResourceThreadRow({
   );
 }
 
-/** A GitHub thread. Reply and resolve go to GitHub, not to PostHog. */
+/** A GitHub thread. Reply and resolve go to GitHub, not to Hoggium. */
 function PrThreadRow({
   thread,
   selected,

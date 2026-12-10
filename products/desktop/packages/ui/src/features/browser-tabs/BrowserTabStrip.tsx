@@ -1,6 +1,6 @@
 import { MagnifyingGlassIcon, PlusIcon } from "@phosphor-icons/react";
-import { humanizeReportTitle } from "@posthog/core/inbox/reportPresentation";
-import { useService } from "@posthog/di/react";
+import { humanizeReportTitle } from "@hoggium/core/inbox/reportPresentation";
+import { useService } from "@hoggium/di/react";
 import {
   type BrowserTab,
   closeTab as closeTabLocal,
@@ -17,55 +17,55 @@ import {
   type TabViewState,
 } from "@posthog/shared";
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
-import { channelSectionFor } from "@posthog/ui/features/canvas/channelSections";
-import { iconForTemplate } from "@posthog/ui/features/canvas/components/canvasTemplateIcon";
-import { channelGlyph } from "@posthog/ui/features/canvas/components/channelGlyph";
-import { useChannels } from "@posthog/ui/features/canvas/hooks/useChannels";
-import { useChannelsLayout } from "@posthog/ui/features/canvas/hooks/useChannelsLayout";
+import { channelSectionFor } from "@hoggium/ui/features/canvas/channelSections";
+import { iconForTemplate } from "@hoggium/ui/features/canvas/components/canvasTemplateIcon";
+import { channelGlyph } from "@hoggium/ui/features/canvas/components/channelGlyph";
+import { useChannels } from "@hoggium/ui/features/canvas/hooks/useChannels";
+import { useChannelsLayout } from "@hoggium/ui/features/canvas/hooks/useChannelsLayout";
 import {
   useDashboard,
   useDashboards,
-} from "@posthog/ui/features/canvas/hooks/useDashboards";
-import { useProjectTaskFeeds } from "@posthog/ui/features/canvas/hooks/useProjectTaskFeeds";
-import { useRailPane } from "@posthog/ui/features/canvas/hooks/useRailSurface";
-import { useSelectedCanvasId } from "@posthog/ui/features/canvas/hooks/useSelectedCanvasId";
-import { useWorkLayout } from "@posthog/ui/features/canvas/hooks/useWorkLayout";
-import { isRestorableVisitHref } from "@posthog/ui/features/canvas/railPane";
+} from "@hoggium/ui/features/canvas/hooks/useDashboards";
+import { useProjectTaskFeeds } from "@hoggium/ui/features/canvas/hooks/useProjectTaskFeeds";
+import { useRailPane } from "@hoggium/ui/features/canvas/hooks/useRailSurface";
+import { useSelectedCanvasId } from "@hoggium/ui/features/canvas/hooks/useSelectedCanvasId";
+import { useWorkLayout } from "@hoggium/ui/features/canvas/hooks/useWorkLayout";
+import { isRestorableVisitHref } from "@hoggium/ui/features/canvas/railPane";
 import {
   activityReportIdFromHref,
   useActivitySelection,
-} from "@posthog/ui/features/canvas/stores/activityDetailStore";
+} from "@hoggium/ui/features/canvas/stores/activityDetailStore";
 import {
   applyTabViewState,
   useChannelPaneStore,
-} from "@posthog/ui/features/canvas/stores/channelPaneStore";
-import { useCurrentChannelStore } from "@posthog/ui/features/canvas/stores/currentChannelStore";
-import { feedIdFromHref } from "@posthog/ui/features/canvas/stores/taskFeedSelectionStore";
-import { SHORTCUTS } from "@posthog/ui/features/command/keyboard-shortcuts";
-import { useInboxReportById } from "@posthog/ui/features/inbox/hooks/useInboxReports";
-import { useDraftStore } from "@posthog/ui/features/message-editor/draftStore";
-import { useTabSession } from "@posthog/ui/features/navigation/useActiveSession";
-import { usePanelLayoutStore } from "@posthog/ui/features/panels/panelLayoutStore";
-import { getLeafPanel } from "@posthog/ui/features/panels/panelStoreHelpers";
-import { useTileLayoutStore } from "@posthog/ui/features/tab-tiling/tileLayoutStore";
+} from "@hoggium/ui/features/canvas/stores/channelPaneStore";
+import { useCurrentChannelStore } from "@hoggium/ui/features/canvas/stores/currentChannelStore";
+import { feedIdFromHref } from "@hoggium/ui/features/canvas/stores/taskFeedSelectionStore";
+import { SHORTCUTS } from "@hoggium/ui/features/command/keyboard-shortcuts";
+import { useInboxReportById } from "@hoggium/ui/features/inbox/hooks/useInboxReports";
+import { useDraftStore } from "@hoggium/ui/features/message-editor/draftStore";
+import { useTabSession } from "@hoggium/ui/features/navigation/useActiveSession";
+import { usePanelLayoutStore } from "@hoggium/ui/features/panels/panelLayoutStore";
+import { getLeafPanel } from "@hoggium/ui/features/panels/panelStoreHelpers";
+import { useTileLayoutStore } from "@hoggium/ui/features/tab-tiling/tileLayoutStore";
 import {
   focusedTabIn,
   groupForTab,
   lastActiveIn,
   tabIdsIn,
   untileTab,
-} from "@posthog/ui/features/tab-tiling/tileTree";
-import { useFocusTab } from "@posthog/ui/features/tab-tiling/useFocusTab";
-import { getTaskInputSessionId } from "@posthog/ui/features/task-detail/taskInputSession";
-import { taskDetailQuery } from "@posthog/ui/features/tasks/queries";
-import { useTasks } from "@posthog/ui/features/tasks/useTasks";
+} from "@hoggium/ui/features/tab-tiling/tileTree";
+import { useFocusTab } from "@hoggium/ui/features/tab-tiling/useFocusTab";
+import { getTaskInputSessionId } from "@hoggium/ui/features/task-detail/taskInputSession";
+import { taskDetailQuery } from "@hoggium/ui/features/tasks/queries";
+import { useTasks } from "@hoggium/ui/features/tasks/useTasks";
 import {
   hrefPath,
   reportIdFromHref,
-} from "@posthog/ui/router/reportNavigation";
-import { useAppView } from "@posthog/ui/router/useAppView";
-import { track } from "@posthog/ui/shell/analytics";
-import { isMac } from "@posthog/ui/utils/platform";
+} from "@hoggium/ui/router/reportNavigation";
+import { useAppView } from "@hoggium/ui/router/useAppView";
+import { track } from "@hoggium/ui/shell/analytics";
+import { isMac } from "@hoggium/ui/utils/platform";
 import { useQuery } from "@tanstack/react-query";
 import {
   useNavigate,

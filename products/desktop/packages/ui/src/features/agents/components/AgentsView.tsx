@@ -4,14 +4,14 @@ import { ANALYTICS_EVENTS } from "@posthog/shared";
 import {
   useAgentsTab,
   useOpenAgent,
-} from "@posthog/ui/features/agents/agentsPageStore";
-import { ConfigureAgentsSection } from "@posthog/ui/features/inbox/components/ConfigureAgentsSection";
-import { FleetOverviewButton } from "@posthog/ui/features/scouts/components/FleetOverviewButton";
-import { NewAgentDialog } from "@posthog/ui/features/scouts/components/NewAgentDialog";
-import { ScoutDetailView } from "@posthog/ui/features/scouts/components/ScoutDetailView";
-import { ScoutsFleetView } from "@posthog/ui/features/scouts/components/ScoutsFleetView";
-import { ScratchpadView } from "@posthog/ui/features/scouts/components/ScratchpadView";
-import { track } from "@posthog/ui/shell/analytics";
+} from "@hoggium/ui/features/agents/agentsPageStore";
+import { ConfigureAgentsSection } from "@hoggium/ui/features/inbox/components/ConfigureAgentsSection";
+import { FleetOverviewButton } from "@hoggium/ui/features/scouts/components/FleetOverviewButton";
+import { NewAgentDialog } from "@hoggium/ui/features/scouts/components/NewAgentDialog";
+import { ScoutDetailView } from "@hoggium/ui/features/scouts/components/ScoutDetailView";
+import { ScoutsFleetView } from "@hoggium/ui/features/scouts/components/ScoutsFleetView";
+import { ScratchpadView } from "@hoggium/ui/features/scouts/components/ScratchpadView";
+import { track } from "@hoggium/ui/shell/analytics";
 import { useState } from "react";
 import { AgentsTabLayout } from "./AgentsTabLayout";
 

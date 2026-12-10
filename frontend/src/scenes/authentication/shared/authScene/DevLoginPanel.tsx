@@ -8,11 +8,7 @@ import { LemonButton } from 'lib/lemon-ui/LemonButton'
 import { Lettermark } from 'lib/lemon-ui/Lettermark'
 import { Spinner } from 'lib/lemon-ui/Spinner'
 import { preflightLogic } from 'lib/logic/preflightLogic'
-import { oauthLogic } from 'lib/oauth/oauthLogic'
-import { OAUTH_REGIONS } from 'lib/utils/oauthClient'
 import { hashCodeForString } from 'lib/utils/strings'
-
-import { Region } from '~/types'
 
 import { DevUser, devLoginLogic } from '../devLoginLogic'
 import { DevOAuthConnectionSection } from './DevOAuthConnectionSection'
@@ -22,8 +18,6 @@ export function DevLoginPanel(): JSX.Element | null {
     const { preflight } = useValues(preflightLogic)
     const { devUsers, devLoginOptionsLoading, devLoginPanelOpen, createFreshAccountLoading } = useValues(devLoginLogic)
     const { devLogin, loadDevLoginOptions, createFreshAccount, setDevLoginPanelOpen } = useActions(devLoginLogic)
-    const { loginInProgress } = useValues(oauthLogic)
-    const { beginLogin } = useActions(oauthLogic)
 
     const isDebug = !!preflight?.is_debug
     const allowDevLogin = !!preflight?.allow_dev_login
@@ -95,26 +89,6 @@ export function DevLoginPanel(): JSX.Element | null {
                     </LemonButton>
                 )}
                 {allowDevLogin && <DevOAuthConnectionSection />}
-                <div>
-                    <p className="text-xs font-medium text-muted mb-1">Log in via OAuth</p>
-                    <div className="grid grid-cols-2 gap-1">
-                        {([Region.US, Region.EU] as const).map((region) => (
-                            <LemonButton
-                                key={region}
-                                type="secondary"
-                                size="small"
-                                fullWidth
-                                center
-                                disabledReason={loginInProgress ? 'Login in progress' : undefined}
-                                onClick={() => beginLogin(region)}
-                                data-attr={`dev-oauth-${region.toLowerCase()}`}
-                                icon={<span className="text-base leading-none">{OAUTH_REGIONS[region].flag}</span>}
-                            >
-                                {region === Region.US ? 'US Cloud' : 'EU Cloud'}
-                            </LemonButton>
-                        ))}
-                    </div>
-                </div>
             </div>
         </div>
     )

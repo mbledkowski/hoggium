@@ -1,7 +1,7 @@
-"""Forward arbitrary API requests to another PostHog project through a `posthog` connection.
+"""Forward arbitrary API requests to another Hoggium project through a `posthog` connection.
 
 A `posthog` integration (see `posthog.models.integration`) holds a user-consented, refreshable OAuth
-grant against another PostHog project, in another region or your own. This viewset lets the connecting
+grant against another Hoggium project, in another region or your own. This viewset lets the connecting
 user replay any request against that project's API — the server injects the stored token, so the
 caller (a browser, an agent sandbox, an MCP tool) never holds it.
 
@@ -25,7 +25,7 @@ import structlog
 from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework import serializers, status, viewsets
 from rest_framework.decorators import action
-from rest_framework.exceptions import NotFound, PermissionDenied, Throttled, ValidationError
+from rest_framework.exceptions import APIException, NotFound, PermissionDenied, Throttled, ValidationError
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.throttling import BaseThrottle
@@ -90,11 +90,24 @@ class ForwardResult:
     gateway_error: bool = False
 
 
+class PostHogConnectionNotConfigured(APIException):
+    status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+    default_code = "posthog_connection_not_configured"
+    default_detail = "This connection's region is not configured. Ask your instance administrator to configure it."
+
+
+def _connection_base_url(integration: IntegrationRecord) -> str:
+    try:
+        return posthog_connect_base_url(integration.config.get("region"))
+    except NotImplementedError as exc:
+        raise PostHogConnectionNotConfigured() from exc
+
+
 def _connection_access_token(integration: IntegrationRecord) -> str:
     refreshed = IntegrationManager.posthog.oauth.refresh_access_token(integration.team_id, integration.id)
     token = refreshed.sensitive_config.get("access_token")
     if not token:
-        raise ValidationError("This PostHog connection has no usable access token — reconnect it.")
+        raise ValidationError("This Hoggium connection has no usable access token — reconnect it.")
     return token
 
 
@@ -112,7 +125,7 @@ def _enforce_caller_covers_connection_scopes(request: Request, integration: Inte
         # target's token-response `scope`, which is OPTIONAL per RFC 6749 §5.1. If the target omitted
         # it, fail closed: a scoped (or leaked) key must not wield a grant whose reach we can't bound.
         raise PermissionDenied(
-            "This PostHog connection's granted scopes are unknown, so it can only be used with a "
+            "This Hoggium connection's granted scopes are unknown, so it can only be used with a "
             "full-access API key or a session. Reconnect it to record its scopes."
         )
     missing = granted - set(caller_scopes)
@@ -180,7 +193,7 @@ def _send_to_target(
     try:
         with _inflight_slot(integration.id) as acquired:
             if not acquired:
-                raise Throttled(detail="Too many concurrent requests through this PostHog connection.")
+                raise Throttled(detail="Too many concurrent requests through this Hoggium connection.")
             res = requests.request(
                 method,
                 url,
@@ -251,6 +264,7 @@ def _forward_through_connection(
     method: str,
     path: str,
     *,
+    base_url: str,
     query: dict[str, Any] | None = None,
     data: Any = None,
     mcp_origin: bool = False,
@@ -264,7 +278,6 @@ def _forward_through_connection(
     started through this connection. A forward that did not start from an MCP request must
     not be marked: the target organization restricts MCP, not connections."""
     token = _connection_access_token(integration)
-    base = posthog_connect_base_url(integration.config.get("region"))
     headers = {"Authorization": f"Bearer {token}", CONNECTION_MARKER_HEADER: "1"}
     if sandbox_origin:
         headers[SANDBOX_ORIGIN_HEADER] = "1"
@@ -275,23 +288,22 @@ def _forward_through_connection(
     return _send_to_target(
         integration,
         method,
-        f"{base}/{path}",
+        f"{base_url}/{path}",
         headers=headers,
         query=query,
         json_body=data if method in _METHODS_WITH_BODY else None,
     )
 
 
-def _connection_scoped_team_ids(integration: IntegrationRecord) -> list[int] | None:
+def _connection_scoped_team_ids(integration: IntegrationRecord, base_url: str) -> list[int] | None:
     """The projects the connection's token is limited to, read by having the target introspect the
     token itself. Self-introspection needs no extra scope. An empty list means the token is not
     limited to projects. None means the answer could not be read, and the caller must not guess."""
     token = _connection_access_token(integration)
-    base = posthog_connect_base_url(integration.config.get("region"))
     result = _send_to_target(
         integration,
         "POST",
-        f"{base}/oauth/introspect/",
+        f"{base_url}/oauth/introspect/",
         headers={"Authorization": f"Bearer {token}", CONNECTION_MARKER_HEADER: "1"},
         form={"token": token},
     )
@@ -313,7 +325,7 @@ class ConnectedProject:
 
 
 def _lookup_connected_project(
-    integration: IntegrationRecord, team_id: int, me: dict[str, Any]
+    integration: IntegrationRecord, team_id: int, me: dict[str, Any], *, base_url: str
 ) -> ConnectedProject | None:
     """Find the name and organization of a project on the far side that is not the user's current
     one. The current organization's team list is free, as `api/users/@me/` already returned it. A
@@ -329,7 +341,7 @@ def _lookup_connected_project(
                 organization_name=organization.get("name") or "",
             )
 
-    result = _forward_through_connection(integration, "GET", f"api/projects/{team_id}/")
+    result = _forward_through_connection(integration, "GET", f"api/projects/{team_id}/", base_url=base_url)
     project = result.data if isinstance(result.data, dict) else {}
     if result.status != status.HTTP_200_OK or project.get("id") != team_id:
         return None
@@ -389,11 +401,18 @@ class PostHogConnectionTargetErrorSerializer(serializers.Serializer):
     error = serializers.CharField(help_text="Why the connected project's context could not be read.")
 
 
+class PostHogConnectionConfigurationErrorSerializer(serializers.Serializer):
+    type = serializers.CharField(help_text="Error category.")
+    code = serializers.CharField(help_text="Stable error code: posthog_connection_not_configured.")
+    detail = serializers.CharField(help_text="Why the connection cannot be used.")
+    attr = serializers.CharField(allow_null=True, help_text="Request field associated with the error, if any.")
+
+
 # A `posthog` connection is an integration kind, so route its codegen (frontend types, MCP tools)
 # to the integrations product rather than the core bucket this module's path would otherwise imply.
 @extend_schema(extensions={"x-product": "integrations"})
 class PostHogConnectionViewSet(TeamAndOrgViewSetMixin, viewsets.GenericViewSet):
-    """Replay requests against another PostHog project via a `posthog` connection you created."""
+    """Replay requests against another Hoggium project via a `posthog` connection you created."""
 
     authentication_classes = [SessionAuthentication, PersonalAPIKeyAuthentication, OAuthAccessTokenAuthentication]
     scope_object = "integration"
@@ -410,29 +429,32 @@ class PostHogConnectionViewSet(TeamAndOrgViewSetMixin, viewsets.GenericViewSet):
         # Refuse to forward a request that itself arrived through a connection, so a same-region (or
         # cross-region) connection can't be chained into itself and tie up workers one hop at a time.
         if request.headers.get(CONNECTION_MARKER_HEADER):
-            raise ValidationError("A request forwarded through a PostHog connection cannot be forwarded again.")
+            raise ValidationError("A request forwarded through a Hoggium connection cannot be forwarded again.")
         integration = self._get_connection(pk)
         _enforce_caller_covers_connection_scopes(request, integration)
         return integration
 
     def _get_connection(self, pk: str | None) -> IntegrationRecord:
         if pk is None:
-            raise NotFound("No PostHog connection with that id in this project.")
+            raise NotFound("No Hoggium connection with that id in this project.")
         try:
             integration = IntegrationManager.posthog.oauth.get(self.team_id, int(pk))
         except (IntegrationNotFound, ValueError):
-            raise NotFound("No PostHog connection with that id in this project.")
+            raise NotFound("No Hoggium connection with that id in this project.")
         # A connection acts as the user who consented to it. Restrict use to that user so a broad,
         # any-scope grant can't become a team-wide confused deputy in the target project.
         if integration.created_by_id != getattr(self.request.user, "id", None):
-            raise PermissionDenied("You can only use a PostHog connection you created.")
+            raise PermissionDenied("You can only use a Hoggium connection you created.")
         return integration
 
     @extend_schema(
         request=PostHogConnectionForwardSerializer,
-        responses={200: OpenApiResponse(response=PostHogConnectionForwardResponseSerializer)},
-        summary="Forward a request through a PostHog connection",
-        description="Replay an API request against the connected PostHog project. The server injects the connection's token; the response is passed through.",
+        responses={
+            200: OpenApiResponse(response=PostHogConnectionForwardResponseSerializer),
+            503: OpenApiResponse(response=PostHogConnectionConfigurationErrorSerializer),
+        },
+        summary="Forward a request through a Hoggium connection",
+        description="Replay an API request against the connected Hoggium project. The server injects the connection's token; the response is passed through.",
     )
     @action(detail=True, methods=["post"], url_path="forward", required_scopes=["integration:write"])
     def forward(self, request: Request, pk: str | None = None, **kwargs: Any) -> Response:
@@ -446,6 +468,7 @@ class PostHogConnectionViewSet(TeamAndOrgViewSetMixin, viewsets.GenericViewSet):
             integration,
             payload["method"],
             _validate_target_path(payload["path"]),
+            base_url=_connection_base_url(integration),
             query=payload.get("query"),
             data=payload.get("data"),
             mcp_origin=is_mcp_request(request),
@@ -461,13 +484,15 @@ class PostHogConnectionViewSet(TeamAndOrgViewSetMixin, viewsets.GenericViewSet):
         responses={
             200: OpenApiResponse(response=PostHogConnectionTargetSerializer),
             502: OpenApiResponse(response=PostHogConnectionTargetErrorSerializer),
+            503: OpenApiResponse(response=PostHogConnectionConfigurationErrorSerializer),
         },
         summary="Read the connected project's identity",
-        description="Resolve which project, organization and region a PostHog connection points at, so callers can build target API paths without reading `api/users/@me/` through the connection first.",
+        description="Resolve which project, organization and region a Hoggium connection points at, so callers can build target API paths without reading `api/users/@me/` through the connection first.",
     )
     @action(detail=True, methods=["get"], url_path="target", required_scopes=["integration:read"])
     def target(self, request: Request, pk: str | None = None, **kwargs: Any) -> Response:
         integration = self._authorized_connection(request, pk)
+        base_url = _connection_base_url(integration)
 
         # A reconnect writes a new `refreshed_at` (a token refresh does too), so a new consent gets a new
         # key and takes effect at once instead of after the cache expires.
@@ -476,10 +501,10 @@ class PostHogConnectionViewSet(TeamAndOrgViewSetMixin, viewsets.GenericViewSet):
             cached = cache.get(cache_key)
         except Exception:
             cached = None
-        if cached:
+        if cached and cached.get("base_url") == base_url:
             return Response(cached)
 
-        result = _forward_through_connection(integration, "GET", "api/users/@me/")
+        result = _forward_through_connection(integration, "GET", "api/users/@me/", base_url=base_url)
         me = result.data if isinstance(result.data, dict) else {}
         team = me.get("team") or {}
         organization = me.get("organization") or {}
@@ -491,14 +516,13 @@ class PostHogConnectionViewSet(TeamAndOrgViewSetMixin, viewsets.GenericViewSet):
 
         # `api/users/@me/` reports the user's current project on the far side. The project picked at
         # consent can be a different one, and the token works only there.
-        base_url = posthog_connect_base_url(integration.config.get("region"))
         project = ConnectedProject(
             project_id=team["id"],
             project_name=team.get("name") or "",
             organization_id=str(organization.get("id") or ""),
             organization_name=organization.get("name") or "",
         )
-        scoped_team_ids = _connection_scoped_team_ids(integration)
+        scoped_team_ids = _connection_scoped_team_ids(integration, base_url)
         if scoped_team_ids is None:
             # Fail closed and do not cache: the current project is a guess until the token's scope is known.
             return Response(
@@ -514,7 +538,7 @@ class PostHogConnectionViewSet(TeamAndOrgViewSetMixin, viewsets.GenericViewSet):
                     },
                     status=status.HTTP_502_BAD_GATEWAY,
                 )
-            found = _lookup_connected_project(integration, scoped_team_ids[0], me)
+            found = _lookup_connected_project(integration, scoped_team_ids[0], me, base_url=base_url)
             if found is None:
                 return Response(
                     {

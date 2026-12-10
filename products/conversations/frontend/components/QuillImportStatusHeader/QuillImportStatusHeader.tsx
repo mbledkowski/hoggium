@@ -1,4 +1,4 @@
-import { Badge, Text } from '@posthog/quill'
+import { Badge, Text } from '@hoggium/quill'
 
 import { ImportStatus } from '../ImportStatusHeader/ImportStatusHeader'
 

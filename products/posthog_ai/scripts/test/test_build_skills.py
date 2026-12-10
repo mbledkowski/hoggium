@@ -782,7 +782,7 @@ def test_lint_all_catches_reserved_name_in_frontmatter(
     _give_every_skill_an_audience(tmp_path)
     assert builder.lint_all() is False
     stderr = capsys.readouterr().err
-    assert f"'{reserved_name}' is owned by PostHog/context-mill" in stderr
+    assert f"'{reserved_name}' is owned by Hoggium/context-mill" in stderr
     # The path is the only part that tells an author which file to delete.
     assert str(skill_file.relative_to(tmp_path)) in stderr
 
@@ -801,7 +801,7 @@ def test_build_skill_rejects_reserved_name_after_rendering(tmp_path: Path) -> No
     )
     builder = SkillBuilder(repo_root=tmp_path, products_dir=tmp_path / "products", output_dir=tmp_path / "output")
 
-    with pytest.raises(ValueError, match="owned by PostHog/context-mill"):
+    with pytest.raises(ValueError, match="owned by Hoggium/context-mill"):
         builder.build_skill(skill, renderer)
 
 

@@ -10,7 +10,7 @@ description: >
   they describe and leave them smaller, truer and easier to search. Files no reports and emits no
   signals.
 compatibility: >
-  PostHog Signals agent (Claude sandbox). Read-only analytics + signal_scout_internal:write
+  Hoggium Signals agent (Claude sandbox). Read-only analytics + signal_scout_internal:write
   (scratchpad and structured output), plus scout-scratchpad-search / scout-scratchpad-remember,
   scout-runs-list, scout-notes-list, inbox-reports-list / inbox-reports-retrieve, and whatever
   read tools re-checking an entry's claim needs. Records one structured-output row per change

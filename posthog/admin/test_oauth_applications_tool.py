@@ -168,7 +168,7 @@ class TestOAuthApplicationsTool(BaseTest):
 
     @parameterized.expand(
         [
-            ("waiting_for_a_link", False, "Off until it links a PostHog organization"),
+            ("waiting_for_a_link", False, "Off until it links a Hoggium organization"),
             ("blocked", True, "Blocked"),
         ]
     )
@@ -179,4 +179,4 @@ class TestOAuthApplicationsTool(BaseTest):
         content = self.client.get(f"/admin/console/oauth-applications/{self.app.pk}/").content.decode()
 
         assert label in content
-        assert ("Off until it links a PostHog organization" in content) == (not disabled)
+        assert ("Off until it links a Hoggium organization" in content) == (not disabled)

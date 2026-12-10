@@ -1,8 +1,8 @@
-import type { OrgProjectsMap } from "@posthog/core/auth/schemas";
-import { ROOT_LOGGER, type RootLogger } from "@posthog/di/logger";
-import { useService } from "@posthog/di/react";
-import { useAuthStateValue } from "@posthog/ui/features/auth/store";
-import { useSelectProjectMutation } from "@posthog/ui/features/auth/useAuthMutations";
+import type { OrgProjectsMap } from "@hoggium/core/auth/schemas";
+import { ROOT_LOGGER, type RootLogger } from "@hoggium/di/logger";
+import { useService } from "@hoggium/di/react";
+import { useAuthStateValue } from "@hoggium/ui/features/auth/store";
+import { useSelectProjectMutation } from "@hoggium/ui/features/auth/useAuthMutations";
 import { useEffect, useMemo } from "react";
 
 export interface ProjectInfo {

@@ -1,5 +1,5 @@
 import { IconRefresh } from '@posthog/icons'
-import { Button, Text, ToggleGroup, ToggleGroupItem } from '@posthog/quill'
+import { Button, Text, ToggleGroup, ToggleGroupItem } from '@hoggium/quill'
 
 import { RateLimitChartMode } from './rateLimitConfigLogic'
 import { formatTotalDuration } from './RateLimitSimulationChart'

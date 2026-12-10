@@ -3,19 +3,19 @@ import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
 import {
   clearAuthScopedQueries,
   refreshAuthStateQuery,
-} from "@posthog/ui/features/auth/authQueries";
-import { useAuthUiStateStore } from "@posthog/ui/features/auth/authUiStateStore";
-import type { IAuthSideEffects } from "@posthog/ui/features/auth/identifiers";
+} from "@hoggium/ui/features/auth/authQueries";
+import { useAuthUiStateStore } from "@hoggium/ui/features/auth/authUiStateStore";
+import type { IAuthSideEffects } from "@hoggium/ui/features/auth/identifiers";
 import {
   BROWSER_TABS_CLIENT,
   type BrowserTabsClient,
-} from "@posthog/ui/features/browser-tabs/browserTabsClient";
-import { resetCurrentChannel } from "@posthog/ui/features/canvas/stores/currentChannelStore";
-import { resetInboxReportActionDrafts } from "@posthog/ui/features/inbox/stores/inboxReportActionDraftStore";
-import { useOnboardingStore } from "@posthog/ui/features/onboarding/onboardingStore";
-import { resetSessionService } from "@posthog/ui/features/sessions/sessionServiceHost";
-import { openTaskInput } from "@posthog/ui/router/useOpenTask";
-import { track } from "@posthog/ui/shell/analytics";
+} from "@hoggium/ui/features/browser-tabs/browserTabsClient";
+import { resetCurrentChannel } from "@hoggium/ui/features/canvas/stores/currentChannelStore";
+import { resetInboxReportActionDrafts } from "@hoggium/ui/features/inbox/stores/inboxReportActionDraftStore";
+import { useOnboardingStore } from "@hoggium/ui/features/onboarding/onboardingStore";
+import { resetSessionService } from "@hoggium/ui/features/sessions/sessionServiceHost";
+import { openTaskInput } from "@hoggium/ui/router/useOpenTask";
+import { track } from "@hoggium/ui/shell/analytics";
 import { inject, injectable } from "inversify";
 
 @injectable()

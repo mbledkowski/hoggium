@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { Text } from '@posthog/quill'
+import { Text } from '@hoggium/quill'
 
 import { RestrictionScope, useRestrictedArea } from 'lib/components/RestrictedArea'
 import { TestAccountFilterSwitch } from 'lib/components/TestAccountFiltersSwitch'
@@ -73,7 +73,7 @@ export function FilterCheckDetails({
                             check={check}
                             canEditFilter={canEditFilter}
                         />
-                        {/* PostHog AI would change the project's filter, which only admins may change here. */}
+                        {/* Hoggium AI would change the project's filter, which only admins may change here. */}
                         {canEditFilter ? (
                             <FixWithPostHogAIButton insightProps={insightProps} check={check} />
                         ) : (

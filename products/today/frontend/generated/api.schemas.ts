@@ -4,7 +4,7 @@
  *   hogli build:openapi
  * Questions or issues? #team-devex on Slack
  *
- * PostHog API - generated
+ * Hoggium API - generated
  * OpenAPI spec version: 1.0.0
  */
 export interface ExcerptChoiceRequestApi {
@@ -493,7 +493,7 @@ export interface RecordingTargetApi {
 }
 
 export interface PageLinkApi {
-    /** Where the link goes, outside PostHog. */
+    /** Where the link goes, outside Hoggium. */
     url: string
     /** The link text. */
     text: string
@@ -566,7 +566,7 @@ export interface SignalViewApi {
     cited: CitedSourceEnumApi | null
     /** The recording the signal plays, if any. */
     recording: RecordingTargetApi | null
-    /** Where a scout finding links outside PostHog, if anywhere. */
+    /** Where a scout finding links outside Hoggium, if anywhere. */
     link: PageLinkApi | null
     /** What expanding the signal shows, if anything. */
     preview: SignalPreviewApi | null
@@ -792,9 +792,9 @@ export const SeasonalItemIconEnumApi = {
 } as const
 
 /**
- * * `ask_ai` - Do it with PostHog AI
- * * `open_page` - Open a page in PostHog
- * * `open_url` - Open a PostHog guide in a new tab
+ * * `ask_ai` - Do it with Hoggium AI
+ * * `open_page` - Open a page in Hoggium
+ * * `open_url` - Open a Hoggium guide in a new tab
  */
 export type SeasonalActionKindEnumApi = (typeof SeasonalActionKindEnumApi)[keyof typeof SeasonalActionKindEnumApi]
 
@@ -805,14 +805,14 @@ export const SeasonalActionKindEnumApi = {
 } as const
 
 export interface SeasonalActionApi {
-    /** What the item's button does. ask_ai starts PostHog AI with the prompt. open_page opens a page in PostHog. open_url opens a PostHog guide in a new tab.
+    /** What the item's button does. ask_ai starts Hoggium AI with the prompt. open_page opens a page in Hoggium. open_url opens a Hoggium guide in a new tab.
      *
-     * * `ask_ai` - Do it with PostHog AI
-     * * `open_page` - Open a page in PostHog
-     * * `open_url` - Open a PostHog guide in a new tab */
+     * * `ask_ai` - Do it with Hoggium AI
+     * * `open_page` - Open a page in Hoggium
+     * * `open_url` - Open a Hoggium guide in a new tab */
     kind: SeasonalActionKindEnumApi
     /**
-     * For ask_ai, the prompt PostHog AI starts with. Null for other actions.
+     * For ask_ai, the prompt Hoggium AI starts with. Null for other actions.
      * @nullable
      */
     prompt?: string | null
@@ -876,7 +876,7 @@ export interface SeasonalChecklistItemApi {
     /** What the item's button does. */
     action: SeasonalActionApi
     /**
-     * Whether PostHog can see the item is already done for this person. Null when it cannot tell, so the person ticks it.
+     * Whether Hoggium can see the item is already done for this person. Null when it cannot tell, so the person ticks it.
      * @nullable
      */
     done: boolean | null

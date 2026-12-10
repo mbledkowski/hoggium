@@ -7,13 +7,13 @@ import {
   TabsTrigger,
   Text,
 } from "@posthog/quill";
-import { TaskCommentsList } from "@posthog/ui/features/canvas/components/TaskCommentsList";
-import { useGenerateFreeformCanvas } from "@posthog/ui/features/canvas/hooks/useGenerateFreeformCanvas";
-import { useCanvasChatPanelStore } from "@posthog/ui/features/canvas/stores/canvasChatPanelStore";
-import { EmbeddedSessionView } from "@posthog/ui/features/sessions/components/EmbeddedSessionView";
-import { taskDetailQuery } from "@posthog/ui/features/tasks/queries";
-import { ChromeBar } from "@posthog/ui/primitives/ChromeBar";
-import { LoadingState } from "@posthog/ui/primitives/LoadingState";
+import { TaskCommentsList } from "@hoggium/ui/features/canvas/components/TaskCommentsList";
+import { useGenerateFreeformCanvas } from "@hoggium/ui/features/canvas/hooks/useGenerateFreeformCanvas";
+import { useCanvasChatPanelStore } from "@hoggium/ui/features/canvas/stores/canvasChatPanelStore";
+import { EmbeddedSessionView } from "@hoggium/ui/features/sessions/components/EmbeddedSessionView";
+import { taskDetailQuery } from "@hoggium/ui/features/tasks/queries";
+import { ChromeBar } from "@hoggium/ui/primitives/ChromeBar";
+import { LoadingState } from "@hoggium/ui/primitives/LoadingState";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 

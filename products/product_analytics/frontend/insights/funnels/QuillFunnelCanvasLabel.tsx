@@ -1,7 +1,7 @@
 import { Fragment, ReactNode } from 'react'
 
 import { IconInfo, IconTestTube } from '@posthog/icons'
-import { Button, Separator, Text, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Button, Separator, Text, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 

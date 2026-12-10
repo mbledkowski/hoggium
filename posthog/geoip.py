@@ -1,24 +1,49 @@
+import os
 import ipaddress
 from dataclasses import dataclass
 from functools import lru_cache
+from pathlib import Path
 from typing import Optional, TypedDict
 
+from django.conf import settings
 from django.contrib.gis.geoip2 import GeoIP2
 
 import structlog
 
-from posthog.exceptions_capture import capture_exception
-
 logger = structlog.get_logger(__name__)
 
-try:
-    geoip: Optional[GeoIP2] = GeoIP2(cache=8)
-    # Cache setting corresponds to MODE_MEMORY: Load database into memory. Pure Python.
-    # Provides faster performance but uses more memory.
-except Exception as e:
-    # Inform error tracking, but don't bring down the app
-    capture_exception(e)
-    geoip = None
+
+def _find_geoip_database(path: Optional[str | os.PathLike[str]] = None) -> Optional[Path]:
+    raw_path = path if path is not None else getattr(settings, "GEOIP_PATH", None)
+    if not raw_path:
+        return None
+    base = Path(raw_path)
+    city = getattr(settings, "GEOIP_CITY", "GeoLite2-City.mmdb")
+    country = getattr(settings, "GEOIP_COUNTRY", "GeoLite2-Country.mmdb")
+    for candidate in (base, base / city, base / country):
+        if candidate.is_file():
+            return candidate
+    return None
+
+
+def load_geoip(path: Optional[str | os.PathLike[str]] = None) -> Optional[GeoIP2]:
+    db_path = _find_geoip_database(path)
+    if db_path is None:
+        return None
+    try:
+        # Cache setting corresponds to MODE_MEMORY: load database into memory for fast lookups.
+        return GeoIP2(path=str(db_path), cache=8)
+    except Exception:
+        logger.exception("geoip_database_load_failed", path=str(db_path))
+        return None
+
+
+geoip: Optional[GeoIP2] = load_geoip()
+
+
+def is_geoip_available() -> bool:
+    return geoip is not None
+
 
 VALID_GEOIP_PROPERTIES = [
     "city_name",

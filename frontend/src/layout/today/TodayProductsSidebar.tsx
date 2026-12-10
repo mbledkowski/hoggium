@@ -1,7 +1,9 @@
+import { Text } from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
 import { Fragment, useMemo } from 'react'
 
-import { Text } from '@posthog/quill'
+import { preflightLogic } from 'lib/logic/preflightLogic'
+import { getSceneUnavailableReason } from 'scenes/sceneUnavailable'
 
 import { NavProductIcon } from '~/layout/panel-layout/navbar/tabs/NavProductIcon'
 import { productsItemName } from '~/layout/panel-layout/navbar/tabs/productsCatalog'
@@ -40,6 +42,7 @@ export function TodayProductsSidebar(): JSX.Element {
         [pinnedProducts]
     )
 
+    const { preflight } = useValues(preflightLogic)
     // A product can show in Starred and in its category, so the group keeps the rows apart on the keyboard path.
     const renderProduct = (item: FileSystemImport, group: string, position: number): JSX.Element => (
         <TodayProductRow
@@ -75,6 +78,7 @@ export function TodayProductsSidebar(): JSX.Element {
                 {pinnedProducts.length > 0 && (
                     <div className="flex flex-col gap-px pb-2">
                         {pinnedProducts.map((item, index) => {
+                            const disabledReason = preflight ? getSceneUnavailableReason(item.sceneKey) : undefined
                             const row = (
                                 <SidebarRow
                                     value={`pinned:${item.href}`}
@@ -82,8 +86,11 @@ export function TodayProductsSidebar(): JSX.Element {
                                     icon={<NavProductIcon item={item} />}
                                     to={item.href ?? ''}
                                     active={item.href === activeHref}
+                                    disabledReason={disabledReason}
                                     dataAttr="today-tool-pinned"
-                                    onClick={() => productOpened(item, 'pinned', null, index)}
+                                    onClick={
+                                        disabledReason ? undefined : () => productOpened(item, 'pinned', null, index)
+                                    }
                                 />
                             )
                             const preview = pinnedPreviews.get(item.href)

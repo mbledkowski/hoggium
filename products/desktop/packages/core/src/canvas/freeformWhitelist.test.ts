@@ -17,6 +17,18 @@ describe("checkFreeformImports", () => {
     expect(checkFreeformImports(code)).toEqual({ ok: true, violations: [] });
   });
 
+  it("accepts old @posthog/quill saved-source imports as an alias of @hoggium/quill", () => {
+    const code = `
+      import { Button } from "@posthog/quill";
+      export default function App() { return null; }
+    `;
+    expect(checkFreeformImports(code)).toEqual({ ok: true, violations: [] });
+
+    const map = buildImportMap();
+    expect(map.imports["@posthog/quill"]).toBe(map.imports["@hoggium/quill"]);
+    expect(map.imports["@posthog/quill"]).toBeTruthy();
+  });
+
   it.each([
     ['import x from "lodash";', 'non-whitelisted module "lodash"'],
     ['import "node:fs";', 'non-whitelisted module "node:fs"'],

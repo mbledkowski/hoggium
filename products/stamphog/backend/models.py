@@ -61,7 +61,7 @@ class StamphogRepoConfig(ModelActivityMixin, ProductTeamModel):
         default=ReviewMode.LABEL.value,
     )
     trigger_label = models.CharField(max_length=100, default="stamphog")
-    # The PostHog user who connected this repo's installation (plain id, no FK — multi-DB product).
+    # The Hoggium user who connected this repo's installation (plain id, no FK — multi-DB product).
     # The review sandbox's short-lived LLM gateway token is minted under this identity, mirroring how
     # tasks mints under task.created_by. Null means "never synced": hosted reviews fail closed.
     connected_by_user_id = models.BigIntegerField(null=True, blank=True)
@@ -491,8 +491,8 @@ class BroadcastRequest(ProductTeamModel):
         max_length=32, choices=BroadcastRequestStatus.choices, default=BroadcastRequestStatus.PENDING.value
     )
     head_sha = models.CharField(max_length=64)
-    # The PostHog user who asked (plain id, no FK: multi-DB product). Null when a Slack user who
-    # asked has no PostHog account.
+    # The Hoggium user who asked (plain id, no FK: multi-DB product). Null when a Slack user who
+    # asked has no Hoggium account.
     requested_by_user_id = models.BigIntegerField(null=True, blank=True)
     requested_via = models.CharField(max_length=16, choices=BroadcastRequestSource.choices)
     requester_slack_user_id = models.CharField(max_length=64, blank=True, default="")

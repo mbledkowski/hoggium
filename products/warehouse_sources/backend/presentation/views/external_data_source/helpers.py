@@ -61,7 +61,7 @@ _SOURCE_USAGE_TYPES = frozenset({WAREHOUSE_SOURCE_USAGE_TYPE, UNREADABLE_WAREHOU
 
 REFRESH_SCHEMAS_FALLBACK_ERROR_MESSAGE = "Could not fetch schemas from source."
 
-RESERVED_SOURCE_NAME_MESSAGE = "This source name is reserved by PostHog."
+RESERVED_SOURCE_NAME_MESSAGE = "This source name is reserved by Hoggium."
 
 INVALID_CREDENTIALS_FALLBACK_MESSAGE = (
     "We couldn't validate those credentials. Check they're correct and have the required access, then try again."
@@ -83,7 +83,7 @@ def _source_unavailable_message(source_type: str) -> str:
     # user it isn't ready rather than exposing the internal "schema discovery" wording.
     return (
         f"The {source_type} source isn't available to connect yet. "
-        "Choose a different source, or contact support if you were expecting it."
+        "Choose a different source, or contact your instance administrator if you were expecting it."
     )
 
 

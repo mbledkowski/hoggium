@@ -4,7 +4,7 @@
  *   hogli build:openapi
  * Questions or issues? #team-devex on Slack
  *
- * PostHog API - generated
+ * Hoggium API - generated
  * OpenAPI spec version: 1.0.0
  */
 import * as zod from 'zod'
@@ -475,7 +475,7 @@ export const DashboardV2QueryBatchCreateBody = /* @__PURE__ */ zod.object({
                                 '\* `query` - Query\n\* `insight` - Insight\n\* `hogql` - HogQL\n\* `promql` - PromQL\n\* `logql` - LogQL'
                             )
                             .describe(
-                                "'query': `query` is a PostHog query node as JSON, bare or as `{query: <query node>, filters?, variables?}`, as a PostHog dashboard sends to `\/query`. 'insight' is a deprecated name for 'query'. 'hogql': `query` is SQL that reads the time range through `{filters}`. 'promql' and 'logql': `query` is the expression, run as a range query over the panel's time range.\n\n\* `query` - Query\n\* `insight` - Insight\n\* `hogql` - HogQL\n\* `promql` - PromQL\n\* `logql` - LogQL"
+                                "'query': `query` is a Hoggium query node as JSON, bare or as `{query: <query node>, filters?, variables?}`, as a Hoggium dashboard sends to `\/query`. 'insight' is a deprecated name for 'query'. 'hogql': `query` is SQL that reads the time range through `{filters}`. 'promql' and 'logql': `query` is the expression, run as a range query over the panel's time range.\n\n\* `query` - Query\n\* `insight` - Insight\n\* `hogql` - HogQL\n\* `promql` - PromQL\n\* `logql` - LogQL"
                             ),
                         query: zod
                             .string()
@@ -572,7 +572,7 @@ export const DashboardV2QueryBatchCreateBody = /* @__PURE__ */ zod.object({
                             operator: zod
                                 .string()
                                 .max(dashboardV2QueryBatchCreateBodyQueriesItemPropertiesItemOperatorMax)
-                                .describe('A PostHog property operator, such as `exact`, `is_not` or `icontains`.'),
+                                .describe('A Hoggium property operator, such as `exact`, `is_not` or `icontains`.'),
                             value: zod
                                 .array(
                                     zod
@@ -956,7 +956,7 @@ export const DashboardsCreateTextTileCreateBody = /* @__PURE__ */ zod.object({
         .max(dashboardsCreateTextTileCreateBodyAgentContextMax)
         .nullish()
         .describe(
-            "Optional context that helps AI agents make consistent dashboard updates, such as Data Catalog metric names, data sources, tile-specific query assumptions, caveats, or editing guidance. PostHog's Data Catalog is the semantic layer. Store canonical metric definitions there, not in this field. An empty string or null means there is no agent context. Shared and exported dashboards, and organizations without AI data processing approval, omit this field. Max 10000 characters."
+            "Optional context that helps AI agents make consistent dashboard updates, such as Data Catalog metric names, data sources, tile-specific query assumptions, caveats, or editing guidance. Hoggium's Data Catalog is the semantic layer. Store canonical metric definitions there, not in this field. An empty string or null means there is no agent context. Shared and exported dashboards, and organizations without AI data processing approval, omit this field. Max 10000 characters."
         ),
     layouts: zod
         .object({
@@ -1060,7 +1060,7 @@ export const DashboardsUpdateTextTileCreateBody = /* @__PURE__ */ zod.object({
         .max(dashboardsUpdateTextTileCreateBodyAgentContextMax)
         .nullish()
         .describe(
-            "Optional context that helps AI agents make consistent dashboard updates, such as Data Catalog metric names, data sources, tile-specific query assumptions, caveats, or editing guidance. PostHog's Data Catalog is the semantic layer. Store canonical metric definitions there, not in this field. An empty string or null means there is no agent context. Shared and exported dashboards, and organizations without AI data processing approval, omit this field. Max 10000 characters."
+            "Optional context that helps AI agents make consistent dashboard updates, such as Data Catalog metric names, data sources, tile-specific query assumptions, caveats, or editing guidance. Hoggium's Data Catalog is the semantic layer. Store canonical metric definitions there, not in this field. An empty string or null means there is no agent context. Shared and exported dashboards, and organizations without AI data processing approval, omit this field. Max 10000 characters."
         ),
     layouts: zod
         .object({

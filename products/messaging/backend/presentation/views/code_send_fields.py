@@ -49,7 +49,7 @@ CONTROL_CHARACTERS = re.compile(r"[\x00-\x1f\x7f]")
 
 ADDRESS_FIELDS = ("cc", "bcc")
 CODE_SEND_EXTRA_FIELDS = (*ADDRESS_FIELDS, "attachments", "headers", "tags")
-# SES sends at most 15 headers, and PostHog adds up to 7 of its own.
+# SES sends at most 15 headers, and Hoggium adds up to 7 of its own.
 MAX_CUSTOM_HEADERS = 8
 # SES takes at most 870 characters per header value, and a non-ASCII value goes out RFC 2047 encoded at about
 # three times its UTF-8 size.
@@ -57,10 +57,10 @@ MAX_HEADER_VALUE_LENGTH = 870
 MAX_NON_ASCII_HEADER_VALUE_BYTES = 200
 CUSTOM_HEADER_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]{0,76}")
 LIST_HEADERS = frozenset({"in-reply-to", "references", "list-unsubscribe", "list-unsubscribe-post", "list-id"})
-# PostHog reads these to attribute delivery, so a caller must not set them. The CDP API checks the same rules.
+# Hoggium reads these to attribute delivery, so a caller must not set them. The CDP API checks the same rules.
 RESERVED_HEADER_PREFIXES = ("x-posthog-", "x-ses-")
 MAX_TAGS = 10
-# SES tag names and values take these characters only, and PostHog prefixes each name.
+# SES tag names and values take these characters only, and Hoggium prefixes each name.
 # A name starts with a letter or digit, so a JSON parser never reads it as a special key like `__proto__`.
 TAG_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}")
 TAG_VALUE = re.compile(r"[A-Za-z0-9_-]{1,256}")
@@ -69,7 +69,7 @@ TAG_VALUE = re.compile(r"[A-Za-z0-9_-]{1,256}")
 def validate_pipeline_address(address: str) -> None:
     if not PIPELINE_ADDRESS_PATTERN.fullmatch(address):
         raise serializers.ValidationError(
-            "Enter an address PostHog can send to, like jane@example.com. Quoted names, IP addresses and "
+            "Enter an address Hoggium can send to, like jane@example.com. Quoted names, IP addresses and "
             "non-ASCII domains aren't supported."
         )
 
@@ -124,7 +124,7 @@ class NullableOmittableBooleanField(serializers.BooleanField):
                 "properties": {
                     "opens": {
                         "type": "boolean",
-                        "description": "Whether PostHog adds its open pixel to the email. Defaults to true.",
+                        "description": "Whether Hoggium adds its open pixel to the email. Defaults to true.",
                     },
                     "clicks": {
                         "type": "boolean",
@@ -289,11 +289,11 @@ class _NamedStringsField(serializers.Field):
     def to_internal_value(self, data: Any) -> dict[str, str]:
         # A form field holds a string, not an object, so it is refused instead of read as no entries.
         if not isinstance(data, Mapping) or len(data) > self.max_items or len(self._names(data)) < len(data):
-            raise serializers.ValidationError(f"PostHog can't send these {self.noun}s.", code=self.code)
+            raise serializers.ValidationError(f"Hoggium can't send these {self.noun}s.", code=self.code)
         for name, value in data.items():
             if not isinstance(value, str) or not _encodes_as_utf8(value) or not self.entry_allowed(name, value):
                 named = f"the `{name[:80]}` {self.noun}" if _encodes_as_utf8(name) else f"this {self.noun}"
-                raise serializers.ValidationError(f"PostHog can't send {named}.", code=self.code)
+                raise serializers.ValidationError(f"Hoggium can't send {named}.", code=self.code)
         return dict(data)
 
     def to_representation(self, value: dict[str, str]) -> dict[str, str]:
@@ -347,19 +347,19 @@ class Reason:
 
 
 _ADDRESS_REASON = Reason(
-    why="PostHog sends a copy to every address in `cc` and `bcc`, so each one must be a single address.",
+    why="Hoggium sends a copy to every address in `cc` and `bcc`, so each one must be a single address.",
     fix="Send one address or a list of up to 10 bare addresses, such as `jane@example.com`.",
 )
 _ATTACHMENT_REASON = Reason(
-    why="PostHog attaches files you uploaded first, each named by its SHA-256 and given a file name.",
+    why="Hoggium attaches files you uploaded first, each named by its SHA-256 and given a file name.",
     fix=f"Upload each file through `{UPLOAD_ROUTE}`, then send it as `{{sha256, filename}}`.",
 )
 _SHA256_REASON = Reason(
-    why="PostHog stores each uploaded file under its SHA-256, so the hash names the file.",
+    why="Hoggium stores each uploaded file under its SHA-256, so the hash names the file.",
     fix="Send the SHA-256 of the file's bytes as 64 lowercase hex characters, as you sent it to the upload.",
 )
 _INLINE_CONTENT_REASON = Reason(
-    why="PostHog attaches only uploaded files, and the send names each one by its SHA-256.",
+    why="Hoggium attaches only uploaded files, and the send names each one by its SHA-256.",
     fix=f"Upload the file through `{UPLOAD_ROUTE}`, then send it as `{{sha256, filename}}` without `content`.",
 )
 TOO_MANY_FILES_REASON = Reason(
@@ -367,7 +367,7 @@ TOO_MANY_FILES_REASON = Reason(
     fix=f"Name at most {MAX_ATTACHMENTS} files, and link to any others from the email body.",
 )
 MESSAGE_TOO_LARGE_REASON = Reason(
-    why="PostHog's email provider takes emails up to 40 MB, and Base64 encoding makes each file about a third larger.",
+    why="Hoggium's email provider takes emails up to 40 MB, and Base64 encoding makes each file about a third larger.",
     fix=f"Keep the email under {MESSAGE_LIMIT}: send fewer or smaller files, or link to large files from the "
     "email body.",
 )
@@ -378,7 +378,7 @@ _COPY_LIMIT_REASON = Reason(
 )
 _HEADER_LENGTH_REASONS = {
     field: Reason(
-        why=f"PostHog puts `{field}` into the email's headers, which take at most {limit} characters for it.",
+        why=f"Hoggium puts `{field}` into the email's headers, which take at most {limit} characters for it.",
         fix=f"Shorten `{field}` to {limit} characters or fewer.",
     )
     for field, limit in (
@@ -409,12 +409,12 @@ _REASONS_BY_CODE = {
         fix="Send the bare ID, such as `logo`, and reference it as `cid:logo` in the HTML.",
     ),
     "field_not_accepted": Reason(
-        why="This PostHog version doesn't take the field yet, so it refused the email instead of sending it "
+        why="This Hoggium version doesn't take the field yet, so it refused the email instead of sending it "
         "without it.",
-        fix="Send the email without this field, or send it again once PostHog takes the field.",
+        fix="Send the email without this field, or send it again once Hoggium takes the field.",
     ),
     "invalid_header": Reason(
-        why="PostHog sets the headers that decide who an email is from and how its delivery is tracked, and each "
+        why="Hoggium sets the headers that decide who an email is from and how its delivery is tracked, and each "
         "header goes into the email as one line.",
         fix=f"Send at most {MAX_CUSTOM_HEADERS} headers, each once: `In-Reply-To`, `References`, `List-Unsubscribe`, "
         f"`List-Unsubscribe-Post`, `List-Id` or your own `X-` header, but not `X-PostHog-` or `X-SES-`. Give each a "
@@ -422,7 +422,7 @@ _REASONS_BY_CODE = {
         f"non-ASCII text, up to {MAX_NON_ASCII_HEADER_VALUE_BYTES} UTF-8 bytes. Send them in a JSON body.",
     ),
     "invalid_tag": Reason(
-        why="PostHog sends each tag to its email provider, which takes only letters, numbers, `_` and `-`.",
+        why="Hoggium sends each tag to its email provider, which takes only letters, numbers, `_` and `-`.",
         fix=f"Send at most {MAX_TAGS} tags, each a name of 1 to 64 that starts with a letter or digit, and a value of 1 to 256.",
     ),
     "template_key_only": Reason(
@@ -440,7 +440,7 @@ def refused_attachment(
     attr = "attachments" if index is None else f"attachments__{index}__sha256"
     if isinstance(error, AttachmentNotUploaded):
         return ExplainedRefusal(
-            "A file this email names isn't uploaded, so PostHog didn't send the email.",
+            "A file this email names isn't uploaded, so Hoggium didn't send the email.",
             code="attachment_not_uploaded",
             attr=attr,
             why="This project has no uploaded file with this SHA-256. Its upload didn't finish, it expired, or it "
@@ -448,7 +448,7 @@ def refused_attachment(
             fix=f"Upload the file through `{UPLOAD_ROUTE}` and wait for its upload to succeed, then send again.",
         )
     return ExplainedRefusal(
-        "These files make the email larger than PostHog can send, so it didn't send the email.",
+        "These files make the email larger than Hoggium can send, so it didn't send the email.",
         code="message_too_large",
         attr=attr,
         why=MESSAGE_TOO_LARGE_REASON.why,
@@ -458,7 +458,7 @@ def refused_attachment(
 
 def field_not_accepted_refusal(field: str) -> serializers.ValidationError:
     return serializers.ValidationError(
-        {field: "PostHog doesn't take this field yet, so it didn't send the email."}, code="field_not_accepted"
+        {field: "Hoggium doesn't take this field yet, so it didn't send the email."}, code="field_not_accepted"
     )
 
 

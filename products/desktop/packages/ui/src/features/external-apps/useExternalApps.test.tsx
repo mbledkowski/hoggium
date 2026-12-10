@@ -11,7 +11,7 @@ const mockClient = vi.hoisted(() => ({
     setLastUsed: { mutate: vi.fn() },
   },
 }));
-vi.mock("@posthog/host-router/react", () => ({
+vi.mock("@hoggium/host-router/react", () => ({
   useHostTRPCClient: () => mockClient,
 }));
 

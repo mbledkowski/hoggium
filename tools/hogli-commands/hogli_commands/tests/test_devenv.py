@@ -457,6 +457,10 @@ class TestDockerProfiles:
         result = resolver.resolve(["feature_flags"])
         assert "etcd" in result.docker_profiles
 
+        # web_analytics and product_analytics need the bundled page renderers
+        for intent in ("web_analytics", "product_analytics"):
+            assert "browser_rendering" in resolver.resolve([intent]).docker_profiles, intent
+
 
 class TestDockerComposeProjectName:
     """Test project-name selection in the generated docker compose command."""
@@ -477,7 +481,7 @@ class TestDockerComposeProjectName:
 
     @parameterized.expand(
         [
-            ("plain name", "posthog-worktree", "posthog-worktree"),
+            ("plain name", "hoggium-worktree", "hoggium-worktree"),
             ("value with a space", "posthog dev", "posthog dev"),
             ("value with shell metacharacters", "posthog; rm -rf /", "posthog; rm -rf /"),
         ]
@@ -1147,6 +1151,72 @@ class TestPersonhogEnvInjection:
                 assert "PERSONHOG_ADDR" in shell, f"PERSONHOG_ADDR should be in {proc_name} shell"
             else:
                 assert "PERSONHOG_ADDR" not in shell, f"PERSONHOG_ADDR should not be in {proc_name} shell"
+
+
+class TestPageRendererEnvInjection:
+    """The bundled page renderers' URLs are defaulted on Django procs when browser_rendering is active."""
+
+    _RENDERER_VARS = ("BROWSERLESS_CDP_URL", "HEATMAP_BROWSERLESS_URL", "PAGE_EXPORT_SITE_URL")
+    _DJANGO_PROCS = ("backend", "celery-worker", "temporal-worker")
+
+    def _generate(self, *, with_rendering: bool) -> dict[str, Any]:
+        capabilities = {"core_infra": Capability(name="core_infra", description="Core", requires=[])}
+        intent_capabilities = ["core_infra"]
+        if with_rendering:
+            capabilities["browser_rendering"] = Capability(
+                name="browser_rendering",
+                description="Renderers",
+                requires=["core_infra"],
+                docker_profiles=["browser_rendering"],
+            )
+            intent_capabilities.append("browser_rendering")
+        intent_map = IntentMap(
+            version="1.0",
+            capabilities=capabilities,
+            intents={"insights": Intent(name="insights", description="Insights", capabilities=intent_capabilities)},
+            always_required=list(self._DJANGO_PROCS),
+        )
+        registry = MockRegistry({"core_infra": ["docker-compose"]})
+        for proc_name in self._DJANGO_PROCS:
+            registry._processes[proc_name] = {"shell": f"./bin/start-{proc_name}", "capability": ""}
+        resolved = IntentResolver(intent_map, registry).resolve(["insights"])
+        return MprocsGenerator(registry).generate(resolved).procs
+
+    def _renderer_env_after(self, shell: str, incoming: dict[str, str]) -> dict[str, str]:
+        """Run a generated proc shell's export statements and report the renderer variables they leave."""
+        exports = [segment.strip() for segment in shell.split("&&") if segment.strip().startswith("export ")]
+        report = "printf '%s\\n' " + " ".join(f'"${{{var}}}"' for var in self._RENDERER_VARS)
+        result = subprocess.run(
+            ["bash", "-c", " && ".join([*exports, report])],
+            env={"PATH": os.environ["PATH"], **incoming},
+            capture_output=True,
+            text=True,
+            timeout=10,
+            check=False,
+        )
+        assert result.returncode == 0, result.stderr
+        return dict(zip(self._RENDERER_VARS, result.stdout.splitlines()))
+
+    @parameterized.expand(
+        [
+            ("unset", (None, None, None)),
+            ("set", ("ws://browserless:3000", "http://browserless:3000", "http://web:8000")),
+            ("empty", ("", "", "")),
+        ]
+    )
+    def test_proc_shell_defaults_only_unset_variables(self, _case: str, incoming_values: tuple) -> None:
+        """An unset variable gets the bundled renderer; a developer's value, empty one included, wins."""
+        defaults = dict(zip(self._RENDERER_VARS, ("ws://127.0.0.1:3007", "http://127.0.0.1:3008", "http://proxy:8000")))
+        incoming = {var: value for var, value in zip(self._RENDERER_VARS, incoming_values) if value is not None}
+        procs = self._generate(with_rendering=True)
+        for proc_name in self._DJANGO_PROCS:
+            assert self._renderer_env_after(procs[proc_name]["shell"], incoming) == {**defaults, **incoming}, proc_name
+
+    def test_proc_shell_untouched_without_the_capability(self) -> None:
+        procs = self._generate(with_rendering=False)
+
+        for proc_name in self._DJANGO_PROCS:
+            assert "BROWSERLESS_CDP_URL" not in procs[proc_name]["shell"], proc_name
 
 
 class TestParseExcludeInput:

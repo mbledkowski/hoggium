@@ -1,6 +1,6 @@
 # MCP tool definitions. Tools are opt-in: an operation is exposed only when it has an entry here.
-# List operations without an entry: pnpm --filter=@posthog/mcp run scaffold-yaml -- --candidates --product platform_features
-# Add one: pnpm --filter=@posthog/mcp run scaffold-yaml -- --add <operationId> --product platform_features
+# List operations without an entry: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --candidates --product platform_features
+# Add one: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --add <operationId> --product platform_features
 # To keep an operation off on purpose, set enabled: false and give a disabled_reason.
 category: Platform Features
 feature: platform_features
@@ -350,14 +350,14 @@ tools:
             idempotent: true
         title: Get an organization member's GitHub username.
         description: >
-            Resolve the GitHub username (login) for a single organization member, given their PostHog user UUID
+            Resolve the GitHub username (login) for a single organization member, given their Hoggium user UUID
             (obtainable from org-members-list, or "@me" for the current user). Returns null if the member has no GitHub
             identity linked. Use this when you know which member you want and need their GitHub handle — for example to
             set suggested reviewers.
         param_overrides:
             user__uuid:
                 description: |
-                    The PostHog user UUID of the organization member, as returned by org-members-list. Pass "@me"
+                    The Hoggium user UUID of the organization member, as returned by org-members-list. Pass "@me"
                     for the current user.
     org-member-offboarding-review:
         operation: members_offboarding_preview_retrieve
@@ -387,10 +387,10 @@ tools:
             idempotent: false
         title: Create organization
         description: >
-            Create an organization with the caller as its owner. PostHog also creates a default project in it. Use an
+            Create an organization with the caller as its owner. Hoggium also creates a default project in it. Use an
             organization to keep separate companies or billing accounts apart. To separate environments such as staging
             and production, use `project-create` in the current organization instead. Always confirm the name with the
-            user before calling this. PostHog makes the new organization the user's current organization in the web app,
+            user before calling this. Hoggium makes the new organization the user's current organization in the web app,
             so tell the user. This session stays in its current organization: call `switch-organization` with the
             returned ID to work in the new one. If `switch-organization` is unavailable, the connection is pinned to one
             organization, so ask the user to reconnect. If this call fails with a permission error, do not call it
@@ -417,7 +417,7 @@ tools:
         title: Enforce two-factor authentication org-wide
         description: >
             Enable or disable organization-wide two-factor authentication (2FA) enforcement. When enabled, every member
-            of the organization is required to set up 2FA before they can continue using PostHog. This is an admin-only,
+            of the organization is required to set up 2FA before they can continue using Hoggium. This is an admin-only,
             security-sensitive change that affects all members at once. Requires human typed confirmation. Set
             `enforce_2fa` to true to require 2FA org-wide, or false to lift the requirement.
         include_params:
@@ -441,7 +441,7 @@ tools:
             message: >
                 About to set organization-wide two-factor-authentication enforcement to {enforce_2fa}. This immediately
                 affects every member of the organization — when enabled, all members must set up 2FA before they can
-                continue using PostHog. Reply 'confirm' to proceed.
+                continue using Hoggium. Reply 'confirm' to proceed.
             action_label: change 2FA enforcement
     organization-get:
         operation: retrieve
@@ -557,7 +557,7 @@ tools:
         title: Get pinned tabs and homepage.
         description: >
             Get the authenticated user's pinned navigation tabs and configured homepage for the current team. The
-            homepage is the page opened when the user clicks the PostHog logo or hits `/` — it can point at any PostHog
+            homepage is the page opened when the user clicks the Hoggium logo or hits `/` — it can point at any Hoggium
             destination (dashboard, insight, search, scene, etc.). Pass `@me` as the UUID.
         param_overrides:
             uuid:
@@ -574,7 +574,7 @@ tools:
         title: Update pinned tabs and homepage.
         description: >
             Update the authenticated user's pinned tabs and/or homepage for the current team. Pass `@me` as the UUID.
-            The homepage can be set to any PostHog destination by passing a tab descriptor with `pathname` (and optional
+            The homepage can be set to any Hoggium destination by passing a tab descriptor with `pathname` (and optional
             `search`/`hash`) — for example `{ "pathname": "/project/123/dashboard/45" }` to make a dashboard the home,
             or `{ "pathname": "/project/123/insights", "search": "?q=funnel" }` for a search. Send `homepage: null` to
             clear it and fall back to the project default. `tabs` replaces the full pinned list when provided. Always

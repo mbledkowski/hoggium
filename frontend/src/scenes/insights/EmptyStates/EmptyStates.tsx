@@ -1,30 +1,25 @@
 import './EmptyStates.scss'
 
+import { Button, Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@hoggium/quill'
 import clsx from 'clsx'
 import { useActions, useValues } from 'kea'
 import { useEffect, useState } from 'react'
 import { TextMorph } from 'torph/react'
 
-import * as construction2Png from '@posthog/brand/hoggies/png/construction-2'
-import * as errorPng from '@posthog/brand/hoggies/png/error'
-import * as reaperPng from '@posthog/brand/hoggies/png/reaper'
-import * as stampDeniedPng from '@posthog/brand/hoggies/png/stamp-denied'
-import * as trafficControllerPng from '@posthog/brand/hoggies/png/traffic-controller'
 import {
     IconArchive,
     IconClock,
     IconFunnels,
     IconInfo,
     IconLineGraph,
+    IconLock,
     IconPlusSmall,
     IconRefresh,
     IconWarning,
 } from '@posthog/icons'
 import { LemonButton } from '@posthog/lemon-ui'
-import { Button, Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@posthog/quill'
 
 import { CLICKHOUSE_MEMORY_LIMIT_ERROR_CODE, TABLE_ACCESS_DENIED_ERROR_CODE } from 'lib/api-error'
-import { pngHoggie } from 'lib/brand/hoggies'
 import { AccessControlAction } from 'lib/components/AccessControlAction'
 import { MCPUseCaseCard } from 'lib/components/MCPHint/MCPUseCaseCard'
 import { supportLogic } from 'lib/components/Support/supportLogic'
@@ -54,6 +49,7 @@ import { AIConsentPopoverWrapper } from 'scenes/settings/organization/AIConsentP
 import { teamLogic } from 'scenes/teamLogic'
 import { urls } from 'scenes/urls'
 
+import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
 import { isFunnelsDataWarehouseNode } from '~/queries/schema/node-guards'
 import { setLatestVersionsOnQuery } from '~/queries/schema/query-versions'
 import { EventsNode, Node, NodeKind, QueryStatus } from '~/queries/schema/schema-general'
@@ -77,12 +73,6 @@ import { QuillQueryDebuggerButton } from './QuillQueryDebuggerButton'
 import { QuillRetryButton } from './QuillRetryButton'
 import { SampleDataState, SampleDataVariant, type SampleTableContent } from './SampleDataState'
 import { sampleDataStateLogic } from './sampleDataStateLogic'
-
-const HedgehogConstruction2 = pngHoggie(construction2Png)
-const HedgehogError = pngHoggie(errorPng)
-const HedgehogReaper = pngHoggie(reaperPng)
-const HedgehogStampDenied = pngHoggie(stampDeniedPng)
-const HedgehogTrafficController = pngHoggie(trafficControllerPng)
 
 const MEMORY_LIMIT_AI_PROMPT =
     "This insight ran out of memory before it could finish. Help me work out why it's scanning so much data and how to fix it: a shorter date range, narrower filters, or materializing the data."
@@ -658,6 +648,8 @@ export function InsightValidationError({
     placement?: DashboardPlacement | 'SavedInsightGrid'
 }): JSX.Element {
     const quillSurface = useQuillSurface()
+    const { aiChatBackendAvailable } = useValues(aiShellLogic)
+    const aiDisabledReason = aiChatBackendAvailable ? undefined : AI_CHAT_UNAVAILABLE_REASON
     const debugWithAI = (): void => void openAiPrompt(MEMORY_LIMIT_AI_PROMPT)
     // Everything that reaches this panel is a validation status, so the kind stays invalid_query
     // unless the code says otherwise: a memory failure is not a broken query definition.
@@ -713,18 +705,20 @@ export function InsightValidationError({
                                 <Button
                                     variant="primary"
                                     onClick={debugWithAI}
+                                    disabledReason={aiDisabledReason}
                                     data-attr="insight-memory-limit-debug-with-ai"
                                 >
-                                    Debug with PostHog AI
+                                    Debug with Hoggium AI
                                 </Button>
                             ) : (
                                 <LemonButton
                                     type="primary"
                                     size="small"
                                     onClick={debugWithAI}
+                                    disabledReason={aiDisabledReason}
                                     data-attr="insight-memory-limit-debug-with-ai"
                                 >
-                                    Debug with PostHog AI
+                                    Debug with Hoggium AI
                                 </LemonButton>
                             )}
                         </AIConsentPopoverWrapper>
@@ -746,7 +740,7 @@ export function InsightValidationError({
                         target="_blank"
                         targetBlankIcon
                     >
-                        Learn more about funnels in PostHog docs
+                        Learn more about funnels in Hoggium docs
                     </Link>
                 )
             }
@@ -787,26 +781,28 @@ type InsightErrorKind =
     | 'server'
     | 'unknown'
 
-const ERROR_HOGGIES: Partial<Record<InsightErrorKind, React.ComponentType<{ className?: string }>>> = {
-    rate_limit: HedgehogTrafficController,
-    memory_limit: HedgehogReaper,
-    invalid_query: HedgehogError,
-    permission: HedgehogStampDenied,
-}
-
 function InsightErrorIllustration({ kind }: { kind: InsightErrorKind }): JSX.Element {
     const quillSurface = useQuillSurface()
-    const Hoggie = ERROR_HOGGIES[kind]
-    if (Hoggie) {
-        return <Hoggie className="w-24 h-24" />
-    }
     if (quillSurface) {
-        return (
-            <QuillInsightEmptyStateIcon
-                icon={kind === 'transient' ? <IconClock /> : <IconWarning />}
-                color={kind === 'transient' ? 'var(--warning-foreground)' : 'var(--destructive-foreground)'}
-            />
-        )
+        const icon =
+            kind === 'transient' || kind === 'rate_limit' ? (
+                <IconClock />
+            ) : kind === 'permission' ? (
+                <IconLock />
+            ) : (
+                <IconWarning />
+            )
+        const color =
+            kind === 'transient' || kind === 'rate_limit'
+                ? 'var(--warning-foreground)'
+                : 'var(--destructive-foreground)'
+        return <QuillInsightEmptyStateIcon icon={icon} color={color} />
+    }
+    if (kind === 'permission') {
+        return <IconLock className="text-4xl shrink-0 text-danger" />
+    }
+    if (kind === 'rate_limit' || kind === 'transient') {
+        return <IconClock className="text-4xl shrink-0 text-warning" />
     }
     return <IconErrorOutline className="text-4xl shrink-0 text-danger" />
 }
@@ -858,7 +854,7 @@ function getInsightErrorTitle(
         return "This query couldn't run right now"
     }
     if (kind === 'server') {
-        return "PostHog couldn't complete this query"
+        return "Hoggium couldn't complete this query"
     }
     if (kind === 'unknown') {
         if (titleStatus == null) {
@@ -889,7 +885,7 @@ function getInsightErrorRemediation(
             return 'Try again in a moment.'
         case 'server':
         case 'unknown':
-            return 'Try again in a moment. If the problem continues, contact support.'
+            return 'Try again in a moment. If the problem continues, contact your instance administrator.'
         default:
             return null
     }
@@ -1092,7 +1088,7 @@ export function FunnelSingleStepState({ actionable = true }: FunnelSingleStepSta
                     className="flex items-center justify-center"
                     targetBlankIcon
                 >
-                    Learn more about funnels in PostHog docs
+                    Learn more about funnels in Hoggium docs
                 </Link>
             </div>
         </div>
@@ -1167,7 +1163,7 @@ export function FunnelDataWarehouseStepIncompleteState(): JSX.Element {
                     className="flex items-center justify-center"
                     targetBlankIcon
                 >
-                    Learn more about data warehouse funnels in PostHog docs
+                    Learn more about data warehouse funnels in Hoggium docs
                 </Link>
             </div>
         </div>
@@ -1211,7 +1207,7 @@ export function SavedInsightsErrorState({ onRetry }: { onRetry: () => void }): J
             <h2 className="mb-0">Couldn't load insights</h2>
             <p className="empty-state__description">
                 Something went wrong loading your insights. They are safe. Try again, and if the problem continues
-                contact support.
+                contact your instance administrator.
             </p>
             <LemonButton type="primary" size="small" icon={<IconRefresh />} onClick={onRetry}>
                 Try again
@@ -1239,9 +1235,7 @@ export function SavedInsightsEmptyState({
             data-attr="insight-empty-state"
             className="saved-insight-empty-state flex flex-col flex-1 items-center justify-center"
         >
-            <div className="illustration-main w-40 m-auto">
-                <HedgehogConstruction2 className="w-full h-full" />
-            </div>
+            <IconArchive className="text-5xl mb-2 text-tertiary" />
             <h2>
                 {usingFilters
                     ? searchString

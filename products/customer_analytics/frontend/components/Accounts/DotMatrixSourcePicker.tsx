@@ -38,7 +38,7 @@ export function DotMatrixSourcePicker({
                               {
                                   value: 'product_usage' as const,
                                   label: 'Product usage',
-                                  tooltip: 'PostHog products used by this account, by week.',
+                                  tooltip: 'Hoggium products used by this account, by week.',
                               },
                           ]
                         : []),

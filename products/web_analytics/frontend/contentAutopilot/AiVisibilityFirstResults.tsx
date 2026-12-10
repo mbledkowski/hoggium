@@ -1,6 +1,5 @@
+import { Heading, Skeleton, Text } from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
-
-import { Heading, Skeleton, Text } from '@posthog/quill'
 
 import { pluralize } from 'lib/utils/strings'
 
@@ -47,7 +46,8 @@ export const AiVisibilityFirstResults = (): JSX.Element => {
             <Skeleton className="h-96 w-full" />
         ) : (
             <AiVisibilityBanner type="error" action={{ children: 'Try again', onClick: loadFirstResults }}>
-                Couldn't load your first results. Try again, and if it keeps happening contact support.
+                Couldn't load your first results. Try again, and if it keeps happening contact your instance
+                administrator.
             </AiVisibilityBanner>
         )
     }
@@ -91,7 +91,7 @@ export const AiVisibilityFirstResults = (): JSX.Element => {
                         Brands named in at least one of the {pluralize(view.openAnswers, 'answer')}, and you.{' '}
                         {rankings.competitors_confirmed
                             ? 'They are the competitors you confirmed.'
-                            : 'They are the competitors PostHog suggested. Choose yours below.'}
+                            : 'They are the competitors Hoggium suggested. Choose yours below.'}
                     </Text>
                     <AiVisibilityTable<ShareOfVoiceRow>
                         size="small"

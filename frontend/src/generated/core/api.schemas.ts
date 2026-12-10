@@ -4,7 +4,7 @@
  *   hogli build:openapi
  * Questions or issues? #team-devex on Slack
  *
- * PostHog API - core
+ * Hoggium API - core
  * OpenAPI spec version: 1.0.0
  */
 export interface ConnectedAppApi {
@@ -21,13 +21,13 @@ export interface ConnectedAppApi {
     scopes: string[]
     /** When the user first authorized this application */
     authorized_at: string
-    /** Whether this application has been verified by PostHog */
+    /** Whether this application has been verified by Hoggium */
     is_verified: boolean
-    /** Whether this is a first-party PostHog application */
+    /** Whether this is a first-party Hoggium application */
     is_first_party: boolean
-    /** Whether the user must choose to keep or disconnect this application, because it set up one of the user's organizations and PostHog has not verified it */
+    /** Whether the user must choose to keep or disconnect this application, because it set up one of the user's organizations and Hoggium has not verified it */
     requires_access_confirmation: boolean
-    /** Whether the application registered itself, through dynamic client registration or a client ID metadata document. MCP clients connect this way; applications PostHog registers do not. */
+    /** Whether the application registered itself, through dynamic client registration or a client ID metadata document. MCP clients connect this way; applications Hoggium registers do not. */
     is_self_registered: boolean
 }
 
@@ -97,7 +97,7 @@ export interface DeviceGrantDetailsApi {
      * @nullable
      */
     logo_uri: string | null
-    /** Whether PostHog has verified the client. */
+    /** Whether Hoggium has verified the client. */
     is_verified: boolean
     /** The scopes the token will carry if the person approves. */
     scopes: string[]
@@ -612,7 +612,7 @@ export interface PaginatedOrganizationInviteListApi {
 }
 
 export interface OrganizationInviteDelegateApi {
-    /** Email of the teammate who should complete setup on the inviter's behalf. Receives a PostHog-branded delegation invite granting admin-level membership on accept. */
+    /** Email of the teammate who should complete setup on the inviter's behalf. Receives a Hoggium-branded delegation invite granting admin-level membership on accept. */
     target_email: string
     /**
      * Optional personal message included in the delegation email (up to 1000 characters).
@@ -740,7 +740,7 @@ export interface OrganizationNotificationLockBulkUpdateApi {
 /**
  * * `not_a_partner` - Not a provisioning partner
  * * `in_review` - In review
- * * `waiting_for_staff` - Waiting for PostHog staff
+ * * `waiting_for_staff` - Waiting for Hoggium staff
  * * `changes_requested` - Changes requested
  * * `declined` - Declined
  * * `on` - On
@@ -784,8 +784,8 @@ export const ProvisioningReviewStatusEnumApi = {
 /**
  * * `registered` - Registered
  * * `automated_review` - Automated review
- * * `staff_decision` - PostHog staff decision
- * * `staff_message` - Message from PostHog staff
+ * * `staff_decision` - Hoggium staff decision
+ * * `staff_message` - Message from Hoggium staff
  * * `partner_note` - Note from the partner
  */
 export type PartnerReviewEventKindEnumApi =
@@ -802,12 +802,12 @@ export const PartnerReviewEventKindEnumApi = {
 export interface PartnerReviewEventApi {
     /** When it happened. */
     readonly at: string
-    /** registered: the app registered for provisioning. automated_review: the automated review decided. staff_decision: PostHog staff decided. staff_message: PostHog staff changed their message. partner_note: an admin of the app's organization sent a note.
+    /** registered: the app registered for provisioning. automated_review: the automated review decided. staff_decision: Hoggium staff decided. staff_message: Hoggium staff changed their message. partner_note: an admin of the app's organization sent a note.
      *
      * * `registered` - Registered
      * * `automated_review` - Automated review
-     * * `staff_decision` - PostHog staff decision
-     * * `staff_message` - Message from PostHog staff
+     * * `staff_decision` - Hoggium staff decision
+     * * `staff_message` - Message from Hoggium staff
      * * `partner_note` - Note from the partner */
     readonly kind: PartnerReviewEventKindEnumApi
     /** The review status the event left. Null for registrations and notes.
@@ -819,7 +819,7 @@ export interface PartnerReviewEventApi {
      * * `rejected` - Blocked
      * * `needs_human` - Needs staff review */
     readonly status: ProvisioningReviewStatusEnumApi | null
-    /** What PostHog staff wrote to the app's owners, or the text of the note. Empty when there is none. */
+    /** What Hoggium staff wrote to the app's owners, or the text of the note. Empty when there is none. */
     readonly message: string
     /** The email of the admin who sent a note. Empty for every other event. */
     readonly author: string
@@ -828,11 +828,11 @@ export interface PartnerReviewEventApi {
 /**
  * The review an app went through to become a provisioning partner, as its owners see it.
  *
- * The verdict's internal reason and the evidence stay with PostHog staff: they describe what the
+ * The verdict's internal reason and the evidence stay with Hoggium staff: they describe what the
  * review checks, which would teach an abusive app what to fake.
  */
 export interface PartnerReviewApi {
-    /** pending: the automated review is running. needs_human: PostHog staff decide next. accepted: the app may provision. changes_requested: PostHog staff asked for changes or more information, so send a review note. declined: not approved, and a review note asks for another review. rejected: provisioning is blocked, and only PostHog staff can lift it.
+    /** pending: the automated review is running. needs_human: Hoggium staff decide next. accepted: the app may provision. changes_requested: Hoggium staff asked for changes or more information, so send a review note. declined: not approved, and a review note asks for another review. rejected: provisioning is blocked, and only Hoggium staff can lift it.
      *
      * * `pending` - Pending
      * * `accepted` - Accepted
@@ -848,9 +848,9 @@ export interface PartnerReviewApi {
      * @nullable
      */
     readonly decided_at: string | null
-    /** What PostHog staff wrote to the app's owners about the decision. Empty when they wrote nothing, or wrote it while the app was linked to another organization. */
+    /** What Hoggium staff wrote to the app's owners about the decision. Empty when they wrote nothing, or wrote it while the app was linked to another organization. */
     readonly partner_message: string
-    /** What happened on the review, oldest first: decisions, messages from PostHog staff, and notes. */
+    /** What happened on the review, oldest first: decisions, messages from Hoggium staff, and notes. */
     readonly timeline: readonly PartnerReviewEventApi[]
 }
 
@@ -864,7 +864,7 @@ export interface OrganizationOAuthApplicationApi {
     /** @maxLength 2048 */
     client_id?: string
     readonly redirect_uris_list: readonly string[]
-    /** True if this application has been verified by PostHog */
+    /** True if this application has been verified by Hoggium */
     is_verified?: boolean
     /** True when the app registered itself from a client ID metadata document (CIMD). */
     readonly is_cimd_client: boolean
@@ -872,7 +872,7 @@ export interface OrganizationOAuthApplicationApi {
      *
      * * `not_a_partner` - Not a provisioning partner
      * * `in_review` - In review
-     * * `waiting_for_staff` - Waiting for PostHog staff
+     * * `waiting_for_staff` - Waiting for Hoggium staff
      * * `changes_requested` - Changes requested
      * * `declined` - Declined
      * * `on` - On
@@ -934,7 +934,7 @@ export interface RegisteredPartnerDetailsApi {
     readonly policy_uri: string
     /** Contact emails in the document saved when the review opened. */
     readonly contacts: readonly string[]
-    /** Where PostHog sends people after they sign in, as of the last metadata refresh. */
+    /** Where Hoggium sends people after they sign in, as of the last metadata refresh. */
     readonly redirect_uris: readonly string[]
     /** Where the app publishes the public keys it signs with. Empty for a public client. */
     readonly jwks_uri: string
@@ -946,11 +946,11 @@ export interface RegisteredPartnerDetailsApi {
     readonly authentication: PartnerAuthenticationEnumApi
     /** Every scope the app can ask people to grant. */
     readonly scopes: readonly string[]
-    /** Whether the scopes are PostHog's default set, because the app names no scopes or asks for @default. */
+    /** Whether the scopes are Hoggium's default set, because the app names no scopes or asks for @default. */
     readonly uses_default_scopes: boolean
-    /** Whether PostHog refuses the app's provisioning requests because it has no private key to sign them with. */
+    /** Whether Hoggium refuses the app's provisioning requests because it has no private key to sign them with. */
     readonly needs_signing_key: boolean
-    /** Whether the app can create PostHog accounts once provisioning is on. */
+    /** Whether the app can create Hoggium accounts once provisioning is on. */
     readonly can_create_accounts: boolean
     /** Whether the app can create projects and resources once provisioning is on. */
     readonly can_provision_resources: boolean
@@ -960,12 +960,12 @@ export interface RegisteredPartnerDetailsApi {
      * * `other_region` - Linked to an organization in another region
      * * `not_linked` - Not linked */
     readonly organization_link: OrganizationLinkStateEnumApi
-    /** The metadata document saved when the review opened, as formatted JSON. Empty when PostHog kept none. */
+    /** The metadata document saved when the review opened, as formatted JSON. Empty when Hoggium kept none. */
     readonly metadata_document: string
 }
 
 /**
- * One application, with what PostHog read from its metadata document.
+ * One application, with what Hoggium read from its metadata document.
  */
 export interface OrganizationOAuthApplicationDetailApi {
     readonly id: string
@@ -974,7 +974,7 @@ export interface OrganizationOAuthApplicationDetailApi {
     /** @maxLength 2048 */
     client_id?: string
     readonly redirect_uris_list: readonly string[]
-    /** True if this application has been verified by PostHog */
+    /** True if this application has been verified by Hoggium */
     is_verified?: boolean
     /** True when the app registered itself from a client ID metadata document (CIMD). */
     readonly is_cimd_client: boolean
@@ -982,7 +982,7 @@ export interface OrganizationOAuthApplicationDetailApi {
      *
      * * `not_a_partner` - Not a provisioning partner
      * * `in_review` - In review
-     * * `waiting_for_staff` - Waiting for PostHog staff
+     * * `waiting_for_staff` - Waiting for Hoggium staff
      * * `changes_requested` - Changes requested
      * * `declined` - Declined
      * * `on` - On
@@ -997,7 +997,7 @@ export interface OrganizationOAuthApplicationDetailApi {
 
 export interface PartnerReviewNoteApi {
     /**
-     * What PostHog staff should know about the application: what it does, why it provisions, and what changed since the last decision. Sending a note on a declined review, or one that asked for changes, asks for another review.
+     * What Hoggium staff should know about the application: what it does, why it provisions, and what changed since the last decision. Sending a note on a declined review, or one that asked for changes, asks for another review.
      * @maxLength 4000
      */
     note: string
@@ -2131,7 +2131,7 @@ export interface EmailUtmParamsApi {
 }
 
 export interface TeamWorkflowsConfigApi {
-    /** When enabled, workflows engagement activity (email sends, opens, clicks, bounces, spam reports, unsubscribes) is captured as standard PostHog events ($workflows_email_*) alongside the existing workflow metrics. */
+    /** When enabled, workflows engagement activity (email sends, opens, clicks, bounces, spam reports, unsubscribes) is captured as standard Hoggium events ($workflows_email_*) alongside the existing workflow metrics. */
     capture_workflows_engagement_events?: boolean
     /** Recipient-consent enforcement for open/click tracking on marketing workflow emails. 'off': no enforcement, tracking follows each email step's own setting. 'opt_out': track by default but not recipients who have opted out. 'opt_in': only track recipients who have explicitly opted in. Transactional emails are exempt from consent enforcement.
      *
@@ -2266,7 +2266,7 @@ export interface ProjectCreateRequestApi {
     tags?: string[]
     /** @items.maxLength 200 */
     app_urls?: (string | null)[]
-    /** When true, PostHog drops the IP address from every ingested event. */
+    /** When true, Hoggium drops the IP address from every ingested event. */
     anonymize_ips?: boolean
     completed_snippet_onboarding?: boolean
     /** Filter groups that identify internal/test traffic to be excluded from insights. */
@@ -3308,7 +3308,7 @@ export interface ProjectBackwardCompatApi {
     readonly api_token: string
     /** @items.maxLength 200 */
     app_urls?: (string | null)[]
-    /** When true, PostHog drops the IP address from every ingested event. */
+    /** When true, Hoggium drops the IP address from every ingested event. */
     anonymize_ips?: boolean
     completed_snippet_onboarding?: boolean
     readonly ingested_event: boolean
@@ -4093,11 +4093,11 @@ export interface ProjectBackwardCompatApi {
     readonly realtime_cohorts: TeamRealtimeCohortsApi
     /** Error tracking AI features available to this project. Its error tracking settings show a switch for each one. Empty when the project has none. */
     readonly available_error_tracking_ai_features: readonly ErrorTrackingAIFeatureEnumApi[]
-    /** Which table this project's feature flag usage data is read from. PostHog sets it for the whole organization. 0 reads the events table. 1 and 2 read the flag_evaluations table. An organization whose every project reads the native JSON events table reads as 2. */
+    /** Which table this project's feature flag usage data is read from. Hoggium sets it for the whole organization. 0 reads the events table. 1 and 2 read the flag_evaluations table. An organization whose every project reads the native JSON events table reads as 2. */
     readonly flag_evaluations_mode: FlagEvaluationsModeEnumApi
     /** Whether this project's events table holds none of its new $feature_flag_called events, so they can only be read from the flag_evaluations table. */
     readonly flag_calls_only_in_flag_evaluations: boolean
-    /** Host the PostHog SDKs send events to, set as their `api_host` option. It is `https://us.i.posthog.com` on US Cloud, `https://eu.i.posthog.com` on EU Cloud, and the instance URL when self-hosted. */
+    /** Host the SDKs send events to, set as their `api_host` option. It is `https://us.i.posthog.com` on US Cloud, `https://eu.i.posthog.com` on EU Cloud, and the instance URL when self-hosted. */
     readonly api_host: string
     revenue_analytics_config?: TeamRevenueAnalyticsConfigApi
     marketing_analytics_config?: TeamMarketingAnalyticsConfigApi
@@ -4207,7 +4207,7 @@ export interface PatchedProjectBackwardCompatApi {
     readonly api_token?: string
     /** @items.maxLength 200 */
     app_urls?: (string | null)[]
-    /** When true, PostHog drops the IP address from every ingested event. */
+    /** When true, Hoggium drops the IP address from every ingested event. */
     anonymize_ips?: boolean
     completed_snippet_onboarding?: boolean
     readonly ingested_event?: boolean
@@ -4992,11 +4992,11 @@ export interface PatchedProjectBackwardCompatApi {
     readonly realtime_cohorts?: TeamRealtimeCohortsApi
     /** Error tracking AI features available to this project. Its error tracking settings show a switch for each one. Empty when the project has none. */
     readonly available_error_tracking_ai_features?: readonly ErrorTrackingAIFeatureEnumApi[]
-    /** Which table this project's feature flag usage data is read from. PostHog sets it for the whole organization. 0 reads the events table. 1 and 2 read the flag_evaluations table. An organization whose every project reads the native JSON events table reads as 2. */
+    /** Which table this project's feature flag usage data is read from. Hoggium sets it for the whole organization. 0 reads the events table. 1 and 2 read the flag_evaluations table. An organization whose every project reads the native JSON events table reads as 2. */
     readonly flag_evaluations_mode?: FlagEvaluationsModeEnumApi
     /** Whether this project's events table holds none of its new $feature_flag_called events, so they can only be read from the flag_evaluations table. */
     readonly flag_calls_only_in_flag_evaluations?: boolean
-    /** Host the PostHog SDKs send events to, set as their `api_host` option. It is `https://us.i.posthog.com` on US Cloud, `https://eu.i.posthog.com` on EU Cloud, and the instance URL when self-hosted. */
+    /** Host the SDKs send events to, set as their `api_host` option. It is `https://us.i.posthog.com` on US Cloud, `https://eu.i.posthog.com` on EU Cloud, and the instance URL when self-hosted. */
     readonly api_host?: string
     revenue_analytics_config?: TeamRevenueAnalyticsConfigApi
     marketing_analytics_config?: TeamMarketingAnalyticsConfigApi
@@ -5268,7 +5268,7 @@ export interface DataDeletionRequestApi {
      */
     readonly created_by_id: number | null
     /**
-     * Whether the submitter was a PostHog staff user.
+     * Whether the submitter was a Hoggium staff user.
      * @nullable
      */
     readonly created_by_staff: boolean | null
@@ -5836,6 +5836,38 @@ export const PropertyTypeEnumApi = {
     Duration: 'Duration',
 } as const
 
+/**
+ * * `1` - event
+ * * `2` - person
+ * * `3` - group
+ * * `4` - session
+ */
+export type PropertyDefinitionTypeEnumApi =
+    (typeof PropertyDefinitionTypeEnumApi)[keyof typeof PropertyDefinitionTypeEnumApi]
+
+export const PropertyDefinitionTypeEnumApi = {
+    Number1: 1,
+    Number2: 2,
+    Number3: 3,
+    Number4: 4,
+} as const
+
+export interface PropertyDefinitionApi {
+    readonly id: string
+    readonly name: string
+    readonly property_type: PropertyTypeEnumApi | null
+    readonly type: PropertyDefinitionTypeEnumApi
+}
+
+export interface PaginatedPropertyDefinitionListApi {
+    count: number
+    /** @nullable */
+    next?: string | null
+    /** @nullable */
+    previous?: string | null
+    results: PropertyDefinitionApi[]
+}
+
 export type PropertyDefinitionTypeNameEnumApi =
     (typeof PropertyDefinitionTypeNameEnumApi)[keyof typeof PropertyDefinitionTypeNameEnumApi]
 
@@ -5868,74 +5900,14 @@ export interface QueryUsageApi {
 /**
  * Serializer mixin that handles tags for objects.
  */
-export interface EnterprisePropertyDefinitionApi {
-    readonly id: string
-    readonly name: string
-    /** @nullable */
-    description?: string | null
-    tags?: unknown[]
-    readonly is_numerical: boolean
-    /** @nullable */
-    readonly updated_at: string | null
-    readonly updated_by: UserBasicApi
-    /** @nullable */
-    readonly is_seen_on_filtered_events: boolean | null
-    property_type?: PropertyTypeEnumApi | BlankEnumApi | null
-    verified?: boolean
-    /** @nullable */
-    readonly verified_at: string | null
-    readonly verified_by: UserBasicApi
-    /** @nullable */
-    hidden?: boolean | null
-    /** Provenance for a person property populated from a data warehouse source (source/table/column/last synced), or null. Read-only. */
-    readonly warehouse_origin: unknown
-    /** Kind of property: an event, person, group or session property. */
-    readonly type: PropertyDefinitionTypeNameEnumApi
-    /**
-     * Group type index of a group property, null for every other type.
-     * @nullable
-     */
-    readonly group_type_index: number | null
-    /** How often queries used this definition in the last 30 days. Only computed when the request passes `include=query_usage`, and null when it doesn't or when the counts could not be loaded in time. */
-    readonly query_usage: QueryUsageApi | null
-    /**
-     * Up to three values recently seen for this event property, in sort order. Only computed on the list when the request passes `include=example_values`. Null when it doesn't, for other property types, for hidden or restricted properties, for users without access to query results, and when the values could not be loaded in time.
-     * @nullable
-     */
-    readonly example_values: readonly string[] | null
-}
-
-export interface PaginatedEnterprisePropertyDefinitionListApi {
-    count: number
-    /** @nullable */
-    next?: string | null
-    /** @nullable */
-    previous?: string | null
-    results: EnterprisePropertyDefinitionApi[]
-}
-
-/**
- * Serializer mixin that handles tags for objects.
- */
-export interface PatchedEnterprisePropertyDefinitionApi {
+export interface PatchedPropertyDefinitionApi {
     readonly id?: string
-    readonly name?: string
-    /** @nullable */
-    description?: string | null
-    tags?: unknown[]
-    readonly is_numerical?: boolean
-    /** @nullable */
-    readonly updated_at?: string | null
-    readonly updated_by?: UserBasicApi
-    /** @nullable */
-    readonly is_seen_on_filtered_events?: boolean | null
+    /** @maxLength 400 */
+    name?: string
+    is_numerical?: boolean
     property_type?: PropertyTypeEnumApi | BlankEnumApi | null
-    verified?: boolean
-    /** @nullable */
-    readonly verified_at?: string | null
-    readonly verified_by?: UserBasicApi
-    /** @nullable */
-    hidden?: boolean | null
+    tags?: unknown[]
+    readonly is_seen_on_filtered_events?: string
     /** Provenance for a person property populated from a data warehouse source (source/table/column/last synced), or null. Read-only. */
     readonly warehouse_origin?: unknown
     /** Kind of property: an event, person, group or session property. */
@@ -6365,7 +6337,7 @@ export interface WorkloadTrustPolicyApi {
      * @maxLength 255
      */
     issuer: string
-    /** The key of the workload provider the issuer belongs to. PostHog sets it from the issuer.
+    /** The key of the workload provider the issuer belongs to. Hoggium sets it from the issuer.
      *
      * * `github_actions` - GitHub Actions
      * * `gitlab` - GitLab
@@ -6423,7 +6395,7 @@ export interface PatchedWorkloadTrustPolicyApi {
      * @maxLength 255
      */
     issuer?: string
-    /** The key of the workload provider the issuer belongs to. PostHog sets it from the issuer.
+    /** The key of the workload provider the issuer belongs to. Hoggium sets it from the issuer.
      *
      * * `github_actions` - GitHub Actions
      * * `gitlab` - GitLab
@@ -6538,16 +6510,16 @@ export interface WorkloadProviderApi {
     required_presets: string[]
     /** Keys of the presets a new policy starts with, in display order. */
     default_presets: string[]
-    /** Whether PostHog can look up the subject from its name with resolve_subject. */
+    /** Whether Hoggium can look up the subject from its name with resolve_subject. */
     readonly can_resolve_subject: boolean
     /** Condition values a policy must have for resolve_subject to find its subject. Empty when any policy works. */
     readonly subject_lookup_conditions: WorkloadProviderApiSubjectLookupConditions
-    /** The CI config a job needs to get a token for PostHog, empty when the provider has none. */
+    /** The CI config a job needs to get a token for Hoggium, empty when the provider has none. */
     readonly setup_snippet: string
 }
 
 export interface WorkloadJobSettingsApi {
-    /** The PostHog address a job sends its token to, which is its audience. */
+    /** The Hoggium address a job sends its token to, which is its audience. */
     host: string
     /** The project a job's token works in. */
     project_id: number
@@ -6598,7 +6570,7 @@ export interface WorkloadTrustPolicyRequestApi {
      * @maxLength 255
      */
     issuer: string
-    /** The key of the workload provider the issuer belongs to. PostHog sets it from the issuer.
+    /** The key of the workload provider the issuer belongs to. Hoggium sets it from the issuer.
      *
      * * `github_actions` - GitHub Actions
      * * `gitlab` - GitLab
@@ -6645,7 +6617,7 @@ export interface WorkloadTrustPolicyRequestApi {
      */
     readonly requested_via: string | null
     /**
-     * Whether PostHog verified the OAuth app the request came through, or null for other credentials.
+     * Whether Hoggium verified the OAuth app the request came through, or null for other credentials.
      * @nullable
      */
     readonly requested_via_verified: boolean | null
@@ -6680,13 +6652,13 @@ export interface ResolvedWorkloadSubjectApi {
     subject: string
     /** The provider's exact spelling of the name, which the token carries, for the policy's subject name. */
     subject_name: string
-    /** Where PostHog found the workload, to show the user. */
+    /** Where Hoggium found the workload, to show the user. */
     found_via: string
 }
 
 export interface LeakedKeyReportApi {
     /**
-     * The leaked PostHog personal API key, project secret API key, legacy feature flags secure API key, or OAuth access/refresh token to revoke.
+     * The leaked Hoggium personal API key, project secret API key, legacy feature flags secure API key, or OAuth access/refresh token to revoke.
      * @maxLength 200
      */
     token: string
@@ -6708,7 +6680,7 @@ export const LeakedKeyTypeEnumApi = {
 } as const
 
 export interface LeakedKeyReportResponseApi {
-    /** Whether a matching PostHog key or token was found and revoked. */
+    /** Whether a matching Hoggium key or token was found and revoked. */
     found: boolean
     /** The type of key that was found and revoked, or null if no match was found. A legacy feature flags secure API key matches as project_secret_api_key through its migrated row (#63111).
      *
@@ -6839,7 +6811,7 @@ export interface OrganizationExternalProjectLinkApi {
     readonly id: string
     /** Name shown for the project in the project switcher. */
     readonly name: string
-    /** Full URL of the project on the other PostHog instance. */
+    /** Full URL of the project on the other Hoggium instance. */
     readonly url: string
 }
 
@@ -6895,7 +6867,7 @@ export interface OrganizationApi {
     members_can_see_org_members?: boolean
     allow_publicly_shared_resources?: boolean
     /**
-     * When True, requests through the PostHog MCP server can read but not change this organization's data.
+     * When True, requests through the Hoggium MCP server can read but not change this organization's data.
      * @nullable
      */
     read_only_mcp_access?: boolean | null
@@ -6910,7 +6882,7 @@ export interface OrganizationApi {
      */
     readonly is_ai_data_processing_locked: boolean | null
     /**
-     * When True, this organization allows its data to be used to train PostHog AI models.
+     * When True, this organization allows its data to be used to train Hoggium AI models.
      * @nullable
      */
     is_ai_training_opted_in?: boolean | null
@@ -6924,8 +6896,6 @@ export interface OrganizationApi {
      * @nullable
      */
     readonly is_ai_training_cta_shown: boolean | null
-    /** Whether the organization has a countersigned Business Associate Agreement on file. When true, AI training stays opted out and cannot be changed. */
-    readonly has_signed_baa: boolean
     /** Default setting for 'Discard client IP data' for new projects in this organization. */
     default_anonymize_ips?: boolean
     /**
@@ -6966,7 +6936,7 @@ export interface OrganizationApi {
      * @nullable
      */
     readonly ip_restrictions_warning: string | null
-    /** Projects on other PostHog instances, such as another cloud region, shown in the project switcher. Set by PostHog staff. */
+    /** Projects on other Hoggium instances, such as another cloud region, shown in the project switcher. Set by Hoggium staff. */
     readonly external_project_links: readonly OrganizationExternalProjectLinkApi[]
 }
 
@@ -7094,7 +7064,7 @@ export interface UserApi {
     /** Notification settings an organization admin enforces on this user. The matching controls are read-only, and `notification_settings` still holds the user's own choice underneath. Read-only. */
     readonly notification_locks: readonly OrganizationNotificationLockApi[]
     /**
-     * Whether PostHog should anonymize events captured for this user when identified.
+     * Whether Hoggium should anonymize events captured for this user when identified.
      * @nullable
      */
     anonymize_data?: boolean | null
@@ -7149,7 +7119,7 @@ export interface UserApi {
      * @nullable
      */
     passkeys_enabled_for_2fa?: boolean | null
-    /** When true, the user has opted out of in-app hints promoting the PostHog MCP integration after taking actions. */
+    /** When true, the user has opted out of in-app hints promoting the Hoggium MCP integration after taking actions. */
     hide_mcp_hints?: boolean
     /** Per-user UI customization, validated against the `UserUIConfiguration` schema. Covers SQL editor settings such as Vim mode and the vimrc. Send the complete object: it replaces the stored value wholesale. Null means no customization. */
     ui_configuration?: unknown
@@ -7212,7 +7182,7 @@ export interface PatchedUserApi {
     /** Notification settings an organization admin enforces on this user. The matching controls are read-only, and `notification_settings` still holds the user's own choice underneath. Read-only. */
     readonly notification_locks?: readonly OrganizationNotificationLockApi[]
     /**
-     * Whether PostHog should anonymize events captured for this user when identified.
+     * Whether Hoggium should anonymize events captured for this user when identified.
      * @nullable
      */
     anonymize_data?: boolean | null
@@ -7267,7 +7237,7 @@ export interface PatchedUserApi {
      * @nullable
      */
     passkeys_enabled_for_2fa?: boolean | null
-    /** When true, the user has opted out of in-app hints promoting the PostHog MCP integration after taking actions. */
+    /** When true, the user has opted out of in-app hints promoting the Hoggium MCP integration after taking actions. */
     hide_mcp_hints?: boolean
     /** Per-user UI customization, validated against the `UserUIConfiguration` schema. Covers SQL editor settings such as Vim mode and the vimrc. Send the complete object: it replaces the stored value wholesale. Null means no customization. */
     ui_configuration?: unknown
@@ -7329,7 +7299,7 @@ export const InstallationStatusEnumApi = {
 } as const
 
 export interface UserGitHubIntegrationItemApi {
-    /** PostHog UserIntegration row id. */
+    /** Hoggium UserIntegration row id. */
     id: string
     /** Integration kind; always `github` for this API. */
     kind: string
@@ -7349,14 +7319,14 @@ export interface UserGitHubIntegrationItemApi {
     github_login?: string | null
     /** True when this installation id matches a team-level GitHub integration on the active project. */
     uses_shared_installation: boolean
-    /** Whether any other PostHog project or personal connection references the same App installation. When false, disconnecting this integration also uninstalls the GitHub App from the connected account or organization. */
+    /** Whether any other Hoggium project or personal connection references the same App installation. When false, disconnecting this integration also uninstalls the GitHub App from the connected account or organization. */
     installation_shared: boolean
-    /** `unavailable` means the App was uninstalled or suspended on GitHub and PostHog can no longer mint tokens for it; `connected` otherwise.
+    /** `unavailable` means the App was uninstalled or suspended on GitHub and Hoggium can no longer mint tokens for it; `connected` otherwise.
      *
      * * `connected` - connected
      * * `unavailable` - unavailable */
     installation_status: InstallationStatusEnumApi
-    /** True when GitHub rejected the stored credentials and PostHog dropped them. The installation is still on GitHub, but PostHog cannot act as the user until they authorize it again. */
+    /** True when GitHub rejected the stored credentials and Hoggium dropped them. The installation is still on GitHub, but Hoggium cannot act as the user until they authorize it again. */
     needs_reauthorization: boolean
     /**
      * When the stored credentials stopped working, or null while they still work.
@@ -7432,7 +7402,7 @@ export interface UserCodexAuthTokensApi {
 }
 
 export interface UserCodexConnectRequestApi {
-    /** The `tokens` object of the `auth.json` that `codex login` wrote. PostHog refreshes the chain once, stores the rotated tokens, and refreshes them for cloud runs from then on. */
+    /** The `tokens` object of the `auth.json` that `codex login` wrote. Hoggium refreshes the chain once, stores the rotated tokens, and refreshes them for cloud runs from then on. */
     tokens: UserCodexAuthTokensApi
 }
 
@@ -7478,7 +7448,7 @@ export interface GitHubRepoApi {
     pushed_at?: string
     /** Whether the repository is archived. */
     archived?: boolean
-    /** Whether the PostHog GitHub App has write access — required to open pull requests. */
+    /** Whether the Hoggium GitHub App has write access — required to open pull requests. */
     can_push?: boolean
 }
 
@@ -7533,7 +7503,7 @@ export const GitHubInstallRequestStatusEnumApi = {
 } as const
 
 export interface GitHubInstallRequestItemApi {
-    /** PostHog GitHubInstallRequest row id. */
+    /** Hoggium GitHubInstallRequest row id. */
     id: string
     /** GitHub login the install was requested under. Blank if it could not be resolved. */
     github_login: string
@@ -7571,7 +7541,7 @@ export interface GitHubInstallRequestListResponseApi {
     /** The user's GitHub App install-approval requests, newest first. */
     results: GitHubInstallRequestItemApi[]
     /**
-     * Shareable GitHub App install URL with no PostHog session state, for an org owner who needs to approve the install. Null when the GitHub App is not configured on this instance.
+     * Shareable GitHub App install URL with no Hoggium session state, for an org owner who needs to approve the install. Null when the GitHub App is not configured on this instance.
      * @nullable
      */
     install_url?: string | null
@@ -7584,7 +7554,7 @@ export interface UserGitHubPrepareCallbackRequestApi {
 
 export interface UserGitHubLinkStartRequestApi {
     /**
-     * Optional team/project id (e.g. PostHog Desktop); web UI uses the session's current team.
+     * Optional team/project id (e.g. Hoggium Desktop); web UI uses the session's current team.
      * @nullable
      */
     team_id?: number | null
@@ -7600,16 +7570,16 @@ export interface UserGitHubLinkStartResponseApi {
 }
 
 export interface UserSlackLinkableWorkspaceItemApi {
-    /** PostHog team/project id owning the Slack workspace install. */
+    /** Hoggium team/project id owning the Slack workspace install. */
     posthog_team_id: number
-    /** PostHog team/project name, for display in a picker. */
+    /** Hoggium team/project name, for display in a picker. */
     posthog_team_name: string
-    /** PostHog organization name owning the team, for picker disambiguation. */
+    /** Hoggium organization name owning the team, for picker disambiguation. */
     posthog_organization_name: string
     /** Slack workspace (team) id. */
     slack_team_id: string
     /**
-     * Slack workspace display name as known by PostHog.
+     * Slack workspace display name as known by Hoggium.
      * @nullable
      */
     slack_team_name?: string | null
@@ -7621,7 +7591,7 @@ export interface UserSlackLinkableWorkspaceListResponseApi {
 }
 
 /**
- * Settings-initiated link can target a specific PostHog team + Slack workspace.
+ * Settings-initiated link can target a specific Hoggium team + Slack workspace.
  *
  * Both are optional — when omitted we fall back to the user's ``current_team``
  * and that team's first Slack ``Integration`` (mirrors ``github_start`` for
@@ -7748,7 +7718,7 @@ export interface UserPushTokenRegisterRequestApi {
 }
 
 export interface UserPushTokenItemApi {
-    /** PostHog UserPushToken row id. */
+    /** Hoggium UserPushToken row id. */
     id: string
     /** Device platform the token was issued for.
      *
@@ -8376,7 +8346,7 @@ export type WorkloadTrustPolicyRequestsListParams = {
 
 export type WorkloadTrustPolicyRequestsResolveSubjectRetrieveParams = {
     /**
-     * The policy's conditions as claim=value, repeated. PostHog refuses a lookup they rule out, like a repository on a forge the lookup doesn't ask.
+     * The policy's conditions as claim=value, repeated. Hoggium refuses a lookup they rule out, like a repository on a forge the lookup doesn't ask.
      * @items.maxLength 500
      */
     condition?: string[]

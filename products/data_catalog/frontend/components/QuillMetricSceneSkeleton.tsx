@@ -1,4 +1,4 @@
-import { Skeleton } from '@posthog/quill'
+import { Skeleton } from '@hoggium/quill'
 
 import { SceneContent } from '~/layout/scenes/components/SceneContent'
 

@@ -22,7 +22,7 @@ export const WarningWithActionAndClose: Story = {
         tone: 'warning',
         children:
             "This insight's date range goes beyond your 1-year data retention, so events older than that aren't included.",
-        action: { children: 'Upgrade plan', to: '/organization/billing' },
+        action: { children: 'View settings', to: '/settings/project' },
         onClose: () => {},
     },
 }

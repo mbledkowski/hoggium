@@ -1,5 +1,5 @@
 import { IconClock, IconPauseFilled, IconWarning, IconXCircle } from '@posthog/icons'
-import { Badge, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Badge, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import { IssueKind, IssueStatus, IssueTone } from './overviewIssueCopy'
 

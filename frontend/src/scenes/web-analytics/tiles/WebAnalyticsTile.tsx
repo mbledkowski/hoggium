@@ -2,11 +2,9 @@ import clsx from 'clsx'
 import { BuiltLogic, LogicWrapper, useActions, useValues } from 'kea'
 import { useCallback, useMemo } from 'react'
 
-import * as starPng from '@posthog/brand/hoggies/png/star'
-import { IconChevronDown, IconTrending, IconUndo, IconWarning } from '@posthog/icons'
+import { IconCheckCircle, IconChevronDown, IconTrending, IconUndo, IconWarning } from '@posthog/icons'
 import { Link, Tooltip } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { getColorVar } from 'lib/colors'
 import { IntervalFilterStandalone } from 'lib/components/IntervalFilter'
 import { parseAliasToReadable } from 'lib/components/PathCleanFilters/PathCleanFilterItem'
@@ -121,8 +119,6 @@ const PAGE_LIKE_BREAKDOWNS = new Set([
     WebStatsBreakdown.ExitClick,
     WebStatsBreakdown.FrustrationMetrics,
 ])
-
-const HedgehogStar = pngHoggie(starPng)
 
 // Outbound clicks come through as a `url` column, which the default renderer would turn into a link.
 const UrlValueCell: QueryContextColumnComponent = ({ value }) => <>{value}</>
@@ -444,7 +440,7 @@ const BreakdownValueCell: QueryContextColumnComponent = (props) => {
             return <NotSetBreakdownLabel />
         case WebStatsBreakdown.InitialReferringDomain:
         case WebStatsBreakdown.FirstPageviewReferringDomain:
-            // NULL referrer is canonically "Direct" in PostHog (matches the channel-type
+            // NULL referrer is canonically "Direct" in Hoggium (matches the channel-type
             // bucketing in sessions_v2). Keep that wording to stay consistent across tiles.
             if (value == null) {
                 return <DirectBreakdownLabel />
@@ -1685,16 +1681,8 @@ const FrustrationMetricsTile = ({
 }
 
 const FrustrationMetricsEmptyState = (
-    <>
-        <div className="w-full p-8 justify-center rounded mt-2 mb-4">
-            <div className="flex items-center gap-8 w-full justify-center">
-                <div>
-                    <div className="w-40 lg:w-50 mx-auto mb-4 hidden md:block">
-                        <HedgehogStar />
-                    </div>
-                    <p>No frustrating pages found! Keep up the great work!</p>
-                </div>
-            </div>
-        </div>
-    </>
+    <div className="w-full p-8 flex flex-col items-center justify-center text-center rounded mt-2 mb-4">
+        <IconCheckCircle className="text-4xl text-success mb-2" />
+        <p className="m-0">No frustrating pages found! Keep up the great work!</p>
+    </div>
 )

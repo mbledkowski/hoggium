@@ -507,7 +507,7 @@ def card_cannot_post(request: BroadcastRequest, *, using: str) -> bool:
 
 
 def _user_for_github_login(team_id: int, login: str) -> User | None:
-    """The member of the team's organization who connected GitHub account ``login`` in PostHog, or None."""
+    """The member of the team's organization who connected GitHub account ``login`` in Hoggium, or None."""
     if not login:
         return None
     organization_id = Team.objects.filter(id=team_id).values_list("organization_id", flat=True).first()

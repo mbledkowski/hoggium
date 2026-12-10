@@ -1,4 +1,4 @@
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import type { LemonTableColumn, LemonTableColumns } from 'lib/lemon-ui/LemonTable'
 import { humanFriendlyNumber } from 'lib/utils/numbers'

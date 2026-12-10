@@ -9,7 +9,7 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
     Button,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { pluralize } from 'lib/utils/strings'
 
@@ -36,8 +36,8 @@ export const AiVisibilitySetupRestartDialog = ({
                     <AlertDialogTitle>Start again with another website?</AlertDialogTitle>
                     <AlertDialogDescription>
                         {prompts + keywords > 0
-                            ? `This removes the ${pluralize(prompts, 'prompt')} and ${pluralize(keywords, 'keyword')} PostHog set up${site ? ` for ${site}` : ''}, so it can set up your site again from scratch.`
-                            : `PostHog sets up your site again from scratch${site ? `, starting from ${site}` : ''}.`}{' '}
+                            ? `This removes the ${pluralize(prompts, 'prompt')} and ${pluralize(keywords, 'keyword')} Hoggium set up${site ? ` for ${site}` : ''}, so it can set up your site again from scratch.`
+                            : `Hoggium sets up your site again from scratch${site ? `, starting from ${site}` : ''}.`}{' '}
                         Answers already collected stay in your history, and engine settings don't change.
                     </AlertDialogDescription>
                 </AlertDialogHeader>

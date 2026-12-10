@@ -12,22 +12,22 @@ import {
 } from "@posthog/quill";
 import { LOOPS_FLAG } from "@posthog/shared";
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
-import { channelGlyph } from "@posthog/ui/features/canvas/components/channelGlyph";
-import { useChannelStarToggle } from "@posthog/ui/features/canvas/hooks/useChannelStars";
+import { channelGlyph } from "@hoggium/ui/features/canvas/components/channelGlyph";
+import { useChannelStarToggle } from "@hoggium/ui/features/canvas/hooks/useChannelStars";
 import {
   type Channel,
   useChannels,
-} from "@posthog/ui/features/canvas/hooks/useChannels";
-import { useMarkChannelSeen } from "@posthog/ui/features/canvas/hooks/useMarkChannelSeen";
+} from "@hoggium/ui/features/canvas/hooks/useChannels";
+import { useMarkChannelSeen } from "@hoggium/ui/features/canvas/hooks/useMarkChannelSeen";
 import {
   useChannelContextWikiPage,
   useContextWikiPage,
-} from "@posthog/ui/features/context-wiki/hooks/useContextWiki";
-import { useContextLayerFlag } from "@posthog/ui/features/feature-flags/useContextLayerFlag";
-import { useFeatureFlag } from "@posthog/ui/features/feature-flags/useFeatureFlag";
-import { useSetHeaderContent } from "@posthog/ui/hooks/useSetHeaderContent";
-import { PANE_INSET } from "@posthog/ui/primitives/ChromeBar";
-import { track } from "@posthog/ui/shell/analytics";
+} from "@hoggium/ui/features/context-wiki/hooks/useContextWiki";
+import { useContextLayerFlag } from "@hoggium/ui/features/feature-flags/useContextLayerFlag";
+import { useFeatureFlag } from "@hoggium/ui/features/feature-flags/useFeatureFlag";
+import { useSetHeaderContent } from "@hoggium/ui/hooks/useSetHeaderContent";
+import { PANE_INSET } from "@hoggium/ui/primitives/ChromeBar";
+import { track } from "@hoggium/ui/shell/analytics";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useMemo } from "react";
 

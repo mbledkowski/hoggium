@@ -35,8 +35,8 @@ describe('WizardRunSceneSyncDetailsDialog', () => {
             workspace: { type: 'git_repository', repository: 'example/project' },
             program: {
                 id: 'posthog-integration',
-                name: 'PostHog integration',
-                description: 'Set up PostHog',
+                name: 'Hoggium integration',
+                description: 'Set up Hoggium',
                 wizard_version: '2.6.0',
                 command: [],
                 tags: [],

@@ -7,7 +7,7 @@ import {
 import {
   INBOX_TRIAGE_ROUTE,
   isInboxTriagePath,
-} from "@posthog/ui/features/inbox/triageRoute";
+} from "@hoggium/ui/features/inbox/triageRoute";
 import { Link, useRouterState } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 

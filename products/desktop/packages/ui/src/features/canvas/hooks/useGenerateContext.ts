@@ -1,41 +1,41 @@
 import {
   REPORT_MODEL_RESOLVER,
   type ReportModelResolver,
-} from "@posthog/core/inbox/identifiers";
+} from "@hoggium/core/inbox/identifiers";
 import {
   TASK_SERVICE,
   type TaskService,
-} from "@posthog/core/task-detail/taskService";
-import { useService } from "@posthog/di/react";
-import { useHostTRPC } from "@posthog/host-router/react";
+} from "@hoggium/core/task-detail/taskService";
+import { useService } from "@hoggium/di/react";
+import { useHostTRPC } from "@hoggium/host-router/react";
 import {
   CONTEXT_LAYER_FLAG,
   getCloudUrlFromRegion,
   type WorkspaceMode,
 } from "@posthog/shared";
 import type { Task } from "@posthog/shared/domain-types";
-import { useOptionalAuthenticatedClient } from "@posthog/ui/features/auth/authClient";
-import { useAuthStateValue } from "@posthog/ui/features/auth/store";
+import { useOptionalAuthenticatedClient } from "@hoggium/ui/features/auth/authClient";
+import { useAuthStateValue } from "@hoggium/ui/features/auth/store";
 import {
   type AgentChoice,
   buildContextGenerationPrompt,
   contextMdTaskTitle,
-} from "@posthog/ui/features/canvas/contextPrompt";
-import { channelFeedQueryKey } from "@posthog/ui/features/canvas/hooks/useChannelFeed";
-import { channelFeedMessagesQueryKey } from "@posthog/ui/features/canvas/hooks/useChannelFeedMessages";
-import { useChannelTaskMutations } from "@posthog/ui/features/canvas/hooks/useChannelTasks";
+} from "@hoggium/ui/features/canvas/contextPrompt";
+import { channelFeedQueryKey } from "@hoggium/ui/features/canvas/hooks/useChannelFeed";
+import { channelFeedMessagesQueryKey } from "@hoggium/ui/features/canvas/hooks/useChannelFeedMessages";
+import { useChannelTaskMutations } from "@hoggium/ui/features/canvas/hooks/useChannelTasks";
 import {
   FEATURE_FLAGS,
   type FeatureFlags,
-} from "@posthog/ui/features/feature-flags/identifiers";
+} from "@hoggium/ui/features/feature-flags/identifiers";
 import {
   resolveFeatureFlagAfterLoad,
   useFeatureFlagsLoaded,
-} from "@posthog/ui/features/feature-flags/useFeatureFlagsLoaded";
-import { toastError } from "@posthog/ui/features/notifications/errorDetails";
-import { useSettingsStore } from "@posthog/ui/features/settings/settingsStore";
-import { usePreviewConfig } from "@posthog/ui/features/task-detail/hooks/usePreviewConfig";
-import { useCreateTask } from "@posthog/ui/features/tasks/useTaskCrudMutations";
+} from "@hoggium/ui/features/feature-flags/useFeatureFlagsLoaded";
+import { toastError } from "@hoggium/ui/features/notifications/errorDetails";
+import { useSettingsStore } from "@hoggium/ui/features/settings/settingsStore";
+import { usePreviewConfig } from "@hoggium/ui/features/task-detail/hooks/usePreviewConfig";
+import { useCreateTask } from "@hoggium/ui/features/tasks/useTaskCrudMutations";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useState } from "react";
 
@@ -54,7 +54,7 @@ interface GenerateContextInput {
 // Launches the session that builds a context's CONTEXT.md. The task runs
 // repo-less (the agent attaches a repo lazily and asks to clarify if it can't
 // find the right one) and unattended in auto mode, seeded by the user's
-// description, so it publishes via the PostHog MCP without a round trip.
+// description, so it publishes via the Hoggium MCP without a round trip.
 // Defaults to a cloud run so generation never ties up (or depends on) the local
 // machine. Returns the created task, or null on failure.
 //

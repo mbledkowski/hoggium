@@ -3,11 +3,11 @@ import type { NewSessionSuggestion } from 'products/today/frontend/spaces/newSes
 export const TODAY_STARTER_SUGGESTIONS: NewSessionSuggestion[] = [
     {
         id: 'starter-install',
-        label: 'Install PostHog in my app',
+        label: 'Install Hoggium in my app',
         description: 'Add the SDK and capture the first events',
         icon: 'code',
         mode: 'auto',
-        prompt: 'Install PostHog in my app. Add the SDK, identify users after they sign in, and capture the events that show how people use the product. Open a pull request with the changes.\n\n\nUser input:\n- Repository:\n- Framework (optional):',
+        prompt: 'Install Hoggium in my app. Add the SDK, identify users after they sign in, and capture the events that show how people use the product. Open a pull request with the changes.\n\n\nUser input:\n- Repository:\n- Framework (optional):',
     },
     {
         id: 'starter-tracking-plan',
@@ -23,7 +23,7 @@ export const TODAY_STARTER_SUGGESTIONS: NewSessionSuggestion[] = [
         description: 'Capture exceptions with readable stack traces',
         icon: 'bug',
         mode: 'auto',
-        prompt: 'Set up PostHog error tracking in my app. Capture unhandled exceptions, upload source maps so stack traces are readable, and open a pull request with the changes.\n\n\nUser input:\n- Repository:',
+        prompt: 'Set up Hoggium error tracking in my app. Capture unhandled exceptions, upload source maps so stack traces are readable, and open a pull request with the changes.\n\n\nUser input:\n- Repository:',
     },
     {
         id: 'starter-dashboard',

@@ -1,1 +1,1 @@
-export * from "@posthog/core/auth/oauth.schemas";
+export * from "@hoggium/core/auth/oauth.schemas";

@@ -11,7 +11,7 @@ import {
     EmptyTitle,
     Skeleton,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import type { CanvasApi } from 'products/canvas/frontend/generated/api.schemas'
 
@@ -83,7 +83,7 @@ export function SpaceCanvases({ id }: { id: string }): JSX.Element {
                         <IconPalette />
                     </EmptyMedia>
                     <EmptyTitle>No canvases yet</EmptyTitle>
-                    <EmptyDescription>Ask your agent to make one with the PostHog MCP server.</EmptyDescription>
+                    <EmptyDescription>Ask your agent to make one with the Hoggium MCP server.</EmptyDescription>
                 </EmptyHeader>
             </Empty>
         )

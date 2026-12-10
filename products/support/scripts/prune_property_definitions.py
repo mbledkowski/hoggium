@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prune property definitions from a PostHog project by name or regex.
+"""Prune property definitions from a Hoggium project by name or regex.
 
 Finds property definitions (the rows behind Data Management > Properties) matching a literal
 list of names or a regex, then deletes them. That list only ever grows - PostHog never
@@ -159,7 +159,7 @@ def prune_definitions(
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Prune property definitions matching names or a regex from a PostHog project.",
+        description="Prune property definitions matching names or a regex from a Hoggium project.",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
     parser.add_argument("names", nargs="*", help="Literal property definition names to prune (exact match)")

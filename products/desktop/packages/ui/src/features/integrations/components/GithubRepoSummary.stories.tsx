@@ -1,6 +1,6 @@
 import { Button } from "@posthog/quill";
-import { GithubRepoSummary } from "@posthog/ui/features/integrations/components/GithubRepoSummary";
-import { SettingsCard } from "@posthog/ui/features/settings/components/SettingsCard";
+import { GithubRepoSummary } from "@hoggium/ui/features/integrations/components/GithubRepoSummary";
+import { SettingsCard } from "@hoggium/ui/features/settings/components/SettingsCard";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 const repos = [
@@ -23,7 +23,7 @@ const meta: Meta<typeof GithubRepoSummary> = {
     ),
   ],
   args: {
-    accountLabel: "PostHog",
+    accountLabel: "Hoggium",
     repos,
     status: "connected",
     meta: "Connected 3 days ago",
@@ -47,7 +47,7 @@ export const SelectedRepositories: Story = {
 
 export const AllRepositories: Story = {
   args: {
-    summary: { kind: "all", label: "All repositories in PostHog (712)" },
+    summary: { kind: "all", label: "All repositories in Hoggium (712)" },
   },
 };
 

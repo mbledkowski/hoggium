@@ -108,7 +108,7 @@ export function deltaPercent(selection: CIContextSelection, context: CITimingCon
     return Math.round((selection.currentSeconds / context.average_seconds - 1) * 100)
 }
 
-/** Depot CI has no public page for a run, so that one stays in PostHog. */
+/** Depot CI has no public page for a run, so that one stays in Hoggium. */
 export function sampleUrl(
     repoOwner: string,
     repoName: string,

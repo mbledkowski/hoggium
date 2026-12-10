@@ -8,17 +8,16 @@ import (
 	"github.com/charmbracelet/bubbles/key"
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
-	"github.com/posthog/posthog/bin/hobby-installer/core"
-	"github.com/posthog/posthog/bin/hobby-installer/ui"
+	"github.com/mbledkowski/hoggium/bin/hobby-installer/core"
+	"github.com/mbledkowski/hoggium/bin/hobby-installer/ui"
 )
 
 var funFacts = []string{
-	"PostHog was founded in January 2020 during Y Combinator",
-	"The hedgehog mascot is named Max",
-	"PostHog is 100% open source - check out github.com/PostHog/posthog",
-	"PostHog supports 40+ data integrations out of the box",
-	"You can run SQL queries directly on your PostHog data",
-	"PostHog was built by engineers, for engineers",
+	"Hoggium is a self-hosted product analytics platform",
+	"Hoggium is open source - check out github.com/mbledkowski/hoggium",
+	"Hoggium supports many data integrations out of the box",
+	"You can run SQL queries directly on your Hoggium data",
+	"Hoggium keeps your analytics data on infrastructure you control",
 	"Hedgehogs can run up to 6 miles per hour!",
 }
 
@@ -29,7 +28,7 @@ type WelcomeModel struct {
 }
 
 func NewWelcomeModel() WelcomeModel {
-	isUpgrade := core.DirExists("posthog")
+	isUpgrade := core.ExistingInstall()
 	n, _ := rand.Int(rand.Reader, big.NewInt(int64(len(funFacts))))
 	return WelcomeModel{
 		isUpgrade: isUpgrade,
@@ -139,9 +138,9 @@ func (m WelcomeModel) View() string {
 
 func (m WelcomeModel) getActionTitle() string {
 	if m.isUpgrade {
-		return "Upgrade PostHog"
+		return "Upgrade Hoggium"
 	}
-	return "Install PostHog"
+	return "Install Hoggium"
 }
 
 func (m WelcomeModel) getActionDescription() string {

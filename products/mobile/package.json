@@ -1,5 +1,5 @@
 {
-    "name": "posthog-mobile",
+    "name": "hoggium-mobile",
     "version": "1.0.0",
     "private": true,
     "main": "expo-router/entry",
@@ -16,21 +16,7 @@
         "test": "jest",
         "prebuild": "expo prebuild",
         "brand:generate": "node scripts/generate-brand-logos.mjs",
-        "map:generate": "node scripts/generate-world-map.mjs",
-        "build:dev": "sh scripts/eas-build.sh --profile development --platform ios",
-        "build:dev:android": "sh scripts/eas-build.sh --profile development --platform android",
-        "build:preview": "sh scripts/eas-build.sh --profile preview --platform ios",
-        "build:preview:android": "sh scripts/eas-build.sh --profile preview --platform android",
-        "build:production": "node scripts/releases/release.mjs hosted-only",
-        "build:production:android": "node scripts/releases/release.mjs hosted-only",
-        "submit:ios": "node scripts/releases/release.mjs hosted-only",
-        "submit:android": "node scripts/releases/release.mjs hosted-only",
-        "update:preview": "node scripts/releases/release.mjs hosted-only",
-        "update:production": "node scripts/releases/release.mjs hosted-only",
-        "release:request": "node scripts/releases/release.mjs request",
-        "release:check": "node scripts/releases/release.mjs check",
-        "release:fingerprint": "node scripts/releases/release.mjs fingerprint",
-        "release:test": "node --test scripts/releases/*.test.mjs"
+        "map:generate": "node scripts/generate-world-map.mjs"
     },
     "expo": {
         "autolinking": {

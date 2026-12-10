@@ -32,6 +32,7 @@ import { cn } from 'lib/utils/css-classes'
 import { openAiPrompt } from 'lib/utils/openAiPrompt'
 import { projectLogic } from 'scenes/projectLogic'
 
+import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
 import { todayShellLogic } from '~/layout/today/todayShellLogic'
 
 import { AgentLogo, claudeLogo, cursorLogo, openaiLogo } from './AgentLogo'
@@ -44,7 +45,7 @@ export interface AgentPromptAction {
     icon?: React.ReactElement
     /** Returns the prompt text for this action */
     buildPrompt: () => string
-    /** Content that is not an agent prompt, like a raw stack trace, so it goes out without the PostHog MCP instructions. */
+    /** Content that is not an agent prompt, like a raw stack trace, so it goes out without the Hoggium MCP instructions. */
     raw?: boolean
 }
 
@@ -209,10 +210,10 @@ export function buildCodexDeepLink(prompt: string, repository?: string): string 
 const AGENTS: AgentDef[] = [
     {
         key: 'posthog-ai',
-        name: 'PostHog AI',
+        name: 'Hoggium AI',
         logo: <IconSparkles className="size-4 shrink-0 text-ai" />,
         verb: 'Open',
-        // The rail gives PostHog AI its own home under Spaces, so the chat opens there in this tab, not a new one.
+        // The rail gives Hoggium AI its own home under Spaces, so the chat opens there in this tab, not a new one.
         open: (prompt) =>
             todayShellLogic.findMounted()?.values.todayRailEnabled
                 ? void openAiPrompt(prompt, { target: 'scene' })
@@ -220,7 +221,7 @@ const AGENTS: AgentDef[] = [
     },
     {
         key: 'posthog-code',
-        name: 'PostHog Desktop',
+        name: 'Hoggium Desktop',
         logo: <IconLogomark className="size-4 shrink-0" />,
         verb: 'Open',
         open: openDeepLink(buildPostHogCodeDeepLink),
@@ -285,16 +286,17 @@ export function buildAgentPrompt(
     action: AgentPromptAction,
     agentKey: AgentPromptDestination,
     projectId: number | null,
-    isCloudOrDev: boolean
+    isCloudOrDev: boolean,
+    mcpServerAvailable: boolean = true
 ): string {
     const prompt = action.buildPrompt()
-    // PostHog AI reads PostHog data directly, so it has no use for the MCP server.
-    // Self-hosted instances have no PostHog MCP server to connect to.
-    if (action.raw || agentKey === 'posthog-ai' || !isCloudOrDev) {
+    // Hoggium AI reads Hoggium data directly, so it has no use for the MCP server.
+    // Self-hosted instances have no Hoggium MCP server to connect to.
+    if (action.raw || agentKey === 'posthog-ai' || !isCloudOrDev || !mcpServerAvailable) {
         return prompt
     }
-    const project = projectId ? ` in PostHog project ${projectId}` : ''
-    return `${prompt.trimEnd()}\n\nIf working with PostHog data would help with this task, use the PostHog MCP server${project}. If the server is not connected, ask me to install it by running \`${MCP_INSTALL_COMMAND}\` in a terminal.`
+    const project = projectId ? ` in Hoggium project ${projectId}` : ''
+    return `${prompt.trimEnd()}\n\nIf working with Hoggium data would help with this task, use the Hoggium MCP server${project}. If the server is not connected, ask me to install it by running \`${MCP_INSTALL_COMMAND}\` in a terminal.`
 }
 
 export function AgentPromptButton({
@@ -323,7 +325,9 @@ export function AgentPromptButton({
     const { rememberAgent, rememberAction } = useActions(agentPromptButtonLogic)
     const [open, setOpen] = useState(defaultOpen)
     const { currentProjectId } = useValues(projectLogic)
-    const { isCloudOrDev } = useValues(preflightLogic)
+    const { isCloudOrDev, mcpServerAvailable } = useValues(preflightLogic)
+    const { aiChatBackendAvailable } = useValues(aiShellLogic)
+    const isAgentDisabled = (key: AgentPromptDestination): boolean => key === 'posthog-ai' && !aiChatBackendAvailable
     const availableAgents = AGENTS.filter((agent) => !excludeAgentKeys?.includes(agent.key))
     // The Lemon menu renders its overlay directly, so it wires LemonMenu's arrow-key focus handling itself.
     const lemonKeyboard = useKeyboardNavigation<HTMLButtonElement>(
@@ -337,6 +341,7 @@ export function AgentPromptButton({
     const activeAction = actions.find((a) => a.key === rememberedActionKeys[actionSetKey]) ?? actions[0]
     const activeAgent =
         availableAgents.find((a) => a.key === (pinnedAgentKey ?? rememberedAgentKey)) ?? availableAgents[0]
+    const activeAgentDisabled = isAgentDisabled(activeAgent.key)
     const comboLabel =
         labelMode === 'destination' && activeAgent.key !== 'clipboard'
             ? `Open in ${activeAgent.name}`
@@ -349,8 +354,11 @@ export function AgentPromptButton({
     }
 
     const runCombo = (actionKey: string, agentKey: AgentPromptDestination): void => {
+        if (isAgentDisabled(agentKey)) {
+            return
+        }
         const action = actions.find((a) => a.key === actionKey) ?? actions[0]
-        const prompt = buildAgentPrompt(action, agentKey, currentProjectId, !!isCloudOrDev)
+        const prompt = buildAgentPrompt(action, agentKey, currentProjectId, !!isCloudOrDev, mcpServerAvailable)
         onRun?.({ actionKey, agentKey })
         const agent = availableAgents.find((a) => a.key === agentKey)
         if (!agent) {
@@ -382,9 +390,10 @@ export function AgentPromptButton({
                     type={lemonType}
                     size="small"
                     icon={<AgentLogo logo={activeAgent.logo} logoClassName={activeAgent.logoClassName} />}
+                    disabledReason={activeAgentDisabled ? AI_CHAT_UNAVAILABLE_REASON : undefined}
                     onClick={handleMainClick}
                     data-attr={dataAttr}
-                    title={`Run: ${comboLabel}`}
+                    title={activeAgentDisabled ? AI_CHAT_UNAVAILABLE_REASON : `Run: ${comboLabel}`}
                     sideAction={{
                         'aria-label': actions.length > 1 ? 'Choose prompt and agent' : 'Open prompt in an agent',
                         dropdown: {
@@ -407,7 +416,12 @@ export function AgentPromptButton({
                                         {
                                             title: 'Open in',
                                             items: availableAgents.map((agent) => ({
-                                                label: agent.name,
+                                                label: isAgentDisabled(agent.key)
+                                                    ? `${agent.name} (unavailable)`
+                                                    : agent.name,
+                                                disabledReason: isAgentDisabled(agent.key)
+                                                    ? AI_CHAT_UNAVAILABLE_REASON
+                                                    : undefined,
                                                 icon: (
                                                     <AgentLogo logo={agent.logo} logoClassName={agent.logoClassName} />
                                                 ),
@@ -420,7 +434,9 @@ export function AgentPromptButton({
                         },
                     }}
                 >
-                    <span className="truncate max-w-64">{label ?? comboLabel}</span>
+                    <span className="truncate max-w-64">
+                        {activeAgentDisabled ? 'Hoggium AI unavailable' : (label ?? comboLabel)}
+                    </span>
                 </LemonButton>
             </div>
         )
@@ -441,10 +457,13 @@ export function AgentPromptButton({
                     className={groupButtonClassName}
                     onClick={handleMainClick}
                     data-attr={dataAttr}
-                    title={`Run: ${comboLabel}`}
+                    disabled={activeAgentDisabled}
+                    title={activeAgentDisabled ? AI_CHAT_UNAVAILABLE_REASON : `Run: ${comboLabel}`}
                 >
                     <AgentLogo logo={activeAgent.logo} logoClassName={activeAgent.logoClassName} />
-                    <span className="truncate max-w-64">{label ?? comboLabel}</span>
+                    <span className="truncate max-w-64">
+                        {activeAgentDisabled ? 'Hoggium AI unavailable' : (label ?? comboLabel)}
+                    </span>
                 </QuillButton>
                 <QuillButtonGroupSeparator />
                 <DropdownMenuTrigger asChild>
@@ -487,10 +506,18 @@ export function AgentPromptButton({
                 <DropdownMenuLabel>Open in</DropdownMenuLabel>
                 <DropdownMenuGroup>
                     {availableAgents.map((agent) => (
-                        <DropdownMenuItem key={agent.key} asChild onSelect={() => selectAgent(agent.key)}>
+                        <DropdownMenuItem
+                            key={agent.key}
+                            asChild
+                            disabled={isAgentDisabled(agent.key)}
+                            onSelect={() => selectAgent(agent.key)}
+                        >
                             <ButtonPrimitive menuItem className="gap-1.5">
                                 <AgentLogo logo={agent.logo} logoClassName={agent.logoClassName} />
-                                <span className="truncate flex-1">{agent.name}</span>
+                                <span className="truncate flex-1">
+                                    {agent.name}
+                                    {isAgentDisabled(agent.key) && ' (unavailable)'}
+                                </span>
                             </ButtonPrimitive>
                         </DropdownMenuItem>
                     ))}

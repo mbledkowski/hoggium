@@ -1,5 +1,5 @@
 import { IconPlus, IconTrash } from '@posthog/icons'
-import { Button, Text } from '@posthog/quill'
+import { Button, Text } from '@hoggium/quill'
 
 import { AccessControlAction } from 'lib/components/AccessControlAction'
 

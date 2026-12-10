@@ -3,7 +3,7 @@ import './TileActions.css'
 import clsx from 'clsx'
 import type { ReactNode } from 'react'
 
-import { CardAction } from '@posthog/quill'
+import { CardAction } from '@hoggium/quill'
 
 import { ActionContextMenuButton } from '../../menu/ActionContextMenu'
 

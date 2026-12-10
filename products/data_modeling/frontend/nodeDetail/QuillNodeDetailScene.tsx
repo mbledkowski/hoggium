@@ -1,7 +1,7 @@
 import { useValues } from 'kea'
 import { router } from 'kea-router'
 
-import { Button, Skeleton, Tabs, TabsList, TabsTrigger } from '@posthog/quill'
+import { Button, Skeleton, Tabs, TabsList, TabsTrigger } from '@hoggium/quill'
 
 import { AccessDenied } from 'lib/components/AccessDenied'
 import { ActivityLog } from 'lib/components/ActivityLog/ActivityLog'

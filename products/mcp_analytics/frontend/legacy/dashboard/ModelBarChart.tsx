@@ -2,7 +2,7 @@ import { useActions, useValues } from 'kea'
 import { useMemo } from 'react'
 
 import { IconGraph } from '@posthog/icons'
-import { type ChartTheme, type TooltipContext } from '@posthog/quill-charts'
+import { type ChartTheme, type TooltipContext } from '@hoggium/quill-charts'
 
 import { BrandMark } from 'lib/components/BrandMark/BrandMark'
 import { LemonButton } from 'lib/lemon-ui/LemonButton'

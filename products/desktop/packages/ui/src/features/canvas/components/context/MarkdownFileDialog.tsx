@@ -17,9 +17,9 @@ import {
   Kbd,
   Text,
 } from "@posthog/quill";
-import type { ContextDocumentStore } from "@posthog/ui/features/canvas/hooks/useContextDocumentStore";
-import { CodeMirrorEditor } from "@posthog/ui/features/code-editor/components/CodeMirrorEditor";
-import { LoadingState } from "@posthog/ui/primitives/LoadingState";
+import type { ContextDocumentStore } from "@hoggium/ui/features/canvas/hooks/useContextDocumentStore";
+import { CodeMirrorEditor } from "@hoggium/ui/features/code-editor/components/CodeMirrorEditor";
+import { LoadingState } from "@hoggium/ui/primitives/LoadingState";
 import { useEffect, useState } from "react";
 
 interface MarkdownFileDialogProps {

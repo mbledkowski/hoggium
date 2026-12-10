@@ -1,8 +1,8 @@
-import type { UserSpendLimit } from "@posthog/api-client/spend-limit";
+import type { UserSpendLimit } from "@hoggium/api-client/spend-limit";
 import { USER_SPEND_LIMIT_FLAG } from "@posthog/shared";
-import { useOptionalAuthenticatedClient } from "@posthog/ui/features/auth/authClient";
-import { AUTH_SCOPED_QUERY_META } from "@posthog/ui/features/auth/useCurrentUser";
-import { useFeatureFlag } from "@posthog/ui/features/feature-flags/useFeatureFlag";
+import { useOptionalAuthenticatedClient } from "@hoggium/ui/features/auth/authClient";
+import { AUTH_SCOPED_QUERY_META } from "@hoggium/ui/features/auth/useCurrentUser";
+import { useFeatureFlag } from "@hoggium/ui/features/feature-flags/useFeatureFlag";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 export { USER_SPEND_LIMIT_FLAG } from "@posthog/shared";

@@ -7,7 +7,7 @@ import {
   EmptyTitle,
 } from "@posthog/quill";
 import type { Task } from "@posthog/shared/domain-types";
-import { LoadingState } from "@posthog/ui/primitives/LoadingState";
+import { LoadingState } from "@hoggium/ui/primitives/LoadingState";
 import { type ReactNode, useEffect } from "react";
 import { usePanelLayoutStore } from "../../panels/panelLayoutStore";
 import { useSessionSelector } from "../../sessions/sessionStore";

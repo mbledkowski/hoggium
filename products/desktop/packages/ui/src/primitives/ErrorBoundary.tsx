@@ -1,4 +1,4 @@
-import { ErrorBoundaryFallback } from "@posthog/ui/primitives/ErrorBoundaryFallback";
+import { ErrorBoundaryFallback } from "@hoggium/ui/primitives/ErrorBoundaryFallback";
 import { Component, type ErrorInfo, type ReactNode } from "react";
 
 export interface ErrorBoundaryProps {

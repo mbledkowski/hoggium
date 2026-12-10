@@ -157,4 +157,25 @@ describe('workflows settings save', () => {
         await waitFor(() => expect(saves).toBe(1))
         expect(storedConfig).toEqual({ ...(otherTab ?? OTHER_TAB_CONFIG), ...saved })
     })
+
+    it('disables the inputs and save when the product is unavailable', () => {
+        render(
+            <WorkflowsDailyLimitsSettings
+                perWorkflowField="replay_vision_scan_rate_limit_per_day"
+                perProjectField="replay_vision_scan_team_rate_limit_per_day"
+                defaultPerWorkflow={100}
+                defaultPerProject={500}
+                unit="scans"
+                attrPrefix="workflows-replay-vision"
+                unavailableReason="Replay Vision is not available on this installation."
+            />
+        )
+
+        expect(document.querySelector('[data-attr="workflows-replay-vision-limit-per-workflow"]')).toBeDisabled()
+        expect(document.querySelector('[data-attr="workflows-replay-vision-limit-per-project"]')).toBeDisabled()
+        const saveButton = screen.getByRole('button', { name: 'Save' })
+        expect(saveButton).toHaveAttribute('aria-disabled', 'true')
+        fireEvent.click(saveButton)
+        expect(saves).toBe(0)
+    })
 })

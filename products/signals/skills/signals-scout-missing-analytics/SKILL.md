@@ -6,7 +6,7 @@ description: >
   Signals scout for recently merged pull requests that ship a user action or product outcome the project cannot measure.
   Files one report per confirmed missing event or missing property, with the smallest capture change that closes it.
 compatibility: >
-  PostHog Signals agent (Claude sandbox).
+  Hoggium Signals agent (Claude sandbox).
   Read-only analytics + signal_scout_internal:write (scratchpad) + signal_scout_report:write (report channel), plus the read-only `gh` CLI the harness provides for the project's connected repositories.
   Uses engineering-analytics-sources / pull-requests where the project syncs a GitHub source, integrations-list / integrations-github-repos-retrieve, read-data-schema, execute-sql, actions-get-all, feature-flag-get-all, inbox-reports-list / inbox-reports-retrieve, scout-members-list, and scout-report-check-list / scout-report-check-create.
 allowed_tools:
@@ -89,7 +89,7 @@ A `config:` list outranks discovery.
 Without one, read the saved roster, and with no roster, walk the source ladder: a pinned checkout, then the GitHub warehouse source, then the connected GitHub integration with the read-only `gh` CLI.
 
 Then read `references/repo-probe.md` and choose the repositories that matter.
-Drop archived and stale repositories from the listing fields, and probe the few that remain for a PostHog SDK and its initialization.
+Drop archived and stale repositories from the listing fields, and probe the few that remain for an SDK and its initialization.
 Prefer a repository whose event names appear in this project's event definitions, because that repository sends its events here.
 Probe a bounded number per run and rotate, so a large organization settles over several runs.
 

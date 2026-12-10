@@ -1,4 +1,4 @@
-"""How a person feels about the PostHog assistant, read from the message an answer replies to.
+"""How a person feels about the Hoggium assistant, read from the message an answer replies to.
 
 Every answered message is classified, and each verdict is captured.
 A ``not_happy`` or ``frustrated`` message gets ``UNHAPPY_REACTION``. A ``frustrated`` message also gets a private
@@ -46,7 +46,7 @@ class Sentiment(StrEnum):
 UNHAPPY_SENTIMENTS: frozenset[Sentiment] = frozenset({Sentiment.NOT_HAPPY, Sentiment.FRUSTRATED})
 _SENTIMENT_VALUES: frozenset[str] = frozenset(Sentiment)
 
-# Not the `slack_app` product the other classifiers bill under: the verdict serves PostHog, so it must not
+# Not the `slack_app` product the other classifiers bill under: the verdict serves Hoggium, so it must not
 # spend the team's AI credits.
 SENTIMENT_AI_PRODUCT = "slack_app_interview_recruitment"
 # The answer is already in the thread. A slow call only drops the reaction and the invitation.
@@ -60,8 +60,8 @@ SENTIMENT_QUESTION_ID = "sentiment"
 # The model needs the tone, not the whole message. This also keeps pasted logs out of the call.
 SENTIMENT_MESSAGE_MAX_CHARS = 500
 SENTIMENT_INSTRUCTIONS = (
-    "`message` is what a person wrote to the PostHog assistant in Slack. "
-    "Decide how the person feels about the assistant, its answers, or PostHog. "
+    "`message` is what a person wrote to the Hoggium assistant in Slack. "
+    "Decide how the person feels about the assistant, its answers, or Hoggium. "
     "Judge the tone and the intent, in any language. Do not judge the topic: bad news about their own product, "
     "or annoyance with other people, is not a feeling about the assistant."
 )
@@ -74,7 +74,7 @@ SENTIMENT_CRITERIA = {
     Sentiment.CONFUSED: "The person does not understand an answer and asks what it means or why, "
     "without blaming the assistant.",
     Sentiment.NOT_HAPPY: "The person is mildly dissatisfied: the answer is wrong, incomplete, or hard to use, "
-    "or the PostHog app itself, not their own product, keeps failing them, and they say so, but they stay calm "
+    "or the Hoggium app itself, not their own product, keeps failing them, and they say so, but they stay calm "
     "and keep working with the assistant.",
     Sentiment.FRUSTRATED: "The person is angry or out of patience: insults, shouting, a repeated request "
     "after earlier failures, a statement that the assistant is useless, or giving up on it. "

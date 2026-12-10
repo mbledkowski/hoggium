@@ -276,7 +276,7 @@ def metric_total_meta(meta: FrameMeta, query: TrendsQuery, series: Mapping[str, 
 def _trends_series_name(
     series: Mapping[str, Any], query: TrendsQuery, action_names: Mapping[int, str], has_formula: bool
 ) -> str:
-    # With a breakdown, PostHog's label is the breakdown value, prefixed by the event when there are several series.
+    # With a breakdown, Hoggium's label is the breakdown value, prefixed by the event when there are several series.
     label = _readable_breakdown(series["label"])
     custom_name = series.get("custom_name")
     breakdown_value = series.get("breakdown_value")
@@ -817,7 +817,7 @@ def hogql_frames(result: Mapping[str, Any], *, pivot: bool = True) -> Optional[l
     fields: list[FrameField] = []
     for index, name in enumerate(columns):
         raw = types[index] if index < len(types) else None
-        # PostHog sends types as [name, type] pairs. Reading the pair as one string made a column named "intent" a number.
+        # Hoggium sends types as [name, type] pairs. Reading the pair as one string made a column named "intent" a number.
         type_name = str(raw[1] if isinstance(raw, list | tuple) and len(raw) > 1 else (raw or ""))
         sample = next((row[index] for row in rows if row[index] is not None), None)
         field_type: FrameFieldType
@@ -908,7 +908,7 @@ def _label_value(value: Any) -> str:
 @frozen
 class HogQLTable:
     columns: list[str]
-    # PostHog's `[name, type]` pairs, one per column.
+    # Hoggium's `[name, type]` pairs, one per column.
     types: list[Any]
     rows: list[list[Any]]
 

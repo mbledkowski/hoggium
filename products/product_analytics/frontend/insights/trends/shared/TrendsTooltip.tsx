@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from 'react'
 
-import type { TooltipContext } from '@posthog/quill-charts'
+import type { TooltipContext } from '@hoggium/quill-charts'
 
 import { SeriesLetter } from 'lib/components/SeriesGlyph'
 import { formatAggregationAxisValue } from 'lib/insights/aggregationAxisFormat'

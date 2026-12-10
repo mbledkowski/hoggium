@@ -2,14 +2,14 @@ import { ArrowSquareOutIcon, PlugsConnectedIcon } from "@phosphor-icons/react";
 import {
   REPORT_MODEL_RESOLVER,
   type ReportModelResolver,
-} from "@posthog/core/inbox/identifiers";
-import { classifyIntegrations } from "@posthog/core/integrations/selectors";
+} from "@hoggium/core/inbox/identifiers";
+import { classifyIntegrations } from "@hoggium/core/integrations/selectors";
 import {
   TASK_SERVICE,
   type TaskCreationInput,
   type TaskService,
-} from "@posthog/core/task-detail/taskService";
-import { useService } from "@posthog/di/react";
+} from "@hoggium/core/task-detail/taskService";
+import { useService } from "@hoggium/di/react";
 import { Button } from "@posthog/quill";
 import {
   ANALYTICS_EVENTS,
@@ -17,49 +17,49 @@ import {
   getCloudUrlFromRegion,
 } from "@posthog/shared";
 import { SELF_DRIVING_SETUP_TASK_FLAG } from "@posthog/shared/constants";
-import { useTrackAgentsViewed } from "@posthog/ui/features/agents/hooks/useTrackAgentsViewed";
-import { useAuthStateValue } from "@posthog/ui/features/auth/store";
-import { useFeatureFlag } from "@posthog/ui/features/feature-flags/useFeatureFlag";
-import { DataSourceSetup } from "@posthog/ui/features/inbox/components/DataSourceSetup";
+import { useTrackAgentsViewed } from "@hoggium/ui/features/agents/hooks/useTrackAgentsViewed";
+import { useAuthStateValue } from "@hoggium/ui/features/auth/store";
+import { useFeatureFlag } from "@hoggium/ui/features/feature-flags/useFeatureFlag";
+import { DataSourceSetup } from "@hoggium/ui/features/inbox/components/DataSourceSetup";
 import {
   ResponderAgentRoster,
   ResponderAgentRosterSkeleton,
-} from "@posthog/ui/features/inbox/components/ResponderAgentRoster";
+} from "@hoggium/ui/features/inbox/components/ResponderAgentRoster";
 import {
   RESPONDER_AGENT_GROUPS,
   type ResponderAgentSource,
-} from "@posthog/ui/features/inbox/components/responderAgentMeta";
-import { resolveDefaultModel } from "@posthog/ui/features/inbox/hooks/resolveDefaultModel";
-import { useSignalSourceManager } from "@posthog/ui/features/inbox/hooks/useSignalSourceManager";
+} from "@hoggium/ui/features/inbox/components/responderAgentMeta";
+import { resolveDefaultModel } from "@hoggium/ui/features/inbox/hooks/resolveDefaultModel";
+import { useSignalSourceManager } from "@hoggium/ui/features/inbox/hooks/useSignalSourceManager";
 import {
   useIntegrations,
   useRepositoryIntegration,
   useUserRepositoryIntegration,
-} from "@posthog/ui/features/integrations/useIntegrations";
-import { toastError } from "@posthog/ui/features/notifications/errorDetails";
-import { SettingsSubsection } from "@posthog/ui/features/settings/components/SettingsSubsection";
-import { DailyReportLimitSettings } from "@posthog/ui/features/settings/sections/DailyReportLimitSettings";
-import { GitHubIntegrationSection } from "@posthog/ui/features/settings/sections/GitHubIntegrationSection";
-import { SlackInboxNotificationsSettings } from "@posthog/ui/features/settings/sections/SlackInboxNotificationsSettings";
+} from "@hoggium/ui/features/integrations/useIntegrations";
+import { toastError } from "@hoggium/ui/features/notifications/errorDetails";
+import { SettingsSubsection } from "@hoggium/ui/features/settings/components/SettingsSubsection";
+import { DailyReportLimitSettings } from "@hoggium/ui/features/settings/sections/DailyReportLimitSettings";
+import { GitHubIntegrationSection } from "@hoggium/ui/features/settings/sections/GitHubIntegrationSection";
+import { SlackInboxNotificationsSettings } from "@hoggium/ui/features/settings/sections/SlackInboxNotificationsSettings";
 import {
   resolveDefaultCloudRepository,
   useSettingsStore,
-} from "@posthog/ui/features/settings/settingsStore";
-import { useCreateTask } from "@posthog/ui/features/tasks/useTaskCrudMutations";
-import { Badge } from "@posthog/ui/primitives/Badge";
-import { toast } from "@posthog/ui/primitives/toast";
-import { settingsSourceHref } from "@posthog/ui/router/reportNavigation";
-import { openTask } from "@posthog/ui/router/useOpenTask";
-import { track } from "@posthog/ui/shell/analytics";
-import { logger } from "@posthog/ui/shell/logger";
+} from "@hoggium/ui/features/settings/settingsStore";
+import { useCreateTask } from "@hoggium/ui/features/tasks/useTaskCrudMutations";
+import { Badge } from "@hoggium/ui/primitives/Badge";
+import { toast } from "@hoggium/ui/primitives/toast";
+import { settingsSourceHref } from "@hoggium/ui/router/reportNavigation";
+import { openTask } from "@hoggium/ui/router/useOpenTask";
+import { track } from "@hoggium/ui/shell/analytics";
+import { logger } from "@hoggium/ui/shell/logger";
 import { Box, Flex, Text, Tooltip } from "@radix-ui/themes";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useCallback, useMemo, useState } from "react";
 
-const AUTONOMY_SETUP_PROMPT = `Set up PostHog Self-driving for this product.
+const AUTONOMY_SETUP_PROMPT = `Set up Hoggium Self-driving for this product.
 
-Inspect the connected PostHog project and repository, figure out which Self-driving inputs would be useful first, connect the minimum useful context, and leave a concise report of what is configured and what still needs user input. Do not invent integrations that are not available.`;
+Inspect the connected Hoggium project and repository, figure out which Self-driving inputs would be useful first, connect the minimum useful context, and leave a concise report of what is configured and what still needs user input. Do not invent integrations that are not available.`;
 
 const log = logger.scope("agents-setup-task");
 
@@ -185,7 +185,7 @@ export function ConfigureAgentsSection() {
 
       <SettingsSubsection
         title="Slack"
-        description="Post reports to channels and ping suggested reviewers. Invite PostHog with /invite @PostHog in each channel you use."
+        description="Post reports to channels and ping suggested reviewers. Invite the bot with /invite @Hoggium in each channel you use."
       >
         <SlackInboxNotificationsSettings
           isLoading={isLoadingSlack}
@@ -195,7 +195,7 @@ export function ConfigureAgentsSection() {
 
       <SettingsSubsection
         title="MCP servers"
-        description="External tools agents can read from. PostHog data is always available; this is everything else."
+        description="External tools agents can read from. Hoggium data is always available; this is everything else."
       >
         <Link
           to="/settings/$category"
@@ -421,7 +421,7 @@ function SetupTaskSection() {
               </Badge>
             </Flex>
             <Text className="max-w-xl text-[12.5px] text-gray-11 leading-snug">
-              The agent will look at your connected PostHog project and repo,
+              The agent will look at your connected Hoggium project and repo,
               choose useful inputs, and tell you what still needs your
               attention.
             </Text>

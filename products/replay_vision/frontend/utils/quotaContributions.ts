@@ -10,7 +10,7 @@ import {
 } from './quotaProjection'
 
 /** Backfill commitments, wherever they appear: a hue no status can take, so the two never collide. */
-export const QUOTA_BACKFILL_CLASS = 'bg-brand-blue'
+export const QUOTA_BACKFILL_CLASS = 'bg-blue-600'
 /** The rest of the fleet's scanners, when a surface is singling one scanner out. */
 export const QUOTA_OTHER_SCANNERS_CLASS = 'bg-accent'
 /** Marks the contribution that should carry the card's status colour. */

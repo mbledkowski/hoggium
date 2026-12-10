@@ -22,7 +22,7 @@
     --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', roboto, 'Helvetica Neue', arial, sans-serif;
     --font-mono: ui-monospace, sfmono-regular, 'SF Mono', menlo, consolas, monospace;
 
-    /* PostHog custom chart colors (not part of ext-apps spec, we define our own). */
+    /* Hoggium custom chart colors (not part of ext-apps spec, we define our own). */
     --posthog-chart-1: #1d4aff;
     --posthog-chart-2: #621da6;
     --posthog-chart-3: #42827e;

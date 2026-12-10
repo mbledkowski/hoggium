@@ -47,7 +47,7 @@ export const BIPill = forwardRef<HTMLButtonElement, BIPillProps>(function BIPill
                     : kind === 'measure'
                       ? 'border-transparent bg-success text-white hover:opacity-90'
                       : kind === 'dimension'
-                        ? 'border-transparent bg-brand-blue text-white hover:opacity-90'
+                        ? 'border-transparent bg-blue-600 text-white hover:opacity-90'
                         : 'border-primary bg-surface-primary text-primary hover:bg-fill-highlight-100',
                 className
             )}

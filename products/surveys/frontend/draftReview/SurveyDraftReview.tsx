@@ -8,6 +8,8 @@ import { UseMaxToolReturn } from 'scenes/max/useMaxTool'
 import { LaunchSurveyButton } from 'scenes/surveys/components/LaunchSurveyButton'
 import { surveyLogic } from 'scenes/surveys/surveyLogic'
 
+import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
+
 import { useAttachedContext } from 'products/posthog_ai/frontend/api/logics'
 
 import { SurveyInContextPreview } from './SurveyInContextPreview'
@@ -18,6 +20,7 @@ import { SurveyReviewSectionCard } from './SurveyReviewSectionCard'
 
 export function SurveyDraftReview({ openMax }: { openMax: UseMaxToolReturn['openMax'] }): JSX.Element {
     const { survey } = useValues(surveyLogic)
+    const { aiChatBackendAvailable } = useValues(aiShellLogic)
     useAttachedContext(openMax ? [{ type: 'survey', key: survey.id, label: survey.name }] : null)
     const [highlightedKey, setHighlightedKey] = useState<SurveyReviewSectionKey | null>(null)
     const sections = useMemo(() => getSurveyReviewSections(survey), [survey])
@@ -54,10 +57,11 @@ export function SurveyDraftReview({ openMax }: { openMax: UseMaxToolReturn['open
                                     size="medium"
                                     icon={<IconAI />}
                                     onClick={openMax}
-                                    tooltip="Ask PostHog AI to change this survey"
+                                    tooltip="Ask Hoggium AI to change this survey"
+                                    disabledReason={aiChatBackendAvailable ? undefined : AI_CHAT_UNAVAILABLE_REASON}
                                     data-attr="survey-draft-ask-ai"
                                 >
-                                    Ask PostHog AI
+                                    Ask Hoggium AI
                                 </LemonButton>
                             )}
                             <LaunchSurveyButton size="medium">Launch survey</LaunchSurveyButton>

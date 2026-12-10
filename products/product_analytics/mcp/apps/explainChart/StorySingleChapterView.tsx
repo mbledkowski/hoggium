@@ -1,6 +1,6 @@
 import { type ReactElement } from 'react'
 
-import { Text } from '@posthog/quill'
+import { Text } from '@hoggium/quill'
 
 import { StoryChapterView, type StoryChapterViewProps } from './StoryChapterView'
 import { StoryMarkedText } from './StoryMarkedText'

@@ -1,7 +1,5 @@
-import * as reporterPng from '@posthog/brand/hoggies/png/reporter'
 import { IconMessage } from '@posthog/icons'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import type { SceneProductEmptyState } from 'lib/components/ProductEmptyState/types'
 
 import { ProductKey } from '~/queries/schema/schema-general'
@@ -9,8 +7,6 @@ import { ProductKey } from '~/queries/schema/schema-general'
 import { NewSurveyActions } from './NewSurveyActions'
 import { SurveysPreview } from './SurveysPreview'
 import { surveysSetupLogic } from './surveysSetupLogic'
-
-const HedgehogReporter = pngHoggie(reporterPng)
 
 export const surveysEmptyState: SceneProductEmptyState = {
     statusLogic: surveysSetupLogic,
@@ -20,7 +16,6 @@ export const surveysEmptyState: SceneProductEmptyState = {
         icon: <IconMessage />,
         accentColor: 'var(--color-product-surveys-light)',
         accentColorDark: 'var(--color-product-surveys-dark)',
-        hedgehog: HedgehogReporter,
         text: {
             'needs-setup': {
                 headline: 'Ask your users, right in the product',

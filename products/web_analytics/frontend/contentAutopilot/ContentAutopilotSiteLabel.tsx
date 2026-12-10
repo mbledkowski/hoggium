@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import { Text } from '@posthog/quill'
+import { Text } from '@hoggium/quill'
 
 import { faviconUrl } from 'scenes/web-analytics/common'
 

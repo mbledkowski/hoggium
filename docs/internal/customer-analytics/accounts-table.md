@@ -3,7 +3,7 @@
 ## Staff impersonation
 
 The Impersonate action in account member tables opens an in-app reason modal for API members in the current region.
-Members from the warehouse fallback or another region open the PostHog Admin form, where staff confirm the user's identity before logging in.
+Members from the warehouse fallback or another region open the Hoggium Admin form, where staff confirm the user's identity before logging in.
 The in-app flow starts in read-only mode.
 The in-app flow keeps the modal locked until the session check finishes and the page navigates.
 Switching users from the impersonation notice also keeps the reason modal open until navigation, or available for retry after a refusal.

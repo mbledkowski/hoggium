@@ -2,11 +2,12 @@ from django.apps import AppConfig
 
 
 class EeLabelConfig(AppConfig):
-    """Owns the ``ee`` app label when the proprietary ``ee`` package is absent.
+    """Owns the historical ``ee`` app label for the FOSS access-control models.
 
-    Installed from ``posthog.settings.web`` instead of ``ee.apps.EnterpriseConfig``.
-    Its only job is to give the FOSS access-control models (``Meta.app_label = "ee"``)
-    an installed app and a migration directory.
+    ``label`` stays ``ee`` because the models' tables (``ee_role`` and friends), their
+    migrations and the ``ee.*`` migration dependencies across the codebase predate the
+    move of the model code into FOSS. This app is not an enterprise package; Hoggium
+    ships none.
     """
 
     name = "products.access_control.backend.ee_label"

@@ -14,7 +14,7 @@ import { preferClientError, proxyPostWithClientId, tryBothRegions } from '@/lib/
 import { reissueIdTokenInResponse } from '@/lib/token-response'
 import { duplicateParamError, errorResponse, findDuplicateParam } from '@/lib/validation'
 
-/** RFC 7523, which PostHog serves as the ID-JAG identity assertion exchange. */
+/** RFC 7523, which Hoggium serves as the ID-JAG identity assertion exchange. */
 const JWT_BEARER_GRANT_TYPE = 'urn:ietf:params:oauth:grant-type:jwt-bearer'
 
 // The proxy reads a form body with `.get()`, which returns the first value, while Django's
@@ -32,7 +32,7 @@ const SINGLE_VALUE_TOKEN_PARAMS = [
 /**
  * OAuth Token Exchange — proxy to the correct region.
  *
- * Routes the token exchange to the correct regional PostHog server.
+ * Routes the token exchange to the correct regional Hoggium server.
  * An authorization code is routed by the region recorded for that code when the proxy
  * forwarded its callback. Otherwise the region comes from the KV selection on client_id
  * (stored during the authorize step). That selection is shared by every user of a client,

@@ -165,7 +165,7 @@ describe('ChatAccessGate', () => {
         fireEvent.press(screen.getByTestId('chat-ai-org-settings'))
 
         expect(open).toHaveBeenCalledWith(`${HOST}/project/7/settings/organization-details#organization-ai-consent`)
-        expect(screen.getByTestId('chat-ai-org-notice')).toHaveTextContent(/PostHog AI is off for Hedgebox/)
+        expect(screen.getByTestId('chat-ai-org-notice')).toHaveTextContent(/Hoggium AI is off for Hedgebox/)
     })
 
     test.each([1, null])(

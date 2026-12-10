@@ -31,7 +31,7 @@ import {
     openableAuthorizedUrls,
 } from './extensionPanelState'
 
-const DEFAULT_UI_HOST = 'https://us.posthog.com'
+const DEFAULT_UI_HOST = 'http://localhost:8010'
 
 // The project setting's default, used until the project loads.
 const DEFAULT_DATA_ATTRIBUTES = ['data-attr']
@@ -57,10 +57,13 @@ const OPEN_SETTINGS_IN: ExtensionPanelState['kind'][] = [
     'error',
 ]
 
-/** Sends the PostHog session cookie, like the toolbar's own entitlements request. */
+/** Sends the Hoggium session cookie, like the toolbar's own entitlements request. */
 async function fetchWithSession(uiHost: string, path: string): Promise<{ status: number; data: unknown }> {
     return await readResponse(
-        safeFetch(`${uiHost}${path}`, { credentials: 'include', signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) })
+        safeFetch(`${uiHost}${path}`, {
+            credentials: 'include',
+            signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+        })
     )
 }
 
@@ -244,7 +247,10 @@ export type extensionPanelLogicType = MakeLogicType<
 export const extensionPanelLogic = kea<extensionPanelLogicType>([
     path(['toolbar', 'extension', 'extensionPanelLogic']),
     actions({
-        setTab: (tabId: number | null, tabUrl: string | null) => ({ tabId, tabUrl }),
+        setTab: (tabId: number | null, tabUrl: string | null) => ({
+            tabId,
+            tabUrl,
+        }),
         setDataAttributes: (dataAttributes: string[]) => ({ dataAttributes }),
         setUiHost: (uiHost: string) => ({ uiHost }),
         setHostPermission: (granted: boolean) => ({ granted }),
@@ -253,7 +259,10 @@ export const extensionPanelLogic = kea<extensionPanelLogicType>([
         openPostHogPath: (path: string) => ({ path }),
         openProjectPath: (path: string) => ({ path }),
         openAuthorizedUrl: (url: string) => ({ url }),
-        openFeature: (feature: ExtensionFeatureKey, path: string) => ({ feature, path }),
+        openFeature: (feature: ExtensionFeatureKey, path: string) => ({
+            feature,
+            path,
+        }),
         retry: true,
         setProjectSwitchFailed: (failed: boolean) => ({ failed }),
         setSettingsExpanded: (expanded: boolean) => ({ expanded }),
@@ -265,7 +274,11 @@ export const extensionPanelLogic = kea<extensionPanelLogicType>([
         uiHost: [DEFAULT_UI_HOST as string, { setUiHost: (_, { uiHost }) => uiHost }],
         projectSwitchFailed: [
             false,
-            { setProjectSwitchFailed: (_, { failed }) => failed, switchProject: () => false, setUiHost: () => false },
+            {
+                setProjectSwitchFailed: (_, { failed }) => failed,
+                switchProject: () => false,
+                setUiHost: () => false,
+            },
         ],
         hostPermission: [
             null as boolean | null,
@@ -294,8 +307,11 @@ export const extensionPanelLogic = kea<extensionPanelLogicType>([
                         return null
                     }
                     if (status === 200) {
-                        const entitlements = (data as { entitlements?: ToolbarEntitlementsApiEntitlements } | null)
-                            ?.entitlements
+                        const entitlements = (
+                            data as {
+                                entitlements?: ToolbarEntitlementsApiEntitlements
+                            } | null
+                        )?.entitlements
                         return { status: 'allowed', entitlements: entitlements ?? null }
                     }
                     if (status === 401) {
@@ -342,9 +358,21 @@ export const extensionPanelLogic = kea<extensionPanelLogicType>([
         ],
     })),
     reducers({
-        sessionUser: { setUiHost: () => null, switchProject: () => null, retry: () => null },
-        toolbarAccess: { setUiHost: () => null, switchProject: () => null, retry: () => null },
-        authorizedUrls: { setUiHost: () => null, switchProject: () => null, retry: () => null },
+        sessionUser: {
+            setUiHost: () => null,
+            switchProject: () => null,
+            retry: () => null,
+        },
+        toolbarAccess: {
+            setUiHost: () => null,
+            switchProject: () => null,
+            retry: () => null,
+        },
+        authorizedUrls: {
+            setUiHost: () => null,
+            switchProject: () => null,
+            retry: () => null,
+        },
     }),
     selectors({
         user: [
@@ -437,7 +465,10 @@ export const extensionPanelLogic = kea<extensionPanelLogicType>([
                 // Evaluates toolbar rollout flags for this person, as the floating toolbar does.
                 toolbarPosthogJS.identify(user.distinct_id)
             }
-            actions.loadAuthorizedUrls({ organizationId: user.organization.id, projectId: user.team.project_id })
+            actions.loadAuthorizedUrls({
+                organizationId: user.organization.id,
+                projectId: user.team.project_id,
+            })
         },
         switchProject: async ({ teamId }) => {
             const uiHost = values.uiHost
@@ -464,7 +495,9 @@ export const extensionPanelLogic = kea<extensionPanelLogicType>([
             void openTab(values.projectUrl(path))
         },
         openAuthorizedUrl: ({ url }) => {
-            toolbarPosthogJS.capture('toolbar extension authorized url opened', { panel_state: values.panelState.kind })
+            toolbarPosthogJS.capture('toolbar extension authorized url opened', {
+                panel_state: values.panelState.kind,
+            })
             // The side panel belongs to the window, so it stays open on the new tab and follows it.
             void openTab(url)
         },

@@ -1,10 +1,3 @@
-import { useActions, useValues } from 'kea'
-import { router } from 'kea-router'
-import posthog from 'posthog-js'
-import { Children, ComponentProps, ReactNode, useContext, useEffect } from 'react'
-import { createPortal } from 'react-dom'
-
-import { IconExternal, IconGear, IconSidePanel, IconSparkles } from '@posthog/icons'
 import {
     Badge,
     Button,
@@ -24,14 +17,23 @@ import {
     Popover,
     PopoverContent,
     PopoverTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
+import { useActions, useValues } from 'kea'
+import { router } from 'kea-router'
+import posthog from 'posthog-js'
+import { Children, ComponentProps, ReactNode, useContext, useEffect } from 'react'
+import { createPortal } from 'react-dom'
+
+import { IconExternal, IconGear, IconSidePanel, IconSparkles } from '@posthog/icons'
 
 import { SetupReminderContext } from 'lib/components/ProductEmptyState/setupReminderContext'
 import { IconBlank } from 'lib/lemon-ui/icons'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 import { cn } from 'lib/utils/css-classes'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { sceneLogic } from 'scenes/sceneLogic'
 
+import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
 import { sidePanelStateLogic } from '~/layout/navigation-3000/sidepanel/sidePanelStateLogic'
 import { sceneLayoutLogic } from '~/layout/scenes/sceneLayoutLogic'
 import { todayShellLogic } from '~/layout/today/todayShellLogic'
@@ -134,6 +136,7 @@ export function SceneMenuBar({ children, className }: SceneMenuBarProps): JSX.El
 /** The last menu, as in macOS. Every scene gets it, so scenes never add their own. */
 function SceneMenuBarHelpMenu(): JSX.Element {
     const { openSidePanel } = useActions(sidePanelStateLogic)
+    const { proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const { productKey } = useContext(SceneContentContext)
     const settingsUrl = getSceneSettingsUrl(productKey)
 
@@ -160,8 +163,13 @@ function SceneMenuBarHelpMenu(): JSX.Element {
             </SceneMenuBarItem>
             <SceneMenuBarItem
                 data-attr="scene-menu-bar-support"
-                opensFloatingUi
-                onClick={() => openSidePanel(SidePanelTab.Support)}
+                opensFloatingUi={!proprietaryFeaturesDisabledReason}
+                disabledReason={proprietaryFeaturesDisabledReason}
+                onClick={() => {
+                    if (!proprietaryFeaturesDisabledReason) {
+                        openSidePanel(SidePanelTab.Support)
+                    }
+                }}
             >
                 <IconSidePanel />
                 Support
@@ -176,6 +184,8 @@ const RIGHT_TRIGGER_LABEL_CLASSES = 'hidden @min-[36rem]/main-content:inline'
 
 function SceneMenuBarRightLinks(): JSX.Element {
     const { openSidePanel } = useActions(sidePanelStateLogic)
+    const { aiChatBackendAvailable } = useValues(aiShellLogic)
+    const { proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const { productKey } = useContext(SceneContentContext)
     const settingsUrl = getSceneSettingsUrl(productKey)
 
@@ -212,6 +222,7 @@ function SceneMenuBarRightLinks(): JSX.Element {
                 data-attr="scene-menu-bar-support"
                 aria-label="Support"
                 className={RIGHT_TRIGGER_CLASSES}
+                disabledReason={proprietaryFeaturesDisabledReason}
             >
                 <span className={RIGHT_TRIGGER_LABEL_CLASSES}>Support</span>
                 <IconSidePanel />
@@ -223,12 +234,19 @@ function SceneMenuBarRightLinks(): JSX.Element {
                     openSidePanel(SidePanelTab.Max)
                 }}
                 data-attr="scene-menu-bar-ai"
-                aria-label="PostHog AI"
+                aria-label={aiChatBackendAvailable ? 'Hoggium AI' : `Hoggium AI. ${AI_CHAT_UNAVAILABLE_REASON}`}
                 className={RIGHT_TRIGGER_CLASSES}
                 variant="outline"
+                disabledReason={!aiChatBackendAvailable ? AI_CHAT_UNAVAILABLE_REASON : undefined}
             >
-                <IconSparkles className="text-ai group-hover/button-primitive:animate-hue-rotate" />
-                <span className={RIGHT_TRIGGER_LABEL_CLASSES}>PostHog AI</span>
+                <IconSparkles
+                    className={cn(
+                        aiChatBackendAvailable
+                            ? 'text-ai group-hover/button-primitive:animate-hue-rotate'
+                            : 'text-tertiary'
+                    )}
+                />
+                <span className={RIGHT_TRIGGER_LABEL_CLASSES}>Hoggium AI</span>
             </Button>
         </div>
     )
@@ -236,7 +254,7 @@ function SceneMenuBarRightLinks(): JSX.Element {
 
 /**
  * Canonical menu set for SceneMenuBar. Use these labels in this order so the bar feels
- * consistent across PostHog scenes. Render only the menus your scene actually needs.
+ * consistent across Hoggium scenes. Render only the menus your scene actually needs.
  *
  * Order: File → Edit → View → Metadata → Staff only (→ Help, added by the bar itself under the Today layout)
  *
@@ -252,7 +270,7 @@ function SceneMenuBarRightLinks(): JSX.Element {
  *   Activity indicator, ExternalReferences.
  * - **Staff only** *(conditional)* — Debug panels, internal toggles.
  *
- * Right cluster includes PostHog AI, Docs, Support, and Settings when configured for the scene's product. Under the
+ * Right cluster includes Hoggium AI, Docs, Support, and Settings when configured for the scene's product. Under the
  * Today layout Docs and Support move to the Help menu and Settings moves to the scene title row.
  *
  * Full conventions: `.agents/skills/scene-menu-bar/SKILL.md`.
@@ -341,7 +359,7 @@ type SceneMenuBarItemProps = ComponentProps<typeof MenubarItem> & {
 
 /**
  * Pass `variant="destructive"` for any "Delete X" / "Archive X" / "Remove X" action so the
- * visual signal is consistent across PostHog scenes.
+ * visual signal is consistent across Hoggium scenes.
  */
 export function SceneMenuBarItem({
     opensFloatingUi,

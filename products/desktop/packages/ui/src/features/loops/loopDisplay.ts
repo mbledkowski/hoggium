@@ -1,10 +1,10 @@
 import { formatClockTime } from "@posthog/shared";
-import type { LoopSchemas } from "@posthog/ui/features/loops/loopSchemas";
-import { nextRecurringRun } from "@posthog/ui/primitives/nextRecurringRun";
+import type { LoopSchemas } from "@hoggium/ui/features/loops/loopSchemas";
+import { nextRecurringRun } from "@hoggium/ui/primitives/nextRecurringRun";
 import {
   formatTimezoneAbbreviation,
   systemTimezone,
-} from "@posthog/ui/primitives/timezone";
+} from "@hoggium/ui/primitives/timezone";
 import { parseCronSchedule } from "./loopCron";
 
 const WEEKDAY_NAMES: Record<string, string> = {

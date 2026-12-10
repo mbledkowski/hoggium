@@ -1,6 +1,6 @@
 # MCP tool definitions. Tools are opt-in: an operation is exposed only when it has an entry here.
-# List operations without an entry: pnpm --filter=@posthog/mcp run scaffold-yaml -- --candidates --product data_quality
-# Add one: pnpm --filter=@posthog/mcp run scaffold-yaml -- --add <operationId> --product data_quality
+# List operations without an entry: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --candidates --product data_quality
+# Add one: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --add <operationId> --product data_quality
 # To keep an operation off on purpose, set enabled: false and give a disabled_reason.
 category: Data quality
 feature: data_quality
@@ -19,7 +19,7 @@ tools:
         title: Create a data quality check
         description: |
             Add a dbt-test-style assertion to a warehouse table, a saved query (view or materialized view), a data
-            catalog metric, or a PostHog table (events, persons, groups). Name the subject with subject_type
+            catalog metric, or a Hoggium table (events, persons, groups). Name the subject with subject_type
             ('table', 'view', 'metric' or 'posthog_table') and subject_uuid, both from data-quality-subjects. A check
             passes when it finds zero failing rows.
 
@@ -49,7 +49,7 @@ tools:
 
             Use severity 'error' when bad data should block trusting the model, 'warn' when it is worth surfacing but
             not acting on. A check on a warehouse table runs after each sync of it, a check on a view when the view
-            refreshes, and a check on a metric or a PostHog table on that subject's schedule.
+            refreshes, and a check on a metric or a Hoggium table on that subject's schedule.
         inject_body:
             created_source: ai_generated
     data-quality-check-delete:
@@ -170,7 +170,7 @@ tools:
             idempotent: true
         title: List what a data quality check can be authored on
         description: >
-            Tables, views, metrics and PostHog tables in this project you can read, with each one's columns and whether
+            Tables, views, metrics and Hoggium tables in this project you can read, with each one's columns and whether
             you can put a check on it. Start here: a check names its subject by the subject_type and id this returns,
             and a relationships check can point at a subject you can only read. A subject whose time_column is set can
             take a lookback_hours window. A project can have thousands of subjects, so pass search (a name fragment,

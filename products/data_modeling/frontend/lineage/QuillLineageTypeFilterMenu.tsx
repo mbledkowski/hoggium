@@ -11,7 +11,7 @@ import {
     DropdownMenuSubTrigger,
     FilterMenuTrigger,
     cn,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { LINEAGE_FILTER_TYPES, modelsLineageLogic } from './modelsLineageLogic'
 import { NODE_TYPE_TAG_SETTINGS } from './nodeStyles'

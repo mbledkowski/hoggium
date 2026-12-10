@@ -5,6 +5,7 @@ import { LemonBanner, LemonSkeleton } from '@posthog/lemon-ui'
 
 import { NotFound } from 'lib/components/NotFound'
 import { dayjs } from 'lib/dayjs'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { humanFriendlyDiff } from 'lib/utils/durations'
 import { humanFriendlyNumber } from 'lib/utils/numbers'
 
@@ -40,6 +41,7 @@ function formatTotalExposures(exposures: ExperimentExposureQueryResponse | null)
 }
 
 export function NotebookExperimentComponent({ id, expanded }: NotebookExperimentComponentProps): JSX.Element {
+    const { proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const {
         experiment,
         experimentLoading,
@@ -54,16 +56,27 @@ export function NotebookExperimentComponent({ id, expanded }: NotebookExperiment
     const { loadExperiment, loadExposures } = useActions(experimentLogic({ experimentId: id }))
 
     useEffect(() => {
-        loadExperiment()
+        if (!proprietaryFeaturesDisabledReason) {
+            loadExperiment()
+        }
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [id])
+    }, [id, proprietaryFeaturesDisabledReason])
 
     useEffect(() => {
-        if (isExperimentLaunched && experiment && !isLegacyExperiment(experiment)) {
+        if (
+            !proprietaryFeaturesDisabledReason &&
+            isExperimentLaunched &&
+            experiment &&
+            !isLegacyExperiment(experiment)
+        ) {
             loadExposures()
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [isExperimentLaunched, experiment])
+    }, [isExperimentLaunched, experiment, proprietaryFeaturesDisabledReason])
+
+    if (proprietaryFeaturesDisabledReason) {
+        return <LemonBanner type="warning">{proprietaryFeaturesDisabledReason}</LemonBanner>
+    }
 
     if (experimentMissing) {
         return <NotFound object="experiment" />

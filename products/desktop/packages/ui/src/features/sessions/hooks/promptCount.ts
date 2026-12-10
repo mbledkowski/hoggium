@@ -1,5 +1,5 @@
-import { createAppendOnlyTracker } from "@posthog/core/sessions/appendOnlyTracker";
-import { extractUserPromptsFromEvents } from "@posthog/core/sessions/sessionEvents";
+import { createAppendOnlyTracker } from "@hoggium/core/sessions/appendOnlyTracker";
+import { extractUserPromptsFromEvents } from "@hoggium/core/sessions/sessionEvents";
 import type { AcpMessage } from "@posthog/shared";
 
 function createPromptCountTracker() {

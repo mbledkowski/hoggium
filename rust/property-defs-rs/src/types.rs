@@ -99,7 +99,7 @@ static DATETIME_KEYWORD_MATCHER: LazyLock<AhoCorasick> =
 // it does represent a pretty strong indication of the user's intent, for the purposes of
 // *property definition capture only* especially when a bad decision "locks" the property name
 // to the wrong type. Try it here: https://rustexp.lpil.uk/ and review the unit tests.
-// Also notable: post-capture, PostHog displays timestamps in a variety formats:
+// Also notable: post-capture, Hoggium displays timestamps in a variety formats:
 // https://github.com/PostHog/posthog/blob/master/posthog/models/property_definition.py#L18-L30
 static DATETIME_PREFIX_REGEX: LazyLock<Regex> = LazyLock::new(|| {
     regex::Regex::new(

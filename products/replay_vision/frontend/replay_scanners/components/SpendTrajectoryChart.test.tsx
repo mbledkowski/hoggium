@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import type { ComponentProps } from 'react'
 
-import { type ChartAccessor, ensureJsdom, getChart } from '@posthog/quill-charts/testing'
+import { type ChartAccessor, ensureJsdom, getChart } from '@hoggium/quill-charts/testing'
 
 import { dayjs } from 'lib/dayjs'
 

@@ -4,23 +4,23 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("react-hotkeys-hook", () => ({ useHotkeys: vi.fn() }));
 
-vi.mock("@posthog/ui/features/auth/useAuthMutations", () => ({
+vi.mock("@hoggium/ui/features/auth/useAuthMutations", () => ({
   useLogoutMutation: () => ({ isPending: false, mutate: vi.fn() }),
 }));
 
-vi.mock("@posthog/ui/features/auth/useOrgRole", () => ({
+vi.mock("@hoggium/ui/features/auth/useOrgRole", () => ({
   useIsOrgAdmin: () => ({ isAdmin: false }),
 }));
 
-vi.mock("@posthog/ui/features/settings/SettingsDialog", () => ({
+vi.mock("@hoggium/ui/features/settings/SettingsDialog", () => ({
   openSettingsDialog: vi.fn(),
 }));
 
-vi.mock("@posthog/ui/features/sidebar/components/ProjectSwitcher", () => ({
+vi.mock("@hoggium/ui/features/sidebar/components/ProjectSwitcher", () => ({
   ProjectSwitcher: () => <button type="button">Example project</button>,
 }));
 
-vi.mock("@posthog/ui/primitives/FullScreenLayout", () => ({
+vi.mock("@hoggium/ui/primitives/FullScreenLayout", () => ({
   FullScreenLayout: ({ children }: { children: ReactNode }) => children,
 }));
 
@@ -32,8 +32,7 @@ vi.mock("./useOrgConsent", () => ({
   useOrgConsent: () => ({
     status: "resolved",
     organizationId: "org-id",
-    needsAiConsent: false,
-    needsBetaTerms: true,
+    needsAiConsent: true,
     satisfied: false,
     retry: vi.fn(),
   }),

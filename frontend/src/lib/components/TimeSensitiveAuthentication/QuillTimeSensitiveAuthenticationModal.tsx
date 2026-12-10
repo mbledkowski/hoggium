@@ -1,6 +1,3 @@
-import { useActions, useValues } from 'kea'
-import { Form, Field as KeaField } from 'kea-forms'
-
 import {
     Button,
     Dialog,
@@ -16,7 +13,9 @@ import {
     Input,
     Spinner,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
+import { useActions, useValues } from 'kea'
+import { Form, Field as KeaField } from 'kea-forms'
 
 import passkeyLogo from 'lib/components/SocialLoginButton/passkey.svg'
 
@@ -170,7 +169,8 @@ export function QuillTimeSensitiveAuthenticationModal({
 
                                                 {!passkeysAvailable && !totpAvailable && (
                                                     <Text size="xs" variant="muted" render={<p className="m-0" />}>
-                                                        No 2FA methods available. Please contact support.
+                                                        No 2FA methods available. Please contact your instance
+                                                        administrator.
                                                     </Text>
                                                 )}
                                             </>

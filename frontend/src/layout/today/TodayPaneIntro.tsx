@@ -1,7 +1,7 @@
 import { useState } from 'react'
 
 import { IconInfo } from '@posthog/icons'
-import { Button, Popover, PopoverContent, PopoverTrigger, Text } from '@posthog/quill'
+import { Button, Popover, PopoverContent, PopoverTrigger, Text } from '@hoggium/quill'
 
 import { TODAY_PANE_INTROS } from './todayPaneIntros'
 import { TODAY_PANES } from './todayRailItems'

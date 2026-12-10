@@ -5,8 +5,7 @@ import { Counter } from 'prom-client'
 
 import { GeoIp } from '~/common/utils/geoip'
 
-export const REGION_BLOCKED_MESSAGE =
-    'PostHog is not available in your region. If you think this is in error, please contact tim@posthog.com.'
+export const REGION_BLOCKED_MESSAGE = 'Hoggium is not available in your region.'
 
 export type RegionBlockCheck = (req: IncomingMessage) => boolean
 
@@ -103,7 +102,8 @@ export function clientIp(req: IncomingMessage, signingKeys: string[] = []): stri
 }
 
 /** Django's AllowIPMiddleware decision for BLOCKED_GEOIP_REGIONS. An address that cannot be read is
- * blocked, and an address the GeoIP database cannot place is allowed. */
+ * blocked, a configured block list fails closed when GeoIP is unavailable, and an address a working
+ * GeoIP database cannot place is allowed. */
 export function createRegionBlockCheck(
     blockedCountries: string[],
     geoip: GeoIp | undefined,
@@ -113,12 +113,15 @@ export function createRegionBlockCheck(
     if (blocked.size === 0) {
         return () => false
     }
+    if (!geoip || geoip.isAvailable === false) {
+        return () => true
+    }
     return (req) => {
         const ip = clientIp(req, signingKeys)
         if (!ip) {
             return true
         }
-        const country = geoip?.city(ip)?.country?.isoCode
+        const country = geoip.city(ip)?.country?.isoCode
         return country !== undefined && blocked.has(country)
     }
 }

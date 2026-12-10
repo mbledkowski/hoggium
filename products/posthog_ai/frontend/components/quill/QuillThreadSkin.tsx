@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import { cn } from '@posthog/quill-primitives'
+import { cn } from '@hoggium/quill-primitives'
 
 import { ThreadSkinContext } from './quillThreadContext'
 

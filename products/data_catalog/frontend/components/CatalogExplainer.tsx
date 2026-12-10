@@ -1,21 +1,17 @@
 import { useActions, useValues } from 'kea'
 
-import * as stampApprovedPng from '@posthog/brand/hoggies/png/stamp-approved'
 import { IconBook, IconInfo, IconX } from '@posthog/icons'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { LemonCollapse } from 'lib/lemon-ui/LemonCollapse'
 
 import { catalogExplainerLogic } from '../catalogExplainerLogic'
 
 const EXPLAINER_PANEL_KEY = 'how-it-works'
 
-const HedgehogStampApproved = pngHoggie(stampApprovedPng)
-
 const STEPS = [
     'Add the metrics you and your team care about, like revenue or active users.',
     'Approve the definition, so it becomes the one your team uses.',
-    'From then on, PostHog AI and every agent compute it from that definition.',
+    'From then on, Hoggium AI and every agent compute it from that definition.',
 ]
 
 export function CatalogExplainer(): JSX.Element | null {
@@ -74,7 +70,6 @@ export function CatalogExplainer(): JSX.Element | null {
                                     </span>
                                 </div>
                             </div>
-                            <HedgehogStampApproved className="hidden @3xl:block size-20 shrink-0" />
                         </div>
                     ),
                 },

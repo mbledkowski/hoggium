@@ -3,6 +3,7 @@ import { router } from 'kea-router'
 import { IconClock, IconDownload, IconLeave, IconNotification, IconSupport, IconTerminal } from '@posthog/icons'
 
 import type { FeatureFlagsSet } from 'lib/logic/featureFlagLogic'
+import { PROPRIETARY_FEATURE_UNAVAILABLE_REASON } from 'lib/logic/preflightLogic'
 import { getProductAccessDisabledReason } from 'lib/utils/accessControlUtils'
 import { isFileSystemImportShown, isFileSystemSearchTabShown } from 'lib/utils/fileSystemImportFlags'
 import { removeProjectIdIfPresent } from 'lib/utils/kea-router'
@@ -49,8 +50,15 @@ const fixedItem = (
 const lastViewedAt = (sceneKey: string | undefined, sceneViews: SceneViews): string | null =>
     sceneKey ? (sceneViews[sceneKey] ?? null) : null
 
-const withLastViewed = ({ sceneKey, ...item }: FixedSearchItem, sceneViews: SceneViews): SearchItem =>
-    sceneKey ? { ...item, lastViewedAt: lastViewedAt(sceneKey, sceneViews) } : item
+const withLastViewed = (item: FixedSearchItem, sceneViews: SceneViews): SearchItem => {
+    const { sceneKey, ...rest } = item
+    const disabledReason = getItemAccessDisabledReason(item)
+    return {
+        ...rest,
+        ...(sceneKey ? { lastViewedAt: lastViewedAt(sceneKey, sceneViews) } : {}),
+        ...(disabledReason ? { disabledReason } : {}),
+    }
+}
 
 /** Most recently viewed first. Items never viewed go last, by name. */
 const byLastViewed = (a: SearchItem, b: SearchItem): number => {
@@ -89,6 +97,29 @@ const withUniqueHref = (items: FileSystemImport[]): FileSystemImport[] => {
     })
 }
 
+const getItemAccessDisabledReason = (item: {
+    sceneKey?: string
+    sceneKeys?: string[]
+    path?: string
+    displayLabel?: string
+    disabledReason?: string
+}): string | undefined => {
+    if (item.disabledReason) {
+        return item.disabledReason
+    }
+    const disabledReason = getProductAccessDisabledReason(item)
+    if (disabledReason) {
+        return disabledReason
+    }
+    for (const sceneKey of item.sceneKeys ?? []) {
+        const reason = getProductAccessDisabledReason({ ...item, sceneKey })
+        if (reason) {
+            return reason
+        }
+    }
+    return undefined
+}
+
 const importToSearchItem = (
     item: FileSystemImport,
     fields: Pick<SearchItem, 'id' | 'category'> & Partial<SearchItem>
@@ -99,6 +130,7 @@ const importToSearchItem = (
     href: item.href || PLACEHOLDER_HREF,
     itemType: item.iconType || item.type || null,
     record: { type: item.type || item.iconType, iconType: item.iconType, iconColor: item.iconColor },
+    disabledReason: getItemAccessDisabledReason(item),
     ...fields,
 })
 
@@ -132,7 +164,7 @@ interface DestinationOptions {
     category: string
     featureFlags: FeatureFlagsSet
     sceneViews: SceneViews
-    extraItems?: SearchItem[]
+    extraItems?: (SearchItem & { sceneKey?: string })[]
 }
 
 const destinationSearchItems = (
@@ -153,7 +185,9 @@ const destinationSearchItems = (
                 disabledReason: getProductAccessDisabledReason(source),
             })
         ),
-        ...extraItems,
+        ...extraItems.map((item) =>
+            item.disabledReason ? item : { ...item, disabledReason: getProductAccessDisabledReason(item) }
+        ),
     ]
     return [...items, ...tabSearchItems(items, sources, featureFlags)].sort(byLastViewed)
 }
@@ -193,13 +227,13 @@ const APP_PRODUCT_ITEMS = [
         sceneKey: 'Subscriptions',
         record: { type: 'subscriptions' },
     }),
-    // The user's own tickets with PostHog. The Support product holds tickets from their customers.
+    // The user's own tickets with this instance. The Support product holds tickets from their customers.
     fixedItem('misc-my-tickets', 'Your tickets', 'tools', {
-        productCategory: 'PostHog support',
+        productCategory: 'Support',
         href: urls.myTickets(),
         icon: <IconSupport />,
         itemType: 'my_tickets',
-        searchKeywords: ['my tickets', 'support tickets', 'posthog support', 'contact support', 'support', 'help'],
+        searchKeywords: ['my tickets', 'support tickets', 'contact support', 'support', 'help'],
         sceneKey: 'MyTickets',
         record: { type: 'my_tickets' },
     }),
@@ -365,6 +399,7 @@ export interface SettingsSectionSummary {
     level: SettingSection['level']
     titleString: string | null
     hideFromNavigation?: boolean
+    proprietaryOnly?: boolean
     flag?: SettingSection['flag']
     to?: string
     keywords?: string[]
@@ -382,6 +417,7 @@ interface SettingsGates {
     isFlagEnabled: (flag: SettingSection['flag']) => boolean
     hasOrganizationIntegrations: boolean
     billingEntryUrl: string | null
+    proprietaryFeaturesAvailable: boolean
 }
 
 const SHARED_SECTION_TITLES = new Set(['General', 'Danger zone', 'Integrations'])
@@ -417,6 +453,10 @@ const toSettingsSearchItem = (section: SettingsSectionSummary, gates: SettingsGa
             .filter((setting) => setting.hasTitle && gates.isFlagEnabled(setting.flag))
             .flatMap(settingSearchTerms),
     ]
+    const disabledReason =
+        section.proprietaryOnly && !gates.proprietaryFeaturesAvailable
+            ? PROPRIETARY_FEATURE_UNAVAILABLE_REASON
+            : undefined
     return {
         id: `settings-${sectionId}`,
         name: `${levelName}: ${title} (${searchTerms.join(',')})`,
@@ -426,6 +466,7 @@ const toSettingsSearchItem = (section: SettingsSectionSummary, gates: SettingsGa
             (section.id === 'organization-billing' && gates.billingEntryUrl) || section.to || urls.settings(sectionId),
         itemType: 'settings',
         record: { type: 'settings', level, sectionId },
+        ...(disabledReason ? { disabledReason } : {}),
     }
 }
 
@@ -436,7 +477,8 @@ export const settingsSearchItems = (sections: SettingsSectionSummary[], gates: S
             continue
         }
         const item = toSettingsSearchItem(section, gates)
-        if (!items.has(item.id)) {
+        const existing = items.get(item.id)
+        if (!existing || (existing.disabledReason && !item.disabledReason)) {
             items.set(item.id, item)
         }
     }
@@ -449,6 +491,7 @@ export interface CommandKSettingsSection {
     titleString: string | null
     to?: string
     keywords?: string[]
+    disabledReason?: string
     settings: {
         id: SettingId
         titleString: string | null
@@ -542,6 +585,7 @@ const commandKSectionSearchItems = (section: CommandKSettingsSection, billingEnt
                 ...folded.flatMap((setting) => [sentenceCaseId(setting.id), ...(setting.keywords ?? [])]),
             ],
             hiddenSearchText: settingsSearchText(section.level, title, section.keywords, folded.map(textSetting)),
+            ...(section.disabledReason ? { disabledReason: section.disabledReason } : {}),
         }
     )
     return [
@@ -559,6 +603,7 @@ const commandKSectionSearchItems = (section: CommandKSettingsSection, billingEnt
                     hiddenSearchText: settingsSearchText(section.level, title, section.keywords, [
                         textSetting(setting),
                     ]),
+                    ...(section.disabledReason ? { disabledReason: section.disabledReason } : {}),
                 }
             )
         ),
@@ -586,5 +631,12 @@ export const commandKSettingsSearchItems = (
         ),
         ...sections.flatMap((section) => commandKSectionSearchItems(section, billingEntryUrl)),
     ]
-    return [...new Map(items.map((item) => [item.id, item])).values()]
+    const deduped = new Map<string, SearchItem>()
+    for (const item of items) {
+        const existing = deduped.get(item.id)
+        if (!existing || (existing.disabledReason && !item.disabledReason)) {
+            deduped.set(item.id, item)
+        }
+    }
+    return [...deduped.values()]
 }

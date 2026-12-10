@@ -13,7 +13,7 @@ import {
     ComboboxValue,
     MenuLabel,
     Spinner,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import type { LemonInputSelectOption } from 'lib/lemon-ui/LemonInputSelect/LemonInputSelect'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
@@ -131,7 +131,7 @@ export function QuillSlackChannelPicker({
                             </span>
                         ) : (
                             <span>
-                                No channels found. Make sure the PostHog Slack App is installed in the channel.{' '}
+                                No channels found. Make sure the Hoggium Slack App is installed in the channel.{' '}
                                 <Button
                                     variant="link"
                                     size="inline"

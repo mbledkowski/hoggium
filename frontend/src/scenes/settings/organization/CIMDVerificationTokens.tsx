@@ -88,7 +88,7 @@ export function CIMDVerificationTokens(): JSX.Element {
 
             {tokenIssuerHost && (
                 <LemonBanner type="warning">
-                    Verification tokens are created in another PostHog region. Create the token from your organization
+                    Verification tokens are created in another Hoggium region. Create the token from your organization
                     at{' '}
                     <Link to={`${tokenIssuerUrl}/settings/organization-cimd-verification-tokens`} target="_blank">
                         {tokenIssuerHost}

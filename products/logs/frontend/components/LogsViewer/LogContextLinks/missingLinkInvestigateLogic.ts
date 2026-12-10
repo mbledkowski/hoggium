@@ -145,12 +145,12 @@ export const missingLinkInvestigateLogic = kea<missingLinkInvestigateLogicType>(
             closeHost()
             actions.closeLogsViewerModal()
             if (route === 'ai-scene') {
-                // The rail keeps legacy PostHog AI in the /ai scene, in the same tab.
+                // The rail keeps legacy Hoggium AI in the /ai scene, in the same tab.
                 await openAiPrompt(prompt, { target: 'scene' })
                 return
             }
             if (route === 'legacy-ask') {
-                // The shared ask path opens the question in a new PostHog AI tab.
+                // The shared ask path opens the question in a new Hoggium AI tab.
                 await openAiPrompt(prompt, { target: 'new-tab' })
                 return
             }

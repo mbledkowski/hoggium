@@ -2,7 +2,7 @@ import {
   type ContextBreakdown,
   type ContextUsage,
   createContextUsageTracker,
-} from "@posthog/core/sessions/contextUsage";
+} from "@hoggium/core/sessions/contextUsage";
 import type { AcpMessage } from "@posthog/shared";
 import { useMemo, useRef } from "react";
 

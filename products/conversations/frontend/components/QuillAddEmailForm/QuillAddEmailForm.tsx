@@ -2,7 +2,7 @@ import { useActions, useValues } from 'kea'
 import { useId } from 'react'
 
 import { IconPlus } from '@posthog/icons'
-import { Button, Card, CardContent, Field, FieldDescription, FieldLabel, Input } from '@posthog/quill'
+import { Button, Card, CardContent, Field, FieldDescription, FieldLabel, Input } from '@hoggium/quill'
 
 import { RestrictionScope, useRestrictedArea } from 'lib/components/RestrictedArea'
 import { OrganizationMembershipLevel } from 'lib/constants'

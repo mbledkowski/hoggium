@@ -1,13 +1,9 @@
 import { useActions, useValues } from 'kea'
 import { ComponentType, ReactNode } from 'react'
 
-import * as chartPng from '@posthog/brand/hoggies/png/chart'
-import * as magnifyingGlassPng from '@posthog/brand/hoggies/png/magnifying-glass'
-import * as mailboxPng from '@posthog/brand/hoggies/png/mailbox'
-import * as megaphonePng from '@posthog/brand/hoggies/png/megaphone'
+import { IconGraph, IconLetter, IconMegaphone, IconSearch } from '@posthog/icons'
 import { LemonSkeleton, Link } from '@posthog/lemon-ui'
 
-import { HoggiePngProps, pngHoggie } from 'lib/brand/hoggies'
 import { urls } from 'scenes/urls'
 
 import { BannerAction } from 'products/error_tracking/frontend/scenes/ErrorTrackingScene/banners/BannerActionButton'
@@ -22,11 +18,21 @@ import { ActivityCardKey, activityCardsLogic } from './activityCardsLogic'
 import { mcpEarlyDataLogic } from './mcpEarlyDataLogic'
 import type { NextStep } from './nextSteps'
 
-const CARD_HOGS: Record<ActivityCardKey, ComponentType<HoggiePngProps>> = {
-    welcome: pngHoggie(chartPng),
-    'weekly-report': pngHoggie(mailboxPng),
-    notification: pngHoggie(megaphonePng),
-    intent: pngHoggie(magnifyingGlassPng),
+function activityCardIcon(Icon: ComponentType<{ className?: string }>): ComponentType<{ className?: string }> {
+    return function ActivityCardIcon(): JSX.Element {
+        return (
+            <span className="flex size-10 items-center justify-center rounded-md bg-fill-secondary text-secondary">
+                <Icon className="size-5" />
+            </span>
+        )
+    }
+}
+
+const CARD_ICONS: Record<ActivityCardKey, ComponentType<{ className?: string }>> = {
+    welcome: activityCardIcon(IconGraph),
+    'weekly-report': activityCardIcon(IconLetter),
+    notification: activityCardIcon(IconMegaphone),
+    intent: activityCardIcon(IconSearch),
 }
 
 export function ActivityCards(): JSX.Element | null {
@@ -77,7 +83,7 @@ export function ActivityCards(): JSX.Element | null {
 
     // Keyed by card, so each one mounts fresh as the stack moves.
     const renderCard = (card: ActivityCardKey, navigation?: ReactNode): ReactNode => {
-        const shared = { illustration: CARD_HOGS[card], navigation, onDismiss: () => dismissCard(card) }
+        const shared = { illustration: CARD_ICONS[card], navigation, onDismiss: () => dismissCard(card) }
         if (card === 'welcome') {
             return (
                 <ActivityCard

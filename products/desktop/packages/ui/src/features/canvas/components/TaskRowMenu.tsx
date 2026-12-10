@@ -16,7 +16,7 @@ import {
   TrashIcon,
   UserSwitchIcon,
 } from "@phosphor-icons/react";
-import { sessionsLabel } from "@posthog/core/sidebar/selection";
+import { sessionsLabel } from "@hoggium/core/sidebar/selection";
 import {
   Button,
   ContextMenu,
@@ -38,23 +38,23 @@ import type { Task } from "@posthog/shared/domain-types";
 import {
   TaskArchiveMenuItem,
   type TaskArchiveMenuParts,
-} from "@posthog/ui/features/archive/TaskArchiveMenuItem";
-import { useArchiveShortcut } from "@posthog/ui/features/archive/useArchiveShortcut";
-import { useOpenBrowserTab } from "@posthog/ui/features/browser-tabs/useOpenBrowserTab";
-import { useChannels } from "@posthog/ui/features/canvas/hooks/useChannels";
-import { useFileTaskToChannel } from "@posthog/ui/features/canvas/hooks/useFileTaskToChannel";
-import { copyCanvasLink } from "@posthog/ui/features/canvas/utils/copyCanvasLink";
-import { copyChannelLink } from "@posthog/ui/features/canvas/utils/copyChannelLink";
-import { useSidebarPeekStore } from "@posthog/ui/features/sidebar/sidebarPeekStore";
-import { useHoldSidebarPeek } from "@posthog/ui/features/sidebar/useHoldSidebarPeek";
-import type { SidebarBulkActions } from "@posthog/ui/features/sidebar/useSidebarBulkActions";
-import { useTaskReadItem } from "@posthog/ui/features/sidebar/useToggleTaskRead";
-import { useTaskAnalysis } from "@posthog/ui/features/task-detail/components/TaskAnalysisButton";
+} from "@hoggium/ui/features/archive/TaskArchiveMenuItem";
+import { useArchiveShortcut } from "@hoggium/ui/features/archive/useArchiveShortcut";
+import { useOpenBrowserTab } from "@hoggium/ui/features/browser-tabs/useOpenBrowserTab";
+import { useChannels } from "@hoggium/ui/features/canvas/hooks/useChannels";
+import { useFileTaskToChannel } from "@hoggium/ui/features/canvas/hooks/useFileTaskToChannel";
+import { copyCanvasLink } from "@hoggium/ui/features/canvas/utils/copyCanvasLink";
+import { copyChannelLink } from "@hoggium/ui/features/canvas/utils/copyChannelLink";
+import { useSidebarPeekStore } from "@hoggium/ui/features/sidebar/sidebarPeekStore";
+import { useHoldSidebarPeek } from "@hoggium/ui/features/sidebar/useHoldSidebarPeek";
+import type { SidebarBulkActions } from "@hoggium/ui/features/sidebar/useSidebarBulkActions";
+import { useTaskReadItem } from "@hoggium/ui/features/sidebar/useToggleTaskRead";
+import { useTaskAnalysis } from "@hoggium/ui/features/task-detail/components/TaskAnalysisButton";
 import {
   type MenuFlyoutItem,
   MenuSubFlyout,
   SearchableMenuFlyout,
-} from "@posthog/ui/primitives/SearchableMenuFlyout";
+} from "@hoggium/ui/primitives/SearchableMenuFlyout";
 import {
   type ComponentType,
   type ReactElement,

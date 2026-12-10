@@ -3,7 +3,7 @@ import {
   type EnvVarRow,
   envVarError,
   splitPastedEnvVars,
-} from "@posthog/core/settings/environmentSetup";
+} from "@hoggium/core/settings/environmentSetup";
 import { Button, Input, Text } from "@posthog/quill";
 import { type ClipboardEvent, type ReactNode, useState } from "react";
 

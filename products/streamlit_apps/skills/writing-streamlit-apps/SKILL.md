@@ -3,15 +3,15 @@ name: writing-streamlit-apps
 metadata:
   audience: customer
   feature_flag: streamlit-apps
-description: Write Streamlit app source code that runs well in a PostHog sandbox — the posthog_apps.query() bridge for reading PostHog data, the packages baked into the sandbox image, caching and session state across Streamlit reruns, layout and chart patterns, and the app.py entry point with any helper modules and data files bundled beside it. Use when authoring or debugging the Python source of a PostHog Streamlit app, when a query inside an app fails, or when asked to "write a streamlit app that shows PostHog data".
+description: Write Streamlit app source code that runs well in a Hoggium sandbox — the posthog_apps.query() bridge for reading Hoggium data, the packages baked into the sandbox image, caching and session state across Streamlit reruns, layout and chart patterns, and the app.py entry point with any helper modules and data files bundled beside it. Use when authoring or debugging the Python source of a Hoggium Streamlit app, when a query inside an app fails, or when asked to "write a streamlit app that shows Hoggium data".
 ---
 
-# Writing Streamlit apps for the PostHog sandbox
+# Writing Streamlit apps for the Hoggium sandbox
 
 The source you write becomes `app.py` at the root of a sandboxed Streamlit 1.31 runtime.
 Deployment mechanics (create/start/share) are the `managing-streamlit-apps` skill; this one is about the code.
 
-## Reading PostHog data: `posthog_apps.query()`
+## Reading Hoggium data: `posthog_apps.query()`
 
 The one and only data door is the in-sandbox bridge:
 

@@ -2,7 +2,7 @@ import { getAppContext } from 'lib/utils/getAppContext'
 
 /**
  * Whether a URL is trusted enough to load or link to from within untrusted content.
- * Trusted = served from PostHog itself: same-origin (incl. relative URLs), any `posthog.com` host, or the
+ * Trusted = served from Hoggium itself: same-origin (incl. relative URLs), any `posthog.com` host, or the
  * configured uploaded media origin.
  * Anything else (including `data:`/`blob:` URIs) is untrusted.
  */

@@ -1,7 +1,7 @@
 import { useValues } from 'kea'
 
 import { IconCheckCircle } from '@posthog/icons'
-import { Button, Item, ItemActions, ItemContent, ItemDescription, Spinner, Text } from '@posthog/quill'
+import { Button, Item, ItemActions, ItemContent, ItemDescription, Spinner, Text } from '@hoggium/quill'
 
 import { openInAppSupport } from 'lib/components/Support/openInAppSupport'
 

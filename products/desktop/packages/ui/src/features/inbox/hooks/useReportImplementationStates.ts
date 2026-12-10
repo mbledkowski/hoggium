@@ -1,16 +1,16 @@
 import {
   type ReportImplementationState,
   reportImplementationTaskId,
-} from "@posthog/core/inbox/reportImplementation";
+} from "@hoggium/core/inbox/reportImplementation";
 import {
   REPORT_IMPLEMENTATION_SERVICE,
   type ReportImplementationService,
-} from "@posthog/core/inbox/reportImplementationService";
-import { useService } from "@posthog/di/react";
+} from "@hoggium/core/inbox/reportImplementationService";
+import { useService } from "@hoggium/di/react";
 import type { SignalReport } from "@posthog/shared/types";
-import { useOptionalAuthenticatedClient } from "@posthog/ui/features/auth/authClient";
-import { AUTH_SCOPED_QUERY_META } from "@posthog/ui/features/auth/useCurrentUser";
-import { DESKTOP_INBOX_REFETCH_INTERVAL_MS } from "@posthog/ui/features/inbox/hooks/inboxPolling";
+import { useOptionalAuthenticatedClient } from "@hoggium/ui/features/auth/authClient";
+import { AUTH_SCOPED_QUERY_META } from "@hoggium/ui/features/auth/useCurrentUser";
+import { DESKTOP_INBOX_REFETCH_INTERVAL_MS } from "@hoggium/ui/features/inbox/hooks/inboxPolling";
 import { useQuery } from "@tanstack/react-query";
 import { useRef } from "react";
 

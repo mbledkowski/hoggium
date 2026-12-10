@@ -13,7 +13,7 @@ import {
     ItemTitle,
     Text,
     Textarea,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { Survey, SurveyQuestion, SurveyQuestionType } from '~/types'
 
@@ -119,7 +119,7 @@ export function QuillInternalMultipleChoiceSurvey({
                                                 variant="outline"
                                                 onClick={onAskMax}
                                             >
-                                                Ask PostHog AI for help
+                                                Ask Hoggium AI for help
                                             </Button>
                                         )}
                                     </div>

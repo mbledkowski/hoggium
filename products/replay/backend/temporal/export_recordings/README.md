@@ -89,9 +89,9 @@ They come from the session's `$pageview` and `$screen` events, which the run rea
 ## What the customer sets up
 
 The customer creates an IAM role in their AWS account and sends us its ARN, which staff pass to the command with `--role-arn`.
-PostHog assumes the role from its own recording-exports role, so the role trusts nothing else of ours:
+Hoggium assumes the role from its own recording-exports role, so the role trusts nothing else of ours:
 
-- The role trusts PostHog's recording-exports role for the region:
+- The role trusts Hoggium's recording-exports role for the region:
   - US: `arn:aws:iam::309986977637:role/posthog-external-recording-exports`
   - EU: `arn:aws:iam::623789312881:role/posthog-external-recording-exports`
 - The trust policy requires `sts:ExternalId` equal to `posthog-<organization id>`.

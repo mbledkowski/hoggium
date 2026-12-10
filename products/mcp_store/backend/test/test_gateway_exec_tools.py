@@ -147,7 +147,7 @@ class TestGatewayExecTools(APIBaseTest):
         assert not mock_call.called
 
     def _read_scoped_token_client(self) -> APIClient:
-        """A `project:read` OAuth client, which is how the PostHog MCP authenticates.
+        """A `project:read` OAuth client, which is how the Hoggium MCP authenticates.
         Session auth takes a different branch through APIScopePermission, so it cannot
         catch an action that derives no scope."""
         application = OAuthApplication.objects.create(
@@ -294,7 +294,7 @@ class TestGatewayExecTools(APIBaseTest):
             user=other,
             scope="shared",
             gateway_server=self.server,
-            display_name="PostHog",
+            display_name="Hoggium",
             url="https://mcp.posthog.com/mcp",
             auth_type="api_key",
             sensitive_configuration={"api_key": "phx_" + "x" * 40},

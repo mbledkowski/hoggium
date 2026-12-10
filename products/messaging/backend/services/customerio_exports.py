@@ -36,14 +36,14 @@ MAX_DOWNLOAD_BYTES = 500 * 1024 * 1024
 MAX_DOWNLOAD_SECONDS = 30 * 60
 USER_AGENT = "posthog-messaging-import/1.0"
 SEGMENT_COLUMN_PREFIX = "_segment:"
-UNFOLLOWED_LINK_MESSAGE = "Customer.io sent a download link PostHog won't follow."
+UNFOLLOWED_LINK_MESSAGE = "Customer.io sent a download link Hoggium won't follow."
 INCOMPLETE_MESSAGE = "Customer.io's people export arrived incomplete."
-UNREADABLE_MESSAGE = "Customer.io's people export isn't a file PostHog can read."
+UNREADABLE_MESSAGE = "Customer.io's people export isn't a file Hoggium can read."
 UNVERIFIABLE_MESSAGE = (
-    "Customer.io sent its people export without a size or checksum, so PostHog can't tell it's complete."
+    "Customer.io sent its people export without a size or checksum, so Hoggium can't tell it's complete."
 )
-FIELD_TOO_LARGE_MESSAGE = "A value in Customer.io's people export is larger than PostHog reads."
-ROW_TOO_LARGE_MESSAGE = "A person in Customer.io's people export has more data than PostHog reads."
+FIELD_TOO_LARGE_MESSAGE = "A value in Customer.io's people export is larger than Hoggium reads."
+ROW_TOO_LARGE_MESSAGE = "A person in Customer.io's people export has more data than Hoggium reads."
 # Customer.io caps a value at 1,000 bytes, so a line this long isn't a person.
 MAX_LINE_CHARS = 4 * 1024 * 1024
 

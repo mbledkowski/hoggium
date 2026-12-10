@@ -1,4 +1,4 @@
-import type { RootLogger } from "@posthog/di/logger";
+import type { RootLogger } from "@hoggium/di/logger";
 import type { Workspace } from "@posthog/shared";
 import { describe, expect, it, vi } from "vitest";
 import {

@@ -50,15 +50,13 @@
             <a href="{{ view_url }}">{{ view_url }}</a>
         </p>
     </div>
-    <p>If you can't diagnose the issue, please contact us for help.</p>
+    <p>If you can't diagnose the issue, please contact your instance administrator for help.</p>
 {% endblock %}
 {% block footer %}
     Need help?
-    <a href="https://posthog.com/questions?{{ utm_tags }}" target="_blank"><b>Visit support</b></a>
-    or
     <a href="https://posthog.com/docs/data-warehouse/views?{{ utm_tags }}"
        target="_blank"><b>read our documentation</b></a>.
     <br />
     <br />
-    <a href="{% absolute_uri '/settings/user-notifications' %}">Manage these notifications in PostHog</a>
+    <a href="{% absolute_uri '/settings/user-notifications' %}">Manage these notifications in Hoggium</a>
 {% endblock %}

@@ -110,6 +110,41 @@ def diff_for(path: str, body: str) -> str:
             3,
             id="only-generated-paths-and-non-code-files-are-ignored",
         ),
+        pytest.param(
+            "diff --git a/frontend/src/thing.ts b/frontend/src/thing.ts\n"
+            "--- a/frontend/src/thing.ts\n"
+            "+++ b/frontend/src/thing.ts\n"
+            "@@ -1,5 +1,7 @@\n"
+            " /**\n"
+            "- * PostHog sends UTC from POSTHOG_HOST.\n"
+            "+ * Hoggium sends UTC from HOGGIUM_HOST.\n"
+            "+ * Hoggium sends UTC from HOGGIUM_HOST.\n"
+            "  */\n"
+            "-// PostHog reads local time.\n"
+            "+// Hoggium reads UTC.\n"
+            " const enabled = true\n"
+            "+const strict = true\n",
+            3,
+            2,
+            id="rebrand-excludes-one-exact-block-comment-not-duplicates-or-rewrites",
+        ),
+        pytest.param(
+            "diff --git a/posthog/thing.py b/posthog/thing.py\n"
+            "--- a/posthog/thing.py\n"
+            "+++ b/posthog/thing.py\n"
+            "@@ -1,3 +1 @@\n"
+            "-PROMPT = '''\n"
+            "-# posthog stores this setting.\n"
+            "-'''\n"
+            "+# hoggium stores this setting.\n"
+            "@@ -20 +17,0 @@\n"
+            "-# PostHog sends UTC.\n"
+            "@@ -40,0 +38 @@\n"
+            "+# Hoggium sends UTC.\n",
+            2,
+            2,
+            id="deleted-string-and-different-hunk-do-not-cancel-added-comments",
+        ),
     ],
 )
 def test_analyze_counts_added_code_lines_and_full_line_comments(

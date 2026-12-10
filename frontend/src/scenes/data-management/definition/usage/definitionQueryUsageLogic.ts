@@ -70,7 +70,12 @@ export const definitionQueryUsageLogic = kea<definitionQueryUsageLogicType>([
                         props.definitionType === 'event'
                             ? await eventDefinitionsRetrieve(projectId, props.id, params)
                             : await propertyDefinitionsRetrieve(projectId, props.id, params)
-                    return definition.query_usage ?? null
+                    // The backend serves query_usage for include=query_usage, but the generated types
+                    // (regenerated without EE) don't declare it on the responses.
+                    const withUsage = definition as {
+                        query_usage?: QueryUsageApi | null
+                    }
+                    return withUsage.query_usage ?? null
                 },
             },
         ],

@@ -22,10 +22,10 @@ import {
   SAVED_SEARCHES_RAIL_FLAG,
 } from "@posthog/shared";
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
-import { useOpenBrowserTab } from "@posthog/ui/features/browser-tabs/useOpenBrowserTab";
-import { useSpacesTabs } from "@posthog/ui/features/browser-tabs/useSpacesTabs";
-import { ActivityHoverCard } from "@posthog/ui/features/canvas/components/ActivityHoverCard";
-import { ChannelsFab } from "@posthog/ui/features/canvas/components/ChannelsFab";
+import { useOpenBrowserTab } from "@hoggium/ui/features/browser-tabs/useOpenBrowserTab";
+import { useSpacesTabs } from "@hoggium/ui/features/browser-tabs/useSpacesTabs";
+import { ActivityHoverCard } from "@hoggium/ui/features/canvas/components/ActivityHoverCard";
+import { ChannelsFab } from "@hoggium/ui/features/canvas/components/ChannelsFab";
 import {
   isRailDestinationActive,
   pickRailDestination,
@@ -36,37 +36,37 @@ import {
   stepRailDestination,
   visibleRailDestinations,
   visibleWorkRailDestinations,
-} from "@posthog/ui/features/canvas/components/railDestinations";
-import { useProjectTaskFeeds } from "@posthog/ui/features/canvas/hooks/useProjectTaskFeeds";
-import { useRailPane } from "@posthog/ui/features/canvas/hooks/useRailSurface";
-import { useTaskActivity } from "@posthog/ui/features/canvas/hooks/useTaskActivity";
-import { useWorkLayout } from "@posthog/ui/features/canvas/hooks/useWorkLayout";
+} from "@hoggium/ui/features/canvas/components/railDestinations";
+import { useProjectTaskFeeds } from "@hoggium/ui/features/canvas/hooks/useProjectTaskFeeds";
+import { useRailPane } from "@hoggium/ui/features/canvas/hooks/useRailSurface";
+import { useTaskActivity } from "@hoggium/ui/features/canvas/hooks/useTaskActivity";
+import { useWorkLayout } from "@hoggium/ui/features/canvas/hooks/useWorkLayout";
 import {
   type NavRailPane,
   railPaneFoldsIntoWork,
-} from "@posthog/ui/features/canvas/railPane";
-import { useActivityFilterStore } from "@posthog/ui/features/canvas/stores/activityFilterStore";
-import { useCurrentChannelStore } from "@posthog/ui/features/canvas/stores/currentChannelStore";
+} from "@hoggium/ui/features/canvas/railPane";
+import { useActivityFilterStore } from "@hoggium/ui/features/canvas/stores/activityFilterStore";
+import { useCurrentChannelStore } from "@hoggium/ui/features/canvas/stores/currentChannelStore";
 import {
   closeWorkActivity,
   useWorkActivityStore,
-} from "@posthog/ui/features/canvas/stores/workActivityStore";
+} from "@hoggium/ui/features/canvas/stores/workActivityStore";
 import {
   formatHotkey,
   GLOBAL_HOTKEY_OPTIONS,
   SHORTCUTS,
-} from "@posthog/ui/features/command/keyboard-shortcuts";
-import { useCommandCenterActiveCount } from "@posthog/ui/features/command-center/useCommandCenterActiveCount";
-import { useContextLayerFlag } from "@posthog/ui/features/feature-flags/useContextLayerFlag";
-import { useFeatureFlag } from "@posthog/ui/features/feature-flags/useFeatureFlag";
-import { useInboxDecisionCount } from "@posthog/ui/features/inbox/hooks/useInboxDecisionCount";
-import { openSettings } from "@posthog/ui/features/settings/hooks/useOpenSettings";
-import { NavRailTile } from "@posthog/ui/features/sidebar/components/NavRailTile";
-import { ProjectSwitcher } from "@posthog/ui/features/sidebar/components/ProjectSwitcher";
-import { useNavRailMetrics } from "@posthog/ui/features/sidebar/navRailSize";
-import { CountBadge } from "@posthog/ui/primitives/CountBadge";
-import { track } from "@posthog/ui/shell/analytics";
-import { useCommandMenuStore } from "@posthog/ui/shell/commandMenuStore";
+} from "@hoggium/ui/features/command/keyboard-shortcuts";
+import { useCommandCenterActiveCount } from "@hoggium/ui/features/command-center/useCommandCenterActiveCount";
+import { useContextLayerFlag } from "@hoggium/ui/features/feature-flags/useContextLayerFlag";
+import { useFeatureFlag } from "@hoggium/ui/features/feature-flags/useFeatureFlag";
+import { useInboxDecisionCount } from "@hoggium/ui/features/inbox/hooks/useInboxDecisionCount";
+import { openSettings } from "@hoggium/ui/features/settings/hooks/useOpenSettings";
+import { NavRailTile } from "@hoggium/ui/features/sidebar/components/NavRailTile";
+import { ProjectSwitcher } from "@hoggium/ui/features/sidebar/components/ProjectSwitcher";
+import { useNavRailMetrics } from "@hoggium/ui/features/sidebar/navRailSize";
+import { CountBadge } from "@hoggium/ui/primitives/CountBadge";
+import { track } from "@hoggium/ui/shell/analytics";
+import { useCommandMenuStore } from "@hoggium/ui/shell/commandMenuStore";
 import {
   type ComponentPropsWithRef,
   type MouseEvent,

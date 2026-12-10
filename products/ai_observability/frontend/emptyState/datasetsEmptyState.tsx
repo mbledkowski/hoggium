@@ -1,7 +1,5 @@
-import * as researchPng from '@posthog/brand/hoggies/png/research'
 import { IconDocument } from '@posthog/icons'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import type { SceneProductEmptyState } from 'lib/components/ProductEmptyState/types'
 import { urls } from 'scenes/urls'
 
@@ -12,8 +10,6 @@ import { EvaluationsTabs } from '../evaluations/EvaluationsTabs'
 import { OfflineEvaluationsTabs } from '../offline-evaluations/OfflineEvaluationsTabs'
 import { DatasetsPreview } from './DatasetsPreview'
 import { datasetsSetupLogic } from './datasetsSetupLogic'
-
-const HedgehogResearch = pngHoggie(researchPng)
 
 export const datasetsEmptyState: SceneProductEmptyState = {
     statusLogic: datasetsSetupLogic,
@@ -30,7 +26,6 @@ export const datasetsEmptyState: SceneProductEmptyState = {
         icon: <IconDocument />,
         accentColor: 'var(--color-product-llm-datasets-light)',
         accentColorDark: 'var(--color-product-llm-analytics-dark)',
-        hedgehog: HedgehogResearch,
         text: {
             'needs-setup': {
                 headline: 'Build test cases for your agents',

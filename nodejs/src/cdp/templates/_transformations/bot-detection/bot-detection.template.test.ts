@@ -316,7 +316,7 @@ describe('bot-detection.template', () => {
         expect(response.execResult).toBeTruthy()
     })
 
-    it('should skip PostHog-curated bot IP list when $lib is a non-browser SDK', async () => {
+    it('should skip Hoggium-curated bot IP list when $lib is a non-browser SDK', async () => {
         mockGlobals = tester.createGlobals({
             event: {
                 properties: {

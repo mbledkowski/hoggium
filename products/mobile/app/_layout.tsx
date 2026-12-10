@@ -16,14 +16,12 @@ import { useAuthRedirect } from '@/auth/useAuthRedirect'
 import { useDemoHydrated, useDemoMode } from '@/demo/demoMode'
 import '@/features/chat/draftPersistence'
 import { AiApprovalDialog } from '@/features/ai/AiApprovalDialog'
-import { useHedgehogWidgetSync } from '@/features/hedgehog/useHedgehogWidgetSync'
 import { useLivePreferencesHydrated } from '@/features/live/livePreference'
 import { configureNotifications } from '@/features/notifications/pushRegistration'
 import { useNotificationRouting } from '@/features/notifications/useNotificationRouting'
 import { usePushRegistration } from '@/features/notifications/usePushRegistration'
 import { installOfflineCache } from '@/features/offlineCache'
 import { useSnoozeReminderPreferences } from '@/features/snooze/useSnoozeReminderPreferences'
-import { useAutomaticUpdates } from '@/features/updates/useAutomaticUpdates'
 import { useViewRangeStore, viewRangesLoaded } from '@/features/views/rangeStore'
 import { useChartWidgetSync } from '@/features/widgets/useChartWidgetSync'
 import { track } from '@/lib/analytics'
@@ -125,10 +123,8 @@ export default function RootLayout(): ReactElement {
     useAuthRedirect()
     useScreenTracking(ready)
     usePushRegistration()
-    useHedgehogWidgetSync()
     useChartWidgetSync()
     useNotificationRouting()
-    useAutomaticUpdates(ready && segments[0] === '(tabs)')
 
     return (
         <GestureHandlerRootView

@@ -4328,7 +4328,7 @@
                     "type": "string"
                 },
                 "query": {
-                    "description": "SQL SELECT statement to execute. Mostly standard ClickHouse SQL with PostHog-specific additions.",
+                    "description": "SQL SELECT statement to execute. Mostly standard ClickHouse SQL with Hoggium-specific additions.",
                     "type": "string"
                 }
             },
@@ -11449,7 +11449,7 @@
                     "additionalProperties": {
                         "$ref": "#/definitions/integer"
                     },
-                    "description": "Exposed persons or groups by the SDK library (`$lib`) of their first exposure. A missing library reads as `$$_posthog_breakdown_null_$$`. Only the libraries of PostHog's own SDKs keep their own key; any other value counts under `$$_posthog_breakdown_other_$$`. Absent when the exposures come from the precomputed table or from an activation event, which carry no library.",
+                    "description": "Exposed persons or groups by the SDK library (`$lib`) of their first exposure. A missing library reads as `$$_posthog_breakdown_null_$$`. Only the libraries of Hoggium's own SDKs keep their own key; any other value counts under `$$_posthog_breakdown_other_$$`. Absent when the exposures come from the precomputed table or from an activation event, which carry no library.",
                     "type": "object"
                 },
                 "health_checks": {
@@ -21640,7 +21640,7 @@
         },
         "CustomBotRule": {
             "additionalProperties": false,
-            "description": "A bot a project defines itself, on top of PostHog's built-in bot list.",
+            "description": "A bot a project defines itself, on top of Hoggium's built-in bot list.",
             "properties": {
                 "category": {
                     "description": "Reported by `$virt_traffic_category`. Defaults to `custom`.",
@@ -24940,7 +24940,7 @@
                     "type": "string"
                 },
                 "executionTarget": {
-                    "description": "Select the native managed Trino catalog instead of the default PostHog catalog.",
+                    "description": "Select the native managed Trino catalog instead of the default Hoggium catalog.",
                     "enum": ["default", "managed_trino"],
                     "type": "string"
                 },
@@ -29920,7 +29920,7 @@
                     "additionalProperties": {
                         "$ref": "#/definitions/integer"
                     },
-                    "description": "Exposed persons or groups by the SDK library (`$lib`) of their first exposure. A missing library reads as `$$_posthog_breakdown_null_$$`. Only the libraries of PostHog's own SDKs keep their own key; any other value counts under `$$_posthog_breakdown_other_$$`. Absent when the exposures come from the precomputed table or from an activation event, which carry no library.",
+                    "description": "Exposed persons or groups by the SDK library (`$lib`) of their first exposure. A missing library reads as `$$_posthog_breakdown_null_$$`. Only the libraries of Hoggium's own SDKs keep their own key; any other value counts under `$$_posthog_breakdown_other_$$`. Absent when the exposures come from the precomputed table or from an activation event, which carry no library.",
                     "type": "object"
                 },
                 "health_checks": {
@@ -31379,7 +31379,7 @@
                     "type": "string"
                 },
                 "query": {
-                    "description": "Read-only SQL in the warehouse's dialect, returning one row per exposure with `entity_id`, `variant` and `timestamp` columns. PostHog keeps the first exposure per entity and applies the experiment's date range and multiple-variant handling.",
+                    "description": "Read-only SQL in the warehouse's dialect, returning one row per exposure with `entity_id`, `variant` and `timestamp` columns. Hoggium keeps the first exposure per entity and applies the experiment's date range and multiple-variant handling.",
                     "type": "string"
                 },
                 "response": {
@@ -31403,7 +31403,7 @@
         },
         "ExperimentWarehouseNativeNode": {
             "additionalProperties": false,
-            "description": "Outcome rows that live in the customer's warehouse, read through a direct connection. PostHog joins them to the experiment's exposures and aggregates them inside the warehouse, so the SQL never mentions variants or exposures and only per-variant aggregates leave the warehouse. Distinct from `ExperimentDataWarehouseNode`, which reads tables synced into PostHog. It does not extend `EntityNode`: property filters and the other event settings cannot apply to SQL PostHog does not parse, so the shape lists every supported field. Only mean and ratio metrics accept it.",
+            "description": "Outcome rows that live in the customer's warehouse, read through a direct connection. Hoggium joins them to the experiment's exposures and aggregates them inside the warehouse, so the SQL never mentions variants or exposures and only per-variant aggregates leave the warehouse. Distinct from `ExperimentDataWarehouseNode`, which reads tables synced into Hoggium. It does not extend `EntityNode`: property filters and the other event settings cannot apply to SQL Hoggium does not parse, so the shape lists every supported field. Only mean and ratio metrics accept it.",
             "properties": {
                 "connection_id": {
                     "description": "The direct-query source (an ExternalDataSource id) the SQL is written for.",
@@ -33947,7 +33947,7 @@
                     "type": "boolean"
                 },
                 "useNewEventsSchema": {
-                    "description": "Read events from the native JSON events table (`true`) or the legacy events table (`false`). When unset, a staff person's tab switch or `ph_new_events_schema` cookie applies, then the project. A project reads the native table once PostHog has moved it there. Before that, it can opt in early by storing `true` here in its project settings. A stored `false` is ignored.",
+                    "description": "Read events from the native JSON events table (`true`) or the legacy events table (`false`). When unset, a staff person's tab switch or `ph_new_events_schema` cookie applies, then the project. A project reads the native table once Hoggium has moved it there. Before that, it can opt in early by storing `true` here in its project settings. A stored `false` is ignored.",
                     "type": "boolean"
                 },
                 "usePreaggregatedIntermediateResults": {
@@ -45630,7 +45630,7 @@
             "type": "object"
         },
         "NodeKind": {
-            "description": "PostHog Query Schema definition.\n\nThis file acts as the source of truth for:\n\n- frontend/src/queries/schema.json   - generated from typescript via \"pnpm --filter=@posthog/frontend run schema:build:json\"\n\n- posthog/schema.py   - generated from json the above json via \"pnpm -w run schema:build:python\"",
+            "description": "Hoggium Query Schema definition.\n\nThis file acts as the source of truth for:\n\n- frontend/src/queries/schema.json   - generated from typescript via \"pnpm --filter=@hoggium/frontend run schema:build:json\"\n\n- posthog/schema.py   - generated from json the above json via \"pnpm -w run schema:build:python\"",
             "enum": [
                 "EventsNode",
                 "GroupNode",
@@ -47621,7 +47621,7 @@
                 },
                 "query": {
                     "$ref": "#/definitions/QuerySchema",
-                    "description": "Submit a JSON string representing a query for PostHog data analysis, for example a HogQL query.\n\nExample payload:\n\n```\n\n{\"query\": {\"kind\": \"HogQLQuery\", \"query\": \"select * from events limit 100\"}}\n\n```\n\nFor more details on HogQL queries, see the [PostHog HogQL documentation](/docs/hogql#api-access)."
+                    "description": "Submit a JSON string representing a query for Hoggium data analysis, for example a HogQL query.\n\nExample payload:\n\n```\n\n{\"query\": {\"kind\": \"HogQLQuery\", \"query\": \"select * from events limit 100\"}}\n\n```\n\nFor more details on HogQL queries, see the [Hoggium HogQL documentation](/docs/hogql#api-access)."
                 },
                 "refresh": {
                     "$ref": "#/definitions/RefreshType",
@@ -49281,7 +49281,7 @@
                             "additionalProperties": {
                                 "$ref": "#/definitions/integer"
                             },
-                            "description": "Exposed persons or groups by the SDK library (`$lib`) of their first exposure. A missing library reads as `$$_posthog_breakdown_null_$$`. Only the libraries of PostHog's own SDKs keep their own key; any other value counts under `$$_posthog_breakdown_other_$$`. Absent when the exposures come from the precomputed table or from an activation event, which carry no library.",
+                            "description": "Exposed persons or groups by the SDK library (`$lib`) of their first exposure. A missing library reads as `$$_posthog_breakdown_null_$$`. Only the libraries of Hoggium's own SDKs keep their own key; any other value counts under `$$_posthog_breakdown_other_$$`. Absent when the exposures come from the precomputed table or from an activation event, which carry no library.",
                             "type": "object"
                         },
                         "health_checks": {
@@ -65588,7 +65588,7 @@
                     "type": "boolean"
                 },
                 "useWebAnalyticsPrecompute": {
-                    "description": "Opt this specific query into the web_goals_query precompute path. Requires the `web-analytics-precompute-toggle` PostHog feature flag to be on for the team's organization for the gate to pass. *",
+                    "description": "Opt this specific query into the web_goals_query precompute path. Requires the `web-analytics-precompute-toggle` Hoggium feature flag to be on for the team's organization for the gate to pass. *",
                     "type": "boolean"
                 },
                 "version": {
@@ -66029,7 +66029,7 @@
                     "type": "boolean"
                 },
                 "useWebAnalyticsPrecompute": {
-                    "description": "Opt this specific query into the web_overview_query precompute path. Requires the `web-analytics-precompute-toggle` PostHog feature flag to be on for the team's organization for the gate to pass. *",
+                    "description": "Opt this specific query into the web_overview_query precompute path. Requires the `web-analytics-precompute-toggle` Hoggium feature flag to be on for the team's organization for the gate to pass. *",
                     "type": "boolean"
                 },
                 "version": {
@@ -66886,7 +66886,7 @@
                     "type": "boolean"
                 },
                 "useWebAnalyticsPrecompute": {
-                    "description": "Opt this specific query into the web stats table precompute path. Requires the `web-analytics-precompute-toggle` PostHog feature flag to be on for the team's organization for the gate to pass. *",
+                    "description": "Opt this specific query into the web stats table precompute path. Requires the `web-analytics-precompute-toggle` Hoggium feature flag to be on for the team's organization for the gate to pass. *",
                     "type": "boolean"
                 },
                 "version": {
@@ -67156,7 +67156,7 @@
                     "type": "boolean"
                 },
                 "useWebAnalyticsPrecompute": {
-                    "description": "Opt this specific query into the web vitals path breakdown precompute path. Requires the `web-analytics-precompute-toggle` PostHog feature flag to be on for the team's organization for the gate to pass. *",
+                    "description": "Opt this specific query into the web vitals path breakdown precompute path. Requires the `web-analytics-precompute-toggle` Hoggium feature flag to be on for the team's organization for the gate to pass. *",
                     "type": "boolean"
                 },
                 "version": {

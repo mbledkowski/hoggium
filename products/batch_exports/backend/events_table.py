@@ -10,7 +10,7 @@ from django.conf import settings
 def batch_exports_read_new_events_table(team_id: int, *, export_opted_in: bool = False) -> bool:
     """Whether a batch export reads events_json instead of the legacy events table.
 
-    The switches that move the rest of PostHog (CLICKHOUSE_HOGQL_USE_NEW_EVENTS_SCHEMA,
+    The switches that move the rest of Hoggium (CLICKHOUSE_HOGQL_USE_NEW_EVENTS_SCHEMA,
     CLICKHOUSE_HOGQL_USE_NEW_EVENTS_SCHEMA_TEAMS, the new-events-table-rollout flag and a project's opt-in) do not
     move a batch export, because the rows an export writes to a customer's destination must change only when the
     user or the batch exports team moves it. These move it instead, and the first that applies wins:
@@ -21,7 +21,7 @@ def batch_exports_read_new_events_table(team_id: int, *, export_opted_in: bool =
     3. A team in BATCH_EXPORTS_NEW_EVENTS_TABLE_TEAM_IDS moves.
     4. Any other team moves when its team id modulo 100 is below BATCH_EXPORTS_NEW_EVENTS_TABLE_ROLLOUT_PERCENTAGE.
 
-    A HogQL export follows the switches of the rest of PostHog instead, like any other HogQL query. The persons and
+    A HogQL export follows the switches of the rest of Hoggium instead, like any other HogQL query. The persons and
     sessions models read no events table.
     """
     if export_opted_in:

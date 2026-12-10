@@ -1,10 +1,9 @@
+import { Button, Item, ItemContent, Switch } from '@hoggium/quill'
 import { useActions, useMountedLogic, useValues } from 'kea'
 import { useState } from 'react'
 
-import * as asleepPng from '@posthog/brand/hoggies/png/asleep'
-import { Button, Item, ItemContent, Switch } from '@posthog/quill'
+import { IconPause } from '@posthog/icons'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { TZLabel } from 'lib/components/TZLabel'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 import { urls } from 'scenes/urls'
@@ -18,8 +17,6 @@ import { highlightPicksStaleLogic } from '../highlightPicksStaleLogic'
 import { stoppedByFreeCredits } from '../scannerCopy'
 import { suggestedCreditLimit } from '../suggestedCreditLimit'
 import { QuillHighlightPicksStateFrame } from './QuillHighlightPicksStateFrame'
-
-const HedgehogAsleep = pngHoggie(asleepPng)
 
 export function QuillHighlightPicksBlockedState({
     reason,
@@ -40,7 +37,7 @@ export function QuillHighlightPicksBlockedState({
         return (
             <QuillHighlightPicksStateFrame
                 size={size}
-                image={HedgehogAsleep}
+                icon={IconPause}
                 title="None of your scanners are running"
                 body="Turn one on and picks appear after the next matching recording."
                 dataAttr="vision-highlight-picks-block-disabled"

@@ -30,7 +30,7 @@ FREE_FORM = {
     "build:openapi CI gate",
 }
 
-# `[lint: hoglint <rule-id>]` names a rule of the PostHog preset, which `hoglint compare` runs in CI.
+# `[lint: hoglint <rule-id>]` names a rule of the Hoggium preset, which `hoglint compare` runs in CI.
 HOGLINT_RULE = re.compile(r"^hoglint ([a-z][a-z0-9-]*)$")
 HOGLINT_PRESET = "tools/hoglint/presets/posthog.toml"
 

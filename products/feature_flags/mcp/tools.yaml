@@ -1,6 +1,6 @@
 # MCP tool definitions. Tools are opt-in: an operation is exposed only when it has an entry here.
-# List operations without an entry: pnpm --filter=@posthog/mcp run scaffold-yaml -- --candidates --product feature_flags
-# Add one: pnpm --filter=@posthog/mcp run scaffold-yaml -- --add <operationId> --product feature_flags
+# List operations without an entry: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --candidates --product feature_flags
+# Add one: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --add <operationId> --product feature_flags
 # To keep an operation off on purpose, set enabled: false and give a disabled_reason.
 category: Feature flags
 feature: flags
@@ -296,7 +296,7 @@ tools:
         description: >
             Get feature flags in the current project. Supports list filters including search by feature flag key or name
             (case-insensitive), then use the returned ID for get/update/delete tools. Pass `active: "STALE"` to list
-            only stale flags. PostHog calls a flag stale when it is enabled and was last called over 30 days ago, or was
+            only stale flags. Hoggium calls a flag stale when it is enabled and was last called over 30 days ago, or was
             never called, is over 30 days old and is rolled out to everyone. The filter does not return a never-called
             flag with an empty `groups` list in `filters`, even when `feature-flags-status-retrieve` calls it stale.
             Stale flags are cleanup candidates, not proof that a flag is unused. Disabled flags are not checked for
@@ -312,7 +312,7 @@ tools:
             active:
                 description:
                     Filter by flag state. `"true"` returns enabled flags, `"false"` returns disabled flags, and `"STALE"`
-                    returns enabled flags that PostHog classifies as stale.
+                    returns enabled flags that Hoggium classifies as stale.
             limit:
                 cast: string-int
             offset:

@@ -1,4 +1,4 @@
-import { Badge } from '@posthog/quill'
+import { Badge } from '@hoggium/quill'
 
 import { ScannerType, scannerTypeLabel } from '../replay_scanners/types'
 import { scannerTypeIcon } from './ScannerTypeBadge'

@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 import { useMemo } from 'react'
 
-import { Skeleton } from '@posthog/quill-primitives'
+import { Skeleton } from '@hoggium/quill-primitives'
 
 import { mcpAnalyticsToolDetailLogic } from '../mcpAnalyticsToolDetailLogic'
 import { ExampleCallRow } from './ExampleCallRow'

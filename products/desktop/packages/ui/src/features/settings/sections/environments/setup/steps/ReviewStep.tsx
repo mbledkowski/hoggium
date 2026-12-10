@@ -5,14 +5,14 @@ import {
   planSpecInput,
   planTools,
   stepError,
-} from "@posthog/core/settings/environmentSetup";
-import { isDirectlyInstallable } from "@posthog/core/settings/imagePreset";
+} from "@hoggium/core/settings/environmentSetup";
+import { isDirectlyInstallable } from "@hoggium/core/settings/imagePreset";
 import {
   buildImageSpec,
   imageSpecToYaml,
-} from "@posthog/core/settings/imageSpec";
+} from "@hoggium/core/settings/imageSpec";
 import { Text } from "@posthog/quill";
-import { StepBody } from "@posthog/ui/features/settings/sections/environments/setup/StepBody";
+import { StepBody } from "@hoggium/ui/features/settings/sections/environments/setup/StepBody";
 
 interface ReviewStepProps {
   plan: EnvironmentSetupPlan;

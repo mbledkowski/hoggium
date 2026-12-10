@@ -25,7 +25,7 @@ describe('principalLabel', () => {
             'Materialized views · Project 42',
         ],
         ['an unknown kind', 'posthog:data-imports:team:1', undefined, 'Data imports · Hedgebox'],
-        ['a login that is not a PostHog principal', 'hl_metabase', undefined, 'hl_metabase'],
+        ['a login that is not a Hoggium principal', 'hl_metabase', undefined, 'hl_metabase'],
         ['an empty principal', '', undefined, 'Unknown'],
     ])('labels %s', (_name, principal, serverLabel, expected) => {
         expect(principalLabel(principal, CONTEXT, serverLabel)).toBe(expected)

@@ -1,15 +1,11 @@
 import { useActions, useValues } from 'kea'
 
-import * as burningMoneyHogPng from '@posthog/brand/hoggies/png/burning-money'
-import { IconX } from '@posthog/icons'
-import { LemonButton, LemonDivider, LemonSkeleton } from '@posthog/lemon-ui'
+import { IconPiggyBank, IconX } from '@posthog/icons'
+import { LemonButton, LemonSkeleton } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { billingLogic } from 'lib/logic/billing/billingLogic'
 
 import { PurchaseCreditsModal } from './PurchaseCreditsModal'
-
-const HedgehogBurningMoney = pngHoggie(burningMoneyHogPng)
 
 export const CreditCTAHero = (): JSX.Element | null => {
     const {
@@ -39,10 +35,7 @@ export const CreditCTAHero = (): JSX.Element | null => {
                     onClick={() => toggleCreditCTAHeroDismissed(false)}
                 >
                     <span className="flex items-center gap-1.5">
-                        <HedgehogBurningMoney
-                            className="w-8 h-8 group-hover:animate-bounce"
-                            style={{ animationDuration: '0.75s' }}
-                        />
+                        <IconPiggyBank className="size-4 text-accent" />
                         <span>Get {computedDiscount! * 100}% off</span>
                     </span>
                 </div>
@@ -126,52 +119,34 @@ export const CreditCTAHero = (): JSX.Element | null => {
                                     )}{' '}
                                     over the next year.
                                 </p>
-                                <p className="mt-2 mb-0">Ready to save money on your PostHog usage?</p>
+                                <p className="mt-2 mb-0">Ready to save money on your Hoggium usage?</p>
                             </>
                         )}
                     </div>
-                    <div className="flex flex-col justify-center items-end w-30">
-                        <HedgehogBurningMoney className="w-full h-auto" />
-                        {creditOverview.status === 'pending' && creditInvoiceUrl && (
-                            <LemonButton
-                                type="primary"
-                                onClick={() => window.open(creditInvoiceUrl, '_blank')}
-                                className="w-30 mt-4"
-                            >
-                                {isExternallyBilled ? 'View invoices' : 'View invoice'}
-                            </LemonButton>
-                        )}
-                        {creditOverview.status === 'none' && (
-                            <LemonButton
-                                type="primary"
-                                status="alt"
-                                onClick={() => showPurchaseCreditsModal(true)}
-                                className="w-30 mt-4"
-                            >
-                                Learn more
-                            </LemonButton>
-                        )}
-                    </div>
-                </div>
-
-                {creditOverview.status === 'none' && (
-                    <>
-                        <LemonDivider className="my-3" />
-                        <div className="flex items-center justify-between gap-6">
-                            <p className="mb-0 flex-1">
-                                <strong>Also available:</strong> Our Enterprise tier offers dedicated support in a
-                                private Slack channel, personalized training, and most importantly, free merch.
-                            </p>
-                            <LemonButton
-                                type="primary"
-                                to="mailto:sales@posthog.com?subject=Let's talk enterprise!"
-                                className="w-30"
-                            >
-                                Talk to sales
-                            </LemonButton>
+                    {((creditOverview.status === 'pending' && creditInvoiceUrl) || creditOverview.status === 'none') && (
+                        <div className="flex flex-col justify-center items-end w-30">
+                            {creditOverview.status === 'pending' && creditInvoiceUrl && (
+                                <LemonButton
+                                    type="primary"
+                                    onClick={() => window.open(creditInvoiceUrl, '_blank')}
+                                    className="w-30"
+                                >
+                                    {isExternallyBilled ? 'View invoices' : 'View invoice'}
+                                </LemonButton>
+                            )}
+                            {creditOverview.status === 'none' && (
+                                <LemonButton
+                                    type="primary"
+                                    status="alt"
+                                    onClick={() => showPurchaseCreditsModal(true)}
+                                    className="w-30"
+                                >
+                                    Learn more
+                                </LemonButton>
+                            )}
                         </div>
-                    </>
-                )}
+                    )}
+                </div>
             </div>
             {isPurchaseCreditsModalOpen && <PurchaseCreditsModal />}
         </div>

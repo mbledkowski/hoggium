@@ -21,7 +21,7 @@ import {
     ItemContent,
     ItemDescription,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { PropertyDefinition } from './materializedColumnsLogic'
 import { useAssignSlotForm } from './useAssignSlotForm'

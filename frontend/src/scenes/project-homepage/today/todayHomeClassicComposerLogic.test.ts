@@ -18,7 +18,7 @@ describe('todayHomeClassicComposerLogic', () => {
         sessionStorage.clear()
     })
 
-    it('opens a PostHog AI chat that asks the prompt in the picked mode', async () => {
+    it('opens a Hoggium AI chat that asks the prompt in the picked mode', async () => {
         const logic = todayHomeClassicComposerLogic()
         logic.mount()
         logic.actions.setPrompt('  Why did sign-ups drop?  ')

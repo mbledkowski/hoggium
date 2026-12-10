@@ -17,7 +17,7 @@ import {
     DialogFooter,
     DialogHeader,
     DialogTitle,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { TodayCustomizeRailRow } from './TodayCustomizeRailRow'
 import { todayDesignChangelogLogic } from './todayDesignChangelogLogic'

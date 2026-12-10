@@ -2,7 +2,7 @@ import posthog from 'posthog-js'
 import { useRef, useState } from 'react'
 
 import { IconCheck, IconChevronLeft } from '@posthog/icons'
-import { Button, DialogBody, DialogFooter, DialogHeader, DialogTitle, Heading, Text } from '@posthog/quill'
+import { Button, DialogBody, DialogFooter, DialogHeader, DialogTitle, Heading, Text } from '@hoggium/quill'
 
 import { AlertWizardProps } from './AlertWizard'
 import { QuillAlertEditorActions } from './QuillAlertEditorActions'

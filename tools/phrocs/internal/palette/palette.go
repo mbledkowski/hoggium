@@ -19,16 +19,18 @@ func sgrFallback(color ansi.Color, fallback ansi.Color) ansi.Color {
 	return color
 }
 
+// Match the Hoggium brand colors in frontend/src/styles/base.scss.
+var (
+	BrandRed    = lipgloss.Color("#E6313A")
+	BrandGreen  = lipgloss.Color("#168A53")
+	BrandPurple = lipgloss.Color("#803CB0")
+)
+
 // ANSI 4-bit colors.
 // These adapt automatically to the terminal's theme,
 // so the UI looks correct on both light and dark backgrounds without
 // needing explicit light/dark branching.
 var (
-	BrandYellow = lipgloss.Color("#F7A501")
-	BrandBlue   = lipgloss.Color("#1D4AFF")
-	BrandRed    = lipgloss.Color("#F04438")
-	BrandBlack  = lipgloss.Color("#151515")
-
 	ColorBlack         color.Color = lipgloss.Black                                        // ANSI 0: contrast text on bright bg
 	ColorRed           color.Color = lipgloss.Red                                          // ANSI 1: error/crashed
 	ColorGreen         color.Color = lipgloss.Green                                        // ANSI 2: running status

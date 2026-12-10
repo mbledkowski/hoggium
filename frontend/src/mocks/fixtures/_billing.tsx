@@ -2757,7 +2757,7 @@ export const billingJson: BillingType = {
                         {
                             key: 'social_sso',
                             name: 'SSO via Google, Github, or Gitlab',
-                            description: 'Log in to PostHog with your Google, Github, or Gitlab account.',
+                            description: 'Log in to Hoggium with your Google, Github, or Gitlab account.',
                             unit: null,
                             limit: null,
                             note: null,
@@ -2773,7 +2773,7 @@ export const billingJson: BillingType = {
                         {
                             key: '2fa',
                             name: '2FA',
-                            description: 'Secure your PostHog account with two-factor authentication.',
+                            description: 'Secure your Hoggium account with two-factor authentication.',
                             unit: null,
                             limit: null,
                             note: null,
@@ -2833,7 +2833,7 @@ export const billingJson: BillingType = {
                         {
                             key: 'social_sso',
                             name: 'SSO via Google, Github, or Gitlab',
-                            description: 'Log in to PostHog with your Google, Github, or Gitlab account.',
+                            description: 'Log in to Hoggium with your Google, Github, or Gitlab account.',
                             unit: null,
                             limit: null,
                             note: null,
@@ -2867,7 +2867,7 @@ export const billingJson: BillingType = {
                         {
                             key: '2fa',
                             name: '2FA',
-                            description: 'Secure your PostHog account with two-factor authentication.',
+                            description: 'Secure your Hoggium account with two-factor authentication.',
                             unit: null,
                             limit: null,
                             note: null,
@@ -2945,7 +2945,7 @@ export const billingJson: BillingType = {
                         {
                             key: 'social_sso',
                             name: 'SSO via Google, Github, or Gitlab',
-                            description: 'Log in to PostHog with your Google, Github, or Gitlab account.',
+                            description: 'Log in to Hoggium with your Google, Github, or Gitlab account.',
                             unit: null,
                             limit: null,
                             note: null,
@@ -2954,7 +2954,7 @@ export const billingJson: BillingType = {
                             key: 'sso_enforcement',
                             name: 'Enforce SSO login',
                             description:
-                                'Users can only sign up and log in to your PostHog organization with your specified SSO provider.',
+                                'Users can only sign up and log in to your Hoggium organization with your specified SSO provider.',
                             unit: null,
                             limit: null,
                             note: null,
@@ -2978,7 +2978,7 @@ export const billingJson: BillingType = {
                         {
                             key: '2fa',
                             name: '2FA',
-                            description: 'Secure your PostHog account with two-factor authentication.',
+                            description: 'Secure your Hoggium account with two-factor authentication.',
                             unit: null,
                             limit: null,
                             note: null,
@@ -3091,7 +3091,7 @@ export const billingJson: BillingType = {
                             key: 'training',
                             name: 'Ongoing training',
                             description:
-                                'Get training from our team to help you quickly get up and running with PostHog.',
+                                'Get training from our team to help you quickly get up and running with Hoggium.',
                             unit: null,
                             limit: null,
                             note: null,
@@ -3171,7 +3171,7 @@ export const billingJson: BillingType = {
                 {
                     key: 'social_sso',
                     name: 'SSO via Google, Github, or Gitlab',
-                    description: 'Log in to PostHog with your Google, Github, or Gitlab account.',
+                    description: 'Log in to Hoggium with your Google, Github, or Gitlab account.',
                     images: null,
                     icon_key: null,
                     type: null,
@@ -3221,7 +3221,7 @@ export const billingJson: BillingType = {
                     key: 'sso_enforcement',
                     name: 'Enforce SSO login',
                     description:
-                        'Users can only sign up and log in to your PostHog organization with your specified SSO provider.',
+                        'Users can only sign up and log in to your Hoggium organization with your specified SSO provider.',
                     images: null,
                     icon_key: null,
                     type: null,
@@ -3229,7 +3229,7 @@ export const billingJson: BillingType = {
                 {
                     key: '2fa',
                     name: '2FA',
-                    description: 'Secure your PostHog account with two-factor authentication.',
+                    description: 'Secure your Hoggium account with two-factor authentication.',
                     images: null,
                     icon_key: null,
                     type: null,
@@ -3287,7 +3287,7 @@ export const billingJson: BillingType = {
                 {
                     key: 'training',
                     name: 'Ongoing training',
-                    description: 'Get training from our team to help you quickly get up and running with PostHog.',
+                    description: 'Get training from our team to help you quickly get up and running with Hoggium.',
                     images: null,
                     icon_key: null,
                     type: null,
@@ -3328,7 +3328,7 @@ export const billingJson: BillingType = {
                 {
                     key: 'invoice_payments',
                     name: 'Payment via invoicing',
-                    description: 'Pay for your PostHog subscription via invoice.',
+                    description: 'Pay for your Hoggium subscription via invoice.',
                     images: null,
                     icon_key: null,
                     type: null,

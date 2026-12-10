@@ -15,7 +15,7 @@ import {
     TableHeader,
     TableRow,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { openInAppSupport } from 'lib/components/Support/openInAppSupport'
 

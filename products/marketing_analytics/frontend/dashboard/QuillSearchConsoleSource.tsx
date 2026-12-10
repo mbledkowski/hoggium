@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
 
-import * as magnifyingGlass from '@posthog/brand/hoggies/png/magnifying-glass'
 import {
     Button,
     Card,
@@ -12,14 +11,11 @@ import {
     ItemDescription,
     Spinner,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 
 import { SourceIcon } from 'products/data_warehouse/frontend/shared/components/SourceIcon'
-
-const HedgehogMagnifyingGlass = pngHoggie(magnifyingGlass)
 
 export function QuillSearchConsoleSource({
     view,
@@ -85,7 +81,6 @@ export function QuillSearchConsoleSource({
                                     spend and conversion data to guide your search ad decisions.
                                 </Text>
                             </div>
-                            <HedgehogMagnifyingGlass className="w-20 shrink-0" />
                             {headerAction}
                         </div>
                         <div className="flex flex-col divide-y divide-border">

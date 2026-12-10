@@ -1,4 +1,4 @@
-import { CONTRIBUTION } from "@posthog/di/contribution";
+import { CONTRIBUTION } from "@hoggium/di/contribution";
 import { ContainerModule } from "inversify";
 import { MissionControlContribution } from "./missionControl.contribution";
 

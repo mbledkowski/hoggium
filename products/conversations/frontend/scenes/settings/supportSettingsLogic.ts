@@ -1179,7 +1179,7 @@ export const supportSettingsLogic = kea<supportSettingsLogicType>([
             {
                 loadPlaybookSuccess: () => null,
                 loadPlaybookFailure: () =>
-                    "Couldn't load the support playbook. Refresh the page, and if it keeps happening contact support.",
+                    "Couldn't load the support playbook. Refresh the page, and if it keeps happening contact your instance administrator.",
             },
         ],
         aiContextAccountPropertiesSaving: [
@@ -1274,7 +1274,7 @@ export const supportSettingsLogic = kea<supportSettingsLogicType>([
                     breakpoint()
                     if (options === null) {
                         lemonToast.error(
-                            "Couldn't load account properties. Refresh the page, and if it keeps happening contact support."
+                            "Couldn't load account properties. Refresh the page, and if it keeps happening contact your instance administrator."
                         )
                         return values.accountPropertyOptions
                     }
@@ -1798,7 +1798,7 @@ export const supportSettingsLogic = kea<supportSettingsLogicType>([
                 lemonToast.error(
                     emailSettingsErrorMessage(
                         error,
-                        "Couldn't connect the email address. Try again. If it keeps happening, contact support."
+                        "Couldn't connect the email address. Try again. If it keeps happening, contact your instance administrator."
                     )
                 )
                 actions.connectEmailDone(null)
@@ -1988,7 +1988,7 @@ export const supportSettingsLogic = kea<supportSettingsLogicType>([
                 if (detail === 'catalog_not_configured') {
                     actions.setTeamsInstallStatus('error', teamId)
                     lemonToast.error(
-                        'SupportHog Teams app is not configured on this PostHog instance. Contact your administrator.'
+                        'SupportHog Teams app is not configured on this Hoggium instance. Contact your administrator.'
                     )
                     return
                 }

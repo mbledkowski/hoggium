@@ -194,10 +194,10 @@ impl RawJSFrame {
     pub fn is_suspicious(&self) -> bool {
         // posthog-js is served from a regional asset CDN whose host is
         // `{region}-assets.i.posthog.com` (the `assets` target in the SDK's request router).
-        // Matching that host rather than a `posthog.com/static/` substring keeps PostHog's own
+        // Matching that host rather than a `posthog.com/static/` substring keeps Hoggium's own
         // app bundles out of the count: they are served from hosts like
         // `app-static-prod.posthog.com` under the same `/static/` path, so a substring match
-        // marks every error in the PostHog app itself as an SDK exception.
+        // marks every error in the Hoggium app itself as an SDK exception.
         const SDK_ASSET_HOST_SUFFIX: &str = "-assets.i.posthog.com";
 
         let Ok(url) = self.source_url() else {

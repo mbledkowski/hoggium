@@ -214,22 +214,6 @@
         border-radius: var(--radius);
     }
 
-    // Zoom in on the hog's head: cover the box, then scale toward a point on the face.
-    &__item-blob img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        transform: scale(1.9);
-    }
-
-    &__hog--noir {
-        transform-origin: 44% 38%;
-    }
-
-    &__hog--party {
-        transform-origin: 44% 36%;
-    }
-
     &__item-copy {
         display: flex;
         flex-direction: column;

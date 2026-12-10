@@ -53,7 +53,7 @@ export function SetupWebsiteForm({ mode, preview }: { mode: ProductEmptyStateMod
                         We found this address in your recent pageviews. Change it if your docs are on another site.{' '}
                     </span>
                 ) : null}
-                <span>PostHog indexes this page and the pages under it, up to {DEFAULT_MAX_PAGES} pages. </span>
+                <span>Hoggium indexes this page and the pages under it, up to {DEFAULT_MAX_PAGES} pages. </span>
                 <Link
                     onClick={() => pickSource('url', mode, preview)}
                     // pinned: the attr the website row carried before the form replaced it.

@@ -2,7 +2,7 @@ import {
   canvasBuildActionInputSchema,
   canvasBuildLifecycleSchema,
   canvasBuildRecordSchema,
-} from "@posthog/core/canvas/canvasBuildSchemas";
+} from "@hoggium/core/canvas/canvasBuildSchemas";
 import {
   canvasActionDefinitionSchema,
   canvasActionInvokeInput,
@@ -37,16 +37,16 @@ import {
   revertCanvasInput,
   setGenerationTaskInput,
   setPinnedInput,
-} from "@posthog/core/canvas/dashboardSchemas";
+} from "@hoggium/core/canvas/dashboardSchemas";
 import {
   canvasLayoutInput,
   canvasLayoutResultSchema,
   patchLayoutInput,
   publishLayoutInput,
-} from "@posthog/core/canvas/gridLayoutSchemas";
-import { DASHBOARDS_SERVICE } from "@posthog/core/canvas/identifiers";
-import type { IDashboardsService } from "@posthog/core/canvas/services";
-import { publicProcedure, router } from "@posthog/host-trpc/trpc";
+} from "@hoggium/core/canvas/gridLayoutSchemas";
+import { DASHBOARDS_SERVICE } from "@hoggium/core/canvas/identifiers";
+import type { IDashboardsService } from "@hoggium/core/canvas/services";
+import { publicProcedure, router } from "@hoggium/host-trpc/trpc";
 import { z } from "zod";
 
 export const dashboardsRouter = router({

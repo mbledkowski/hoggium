@@ -66,7 +66,7 @@ export default defineConfig(({ mode }) => {
                 '@base-ui/react': resolve(__dirname, 'node_modules/@base-ui/react'),
                 '~': fileURLToPath(new URL('./src', import.meta.url)),
                 '@': fileURLToPath(new URL('./src', import.meta.url)),
-                // Add direct mappings for PostHog's import structure from tsconfig.json
+                // Add direct mappings for Hoggium's import structure from tsconfig.json
                 lib: resolve(__dirname, 'src/lib'),
                 scenes: resolve(__dirname, 'src/scenes'),
                 queries: resolve(__dirname, 'src/queries'),
@@ -86,17 +86,17 @@ export default defineConfig(({ mode }) => {
                 public: resolve(__dirname, 'src/assets'),
                 // Required for production builds — @posthog/icons is in the pnpm store, not node_modules root
                 '@posthog/icons': resolve(__dirname, 'node_modules/@posthog/icons'),
-                '@posthog/quill-charts': resolve(__dirname, 'node_modules/@posthog/quill-charts'),
-                '@posthog/quill': resolve(__dirname, 'node_modules/@posthog/quill'),
+                '@hoggium/quill-charts': resolve(__dirname, 'node_modules/@hoggium/quill-charts'),
+                '@hoggium/quill': resolve(__dirname, 'node_modules/@hoggium/quill'),
                 // Source-only workspace package (exports map points at src/*.ts) — Vite can't resolve
                 // it by default when imported from products/*/frontend, like the @posthog/icons case above.
                 // Alias each export explicitly, subpath first: a lone package-root alias would rewrite the
-                // '@posthog/llm-normalizer/types' import to a nonexistent path instead of src/types.ts.
-                '@posthog/llm-normalizer/types': resolve(
+                // '@hoggium/llm-normalizer/types' import to a nonexistent path instead of src/types.ts.
+                '@hoggium/llm-normalizer/types': resolve(
                     __dirname,
-                    'node_modules/@posthog/llm-normalizer/src/types.ts'
+                    'node_modules/@hoggium/llm-normalizer/src/types.ts'
                 ),
-                '@posthog/llm-normalizer': resolve(__dirname, 'node_modules/@posthog/llm-normalizer/src/index.ts'),
+                '@hoggium/llm-normalizer': resolve(__dirname, 'node_modules/@hoggium/llm-normalizer/src/index.ts'),
                 '@posthog/agent-contracts': resolve(__dirname, '../packages/agent/packages/agent-contracts/src'),
                 // These @tiptap packages live only in frontend/node_modules, which products/*/frontend
                 // files can't reach by walking up from their own directory. Alias each package
@@ -104,7 +104,7 @@ export default defineConfig(({ mode }) => {
                 // tiptap packages (e.g. starter-kit importing @tiptap/extension-code) to paths that
                 // don't exist under frontend/node_modules.
                 '@tiptap/core': resolve(__dirname, 'node_modules/@tiptap/core'),
-                // Subpath first, for the same reason as '@posthog/llm-normalizer/types' above.
+                // Subpath first, for the same reason as '@hoggium/llm-normalizer/types' above.
                 '@tiptap/react/menus': resolve(__dirname, 'node_modules/@tiptap/react/dist/menus/index.js'),
                 '@tiptap/react': resolve(__dirname, 'node_modules/@tiptap/react'),
                 '@tiptap/pm': resolve(__dirname, 'node_modules/@tiptap/pm'),
@@ -163,7 +163,7 @@ export default defineConfig(({ mode }) => {
             hmr: process.env.JS_URL ? { clientPort: parseInt(process.env.JS_URL.split(':').pop()!) } : undefined,
             proxy: {
                 '/static': {
-                    target: 'http://localhost:8000',
+                    target: process.env.SITE_URL || 'http://localhost:8010',
                     changeOrigin: true,
                 },
             },
@@ -178,9 +178,6 @@ export default defineConfig(({ mode }) => {
         optimizeDeps: {
             include: ['react', 'react-dom', 'buffer'],
             // snappy-wasm: don't pre-bundle so the WASM file stays with the JS.
-            // @posthog/brand: its PNG stubs resolve assets via `new URL(..., import.meta.url)`,
-            // which pre-bundling rewrites to .vite/deps/ where the images don't exist — hoggie
-            // art silently 404s in dev serve (production builds are unaffected).
             exclude: ['snappy-wasm', '@posthog/brand'],
             // Pre-bundled deps skip the main plugin list, and zod is pre-bundled.
             rolldownOptions: {

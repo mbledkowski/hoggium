@@ -917,7 +917,7 @@ class TestEmailDomainStatusChaos(EmailDomainApiTestCase):
 
         assert (response.status_code, response.json()["detail"]) == (
             status.HTTP_400_BAD_REQUEST,
-            "Our email provider refused to set up this domain. Contact support for help.",
+            "Our email provider refused to set up this domain. Contact your instance administrator for help.",
         )
         assert list(Integration.objects.filter(kind="email").values("id", "config")) == senders_before
 

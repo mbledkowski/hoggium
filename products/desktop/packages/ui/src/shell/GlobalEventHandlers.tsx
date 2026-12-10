@@ -1,45 +1,45 @@
-import { PI_SESSION_CONTROLLER } from "@posthog/core/pi-runtime/identifiers";
-import type { PiSessionController } from "@posthog/core/pi-runtime/piSessionController";
+import { PI_SESSION_CONTROLLER } from "@hoggium/core/pi-runtime/identifiers";
+import type { PiSessionController } from "@hoggium/core/pi-runtime/piSessionController";
 import {
   SESSION_SERVICE,
   type SessionService,
-} from "@posthog/core/sessions/sessionService";
-import { useService, useServiceOptional } from "@posthog/di/react";
-import { useHostTRPC } from "@posthog/host-router/react";
+} from "@hoggium/core/sessions/sessionService";
+import { useService, useServiceOptional } from "@hoggium/di/react";
+import { useHostTRPC } from "@hoggium/host-router/react";
 import type { Task } from "@posthog/shared/domain-types";
-import { useSpacesTabs } from "@posthog/ui/features/browser-tabs/useSpacesTabs";
-import { useChannelsLayout } from "@posthog/ui/features/canvas/hooks/useChannelsLayout";
-import { toggleActivityPanel } from "@posthog/ui/features/canvas/toggleActivityPanel";
-import { getDefaultReviewMode } from "@posthog/ui/features/code-review/getDefaultReviewMode";
-import { useReviewNavigationStore } from "@posthog/ui/features/code-review/reviewNavigationStore";
+import { useSpacesTabs } from "@hoggium/ui/features/browser-tabs/useSpacesTabs";
+import { useChannelsLayout } from "@hoggium/ui/features/canvas/hooks/useChannelsLayout";
+import { toggleActivityPanel } from "@hoggium/ui/features/canvas/toggleActivityPanel";
+import { getDefaultReviewMode } from "@hoggium/ui/features/code-review/getDefaultReviewMode";
+import { useReviewNavigationStore } from "@hoggium/ui/features/code-review/reviewNavigationStore";
 import {
   GLOBAL_HOTKEY_OPTIONS,
   SHORTCUTS,
-} from "@posthog/ui/features/command/keyboard-shortcuts";
-import { useFeedbackStore } from "@posthog/ui/features/feedback/feedbackStore";
-import { useFolders } from "@posthog/ui/features/folders/useFolders";
-import { toggleRightPanel } from "@posthog/ui/features/navigation/rightPanelSide";
-import { usePanelLayoutStore } from "@posthog/ui/features/panels/panelLayoutStore";
-import { openSettings } from "@posthog/ui/features/settings/hooks/useOpenSettings";
-import { useSidebarStore } from "@posthog/ui/features/sidebar/sidebarStore";
-import type { TaskData } from "@posthog/ui/features/sidebar/useSidebarData";
-import { useFocusWorkspace } from "@posthog/ui/features/workspace/useFocusWorkspace";
-import { useWorkspaces } from "@posthog/ui/features/workspace/useWorkspace";
-import { shipIt } from "@posthog/ui/primitives/confetti";
+} from "@hoggium/ui/features/command/keyboard-shortcuts";
+import { useFeedbackStore } from "@hoggium/ui/features/feedback/feedbackStore";
+import { useFolders } from "@hoggium/ui/features/folders/useFolders";
+import { toggleRightPanel } from "@hoggium/ui/features/navigation/rightPanelSide";
+import { usePanelLayoutStore } from "@hoggium/ui/features/panels/panelLayoutStore";
+import { openSettings } from "@hoggium/ui/features/settings/hooks/useOpenSettings";
+import { useSidebarStore } from "@hoggium/ui/features/sidebar/sidebarStore";
+import type { TaskData } from "@hoggium/ui/features/sidebar/useSidebarData";
+import { useFocusWorkspace } from "@hoggium/ui/features/workspace/useFocusWorkspace";
+import { useWorkspaces } from "@hoggium/ui/features/workspace/useWorkspace";
+import { shipIt } from "@hoggium/ui/primitives/confetti";
 import {
   goBackInHistory,
   goForwardInHistory,
   navigateToCommandCenter,
   navigateToFolderSettings,
   navigateToInbox,
-} from "@posthog/ui/router/navigationBridge";
-import { useAppView } from "@posthog/ui/router/useAppView";
-import { openTask, openTaskInput } from "@posthog/ui/router/useOpenTask";
-import { useCommandMenuStore } from "@posthog/ui/shell/commandMenuStore";
-import { logger } from "@posthog/ui/shell/logger";
-import { useRendererWindowFocusStore } from "@posthog/ui/shell/rendererWindowFocusStore";
-import { installUncaughtErrorLogging } from "@posthog/ui/shell/uncaughtErrorLog";
-import { clearApplicationStorage } from "@posthog/ui/utils/clearStorage";
+} from "@hoggium/ui/router/navigationBridge";
+import { useAppView } from "@hoggium/ui/router/useAppView";
+import { openTask, openTaskInput } from "@hoggium/ui/router/useOpenTask";
+import { useCommandMenuStore } from "@hoggium/ui/shell/commandMenuStore";
+import { logger } from "@hoggium/ui/shell/logger";
+import { useRendererWindowFocusStore } from "@hoggium/ui/shell/rendererWindowFocusStore";
+import { installUncaughtErrorLogging } from "@hoggium/ui/shell/uncaughtErrorLog";
+import { clearApplicationStorage } from "@hoggium/ui/utils/clearStorage";
 import { useSubscription } from "@trpc/tanstack-react-query";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useHotkeys } from "react-hotkeys-hook";

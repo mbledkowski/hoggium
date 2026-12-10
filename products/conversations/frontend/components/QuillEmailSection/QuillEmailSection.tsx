@@ -1,4 +1,4 @@
-import { Badge, Collapsible, CollapsibleContent, CollapsibleHeader, CollapsibleTrigger, Text } from '@posthog/quill'
+import { Badge, Collapsible, CollapsibleContent, CollapsibleHeader, CollapsibleTrigger, Text } from '@hoggium/quill'
 
 import { EmailConfigStatus } from '../../scenes/settings/supportSettingsLogic'
 import { QuillAddEmailForm } from '../QuillAddEmailForm/QuillAddEmailForm'
@@ -9,7 +9,7 @@ export function QuillEmailSection({ emailConfigs }: { emailConfigs: EmailConfigS
     return (
         <QuillSettingsSubsection
             title="Email channel"
-            description="Receive customer emails as support tickets and reply directly from PostHog. Set up forwarding and verify your domain to enable two-way email."
+            description="Receive customer emails as support tickets and reply directly from Hoggium. Set up forwarding and verify your domain to enable two-way email."
         >
             <div className="flex flex-col gap-2">
                 {emailConfigs.map((config: EmailConfigStatus) => (

@@ -1,6 +1,6 @@
 import { Button, Text, Textarea } from "@posthog/quill";
-import { useAuthenticatedClient } from "@posthog/ui/features/auth/authClient";
-import { toast } from "@posthog/ui/primitives/toast";
+import { useAuthenticatedClient } from "@hoggium/ui/features/auth/authClient";
+import { toast } from "@hoggium/ui/primitives/toast";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 
@@ -13,7 +13,7 @@ interface RequestIntegrationAccessFormProps {
 }
 
 /**
- * The PostHog-side handoff for members who can't connect an integration themselves: the
+ * The Hoggium-side handoff for members who can't connect an integration themselves: the
  * request emails the project's admins, who can connect it in either the web app or Desktop.
  */
 export function RequestIntegrationAccessForm({

@@ -1,4 +1,4 @@
--- Line-item grain revenue fact, the dbt analogue of PostHog's managed revenue_item view.
+-- Line-item grain revenue fact, the dbt analogue of Hoggium's managed revenue_item view.
 -- Recognizes deferred revenue: each recurring line item is spread evenly across the calendar months
 -- of its service period [period_start, period_end], so an annual plan feeds 1/12 of its value into
 -- each month's MRR rather than the whole amount into a single month. One-time (non-subscription)

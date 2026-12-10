@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useDebouncedCallback } from 'use-debounce'
 
 import { LemonInput, LemonSkeleton } from '@posthog/lemon-ui'
-import { NumberFieldGroup, NumberFieldInput, NumberFieldRoot, Skeleton, Slider, Text } from '@posthog/quill'
+import { NumberFieldGroup, NumberFieldInput, NumberFieldRoot, Skeleton, Slider, Text } from '@hoggium/quill'
 
 import { useQuillSurface } from 'lib/ui/QuillSurface/quillSurfaceContext'
 

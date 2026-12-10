@@ -1,16 +1,16 @@
 import {
   buildPriorityFilterParam,
   buildSuggestedReviewerFilterParam,
-} from "@posthog/core/inbox/reportFiltering";
+} from "@hoggium/core/inbox/reportFiltering";
 import {
   INBOX_SCOPE_FOR_YOU,
   parseTeammateInboxScope,
-} from "@posthog/core/inbox/reportMembership";
-import { useOptionalAuthenticatedClient } from "@posthog/ui/features/auth/authClient";
-import { useCurrentUser } from "@posthog/ui/features/auth/useCurrentUser";
-import { useInboxSectionCounts } from "@posthog/ui/features/inbox/hooks/useInboxSectionCounts";
-import { useInboxReviewerScopeStore } from "@posthog/ui/features/inbox/stores/inboxReviewerScopeStore";
-import { useInboxSignalsFilterStore } from "@posthog/ui/features/inbox/stores/inboxSignalsFilterStore";
+} from "@hoggium/core/inbox/reportMembership";
+import { useOptionalAuthenticatedClient } from "@hoggium/ui/features/auth/authClient";
+import { useCurrentUser } from "@hoggium/ui/features/auth/useCurrentUser";
+import { useInboxSectionCounts } from "@hoggium/ui/features/inbox/hooks/useInboxSectionCounts";
+import { useInboxReviewerScopeStore } from "@hoggium/ui/features/inbox/stores/inboxReviewerScopeStore";
+import { useInboxSignalsFilterStore } from "@hoggium/ui/features/inbox/stores/inboxSignalsFilterStore";
 
 const EMPTY_FILTER_ARRAY: never[] = [];
 

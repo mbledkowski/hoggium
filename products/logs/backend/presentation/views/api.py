@@ -441,7 +441,7 @@ class _LogsQueryRequestSerializer(serializers.Serializer):
         choices=LogsQueryTrigger.choices,
         required=False,
         help_text=(
-            "What caused the PostHog app to run this query. Used for usage analytics only, with no effect "
+            "What caused the Hoggium app to run this query. Used for usage analytics only, with no effect "
             "on results. API clients omit it."
         ),
     )

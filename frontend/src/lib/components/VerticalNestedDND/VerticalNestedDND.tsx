@@ -32,7 +32,7 @@ import { createPortal } from 'react-dom'
 import { useDebouncedCallback } from 'use-debounce'
 
 import { IconPlus, IconTrash } from '@posthog/icons'
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import { useOnMountEffect } from 'lib/hooks/useOnMountEffect'
 import { IconDragHandle } from 'lib/lemon-ui/icons'

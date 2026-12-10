@@ -401,7 +401,7 @@ function scheduleEvents(change: ScheduledChangeApi, flagKey: string | undefined)
                 detail: pending
                     ? `${flagKey}, skipped if nobody approves it in time`
                     : retrying
-                      ? `${flagKey}, the last attempt failed and PostHog tries again`
+                      ? `${flagKey}, the last attempt failed and Hoggium tries again`
                       : flagKey,
                 href: pending && change.change_request ? urls.approval(change.change_request.id) : href,
                 upcoming: true,

@@ -1,4 +1,4 @@
-import { Heading } from '@posthog/quill'
+import { Heading } from '@hoggium/quill'
 
 import { WarehouseUsageStrip } from './WarehouseUsageStrip'
 

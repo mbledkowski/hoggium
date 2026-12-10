@@ -201,7 +201,7 @@ function AddRuleRow(): JSX.Element {
 
 /**
  * CRUD block for the team's repo routing rules, rendered inside the Code access settings
- * section under the GitHub connection it depends on. The same rules the Slack `@PostHog rules`
+ * section under the GitHub connection it depends on. The same rules the Slack `@Hoggium rules`
  * commands manage.
  */
 export function RepoRoutingRules(): JSX.Element {

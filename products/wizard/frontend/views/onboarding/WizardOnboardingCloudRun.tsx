@@ -6,6 +6,7 @@ import { LemonBanner, LemonButton, LemonSegmentedButton, Spinner } from '@postho
 
 import { GitHubRepositoryPicker } from 'lib/integrations/GitHubIntegrationHelpers'
 import { LemonLabel } from 'lib/lemon-ui/LemonLabel'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 
 import { wizardOnboardingCloudRunLogic, type WizardOnboardingCloudRunProps } from './wizardOnboardingCloudRunLogic'
 
@@ -28,6 +29,7 @@ export function WizardOnboardingCloudRun({
         connectGitHubUrl,
     } = useValues(logic)
     const { setMode, setRepository, startCloudRun, retrySetup } = useActions(logic)
+    const { proprietaryFeaturesAvailable, proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
 
     return (
         <div className="flex flex-col gap-4" data-attr="wizard-onboarding-cloud-options">
@@ -45,6 +47,7 @@ export function WizardOnboardingCloudRun({
                         label: 'Open a pull request',
                         icon: <IconCloud />,
                         'data-attr': 'wizard-mode-cloud',
+                        disabledReason: !proprietaryFeaturesAvailable ? proprietaryFeaturesDisabledReason : undefined,
                     },
                     {
                         value: 'local',
@@ -62,7 +65,23 @@ export function WizardOnboardingCloudRun({
                         The setup agent runs in the cloud and opens a pull request. Review and merge the changes when
                         you are ready.
                     </p>
-                    {runActive ? (
+                    {!proprietaryFeaturesAvailable ? (
+                        <>
+                            <LemonButton
+                                type="primary"
+                                disabledReason={proprietaryFeaturesDisabledReason}
+                                data-attr="wizard-cloud-run-open-pr"
+                                className="self-start"
+                            >
+                                {startLabel}
+                            </LemonButton>
+                            <p className="text-xs text-muted mb-0">
+                                When you start, the setup agent analyzes your codebase to choose the analytics that fit
+                                your app. It also looks for data sources you can connect to Hoggium, like Stripe or
+                                Postgres.
+                            </p>
+                        </>
+                    ) : runActive ? (
                         <LemonBanner type="info">
                             A setup run is in progress. You can continue onboarding and review its results here.
                         </LemonBanner>
@@ -111,7 +130,7 @@ export function WizardOnboardingCloudRun({
                             </LemonButton>
                             <p className="text-xs text-muted mb-0">
                                 When you start, the setup agent analyzes your codebase to choose the analytics that fit
-                                your app. It also looks for data sources you can connect to PostHog, like Stripe or
+                                your app. It also looks for data sources you can connect to Hoggium, like Stripe or
                                 Postgres.
                             </p>
                         </>

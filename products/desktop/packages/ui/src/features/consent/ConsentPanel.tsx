@@ -1,8 +1,4 @@
-import {
-  ArrowClockwise,
-  CheckCircle,
-  Link as LinkIcon,
-} from "@phosphor-icons/react";
+import { ArrowClockwise, CheckCircle } from "@phosphor-icons/react";
 import {
   Button,
   Collapsible,
@@ -11,47 +7,20 @@ import {
   Text,
 } from "@posthog/quill";
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
-import { useAuthenticatedClient } from "@posthog/ui/features/auth/authClient";
+import { useAuthenticatedClient } from "@hoggium/ui/features/auth/authClient";
 import {
   authKeys,
   useCurrentUser,
-} from "@posthog/ui/features/auth/useCurrentUser";
-import { toast } from "@posthog/ui/primitives/toast";
-import { track } from "@posthog/ui/shell/analytics";
+} from "@hoggium/ui/features/auth/useCurrentUser";
+import { track } from "@hoggium/ui/shell/analytics";
 import { useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
-import { desktopBetaTermsKeys, type OrgConsent } from "./useOrgConsent";
-
-const AI_CONSENT_SETTINGS_URL =
-  "https://app.posthog.com/settings/organization-details#organization-ai-consent";
-const BETA_TERMS_SETTINGS_URL =
-  "https://app.posthog.com/settings/organization-details#organization-desktop-beta-terms";
-
-async function copySettingsLink(
-  url: string,
-  consentType: "ai" | "desktop_beta_terms",
-): Promise<void> {
-  try {
-    await navigator.clipboard.writeText(url);
-    track(ANALYTICS_EVENTS.CONSENT_ADMIN_LINK_COPIED, {
-      consent_type: consentType,
-      success: true,
-    });
-    toast.success("Link copied");
-  } catch {
-    track(ANALYTICS_EVENTS.CONSENT_ADMIN_LINK_COPIED, {
-      consent_type: consentType,
-      success: false,
-    });
-    toast.error("Couldn't copy link");
-  }
-}
+import type { OrgConsent } from "./useOrgConsent";
 
 interface ConsentPanelProps {
   consent: Extract<OrgConsent, { status: "resolved" }>;
   requirements?: {
     needsAiConsent: boolean;
-    needsBetaTerms: boolean;
   };
   isAdmin: boolean;
   onSubmittingChange?: (isSubmitting: boolean) => void;
@@ -69,41 +38,30 @@ export function ConsentPanel({
     client,
     refetchOnWindowFocus: "always",
   });
-  const [submitting, setSubmitting] = useState<"ai" | "beta" | null>(null);
+  const [submitting, setSubmitting] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const organization = currentUser?.organization;
   const showAiConsent = requirements?.needsAiConsent ?? consent.needsAiConsent;
-  const showBetaTerms = requirements?.needsBetaTerms ?? consent.needsBetaTerms;
 
-  const accept = async (kind: "ai" | "beta"): Promise<void> => {
+  const accept = async (): Promise<void> => {
     if (!organization || submitting) return;
     setError(null);
-    setSubmitting(kind);
+    setSubmitting(true);
     onSubmittingChange?.(true);
 
     try {
-      if (kind === "ai") {
-        await client.approveAiDataProcessing(organization.id);
-        track(ANALYTICS_EVENTS.AI_CONSENT_GRANTED_INAPP);
-        await queryClient.invalidateQueries({
-          queryKey: authKeys.currentUsers(),
-        });
-      } else {
-        await client.acceptDesktopBetaTerms();
-        track(ANALYTICS_EVENTS.DESKTOP_BETA_TERMS_ACCEPTED_INAPP);
-        await queryClient.invalidateQueries({
-          queryKey: desktopBetaTermsKeys.all(),
-        });
-      }
+      await client.approveAiDataProcessing(organization.id);
+      track(ANALYTICS_EVENTS.AI_CONSENT_GRANTED_INAPP);
+      await queryClient.invalidateQueries({
+        queryKey: authKeys.currentUsers(),
+      });
     } catch {
       setError(
-        kind === "ai"
-          ? "Could not approve AI data processing. Try again or contact support."
-          : "Desktop beta terms acceptance could not be saved. Try again or contact support.",
+        "Could not approve AI data processing. Try again or contact your administrator.",
       );
     } finally {
-      setSubmitting(null);
+      setSubmitting(false);
       onSubmittingChange?.(false);
     }
   };
@@ -116,7 +74,7 @@ export function ConsentPanel({
       await consent.retry();
     } catch {
       setError(
-        "Could not refresh organization consent. Try again or contact support.",
+        "Could not refresh organization consent. Try again or contact your administrator.",
       );
     } finally {
       setRefreshing(false);
@@ -141,7 +99,7 @@ export function ConsentPanel({
           size="sm"
           className="shrink-0"
           loading={refreshing}
-          disabled={submitting !== null}
+          disabled={submitting}
           data-attr="consent-refresh"
           onClick={() => void refresh()}
         >
@@ -152,7 +110,7 @@ export function ConsentPanel({
 
       {showAiConsent && (
         <ConsentDecision
-          title="PostHog AI needs your approval"
+          title="AI data processing needs your approval"
           summary={
             organization?.name ? (
               <>
@@ -167,74 +125,15 @@ export function ConsentPanel({
           adminHelp="Ask an organization admin to approve AI data processing."
           accepted={!consent.needsAiConsent}
           isAdmin={isAdmin}
-          isLoading={submitting === "ai"}
-          isDisabled={submitting !== null || !organization}
-          settingsUrl={AI_CONSENT_SETTINGS_URL}
-          consentType="ai"
-          copyLinkDataAttr="copy-ai-consent-admin-link"
-          onAccept={() => void accept("ai")}
+          isLoading={submitting}
+          isDisabled={submitting || !organization}
+          onAccept={() => void accept()}
         >
-          <div className="flex flex-col gap-3">
-            <Text size="sm" variant="muted">
-              PostHog AI features process identifying user data with external AI
-              providers.
-              <br />
-              Importantly: Your data won't be used for training models by these
-              providers.
-            </Text>
-            <div>
-              <Text size="sm" weight="semibold">
-                Legal bits about Protected Health Information
-              </Text>
-              <Text className="mt-1" size="sm" variant="muted">
-                This app isn't <i>yet</i> HIPAA-compliant and is not intended
-                for processing of Protected Health Information ("PHI").
-                <br />
-                If you've entered into a Business Associate Agreement ("BAA")
-                with PostHog, it does not currently apply to PostHog Code
-                features.
-              </Text>
-            </div>
-          </div>
-        </ConsentDecision>
-      )}
-
-      {showBetaTerms && (
-        <ConsentDecision
-          title="PostHog Desktop beta terms"
-          summary="Accept the additional data-processing terms for the PostHog Desktop beta."
-          actionLabel="Accept beta terms"
-          adminHelp="Ask an organization admin to accept the Desktop beta terms."
-          accepted={!consent.needsBetaTerms}
-          isAdmin={isAdmin}
-          isLoading={submitting === "beta"}
-          isDisabled={submitting !== null || !organization}
-          settingsUrl={BETA_TERMS_SETTINGS_URL}
-          consentType="desktop_beta_terms"
-          copyLinkDataAttr="copy-desktop-beta-terms-admin-link"
-          onAccept={() => void accept("beta")}
-        >
-          <div className="flex flex-col gap-2">
-            <Text size="sm" variant="muted">
-              PostHog Desktop uses Baseten and Modal to process customer data,
-              personal data, and PII. They are not currently listed as PostHog
-              subprocessors for this feature.
-            </Text>
-            <Text size="sm" variant="muted">
-              Your organization agrees to proceed notwithstanding that status.
-              If this feature becomes generally available, PostHog will update
-              the DPA and provide notice. This beta may change or be
-              discontinued.
-            </Text>
-            <a
-              href="https://posthog.com/subprocessors"
-              target="_blank"
-              rel="noreferrer"
-              className="w-fit text-link text-sm hover:underline"
-            >
-              View PostHog subprocessors
-            </a>
-          </div>
+          <Text size="sm" variant="muted">
+            AI features send the relevant context to the AI gateway configured
+            for this instance. Your data isn't used to train models by those
+            providers.
+          </Text>
         </ConsentDecision>
       )}
 
@@ -259,9 +158,6 @@ interface ConsentDecisionProps {
   isAdmin: boolean;
   isLoading: boolean;
   isDisabled: boolean;
-  settingsUrl: string;
-  consentType: "ai" | "desktop_beta_terms";
-  copyLinkDataAttr: string;
   onAccept: () => void;
   children: ReactNode;
 }
@@ -275,9 +171,6 @@ function ConsentDecision({
   isAdmin,
   isLoading,
   isDisabled,
-  settingsUrl,
-  consentType,
-  copyLinkDataAttr,
   onAccept,
   children,
 }: ConsentDecisionProps) {
@@ -321,15 +214,6 @@ function ConsentDecision({
           <Text size="sm" variant="muted">
             {adminHelp}
           </Text>
-          <Button
-            variant="outline"
-            size="sm"
-            data-attr={copyLinkDataAttr}
-            onClick={() => void copySettingsLink(settingsUrl, consentType)}
-          >
-            <LinkIcon />
-            Copy link
-          </Button>
         </div>
       )}
       <Collapsible className="mt-3 border-border border-t pt-2">

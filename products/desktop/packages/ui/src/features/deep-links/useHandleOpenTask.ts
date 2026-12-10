@@ -1,20 +1,20 @@
 import {
   type CommentTarget,
   commentScopeFromWire,
-} from "@posthog/core/comments/anchors";
-import type { TaskLinkCommentAnchor } from "@posthog/core/links/task-link";
+} from "@hoggium/core/comments/anchors";
+import type { TaskLinkCommentAnchor } from "@hoggium/core/links/task-link";
 import {
   TASK_SERVICE,
   type TaskService,
-} from "@posthog/core/task-detail/taskService";
-import { useService } from "@posthog/di/react";
+} from "@hoggium/core/task-detail/taskService";
+import { useService } from "@hoggium/di/react";
 import type { Task } from "@posthog/shared/domain-types";
-import { useCommentNavigationStore } from "@posthog/ui/features/sessions/commentNavigationStore";
-import { useTaskViewed } from "@posthog/ui/features/sidebar/useTaskViewed";
-import { taskKeys } from "@posthog/ui/features/tasks/taskKeys";
-import { toast } from "@posthog/ui/primitives/toast";
-import { openTask as openTaskHelper } from "@posthog/ui/router/useOpenTask";
-import { logger } from "@posthog/ui/shell/logger";
+import { useCommentNavigationStore } from "@hoggium/ui/features/sessions/commentNavigationStore";
+import { useTaskViewed } from "@hoggium/ui/features/sidebar/useTaskViewed";
+import { taskKeys } from "@hoggium/ui/features/tasks/taskKeys";
+import { toast } from "@hoggium/ui/primitives/toast";
+import { openTask as openTaskHelper } from "@hoggium/ui/router/useOpenTask";
+import { logger } from "@hoggium/ui/shell/logger";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 

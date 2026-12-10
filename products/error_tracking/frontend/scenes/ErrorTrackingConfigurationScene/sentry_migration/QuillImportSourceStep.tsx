@@ -1,6 +1,6 @@
 import { useActions } from 'kea'
 
-import { CardGroup } from '@posthog/quill'
+import { CardGroup } from '@hoggium/quill'
 
 import { QuillWizardCard } from 'lib/components/Alerting/AlertWizard/steps/QuillWizardCard'
 
@@ -14,7 +14,7 @@ export function QuillImportSourceStep(): JSX.Element {
         <>
             <QuillImportWizardStepHeading
                 title="Which tool are you moving from?"
-                description="PostHog reads that tool's settings and shows what each one becomes before you import anything."
+                description="Hoggium reads that tool's settings and shows what each one becomes before you import anything."
             />
             <CardGroup size="sm">
                 <QuillWizardCard

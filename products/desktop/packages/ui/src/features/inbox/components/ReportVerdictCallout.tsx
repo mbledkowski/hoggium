@@ -1,9 +1,9 @@
 import type {
   ReportVerdict,
   ReportVerdictTone,
-} from "@posthog/core/inbox/reportVerdict";
+} from "@hoggium/core/inbox/reportVerdict";
 import { cn } from "@posthog/quill";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
 import type { ReactNode } from "react";
 
 const TONE_CLASS: Record<ReportVerdictTone, string> = {

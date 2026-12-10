@@ -1,18 +1,18 @@
-import type { NewTaskLinkAnalytics } from "@posthog/core/deep-links/identifiers";
+import type { NewTaskLinkAnalytics } from "@hoggium/core/deep-links/identifiers";
 import {
   NEW_TASK_LINK_RESOLVER,
   type NewTaskLinkResolver,
-} from "@posthog/core/deep-links/newTaskLinkResolver";
-import { useService } from "@posthog/di/react";
-import { useHostTRPCClient } from "@posthog/host-router/react";
+} from "@hoggium/core/deep-links/newTaskLinkResolver";
+import { useService } from "@hoggium/di/react";
+import { useHostTRPCClient } from "@hoggium/host-router/react";
 import type { NewTaskLinkPayload } from "@posthog/shared";
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
-import { useAuthStateValue } from "@posthog/ui/features/auth/store";
-import { useTaskInputPrefillStore } from "@posthog/ui/features/task-detail/stores/taskInputPrefillStore";
-import { toast } from "@posthog/ui/primitives/toast";
-import { openTaskInput } from "@posthog/ui/router/useOpenTask";
-import { track } from "@posthog/ui/shell/analytics";
-import { logger } from "@posthog/ui/shell/logger";
+import { useAuthStateValue } from "@hoggium/ui/features/auth/store";
+import { useTaskInputPrefillStore } from "@hoggium/ui/features/task-detail/stores/taskInputPrefillStore";
+import { toast } from "@hoggium/ui/primitives/toast";
+import { openTaskInput } from "@hoggium/ui/router/useOpenTask";
+import { track } from "@hoggium/ui/shell/analytics";
+import { logger } from "@hoggium/ui/shell/logger";
 import { useCallback, useEffect, useRef } from "react";
 
 const log = logger.scope("new-task-deep-link");

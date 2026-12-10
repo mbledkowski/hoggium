@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { CardGroup, Heading, Text } from '@posthog/quill'
+import { CardGroup, Heading, Text } from '@hoggium/quill'
 
 import { WizardTrigger, alertWizardLogic } from '../alertWizardLogic'
 import { QuillWizardCard } from './QuillWizardCard'

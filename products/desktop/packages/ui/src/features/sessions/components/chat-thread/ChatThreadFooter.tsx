@@ -1,12 +1,12 @@
 import type { Task } from "@posthog/shared/domain-types";
-import type { BuildResult } from "@posthog/ui/features/sessions/components/buildConversationItems";
-import { SessionFooter } from "@posthog/ui/features/sessions/components/SessionFooter";
-import { SessionStartupRow } from "@posthog/ui/features/sessions/components/SessionStartupRow";
+import type { BuildResult } from "@hoggium/ui/features/sessions/components/buildConversationItems";
+import { SessionFooter } from "@hoggium/ui/features/sessions/components/SessionFooter";
+import { SessionStartupRow } from "@hoggium/ui/features/sessions/components/SessionStartupRow";
 import {
   usePendingPermissionsForTask,
   useQueuedMessagesForTask,
   useSessionSelector,
-} from "@posthog/ui/features/sessions/sessionStore";
+} from "@hoggium/ui/features/sessions/sessionStore";
 import { resolvePendingPermissionVisibility } from "./pendingPermissionVisibility";
 
 interface ChatThreadFooterProps {

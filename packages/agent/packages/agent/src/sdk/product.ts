@@ -146,19 +146,21 @@ export function buildPullRequestFooter(
   const slackThread = (options.sources ?? []).find(
     (source) => source?.label === "Slack thread",
   );
-  let createdWith = "Created with [PostHog](https://posthog.com?ref=pr)";
+  let createdWith =
+    "Created with [Hoggium](https://github.com/mbledkowski/hoggium)";
   if (!report && slackThread) {
     createdWith =
-      "Created by [PostHog Slack Bot](https://posthog.com/slack?ref=pr)";
+      "Created by [Hoggium Slack Bot](https://github.com/mbledkowski/hoggium)";
   } else if (!report && mobile) {
-    createdWith = "Created with [PostHog Mobile](https://posthog.com?ref=pr)";
+    createdWith =
+      "Created with [Hoggium Mobile](https://github.com/mbledkowski/hoggium)";
   } else if (
     !report &&
     !options.automated &&
     launch.clientProvenance === "posthog_desktop"
   ) {
     createdWith =
-      "Created with [PostHog Desktop](https://posthog.com/desktop?ref=pr)";
+      "Created with [Hoggium Desktop](https://github.com/mbledkowski/hoggium)";
   }
 
   const links = (options.sources ?? [])

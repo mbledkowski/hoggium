@@ -31,7 +31,7 @@ import {
     createCorsPlugin,
     SnapshotStore,
     createHLSPlayerPlugin,
-} from '@posthog/replay-shared'
+} from '@hoggium/replay-shared'
 
 import api from 'lib/api'
 import { exportsLogic } from 'lib/components/ExportButton/exportsLogic'
@@ -1152,7 +1152,7 @@ export interface sessionRecordingPlayerLogicActions {
         timestamp: number
     }
     setCurrentSegment: (segment: RecordingSegment) => {
-        segment: import('@posthog/replay-shared').RecordingSegment
+        segment: import('@hoggium/replay-shared').RecordingSegment
     }
     setCurrentTimestamp: (timestamp: number) => {
         timestamp: number
@@ -3282,24 +3282,24 @@ export const sessionRecordingPlayerLogic = kea<sessionRecordingPlayerLogicType>(
         },
         loadSnapshotsForSourceFailure: () => {
             if (Object.keys(values.sessionPlayerData.snapshotsByWindowId).length === 0) {
-                console.error('PostHog Recording Playback Error: No snapshots loaded')
+                console.error('Hoggium Recording Playback Error: No snapshots loaded')
                 actions.setPlayerError(values.snapshotLoadErrorKind ?? 'loadSnapshotsForSourceFailure')
             }
         },
         loadSnapshotSourcesFailure: () => {
             if (Object.keys(values.sessionPlayerData.snapshotsByWindowId).length === 0) {
-                console.error('PostHog Recording Playback Error: No snapshots loaded')
+                console.error('Hoggium Recording Playback Error: No snapshots loaded')
                 actions.setPlayerError(values.snapshotLoadErrorKind ?? 'loadSnapshotSourcesFailure')
             }
         },
         // Both are terminal give-ups: unlike the per-attempt failures above they fire even when other
         // data already loaded, because the missing range would otherwise buffer forever with no error.
         snapshotSourceLoadExhausted: () => {
-            console.error('PostHog Recording Playback Error: A snapshot source repeatedly failed to load')
+            console.error('Hoggium Recording Playback Error: A snapshot source repeatedly failed to load')
             actions.setPlayerError(values.snapshotLoadErrorKind ?? 'snapshotSourceLoadExhausted')
         },
         snapshotProcessingFailed: () => {
-            console.error('PostHog Recording Playback Error: Snapshot processing repeatedly failed')
+            console.error('Hoggium Recording Playback Error: Snapshot processing repeatedly failed')
             actions.setPlayerError('snapshotProcessingFailed')
         },
         retryLoadingSnapshots: () => {
@@ -3732,7 +3732,7 @@ export const sessionRecordingPlayerLogic = kea<sessionRecordingPlayerLogicType>(
                 await loadAllSnapshots(values, actions)
             } catch {
                 lemonToast.error(
-                    "Couldn't load the recording data for PostHog AI. Wait for the recording to finish loading, then try again."
+                    "Couldn't load the recording data for Hoggium AI. Wait for the recording to finish loading, then try again."
                 )
                 return
             } finally {
@@ -3753,11 +3753,11 @@ export const sessionRecordingPlayerLogic = kea<sessionRecordingPlayerLogicType>(
             )
             if (values.effectivePhaiView !== 'new') {
                 lemonToast.warning(
-                    'This version of PostHog AI chat cannot take file attachments. It gets a summary of the recording instead.'
+                    'This version of Hoggium AI chat cannot take file attachments. It gets a summary of the recording instead.'
                 )
             } else if (recordingFile.size > ATTACHMENT_MAX_SIZE_BYTES) {
                 lemonToast.warning(
-                    'This recording is too large to attach as a file. PostHog AI gets a summary of it instead.'
+                    'This recording is too large to attach as a file. Hoggium AI gets a summary of it instead.'
                 )
             }
             const requestId = uuid()
@@ -3790,10 +3790,17 @@ export const sessionRecordingPlayerLogic = kea<sessionRecordingPlayerLogicType>(
             }
 
             if (!values.user?.is_impersonated && !values.hasAvailableFeature(AvailableFeature.RECORDINGS_FILE_EXPORT)) {
+                if (!preflightLogic.values.proprietaryFeaturesAvailable) {
+                    lemonToast.info(
+                        preflightLogic.values.proprietaryFeaturesDisabledReason ??
+                            'This feature is unavailable on this installation'
+                    )
+                    return
+                }
                 openBillingPopupModal({
                     title: 'Unlock recording exports',
                     description:
-                        'Export recordings to a file that can be stored wherever you like and loaded back into PostHog for playback at any time.',
+                        'Export recordings to a file that can be stored wherever you like and loaded back into Hoggium for playback at any time.',
                 })
                 return
             }

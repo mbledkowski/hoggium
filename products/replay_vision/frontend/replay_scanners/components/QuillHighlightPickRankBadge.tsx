@@ -1,4 +1,4 @@
-import { Badge } from '@posthog/quill'
+import { Badge } from '@hoggium/quill'
 
 export function QuillHighlightPickRankBadge({ rank }: { rank: number }): JSX.Element {
     return (

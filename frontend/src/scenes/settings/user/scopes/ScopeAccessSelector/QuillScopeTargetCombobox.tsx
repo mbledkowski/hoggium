@@ -9,7 +9,7 @@ import {
     ComboboxList,
     ComboboxValue,
     useComboboxAnchor,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 export interface QuillScopeTargetOption {
     value: string

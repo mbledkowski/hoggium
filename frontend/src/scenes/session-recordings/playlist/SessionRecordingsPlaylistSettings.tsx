@@ -14,6 +14,8 @@ import { sessionRecordingCollectionsLogic } from 'scenes/session-recordings/coll
 
 import { AccessControlLevel, AccessControlResourceType, RecordingUniversalFilters } from '~/types'
 
+import { useVisionSurfaceUnavailableReason } from 'products/replay_vision/frontend/utils/useVisionSurfaceShown'
+
 import {
     useAutoplayMenuItems,
     useHideRecordingsMenuItems,
@@ -425,6 +427,28 @@ export function AddToCollectionModal({ shortId }: { shortId?: string }): JSX.Ele
 
 /** Bulk "Scan these recordings" row whose scanner list opens on hover (a nested `items` menu is click-only). */
 export function BulkScanMenuItem(): JSX.Element {
+    const unavailableReason = useVisionSurfaceUnavailableReason()
+    const { preflightLoading } = useValues(preflightLogic)
+    // The scanner list mounts logics that call the vision API, so it only mounts once preflight says they work
+    const scanAvailable = !preflightLoading && !unavailableReason
+    return scanAvailable ? (
+        <BulkScanMenuItemAvailable />
+    ) : (
+        <LemonButton
+            fullWidth
+            role="menuitem"
+            size="xsmall"
+            icon={<IconEye />}
+            sideIcon={<IconChevronRight />}
+            disabledReason={unavailableReason}
+            data-attr="vision-bulk-scan-recordings"
+        >
+            Scan these recordings
+        </LemonButton>
+    )
+}
+
+function BulkScanMenuItemAvailable(): JSX.Element {
     const { items, disabledReason, tooltip } = useBulkScanMenuItems()
 
     return (
@@ -477,7 +501,6 @@ export function SessionRecordingsPlaylistTopSettings({
         handleBulkMarkAsViewed,
         handleBulkMarkAsNotViewed,
     } = useActions(sessionRecordingsPlaylistLogic)
-    const { isHobby } = useValues(preflightLogic)
 
     const recordings = type === 'filters' ? otherRecordings : pinnedRecordings
     const checked = recordings.length > 0 && recordings.every((r) => selectedRecordingsIds.includes(r.id))
@@ -519,13 +542,11 @@ export function SessionRecordingsPlaylistTopSettings({
         })
 
         // Custom item so the scanner list opens on hover (the nested `items` API is click-only).
-        if (!isHobby) {
-            menuItems.push({
-                key: 'bulk-scan-recordings',
-                label: () => <BulkScanMenuItem />,
-                custom: true,
-            })
-        }
+        menuItems.push({
+            key: 'bulk-scan-recordings',
+            label: () => <BulkScanMenuItem />,
+            custom: true,
+        })
 
         menuItems.push({
             label: 'Delete',

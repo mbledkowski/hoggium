@@ -1,4 +1,4 @@
-import { useThemeStore } from "@posthog/ui/shell/themeStore";
+import { useThemeStore } from "@hoggium/ui/shell/themeStore";
 import { Theme } from "@radix-ui/themes";
 import type React from "react";
 import { useEffect, useRef } from "react";
@@ -34,7 +34,7 @@ export function ThemeWrapper({
   return (
     <Theme
       appearance={isDarkMode ? "dark" : "light"}
-      accentColor={isDarkMode ? "yellow" : "orange"}
+      accentColor={isDarkMode ? "purple" : "ruby"}
       grayColor="slate"
       panelBackground="solid"
       radius="medium"

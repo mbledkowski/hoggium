@@ -1,4 +1,4 @@
-import { Button, Popover, PopoverContent, PopoverTrigger, SelectTriggerIcon } from '@posthog/quill'
+import { Button, Popover, PopoverContent, PopoverTrigger, SelectTriggerIcon } from '@hoggium/quill'
 
 import { ChartDisplayIcon } from 'lib/components/ChartFilter/ChartDisplayIcon'
 import type { ChartDisplayOption } from 'lib/components/ChartFilter/chartDisplayOptions'

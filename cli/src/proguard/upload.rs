@@ -16,7 +16,7 @@ pub struct Args {
     #[arg(short, long)]
     pub path: PathBuf,
 
-    /// The identifier PostHog uses to look up this mapping file when processing your stack traces.
+    /// The identifier Hoggium uses to look up this mapping file when processing your stack traces.
     /// Must match the identifier provided to the PostHog SDK at runtime for this build.
     #[arg(short, long)]
     pub map_id: String,

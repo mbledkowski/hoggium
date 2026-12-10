@@ -10,8 +10,8 @@ import {
   GlobeIcon,
   UsersThreeIcon,
 } from "@phosphor-icons/react";
-import { extractRepoSelectionRepository } from "@posthog/core/inbox/artefacts";
-import { canCreateImplementationPr } from "@posthog/core/inbox/reportActions";
+import { extractRepoSelectionRepository } from "@hoggium/core/inbox/artefacts";
+import { canCreateImplementationPr } from "@hoggium/core/inbox/reportActions";
 import {
   ContextMenuContent,
   ContextMenuGroup,
@@ -30,19 +30,19 @@ import {
   type ResolveReasonOptionValue,
 } from "@posthog/shared/dismissalReasons";
 import type { SignalReport } from "@posthog/shared/types";
-import { ReviewerSearchList } from "@posthog/ui/features/inbox/components/ReviewerSearchList";
-import { useCreatePrReport } from "@posthog/ui/features/inbox/hooks/useCreatePrReport";
-import { useInboxReportDismissAction } from "@posthog/ui/features/inbox/hooks/useInboxReportDismissAction";
-import { useInboxReportReadState } from "@posthog/ui/features/inbox/hooks/useInboxReportReadState";
-import { useInboxReportResolveAction } from "@posthog/ui/features/inbox/hooks/useInboxReportResolveAction";
-import { useInboxReportArtefacts } from "@posthog/ui/features/inbox/hooks/useInboxReports";
-import { useInboxRestoreReport } from "@posthog/ui/features/inbox/hooks/useInboxRestoreReport";
-import { useReportActionTracker } from "@posthog/ui/features/inbox/hooks/useReportActionTracker";
+import { ReviewerSearchList } from "@hoggium/ui/features/inbox/components/ReviewerSearchList";
+import { useCreatePrReport } from "@hoggium/ui/features/inbox/hooks/useCreatePrReport";
+import { useInboxReportDismissAction } from "@hoggium/ui/features/inbox/hooks/useInboxReportDismissAction";
+import { useInboxReportReadState } from "@hoggium/ui/features/inbox/hooks/useInboxReportReadState";
+import { useInboxReportResolveAction } from "@hoggium/ui/features/inbox/hooks/useInboxReportResolveAction";
+import { useInboxReportArtefacts } from "@hoggium/ui/features/inbox/hooks/useInboxReports";
+import { useInboxRestoreReport } from "@hoggium/ui/features/inbox/hooks/useInboxRestoreReport";
+import { useReportActionTracker } from "@hoggium/ui/features/inbox/hooks/useReportActionTracker";
 import {
   findContinuableImplementationTask,
   useReportTasks,
-} from "@posthog/ui/features/inbox/hooks/useReportTasks";
-import { copyInboxReportLink } from "@posthog/ui/features/inbox/utils/copyInboxReportLink";
+} from "@hoggium/ui/features/inbox/hooks/useReportTasks";
+import { copyInboxReportLink } from "@hoggium/ui/features/inbox/utils/copyInboxReportLink";
 import { Fragment, useRef, useState } from "react";
 
 export function InboxReportContextMenuContent({

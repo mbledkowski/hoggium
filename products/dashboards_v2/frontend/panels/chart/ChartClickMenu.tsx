@@ -1,6 +1,6 @@
 import './ChartClickMenu.css'
 
-import { DropdownMenu, DropdownMenuContent } from '@posthog/quill'
+import { DropdownMenu, DropdownMenuContent } from '@hoggium/quill'
 
 import type { MenuAction } from '../../menu/menuAction'
 import { DROPDOWN_PARTS, MenuActionList } from '../../menu/MenuActionList'

@@ -16,6 +16,7 @@ from posthog.helpers.impersonation import is_impersonated
 from posthog.models import User
 from posthog.models.activity_logging.activity_log import Change, Detail, log_activity
 from posthog.models.instance_setting import (
+    LEGACY_CONSTANCE_DATABASE_PREFIX,
     InstanceSetting,
     get_instance_setting as get_instance_setting_raw,
     set_instance_setting as set_instance_setting_raw,
@@ -119,7 +120,7 @@ class InstanceSettingsSerializer(serializers.Serializer):
     value = serializers.JSONField(help_text="Current value: a bool, int, string or list of ints.")
     value_type = serializers.CharField(read_only=True, help_text="Python type of the value.")
     description = serializers.CharField(read_only=True, help_text="What the setting controls.")
-    editable = serializers.BooleanField(read_only=True, help_text="Whether staff can change it from PostHog.")
+    editable = serializers.BooleanField(read_only=True, help_text="Whether staff can change it from Hoggium.")
 
     def validate_value(self, value: Any) -> Any:
         if self.instance is not None and self.instance.key == "CLICKHOUSE_HOGQL_USE_NEW_EVENTS_SCHEMA_TEAMS":
@@ -227,13 +228,21 @@ def _same_value(current: Any, stored: Any) -> bool:
 
 
 def moved_settings_needing_env_vars() -> list[dict[str, str]]:
-    rows = InstanceSetting.objects.filter(key__in=[CONSTANCE_DATABASE_PREFIX + key for key in SETTINGS_MOVED_TO_ENV])
+    prefixes = (LEGACY_CONSTANCE_DATABASE_PREFIX, CONSTANCE_DATABASE_PREFIX)
+    rows = list(
+        InstanceSetting.objects.filter(key__in=[prefix + key for prefix in prefixes for key in SETTINGS_MOVED_TO_ENV])
+    )
+    # An install upgraded from Hoggium keeps its rows under the legacy prefix, so both are read.
+    # The current row replaces the legacy one for a key stored under both.
+    stored_by_key: dict[str, Any] = {}
+    for prefix in prefixes:
+        for row in rows:
+            if row.key.startswith(prefix):
+                stored_by_key[row.key.removeprefix(prefix)] = row.value
     results = []
-    for row in rows:
-        stored = row.value
+    for key, stored in stored_by_key.items():
         if stored is None or stored == "":
             continue
-        key = row.key.removeprefix(CONSTANCE_DATABASE_PREFIX)
         current = getattr(settings, key, None)
         if current is None or current == "":
             status = MovedSettingStatus.ENV_VAR_NOT_SET

@@ -47,7 +47,7 @@ from posthog.temporal.proxy_service.common import is_cloudflare_proxy_by_cname
 
 # --- Customer-facing message helpers ---
 # All user-visible strings live here so copy can be reviewed in one place. Functions
-# return PostHog-flavored sentences without leaking vendor terminology (no mentions of
+# return Hoggium-flavored sentences without leaking vendor terminology (no mentions of
 # Cloudflare, pki.goog, pending_validation, etc.) into the customer surface.
 
 # Cloudflare's `ssl.certificate_authority` field → CAA-record issuer string.
@@ -438,7 +438,7 @@ def _check_cloudflare(record: ProxyRecord) -> tuple[CheckResult, Optional[Custom
                 detail=(
                     "We couldn't query our certificate provider for this proxy's status. "
                     "Other checks below may still be informative. Try again in a few minutes; "
-                    "if it keeps happening, contact support."
+                    "if it keeps happening, contact your instance administrator."
                 ),
             ),
             None,
@@ -469,9 +469,9 @@ def _check_cloudflare(record: ProxyRecord) -> tuple[CheckResult, Optional[Custom
                 detail=describe_blocked_hostname_status(info.status, record.domain),
                 remediation=Remediation(
                     type="config",
-                    summary="Contact support to restore this domain."
+                    summary="Contact your instance administrator to restore this domain."
                     if moved
-                    else "Check for a Cloudflare zone hold on this domain, or contact support.",
+                    else "Check for a Cloudflare zone hold on this domain, or contact your instance administrator.",
                 ),
             ),
             info,
@@ -676,7 +676,7 @@ def _probe_url(domain: str, path: str) -> str:
 def _check_live_event(record: ProxyRecord) -> CheckResult:
     try:
         # Same dummy payload the daily monitor uses (posthog/temporal/proxy_service/monitor.py
-        # check_proxy_is_live). PostHog's capture endpoint accepts unknown api_keys and returns
+        # check_proxy_is_live). Hoggium's capture endpoint accepts unknown api_keys and returns
         # 2xx, because team_id resolution happens later in the ingestion pipeline, so a working
         # proxy forwards this to a 2xx response.
         #
@@ -743,7 +743,7 @@ def _check_live_event(record: ProxyRecord) -> CheckResult:
                 detail=describe_cross_user_banned(record.domain),
                 remediation=Remediation(
                     type="config",
-                    summary="Check the domain's Cloudflare zone for a hold, or contact support.",
+                    summary="Check the domain's Cloudflare zone for a hold, or contact your instance administrator.",
                 ),
             )
         return CheckResult(
@@ -780,7 +780,7 @@ def _check_capture_v1(record: ProxyRecord) -> CheckResult:
             id="capture_v1",
             name="Capture v1 routes",
             status="warned",
-            detail=f"{lost} Contact support.",
+            detail=f"{lost} Contact your instance administrator.",
         )
     return CheckResult(
         id="capture_v1",
@@ -793,7 +793,7 @@ def _check_capture_v1(record: ProxyRecord) -> CheckResult:
 def _reaches_capture_v1(domain: str, path: str) -> bool:
     """Whether a request to `path` reaches capture v1.
 
-    The probe sends an Authorization header and none of the other PostHog headers. Capture v1
+    The probe sends an Authorization header and none of the other Hoggium headers. Capture v1
     checks Authorization first and the other headers next (rust/capture/src/v1/context.rs), so it
     answers with a JSON `error` of `missing_required_headers` and ingests nothing. That code proves
     the request reached capture with its Authorization header: a bare 4xx can come from whatever
@@ -881,7 +881,9 @@ def _check_cert_expiry(record: ProxyRecord, *, is_cloudflare: bool) -> CheckResu
         remediation = (
             Remediation(type="retry", summary="Hit Retry to start a fresh issuance.")
             if is_cloudflare
-            else Remediation(type="config", summary="The certificate isn't auto-renewing — contact support.")
+            else Remediation(
+                type="config", summary="The certificate isn't auto-renewing. Contact your instance administrator."
+            )
         )
         return CheckResult(
             id="cert_expiry",

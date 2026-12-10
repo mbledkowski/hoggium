@@ -73,7 +73,7 @@
             <a href="{{ views_url }}"
                target="_blank"
                style="color: #111827;
-                      font-weight: 600">View them all in PostHog</a>.
+                      font-weight: 600">View them all in Hoggium</a>.
         </p>
     {% endif %}
     <p style="font-size: 0.85em; color: #6b7280; margin-top: 16px;">
@@ -82,11 +82,9 @@
 {% endblock %}
 {% block footer %}
     Need help?
-    <a href="https://posthog.com/questions?{{ utm_tags }}" target="_blank"><b>Visit support</b></a>
-    or
     <a href="https://posthog.com/docs/data-warehouse/views?{{ utm_tags }}"
        target="_blank"><b>read our documentation</b></a>.
     <br />
     <br />
-    <a href="{% absolute_uri '/settings/user-notifications' %}">Manage these notifications in PostHog</a>
+    <a href="{% absolute_uri '/settings/user-notifications' %}">Manage these notifications in Hoggium</a>
 {% endblock %}

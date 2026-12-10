@@ -2,7 +2,7 @@
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "properties": {
         "cdc_auto_drop_slot": {
-            "description": "Whether PostHog drops the replication slot automatically when lag is critical, to protect the source database disk. Only applies in 'posthog' management mode. Defaults to true.",
+            "description": "Whether Hoggium drops the replication slot automatically when lag is critical, to protect the source database disk. Only applies in 'posthog' management mode. Defaults to true.",
             "type": "boolean"
         },
         "cdc_lag_critical_threshold_mb": {
@@ -17,7 +17,7 @@
         },
         "cdc_management_mode": {
             "default": "posthog",
-            "description": "Who owns the replication slot and publication. 'posthog' (default) lets PostHog create and drop them, which needs a database user that can manage replication. 'self_managed' expects the customer to have created the publication already; PostHog only creates the slot.\n\n* `posthog` - PostHog\n* `self_managed` - Self managed",
+            "description": "Who owns the replication slot and publication. 'posthog' (default) lets Hoggium create and drop them, which needs a database user that can manage replication. 'self_managed' expects the customer to have created the publication already; Hoggium only creates the slot.\n\n* `posthog` - Hoggium\n* `self_managed` - Self managed",
             "enum": ["posthog", "self_managed"],
             "type": "string"
         },

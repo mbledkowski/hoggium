@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { DataTable, type DataTableProps, Text } from '@posthog/quill'
+import { DataTable, type DataTableProps, Text } from '@hoggium/quill'
 
 import { formatBytes, formatCount, formatPercent, formatUsd } from '../WarehouseConsole/warehouseConsoleFormat'
 import { WarehouseSection } from '../WarehouseConsole/WarehouseSection'

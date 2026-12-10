@@ -196,7 +196,7 @@ class TicketMessageSerializer(serializers.Serializer):
         read_only=True,
         allow_null=True,
         help_text=(
-            "Email of the authoring PostHog user, when the message was written by one "
+            "Email of the authoring Hoggium user, when the message was written by one "
             "(support replies and internal notes). Null for customer and AI messages."
         ),
     )
@@ -368,7 +368,7 @@ class ComposeTicketSerializer(serializers.Serializer):
     recipient_distinct_id = serializers.CharField(
         required=False,
         max_length=400,
-        help_text="PostHog distinct_id to link the ticket to a person. Falls back to recipient_email.",
+        help_text="Hoggium distinct_id to link the ticket to a person. Falls back to recipient_email.",
     )
     email_subject = serializers.CharField(
         required=False,
@@ -611,7 +611,7 @@ class TicketSerializer(UserAccessControlSerializerMixin, TaggedItemSerializerMix
             },
             "pylon_issue_id": {"help_text": "Pylon issue id when the ticket was imported from Pylon. Null otherwise."},
             "organization_id": {
-                "help_text": "Customer's PostHog organization group key, resolved at ticket creation. Null when unknown."
+                "help_text": "Customer's Hoggium organization group key, resolved at ticket creation. Null when unknown."
             },
             "organization_id_source": {
                 "help_text": "How organization_id was resolved: 'person' (from the requester's identity) or "
@@ -1825,7 +1825,7 @@ class TicketViewSet(TaggedItemViewSetMixin, TeamAndOrgViewSetMixin, AccessContro
                 f"{comment.created_by.first_name} {comment.created_by.last_name}".strip() or comment.created_by.email
             )
         elif author_type == "AI":
-            author_name = "PostHog Assistant"
+            author_name = "Hoggium Assistant"
         elif context_author_name:
             author_name = context_author_name
         elif author_type == "customer":

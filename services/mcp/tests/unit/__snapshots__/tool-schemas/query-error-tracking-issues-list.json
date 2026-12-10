@@ -247,7 +247,7 @@
             "type": "string"
         },
         "personId": {
-            "description": "Filter by exact PostHog person UUID.",
+            "description": "Filter by exact Hoggium person UUID.",
             "type": "string"
         },
         "release": {

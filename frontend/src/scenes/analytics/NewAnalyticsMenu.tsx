@@ -10,7 +10,7 @@ import {
     ItemContent,
     ItemDescription,
     ItemTitle,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { AnalyticsTypeIcon } from './AnalyticsTypeIcon'
 import { CREATABLE_ANALYTICS_TYPES } from './analyticsUtils'

@@ -1,4 +1,4 @@
-import { Card } from '@posthog/quill'
+import { Card } from '@hoggium/quill'
 
 import {
     Sources,
@@ -140,7 +140,7 @@ export function ReleasePipeline({
                     />
                     <PipelineNode
                         id="dev_stack"
-                        title="PostHog dev stack"
+                        title="Hoggium dev stack"
                         subtitle={devStack?.name || 'Reading bake record'}
                         state={devStackState(sources)}
                         selected={selected}

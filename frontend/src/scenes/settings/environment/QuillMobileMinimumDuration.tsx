@@ -1,4 +1,4 @@
-import { Heading, Text } from '@posthog/quill'
+import { Heading, Text } from '@hoggium/quill'
 
 import { QuillMinDurationTrigger } from 'lib/components/IngestionControls/triggers/QuillMinDurationTrigger'
 import { PayGateMini } from 'lib/components/PayGateMini/PayGateMini'

@@ -29,7 +29,7 @@ import {
     ItemDescription,
     ItemMedia,
     ItemTitle,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 
@@ -97,7 +97,7 @@ function TodaySeasonalActionButton({
     return (
         <Button variant={variant} onClick={onClick} data-attr="today-seasonal-checklist-action">
             <IconSparkles />
-            Do it with PostHog AI
+            Do it with Hoggium AI
         </Button>
     )
 }
@@ -116,7 +116,7 @@ export function TodaySeasonalChecklistRow({ item }: { item: SeasonalChecklistIte
                 <Checkbox
                     checked={done}
                     onCheckedChange={(checked: boolean) => setItemDone(item.key, checked, 'checkbox')}
-                    disabledReason={item.done ? 'PostHog sees this is already set up.' : null}
+                    disabledReason={item.done ? 'Hoggium sees this is already set up.' : null}
                     aria-label={`Mark "${item.title}" as done`}
                     data-attr="today-seasonal-checklist-checkbox"
                 />

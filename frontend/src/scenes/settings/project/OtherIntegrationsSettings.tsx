@@ -1,7 +1,7 @@
 import { useValues } from 'kea'
 
 import { Link } from '@posthog/lemon-ui'
-import { Button, Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@posthog/quill'
+import { Button, Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@hoggium/quill'
 
 import { FEATURE_FLAGS } from 'lib/constants'
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'

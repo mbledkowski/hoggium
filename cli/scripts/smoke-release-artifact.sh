@@ -87,7 +87,7 @@ if ! HOME="$tmpdir/home" "$tmpdir/unpack/posthog-cli" api --agent-help > "$tmpdi
     cat "$tmpdir/agent-help.err" >&2
     exit 1
 fi
-grep -q "# PostHog API guide for agents" "$tmpdir/agent-help.txt"
+grep -q "# Hoggium API guide for agents" "$tmpdir/agent-help.txt"
 
 global_dist_args=(
     build
@@ -148,7 +148,7 @@ if ! HOME="$tmpdir/installed-home" "$tmpdir/installed/posthog-cli" api --agent-h
     cat "$tmpdir/installed-agent-help.err" >&2
     exit 1
 fi
-grep -q "# PostHog API guide for agents" "$tmpdir/installed-agent-help.txt"
+grep -q "# Hoggium API guide for agents" "$tmpdir/installed-agent-help.txt"
 
 if [[ ! -s "$tmpdir/installed/lib/posthog-api-cli.mjs" ]]; then
     shopt -s nullglob

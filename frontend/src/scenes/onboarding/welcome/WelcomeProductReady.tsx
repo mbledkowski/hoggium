@@ -14,7 +14,6 @@ export function WelcomeProductReady({
     title?: string
     description?: string
 }): JSX.Element {
-    const Hedgehog = product.hedgehog
     const name = toSentenceCase(product.name)
 
     return (
@@ -22,7 +21,6 @@ export function WelcomeProductReady({
             className="mx-auto flex max-w-xl flex-col items-center gap-4 py-8 text-center"
             data-attr="onboarding-welcome-product-ready"
         >
-            {Hedgehog ? <Hedgehog className="w-40" /> : null}
             <div className="flex flex-col gap-1">
                 <h2 className="m-0 text-xl font-semibold">{title ?? name}</h2>
                 <p className="m-0 text-secondary">

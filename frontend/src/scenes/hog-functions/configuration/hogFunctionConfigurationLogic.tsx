@@ -1402,7 +1402,7 @@ export const hogFunctionConfigurationLogic = kea<hogFunctionConfigurationLogicTy
                 }
             },
             submit: async (data) => {
-                // The editor shows a pending PostHog AI suggestion that is not in `data` yet.
+                // The editor shows a pending Hoggium AI suggestion that is not in `data` yet.
                 if (values.inputsDiff) {
                     lemonToast.error('Accept or reject the suggested inputs first')
                     return
@@ -1415,13 +1415,13 @@ export const hogFunctionConfigurationLogic = kea<hogFunctionConfigurationLogicTy
                         lemonToast.error(
                             `Hog code exceeds maximum size of ${
                                 HOG_CODE_SIZE_LIMIT / 1024
-                            }KB. Please simplify your code or contact support to increase the limit.`
+                            }KB. Please simplify your code or contact your instance administrator to increase the limit.`
                         )
                         return
                     }
                 }
 
-                // A new email destination is offered as PostHog workflows first. "Continue" in that modal submits again.
+                // A new email destination is offered as Hoggium workflows first. "Continue" in that modal submits again.
                 if (
                     (!props.id || props.id === 'new') &&
                     values.template &&

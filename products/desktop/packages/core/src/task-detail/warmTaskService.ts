@@ -1,5 +1,5 @@
-import type { PostHogAPIClient } from "@posthog/api-client/posthog-client";
-import { ROOT_LOGGER, type RootLogger } from "@posthog/di/logger";
+import type { PostHogAPIClient } from "@hoggium/api-client/posthog-client";
+import { ROOT_LOGGER, type RootLogger } from "@hoggium/di/logger";
 import { inject, injectable } from "inversify";
 
 export const WARM_TASK_SERVICE = Symbol.for(

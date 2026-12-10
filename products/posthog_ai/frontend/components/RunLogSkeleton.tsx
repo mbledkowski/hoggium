@@ -10,7 +10,7 @@ import {
     ChatMessageFooter,
     Skeleton,
     SkeletonText,
-} from '@posthog/quill-primitives'
+} from '@hoggium/quill-primitives'
 
 import { cn } from 'lib/utils/css-classes'
 

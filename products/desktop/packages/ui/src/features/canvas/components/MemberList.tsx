@@ -1,6 +1,6 @@
 import type { UserBasic } from "@posthog/shared/domain-types";
-import { MemberRow } from "@posthog/ui/features/canvas/components/MemberRow";
-import { SettingsCard } from "@posthog/ui/features/settings/components/SettingsCard";
+import { MemberRow } from "@hoggium/ui/features/canvas/components/MemberRow";
+import { SettingsCard } from "@hoggium/ui/features/settings/components/SettingsCard";
 
 export function MemberList({
   members,

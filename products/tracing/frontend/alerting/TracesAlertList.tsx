@@ -255,7 +255,7 @@ export function TracesAlertList(): JSX.Element {
     if (alertsLoadFailed && !alertsLoaded) {
         return (
             <LemonBanner type="error" action={{ children: 'Retry', onClick: () => loadAlerts() }}>
-                Could not load traces alerts. Retry, and if it keeps failing, contact support.
+                Could not load traces alerts. Retry, and if it keeps failing, contact your instance administrator.
             </LemonBanner>
         )
     }

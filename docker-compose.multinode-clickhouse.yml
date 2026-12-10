@@ -25,12 +25,15 @@ services:
             file: docker-compose.base.yml
             service: zookeeper
 
+    kafka-legacy-check:
+        extends:
+            file: docker-compose.base.yml
+            service: kafka-legacy-check
+
     kafka:
         extends:
             file: docker-compose.base.yml
             service: kafka
-        depends_on:
-            - zookeeper
 
     db:
         extends:
@@ -235,4 +238,7 @@ services:
             - '8133:8123'
             - '10000:9000'
 volumes:
+    kafka-data:
     redpanda-data:
+        labels:
+            io.hoggium.kafka-guard: 'true'

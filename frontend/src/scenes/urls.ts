@@ -189,7 +189,9 @@ export const urls = {
     variable: (id: string | ':id'): string => `/data-management/variables/${id}`,
     variableEdit: (id: string | ':id'): string => `/data-management/variables/${id}/edit`,
     resourceTransfer: (resourceKind: string, resourceId: string | number, insightShortId?: string): string =>
-        combineUrl(`/resource-transfer/${resourceKind}/${resourceId}`, { insight_short_id: insightShortId }).url,
+        combineUrl(`/resource-transfer/${resourceKind}/${resourceId}`, {
+            insight_short_id: insightShortId,
+        }).url,
     dashboardTemplateCopyToProject: (templateId: string | ':sourceTemplateId', sourceTeamId?: number): string => {
         const path = `/dashboard/templates/${templateId}/copy-to-project`
         return sourceTeamId === undefined
@@ -232,7 +234,7 @@ export const urls = {
     /** After linking a social provider to an existing session (OAuth `next`; see posthog/api/authentication.py sso_login). */
     accountSocialConnected: (): string => '/account/social-connected',
     /**
-     * PostHog Desktop / web return page after connecting an account. Use `github-login` (social SSO),
+     * Hoggium Desktop / web return page after connecting an account. Use `github-login` (social SSO),
      * `github-integration` (user GitHub App integration), or `slack-integration` (team Slack integration);
      * see `AccountConnected` and `posthog/api/authentication.py` / `user_integration.py`.
      */
@@ -349,7 +351,6 @@ export const urls = {
     terminal: (): string => '/terminal',
     projectFiles: (folder = ''): string => combineUrl('/files', folder ? { folder } : {}).url,
 
-    moveToPostHogCloud: (): string => '/move-to-cloud',
     sessionAttributionExplorer: (): string => '/web/session-attribution-explorer',
     sessionProfile: (id: string): string => `/sessions/${id}`,
     coupons: (campaign: string): string => `/coupons/${campaign}`,

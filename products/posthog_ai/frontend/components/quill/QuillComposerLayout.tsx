@@ -1,6 +1,6 @@
 import { type ReactNode, type RefObject, useLayoutEffect, useRef, useState } from 'react'
 
-import { InputGroup, InputGroupAddon } from '@posthog/quill-primitives'
+import { InputGroup, InputGroupAddon } from '@hoggium/quill-primitives'
 
 import { cn } from 'lib/utils/css-classes'
 

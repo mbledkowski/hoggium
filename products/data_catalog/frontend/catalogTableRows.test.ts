@@ -152,7 +152,7 @@ describe('catalogTableRows', () => {
                 trust: null,
                 freshness: 'Suspended Last refreshed revenue-run',
             },
-            { name: 'events', subtitle: 'PostHog', problems: ['checks'], checks: 1, trust: null, freshness: 'Live' },
+            { name: 'events', subtitle: 'Hoggium', problems: ['checks'], checks: 1, trust: null, freshness: 'Live' },
             {
                 name: 'deleted_view',
                 subtitle: 'View',
@@ -177,7 +177,7 @@ describe('catalogTableRows', () => {
                 trust: null,
                 freshness: 'Queried in place',
             },
-            { name: 'sessions', subtitle: 'PostHog', problems: [], checks: 0, trust: null, freshness: 'Live' },
+            { name: 'sessions', subtitle: 'Hoggium', problems: [], checks: 0, trust: null, freshness: 'Live' },
             {
                 name: 'stripe.charges',
                 subtitle: 'Stripe',
@@ -347,7 +347,7 @@ describe('catalogTableRows', () => {
         expect(nextTablesSort(current, column)).toEqual(expected)
     })
 
-    it('matches a PostHog table to its checks by name while its subject id is unknown', () => {
+    it('matches a Hoggium table to its checks by name while its subject id is unknown', () => {
         const events = buildRows({ posthogTableSubjectIds: {} }).filter((row) => row.name === 'events')
 
         expect(events.map((row) => ({ key: row.key, checks: row.checkCounts.total }))).toEqual([

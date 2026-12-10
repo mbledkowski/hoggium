@@ -1,21 +1,21 @@
 import type {
   ExternalDataSource,
   SignalSourceConfig,
-} from "@posthog/api-client/posthog-client";
-import { effectiveGithubSourceRepos } from "@posthog/core/integrations/githubSourceRepos";
+} from "@hoggium/api-client/posthog-client";
+import { effectiveGithubSourceRepos } from "@hoggium/core/integrations/githubSourceRepos";
 import {
   ANALYTICS_EVENTS,
   EXTERNAL_INBOX_SOURCES,
   type SignalRecordKind,
   sourceNeedsFullRefresh,
 } from "@posthog/shared";
-import { useAuthenticatedClient } from "@posthog/ui/features/auth/authClient";
-import { useAuthStateValue } from "@posthog/ui/features/auth/store";
-import type { SignalSourceValues } from "@posthog/ui/features/inbox/components/SignalSourceToggles";
-import { useExternalDataSources } from "@posthog/ui/features/inbox/hooks/useExternalDataSources";
-import { useSignalSourceConfigs } from "@posthog/ui/features/inbox/hooks/useSignalSourceConfigs";
-import { toast } from "@posthog/ui/primitives/toast";
-import { track } from "@posthog/ui/shell/analytics";
+import { useAuthenticatedClient } from "@hoggium/ui/features/auth/authClient";
+import { useAuthStateValue } from "@hoggium/ui/features/auth/store";
+import type { SignalSourceValues } from "@hoggium/ui/features/inbox/components/SignalSourceToggles";
+import { useExternalDataSources } from "@hoggium/ui/features/inbox/hooks/useExternalDataSources";
+import { useSignalSourceConfigs } from "@hoggium/ui/features/inbox/hooks/useSignalSourceConfigs";
+import { toast } from "@hoggium/ui/primitives/toast";
+import { track } from "@hoggium/ui/shell/analytics";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useMemo, useRef, useState } from "react";
 
@@ -41,7 +41,7 @@ const ERROR_TRACKING_SOURCE_TYPES: SourceType[] = [
 ];
 
 const SOURCE_LABELS: Partial<Record<SourceKey, string>> = {
-  conversations: "PostHog Support",
+  conversations: "Hoggium Support",
   error_tracking: "Error tracking",
   health_checks: "Health checks",
   llm_analytics: "AI observability",
@@ -116,7 +116,7 @@ function computeValues(
  *  - Forcing `issues` (`should_sync=true`, `sync_type=full_refresh` for GitHub/Linear) when a source is turned on.
  *
  * Replay Vision is absent by design: each scanner's `emits_signals` flag is its own per-source
- * config, so there is no row here to switch. Scanners are set up in PostHog or by the Wizard.
+ * config, so there is no row here to switch. Scanners are set up in Hoggium or by the Wizard.
  */
 export function useSignalSourceToggles() {
   const client = useAuthenticatedClient();

@@ -2,7 +2,7 @@ import '@testing-library/jest-dom'
 
 import { cleanup, render, waitFor } from '@testing-library/react'
 
-import { ensureJsdom, getChart, hoverAtIndex, hoverUntilTooltip } from '@posthog/quill-charts/testing'
+import { ensureJsdom, getChart, hoverAtIndex, hoverUntilTooltip } from '@hoggium/quill-charts/testing'
 
 import { AppMetricsTimeSeriesChart } from './AppMetricsTimeSeriesChart'
 

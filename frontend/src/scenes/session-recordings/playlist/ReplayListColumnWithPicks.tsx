@@ -7,15 +7,39 @@ import { highlightPicksStarterLogic } from 'products/replay_vision/frontend/repl
 
 import { ReplayListColumn } from './ReplayListColumn'
 
+interface ReplayListColumnWithPicksProps {
+    logicKey: string
+    recordingsList: ReactNode
+    collections?: boolean
+    /** Set when the proprietary gateway is unavailable. The entry stays visible and nothing is fetched. */
+    picksDisabledReason?: string
+}
+
 export function ReplayListColumnWithPicks({
     logicKey,
     recordingsList,
     collections,
-}: {
-    logicKey: string
-    recordingsList: ReactNode
-    collections?: boolean
-}): JSX.Element {
+    picksDisabledReason,
+}: ReplayListColumnWithPicksProps): JSX.Element {
+    if (picksDisabledReason) {
+        return (
+            <ReplayListColumn
+                logicKey={logicKey}
+                recordingsList={recordingsList}
+                collections={collections}
+                picksMode={null}
+                picksDisabledReason={picksDisabledReason}
+            />
+        )
+    }
+    return <AvailablePicksColumn logicKey={logicKey} recordingsList={recordingsList} collections={collections} />
+}
+
+function AvailablePicksColumn({
+    logicKey,
+    recordingsList,
+    collections,
+}: Pick<ReplayListColumnWithPicksProps, 'logicKey' | 'recordingsList' | 'collections'>): JSX.Element {
     const picksLogic = useMountedLogic(highlightPicksLogic)
     const { effectiveListMode, unwatchedCount } = useValues(picksLogic)
     const { setListMode } = useActions(picksLogic)

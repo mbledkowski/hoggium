@@ -1,15 +1,15 @@
-import { getAuthIdentity } from "@posthog/core/auth/authIdentity";
+import { getAuthIdentity } from "@hoggium/core/auth/authIdentity";
 import {
   DropdownMenuCheckboxItem,
   DropdownMenuSeparator,
   MenuLabel,
 } from "@posthog/quill";
-import { useAuthStateValue } from "@posthog/ui/features/auth/store";
+import { useAuthStateValue } from "@hoggium/ui/features/auth/store";
 import {
   type ActivityInboxScope,
   hasActiveActivityMenuFilters,
   useActivityFilterStore,
-} from "@posthog/ui/features/canvas/stores/activityFilterStore";
+} from "@hoggium/ui/features/canvas/stores/activityFilterStore";
 import {
   INBOX_PRIORITY_MENU_OPTIONS,
   INBOX_SORT_MENU_OPTIONS,
@@ -17,15 +17,15 @@ import {
   inboxSortOptionFromKey,
   inboxSortOptionKey,
   inboxSourceFilterLabel,
-} from "@posthog/ui/features/inbox/filterOptions";
-import { useInboxSourceFilterOptions } from "@posthog/ui/features/inbox/hooks/useInboxSourceFilterOptions";
-import type { InboxPrFilter } from "@posthog/ui/features/inbox/stores/inboxSignalsFilterStore";
+} from "@hoggium/ui/features/inbox/filterOptions";
+import { useInboxSourceFilterOptions } from "@hoggium/ui/features/inbox/hooks/useInboxSourceFilterOptions";
+import type { InboxPrFilter } from "@hoggium/ui/features/inbox/stores/inboxSignalsFilterStore";
 import {
   FilterCheckboxSubMenu,
   FilterClearItem,
   type FilterOption,
   FilterRadioSubMenu,
-} from "@posthog/ui/primitives/FilterMenu";
+} from "@hoggium/ui/primitives/FilterMenu";
 import type { ReactElement } from "react";
 
 const SCOPE_OPTIONS: readonly FilterOption<ActivityInboxScope>[] = [

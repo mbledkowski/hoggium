@@ -1,7 +1,7 @@
 import { ArrowUpRight } from 'lucide-react'
 import { type ReactElement, type ReactNode } from 'react'
 
-import { Button, Text } from '@posthog/quill'
+import { Button, Text } from '@hoggium/quill'
 
 import type { StoryEvidence } from './explainChartTypes'
 import { StoryMarkedText } from './StoryMarkedText'
@@ -20,7 +20,7 @@ export function StoryEvidenceList({
     openLink,
     openLinkLabel = (
         <>
-            Open in PostHog
+            Open in Hoggium
             <ArrowUpRight className="size-3" />
         </>
     ),

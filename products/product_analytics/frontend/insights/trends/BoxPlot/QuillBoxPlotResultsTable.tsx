@@ -1,4 +1,4 @@
-import { TableCell, TableHead, TableRow } from '@posthog/quill'
+import { TableCell, TableHead, TableRow } from '@hoggium/quill'
 
 import { getSeriesColor } from 'lib/colors'
 

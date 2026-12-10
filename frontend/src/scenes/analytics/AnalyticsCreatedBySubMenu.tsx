@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { FilterSearchSubMenu } from '@posthog/quill'
+import { FilterSearchSubMenu } from '@hoggium/quill'
 
 import { fullName } from 'lib/utils/strings'
 import { userLogic } from 'scenes/userLogic'

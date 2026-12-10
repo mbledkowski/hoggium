@@ -1,6 +1,6 @@
 import { useValues } from 'kea'
 
-import { Text } from '@posthog/quill'
+import { Text } from '@hoggium/quill'
 
 import { CopyToClipboardInline } from 'lib/components/CopyToClipboard'
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'

@@ -1,12 +1,12 @@
 import { useMemo } from 'react'
 
-import { TimeSeriesBarChart, TimeSeriesComboChart, TimeSeriesLineChart } from '@posthog/quill-charts'
+import { TimeSeriesBarChart, TimeSeriesComboChart, TimeSeriesLineChart } from '@hoggium/quill-charts'
 import type {
     Series,
     TimeSeriesBarChartConfig,
     TimeSeriesComboChartConfig,
     TimeSeriesLineChartConfig,
-} from '@posthog/quill-charts'
+} from '@hoggium/quill-charts'
 
 import { makeChartErrorHandler } from 'lib/charts/chartErrorHandler'
 import { useChartConfig, useChartTheme } from 'lib/charts/hooks'

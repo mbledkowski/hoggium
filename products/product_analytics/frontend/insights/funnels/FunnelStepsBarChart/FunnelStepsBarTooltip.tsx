@@ -1,4 +1,4 @@
-import type { TooltipContext } from '@posthog/quill-charts'
+import type { TooltipContext } from '@hoggium/quill-charts'
 
 import type { BreakdownFilter, FunnelsQuery } from '~/queries/schema/schema-general'
 import type { FunnelStepWithConversionMetrics } from '~/types'

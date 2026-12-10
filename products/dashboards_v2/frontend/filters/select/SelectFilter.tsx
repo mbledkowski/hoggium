@@ -5,7 +5,7 @@ import {
     DropdownMenuContent,
     DropdownMenuGroup,
     DropdownMenuTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { FilterPillContent } from '../bar/FilterPillContent'
 import { type FilterControlProps, summarizeValues } from '../filterDefinition'

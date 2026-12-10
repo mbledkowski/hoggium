@@ -281,7 +281,7 @@ function TriggerReviewSection(): JSX.Element {
         <SceneSection
             className="max-w-200"
             title="Review a pull request"
-            description="PostHog Review runs a Deep review and posts it to the pull request."
+            description="Hoggium Review runs a Deep review and posts it to the pull request."
             actions={
                 <LemonButton
                     type="secondary"
@@ -302,7 +302,7 @@ function TriggerReviewSection(): JSX.Element {
             >
                 <LemonInput
                     className="min-w-80 flex-1"
-                    placeholder="https://github.com/PostHog/posthog.com/pull/1234"
+                    placeholder="https://github.com/owner/repo/pull/1234"
                     aria-label="Pull request URL"
                     value={triggerPrUrl}
                     onChange={setTriggerPrUrl}
@@ -862,8 +862,8 @@ function LazySectionFallback(): JSX.Element {
 function ReviewsUnavailableBanner(): JSX.Element {
     return (
         <LemonBanner type="info" data-attr="code-review-feature-flag-gated">
-            PostHog Review is not available for this project yet. If you just turned on the feature preview, refresh the
-            page in a moment. Otherwise, ask an admin of your PostHog instance to turn it on.
+            Hoggium Review is not available for this project yet. If you just turned on the feature preview, refresh the
+            page in a moment. Otherwise, ask an admin of your Hoggium instance to turn it on.
         </LemonBanner>
     )
 }
@@ -917,8 +917,8 @@ function ApprovalSettingsTab(): JSX.Element {
 }
 
 /**
- * The "Code review" scene: the page of PostHog Review and of auto-approval. Review activity and Review
- * settings belong to PostHog Review and show only with FEATURE_FLAGS.REVIEW_HOG, the flag of its menu
+ * The "Code review" scene: the page of Hoggium Review and of auto-approval. Review activity and Review
+ * settings belong to Hoggium Review and show only with FEATURE_FLAGS.REVIEW_HOG, the flag of its menu
  * entry and its API. Approval history, Code you own and Approval settings belong to auto-approval,
  * which was never behind that flag, so they work for everyone.
  * Every control is live from load, no save step. See `reviewHogSettingsLogic` for the data flow.
@@ -945,7 +945,7 @@ export function CodeReviewScene(): JSX.Element {
             <div className="flex flex-col gap-8 pb-8">
                 {initialLoadFailed && isReviewTab(activeTab) && (
                     <LemonBanner type="error" action={{ children: 'Retry', onClick: () => loadAll() }}>
-                        Some PostHog Review settings failed to load.
+                        Some Hoggium Review settings failed to load.
                     </LemonBanner>
                 )}
 

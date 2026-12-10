@@ -1,10 +1,10 @@
 import type {
   ScoutSuggestionItem,
   ScoutSuggestionSet,
-} from "@posthog/api-client/posthog-client";
-import { useOptionalAuthenticatedClient } from "@posthog/ui/features/auth/authClient";
-import { useAuthenticatedQuery } from "@posthog/ui/hooks/useAuthenticatedQuery";
-import { logger } from "@posthog/ui/shell/logger";
+} from "@hoggium/api-client/posthog-client";
+import { useOptionalAuthenticatedClient } from "@hoggium/ui/features/auth/authClient";
+import { useAuthenticatedQuery } from "@hoggium/ui/hooks/useAuthenticatedQuery";
+import { logger } from "@hoggium/ui/shell/logger";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { useAuthStateValue } from "../../auth/store";

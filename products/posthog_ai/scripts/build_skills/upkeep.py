@@ -127,7 +127,7 @@ def _load_served(repo_root: Path, skills: list[skill_manifest.DiscoveredSkill]) 
 
 
 def _repository_only_skill_names(repo_root: Path) -> set[str]:
-    """The skills under .agents/skills/, which need a PostHog checkout and are never served.
+    """The skills under .agents/skills/, which need a Hoggium checkout and are never served.
 
     A one-word name such as `hogli` is also a command or an ordinary word, so only names
     with a hyphen count as a pointer.

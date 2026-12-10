@@ -1,6 +1,6 @@
-import type { Schemas } from "@posthog/api-client/generated";
-import { deleteHogFlow } from "@posthog/api-client/hogFlowLoops";
-import type { LoopSchemas } from "@posthog/ui/features/loops/loopSchemas";
+import type { Schemas } from "@hoggium/api-client/generated";
+import { deleteHogFlow } from "@hoggium/api-client/hogFlowLoops";
+import type { LoopSchemas } from "@hoggium/ui/features/loops/loopSchemas";
 import {
   type QueryClient,
   useMutation,

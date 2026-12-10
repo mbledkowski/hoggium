@@ -61,7 +61,7 @@ logger = structlog.get_logger(__name__)
 class WillReview(Protocol):
     """Whether the review path is expected to give a verdict on the live pull request.
 
-    ``count_silent`` counts the silent review that a clean PostHog Review run can start. Without it,
+    ``count_silent`` counts the silent review that a clean Hoggium Review run can start. Without it,
     the answer is whether a visible review comes, such as for the trigger label.
     """
 

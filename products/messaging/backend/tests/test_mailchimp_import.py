@@ -155,8 +155,8 @@ class TestMailchimpImport(TestMailchimpImportBase):
         ab_test = templates["mailchimp-campaign-camp005"]
         assert ab_test.content["email"]["html"] == "<p>Short {{ person.properties.first_name | escape | raw }}</p>"
         assert ab_test.content["email"]["subject"] == "Short {{ person.properties.first_name }}"
-        assert "tests 2 subject lines in Mailchimp. PostHog used the first one." in ab_test.description
-        assert "A/B test with 2 variations. PostHog imported Short subject." in ab_test.description
+        assert "tests 2 subject lines in Mailchimp. Hoggium used the first one." in ab_test.description
+        assert "A/B test with 2 variations. Hoggium imported Short subject." in ab_test.description
         assert "no subject" not in ab_test.description
 
     def test_a_template_whose_html_is_not_shared_comes_from_the_newest_campaign_that_has_it(self) -> None:
@@ -540,7 +540,7 @@ class TestMailchimpContacts(ClickhouseTestMixin, TestMailchimpImportBase):
         }
         assert run.progress["contacts"]["processed"] == 4
         assert run.progress["contacts"]["counts"]["repeats_merged"] == 1
-        # The person PostHog already had spells the address differently, and a send matches it exactly.
+        # The person Hoggium already had spells the address differently, and a send matches it exactly.
         assert self._opt_outs()["Ada@Example.com"] == {"Event invitations 🎉"}
 
     def test_importing_again_drops_who_left_and_empties_an_audience_everyone_left(self) -> None:

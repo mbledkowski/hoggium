@@ -4,11 +4,11 @@ showTitle: true
 noindex: true
 ---
 
-This guide explains how to create isolated PostHog development environments using Git worktrees for seamless branch switching. It uses mise.
+This guide explains how to create isolated Hoggium development environments using Git worktrees for seamless branch switching. It uses mise.
 
 > This guide builds on the [developing locally](./developing-locally) setup.
 > You should have mise installed and be able to run `hogli start`
-> (PostHog's developer CLI, available inside the development environment) before proceeding.
+> (Hoggium's developer CLI, available inside the development environment) before proceeding.
 
 **Key Benefits:**
 
@@ -58,7 +58,7 @@ export POSTHOG_WORKTREE_BASE="$HOME/code/worktrees"
 
 ### 1. One-Time Setup
 
-In all these examples, replace `~/dev/posthog/posthog` with your local path to the PostHog repo.
+In all these examples, replace `~/dev/posthog/posthog` with your local path to the Hoggium repo.
 
 ```bash
 # Install dependencies
@@ -194,7 +194,7 @@ hogli start  # Review PR
 phw list
 
 # Output:
-# All PostHog Worktrees:
+# All Hoggium Worktrees:
 #
 # Branch                        Path                                           Location
 # ------                        ----                                           --------
@@ -213,7 +213,7 @@ phw remove pr-5678-teammate
 
 ### Worktree Location Management
 
-The `phw list` and `phw remove` commands work with **all** your PostHog worktrees, regardless of where they were created. This is helpful if you:
+The `phw list` and `phw remove` commands work with **all** your Hoggium worktrees, regardless of where they were created. This is helpful if you:
 
 - Changed your `POSTHOG_WORKTREE_BASE` setting after creating some worktrees
 - Have worktrees in multiple locations
@@ -359,7 +359,7 @@ phw remove haacked/old-feature
 git worktree prune
 ```
 
-To clear old `phw`, Claude Code (including agent scratchpads), Codex, and PostHog Code worktrees in bulk, run `hogli worktrees:clean --before 7d --mode deps,build --dry-run` to preview, then drop `--dry-run`, or use `--mode full` to remove whole worktrees.
+To clear old `phw`, Claude Code (including agent scratchpads), Codex, and Hoggium Code worktrees in bulk, run `hogli worktrees:clean --before 7d --mode deps,build --dry-run` to preview, then drop `--dry-run`, or use `--mode full` to remove whole worktrees.
 `--mode deps` removes installed dependencies such as `node_modules`, Python venvs, and Cargo `target` dirs.
 `--mode build` removes build output and tool caches such as Cargo `target`, `dist`, `.next`, and `__pycache__`, but only where git ignores every file inside.
 Neither removes a folder that holds a tracked file.
@@ -367,7 +367,8 @@ Every mode skips a worktree where `cargo` or `rustc` is running.
 `--mode deps` and `--mode build` keep a Cargo `target` that a build used after the cutoff.
 Without `--source` or `--repo`, they also offer to delete the old shared `~/.cargo/target` when `CARGO_TARGET_DIR` is not set and no build used it after the cutoff.
 For a Cargo target that several projects share, run `hogli doctor:disk --area cargo-units`. It removes only the build units that no build in the last 7 days needed, directly or through its dependencies.
-Every mode also removes folders of removed worktrees that hold only the environment cache (`.posthog-dev`).
+Every mode also removes folders of removed worktrees that hold only the environment cache (`.hoggium-dev`).
+Folders that hold only an older `.posthog-dev` cache are left alone.
 `--mode deps` and `--mode build` also act on worktrees that `git worktree list` registers outside these folders, such as ones made by hand. `--mode full` and the daily background run act on those only with `--source other`.
 
 Environment activation also runs this once a day in the background, through `hogli watch`: `--mode deps,build` on worktrees idle for 7 days and `--mode full` on worktrees idle for 14 days.

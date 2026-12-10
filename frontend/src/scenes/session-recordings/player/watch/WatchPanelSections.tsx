@@ -2,7 +2,7 @@ import { useActions, useValues } from 'kea'
 import { ReactNode, useEffect, useRef } from 'react'
 
 import { IconBug, IconInfo, IconSidePanel, IconSparkles } from '@posthog/icons'
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Badge, Button } from '@posthog/quill'
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Badge, Button } from '@hoggium/quill'
 
 import { WatchPanelSection, playerSettingsLogic } from 'scenes/session-recordings/player/playerSettingsLogic'
 import { playerSidebarLogic } from 'scenes/session-recordings/player/sidebar/playerSidebarLogic'

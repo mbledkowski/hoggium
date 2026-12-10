@@ -1,9 +1,8 @@
+import { Button } from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
 
-import * as directorPng from '@posthog/brand/hoggies/png/director'
-import { Button } from '@posthog/quill'
+import { IconToggleOff } from '@posthog/icons'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { RestrictionScope, useRestrictedArea } from 'lib/components/RestrictedArea'
 import { TeamMembershipLevel } from 'lib/constants'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
@@ -11,8 +10,6 @@ import { teamLogic } from 'scenes/teamLogic'
 import { urls } from 'scenes/urls'
 
 import { QuillHighlightPicksStateFrame } from './QuillHighlightPicksStateFrame'
-
-const HedgehogDirector = pngHoggie(directorPng)
 
 export function QuillHighlightPicksReplayOffState({ size }: { size: 'small' | 'large' }): JSX.Element {
     const { currentTeamLoading } = useValues(teamLogic)
@@ -26,7 +23,7 @@ export function QuillHighlightPicksReplayOffState({ size }: { size: 'small' | 'l
     return (
         <QuillHighlightPicksStateFrame
             size={size}
-            image={HedgehogDirector}
+            icon={IconToggleOff}
             title="Session replay is off"
             body="Scanners watch recordings, so there is nothing for them to see until recording is on. Recordings you already have stay available."
             dataAttr="vision-highlight-picks-replay-off"

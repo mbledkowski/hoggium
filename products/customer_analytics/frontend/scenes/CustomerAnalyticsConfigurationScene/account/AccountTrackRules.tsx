@@ -39,7 +39,7 @@ import {
     Tooltip as QuillTooltip,
     TooltipContent,
     TooltipTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import type { DataColorToken } from 'lib/colors'
 import { PropertyFilters } from 'lib/components/PropertyFilters/PropertyFilters'

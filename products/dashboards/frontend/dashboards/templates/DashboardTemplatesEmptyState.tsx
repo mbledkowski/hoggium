@@ -30,7 +30,7 @@ export function DashboardTemplatesEmptyState({
         return (
             <EmptyMessage
                 title="Couldn't load templates"
-                description="The request failed. Try again, and contact support if it keeps happening."
+                description="The request failed. Try again, and contact your instance administrator if it keeps happening."
                 buttonText="Try again"
                 buttonOnClick={onRetry}
                 buttonDataAttr="dashboard-templates-empty-retry"
@@ -42,7 +42,7 @@ export function DashboardTemplatesEmptyState({
             <EmptyMessage
                 title="No templates yet"
                 description='Open a dashboard and choose "Save as dashboard template" to add one here.'
-                buttonText="Browse PostHog templates"
+                buttonText="Browse Hoggium templates"
                 buttonOnClick={openNewDashboardGallery}
                 buttonDataAttr="dashboard-templates-empty-browse-official"
             />
@@ -52,9 +52,9 @@ export function DashboardTemplatesEmptyState({
         <EmptyMessage
             title={searchText ? `No templates match "${searchText}"` : 'No templates match this filter'}
             description={
-                // A customer's search can't match PostHog's templates here, so point them to where those live.
+                // A customer's search can't match Hoggium's templates here, so point them to where those live.
                 searchText && !isStaff
-                    ? "PostHog's templates are under New dashboard."
+                    ? "Hoggium's templates are under New dashboard."
                     : 'Clear the filters to see every template.'
             }
             buttonText="Clear filters"

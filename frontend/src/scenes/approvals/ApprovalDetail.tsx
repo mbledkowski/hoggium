@@ -4,6 +4,7 @@ import { useRef } from 'react'
 
 import { LemonTag, lemonToast } from '@posthog/lemon-ui'
 
+import { FeatureUnavailable } from 'lib/components/FeatureUnavailable/FeatureUnavailable'
 import MonacoDiffEditor from 'lib/components/MonacoDiffEditor'
 import { NotFound } from 'lib/components/NotFound'
 import { dayjs } from 'lib/dayjs'
@@ -13,6 +14,7 @@ import { LemonSkeleton } from 'lib/lemon-ui/LemonSkeleton'
 import { LemonTabs } from 'lib/lemon-ui/LemonTabs'
 import { Link } from 'lib/lemon-ui/Link'
 import { ProfilePicture } from 'lib/lemon-ui/ProfilePicture'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { getApprovalActionLabel, getApprovalResourceName, getApprovalResourceUrl } from 'scenes/approvals/utils'
 import { SceneExport } from 'scenes/sceneTypes'
 import { rolesLogic } from 'scenes/settings/organization/Permissions/Roles/rolesLogic'
@@ -40,10 +42,20 @@ function ApprovalDetail({ id }: ApprovalLogicProps): JSX.Element {
     const { approveChangeRequest, rejectChangeRequest, cancelChangeRequest, setProposedChangesTab } = useActions(
         approvalLogic({ id })
     )
+    const { proprietaryFeaturesAvailable, proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
 
     const containerRef = useRef<HTMLDivElement>(null)
     const [width] = useSize(containerRef)
     const todayRailNav = useFeatureFlag('TODAY_RAIL_NAV')
+
+    if (!proprietaryFeaturesAvailable) {
+        return (
+            <FeatureUnavailable
+                title="Approvals"
+                reason={proprietaryFeaturesDisabledReason ?? 'This feature is unavailable on this installation'}
+            />
+        )
+    }
 
     if (!isApprovalsFeatureEnabled || changeRequestMissing) {
         return <NotFound object="change request" />

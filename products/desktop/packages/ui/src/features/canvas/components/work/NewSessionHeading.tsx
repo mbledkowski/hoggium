@@ -1,4 +1,4 @@
-import { SpaceSelect } from "@posthog/ui/features/canvas/components/SpaceSelect";
+import { SpaceSelect } from "@hoggium/ui/features/canvas/components/SpaceSelect";
 
 export function NewSessionHeading({
   channelId,

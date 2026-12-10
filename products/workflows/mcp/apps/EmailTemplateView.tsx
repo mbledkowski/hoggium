@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 
-import { Badge, Button, Card, CardContent } from '@posthog/quill'
+import { Badge, Button, Card, CardContent } from '@hoggium/quill'
 
 export interface EmailTemplateEmail {
     subject?: string

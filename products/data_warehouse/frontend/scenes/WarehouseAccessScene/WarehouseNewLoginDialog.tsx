@@ -19,7 +19,7 @@ import {
     SelectTrigger,
     SelectValue,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import type { LoginModeEnumApi } from 'products/data_warehouse/frontend/generated/api.schemas'
 

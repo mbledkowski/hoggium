@@ -5,7 +5,7 @@ import { apiMutator } from '../../lib/api-orval-mutator'
  *   hogli build:openapi
  * Questions or issues? #team-devex on Slack
  *
- * PostHog API - core
+ * Hoggium API - core
  * OpenAPI spec version: 1.0.0
  */
 import type {
@@ -29,7 +29,6 @@ import type {
     DomainsScimLogsRetrieveParams,
     EmojiSearchResponseApi,
     EmojiSearchSuggestRetrieveParams,
-    EnterprisePropertyDefinitionApi,
     EventIngestionRestrictionApi,
     EventPropertyValuesResponseApi,
     EventsValuesRetrieveParams,
@@ -70,7 +69,6 @@ import type {
     OrganizationsProjectsListParams,
     PaginatedCIMDVerificationTokenListApi,
     PaginatedDataDeletionRequestListApi,
-    PaginatedEnterprisePropertyDefinitionListApi,
     PaginatedExportedAssetListApi,
     PaginatedFileSystemListApi,
     PaginatedFileSystemShortcutListApi,
@@ -80,6 +78,7 @@ import type {
     PaginatedOrganizationOAuthApplicationListApi,
     PaginatedProjectBackwardCompatBasicListApi,
     PaginatedProjectSecretAPIKeyListApi,
+    PaginatedPropertyDefinitionListApi,
     PaginatedSCIMRequestLogApi,
     PaginatedServiceAccountListApi,
     PaginatedTagDefinitionListApi,
@@ -90,7 +89,6 @@ import type {
     PaginatedWorkloadTrustPolicyRequestListApi,
     PartnerReviewNoteApi,
     PatchedCIMDVerificationTokenUpdateApi,
-    PatchedEnterprisePropertyDefinitionApi,
     PatchedFileSystemApi,
     PatchedFileSystemShortcutApi,
     PatchedIdentityProviderConfigApi,
@@ -98,6 +96,7 @@ import type {
     PatchedProductIntroSeenApi,
     PatchedProjectBackwardCompatApi,
     PatchedProjectSecretAPIKeyApi,
+    PatchedPropertyDefinitionApi,
     PatchedServiceAccountWriteApi,
     PatchedUserApi,
     PatchedWorkloadTrustPolicyApi,
@@ -108,6 +107,7 @@ import type {
     ProjectCreateRequestApi,
     ProjectSecretAPIKeyApi,
     ProjectSecretApiKeysListParams,
+    PropertyDefinitionApi,
     PropertyDefinitionsListParams,
     PropertyDefinitionsRetrieveParams,
     PropertyUsageMetricsRequestApi,
@@ -293,7 +293,7 @@ export const getCimdVerificationTokensListUrl = (organizationId: string, params?
  *
  * A partner embeds the plaintext token in their CIMD metadata document as
  * `verification_token` inside the `com.posthog` object (the legacy top-level
- * `posthog_verification_token` field still works as a fallback). When PostHog fetches
+ * `posthog_verification_token` field still works as a fallback). When Hoggium fetches
  * the metadata, matching the token links the partner app to this organization and
  * grants a higher default rate limit for account provisioning.
  *
@@ -324,7 +324,7 @@ export const getCimdVerificationTokensCreateUrl = (organizationId: string) => {
  *
  * A partner embeds the plaintext token in their CIMD metadata document as
  * `verification_token` inside the `com.posthog` object (the legacy top-level
- * `posthog_verification_token` field still works as a fallback). When PostHog fetches
+ * `posthog_verification_token` field still works as a fallback). When Hoggium fetches
  * the metadata, matching the token links the partner app to this organization and
  * grants a higher default rate limit for account provisioning.
  *
@@ -357,7 +357,7 @@ export const getCimdVerificationTokensRetrieveUrl = (organizationId: string, id:
  *
  * A partner embeds the plaintext token in their CIMD metadata document as
  * `verification_token` inside the `com.posthog` object (the legacy top-level
- * `posthog_verification_token` field still works as a fallback). When PostHog fetches
+ * `posthog_verification_token` field still works as a fallback). When Hoggium fetches
  * the metadata, matching the token links the partner app to this organization and
  * grants a higher default rate limit for account provisioning.
  *
@@ -388,7 +388,7 @@ export const getCimdVerificationTokensPartialUpdateUrl = (organizationId: string
  *
  * A partner embeds the plaintext token in their CIMD metadata document as
  * `verification_token` inside the `com.posthog` object (the legacy top-level
- * `posthog_verification_token` field still works as a fallback). When PostHog fetches
+ * `posthog_verification_token` field still works as a fallback). When Hoggium fetches
  * the metadata, matching the token links the partner app to this organization and
  * grants a higher default rate limit for account provisioning.
  *
@@ -422,7 +422,7 @@ export const getCimdVerificationTokensDestroyUrl = (organizationId: string, id: 
  *
  * A partner embeds the plaintext token in their CIMD metadata document as
  * `verification_token` inside the `com.posthog` object (the legacy top-level
- * `posthog_verification_token` field still works as a fallback). When PostHog fetches
+ * `posthog_verification_token` field still works as a fallback). When Hoggium fetches
  * the metadata, matching the token links the partner app to this organization and
  * grants a higher default rate limit for account provisioning.
  *
@@ -957,7 +957,7 @@ export const getOauthApplicationsReviewNoteCreateUrl = (organizationId: string, 
 }
 
 /**
- * Tell PostHog staff about the application. On a declined review, or one where staff asked for changes, the note asks for another review. A blocked application cannot send one.
+ * Tell Hoggium staff about the application. On a declined review, or one where staff asked for changes, the note asks for another review. A blocked application cannot send one.
  * @summary Send a note on the app's provisioning review
  */
 export const oauthApplicationsReviewNoteCreate = async (
@@ -2701,8 +2701,8 @@ export const propertyDefinitionsList = async (
     projectId: string,
     params?: PropertyDefinitionsListParams,
     options?: RequestInit
-): Promise<PaginatedEnterprisePropertyDefinitionListApi> => {
-    return apiMutator<PaginatedEnterprisePropertyDefinitionListApi>(getPropertyDefinitionsListUrl(projectId, params), {
+): Promise<PaginatedPropertyDefinitionListApi> => {
+    return apiMutator<PaginatedPropertyDefinitionListApi>(getPropertyDefinitionsListUrl(projectId, params), {
         ...options,
         method: 'GET',
     })
@@ -2733,8 +2733,8 @@ export const propertyDefinitionsRetrieve = async (
     id: string,
     params?: PropertyDefinitionsRetrieveParams,
     options?: RequestInit
-): Promise<EnterprisePropertyDefinitionApi> => {
-    return apiMutator<EnterprisePropertyDefinitionApi>(getPropertyDefinitionsRetrieveUrl(projectId, id, params), {
+): Promise<PropertyDefinitionApi> => {
+    return apiMutator<PropertyDefinitionApi>(getPropertyDefinitionsRetrieveUrl(projectId, id, params), {
         ...options,
         method: 'GET',
     })
@@ -2747,14 +2747,14 @@ export const getPropertyDefinitionsUpdateUrl = (projectId: string, id: string) =
 export const propertyDefinitionsUpdate = async (
     projectId: string,
     id: string,
-    enterprisePropertyDefinitionApi?: NonReadonly<EnterprisePropertyDefinitionApi>,
+    propertyDefinitionApi?: NonReadonly<PropertyDefinitionApi>,
     options?: RequestInit
-): Promise<EnterprisePropertyDefinitionApi> => {
-    return apiMutator<EnterprisePropertyDefinitionApi>(getPropertyDefinitionsUpdateUrl(projectId, id), {
+): Promise<PropertyDefinitionApi> => {
+    return apiMutator<PropertyDefinitionApi>(getPropertyDefinitionsUpdateUrl(projectId, id), {
         ...options,
         method: 'PUT',
         headers: { 'Content-Type': 'application/json', ...options?.headers },
-        body: JSON.stringify(enterprisePropertyDefinitionApi),
+        body: JSON.stringify(propertyDefinitionApi),
     })
 }
 
@@ -2765,14 +2765,14 @@ export const getPropertyDefinitionsPartialUpdateUrl = (projectId: string, id: st
 export const propertyDefinitionsPartialUpdate = async (
     projectId: string,
     id: string,
-    patchedEnterprisePropertyDefinitionApi?: NonReadonly<PatchedEnterprisePropertyDefinitionApi>,
+    patchedPropertyDefinitionApi?: NonReadonly<PatchedPropertyDefinitionApi>,
     options?: RequestInit
-): Promise<EnterprisePropertyDefinitionApi> => {
-    return apiMutator<EnterprisePropertyDefinitionApi>(getPropertyDefinitionsPartialUpdateUrl(projectId, id), {
+): Promise<PropertyDefinitionApi> => {
+    return apiMutator<PropertyDefinitionApi>(getPropertyDefinitionsPartialUpdateUrl(projectId, id), {
         ...options,
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json', ...options?.headers },
-        body: JSON.stringify(patchedEnterprisePropertyDefinitionApi),
+        body: JSON.stringify(patchedPropertyDefinitionApi),
     })
 }
 
@@ -3534,10 +3534,10 @@ export const getRevokeLeakedKeyCreateUrl = () => {
 }
 
 /**
- * Public, unauthenticated endpoint for self-service revocation of a leaked PostHog personal API key, project secret API key, legacy feature flags secure API key, or OAuth access/refresh token. If the token matches a real credential, it is revoked immediately and the owner is notified by email. This includes an expired OAuth access token: the paired refresh token it protects may still be live. A legacy feature flags secure API key is matched through its migrated project secret API key row and rolled like any other project secret API key.
+ * Public, unauthenticated endpoint for self-service revocation of a leaked Hoggium personal API key, project secret API key, legacy feature flags secure API key, or OAuth access/refresh token. If the token matches a real credential, it is revoked immediately and the owner is notified by email. This includes an expired OAuth access token: the paired refresh token it protects may still be live. A legacy feature flags secure API key is matched through its migrated project secret API key row and rolled like any other project secret API key.
  *
  * This endpoint only checks the region it is running on. `"found": false` does not guarantee the token is safe. If you're not sure which region issued it, check both: https://app.posthog.com/api/revoke_leaked_key and https://eu.posthog.com/api/revoke_leaked_key.
- * @summary Report and revoke a leaked PostHog API key or token
+ * @summary Report and revoke a leaked Hoggium API key or token
  */
 export const revokeLeakedKeyCreate = async (
     leakedKeyReportApi: LeakedKeyReportApi,
@@ -3768,7 +3768,7 @@ export const getUsersIntegrationsCodexCreateUrl = (uuid: string) => {
 }
 
 /**
- * Submit the `tokens` object of the `auth.json` that `codex login` wrote on the user's machine. PostHog refreshes the chain once to prove it works, stores the rotated tokens encrypted, and from then on refreshes them for the user's Codex cloud runs. Only the owning user can connect. No response carries a token.
+ * Submit the `tokens` object of the `auth.json` that `codex login` wrote on the user's machine. Hoggium refreshes the chain once to prove it works, stores the rotated tokens encrypted, and from then on refreshes them for the user's Codex cloud runs. Only the owning user can connect. No response carries a token.
  * @summary Connect a ChatGPT account for Codex cloud tasks
  */
 export const usersIntegrationsCodexCreate = async (
@@ -4071,7 +4071,7 @@ export const getUsersIntegrationsSlackStartCreateUrl = (uuid: string) => {
 
 /**
  * Mint a Sign-in-with-Slack invite URL initiated from settings, without
- * Slack-DM context. The returned URL takes the user through PostHog login
+ * Slack-DM context. The returned URL takes the user through Hoggium login
  * (already satisfied here), then to Slack OAuth, then back to our callback
  * which writes the ``UserIntegration`` row.
  *

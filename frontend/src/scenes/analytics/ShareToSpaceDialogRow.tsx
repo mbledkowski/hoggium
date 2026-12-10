@@ -1,5 +1,5 @@
 import { IconChevronRight, IconFolder } from '@posthog/icons'
-import { Card, Text } from '@posthog/quill'
+import { Card, Text } from '@hoggium/quill'
 
 import { splitPath } from '~/layout/panel-layout/ProjectTree/utils'
 

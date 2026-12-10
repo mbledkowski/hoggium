@@ -1,7 +1,7 @@
 """Stop CDC on a source whose organization is deactivated.
 
 The table syncs of a deactivated organization stand down before they create a job, but capture is a
-separate schedule and keeps reading the slot. The hourly sweep drops a PostHog-managed slot and its
+separate schedule and keeps reading the slot. The hourly sweep drops a Hoggium-managed slot and its
 publication and pauses capture, whatever the auto-drop setting, because a deactivated organization
 must run nothing. A self-managed slot belongs to the customer: it is kept, and capture keeps advancing
 it so the customer's WAL does not grow. The team gets no email, notification or sync alert. After
@@ -22,7 +22,7 @@ if typing.TYPE_CHECKING:
     from products.warehouse_sources.backend.temporal.data_imports.cdc.types import CDCConfig
 
 _SLOT_DROPPED_MESSAGE = (
-    "Change data capture stopped because this organization was deactivated. PostHog dropped the "
+    "Change data capture stopped because this organization was deactivated. Hoggium dropped the "
     "replication slot. Once the organization is active again, use Repair CDC to recreate it and "
     "re-sync your tables."
 )
@@ -50,7 +50,7 @@ def stopped_for_deactivation(source: ExternalDataSource) -> bool:
 def stop_cdc_for_deactivated_organization(
     source: ExternalDataSource, cdc_config: CDCConfig, adapter: CDCSourceAdapter[CDCConfig]
 ) -> bool:
-    """Drop a PostHog-managed slot, then move the source to the broken state. Returns whether it stopped capture.
+    """Drop a Hoggium-managed slot, then move the source to the broken state. Returns whether it stopped capture.
 
     Returns False for a self-managed slot and changes nothing, so capture keeps advancing it.
 

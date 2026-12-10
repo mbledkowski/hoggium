@@ -23,7 +23,17 @@ from posthog.csp_middleware import (
     parse_posthog_js_session,
     posthog_js_session_id,
 )
-from posthog.ph_client import PH_US_API_KEY
+
+REPORT_ENDPOINT = "https://reports.example.test/report/?token=phc_test_reports&v=2"
+
+# What a cloud deploy's process looks like. The sandbox provider too: a checkout whose .env selects the
+# Docker sandbox raises on import outside DEBUG/TEST, and real routes import far more than the policy does.
+_PRODUCTION_LIKE = {
+    "TEST": False,
+    "DEBUG": False,
+    "E2E_TESTING": False,
+    "SANDBOX_PROVIDER": None,
+}
 
 
 def _parse_policies(header: str) -> list[dict[str, list[str]]]:
@@ -108,7 +118,7 @@ class TestCSPMiddleware(APIBaseTest):
     @parameterized.expand(
         [
             ("local", {}, "default-src 'self' http://localhost:8234;"),
-            # The bundle host alone. The rest of the policy names every PostHog subdomain, and a
+            # The bundle host alone. The rest of the policy names every Hoggium subdomain, and a
             # fallback that broad admits whatever a new directive forgets to restrict.
             (
                 "cloud",
@@ -159,7 +169,7 @@ class TestCSPMiddleware(APIBaseTest):
             # Outside DEBUG the sign-in mode does not exist, so naming another region's host only widens the policy.
             (
                 "cloud_oauth_hosts_outside_dev",
-                {"DEBUG": False, "TEST": False},
+                {**_PRODUCTION_LIKE},
                 ["https://us.posthog.com", "https://eu.posthog.com"],
                 False,
             ),
@@ -189,8 +199,7 @@ class TestCSPMiddleware(APIBaseTest):
 
     @parameterized.expand([("swagger", "/api/schema/swagger-ui/"), ("redoc", "/api/schema/redoc/")])
     @override_settings(
-        TEST=False,
-        DEBUG=False,
+        **_PRODUCTION_LIKE,
         CLOUD_DEPLOYMENT="US",
         SITE_URL="https://us.posthog.com",
         JS_URL="https://app-static-prod.posthog.com",
@@ -264,10 +273,10 @@ class TestCSPMiddleware(APIBaseTest):
         assert "default-src" not in enforced
         assert enforced in response["Content-Security-Policy-Report-Only"]
 
-    @override_settings(CLOUD_DEPLOYMENT="US")  # As PostHog Cloud
-    def test_html_response_declares_default_reporting_endpoint_with_distinct_id(self):
+    @override_settings(CSP_REPORT_ENDPOINT=REPORT_ENDPOINT)
+    def test_html_response_uses_the_configured_reporting_endpoint_with_distinct_id(self):
         now = datetime.fromtimestamp(time.time(), tz=UTC)
-        self.client.cookies[f"ph_{PH_US_API_KEY}_posthog"] = _posthog_js_cookie(
+        self.client.cookies["ph_phc_test_reports_posthog"] = _posthog_js_cookie(
             now, timedelta(minutes=1), SESSION_ID, timedelta(hours=1)
         )
 
@@ -277,7 +286,7 @@ class TestCSPMiddleware(APIBaseTest):
         # Reporting API, which drops violations raised in about:blank and srcdoc frames.
         assert "report-to" not in policy
         _, report_endpoint = next(part for part in policy.split("; ") if part.startswith("report-uri ")).split()
-        assert report_endpoint.startswith("https://us.i.posthog.com/report/")
+        assert report_endpoint.startswith("https://reports.example.test/report/")
         assert f"distinct_id={self.user.distinct_id}" in report_endpoint
         # Without the session, a violation never shows up in the recording of the page it broke.
         assert f"session_id={SESSION_ID}" in report_endpoint
@@ -287,15 +296,15 @@ class TestCSPMiddleware(APIBaseTest):
         # renaming it silently stops crash ingestion.
         assert response["Reporting-Endpoints"] == f'default="{report_endpoint}"'
 
-    @override_settings(CLOUD_DEPLOYMENT="US")  # As PostHog Cloud
+    @override_settings(CSP_REPORT_ENDPOINT=REPORT_ENDPOINT)
     def test_reporting_endpoints_omit_distinct_id_when_logged_out(self):
         self.client.logout()
         response = self.client.get("/login")
         policy = response["Content-Security-Policy"]
-        assert "report-uri https://us.i.posthog.com/report/" in policy
+        assert "report-uri https://reports.example.test/report/" in policy
         assert "distinct_id" not in policy
         header = response["Reporting-Endpoints"]
-        assert 'default="https://us.i.posthog.com/report/' in header
+        assert 'default="https://reports.example.test/report/' in header
         assert "distinct_id" not in header
 
     @parameterized.expand(
@@ -319,7 +328,7 @@ class TestCSPMiddleware(APIBaseTest):
         ]
     )
     def test_no_endpoint_still_sends_the_policy_but_asks_for_no_reports(self, _name, overrides, header):
-        # A self-hosted install must not report to PostHog, and the policy itself must survive, so
+        # A self-hosted install must not report to Hoggium, and the policy itself must survive, so
         # dropping it here would silently remove a security control.
         with override_settings(**{"CSP_REPORT_ENDPOINT": None, **overrides}):
             response = self.client.get("/")
@@ -339,36 +348,32 @@ class TestCSPMiddleware(APIBaseTest):
         assert "us.i.posthog.com" not in header
         assert f"distinct_id={self.user.distinct_id}" in header
 
-    @parameterized.expand(
-        [
-            ("cloud", {"CLOUD_DEPLOYMENT": "US"}, True),
-            ("self_hosted", {"CLOUD_DEPLOYMENT": None, "DEBUG": False}, False),
-        ]
-    )
-    def test_admin_pages_enforce_the_policy_and_follow_the_reporting_default(self, _name, overrides, expects_reporting):
+    def test_admin_pages_enforce_the_policy_and_report_nowhere_by_default(self):
         # The admin policy is enforced, not report-only, and builds its own Reporting-Endpoints
         # header, so it can drift from the app policy unnoticed. A non-staff request redirects but
         # still carries that policy, because the middleware picks its branch by path once the portal is on.
-        with override_settings(CSP_REPORT_ENDPOINT=None, ADMIN_PORTAL_ENABLED=True, **overrides):
+        with override_settings(CSP_REPORT_ENDPOINT=None, ADMIN_PORTAL_ENABLED=True):
             response = self.client.get("/admin/")
         policy = response["Content-Security-Policy"]
         # Only the admin policy forbids framing outright; the non-HTML fallback is default-src alone.
         assert "frame-ancestors 'none'" in policy
         assert "Content-Security-Policy-Report-Only" not in response
         assert "report-to" not in policy
+        assert "report-uri" not in policy
+        assert "Reporting-Endpoints" not in response
 
-        if expects_reporting:
-            assert "report-uri https://us.i.posthog.com/report/" in policy
-            # Sampling would silently drop violations.
-            assert "sample_rate" not in policy
-            # Without it every admin report arrives under a freshly minted id, so one staff session
-            # counts as many users.
-            assert f"distinct_id={self.user.distinct_id}" in policy
-            _, report_endpoint = next(part for part in policy.split("; ") if part.startswith("report-uri ")).split()
-            assert response["Reporting-Endpoints"] == f'default="{report_endpoint}"'
-        else:
-            assert "report-uri" not in policy
-            assert "Reporting-Endpoints" not in response
+    @override_settings(CSP_REPORT_ENDPOINT=REPORT_ENDPOINT, ADMIN_PORTAL_ENABLED=True)
+    def test_admin_pages_report_to_the_configured_endpoint(self):
+        response = self.client.get("/admin/")
+        policy = response["Content-Security-Policy"]
+        assert "report-uri https://reports.example.test/report/" in policy
+        # Sampling would silently drop violations.
+        assert "sample_rate" not in policy
+        # Without it every admin report arrives under a freshly minted id, so one staff session
+        # counts as many users.
+        assert f"distinct_id={self.user.distinct_id}" in policy
+        _, report_endpoint = next(part for part in policy.split("; ") if part.startswith("report-uri ")).split()
+        assert response["Reporting-Endpoints"] == f'default="{report_endpoint}"'
 
     @override_settings(ADMIN_PORTAL_ENABLED=False)
     def test_admin_path_gets_the_app_policy_when_the_portal_is_off(self):
@@ -389,6 +394,7 @@ class TestCSPMiddleware(APIBaseTest):
                     "SITE_URL": "https://us.posthog.com",
                     "JS_URL": "https://app-static-prod.posthog.com",
                     "TASKS_AGENT_PROXY_PUBLIC_URL": "https://agent-proxy.us.posthog.com",
+                    "CSP_REPORT_ENDPOINT": REPORT_ENDPOINT,
                 },
                 ("us", "eu"),
             ),
@@ -399,6 +405,7 @@ class TestCSPMiddleware(APIBaseTest):
                     "SITE_URL": "https://eu.posthog.com",
                     "JS_URL": "https://app-static.eu.posthog.com",
                     "TASKS_AGENT_PROXY_PUBLIC_URL": "https://agent-proxy.eu.posthog.com/",
+                    "CSP_REPORT_ENDPOINT": REPORT_ENDPOINT,
                 },
                 ("eu", "us"),
             ),
@@ -419,7 +426,7 @@ class TestCSPMiddleware(APIBaseTest):
         self, _name: str, overrides: dict[str, str | None], regions: tuple[str, str] | None
     ) -> None:
         # Cloud enforces the app policy for everyone, so the enforced header is the one that must be narrowed.
-        with override_settings(TEST=False, DEBUG=False, **overrides):
+        with override_settings(**_PRODUCTION_LIKE, **overrides):
             response = self.client.get("/")
 
         # A self-hosted install only reports the policy.
@@ -467,14 +474,24 @@ class TestCSPMiddleware(APIBaseTest):
             (
                 "enforced_app_page",
                 "/",
-                {"CLOUD_DEPLOYMENT": "US", "SITE_URL": "https://us.posthog.com", "JS_URL": _US_BUNDLE},
+                {
+                    "CLOUD_DEPLOYMENT": "US",
+                    "SITE_URL": "https://us.posthog.com",
+                    "JS_URL": _US_BUNDLE,
+                    "CSP_REPORT_ENDPOINT": REPORT_ENDPOINT,
+                },
                 True,
             ),
             # This document enforces the app policy, and the shadows must stay in the report-only header.
             (
                 "enforced_embeddable_document",
                 "/shared/notarealtoken",
-                {"CLOUD_DEPLOYMENT": "US", "SITE_URL": "https://us.posthog.com", "JS_URL": _US_BUNDLE},
+                {
+                    "CLOUD_DEPLOYMENT": "US",
+                    "SITE_URL": "https://us.posthog.com",
+                    "JS_URL": _US_BUNDLE,
+                    "CSP_REPORT_ENDPOINT": REPORT_ENDPOINT,
+                },
                 True,
             ),
             (
@@ -492,17 +509,17 @@ class TestCSPMiddleware(APIBaseTest):
     def test_cloud_reports_narrower_sources_without_blocking_them(
         self, _name: str, path: str, overrides: dict[str, str | None], expects_shadows: bool
     ) -> None:
-        with override_settings(TEST=False, DEBUG=False, E2E_TESTING=False, **overrides):
+        with override_settings(**_PRODUCTION_LIKE, **overrides):
             response = self.client.get(path)
 
         enforced = _parse_policies(response.get("Content-Security-Policy", ""))
         reported = _parse_policies(response.get("Content-Security-Policy-Report-Only", ""))
         (app_policy,) = [policy for policy in enforced + reported if "default-src" in policy]
-        # The app policy keeps `https:` and the PostHog wildcard, so the shadow reports images without blocking any.
+        # The app policy keeps `https:` and the Hoggium wildcard, so the shadow reports images without blocking any.
         assert {"https:", "https://*.posthog.com"} <= set(app_policy["img-src"])
         # Enforced, the shadow would block every image from a host it does not name.
         assert [policy for policy in enforced if _report_version(policy) == ["7"]] == []
-        # A v=5 report names an image that only `https:` admits. The image shadow also reports PostHog hosts the
+        # A v=5 report names an image that only `https:` admits. The image shadow also reports Hoggium hosts the
         # named list misses, so under 5 its reports would mix with the old ones in one query.
         assert [policy for policy in enforced + reported if _report_version(policy) == ["5"]] == []
         # The app policy enforces the named stylesheet and font hosts, so a v=6 policy would report each miss twice.
@@ -516,7 +533,7 @@ class TestCSPMiddleware(APIBaseTest):
         # Any other directive would make a v=7 report mean something besides "this image host is not named".
         assert set(image_shadow) == {"img-src", "report-uri"}
         img_src = set(image_shadow["img-src"])
-        # `https:` admits every host and the wildcard every PostHog host, so with either one a miss never reports.
+        # `https:` admits every host and the wildcard every Hoggium host, so with either one a miss never reports.
         assert not {"https:", "https://*.posthog.com"} & img_src
         # Without these, every page load reports its own bundle or the toolbar, and a real miss is lost.
         assert {_US_BUNDLE, "https://internal-cf.posthog.com/static/"} <= img_src
@@ -530,9 +547,7 @@ class TestCSPMiddleware(APIBaseTest):
     def test_connect_src_admits_the_presigned_upload_endpoint(self) -> None:
         # Narrowing must keep it: cloud enforces the narrowed policy, and an upload it drops
         # fails in the browser with nothing logged server-side.
-        with override_settings(
-            TEST=False, DEBUG=False, CLOUD_DEPLOYMENT="US", SITE_URL="https://us.posthog.com", E2E_TESTING=False
-        ):
+        with override_settings(**_PRODUCTION_LIKE, CLOUD_DEPLOYMENT="US", SITE_URL="https://us.posthog.com"):
             response = self.client.get("/")
 
         policy = response["Content-Security-Policy"]
@@ -567,9 +582,6 @@ class TestAppCspHeaderName(SimpleTestCase):
                 "exporter_on_cloud",
                 "/exporter",
                 {
-                    "TEST": False,
-                    "DEBUG": False,
-                    "E2E_TESTING": False,
                     "CLOUD_DEPLOYMENT": "US",
                     "SITE_URL": "https://us.posthog.com",
                     "JS_URL": _US_BUNDLE,
@@ -590,7 +602,7 @@ class TestAppCspHeaderName(SimpleTestCase):
         enforced = response.get("Content-Security-Policy", "")
         reported = response.get("Content-Security-Policy-Report-Only", "")
         assert ("default-src" in enforced, "default-src" in reported) == (expects_enforced, not expects_enforced)
-        # A customer's site frames each of these, and the app policy names only PostHog origins in
+        # A customer's site frames each of these, and the app policy names only Hoggium origins in
         # frame-ancestors. Enforced, the directive stops the document rendering on their page.
         # Reported, it sends a report for every embed.
         assert "frame-ancestors" not in enforced + reported
@@ -617,9 +629,7 @@ class TestAppCspHeaderName(SimpleTestCase):
         ]
     )
     @override_settings(
-        TEST=False,
-        DEBUG=False,
-        E2E_TESTING=False,
+        **_PRODUCTION_LIKE,
         CLOUD_DEPLOYMENT="US",
         SITE_URL="https://us.posthog.com",
         JS_URL=_US_BUNDLE,
@@ -646,9 +656,7 @@ class TestAppCspHeaderName(SimpleTestCase):
         assert [source for source in exporter if source != "'report-sample'"] == other
 
     @override_settings(
-        TEST=False,
-        DEBUG=False,
-        E2E_TESTING=False,
+        **_PRODUCTION_LIKE,
         CLOUD_DEPLOYMENT="US",
         SITE_URL="https://us.posthog.com",
         JS_URL=_US_BUNDLE,
@@ -734,7 +742,6 @@ class TestObjectStorageUploadSource(SimpleTestCase):
 
 NOW = datetime(2026, 6, 1, 12, tzinfo=UTC)
 NOW_MS = NOW.timestamp() * 1000
-REPORT_ENDPOINT = "https://us.i.posthog.com/report/?token=phc_reports&v=2"
 
 
 def _sesid_cookie(sesid: object) -> str:
@@ -772,20 +779,20 @@ class TestPosthogJsSession(SimpleTestCase):
         [
             (
                 "active_session",
-                "ph_phc_reports_posthog",
+                "ph_phc_test_reports_posthog",
                 _posthog_js_cookie(NOW, timedelta(minutes=5), SESSION_ID, timedelta(hours=2)),
                 SESSION_ID,
             ),
             # posthog-js replaces these sessions as the page loads, so the report would join the old recording.
             (
                 "idle_past_the_timeout",
-                "ph_phc_reports_posthog",
+                "ph_phc_test_reports_posthog",
                 _posthog_js_cookie(NOW, timedelta(minutes=31), SESSION_ID, timedelta(hours=2)),
                 None,
             ),
             (
                 "older_than_a_day",
-                "ph_phc_reports_posthog",
+                "ph_phc_test_reports_posthog",
                 _posthog_js_cookie(NOW, timedelta(minutes=1), SESSION_ID, timedelta(hours=25)),
                 None,
             ),
@@ -818,11 +825,11 @@ class TestViewManagedCsp(SimpleTestCase):
             # app policy drops the sandbox and names a frame-ancestors list the app origin does not
             # match, which blanks the viewer.
             ("custom_policy", "/", "sandbox; default-src 'none'", False),
-            ("custom_admin", "/admin/", "default-src *", True),
-            ("no_policy", "/", None, True),
+            ("custom_admin", "/admin/", "default-src *", False),
+            ("no_policy", "/", None, False),
         ]
     )
-    @override_settings(CLOUD_DEPLOYMENT="US")
+    @override_settings(CLOUD_DEPLOYMENT="US", ADMIN_PORTAL_ENABLED=True, CSP_REPORT_ENDPOINT=None)
     def test_html_response_with_view_managed_csp(
         self, _name: str, path: str, policy: str | None, expects_reporting: bool
     ) -> None:

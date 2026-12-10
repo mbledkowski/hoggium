@@ -92,9 +92,9 @@ class CustomerIOImportProvider(ImportProvider):
     next_steps = (
         "Upload the opt-out preferences CSV, so people who left a single topic stay out of it.",
         "Import your automations from the Workflows page. They arrive as drafts.",
-        "Delete people in PostHog yourself if you deleted them in Customer.io and they shouldn't get email. The import "
+        "Delete people in Hoggium yourself if you deleted them in Customer.io and they shouldn't get email. The import "
         "doesn't opt them out.",
-        "Add your sending domain in PostHog and publish its DNS records.",
+        "Add your sending domain in Hoggium and publish its DNS records.",
         "Run the import and upload a fresh CSV right before you stop sending from Customer.io, so late unsubscribes "
         "come over.",
     )
@@ -123,8 +123,8 @@ class CustomerIOImportProvider(ImportProvider):
             key="contacts",
             label="Contacts",
             description=(
-                "Matches each person in your Customer.io workspace to a person in PostHog by email and fills in the "
-                "attributes PostHog doesn't have. Fills a cohort with everyone who hasn't unsubscribed, and one for "
+                "Matches each person in your Customer.io workspace to a person in Hoggium by email and fills in the "
+                "attributes Hoggium doesn't have. Fills a cohort with everyone who hasn't unsubscribed, and one for "
                 "each segment with the people in it now. Opts people out of the topics they left. People without an "
                 "email are skipped. Needs Subscription topics, "
                 "Suppressed addresses and Global unsubscribes selected too, so no one who left in Customer.io gets "
@@ -279,7 +279,7 @@ def _opt_in_warnings(topics: list[dict]) -> tuple[str, ...]:
     if not names:
         return ()
     return (
-        f"People start unsubscribed from these topics in Customer.io: {', '.join(names)}. PostHog has no opt-in "
+        f"People start unsubscribed from these topics in Customer.io: {', '.join(names)}. Hoggium has no opt-in "
         "categories, so anyone without an opt-out can get these messages. Send them only to a cohort of people who "
         "subscribed.",
     )
@@ -360,7 +360,7 @@ class _Segment:
 
 
 def _read_segments(client: CustomerIOClient) -> list[_Segment]:
-    """Manual segments first, because PostHog can rebuild the others from their rules."""
+    """Manual segments first, because Hoggium can rebuild the others from their rules."""
     segments: list[_Segment] = []
     for row in client.get("/segments").get("segments") or []:
         if not isinstance(row, dict) or not re.fullmatch(r"[0-9]{1,18}", str(row.get("id", ""))):
@@ -558,7 +558,7 @@ def _properties(person: ExportedPerson) -> dict[str, str]:
         for name, value in person.values.items()
         if name not in CUSTOMERIO_COLUMNS and not name.startswith(CUSTOMERIO_COLUMN_PREFIXES)
     }
-    # PostHog matches people by email, so the ID only stays as a property.
+    # Hoggium matches people by email, so the ID only stays as a property.
     if customer_id := person.values.get("id", "").strip():
         properties["customerio_id"] = customer_id
     return properties
@@ -572,7 +572,7 @@ def _save_contacts(context: ImportContext, people: _People) -> SavedPage:
     if people.unreadable_preferences:
         warnings = (
             *warnings,
-            f"Subscription preferences PostHog can't read: {people.unreadable_preferences:,}. The people they belong to "
+            f"Subscription preferences Hoggium can't read: {people.unreadable_preferences:,}. The people they belong to "
             "are opted out of all marketing messages.",
         )
     return replace(

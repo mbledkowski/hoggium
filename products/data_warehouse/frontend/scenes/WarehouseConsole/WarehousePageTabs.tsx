@@ -2,7 +2,7 @@ import { useValues } from 'kea'
 import { router } from 'kea-router'
 import posthog from 'posthog-js'
 
-import { Tabs, TabsList, TabsTrigger } from '@posthog/quill'
+import { Tabs, TabsList, TabsTrigger } from '@hoggium/quill'
 
 // pinned: the analytics event name in this file feeds dashboards, so renaming it breaks them.
 

@@ -4,6 +4,8 @@ from uuid import uuid4
 from posthog.test.base import BaseTest
 from unittest.mock import AsyncMock, patch
 
+from django.conf import settings
+
 from asgiref.sync import async_to_sync, sync_to_async
 from parameterized import parameterized
 
@@ -252,7 +254,7 @@ class TestTrialExecution(BaseTest):
         )
         state = {"runtime_adapter": adapter, f"{adapter}_model_access": "own-subscription"} if adapter else {}
         admission = task_trial_admission(team=self.team, origin=origin) if prepared else nullcontext()
-        with admission, self.assertRaisesMessage(TrialExecutionRefused, "PostHog AI gateway"):
+        with admission, self.assertRaisesMessage(TrialExecutionRefused, "Hoggium AI gateway"):
             task.create_run(extra_state=state)
         assert not task.runs.exists()
         assert not SignalSpend.objects.for_team(self.team.id).exists()
@@ -471,6 +473,8 @@ class TestTrialExecution(BaseTest):
         ]
     )
     def test_manual_tool_run_does_not_inherit_an_exhausted_report_grant(self, status: str) -> None:
+        if not settings.EE_AVAILABLE:
+            self.skipTest("Hoggium AI task tool requires Enterprise code")
         grant = self.claim()
         report = SignalReport.objects.create(team=self.team, triggering_signal_id=uuid4())
         prepare_report_pass(team=self.team, report_id=str(report.id), operation_key="accepted")
@@ -517,6 +521,8 @@ class TestTrialExecution(BaseTest):
     def test_manual_run_without_active_trial_obeys_self_driving_quota(
         self, entrypoint: str, limited: bool, claimed: bool
     ) -> None:
+        if entrypoint == "tool" and not settings.EE_AVAILABLE:
+            self.skipTest("Hoggium AI task tool requires Enterprise code")
         if claimed:
             self.claim()
         self.flag_mock.return_value = False
@@ -532,13 +538,15 @@ class TestTrialExecution(BaseTest):
             team_id=self.team.id, report_id=str(report.id), task_id=str(task.id), relationship="implementation"
         )
         with (
-            patch("products.signals.backend.quota.is_team_signals_quota_limited", return_value=limited),
+            patch("products.signals.backend.quota.quota_limiting", **{"is_team_limited.return_value": limited}),
             patch("products.signals.backend.quota.self_driving_quota_enforcement_enabled", return_value=True),
             patch(
                 "products.tasks.backend.logic.services.compute_quota.get_compute_quota_denial_reason", return_value=None
             ),
             patch("products.tasks.backend.temporal.client.execute_task_processing_workflow"),
-            patch("products.tasks.backend.max_tools.execute_task_processing_workflow_async", new_callable=AsyncMock),
+            patch("products.tasks.backend.max_tools.execute_task_processing_workflow_async", new_callable=AsyncMock)
+            if entrypoint == "tool"
+            else nullcontext(),
         ):
             with self.assertRaises(QuotaLimitExceeded) if limited else nullcontext():
                 if entrypoint == "canvas":
@@ -582,7 +590,7 @@ class TestTrialExecution(BaseTest):
         record_report_task(
             team_id=self.team.id, report_id=str(report.id), task_id=str(task.id), relationship="implementation"
         )
-        with patch("products.signals.backend.quota.is_team_signals_quota_limited", return_value=False):
+        with patch("products.signals.backend.quota.quota_limiting", **{"is_team_limited.return_value": False}):
             created = tasks_facade.bootstrap_task_run(
                 task.id,
                 self.team.id,
@@ -591,7 +599,7 @@ class TestTrialExecution(BaseTest):
             )
         assert created is not None and created.error is None and created.run is not None
         with (
-            patch("products.signals.backend.quota.is_team_signals_quota_limited", return_value=True),
+            patch("products.signals.backend.quota.quota_limiting", **{"is_team_limited.return_value": True}),
             patch("products.signals.backend.quota.self_driving_quota_enforcement_enabled", return_value=True),
             patch("products.tasks.backend.facade.api._trigger_task_processing_workflow") as dispatch,
         ):
@@ -688,7 +696,7 @@ class TestTrialExecution(BaseTest):
             team_id=self.team.id, report_id=str(report.id), task_id=str(task.id), relationship="implementation"
         )
         with (
-            patch("products.signals.backend.quota.is_team_signals_quota_limited", return_value=True),
+            patch("products.signals.backend.quota.quota_limiting", **{"is_team_limited.return_value": True}),
             patch("products.signals.backend.quota.self_driving_quota_enforcement_enabled", return_value=True),
             patch("products.tasks.backend.temporal.client.execute_task_processing_workflow"),
         ):
@@ -713,7 +721,7 @@ class TestTrialExecution(BaseTest):
             await sync_to_async(task.create_run)(environment=TaskRun.Environment.CLOUD)
 
         with (
-            patch("products.signals.backend.quota.is_team_signals_quota_limited", return_value=True),
+            patch("products.signals.backend.quota.quota_limiting", **{"is_team_limited.return_value": True}),
             patch("products.signals.backend.quota.self_driving_quota_enforcement_enabled", return_value=True),
             patch("products.signals.backend.temporal.agentic.report._run_agentic_report", side_effect=start_research),
         ):
@@ -747,7 +755,7 @@ class TestTrialExecution(BaseTest):
         run.status = TaskRun.Status.QUEUED if outcome == "already_queued" else TaskRun.Status.IN_PROGRESS
         run.save(update_fields=["status"])
         with (
-            patch("products.signals.backend.quota.is_team_signals_quota_limited", return_value=True),
+            patch("products.signals.backend.quota.quota_limiting", **{"is_team_limited.return_value": True}),
             patch("products.signals.backend.quota.self_driving_quota_enforcement_enabled", return_value=True),
             patch(
                 "products.tasks.backend.logic.services.compute_quota.get_compute_quota_denial_reason", return_value=None

@@ -92,7 +92,7 @@ export function suggestionReadiness(
                 : Math.round((Math.max(0, now.diff(liveSince, 'hour')) / MIN_VERSION_AGE_HOURS) * 100),
         })
 
-        // With a conversion goal PostHog can read, suggestions can aim at conversion, so untracked sends count too.
+        // With a conversion goal Hoggium can read, suggestions can aim at conversion, so untracked sends count too.
         anyTracking = sample.reads_conversion
         const counted = anyTracking ? sample.sends : sample.tracked_sends
         sendsShort = Math.max(0, sample.required_sends - counted)
@@ -125,9 +125,9 @@ export function suggestionReadiness(
         title: 'Scheduled check',
         state: !enabled ? 'blocked' : ready ? 'done' : 'waiting',
         detail: !enabled
-            ? 'PostHog starts checking this workflow after you turn suggestions on.'
+            ? 'Hoggium starts checking this workflow after you turn suggestions on.'
             : ready
-              ? 'PostHog checks this workflow on a schedule and files a suggestion when it finds a change worth making.'
+              ? 'Hoggium checks this workflow on a schedule and files a suggestion when it finds a change worth making.'
               : [
                     sample ? 'Suggestions can start once the steps above are done.' : null,
                     lastChecked ? `Last checked ${lastChecked.from(now)}.` : null,
@@ -144,7 +144,7 @@ export function suggestionReadiness(
         detail = sample?.reached
             ? 'This workflow has enough data, so suggestions can start at the first check after you turn them on.'
             : sample
-              ? 'You can turn them on now. PostHog starts suggesting once the steps below are done.'
+              ? 'You can turn them on now. Hoggium starts suggesting once the steps below are done.'
               : null
     } else if (sample && !ready) {
         headline =

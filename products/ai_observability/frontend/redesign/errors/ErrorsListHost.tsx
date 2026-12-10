@@ -171,7 +171,7 @@ export function ErrorsListHost(): JSX.Element {
                     ) : (
                         <ListErrorState
                             title="Could not load errors"
-                            description="Try again. If it keeps happening, contact support."
+                            description="Try again. If it keeps happening, contact your instance administrator."
                             retry={{ onClick: reload, 'data-attr': `${DATA_ATTR}-retry` }}
                         />
                     )

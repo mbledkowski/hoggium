@@ -4,7 +4,7 @@ rules:
           Use `posthog.auth.SessionAuthentication` instead of
           `rest_framework.authentication.SessionAuthentication`.
 
-          Only PostHog's subclass enforces org-level Two-Factor Authentication
+          Only Hoggium's subclass enforces org-level Two-Factor Authentication
           (`enforce_two_factor`) and verified-domain checking
           (`enforce_verified_domain`). DRF's class skips both.
 
@@ -12,7 +12,7 @@ rules:
 
               from posthog.auth import SessionAuthentication
 
-          (PostHog's `SessionAuthentication` is a subclass of DRF's, so all
+          (Hoggium's `SessionAuthentication` is a subclass of DRF's, so all
           `isinstance` checks and type annotations remain compatible.)
 
           Suppress a legitimate exception with:

@@ -1,5 +1,5 @@
-export { getChart } from '@posthog/quill-charts/testing'
-export type { ChartAccessor } from '@posthog/quill-charts/testing'
+export { getChart } from '@hoggium/quill-charts/testing'
+export type { ChartAccessor } from '@hoggium/quill-charts/testing'
 export { createInsightTooltipAccessor } from './tooltip-helpers'
 export type { InsightTooltipAccessor } from './tooltip-helpers'
 export {

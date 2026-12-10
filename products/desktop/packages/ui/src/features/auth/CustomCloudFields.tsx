@@ -1,7 +1,7 @@
 import { InfoIcon } from "@phosphor-icons/react";
 import { Input, Text } from "@posthog/quill";
 import { DEV_CALLBACK_PORT } from "@posthog/shared";
-import { Tooltip } from "@posthog/ui/primitives/Tooltip";
+import { Tooltip } from "@hoggium/ui/primitives/Tooltip";
 import type { CustomCloudDraft } from "./useCustomCloud";
 
 // The app only listens on the HTTP callback in a development build; a packaged
@@ -20,9 +20,9 @@ const FIELDS: {
   {
     key: "url",
     type: "url",
-    placeholder: "https://posthog.example.com",
-    label: "PostHog instance URL",
-    help: "The address of your PostHog instance. Sign-in, the API, and links use it.",
+    placeholder: "https://hoggium.example.com",
+    label: "Hoggium instance URL",
+    help: "The address of your Hoggium instance. Sign-in, the API, and links use it.",
   },
   {
     key: "oauthClientId",
@@ -36,7 +36,7 @@ const FIELDS: {
     type: "url",
     placeholder: "LLM gateway URL (optional)",
     label: "LLM gateway URL",
-    help: "The LLM gateway for agent runs. Your instance needs its own gateway, because a PostHog Cloud gateway cannot read a token from your instance.",
+    help: "The LLM gateway for agent runs. Your instance needs its own gateway, because no shared gateway can read a token from your instance.",
   },
 ];
 

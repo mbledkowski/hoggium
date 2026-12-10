@@ -3,7 +3,7 @@
  * MCP service uses these Zod schemas for generated tool handlers.
  * To regenerate: hogli build:openapi
  *
- * PostHog API - MCP 14 enabled ops
+ * Hoggium API - MCP 14 enabled ops
  * OpenAPI spec version: 1.0.0
  */
 import * as zod from 'zod'
@@ -167,7 +167,7 @@ export const CodeReviewApprovalsRepositoriesPartialUpdateBody = () => zod
         repository: zod
             .string()
             .optional()
-            .describe("Repository full name, e.g. 'PostHog\/posthog'. Set on create only, an update ignores it."),
+            .describe("Repository full name, e.g. 'owner\/repo'. Set on create only, an update ignores it."),
         enabled: zod
             .boolean()
             .optional()
@@ -207,7 +207,7 @@ export const CodeReviewApprovalsRepositoriesPartialUpdateBody = () => zod
             .boolean()
             .optional()
             .describe(
-                "Whether a clean PostHog Review run on a pull request that opened or was marked ready starts a silent auto-approval review of that head, whatever review_mode says. A silent review posts only an approval: any other verdict is stored and nothing is written to the pull request. Only for review_mode 'label' in a repository where PostHog Review runs automatic reviews: 'all' refuses it, and setting review_mode to 'all' turns it off. With routing_mode 'fallback', a head waits for that silent review before routing. Defaults to false."
+                "Whether a clean Hoggium Review run on a pull request that opened or was marked ready starts a silent auto-approval review of that head, whatever review_mode says. A silent review posts only an approval: any other verdict is stored and nothing is written to the pull request. Only for review_mode 'label' in a repository where Hoggium Review runs automatic reviews: 'all' refuses it, and setting review_mode to 'all' turns it off. With routing_mode 'fallback', a head waits for that silent review before routing. Defaults to false."
             ),
         broadcast_enabled: zod
             .boolean()
@@ -341,7 +341,7 @@ export const CodeReviewApprovalsReviewerRoutingListQueryParams = () => zod.objec
         .describe(
             'Keep only runs where an owner was kept or cut for this reason. With `owner`, that owner must have it.\n\n\* `sensitive` - Owns a sensitive path\n\* `new_path` - Owns a new path\n\* `largest_owner` - Has the largest part\n\* `diff_not_seen` - Diff not shown to the model\n\* `cut_skipped` - Cut step skipped\n\* `model_kept` - Kept by the model\n\* `model_cut` - Cut by the model\n\* `stamphog_approved` - Auto-approved\n\* `attested` - Every file attested'
         ),
-    repository: zod.string().min(1).optional().describe("Filter by repository full name, e.g. 'PostHog\/posthog'."),
+    repository: zod.string().min(1).optional().describe("Filter by repository full name, e.g. 'owner\/repo'."),
 })
 
 /**
@@ -371,13 +371,13 @@ export const CodeReviewApprovalsRunsListQueryParams = () => zod.object({
     limit: zod.number().optional().describe('Number of results to return per page.'),
     offset: zod.number().optional().describe('The initial index from which to return the results.'),
     pr_number: zod.number().optional().describe('Filter by pull request number.'),
-    repository: zod.string().optional().describe("Filter by repository full name, e.g. 'PostHog\/posthog'."),
+    repository: zod.string().optional().describe("Filter by repository full name, e.g. 'owner\/repo'."),
     status: zod.string().optional().describe('Filter by review run status.'),
     trigger: zod
         .enum(['all', 'bot_admission', 'label', 'manual', 'reviewhog_clean', 'self_driving'])
         .optional()
         .describe(
-            "Filter by what caused the run. Leave it unset to include runs from every trigger. 'all' is not a wildcard: it matches only runs in repos that review every pull request event. The other values: 'label' (the repo's trigger label opted the PR in), 'manual' (someone requested the review through the API or MCP), 'reviewhog_clean' (a clean PostHog Review run started a silent review, which posts only an approval), 'self_driving' (auto-approval reviewed a bot-authored PR from the inbox), and 'bot_admission' (the repo policy names the bot that authored the PR)."
+            "Filter by what caused the run. Leave it unset to include runs from every trigger. 'all' is not a wildcard: it matches only runs in repos that review every pull request event. The other values: 'label' (the repo's trigger label opted the PR in), 'manual' (someone requested the review through the API or MCP), 'reviewhog_clean' (a clean Hoggium Review run started a silent review, which posts only an approval), 'self_driving' (auto-approval reviewed a bot-authored PR from the inbox), and 'bot_admission' (the repo policy names the bot that authored the PR)."
         ),
 })
 
@@ -401,7 +401,7 @@ export const CodeReviewApprovalsRunsCreateBody = () => zod
         repository: zod
             .string()
             .describe(
-                "Full name of the GitHub repository, e.g. 'PostHog\/posthog'. It must be connected and enabled for auto-approval."
+                "Full name of the GitHub repository, e.g. 'owner\/repo'. It must be connected and enabled for auto-approval."
             ),
         pr_number: zod.number().min(1).describe('Pull request number on GitHub.'),
         allow_broadcast: zod

@@ -1,4 +1,4 @@
-import { isVersionNewer } from "@posthog/core/updates/version";
+import { isVersionNewer } from "@hoggium/core/updates/version";
 import {
   type Announcement,
   announcementSchema,
@@ -12,7 +12,7 @@ export interface ActiveAnnouncement {
 }
 
 export interface SelectAnnouncementInput {
-  /** Raw flag payload, exactly as PostHog returned it. */
+  /** Raw flag payload, exactly as Hoggium returned it. */
   payload: unknown;
   now: number;
   /** null = version unknown (web host, query unresolved) — nothing is shown. */

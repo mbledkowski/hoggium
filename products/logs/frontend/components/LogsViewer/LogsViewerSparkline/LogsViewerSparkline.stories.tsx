@@ -9,7 +9,7 @@ const BUCKETS = 48
 const FIRST_BUCKET = Date.parse('2026-08-06T09:00:00Z')
 
 const SEVERITY_PROFILES: { name: string; color: string; baseline: number }[] = [
-    { name: 'info', color: 'brand-blue', baseline: 320 },
+    { name: 'info', color: 'data-color-1', baseline: 320 },
     { name: 'warn', color: 'warning', baseline: 90 },
     { name: 'error', color: 'danger', baseline: 40 },
     { name: OTHER_BREAKDOWN_LABEL, color: 'muted', baseline: 25 },

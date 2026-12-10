@@ -1,5 +1,5 @@
 import { IconShare } from '@posthog/icons'
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import { ObservationShareButtonProps, openObservationShareDialog } from './ObservationShareButton'
 

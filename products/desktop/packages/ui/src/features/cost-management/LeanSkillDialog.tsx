@@ -2,7 +2,7 @@ import { ArrowSquareOut } from "@phosphor-icons/react";
 import {
   type LeanSkill,
   leanSkillRepoUrl,
-} from "@posthog/core/billing/leanSkills";
+} from "@hoggium/core/billing/leanSkills";
 import {
   Button,
   Dialog,

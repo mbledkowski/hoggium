@@ -1,5 +1,5 @@
 import { CheckIcon } from "@phosphor-icons/react";
-import type { ScoutConfig } from "@posthog/api-client/posthog-client";
+import type { ScoutConfig } from "@hoggium/api-client/posthog-client";
 import {
   computeFleetSummary,
   computeScoutRollups,
@@ -11,16 +11,16 @@ import {
   scoutCreatorKey,
   scoutDisplayName,
   sortConfigsForDisplay,
-} from "@posthog/core/scouts/scoutPresentation";
-import { SCOUT_RUNS_WINDOW_LABEL } from "@posthog/core/scouts/scoutRunsWindow";
-import { suggestionBrief } from "@posthog/core/scouts/scoutSuggestions";
+} from "@hoggium/core/scouts/scoutPresentation";
+import { SCOUT_RUNS_WINDOW_LABEL } from "@hoggium/core/scouts/scoutRunsWindow";
+import { suggestionBrief } from "@hoggium/core/scouts/scoutSuggestions";
 import { Button, Skeleton, Tabs, TabsList, TabsTrigger } from "@posthog/quill";
 import { ANALYTICS_EVENTS } from "@posthog/shared";
-import { leaveSettings } from "@posthog/ui/features/settings/hooks/useOpenSettings";
-import { SettingsOptionSelect } from "@posthog/ui/features/settings/SettingsOptionSelect";
-import { useMinuteNow } from "@posthog/ui/hooks/useMinuteNow";
-import { SearchInput } from "@posthog/ui/primitives/SearchInput";
-import { track } from "@posthog/ui/shell/analytics";
+import { leaveSettings } from "@hoggium/ui/features/settings/hooks/useOpenSettings";
+import { SettingsOptionSelect } from "@hoggium/ui/features/settings/SettingsOptionSelect";
+import { useMinuteNow } from "@hoggium/ui/hooks/useMinuteNow";
+import { SearchInput } from "@hoggium/ui/primitives/SearchInput";
+import { track } from "@hoggium/ui/shell/analytics";
 import { Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useMeQuery } from "../../auth/useMeQuery";
@@ -405,7 +405,7 @@ export function ScoutsFleetView({
         </span>
         {origin !== "custom" ? (
           <span>
-            PostHog owns the built-in agents. You can switch them on or off. You
+            Hoggium owns the built-in agents. You can switch them on or off. You
             cannot edit them.
           </span>
         ) : null}

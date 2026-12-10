@@ -259,9 +259,9 @@ RUN set -eux; \
 # Set up /scripts as a Node.js project and install @posthog/agent.
 # AGENT_VERSION is pinned, not "latest": the CD workflow used to resolve the
 # npm "latest" dist-tag at build time, so any @posthog/agent release reached
-# every sandbox image with no PostHog commit or review. Bump this deliberately
+# every sandbox image with no Hoggium commit or review. Bump this deliberately
 # in a reviewed PR when picking up a new agent release. COMMIT_HASH invalidates
-# the layer for PostHog-side image changes that keep the agent version unchanged.
+# the layer for Hoggium-side image changes that keep the agent version unchanged.
 ARG AGENT_VERSION=2.4.359
 ARG AGENT_TARBALL_SHA256="be45bad80b062a4746f8144680eaee6ab02a139c0cfadcd710851afad85aee80"
 ARG AGENT_TARBALL_URL=https://github.com/PostHog/posthog/releases/download/agent-v${AGENT_VERSION}/posthog-agent-${AGENT_VERSION}.tgz
@@ -278,7 +278,7 @@ RUN mkdir -p /scripts && \
     fi && \
     npm pkg set "dependencies.@posthog/agent=${AGENT_VERSION}"
 
-# Install pre-built skills (PostHog + context-mill) into the plugin directory.
+# Install pre-built skills (Hoggium + context-mill) into the plugin directory.
 # The dist/skills/ directory is populated by the CD workflow's build_skills job.
 COPY products/posthog_ai/dist/skills/ /tmp/skills/
 COPY products/tasks/backend/sandbox/images/install-skills.sh /tmp/install-skills.sh
@@ -290,7 +290,7 @@ RUN chmod +x /tmp/install-skills.sh && \
 # Runs configured for user-authored pull requests receive
 # GIT_AUTHOR_*/GIT_COMMITTER_* env vars that override these defaults.
 RUN git config --global user.email "code@posthog.com" && \
-    git config --global user.name "PostHog Desktop"
+    git config --global user.name "Hoggium Desktop"
 
 # Block `git commit`/`git push` so unsigned commits cannot leave the sandbox
 COPY products/tasks/backend/sandbox/images/git-guard.sh /opt/posthog/bin/git

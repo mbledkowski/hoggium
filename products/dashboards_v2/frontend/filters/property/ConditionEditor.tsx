@@ -1,6 +1,6 @@
 import './ConditionEditor.css'
 
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@posthog/quill'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@hoggium/quill'
 
 import type { OptionsLoader } from '../pickers/useSearchedOptions'
 import { type ValueOption, ValueList } from '../pickers/ValueList'

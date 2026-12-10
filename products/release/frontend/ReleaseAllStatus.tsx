@@ -1,6 +1,6 @@
 import { useValues } from 'kea'
 
-import { Dot, Skeleton, Text } from '@posthog/quill'
+import { Dot, Skeleton, Text } from '@hoggium/quill'
 
 import type { ReleaseAllRow } from './releaseAllLogic'
 import { releaseLogic } from './releaseLogic'

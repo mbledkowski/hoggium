@@ -28,6 +28,8 @@ import { FEATURE_FLAGS } from 'lib/constants'
 import { featureFlagLogic } from 'lib/logic/featureFlagLogic'
 import { useMaxTool } from 'scenes/max/useMaxTool'
 
+import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
+
 import { SURVEY_CREATED_SOURCE, SurveyTemplate, SurveyTemplateMode, SurveyTemplateType } from '../../constants'
 import { surveysLogic } from '../../surveysLogic'
 import { surveyWizardLogic } from '../surveyWizardLogic'
@@ -98,6 +100,7 @@ export function TemplateStep({ handleCustomizeMore }: { handleCustomizeMore: () 
     const { selectTemplate, setTemplateMode } = useActions(surveyWizardLogic)
     const { handleMaxSurveyCreated } = useActions(surveysLogic)
     const { featureFlags } = useValues(featureFlagLogic)
+    const { aiChatBackendAvailable } = useValues(aiShellLogic)
     const hostedEditorEnabled = !!featureFlags[FEATURE_FLAGS.SURVEYS_HOSTED_EDITOR]
     const [showOthers, setShowOthers] = useState(false)
     const [prompt, setPrompt] = useState('')
@@ -109,6 +112,9 @@ export function TemplateStep({ handleCustomizeMore }: { handleCustomizeMore: () 
     })
 
     const handleAiSubmit = (): void => {
+        if (!aiChatBackendAvailable) {
+            return
+        }
         if (prompt.trim()) {
             posthog.capture('survey AI prompt submitted', { source: SURVEY_CREATED_SOURCE.SURVEY_WIZARD })
             openMax?.()
@@ -191,7 +197,7 @@ export function TemplateStep({ handleCustomizeMore }: { handleCustomizeMore: () 
             <div className="flex items-center gap-4">
                 <div className="flex-1 border-t border-border" />
                 <span className="text-xs text-tertiary uppercase tracking-wide">
-                    or tell PostHog AI what you want to learn
+                    or tell Hoggium AI what you want to learn
                 </span>
                 <div className="flex-1 border-t border-border" />
             </div>
@@ -208,6 +214,7 @@ export function TemplateStep({ handleCustomizeMore }: { handleCustomizeMore: () 
                         value={prompt}
                         onChange={setPrompt}
                         onPressEnter={handleAiSubmit}
+                        disabled={!aiChatBackendAvailable}
                         placeholder="e.g., Create an NPS survey for users who completed onboarding"
                         minRows={2}
                         maxRows={5}
@@ -218,14 +225,20 @@ export function TemplateStep({ handleCustomizeMore }: { handleCustomizeMore: () 
                     <div className="flex items-center justify-between px-4 pb-3">
                         <div className="flex items-center gap-1.5 text-xs text-tertiary">
                             <IconSparkles className="text-ai size-3.5" />
-                            <span>PostHog AI</span>
+                            <span>Hoggium AI</span>
                         </div>
                         <LemonButton
                             type="primary"
                             size="small"
                             icon={<IconArrowRight />}
                             onClick={handleAiSubmit}
-                            disabledReason={!prompt.trim() ? 'Describe the survey you want' : undefined}
+                            disabledReason={
+                                !aiChatBackendAvailable
+                                    ? AI_CHAT_UNAVAILABLE_REASON
+                                    : !prompt.trim()
+                                      ? 'Describe the survey you want'
+                                      : undefined
+                            }
                             data-attr="wizard-ai-prompt-submit"
                         >
                             Create with AI

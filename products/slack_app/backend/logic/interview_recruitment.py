@@ -8,7 +8,7 @@ Three surfaces show an invitation:
 - The bad-rating modal always shows the link, because the reader already chose to tell us what went wrong.
 - The Home tab always shows a button.
 - A private message under the answer offers the interview when the reader shows frustration: a thumbs-down reaction on an answer, or a message that the decision model
-  reads as unhappy with the assistant or PostHog. A reader gets at most one such message in ``INVITE_INTERVAL``, and
+  reads as unhappy with the assistant or Hoggium. A reader gets at most one such message in ``INVITE_INTERVAL``, and
   "Don't ask again" stops these messages only. The model runs only after every cheap gate passes, so
   most answers cost no call.
 """
@@ -47,7 +47,7 @@ INTERVIEW_SURFACES: frozenset[str] = frozenset(get_args(InterviewSurface))
 FrustrationSignal = Literal["message", "reaction"]
 
 BOOKING_URL = "https://cal.com/vojta-bartos-wye08f/posthog-slack-app"
-INVITE_MESSAGE = "Got 30 minutes to tell us how the PostHog Slack app works for you? Book a chat with the team."
+INVITE_MESSAGE = "Got 30 minutes to tell us how the Hoggium Slack app works for you? Book a chat with the team."
 MODAL_INVITE_MESSAGE = "Want to talk it through? Book 30 minutes with the team."
 # A first-time reader gets answers before any invitation, like the feature tips.
 MIN_INTERACTIONS = 3
@@ -70,7 +70,7 @@ INVITES_OFF_TEXT = "👋 Got it. I won't ask you again."
 
 
 def linked_posthog_user(integration: WorkspaceIntegration, slack_user_id: str) -> User | None:
-    """The PostHog user behind this Slack identity. Best-effort, because the result only labels events and model calls."""
+    """The Hoggium user behind this Slack identity. Best-effort, because the result only labels events and model calls."""
     try:
         return find_linked_posthog_user(
             slack_user_id=slack_user_id,

@@ -13,7 +13,7 @@ import {
     TabsContent,
     TabsList,
     TabsTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { FiltersContext } from '../../filters/filtersContext'
 

@@ -1,10 +1,9 @@
 import { useActions, useValues } from 'kea'
 import { useMemo } from 'react'
 
-import * as magnifyingGlassPng from '@posthog/brand/hoggies/png/magnifying-glass'
+import { IconSearch } from '@posthog/icons'
 import { LemonBanner, LemonButton } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { useOnMountEffect } from 'lib/hooks/useOnMountEffect'
 import { IconOpenInNew } from 'lib/lemon-ui/icons'
 import { databaseTableListLogic } from 'scenes/data-management/database/databaseTableListLogic'
@@ -21,8 +20,6 @@ import {
     findGoogleSearchConsoleTable,
 } from './searchAndAiQueries'
 import { SearchAndAiQuery } from './SearchAndAiQuery'
-
-const SearchHog = pngHoggie(magnifyingGlassPng)
 
 export interface GoogleSearchConsoleKeywordsProps {
     page: string
@@ -119,7 +116,7 @@ export function GoogleSearchConsoleKeywords({
                 className="flex flex-col items-center gap-4 px-6 py-8 text-center @container"
                 data-attr="gsc-connect-empty-state"
             >
-                <SearchHog title="" className="w-28" />
+                <IconSearch className="size-10 text-muted" />
                 <div className="flex flex-col gap-1 max-w-md">
                     <h3 className="m-0 text-base font-semibold">See what people search to find this page</h3>
                     <p className="m-0 text-secondary">

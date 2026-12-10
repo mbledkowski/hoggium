@@ -3,23 +3,23 @@ import {
   isContentEmpty,
   textToContent,
   xmlToContent,
-} from "@posthog/core/message-editor/content";
+} from "@hoggium/core/message-editor/content";
 import {
   PI_EXTENSION_CONTROLLER,
   PI_SESSION_CONTROLLER,
-} from "@posthog/core/pi-runtime/identifiers";
-import type { PiExtensionController } from "@posthog/core/pi-runtime/piExtensionController";
+} from "@hoggium/core/pi-runtime/identifiers";
+import type { PiExtensionController } from "@hoggium/core/pi-runtime/piExtensionController";
 import {
   createEmptyPiExtensionTaskState,
   type PiExtensionTaskState,
-} from "@posthog/core/pi-runtime/piExtensionStore";
+} from "@hoggium/core/pi-runtime/piExtensionStore";
 import {
   PiOperationError,
   type PiSessionController,
-} from "@posthog/core/pi-runtime/piSessionController";
-import type { PiControllerSessionState } from "@posthog/core/pi-runtime/piSessionStore";
-import { toPiContextUsage } from "@posthog/core/pi-runtime/piSessionUsage";
-import { useService } from "@posthog/di/react";
+} from "@hoggium/core/pi-runtime/piSessionController";
+import type { PiControllerSessionState } from "@hoggium/core/pi-runtime/piSessionStore";
+import { toPiContextUsage } from "@hoggium/core/pi-runtime/piSessionUsage";
+import { useService } from "@hoggium/di/react";
 import {
   Button,
   Empty,
@@ -31,27 +31,27 @@ import {
 } from "@posthog/quill";
 import { MCP_TOOL_PERMISSION_OPTIONS } from "@posthog/shared";
 import type { Task } from "@posthog/shared/domain-types";
-import { useOptionalAuthenticatedClient } from "@posthog/ui/features/auth/authClient";
-import { useCurrentUser } from "@posthog/ui/features/auth/useCurrentUser";
-import { useUsageLimitStore } from "@posthog/ui/features/billing/usageLimitStore";
+import { useOptionalAuthenticatedClient } from "@hoggium/ui/features/auth/authClient";
+import { useCurrentUser } from "@hoggium/ui/features/auth/useCurrentUser";
+import { useUsageLimitStore } from "@hoggium/ui/features/billing/usageLimitStore";
 import {
   spendStopMessage,
   useSpendStop,
-} from "@posthog/ui/features/billing/useSpendStop";
-import { PromptInput } from "@posthog/ui/features/message-editor/components/PromptInput";
-import { useDraftStore } from "@posthog/ui/features/message-editor/draftStore";
-import { PermissionSelector } from "@posthog/ui/features/permissions/PermissionSelector";
-import { CloudStreamDisconnectedBanner } from "@posthog/ui/features/sessions/components/CloudSessionLifecycle";
-import { ContextUsageIndicator } from "@posthog/ui/features/sessions/components/ContextUsageIndicator";
-import { ChatThread } from "@posthog/ui/features/sessions/components/chat-thread/ChatThread";
-import type { PromptRecallHandler } from "@posthog/ui/features/sessions/components/chat-thread/composerPromptRecall";
-import { CHAT_CONTENT_MAX_WIDTH } from "@posthog/ui/features/sessions/constants";
-import { useMessagingModeStore } from "@posthog/ui/features/sessions/messagingModeStore";
-import { useWorkspace } from "@posthog/ui/features/workspace/useWorkspace";
-import { useConnectivity } from "@posthog/ui/hooks/useConnectivity";
-import { toast } from "@posthog/ui/primitives/toast";
-import { TaskDetailSkeleton } from "@posthog/ui/router/routeSkeletons";
-import { logger } from "@posthog/ui/shell/logger";
+} from "@hoggium/ui/features/billing/useSpendStop";
+import { PromptInput } from "@hoggium/ui/features/message-editor/components/PromptInput";
+import { useDraftStore } from "@hoggium/ui/features/message-editor/draftStore";
+import { PermissionSelector } from "@hoggium/ui/features/permissions/PermissionSelector";
+import { CloudStreamDisconnectedBanner } from "@hoggium/ui/features/sessions/components/CloudSessionLifecycle";
+import { ContextUsageIndicator } from "@hoggium/ui/features/sessions/components/ContextUsageIndicator";
+import { ChatThread } from "@hoggium/ui/features/sessions/components/chat-thread/ChatThread";
+import type { PromptRecallHandler } from "@hoggium/ui/features/sessions/components/chat-thread/composerPromptRecall";
+import { CHAT_CONTENT_MAX_WIDTH } from "@hoggium/ui/features/sessions/constants";
+import { useMessagingModeStore } from "@hoggium/ui/features/sessions/messagingModeStore";
+import { useWorkspace } from "@hoggium/ui/features/workspace/useWorkspace";
+import { useConnectivity } from "@hoggium/ui/hooks/useConnectivity";
+import { toast } from "@hoggium/ui/primitives/toast";
+import { TaskDetailSkeleton } from "@hoggium/ui/router/routeSkeletons";
+import { logger } from "@hoggium/ui/shell/logger";
 import {
   type ReactElement,
   useCallback,

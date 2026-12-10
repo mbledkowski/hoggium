@@ -1,14 +1,11 @@
 import { useValues } from 'kea'
 
-import * as stopPng from '@posthog/brand/hoggies/png/stop'
+import { IconShieldExclamation } from '@posthog/icons'
 import { LemonCard } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { SupportModalButton } from 'scenes/authentication/shared/SupportModalButton'
 import { organizationLogic } from 'scenes/organizationLogic'
 import { SceneExport } from 'scenes/sceneTypes'
-
-const HedgehogStop = pngHoggie(stopPng)
 
 export const scene: SceneExport = {
     component: OrganizationDeactivated,
@@ -22,9 +19,9 @@ export function OrganizationDeactivated(): JSX.Element {
         <div className="max-w-[600px] mx-auto px-2 py-8">
             <LemonCard>
                 <div className="flex flex-col gap-4 items-center text-center">
-                    <HedgehogStop className="w-52 h-52" />
+                    <IconShieldExclamation className="text-5xl text-danger" />
                     <h3>Your organization has been deactivated. {isNotActiveReason}</h3>
-                    <SupportModalButton kind="support" billingIssue label="Contact support" />
+                    <SupportModalButton kind="support" billingIssue label="Contact your instance administrator" />
                 </div>
             </LemonCard>
         </div>

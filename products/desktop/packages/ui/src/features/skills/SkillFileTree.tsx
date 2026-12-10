@@ -8,7 +8,7 @@ import type { SkillFileEntry } from "@posthog/shared";
 import {
   TreeDirectoryRow,
   TreeFileRow,
-} from "@posthog/ui/primitives/TreeDirectoryRow";
+} from "@hoggium/ui/primitives/TreeDirectoryRow";
 import { type ReactNode, useMemo, useState } from "react";
 
 interface TreeDir {

@@ -1404,7 +1404,7 @@ class SurveySerializerCreateUpdateOnly(serializers.ModelSerializer):
         )
 
         if survey_white_label and not use_survey_white_labelling:
-            raise serializers.ValidationError("You need to upgrade to PostHog Enterprise to use white labelling")
+            raise serializers.ValidationError("White labelling is not available on this installation.")
 
         return value
 
@@ -2664,7 +2664,7 @@ class SurveyViewSet(ApprovalHandlingMixin, TeamAndOrgViewSetMixin, AccessControl
         related_targeting_flag = instance.targeting_flag
         related_internal_targeting_flag = instance.internal_targeting_flag
         # Only the user-defined targeting flag is gated; the internal targeting flag is a
-        # PostHog-managed implementation detail, so deleting a survey that only has one
+        # Hoggium-managed implementation detail, so deleting a survey that only has one
         # must not require `feature_flag:write`.
         if related_targeting_flag:
             assert_feature_flag_write_scope(
@@ -3365,7 +3365,7 @@ class SurveyViewSet(ApprovalHandlingMixin, TeamAndOrgViewSetMixin, AccessControl
 
         environment_is_allowed = settings.DEBUG or is_cloud()
         if not environment_is_allowed or not gemini_configured():
-            raise exceptions.ValidationError("survey summary is only supported in PostHog Cloud")
+            raise exceptions.ValidationError("Survey summaries are not available on this installation.")
 
         # Same AI-processing gate that summary_headline uses — applies to per-question summaries too.
         if not self.team.organization.is_ai_data_processing_approved:
@@ -3533,7 +3533,7 @@ class SurveyViewSet(ApprovalHandlingMixin, TeamAndOrgViewSetMixin, AccessControl
             )
         if not settings.EE_AVAILABLE:
             return Response(
-                {"error": "Generating survey headlines requires the enterprise backend"},
+                {"error": "Generating survey headlines is not available on this installation."},
                 status=status.HTTP_501_NOT_IMPLEMENTED,
             )
 
@@ -3575,9 +3575,7 @@ class SurveyViewSet(ApprovalHandlingMixin, TeamAndOrgViewSetMixin, AccessControl
             raise exceptions.NotAuthenticated()
 
         if not (settings.DEBUG or is_cloud()):
-            raise exceptions.ValidationError(
-                "survey translation generation is only supported in PostHog Cloud or DEBUG mode"
-            )
+            raise exceptions.ValidationError("Survey translation generation is not available on this installation.")
 
         if not gemini_configured():
             raise exceptions.ValidationError(
@@ -4151,7 +4149,7 @@ def _is_posthog_survey_domain(domain: str) -> bool:
 
 def _is_another_organizations_proxy_domain(request: HttpRequest, survey: Survey) -> bool:
     domain = _request_domain(request)
-    # Every organization's surveys live on PostHog's survey domain. A row registered before it was reserved can't own it.
+    # Every organization's surveys live on Hoggium's survey domain. A row registered before it was reserved can't own it.
     if _is_posthog_survey_domain(domain):
         return False
     return (

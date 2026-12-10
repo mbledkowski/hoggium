@@ -1,6 +1,6 @@
 import { useActions } from 'kea'
 
-import { Badge, Button, Heading, Text } from '@posthog/quill'
+import { Badge, Button, Heading, Text } from '@hoggium/quill'
 
 import { OrganizationOAuthApplicationDetailApi } from '~/generated/core/api.schemas'
 

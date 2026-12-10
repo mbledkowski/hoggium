@@ -196,7 +196,7 @@ NON_RETRYABLE_ERRORS: dict[str, str | None] = {
     # parameter value. A retry gets the same answer.
     f"400 Client Error: Bad Request for url: {API_BASE_URL}/customer_invoices/": (
         "Pennylane refused the request for a table read from each customer invoice "
-        "(invoice lines, payments, installments or comments). Turn off that table and contact PostHog support."
+        "(invoice lines, payments, installments or comments). Turn off that table and contact your administrator."
     ),
     f"403 Client Error: Forbidden for url: {API_BASE_URL}": (
         "Your Pennylane API token doesn't have the scope for one of the tables you sync. "

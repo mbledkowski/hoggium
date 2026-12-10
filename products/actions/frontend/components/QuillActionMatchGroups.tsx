@@ -1,7 +1,7 @@
 import { Field as KeaField } from 'kea-forms'
 
 import { IconPlus } from '@posthog/icons'
-import { Button, Skeleton } from '@posthog/quill'
+import { Button, Skeleton } from '@hoggium/quill'
 
 import { ActionStepType, ActionType } from '~/types'
 

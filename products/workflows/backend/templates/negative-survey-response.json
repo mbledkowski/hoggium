@@ -228,7 +228,7 @@
                                     {
                                         "url": "{person.url}",
                                         "text": {
-                                            "text": "View person in PostHog",
+                                            "text": "View person in Hoggium",
                                             "type": "plain_text"
                                         },
                                         "type": "button"
@@ -242,7 +242,7 @@
                         "templating": "hog"
                     },
                     "username": {
-                        "value": "PostHog",
+                        "value": "Hoggium",
                         "templating": "hog"
                     },
                     "icon_emoji": {

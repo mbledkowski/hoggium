@@ -1,8 +1,7 @@
+import { Card, CardContent } from '@hoggium/quill'
+import { buildYTickFormatter } from '@hoggium/quill-charts'
 import type { App } from '@modelcontextprotocol/ext-apps'
 import { type ReactElement, useEffect, useMemo } from 'react'
-
-import { Card, CardContent } from '@posthog/quill'
-import { buildYTickFormatter } from '@posthog/quill-charts'
 
 import { FUNNEL_STEPS_BAR_SERIES_KEY } from 'products/product_analytics/frontend/insights/funnels/shared/funnelStepsBarShared'
 import { trendsFilterToYFormatterConfig } from 'products/product_analytics/frontend/insights/trends/shared/trendsAxisFormat'

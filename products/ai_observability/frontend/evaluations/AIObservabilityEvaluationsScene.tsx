@@ -3,7 +3,7 @@ import { combineUrl, router } from 'kea-router'
 
 import { IconArrowLeft, IconPlus } from '@posthog/icons'
 import { LemonBanner, LemonButton, LemonInput, LemonModal, Link } from '@posthog/lemon-ui'
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import { AccessControlAction } from 'lib/components/AccessControlAction'
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'

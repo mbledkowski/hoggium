@@ -47,7 +47,7 @@ NAMING_CONVENTION_ERROR = "Hasura uses the graphql-default naming convention"
 NAMESPACE_ERROR = "Hasura puts its root fields under a namespace"
 REQUEST_FAILED_ERROR = "Hasura request failed"
 RESPONSE_TOO_LARGE_ERROR = "Hasura response exceeded the size limit"
-URL_NOT_ALLOWED_ERROR = "PostHog can't connect to this Hasura URL"
+URL_NOT_ALLOWED_ERROR = "Hoggium can't connect to this Hasura URL"
 # Postgres stops a query that runs longer than its `statement_timeout`; Hasura passes the text on.
 STATEMENT_TIMEOUT_ERROR = "canceling statement due to statement timeout"
 
@@ -102,7 +102,7 @@ class HasuraResumeConfig:
 
 
 def resolve_graphql_url(raw_url: str) -> str:
-    """Normalize the URL the user typed and check that PostHog may send the admin secret there.
+    """Normalize the URL the user typed and check that Hoggium may send the admin secret there.
 
     Users paste the project URL from Hasura Cloud (`https://x.hasura.app`) as often as the full
     endpoint, so an empty path gets Hasura's fixed `/v1/graphql` path.
@@ -220,7 +220,7 @@ def _check_naming_convention(root_fields: list[dict[str, Any]]) -> None:
     # `ASC` and `_is_null` to `_isNull`. The page queries here use the hasura-default names.
     if any(arg.get("name") == "orderBy" for field in root_fields for arg in field.get("args") or []):
         raise HasuraGraphQLError(
-            f"{NAMING_CONVENTION_ERROR}, which PostHog can't read yet. Switch the source to the "
+            f"{NAMING_CONVENTION_ERROR}, which Hoggium can't read yet. Switch the source to the "
             "hasura-default naming convention to sync it."
         )
 
@@ -234,7 +234,7 @@ def _check_namespaces(root_fields: list[dict[str, Any]], types: dict[str, dict[s
             continue
         if any(_TABLE_ARGUMENTS <= {arg["name"] for arg in f.get("args") or []} for f in nested.get("fields") or []):
             raise HasuraGraphQLError(
-                f"{NAMESPACE_ERROR} ({field.get('name')}), which PostHog can't read yet. Remove the "
+                f"{NAMESPACE_ERROR} ({field.get('name')}), which Hoggium can't read yet. Remove the "
                 "root field namespace from the source in Hasura to sync it."
             )
 

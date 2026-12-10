@@ -43,7 +43,7 @@ Stamphog checks again every two minutes for up to an hour, and reviews the PR ag
 A transient failure must not silently drop labels across every queued PR.
 
 Each run is stored as a `ReviewRun` row with its evidence bundle.
-Runs are listed in the Stamphog runs page in the PostHog app (`/stamphog/runs`), and the same data is available through the stamphog API and its MCP tools (review runs, repo configs, digest runs).
+Runs are listed in the Stamphog runs page in the Hoggium app (`/stamphog/runs`), and the same data is available through the stamphog API and its MCP tools (review runs, repo configs, digest runs).
 Retrieving one run also returns the reviewer's reasoning, the same text stamphog posts on GitHub.
 
 A project member can also ask for a review directly, by creating a review run (`POST code_review/approvals/runs/`, or the `code-review-approvals-runs-create` MCP tool), and then poll the run for its verdict.
@@ -56,8 +56,8 @@ A commit gets at most three of these reviews. After that, push a change to get a
 After a refusal on migrations alone, a request reviews the same commit again, at most three times, because a re-run of the `Migration risk` check can lift the refusal.
 A bot-authored PR is reviewed only when the repository names that bot under `bot_authors` in its policy, and then only when a pinned attestation vouches for every file in it.
 
-A repository can also let a clean PostHog Review run start a review, with the `review_on_clean_external_review` switch on the repo config API (off by default, `manager` level to change, reset when a placeholder row binds).
-The switch only makes sense in label mode, and only in a repository where PostHog Review runs automatic reviews when a PR opens or is marked ready.
+A repository can also let a clean Hoggium Review run start a review, with the `review_on_clean_external_review` switch on the repo config API (off by default, `manager` level to change, reset when a placeholder row binds).
+The switch only makes sense in label mode, and only in a repository where Hoggium Review runs automatic reviews when a PR opens or is marked ready.
 The API refuses it in `all` mode, because every PR gets a visible review there already, and a save that sets `review_mode` to `all` turns it off.
 Agents change it, and the other repo settings, with the `code-review-approvals-repositories-update` MCP tool (`PATCH code_review/approvals/repositories/{id}/`). For reviewers only when stamphog does not approve, turn the switch on before setting `routing_mode` to `fallback`.
 Such a run is silent: it has the `reviewhog_clean` trigger, and only an approval reaches the PR.
@@ -76,7 +76,7 @@ The `stamphog_review_timings` event marks a reused verdict with `stamphog_verdic
 ## Connect a repository
 
 1. Install the Stamphog GitHub App on your GitHub organization.
-2. Open Stamphog in the PostHog app and connect GitHub. The callback records the repositories you can reach with your own GitHub account. It adds none of them yet.
+2. Open Stamphog in the Hoggium app and connect GitHub. The callback records the repositories you can reach with your own GitHub account. It adds none of them yet.
 3. Add each repository you want reviewed from the **Add a repository** search (`POST code_review/approvals/repositories/add_repository`). Adding a repository turns its reviews on in label-triggered mode. The search lists the repositories you can add, from `GET repo_configs/available_repositories`.
 4. Expand the repository's row to change the **review mode**: "Label-triggered" (the default) reviews only PRs carrying the trigger label, "All PRs" reviews every pull request, and the trigger label there asks for another review of the same commit. Set the trigger label name next to the mode.
 5. Turn on **Include in the digest** if you want the daily Slack digest of merged PRs. The project needs a connected Slack integration first, or the digest run stops silently before posting.
@@ -209,12 +209,12 @@ That message changes as the pull request does: a person's approval, its dismissa
 A push leaves a person's approval standing, as GitHub does, unless the repository dismisses stale reviews.
 The message also carries 👀 while somebody is looking and ✅ while the request is approved. A merge or a close keeps the reactions it had.
 Each pull request has at most one active request, so asking again returns it.
-When the requester caused two or more messages in the last 7 days, the message says so, such as "5th this week". It matches the requester by PostHog account, Slack user or GitHub login, counts only messages that were posted, and keeps the number it was posted with.
+When the requester caused two or more messages in the last 7 days, the message says so, such as "5th this week". It matches the requester by Hoggium account, Slack user or GitHub login, counts only messages that were posted, and keeps the number it was posted with.
 The note is shown in Slack only, because pull request comments are public.
 
 A person can also post a pull request link as a new message in the repository's Broadcast channel, for example when the pull request is too big for Stamphog.
 Stamphog starts no review for it.
-The PostHog Slack app posts the request's message, with its "I'll take a look" button, as a reply in the thread of that post, and the reply follows the pull request like any other request's message.
+The Hoggium Slack app posts the request's message, with its "I'll take a look" button, as a reply in the thread of that post, and the reply follows the pull request like any other request's message.
 The post itself carries 👀 while somebody looks at one of its pull requests, and ✅ only once every one is approved or merged, because the channel shows the post and not its thread.
 Each distinct pull request link counts, up to five per post, and only a member of the project who could ask with `@posthog stamp` gets an answer.
 If the pull request already has an active request, the reply links to that request's message.
@@ -239,7 +239,7 @@ Why the digest works this way: [`docs/digest.md`](docs/digest.md).
 
 Reviewer routing requests reviews from the owners of the changed code (`backend/logic/routing/`, queued by its own webhook consumer).
 Owners come from `owners.yaml` at the default branch, read with stamphog's installation token, so a PR cannot name its own reviewers.
-The review requests, fork labels and routing comment come from the PostHog GitHub App, not from the Stamphog App, so the project also needs the PostHog GitHub App connected for the repository's owner. Without it, routing fails and requests nobody.
+The review requests, fork labels and routing comment come from the Hoggium GitHub App, not from the Stamphog App, so the project also needs the Hoggium GitHub App connected for the repository's owner. Without it, routing fails and requests nobody.
 When more than one owner is a candidate, one Claude Haiku call through the ai-gateway may cut owners whose part is trivial, with its own short-lived token capped far below the reviewer's.
 A diff too large for one call's input cap is split by owner over at most `MAX_CUT_CALLS` calls, smallest parts first.
 An owner that fits in none of them is requested.
@@ -257,8 +257,8 @@ A comment names the cut owners and why.
   - After an attested run, a verdict on the live head that is not an approval and that stamphog does not review again, or an approval retraction on the same head that starts no review, routes the live head in full unless the PR still keeps a reviewer.
 - `fallback`: owners are requested only when stamphog does not approve. If stamphog will not review the head (reviews disabled, a draft, a bot the policy does not name, an untrusted author, or label mode without the trigger label and with the clean-review switch off), routing runs at once, like `always`. Otherwise the head waits for the verdict:
   - An approval requests only the pinned owners of that head that no earlier routing of the PR requested, and says so in the comment. When there are none, it requests nobody. The cut step still judges every owner, so the run log shows who full routing would have asked: an owner the model kept is `not_requested`, an owner it cut is `cut` with the reason. The comment names no cuts.
-  - With the clean-review switch on, a head waits for the silent review that a clean PostHog Review run starts. A verdict the silent review withholds from the PR still routes, like a visible one, and the routing comment never names the verdict. A withheld WAIT routes in full. Only a reported attestation check, such as Migration risk, reviews the head again, and routing does not wait for it.
-  - When PostHog Review finds something, fails, or starts no automatic review of the head, it tells stamphog (`facade/tasks.py::queue_routing_after_external_review`). A PR that still waits on that head then routes in full with the `external_review` trigger, unless the live head has a stamphog review or the trigger label. When the author pushed since, before or after the opening event, the live head routes, because a push starts no silent review. A silent review that a gate refuses (author below write, untrusted author, a moved head, and so on) reports the same way. The report can arrive before the opening event saves its waiting record, so a report that finds no record tries again a minute later, like a routing task that finds another task's claim.
+  - With the clean-review switch on, a head waits for the silent review that a clean Hoggium Review run starts. A verdict the silent review withholds from the PR still routes, like a visible one, and the routing comment never names the verdict. A withheld WAIT routes in full. Only a reported attestation check, such as Migration risk, reviews the head again, and routing does not wait for it.
+  - When Hoggium Review finds something, fails, or starts no automatic review of the head, it tells stamphog (`facade/tasks.py::queue_routing_after_external_review`). A PR that still waits on that head then routes in full with the `external_review` trigger, unless the live head has a stamphog review or the trigger label. When the author pushed since, before or after the opening event, the live head routes, because a push starts no silent review. A silent review that a gate refuses (author below write, untrusted author, a moved head, and so on) reports the same way. The report can arrive before the opening event saves its waiting record, so a report that finds no record tries again a minute later, like a routing task that finds another task's claim.
   - A WAIT keeps waiting, because stamphog reviews again later. A WAIT on a head that was not waiting starts waiting there. A visible WAIT on a head that got only its pinned owners waits there again, because its review dismissed the approval before it ran, and the safety net routes the head in full unless a later verdict does.
   - Any other outcome (refused, escalate, gated, failed) routes in full.
   - A verdict for a head that the author pushed past, an approval included, routes the live head in full when the PR waits on either head, or got only the pinned owners of an older head, unless a review of the live head exists or comes for the trigger label. In label mode a push to an unlabeled PR stops no run, and a run that ends on a moved head reports a failure to routing for the same reason.
@@ -317,10 +317,10 @@ A migration whose `Migration risk` check has not reported gets the same WAIT the
 Anything less certain, such as a PR with renamed files, a dependency manifest next to a pending migration, or folder files that could not be read, gets the full review.
 A dismissed approval is also hidden on the PR timeline as outdated, so superseded reviews do not pile up. Hiding is best-effort and never blocks the dismissal.
 
-PostHog Review can ask for the gate result of one PR head (`check_approval_gates` in `backend/facade/api.py`) to choose how deep its automatic review goes.
+Hoggium Review can ask for the gate result of one PR head (`check_approval_gates` in `backend/facade/api.py`) to choose how deep its automatic review goes.
 The check reads the PR from GitHub and runs the same gate pre-check, with no LLM call.
 It never starts a review, creates no run, and writes nothing to GitHub.
-When the pre-check cannot settle the result, the check gives no answer, and PostHog Review keeps its default depth.
+When the pre-check cannot settle the result, the check gives no answer, and Hoggium Review keeps its default depth.
 
 Reviews run in an isolated Modal sandbox with per-run minted credentials.
 The sandbox fetches the PR head and its merge base at depth 1, checks out the head, and runs `review_local.py` against a pre-fetched context, with no GitHub token inside the sandbox.
@@ -356,4 +356,4 @@ Details and invariants: [AGENTS.md](AGENTS.md).
 - [AGENTS.md](AGENTS.md) - the invariants that keep approvals and the sandbox sound.
 - [`packages/pr-approval-agent/README.md`](packages/pr-approval-agent/README.md) - the engine: gates, tiers, policy file formats, evidence bundle.
 - [`docs/digest.md`](docs/digest.md) - the digest design note.
-- [`.stamphog/README.md`](../../.stamphog/README.md) - what the PostHog monorepo itself configures.
+- [`.stamphog/README.md`](../../.stamphog/README.md) - what the Hoggium monorepo itself configures.

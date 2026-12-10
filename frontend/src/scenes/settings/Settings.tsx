@@ -9,6 +9,7 @@ import { IconExternal, IconList } from '@posthog/icons'
 import { LemonButton, LemonDivider, Link } from '@posthog/lemon-ui'
 
 import { AccessDenied } from 'lib/components/AccessDenied'
+import { FeatureUnavailable } from 'lib/components/FeatureUnavailable/FeatureUnavailable'
 import { NotFound } from 'lib/components/NotFound'
 import { PayGateMini } from 'lib/components/PayGateMini/PayGateMini'
 import { SupportedPlatforms } from 'lib/components/SupportedPlatforms/SupportedPlatforms'
@@ -16,6 +17,7 @@ import { TimeSensitiveAuthenticationArea } from 'lib/components/TimeSensitiveAut
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 import { IconLink } from 'lib/lemon-ui/icons'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import {
     Button,
     cn,
@@ -47,7 +49,7 @@ import { ErrorBoundary } from '~/layout/ErrorBoundary'
 import { QuillSettingHeading } from './components/QuillSettingHeading'
 import { SettingSectionUnavailable } from './components/SettingSectionUnavailable'
 import { SearchResult, settingsLogic } from './settingsLogic'
-import { settingsNavTree } from './settingsNavTree'
+import { settingsNavTree, settingsSectionLabel } from './settingsNavTree'
 import { SettingLevelNames, SettingSection, SettingsLogicProps } from './types'
 
 export interface SettingOption {
@@ -96,6 +98,7 @@ export function Settings({
         toggleGroupCollapse,
         navigateToSetting,
     } = useActions(settingsLogic(props))
+    const { proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const todayRailNav = useFeatureFlag('TODAY_RAIL_NAV')
 
     // Tailwind `md` breakpoint (768px). Matches `screens.md` in common/tailwind/tailwind.config.js.
@@ -215,12 +218,14 @@ export function Settings({
                                   }
                               }}
                               disabledReason={
-                                  accessControl
-                                      ? getAccessControlDisabledReason(
-                                            accessControl.resourceType,
-                                            accessControl.minimumAccessLevel
-                                        )
-                                      : undefined
+                                  section.proprietaryOnly
+                                      ? proprietaryFeaturesDisabledReason
+                                      : accessControl
+                                        ? getAccessControlDisabledReason(
+                                              accessControl.resourceType,
+                                              accessControl.minimumAccessLevel
+                                          )
+                                        : undefined
                               }
                               data-attr={`settings-menu-item-${id}`}
                           >
@@ -403,11 +408,16 @@ function SettingsRenderer(props: SettingsLogicProps & { handleLocally: boolean }
     } = useValues(settingsLogic(props))
     const { selectSetting } = useActions(settingsLogic(props))
     const { user } = useValues(userLogic)
+    const { proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const todayRailNav = useFeatureFlag('TODAY_RAIL_NAV')
 
     const settingsInSidebar = !!selectedSetting && !!props.sectionId
 
     const settings = settingsInSidebar ? [selectedSetting] : allSettings
+
+    if (selectedSection?.proprietaryOnly && proprietaryFeaturesDisabledReason) {
+        return <FeatureUnavailable title={settingsSectionLabel(selectedSection)} reason={proprietaryFeaturesDisabledReason} />
+    }
 
     const content = (
         <div className="flex flex-col gap-y-8">

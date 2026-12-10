@@ -110,7 +110,7 @@ export const DEFAULT_CONFIG: DetectionConfig = {
 
 // ── Supported languages ──
 
-// ── PostHog entity types (for flag classification / stale detection) ──
+// ── Hoggium entity types (for flag classification / stale detection) ──
 
 export interface FeatureFlag {
   id: number;

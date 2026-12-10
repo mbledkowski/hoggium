@@ -28,10 +28,10 @@ cd "$ROOT_DIR"
 # --- Step 1: Build TypeScript locally ---
 
 echo "Building headless player..."
-pnpm --filter=@posthog/replay-headless build
+pnpm --filter=@hoggium/replay-headless build
 
 echo "Building recording-rasterizer worker..."
-pnpm --filter=@posthog/nodejs build
+pnpm --filter=@hoggium/nodejs build
 
 # --- Step 2: Build Docker image if needed ---
 
@@ -68,7 +68,7 @@ fi
 if [ "$current_hash" != "$previous_hash" ]; then
     echo "Docker image outdated or missing, rebuilding..."
     DOCKER_DEFAULT_PLATFORM="$PLATFORM" \
-        POSTHOG_RASTERIZER_IMAGE="$IMAGE_NAME" \
+        HOGGIUM_RASTERIZER_IMAGE="$IMAGE_NAME" \
         docker compose -f "$IMAGE_COMPOSE_FILE" build rasterizer
 
     mkdir -p "$(dirname "$HASH_FILE")"

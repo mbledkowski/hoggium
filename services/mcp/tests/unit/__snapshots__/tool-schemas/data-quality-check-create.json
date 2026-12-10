@@ -80,7 +80,7 @@
             "type": "string"
         },
         "subject_uuid": {
-            "description": "Id of the table, view, metric, or PostHog table to check.",
+            "description": "Id of the table, view, metric, or Hoggium table to check.",
             "type": "string"
         },
         "tags": {

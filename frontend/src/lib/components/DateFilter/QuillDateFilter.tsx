@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 
-import { DateTimePicker, Label, Switch } from '@posthog/quill'
+import { DateTimePicker, Label, Switch } from '@hoggium/quill'
 
 import { dayjs } from 'lib/dayjs'
 

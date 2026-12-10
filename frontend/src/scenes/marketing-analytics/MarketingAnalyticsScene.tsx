@@ -1,10 +1,10 @@
+import { Button } from '@hoggium/quill'
 import clsx from 'clsx'
 import { BindLogic, useActions, useValues } from 'kea'
 import { useEffect } from 'react'
 
 import { IconComment, IconGear, IconSparkles } from '@posthog/icons'
 import { LemonBadge, LemonBanner, LemonButton, LemonTabs, LemonTag, Link, Tooltip } from '@posthog/lemon-ui'
-import { Button } from '@posthog/quill'
 
 import { supportLogic } from 'lib/components/Support/supportLogic'
 import { FEATURE_FLAGS } from 'lib/constants'
@@ -135,7 +135,7 @@ const MarketingAnalyticsDashboard = (): JSX.Element => {
             <>
                 <LemonBanner type="info">
                     You can enable marketing analytics in the feature preview settings{' '}
-                    <Link to="https://app.posthog.com/settings/user-feature-previews#marketing-analytics">here</Link>.
+                    <Link to={urls.settings('user-feature-previews') + '#marketing-analytics'}>here</Link>.
                 </LemonBanner>
             </>
         )
@@ -364,7 +364,7 @@ const TAB_DESCRIPTIONS: Record<string, string> = {
     [MarketingAnalyticsTab.RETENTION]:
         "See how well the users each channel brings you stick around, grouped by the channel that first brought them in. Each percentage is the share of a cohort seen again, measured against the cohort's original size.",
     [MarketingAnalyticsTab.INTEGRATION_HEALTH]:
-        'Check that your ad platform campaigns are properly linked to UTM tracking in PostHog.',
+        'Check that your ad platform campaigns are properly linked to UTM tracking in Hoggium.',
     [MarketingAnalyticsTab.SETUP]:
         'Everything Marketing analytics needs to work: connected ad platforms, conversion goals, UTM mapping and attribution.',
 }

@@ -22,7 +22,7 @@ describe('PropertyKeyInfo', () => {
         )
         const name = screen.getByLabelText('Session duration')
         fireEvent.mouseEnter(name)
-        return { name, overlayText: screen.getByText(/Learn more about how PostHog tracks sessions/) }
+        return { name, overlayText: screen.getByText(/Learn more about how Hoggium tracks sessions/) }
     }
 
     it('keeps the overlay open when the pointer moves from the name into it', () => {

@@ -324,7 +324,7 @@ COHORT_USED_BY_WORKFLOWS_ERROR_CODE = "cohort_used_by_workflows"
 REALTIME_LIMIT_REACHED_ERROR_CODE = "realtime_limit_reached"
 REALTIME_CRITERIA_UNSUPPORTED_ERROR_CODE = "realtime_criteria_unsupported"
 REALTIME_CRITERIA_UNSUPPORTED_MESSAGE = (
-    "Realtime is on for this cohort, and PostHog can't prepare one of its criteria in realtime. "
+    "Realtime is on for this cohort, and Hoggium can't prepare one of its criteria in realtime. "
     "Change that criterion, or turn realtime off first."
 )
 
@@ -848,10 +848,10 @@ class AddPersonsToStaticCohortRequestSerializer(serializers.Serializer):
 class CohortRealtimeRequestSerializer(serializers.Serializer):
     enabled = serializers.BooleanField(
         help_text="True turns realtime on for the cohort and for every realtime cohort it includes as criteria, and "
-        "starts preparing them from past events. PostHog refuses that when the project's plan allows no more cohorts "
+        "starts preparing them from past events. Hoggium refuses that when the project's plan allows no more cohorts "
         "with realtime on, or when the criteria look back further than the plan allows. True for a cohort that is "
-        "already on, and that nothing is preparing, asks PostHog to prepare it again. False turns realtime off. "
-        "PostHog refuses that while a feature flag, an active workflow, or another cohort with realtime on reads the "
+        "already on, and that nothing is preparing, asks Hoggium to prepare it again. False turns realtime off. "
+        "Hoggium refuses that while a feature flag, an active workflow, or another cohort with realtime on reads the "
         "cohort.",
     )
 
@@ -1102,16 +1102,16 @@ class CSVConfig:
 
     @staticmethod
     def normalize_header(header: str) -> str:
-        # PostHog exports have written the person column as both "Person.id" and "Person .id". Dropping all whitespace lets both spellings match.
+        # Hoggium exports have written the person column as both "Person.id" and "Person .id". Dropping all whitespace lets both spellings match.
         return "".join(header.split()).lower()
 
     class ErrorMessages:
         EMPTY_FILE = "CSV file is empty. Please upload a CSV file with at least one row of data."
-        MISSING_ID_COLUMN = "Multi-column CSV must contain at least one column with a supported ID header: 'person_id', 'Person.id' (PostHog export format), 'distinct_id', 'distinct-id', or 'email'. Found columns: {columns}"
+        MISSING_ID_COLUMN = "Multi-column CSV must contain at least one column with a supported ID header: 'person_id', 'Person.id' (Hoggium export format), 'distinct_id', 'distinct-id', or 'email'. Found columns: {columns}"
         NO_VALID_IDS = "CSV file contains no valid person IDs, distinct IDs, or email addresses. Please ensure your file has data rows with person IDs, distinct IDs, or email addresses."
         ENCODING_ERROR = "CSV file encoding is not supported. Please save your file as UTF-8 and try again."
         FORMAT_ERROR = "CSV file format is invalid. Please check your file format and try again."
-        GENERIC_ERROR = "An error occurred while processing your CSV file. Please try again or contact support if the problem persists."
+        GENERIC_ERROR = "An error occurred while processing your CSV file. Please try again or contact your instance administrator if the problem persists."
         FILE_TOO_LARGE = "CSV file is larger than the limit of {limit}. Split the file into smaller parts and upload them one at a time."
         TOO_MANY_ROWS = (
             "CSV file has more than {limit} rows. Split the file into smaller parts and upload them one at a time."
@@ -1229,17 +1229,17 @@ _FLAG_CALL_CRITERION_TYPE_REASON = (
     'Only "Completed event", "Did not complete event" and "Completed an event multiple times" can use this event.'
 )
 _FLAG_CALL_WINDOW_REASON = (
-    f"PostHog keeps this event for {FLAG_EVALUATIONS_RETENTION_DAYS} days, so pick a range relative to today that goes back "
+    f"Hoggium keeps this event for {FLAG_EVALUATIONS_RETENTION_DAYS} days, so pick a range relative to today that goes back "
     f'{_MAX_FLAG_CALL_LOOKBACK_HOURS // 24} days or less, such as "Last 30 days".'
 )
 _FLAG_CALL_KEY_REASON = (
     'Add an event property filter where "Feature flag" equals one or more flag keys, and filter only on event '
     "properties."
 )
-_FLAG_CALL_COMPILE_REASON = "PostHog can't calculate this criterion. Check its count and its event property filters."
+_FLAG_CALL_COMPILE_REASON = "Hoggium can't calculate this criterion. Check its count and its event property filters."
 _FLAG_CALL_FILTER_REASON = "Use event property filters on this event instead of a SQL expression."
 _FLAG_CALL_SQL_EXPRESSION_REASON = (
-    "A SQL expression filter on another criterion in this cohort reads this event in a way PostHog can't "
+    "A SQL expression filter on another criterion in this cohort reads this event in a way Hoggium can't "
     "calculate. Change that filter, or filter on event properties instead."
 )
 
@@ -1527,7 +1527,7 @@ class CohortRealtimeReadinessSerializer(serializers.Serializer):
     state = serializers.ChoiceField(
         choices=CohortRealtimeState.choices,
         help_text="Whether feature flags can target this cohort now. `ready`: they can, and they "
-        "see membership changes within about a minute. `building` / `rebuilding`: PostHog is "
+        "see membership changes within about a minute. `building` / `rebuilding`: Hoggium is "
         "preparing the cohort from past events, and flags cannot target it yet. "
         "`needs_attention`: the cohort qualifies but nothing is preparing it. `off`: the cohort qualifies and "
         "realtime is off for it, so feature flags cannot target it until it is turned on. When `reason` is set, "
@@ -1555,9 +1555,9 @@ class CohortRealtimeReadinessSerializer(serializers.Serializer):
         "users. On an `off` cohort, the first of these that keeps it from being turned on: `unsupported_time_range`, "
         "one of its event criteria uses a time range realtime cohorts don't support. `history_over_limit`, its criteria "
         "look back further than the project's plan allows. On a `needs_attention` cohort, why nothing can prepare it: "
-        "`too_large_to_build`, the events in its criteria happen too often for PostHog to prepare it automatically. "
+        "`too_large_to_build`, the events in its criteria happen too often for Hoggium to prepare it automatically. "
         "`unsupported_time_range`, one of its event criteria uses a time range realtime cohorts don't support, so "
-        "PostHog can't prepare it. Null in every other case, including a `daily` cohort whose stored criteria don't "
+        "Hoggium can't prepare it. Null in every other case, including a `daily` cohort whose stored criteria don't "
         "show why.",
     )
     history_limit_days = serializers.IntegerField(
@@ -1728,7 +1728,7 @@ class CohortSerializer(SearchMatchTypeSerializerMixin, serializers.ModelSerializ
     realtime = serializers.SerializerMethodField()
     realtime_enabled = serializers.BooleanField(
         required=False,
-        help_text="Whether realtime is on for this cohort, so PostHog keeps its membership current for feature flags "
+        help_text="Whether realtime is on for this cohort, so Hoggium keeps its membership current for feature flags "
         "and workflows. Send true when you create a cohort to turn realtime on for it. It stays false when the project "
         "has no realtime cohorts or the cohort's criteria can't be realtime. For an existing cohort, use the `realtime` "
         "endpoint to turn it on or off.",
@@ -3683,8 +3683,8 @@ class CohortViewSet(TeamAndOrgViewSetMixin, ForbidDestroyModel, viewsets.ModelVi
         request_serializer=CohortRealtimeRequestSerializer,
         responses={200: CohortSerializer},
         description="Turn realtime on or off for a cohort. Turning it on also turns it on for every realtime cohort "
-        "it includes as criteria, and PostHog prepares them from past events before feature flags can target them. "
-        "Turning it on for a cohort that is already on, and that nothing is preparing, asks PostHog to prepare it again.",
+        "it includes as criteria, and Hoggium prepares them from past events before feature flags can target them. "
+        "Turning it on for a cohort that is already on, and that nothing is preparing, asks Hoggium to prepare it again.",
     )
     @action(methods=["POST"], detail=True, required_scopes=["cohort:write"])
     def realtime(self, request: ValidatedRequest, **kwargs) -> Response:

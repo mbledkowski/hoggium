@@ -12,7 +12,7 @@ import {
     Field,
     FieldError,
     FieldLabel,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { ObjectTags } from 'lib/components/ObjectTags/ObjectTags'
 import type { LoadTags } from 'lib/components/tagSelectLogic'

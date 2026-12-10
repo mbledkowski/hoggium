@@ -1,6 +1,5 @@
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle, cn } from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
-
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle, cn } from '@posthog/quill'
 
 import { pluralize } from 'lib/utils/strings'
 
@@ -59,7 +58,7 @@ export const ContentAutopilotPromptsOverview = (): JSX.Element => {
                 type="error"
                 action={{ children: 'Try again', onClick: loadPromptSetOverview, loading: overviewLoading }}
             >
-                Couldn't load the overview. Try again, and if it keeps happening contact support.
+                Couldn't load the overview. Try again, and if it keeps happening contact your instance administrator.
             </AiVisibilityBanner>
         )
     }

@@ -4,7 +4,7 @@ import type { MenuAction } from '../../menu/menuAction'
 import { type FilterControls, filterValue } from '../filtersContext'
 import { PROPERTY_FILTER_TYPE, type PropertyFilterConfig, type PropertyFilterValue } from './propertyFilterSpec'
 
-// PostHog's stand-in for a missing breakdown value, which no property filter can match.
+// Hoggium's stand-in for a missing breakdown value, which no property filter can match.
 const BREAKDOWN_PLACEHOLDER_PREFIX = '$$_posthog_breakdown_'
 const HISTOGRAM_BUCKET = /^\[-?[\d.e+-]+,\s*-?[\d.e+-]+\]$/
 

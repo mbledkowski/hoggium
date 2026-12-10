@@ -52,16 +52,16 @@ class TestSanitizeClientName(TestCase):
 class TestValidateClientName(TestCase):
     @parameterized.expand(
         [
-            ("prefix_posthog", "PostHog Client"),
+            ("prefix_posthog", "Hoggium Client"),
             ("prefix_posthog_lowercase", "posthog-integration"),
             ("word_official", "Official MCP Client"),
             ("word_verified", "My Verified App"),
             ("word_trusted_embedded", "MYTRUSTEDAPP"),
-            ("leading_space", " PostHog Wizard"),
+            ("leading_space", " Hoggium Wizard"),
             ("zero_width_space_prefix", "\u200bPostHog MCP"),
             ("word_joiner_prefix", "\u2060PostHog MCP"),
             ("hangul_filler_prefix", "\u3164PostHog MCP"),
-            ("leading_punctuation", "[PostHog] Wizard"),
+            ("leading_punctuation", "[Hoggium] Wizard"),
             ("split_by_space", "Post Hog Wizard"),
             ("cyrillic_er", "\u0420ostHog Wizard"),
             ("cyrillic_capitals", "\u0420\u041e\u0405\u0422\u041d\u041e\u050c"),
@@ -99,10 +99,10 @@ class TestValidateClientName(TestCase):
         [
             ("contains_but_not_prefixed_by_posthog", "Claude Code (posthog-local)"),
             ("unrelated_name", "My Analytics Dashboard"),
-            ("posthog_after_the_client_name", "Claude for PostHog"),
+            ("posthog_after_the_client_name", "Claude for Hoggium"),
             ("shares_a_prefix_with_posthog", "Postman Collections"),
             ("cyrillic_name", "\u0410\u043d\u0430\u043b\u0438\u0442\u0438\u043a\u0430"),
-            ("cyrillic_name_ending_with_posthog", "\u0410\u043d\u0430\u043b\u0438\u0442\u0438\u043a\u0430 PostHog"),
+            ("cyrillic_name_ending_with_posthog", "\u0410\u043d\u0430\u043b\u0438\u0442\u0438\u043a\u0430 Hoggium"),
             ("cjk_name", "\u6570\u636e\u5206\u6790 Client"),
             ("emoji_name", "\U0001f994 Hedgehog Helper"),
             ("blocked_word_split_across_words", "Trust Edition Sync"),
@@ -112,7 +112,7 @@ class TestValidateClientName(TestCase):
         validate_client_name(value)
 
     def test_overlong_name_gets_only_the_length_error(self):
-        serializer = DCRRequestSerializer(data={"client_name": "PostHog " + "x" * CLIENT_NAME_MAX_LENGTH})
+        serializer = DCRRequestSerializer(data={"client_name": "Hoggium " + "x" * CLIENT_NAME_MAX_LENGTH})
 
         self.assertFalse(serializer.is_valid())
         self.assertEqual([error.code for error in serializer.errors["client_name"]], ["max_length"])
@@ -121,8 +121,8 @@ class TestValidateClientName(TestCase):
 class TestValidateCimdClientName(TestCase):
     @parameterized.expand(
         [
-            ("prefix", "PostHog Client"),
-            ("suffix", "Claude for PostHog"),
+            ("prefix", "Hoggium Client"),
+            ("suffix", "Claude for Hoggium"),
             ("middle_lowercase", "acme posthog sync"),
             ("split_by_space", "Acme Post Hog"),
             ("split_by_punctuation", "Acme Post-Hog"),
@@ -145,6 +145,7 @@ class TestValidateCimdClientName(TestCase):
             ("bullet_between_words", "Acme Post\u2022Hog"),
             ("non_latin_letter_between_words", "Acme Post\u05d0Hog"),
             ("blocked_word", "Acme Trusted Client"),
+            ("upstream_product_name", "Claude for PostHog"),
             ("blocked_word_with_cyrillic_o", "Acme \u041efficial Client"),
         ]
     )
@@ -154,8 +155,8 @@ class TestValidateCimdClientName(TestCase):
 
     def test_error_does_not_reveal_the_exemption(self):
         with self.assertRaises(serializers.ValidationError) as ctx:
-            validate_cimd_client_name("Claude for PostHog", "https://app.example.com/client.json")
-        self.assertEqual(ctx.exception.detail, ["Client name cannot contain 'PostHog'"])
+            validate_cimd_client_name("Claude for Hoggium", "https://app.example.com/client.json")
+        self.assertEqual(ctx.exception.detail, ["Client name cannot contain 'Hoggium' or 'posthog'"])
 
     def test_allows_posthog_on_posthog_controlled_urls(self):
         validate_cimd_client_name("PostHog Artifacts", "https://artifacts.posthog.com/oauth/client-metadata.json")
@@ -173,7 +174,7 @@ class TestIsPosthogControlledUrl(TestCase):
         [
             ("apex", "https://posthog.com/.well-known/oauth/hogli/client-metadata.json", True),
             ("subdomain", "https://artifacts.posthog.com/oauth/client-metadata.json", True),
-            ("uppercase_and_trailing_dot", "https://Artifacts.PostHog.com./client.json", True),
+            ("uppercase_and_trailing_dot", "https://Artifacts.PostHog.COM./client.json", True),
             ("net", "https://tools.posthog.net/client.json", True),
             ("dev", "https://posthog.dev/client.json", True),
             ("webhooks_host", "https://webhooks.us.posthog.com/public/webhooks/abc", False),

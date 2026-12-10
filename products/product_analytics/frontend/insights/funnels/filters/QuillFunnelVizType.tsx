@@ -11,7 +11,7 @@ import {
     DropdownMenuRadioItem,
     DropdownMenuTrigger,
     SelectTriggerIcon,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { FunnelLayout } from 'lib/constants'
 

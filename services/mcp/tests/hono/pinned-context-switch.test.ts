@@ -181,7 +181,6 @@ function requestHeaders({
         'Content-Type': 'application/json',
         Accept: 'application/json, text/event-stream',
         'x-posthog-mcp-mode': mode,
-        'x-posthog-flag-overrides': JSON.stringify({ 'organization-billing-api': true }),
         ...(sessionId ? { 'mcp-session-id': sessionId } : {}),
         ...(userAgent ? { 'User-Agent': userAgent } : {}),
     }
@@ -263,13 +262,13 @@ async function postBatch(
     return (await response.json()) as Array<Omit<ToolCallResponse, 'status'>>
 }
 
-// The project the query tool and the org the billing tool really call, or null when the tool calls nothing.
+// The project the query tool and the org the organization tool really call, or null when the tool calls nothing.
 async function targets(options: CallOptions): Promise<{ project: string | null; org: string | null }> {
     apiPaths.length = 0
     await postToolCall('execute-sql', { query: 'SELECT 1' }, options)
     const project = apiPaths.map((path) => /^\/api\/environments\/([^/]+)\//.exec(path)?.[1]).find(Boolean) ?? null
     apiPaths.length = 0
-    await postToolCall('billing-subscription-get', {}, options)
+    await postToolCall('organization-get', {}, options)
     const org = apiPaths.map((path) => /^\/api\/organizations\/([^/]+)\//.exec(path)?.[1]).find(Boolean) ?? null
     apiPaths.length = 0
     return { project, org }
@@ -291,22 +290,22 @@ async function seedLegacySession(sessionId: string, state: Partial<SessionScoped
     await new RedisCache<SessionScopedState>(legacyPrefix, redis, 'session', 3600).setMany(state)
 }
 
-async function runQueryAndBilling(options: CallOptions = {}): Promise<string[]> {
+async function runQueryAndOrg(options: CallOptions = {}): Promise<string[]> {
     apiPaths.length = 0
     expect((await callTool('execute-sql', { query: 'SELECT 1' }, options)).isError).toBeFalsy()
-    expect((await callTool('billing-subscription-get', {}, options)).isError).toBeFalsy()
+    expect((await callTool('organization-get', {}, options)).isError).toBeFalsy()
     return [...apiPaths]
 }
 
-async function runBilling(options: CallOptions): Promise<{ isError?: boolean; paths: string[] }> {
+async function runOrg(options: CallOptions): Promise<{ isError?: boolean; paths: string[] }> {
     apiPaths.length = 0
-    const result = await callTool('billing-subscription-get', {}, options)
+    const result = await callTool('organization-get', {}, options)
     return { isError: result.isError, paths: [...apiPaths] }
 }
 
 const pathsFor = (projectId: string, orgId: string): string[] => [
     `/api/environments/${projectId}/mcp_tools/execute_sql/`,
-    `/api/organizations/${orgId}/billing/subscription/`,
+    `/api/organizations/${orgId}/`,
 ]
 
 async function cacheOtherProjectOnToken(token: string): Promise<void> {
@@ -331,15 +330,15 @@ describe('pinned project with switch-project (Hono)', () => {
             expect(switched.text).toContain(`Switched to project ${OTHER_PROJECT}`)
 
             // Each call resends the same pin, which must not revert the switch.
-            expect(await runQueryAndBilling({ token, sessionId: 'session-a' })).toEqual(
+            expect(await runQueryAndOrg({ token, sessionId: 'session-a' })).toEqual(
                 pathsFor(OTHER_PROJECT, OTHER_ORG)
             )
 
             // A second session on the same credential keeps its own pin.
-            expect(await runQueryAndBilling({ token, sessionId: 'session-b' })).toEqual(
+            expect(await runQueryAndOrg({ token, sessionId: 'session-b' })).toEqual(
                 pathsFor(PINNED_PROJECT, PINNED_ORG)
             )
-            expect(await runQueryAndBilling({ token, sessionId: 'session-a' })).toEqual(
+            expect(await runQueryAndOrg({ token, sessionId: 'session-a' })).toEqual(
                 pathsFor(OTHER_PROJECT, OTHER_ORG)
             )
         }
@@ -374,7 +373,7 @@ describe('pinned project with switch-project (Hono)', () => {
         const token = 'phx_missing_project'
         await cacheOtherProjectOnToken(token)
 
-        const result = await runBilling({ token, query: `?project_id=${MISSING_PROJECT}` })
+        const result = await runOrg({ token, query: `?project_id=${MISSING_PROJECT}` })
 
         expect(result.isError).toBe(true)
         expect(result.paths).toEqual([])
@@ -886,7 +885,7 @@ describe('pinned project with switch-project (Hono)', () => {
                     const context = `concurrent-session-${index}`
                     await Promise.all([
                         callTool('execute-sql', { query: 'SELECT 1', context }, session),
-                        callTool('billing-subscription-get', { context }, session),
+                        callTool('organization-get', { context }, session),
                     ])
                     return [...(apiPathsByIntent.get(context) ?? [])].sort()
                 })
@@ -1078,7 +1077,7 @@ describe('pinned project with switch-project (Hono)', () => {
         for (const credential of [token, `${token}_other`]) {
             for (const [name, args] of [
                 ['execute-sql', { query: 'SELECT 1' }],
-                ['billing-subscription-get', {}],
+                ['organization-get', {}],
             ] as const) {
                 const response = await postToolCall(name, args, { token: credential, sessionId, query })
                 expect(response).toMatchObject({ status: 200, error: { data: { reason: 'session_reset_required' } } })

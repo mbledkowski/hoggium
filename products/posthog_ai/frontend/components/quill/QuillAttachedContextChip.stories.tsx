@@ -5,7 +5,7 @@ import { urls } from 'scenes/urls'
 import { QuillAttachedContextChip } from './QuillAttachedContextChip'
 
 const meta: Meta<typeof QuillAttachedContextChip> = {
-    title: 'Products/PostHog AI/Quill context chip',
+    title: 'Products/Hoggium AI/Quill context chip',
     component: QuillAttachedContextChip,
     parameters: {
         pageUrl: urls.experiment(17),

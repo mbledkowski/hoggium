@@ -1,6 +1,6 @@
 import { useId } from 'react'
 
-import { Badge, Field, FieldContent, FieldDescription, FieldLabel, Switch } from '@posthog/quill'
+import { Badge, Field, FieldContent, FieldDescription, FieldLabel, Switch } from '@hoggium/quill'
 
 export function QuillNotificationSwitch({
     label,

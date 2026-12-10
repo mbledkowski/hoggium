@@ -98,7 +98,7 @@ const dimWhenNotSyncing = (_: unknown, schema: ExternalDataSourceSchema): string
     schema.should_sync ? '' : 'opacity-60'
 
 const PENDING_SELF_MANAGED_TABLE_NOTE =
-    'This table reads your bucket until you turn on syncing. The first sync imports it into PostHog.'
+    'This table reads your bucket until you turn on syncing. The first sync imports it into Hoggium.'
 
 type SchemaColumn = LemonTableColumn<ExternalDataSourceSchema, keyof ExternalDataSourceSchema | undefined>
 
@@ -162,9 +162,9 @@ const WEBHOOK_ISSUE_TOOLTIPS: Record<WebhookIssueEnumApi, string> = {
     not_registered:
         'This table uses webhook sync, but the source has no active webhook. Each sync reads the source API instead, which is slower and can read the whole table. Set up the webhook on the Webhook tab, or change the sync method.',
     missing_inputs:
-        'The webhook is missing a required setting, such as its signing secret, so PostHog drops every event it receives. Add the missing setting on the Webhook tab.',
+        'The webhook is missing a required setting, such as its signing secret, so Hoggium drops every event it receives. Add the missing setting on the Webhook tab.',
     not_routed:
-        "The source's webhook doesn't include this table, so PostHog drops its events. Set up the webhook again on the Webhook tab to add it.",
+        "The source's webhook doesn't include this table, so Hoggium drops its events. Set up the webhook again on the Webhook tab to add it.",
 }
 
 export function SchemasTab({ id }: SchemasTabProps): JSX.Element {
@@ -1149,11 +1149,11 @@ function SchemaBulkActions({
                             status="danger"
                             onClick={() =>
                                 LemonDialog.open({
-                                    title: `Delete ${pluralize(count, 'table', 'tables')} from PostHog?`,
+                                    title: `Delete ${pluralize(count, 'table', 'tables')} from Hoggium?`,
                                     description:
-                                        'Removes the synced tables from PostHog and turns off syncing for them. The data in the source is not touched.',
+                                        'Removes the synced tables from Hoggium and turns off syncing for them. The data in the source is not touched.',
                                     primaryButton: {
-                                        children: 'Delete from PostHog',
+                                        children: 'Delete from Hoggium',
                                         status: 'danger',
                                         onClick: () => run(() => bulkDeleteData(selected)),
                                     },
@@ -1161,7 +1161,7 @@ function SchemaBulkActions({
                                 })
                             }
                         >
-                            Delete tables from PostHog
+                            Delete tables from Hoggium
                         </LemonButton>
                     </>
                 }
@@ -1313,7 +1313,7 @@ export function SchemaRowMore({
                     )}
                     {schema.table && (
                         <Tooltip
-                            title={`Delete this table from PostHog. ${
+                            title={`Delete this table from Hoggium. ${
                                 externalSourceType ? `This will not delete the data in ${externalSourceType}` : ''
                             }`}
                         >
@@ -1324,7 +1324,7 @@ export function SchemaRowMore({
                                 status="danger"
                                 onClick={() => {
                                     LemonDialog.open({
-                                        title: `Delete ${schema.table?.name ?? schema.name} from PostHog?`,
+                                        title: `Delete ${schema.table?.name ?? schema.name} from Hoggium?`,
                                         description: `This also turns off syncing for the table.${
                                             externalSourceType
                                                 ? ` The data in ${externalSourceType} will not be touched.`
@@ -1339,7 +1339,7 @@ export function SchemaRowMore({
                                     })
                                 }}
                             >
-                                Delete table from PostHog
+                                Delete table from Hoggium
                             </LemonButton>
                         </Tooltip>
                     )}

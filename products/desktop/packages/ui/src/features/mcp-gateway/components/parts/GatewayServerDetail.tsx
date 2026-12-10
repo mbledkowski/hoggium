@@ -18,20 +18,20 @@ import type {
   McpAgentGrantScope,
   McpApprovalState,
   McpGatewayServer,
-} from "@posthog/api-client/posthog-client";
+} from "@hoggium/api-client/posthog-client";
 import {
   type GatewayConnectCredentials,
   gatewayConnectAuthType,
   gatewayConnectNeedsCredentials,
-} from "@posthog/core/mcp-gateway/gatewayConnect";
+} from "@hoggium/core/mcp-gateway/gatewayConnect";
 import {
   agentShareMessage,
   canEditGatewayPolicyScope,
   countPoliciesByState,
   formatAgo,
   getGatewayServerRemovalAction,
-} from "@posthog/core/mcp-gateway/gatewayServers";
-import { usableInstallationId } from "@posthog/core/mcp-gateway/gatewayToolDiscovery";
+} from "@hoggium/core/mcp-gateway/gatewayServers";
+import { usableInstallationId } from "@hoggium/core/mcp-gateway/gatewayToolDiscovery";
 import {
   Button as QuillButton,
   Switch as QuillSwitch,
@@ -39,32 +39,32 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@posthog/quill";
-import { useOptionalAuthenticatedClient } from "@posthog/ui/features/auth/authClient";
-import { UserAvatar } from "@posthog/ui/features/auth/UserAvatar";
-import { useCurrentUser } from "@posthog/ui/features/auth/useCurrentUser";
-import { AgentScopeToggle } from "@posthog/ui/features/mcp-gateway/components/parts/AgentScopeToggle";
+import { useOptionalAuthenticatedClient } from "@hoggium/ui/features/auth/authClient";
+import { UserAvatar } from "@hoggium/ui/features/auth/UserAvatar";
+import { useCurrentUser } from "@hoggium/ui/features/auth/useCurrentUser";
+import { AgentScopeToggle } from "@hoggium/ui/features/mcp-gateway/components/parts/AgentScopeToggle";
 import {
   gatewayUserName,
   RobotAvatar,
-} from "@posthog/ui/features/mcp-gateway/components/parts/avatars";
-import { GatewayConnectDialog } from "@posthog/ui/features/mcp-gateway/components/parts/GatewayConnectDialog";
-import { GatewayDeleteServerDialog } from "@posthog/ui/features/mcp-gateway/components/parts/GatewayDeleteServerDialog";
-import { GatewayToolRow } from "@posthog/ui/features/mcp-gateway/components/parts/GatewayToolRow";
-import { GiveAccessDialog } from "@posthog/ui/features/mcp-gateway/components/parts/GiveAccessDialog";
-import type { GatewayRoute } from "@posthog/ui/features/mcp-gateway/gatewayRoute";
+} from "@hoggium/ui/features/mcp-gateway/components/parts/avatars";
+import { GatewayConnectDialog } from "@hoggium/ui/features/mcp-gateway/components/parts/GatewayConnectDialog";
+import { GatewayDeleteServerDialog } from "@hoggium/ui/features/mcp-gateway/components/parts/GatewayDeleteServerDialog";
+import { GatewayToolRow } from "@hoggium/ui/features/mcp-gateway/components/parts/GatewayToolRow";
+import { GiveAccessDialog } from "@hoggium/ui/features/mcp-gateway/components/parts/GiveAccessDialog";
+import type { GatewayRoute } from "@hoggium/ui/features/mcp-gateway/gatewayRoute";
 import {
   type GatewayPolicyScope,
   TEAM_SCOPE,
   YOU_SCOPE,
-} from "@posthog/ui/features/mcp-gateway/hooks/gatewayKeys";
-import { useGatewayMembers } from "@posthog/ui/features/mcp-gateway/hooks/useGatewayMembers";
-import { useGatewayServers } from "@posthog/ui/features/mcp-gateway/hooks/useGatewayServers";
-import { useGatewayToolPolicies } from "@posthog/ui/features/mcp-gateway/hooks/useGatewayToolPolicies";
-import { useServiceAccounts } from "@posthog/ui/features/mcp-gateway/hooks/useServiceAccounts";
-import { ServerIcon } from "@posthog/ui/features/mcp-servers/components/parts/icons";
-import { LoadingState } from "@posthog/ui/primitives/LoadingState";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
-import { toast } from "@posthog/ui/primitives/toast";
+} from "@hoggium/ui/features/mcp-gateway/hooks/gatewayKeys";
+import { useGatewayMembers } from "@hoggium/ui/features/mcp-gateway/hooks/useGatewayMembers";
+import { useGatewayServers } from "@hoggium/ui/features/mcp-gateway/hooks/useGatewayServers";
+import { useGatewayToolPolicies } from "@hoggium/ui/features/mcp-gateway/hooks/useGatewayToolPolicies";
+import { useServiceAccounts } from "@hoggium/ui/features/mcp-gateway/hooks/useServiceAccounts";
+import { ServerIcon } from "@hoggium/ui/features/mcp-servers/components/parts/icons";
+import { LoadingState } from "@hoggium/ui/primitives/LoadingState";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
+import { toast } from "@hoggium/ui/primitives/toast";
 import {
   Badge,
   Button,

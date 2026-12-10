@@ -1,4 +1,4 @@
-import { getDeferredMessage } from "@posthog/core/code-review/reviewShellGeometry";
+import { getDeferredMessage } from "@hoggium/core/code-review/reviewShellGeometry";
 import {
   getImageMimeType,
   getVideoMimeType,

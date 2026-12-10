@@ -137,7 +137,7 @@ class TestDeliveryTestSend(APIBaseTest):
             (
                 "C-alerts",
                 "Insight alert '[TEST] Signups dropped' is firing",
-                ("Test alert from PostHog. No action is needed.",),
+                ("Test alert from Hoggium. No action is needed.",),
                 "https://app.example.com/alert",
                 {"posthog_delivery_test": "true"},
             )

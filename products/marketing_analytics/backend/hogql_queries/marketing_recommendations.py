@@ -178,7 +178,7 @@ class CampaignStats:
     budget_id: str | None = None
     target_cpa: float | None = None
     tracking_url_template: str | None = None
-    # False when its zero conversions may only mean that PostHog could not tie its visits to it.
+    # False when its zero conversions may only mean that Hoggium could not tie its visits to it.
     conversions_measured: bool = True
 
 
@@ -290,7 +290,7 @@ class RecommendationInputs:
     excluded_searches: frozenset[ExcludedSearch] = frozenset()
     policy_ads: tuple[PolicyAds, ...] = ()
     flagged_ads: tuple[FlaggedAd, ...] = ()
-    # False when campaign conversions come from PostHog goals: search terms then carry Google Ads conversions,
+    # False when campaign conversions come from Hoggium goals: search terms then carry Google Ads conversions,
     # which cannot be compared with or subtracted from the campaign's.
     search_term_conversions: bool = True
 
@@ -679,7 +679,7 @@ class _Recommender:
             tracking.account_name,
             f"Add {KEYWORD_PARAMETER} to the account's Final URL suffix",
             f"{missing:.0%} of the project's {tracking.sessions:,} Google Ads sessions in the selected dates have no "
-            "utm_term, so PostHog conversion goals cannot be tied to the keyword that brought each visitor.",
+            "utm_term, so Hoggium conversion goals cannot be tied to the keyword that brought each visitor.",
             None,
             "gain",
             "measured",
@@ -1673,7 +1673,7 @@ class _Recommender:
 
     # Advice to spend more waits for the brand negatives: blocking brand searches frees budget and changes the
     # impression share that advice relies on. Once the negative is in place, the leak card counts as applied and
-    # leaves the list, so holding the advice longer would leave nothing on screen. PostHog conversions still count
+    # leaves the list, so holding the advice longer would leave nothing on screen. Hoggium conversions still count
     # the brand conversions from before the negative, so then the advice waits for them to leave the date range.
     def _holds_spend_advice(self, campaign: CampaignStats, leak: _BrandSpend | None) -> bool:
         if leak is None:
@@ -2029,7 +2029,7 @@ class _Recommender:
         return cost / conversions if conversions else None
 
     def _sets_the_bar(self, campaign: CampaignStats) -> bool:
-        # With PostHog conversions, a leaking campaign keeps its brand conversions and would lower the bar for the rest.
+        # With Hoggium conversions, a leaking campaign keeps its brand conversions and would lower the bar for the rest.
         return campaign.conversions_measured and (
             self.inputs.search_term_conversions or not self._leak_to_fix(campaign, self.brand_spend)
         )

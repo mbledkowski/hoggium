@@ -1,4 +1,4 @@
-import { Button, cn } from '@posthog/quill'
+import { Button, cn } from '@hoggium/quill'
 
 type QuillInspectorToggleProps = Omit<React.ComponentProps<typeof Button>, 'variant' | 'size' | 'onClick'> & {
     pressed: boolean

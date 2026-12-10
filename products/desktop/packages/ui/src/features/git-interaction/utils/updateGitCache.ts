@@ -1,5 +1,5 @@
-import type { GitStateSnapshot } from "@posthog/core/git/router-schemas";
-import { resolveService } from "@posthog/di/container";
+import type { GitStateSnapshot } from "@hoggium/core/git/router-schemas";
+import { resolveService } from "@hoggium/di/container";
 import type { QueryClient } from "@tanstack/react-query";
 import {
   GIT_CACHE_KEY_PROVIDER,

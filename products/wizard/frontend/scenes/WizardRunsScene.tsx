@@ -1,7 +1,3 @@
-import { useActions, useValues } from 'kea'
-import { router } from 'kea-router'
-
-import { IconBook, IconRefresh, IconSearch, IconSparkles } from '@posthog/icons'
 import {
     Button,
     Dot,
@@ -15,11 +11,16 @@ import {
     SelectTrigger,
     SelectValue,
     Text,
-} from '@posthog/quill-primitives'
+} from '@hoggium/quill-primitives'
+import { useActions, useValues } from 'kea'
+import { router } from 'kea-router'
+
+import { IconBook, IconRefresh, IconSearch, IconSparkles } from '@posthog/icons'
 
 import { NotFound } from 'lib/components/NotFound'
 import { dayjs } from 'lib/dayjs'
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { SceneExport } from 'scenes/sceneTypes'
 import { userLogic } from 'scenes/userLogic'
 
@@ -98,6 +99,13 @@ export function WizardRunsScene(): JSX.Element {
         setRepository,
     } = useActions(wizardLibraryLogic)
 
+    const { proprietaryFeaturesAvailable, proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
+    const openLibraryDisabledReason = !proprietaryFeaturesAvailable
+        ? proprietaryFeaturesDisabledReason
+        : !wizardCloudRunAvailable
+          ? 'Cloud runs are not available on this instance'
+          : undefined
+
     const { cancelRunRequestLoading } = useValues(wizardRunDetailsLogic)
     const { cancelRun, copyRunId, selectRun } = useActions(wizardRunDetailsLogic)
 
@@ -121,7 +129,7 @@ export function WizardRunsScene(): JSX.Element {
                         variant="primary"
                         size="lg"
                         onClick={() => openLibrary()}
-                        disabled={!wizardCloudRunAvailable}
+                        disabledReason={openLibraryDisabledReason}
                     >
                         <IconBook />
                         Open Wizard Library
@@ -208,6 +216,7 @@ export function WizardRunsScene(): JSX.Element {
                 refreshing={refreshingRuns}
                 cancelling={cancelRunRequestLoading}
                 onOpenLibrary={openLibrary}
+                openLibraryDisabledReason={openLibraryDisabledReason}
                 onClearFilters={clearRunFilters}
                 onRefreshRuns={refreshRuns}
                 onSelect={(run) => selectRun(run, 'wizard_datatable')}

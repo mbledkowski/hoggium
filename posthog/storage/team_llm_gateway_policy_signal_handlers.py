@@ -1,7 +1,7 @@
 """
 Signal handlers that keep the llm-gateway policy cache in sync with Team state.
 
-Wired from PostHogConfig.ready() via connect_signal_handlers() so the receivers
+Wired from HoggiumConfig.ready() via connect_signal_handlers() so the receivers
 register in every Django process that can mutate a Team (web, asgi, workers),
 not only the ones that happen to import the Celery task module. The llm-gateway
 policy blob is keyed by api_token, so a revocation or token rotation that does

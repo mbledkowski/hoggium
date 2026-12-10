@@ -2,7 +2,7 @@ import './sidebar.scss'
 
 import { type ReactNode, useRef } from 'react'
 
-import { Autocomplete, AutocompleteClear, AutocompleteInput, AutocompleteList, cn } from '@posthog/quill'
+import { Autocomplete, AutocompleteClear, AutocompleteInput, AutocompleteList, cn } from '@hoggium/quill'
 
 import { highlightOption, toggleSectionWithArrow } from './sidebarTreeKeys'
 

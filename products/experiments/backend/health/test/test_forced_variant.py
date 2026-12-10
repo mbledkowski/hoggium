@@ -737,9 +737,9 @@ class TestForcedVariantReleaseCondition(TestCase):
         self.assertEqual(
             (finding.title, finding.detail, finding.evidence["variant_property"]),
             (
-                "Variants are assigned outside PostHog",
+                "Variants are assigned outside Hoggium",
                 "Each release condition that includes users serves one variant to the users with one value of the "
-                'property "checkout_arm". So the code that sets "checkout_arm" assigns the variants, not PostHog. '
+                'property "checkout_arm". So the code that sets "checkout_arm" assigns the variants, not Hoggium. '
                 "If it assigns at random, each variant gets similar users. If it assigns by "
                 "who the users are, for example by plan or country, a difference in the results can come from those "
                 "users and not from the variant.",

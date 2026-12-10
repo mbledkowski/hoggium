@@ -176,7 +176,7 @@ def test_build_message_blocks_includes_recipient_and_open_in_posthog_button(use_
     assert implement["action_id"] == "slack_app_implement_report"
     assert json.loads(implement["value"]) == {"integration_id": 7}
     assert "url" not in implement
-    assert review["text"]["text"] == "Review in PostHog"
+    assert review["text"]["text"] == "Review in Hoggium"
     assert review["url"] == report_url
     assert text == "Checkout errors spiked"
 
@@ -602,7 +602,7 @@ def test_dispatch_posts_to_team_channel_without_per_user_config(org_and_team, ai
     # The invite closes the message, and only while the org still approves AI data processing:
     # a reviewer can be added to a retained report after that approval is revoked. Which of the
     # two variants renders is the shared builder's decision, tested in products/slack_app.
-    assert ("@PostHog" in call_kwargs["blocks"][-1]["elements"][0]["text"]) is ai_approved
+    assert ("@Hoggium" in call_kwargs["blocks"][-1]["elements"][0]["text"]) is ai_approved
 
 
 @pytest.mark.django_db
@@ -674,7 +674,7 @@ def test_dispatch_posts_state_buttons_as_a_thread_reply_only_when_enabled(org_an
 )
 @pytest.mark.django_db
 def test_dispatch_records_the_notification_thread_for_the_report(org_and_team, target, posted_channel):
-    # The message invites a reply mentioning PostHog, which starts a task. Dropping the posted
+    # The message invites a reply mentioning Hoggium, which starts a task. Dropping the posted
     # `ts`, or storing the id we sent instead of the one Slack answered with, leaves that task
     # with no way back to the report it discusses.
     org, team = org_and_team

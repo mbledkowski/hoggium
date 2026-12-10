@@ -101,7 +101,7 @@ SEEDED_EVENT_NAMES = (
 
 
 def _fnv1a_hex(value: str) -> str:
-    # 64-bit FNV-1a as two 32-bit halves, matching `ids.ts` in @posthog/mcp bit for bit.
+    # 64-bit FNV-1a as two 32-bit halves, matching `ids.ts` in @hoggium/mcp bit for bit.
     h1, h2 = 0x84222325, 0xCBF29CE4
     for char in value:
         h1 = ((h1 ^ ord(char)) * 0x1B3) & 0xFFFFFFFF
@@ -144,7 +144,7 @@ TOOL_DESCRIPTIONS = {
     "dashboard_get": "Fetch a dashboard and the insights tiled on it.",
     "feature_flag_get": "Look up a feature flag's configuration and rollout conditions.",
     "error_tracking_issue_get": "Fetch an error-tracking issue and its impact.",
-    "docs_search": "Search the PostHog documentation and return the matching sections.",
+    "docs_search": "Search the Hoggium documentation and return the matching sections.",
     "logs_query": "Search the project's logs by service, level and text.",
     "person_get": "Look up a person and their properties by distinct id.",
     "experiment_get": "Fetch an experiment's setup and current results.",
@@ -1025,7 +1025,7 @@ OTHER_FEEDBACK: list[_FeedbackText] = [
         suggested_improvement="Return the active project name in the first tool result.",
     ),
     _FeedbackText(
-        summary="Tool results use a different date format from the PostHog app.",
+        summary="Tool results use a different date format from the Hoggium app.",
         suggested_improvement="Use ISO 8601 in every result and state the timezone.",
     ),
     _FeedbackText(

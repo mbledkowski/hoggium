@@ -197,7 +197,7 @@ class TodayViewSet(TeamAndOrgViewSetMixin, viewsets.ViewSet):
             404: OpenApiResponse(description="No checklist for this person."),
         },
         summary="Reset the person's seasonal checklist progress",
-        description="Forgets the items the person ticked and whether they hid the checklist, for the active campaign. Items PostHog sees as done stay done. 403 when the caller cannot reach the project that owns this environment. 404 when the person does not have the new navigation or the seasonal checklist flag, or when no campaign is active.",
+        description="Forgets the items the person ticked and whether they hid the checklist, for the active campaign. Items Hoggium sees as done stay done. 403 when the caller cannot reach the project that owns this environment. 404 when the person does not have the new navigation or the seasonal checklist flag, or when no campaign is active.",
     )
     @set_seasonal_progress.mapping.delete
     def reset_seasonal_progress(self, request: Request, **kwargs) -> Response:

@@ -11,7 +11,7 @@ export const getRubyInstallSteps = (ctx: OnboardingComponentsContext): StepDefin
             badge: 'required',
             content: (
                 <>
-                    <Markdown>Add the PostHog Ruby gem to your Gemfile:</Markdown>
+                    <Markdown>Add the Ruby gem to your Gemfile:</Markdown>
                     <CodeBlock
                         blocks={[
                             {
@@ -27,11 +27,11 @@ export const getRubyInstallSteps = (ctx: OnboardingComponentsContext): StepDefin
             ),
         },
         {
-            title: 'Configure PostHog',
+            title: 'Configure Hoggium',
             badge: 'required',
             content: (
                 <>
-                    <Markdown>Initialize the PostHog client with your project token and host:</Markdown>
+                    <Markdown>Initialize the client with your project token and host:</Markdown>
                     <CodeBlock
                         blocks={[
                             {

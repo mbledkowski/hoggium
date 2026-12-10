@@ -586,7 +586,7 @@
                         "templating": "hog"
                     },
                     "username": {
-                        "value": "PostHog",
+                        "value": "Hoggium",
                         "templating": "hog"
                     },
                     "blocks": {
@@ -595,14 +595,14 @@
                                 "type": "section",
                                 "text": {
                                     "type": "mrkdwn",
-                                    "text": "*{person.name}* ({person.properties.email}) has 3 days left on their trial and hasn't upgraded yet.\n<{person.url}|View person in PostHog>"
+                                    "text": "*{person.name}* ({person.properties.email}) has 3 days left on their trial and hasn't upgraded yet.\n<{person.url}|View person in Hoggium>"
                                 }
                             }
                         ],
                         "templating": "hog"
                     },
                     "text": {
-                        "value": "*{person.name}* ({person.properties.email}) has 3 days left on their trial and hasn't upgraded yet.\n<{person.url}|View person in PostHog>",
+                        "value": "*{person.name}* ({person.properties.email}) has 3 days left on their trial and hasn't upgraded yet.\n<{person.url}|View person in Hoggium>",
                         "templating": "hog"
                     }
                 }

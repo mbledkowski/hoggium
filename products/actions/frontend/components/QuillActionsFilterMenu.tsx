@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { DropdownMenu, DropdownMenuContent, FilterClearItem, FilterMenuTrigger } from '@posthog/quill'
+import { DropdownMenu, DropdownMenuContent, FilterClearItem, FilterMenuTrigger } from '@hoggium/quill'
 
 import { QuillTagsFilterSubMenu } from 'lib/components/QuillTagsFilterSubMenu'
 import { AnalyticsCreatedBySubMenu } from 'scenes/analytics/AnalyticsCreatedBySubMenu'

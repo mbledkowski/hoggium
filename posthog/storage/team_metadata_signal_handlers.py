@@ -1,7 +1,7 @@
 """
 Signal handlers that keep the team metadata cache in sync with Team state.
 
-Wired from PostHogConfig.ready() via connect_signal_handlers() so the receivers
+Wired from HoggiumConfig.ready() via connect_signal_handlers() so the receivers
 register in every Django process that can mutate a team (web, asgi, workers).
 Do not declare them in posthog.tasks.team_metadata: a web process imports that module
 only when its Celery app finalizes on the first task it sends, so a save in a process

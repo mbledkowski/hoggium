@@ -1,10 +1,10 @@
-import { resolveService } from "@posthog/di/container";
+import { resolveService } from "@hoggium/di/container";
 import {
   HOST_TRPC_CLIENT,
   type HostTrpcClient,
-} from "@posthog/host-router/client";
-import { useHostTRPC } from "@posthog/host-router/react";
-import type { HostRouter } from "@posthog/host-router/router";
+} from "@hoggium/host-router/client";
+import { useHostTRPC } from "@hoggium/host-router/react";
+import type { HostRouter } from "@hoggium/host-router/router";
 import type { MentionItem } from "@posthog/shared/domain-types";
 import { useQuery } from "@tanstack/react-query";
 import {

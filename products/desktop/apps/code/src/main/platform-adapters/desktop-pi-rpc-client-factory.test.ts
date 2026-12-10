@@ -1,17 +1,17 @@
 import type { PiRpcClient } from "@posthog/agent/pi/rpc-client";
-import type { RootLogger } from "@posthog/di/logger";
-import { ROOT_LOGGER } from "@posthog/di/logger";
+import type { RootLogger } from "@hoggium/di/logger";
+import { ROOT_LOGGER } from "@hoggium/di/logger";
 import {
   AGENT_AUTH,
   AGENT_MCP_APPS,
   MCP_SERVER_CONNECTION_SOURCE,
-} from "@posthog/workspace-server/services/agent/identifiers";
+} from "@hoggium/workspace-server/services/agent/identifiers";
 import type {
   AgentAuth,
   AgentMcpApps,
-} from "@posthog/workspace-server/services/agent/ports";
-import type { AuthProxyService } from "@posthog/workspace-server/services/auth-proxy/auth-proxy";
-import { AUTH_PROXY_SERVICE } from "@posthog/workspace-server/services/auth-proxy/identifiers";
+} from "@hoggium/workspace-server/services/agent/ports";
+import type { AuthProxyService } from "@hoggium/workspace-server/services/auth-proxy/auth-proxy";
+import { AUTH_PROXY_SERVICE } from "@hoggium/workspace-server/services/auth-proxy/identifiers";
 import { Container } from "inversify";
 import { describe, expect, it, vi } from "vitest";
 import { DesktopPiRpcClientFactory } from "./desktop-pi-rpc-client-factory";

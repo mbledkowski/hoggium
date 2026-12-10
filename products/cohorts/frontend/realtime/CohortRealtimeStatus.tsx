@@ -90,8 +90,8 @@ function rowContent(realtime: CohortRealtimeReadinessApi): RowContent | null {
                 tooltip: (
                     <div>
                         {realtime.state === 'rebuilding'
-                            ? 'The criteria changed, so PostHog is rebuilding this cohort from past events before feature flags can target it again. This usually takes under 30 minutes.'
-                            : 'PostHog is catching up on past events so feature flags can target this cohort. This usually takes under 30 minutes.'}
+                            ? 'The criteria changed, so Hoggium is rebuilding this cohort from past events before feature flags can target it again. This usually takes under 30 minutes.'
+                            : 'Hoggium is catching up on past events so feature flags can target this cohort. This usually takes under 30 minutes.'}
                     </div>
                 ),
             }
@@ -108,8 +108,8 @@ function rowContent(realtime: CohortRealtimeReadinessApi): RowContent | null {
                 tooltip: (
                     <div>
                         {realtime.reason === 'too_large_to_build'
-                            ? "Feature flags can't target this cohort yet. The events in its criteria happen too often for PostHog to prepare it automatically. Contact support to have it prepared."
-                            : 'Feature flags can\'t target this cohort yet because PostHog hasn\'t prepared it. Select "Try again" to have PostHog prepare it, and contact support if it stays unavailable.'}
+                            ? "Feature flags can't target this cohort yet. The events in its criteria happen too often for Hoggium to prepare it automatically. Contact your instance administrator to have it prepared."
+                            : 'Feature flags can\'t target this cohort yet because Hoggium hasn\'t prepared it. Select "Try again" to have Hoggium prepare it, and contact your instance administrator if it stays unavailable.'}
                     </div>
                 ),
             }
@@ -142,7 +142,7 @@ function rowContent(realtime: CohortRealtimeReadinessApi): RowContent | null {
                 label: <span className="text-secondary">Off</span>,
                 tooltip: (
                     <div>
-                        Realtime is off for this cohort, so feature flags can't target it. When you turn it on, PostHog
+                        Realtime is off for this cohort, so feature flags can't target it. When you turn it on, Hoggium
                         prepares the cohort from past events. This usually takes under 30 minutes.
                     </div>
                 ),
@@ -250,7 +250,7 @@ export function CohortRealtimeStatus({
                                 description:
                                     realtime?.state === 'person_properties'
                                         ? "Workflows won't see membership changes for this cohort as they happen. Feature flags read its person properties directly, so they keep targeting it."
-                                        : "Feature flags won't be able to target this cohort. If you turn realtime on again, PostHog prepares the cohort from past events again.",
+                                        : "Feature flags won't be able to target this cohort. If you turn realtime on again, Hoggium prepares the cohort from past events again.",
                                 primaryButton: {
                                     children: 'Turn off',
                                     status: 'danger',

@@ -10,7 +10,6 @@ use crate::{
         query::{check_query, run_query, MetadataResponse, Notice},
         tui::query::start_query_editor,
     },
-    invocation_context::context,
 };
 
 #[derive(Debug, Subcommand)]
@@ -53,7 +52,6 @@ pub fn query_command(query: &QueryCommand) -> Result<(), Error> {
             execute,
         } => {
             // Given this is an interactive command, we're happy enough to not join the capture handle
-            context().capture_command_invoked("query_editor");
             let res = start_query_editor(*debug)?;
             if !no_print {
                 crate::safe_println!("Final query: {res}");
@@ -67,7 +65,6 @@ pub fn query_command(query: &QueryCommand) -> Result<(), Error> {
         }
         QueryCommand::Run { query, debug } => {
             // Given this is an interactive command, we're happy enough to not join the capture handle
-            context().capture_command_invoked("query_run");
             let res = run_query(query)??;
             if *debug {
                 crate::safe_println!("{}", serde_json::to_string_pretty(&res)?);
@@ -78,7 +75,6 @@ pub fn query_command(query: &QueryCommand) -> Result<(), Error> {
             }
         }
         QueryCommand::Check { query, raw } => {
-            context().capture_command_invoked("query_check");
             let res = check_query(query)?;
             if *raw {
                 crate::safe_println!("{}", serde_json::to_string_pretty(&res)?);

@@ -9,9 +9,6 @@ export const EMAIL_TEMPLATE_RESOURCE_URI = 'ui://posthog/email-template.html'
 export const ERROR_DETAILS_RESOURCE_URI = 'ui://posthog/error-details.html'
 export const ERROR_ISSUE_RESOURCE_URI = 'ui://posthog/error-issue.html'
 export const ERROR_ISSUE_LIST_RESOURCE_URI = 'ui://posthog/error-issue-list.html'
-export const EXPERIMENT_RESOURCE_URI = 'ui://posthog/experiment.html'
-export const EXPERIMENT_LIST_RESOURCE_URI = 'ui://posthog/experiment-list.html'
-export const EXPERIMENT_RESULTS_RESOURCE_URI = 'ui://posthog/experiment-results.html'
 export const EXPLAIN_CHART_RESOURCE_URI = 'ui://posthog/explain-chart.html'
 export const FEATURE_FLAG_RESOURCE_URI = 'ui://posthog/feature-flag.html'
 export const FEATURE_FLAG_LIST_RESOURCE_URI = 'ui://posthog/feature-flag-list.html'
@@ -46,9 +43,6 @@ export type UiAppKey =
     | 'error-details'
     | 'error-issue'
     | 'error-issue-list'
-    | 'experiment'
-    | 'experiment-list'
-    | 'experiment-results'
     | 'explain-chart'
     | 'feature-flag'
     | 'feature-flag-list'
@@ -83,9 +77,6 @@ export const URI_MAP: Record<UiAppKey, string> = {
     'error-details': ERROR_DETAILS_RESOURCE_URI,
     'error-issue': ERROR_ISSUE_RESOURCE_URI,
     'error-issue-list': ERROR_ISSUE_LIST_RESOURCE_URI,
-    experiment: EXPERIMENT_RESOURCE_URI,
-    'experiment-list': EXPERIMENT_LIST_RESOURCE_URI,
-    'experiment-results': EXPERIMENT_RESULTS_RESOURCE_URI,
     'explain-chart': EXPLAIN_CHART_RESOURCE_URI,
     'feature-flag': FEATURE_FLAG_RESOURCE_URI,
     'feature-flag-list': FEATURE_FLAG_LIST_RESOURCE_URI,
@@ -124,9 +115,6 @@ export const DISPATCHABLE_APP_KEYS: UiAppKey[] = [
     'error-details',
     'error-issue',
     'error-issue-list',
-    'experiment',
-    'experiment-list',
-    'experiment-results',
     'explain-chart',
     'feature-flag',
     'feature-flag-list',
@@ -157,25 +145,25 @@ export const UI_APPS: Array<{
     resourceDomains?: string[]
 }> = [
     {
-        name: 'PostHog Action',
+        name: 'Hoggium Action',
         uri: ACTION_RESOURCE_URI,
         description: 'Action detail view',
         appDir: 'generated/action',
     },
     {
-        name: 'PostHog Action List',
+        name: 'Hoggium Action List',
         uri: ACTION_LIST_RESOURCE_URI,
         description: 'Action List view',
         appDir: 'generated/action-list',
     },
     {
-        name: 'PostHog Cohort',
+        name: 'Hoggium Cohort',
         uri: COHORT_RESOURCE_URI,
         description: 'Cohort detail view',
         appDir: 'generated/cohort',
     },
     {
-        name: 'PostHog Cohort List',
+        name: 'Hoggium Cohort List',
         uri: COHORT_LIST_RESOURCE_URI,
         description: 'Cohort List view',
         appDir: 'generated/cohort-list',
@@ -187,7 +175,7 @@ export const UI_APPS: Array<{
         appDir: 'debug',
     },
     {
-        name: 'PostHog Email Template',
+        name: 'Hoggium Email Template',
         uri: EMAIL_TEMPLATE_RESOURCE_URI,
         description: 'Email Template detail view',
         appDir: 'generated/email-template',
@@ -201,79 +189,61 @@ export const UI_APPS: Array<{
         ],
     },
     {
-        name: 'PostHog Error Details',
+        name: 'Hoggium Error Details',
         uri: ERROR_DETAILS_RESOURCE_URI,
         description: 'Error Details detail view',
         appDir: 'generated/error-details',
     },
     {
-        name: 'PostHog Error Issue',
+        name: 'Hoggium Error Issue',
         uri: ERROR_ISSUE_RESOURCE_URI,
         description: 'Error Issue detail view',
         appDir: 'generated/error-issue',
     },
     {
-        name: 'PostHog Error Issue List',
+        name: 'Hoggium Error Issue List',
         uri: ERROR_ISSUE_LIST_RESOURCE_URI,
         description: 'Error Issue List view',
         appDir: 'generated/error-issue-list',
     },
     {
-        name: 'PostHog Experiment',
-        uri: EXPERIMENT_RESOURCE_URI,
-        description: 'Experiment detail view',
-        appDir: 'generated/experiment',
-    },
-    {
-        name: 'PostHog Experiment List',
-        uri: EXPERIMENT_LIST_RESOURCE_URI,
-        description: 'Experiment List view',
-        appDir: 'generated/experiment-list',
-    },
-    {
-        name: 'PostHog Experiment Results',
-        uri: EXPERIMENT_RESULTS_RESOURCE_URI,
-        description: 'Experiment Results detail view',
-        appDir: 'generated/experiment-results',
-    },
-    {
-        name: 'PostHog Chart Explanation',
+        name: 'Hoggium Chart Explanation',
         uri: EXPLAIN_CHART_RESOURCE_URI,
         description: 'A trends chart with the moments that stand out highlighted, explained one chapter at a time.',
         appDir: 'explain-chart',
     },
     {
-        name: 'PostHog Feature Flag',
+        name: 'Hoggium Feature Flag',
         uri: FEATURE_FLAG_RESOURCE_URI,
         description: 'Feature Flag detail view',
         appDir: 'generated/feature-flag',
     },
     {
-        name: 'PostHog Feature Flag List',
+        name: 'Hoggium Feature Flag List',
         uri: FEATURE_FLAG_LIST_RESOURCE_URI,
         description: 'Feature Flag List view',
         appDir: 'generated/feature-flag-list',
     },
     {
-        name: 'PostHog Feature Flag Testing',
+        name: 'Hoggium Feature Flag Testing',
         uri: FEATURE_FLAG_TESTING_RESOURCE_URI,
         description: 'Feature Flag Testing detail view',
         appDir: 'generated/feature-flag-testing',
     },
     {
-        name: 'PostHog Inline Scan',
+        name: 'Hoggium Inline Scan',
         uri: INLINE_SCAN_RESOURCE_URI,
         description: 'Inline Scan detail view',
         appDir: 'generated/inline-scan',
     },
     {
-        name: 'PostHog Insight Actors',
+        name: 'Hoggium Insight Actors',
         uri: INSIGHT_ACTORS_RESOURCE_URI,
         description: 'Insight Actors detail view',
         appDir: 'generated/insight-actors',
     },
     {
-        name: 'PostHog Llm Costs',
+        name: 'Hoggium Llm Costs',
         uri: LLM_COSTS_RESOURCE_URI,
         description: 'Llm Costs detail view',
         appDir: 'generated/llm-costs',
@@ -281,13 +251,13 @@ export const UI_APPS: Array<{
     {
         name: 'Query Results',
         uri: QUERY_RESULTS_RESOURCE_URI,
-        description: 'Interactive visualization for PostHog query results',
+        description: 'Interactive visualization for Hoggium query results',
         appDir: 'query-results',
     },
     {
-        name: 'PostHog Render UI',
+        name: 'Hoggium Render UI',
         uri: RENDER_UI_RESOURCE_URI,
-        description: 'Renders the visualization for a PostHog MCP tool result',
+        description: 'Renders the visualization for a Hoggium MCP tool result',
         appDir: 'render-ui',
         resourceDomains: [
             'https://us-media.posthog.com/uploaded_media/',
@@ -299,55 +269,55 @@ export const UI_APPS: Array<{
         ],
     },
     {
-        name: 'PostHog Session Recording',
+        name: 'Hoggium Session Recording',
         uri: SESSION_RECORDING_RESOURCE_URI,
         description: 'Session Recording detail view',
         appDir: 'generated/session-recording',
     },
     {
-        name: 'PostHog Survey',
+        name: 'Hoggium Survey',
         uri: SURVEY_RESOURCE_URI,
         description: 'Survey detail view',
         appDir: 'generated/survey',
     },
     {
-        name: 'PostHog Survey Global Stats',
+        name: 'Hoggium Survey Global Stats',
         uri: SURVEY_GLOBAL_STATS_RESOURCE_URI,
         description: 'Survey Global Stats detail view',
         appDir: 'generated/survey-global-stats',
     },
     {
-        name: 'PostHog Survey List',
+        name: 'Hoggium Survey List',
         uri: SURVEY_LIST_RESOURCE_URI,
         description: 'Survey List view',
         appDir: 'generated/survey-list',
     },
     {
-        name: 'PostHog Survey Stats',
+        name: 'Hoggium Survey Stats',
         uri: SURVEY_STATS_RESOURCE_URI,
         description: 'Survey Stats detail view',
         appDir: 'generated/survey-stats',
     },
     {
-        name: 'PostHog Trace Span',
+        name: 'Hoggium Trace Span',
         uri: TRACE_SPAN_RESOURCE_URI,
         description: 'Trace Span detail view',
         appDir: 'generated/trace-span',
     },
     {
-        name: 'PostHog Trace Span List',
+        name: 'Hoggium Trace Span List',
         uri: TRACE_SPAN_LIST_RESOURCE_URI,
         description: 'Trace Span List view',
         appDir: 'generated/trace-span-list',
     },
     {
-        name: 'PostHog Vision Observation List',
+        name: 'Hoggium Vision Observation List',
         uri: VISION_OBSERVATION_LIST_RESOURCE_URI,
         description: 'Vision Observation List view',
         appDir: 'generated/vision-observation-list',
     },
     {
-        name: 'PostHog Visual Review Snapshots',
+        name: 'Hoggium Visual Review Snapshots',
         uri: VISUAL_REVIEW_SNAPSHOTS_RESOURCE_URI,
         description: 'Visual review run snapshots: diff viewer with accept and tolerate actions',
         appDir: 'visual-review-snapshots',
@@ -357,32 +327,32 @@ export const UI_APPS: Array<{
         ],
     },
     {
-        name: 'PostHog Workflow',
+        name: 'Hoggium Workflow',
         uri: WORKFLOW_RESOURCE_URI,
         description: 'Workflow detail view',
         appDir: 'generated/workflow',
     },
     {
-        name: 'PostHog Workflow Suggestions',
+        name: 'Hoggium Workflow Suggestions',
         uri: WORKFLOW_DATA_SUGGESTIONS_RESOURCE_URI,
         description: 'Suggested workflows built from the events a project sends, each with a Create workflow action.',
         appDir: 'workflow-data-suggestions',
     },
     {
-        name: 'PostHog Workflow List',
+        name: 'Hoggium Workflow List',
         uri: WORKFLOW_LIST_RESOURCE_URI,
         description: 'Workflow List view',
         appDir: 'generated/workflow-list',
     },
     {
-        name: 'PostHog Sending Rules',
+        name: 'Hoggium Sending Rules',
         uri: WORKFLOW_SENDING_RULES_RESOURCE_URI,
         description:
             'Sending rules for the project, with a button to apply the recommended frequency cap and a switch for engagement events.',
         appDir: 'workflow-sending-rules',
     },
     {
-        name: 'PostHog Messaging Setup',
+        name: 'Hoggium Messaging Setup',
         uri: WORKFLOW_SETUP_STATUS_RESOURCE_URI,
         description: 'The messaging setup checklist, with a link to finish each open step.',
         appDir: 'generated/workflow-setup-status',

@@ -1,6 +1,6 @@
 import type { McpToolPermissionRequest } from "@posthog/shared";
 import { mcpToolKey, posthogToolMeta } from "@posthog/shared";
-import type { PermissionToolCall } from "@posthog/ui/features/permissions/types";
+import type { PermissionToolCall } from "@hoggium/ui/features/permissions/types";
 
 export function buildPiMcpPermissionToolCall(
   request: McpToolPermissionRequest,

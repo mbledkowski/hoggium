@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 import { useState } from 'react'
 
-import { Badge, Skeleton, ToggleGroup, ToggleGroupItem } from '@posthog/quill-primitives'
+import { Badge, Skeleton, ToggleGroup, ToggleGroupItem } from '@hoggium/quill-primitives'
 
 import { useChartTheme } from 'lib/charts/hooks'
 import { BrandMark } from 'lib/components/BrandMark/BrandMark'

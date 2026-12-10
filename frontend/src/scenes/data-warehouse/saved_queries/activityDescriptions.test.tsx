@@ -102,7 +102,7 @@ describe('dataWarehouseSavedQueryActivityDescriber', () => {
         ).toBe('Max Hog updated the query on daily view because the view stg was renamed to staging')
     })
 
-    it('attributes a plan floor rewrite to PostHog', () => {
+    it('attributes a plan floor rewrite to Hoggium', () => {
         expect(
             describeText([change('sync_frequency_interval', '0:15:00', '6:00:00')], 'sync_frequency_plan_floor')
         ).toBe(

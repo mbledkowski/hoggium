@@ -11,7 +11,7 @@ import {
     EmptyMedia,
     EmptyTitle,
     Spinner,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { releaseImportLogic } from './releaseImportLogic'
 

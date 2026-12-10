@@ -48,7 +48,7 @@ import {
     TableHead,
     TableHeader,
     TableRow,
-} from '@posthog/quill-primitives'
+} from '@hoggium/quill-primitives'
 
 import { useColumnWidths } from './use-column-widths'
 

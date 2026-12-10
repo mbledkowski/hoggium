@@ -202,7 +202,7 @@ class ProjectDeletionPanel(Panel):
                     description=(
                         "Starts the workflow that deletes the project and all its data. A project "
                         "with ingested events waits before the delete starts. If a workflow is already running "
-                        f"for this project, PostHog does not start a second one.{_other_environments(obj)}"
+                        f"for this project, Hoggium does not start a second one.{_other_environments(obj)}"
                     ),
                     form_class=ReasonForm,
                     undo_hint=(

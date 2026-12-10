@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { Checkbox, Heading, Skeleton, Text } from '@posthog/quill'
+import { Checkbox, Heading, Skeleton, Text } from '@hoggium/quill'
 
 import { learnedLibrariesLogic } from './learnedLibrariesLogic'
 import { QuillRetryText } from './QuillRetryText'

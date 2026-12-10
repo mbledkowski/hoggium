@@ -62,7 +62,7 @@ describe('PostHogPermissionError', () => {
             method: 'GET',
         })
 
-        expect(error.message).toContain('PostHog API permission denied')
+        expect(error.message).toContain('Hoggium API permission denied')
         expect(error.missingScope).toBeUndefined()
     })
 })
@@ -92,7 +92,7 @@ describe('formatPermissionErrorMessage', () => {
 
         const text = formatPermissionErrorMessage(error)
 
-        expect(text).toContain('PostHog API permission denied')
+        expect(text).toContain('Hoggium API permission denied')
         expect(text).toContain('HTTP 403')
     })
 
@@ -371,7 +371,7 @@ describe('ApiClient fetchJson on 403 permission_denied', () => {
 })
 
 // Regression: an LLM agent passing a placeholder UUID to an MCP tool produced
-// a 404, and `handleToolError` captured it as a PostHog exception fingerprinted
+// a 404, and `handleToolError` captured it as a Hoggium exception fingerprinted
 // by tool name — creating a brand-new error tracking issue per tool every time
 // an agent fumbled a parameter. `handleToolError` must treat 4xx (and
 // validation errors) as recoverable agent input and reserve `captureException`

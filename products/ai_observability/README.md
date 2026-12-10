@@ -43,7 +43,7 @@ products/ai_observability/
   docs/                   # Product decision records (created with the first one)
   shared/                 # Constants and schemas shared across frontend, backend, capture and ingestion (crosslang/)
   manifest.tsx            # Scene + navigation registration
-  package.json            # Turborepo package (@posthog/products-ai-observability)
+  package.json            # Turborepo package (@hoggium/products-ai-observability)
 ```
 
 Query runners for the product live **outside** this folder in

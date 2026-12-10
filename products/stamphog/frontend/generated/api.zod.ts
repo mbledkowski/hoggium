@@ -4,7 +4,7 @@
  *   hogli build:openapi
  * Questions or issues? #team-devex on Slack
  *
- * PostHog API - generated
+ * Hoggium API - generated
  * OpenAPI spec version: 1.0.0
  */
 import * as zod from 'zod'
@@ -58,7 +58,7 @@ export const CodeReviewApprovalsRepositoriesCreateBody = /* @__PURE__ */ zod
             ),
         repository: zod
             .string()
-            .describe("Repository full name, e.g. 'PostHog\/posthog'. Set on create only, an update ignores it."),
+            .describe("Repository full name, e.g. 'owner\/repo'. Set on create only, an update ignores it."),
         enabled: zod
             .boolean()
             .optional()
@@ -95,7 +95,7 @@ export const CodeReviewApprovalsRepositoriesCreateBody = /* @__PURE__ */ zod
             .boolean()
             .optional()
             .describe(
-                "Whether a clean PostHog Review run on a pull request that opened or was marked ready starts a silent auto-approval review of that head, whatever review_mode says. A silent review posts only an approval: any other verdict is stored and nothing is written to the pull request. Only for review_mode 'label' in a repository where PostHog Review runs automatic reviews: 'all' refuses it, and setting review_mode to 'all' turns it off. With routing_mode 'fallback', a head waits for that silent review before routing. Defaults to false."
+                "Whether a clean Hoggium Review run on a pull request that opened or was marked ready starts a silent auto-approval review of that head, whatever review_mode says. A silent review posts only an approval: any other verdict is stored and nothing is written to the pull request. Only for review_mode 'label' in a repository where Hoggium Review runs automatic reviews: 'all' refuses it, and setting review_mode to 'all' turns it off. With routing_mode 'fallback', a head waits for that silent review before routing. Defaults to false."
             ),
         broadcast_enabled: zod
             .boolean()
@@ -141,7 +141,7 @@ export const CodeReviewApprovalsRepositoriesUpdateBody = /* @__PURE__ */ zod
             ),
         repository: zod
             .string()
-            .describe("Repository full name, e.g. 'PostHog\/posthog'. Set on create only, an update ignores it."),
+            .describe("Repository full name, e.g. 'owner\/repo'. Set on create only, an update ignores it."),
         enabled: zod
             .boolean()
             .optional()
@@ -178,7 +178,7 @@ export const CodeReviewApprovalsRepositoriesUpdateBody = /* @__PURE__ */ zod
             .boolean()
             .optional()
             .describe(
-                "Whether a clean PostHog Review run on a pull request that opened or was marked ready starts a silent auto-approval review of that head, whatever review_mode says. A silent review posts only an approval: any other verdict is stored and nothing is written to the pull request. Only for review_mode 'label' in a repository where PostHog Review runs automatic reviews: 'all' refuses it, and setting review_mode to 'all' turns it off. With routing_mode 'fallback', a head waits for that silent review before routing. Defaults to false."
+                "Whether a clean Hoggium Review run on a pull request that opened or was marked ready starts a silent auto-approval review of that head, whatever review_mode says. A silent review posts only an approval: any other verdict is stored and nothing is written to the pull request. Only for review_mode 'label' in a repository where Hoggium Review runs automatic reviews: 'all' refuses it, and setting review_mode to 'all' turns it off. With routing_mode 'fallback', a head waits for that silent review before routing. Defaults to false."
             ),
         broadcast_enabled: zod
             .boolean()
@@ -225,7 +225,7 @@ export const CodeReviewApprovalsRepositoriesPartialUpdateBody = /* @__PURE__ */ 
         repository: zod
             .string()
             .optional()
-            .describe("Repository full name, e.g. 'PostHog\/posthog'. Set on create only, an update ignores it."),
+            .describe("Repository full name, e.g. 'owner\/repo'. Set on create only, an update ignores it."),
         enabled: zod
             .boolean()
             .optional()
@@ -265,7 +265,7 @@ export const CodeReviewApprovalsRepositoriesPartialUpdateBody = /* @__PURE__ */ 
             .boolean()
             .optional()
             .describe(
-                "Whether a clean PostHog Review run on a pull request that opened or was marked ready starts a silent auto-approval review of that head, whatever review_mode says. A silent review posts only an approval: any other verdict is stored and nothing is written to the pull request. Only for review_mode 'label' in a repository where PostHog Review runs automatic reviews: 'all' refuses it, and setting review_mode to 'all' turns it off. With routing_mode 'fallback', a head waits for that silent review before routing. Defaults to false."
+                "Whether a clean Hoggium Review run on a pull request that opened or was marked ready starts a silent auto-approval review of that head, whatever review_mode says. A silent review posts only an approval: any other verdict is stored and nothing is written to the pull request. Only for review_mode 'label' in a repository where Hoggium Review runs automatic reviews: 'all' refuses it, and setting review_mode to 'all' turns it off. With routing_mode 'fallback', a head waits for that silent review before routing. Defaults to false."
             ),
         broadcast_enabled: zod
             .boolean()
@@ -300,7 +300,7 @@ export const CodeReviewApprovalsRepositoriesAddRepositoryCreateBody = /* @__PURE
         repository: zod
             .string()
             .describe(
-                "Repository full name, e.g. 'PostHog\/posthog'. It must be in one of the project's connected GitHub installations, as available_repositories lists them. A repository the project already has is turned back on."
+                "Repository full name, e.g. 'owner\/repo'. It must be in one of the project's connected GitHub installations, as available_repositories lists them. A repository the project already has is turned back on."
             ),
     })
     .describe('Request body for turning reviews on for a repository from a connected installation.')
@@ -346,7 +346,7 @@ export const CodeReviewApprovalsRunsCreateBody = /* @__PURE__ */ zod
         repository: zod
             .string()
             .describe(
-                "Full name of the GitHub repository, e.g. 'PostHog\/posthog'. It must be connected and enabled for auto-approval."
+                "Full name of the GitHub repository, e.g. 'owner\/repo'. It must be connected and enabled for auto-approval."
             ),
         pr_number: zod.number().min(1).describe('Pull request number on GitHub.'),
         allow_broadcast: zod

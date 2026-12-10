@@ -19,8 +19,8 @@ function makeRun(overrides: Partial<WizardRunApi>): WizardRunApi {
         workspace: { type: 'git_repository', repository: 'posthog/posthog' },
         program: {
             id: 'posthog-integration',
-            name: 'PostHog integration',
-            description: 'Set up PostHog',
+            name: 'Hoggium integration',
+            description: 'Set up Hoggium',
             wizard_version: '2.67.0',
             command: [],
             tags: [],

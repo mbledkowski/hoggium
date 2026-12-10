@@ -1,12 +1,12 @@
 import { readdirSync, statSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import type { AuthService } from "@posthog/core/auth/auth";
-import { MCP_APPS_SERVICE } from "@posthog/core/mcp-apps/identifiers";
-import type { McpAppsService } from "@posthog/core/mcp-apps/mcp-apps";
-import { UI_SERVICE } from "@posthog/core/ui/identifiers";
-import type { UIService } from "@posthog/core/ui/ui";
-import type { UpdatesService } from "@posthog/core/updates/updates";
+import type { AuthService } from "@hoggium/core/auth/auth";
+import { MCP_APPS_SERVICE } from "@hoggium/core/mcp-apps/identifiers";
+import type { McpAppsService } from "@hoggium/core/mcp-apps/mcp-apps";
+import { UI_SERVICE } from "@hoggium/core/ui/identifiers";
+import type { UIService } from "@hoggium/core/ui/ui";
+import type { UpdatesService } from "@hoggium/core/updates/updates";
 import {
   app,
   type BaseWindow,
@@ -84,18 +84,18 @@ export function buildApplicationMenu(): void {
 
 function buildAppMenu(): MenuItemConstructorOptions {
   return {
-    label: "PostHog",
+    label: "Hoggium",
     submenu: [
       {
-        label: "About PostHog",
+        label: "About Hoggium",
         click: () => {
           const info = getSystemInfo();
 
           dialog
             .showMessageBox({
               type: "info",
-              title: "About PostHog",
-              message: "PostHog",
+              title: "About Hoggium",
+              message: "Hoggium",
               detail: info,
               buttons: ["Copy", "OK"],
               defaultId: 1,

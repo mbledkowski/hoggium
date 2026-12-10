@@ -70,7 +70,7 @@ const digestRuns = {
         digestRun({
             id: '00000000-0000-0000-0000-0000000000e1',
             summary: EMPTY_SUMMARY,
-            audience_key: 'repo:PostHog/hogland',
+            audience_key: 'repo:Hoggium/hogland',
             slack_channel_id: 'C045EF6GH',
             slack_channel_name: '',
             resolution_source: 'slack_name_match',

@@ -70,12 +70,12 @@ def apply_sentry_migration(
                 "Some selected settings changed in Sentry since the preview. Load the preview again."
             )
         if not item.importable:
-            raise SentryMigrationSelectionError(f'"{item.sentry_setting}" has no PostHog equivalent to import.')
+            raise SentryMigrationSelectionError(f'"{item.sentry_setting}" has no Hoggium equivalent to import.')
         selected.append(item)
 
     rate_limits = [item.rate_limit for item in selected if item.rate_limit is not None]
     if len(rate_limits) > 1:
-        raise SentryMigrationSelectionError("PostHog has one rate limit per project. Select only one rate limit.")
+        raise SentryMigrationSelectionError("Hoggium has one rate limit per project. Select only one rate limit.")
 
     # The rebuilt plan reflects what this project has now, so a retried request doesn't create duplicates.
     pending = [item for item in selected if not item.already_in_posthog]
@@ -91,7 +91,7 @@ def apply_sentry_migration(
             except ExposedHogQLError as err:
                 # Raising inside the transaction rolls back the rules this import already created.
                 raise SentryMigrationSelectionError(
-                    f'PostHog can\'t use the pattern "{item.sentry_value}" from "{item.sentry_setting}": {err} '
+                    f'Hoggium can\'t use the pattern "{item.sentry_value}" from "{item.sentry_setting}": {err} '
                     "Deselect it and import again."
                 ) from err
         for key in built_in_keys:

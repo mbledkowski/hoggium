@@ -2,11 +2,9 @@ import { useActions, useValues } from 'kea'
 import { router } from 'kea-router'
 import type React from 'react'
 
-import * as construction2 from '@posthog/brand/hoggies/png/construction-2'
 import { IconOpenSidebar, IconPlus } from '@posthog/icons'
 import { LemonButton } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { taxonomicFilterLogic } from 'lib/components/TaxonomicFilter/taxonomicFilterLogic'
 import { TaxonomicFilterGroupType } from 'lib/components/TaxonomicFilter/types'
 import { Spinner } from 'lib/lemon-ui/Spinner/Spinner'
@@ -16,8 +14,6 @@ import { urls } from 'scenes/urls'
 
 import { ProductIntentContext, ProductKey } from '~/queries/schema/schema-general'
 import { getCoreFilterDefinition } from '~/taxonomy/helpers'
-
-const HedgehogConstruction2 = pngHoggie(construction2)
 
 function labelFor(key: string, type: TaxonomicFilterGroupType, fallback: string): string {
     return getCoreFilterDefinition(key, type)?.label ?? fallback
@@ -31,7 +27,6 @@ type EmptyStateProps = {
         text: string
     }
     docsUrl?: string
-    hog: React.ComponentType<{ className?: string }>
     groupType: TaxonomicFilterGroupType
 }
 
@@ -39,15 +34,12 @@ type TaxonomicFilterEmptyStateProps = {
     isLoading?: boolean
 }
 
-const EmptyState = ({ title, description, action, docsUrl, hog: Hog, groupType }: EmptyStateProps): JSX.Element => {
+const EmptyState = ({ title, description, action, docsUrl, groupType }: EmptyStateProps): JSX.Element => {
     const { push } = useActions(router)
     const { addProductIntentForCrossSell } = useActions(teamLogic)
 
     return (
         <div className="flex gap-4 items-center p-8 mt-4 w-full rounded">
-            <div className="w-32 h-32">
-                <Hog className="w-full h-full" />
-            </div>
             <div className="flex-1 text-center">
                 <h2 className="text-lg font-semibold">{title}</h2>
                 <p className="mt-2 text-sm text-secondary">{description}</p>
@@ -111,13 +103,12 @@ const DataWarehouseEmptyState = ({ isLoading = false }: { isLoading?: boolean })
         <EmptyState
             title="Connect external data"
             groupType={TaxonomicFilterGroupType.DataWarehouse}
-            description="Use data warehouse sources to import data from your external data into PostHog."
+            description="Use data warehouse sources to import data from your external data into Hoggium."
             action={{
                 to: urls.dataWarehouseSourceNew(),
                 text: 'New source',
             }}
             docsUrl="https://posthog.com/docs/data-warehouse"
-            hog={HedgehogConstruction2}
         />
     )
 }

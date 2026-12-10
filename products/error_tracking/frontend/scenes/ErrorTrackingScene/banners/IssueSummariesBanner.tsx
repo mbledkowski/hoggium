@@ -7,7 +7,6 @@ import { useOnMountEffect } from 'lib/hooks/useOnMountEffect'
 import { BannerCallout } from './BannerCallout'
 import { errorTrackingConfigurationSettingUrl } from './configurationSettingUrl'
 import { errorTrackingBannersLogic } from './errorTrackingBannersLogic'
-import { ReporterHog } from './reporterHog'
 
 const AI_FEATURES_SETTINGS_URL = errorTrackingConfigurationSettingUrl('error-tracking-ai-features')
 
@@ -20,7 +19,6 @@ export function IssueSummariesBanner({ navigation }: { navigation?: ReactNode })
 
     return (
         <BannerCallout
-            illustration={ReporterHog}
             title="Issue summaries are off for this project"
             description="Turn them on to get an AI summary of each new issue: what happened, the likely cause, who is affected, and a next step. Each summary uses your organization's AI credits."
             primaryAction={{

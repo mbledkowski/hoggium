@@ -23,7 +23,7 @@ export const getOpenAISteps = (ctx: OnboardingComponentsContext): StepDefinition
                         </Markdown>
                     </CalloutBox>
 
-                    <Markdown>Install the PostHog SDK and the OpenAI SDK.</Markdown>
+                    <Markdown>Install the SDK and the OpenAI SDK.</Markdown>
 
                     <CodeBlock
                         blocks={[
@@ -48,13 +48,13 @@ export const getOpenAISteps = (ctx: OnboardingComponentsContext): StepDefinition
             ),
         },
         {
-            title: 'Configure PostHog',
+            title: 'Configure Hoggium',
             badge: 'required',
             content: (
                 <>
                     <Markdown>
                         {dedent`
-                            Create a PostHog client, then swap in PostHog's OpenAI wrapper.
+                            Create a client, then swap in the SDK's OpenAI wrapper.
                         `}
                     </Markdown>
 
@@ -103,7 +103,7 @@ export const getOpenAISteps = (ctx: OnboardingComponentsContext): StepDefinition
                 <>
                     <Markdown>
                         {dedent`
-                            When you use the wrapped client to call OpenAI, PostHog automatically captures an
+                            When you use the wrapped client to call OpenAI, Hoggium automatically captures an
                             \`$ai_generation\` event.
                         `}
                     </Markdown>
@@ -250,7 +250,7 @@ export const getOpenAISteps = (ctx: OnboardingComponentsContext): StepDefinition
             content: (
                 <>
                     <Markdown>
-                        PostHog can also capture embedding generations as `$ai_embedding` events. The wrapped client
+                        Hoggium can also capture embedding generations as `$ai_embedding` events. The wrapped client
                         captures these automatically when you use the embeddings API:
                     </Markdown>
 

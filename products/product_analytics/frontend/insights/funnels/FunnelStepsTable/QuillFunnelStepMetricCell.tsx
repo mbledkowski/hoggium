@@ -1,7 +1,7 @@
 import { ReactNode } from 'react'
 
 import { IconFlag } from '@posthog/icons'
-import { Badge, Button, TableCell, Tooltip, TooltipContent, TooltipTrigger, cn } from '@posthog/quill'
+import { Badge, Button, TableCell, Tooltip, TooltipContent, TooltipTrigger, cn } from '@hoggium/quill'
 
 import { humanFriendlyDuration } from 'lib/utils/durations'
 import { humanFriendlyNumber, percentage } from 'lib/utils/numbers'

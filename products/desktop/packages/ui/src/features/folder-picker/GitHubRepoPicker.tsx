@@ -19,8 +19,8 @@ import {
   InputGroupButton,
   Text,
 } from "@posthog/quill";
-import { Spin, Spinner } from "@posthog/ui/primitives/Spinner";
-import { Tooltip } from "@posthog/ui/primitives/Tooltip";
+import { Spin, Spinner } from "@hoggium/ui/primitives/Spinner";
+import { Tooltip } from "@hoggium/ui/primitives/Tooltip";
 import { defaultFilter } from "cmdk";
 import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
 

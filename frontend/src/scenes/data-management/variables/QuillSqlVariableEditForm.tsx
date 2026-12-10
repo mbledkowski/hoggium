@@ -17,7 +17,7 @@ import {
     SelectValue,
     Skeleton,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { copyToClipboard } from 'lib/utils/copyToClipboard'
 import { QuillSettingFormField } from 'scenes/settings/components/QuillSettingFormField'

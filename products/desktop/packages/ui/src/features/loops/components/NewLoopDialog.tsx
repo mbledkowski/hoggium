@@ -1,4 +1,4 @@
-import { channelDisplayReference } from "@posthog/core/canvas/channelName";
+import { channelDisplayReference } from "@hoggium/core/canvas/channelName";
 import {
   Dialog,
   DialogContent,
@@ -6,8 +6,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@posthog/quill";
-import { navigateToLoopDetail } from "@posthog/ui/router/navigationBridge";
-import { useThemeStore } from "@posthog/ui/shell/themeStore";
+import { navigateToLoopDetail } from "@hoggium/ui/router/navigationBridge";
+import { useThemeStore } from "@hoggium/ui/shell/themeStore";
 import { Theme } from "@radix-ui/themes";
 import { useLoopWizardDialogStore } from "../loopWizardDialogStore";
 import { LoopForm } from "./LoopForm";
@@ -46,7 +46,7 @@ export function NewLoopDialog() {
         {open ? (
           <Theme
             appearance={isDarkMode ? "dark" : "light"}
-            accentColor={isDarkMode ? "yellow" : "orange"}
+            accentColor={isDarkMode ? "purple" : "ruby"}
             grayColor="slate"
             panelBackground="solid"
             radius="medium"

@@ -1,9 +1,10 @@
-import { useActions } from 'kea'
+import { useActions, useValues } from 'kea'
 
 import { IconArrowRight, IconSparkles } from '@posthog/icons'
 
 import { LemonCard } from 'lib/lemon-ui/LemonCard'
 
+import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
 import { sidePanelStateLogic } from '~/layout/navigation-3000/sidepanel/sidePanelStateLogic'
 import { SidePanelTab } from '~/types'
 
@@ -12,6 +13,9 @@ import { welcomeDialogLogic } from '../welcomeDialogLogic'
 export function AskMaxCard(): JSX.Element {
     const { openSidePanel } = useActions(sidePanelStateLogic)
     const { trackCardClick, closeDialog } = useActions(welcomeDialogLogic)
+    const { aiChatBackendAvailable } = useValues(aiShellLogic)
+    const unavailableReason = aiChatBackendAvailable ? null : AI_CHAT_UNAVAILABLE_REASON
+    const askAiLabel = 'Got questions? Ask Hoggium AI'
 
     const handleActivate = (): void => {
         trackCardClick('next_steps', 'sidepanel:max')
@@ -29,16 +33,20 @@ export function AskMaxCard(): JSX.Element {
             <button
                 type="button"
                 onClick={handleActivate}
+                disabled={!!unavailableReason}
+                title={unavailableReason ?? undefined}
                 data-attr="welcome-ask-max"
-                className="flex items-center gap-3 w-full p-4 text-left bg-transparent border-0 cursor-pointer hover:bg-accent-highlight-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--color-brand-yellow)] transition-colors"
-                aria-label="Got questions? Ask PostHog AI"
+                aria-label={unavailableReason ? `${askAiLabel}. ${unavailableReason}` : askAiLabel}
+                className="flex items-center gap-3 w-full p-4 text-left bg-transparent border-0 cursor-pointer hover:bg-accent-highlight-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent transition-colors disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-transparent"
             >
-                <div className="flex-shrink-0 w-10 h-10 rounded-full bg-[var(--color-brand-yellow)]/15 flex items-center justify-center text-[var(--color-brand-yellow)]">
+                <div className="flex-shrink-0 w-10 h-10 rounded-full bg-accent/15 flex items-center justify-center text-accent">
                     <IconSparkles className="text-xl" />
                 </div>
                 <div className="flex-1 min-w-0">
-                    <div className="font-semibold text-sm">Got questions? Ask PostHog AI</div>
-                    <div className="text-xs text-muted">Find anything in your data or ask how to use a feature</div>
+                    <div className="font-semibold text-sm">{askAiLabel}</div>
+                    <div className="text-xs text-muted">
+                        {unavailableReason ?? 'Find anything in your data or ask how to use a feature'}
+                    </div>
                 </div>
                 <IconArrowRight className="text-muted text-lg flex-shrink-0" />
             </button>

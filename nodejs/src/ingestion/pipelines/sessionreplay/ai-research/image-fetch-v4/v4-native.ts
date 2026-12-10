@@ -5,11 +5,11 @@
  * This loads the addon on first use rather than at import, so only a pod in this lane pays for it.
  * The fetch server defers it the same way.
  */
-let cached: typeof import('@posthog/ai-research-v4-native') | undefined
+let cached: typeof import('@hoggium/ai-research-v4-native') | undefined
 
-function addon(): typeof import('@posthog/ai-research-v4-native') {
+function addon(): typeof import('@hoggium/ai-research-v4-native') {
     if (!cached) {
-        const loaded = require('@posthog/ai-research-v4-native') as typeof import('@posthog/ai-research-v4-native')
+        const loaded = require('@hoggium/ai-research-v4-native') as typeof import('@hoggium/ai-research-v4-native')
         if (
             typeof loaded.politenessKey !== 'function' ||
             typeof loaded.isPublicHost !== 'function' ||
@@ -77,11 +77,11 @@ export function isPublicHost(host: string): boolean {
     return addon().isPublicHost(host)
 }
 
-export function canonicalizeUrl(url: string): import('@posthog/ai-research-v4-native').CanonicalUrl | null {
+export function canonicalizeUrl(url: string): import('@hoggium/ai-research-v4-native').CanonicalUrl | null {
     return addon().canonicalizeUrl(url)
 }
 
-export function tryCanonicalizeUrl(url: string): import('@posthog/ai-research-v4-native').UrlPolicyVerdict {
+export function tryCanonicalizeUrl(url: string): import('@hoggium/ai-research-v4-native').UrlPolicyVerdict {
     return addon().tryCanonicalizeUrl(url)
 }
 
@@ -89,7 +89,7 @@ export function urlJob(
     nextFetchAtMs: number,
     storedAtMs: number | undefined,
     nowMs: number
-): import('@posthog/ai-research-v4-native').UrlJob {
+): import('@hoggium/ai-research-v4-native').UrlJob {
     return addon().urlJob(nextFetchAtMs, storedAtMs, nowMs)
 }
 
@@ -97,13 +97,13 @@ export function isUrlHistoryValue(key: string, value: string): boolean {
     return addon().isUrlHistoryValue(key, value)
 }
 
-export type { V4UrlAsset, V4UrlRef } from '@posthog/ai-research-v4-native'
+export type { V4UrlAsset, V4UrlRef } from '@hoggium/ai-research-v4-native'
 
-export function parseV4UrlRef(reference: string): import('@posthog/ai-research-v4-native').V4UrlRef | null {
+export function parseV4UrlRef(reference: string): import('@hoggium/ai-research-v4-native').V4UrlRef | null {
     return addon().parseV4UrlRef(reference)
 }
 
-export function urlAssetOf(originalRef: string): import('@posthog/ai-research-v4-native').V4UrlAsset {
+export function urlAssetOf(originalRef: string): import('@hoggium/ai-research-v4-native').V4UrlAsset {
     return originalRef.startsWith('fonturl:') ? 'font' : 'image'
 }
 

@@ -3,7 +3,7 @@ import { loaders } from 'kea-loaders'
 import posthog, { type CaptureOptions } from 'posthog-js'
 import { v4 as uuidv4 } from 'uuid'
 
-import { toast } from '@posthog/quill'
+import { toast } from '@hoggium/quill'
 
 import { ApiError } from 'lib/api'
 import { teamLogic } from 'scenes/teamLogic'

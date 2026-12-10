@@ -36,8 +36,8 @@ Nothing under `posthog/ingress/` reads it.
 The conversations product reads `SUPPORT_SLACK_SIGNING_SECRET` from the credentials service first, and from the Django setting while the service does not hold it.
 It caches the secret for five minutes.
 
-A third app, `provisioning_review_interactivity`, is PostHog's staff bot for provisioning partner reviews.
-It is its own Slack app registration, installed only in PostHog's workspace, and core reads its signing secret from the `PROVISIONING_REVIEW_SLACK_SIGNING_SECRET` setting.
+A third app, `provisioning_review_interactivity`, is Hoggium's staff bot for provisioning partner reviews.
+It is its own Slack app registration, installed only in Hoggium's workspace, and core reads its signing secret from the `PROVISIONING_REVIEW_SLACK_SIGNING_SECRET` setting.
 It receives only `block_actions` and `view_submission`.
 
 The `slack_app` product runs a second Slack app registration with its own signing secret, `SLACK_APP_SIGNING_SECRET`.

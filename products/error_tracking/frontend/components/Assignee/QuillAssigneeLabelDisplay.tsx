@@ -1,6 +1,6 @@
 import { match } from 'ts-pattern'
 
-import { Text } from '@posthog/quill'
+import { Text } from '@hoggium/quill'
 
 import { fullName } from 'lib/utils/strings'
 

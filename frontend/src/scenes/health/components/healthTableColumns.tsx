@@ -6,6 +6,8 @@ import { LemonTableColumn } from 'lib/lemon-ui/LemonTable'
 import { featureFlagLogic } from 'lib/logic/featureFlagLogic'
 import { openAiPrompt } from 'lib/utils/openAiPrompt'
 
+import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
+
 import { buildHealthIssuePrompt, severityToTagType } from '../healthUtils'
 import type { HealthIssue } from '../types'
 import { SEVERITY_ORDER } from '../types'
@@ -40,6 +42,8 @@ export function issueActionsColumn(
     // (useValues/useActions) inside it — read the flag and dispatch the action via the singleton logics directly.
     // This re-evaluates whenever the table re-renders (the Health scene reads the flag reactively above it).
     const askAiEnabled = !!featureFlagLogic.findMounted()?.values.featureFlags?.[FEATURE_FLAGS.HEALTH_ASK_AI]
+    const askAiDisabledReason =
+        (aiShellLogic.findMounted()?.values.aiChatBackendAvailable ?? true) ? undefined : AI_CHAT_UNAVAILABLE_REASON
     return {
         key: 'actions',
         width: 80,
@@ -51,7 +55,8 @@ export function issueActionsColumn(
                             size="xsmall"
                             type="tertiary"
                             icon={<IconSparkles />}
-                            tooltip="Ask PostHog AI about this issue"
+                            tooltip="Ask Hoggium AI about this issue"
+                            disabledReason={askAiDisabledReason}
                             onClick={() => void openAiPrompt(`${buildHealthIssuePrompt(issue)}`)}
                         />
                     )}

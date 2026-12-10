@@ -1,11 +1,11 @@
-import { isDismissedReport } from "@posthog/core/inbox/reportMembership";
+import { isDismissedReport } from "@hoggium/core/inbox/reportMembership";
 import type { SignalReport } from "@posthog/shared/types";
-import { useInboxTriageOrigin } from "@posthog/ui/features/inbox/hooks/useInboxBackTarget";
-import { navigateToReportSource } from "@posthog/ui/router/navigationBridge";
+import { useInboxTriageOrigin } from "@hoggium/ui/features/inbox/hooks/useInboxBackTarget";
+import { navigateToReportSource } from "@hoggium/ui/router/navigationBridge";
 import {
   resolveNavigationSource,
   useReportSourceHref,
-} from "@posthog/ui/router/reportNavigation";
+} from "@hoggium/ui/router/reportNavigation";
 import { useEffect, useMemo, useRef } from "react";
 
 /**

@@ -1,4 +1,4 @@
-import { createAppendOnlyTracker } from "@posthog/core/sessions/appendOnlyTracker";
+import { createAppendOnlyTracker } from "@hoggium/core/sessions/appendOnlyTracker";
 import {
   type AcpMessage,
   isJsonRpcNotification,

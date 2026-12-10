@@ -41,14 +41,21 @@ CLOUD_DEPLOYMENT: str | None = get_from_env(
 """Deployment environment identifier.
 
 Possible values:
-- `US` or `EU` for PostHog **Cloud US** and PostHog **Cloud EU**.
+- `US` or `EU` for Hoggium **Cloud US** and Hoggium **Cloud EU**.
 - `DEV` for the hosted **dev/staging** environment.
 - `LOCAL` or unset for the **local dev** environment.
 - `E2E` for **e2e tests**.
 - Unset for **self-hosted** environments.
 """
 COMPACT_IN_REGION: str = get_from_env("COMPACT_IN_REGION", "US")
+# The one origin this instance serves itself from. Declared here rather than in the settings package
+# so that settings modules this package imports first (web.py) can build defaults from it.
+SITE_URL: str = get_from_env("SITE_URL", "http://localhost:8010").rstrip("/")
+# Capture this instance's own usage into a project on this instance. Off unless an operator turns it
+# on: no SDK client carries a destination of its own, and when this is on the project token and host
+# are resolved locally (see `initialize_self_capture_api_token`).
 SELF_CAPTURE: bool = get_from_env("SELF_CAPTURE", DEBUG and not DEMO, type_cast=str_to_bool)
+# An explicit origin to send that capture to, when it is not the one SITE_URL names.
 SELF_CAPTURE_HOST: str = get_from_env("SELF_CAPTURE_HOST", "")
 E2E_TESTING: bool = get_from_env(
     "E2E_TESTING", False, type_cast=str_to_bool
@@ -66,13 +73,14 @@ SERVER_GATEWAY_INTERFACE = get_from_env("SERVER_GATEWAY_INTERFACE", "WSGI", type
 # GitHub secret alert relay URL - set in US deployment to forward alerts to EU
 GITHUB_SECRET_ALERT_RELAY_URL: str | None = get_from_env("GITHUB_SECRET_ALERT_RELAY_URL", optional=True)
 
-# PostHog's internal US project is also used by callers running in the EU region.
-POSTHOG_PROJECT_ID: int = get_from_env("POSTHOG_PROJECT_ID", 2, type_cast=int)
-POSTHOG_HOST: str = get_from_env("POSTHOG_HOST", "https://us.posthog.com")
+# A Hoggium-compatible host and project that the optional hosted-email and user-deletion
+# integrations talk to. Unset by default: neither runs until an operator configures both.
+POSTHOG_PROJECT_ID: int = get_from_env("POSTHOG_PROJECT_ID", 0, type_cast=int)
+POSTHOG_HOST: str = get_from_env("POSTHOG_HOST", "")
 POSTHOG_USER_DELETION_API_KEY: str = get_from_env("POSTHOG_USER_DELETION_API_KEY", "")
 
 # Internal team on PostHog Cloud US that receives `$ai_generation` /
-# `$ai_embedding` events emitted by PostHog products (PostHog Desktop,
+# `$ai_embedding` events emitted by Hoggium products (Hoggium Desktop,
 # background agents, etc). Used by /api/llm_analytics/personal_spend/.
 # Override in tests via @override_settings to point at a per-test team.
 LLM_ANALYTICS_INTERNAL_TEAM_ID: int = 2
@@ -135,7 +143,7 @@ DISABLE_BULK_DELETES: bool = get_from_env("DISABLE_BULK_DELETES", False, type_ca
 if DEBUG and not TEST and not IS_INTERACTIVE_SHELL:
     logger.warning(
         [
-            "Environment variable DEBUG is set - PostHog is running in DEVELOPMENT MODE!",
+            "Environment variable DEBUG is set - Hoggium is running in DEVELOPMENT MODE!",
             "Be sure to unset DEBUG if this is supposed to be a PRODUCTION ENVIRONMENT!",
         ]
     )

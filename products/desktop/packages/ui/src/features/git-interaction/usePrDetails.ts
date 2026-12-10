@@ -1,4 +1,4 @@
-import { useHostTRPC } from "@posthog/host-router/react";
+import { useHostTRPC } from "@hoggium/host-router/react";
 import type { PrReviewThread } from "@posthog/shared";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";

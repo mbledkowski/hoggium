@@ -18,7 +18,7 @@ import {
     ItemTitle,
     Skeleton,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { DataWarehouseManagedViewsetSavedQuery } from '~/types'
 

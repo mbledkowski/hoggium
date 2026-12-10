@@ -14,8 +14,8 @@ import type { ProductSetupConfig, SetupTask } from './types'
 export const INGEST_FIRST_EVENT = (productKey: ProductKey): SetupTask => ({
     id: SetupTaskId.IngestFirstEvent,
     title: 'Ingest your first event',
-    description: 'Get data flowing into PostHog by installing our SDK or connecting a data source.',
-    skipWarning: "Without events, your dashboards will be empty and you won't be able to explore PostHog.",
+    description: 'Send data to Hoggium by installing an SDK or connecting a data source.',
+    skipWarning: "Without events, your dashboards will be empty and you won't be able to analyze event data.",
     taskType: 'setup',
     requiresManualCompletion: true,
     getUrl: () => urls.onboarding({ productKey, stepKey: OnboardingStepKey.INSTALL }),
@@ -26,7 +26,7 @@ export const INGEST_FIRST_EVENT = (productKey: ProductKey): SetupTask => ({
 export const SET_UP_REVERSE_PROXY: SetupTask = {
     id: SetupTaskId.SetUpReverseProxy,
     title: 'Set up a reverse proxy',
-    description: 'Improve data accuracy by routing PostHog through your own domain.',
+    description: 'Improve data accuracy by routing requests through your own domain.',
     skipWarning: 'Without a reverse proxy, you might experience data loss from adblockers.',
     taskType: 'setup',
     getUrl: () => urls.settings('organization-proxy'),
@@ -34,14 +34,13 @@ export const SET_UP_REVERSE_PROXY: SetupTask = {
 
 /**
  * AI tasks - appended to the end of every product's setup flow.
- * These surface PostHog's AI capabilities regardless of which product the user onboards with.
+ * These surface Hoggium's AI capabilities regardless of which product the user onboards with.
  */
 export const AI_TASKS: SetupTask[] = [
     {
         id: SetupTaskId.UsePosthogAi,
-        title: 'Try PostHog AI',
-        description:
-            "Ask Max, PostHog's AI assistant, to build insights, write SQL, and answer questions about your data.",
+        title: 'Try Hoggium AI',
+        description: 'Ask Hoggium AI to build insights, write SQL, or answer questions about your data.',
         taskType: 'ai',
         requiresManualCompletion: true,
         getUrl: () => urls.ai(),
@@ -51,9 +50,9 @@ export const AI_TASKS: SetupTask[] = [
 /** MCP and Slack tasks - add only to products where an agent or a Slack thread is a natural way to use them */
 export const USE_POSTHOG_MCP: SetupTask = {
     id: SetupTaskId.UsePosthogMcp,
-    title: 'Try PostHog MCP',
+    title: 'Try Hoggium MCP',
     description:
-        'Query your PostHog data in plain English from your coding agent — run funnels, check errors, and toggle flags without leaving your editor.',
+        'Use your coding agent to query data in a Hoggium project.',
     taskType: 'ai',
     requiresManualCompletion: true,
     docsUrl: 'https://posthog.com/mcp',
@@ -61,9 +60,9 @@ export const USE_POSTHOG_MCP: SetupTask = {
 
 export const USE_POSTHOG_IN_SLACK: SetupTask = {
     id: SetupTaskId.UsePosthogInSlack,
-    title: 'Try PostHog in Slack',
+    title: 'Try Hoggium in Slack',
     description:
-        'Tag @PostHog in any Slack thread to ask data questions, run SQL, and draft pull requests — plus get insights and alerts delivered to your channels.',
+        'Tag @Hoggium in a Slack thread to ask questions, run SQL, or draft pull requests.',
     taskType: 'ai',
     requiresManualCompletion: true,
     getUrl: () => urls.integration('slack'),
@@ -453,7 +452,7 @@ export const PRODUCT_SETUP_REGISTRY: Partial<Record<ProductKey, ProductSetupConf
             {
                 id: SetupTaskId.JoinExternalData,
                 title: 'Join external data with events',
-                description: 'Combine PostHog events with external data.',
+                description: 'Combine Hoggium events with external data.',
                 taskType: 'explore',
                 dependsOn: [SetupTaskId.RunFirstQuery],
                 getUrl: () => urls.sqlEditor(),
@@ -527,7 +526,7 @@ export const PRODUCT_SETUP_REGISTRY: Partial<Record<ProductKey, ProductSetupConf
             {
                 id: SetupTaskId.IngestFirstLlmEvent,
                 title: 'Send your first AI event',
-                description: 'Install the PostHog LLM SDK to start tracking AI usage.',
+                description: 'Install the Hoggium LLM SDK to start tracking AI usage.',
                 skipWarning: "Without AI events, you can't track AI model usage.",
                 taskType: 'setup',
                 getUrl: () =>
@@ -577,7 +576,7 @@ export const PRODUCT_SETUP_REGISTRY: Partial<Record<ProductKey, ProductSetupConf
             {
                 id: SetupTaskId.EnableLogCapture,
                 title: 'Enable log capture',
-                description: 'Start sending logs from your application to PostHog.',
+                description: 'Start sending logs from your application to Hoggium.',
                 taskType: 'setup',
                 requiresManualCompletion: true,
                 getUrl: () => urls.onboarding({ productKey: ProductKey.LOGS, stepKey: OnboardingStepKey.INSTALL }),
@@ -651,7 +650,7 @@ export const PRODUCT_SETUP_REGISTRY: Partial<Record<ProductKey, ProductSetupConf
             {
                 id: SetupTaskId.CreateFirstEndpoint,
                 title: 'Create your first endpoint',
-                description: 'Build an API endpoint to expose PostHog data.',
+                description: 'Build an API endpoint to expose Hoggium data.',
                 taskType: 'onboarding',
                 getUrl: () => urls.endpoints(),
                 targetSelector: '[data-attr="new-endpoint-button"]',

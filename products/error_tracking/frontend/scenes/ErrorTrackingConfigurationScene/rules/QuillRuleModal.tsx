@@ -16,7 +16,7 @@ import {
     Text,
     ToggleGroup,
     ToggleGroupItem,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { PropertyFilters } from 'lib/components/PropertyFilters/PropertyFilters'
 import { closesIntoLemonPopover } from 'lib/components/QuillSurface/closesIntoLemonPopover'

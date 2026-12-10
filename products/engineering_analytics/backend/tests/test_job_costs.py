@@ -274,7 +274,7 @@ class TestJobCostsViewParity(ClickhouseTestMixin, BaseTest):
         by_attempt = {(row[0], row[1]): row for row in rows}
 
         for row in rows:
-            assert (row[2], row[3], row[4]) == ("PostHog", "posthog", pr_number), row[0]
+            assert (row[2], row[3], row[4]) == ("Hoggium", "posthog", pr_number), row[0]
 
         assert not by_attempt[("passed", 1)][5]
         assert by_attempt[("passed", 1)][6] == pytest.approx(estimate_job_cost_usd(labels, 600, ci_engine=_GHA))

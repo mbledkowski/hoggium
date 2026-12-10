@@ -36,7 +36,7 @@ export function MetricsPrometheusConnectModal({ onClose }: { onClose?: () => voi
                 isOpen={isConnectModalOpen}
                 onClose={close}
                 title="Connect Grafana"
-                description="Add PostHog as a Prometheus data source and query your metrics with PromQL."
+                description="Add Hoggium as a Prometheus data source and query your metrics with PromQL."
                 width={640}
                 footer={
                     <LemonButton type="secondary" onClick={close}>
@@ -90,7 +90,7 @@ export function MetricsPrometheusConnectModal({ onClose }: { onClose?: () => voi
                             </div>
                             {connectionTest?.status === 'success' ? (
                                 <LemonBanner type="success">
-                                    PostHog answered the test query. Grafana can connect with this URL.
+                                    Hoggium answered the test query. Grafana can connect with this URL.
                                 </LemonBanner>
                             ) : connectionTest?.status === 'error' ? (
                                 <LemonBanner type="error">

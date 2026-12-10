@@ -4,7 +4,7 @@ import {
   isScoutSuggestedReviewer,
   suggestedReviewerDisplayName,
   suggestedReviewerSourceLabel,
-} from "@posthog/core/inbox/artefacts";
+} from "@hoggium/core/inbox/artefacts";
 import {
   Button,
   Tooltip,
@@ -12,15 +12,15 @@ import {
   TooltipTrigger,
 } from "@posthog/quill";
 import type { SuggestedReviewer } from "@posthog/shared/types";
-import { ReviewerAvatar } from "@posthog/ui/features/inbox/components/ReviewerAvatar";
-import { AgentTextMarkdown } from "@posthog/ui/features/inbox/components/utils/AgentTextMarkdown";
-import { InboxBadge } from "@posthog/ui/features/inbox/components/utils/InboxBadge";
-import { SuggestedReviewerAvatar } from "@posthog/ui/features/inbox/components/utils/SuggestedReviewerAvatar";
+import { ReviewerAvatar } from "@hoggium/ui/features/inbox/components/ReviewerAvatar";
+import { AgentTextMarkdown } from "@hoggium/ui/features/inbox/components/utils/AgentTextMarkdown";
+import { InboxBadge } from "@hoggium/ui/features/inbox/components/utils/InboxBadge";
+import { SuggestedReviewerAvatar } from "@hoggium/ui/features/inbox/components/utils/SuggestedReviewerAvatar";
 import { useState } from "react";
 
 const MAX_VISIBLE_SUGGESTIONS = 5;
 const UNLINKED_REVIEWER_MESSAGE =
-  "This reviewer is not linked to a PostHog member and cannot receive the report.";
+  "This reviewer is not linked to a Hoggium member and cannot receive the report.";
 
 function ReviewerIdentity({ reviewer }: { reviewer: SuggestedReviewer }) {
   const displayName = suggestedReviewerDisplayName(reviewer);

@@ -1,4 +1,4 @@
--- Customer dimension, one row per customer. Analogue of PostHog's managed customer view.
+-- Customer dimension, one row per customer. Analogue of Hoggium's managed customer view.
 {{ config(materialized='table') }}
 
 select

@@ -28,11 +28,11 @@ import {
   type CommitsPushedPayload,
   type PrPayload,
   prLabel,
-} from "@posthog/core/canvas/activityEvents";
-import type { GroupableActivityEvent } from "@posthog/core/canvas/activityGrouping";
-import { commentScopeFromWire } from "@posthog/core/comments/anchors";
-import type { ChangedFile } from "@posthog/core/git/router-schemas";
-import { xmlToContent } from "@posthog/core/message-editor/content";
+} from "@hoggium/core/canvas/activityEvents";
+import type { GroupableActivityEvent } from "@hoggium/core/canvas/activityGrouping";
+import { commentScopeFromWire } from "@hoggium/core/comments/anchors";
+import type { ChangedFile } from "@hoggium/core/git/router-schemas";
+import { xmlToContent } from "@hoggium/core/message-editor/content";
 import {
   Button,
   ChatBubble,
@@ -45,18 +45,18 @@ import type {
   TaskCommentThreadSummary,
   UserBasic,
 } from "@posthog/shared/domain-types";
-import { UserAvatar } from "@posthog/ui/features/auth/UserAvatar";
-import { MentionText } from "@posthog/ui/features/canvas/components/MentionText";
-import { ThreadTimestamp } from "@posthog/ui/features/canvas/components/ThreadTimestamp";
-import { userDisplayName } from "@posthog/ui/features/canvas/utils/userDisplay";
-import { useCommitChangedFiles } from "@posthog/ui/features/git-interaction/useGitQueries";
-import { ChatMarkdown } from "@posthog/ui/features/sessions/components/chat-thread/ChatMarkdown";
-import { useCommentsQuery } from "@posthog/ui/features/sessions/components/useComments";
-import { useArtifactDownload } from "@posthog/ui/features/sessions/useArtifactDownload";
-import { ArtifactChip } from "@posthog/ui/primitives/ArtifactChip";
-import { openExternalUrl } from "@posthog/ui/shell/openExternal";
-import { getObjectKind } from "@posthog/ui/utils/objectKinds";
-import { parseHttpsUrl } from "@posthog/ui/utils/posthogLinks";
+import { UserAvatar } from "@hoggium/ui/features/auth/UserAvatar";
+import { MentionText } from "@hoggium/ui/features/canvas/components/MentionText";
+import { ThreadTimestamp } from "@hoggium/ui/features/canvas/components/ThreadTimestamp";
+import { userDisplayName } from "@hoggium/ui/features/canvas/utils/userDisplay";
+import { useCommitChangedFiles } from "@hoggium/ui/features/git-interaction/useGitQueries";
+import { ChatMarkdown } from "@hoggium/ui/features/sessions/components/chat-thread/ChatMarkdown";
+import { useCommentsQuery } from "@hoggium/ui/features/sessions/components/useComments";
+import { useArtifactDownload } from "@hoggium/ui/features/sessions/useArtifactDownload";
+import { ArtifactChip } from "@hoggium/ui/primitives/ArtifactChip";
+import { openExternalUrl } from "@hoggium/ui/shell/openExternal";
+import { getObjectKind } from "@hoggium/ui/utils/objectKinds";
+import { parseHttpsUrl } from "@hoggium/ui/utils/posthogLinks";
 import { type ReactNode, useMemo, useState } from "react";
 
 export function TimelineRow({

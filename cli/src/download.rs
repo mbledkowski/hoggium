@@ -12,7 +12,7 @@ use posthog_symbol_data::{
 };
 use tracing::info;
 
-use crate::{api::symbol_sets, invocation_context::context};
+use crate::api::symbol_sets;
 
 #[derive(Subcommand)]
 pub enum SymbolSetsSubcommand {
@@ -53,7 +53,6 @@ pub struct ExtractArgs {
 }
 
 pub fn download(args: &DownloadArgs) -> Result<()> {
-    context().capture_command_invoked("symbolset_download");
 
     let (id, base_name) = match (&args.id, &args.r#ref) {
         (Some(id), _) => (id.clone(), id.clone()),

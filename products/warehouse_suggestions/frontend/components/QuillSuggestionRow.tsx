@@ -1,6 +1,6 @@
 import { ReactNode, useContext } from 'react'
 
-import { Tooltip, TooltipContent, TooltipTrigger, cn } from '@posthog/quill'
+import { Tooltip, TooltipContent, TooltipTrigger, cn } from '@hoggium/quill'
 
 import { SavingHighlight } from '../suggestionCopy'
 import { QuillSuggestionAssigneeSelect } from './QuillSuggestionAssigneeSelect'

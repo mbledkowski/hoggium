@@ -1,6 +1,6 @@
 import './ProportionLoading.css'
 
-import { Skeleton } from '@posthog/quill'
+import { Skeleton } from '@hoggium/quill'
 
 export function ProportionLoading(): JSX.Element {
     return (

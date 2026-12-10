@@ -28,7 +28,7 @@ export function openImplementClaimDialog({ report, surface, step, onConfirm }: O
     let confirmed = false
     LemonDialog.open({
         title: 'Start another run?',
-        description: 'Your agent is already working on this report. A PostHog run could open a second pull request.',
+        description: 'Your agent is already working on this report. A Hoggium run could open a second pull request.',
         primaryButton: {
             children: 'Start run',
             onClick: () => {

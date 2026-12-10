@@ -1,10 +1,9 @@
 import { useActions, useValues } from 'kea'
 
-import { Button, Text } from '@posthog/quill'
+import { Button, Text } from '@hoggium/quill'
 
 import { agentTranscriptSceneLogic } from '../scenes/agentTranscriptSceneLogic'
 import { TranscriptHero } from './TranscriptHero'
-import { LoadErrorHog } from './transcriptHogs'
 
 export function TranscriptLoadError(): JSX.Element {
     const { submissionLoading } = useValues(agentTranscriptSceneLogic)
@@ -12,7 +11,6 @@ export function TranscriptLoadError(): JSX.Element {
 
     return (
         <TranscriptHero
-            hog={<LoadErrorHog className="size-full" loading="eager" />}
             title="Couldn't load your organization's transcript"
             data-attr="agent-transcript-load-error"
         >

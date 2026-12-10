@@ -112,7 +112,7 @@ describe("enrichFileForAgent", () => {
     expect(parseSpy).not.toHaveBeenCalled();
   });
 
-  test("returns null when no PostHog calls detected", async () => {
+  test("returns null when no Hoggium calls detected", async () => {
     const { deps, enrichFromApiSpy } = makeDeps({
       callsCount: 0,
       initCallsCount: 0,

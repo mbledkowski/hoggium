@@ -5,8 +5,8 @@ import {
   GitBranch,
   Plus,
 } from "@phosphor-icons/react";
-import { useService } from "@posthog/di/react";
-import { useHostTRPC } from "@posthog/host-router/react";
+import { useService } from "@hoggium/di/react";
+import { useHostTRPC } from "@hoggium/host-router/react";
 import {
   Button,
   Combobox,
@@ -25,7 +25,7 @@ import type {
   GitBusyOperation,
   GitBusyState,
 } from "@posthog/shared/domain-types";
-import { Spin, Spinner } from "@posthog/ui/primitives/Spinner";
+import { Spin, Spinner } from "@hoggium/ui/primitives/Spinner";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
 import { Tooltip } from "../../../primitives/Tooltip";

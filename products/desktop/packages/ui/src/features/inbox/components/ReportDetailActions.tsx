@@ -6,7 +6,7 @@ import {
   LinkIcon,
   ReceiptIcon,
 } from "@phosphor-icons/react";
-import { parsePrUrl } from "@posthog/core/inbox/reportPresentation";
+import { parsePrUrl } from "@hoggium/core/inbox/reportPresentation";
 import {
   Button,
   DropdownMenu,
@@ -22,13 +22,13 @@ import {
 } from "@posthog/quill";
 import { canResolveReport } from "@posthog/shared";
 import type { SignalReport } from "@posthog/shared/types";
-import { RefundReportDialog } from "@posthog/ui/features/inbox/components/RefundReportDialog";
-import { ReportChatToggle } from "@posthog/ui/features/inbox/components/ReportChatToggle";
-import { useInboxReportDismissAction } from "@posthog/ui/features/inbox/hooks/useInboxReportDismissAction";
-import { useInboxReportResolveAction } from "@posthog/ui/features/inbox/hooks/useInboxReportResolveAction";
-import { useRefundReport } from "@posthog/ui/features/inbox/hooks/useRefundReport";
-import { copyInboxReportLink } from "@posthog/ui/features/inbox/utils/copyInboxReportLink";
-import { openExternalUrl } from "@posthog/ui/shell/openExternal";
+import { RefundReportDialog } from "@hoggium/ui/features/inbox/components/RefundReportDialog";
+import { ReportChatToggle } from "@hoggium/ui/features/inbox/components/ReportChatToggle";
+import { useInboxReportDismissAction } from "@hoggium/ui/features/inbox/hooks/useInboxReportDismissAction";
+import { useInboxReportResolveAction } from "@hoggium/ui/features/inbox/hooks/useInboxReportResolveAction";
+import { useRefundReport } from "@hoggium/ui/features/inbox/hooks/useRefundReport";
+import { copyInboxReportLink } from "@hoggium/ui/features/inbox/utils/copyInboxReportLink";
+import { openExternalUrl } from "@hoggium/ui/shell/openExternal";
 import { useState } from "react";
 
 interface ReportDetailActionsProps {

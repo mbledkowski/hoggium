@@ -1,18 +1,18 @@
 import { ArrowDownIcon } from "@phosphor-icons/react";
 import { Button } from "@posthog/quill";
 import type { Task } from "@posthog/shared/domain-types";
-import { ActivityTimeline } from "@posthog/ui/features/canvas/components/ActivityTimeline";
-import { ActivityLoadingState } from "@posthog/ui/features/canvas/components/activityRows";
-import { TaskArtifactsList } from "@posthog/ui/features/canvas/components/TaskArtifactsList";
-import { TaskCommentsList } from "@posthog/ui/features/canvas/components/TaskCommentsList";
-import { AgentStatusLine } from "@posthog/ui/features/canvas/components/ThreadPanel";
-import { useThreadConversation } from "@posthog/ui/features/canvas/hooks/useThreadConversation";
-import { mergeConversationItems } from "@posthog/ui/features/sessions/components/mergeConversationItems";
-import { useConversationItems } from "@posthog/ui/features/sessions/hooks/useConversationItems";
+import { ActivityTimeline } from "@hoggium/ui/features/canvas/components/ActivityTimeline";
+import { ActivityLoadingState } from "@hoggium/ui/features/canvas/components/activityRows";
+import { TaskArtifactsList } from "@hoggium/ui/features/canvas/components/TaskArtifactsList";
+import { TaskCommentsList } from "@hoggium/ui/features/canvas/components/TaskCommentsList";
+import { AgentStatusLine } from "@hoggium/ui/features/canvas/components/ThreadPanel";
+import { useThreadConversation } from "@hoggium/ui/features/canvas/hooks/useThreadConversation";
+import { mergeConversationItems } from "@hoggium/ui/features/sessions/components/mergeConversationItems";
+import { useConversationItems } from "@hoggium/ui/features/sessions/hooks/useConversationItems";
 import {
   useOptimisticItemsForTask,
   useSessionIsCloud,
-} from "@posthog/ui/features/sessions/sessionStore";
+} from "@hoggium/ui/features/sessions/sessionStore";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 export type ActivityTab = "timeline" | "artifacts" | "comments";

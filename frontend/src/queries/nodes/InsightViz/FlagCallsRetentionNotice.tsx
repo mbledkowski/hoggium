@@ -1,6 +1,6 @@
 import { IconInfo } from '@posthog/icons'
 import { LemonBanner } from '@posthog/lemon-ui'
-import { Callout, CalloutContent, CalloutDescription, CalloutIcon } from '@posthog/quill'
+import { Callout, CalloutContent, CalloutDescription, CalloutIcon } from '@hoggium/quill'
 
 import { dayjs } from 'lib/dayjs'
 import { useQuillSurface } from 'lib/ui/QuillSurface/quillSurfaceContext'

@@ -16,7 +16,7 @@ export function useSparklineEvents(): SparklineEvent<string>[] {
             events.push({
                 id: 'first_seen',
                 date: firstSeen.toDate(),
-                color: 'var(--brand-blue)',
+                color: 'var(--brand-green)',
                 payload: 'First seen',
             })
         }
@@ -24,7 +24,7 @@ export function useSparklineEvents(): SparklineEvent<string>[] {
             events.push({
                 id: 'current',
                 date: new Date(selectedEvent.timestamp),
-                color: 'var(--brand-yellow)',
+                color: 'var(--brand-purple)',
                 payload: 'Current',
             })
         }

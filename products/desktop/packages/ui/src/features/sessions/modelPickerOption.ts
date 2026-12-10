@@ -2,8 +2,8 @@ import {
   type ModelPickerOption,
   type ModelPickerOptionBase,
   toModelPickerOption,
-} from "@posthog/core/billing/modelPricing";
-import { logger } from "@posthog/ui/shell/logger";
+} from "@hoggium/core/billing/modelPricing";
+import { logger } from "@hoggium/ui/shell/logger";
 
 const log = logger.scope("model-picker");
 

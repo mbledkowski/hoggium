@@ -104,7 +104,7 @@ describe('PaymentEntryModal', () => {
         )
         paymentEntryLogic.actions.showPaymentEntryModal()
 
-        const contactSupport = await screen.findByText('Contact support')
+        const contactSupport = await screen.findByText('Contact your instance administrator')
         await userEvent.click(contactSupport)
 
         await waitFor(() => expect(supportLogic.values.sendSupportRequest.billing_issue).toBe(true))

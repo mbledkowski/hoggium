@@ -14,7 +14,7 @@ import {
     Skeleton,
     Text,
     DataTableProps,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { QuillPersonAvatar } from 'lib/components/QuillPersonAvatar/QuillPersonAvatar'
 
@@ -120,7 +120,7 @@ export function QuillGatewayTeamAndAgents({ onOpenAgent, onOpenMember }: Gateway
                     Team & agents
                 </Heading>
                 <Text size="xs" variant="muted" render={<p className="m-0" />}>
-                    Control access for your team members and PostHog agents.
+                    Control access for your team members and Hoggium agents.
                 </Text>
             </div>
 
@@ -140,7 +140,7 @@ export function QuillGatewayTeamAndAgents({ onOpenAgent, onOpenMember }: Gateway
                 ) : serviceAccounts.length === 0 ? (
                     <Empty>
                         <EmptyHeader>
-                            <EmptyDescription>No PostHog agents are available for this project.</EmptyDescription>
+                            <EmptyDescription>No Hoggium agents are available for this project.</EmptyDescription>
                         </EmptyHeader>
                     </Empty>
                 ) : (

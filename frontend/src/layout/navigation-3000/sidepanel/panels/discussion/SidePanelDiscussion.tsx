@@ -1,9 +1,6 @@
 import { useActions, useValues } from 'kea'
 import { useEffect } from 'react'
 
-import * as stopPng from '@posthog/brand/hoggies/png/stop'
-
-import { pngHoggie } from 'lib/brand/hoggies'
 import { humanizeScope } from 'lib/components/ActivityLog/humanizeActivity'
 import { CommentComposer } from 'lib/components/Comments/CommentComposer'
 import { CommentsList } from 'lib/components/Comments/CommentsList'
@@ -13,8 +10,6 @@ import { SidePanelPaneHeader } from '../../components/SidePanelPaneHeader'
 import { SidePanelContentContainer } from '../../SidePanelContentContainer'
 import { sidePanelStateLogic } from '../../sidePanelStateLogic'
 import { sidePanelDiscussionLogic } from './sidePanelDiscussionLogic'
-
-const HedgehogStop = pngHoggie(stopPng)
 
 export const SidePanelDiscussion = (): JSX.Element => {
     const { commentsLogicProps, sceneSidePanelContext } = useValues(sidePanelDiscussionLogic)
@@ -48,9 +43,6 @@ export const SidePanelDiscussion = (): JSX.Element => {
                     <p className="m-0 p-4 text-secondary">{disabledReason}</p>
                 ) : (
                     <div className="mx-auto p-8 max-w-160 mt-8 ">
-                        <div className="max-w-24 mx-auto">
-                            <HedgehogStop className="w-full h-full" />
-                        </div>
                         <h2>Discussions aren't supported here yet...</h2>
                         <p>
                             This a beta feature that is currently only available when viewing things like an Insight,

@@ -25,7 +25,7 @@
                         "type": "object"
                     },
                     "templates": {
-                        "description": "The message templates the actions point at, from `GET /v1/environments/{environment_id}/templates/{template_id}`: a list of template objects, or an object keyed by template id. Leave them out when the project stored a Customer.io App API key: PostHog then reads the content from Customer.io itself. Without either, messages import with empty content."
+                        "description": "The message templates the actions point at, from `GET /v1/environments/{environment_id}/templates/{template_id}`: a list of template objects, or an object keyed by template id. Leave them out when the project stored a Customer.io App API key: Hoggium then reads the content from Customer.io itself. Without either, messages import with empty content."
                     }
                 },
                 "required": ["campaign", "actions"],
@@ -52,7 +52,7 @@
             "additionalProperties": {
                 "type": "number"
             },
-            "description": "Customer.io segment id to the PostHog cohort that replaces it. Segment triggers and segment conditions with no cohort here are left for the team to set.",
+            "description": "Customer.io segment id to the Hoggium cohort that replaces it. Segment triggers and segment conditions with no cohort here are left for the team to set.",
             "propertyNames": {
                 "type": "string"
             },
@@ -92,7 +92,7 @@
             "type": "array"
         },
         "sender_identities": {
-            "description": "Customer.io sender identities, from `GET /v1/environments/{environment_id}/identities?type=email`. Each email gets the PostHog sender with the same address.",
+            "description": "Customer.io sender identities, from `GET /v1/environments/{environment_id}/identities?type=email`. Each email gets the Hoggium sender with the same address.",
             "items": {
                 "properties": {
                     "email": {
@@ -128,7 +128,7 @@
             "additionalProperties": {
                 "type": "string"
             },
-            "description": "Customer.io snippet name to its content, inlined where a message uses `{{ snippets.name }}`. When PostHog reads the message content with a stored Customer.io App API key, it reads the snippets too.",
+            "description": "Customer.io snippet name to its content, inlined where a message uses `{{ snippets.name }}`. When Hoggium reads the message content with a stored Customer.io App API key, it reads the snippets too.",
             "propertyNames": {
                 "type": "string"
             },

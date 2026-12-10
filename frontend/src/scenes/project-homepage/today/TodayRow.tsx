@@ -2,7 +2,7 @@ import { Collapsible } from '@base-ui/react/collapsible'
 import { type ReactNode, useState } from 'react'
 
 import { IconArrowRight, IconChevronDown } from '@posthog/icons'
-import { IconStack, IconStackItem } from '@posthog/quill'
+import { IconStack, IconStackItem } from '@hoggium/quill'
 
 import type { TodayRowIcon } from './todayRowIcons'
 import { TodayRowMeta } from './TodayRowMeta'

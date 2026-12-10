@@ -229,7 +229,7 @@ describe('TransactionalEmailsTable', () => {
         stored = [codeEmail('welcome', AccessControlLevel.Editor)]
         await act(() => jest.advanceTimersByTimeAsync(10_000))
 
-        expect(screen.getByText('PostHog got the first email from your code.')).toBeInTheDocument()
+        expect(screen.getByText('Hoggium got the first email from your code.')).toBeInTheDocument()
         jest.useRealTimers()
     })
 
@@ -299,7 +299,7 @@ describe('TransactionalEmailsTable', () => {
         }
 
         fireEvent.click(container.querySelector('[data-attr=send-from-code-copy-agent-prompt]')!)
-        await waitFor(() => expect(clipboard.text).toContain('PostHog project token: phc_default-team-api-token'))
+        await waitFor(() => expect(clipboard.text).toContain('Hoggium project token: phc_default-team-api-token'))
         expect(clipboard.text).toContain('Leave out the from address.')
 
         fireEvent.click(container.querySelector('[data-attr=send-from-code-show-code]')!)

@@ -7,7 +7,7 @@ import { textLoader } from './tests/vitest-text-loader'
 //   - `unit`    → fast Node-pool suite (default pool, ~2s)
 //   - `workers` → edge-proxy worker entry-point HTTP behavior via
 //                 @cloudflare/vitest-pool-workers
-// Integration tests that need a real PostHog backend stay in their own
+// Integration tests that need a real Hoggium backend stay in their own
 // config (vitest.integration.config.mts) — they boot the full stack and
 // aren't suitable for the default run.
 export default defineConfig({

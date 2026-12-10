@@ -1,12 +1,12 @@
 import './FeatureFlag.scss'
 
+import { Badge, Button } from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
 import { router } from 'kea-router'
 import { Suspense, lazy, useEffect, useMemo, useState } from 'react'
 
 import { IconArchive, IconCopy, IconGraph, IconPlusSmall, IconRewind, IconSend, IconTrash } from '@posthog/icons'
 import { LemonSkeleton } from '@posthog/lemon-ui'
-import { Badge, Button } from '@posthog/quill'
 
 import { AccessControlAction } from 'lib/components/AccessControlAction'
 import { AccessDenied } from 'lib/components/AccessDenied'
@@ -28,6 +28,7 @@ import { LemonTag } from 'lib/lemon-ui/LemonTag/LemonTag'
 import 'lib/lemon-ui/Lettermark'
 import { Link } from 'lib/lemon-ui/Link'
 import { featureFlagLogic as enabledFeaturesLogic } from 'lib/logic/featureFlagLogic'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { ButtonPrimitive, DisabledReasonsObject } from 'lib/ui/Button/ButtonPrimitives'
 import { getAccessControlDisabledReason, userHasAccess } from 'lib/utils/accessControlUtils'
 import { copyToClipboard } from 'lib/utils/copyToClipboard'
@@ -178,6 +179,7 @@ export function FeatureFlag({ id }: FeatureFlagLogicProps): JSX.Element {
         deletedCohortFilters,
         broadcastCohortLoading,
     } = useValues(featureFlagLogic)
+    const { proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const isV1Config = configFormat === 'v1'
     const canRestore = canRestoreFeatureFlag(featureFlag.filters)
     const restoreUnavailable = !!featureFlag.deleted && !canRestore
@@ -245,7 +247,7 @@ export function FeatureFlag({ id }: FeatureFlagLogicProps): JSX.Element {
         getAccessControlDisabledReason(AccessControlResourceType.Workflow, AccessControlLevel.Editor) ??
         (broadcastCohortLoading ? FINDING_FLAG_PEOPLE_MESSAGE : broadcastNoOneReason(featureFlag))
 
-    // Expose the flag's release conditions to PostHog AI so it can answer "who does this match?"
+    // Expose the flag's release conditions to Hoggium AI so it can answer "who does this match?"
     // and build an equivalent insight. The blast-radius endpoint only returns counts, so without
     // this the agent on a flag page has no visibility into the targeting.
     const featureFlagContext = useMemo(
@@ -432,6 +434,7 @@ export function FeatureFlag({ id }: FeatureFlagLogicProps): JSX.Element {
                     </div>
                 ),
                 key: FeatureFlagsTab.EXPERIMENTS,
+                disabledReason: proprietaryFeaturesDisabledReason,
                 content: <ExperimentsTab featureFlag={featureFlag} />,
             },
             {
@@ -866,7 +869,11 @@ export function FeatureFlag({ id }: FeatureFlagLogicProps): JSX.Element {
                         activeKey={activeTab}
                         // Re-clicking the active tab must stay a no-op: the setSelectedTab listener
                         // resets the schedule form, which would wipe in-progress edits
-                        onChange={(tab) => tab !== activeTab && setSelectedTab(tab)}
+                        onChange={(tab) =>
+                            tab !== activeTab &&
+                            !(tab === FeatureFlagsTab.EXPERIMENTS && proprietaryFeaturesDisabledReason) &&
+                            setSelectedTab(tab)
+                        }
                         tabs={tabs}
                         sceneInset
                     />

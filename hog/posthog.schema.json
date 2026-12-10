@@ -8,12 +8,12 @@
             "type": "string"
         },
         "host": {
-            "description": "The PostHog host for this project, like https://eu.posthog.com. With projectId, it picks which of your hog logins commands in this folder use. `hog auth login` writes it, and other commands stop when your credentials are for another host. --host and HOG_HOST override it.",
+            "description": "The Hoggium host for this project, like http://localhost:8010. With projectId, it picks which of your hog logins commands in this folder use. `hog auth login` writes it, and other commands stop when your credentials are for another host. --host and HOG_HOST override it.",
             "type": "string",
             "format": "uri"
         },
         "projectId": {
-            "description": "The PostHog project ID, like the 2 in https://us.posthog.com/project/2. Each project keeps its own hog login, and this picks the one commands in this folder use. `hog auth login` writes it. HOG_PROJECT_ID overrides it. Never put a personal API key here.",
+            "description": "The Hoggium project ID, like the 2 in http://localhost:8010/project/2. Each project keeps its own hog login, and this picks the one commands in this folder use. `hog auth login` writes it. HOG_PROJECT_ID overrides it. Never put a personal API key here.",
             "anyOf": [
                 {
                     "type": "integer",
@@ -49,7 +49,10 @@
                 "releaseMode": {
                     "description": "JavaScript only: put the release in the bundle (event, the default) or in the symbol set. --release-mode and HOG_RELEASE_MODE override it.",
                     "type": "string",
-                    "enum": ["event", "symbol-set"]
+                    "enum": [
+                        "event",
+                        "symbol-set"
+                    ]
                 },
                 "sources": {
                     "description": "What `hog error-tracking inject`, `upload` and `process` scan when no path is passed.",
@@ -65,7 +68,13 @@
                             "kind": {
                                 "description": "The artifact type. hog detects it from the files when this is not set.",
                                 "type": "string",
-                                "enum": ["js", "hermes", "proguard", "dsym", "elf"]
+                                "enum": [
+                                    "js",
+                                    "hermes",
+                                    "proguard",
+                                    "dsym",
+                                    "elf"
+                                ]
                             },
                             "ignore": {
                                 "description": "Glob patterns of files to skip, relative to `path`.",
@@ -80,7 +89,9 @@
                                 "minLength": 1
                             }
                         },
-                        "required": ["path"],
+                        "required": [
+                            "path"
+                        ],
                         "additionalProperties": false,
                         "description": "A place where the build writes artifacts with symbols, such as bundles and their sourcemaps."
                     }
@@ -98,11 +109,11 @@
                     "type": "boolean"
                 },
                 "telemetry": {
-                    "description": "false stops hog from sending anonymous usage data to PostHog for everyone working in this folder.",
+                    "description": "Deprecated: hog sends no telemetry. This setting has no effect.",
                     "type": "boolean"
                 },
                 "updateCheck": {
-                    "description": "false stops every update check for everyone working in this folder, except the one `hog setup` runs. HOG_NO_UPDATE_CHECK does the same.",
+                    "description": "Deprecated: hog checks for updates only for `hog setup`. This setting has no effect.",
                     "type": "boolean"
                 },
                 "rateLimit": {
@@ -143,7 +154,12 @@
                     "sdk": {
                         "description": "The SDK the module wraps. TypeScript: `none` generates only the event types; without it, `posthog-js`. Go: `posthog-go` for 1.x or `posthog-go-v2` for 2.x; without it, hog reads the posthog-go version from go.mod.",
                         "type": "string",
-                        "enum": ["posthog-js", "none", "posthog-go", "posthog-go-v2"]
+                        "enum": [
+                            "posthog-js",
+                            "none",
+                            "posthog-go",
+                            "posthog-go-v2"
+                        ]
                     },
                     "schema_hash": {
                         "description": "The hash of the event definitions the module was generated from.",
@@ -160,12 +176,14 @@
                         "maximum": 9007199254740991
                     }
                 },
-                "required": ["output_path"],
+                "required": [
+                    "output_path"
+                ],
                 "additionalProperties": false,
                 "description": "One generated SDK. `hog schema pull` writes it."
             }
         }
     },
     "additionalProperties": false,
-    "description": "Settings for the PostHog CLI. Never put API keys here: use `hog auth login` or environment variables."
+    "description": "Settings for the Hoggium CLI. Never put API keys here: use `hog auth login` or environment variables."
 }

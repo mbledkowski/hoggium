@@ -1,7 +1,7 @@
-import { buildApiFetcher, createApiClient } from "@posthog/api-client";
-import type { ApiClient } from "@posthog/api-client/generated";
-import { getPosthogApiClientAppVersion } from "@posthog/api-client/posthog-client";
-import { useHostTRPCClient } from "@posthog/host-router/react";
+import { buildApiFetcher, createApiClient } from "@hoggium/api-client";
+import type { ApiClient } from "@hoggium/api-client/generated";
+import { getPosthogApiClientAppVersion } from "@hoggium/api-client/posthog-client";
+import { useHostTRPCClient } from "@hoggium/host-router/react";
 import { getCloudUrlFromRegion } from "@posthog/shared";
 import { useMemo } from "react";
 import { useAuthStateValue } from "../../auth/store";

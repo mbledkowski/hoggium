@@ -12,7 +12,7 @@ PR-mode stop rules (apply only when a `PR_REF` was parsed and PR mode was chosen
 
 Stop rules that apply to PR mode and local mode:
 
-- The local PostHog stack is not reachable.
+- The local Hoggium stack is not reachable.
 - Browser MCP/tooling cannot navigate or login. (Credentials always resolve to at least the documented seed defaults, so a missing-credentials stop is no longer separately required; if the resolved credentials do not work, the login step itself fails and aborts here.)
 
 Local mode does not require `PR_REF` and allows a dirty working tree by design; do not abort local-mode runs for either reason.
@@ -21,7 +21,7 @@ Local mode does not require `PR_REF` and allows a dirty working tree by design; 
 
 Ask for explicit approval in the current conversation before:
 
-- Starting, stopping, or restarting the local PostHog dev stack.
+- Starting, stopping, or restarting the local Hoggium dev stack.
 - Choosing among ambiguous folders, worktrees, branches, or base refs.
 - Switching away from a dirty checkout or using a different checkout than the current repo.
 - Posting any GitHub PR comment, review, or issue comment.
@@ -39,7 +39,7 @@ Tool permission prompts are not workflow approval. When a rule says to ask, ask 
 
 Reuse the developer's existing local setup by default. If `BASE_URL` is already reachable, do not start, restart, replace, or wait on a separate stack.
 
-If PostHog is not reachable, check user memory/settings and local preferences first, then repo guidance and nearby docs such as `AGENTS.md` for the preferred startup path. Then ask the user how they want to proceed before starting PostHog. If the folder and command are obvious, you may propose that specific startup path, including whether it runs interactively or in the background, but present it as an inference to confirm. If the folder, command, `BASE_URL`, or startup approach is not obvious, ask how and where the user wants the stack run, or whether to use a different `BASE_URL`. Wait for the answer.
+If Hoggium is not reachable, check user memory/settings and local preferences first, then repo guidance and nearby docs such as `AGENTS.md` for the preferred startup path. Then ask the user how they want to proceed before starting Hoggium. If the folder and command are obvious, you may propose that specific startup path, including whether it runs interactively or in the background, but present it as an inference to confirm. If the folder, command, `BASE_URL`, or startup approach is not obvious, ask how and where the user wants the stack run, or whether to use a different `BASE_URL`. Wait for the answer.
 
 When the user explicitly chooses agent startup, run the approved startup path. If the command fails because the shell is missing repo dependencies or the global command is not on `PATH`, follow repo guidance for the same startup intent: the repo-local `bin/dev-exec` wrapper around mise. Announce the fallback. Ask again before changing checkout, directory, startup mode, deleting lock files, or starting a different stack. Do not run an interactive terminal UI from a headless agent session unless the user explicitly asks for it. Stop only the stack the agent started, and do not stop a stack the user started themselves unless they explicitly approve.
 
@@ -51,7 +51,7 @@ Prefer phrocs MCP logs. Fall back to `.posthog/.generated/logs/` only when MCP i
 
 PR mode checks out and runs the PR's code: the dev stack executes its Python and JavaScript with the privileges of whoever runs the stack. Same-repository status does not make that safe. Treat every PR-mode run as executing someone else's code.
 
-- Default to a sandboxed stack: a remote devbox (the repo's `setting-up-devbox` skill covers getting one) or another disposable environment runs the checked-out code, and the browser drives it over a forwarded `BASE_URL`. The PR's code should not execute on the developer's machine.
+- Default to a sandboxed stack: a remote host or another disposable environment runs the checked-out code, and the browser drives it over a forwarded `BASE_URL`. The PR's code should not execute on the developer's machine.
 - Running PR mode against a stack on the developer's own machine requires explicit approval in the current conversation, asked as what it is: "this executes <author>'s code on your machine".
 - Before checkout, read the author's standing: `gh api 'repos/{owner}/{repo}/pulls/'$PR_NUMBER --jq .author_association` (the field is not exposed by `gh pr view --json`). `MEMBER` or `OWNER` may proceed under the rules above. Anything else - including bots and outside collaborators - follows the fork rules regardless of where the branch lives: static review/comment-only by default, browser QA only with throwaway credentials and a disposable stack after explicit approval.
 - Repo-managed git hooks are PR-controlled code: this repo tracks `.husky/post-checkout`, `pre-commit`, and `pre-push`, and `core.hooksPath` points at them, so a bare `gh pr checkout` executes the PR's hook on the developer's machine. Disable hooks for every git operation that touches the PR checkout by exporting `GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null`. `HUSKY=0` is not enough - the hook files themselves are attacker-controlled. This intentionally skips lint hooks on QA fix commits; CI still runs those checks.

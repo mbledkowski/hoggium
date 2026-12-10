@@ -5,7 +5,7 @@ interface SkillsGuide {
 }
 
 const COMMANDS: SkillsGuide['commands'] = [
-    { command: 'hog skills list', description: 'See every skill, for using PostHog and for adding it to your code' },
+    { command: 'hog skills list', description: 'See every skill, for using Hoggium and for adding it to your code' },
     { command: 'hog skills search <keywords...>', description: 'Find skills by keywords' },
     { command: 'hog skills read <skill>', description: 'Read a skill without adding it' },
     {
@@ -15,7 +15,7 @@ const COMMANDS: SkillsGuide['commands'] = [
 ]
 
 export default defineCommand({
-    description: 'Show how to find, read and add PostHog skills',
+    description: 'Show how to find, read and add Hoggium skills',
     examples: ['hog skills'],
 
     async run(): Promise<SkillsGuide> {
@@ -25,7 +25,7 @@ export default defineCommand({
     human({ result, out }) {
         const width = Math.max(...result.commands.map(({ command }) => command.length))
 
-        out.line('PostHog skills are guides an agent follows for PostHog tasks.')
+        out.line('Hoggium skills are guides an agent follows for Hoggium tasks.')
         out.line()
         for (const { command, description } of result.commands) {
             out.line(`  ${out.style(command.padEnd(width), 'bold')}  ${description}`)

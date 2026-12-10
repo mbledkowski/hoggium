@@ -7,8 +7,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@posthog/quill";
-import { ActivityIncludeMenuSection } from "@posthog/ui/features/canvas/components/ActivityIncludeMenuSection";
-import { markLoadedReadLabel } from "@posthog/ui/features/canvas/components/activityFeed";
+import { ActivityIncludeMenuSection } from "@hoggium/ui/features/canvas/components/ActivityIncludeMenuSection";
+import { markLoadedReadLabel } from "@hoggium/ui/features/canvas/components/activityFeed";
 import type { ReactElement } from "react";
 
 interface ActivityActionsMenuProps {

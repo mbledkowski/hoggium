@@ -2,9 +2,9 @@ import { posthogToolMeta } from "@posthog/shared";
 import {
   CreatedPrCard,
   UploadedArtifactCard,
-} from "@posthog/ui/features/sessions/components/session-update/InlineArtifactCard";
-import type { ToolCall } from "@posthog/ui/features/sessions/types";
-import { SessionTaskIdProvider } from "@posthog/ui/features/sessions/useSessionTaskId";
+} from "@hoggium/ui/features/sessions/components/session-update/InlineArtifactCard";
+import type { ToolCall } from "@hoggium/ui/features/sessions/types";
+import { SessionTaskIdProvider } from "@hoggium/ui/features/sessions/useSessionTaskId";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 const meta: Meta<typeof UploadedArtifactCard> = {

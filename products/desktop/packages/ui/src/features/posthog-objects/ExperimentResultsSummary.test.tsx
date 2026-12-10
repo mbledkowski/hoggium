@@ -1,4 +1,4 @@
-import type { ExperimentResultsPresentation } from "@posthog/api-client/evidence-previews";
+import type { ExperimentResultsPresentation } from "@hoggium/api-client/evidence-previews";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { ExperimentResultsSummary } from "./ExperimentResultsSummary";
@@ -145,7 +145,7 @@ describe("ExperimentResultsSummary", () => {
       "failed lookup",
       "error",
       null,
-      "Couldn't load experiment results. Try again, or open the experiment in PostHog.",
+      "Couldn't load experiment results. Try again, or open the experiment in Hoggium.",
     ],
     [
       "draft",

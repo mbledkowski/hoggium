@@ -1,6 +1,6 @@
-import { NOTIFICATION_SERVICE } from "@posthog/core/notification/identifiers";
-import type { NotificationService } from "@posthog/core/notification/notification";
-import { publicProcedure, router } from "@posthog/host-trpc/trpc";
+import { NOTIFICATION_SERVICE } from "@hoggium/core/notification/identifiers";
+import type { NotificationService } from "@hoggium/core/notification/notification";
+import { publicProcedure, router } from "@hoggium/host-trpc/trpc";
 import { z } from "zod";
 
 // Mirrors the `NotificationTarget` union in @posthog/platform/notifications.

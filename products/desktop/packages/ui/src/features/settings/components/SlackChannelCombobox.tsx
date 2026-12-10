@@ -4,7 +4,7 @@ import {
   mergeVisibleChannels,
   parseChannelIdFromTargetValue,
   parseChannelNameFromTargetValue,
-} from "@posthog/core/settings/slackNotificationTarget";
+} from "@hoggium/core/settings/slackNotificationTarget";
 import {
   Button,
   Combobox,
@@ -15,9 +15,9 @@ import {
   ComboboxList,
   ComboboxTrigger,
 } from "@posthog/quill";
-import { useSlackChannels } from "@posthog/ui/features/inbox/hooks/useSlackChannels";
-import { ModalInlineComboboxContent } from "@posthog/ui/features/settings/ModalInlineComboboxContent";
-import { useDebouncedValue } from "@posthog/ui/primitives/hooks/useDebouncedValue";
+import { useSlackChannels } from "@hoggium/ui/features/inbox/hooks/useSlackChannels";
+import { ModalInlineComboboxContent } from "@hoggium/ui/features/settings/ModalInlineComboboxContent";
+import { useDebouncedValue } from "@hoggium/ui/primitives/hooks/useDebouncedValue";
 import { useMemo, useRef, useState } from "react";
 
 const OFF_VALUE = "__off__";
@@ -115,7 +115,7 @@ export function SlackChannelCombobox({
       <ComboboxEmpty>
         {searchPending
           ? "Loading channels…"
-          : "No channels match — make sure PostHog is in the channel."}
+          : "No channels match — make sure Hoggium is in the channel."}
       </ComboboxEmpty>
       <ComboboxList className="max-h-[min(18rem,calc(var(--available-height,18rem)-5rem))]">
         {(itemValue: string) => {

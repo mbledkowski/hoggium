@@ -1,12 +1,12 @@
-import { DEFAULT_TERMINAL_FONT_FAMILY } from "@posthog/core/terminal/resolveTerminalFontFamily";
-import { resolveService } from "@posthog/di/container";
+import { DEFAULT_TERMINAL_FONT_FAMILY } from "@hoggium/core/terminal/resolveTerminalFontFamily";
+import { resolveService } from "@hoggium/di/container";
 import { getErrorMessage } from "@posthog/shared";
 import {
   SHELL_CLIENT,
   type ShellClient,
-} from "@posthog/ui/features/terminal/shellClient";
-import { logger } from "@posthog/ui/shell/logger";
-import { isMac } from "@posthog/ui/utils/platform";
+} from "@hoggium/ui/features/terminal/shellClient";
+import { logger } from "@hoggium/ui/shell/logger";
+import { isMac } from "@hoggium/ui/utils/platform";
 import { FitAddon } from "@xterm/addon-fit";
 import { SerializeAddon } from "@xterm/addon-serialize";
 import { WebLinksAddon } from "@xterm/addon-web-links";
@@ -21,7 +21,7 @@ function getParkingContainer(): HTMLElement {
   if (!parkingContainer) {
     parkingContainer = document.createElement("div");
     parkingContainer.id = "terminal-parking";
-    // Parked terminals keep live WebGL canvases; ph-no-capture stops PostHog
+    // Parked terminals keep live WebGL canvases; ph-no-capture stops Hoggium
     // session replay snapshotting every one of them at canvasFps forever.
     parkingContainer.className = "ph-no-capture";
     parkingContainer.style.position = "absolute";
@@ -101,19 +101,19 @@ function getTerminalTheme(isDarkMode: boolean) {
     ? {
         background: "#131316",
         foreground: "#e6e6e6",
-        cursor: "#f8be2a",
+        cursor: "#c58aef",
         cursorAccent: "#131316",
-        selectionBackground: "rgba(248, 190, 42, 0.25)",
-        selectionInactiveBackground: "rgba(248, 190, 42, 0.12)",
+        selectionBackground: "rgba(197, 138, 239, 0.25)",
+        selectionInactiveBackground: "rgba(197, 138, 239, 0.12)",
         selectionForeground: "#e6e6e6",
       }
     : {
         background: "#f2f3ee",
         foreground: "#3a4036",
-        cursor: "#f54d00",
+        cursor: "#e6313a",
         cursorAccent: "#f2f3ee",
-        selectionBackground: "#fbd0b8",
-        selectionInactiveBackground: "#f3e2d6",
+        selectionBackground: "#fac7ca",
+        selectionInactiveBackground: "#f5dde0",
         selectionForeground: "#3a4036",
       };
 }

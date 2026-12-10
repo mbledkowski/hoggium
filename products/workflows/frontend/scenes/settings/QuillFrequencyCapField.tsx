@@ -6,7 +6,7 @@ import {
     NumberFieldGroup,
     NumberFieldInput,
     NumberFieldRoot,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { toFrequencyCapInputValue } from './frequencyCap'
 

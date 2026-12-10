@@ -13,7 +13,7 @@ import {
     RadioGroupItem,
     Text,
     Textarea,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { SurveyQuestionType } from '~/types'
 

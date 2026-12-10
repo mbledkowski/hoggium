@@ -4,7 +4,7 @@
  *   hogli build:openapi
  * Questions or issues? #team-devex on Slack
  *
- * PostHog API - generated
+ * Hoggium API - generated
  * OpenAPI spec version: 1.0.0
  */
 import * as zod from 'zod'
@@ -55,7 +55,7 @@ export const EngineeringAnalyticsQuarantineRequestBody = /* @__PURE__ */ zod.obj
         .string()
         .optional()
         .describe(
-            "GitHub team or user handle responsible for the fix, e.g. '@PostHog\/team-x'. Required for quarantine and extend."
+            "GitHub team or user handle responsible for the fix, e.g. '@org\/team-x'. Required for quarantine and extend."
         ),
     issue: zod
         .string()

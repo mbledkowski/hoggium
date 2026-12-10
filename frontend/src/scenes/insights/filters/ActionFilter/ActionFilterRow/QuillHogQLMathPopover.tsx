@@ -1,4 +1,4 @@
-import { Button, Popover, PopoverContent, PopoverTrigger } from '@posthog/quill'
+import { Button, Popover, PopoverContent, PopoverTrigger } from '@hoggium/quill'
 
 import { HogQLEditor } from 'lib/components/HogQLEditor/HogQLEditor'
 import { isInsideOpenPopover } from 'lib/lemon-ui/Popover/Popover'

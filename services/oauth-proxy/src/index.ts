@@ -4,7 +4,7 @@
  * A Cloudflare Worker that sits in front of both US and EU PostHog instances,
  * providing a single OAuth endpoint that handles region routing transparently.
  *
- * Used by the PostHog MCP server, PostHog Desktop, and any future OAuth integration
+ * Used by the Hoggium MCP server, Hoggium Desktop, and any future OAuth integration
  * so they don't need separate US/EU URLs.
  */
 import { handleAuthorize } from '@/handlers/authorize'
@@ -143,7 +143,7 @@ export default {
             }
 
             if (normalized === '') {
-                return new Response('PostHog OAuth Proxy - https://posthog.com/docs/api/oauth', {
+                return new Response('Hoggium OAuth Proxy - https://posthog.com/docs/api/oauth', {
                     headers: { 'Content-Type': 'text/plain' },
                 })
             }

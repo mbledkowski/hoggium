@@ -3,10 +3,10 @@ name: debugging-experiments
 metadata:
   audience: customer
 description: >-
-  Debug PostHog Experiments (A/B tests) when the results look wrong. Use for a
+  Debug Hoggium Experiments (A/B tests) when the results look wrong. Use for a
   results question, most commonly "why aren't my exposures even?", "why is one
   variant getting no traffic?", "why am I missing / seeing too few exposures?",
-  "why does the bias banner show?", or "why don't PostHog's numbers match my
+  "why does the bias banner show?", or "why don't Hoggium's numbers match my
   SQL?". Pulls the experiment's real data read-only, matches it to a known-cause
   catalog, and gives a plain explanation, the fix, and the numbers that prove
   it. Loads diagnosing-experiment-health as its deep diagnostic library.
@@ -19,8 +19,8 @@ description: >-
 
 # Debugging experiments
 
-PostHog Experiments are A/B tests: a feature flag randomizes users into variants, the SDK
-records an **exposure** when the flag is read, and PostHog computes per-variant metrics and
+Hoggium Experiments are A/B tests: a feature flag randomizes users into variants, the SDK
+records an **exposure** when the flag is read, and Hoggium computes per-variant metrics and
 significance. Someone looks at that results page and asks why it looks wrong.
 
 **Most experiment-results problems are config or exposure-collection problems, not statistics
@@ -103,7 +103,7 @@ tagged with the half they sit in.
   cause. When the variant split is uneven _and_ multiple-variant handling is set to **Exclude
   from analysis** (the default) _and_ some users were exposed to more than one variant, the
   excluded `$multiple` users are dropped asymmetrically — the smaller variant loses a larger
-  fraction of its users, so it looks artificially worse. PostHog raises the **"Setup likely
+  fraction of its users, so it looks artificially worse. Hoggium raises the **"Setup likely
   introduced bias"** banner once the `$multiple` share crosses 0.1%. Detect it purely from
   `posthog:experiment-get` (split + `exposure_criteria.multiple_variant_handling`) and the
   `$multiple` total from the exposure query. Fix: switch handling to **Use first seen
@@ -215,7 +215,7 @@ group in `diagnosing-experiment-health` and diagnose from there, then report the
 | Complaint                                                                                             | Load                                                                    |
 | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
 | Significance flips / A/A shows significant / "96% — should I ship?" / p-value confusion               | `diagnosing-experiment-health` group C (`references/interpretation.md`) |
-| "PostHog's number ≠ my SQL", funnel/breakdown/sum-of-revenue mismatch, filter didn't change the count | group D (`references/numbers-vs-sql.md`)                                |
+| "Hoggium's number ≠ my SQL", funnel/breakdown/sum-of-revenue mismatch, filter didn't change the count | group D (`references/numbers-vs-sql.md`)                                |
 | Numbers shifted after a mid-run edit, ship/reset/pause surprises, retention/matured-users quirks      | group E (`references/mid-run-changes.md`)                               |
 | Results won't load / many metric rows show `data: null`                                               | `references/diagnostic-snapshot.md` (transient-vs-real protocol)        |
 

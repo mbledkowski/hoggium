@@ -5,15 +5,15 @@ import {
   reportChartHeightClass,
   reportChartOpenTarget,
   shapeReportChartData,
-} from "@posthog/core/inbox/reportCharts";
+} from "@hoggium/core/inbox/reportCharts";
 import { getCloudUrlFromRegion } from "@posthog/shared";
-import { useAuthStateValue } from "@posthog/ui/features/auth/store";
+import { useAuthStateValue } from "@hoggium/ui/features/auth/store";
 import {
   type ReportChartCardState,
   ReportChartCardView,
-} from "@posthog/ui/features/inbox/components/detail/ReportChartCard";
-import { useAuthenticatedQuery } from "@posthog/ui/hooks/useAuthenticatedQuery";
-import type { ChartBlockSpec } from "@posthog/ui/utils/chartBlocks";
+} from "@hoggium/ui/features/inbox/components/detail/ReportChartCard";
+import { useAuthenticatedQuery } from "@hoggium/ui/hooks/useAuthenticatedQuery";
+import type { ChartBlockSpec } from "@hoggium/ui/utils/chartBlocks";
 import { useMemo } from "react";
 import { ReplayBlockCard } from "./ReplayBlockCard";
 
@@ -26,7 +26,7 @@ import { ReplayBlockCard } from "./ReplayBlockCard";
  */
 
 const CHART_ERROR_MESSAGE =
-  "Couldn't run the query behind this chart. Open it in PostHog to investigate.";
+  "Couldn't run the query behind this chart. Open it in Hoggium to investigate.";
 
 function useOpenOptions(): { cloudUrl: string; projectId: number } | null {
   const projectId = useAuthStateValue((state) => state.currentProjectId);

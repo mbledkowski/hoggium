@@ -7,7 +7,7 @@ description: 'Finds the pages that are slow on Core Web Vitals (LCP, INP, CLS, F
 
 # Investigating web vitals
 
-PostHog captures Core Web Vitals as `$web_vitals` events and scores each page against Google's fixed thresholds.
+Hoggium captures Core Web Vitals as `$web_vitals` events and scores each page against Google's fixed thresholds.
 The same data backs the **Web analytics → Web vitals** tab.
 This skill covers how to find the slow pages, how to tell a real problem from percentile noise, and how to find when a page got slower and why.
 

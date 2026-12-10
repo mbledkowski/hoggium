@@ -1,5 +1,5 @@
 import { PlayIcon } from "@phosphor-icons/react";
-import { Button } from "@posthog/ui/primitives/Button";
+import { Button } from "@hoggium/ui/primitives/Button";
 import { useAuthenticatedQuery } from "../../../hooks/useAuthenticatedQuery";
 import { openExternalUrl } from "../../../shell/openExternal";
 import type { ChartBlockSpec } from "../../../utils/chartBlocks";
@@ -8,8 +8,8 @@ import { useEvidenceUrl } from "./EvidenceRefChip";
 
 /**
  * Full-size card for `<replay id="..." display="block"/>`: the recording's
- * identity and activity, linking into PostHog's player. Playback stays in
- * PostHog on purpose - the embeddable player requires link sharing, which
+ * identity and activity, linking into Hoggium's player. Playback stays in
+ * Hoggium on purpose - the embeddable player requires link sharing, which
  * makes the recording viewable by anyone with the link.
  */
 export function ReplayBlockCard({
@@ -64,7 +64,7 @@ export function ReplayBlockCard({
           onClick={() => openUrl && openExternalUrl(openUrl)}
         >
           <PlayIcon size={12} />
-          Watch in PostHog
+          Watch in Hoggium
         </Button>
       </div>
       {spec.caption && (

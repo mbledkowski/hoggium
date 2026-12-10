@@ -17,11 +17,12 @@
                         {% block header %}
                             <h1 class="text-center">
                                 <a href="{% absolute_uri %}">
-                                    <img src="{% absolute_asset_url 'posthog-logo.png' %}"
-                                         width="160px"
-                                         height="28px"
-                                         alt="PostHog"
+                                    <img src="{% absolute_asset_url 'hoggium/hoggium-logo-color.png' %}"
+                                         width="32"
+                                         height="32"
+                                         alt=""
                                          class="logo" />
+                                    Hoggium
                                 </a>
                             </h1>
                         {% endblock %}
@@ -44,12 +45,7 @@
                     {% endblock %}
                     <div class="container">
                         <div class="footer">
-                            {% block footer %}
-                                Need help?
-                                <a href="https://posthog.com/questions?{{ utm_tags }}" target="_blank"><b>Visit support</b></a>
-                                or
-                                <a href="https://posthog.com/docs?{{ utm_tags }}" target="_blank"><b>read our documentation</b></a>
-                            {% endblock %}
+                            {% block footer %}{% endblock %}
                         </div>
                     </div>
                 </td>

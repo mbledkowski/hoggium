@@ -69,12 +69,12 @@ describe('brand factories', () => {
         [
             'a host without a scheme',
             () => parseHost('localhost:8000'),
-            'invalid_host: The host must start with https:// or http://, like https://us.posthog.com.',
+            'invalid_host: The host must start with https:// or http://, like http://localhost:8010.',
         ],
         [
             'a host that is not a URL, without repeating its password',
             () => parseHost('https://user:secret@ph example.com'),
-            'invalid_host: The host must be a URL, like https://us.posthog.com.',
+            'invalid_host: The host must be a URL, like http://localhost:8010.',
         ],
         [
             'a host with a query',

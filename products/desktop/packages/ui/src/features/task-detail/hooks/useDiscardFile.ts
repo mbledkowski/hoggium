@@ -1,6 +1,6 @@
-import { getDiscardInfo } from "@posthog/core/task-detail/discardInfo";
+import { getDiscardInfo } from "@hoggium/core/task-detail/discardInfo";
 import type { ChangedFile } from "@posthog/shared/domain-types";
-import { useWorkspaceTRPC } from "@posthog/workspace-client/trpc";
+import { useWorkspaceTRPC } from "@hoggium/workspace-client/trpc";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { showMessageBox } from "../../../utils/dialog";

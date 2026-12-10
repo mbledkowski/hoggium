@@ -104,7 +104,7 @@ class UserGitHubAccountSerializer(serializers.Serializer):
 
 
 class UserGitHubIntegrationItemSerializer(serializers.Serializer):
-    id = serializers.UUIDField(help_text="PostHog UserIntegration row id.")
+    id = serializers.UUIDField(help_text="Hoggium UserIntegration row id.")
     kind = serializers.CharField(help_text="Integration kind; always `github` for this API.")
     installation_id = serializers.CharField(help_text="GitHub App installation id.")
     repository_selection = serializers.CharField(
@@ -127,7 +127,7 @@ class UserGitHubIntegrationItemSerializer(serializers.Serializer):
     )
     installation_shared = serializers.BooleanField(
         help_text=(
-            "Whether any other PostHog project or personal connection references the same App installation. "
+            "Whether any other Hoggium project or personal connection references the same App installation. "
             "When false, disconnecting this integration also uninstalls the GitHub App from the connected "
             "account or organization."
         ),
@@ -135,14 +135,14 @@ class UserGitHubIntegrationItemSerializer(serializers.Serializer):
     installation_status = serializers.ChoiceField(
         choices=GITHUB_INSTALLATION_STATUS_CHOICES,
         help_text=(
-            "`unavailable` means the App was uninstalled or suspended on GitHub and PostHog can no longer "
+            "`unavailable` means the App was uninstalled or suspended on GitHub and Hoggium can no longer "
             "mint tokens for it; `connected` otherwise."
         ),
     )
     needs_reauthorization = serializers.BooleanField(
         help_text=(
-            "True when GitHub rejected the stored credentials and PostHog dropped them. The installation is "
-            "still on GitHub, but PostHog cannot act as the user until they authorize it again."
+            "True when GitHub rejected the stored credentials and Hoggium dropped them. The installation is "
+            "still on GitHub, but Hoggium cannot act as the user until they authorize it again."
         ),
     )
     needs_reauthorization_at = serializers.DateTimeField(
@@ -167,7 +167,7 @@ class UserGitHubLinkStartRequestSerializer(serializers.Serializer):
     team_id = serializers.IntegerField(
         required=False,
         allow_null=True,
-        help_text="Optional team/project id (e.g. PostHog Desktop); web UI uses the session's current team.",
+        help_text="Optional team/project id (e.g. Hoggium Desktop); web UI uses the session's current team.",
     )
     connect_from = serializers.CharField(
         required=False,
@@ -186,7 +186,7 @@ class UserGitHubLinkStartResponseSerializer(serializers.Serializer):
 
 
 class GitHubInstallRequestItemSerializer(serializers.Serializer):
-    id = serializers.UUIDField(help_text="PostHog GitHubInstallRequest row id.")
+    id = serializers.UUIDField(help_text="Hoggium GitHubInstallRequest row id.")
     github_login = serializers.CharField(
         allow_blank=True,
         help_text="GitHub login the install was requested under. Blank if it could not be resolved.",
@@ -233,16 +233,16 @@ class GitHubInstallRequestListResponseSerializer(serializers.Serializer):
         required=False,
         allow_null=True,
         help_text=(
-            "Shareable GitHub App install URL with no PostHog session state, for an org owner who needs to "
+            "Shareable GitHub App install URL with no Hoggium session state, for an org owner who needs to "
             "approve the install. Null when the GitHub App is not configured on this instance."
         ),
     )
 
 
 class UserSlackIntegrationItemSerializer(serializers.Serializer):
-    id = serializers.UUIDField(help_text="PostHog UserIntegration row id.")
+    id = serializers.UUIDField(help_text="Hoggium UserIntegration row id.")
     kind = serializers.CharField(help_text="Integration kind; always `slack` for this API.")
-    slack_user_id = serializers.CharField(help_text="Slack user id this PostHog account is linked to.")
+    slack_user_id = serializers.CharField(help_text="Slack user id this Hoggium account is linked to.")
     slack_team_id = serializers.CharField(help_text="Slack workspace (team) id the link belongs to.")
     slack_team_name = serializers.CharField(
         required=False,
@@ -265,7 +265,7 @@ class UserSlackIntegrationListResponseSerializer(serializers.Serializer):
 
 
 class UserSlackLinkStartRequestSerializer(serializers.Serializer):
-    """Settings-initiated link can target a specific PostHog team + Slack workspace.
+    """Settings-initiated link can target a specific Hoggium team + Slack workspace.
 
     Both are optional — when omitted we fall back to the user's ``current_team``
     and that team's first Slack ``Integration`` (mirrors ``github_start`` for
@@ -292,16 +292,16 @@ class UserSlackLinkStartResponseSerializer(serializers.Serializer):
 
 
 class UserSlackLinkableWorkspaceItemSerializer(serializers.Serializer):
-    posthog_team_id = serializers.IntegerField(help_text="PostHog team/project id owning the Slack workspace install.")
-    posthog_team_name = serializers.CharField(help_text="PostHog team/project name, for display in a picker.")
+    posthog_team_id = serializers.IntegerField(help_text="Hoggium team/project id owning the Slack workspace install.")
+    posthog_team_name = serializers.CharField(help_text="Hoggium team/project name, for display in a picker.")
     posthog_organization_name = serializers.CharField(
-        help_text="PostHog organization name owning the team, for picker disambiguation.",
+        help_text="Hoggium organization name owning the team, for picker disambiguation.",
     )
     slack_team_id = serializers.CharField(help_text="Slack workspace (team) id.")
     slack_team_name = serializers.CharField(
         required=False,
         allow_null=True,
-        help_text="Slack workspace display name as known by PostHog.",
+        help_text="Slack workspace display name as known by Hoggium.",
     )
 
 
@@ -839,7 +839,7 @@ class UserIntegrationViewSet(viewsets.GenericViewSet):
     @action(methods=["POST"], detail=False, url_path="slack/start", throttle_classes=[UserAuthenticationThrottle])
     def slack_start(self, request: Request, **_kwargs) -> Response:
         """Mint a Sign-in-with-Slack invite URL initiated from settings, without
-        Slack-DM context. The returned URL takes the user through PostHog login
+        Slack-DM context. The returned URL takes the user through Hoggium login
         (already satisfied here), then to Slack OAuth, then back to our callback
         which writes the ``UserIntegration`` row.
 
@@ -930,11 +930,11 @@ class UserIntegrationViewSet(viewsets.GenericViewSet):
             403: OpenApiResponse(description="A cloud task sandbox token cannot connect an account."),
             404: OpenApiResponse(description="ChatGPT plans for cloud tasks are not available to this user."),
             502: OpenApiResponse(description="OpenAI could not be reached."),
-            503: OpenApiResponse(description="PostHog Desktop access could not be verified. Try again."),
+            503: OpenApiResponse(description="Hoggium Desktop access could not be verified. Try again."),
         },
         summary="Connect a ChatGPT account for Codex cloud tasks",
         description=(
-            "Submit the `tokens` object of the `auth.json` that `codex login` wrote on the user's machine. PostHog "
+            "Submit the `tokens` object of the `auth.json` that `codex login` wrote on the user's machine. Hoggium "
             "refreshes the chain once to prove it works, stores the rotated tokens encrypted, and from then on "
             "refreshes them for the user's Codex cloud runs. Only the owning user can connect. No response carries "
             "a token."
@@ -965,7 +965,7 @@ class UserIntegrationViewSet(viewsets.GenericViewSet):
 def _resolve_team_for_github_start(user: User, request: Request) -> "Team | None":
     """Resolve which team to use for team-level GitHub install discovery.
 
-    PostHog Desktop passes ``team_id`` (project/team) in the JSON body because the
+    Hoggium Desktop passes ``team_id`` (project/team) in the JSON body because the
     session's ``user.current_team`` may not match the app UI. The web app omits
     it and uses ``current_team``.
     """

@@ -5,7 +5,6 @@ import (
 	"net/http"
 	"os"
 	"os/exec"
-	"strings"
 	"time"
 )
 
@@ -221,7 +220,7 @@ func DockerComposeBuild() error {
 
 func DockerComposeUpWithRetry(maxAttempts int) error {
 	logger := GetLogger()
-	logger.WriteString("Starting PostHog containers...\n")
+	logger.WriteString("Starting Hoggium containers...\n")
 
 	cmd, args := GetDockerComposeCommand()
 	fullArgs := buildComposeArgs(args, ComposeFileArgs(), "up", "-d", "--remove-orphans")
@@ -254,7 +253,7 @@ func DockerComposeUpDB() error {
 
 func WaitForHealth(timeout time.Duration) error {
 	logger := GetLogger()
-	logger.WriteString("Waiting for PostHog to start...\n")
+	logger.WriteString("Waiting for Hoggium to start...\n")
 	logger.Debug("WaitForHealth timeout=%v", timeout)
 
 	deadline := time.Now().Add(timeout)
@@ -267,7 +266,7 @@ func WaitForHealth(timeout time.Duration) error {
 		if err == nil {
 			_ = resp.Body.Close()
 			if resp.StatusCode == 200 {
-				logger.WriteString("PostHog is healthy!\n")
+				logger.WriteString("Hoggium is healthy!\n")
 				logger.Debug("Health check passed after %d attempts", attempt)
 				return nil
 			}
@@ -279,47 +278,14 @@ func WaitForHealth(timeout time.Duration) error {
 		}
 
 		if (attempt % 5) == 0 {
-			logger.WriteString("Waiting for PostHog to be healthy, this might take several minutes...\n")
+			logger.WriteString("Waiting for Hoggium to be healthy, this might take several minutes...\n")
 		}
 
 		time.Sleep(5 * time.Second)
 	}
 
 	logger.Debug("WaitForHealth timed out after %d attempts", attempt)
-	return fmt.Errorf("timeout waiting for PostHog to be healthy")
-}
-
-func CheckDockerVolumes() (bool, bool) {
-	out, err := RunCommand("docker", "volume", "ls")
-	if err != nil {
-		return false, false
-	}
-
-	hasPostgres := strings.Contains(out, "postgres-data")
-	hasClickhouse := strings.Contains(out, "clickhouse-data")
-
-	return hasPostgres, hasClickhouse
-}
-
-// Compose prefixes a volume with the project name, so the MinIO volume is
-// `<project>_objectstorage`. The SeaweedFS replacement uses `objectstorage-data`, which
-// must not match, hence the exact name and suffix test rather than a substring.
-func LegacyObjectStorageVolume() string {
-	out, err := RunCommand("docker", "volume", "ls", "-q")
-	if err != nil {
-		return ""
-	}
-	return findLegacyObjectStorageVolume(strings.Split(out, "\n"))
-}
-
-func findLegacyObjectStorageVolume(names []string) string {
-	for _, name := range names {
-		name = strings.TrimSpace(name)
-		if name == "objectstorage" || strings.HasSuffix(name, "_objectstorage") {
-			return name
-		}
-	}
-	return ""
+	return fmt.Errorf("timeout waiting for Hoggium to be healthy")
 }
 
 func AddUserToDockerGroup(user string) error {

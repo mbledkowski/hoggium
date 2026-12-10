@@ -160,7 +160,7 @@ def preview_member_email_changes(request: HttpRequest, obj: Model, form: forms.F
     blocks: list[Notice | Table] = [
         Notice(
             text=(
-                f"Changes the email of {pluralize(len(changing), 'member')}. Each one is signed out of PostHog "
+                f"Changes the email of {pluralize(len(changing), 'member')}. Each one is signed out of Hoggium "
                 "and signs in with the new email from then on. The account and its access stay the same."
             )
         )

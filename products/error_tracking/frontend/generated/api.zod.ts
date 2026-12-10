@@ -4,7 +4,7 @@
  *   hogli build:openapi
  * Questions or issues? #team-devex on Slack
  *
- * PostHog API - generated
+ * Hoggium API - generated
  * OpenAPI spec version: 1.0.0
  */
 import * as zod from 'zod'
@@ -1081,7 +1081,7 @@ export const ErrorTrackingQueryIssuesListCreateBody = /* @__PURE__ */ zod.object
         .max(errorTrackingQueryIssuesListCreateBodyUserMax)
         .optional()
         .describe('Search user\/email text.'),
-    personId: zod.uuid().optional().describe('Filter by exact PostHog person UUID.'),
+    personId: zod.uuid().optional().describe('Filter by exact Hoggium person UUID.'),
     url: zod
         .string()
         .max(errorTrackingQueryIssuesListCreateBodyUrlMax)
@@ -1143,7 +1143,7 @@ export const ErrorTrackingReleasesPartialUpdateBody = /* @__PURE__ */ zod.object
 })
 
 /**
- * Imports Sentry inbound filters and rate limits as PostHog suppression rules and rate limits.
+ * Imports Sentry inbound filters and rate limits as Hoggium suppression rules and rate limits.
  */
 export const errorTrackingSentryMigrationApplyCreateBodyAuthTokenMax = 1024
 
@@ -1165,7 +1165,7 @@ export const ErrorTrackingSentryMigrationApplyCreateBody = /* @__PURE__ */ zod.o
         .string()
         .max(errorTrackingSentryMigrationApplyCreateBodyAuthTokenMax)
         .describe(
-            "Sentry auth token with the `org:read` and `project:read` scopes. PostHog uses it for this request only and doesn't store it."
+            "Sentry auth token with the `org:read` and `project:read` scopes. Hoggium uses it for this request only and doesn't store it."
         ),
     base_url: zod
         .string()
@@ -1187,7 +1187,7 @@ export const ErrorTrackingSentryMigrationApplyCreateBody = /* @__PURE__ */ zod.o
         .max(errorTrackingSentryMigrationApplyCreateBodyRegionUrlMax)
         .nullish()
         .describe(
-            'Region URL Sentry reports for the organization, as returned by the projects action. PostHog uses it only when it is on the same host as `base_url`.'
+            'Region URL Sentry reports for the organization, as returned by the projects action. Hoggium uses it only when it is on the same host as `base_url`.'
         ),
     item_ids: zod
         .array(zod.string().max(errorTrackingSentryMigrationApplyCreateBodyItemIdsItemMax))
@@ -1196,7 +1196,7 @@ export const ErrorTrackingSentryMigrationApplyCreateBody = /* @__PURE__ */ zod.o
 })
 
 /**
- * Imports Sentry inbound filters and rate limits as PostHog suppression rules and rate limits.
+ * Imports Sentry inbound filters and rate limits as Hoggium suppression rules and rate limits.
  */
 export const errorTrackingSentryMigrationPreviewCreateBodyAuthTokenMax = 1024
 
@@ -1214,7 +1214,7 @@ export const ErrorTrackingSentryMigrationPreviewCreateBody = /* @__PURE__ */ zod
         .string()
         .max(errorTrackingSentryMigrationPreviewCreateBodyAuthTokenMax)
         .describe(
-            "Sentry auth token with the `org:read` and `project:read` scopes. PostHog uses it for this request only and doesn't store it."
+            "Sentry auth token with the `org:read` and `project:read` scopes. Hoggium uses it for this request only and doesn't store it."
         ),
     base_url: zod
         .string()
@@ -1236,12 +1236,12 @@ export const ErrorTrackingSentryMigrationPreviewCreateBody = /* @__PURE__ */ zod
         .max(errorTrackingSentryMigrationPreviewCreateBodyRegionUrlMax)
         .nullish()
         .describe(
-            'Region URL Sentry reports for the organization, as returned by the projects action. PostHog uses it only when it is on the same host as `base_url`.'
+            'Region URL Sentry reports for the organization, as returned by the projects action. Hoggium uses it only when it is on the same host as `base_url`.'
         ),
 })
 
 /**
- * Imports Sentry inbound filters and rate limits as PostHog suppression rules and rate limits.
+ * Imports Sentry inbound filters and rate limits as Hoggium suppression rules and rate limits.
  */
 export const errorTrackingSentryMigrationProjectsCreateBodyAuthTokenMax = 1024
 
@@ -1253,7 +1253,7 @@ export const ErrorTrackingSentryMigrationProjectsCreateBody = /* @__PURE__ */ zo
         .string()
         .max(errorTrackingSentryMigrationProjectsCreateBodyAuthTokenMax)
         .describe(
-            "Sentry auth token with the `org:read` and `project:read` scopes. PostHog uses it for this request only and doesn't store it."
+            "Sentry auth token with the `org:read` and `project:read` scopes. Hoggium uses it for this request only and doesn't store it."
         ),
     base_url: zod
         .string()
@@ -1303,7 +1303,7 @@ export const ErrorTrackingSettingsUpdateSettingsPartialUpdateBody = /* @__PURE__
         .boolean()
         .optional()
         .describe(
-            "Whether PostHog writes an AI summary of each new issue in this project. Each summary uses the organization's AI credits. Setting it to true fails until the organization approves AI data processing. Setting it to false always succeeds."
+            "Whether Hoggium writes an AI summary of each new issue in this project. Each summary uses the organization's AI credits. Setting it to true fails until the organization approves AI data processing. Setting it to false always succeeds."
         ),
 })
 

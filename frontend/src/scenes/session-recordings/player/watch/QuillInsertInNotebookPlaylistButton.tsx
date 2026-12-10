@@ -1,7 +1,7 @@
 import { useValues } from 'kea'
 
 import { IconNotebook } from '@posthog/icons'
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import { useNotebookNode } from 'scenes/notebooks/Nodes/NotebookNodeContext'
 import { NotebookNodeType } from 'scenes/notebooks/types'

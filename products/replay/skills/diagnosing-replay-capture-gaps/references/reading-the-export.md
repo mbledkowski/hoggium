@@ -128,7 +128,7 @@ jq -c '.data.snapshots[] | select(.type == 5 and .data.tag == "$posthog_config")
 
 If the config events appear more than once, compare them. A change mid-session means a new page load picked up new settings, or the app called `posthog.init` again.
 
-### Requests to PostHog during the recording
+### Requests to Hoggium during the recording
 
 Only present when network capture is on.
 posthog-js leaves its own `/s/`, `/e/`, and `/i/` requests out of network capture, so recording uploads never appear here.

@@ -1,19 +1,19 @@
 import {
   buildWorktreeAdoptionInput,
   getErrorTitle,
-} from "@posthog/core/task-detail/taskInput";
+} from "@hoggium/core/task-detail/taskInput";
 import {
   TASK_SERVICE,
   type TaskService,
-} from "@posthog/core/task-detail/taskService";
-import { useService } from "@posthog/di/react";
-import { useHostTRPC } from "@posthog/host-router/react";
+} from "@hoggium/core/task-detail/taskService";
+import { useService } from "@hoggium/di/react";
+import { useHostTRPC } from "@hoggium/host-router/react";
 import { ANALYTICS_EVENTS } from "@posthog/shared";
-import { toastError } from "@posthog/ui/features/notifications/errorDetails";
-import { useProvisioningStore } from "@posthog/ui/features/provisioning/store";
-import { useCreateTask } from "@posthog/ui/features/tasks/useTaskCrudMutations";
-import { openTask } from "@posthog/ui/router/useOpenTask";
-import { track } from "@posthog/ui/shell/analytics";
+import { toastError } from "@hoggium/ui/features/notifications/errorDetails";
+import { useProvisioningStore } from "@hoggium/ui/features/provisioning/store";
+import { useCreateTask } from "@hoggium/ui/features/tasks/useTaskCrudMutations";
+import { openTask } from "@hoggium/ui/router/useOpenTask";
+import { track } from "@hoggium/ui/shell/analytics";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useState } from "react";
 

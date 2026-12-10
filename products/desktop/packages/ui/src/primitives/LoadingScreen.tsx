@@ -1,5 +1,5 @@
 import { cn } from "@posthog/quill";
-import { AnimatedLogo } from "@posthog/ui/primitives/AnimatedLogo";
+import { AnimatedLogo } from "@hoggium/ui/primitives/AnimatedLogo";
 
 interface LoadingScreenProps {
   logoSize?: number;

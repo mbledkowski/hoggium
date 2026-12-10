@@ -15,7 +15,6 @@ import { emailDomainAutoConfigureLogic } from '../emailDomainAutoConfigureLogic'
 import { emailDomainLogic } from '../emailDomainLogic'
 import { emailDomainManualSetupLogic } from '../emailDomainManualSetupLogic'
 import { emailDomainStatusLogic } from '../emailDomainStatusLogic'
-import { HedgehogHourglass, HedgehogPanic } from '../hoggies'
 
 function Heading(): JSX.Element {
     const { status, pollingStopped, missingRecords, foundCount, records, allRecordsFound, sendingStopped } =
@@ -26,7 +25,6 @@ function Heading(): JSX.Element {
     if (sendingStopped) {
         return (
             <StepHeading
-                Hoggie={HedgehogPanic}
                 title="Sending stopped"
                 lead="Emails from this domain fail until its settings check out again. Make sure each setting below is in place, then check again."
             />
@@ -35,7 +33,6 @@ function Heading(): JSX.Element {
     if (status?.status === 'failed') {
         return (
             <StepHeading
-                Hoggie={HedgehogPanic}
                 title="Verification stopped"
                 lead="The email provider gave up waiting for the settings. Check them once more, then restart verification."
             />
@@ -44,7 +41,6 @@ function Heading(): JSX.Element {
     if (pollingStopped && allRecordsFound && status?.status !== 'temporary_failure') {
         return (
             <StepHeading
-                Hoggie={HedgehogHourglass}
                 title="Your records are in place"
                 lead="The email provider is still confirming them. This can take up to 72 hours. Check again to ask it now."
             />
@@ -53,7 +49,6 @@ function Heading(): JSX.Element {
     if (pollingStopped && allRecordsFound) {
         return (
             <StepHeading
-                Hoggie={HedgehogPanic}
                 title="The email provider can't confirm your records yet"
                 lead={`Every record is in place at ${host}, but the provider reported a temporary problem. Check again in a few minutes.`}
             />
@@ -63,7 +58,6 @@ function Heading(): JSX.Element {
         const missing = missingRecords.length
         return (
             <StepHeading
-                Hoggie={HedgehogPanic}
                 title={missing === 1 ? 'One setting is still missing' : `${missing} settings are still missing`}
                 lead={`We found ${foundCount} of ${records.length}. Check the highlighted ones at ${host}, then check again.`}
             />
@@ -71,7 +65,6 @@ function Heading(): JSX.Element {
     }
     return (
         <StepHeading
-            Hoggie={HedgehogHourglass}
             busy
             title="Checking your settings…"
             lead={

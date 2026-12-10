@@ -50,7 +50,7 @@ export function AnomalyRowActions({ series, rating, onRate, onCreateAlert }: Ano
                     type="secondary"
                     size="xsmall"
                     icon={<IconSparkles />}
-                    tooltip="Ask PostHog AI why this series was flagged"
+                    tooltip="Ask Hoggium AI why this series was flagged"
                     loading={startsSidePanelTask && launching && launchedSeriesKey === anomalySeriesKey(series)}
                     onClick={() => startInvestigation(series)}
                     data-attr="anomalies-tab-investigate"

@@ -1,16 +1,10 @@
-import * as research from '@posthog/brand/hoggies/png/research'
-import * as stampApproved from '@posthog/brand/hoggies/png/stamp-approved'
 import { LemonButton } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { ProductIntroduction } from 'lib/components/ProductIntroduction/ProductIntroduction'
 import { urls } from 'scenes/urls'
 
 import type { SuggestionsScoutStatusEnumApi } from '../../generated/api.schemas'
 import { WorkflowSuggestionsSwitch } from './WorkflowSuggestionsSwitch'
-
-const HedgehogStampApproved = pngHoggie(stampApproved)
-const HedgehogResearch = pngHoggie(research)
 
 const DOCS_URL = 'https://posthog.com/docs/workflows/suggestions'
 export function WorkflowSuggestionsIntroduction({
@@ -26,11 +20,10 @@ export function WorkflowSuggestionsIntroduction({
         return (
             <ProductIntroduction
                 thingName="suggestion"
-                titleOverride="Let PostHog suggest improvements"
-                description="PostHog reads how this workflow performs, such as how many people open and click each email, and suggests one concrete change when a step underperforms. Nothing reaches anyone until you approve a suggestion and publish it."
+                titleOverride="Let Hoggium suggest improvements"
+                description="Hoggium reads how this workflow performs, such as how many people open and click each email, and suggests one concrete change when a step underperforms. Nothing reaches anyone until you approve a suggestion and publish it."
                 actionElementOverride={<WorkflowSuggestionsSwitch id={id} />}
                 docsURL={DOCS_URL}
-                customHog={HedgehogStampApproved}
                 hogLayout="responsive"
                 useMainContentContainerQueries
             />
@@ -57,7 +50,6 @@ export function WorkflowSuggestionsIntroduction({
                     </>
                 }
                 docsURL={DOCS_URL}
-                customHog={HedgehogResearch}
                 hogLayout="responsive"
                 useMainContentContainerQueries
             />
@@ -68,10 +60,9 @@ export function WorkflowSuggestionsIntroduction({
         <ProductIntroduction
             thingName="suggestion"
             titleOverride="Watching this workflow"
-            description="PostHog reads this workflow's metrics once a day and files a suggestion here when it finds a change worth making. Transactional emails, like receipts or support replies, are not reviewed."
+            description="Hoggium reads this workflow's metrics once a day and files a suggestion here when it finds a change worth making. Transactional emails, like receipts or support replies, are not reviewed."
             actionElementOverride={<WorkflowSuggestionsSwitch id={id} />}
             docsURL={DOCS_URL}
-            customHog={HedgehogResearch}
             hogLayout="responsive"
             useMainContentContainerQueries
         />

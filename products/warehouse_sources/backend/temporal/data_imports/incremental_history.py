@@ -100,7 +100,7 @@ def attach_history_lanes(
         return
     if not includes_the_warehouse(schema.team_id, destination_ids):
         raise IncrementalHistoryUnavailableError(
-            f"{schema.name} keeps a history table, which lives in the PostHog warehouse, but it doesn't sync there"
+            f"{schema.name} keeps a history table, which lives in the Hoggium warehouse, but it doesn't sync there"
         )
     if history_only and external_destination_ids_for(schema.team_id, destination_ids):
         # The run's first lane delivers to the destinations, and in this mode that lane is the history table.

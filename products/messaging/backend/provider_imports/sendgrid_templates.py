@@ -1,4 +1,4 @@
-"""Turns a SendGrid template into PostHog's Liquid, and says what did not carry over.
+"""Turns a SendGrid template into Hoggium's Liquid, and says what did not carry over.
 
 Dynamic templates use Handlebars with SendGrid's own helpers:
 https://www.twilio.com/docs/sendgrid/for-developers/sending-email/using-handlebars. Legacy templates use `<%...%>` tags
@@ -188,7 +188,7 @@ def _convert_handlebars(source: str | None, is_html: bool, contact_fields: bool)
     except OutputTooLarge:
         return _kept_as_text(source, "make a template too large to convert")
     found.unsupported = converter.unsupported
-    # Only the links that converted open PostHog's preferences page.
+    # Only the links that converted open Hoggium's preferences page.
     found.uses_unsubscribe = any(
         tag in _UNSUBSCRIBE_VARIABLES or _ASM_TAG.fullmatch(tag) for tag in converter.converted
     )
@@ -323,7 +323,7 @@ def _without_html_tags(text: str, tags: list[str]) -> str:
 
 
 def plain_text_from_html(html: str) -> str:
-    """The plain text part SendGrid would have built from the HTML when it sent the email. PostHog only sends a plain
+    """The plain text part SendGrid would have built from the HTML when it sent the email. Hoggium only sends a plain
     text part it's given, so this happens at import."""
     tags: list[str] = []
 
@@ -414,7 +414,7 @@ def convert_version(
         more = f" and {len(tags) - _MAX_NOTED_TAGS} more" if len(tags) > _MAX_NOTED_TAGS else ""
         them = "it" if len(tags) == 1 else "them"
         notes.append(
-            f"PostHog can't convert {shown}{more}, so the email shows {them} as written. Rewrite {them} in Liquid."
+            f"Hoggium can't convert {shown}{more}, so the email shows {them} as written. Rewrite {them} in Liquid."
         )
     bodies = (html,) if generates_text and html else (html, text)
     if any(_LEFT_UNSUBSCRIBE_TAG.search(body) for body in bodies):
@@ -424,14 +424,14 @@ def convert_version(
         )
     if generation == "legacy":
         notes.append(
-            "PostHog converts SendGrid's <%...%> tags and -name- substitutions. If your app replaces text in another "
+            "Hoggium converts SendGrid's <%...%> tags and -name- substitutions. If your app replaces text in another "
             "style, such as %name%, rewrite it as a Liquid variable."
         )
     if any(state.web_link for state in states):
-        notes.append("PostHog has no view in browser link, so the {{{Weblink}}} tag was removed.")
+        notes.append("Hoggium has no view in browser link, so the {{{Weblink}}} tag was removed.")
     if any(state.uses_unsubscribe for state in states):
         notes.append(
-            "Unsubscribe links now open PostHog's preferences page, where people choose what to leave, rather than "
+            "Unsubscribe links now open Hoggium's preferences page, where people choose what to leave, rather than "
             "leaving a SendGrid group in one click."
         )
     if version.get("editor") == "design":
@@ -440,12 +440,12 @@ def convert_version(
         )
     if generates_text and html:
         notes.append(
-            "SendGrid builds the plain text version when it sends. PostHog built it from the HTML now, so check it, "
+            "SendGrid builds the plain text version when it sends. Hoggium built it from the HTML now, so check it, "
             "and update it when you edit the HTML."
         )
     if senders := sorted({name for state in states for name in state.sender_variables}):
         send_notes.append(
-            f"SendGrid fills {', '.join(senders)} from the sender. PostHog doesn't, so your app has to pass the value."
+            f"SendGrid fills {', '.join(senders)} from the sender. Hoggium doesn't, so your app has to pass the value."
         )
     if any(state.reads_contact for state in states):
         send_notes.append(
@@ -455,7 +455,7 @@ def convert_version(
     if names := sorted({name for state in states for name in state.legacy_variables}):
         send_notes.append(
             f"SendGrid fills {', '.join(names)} when your app sends. Pass each one as a variable with that name. "
-            "PostHog prints HTML only from body, and shows other values as text. A name between hyphens that your app "
+            "Hoggium prints HTML only from body, and shows other values as text. A name between hyphens that your app "
             "doesn't pass prints as written."
         )
     return ConvertedSendGridTemplate(

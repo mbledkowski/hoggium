@@ -1,4 +1,4 @@
-import { Button, ItemContent, ItemMedia, ItemMenuItem, ItemTitle, MenuLabel, Text } from '@posthog/quill'
+import { Button, ItemContent, ItemMedia, ItemMenuItem, ItemTitle, MenuLabel, Text } from '@hoggium/quill'
 
 import { LemonMenuItem, LemonMenuItems, LemonMenuSection } from 'lib/lemon-ui/LemonMenu'
 

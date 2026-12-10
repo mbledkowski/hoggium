@@ -41,7 +41,7 @@
                     "type": "null"
                 }
             ],
-            "description": "ID of the external data source connection values_query runs against. Null runs it against PostHog."
+            "description": "ID of the external data source connection values_query runs against. Null runs it against Hoggium."
         }
     },
     "required": ["name", "type"],

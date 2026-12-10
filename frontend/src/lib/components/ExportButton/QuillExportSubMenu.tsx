@@ -8,7 +8,7 @@ import {
     DropdownMenuSub,
     DropdownMenuSubContent,
     DropdownMenuSubTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { exportsLogic } from 'lib/components/ExportButton/exportsLogic'
 import { getAccessControlDisabledReason } from 'lib/utils/accessControlUtils'

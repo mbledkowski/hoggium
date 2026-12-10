@@ -1,5 +1,5 @@
-import type { CostChecklistItem } from "@posthog/core/billing/costChecklist";
-import { CostChecklistPanel } from "@posthog/ui/features/cost-management/CostChecklistPanel";
+import type { CostChecklistItem } from "@hoggium/core/billing/costChecklist";
+import { CostChecklistPanel } from "@hoggium/ui/features/cost-management/CostChecklistPanel";
 import type { Meta, StoryObj } from "@storybook/react";
 
 const meta: Meta<typeof CostChecklistPanel> = {

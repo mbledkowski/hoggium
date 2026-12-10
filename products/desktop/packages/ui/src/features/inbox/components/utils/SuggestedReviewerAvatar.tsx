@@ -1,6 +1,6 @@
 import { cn } from "@posthog/quill";
-import { cachedImageUrl } from "@posthog/ui/shell/cachedImageUrl";
-import posthogIcon from "../../assets/posthog-icon.svg";
+import { cachedImageUrl } from "@hoggium/ui/shell/cachedImageUrl";
+import posthogIcon from "../../../../assets/brand/hoggium-logo-color.svg";
 
 const SIZE = {
   sm: { className: "h-[18px] w-[18px]", pixels: 28 },
@@ -29,7 +29,7 @@ export function SuggestedReviewerAvatar({
   const config = SIZE[size];
 
   if (isBotLogin(githubLogin)) {
-    // GitHub bot avatars are noisy generic icons; render the PostHog logo for our
+    // GitHub bot avatars are noisy generic icons; render the Hoggium logo for our
     // own bot and an empty space sized like the avatar for every other bot.
     if (githubLogin === POSTHOG_BOT_LOGIN) {
       return (

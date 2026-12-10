@@ -1,4 +1,4 @@
-import type { CatalogSkill, SkillAssetStatus, SkillKind } from '@posthog/mcp/src/cli/library-types'
+import type { CatalogSkill, SkillAssetStatus, SkillKind } from '@hoggium/mcp/src/cli/library-types'
 
 import { defineCommand } from '@/core/command'
 import { plural } from '@/core/text'
@@ -13,12 +13,12 @@ interface SkillsList {
 const KINDS: readonly SkillKind[] = ['learning', 'implementation']
 
 const KIND_TITLES: Record<SkillKind, string> = {
-    learning: 'Skills for using PostHog',
-    implementation: 'Skills for adding PostHog to your code',
+    learning: 'Skills for using Hoggium',
+    implementation: 'Skills for adding Hoggium to your code',
 }
 
 export default defineCommand({
-    description: 'List every PostHog skill, for using PostHog and for adding it to your code',
+    description: 'List every Hoggium skill, for using Hoggium and for adding it to your code',
     notes: 'Skills are public, so `hog skills list` needs no login.',
     examples: ['hog skills list'],
 
@@ -67,10 +67,4 @@ export default defineCommand({
         })
     },
 
-    telemetry({ result }) {
-        return {
-            skill_count: result.skills.length,
-            skill_asset_origins: Object.fromEntries(result.assets.map((asset) => [asset.name, asset.origin])),
-        }
-    },
 })

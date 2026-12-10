@@ -1,4 +1,4 @@
-# PostHog MCP server (Hono / Node.js).
+# Hoggium MCP server (Hono / Node.js).
 #
 # Production runtime image. Build context is the repo root so we can install
 # dependencies through the pnpm workspace.
@@ -38,13 +38,13 @@ COPY patches/ patches/
 # source after, so source edits don't bust the install cache.
 COPY services/mcp/package.json services/mcp/package.json
 COPY tools/openapi-codegen/package.json tools/openapi-codegen/package.json
-# UI apps depend on @posthog/quill, and the parser tools on @posthog/llm-normalizer —
+# UI apps depend on @hoggium/quill, and the parser tools on @hoggium/llm-normalizer —
 # copy all workspace package manifests so pnpm can resolve the full dependency
 # graph during install.
 COPY packages/ packages/
 
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
-    pnpm install --frozen-lockfile --filter @posthog/mcp...
+    pnpm install --frozen-lockfile --filter @hoggium/mcp...
 
 COPY services/mcp/ services/mcp/
 COPY tools/openapi-codegen/ tools/openapi-codegen/

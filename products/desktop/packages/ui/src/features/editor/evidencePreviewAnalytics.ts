@@ -1,5 +1,5 @@
-import type { PostHogAPIClient } from "@posthog/api-client/posthog-client";
-import { resolveServiceOptional } from "@posthog/di/container";
+import type { PostHogAPIClient } from "@hoggium/api-client/posthog-client";
+import { resolveServiceOptional } from "@hoggium/di/container";
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
 import {
   ANALYTICS_TRACKER,

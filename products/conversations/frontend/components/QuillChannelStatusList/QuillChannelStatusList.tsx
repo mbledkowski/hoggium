@@ -1,4 +1,4 @@
-import { Badge, Button, Card, CardContent, Item, ItemActions, ItemContent, ItemTitle } from '@posthog/quill'
+import { Badge, Button, Card, CardContent, Item, ItemActions, ItemContent, ItemTitle } from '@hoggium/quill'
 
 import { type ChannelTabKey } from '../../scenes/settings/openChannelSettings'
 

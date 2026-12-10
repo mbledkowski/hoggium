@@ -3,7 +3,7 @@ import { useActions, useValues } from 'kea'
 import { useMemo } from 'react'
 
 import { IconPencil, IconPlus, IconTrash } from '@posthog/icons'
-import { Badge, Button, DataTable, Empty, EmptyHeader, EmptyTitle, Skeleton, Text } from '@posthog/quill'
+import { Badge, Button, DataTable, Empty, EmptyHeader, EmptyTitle, Skeleton, Text } from '@hoggium/quill'
 
 import { TZLabel } from 'lib/components/TZLabel'
 import { capitalizeFirstLetter } from 'lib/utils/strings'

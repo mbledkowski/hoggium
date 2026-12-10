@@ -1,4 +1,4 @@
-import { DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger } from '@posthog/quill'
+import { DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger } from '@hoggium/quill'
 
 import { DisplayOptionTab } from 'lib/components/ChartOptions/displayOptions'
 import { closesIntoLemonPopover } from 'lib/components/QuillSurface/closesIntoLemonPopover'

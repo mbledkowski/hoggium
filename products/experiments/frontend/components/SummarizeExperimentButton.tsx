@@ -9,6 +9,7 @@ import { addProductIntent } from 'lib/utils/product-intents'
 import { experimentLogic, getSectionMetricUuids } from 'scenes/experiments/experimentLogic'
 import { useMaxTool } from 'scenes/max/useMaxTool'
 
+import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
 import { iconForType } from '~/layout/panel-layout/ProjectTree/defaultTree'
 import { ProductIntentContext, ProductKey } from '~/queries/schema/schema-general'
 
@@ -81,25 +82,36 @@ function useExperimentSummaryMaxTool(): ReturnType<typeof useMaxTool> {
 }
 
 /**
- * Icon-only spark affordance that opens PostHog AI to summarize experiment results.
+ * Icon-only spark affordance that opens Hoggium AI to summarize experiment results.
  * Styled after the MaxTool corner button.
  */
 export function SummarizeExperimentButton(): JSX.Element | null {
     const { openMax } = useExperimentSummaryMaxTool()
     const { experiment } = useValues(experimentLogic)
     const { reportExperimentAiSummaryRequested } = useActions(experimentLogic)
+    const { aiChatBackendAvailable } = useValues(aiShellLogic)
     if (!openMax) {
         return null
     }
 
     return (
-        <Tooltip title="Summarize results with PostHog AI" placement="top-end" delayMs={0}>
+        <Tooltip
+            title={aiChatBackendAvailable ? 'Summarize results with Hoggium AI' : AI_CHAT_UNAVAILABLE_REASON}
+            placement="top-end"
+            delayMs={0}
+        >
             <button
                 type="button"
-                aria-label="Summarize results with PostHog AI"
+                aria-label="Summarize results with Hoggium AI"
+                aria-disabled={!aiChatBackendAvailable}
                 data-attr="experiment-summarize-results"
-                className="size-6 shrink-0 cursor-pointer rounded-md border border-dashed border-ai bg-ai/08 backdrop-blur-[2px] transition duration-50 hover:scale-110 dark:bg-ai/20"
+                className={`size-6 shrink-0 rounded-md border border-dashed border-ai bg-ai/08 backdrop-blur-[2px] transition duration-50 dark:bg-ai/20 ${
+                    aiChatBackendAvailable ? 'cursor-pointer hover:scale-110' : 'cursor-not-allowed opacity-50'
+                }`}
                 onClick={() => {
+                    if (!aiChatBackendAvailable) {
+                        return
+                    }
                     reportExperimentAiSummaryRequested(experiment)
                     openMax()
                 }}

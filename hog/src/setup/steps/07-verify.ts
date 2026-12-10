@@ -7,7 +7,7 @@ import type { EventsContext } from '../result'
 import { runNext, type SetupRun, type Step } from '../setup-run'
 import { SETUP_COMMAND } from '../state'
 
-// A client clock can run behind PostHog's, so events count by when PostHog received them, and the
+// A client clock can run behind Hoggium's, so events count by when Hoggium received them, and the
 // timestamp bound only keeps the query on recent partitions.
 const CLOCK_SKEW = 'interval 1 day'
 
@@ -31,7 +31,7 @@ const WAIT_MS = 30_000
 const POLL_MS = 5_000
 const MIN_QUERY_MS = 1_000
 
-// A query that times out at the deadline, or can't reach PostHog, counts as no events, so setup
+// A query that times out at the deadline, or can't reach Hoggium, counts as no events, so setup
 // still finishes.
 async function waitForEvents(run: SetupRun, events: EventsContext): Promise<number> {
     const { runtime } = run.ctx
@@ -76,7 +76,7 @@ export const verify: Step = {
             run.context.events = events
             return runNext(
                 'setup_verify_pending',
-                `Run \`${SETUP_COMMAND}\` to wait up to 30 seconds for events PostHog received since ${events.since}.`
+                `Run \`${SETUP_COMMAND}\` to wait up to 30 seconds for events Hoggium received since ${events.since}.`
             )
         }
 

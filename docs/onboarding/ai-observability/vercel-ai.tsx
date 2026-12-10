@@ -33,7 +33,7 @@ export const getVercelAISteps = (ctx: OnboardingComponentsContext): StepDefiniti
             content: (
                 <>
                     <Markdown>
-                        Create `instrumentation.ts`. Initialize the OpenTelemetry SDK with PostHog's
+                        Create `instrumentation.ts`. Initialize the OpenTelemetry SDK with Hoggium's
                         `PostHogSpanProcessor`, then register the Vercel AI SDK integration. Both setup calls must
                         finish before the first AI SDK call. Their relative order does not matter because the
                         integration obtains a lazy OpenTelemetry tracer.
@@ -108,7 +108,7 @@ export const getVercelAISteps = (ctx: OnboardingComponentsContext): StepDefiniti
                     <Blockquote>
                         <Markdown>
                             **Vercel AI SDK versions:** This OpenTelemetry integration is the supported path for Vercel
-                            AI SDK v7. The legacy PostHog `withTracing` wrapper supports the v5 and v6 provider
+                            AI SDK v7. The legacy Hoggium `withTracing` wrapper supports the v5 and v6 provider
                             interfaces and rejects v7 models.
                         </Markdown>
                     </Blockquote>
@@ -187,13 +187,13 @@ export const getVercelAISteps = (ctx: OnboardingComponentsContext): StepDefiniti
                     <Blockquote>
                         <Markdown>
                             **Identity:** Provide `distinctId` for stable user attribution. Omitting it does not make
-                            capture anonymous. PostHog assigns fallback IDs when no distinct ID is present.
+                            capture anonymous. Hoggium assigns fallback IDs when no distinct ID is present.
                         </Markdown>
                     </Blockquote>
 
                     <Blockquote>
                         <Markdown>
-                            **Groups and custom properties:** PostHog ingestion converts the JSON-string `$groups`
+                            **Groups and custom properties:** Hoggium ingestion converts the JSON-string `$groups`
                             attribute into native group associations. Other scalar attributes returned by `enrichSpan`,
                             such as `environment`, remain filterable custom properties.
                         </Markdown>
@@ -202,7 +202,7 @@ export const getVercelAISteps = (ctx: OnboardingComponentsContext): StepDefiniti
                     <Blockquote>
                         <Markdown>
                             **Trace and session names:** `$ai_session_id` groups calls in AI observability. Trace names
-                            are not configurable on the v7 OpenTelemetry path yet. PostHog derives the displayed trace
+                            are not configurable on the v7 OpenTelemetry path yet. Hoggium derives the displayed trace
                             name from the OpenTelemetry span name, which takes precedence over `$ai_trace_name`.
                             `functionId` is emitted as `gen_ai.agent.name` and does not set the trace name either.
                         </Markdown>
@@ -220,7 +220,7 @@ export const getVercelAISteps = (ctx: OnboardingComponentsContext): StepDefiniti
                         <Markdown>
                             **Privacy:** Vercel AI SDK v7 records prompts and outputs by default. Set `recordInputs:
                             false` or `recordOutputs: false` in `telemetry` to disable either field. The OpenTelemetry
-                            path does not have a separate PostHog privacy switch for text content, so these flags are
+                            path does not have a separate Hoggium privacy switch for text content, so these flags are
                             the control for prompt and output recording.
                         </Markdown>
                     </Blockquote>

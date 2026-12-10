@@ -1,11 +1,11 @@
-# Contributing to PostHog MCP Server
+# Contributing to Hoggium MCP Server
 
-This guide covers local development setup for the PostHog MCP server, including the ext-apps UI integration.
+This guide covers local development setup for the Hoggium MCP server, including the ext-apps UI integration.
 
 ## Prerequisites
 
 - mise development environment (see repo root for setup)
-- A PostHog account with a personal API key
+- A Hoggium account with a personal API key
 
 ## Project Structure
 
@@ -48,7 +48,8 @@ hogli start
 hogli start --minimal
 ```
 
-The MCP server will be available at `http://localhost:8787`.
+Use `http://localhost:8010/mcp` to connect through the development stack, including with `hog mcp add`.
+The MCP service listens directly on `http://localhost:8787` for standalone development.
 
 ### 2. Manual Start
 
@@ -119,7 +120,7 @@ Ask Claude to run a query:
 - "Show me the signup funnel"
 - "Query the events table"
 
-The UI should render inline showing charts or tables with a "View in PostHog" link.
+The UI should render inline showing charts or tables with a "View in Hoggium" link.
 
 ## Development Workflow
 
@@ -203,7 +204,7 @@ Agree it in `#team-context-and-mcp` first, as `AGENTS.md` describes.
 
 The server follows the MCP spec, and that spec is the contract for every client.
 Per-client code lives in `src/lib/client-detection.ts` (`MCPClientProfile`).
-Client shares come from MCP analytics: the harness breakdown on PostHog's own MCP traffic, with PostHog's own surfaces (PostHog Code, PostHog AI, the CLI, the Wizard, Slack) left out of the "third-party" denominator.
+Client shares come from MCP analytics: the harness breakdown on Hoggium's own MCP traffic, with Hoggium's own surfaces (Hoggium Code, Hoggium AI, the CLI, the Wizard, Slack) left out of the "third-party" denominator.
 
 ### Support tiers
 
@@ -234,11 +235,11 @@ Remove a branch once the client no longer needs it.
 | SSE endpoint redirect                                        | `/sse`                                                   | Keep, but plan a sunset. New installs use Streamable HTTP.                                                                                                       |
 | Drop `structuredContent` when a formatted table is available | `prefersFormattedText()`                                 | Default to text. Cursor, Claude Artifacts, and non-Anthropic render-ui hosts keep structured results. Apps can also read their data from `_meta`.                |
 | `render-ui` tool                                             | `isRenderUiHost()`                                       | Detect by the declared MCP Apps capability. The name and vendor fallbacks only cover hosts that do not declare it yet.                                           |
-| UI apps inline on the `exec` response                        | `isInlineExecUiHost()`, PostHog Code consumer            | Keep.                                                                                                                                                            |
+| UI apps inline on the `exec` response                        | `isInlineExecUiHost()`, Hoggium Code consumer            | Keep.                                                                                                                                                            |
 | Environment context on the `exec` description                | `isClaudeChatHost()`                                     | Keep while Claude web and desktop do not show `instructions` to the model.                                                                                       |
 | No `instructions` payload for Codex                          | `supportsInstructions` capability override               | Keep, and re-test on each Codex release, because it depends on client behavior.                                                                                  |
 | Legacy handshake only (Antigravity)                          | `isLegacyDialectOnly()`                                  | Keep until the client completes the stateless dialect, then remove the entry.                                                                                    |
-| No `learn` for `consumer=plugin` and PostHog Code            | `getExecLearnCapabilities` in `src/hono/instructions.ts` | Keep. Those surfaces bundle their own skills. Eligible clients get the `learn` command in `cli` mode or the `learn` tool in `tools` mode.                        |
+| No `learn` for `consumer=plugin` and Hoggium Code            | `getExecLearnCapabilities` in `src/hono/instructions.ts` | Keep. Those surfaces bundle their own skills. Eligible clients get the `learn` command in `cli` mode or the `learn` tool in `tools` mode.                        |
 
 ## UI Apps Architecture
 
@@ -262,7 +263,7 @@ The visualization system is designed to be extractable to a standalone `@posthog
 
 **Other**:
 
-- **PostHogLink** - "View in PostHog" button
+- **PostHogLink** - "View in Hoggium" button
 - **PostHogLogo** - Logo mark shared by the app resolution states
 - **AppErrorState** / **AppLoadingState** - The states an app shows before, or instead of, content
 
@@ -274,7 +275,7 @@ The visualizers and the resolution states above are safe; `AppWrapper` and `useT
 Keep presentational components in their own module rather than importing them from an SDK-coupled one.
 
 The Storybook dev server resolves the SDK anyway, so it renders such a story happily and only the production build fails.
-Verify with `pnpm --filter=@posthog/storybook build` rather than `start`.
+Verify with `pnpm --filter=@hoggium/storybook build` rather than `start`.
 
 ### Theming
 
@@ -286,7 +287,7 @@ Components use CSS variables from the ext-apps SDK that the host provides:
 - `--font-sans`, `--font-mono`
 - `--border-radius-sm`, `--border-radius-md`, `--border-radius-lg`
 
-Chart colors are PostHog-specific (`--posthog-chart-1` through `--posthog-chart-5`) since the ext-apps SDK doesn't provide chart colors.
+Chart colors are Hoggium-specific (`--posthog-chart-1` through `--posthog-chart-5`) since the ext-apps SDK doesn't provide chart colors.
 
 Default values are provided for light/dark mode via `prefers-color-scheme`.
 
@@ -420,7 +421,7 @@ For apps that need fully custom logic (like `debug.tsx` or `query-results.tsx`):
 
 ## Deployment
 
-The MCP server ships as the `posthog-mcp` Docker image to PostHog's US and EU Kubernetes clusters:
+The MCP server ships as the `posthog-mcp` Docker image to Hoggium's US and EU Kubernetes clusters:
 
 - **CI** (`.github/workflows/ci-mcp.yml`): Runs tests on PRs and master
 - **CD** (`.github/workflows/cd-mcp-image.yml`): Builds and pushes the image on master, then dispatches a deploy to the charts repo

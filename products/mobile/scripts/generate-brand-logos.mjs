@@ -1,75 +1,82 @@
 import { execFileSync } from 'node:child_process'
-import { writeFileSync } from 'node:fs'
-
-import { Logo } from '@posthog/brand/logo'
-import { DOMParser, XMLSerializer } from '@xmldom/xmldom'
-import { createElement } from 'react'
-import { renderToStaticMarkup } from 'react-dom/server'
+import { readFileSync, writeFileSync } from 'node:fs'
 
 const root = new URL('../', import.meta.url)
-const parts = ['blue', 'red', 'yellow', 'head']
+const brandDir = new URL('assets/brand/', root)
 
-function renderLogo(Component, dark, width, height) {
-    const treatment = dark ? { variant: 'mono', color: '#fff' } : {}
-    const markup = renderToStaticMarkup(createElement(Component, { ...treatment, width, height }))
-    const { documentElement: svg } = new DOMParser().parseFromString(markup, 'image/svg+xml')
-    svg.removeAttribute('aria-hidden')
-    if (dark) {
-        for (const element of Array.from(svg.getElementsByTagName('*'))) {
-            if (element.getAttribute('fill') === 'currentColor') {
-                element.setAttribute('fill', treatment.color)
-            }
-        }
-    }
-    return svg
+function readBrandSvg(filename) {
+    return readFileSync(new URL(filename, brandDir), 'utf8').trim()
 }
 
-function serialize(svg) {
-    return new XMLSerializer().serializeToString(svg)
+function recolorGrayscaleSvg(svg, color) {
+    return svg.replaceAll('fill="#181818"', `fill="${color}"`)
 }
 
-function renderLogos(dark) {
-    const logomark = renderLogo(Logo.Logomark, dark, 52, 28)
-    const layers = Array.from(logomark.getElementsByTagName('g')).filter((group) =>
-        group.hasAttribute('data-logo-part')
-    )
-    if (layers.map((layer) => layer.getAttribute('data-logo-part')).join() !== parts.join()) {
-        throw new Error('The brand logomark layers changed. Update the mobile animation to match.')
+function renderSvgToPng(svg, outputPath, { size, canvas = size, background = 'none', opaque = false }) {
+    const args = ['-background', background, '-density', '512', 'svg:-', '-resize', `${size}x${size}`]
+    if (canvas !== size) {
+        args.push('-gravity', 'center', '-extent', `${canvas}x${canvas}`)
     }
-    return {
-        landscape: serialize(renderLogo(Logo, dark, 160, 28)),
-        logomark: serialize(logomark),
-        parts: Object.fromEntries(
-            parts.map((part) => {
-                const layerSvg = logomark.cloneNode(true)
-                for (const group of Array.from(layerSvg.getElementsByTagName('g'))) {
-                    if (group.hasAttribute('data-logo-part') && group.getAttribute('data-logo-part') !== part) {
-                        group.parentNode.removeChild(group)
-                    }
-                }
-                return [part, serialize(layerSvg)]
-            })
-        ),
+    if (opaque) {
+        args.push('-background', background, '-alpha', 'remove', '-alpha', 'off')
     }
+    const format = opaque ? 'PNG24:-' : 'PNG32:-'
+    args.push(format)
+    const png = execFileSync('magick', args, { input: svg })
+    writeFileSync(new URL(outputPath, root), png)
 }
 
-function writePng(relativePath, svg) {
-    writeFileSync(new URL(relativePath, root), execFileSync('rsvg-convert', { input: serialize(svg) }))
+function generateAppLogos() {
+    const lightLandscape = readBrandSvg('hoggium-logo-full-color-light.svg')
+    const darkLandscape = readBrandSvg('hoggium-logo-full-grayscale-dark.svg')
+    const colorMark = readBrandSvg('hoggium-logo-color.svg')
+    const grayscaleMark = readBrandSvg('hoggium-logo-grayscale.svg')
+    const darkMark = recolorGrayscaleSvg(grayscaleMark, '#e7e7e7')
+
+    const logos = {
+        light: {
+            landscape: lightLandscape,
+            logomark: colorMark,
+        },
+        dark: {
+            landscape: darkLandscape,
+            logomark: darkMark,
+        },
+    }
+    writeFileSync(new URL('src/ui/icons/brandLogos.json', root), `${JSON.stringify(logos, null, 4)}\n`)
+    renderSvgToPng(colorMark, 'assets/splash-icon.png', { size: 1024 })
+    renderSvgToPng(darkMark, 'assets/splash-icon-dark.png', { size: 1024 })
+    renderSvgToPng(colorMark, 'assets/favicon.png', { size: 48 })
+}
+
+function generateIcons() {
+    const colorMark = readBrandSvg('hoggium-logo-color.svg')
+    const whiteMark = recolorGrayscaleSvg(readBrandSvg('hoggium-logo-grayscale.svg'), '#ffffff')
+
+    // 640px centered inside 1024px fits Android adaptive icon safe zones and leaves room for DEV/PREVIEW bands.
+    renderSvgToPng(colorMark, 'assets/icon.png', { size: 640, canvas: 1024, background: '#FFFFFF', opaque: true })
+    renderSvgToPng(colorMark, 'assets/adaptive-icon.png', {
+        size: 640,
+        canvas: 1024,
+        background: '#FFFFFF',
+        opaque: true,
+    })
+    renderSvgToPng(colorMark, 'assets/app.icon/Assets/logo.png', { size: 680, canvas: 1024 })
+    renderSvgToPng(whiteMark, 'assets/app.icon/Assets/logo-dark.png', { size: 680, canvas: 1024 })
+    renderSvgToPng(whiteMark, 'assets/app.icon/Assets/logo-mono.png', { size: 680, canvas: 1024 })
 }
 
 switch (process.argv[2]) {
-    case 'app': {
-        const logos = { light: renderLogos(false), dark: renderLogos(true) }
-        writeFileSync(new URL('src/ui/icons/brandLogos.json', root), `${JSON.stringify(logos, null, 4)}\n`)
-        writePng('assets/splash-icon-dark.png', renderLogo(Logo.Logomark, true, 1040, 560))
+    case 'app':
+        generateAppLogos()
         break
-    }
-    case 'icon': {
-        const svg = renderLogo(Logo.Logomark, true, 1024, 1024)
-        svg.setAttribute('viewBox', '-6.5 -18.5 65 65')
-        writePng('assets/app.icon/Assets/logo-dark.png', svg)
+    case 'icon':
+        generateIcons()
         break
-    }
+    case 'all':
+        generateAppLogos()
+        generateIcons()
+        break
     default:
-        throw new Error('Usage: pnpm brand:generate app|icon')
+        throw new Error('Usage: pnpm brand:generate app|icon|all')
 }

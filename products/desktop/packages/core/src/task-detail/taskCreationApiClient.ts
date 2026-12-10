@@ -1,4 +1,4 @@
-import type { TaskSessionStorageAccess } from "@posthog/api-client/posthog-client";
+import type { TaskSessionStorageAccess } from "@hoggium/api-client/posthog-client";
 import type {
   Adapter,
   CloudMcpServerRelayDesignation,

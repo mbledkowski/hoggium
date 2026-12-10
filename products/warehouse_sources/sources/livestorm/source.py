@@ -51,7 +51,7 @@ class LivestormSource(ResumableSource[LivestormSourceConfig, LivestormResumeConf
             name=ExternalDataSourceType.LIVESTORM,
             category=DataWarehouseSourceCategory.COMMUNICATION,
             label="Livestorm",
-            caption="""Sync your Livestorm event, session, and workspace data into PostHog.
+            caption="""Sync your Livestorm event, session, and workspace data into Hoggium.
 
 Create an API token in Livestorm under **Account settings > Integrations > Public API**. Give it **Admin** read access for `team_members` and `people_attributes`. Give it **Events** read access for the other tables.
 

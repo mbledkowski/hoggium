@@ -429,7 +429,7 @@ export class OsService {
       options?.type && options.type !== "none" ? options.type : undefined;
     const response = await this.dialog.confirm({
       severity,
-      title: options?.title || "PostHog",
+      title: options?.title || "Hoggium",
       message: options?.message || "",
       detail: options?.detail,
       options:

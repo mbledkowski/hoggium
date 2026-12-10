@@ -328,13 +328,13 @@ export function FeedInfoSheet({
                     <Pressable44
                         onPress={onOpenWeb}
                         accessibilityRole="link"
-                        accessibilityLabel="Open in PostHog"
+                        accessibilityLabel="Open in Hoggium"
                         style={styles.footerButton}
                         pressedBackground={colors.pressed}
                         testID="feed-info-open-web"
                     >
                         <ExternalLinkIcon size={iconSizes.inline} color={colors.ink} />
-                        <Text style={styles.footerText}>Open in PostHog</Text>
+                        <Text style={styles.footerText}>Open in Hoggium</Text>
                     </Pressable44>
                 ) : null}
             </View>
@@ -382,7 +382,7 @@ export function FeedShareSheet({
                     <Pressable44
                         onPress={onOpenWeb}
                         accessibilityRole="link"
-                        accessibilityLabel="Open in PostHog"
+                        accessibilityLabel="Open in Hoggium"
                         pressedBackground={colors.pressed}
                         hitSlop={0}
                         style={[styles.shareRow, styles.rowDivider]}
@@ -390,7 +390,7 @@ export function FeedShareSheet({
                     >
                         <ExternalLinkIcon size={20} color={colors.ink} />
                         <View style={styles.shareText}>
-                            <Text style={styles.shareLabel}>Open in PostHog</Text>
+                            <Text style={styles.shareLabel}>Open in Hoggium</Text>
                         </View>
                     </Pressable44>
                 ) : null}

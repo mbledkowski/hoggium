@@ -4,9 +4,9 @@ import {
   compactChangeTree,
   orderedTreeDirs,
   orderedTreeFiles,
-} from "@posthog/core/git-interaction/changeTree";
+} from "@hoggium/core/git-interaction/changeTree";
 import type { ChangedFile } from "@posthog/shared/domain-types";
-import { TreeDirectoryRow } from "@posthog/ui/primitives/TreeDirectoryRow";
+import { TreeDirectoryRow } from "@hoggium/ui/primitives/TreeDirectoryRow";
 import { useCallback, useMemo, useState } from "react";
 
 interface ChangesTreeNodeProps {

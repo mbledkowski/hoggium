@@ -1,4 +1,4 @@
-import { Item, ItemContent, ItemDescription } from '@posthog/quill'
+import { Item, ItemContent, ItemDescription } from '@hoggium/quill'
 
 export function QuillAnyWith100SamplingWarning({ isV2TriggersEnabled }: { isV2TriggersEnabled: boolean }): JSX.Element {
     return (

@@ -9,16 +9,16 @@ import {
   EmptyTitle,
   Kbd,
 } from "@posthog/quill";
-import { useInboxSectionedReports } from "@posthog/ui/features/inbox/hooks/useInboxSectionedReports";
-import { useInboxTriageHotkey } from "@posthog/ui/features/inbox/hooks/useInboxTriageHotkey";
-import { useSelfDrivingSetupStatus } from "@posthog/ui/features/inbox/hooks/useSelfDrivingSetupStatus";
+import { useInboxSectionedReports } from "@hoggium/ui/features/inbox/hooks/useInboxSectionedReports";
+import { useInboxTriageHotkey } from "@hoggium/ui/features/inbox/hooks/useInboxTriageHotkey";
+import { useSelfDrivingSetupStatus } from "@hoggium/ui/features/inbox/hooks/useSelfDrivingSetupStatus";
 import {
   hasActiveReportsListFilters,
   useInboxSignalsFilterStore,
-} from "@posthog/ui/features/inbox/stores/inboxSignalsFilterStore";
-import { INBOX_TRIAGE_ROUTE } from "@posthog/ui/features/inbox/triageRoute";
-import { OpenSidebarButton } from "@posthog/ui/features/sidebar/components/OpenSidebarButton";
-import { navigateToSettings } from "@posthog/ui/router/navigationBridge";
+} from "@hoggium/ui/features/inbox/stores/inboxSignalsFilterStore";
+import { INBOX_TRIAGE_ROUTE } from "@hoggium/ui/features/inbox/triageRoute";
+import { OpenSidebarButton } from "@hoggium/ui/features/sidebar/components/OpenSidebarButton";
+import { navigateToSettings } from "@hoggium/ui/router/navigationBridge";
 import { Link } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 
@@ -56,7 +56,7 @@ export function InboxHomePane(): ReactElement {
           </EmptyTitle>
           <EmptyDescription>
             {needsSetup
-              ? "PostHog watches your session replays, errors, and Slack, then opens a pull request when it finds something worth fixing. Connect a source to get started."
+              ? "Hoggium watches your session replays, errors, and Slack, then opens a pull request when it finds something worth fixing. Connect a source to get started."
               : "Pick a report from the list to read it here."}
           </EmptyDescription>
         </EmptyHeader>

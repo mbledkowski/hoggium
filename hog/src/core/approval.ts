@@ -16,7 +16,7 @@ export const PendingApprovalSchema = z.object({
     url: z.string(),
     // The code the approval page shows, so the person can check it is the request they started.
     userCode: z.string().optional(),
-    // Epoch milliseconds after which PostHog forgets the request.
+    // Epoch milliseconds after which Hoggium forgets the request.
     expiresAt: z.number(),
     intervalSeconds: z.number(),
 })
@@ -72,7 +72,7 @@ export interface ApprovalFlow<Pending extends PendingApproval, Value> extends Ap
     approver?: (pending: Pending) => Approver | undefined
     // `timeoutMs` is how long the poll request may take before the request expires.
     poll: (pending: Pending, timeoutMs: number) => Promise<PollOutcome<Value>>
-    // Set for a login, where the person may have no PostHog account yet, so the link explains signing up.
+    // Set for a login, where the person may have no Hoggium account yet, so the link explains signing up.
     signUp?: boolean
     // Caps one wait for a request that stays open for days, so an agent never blocks on a person for long.
     maxWaitMs?: number
@@ -110,9 +110,9 @@ export type ApprovalResult<Value> =
 
 // For the agent that hands the link over, and for the person who opens it.
 export const SIGN_UP_INSTRUCTIONS =
-    "If the user doesn't have a PostHog account yet, they sign up on that page and confirm their email first. PostHog then asks them to approve the code. Once they approve it, they can come back to the terminal."
+    "If the user doesn't have a Hoggium account yet, they sign up on that page and confirm their email first. Hoggium then asks them to approve the code. Once they approve it, they can come back to the terminal."
 export const SIGN_UP_NOTE =
-    "If you don't have a PostHog account yet, sign up on that page and confirm your email first. PostHog then asks you to approve the code. Once you approve it, come back to the terminal."
+    "If you don't have a Hoggium account yet, sign up on that page and confirm your email first. Hoggium then asks you to approve the code. Once you approve it, come back to the terminal."
 
 const MAX_RETRIES = 3
 const REQUEST_TIMEOUT_MS = 30_000
@@ -191,7 +191,7 @@ async function startPending<Pending extends PendingApproval, Value>(
 }
 
 // Polls until the person approves, rejects or lets the request expire, and forgets the pending item
-// in each case. When hog loses contact with PostHog the item stays, so `--wait` can resume it.
+// in each case. When hog loses contact with Hoggium the item stays, so `--wait` can resume it.
 async function waitFor<Pending extends PendingApproval, Value>(
     runtime: Runtime,
     flow: ApprovalWait<Pending, Value>,
@@ -200,7 +200,7 @@ async function waitFor<Pending extends PendingApproval, Value>(
     const interrupted = (reason: string): HogError =>
         new HogError(
             `${errorCode(flow.noun)}_interrupted`,
-            `hog lost contact with PostHog while waiting for the ${flow.noun}: ${reason}`,
+            `hog lost contact with Hoggium while waiting for the ${flow.noun}: ${reason}`,
             `Run \`${flow.resume}\` to keep waiting. The link stays the same.`
         )
     const fail = async (error: HogError): Promise<never> => {
@@ -270,7 +270,7 @@ async function waitFor<Pending extends PendingApproval, Value>(
                 return fail(expired(flow, pending))
         }
     }
-    // PostHog keeps an approval given before the deadline.
+    // Hoggium keeps an approval given before the deadline.
     try {
         const last = await flow.poll(pending, REQUEST_TIMEOUT_MS)
         if (last.state === 'approved') {

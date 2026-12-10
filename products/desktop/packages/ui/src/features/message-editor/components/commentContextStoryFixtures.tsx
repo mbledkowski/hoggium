@@ -42,9 +42,9 @@ function drawScreenshot(kind: keyof typeof STORY_SCREENSHOT_PATHS): string {
   context.fillStyle = "#ffffff";
   context.font = "600 12px system-ui";
   context.fillText("Start free trial", 80, 171);
-  context.strokeStyle = "#f54e00";
+  context.strokeStyle = "#e6313a";
   context.lineWidth = 2;
-  context.fillStyle = "rgba(245,78,0,0.12)";
+  context.fillStyle = "rgba(230,49,58,0.12)";
   context.fillRect(target.x, target.y, target.w, target.h);
   context.strokeRect(target.x, target.y, target.w, target.h);
   const pinX = target.x + target.w;
@@ -52,7 +52,7 @@ function drawScreenshot(kind: keyof typeof STORY_SCREENSHOT_PATHS): string {
   context.save();
   context.translate(pinX, pinY);
   context.rotate(-Math.PI / 4);
-  context.fillStyle = "#f54e00";
+  context.fillStyle = "#e6313a";
   context.strokeStyle = "#ffffff";
   context.beginPath();
   context.moveTo(-11, 0);

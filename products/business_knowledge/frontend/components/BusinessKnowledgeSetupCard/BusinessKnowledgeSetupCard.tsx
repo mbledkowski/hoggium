@@ -103,7 +103,7 @@ export function BusinessKnowledgeSetupCard({
                 <div className="mt-2 flex flex-col gap-1 rounded border border-primary bg-surface-primary px-4 pb-3 pt-3.5">
                     <span className="text-base font-semibold">2. Connect your agent</span>
                     <span className="text-sm text-secondary">
-                        Your agent reads this knowledge through the PostHog MCP server. Give each agent a key for one
+                        Your agent reads this knowledge through the Hoggium MCP server. Give each agent a key for one
                         library, so a public help desk reads only your public docs.{' '}
                         <Link
                             to={

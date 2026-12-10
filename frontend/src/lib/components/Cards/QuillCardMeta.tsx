@@ -2,7 +2,7 @@ import './CardMeta.scss'
 
 import clsx from 'clsx'
 
-import { CardAction, CardHeader, Text } from '@posthog/quill'
+import { CardAction, CardHeader, Text } from '@hoggium/quill'
 
 import { InsightColor } from '~/types'
 

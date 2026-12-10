@@ -248,7 +248,7 @@ export function CanvasAppWidget({
             return (
                 <CanvasAppWidgetMessage
                     title="No canvases yet"
-                    message="Ask your agent to build one with the PostHog MCP server, then show it on this dashboard."
+                    message="Ask your agent to build one with the Hoggium MCP server, then show it on this dashboard."
                 />
             )
         }

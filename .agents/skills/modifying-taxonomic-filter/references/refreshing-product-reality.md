@@ -32,7 +32,7 @@ Exclude staff when the question is about customers, for example with the project
 
 ## Live metrics
 
-Nine of these queries are saved as metrics in the PostHog data catalog for project 2.
+Nine of these queries are saved as metrics in the Hoggium data catalog for project 2.
 Run a metric with `posthog:data-catalog-metric-run` to get the current value instead of reading a figure from this skill.
 The metrics are proposed until a person approves them in the data catalog, so treat their results as noncanonical until then.
 The metric and the query here hold the same SQL.

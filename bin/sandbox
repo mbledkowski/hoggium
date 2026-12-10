@@ -2255,7 +2255,7 @@ def _seed_tool_auth(container: str, tools: list[Tool]) -> None:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="sandbox",
-        description="PostHog Dev Sandbox Manager",
+        description="Hoggium Dev Sandbox Manager",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""\
 examples:

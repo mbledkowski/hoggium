@@ -6,12 +6,10 @@ use anyhow::Result;
 use walkdir::DirEntry;
 
 use crate::{
-    invocation_context::context,
     sourcemaps::inject::{inject_impl, EventReleaseSource, InjectArgs},
 };
 
 pub fn inject(args: &InjectArgs) -> Result<()> {
-    context().capture_command_invoked("hermes_inject");
     args.validate()?;
     // A React Native app reports its release from the app metadata it already sends. Event mode
     // therefore injects chunk ids and nothing else here. A release id in the chunk would do

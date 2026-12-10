@@ -1,5 +1,5 @@
 import { LemonBanner, Link } from '@posthog/lemon-ui'
-import { Button, Item, ItemContent, ItemDescription } from '@posthog/quill'
+import { Button, Item, ItemContent, ItemDescription } from '@hoggium/quill'
 
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
@@ -34,7 +34,7 @@ export function LearnFromSupportSection(): JSX.Element {
                 </Item>
                 <QuillSettingsSubsection
                     title="Learn from support"
-                    description="When on, PostHog learns reusable answers from public human replies on resolved support tickets."
+                    description="When on, Hoggium learns reusable answers from public human replies on resolved support tickets."
                 >
                     <LearnFromSupportCard />
                 </QuillSettingsSubsection>
@@ -55,7 +55,7 @@ export function LearnFromSupportSection(): JSX.Element {
                 title="Learn from support"
                 titleSize="sm"
                 className="my-8"
-                description="When on, PostHog learns reusable answers from public human replies on resolved support tickets."
+                description="When on, Hoggium learns reusable answers from public human replies on resolved support tickets."
             >
                 <LearnFromSupportCard />
             </SceneSection>

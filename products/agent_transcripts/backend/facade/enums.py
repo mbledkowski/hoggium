@@ -40,9 +40,9 @@ class UploadRejectionReason(LabeledStrEnum):
 
 
 class SecretKind(LabeledStrEnum):
-    POSTHOG_PERSONAL_API_KEY = "posthog_personal_api_key", "PostHog personal API key"
-    POSTHOG_SECRET_KEY = "posthog_secret_key", "PostHog secret key"
-    POSTHOG_OAUTH_TOKEN = "posthog_oauth_token", "PostHog OAuth token"
+    POSTHOG_PERSONAL_API_KEY = "posthog_personal_api_key", "Hoggium personal API key"
+    POSTHOG_SECRET_KEY = "posthog_secret_key", "Hoggium secret key"
+    POSTHOG_OAUTH_TOKEN = "posthog_oauth_token", "Hoggium OAuth token"
     PROVIDER_API_KEY = "provider_api_key", "AI provider API key"
     AWS_ACCESS_KEY_ID = "aws_access_key_id", "AWS access key ID"
     GITHUB_TOKEN = "github_token", "GitHub token"

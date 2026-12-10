@@ -1,4 +1,3 @@
-import { hostKind } from '@/lib/environment'
 import { isRecord } from '@/lib/records'
 import { DEFAULT_LIVE_TRAFFIC_FILTERS, type LiveTrafficFilters } from '@/model/liveTrafficFilters'
 import type { WebPropertyFilter } from '@/model/views'
@@ -357,15 +356,8 @@ export async function fetchLiveProject(signal?: AbortSignal, scope?: ProjectScop
     return isRecord(body) ? (body as LiveProjectApi) : {}
 }
 
-export function liveStatsHost(host: string): string | null {
-    switch (hostKind(host)) {
-        case 'cloud-us':
-            return 'https://live.us.posthog.com'
-        case 'cloud-eu':
-            return 'https://live.eu.posthog.com'
-        default:
-            return null
-    }
+export function liveStatsHost(_host: string): string | null {
+    return process.env.EXPO_PUBLIC_LIVE_STATS_HOST?.trim() || null
 }
 
 /** Shorter than the 10-second poll, so a hung request never overlaps the next one. */
@@ -380,7 +372,7 @@ export class LiveStatsError extends Error {
 
 /**
  * Users online from the live events service. A plain `fetch`: the service is another host, takes the project's live
- * events token instead of the session's, and has no PostHog API budget.
+ * events token instead of the session's, and has no Hoggium API budget.
  */
 export async function fetchLiveStats(liveHost: string, token: string, signal?: AbortSignal): Promise<LiveStatsApi> {
     const controller = new AbortController()

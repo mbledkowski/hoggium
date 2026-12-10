@@ -1,6 +1,6 @@
 import { type ReactNode, useMemo } from 'react'
 
-import { createTooltipDateFormatter, useChartTheme } from '@posthog/quill-charts'
+import { createTooltipDateFormatter, useChartTheme } from '@hoggium/quill-charts'
 import {
     Metric,
     MetricDelta,
@@ -9,7 +9,7 @@ import {
     MetricSubtitle,
     MetricTitle,
     MetricValue,
-} from '@posthog/quill-components/metric'
+} from '@hoggium/quill-components/metric'
 
 import { humanFriendlyNumber } from 'lib/utils/numbers'
 

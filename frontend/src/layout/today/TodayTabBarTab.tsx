@@ -1,6 +1,6 @@
 import { forwardRef } from 'react'
 
-import { cn } from '@posthog/quill'
+import { cn } from '@hoggium/quill'
 
 import { SEVERITY_DOT_CLASS, SEVERITY_INDICATOR, TodayRailSeverity } from './todayRailSeverity'
 

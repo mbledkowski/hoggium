@@ -136,7 +136,7 @@ STAMPHOG_GITHUB_APP_CLIENT_SECRET = get_from_env("STAMPHOG_GITHUB_APP_CLIENT_SEC
 # the App is provisioned, in which case the install-info endpoint returns a blank install URL.
 STAMPHOG_GITHUB_APP_SLUG = get_from_env("STAMPHOG_GITHUB_APP_SLUG", "")
 # Extra outbound domains the review sandbox may reach, on top of the built-in allowlist (GitHub,
-# PyPI, the LLM gateway host, the PostHog capture host). Comma-separated; an ops escape hatch for
+# PyPI, the LLM gateway host, the Hoggium capture host). Comma-separated; an ops escape hatch for
 # when a legitimate dependency host is missing — never a way to open the sandbox wide.
 STAMPHOG_SANDBOX_EXTRA_EGRESS_DOMAINS = get_list(get_from_env("STAMPHOG_SANDBOX_EXTRA_EGRESS_DOMAINS", ""))
 # The review engine's entrypoint, whose PEP 723 header lists the engine's pinned deps. A settings
@@ -151,7 +151,7 @@ STAMPHOG_REVIEW_ENGINE_SCRIPT = os.path.join(
 STAMPHOG_REVIEWER_TOKEN_ALLOWED_MODELS = get_list(get_from_env("STAMPHOG_REVIEWER_TOKEN_ALLOWED_MODELS", ""))
 # The in-product "Publish to community" flow runs as its own dedicated GitHub App, installed on the
 # PostHog/community-skills repo alone. It does not fall back to the core GITHUB_APP_* App above,
-# which is installed across the whole PostHog org: a dedicated App cannot reach another repository
+# which is installed across the whole Hoggium org: a dedicated App cannot reach another repository
 # whatever the publish path asks it for. One App serves every region, so the client id and the
 # installation id below hold the same value everywhere, and only the private key is per-region.
 COMMUNITY_SKILLS_GITHUB_APP_CLIENT_ID = get_from_env("COMMUNITY_SKILLS_GITHUB_APP_CLIENT_ID", "")
@@ -164,6 +164,9 @@ COMMUNITY_SKILLS_GITHUB_INSTALLATION_ID = get_from_env("COMMUNITY_SKILLS_GITHUB_
 # repo pinned in community_skill_sync.py, so pointing this elsewhere sends pull requests to a repo the
 # sync does not read back.
 COMMUNITY_SKILLS_GITHUB_REPO = get_from_env("COMMUNITY_SKILLS_GITHUB_REPO", "community-skills")
+# Registry the hourly catalog sync reconciles from. Empty (the default) disables the sync: this
+# instance has no catalog to pull, so nothing fetches one on a schedule.
+COMMUNITY_SKILLS_REGISTRY_URL = get_from_env("COMMUNITY_SKILLS_REGISTRY_URL", "")
 
 META_ADS_APP_CLIENT_ID = get_from_env("META_ADS_APP_CLIENT_ID", "")
 META_ADS_APP_CLIENT_SECRET = get_from_env("META_ADS_APP_CLIENT_SECRET", "")
@@ -203,13 +206,13 @@ ATLASSIAN_APP_CLIENT_SECRET = get_from_env("ATLASSIAN_APP_CLIENT_SECRET", "")
 # - STRIPE_APP_CLIENT_ID: The app's public client ID, used in the OAuth authorize redirect URL
 # - STRIPE_APP_OVERRIDE_AUTHORIZE_URL: Optional override for testing (e.g., with a channel link URL)
 # - STRIPE_APP_SECRET_KEY: API secret key used for HTTP Basic auth during live token exchange/refresh
-# - STRIPE_POSTHOG_OAUTH_CLIENT_ID: Client ID of the PostHog OAuthApplication the provisioning
+# - STRIPE_POSTHOG_OAUTH_CLIENT_ID: Client ID of the Hoggium OAuthApplication the provisioning
 #   orchestrator authenticates as. Tokens on this application may mint deep-link login sessions.
-# - STRIPE_MARKETPLACE_OAUTH_CLIENT_ID: Client ID of a separate PostHog OAuthApplication for the
+# - STRIPE_MARKETPLACE_OAUTH_CLIENT_ID: Client ID of a separate Hoggium OAuthApplication for the
 #   marketplace app's own token. That token is written into the customer's Stripe Secret Store at
 #   account scope, so every member of their Stripe account can read it. It must not share an
 #   application with the orchestrator, because the provisioning namespace authorizes on application
-#   identity alone. Left unset, a new install gets no PostHog credential.
+#   identity alone. Left unset, a new install gets no Hoggium credential.
 # - STRIPE_SIGNING_SECRET: Used to verify the authenticity of incoming webhook/agentic provisioning requests from Stripe
 STRIPE_APP_CLIENT_ID = get_from_env("STRIPE_APP_CLIENT_ID", "")
 STRIPE_APP_OVERRIDE_AUTHORIZE_URL = get_from_env("STRIPE_APP_OVERRIDE_AUTHORIZE_URL", "")
@@ -233,15 +236,6 @@ WORKOS_RADAR_REPORT_EGRESS_PER_MINUTE_BUDGET = get_from_env(
 CLOUDFLARE_TURNSTILE_SECRET_KEY = get_from_env("CLOUDFLARE_TURNSTILE_SECRET_KEY", "")
 CLOUDFLARE_TURNSTILE_SITE_KEY = get_from_env("CLOUDFLARE_TURNSTILE_SITE_KEY", "")
 
-# PandaDoc (for legal documents: BAA/DPA). One template per document variant.
-# Each call needs the matching template id, so we keep them as separate env vars —
-# rotating one (e.g., when Legal updates the DPA copy) doesn't touch the others.
-PANDADOC_API_BASE_URL = get_from_env("PANDADOC_API_BASE_URL", "https://api.pandadoc.com")
-PANDADOC_API_KEY = get_from_env("PANDADOC_API_KEY", "")
-PANDADOC_WEBHOOK_SECRET = get_from_env("PANDADOC_WEBHOOK_SECRET", "")
-PANDADOC_BAA_TEMPLATE_ID = get_from_env("PANDADOC_BAA_TEMPLATE_ID", "")
-PANDADOC_DPA_TEMPLATE_ID = get_from_env("PANDADOC_DPA_TEMPLATE_ID", "")
-
 # Unlayer (server-side email design → HTML rendering for message templates)
 UNLAYER_API_KEY = get_from_env("UNLAYER_API_KEY", "")
 UNLAYER_API_BASE_URL = get_from_env("UNLAYER_API_BASE_URL", "https://api.unlayer.com")
@@ -254,7 +248,10 @@ BROWSERLESS_EGRESS_PER_MINUTE_BUDGET = get_from_env("BROWSERLESS_EGRESS_PER_MINU
 BROWSERLESS_EGRESS_HOURLY_BUDGET = get_from_env("BROWSERLESS_EGRESS_HOURLY_BUDGET", 2000, type_cast=int)
 
 HEATMAP_BROWSERLESS_URL = get_from_env("HEATMAP_BROWSERLESS_URL", "")
-HEATMAP_BROWSERLESS_TOKEN = get_from_env("HEATMAP_BROWSERLESS_TOKEN", "")
+_USE_BUNDLED_HEATMAP_RENDERER = HEATMAP_BROWSERLESS_URL in {"http://page-screenshot:3000", "http://127.0.0.1:3008"}
+HEATMAP_BROWSERLESS_TOKEN = get_from_env(
+    "HEATMAP_BROWSERLESS_TOKEN", get_from_env("PAGE_RENDERER_TOKEN", "") if _USE_BUNDLED_HEATMAP_RENDERER else ""
+)
 # Enable only after verifying that the renderer and its proxies do not log cookie values.
 HEATMAP_BROWSERLESS_SCREENSHOT_COOKIES_ENABLED = get_from_env(
     "HEATMAP_BROWSERLESS_SCREENSHOT_COOKIES_ENABLED", False, type_cast=str_to_bool
@@ -264,13 +261,16 @@ HEATMAP_BROWSERLESS_TIMEOUT_MS = get_from_env("HEATMAP_BROWSERLESS_TIMEOUT_MS", 
 HEATMAP_BROWSERLESS_CONNECT_TIMEOUT_MS = get_from_env("HEATMAP_BROWSERLESS_CONNECT_TIMEOUT_MS", 30000, type_cast=int)
 HEATMAP_BROWSERLESS_BLOCK_ADS = get_from_env("HEATMAP_BROWSERLESS_BLOCK_ADS", False, type_cast=str_to_bool)
 
-# Lighthouse audits run on the same Browserless fleet as the heatmap screenshots above, over the
-# `/performance` REST API rather than `/screenshot`. They get their own settings so one can be
-# repointed or switched off without touching the other, and default to the heatmap fleet because
-# that is the only Browserless we provision today. Which pages may be audited, and by whom, is
-# policy rather than connection config and lives in `posthog/settings/signals.py`.
-LIGHTHOUSE_BROWSERLESS_URL = get_from_env("LIGHTHOUSE_BROWSERLESS_URL", HEATMAP_BROWSERLESS_URL)
-LIGHTHOUSE_BROWSERLESS_TOKEN = get_from_env("LIGHTHOUSE_BROWSERLESS_TOKEN", HEATMAP_BROWSERLESS_TOKEN)
+# The bundled renderer implements /screenshot, not the Browserless /performance API.
+LIGHTHOUSE_BROWSERLESS_URL = get_from_env(
+    "LIGHTHOUSE_BROWSERLESS_URL", "" if _USE_BUNDLED_HEATMAP_RENDERER else HEATMAP_BROWSERLESS_URL
+)
+LIGHTHOUSE_BROWSERLESS_TOKEN = get_from_env(
+    "LIGHTHOUSE_BROWSERLESS_TOKEN",
+    HEATMAP_BROWSERLESS_TOKEN
+    if not _USE_BUNDLED_HEATMAP_RENDERER and LIGHTHOUSE_BROWSERLESS_URL == HEATMAP_BROWSERLESS_URL
+    else "",
+)
 # Unlike the heatmap render, this one is awaited inside a request handler, so the cap has to fit
 # inside the app server's own request timeout rather than the Browserless plan's max — a longer
 # budget just means the proxy hangs up first, leaving the run charged for a report it never sees
@@ -285,7 +285,7 @@ LIGHTHOUSE_BROWSERLESS_CONNECT_TIMEOUT_MS = get_from_env(
 # mirroring `HEATMAP_SCREENSHOT_MAX_BYTES`.
 LIGHTHOUSE_REPORT_MAX_BYTES = get_from_env("LIGHTHOUSE_REPORT_MAX_BYTES", 32 * 1024 * 1024, type_cast=int)
 
-# PostHog connect — lets a user connect (via the target's OAuth consent flow) to another PostHog
+# Hoggium connect — lets a user connect (via the target's OAuth consent flow) to another Hoggium
 # project to drive its APIs, e.g. dispatching a Task that must run in that project (including one in
 # another region, to reach region-resident data). The target may be in a different region OR the
 # same one as the connecting project — same-region is just "target region == your region". The
@@ -300,8 +300,10 @@ POSTHOG_CONNECT_OAUTH_CLIENT_ID_EU = get_from_env("POSTHOG_CONNECT_OAUTH_CLIENT_
 POSTHOG_CONNECT_OAUTH_CLIENT_SECRET_EU = get_from_env("POSTHOG_CONNECT_OAUTH_CLIENT_SECRET_EU", "")
 POSTHOG_CONNECT_OAUTH_CLIENT_ID_DEV = get_from_env("POSTHOG_CONNECT_OAUTH_CLIENT_ID_DEV", "")
 POSTHOG_CONNECT_OAUTH_CLIENT_SECRET_DEV = get_from_env("POSTHOG_CONNECT_OAUTH_CLIENT_SECRET_DEV", "")
-# Public base URL of each target cell's OAuth server. DEV points at the local instance so the flow
-# is exercisable end to end against a single dev stack; override via env for a custom dev host.
-POSTHOG_CONNECT_BASE_URL_US = get_from_env("POSTHOG_CONNECT_BASE_URL_US", "https://us.posthog.com")
-POSTHOG_CONNECT_BASE_URL_EU = get_from_env("POSTHOG_CONNECT_BASE_URL_EU", "https://eu.posthog.com")
+# Public base URL of each target cell's OAuth server. US/EU are the PostHog Cloud regions and are
+# unset by default: a self-hosted install has no remote cell to connect to, so the flow fails closed
+# until an operator points them at a reachable instance. DEV points at the local instance so the
+# flow is exercisable end to end against a single dev stack; override via env for a custom dev host.
+POSTHOG_CONNECT_BASE_URL_US = get_from_env("POSTHOG_CONNECT_BASE_URL_US", "")
+POSTHOG_CONNECT_BASE_URL_EU = get_from_env("POSTHOG_CONNECT_BASE_URL_EU", "")
 POSTHOG_CONNECT_BASE_URL_DEV = get_from_env("POSTHOG_CONNECT_BASE_URL_DEV", "http://localhost:8000")

@@ -1,12 +1,12 @@
 import { EnvelopeSimpleIcon } from "@phosphor-icons/react";
-import { isInboxDetailPath } from "@posthog/core/inbox/reportMembership";
-import { useChannelsLayout } from "@posthog/ui/features/canvas/hooks/useChannelsLayout";
-import { InboxHomePane } from "@posthog/ui/features/inbox/components/InboxHomePane";
-import { InboxTriagePane } from "@posthog/ui/features/inbox/components/InboxTriagePane";
-import { ReportsInboxView } from "@posthog/ui/features/inbox/components/ReportsInboxView";
-import { resetReportOpenTrackerHistory } from "@posthog/ui/features/inbox/hooks/useReportOpenTracker";
-import { isInboxTriagePath } from "@posthog/ui/features/inbox/triageRoute";
-import { useSetHeaderContent } from "@posthog/ui/hooks/useSetHeaderContent";
+import { isInboxDetailPath } from "@hoggium/core/inbox/reportMembership";
+import { useChannelsLayout } from "@hoggium/ui/features/canvas/hooks/useChannelsLayout";
+import { InboxHomePane } from "@hoggium/ui/features/inbox/components/InboxHomePane";
+import { InboxTriagePane } from "@hoggium/ui/features/inbox/components/InboxTriagePane";
+import { ReportsInboxView } from "@hoggium/ui/features/inbox/components/ReportsInboxView";
+import { resetReportOpenTrackerHistory } from "@hoggium/ui/features/inbox/hooks/useReportOpenTracker";
+import { isInboxTriagePath } from "@hoggium/ui/features/inbox/triageRoute";
+import { useSetHeaderContent } from "@hoggium/ui/hooks/useSetHeaderContent";
 import { Outlet, useRouterState } from "@tanstack/react-router";
 import { useEffect, useMemo } from "react";
 

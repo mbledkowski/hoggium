@@ -1,13 +1,12 @@
-import posthog from 'posthog-js'
-import { PostHog } from 'posthog-js'
-
 import {
     ExpansionBudget,
     parseEncodedSnapshots as _parseEncodedSnapshots,
     ReplayTelemetry,
     SnappyDecompressor,
     RegisterWindowIdCallback,
-} from '@posthog/replay-shared'
+} from '@hoggium/replay-shared'
+import posthog from 'posthog-js'
+import { PostHog } from 'posthog-js'
 
 import { getDecompressionWorkerManager } from 'scenes/session-recordings/player/snapshot-processing/DecompressionWorkerManager'
 

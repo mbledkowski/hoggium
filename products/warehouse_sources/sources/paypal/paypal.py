@@ -343,7 +343,7 @@ def validate_credentials(environment: str, client_id: str, client_secret: str) -
     try:
         response = _probe_token(_probe_session(client_secret), environment, client_id, client_secret)
     except requests.RequestException:
-        return False, "PostHog couldn't reach PayPal. Wait a few minutes and try again."
+        return False, "Hoggium couldn't reach PayPal. Wait a few minutes and try again."
     if response.status_code == 200:
         return True, None
     if response.status_code in (400, 401):

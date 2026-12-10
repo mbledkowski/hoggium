@@ -1,14 +1,14 @@
 # =============================================================================
-# PostHog Dashboards Configuration
+# Hoggium Dashboards Configuration
 # =============================================================================
 #
-# This file demonstrates how to manage PostHog dashboards using Terraform.
+# This file demonstrates how to manage Hoggium dashboards using Terraform.
 #
 # For more information, see:
 #   https://registry.terraform.io/providers/PostHog/posthog/latest/docs/resources/dashboard
 # =============================================================================
 
-# Terraform configuration for PostHog dashboard
+# Terraform configuration for Hoggium dashboard
 # Compatible with posthog provider v1.0
 # Source dashboard ID: 636477
 import {

@@ -1,11 +1,12 @@
+import { Button, Kbd, Tooltip, TooltipContent, TooltipTrigger, cn } from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
 import { ComponentType, useState } from 'react'
 
 import { IconChat, IconPulse, IconSparkles, IconSupport } from '@posthog/icons'
-import { Button, Kbd, Tooltip, TooltipContent, TooltipTrigger, cn } from '@posthog/quill'
 
 import { pluralize } from 'lib/utils/strings'
 
+import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
 import { sidePanelNotificationsLogic } from '~/layout/navigation-3000/sidepanel/panels/activity/sidePanelNotificationsLogic'
 import { sidePanelDiscussionLogic } from '~/layout/navigation-3000/sidepanel/panels/discussion/sidePanelDiscussionLogic'
 import { SIDE_PANEL_TABS } from '~/layout/navigation-3000/sidepanel/sidePanelTabs'
@@ -24,7 +25,7 @@ const TODAY_TAB_ICONS: Partial<Record<SidePanelTab, ComponentType>> = {
 }
 
 const PRESSED_CLASS = 'aria-pressed:bg-[var(--fill-selected)] aria-pressed:text-foreground'
-// PostHog AI is the bar's main way in, so it names itself. The other tabs stay icons.
+// Hoggium AI is the bar's main way in, so it names itself. The other tabs stay icons.
 const AI_TAB_BUTTON = { variant: 'outline', size: 'default', className: PRESSED_CLASS } as const
 const ICON_TAB_BUTTON = {
     variant: 'default',
@@ -34,13 +35,15 @@ const ICON_TAB_BUTTON = {
 
 export function TodayTopBarPanelTab({ tab }: { tab: SidePanelTab }): JSX.Element {
     const { activeTab, docked, floatingOpen, launcherHintVisible } = useValues(todayContextPanelLogic)
+    const { aiChatBackendAvailable } = useValues(aiShellLogic)
     const { togglePanelTab, hideLauncherHint } = useActions(todayContextPanelLogic)
     const { unreadCount } = useValues(sidePanelNotificationsLogic)
     const { commentCount } = useValues(sidePanelDiscussionLogic)
-    // Controlled, so PostHog AI's tooltip can also point here after the user dismisses the floating button.
+    // Controlled, so Hoggium AI's tooltip can also point here after the user dismisses the floating button.
     const [hovered, setHovered] = useState(false)
     const isAi = tab === SidePanelTab.Max
-    const launcherHint = isAi && launcherHintVisible
+    const aiUnavailable = isAi && !aiChatBackendAvailable
+    const launcherHint = isAi && launcherHintVisible && aiChatBackendAvailable
 
     const { label: tabLabel } = SIDE_PANEL_TABS[tab]
     const Icon = TODAY_TAB_ICONS[tab] ?? SIDE_PANEL_TABS[tab].Icon
@@ -68,21 +71,30 @@ export function TodayTopBarPanelTab({ tab }: { tab: SidePanelTab }): JSX.Element
                     render={
                         <Button
                             {...(isAi ? AI_TAB_BUTTON : ICON_TAB_BUTTON)}
-                            aria-label={countLabel ? `${label}, ${countLabel}` : label}
+                            disabled={aiUnavailable}
+                            aria-label={
+                                aiUnavailable
+                                    ? `${label}. ${AI_CHAT_UNAVAILABLE_REASON}`
+                                    : countLabel
+                                      ? `${label}, ${countLabel}`
+                                      : label
+                            }
                             aria-pressed={pressed}
                             onClick={() => togglePanelTab(tab)}
-                            // pinned: the PostHog AI button keeps the side panel button's data-attr
+                            // pinned: the Hoggium AI button keeps the side panel button's data-attr
                             data-attr={
                                 tab === SidePanelTab.Max ? 'today-top-bar-side-panel' : `today-top-bar-panel-tab-${tab}`
                             }
                         />
                     }
                 >
-                    <Icon className={isAi ? 'text-primary' : undefined} />
+                    <Icon className={isAi ? (aiUnavailable ? 'text-muted-foreground' : 'text-primary') : undefined} />
                     {isAi && tabLabel}
                 </TooltipTrigger>
                 <TooltipContent side="bottom" align="end">
-                    {launcherHint ? (
+                    {aiUnavailable ? (
+                        AI_CHAT_UNAVAILABLE_REASON
+                    ) : launcherHint ? (
                         "It's here when you need it"
                     ) : (
                         <>

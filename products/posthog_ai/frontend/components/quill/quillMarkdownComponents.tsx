@@ -8,7 +8,7 @@ import {
     TableHeader,
     TableRow,
     cn,
-} from '@posthog/quill-primitives'
+} from '@hoggium/quill-primitives'
 
 import type { LemonMarkdownComponents } from 'lib/lemon-ui/LemonMarkdown'
 

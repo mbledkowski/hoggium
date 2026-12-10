@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { LemonSkeleton } from '@posthog/lemon-ui'
-import { Skeleton } from '@posthog/quill'
+import { Skeleton } from '@hoggium/quill'
 
 import { SceneActivityIndicator } from 'lib/components/Scenes/SceneUpdateActivityInfo'
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'

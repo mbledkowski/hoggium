@@ -44,7 +44,7 @@ export function OAuthAuthorizeEmaIssuer({ consent }: { consent: OAuthEmaIssuerCo
             <div className="shrink-0 mb-3">
                 <AuthCardTitle
                     title={`Set up enterprise-managed auth for ${appName}`}
-                    sub={`${appName} is asking to become a trusted identity provider for a PostHog organization.`}
+                    sub={`${appName} is asking to become a trusted identity provider for a Hoggium organization.`}
                     className="mb-2"
                 />
                 {user && (
@@ -66,7 +66,7 @@ export function OAuthAuthorizeEmaIssuer({ consent }: { consent: OAuthEmaIssuerCo
                                 <IconWarning className="text-warning shrink-0" />
                                 <span>
                                     <strong>Unverified application.</strong> This application has not been verified by
-                                    PostHog. Don't continue unless you set this up yourself.
+                                    Hoggium. Don't continue unless you set this up yourself.
                                 </span>
                             </div>
                         )}
@@ -102,9 +102,9 @@ export function OAuthAuthorizeEmaIssuer({ consent }: { consent: OAuthEmaIssuerCo
                                 <strong>Approving gives {appName} sign-in access to this organization.</strong>
                                 <ul className="list-disc pl-4 m-0 flex flex-col gap-1">
                                     <li>
-                                        PostHog will trust {appName} to say who a person is. Anyone {appName} vouches
+                                        Hoggium will trust {appName} to say who a person is. Anyone {appName} vouches
                                         for with an email at{' '}
-                                        <strong>{verifiedDomainsLabel(selectedOrganization)}</strong> can use PostHog as
+                                        <strong>{verifiedDomainsLabel(selectedOrganization)}</strong> can use Hoggium as
                                         the member with that email, with that member's access.
                                     </li>
                                     <li>Members won't be asked to approve each connection.</li>

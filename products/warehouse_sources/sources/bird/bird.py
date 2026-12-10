@@ -44,8 +44,8 @@ WRONG_REGION_ERROR = (
     "Bird says your API key belongs to a different region than its prefix shows. "
     "Copy the whole key from the Bird dashboard, then try again."
 )
-UNREACHABLE_ERROR = "PostHog couldn't reach Bird to check your API key. Wait a few minutes, then try again."
-UNVERIFIED_KEY_ERROR = "PostHog couldn't verify your Bird API key. Check the key, then try again."
+UNREACHABLE_ERROR = "Hoggium couldn't reach Bird to check your API key. Wait a few minutes, then try again."
+UNVERIFIED_KEY_ERROR = "Hoggium couldn't verify your Bird API key. Check the key, then try again."
 
 # A key starts with `bk_{region}_`. The region becomes part of the host name, so it must match Bird's
 # region code format exactly (two letters and an instance digit, such as `us1`). That keeps the key

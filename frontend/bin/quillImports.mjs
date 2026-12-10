@@ -5,7 +5,7 @@ import path from 'node:path'
  * Per-component quill imports.
  *
  * esbuild splits code by file, and it treats every file that an index re-exports as reachable from
- * any importer of that index. So `import { Button } from '@posthog/quill'` puts every quill primitive,
+ * any importer of that index. So `import { Button } from '@hoggium/quill'` puts every quill primitive,
  * and the Base UI component behind each one, on the page that wanted a button.
  *
  * This plugin rewrites each named import from a quill index into imports of the files that define
@@ -17,10 +17,10 @@ import path from 'node:path'
  */
 
 // The app also imports quill through its own re-export file, lib/ui/quill.
-const UMBRELLA_SPECIFIERS = ['@posthog/quill', 'lib/ui/quill', '~/lib/ui/quill']
+const UMBRELLA_SPECIFIERS = ['@hoggium/quill', 'lib/ui/quill', '~/lib/ui/quill']
 const PACKAGES = {
-    '@posthog/quill-primitives': 'primitives',
-    '@posthog/quill-components': 'components',
+    '@hoggium/quill-primitives': 'primitives',
+    '@hoggium/quill-components': 'components',
 }
 
 export const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')
@@ -143,7 +143,7 @@ function readExportMap(repoRoot, packageDir) {
     if (exports.size === 0) {
         // Without the map every quill import stays on the index, and the build silently ships every primitive.
         throw new Error(
-            `quill-imports: no exports found in ${indexFile}. Run \`pnpm --filter '@posthog/quill-*' build\`.`
+            `quill-imports: no exports found in ${indexFile}. Run \`pnpm --filter '@hoggium/quill-*' build\`.`
         )
     }
     return exports
@@ -154,7 +154,7 @@ export function quillImportMaps(repoRoot) {
     for (const [specifier, packageDir] of Object.entries(PACKAGES)) {
         maps.set(specifier, readExportMap(repoRoot, packageDir))
     }
-    const umbrella = new Map([...maps.get('@posthog/quill-components'), ...maps.get('@posthog/quill-primitives')])
+    const umbrella = new Map([...maps.get('@hoggium/quill-components'), ...maps.get('@hoggium/quill-primitives')])
     for (const specifier of UMBRELLA_SPECIFIERS) {
         maps.set(specifier, umbrella)
     }

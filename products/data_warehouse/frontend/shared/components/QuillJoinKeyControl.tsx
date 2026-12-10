@@ -1,6 +1,6 @@
 import { Field as KeaField } from 'kea-forms'
 
-import { ToggleGroup, ToggleGroupItem } from '@posthog/quill'
+import { ToggleGroup, ToggleGroupItem } from '@hoggium/quill'
 
 import { QuillHogQLDropdown } from 'lib/components/HogQLDropdown/QuillHogQLDropdown'
 

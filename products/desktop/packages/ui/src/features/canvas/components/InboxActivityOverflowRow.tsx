@@ -1,8 +1,8 @@
 import { ArrowRightIcon } from "@phosphor-icons/react";
-import { useActivityFilterStore } from "@posthog/ui/features/canvas/stores/activityFilterStore";
-import { useInboxReviewerScopeStore } from "@posthog/ui/features/inbox/stores/inboxReviewerScopeStore";
-import { useInboxSignalsFilterStore } from "@posthog/ui/features/inbox/stores/inboxSignalsFilterStore";
-import { navigateToInboxReports } from "@posthog/ui/router/navigationBridge";
+import { useActivityFilterStore } from "@hoggium/ui/features/canvas/stores/activityFilterStore";
+import { useInboxReviewerScopeStore } from "@hoggium/ui/features/inbox/stores/inboxReviewerScopeStore";
+import { useInboxSignalsFilterStore } from "@hoggium/ui/features/inbox/stores/inboxSignalsFilterStore";
+import { navigateToInboxReports } from "@hoggium/ui/router/navigationBridge";
 import type { ReactElement } from "react";
 import { ActivityRowSurface } from "./ActivityRowSurface";
 

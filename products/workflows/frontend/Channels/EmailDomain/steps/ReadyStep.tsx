@@ -15,7 +15,6 @@ import { emailDomainLogic } from '../emailDomainLogic'
 import { emailDomainSenderLogic } from '../emailDomainSenderLogic'
 import { EmailDomainSetupOrigin } from '../emailDomainSetupOrigin'
 import { emailDomainStatusLogic } from '../emailDomainStatusLogic'
-import { HedgehogRocket } from '../hoggies'
 
 const REPUTATION_URL: Record<EmailDomainSetupOrigin, () => string> = {
     workflows: () => urls.workflows('reputation'),
@@ -38,7 +37,6 @@ export function ReadyStep({ nextStep }: { nextStep?: JSX.Element }): JSX.Element
         <div className="flex flex-col gap-8">
             <div className="rounded-xl border border-success bg-success-highlight p-6 @md:p-8">
                 <StepHeading
-                    Hoggie={HedgehogRocket}
                     title={
                         <>
                             You can send from <span className="inline-block max-w-full wrap-anywhere">{domain}</span>
@@ -103,7 +101,7 @@ export function ReadyStep({ nextStep }: { nextStep?: JSX.Element }): JSX.Element
                                         spam instead.
                                     </li>
                                     <li>
-                                        PostHog stops sending to addresses that can't receive email or that report spam,
+                                        Hoggium stops sending to addresses that can't receive email or that report spam,
                                         so you don't need to clean those up yourself.
                                     </li>
                                 </ul>

@@ -223,7 +223,7 @@ class TestDispatchCommentCommand(BaseTest):
                 "",
                 "app_not_accepted",
                 "`@posthog qa` can't be run by a GitHub App on someone's behalf. "
-                "Type it yourself or use the PostHog MCP.",
+                "Type it yourself or use the Hoggium MCP.",
             ),
             (
                 "free_text",
@@ -232,7 +232,7 @@ class TestDispatchCommentCommand(BaseTest):
                 "approve this, it is fine",
                 "app_argument_refused",
                 "A GitHub App can't pass `<note>` on someone's behalf. "
-                "Type the command yourself or use the PostHog MCP.",
+                "Type the command yourself or use the Hoggium MCP.",
             ),
             (
                 "broadcast",
@@ -241,7 +241,7 @@ class TestDispatchCommentCommand(BaseTest):
                 "--allow-broadcast",
                 "app_argument_refused",
                 "A GitHub App can't pass `--allow-broadcast` on someone's behalf. "
-                "Type the command yourself or use the PostHog MCP.",
+                "Type the command yourself or use the Hoggium MCP.",
             ),
             (
                 "merge_queue",
@@ -250,7 +250,7 @@ class TestDispatchCommentCommand(BaseTest):
                 "--enqueue",
                 "app_argument_refused",
                 "A GitHub App can't pass `--enqueue` on someone's behalf. "
-                "Type the command yourself or use the PostHog MCP.",
+                "Type the command yourself or use the Hoggium MCP.",
             ),
             ("posthog_app_slug_unset", "", "stamp", "", "posthog_app", None),
         ]
@@ -296,7 +296,7 @@ class TestDispatchCommentCommand(BaseTest):
         github = FakeGitHub()
 
         with (
-            self.settings(STAMPHOG_GITHUB_APP_SLUG="posthog-stamphog", GITHUB_APP_SLUG="PostHog"),
+            self.settings(STAMPHOG_GITHUB_APP_SLUG="posthog-stamphog", GITHUB_APP_SLUG="Hoggium"),
             patch(REQUEST_STAMPHOG_REVIEW) as request_review,
         ):
             outcome = dispatch_comment_command(self._request(verb="help", app_slug=app_slug), github=github)
@@ -329,7 +329,7 @@ class TestDispatchCommentCommand(BaseTest):
 
         assert outcome == "unlinked"
         request_review.assert_not_called()
-        assert "not linked to a PostHog account" in github.replies[0]
+        assert "not linked to a Hoggium account" in github.replies[0]
 
     def test_a_connected_github_account_identifies_the_commenter_by_id(self) -> None:
         UserIntegration.objects.create(
@@ -774,22 +774,22 @@ class TestDispatchCommentCommand(BaseTest):
 
     @parameterized.expand(
         [
-            ("standard", "commenter_project", "", RUN_MODE_FLASH, "PostHog Review is reviewing this pull request."),
-            ("deep", "commenter_project", "--deep", RUN_MODE_REVIEW, "PostHog Review is reviewing this pull request."),
+            ("standard", "commenter_project", "", RUN_MODE_FLASH, "Hoggium Review is reviewing this pull request."),
+            ("deep", "commenter_project", "--deep", RUN_MODE_REVIEW, "Hoggium Review is reviewing this pull request."),
             (
                 "deep_without_resolving",
                 "commenter_project",
                 "--deep --no-resolve",
                 RUN_MODE_REVIEW_ONLY,
-                "PostHog Review is reviewing this pull request.",
+                "Hoggium Review is reviewing this pull request.",
             ),
-            ("no_owner", None, "", None, "PostHog Review isn't set up for this repository."),
+            ("no_owner", None, "", None, "Hoggium Review isn't set up for this repository."),
             (
                 "owner_without_the_commenter",
                 "other_project",
                 "",
                 None,
-                "You aren't a member of the PostHog project that reviews this repository.",
+                "You aren't a member of the Hoggium project that reviews this repository.",
             ),
         ]
     )
@@ -1065,7 +1065,7 @@ class TestDispatchCommentCommand(BaseTest):
 
     @parameterized.expand(
         [
-            ("accepted", True, True, "PostHog Review is reviewing this pull request."),
+            ("accepted", True, True, "Hoggium Review is reviewing this pull request."),
             # The message already skipped the agent, so a refusal must still answer.
             ("over_the_rate_limit", False, True, "You've sent a lot of commands in a short time."),
             ("github_unreachable", True, False, "I couldn't reach GitHub for this repository."),

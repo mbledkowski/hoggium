@@ -17,16 +17,23 @@ async function noticeFor(
             { name: 'apm-services-list' },
             { name: 'apm-trace-get' },
             { name: 'apm-attribute-values-list' },
-            { name: 'docs-search' },
         ],
-        { suppressAnalytics: false, toolFeatureFlags: { [MCP_GUIDANCE_EMPTY_STATES_FLAG]: true } }
+        {
+            suppressAnalytics: false,
+            toolFeatureFlags: { [MCP_GUIDANCE_EMPTY_STATES_FLAG]: true },
+        }
     )
     state.context.stateManager = {
         getCachedOrFetchProject: vi.fn(async () => ({ ingested_event: false })),
         getProjectId: vi.fn().mockResolvedValue('42'),
     } as any
     state.context.api = { request: vi.fn(async () => ({ hasSpans })) } as any
-    const call: GuidanceCall = { toolName, args, isError: false, resultEmpty: true }
+    const call: GuidanceCall = {
+        toolName,
+        args,
+        isError: false,
+        resultEmpty: true,
+    }
     const notice = await new GuidanceEngine(makeGuidanceRedis()).evaluate(state, call)
     return notice?.ruleId
 }

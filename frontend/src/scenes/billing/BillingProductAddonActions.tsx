@@ -318,41 +318,30 @@ export const BillingProductAddonActions = ({
         // Current trial on this addon
         content = renderTrialActions()
     } else if (addon.type === 'enterprise') {
-        // Enterprise is sales-led — always route to sales (matches prod). In local dev, also offer an
-        // explicit override so engineers can still start the self-serve trial; it's gated on is_debug so
-        // it never renders in production.
-        content = (
-            <>
-                <LemonButton type="primary" to="https://posthog.com/talk-to-a-human" targetBlank>
-                    Contact us
-                </LemonButton>
-                {preflight?.is_debug && (
-                    <LemonButton
-                        type="secondary"
-                        size="xsmall"
-                        loading={trialLoading || billingProductLoading === addon.type}
-                        disabledReason={selfServeBillingDisabledReason || purchaseDisabledReason}
-                        tooltip="Local dev only — starts the self-serve trial. Never shown in production."
-                        onClick={() => {
-                            onPurchaseClick?.()
-                            if (isTrialEligible) {
-                                activateTrial()
-                            } else {
-                                initiateProductUpgrade(addon, currentAndUpgradePlans?.upgradePlan, '')
-                            }
-                        }}
-                    >
-                        Local dev override
-                    </LemonButton>
-                )}
-            </>
-        )
-    } else if (addon.contact_support) {
-        content = (
-            <LemonButton type="secondary" to="https://posthog.com/talk-to-a-human">
-                Contact support
+        // Enterprise add-ons are not sold self-serve, so local dev gets the only action: an explicit
+        // override that starts the self-serve trial. It's gated on is_debug so it never renders in production.
+        content = preflight?.is_debug ? (
+            <LemonButton
+                type="secondary"
+                size="xsmall"
+                loading={trialLoading || billingProductLoading === addon.type}
+                disabledReason={selfServeBillingDisabledReason || purchaseDisabledReason}
+                tooltip="Local dev only — starts the self-serve trial. Never shown in production."
+                onClick={() => {
+                    onPurchaseClick?.()
+                    if (isTrialEligible) {
+                        activateTrial()
+                    } else {
+                        initiateProductUpgrade(addon, currentAndUpgradePlans?.upgradePlan, '')
+                    }
+                }}
+            >
+                Local dev override
             </LemonButton>
-        )
+        ) : null
+    } else if (addon.contact_support) {
+        // Not sold self-serve either. The branch keeps these add-ons from falling through to purchase.
+        content = null
     } else if (!billing?.trial && !isSubscribedToAnotherAddon) {
         // Customer is not subscribed to any trial
         // We don't allow multiple add-ons to be subscribed to at the same time so this checks if the customer is subscribed to another add-on

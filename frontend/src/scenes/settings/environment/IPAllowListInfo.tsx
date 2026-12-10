@@ -1,6 +1,6 @@
 import { useValues } from 'kea'
 
-import { Text } from '@posthog/quill'
+import { Text } from '@hoggium/quill'
 
 import { CodeSnippet } from 'lib/components/CodeSnippet'
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
@@ -28,7 +28,7 @@ export function IPAllowListInfo(): JSX.Element {
         return (
             <div className="flex flex-col gap-2">
                 <Text size="xs" render={<p className="m-0" />}>
-                    Whenever PostHog makes a call to an external service it will come from one of our static IP
+                    Whenever Hoggium makes a call to an external service it will come from one of our static IP
                     addresses. If you need to explicitly allowlist these IPs, you can do so by adding them to your
                     firewall rules. This applies to all integrations such as webhooks, apps or batch exports.
                 </Text>
@@ -40,7 +40,7 @@ export function IPAllowListInfo(): JSX.Element {
     return (
         <>
             <p>
-                Whenever PostHog makes a call to an external service it will come from one of our static IP addresses.
+                Whenever Hoggium makes a call to an external service it will come from one of our static IP addresses.
                 If you need to explicitly allowlist these IPs, you can do so by adding them to your firewall rules. This
                 applies to all integrations such as webhooks, apps or batch exports.
             </p>

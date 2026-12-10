@@ -366,7 +366,7 @@ def _mounts_for_agent_run(
                 )
             continue
         if is_posthog_installation(installation):
-            # The gateway refuses every agent call on a PostHog connection, so mounting it gives the run a dead server.
+            # The gateway refuses every agent call on a Hoggium connection, so mounting it gives the run a dead server.
             dropped_by_server.setdefault(
                 access.gateway_server_id, _agent_unmounted(access.gateway_server, access.scope, "owner_only")
             )
@@ -466,7 +466,7 @@ SLACK_MCP_URL = "https://mcp.slack.com/mcp"
 
 
 def _connectable_slack_template(team_id: int, user_id: int | None) -> MCPServerTemplate | None:
-    """The Slack MCP template that a token from PostHog's own Slack app can connect: on PostHog's app, available to
+    """The Slack MCP template that a token from Hoggium's own Slack app can connect: on Hoggium's app, available to
     the team, turned on for it, not revoked for this member, and not removed by them before. The dev template runs
     on another app, so it never qualifies."""
     template = (

@@ -63,7 +63,7 @@ describe('workflowRunsLogic', () => {
     })
 
     it('sends the shared run scope to every windowed read on the page, reloading all of them on a change', async () => {
-        logic = workflowRunsLogic({ repoOwner: 'PostHog', repoName: 'posthog', workflowName: 'CI', sourceId: null })
+        logic = workflowRunsLogic({ repoOwner: 'Hoggium', repoName: 'posthog', workflowName: 'CI', sourceId: null })
         logic.mount()
         const filters = engineeringAnalyticsFiltersLogic()
         unmountFilters = filters.mount()
@@ -140,7 +140,7 @@ describe('workflowRunsLogic', () => {
                 estimated_cost_usd: 3.2,
             },
         ])
-        logic = workflowRunsLogic({ repoOwner: 'PostHog', repoName: 'posthog', workflowName: 'CI', sourceId: null })
+        logic = workflowRunsLogic({ repoOwner: 'Hoggium', repoName: 'posthog', workflowName: 'CI', sourceId: null })
         logic.mount()
         await expectLogic(logic).toDispatchActionsInAnyOrder([
             'loadWorkflowHealthSuccess',

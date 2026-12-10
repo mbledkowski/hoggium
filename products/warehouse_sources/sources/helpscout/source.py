@@ -69,7 +69,7 @@ class HelpScoutSource(OAuthMixin, ResumableSource[HelpScoutSourceConfig, HelpSco
             # Retrying can never resolve this, so ask the user to reconnect.
             "Integration not found": "The linked Help Scout integration no longer exists. Please reconnect your Help Scout account.",
             # "Help Scout app not configured" is not here on purpose. It means the worker that ran the job
-            # has no Help Scout client credentials, which is a PostHog fault that the customer can't fix,
+            # has no Help Scout client credentials, which is a Hoggium fault that the customer can't fix,
             # so it must not disable the schema.
         }
 
@@ -80,7 +80,7 @@ class HelpScoutSource(OAuthMixin, ResumableSource[HelpScoutSourceConfig, HelpSco
             category=DataWarehouseSourceCategory.CUSTOMER_SUPPORT,
             keywords=["helpscout", "helpdesk"],
             label="Help Scout",
-            caption="Sync your Help Scout conversations, customers, and mailboxes into the PostHog Data warehouse.",
+            caption="Sync your Help Scout conversations, customers, and mailboxes into the Hoggium Data warehouse.",
             iconPath="/static/services/helpscout.png",
             docsUrl="https://posthog.com/docs/cdp/sources/helpscout",
             releaseStatus=ReleaseStatus.GA,

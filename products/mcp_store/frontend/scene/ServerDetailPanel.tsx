@@ -291,7 +291,7 @@ export function ServerDetailPanel({ installation, template }: Props): JSX.Elemen
             title: `Share "${server.name}" with the project?`,
             description: (
                 <div className="max-w-120">
-                    Everyone in this project, including the PostHog agent, can use <strong>{server.name}</strong> via
+                    Everyone in this project, including the Hoggium agent, can use <strong>{server.name}</strong> via
                     your connection. Their actions will be attributed to your account. For better security, connect a
                     service account. You can unshare anytime.
                 </div>

@@ -14,7 +14,7 @@ export const getEveSteps = (ctx: OnboardingComponentsContext): StepDefinition[] 
             content: (
                 <>
                     <Markdown>
-                        Install PostHog AI, its OpenTelemetry peer dependencies, and Vercel's OpenTelemetry package.
+                        Install Hoggium AI, its OpenTelemetry peer dependencies, and Vercel's OpenTelemetry package.
                     </Markdown>
 
                     <CodeBlock
@@ -38,7 +38,7 @@ export const getEveSteps = (ctx: OnboardingComponentsContext): StepDefinition[] 
             badge: 'required',
             content: (
                 <>
-                    <Markdown>Set your PostHog project token and host in your Eve project's environment.</Markdown>
+                    <Markdown>Set your Hoggium project token and host in your Eve project's environment.</Markdown>
 
                     <CodeBlock
                         language="bash"

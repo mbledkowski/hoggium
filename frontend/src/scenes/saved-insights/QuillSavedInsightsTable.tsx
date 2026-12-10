@@ -3,7 +3,7 @@ import { useActions, useValues } from 'kea'
 import { useMemo } from 'react'
 
 import { IconCheck, IconPlus } from '@posthog/icons'
-import { Button, Card, DataTable, Text, cn } from '@posthog/quill'
+import { Button, Card, DataTable, Text, cn } from '@hoggium/quill'
 
 import { QuillTablePagination } from 'lib/components/QuillTablePagination/QuillTablePagination'
 import { QuillTableSkeleton } from 'lib/components/QuillTableSkeleton/QuillTableSkeleton'

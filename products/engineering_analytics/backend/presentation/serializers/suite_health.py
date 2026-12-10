@@ -319,7 +319,7 @@ class QuarantineRequestSerializer(DataclassSerializer):
                 "allow_blank": True,
             },
             "owner": {
-                "help_text": "GitHub team or user handle responsible for the fix, e.g. '@PostHog/team-x'. Required "
+                "help_text": "GitHub team or user handle responsible for the fix, e.g. '@org/team-x'. Required "
                 "for quarantine and extend.",
                 "required": False,
                 "allow_blank": True,

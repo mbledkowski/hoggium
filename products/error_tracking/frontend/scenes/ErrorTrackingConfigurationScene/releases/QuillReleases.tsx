@@ -12,7 +12,7 @@ import {
     Skeleton,
     Text,
     cn,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { ErrorTrackingRelease } from 'lib/components/Errors/types'
 import { GitMetadataParser } from 'lib/components/Git/gitMetadataParser'
@@ -126,7 +126,7 @@ export function QuillReleases(): JSX.Element {
         <div className="flex flex-col gap-2">
             <Text size="xs" render={<p className="m-0" />}>
                 Releases are versions of your application that have been deployed. They are automatically created when
-                you upload sourcemaps to PostHog.
+                you upload sourcemaps to Hoggium.
             </Text>
             <Text size="xs" render={<p className="m-0" />}>
                 Each release can include git metadata such as the commit SHA, branch, and repository URL, which helps
@@ -152,7 +152,7 @@ export function QuillReleases(): JSX.Element {
                                 <EmptyHeader>
                                     <EmptyTitle>No releases found</EmptyTitle>
                                     <EmptyDescription>
-                                        Releases are automatically created when PostHog detects version information in
+                                        Releases are automatically created when Hoggium detects version information in
                                         your error tracking data. Learn more in the{' '}
                                         <Button
                                             variant="link"

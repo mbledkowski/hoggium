@@ -108,4 +108,4 @@ class EvalContext:
     """OpenAI request tier for the sandboxed agent; ``None`` sends the request untiered."""
 
     surface: EvalSurface = DEFAULT_EVAL_SURFACE
-    """``app`` runs cases without their own interaction origin as PostHog AI in the app."""
+    """``app`` runs cases without their own interaction origin as Hoggium AI in the app."""

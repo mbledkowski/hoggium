@@ -3,7 +3,7 @@ import { Fragment } from 'react'
 
 import { IconInfo, IconPlus, IconPlusSmall, IconTrash } from '@posthog/icons'
 import { LemonButton, LemonCheckbox, LemonInput, LemonSelect, lemonToast } from '@posthog/lemon-ui'
-import { Button, Checkbox, Field, FieldLabel, Input, Text } from '@posthog/quill'
+import { Button, Checkbox, Field, FieldLabel, Input, Text } from '@hoggium/quill'
 
 import { DataWarehousePopoverField, TaxonomicFilterGroupType } from 'lib/components/TaxonomicFilter/types'
 import { keyForInsightLogicProps } from 'lib/insights/sharedUtils'

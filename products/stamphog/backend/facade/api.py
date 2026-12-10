@@ -492,7 +492,7 @@ def check_approval_gates(
 ) -> contracts.ApprovalGateCheck | None:
     """Whether stamphog's gates send this PR head to a person, or None when that is unknown. Never raises.
 
-    PostHog Review asks before it starts an automatic review, to choose how deep that review goes.
+    Hoggium Review asks before it starts an automatic review, to choose how deep that review goes.
     The check runs the engine's gate pre-check on the PR as GitHub shows it at ``head_sha``. It
     writes nothing to GitHub, creates no run and starts no review.
     """

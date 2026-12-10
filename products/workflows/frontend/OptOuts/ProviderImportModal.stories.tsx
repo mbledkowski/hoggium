@@ -395,21 +395,21 @@ const resendProvider = {
     retains_credentials: false,
     api_key_label: 'Resend API key',
     api_key_help:
-        'Resend has no read-only keys, so this needs a key with full access. PostHog only reads from your account, deletes the key as soon as the import ends, and asks for it again next time.',
+        'Resend has no read-only keys, so this needs a key with full access. Hoggium only reads from your account, deletes the key as soon as the import ends, and asks for it again next time.',
     api_key_url: 'https://resend.com/api-keys',
     settings: [],
     not_imported: 'API keys, webhooks, send history and stats stay in Resend.',
     next_steps: [
-        'Add each sending domain in PostHog and publish its DNS records.',
+        'Add each sending domain in Hoggium and publish its DNS records.',
         'Open each template with notes and fix what they mention, then send yourself a test.',
     ],
     steps: [
         {
             key: 'suppressions',
             label: 'Suppression list',
-            description: 'Adds every address on your Resend suppression list to your PostHog suppression list.',
+            description: 'Adds every address on your Resend suppression list to your Hoggium suppression list.',
         },
-        { key: 'templates', label: 'Templates', description: 'Copies each template into your PostHog library.' },
+        { key: 'templates', label: 'Templates', description: 'Copies each template into your Hoggium library.' },
     ],
 }
 
@@ -478,7 +478,7 @@ ResendFinishedWithNotes.args = {
                             status: 'created',
                             url: '/workflows/library/templates/1',
                             notes: [
-                                "Resend fills FIRST_NAME from the contact. PostHog doesn't, so pass them when you send.",
+                                "Resend fills FIRST_NAME from the contact. Hoggium doesn't, so pass them when you send.",
                             ],
                         },
                         {

@@ -58,7 +58,7 @@ class TestAlertRealTimeInterval(APIBaseTest):
     def test_create_real_time_rejected_without_billing_entitlement(self) -> None:
         response = self.client.post(f"/api/projects/{self.team.id}/alerts", self._creation_request())
         assert response.status_code == status.HTTP_400_BAD_REQUEST
-        assert "Scale or Enterprise" in str(response.json())
+        assert "Real-time alert intervals are not available on this installation." in str(response.json())
 
     def test_create_real_time_succeeds_with_entitlement(self) -> None:
         self._enable_real_time_alerts()
@@ -92,7 +92,7 @@ class TestAlertRealTimeInterval(APIBaseTest):
             {"name": "still real time"},
         )
         assert response.status_code == status.HTTP_400_BAD_REQUEST
-        assert "Scale or Enterprise" in str(response.json())
+        assert "Real-time alert intervals are not available on this installation." in str(response.json())
 
     def test_create_real_time_rejected_when_limit_reached(self) -> None:
         self._enable_real_time_alerts(limit=1)

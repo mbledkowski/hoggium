@@ -1,4 +1,4 @@
-import { makeAttachmentUri } from "@posthog/core/sessions/promptContent";
+import { makeAttachmentUri } from "@hoggium/core/sessions/promptContent";
 import type { AcpMessage } from "@posthog/shared";
 import { describe, expect, it } from "vitest";
 import {

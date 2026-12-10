@@ -1,4 +1,4 @@
-import type { RootLogger } from "@posthog/di/logger";
+import type { RootLogger } from "@hoggium/di/logger";
 import type { IPowerManager } from "@posthog/platform/power-manager";
 import {
   type CloudRegion,
@@ -2439,6 +2439,25 @@ describe("AuthService", () => {
         projectId: 42,
         status,
         reason,
+      });
+    });
+
+    it("allows access when the instance has no access policy endpoint", async () => {
+      stubAuthFetch({
+        desktopAccessResponse: () =>
+          ({
+            ok: false,
+            status: 404,
+            json: vi.fn().mockResolvedValue({}),
+          }) as unknown as Response,
+      });
+
+      await service.initialize();
+
+      expect(service.getState().desktopAccess).toEqual({
+        projectId: 42,
+        status: "allowed",
+        reason: null,
       });
     });
 

@@ -1,9 +1,9 @@
 ---
 name: integrating-with-posthog-ai
-description: 'Wire a PostHog product surface into the PostHog AI agent from the frontend. Use when attaching scene or entity context, injecting instructions to steer the agent, reacting to the agent calling a tool, applying an agent edit back into an open form, or rendering a product tool card in a thread.'
+description: 'Wire a Hoggium product surface into the Hoggium AI agent from the frontend. Use when attaching scene or entity context, injecting instructions to steer the agent, reacting to the agent calling a tool, applying an agent edit back into an open form, or rendering a product tool card in a thread.'
 ---
 
-# Integrating a product with PostHog AI
+# Integrating a product with Hoggium AI
 
 The user-facing doc is [`products/posthog_ai/README.md`](../../../products/posthog_ai/README.md). This skill is how to _do_ the work: pick the right seam, avoid the two mistakes that matter, and stop before the deep end.
 
@@ -63,6 +63,6 @@ If that is genuinely the task, read [`products/posthog_ai/frontend/README.md`](.
 
 ## Verify
 
-- `pnpm --filter=@posthog/frontend typescript:check` for the types.
+- `pnpm --filter=@hoggium/frontend typescript:check` for the types.
 - Run the app and open the side panel on your page. Context is invisible by design, so check it landed: an attached item that is not `hidden` shows as a chip in the composer's context bar, and the agent should be able to answer a question about the thing you attached without being told its id.
 - For a reactivity seam, ask the agent to make the change and confirm the open page updates. Then reload the page — your handler must **not** fire again, because replay events are suppressed by default.

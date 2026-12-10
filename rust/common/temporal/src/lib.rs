@@ -1,4 +1,4 @@
-//! Shared client for starting PostHog Python workflows from Rust services.
+//! Shared client for starting Hoggium Python workflows from Rust services.
 //!
 //! Temporal payload encryption is application-defined rather than provided by
 //! the SDK. This crate emits the same Fernet-wrapped `binary/encrypted` payloads
@@ -25,7 +25,7 @@ use temporalio_common::protos::temporal::api::taskqueue::v1::TaskQueue;
 use temporalio_common::protos::temporal::api::workflowservice::v1::StartWorkflowExecutionRequest;
 use thiserror::Error;
 
-/// Connection and encryption settings for a PostHog Temporal namespace.
+/// Connection and encryption settings for a Hoggium Temporal namespace.
 #[derive(Clone, Debug)]
 pub struct TemporalClientConfig {
     pub host: String,
@@ -141,7 +141,7 @@ pub enum TemporalClientError {
 }
 
 /// A cheap-to-clone, namespace-bound Temporal client that serializes Rust
-/// inputs for Python workflows and encrypts them with PostHog's payload codec.
+/// inputs for Python workflows and encrypts them with Hoggium's payload codec.
 #[derive(Clone)]
 pub struct TemporalWorkflowClient {
     client: Client,

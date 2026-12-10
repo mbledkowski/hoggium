@@ -102,9 +102,9 @@ const AI_DISPLAY_OPTIONS: { option: AiSubscriptionDisplayOption; label: string; 
     },
     {
         option: 'posthog_actions',
-        label: 'PostHog links and suggestions',
+        label: 'Hoggium links and suggestions',
         description:
-            'Include a link to manage the subscription. Slack reports also suggest asking @PostHog a follow-up question.',
+            'Include a link to manage the subscription. Slack reports also suggest asking @Hoggium a follow-up question.',
     },
 ]
 

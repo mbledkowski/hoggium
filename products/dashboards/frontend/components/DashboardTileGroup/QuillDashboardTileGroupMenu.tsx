@@ -1,5 +1,5 @@
 import { IconEllipsis } from '@posthog/icons'
-import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@posthog/quill'
+import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@hoggium/quill'
 
 import { type DashboardTileGroupMenuActions, TILE_GROUP_MENU_ITEMS } from './DashboardTileGroupMenuOverlay'
 import { QuillDashboardTileGroupMenuItems } from './QuillDashboardTileGroupMenuItems'

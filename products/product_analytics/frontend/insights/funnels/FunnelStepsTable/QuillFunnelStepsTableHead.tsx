@@ -1,6 +1,6 @@
 import { ReactNode } from 'react'
 
-import { TableHead } from '@posthog/quill'
+import { TableHead } from '@hoggium/quill'
 
 import { Sorting, getNextSorting } from 'lib/lemon-ui/LemonTable/sorting'
 

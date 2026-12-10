@@ -1,19 +1,19 @@
-import { inboxReviewerScopeValue } from "@posthog/core/inbox/reportMembership";
-import { InboxReportFilters } from "@posthog/ui/features/inbox/components/InboxReportFilters";
-import { InboxReportRow } from "@posthog/ui/features/inbox/components/InboxReportRow";
-import { InboxScopeSelect } from "@posthog/ui/features/inbox/components/InboxScopeSelect";
-import { ReportsInboxViewPresentation } from "@posthog/ui/features/inbox/components/ReportsInboxViewPresentation";
-import { useInboxSectionedReports } from "@posthog/ui/features/inbox/hooks/useInboxSectionedReports";
-import { useInboxTriageHotkey } from "@posthog/ui/features/inbox/hooks/useInboxTriageHotkey";
-import { useSelfDrivingSetupStatus } from "@posthog/ui/features/inbox/hooks/useSelfDrivingSetupStatus";
-import { useTrackReportsInboxViewed } from "@posthog/ui/features/inbox/hooks/useTrackReportsInboxViewed";
+import { inboxReviewerScopeValue } from "@hoggium/core/inbox/reportMembership";
+import { InboxReportFilters } from "@hoggium/ui/features/inbox/components/InboxReportFilters";
+import { InboxReportRow } from "@hoggium/ui/features/inbox/components/InboxReportRow";
+import { InboxScopeSelect } from "@hoggium/ui/features/inbox/components/InboxScopeSelect";
+import { ReportsInboxViewPresentation } from "@hoggium/ui/features/inbox/components/ReportsInboxViewPresentation";
+import { useInboxSectionedReports } from "@hoggium/ui/features/inbox/hooks/useInboxSectionedReports";
+import { useInboxTriageHotkey } from "@hoggium/ui/features/inbox/hooks/useInboxTriageHotkey";
+import { useSelfDrivingSetupStatus } from "@hoggium/ui/features/inbox/hooks/useSelfDrivingSetupStatus";
+import { useTrackReportsInboxViewed } from "@hoggium/ui/features/inbox/hooks/useTrackReportsInboxViewed";
 import {
   DEFAULT_INBOX_REPORT_STATE_FILTER,
   hasActiveReportsListFilters,
   useInboxSignalsFilterStore,
-} from "@posthog/ui/features/inbox/stores/inboxSignalsFilterStore";
-import { INBOX_TRIAGE_ROUTE } from "@posthog/ui/features/inbox/triageRoute";
-import { navigateToSettings } from "@posthog/ui/router/navigationBridge";
+} from "@hoggium/ui/features/inbox/stores/inboxSignalsFilterStore";
+import { INBOX_TRIAGE_ROUTE } from "@hoggium/ui/features/inbox/triageRoute";
+import { navigateToSettings } from "@hoggium/ui/router/navigationBridge";
 import { useNavigate } from "@tanstack/react-router";
 
 export function ReportsInboxView(): React.JSX.Element {

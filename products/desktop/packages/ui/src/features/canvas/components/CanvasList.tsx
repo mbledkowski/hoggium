@@ -1,6 +1,6 @@
 import { BlueprintIcon } from "@phosphor-icons/react";
-import type { CanvasListViewModel } from "@posthog/core/canvas/canvasListService";
-import type { DashboardRecord } from "@posthog/core/canvas/dashboardSchemas";
+import type { CanvasListViewModel } from "@hoggium/core/canvas/canvasListService";
+import type { DashboardRecord } from "@hoggium/core/canvas/dashboardSchemas";
 import {
   Autocomplete,
   AutocompleteItem,
@@ -14,7 +14,7 @@ import {
   MenuLabel,
 } from "@posthog/quill";
 import { formatAbsoluteDateTime, formatRelativeAge } from "@posthog/shared";
-import { LoadingState } from "@posthog/ui/primitives/LoadingState";
+import { LoadingState } from "@hoggium/ui/primitives/LoadingState";
 import { defaultRangeExtractor, useVirtualizer } from "@tanstack/react-virtual";
 import {
   type ReactElement,

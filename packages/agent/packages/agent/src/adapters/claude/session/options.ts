@@ -95,7 +95,7 @@ export type GatewayEnv = {
    * uses the separate `X-PostHog-Project-Id` header.
    */
   openaiCustomHeaders?: Record<string, string>;
-  /** PostHog project ID used to build the gateway project-scope header. */
+  /** Hoggium project ID used to build the gateway project-scope header. */
   posthogProjectId?: string;
 };
 
@@ -124,7 +124,7 @@ export interface BuildOptionsParams {
   contextWindow?: ContextWindowChoice;
   enrichmentDeps?: FileEnrichmentDeps;
   enrichedReadCache?: EnrichedReadCache;
-  /** Records PostHog product usage from MCP exec calls (deduped, session-wide). */
+  /** Records Hoggium product usage from MCP exec calls (deduped, session-wide). */
   onPostHogResourceUsed?: (subTool: string, commandText?: string) => void;
   onMemoryRead?: OnMemoryRead;
   /** Cloud task session — enables the signed-commit guard. */
@@ -212,7 +212,7 @@ function buildEnvironment(
   contextWindow?: ContextWindowChoice,
 ): Record<string, string> {
   // SDK 0.3.142 made MCP servers connect in the background by default. That
-  // default is what we want: a slow or unreachable user MCP server (PostHog
+  // default is what we want: a slow or unreachable user MCP server (Hoggium
   // MCP, custom stdio servers) would otherwise stall turn 1 by up to ~5s per
   // server. We honor an explicit override from the caller's environment for
   // sessions that genuinely need MCP tools available on turn 1.
@@ -247,7 +247,7 @@ function buildEnvironment(
 
 /**
  * `CLAUDE_CODE_USE_BEDROCK` puts the CLI on the direct-Bedrock path: it
- * SigV4-signs its requests and calls bedrock-runtime directly, with no PostHog
+ * SigV4-signs its requests and calls bedrock-runtime directly, with no Hoggium
  * LLM gateway in the request path. Any set, non-falsy value enables it
  * (hogland's guest profile sets it to "1").
  */

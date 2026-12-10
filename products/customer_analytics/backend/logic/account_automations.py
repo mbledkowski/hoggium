@@ -39,8 +39,8 @@ WORKFLOW_FAILURE_PATTERN = (
     r"|Workflow trigger did not match the event\.$"
     r"|This workflow triggers on [^\r\n]* would not trigger (?:this workflow|it)\.$"
     r"|This trigger's filters do not name any internal events, so no event would trigger this workflow\.$"
-    r"|Messages PostHog's own connected Slack app posted would not trigger this workflow\.$"
-    r"|Activity from PostHog's own GitHub App would not trigger this workflow\.$)"
+    r"|Messages Hoggium's own connected Slack app posted would not trigger this workflow\.$"
+    r"|Activity from Hoggium's own GitHub App would not trigger this workflow\.$)"
 )
 WORKFLOW_FAILURE_EVIDENCE = "Workflow step failed"
 

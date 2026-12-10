@@ -8,7 +8,7 @@ import {
     ItemContent,
     ItemDescription,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { CodeSnippet, Language } from 'lib/components/CodeSnippet'
 import { TagsCombobox } from 'lib/components/Scenes/TagsCombobox'
@@ -52,7 +52,7 @@ export function QuillHeatmapScreenshotCookieSettings({
                     <ItemContent>
                         <ItemDescription>
                             Screenshot cookie delivery is disabled on this installation. You can save your settings, but
-                            screenshots will run without the cookie. Contact your PostHog administrator to enable
+                            screenshots will run without the cookie. Contact your Hoggium administrator to enable
                             delivery.
                         </ItemDescription>
                     </ItemContent>

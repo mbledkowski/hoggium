@@ -46,8 +46,8 @@ fi
 # Use the full report so filtering to staged lines doesn't miss findings.
 hoglint_bin="$(command -v hoglint 2>/dev/null || true)"
 hoglint_command=hoglint
-if [ -z "$hoglint_bin" ] && [ -x .posthog-dev/venv/bin/hoglint ]; then
-    hoglint_bin=.posthog-dev/venv/bin/hoglint
+if [ -z "$hoglint_bin" ] && [ -x .hoggium-dev/venv/bin/hoglint ]; then
+    hoglint_bin=.hoggium-dev/venv/bin/hoglint
     hoglint_command="$hoglint_bin"
 fi
 hoglint_block=0
@@ -79,8 +79,8 @@ fi
 # CI prevents pnpm prompts and stops concurrent Hogli jobs from rewriting hogli.yaml.
 export CI=true
 HOOK_ROOT="$(cd "$HOOK_DIR/.." && pwd)"
-if [ -z "$POSTHOG_BORROW_NODE" ] && [ -z "$POSTHOG_DEV_ACTIVE" ] \
-    && [ -d "$HOOK_ROOT/.posthog-dev" ] && [ -x "$HOOK_ROOT/bin/dev-exec" ] \
+if [ -z "$POSTHOG_BORROW_NODE" ] && [ -z "$HOGGIUM_DEV_ACTIVE" ] \
+    && [ -d "$HOOK_ROOT/.hoggium-dev" ] && [ -x "$HOOK_ROOT/bin/dev-exec" ] \
     && command -v mise >/dev/null 2>&1
 then
     exec env POSTHOG_SKIP_DOTENV=1 "$HOOK_ROOT/bin/dev-exec" bash -c "POSTHOG_TELEMETRY_OPT_OUT=1 NODE_OPTIONS='--max-old-space-size=8192' pnpm lint-staged"

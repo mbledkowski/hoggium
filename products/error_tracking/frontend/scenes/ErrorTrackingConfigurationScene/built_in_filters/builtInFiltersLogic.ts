@@ -109,7 +109,9 @@ export const builtInFiltersLogic = kea<builtInFiltersLogicType>([
                 actions.setFilterSaved(filter)
             } catch {
                 actions.setFilterSaveFailed(key)
-                lemonToast.error("Couldn't update the rule. Try again, and if it keeps failing, contact support.")
+                lemonToast.error(
+                    "Couldn't update the rule. Try again, and if it keeps failing, contact your instance administrator."
+                )
             }
         },
     })),

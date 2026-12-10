@@ -1,9 +1,15 @@
 import { MOCK_DEFAULT_ORGANIZATION, MOCK_DEFAULT_TEAM } from 'lib/api.mock'
 
 import { FEATURE_FLAGS } from 'lib/constants'
+import { preflightLogic } from 'lib/logic/preflightLogic'
+import { organizationLogic } from 'scenes/organizationLogic'
+
+import { initKeaTests } from '~/test/init'
+import { PreflightStatus } from '~/types'
 
 import { isSettingVisible, matchesFlagDefinition, visibleSettingsSections } from './flagGating'
 import { SETTINGS_MAP } from './SettingsMap'
+import { settingsLogic } from './settingsLogic'
 import { buildSettingsSearchIndex, createSettingsSearchFuse, searchSettingsIndex } from './settingsSearch'
 import { Setting, SettingSection } from './types'
 
@@ -57,7 +63,7 @@ const SECTIONS: SettingSection[] = [
                 title: 'AI service providers',
                 component: <div />,
                 keywords: ['ai', 'max', 'llm', 'consent', 'approve', 'enable', 'opt-in', 'data sharing'],
-                searchDescription: 'PostHog AI features use external AI services for data analysis.',
+                searchDescription: 'Hoggium AI features use external AI services for data analysis.',
             },
             {
                 id: 'organization-ai-training-opt-out',
@@ -150,7 +156,7 @@ describe('settingsSearch', () => {
         ['plan & usage', 'ai-usage-spend'],
         ['worktrees', 'task-agent-other-settings'],
         ['self-driving', 'task-agent-other-settings'],
-    ])('finds a setting by its PostHog Desktop name "%s" with today-rail-nav on', (term, expectedSettingId) => {
+    ])('finds a setting by its Hoggium Desktop name "%s" with today-rail-nav on', (term, expectedSettingId) => {
         const flags = {
             [FEATURE_FLAGS.PHAI_SANDBOX_MODE]: true,
             [FEATURE_FLAGS.TODAY_RAIL_NAV]: true,
@@ -167,7 +173,6 @@ describe('settingsSearch', () => {
     ])('service accounts flag=%s admin=%s is visible in navigation and search: %s', (enabled, admin, visible) => {
         const gates = {
             featureFlags: { [FEATURE_FLAGS.SERVICE_ACCOUNTS]: enabled },
-            isCloudOrDev: true,
             realm: null,
             currentOrganization: MOCK_DEFAULT_ORGANIZATION,
             currentTeam: MOCK_DEFAULT_TEAM,
@@ -187,4 +192,24 @@ describe('settingsSearch', () => {
         )
         expect(results.map((result) => result.sectionId)).toEqual(visible ? ['organization-service-accounts'] : [])
     })
+    it.each([
+        ['organization-billing', 'invoice', false, false],
+        ['organization-billing', 'invoice', true, true],
+        ['organization-ssf', 'shared signals framework', false, false],
+        ['organization-ssf', 'shared signals framework', true, true],
+    ])(
+        '%s stays in the sidebar and its "%s" search result is present with proprietary features available=%s: %s',
+        (sectionId, term, available, found) => {
+            initKeaTests()
+            const logic = settingsLogic({ logicKey: 'settingsScene' })
+            logic.mount()
+            organizationLogic.actions.loadCurrentOrganizationSuccess(MOCK_DEFAULT_ORGANIZATION)
+            preflightLogic.actions.loadPreflightSuccess({ proprietary_features_available: available } as PreflightStatus)
+            logic.actions.setSearchTerm(term)
+
+            expect(logic.values.sections.some((section) => section.id === sectionId)).toBe(true)
+            expect(logic.values.searchResults.some((group) => group.sectionId === sectionId)).toBe(found)
+            logic.unmount()
+        }
+    )
 })

@@ -38,7 +38,7 @@ DEFAULT_PER_PAGE = 100
 WOOCOMMERCE_USER_AGENT = "PostHog Data Warehouse (WooCommerce source; +https://posthog.com)"
 # Name given to every webhook we register, so a store owner can tell ours apart in
 # WooCommerce > Settings > Advanced > Webhooks.
-WEBHOOK_NAME = "PostHog Data warehouse"
+WEBHOOK_NAME = "Hoggium Data warehouse"
 # Webhook lists are page-numbered like every other WooCommerce collection. A store with more
 # than this many webhooks is pathological; cap the scan rather than paging forever.
 WEBHOOK_LIST_MAX_PAGES = 20

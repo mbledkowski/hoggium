@@ -1859,7 +1859,7 @@ class TestSurvey(APIBaseTest):
                 "realtime_not_ready",
                 datetime(2026, 1, 1, tzinfo=UTC),
                 "Cohort 'Weekly visitors' isn't ready for surveys yet. Preparing a cohort usually takes under 30 "
-                "minutes. Open the cohort to see whether PostHog is still preparing it, and try again once it shows "
+                "minutes. Open the cohort to see whether Hoggium is still preparing it, and try again once it shows "
                 "as realtime.",
             ),
         ]
@@ -5155,7 +5155,7 @@ class TestSurveyQuestionValidationWithEnterpriseFeatures(APIBaseTest):
         )
         response_data = response.json()
         assert response.status_code == status.HTTP_400_BAD_REQUEST, response_data
-        assert response_data["detail"] == "You need to upgrade to PostHog Enterprise to use white labelling"
+        assert response_data["detail"] == "White labelling is not available on this installation."
 
 
 class TestSurveyWithActions(APIBaseTest):
@@ -9172,7 +9172,7 @@ class TestSurveyFeatureFlagScopeWarning(PersonalAPIKeysBaseTest, APIBaseTest):
         assert events[0].kwargs["action"] == "survey.destroy"
 
     def test_destroy_with_only_internal_targeting_flag_does_not_log(self):
-        # The internal targeting flag is PostHog-managed, so deleting a survey that only has
+        # The internal targeting flag is Hoggium-managed, so deleting a survey that only has
         # one must not warn (or be blocked once enforced).
         survey_id = self._create_survey().json()["id"]
         survey = Survey.objects.get(pk=survey_id)

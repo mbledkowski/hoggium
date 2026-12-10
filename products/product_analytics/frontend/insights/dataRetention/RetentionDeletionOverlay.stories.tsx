@@ -5,7 +5,7 @@ import {
     TimeSeriesBarChart,
     TimeSeriesLineChart,
     type TimeSeriesLineChartConfig,
-} from '@posthog/quill-charts'
+} from '@hoggium/quill-charts'
 
 import { useChartTheme } from 'lib/charts/hooks'
 

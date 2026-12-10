@@ -1,9 +1,9 @@
-// Sends audit rows to a PostHog project as `$credentials_access` events.
+// Sends audit rows to a Hoggium project as `$credentials_access` events.
 //
 // Every pod runs the loop, but a session advisory lock makes one pod export at a time. A batch
 // is selected with FOR UPDATE SKIP LOCKED and marked exported in the same transaction that
 // holds it, so a failed send leaves the rows for the next tick. A send that succeeds but fails
-// to commit sends the rows again, and the event uuid (the row id) lets PostHog drop the copy.
+// to commit sends the rows again, and the event uuid (the row id) lets Hoggium drop the copy.
 
 import https from 'node:https'
 import type { Pool, PoolClient } from 'pg'

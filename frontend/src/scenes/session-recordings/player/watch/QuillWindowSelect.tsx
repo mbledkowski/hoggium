@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { Button, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@posthog/quill'
+import { Button, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@hoggium/quill'
 
 import { useFloatingContainer } from 'lib/hooks/useFloatingContainerContext'
 import { IconWindow } from 'scenes/session-recordings/player/icons'

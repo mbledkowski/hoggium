@@ -1,21 +1,17 @@
 import { useActions, useMountedLogic, useValues } from 'kea'
 import React from 'react'
 
-import { IconExpand45, IconFeatures, IconHelmet, IconMap, IconWarning } from '@posthog/icons'
-import { LemonBanner, LemonButton, Link } from '@posthog/lemon-ui'
+import { IconExpand45 } from '@posthog/icons'
+import { LemonBanner, LemonButton } from '@posthog/lemon-ui'
 
-import { incidentStatusLogic } from 'lib/components/HelpMenu/incidentStatusLogic'
-import { DEFAULT_PAID_RESPONSE_TIME, getSupportPlanRows } from 'lib/components/Support/supportResponseTime'
 import { FEATURE_FLAGS } from 'lib/constants'
-import { dayjs } from 'lib/dayjs'
 import { billingLogic } from 'lib/logic/billing/billingLogic'
 import { featureFlagLogic } from 'lib/logic/featureFlagLogic'
 import { preflightLogic } from 'lib/logic/preflightLogic'
-import { urls } from 'scenes/urls'
 import { userLogic } from 'scenes/userLogic'
 
-import { ProductKey } from '~/queries/schema/schema-general'
-import { BillingPlan, BillingType, SidePanelTab } from '~/types'
+import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
+import { SidePanelTab } from '~/types'
 
 import { SidePanelTickets } from 'products/conversations/frontend/components/SidePanel/SidePanelTickets'
 import {
@@ -35,45 +31,6 @@ const Section = ({ title, children }: { title: string; children: React.ReactNode
                 {children}
             </>
         </section>
-    )
-}
-
-const StatusPageAlert = (): JSX.Element | null => {
-    const { status, statusDescription, statusPageUrl } = useValues(incidentStatusLogic)
-
-    if (status === 'operational') {
-        return null
-    }
-
-    const description = statusDescription || 'Active incident'
-
-    const severityClass = status.includes('outage')
-        ? 'bg-danger-highlight border-danger'
-        : 'bg-warning-highlight border-warning'
-
-    return (
-        <div className={`border rounded p-3 mb-3 ${severityClass}`}>
-            <div className="flex items-start gap-2">
-                <IconWarning className="text-warning w-5 h-5 shrink-0 mt-0.5" />
-                <div className="flex-1">
-                    <p className="font-semibold mb-1">
-                        <Link to={statusPageUrl} target="_blank">
-                            {description}
-                        </Link>
-                    </p>
-                    <div className="text-sm">
-                        <p className="mb-1">We're aware of an issue that may be affecting your PostHog experience.</p>
-                        <p className="mb-0">
-                            You may wish to check our{' '}
-                            <Link to={statusPageUrl} target="_blank">
-                                current status
-                            </Link>{' '}
-                            before contacting support.
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </div>
     )
 }
 
@@ -110,95 +67,12 @@ const SupportMessageOverride = (): JSX.Element | null => {
 }
 
 // Table shown to free users on Help panel, instead of email button
-// Support response times are pulled dynamically from billing plans (product.features) where available
-const SupportResponseTimesTable = ({
-    billing,
-    isCompact = false,
-}: {
-    billing?: BillingType | null
-    isCompact?: boolean
-}): JSX.Element => {
-    const { supportPlans, billingPlan } = useValues(billingLogic)
-    const { user } = useValues(userLogic)
-
-    const hasBoostTrial = billing?.trial?.status === 'active' && billing.trial?.target === 'boost'
-    const hasScaleTrial = billing?.trial?.status === 'active' && billing.trial?.target === 'scale'
-    const hasEnterpriseTrial = billing?.trial?.status === 'active' && billing.trial?.target === 'enterprise'
-
-    const hasExpiredTrial = billing?.trial?.status === 'expired'
-    const expiredTrialDate = hasExpiredTrial ? dayjs(billing?.trial?.expires_at) : null
-    const plansToDisplay = getSupportPlanRows({
-        billing,
-        billingPlan,
-        supportPlans,
-        organizationId: user?.organization?.id,
-    })
-
-    return (
-        <div className="grid grid-cols-2 border rounded *:px-2 *:py-0.5 bg-surface-primary mb-2">
-            {plansToDisplay.map((plan, index) => {
-                const isBold = plan.isCurrentPlan
-                const responseNote = plan.responseTime
-
-                return (
-                    <React.Fragment key={plan.key}>
-                        <div
-                            className={`${index > 0 ? 'border-t' : ''} col-span-1 ${isBold ? 'font-semibold' : ''}`}
-                            data-attr="support-plan-name"
-                        >
-                            <span className={`${isCompact ? '' : 'text-sm'}`}>
-                                {plan.name}
-                                {plan.legacy && <span className="text-muted text-xs font-normal"> (legacy)</span>}
-                                {isBold && ' '}
-                                {isBold && <span className="text-muted text-xs font-normal">(your plan)</span>}
-                            </span>
-                        </div>
-                        <div
-                            className={`${index > 0 ? 'border-t' : ''} col-span-1 text-right ${
-                                isBold ? 'font-semibold' : ''
-                            }`}
-                            data-attr="support-response-time"
-                        >
-                            <span className={`${isCompact ? '' : 'text-sm'}`}>
-                                {!responseNote && plan.link ? (
-                                    <Link to={plan.link}>Community forum</Link>
-                                ) : (
-                                    responseNote || 'Community support only'
-                                )}
-                            </span>
-                        </div>
-                    </React.Fragment>
-                )
-            })}
-
-            {/* Display expired trial information */}
-            {!(hasBoostTrial || hasScaleTrial || hasEnterpriseTrial) && hasExpiredTrial && expiredTrialDate && (
-                <>
-                    <div className="border-t text-muted col-span-2">Trial expired</div>
-                </>
-            )}
-
-            {/* Display active trial information integrated into the table */}
-            {(hasBoostTrial || hasScaleTrial || hasEnterpriseTrial) && (
-                <>
-                    <div className="font-bold border-t">Your trial</div>
-                    <div className="font-bold border-t text-right">{DEFAULT_PAID_RESPONSE_TIME}</div>
-                    {billing?.trial?.expires_at && (
-                        <div className="col-span-2 text-sm">
-                            (Trial expires {dayjs(billing.trial.expires_at).format('MMMM D, YYYY')})
-                        </div>
-                    )}
-                </>
-            )}
-        </div>
-    )
-}
-
 export function SidePanelSupport(): JSX.Element {
     const { preflight } = useValues(preflightLogic)
+    const { aiChatBackendAvailable } = useValues(aiShellLogic)
     useValues(userLogic)
     const { openSidePanel, closeSidePanel } = useActions(sidePanelStateLogic)
-    const { billing, billingLoading, billingPlan } = useValues(billingLogic)
+    const { billing, billingLoading } = useValues(billingLogic)
     useMountedLogic(liveTicketsLogic)
     const { canAccessTickets, canCreateTicket, myTicketsUrl } = useValues(sidepanelTicketsLogic)
 
@@ -227,36 +101,44 @@ export function SidePanelSupport(): JSX.Element {
                 </SidePanelPaneHeader>
                 <div className="p-0 justify-start flex-none px-1 max-w-160 w-full mx-auto flex flex-col">
                     {showMaxAI && isBillingLoaded && (
-                        <Section title="Ask PostHog AI">
+                        <Section title="Ask Hoggium AI">
                             <div>
-                                <p>PostHog AI can now answer 80%+ of the support questions we receive! Nice.</p>
-                                <p>
-                                    Let PostHog AI read 100s of pages of docs for you, write SQL queries and
-                                    expressions, regex patterns, etc.
-                                </p>
+                                {aiChatBackendAvailable ? (
+                                    <>
+                                        <p>Hoggium AI can answer most questions from this instance's docs.</p>
+                                        <p>
+                                            It can read this instance's docs, write SQL queries and expressions, and
+                                            build regex patterns.
+                                        </p>
+                                    </>
+                                ) : (
+                                    <p>{AI_CHAT_UNAVAILABLE_REASON}.</p>
+                                )}
                                 <LemonButton
                                     type="primary"
                                     fullWidth
                                     center
+                                    disabledReason={aiChatBackendAvailable ? undefined : AI_CHAT_UNAVAILABLE_REASON}
                                     onClick={() => {
                                         openSidePanel(SidePanelTab.Max)
                                     }}
                                     targetBlank={false}
                                     className="mt-2"
                                 >
-                                    Chat with PostHog AI
+                                    Chat with Hoggium AI
                                 </LemonButton>
                             </div>
                         </Section>
                     )}
 
                     {showTickets && isBillingLoaded && (
-                        <Section title={canCreateTicket ? 'Contact us' : 'Your tickets'}>
-                            <StatusPageAlert />
+                        <Section title={canCreateTicket ? 'Contact your instance administrator' : 'Your tickets'}>
                             <SupportMessageOverride />
                             <p>
                                 {canCreateTicket
-                                    ? "Can't find what you need and PostHog AI unable to help? Message our support engineers."
+                                    ? aiChatBackendAvailable
+                                        ? "Can't find what you need and Hoggium AI unable to help? Message the support team for this instance."
+                                        : "Can't find what you need? Message the support team for this instance."
                                     : 'You can keep replying to tickets you already have open.'}
                             </p>
                             <SidePanelTickets />
@@ -264,84 +146,13 @@ export function SidePanelSupport(): JSX.Element {
                     )}
 
                     {!showTickets && isBillingLoaded && (
-                        <Section title="">
-                            <h3>Can't find what you need in the docs?</h3>
+                        <Section title="Support is not configured">
                             <p>
-                                With the free plan you can ask the community via the link below, or explore your upgrade
-                                choices to message our support engineers.
+                                This instance has no support sender configured. Your administrator can configure one
+                                explicitly.
                             </p>
                         </Section>
                     )}
-
-                    {/* Community forum */}
-                    <Section title="Ask the community">
-                        <p>
-                            Questions about features, how-tos, or use cases? There are thousands of discussions in our
-                            community forums.
-                        </p>
-                        <LemonButton
-                            type="secondary"
-                            fullWidth
-                            center
-                            to="https://posthog.com/questions"
-                            targetBlank
-                            className="mt-2"
-                        >
-                            Ask the community
-                        </LemonButton>
-                    </Section>
-
-                    {/* Add support hours and table */}
-                    <div className="mb-2">
-                        <strong>Support is open Monday - Friday</strong>
-                    </div>
-                    <SupportResponseTimesTable billing={billing} isCompact={true} />
-                    {billingPlan !== BillingPlan.Enterprise && (
-                        <div className="flex justify-end">
-                            <Link to={urls.organizationBilling([ProductKey.PLATFORM_AND_SUPPORT])}>
-                                Upgrade support plan
-                            </Link>
-                        </div>
-                    )}
-
-                    {/* Share feedback section */}
-                    <Section title="Share feedback">
-                        <ul>
-                            <li>
-                                <LemonButton
-                                    type="secondary"
-                                    status="alt"
-                                    to="https://posthog.com/wip"
-                                    icon={<IconHelmet />}
-                                    targetBlank
-                                >
-                                    See what we're building
-                                </LemonButton>
-                            </li>
-                            <li>
-                                <LemonButton
-                                    type="secondary"
-                                    status="alt"
-                                    to="https://posthog.com/roadmap"
-                                    icon={<IconMap />}
-                                    targetBlank
-                                >
-                                    Vote on our roadmap
-                                </LemonButton>
-                            </li>
-                            <li>
-                                <LemonButton
-                                    type="secondary"
-                                    status="alt"
-                                    to="https://posthog.com/roadmap?idea=new"
-                                    icon={<IconFeatures />}
-                                    targetBlank
-                                >
-                                    Request a feature
-                                </LemonButton>
-                            </li>
-                        </ul>
-                    </Section>
                 </div>
             </SidePanelContentContainer>
         </div>

@@ -1,8 +1,8 @@
 {
-  "name": "posthog-code",
+  "name": "hoggium-code",
   "version": "0.0.0",
   "private": true,
-  "description": "Monorepo for the PostHog desktop app and agent framework",
+  "description": "Monorepo for the Hoggium desktop app and agent framework",
   "engines": {
     "node": ">=24.19.0"
   },
@@ -25,12 +25,12 @@
     "build:deps": "pnpm build:agent && turbo build --filter=@posthog/code^...",
     "package": "pnpm build && pnpm --filter code package",
     "test": "pnpm build:agent && pnpm --dir ../../packages/agent test && turbo test --concurrency=2",
-    "test:bun": "turbo test --filter=@posthog/core --filter=@posthog/cli",
+    "test:bun": "turbo test --filter=@hoggium/core --filter=@posthog/cli",
     "test:vitest": "pnpm --filter code --filter @posthog/electron-trpc test",
     "test:e2e": "pnpm --filter code test:e2e",
     "test:e2e:headed": "pnpm --filter code test:e2e:headed",
-    "test:e2e:web": "pnpm --filter @posthog/web test:e2e",
-    "test:e2e:web:ui": "pnpm --filter @posthog/web test:e2e:ui",
+    "test:e2e:web": "pnpm --filter @hoggium/web test:e2e",
+    "test:e2e:web:ui": "pnpm --filter @hoggium/web test:e2e:ui",
     "rebuild:sqlite-node": "node scripts/rebuild-better-sqlite3-node.mjs",
     "rebuild:sqlite-electron": "node scripts/rebuild-better-sqlite3-electron.mjs",
     "typecheck": "pnpm build:agent && pnpm --dir ../../packages/agent typecheck && turbo typecheck",
@@ -40,7 +40,7 @@
     "clean": "pnpm -r clean",
     "knip": "knip",
     "skills:pull": "node scripts/pull-skills.mjs",
-    "hosthog:build": "pnpm install --frozen-lockfile --ignore-scripts --filter @posthog/web... && pnpm build:agent && SKIP_PRODUCT_ENGINEER_SKILLS_DOWNLOAD=1 pnpm exec turbo build --filter=@posthog/web && ln -sfn apps/web/dist dist"
+    "hosthog:build": "pnpm install --frozen-lockfile --ignore-scripts --filter @hoggium/web... && pnpm build:agent && SKIP_PRODUCT_ENGINEER_SKILLS_DOWNLOAD=1 pnpm exec turbo build --filter=@hoggium/web && ln -sfn apps/web/dist dist"
   },
   "keywords": [
     "posthog",

@@ -1,9 +1,11 @@
 import { expectLogic } from 'kea-test-utils'
 
 import { productSetupStatusLogic } from 'lib/components/ProductEmptyState/productSetupStatusLogic'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 
 import { ProductKey } from '~/queries/schema/schema-general'
 import { initKeaTests } from '~/test/init'
+import type { PreflightStatus } from '~/types'
 
 import { experimentsList } from 'products/experiments/frontend/generated/api'
 
@@ -21,6 +23,16 @@ describe('experimentsSetupLogic', () => {
     beforeEach(() => {
         jest.clearAllMocks()
         initKeaTests()
+    })
+
+    it('does not request experiment counts when experiments are unavailable', async () => {
+        preflightLogic.mount()
+        preflightLogic.actions.loadPreflightSuccess({ proprietary_features_available: false } as PreflightStatus)
+        const logic = experimentsSetupLogic()
+        logic.mount()
+        await expectLogic(logic).toFinishAllListeners()
+        expect(mockExperimentsList).not.toHaveBeenCalled()
+        expect(productSetupStatusLogic({ productKey: ProductKey.EXPERIMENTS }).values.status).toBe('unknown')
     })
 
     // The list answers archived and non-archived separately, so the count is the sum of both.

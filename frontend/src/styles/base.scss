@@ -296,18 +296,21 @@
     --color-posthog-3000-450: hsl(67deg 8% 60%);
     --color-posthog-3000-500: hsl(67deg 8% 55%);
 
-    // PostHog brand colors
+    // Hoggium brand colors
     // Split into hue, saturation, lightness to make it easier to change the brand colors
     // //////////////////////////////////////////////////////////
-    --color-posthog-brand-orange-hue: 19;
-    --color-posthog-brand-orange-saturation: 100%;
-    --color-posthog-brand-orange-lightness: 48%;
-    --color-posthog-brand-blue-hue: 228;
-    --color-posthog-brand-blue-saturation: 100%;
-    --color-posthog-brand-blue-lightness: 56%;
-    --color-posthog-brand-yellow-hue: 43;
-    --color-posthog-brand-yellow-saturation: 94%;
-    --color-posthog-brand-yellow-lightness: 57%;
+    --color-hoggium-brand-red-hue: 357;
+    --color-hoggium-brand-red-saturation: 78.4%;
+    --color-hoggium-brand-red-lightness: 54.7%;
+    --color-hoggium-brand-green-hue: 151.6;
+    --color-hoggium-brand-green-saturation: 72.5%;
+    --color-hoggium-brand-green-lightness: 31.4%;
+    --color-hoggium-brand-purple-hue: 275;
+    --color-hoggium-brand-purple-saturation: 49.2%;
+    --color-hoggium-brand-purple-lightness: 46.3%;
+    // Lightened tertiary purple for dark surfaces so accent links and buttons maintain AA contrast
+    --color-hoggium-brand-purple-dark-saturation: 76%;
+    --color-hoggium-brand-purple-dark-lightness: 74%;
 
     // Product specific colors
     --color-product-data-pipeline-light: rgb(46 162 211);
@@ -456,12 +459,15 @@
     // Generic brand color assignments
     // Change these to change the brand colors
     // //////////////////////////////////////////////////////////
-    --color-brand-primary-hue: var(--color-posthog-brand-orange-hue);
-    --color-brand-primary-saturation: var(--color-posthog-brand-orange-saturation);
-    --color-brand-primary-lightness: var(--color-posthog-brand-orange-lightness);
-    --color-brand-secondary-hue: var(--color-posthog-brand-blue-hue);
-    --color-brand-secondary-saturation: var(--color-posthog-brand-blue-saturation);
-    --color-brand-secondary-lightness: var(--color-posthog-brand-blue-lightness);
+    --color-brand-primary-hue: var(--color-hoggium-brand-red-hue);
+    --color-brand-primary-saturation: var(--color-hoggium-brand-red-saturation);
+    --color-brand-primary-lightness: var(--color-hoggium-brand-red-lightness);
+    --color-brand-secondary-hue: var(--color-hoggium-brand-green-hue);
+    --color-brand-secondary-saturation: var(--color-hoggium-brand-green-saturation);
+    --color-brand-secondary-lightness: var(--color-hoggium-brand-green-lightness);
+    --color-brand-tertiary-hue: var(--color-hoggium-brand-purple-hue);
+    --color-brand-tertiary-saturation: var(--color-hoggium-brand-purple-saturation);
+    --color-brand-tertiary-lightness: var(--color-hoggium-brand-purple-lightness);
 
     // AI
     --color-ai: oklch(0.59 0.27 303.09deg);
@@ -475,9 +481,9 @@
         var(--color-brand-primary-lightness)
     );
     --color-accent-inverted: hsl(
-        var(--color-posthog-brand-yellow-hue),
-        var(--color-posthog-brand-yellow-saturation),
-        var(--color-posthog-brand-yellow-lightness)
+        var(--color-hoggium-brand-purple-hue),
+        var(--color-hoggium-brand-purple-dark-saturation),
+        var(--color-hoggium-brand-purple-dark-lightness)
     );
     --color-accent-hover: hsl(
         var(--color-brand-primary-hue),
@@ -485,9 +491,9 @@
         calc(var(--color-brand-primary-lightness) + 10%)
     );
     --color-accent-hover-inverted: hsl(
-        var(--color-posthog-brand-yellow-hue),
-        var(--color-posthog-brand-yellow-saturation),
-        calc(var(--color-posthog-brand-yellow-lightness) + 10%)
+        var(--color-hoggium-brand-purple-hue),
+        var(--color-hoggium-brand-purple-dark-saturation),
+        calc(var(--color-hoggium-brand-purple-dark-lightness) + 10%)
     );
     --color-accent-active: hsl(
         var(--color-brand-primary-hue),
@@ -495,9 +501,9 @@
         calc(var(--color-brand-primary-lightness) + 15%)
     );
     --color-accent-active-inverted: hsl(
-        var(--color-posthog-brand-yellow-hue),
-        var(--color-posthog-brand-yellow-saturation),
-        calc(var(--color-posthog-brand-yellow-lightness) + 15%)
+        var(--color-hoggium-brand-purple-hue),
+        var(--color-hoggium-brand-purple-dark-saturation),
+        calc(var(--color-hoggium-brand-purple-dark-lightness) + 15%)
     );
     --color-accent-highlight-primary: hsla(
         var(--color-brand-primary-hue),
@@ -658,9 +664,9 @@
 
     // Brand colors
     // //////////////////////////////////////////////////////////
-    --brand-blue: #1d4aff;
-    --brand-red: #f54e00;
-    --brand-yellow: #f9bd2b;
+    --brand-red: #e6313a;
+    --brand-green: #168a53;
+    --brand-purple: #803cb0;
     --brand-key: #000;
 
     // Shadows
@@ -678,13 +684,13 @@
     --font-medium: 500;
     --font-semibold: 600;
     --font-sans:
-        'Emoji Flags Polyfill', 'RoundHog', -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', 'Roboto',
+        'Emoji Flags Polyfill', -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', 'Roboto',
         'Helvetica Neue', helvetica, arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol';
     --font-title:
-        'Emoji Flags Polyfill', 'RoundHog', -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', 'Roboto',
+        'Emoji Flags Polyfill', -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', 'Roboto',
         'Helvetica Neue', helvetica, arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol';
     --font-button:
-        'Emoji Flags Polyfill', 'RoundHog', -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', 'Roboto',
+        'Emoji Flags Polyfill', -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', 'Roboto',
         'Helvetica Neue', helvetica, arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol';
     --font-mono:
         'Emoji Flags Polyfill', ui-monospace, 'SFMono-Regular', 'SF Mono', 'Menlo', 'Consolas', 'Liberation Mono',
@@ -886,10 +892,10 @@
     --color-text-secondary-3000-light: rgb(17 17 17 / 70%);
     --muted-3000-light: rgb(17 17 17 / 60%);
     --trace-3000-light: rgb(17 17 17 / 25%);
-    --primary-3000-light: #f54e01;
-    --primary-highlight-light: rgb(245 78 1 / 10%);
-    --primary-3000-hover-light: #f54e01;
-    --primary-3000-active-light: #f54e01;
+    --primary-3000-light: #e6313a;
+    --primary-highlight-light: rgb(230 49 58 / 10%);
+    --primary-3000-hover-light: #e6313a;
+    --primary-3000-active-light: #e6313a;
     --secondary-3000-light: rgb(207 209 194 / 60%);
     --secondary-3000-hover-light: #cfd1c2;
     --color-accent-3000-light: #eeefe9;
@@ -898,11 +904,11 @@
     --border-bold-3000-light: #c1c2b9;
     --glass-bg-3000-light: #e4e5deb3;
     --glass-border-3000-light: #e4e5de;
-    --link-3000-light: #f54e00;
-    --primary-3000-frame-bg-light: #eb9d2a;
+    --link-3000-light: #e6313a;
+    --primary-3000-frame-bg-light: #f06067;
     --primary-3000-button-bg-light: #fff;
-    --primary-3000-button-border-light: #b17816;
-    --primary-3000-button-border-hover-light: #8e5b03;
+    --primary-3000-button-border-light: #b8232b;
+    --primary-3000-button-border-hover-light: #8f181f;
     --secondary-3000-frame-bg-light: #e1dddd;
     --secondary-3000-button-bg-light: #f3f4ef;
     --secondary-3000-button-border-light: #ccc;
@@ -916,10 +922,10 @@
     --color-text-secondary-3000-dark: rgb(255 255 255 / 70%);
     --muted-3000-dark: rgb(255 255 255 / 50%);
     --trace-3000-dark: rgb(255 255 255 / 25%);
-    --primary-3000-dark: #f7a503;
-    --primary-highlight-dark: rgb(247 165 3 / 10%);
-    --primary-3000-hover-dark: #f7a503;
-    --primary-3000-active-dark: #f7a503;
+    --primary-3000-dark: #c58aef;
+    --primary-highlight-dark: rgb(197 138 239 / 10%);
+    --primary-3000-hover-dark: #c58aef;
+    --primary-3000-active-dark: #c58aef;
     --primary-alt-highlight-light: #e5e7e0;
     --secondary-3000-dark: #1d1f27;
     --secondary-3000-hover-dark: #575d77;
@@ -929,11 +935,11 @@
     --border-bold-3000-dark: #3f4046;
     --glass-bg-3000-dark: #24262a99;
     --glass-border-3000-dark: var(--border-3000-dark);
-    --link-3000-dark: #f1a82c;
-    --primary-3000-frame-bg-dark: #926826;
+    --link-3000-dark: #c58aef;
+    --primary-3000-frame-bg-dark: #803cb0;
     --primary-3000-button-bg-dark: var(--color-accent);
-    --primary-3000-button-border-dark: #b17816;
-    --primary-3000-button-border-hover-dark: #8e5b03;
+    --primary-3000-button-border-dark: #9d5cc9;
+    --primary-3000-button-border-hover-dark: #b479de;
     --primary-alt-highlight-dark: #232429;
     --secondary-3000-frame-bg-dark: #323232;
     --secondary-3000-button-bg-dark: #1d1f27;
@@ -984,9 +990,9 @@
 [theme='dark'] {
     // Brand colors (dark mode)
     // //////////////////////////////////////////////////////////
-    --color-brand-primary-hue: var(--color-posthog-brand-yellow-hue);
-    --color-brand-primary-saturation: var(--color-posthog-brand-yellow-saturation);
-    --color-brand-primary-lightness: var(--color-posthog-brand-yellow-lightness);
+    --color-brand-primary-hue: var(--color-hoggium-brand-purple-hue);
+    --color-brand-primary-saturation: var(--color-hoggium-brand-purple-dark-saturation);
+    --color-brand-primary-lightness: var(--color-hoggium-brand-purple-dark-lightness);
 
     // AI colors (dark mode)
     --color-ai: oklch(0.69 0.29 341.57deg);
@@ -999,9 +1005,9 @@
         var(--color-brand-primary-lightness)
     );
     --color-accent-inverted: hsl(
-        var(--color-posthog-brand-orange-hue),
-        var(--color-posthog-brand-orange-saturation),
-        var(--color-posthog-brand-orange-lightness)
+        var(--color-hoggium-brand-red-hue),
+        var(--color-hoggium-brand-red-saturation),
+        var(--color-hoggium-brand-red-lightness)
     );
     --color-accent-hover: hsl(
         var(--color-brand-primary-hue),
@@ -1009,9 +1015,9 @@
         calc(var(--color-brand-primary-lightness) + 10%)
     );
     --color-accent-hover-inverted: hsl(
-        var(--color-posthog-brand-orange-hue),
-        var(--color-posthog-brand-orange-saturation),
-        calc(var(--color-posthog-brand-orange-lightness) + 10%)
+        var(--color-hoggium-brand-red-hue),
+        var(--color-hoggium-brand-red-saturation),
+        calc(var(--color-hoggium-brand-red-lightness) + 10%)
     );
     --color-accent-active: hsl(
         var(--color-brand-primary-hue),
@@ -1019,9 +1025,9 @@
         calc(var(--color-brand-primary-lightness) + 15%)
     );
     --color-accent-active-inverted: hsl(
-        var(--color-posthog-brand-orange-hue),
-        var(--color-posthog-brand-orange-saturation),
-        calc(var(--color-posthog-brand-orange-lightness) + 15%)
+        var(--color-hoggium-brand-red-hue),
+        var(--color-hoggium-brand-red-saturation),
+        calc(var(--color-hoggium-brand-red-lightness) + 15%)
     );
 
     // Used for highlighting search results, and other subtle accent sitations
@@ -1163,7 +1169,7 @@
     --glass-border-3000: var(--glass-border-3000-dark);
     --color-bg-light: var(--color-accent-3000);
     --color-bg-table: #232429;
-    --brand-key: #fff; // In dark mode the black in PostHog's logo is replaced with white for proper contrast
+    --brand-key: #fff; // In dark mode the black in Hoggium's logo is replaced with white for proper contrast
     --link: var(--link-3000-dark);
     --shadow-elevation-3000: var(--shadow-elevation-3000-dark);
     --primary-3000-frame-bg: var(--primary-3000-frame-bg-dark);
@@ -1189,12 +1195,12 @@
     // readable inside toasts and command blocks. See light-mode definition below.
     --rainbow-gradient: linear-gradient(
         90deg,
-        #5b8def 0%,
-        #7aa6ff 24%,
-        #ff7a59 47%,
-        #ffa170 66%,
-        #ffc55c 83%,
-        #5b8def 100%
+        #ff7077 0%,
+        #ff8f94 20%,
+        #3dc482 47%,
+        #66dba0 64%,
+        #c58aef 83%,
+        #ff7077 100%
     );
 }
 
@@ -1375,7 +1381,7 @@
         h1,
         h2,
         // Note: .thank-you-message is excluded in h3 below to prevent the survey thank you message to be styled,
-        // as these styles are only for PostHog main app. It's important to use :where() to avoid increased specificity
+        // as these styles are only for Hoggium main app. It's important to use :where() to avoid increased specificity
         h3:where(:not(.thank-you-message)),
         h4,
         h5 {
@@ -1642,15 +1648,15 @@
             cursor: pointer;
 
             div:nth-child(1) {
-                background: var(--brand-blue);
-            }
-
-            div:nth-child(2) {
                 background: var(--brand-red);
             }
 
+            div:nth-child(2) {
+                background: var(--brand-green);
+            }
+
             div:nth-child(3) {
-                background: var(--brand-yellow);
+                background: var(--brand-purple);
             }
 
             span {
@@ -2205,7 +2211,7 @@
     }
 }
 
-// Rainbow brand gradient — animated horizontal scroll of PostHog brand colors.
+// Rainbow brand gradient: animated horizontal scroll of Hoggium brand colors.
 // Apply via `background-image: var(--rainbow-gradient)` or via the helper
 // classes below. The text variants use `background-clip: text` so the gradient
 // fills the glyphs; `*-fading` additionally plays a one-shot fade-in on mount,
@@ -2214,12 +2220,12 @@
 :root {
     --rainbow-gradient: linear-gradient(
         90deg,
-        #0143cb 0%,
-        #2b6ff4 24%,
-        #d23401 47%,
-        #ff651f 66%,
-        #fba000 83%,
-        #0143cb 100%
+        #c9212a 0%,
+        #e6313a 20%,
+        #168a53 47%,
+        #1ba362 64%,
+        #803cb0 83%,
+        #c9212a 100%
     );
 
     // Deliberately gentle so the scroll reads as a slow shimmer, not a strobe.

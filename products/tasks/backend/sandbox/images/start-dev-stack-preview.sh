@@ -9,7 +9,7 @@ PROXY_CONTAINER=posthog-preview-proxy
 WEB_HEALTH_URL=http://localhost:8010/_health
 VITE_HEALTH_URL=http://127.0.0.1:8234/@vite/client
 HEALTH_TIMEOUT_SECONDS="${HEALTH_TIMEOUT_SECONDS:-360}"
-PREVIEW_LOGIN_EMAIL=test@posthog.com
+PREVIEW_LOGIN_EMAIL=test@example.com
 PREVIEW_LOGIN_PASSWORD=12345678
 
 mkdir -p "$STATE_DIR"

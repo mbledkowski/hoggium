@@ -178,7 +178,8 @@ function RealTimeUsageBody(): JSX.Element {
 
                 {usageDataError ? (
                     <LemonBanner type="error" action={{ children: 'Try again', onClick: loadUsageData }}>
-                        Couldn't load usage records. Refresh the page, and if it keeps happening contact support.
+                        Couldn't load usage records. Refresh the page, and if it keeps happening contact your instance
+                        administrator.
                     </LemonBanner>
                 ) : !usageDataLoading && usageData?.rows.length === 0 ? (
                     <LemonBanner type="info">No usage records have been received for this period.</LemonBanner>

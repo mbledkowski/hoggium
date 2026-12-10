@@ -1,4 +1,4 @@
-import { parseFeedQuery, suggestFeedName } from "@posthog/core/tasks/feedQuery";
+import { parseFeedQuery, suggestFeedName } from "@hoggium/core/tasks/feedQuery";
 import {
   Button,
   cn,
@@ -13,23 +13,23 @@ import {
 } from "@posthog/quill";
 import { formatRelativeTimeShort } from "@posthog/shared";
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
-import { useOptionalAuthenticatedClient } from "@posthog/ui/features/auth/authClient";
-import { useAuthStateValue } from "@posthog/ui/features/auth/store";
-import { useCurrentUser } from "@posthog/ui/features/auth/useCurrentUser";
-import { FeedQueryInput } from "@posthog/ui/features/canvas/components/FeedQueryInput";
-import { unfinishedFilterKeys } from "@posthog/ui/features/canvas/components/feedQuerySuggestionUtils";
-import { useChannels } from "@posthog/ui/features/canvas/hooks/useChannels";
+import { useOptionalAuthenticatedClient } from "@hoggium/ui/features/auth/authClient";
+import { useAuthStateValue } from "@hoggium/ui/features/auth/store";
+import { useCurrentUser } from "@hoggium/ui/features/auth/useCurrentUser";
+import { FeedQueryInput } from "@hoggium/ui/features/canvas/components/FeedQueryInput";
+import { unfinishedFilterKeys } from "@hoggium/ui/features/canvas/components/feedQuerySuggestionUtils";
+import { useChannels } from "@hoggium/ui/features/canvas/hooks/useChannels";
 import {
   useFeedQueryPlan,
   useTaskFeedResults,
-} from "@posthog/ui/features/canvas/hooks/useTaskFeedResults";
+} from "@hoggium/ui/features/canvas/hooks/useTaskFeedResults";
 import {
   type TaskFeed,
   useTaskFeedsStore,
-} from "@posthog/ui/features/canvas/stores/taskFeedsStore";
-import { useDebouncedValue } from "@posthog/ui/primitives/hooks/useDebouncedValue";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
-import { track } from "@posthog/ui/shell/analytics";
+} from "@hoggium/ui/features/canvas/stores/taskFeedsStore";
+import { useDebouncedValue } from "@hoggium/ui/primitives/hooks/useDebouncedValue";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
+import { track } from "@hoggium/ui/shell/analytics";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 const MAX_FEED_NAME_LENGTH = 80;

@@ -104,7 +104,8 @@ export const ContentAutopilot = (): JSX.Element => {
                         type="error"
                         action={{ children: 'Try again', onClick: loadSetupContext, loading: setupContextLoading }}
                     >
-                        Couldn't load AI visibility. Try again, and if it keeps happening contact support.
+                        Couldn't load AI visibility. Try again, and if it keeps happening contact your instance
+                        administrator.
                     </AiVisibilityBanner>
                 </div>
             ) : onboarding && workspaceTab === 'overview' ? (

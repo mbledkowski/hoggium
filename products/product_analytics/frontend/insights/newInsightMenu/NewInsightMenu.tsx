@@ -24,6 +24,7 @@ import {
 import { Scene } from 'scenes/sceneTypes'
 import { urls } from 'scenes/urls'
 
+import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
 import { InsightVizNode, NodeKind, TrendsQuery } from '~/queries/schema/schema-general'
 import { AccessControlLevel, AccessControlResourceType, BaseMathType, ChartDisplayType, InsightType } from '~/types'
 
@@ -48,6 +49,7 @@ interface NewInsightCardSpec {
     to: string
     dataAttr: string
     onClick?: () => void
+    disabledReason?: string
 }
 
 // -- Preset queries: trends sub-insights seeded with opinionated defaults --
@@ -152,7 +154,7 @@ const SUB_INSIGHT_CARDS: Record<'worldMap' | 'table' | 'number' | 'pie', NewInsi
 const AI_CARD: NewInsightCardSpec = {
     key: 'ai',
     name: 'AI',
-    description: 'Ask PostHog AI to create insights using natural language.',
+    description: 'Ask Hoggium AI to create insights using natural language.',
     icon: IconSparkles,
     iconClassName: 'text-ai',
     sketch: AiSketch,
@@ -177,6 +179,7 @@ function useNewInsightCards(): {
     byType: Partial<Record<InsightType, NewInsightCardSpec>>
 } {
     const { featureFlags } = useValues(featureFlagLogic)
+    const { aiChatBackendAvailable } = useValues(aiShellLogic)
 
     const byType: Partial<Record<InsightType, NewInsightCardSpec>> = {}
     for (const [insightType, metadata] of Object.entries(INSIGHT_TYPES_METADATA)) {
@@ -196,7 +199,11 @@ function useNewInsightCards(): {
         byType[insightType as InsightType] = spec
     }
     const metricsEnabled = !!featureFlags[FEATURE_FLAGS.METRICS_INSIGHT_BUILDER]
-    return { ai: AI_CARD, metrics: metricsEnabled ? METRICS_CARD : undefined, byType }
+    return {
+        ai: aiChatBackendAvailable ? AI_CARD : { ...AI_CARD, disabledReason: AI_CHAT_UNAVAILABLE_REASON },
+        metrics: metricsEnabled ? METRICS_CARD : undefined,
+        byType,
+    }
 }
 
 function NewInsightCard({
@@ -208,17 +215,8 @@ function NewInsightCard({
     uniformHeight?: boolean
 }): JSX.Element {
     const Icon = spec.icon
-    return (
-        <Link
-            to={spec.to}
-            data-attr={spec.dataAttr}
-            onClick={spec.onClick}
-            className={cn(
-                'flex flex-col overflow-hidden rounded border border-primary bg-surface-primary',
-                'transition-all duration-100 hover:-translate-y-0.5 hover:border-accent hover:shadow-md',
-                'focus-visible:border-accent'
-            )}
-        >
+    const content = (
+        <>
             <div className="shrink-0 border-b border-primary bg-fill-secondary">
                 <spec.sketch />
             </div>
@@ -230,9 +228,35 @@ function NewInsightCard({
                 <span
                     className={cn('text-xs leading-snug text-secondary', uniformHeight && 'line-clamp-2 min-h-[33px]')}
                 >
-                    {spec.description}
+                    {spec.disabledReason ?? spec.description}
                 </span>
             </div>
+        </>
+    )
+    if (spec.disabledReason) {
+        return (
+            <div
+                data-attr={spec.dataAttr}
+                aria-disabled="true"
+                title={spec.disabledReason}
+                className="flex flex-col overflow-hidden rounded border border-primary bg-surface-primary opacity-60 cursor-not-allowed"
+            >
+                {content}
+            </div>
+        )
+    }
+    return (
+        <Link
+            to={spec.to}
+            data-attr={spec.dataAttr}
+            onClick={spec.onClick}
+            className={cn(
+                'flex flex-col overflow-hidden rounded border border-primary bg-surface-primary',
+                'transition-all duration-100 hover:-translate-y-0.5 hover:border-accent hover:shadow-md',
+                'focus-visible:border-accent'
+            )}
+        >
+            {content}
         </Link>
     )
 }
@@ -290,7 +314,9 @@ function useQuestionSections(): QuestionSection[] {
         },
         {
             title: 'Build your own',
-            description: 'Write SQL against your data, or let AI build it.',
+            description: ai.disabledReason
+                ? 'Write SQL against your data.'
+                : 'Write SQL against your data, or let AI build it.',
             cards: [byType[InsightType.SQL], byType[InsightType.HOG], metrics, ai],
         },
     ]

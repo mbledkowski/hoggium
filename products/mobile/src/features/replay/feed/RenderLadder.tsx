@@ -105,8 +105,8 @@ export function RenderLadder({
                             </Pressable44>
                         ) : null}
                         {onOpenWeb ? (
-                            <Pressable44 onPress={onOpenWeb} accessibilityLabel="Open in PostHog" style={styles.action}>
-                                <Text style={styles.actionText}>Open in PostHog</Text>
+                            <Pressable44 onPress={onOpenWeb} accessibilityLabel="Open in Hoggium" style={styles.action}>
+                                <Text style={styles.actionText}>Open in Hoggium</Text>
                             </Pressable44>
                         ) : null}
                     </View>

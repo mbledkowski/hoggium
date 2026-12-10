@@ -14,7 +14,7 @@ import {
     Skeleton,
     Switch,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { LogsMetricRuleApi } from 'products/logs/frontend/generated/api.schemas'
 

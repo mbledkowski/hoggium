@@ -1,7 +1,7 @@
 {
     "$schema": "https://stripe.com/stripe-app.schema.json",
     "id": "com.posthog.stripe",
-    "name": "PostHog",
+    "name": "Hoggium",
     "version": "1.5.0",
     "icon": "./assets/logomark.png",
     "provisioning": {
@@ -19,7 +19,7 @@
         "oauth_token_endpoint": "https://us.posthog.com/api/partners/stripe/oauth/token",
         "oauth_client_id": "3pFZtlNOg7UEBtr8t0rBAEbI8E4GBf1YqIC2L4jJ",
         "oauth_client_secret_secret_store_key": "oauth_client_secret",
-        "account_configuration_schema": "{\"type\":\"object\",\"properties\":{\"region\":{\"type\":\"string\",\"enum\":[\"US\",\"EU\"],\"description\":\"Which PostHog region to connect the Stripe account to\"},\"organization_name\":{\"type\":\"string\",\"description\":\"Name for the PostHog organization\"}},\"required\":[\"region\"],\"additionalProperties\":false}",
+        "account_configuration_schema": "{\"type\":\"object\",\"properties\":{\"region\":{\"type\":\"string\",\"enum\":[\"US\",\"EU\"],\"description\":\"Which Hoggium region to connect the Stripe account to\"},\"organization_name\":{\"type\":\"string\",\"description\":\"Name for the Hoggium organization\"}},\"required\":[\"region\"],\"additionalProperties\":false}",
         "capabilities": ["resources:update_service"],
         "deep_link_purposes": ["dashboard"],
         "llm_context": "https://posthog.com/stripe/llm-context.md"
@@ -45,14 +45,14 @@
         ],
         "content_security_policy": {
             "connect-src": ["https://us.posthog.com/api/", "https://eu.posthog.com/api/"],
-            "purpose": "Connect to PostHog API to populate the UI with PostHog data"
+            "purpose": "Connect to Hoggium API to populate the UI with Hoggium data"
         }
     },
     "extensions": null,
     "permissions": [
         {
             "permission": "secret_write",
-            "purpose": "Store PostHog OAuth tokens securely"
+            "purpose": "Store Hoggium OAuth tokens securely"
         },
         {
             "permission": "balance_transaction_source_read",
@@ -172,7 +172,7 @@
         },
         {
             "permission": "provisioning_account_request_write",
-            "purpose": "Allows PostHog Stripe app to create and sign in to PostHog accounts."
+            "purpose": "Allows Hoggium Stripe app to create and sign in to Hoggium accounts."
         }
     ],
     "post_install_action": {

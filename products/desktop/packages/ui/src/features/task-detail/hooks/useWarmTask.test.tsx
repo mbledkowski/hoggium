@@ -1,7 +1,7 @@
 import {
   type WarmTaskClient,
   WarmTaskService,
-} from "@posthog/core/task-detail/warmTaskService";
+} from "@hoggium/core/task-detail/warmTaskService";
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -15,11 +15,11 @@ const client = vi.hoisted(() => ({
   cancelTaskRun: vi.fn<WarmTaskClient["cancelTaskRun"]>(),
 }));
 let service: WarmTaskService;
-vi.mock("@posthog/di/react", () => ({ useService: () => service }));
-vi.mock("@posthog/ui/features/auth/authClient", () => ({
+vi.mock("@hoggium/di/react", () => ({ useService: () => service }));
+vi.mock("@hoggium/ui/features/auth/authClient", () => ({
   useOptionalAuthenticatedClient: () => client,
 }));
-vi.mock("@posthog/ui/features/feature-flags/useFeatureFlag", () => ({
+vi.mock("@hoggium/ui/features/feature-flags/useFeatureFlag", () => ({
   useFeatureFlag: () => state.enabled,
 }));
 vi.mock("../../auth/store", () => ({

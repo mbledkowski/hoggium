@@ -1,7 +1,7 @@
 import clsx from 'clsx'
 import { Fragment, ReactNode } from 'react'
 
-import { Separator, Tabs, TabsList, TabsTrigger } from '@posthog/quill'
+import { Separator, Tabs, TabsList, TabsTrigger } from '@hoggium/quill'
 
 export interface PaneTab<K extends string> {
     key: K

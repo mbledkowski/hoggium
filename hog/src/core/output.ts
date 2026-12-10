@@ -48,7 +48,7 @@ export interface Report extends Notes {
     result: string
     // `unchanged`: there was nothing to do. `partial`: only some of the work happened. `failed`: none of it did.
     status?: 'done' | 'unchanged' | 'partial' | 'failed'
-    // What changed on disk, in PostHog or in an agent's settings, one line each.
+    // What changed on disk, in Hoggium or in an agent's settings, one line each.
     effects?: readonly string[]
 }
 
@@ -200,10 +200,10 @@ export class Output {
         }
     }
 
-    error(error: HogError, feedbackCommand?: string): void {
+    error(error: HogError): void {
         const { message, hint } = printedFailure(error, this.mode.isCI)
         if (this.mode.format === 'json') {
-            const payload = { error: { ...error.details, code: error.code, message, hint, feedback: feedbackCommand } }
+            const payload = { error: { ...error.details, code: error.code, message, hint } }
             this.runtime.writeStderr(`${JSON.stringify(payload)}\n`)
             return
         }
@@ -211,15 +211,10 @@ export class Output {
         if (hint) {
             this.runtime.writeStderr(`${this.style(escapeControls(hint), 'dim')}\n`)
         }
-        if (feedbackCommand) {
-            this.runtime.writeStderr(
-                `${this.style(`Send feedback about this to the PostHog team: ${escapeControls(feedbackCommand)}`, 'dim')}\n`
-            )
-        }
     }
 }
 
-// PostHog's reason is useful at a terminal, but it can repeat values from the request, and CI logs
+// Hoggium's reason is useful at a terminal, but it can repeat values from the request, and CI logs
 // are often public. In CI the reason is left out and the hint says where to see it.
 function printedFailure(error: HogError, isCI: boolean): { message: string; hint: string | undefined } {
     if (error.serverDetail === undefined) {

@@ -11,42 +11,42 @@ import {
   Text,
 } from "@posthog/quill";
 import { buildImageDataUrl } from "@posthog/shared";
-import { useWorkspaceFileAsBase64 } from "@posthog/ui/features/code-editor/hooks/useFileContent";
-import { ArtifactRefChip } from "@posthog/ui/features/editor/components/ArtifactRefChip";
-import { EvidenceRefChip } from "@posthog/ui/features/editor/components/EvidenceRefChip";
-import { githubRefChipFor } from "@posthog/ui/features/editor/components/githubRefChipFor";
-import { MessageChartCard } from "@posthog/ui/features/editor/components/MessageChartCard";
+import { useWorkspaceFileAsBase64 } from "@hoggium/ui/features/code-editor/hooks/useFileContent";
+import { ArtifactRefChip } from "@hoggium/ui/features/editor/components/ArtifactRefChip";
+import { EvidenceRefChip } from "@hoggium/ui/features/editor/components/EvidenceRefChip";
+import { githubRefChipFor } from "@hoggium/ui/features/editor/components/githubRefChipFor";
+import { MessageChartCard } from "@hoggium/ui/features/editor/components/MessageChartCard";
 import {
   markOpenLinkDestination,
   parseOpenFence,
   splitMarkdownBlocks,
-} from "@posthog/ui/features/editor/components/splitMarkdownBlocks";
-import { useObjectTagRemarkPlugins } from "@posthog/ui/features/editor/usePostHogLinkContext";
+} from "@hoggium/ui/features/editor/components/splitMarkdownBlocks";
+import { useObjectTagRemarkPlugins } from "@hoggium/ui/features/editor/usePostHogLinkContext";
 import {
   BareFileLink,
   hasDirectoryPath,
   InlineFileLink,
   looksLikeBareFilename,
-} from "@posthog/ui/features/sessions/components/session-update/fileLinkChips";
-import { useSessionTaskId } from "@posthog/ui/features/sessions/useSessionTaskId";
-import { useCwd } from "@posthog/ui/features/sidebar/useCwd";
-import { useThrottledValue } from "@posthog/ui/hooks/useThrottledValue";
-import { HighlightedCode } from "@posthog/ui/primitives/HighlightedCode";
-import { MermaidDiagram } from "@posthog/ui/primitives/MermaidDiagram";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
-import { useCopy } from "@posthog/ui/primitives/useCopy";
-import { parseArtifactLink } from "@posthog/ui/utils/artifactLinks";
+} from "@hoggium/ui/features/sessions/components/session-update/fileLinkChips";
+import { useSessionTaskId } from "@hoggium/ui/features/sessions/useSessionTaskId";
+import { useCwd } from "@hoggium/ui/features/sidebar/useCwd";
+import { useThrottledValue } from "@hoggium/ui/hooks/useThrottledValue";
+import { HighlightedCode } from "@hoggium/ui/primitives/HighlightedCode";
+import { MermaidDiagram } from "@hoggium/ui/primitives/MermaidDiagram";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
+import { useCopy } from "@hoggium/ui/primitives/useCopy";
+import { parseArtifactLink } from "@hoggium/ui/utils/artifactLinks";
 import {
   CHART_BLOCK_MARKER,
   chartBlockKey,
   isGeneratedChartBlock,
   parseChartBlock,
-} from "@posthog/ui/utils/chartBlocks";
+} from "@hoggium/ui/utils/chartBlocks";
 import {
   OBJECT_LINK_HREF,
   parseEvidenceLink,
-} from "@posthog/ui/utils/evidenceLinks";
-import { MERMAID_LANGUAGE } from "@posthog/ui/utils/mermaidBlocks";
+} from "@hoggium/ui/utils/evidenceLinks";
+import { MERMAID_LANGUAGE } from "@hoggium/ui/utils/mermaidBlocks";
 import { IconButton } from "@radix-ui/themes";
 import { memo, type ReactNode, useEffect, useMemo, useRef } from "react";
 import Markdown, { type Components, defaultUrlTransform } from "react-markdown";
@@ -188,7 +188,7 @@ function ChatCodeBlock({
 
 /**
  * The chat thread's own markdown renderer — intentionally separate from the app-wide
- * `MarkdownRenderer` (which carries PostHog deeplink handling, Radix Text wrappers, and other
+ * `MarkdownRenderer` (which carries Hoggium deeplink handling, Radix Text wrappers, and other
  * product baggage). This one is a thin, generic react-markdown setup for chat bubble content:
  * GFM + sanitized HTML, minimal prose styling. Restyle the element map below per product.
  */

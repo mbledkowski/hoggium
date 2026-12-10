@@ -16,7 +16,7 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { organizationLogic } from 'scenes/organizationLogic'
 import { urls } from 'scenes/urls'

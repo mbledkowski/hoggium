@@ -96,7 +96,7 @@ new_case_dir
 run_render quoted-target POSTHOG_API_KEY=phc_test "SCRAPE_TARGETS=app's-host:9090"
 
 # PERSIST_QUEUE backs the export queue with disk so a restart during a
-# PostHog outage loses nothing.
+# Hoggium outage loses nothing.
 new_case_dir
 run_render persist-queue POSTHOG_API_KEY=phc_test SCRAPE_TARGETS=app:9090 PERSIST_QUEUE=1
 

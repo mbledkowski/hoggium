@@ -1,6 +1,6 @@
 import { ChatCircleTextIcon } from "@phosphor-icons/react";
 import { cn } from "@posthog/quill";
-import { WEB_PAGE_BACKGROUND } from "@posthog/ui/features/task-preview/pageBackground";
+import { WEB_PAGE_BACKGROUND } from "@hoggium/ui/features/task-preview/pageBackground";
 import { useLocalImage } from "./useLocalImage";
 
 export function CommentContextThumbnail({

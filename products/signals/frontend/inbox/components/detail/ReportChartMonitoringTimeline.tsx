@@ -2,7 +2,7 @@
 import { useValues } from 'kea'
 import { useMemo } from 'react'
 
-import { useChartLayout } from '@posthog/quill-charts'
+import { useChartLayout } from '@hoggium/quill-charts'
 
 import { teamLogic } from 'scenes/teamLogic'
 

@@ -56,7 +56,7 @@ describe('CLI failure text', () => {
         }
     })
 
-    it('keeps an error without a PostHog reason as it is', () => {
+    it('keeps an error without a Hoggium reason as it is', () => {
         expect(failureText(new Error('Unknown tool: "nope".'), true)).toBe('Unknown tool: "nope".')
     })
 })

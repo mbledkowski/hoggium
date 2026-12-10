@@ -6,7 +6,7 @@ The provider changes only where the coding-agent sandbox runs.
 Prefer remote Modal for multi-case sandboxed evals when its prerequisites are available.
 Remote sandboxes run in parallel without consuming local Docker memory, which usually shortens the run substantially.
 Use local Docker for a single-case smoke test, offline work, or when Modal credentials or a Funnel-capable tailnet are unavailable.
-Use a [devbox](#running-on-a-devbox) when a run should not share this machine's databases and ports, or when several runs must go at the same time.
+Use a separate machine or an isolated checkout when a run should not share this machine's databases and ports, or when several runs must go at the same time.
 
 ## Shared setup
 
@@ -55,7 +55,7 @@ git clone git@github.com:PostHog/ai-gateway.git ~/ai-gateway
 export AI_GATEWAY_REPO=~/ai-gateway
 ```
 
-Without `AI_GATEWAY_REPO` the harness looks in `~/Development/ai-gateway`, a directory that a devbox or a fresh machine does not have.
+Without `AI_GATEWAY_REPO` the harness looks in `~/Development/ai-gateway`, which a fresh machine does not have.
 Keep the clone on a recent `main`.
 The harness and the gateway change together, so an old clone or a feature branch can refuse every model request or fail its ledger migration.
 The [AI gateway section of the harness README](../../../../products/posthog_ai/eval_harness/README.md#ai-gateway) covers its database and test credits.
@@ -77,7 +77,7 @@ One-shot-only selections do not use a sandbox provider.
 Do not pass `--provider`, `--max-sandboxes`, or other sandbox-only flags for them; preflight rejects those flags rather than ignoring them.
 
 The harness also limits the team-cloning and case-seeding phase separately from sandbox concurrency.
-That setup limit is one on an ordinary local machine and automatically increases to two on Coder or four on other CI machines. Use `--team-setup-concurrency` to override it for one run.
+That setup limit is one on an ordinary local machine and automatically increases on larger CI machines. Use `--team-setup-concurrency` to override it for one run.
 The higher limit lets managed development and CI environments prepare cases in parallel while keeping local ClickHouse memory use conservative.
 
 ## Local setup with Docker
@@ -160,7 +160,7 @@ The first Modal run builds the eval image remotely.
 Later runs reuse that image until its Dockerfile, build context, or bundled local skills change.
 Keep the local process and network connection alive because the remote sandbox calls back into the services running on the local machine.
 
-Modal defaults to twelve concurrent sandboxes on Coder and is unbounded elsewhere. Pass an explicit cap to control model spend and load on local services:
+Modal is unbounded by default. Pass an explicit cap to control model spend and load on local services:
 
 ```bash
 hogli evals '<product-or-domain>' --provider modal --max-sandboxes 4
@@ -170,92 +170,6 @@ The harness turns its Funnel mappings off during teardown.
 It also terminates each case's task-tagged sandbox and sweeps leftovers belonging to the current run.
 Funnel config lives in `tailscaled` and outlives the harness process, so a run killed with `SIGKILL` can leave the three ports public — check with `tailscale serve status` and turn them off by hand.
 The Funnel URLs are reachable by anyone on the internet who learns them while the run is active, so do not share them or leave a run unattended after an interruption.
-
-## Running on a devbox
-
-A devbox is a remote workspace that can host the whole harness.
-Use the `setting-up-devbox` skill to get one and to connect to it; this section covers what an eval run adds.
-
-Run one harness per machine:
-
-- The harness keeps its eval databases between runs, and a machine has one set of them, so two runs on one machine write to the same databases.
-- Funnel has three public ports per node, and one Modal run takes all three.
-
-So to run several suites, models or prompt variants at once, give each run its own box.
-Inside one run, `--max-sandboxes` sets how many cases run in parallel.
-
-### Prepare a box
-
-Start a labeled box for each concurrent run:
-
-```bash
-hogli devbox:start -n evals-a
-```
-
-Then set the box up once:
-
-1. Put the branch under test in `~/posthog` on the box. Check it out there, or mirror a local checkout with `hogli devbox:sync`.
-2. Clone `PostHog/ai-gateway` on the box, as [shared setup](#shared-setup) describes.
-3. For Modal, check `tailscale status` on the box. When the command is missing or the node is logged out, follow [remote setup with Modal](#remote-setup-with-modal-preferred) on the box. The login step is interactive, so ask the user to run it through `hogli devbox:ssh -n evals-a`.
-4. The box's node needs the `funnel` attribute and HTTPS certificates, as that section describes.
-
-`hogli devbox:clone -n evals-a --as <label>` copies the prepared box, including its eval databases and any secrets on it, so later boxes skip steps 1 and 2.
-Keep `-n evals-a`: without a source, the command copies the default box instead.
-It asks for confirmation; pass `-y` only after the user agrees.
-
-A clone also copies the source's Tailscale node identity, so both boxes would answer as the same node on the same Funnel hostname and steal each other's callbacks.
-`tailscale status` looks healthy on such a clone, so it does not show the problem.
-Before a clone's first Modal run, give it its own identity by removing the copied state and logging in again:
-
-```bash
-sudo systemctl stop tailscaled
-sudo rm /var/lib/tailscale/tailscaled.state
-sudo systemctl start tailscaled
-sudo tailscale up
-sudo tailscale set --operator="$USER"
-```
-
-Do not run `tailscale logout` on the clone, because the identity it would log out is the one the source box still uses.
-
-### Lend credentials
-
-Do not copy keys into files on the box.
-`hogli devbox:secrets:push` lends the `op://` references in `~/.config/posthog/devbox-secrets.env` to a box, in memory and for 12 hours by default:
-
-```bash
-hogli devbox:secrets:push -n evals-a
-```
-
-The file needs the variables from the [shared setup table](#shared-setup) for the suites and runtime you run.
-On the box, wrap the command that needs them in `devbox-secrets run -- <command>`.
-
-### Run and read results
-
-`hogli devbox:exec` runs one command over SSH.
-`--env` runs it in `~/posthog` inside the mise environment, which the harness needs:
-
-```bash
-hogli devbox:exec -n evals-a --env -- bash -c \
-    "devbox-secrets run -- hogli evals '<suite-selector>' --provider modal --no-tui"
-```
-
-A run that outlives the SSH session should be started detached, with `nohup` or in `tmux`.
-A dropped connection otherwise ends the run, and can leave its Funnel ports public.
-Follow a detached run through its transcript:
-
-```bash
-hogli devbox:exec -n evals-a -- bash -lc \
-    'tail -n 40 ~/posthog/products/posthog_ai/eval_harness/logs/harness/latest.log'
-```
-
-Scores and agent logs stay on the box under `products/posthog_ai/eval_harness/logs/`.
-Read each case's `<case>.summary.txt` there, or copy the run directory back before stopping the box.
-
-### Clean up
-
-- Each run adds teams and events to the box's databases. Check free space with `hogli devbox:cleanup:disk -n evals-a --dry-run` before a large run.
-- After an interrupted Modal run, check `tailscale serve status` on the box and turn any leftover Funnel port off.
-- `hogli devbox:stop -n evals-a` keeps the disk and stops billing.
 
 ## Diagnosing setup failures
 

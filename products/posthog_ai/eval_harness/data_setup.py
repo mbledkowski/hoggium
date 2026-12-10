@@ -1,4 +1,4 @@
-"""Data setup for the PostHog AI eval harness."""
+"""Data setup for the Hoggium AI eval harness."""
 
 from __future__ import annotations
 
@@ -37,7 +37,7 @@ EVAL_SEED = "b1ef3c66-5f43-488a-98be-6b46d92fbcef"
 EVAL_USER_FULL_NAME = "Karen Smith"
 
 MASTER_ORG_NAME = "Hedgebox Master Seed"
-MASTER_USER_EMAIL = "eval-master-seed@posthog.test"
+MASTER_USER_EMAIL = "eval-master-seed@hoggium.test"
 # The simulation ends its event history at generation time, so an older master leaves cases about
 # "yesterday" or "the last 7 days" with no events.
 MASTER_DEMO_MAX_AGE = datetime.timedelta(days=1)
@@ -98,7 +98,7 @@ def create_isolated_demo_data(
     """
     org_name = f"Hedgebox Inc. ({label})"
     today = datetime.date.today()
-    email = f"eval-{label}-{today.isoformat()}@posthog.test"
+    email = f"eval-{label}-{today.isoformat()}@hoggium.test"
 
     with django_db_blocker.unblock():
         # Check for existing data from today
@@ -206,7 +206,7 @@ def create_empty_eval_project(django_db_blocker: NullDbBlocker, *, label: str) -
         org = Organization.objects.create(name=_case_org_name(label, suffix))
         user = User.objects.create_and_join(
             org,
-            f"eval-{label}-{suffix}@posthog.test",
+            f"eval-{label}-{suffix}@hoggium.test",
             None,
             EVAL_USER_FULL_NAME,
             OrganizationMembership.Level.ADMIN,
@@ -234,7 +234,7 @@ def copy_demo_data_to_new_team(
 
     suffix = uuid.uuid4().hex[:8]
     org_name = _case_org_name(label, suffix)
-    email = f"eval-{label}-{suffix}@posthog.test"
+    email = f"eval-{label}-{suffix}@hoggium.test"
 
     with django_db_blocker.unblock():
         master_team = Team.objects.get(id=master_team_id)
@@ -336,7 +336,7 @@ def claim_demo_team(master_team_id: int, blocker: NullDbBlocker, label: str) -> 
         suffix = uuid.uuid4().hex[:8]
         team.organization.name = _case_org_name(label, suffix)
         team.organization.save(update_fields=["name"])
-        user.email = f"eval-{label}-{suffix}@posthog.test"
+        user.email = f"eval-{label}-{suffix}@hoggium.test"
         user.save(update_fields=["email"])
         return team, user
 

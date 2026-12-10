@@ -90,7 +90,7 @@ class GoogleAdMobSource(ResumableSource[GoogleAdMobSourceConfig, AdMobResumeConf
             REPORT_TOO_LARGE_FRAGMENT: (
                 "One day of this AdMob report is too large for the AdMob API to return whole, even when the "
                 "sync splits it by every dimension it can filter on, so the sync cannot read it completely. "
-                "Set the start date after that day, or contact support."
+                "Set the start date after that day, or contact your instance administrator."
             ),
             # Already the actionable message, so keep it rather than substituting another.
             RECONNECT_MESSAGE: None,
@@ -287,7 +287,7 @@ class GoogleAdMobSource(ResumableSource[GoogleAdMobSourceConfig, AdMobResumeConf
                 "Import daily AdMob earnings, impressions and clicks from the network and mediation reports, "
                 "plus your apps and ad units.\n\n"
                 "Connect the Google account that has access to your AdMob account, then pick the account to "
-                "sync. PostHog asks for read-only access to your AdMob data."
+                "sync. Hoggium asks for read-only access to your AdMob data."
             ),
             docsUrl="https://posthog.com/docs/cdp/sources/google-admob",
             iconPath="/static/services/google_admob.png",

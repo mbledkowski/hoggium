@@ -2,7 +2,7 @@ import './BarListViz.css'
 
 import { useMemo } from 'react'
 
-import { BarList, type Series } from '@posthog/quill-charts'
+import { BarList, type Series } from '@hoggium/quill-charts'
 
 import type { ChartClick } from '../../chartClick'
 import { categoriesFromFrames } from '../../data/frameShapes'

@@ -120,7 +120,7 @@ function CanvasesList(): JSX.Element {
                     ) : search ? (
                         'No canvases match that search.'
                     ) : (
-                        'No canvases yet. Ask your agent to make one with the PostHog MCP server.'
+                        'No canvases yet. Ask your agent to make one with the Hoggium MCP server.'
                     )
                 }
                 nouns={['canvas', 'canvases']}

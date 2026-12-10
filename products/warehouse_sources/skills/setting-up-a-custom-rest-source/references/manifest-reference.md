@@ -74,13 +74,13 @@ endpoint declared in the manifest:
   `extra_token_request_params` (extra form params, e.g. `audience`), `token_request_headers`, and
   `client_auth_method` (`body`, the default, or `basic` for HTTP Basic client auth).
 
-PostHog **adopts the OAuth2 secrets into a server-managed credential store** on the first validation, preview, or
+Hoggium **adopts the OAuth2 secrets into a server-managed credential store** on the first validation, preview, or
 create call — they are never kept in the source's stored config, and any rotated single-use refresh token the provider
 returns is persisted server-side. Two practical consequences:
 
 - **Keep the entire `client.auth` block identical across the db-schema → preview → create calls of one setup.**
   The stored credential is found again by matching `client_id` + `token_url` + `grant_type`, but changing _any_
-  auth-block field (`scopes`, token-request knobs, `client_auth_method`, …) makes PostHog treat the re-submitted
+  auth-block field (`scopes`, token-request knobs, `client_auth_method`, …) makes Hoggium treat the re-submitted
   refresh token as a deliberately new credential and discard the stored rotation — with a single-use-rotating
   provider the next mint then fails with `invalid_grant`. Only change the auth block mid-setup together with a
   freshly issued refresh token.

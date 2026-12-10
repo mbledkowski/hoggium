@@ -17,7 +17,7 @@ import {
     EmptyMedia,
     EmptyTitle,
     Skeleton,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { AnalyticsSearchInput } from './AnalyticsSearchInput'
 import { analyticsShareLogic } from './analyticsShareLogic'

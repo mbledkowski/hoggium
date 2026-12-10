@@ -2,40 +2,12 @@
 // `api.ts` and other non-React callers can read a valid bearer token directly.
 // `oauthLogic` wraps this for the login UI.
 
-import { OrganizationType, Region, TeamType, UserType } from '~/types'
+import { OrganizationType, TeamType, UserType } from '~/types'
 
 import { generateCodeChallenge } from './pkce'
 
-export interface OAuthRegionConfig {
-    key: Region.US | Region.EU
-    label: string
-    flag: string
-    host: string
-    clientId: string
-}
-
-// Registered public PKCE client IDs per cloud region (no OAuth for local/self-hosted).
-export const OAUTH_REGIONS: Record<Region.US | Region.EU, OAuthRegionConfig> = {
-    [Region.US]: {
-        key: Region.US,
-        label: 'US Cloud',
-        flag: '🇺🇸',
-        host: 'https://us.posthog.com',
-        clientId: '47rGkjTTMRvkbfU1sdSXsqOGLyJBlbMneRkFKhmO',
-    },
-    [Region.EU]: {
-        key: Region.EU,
-        label: 'EU Cloud',
-        flag: '🇪🇺',
-        host: 'https://eu.posthog.com',
-        clientId: 'VCRpJggenuNKqALWy2Um35S4mHbUcIPPg5hiA03K',
-    },
-}
-
-/** The region whose API host matches the given backend host, or null if none. */
-export function getRegionForHost(host: string): Region.US | Region.EU | null {
-    return Object.values(OAUTH_REGIONS).find((region) => region.host === host)?.key ?? null
-}
+// OAuth mode is a token session against the instance whose login page created it. There are no
+// built-in cloud regions: a `PendingAuth` carries whichever backend host an explicit flow chose.
 
 /** Where the OAuth provider redirects back to — this frontend's own origin (e.g. http://localhost:8010). */
 function getRedirectUri(): string {
@@ -43,7 +15,7 @@ function getRedirectUri(): string {
 }
 
 const SESSION_KEY = 'ph_oauth_session'
-// Tokenless dev marker so the DEBUG-gated backend serves the SPA in OAuth mode (value = region).
+// Tokenless dev marker so the DEBUG-gated backend serves the SPA in OAuth mode.
 // NOT a secure cookie (client-set, forgeable, no httpOnly/Secure) — never gate production auth on
 // it. The backend only honors it under DEBUG (see login_required in posthog/views.py).
 const OAUTH_MODE_COOKIE = 'ph_oauth_mode'
@@ -96,7 +68,7 @@ export function getBackendHost(): string | null {
 function storeSession(session: OAuthSession): void {
     window.localStorage.setItem(SESSION_KEY, JSON.stringify(session))
     // Persistent (400d cap) to track the localStorage session across browser restarts.
-    document.cookie = `${OAUTH_MODE_COOKIE}=${getRegionForHost(session.backendHost) ?? '1'}; path=/; Max-Age=34560000; SameSite=Lax`
+    document.cookie = `${OAUTH_MODE_COOKIE}=1; path=/; Max-Age=34560000; SameSite=Lax`
 }
 
 export function clearSession(): void {

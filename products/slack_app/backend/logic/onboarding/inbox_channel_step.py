@@ -57,7 +57,7 @@ class InboxChannelStep(OnboardingStep):
         channel = ensure_inbox_channel(ctx.integration)
         if channel is None or not invite_user_to_inbox(ctx.integration, channel[0], ctx.slack_user_id):
             return StepClick(
-                message="I couldn't add you to #posthog-inbox. Create the channel, then invite me with /invite @PostHog.",
+                message="I couldn't add you to #posthog-inbox. Create the channel, then invite me with /invite @Hoggium.",
                 refresh=False,
             )
         record_feature_used(ctx.integration.integration_id, ctx.slack_user_id, SlackFeature.INBOX_CHANNEL)

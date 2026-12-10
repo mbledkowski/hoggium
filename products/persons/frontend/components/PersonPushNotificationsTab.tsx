@@ -1,10 +1,9 @@
 import { useValues } from 'kea'
 import { useState } from 'react'
 
-import * as greekPng from '@posthog/brand/hoggies/png/greek'
+import { IconBell } from '@posthog/icons'
 import { LemonTable, Link } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { TZLabel } from 'lib/components/TZLabel'
 import { urls } from 'scenes/urls'
 
@@ -12,8 +11,6 @@ import { EmailViewerModal } from 'products/workflows/frontend/Workflows/EmailVie
 import { MessageAsset } from 'products/workflows/frontend/Workflows/messageAssetsApi'
 
 import { personPushNotificationsLogic } from '../logics/personPushNotificationsLogic'
-
-const HedgehogGreek = pngHoggie(greekPng)
 
 interface PersonPushNotificationsTabProps {
     teamId: number
@@ -23,7 +20,7 @@ interface PersonPushNotificationsTabProps {
 function EmptyPushNotifications(): JSX.Element {
     return (
         <div className="flex flex-col bg-surface-primary rounded px-4 py-8 items-center text-center mx-auto">
-            <HedgehogGreek width="100" height="100" className="mb-4" />
+            <IconBell className="size-10 text-muted mb-3" />
             <h2 className="text-xl leading-tight">No push notifications sent to this person</h2>
             <p className="text-sm text-balance text-tertiary">
                 Once a workflow sends this person a push notification, it will show up here. Notifications only appear

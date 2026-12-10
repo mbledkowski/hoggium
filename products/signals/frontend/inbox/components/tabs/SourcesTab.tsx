@@ -39,7 +39,7 @@ export function SourcesTab(): JSX.Element {
             )}
             <SettingsSection
                 title="Available sources"
-                description="Connect a tool so self-driving can investigate its signals alongside your PostHog data."
+                description="Connect a tool so self-driving can investigate its signals alongside your Hoggium data."
             >
                 <SourceCatalog />
             </SettingsSection>

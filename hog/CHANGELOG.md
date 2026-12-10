@@ -12,7 +12,7 @@
   - [#143475](https://github.com/PostHog/posthog/pull/143475) fix(skills): page skill-file-get content for long bundled files
   - [#145194](https://github.com/PostHog/posthog/pull/145194) fix(business-knowledge): stop two mcp tools failing for agents
   - [#144618](https://github.com/PostHog/posthog/pull/144618) fix(mcp): scan quoted strings in log redaction in linear time
-  - [#144640](https://github.com/PostHog/posthog/pull/144640) chore(deps): Update @posthog/mcp to 1.10.0
+  - [#144640](https://github.com/PostHog/posthog/pull/144640) chore(deps): Update @hoggium/mcp to 1.10.0
   - [#145292](https://github.com/PostHog/posthog/pull/145292) fix(signals): link scout config update and retrieve to the scout page
   - [#145009](https://github.com/PostHog/posthog/pull/145009) chore(deps): Update posthog-js-lite to 4.14.2
   - [#145221](https://github.com/PostHog/posthog/pull/145221) fix(billing): validate usage_types values in proxy and MCP schema
@@ -65,7 +65,7 @@
   - [#144008](https://github.com/PostHog/posthog/pull/144008) feat(mcp): derive $session_id from the conversation id clients send in_meta
   - [#144299](https://github.com/PostHog/posthog/pull/144299) chore(deps): Update posthog-node to 6.2.1
   - [#143122](https://github.com/PostHog/posthog/pull/143122) fix(mcp): retry read-only posts on transport failure
-  - [#136655](https://github.com/PostHog/posthog/pull/136655) chore(deps): Update @posthog/mcp to 1.9.0
+  - [#136655](https://github.com/PostHog/posthog/pull/136655) chore(deps): Update @hoggium/mcp to 1.9.0
   - [#143321](https://github.com/PostHog/posthog/pull/143321) feat(experiments): give each health check the end of the data it read
   - [#144458](https://github.com/PostHog/posthog/pull/144458) fix(mcp): support warehouse-native experiments in health mcp calls
   - [#144378](https://github.com/PostHog/posthog/pull/144378) chore(async-migrations): remove the async migrations framework

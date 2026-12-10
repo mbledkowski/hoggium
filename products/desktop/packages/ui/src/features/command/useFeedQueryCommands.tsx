@@ -1,41 +1,41 @@
 import { ArrowRightIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
-import { UNTITLED_CANVAS_NAME } from "@posthog/core/canvas/canvasNaming";
-import { channelDisplayLabel } from "@posthog/core/canvas/channelName";
-import type { DashboardRecord } from "@posthog/core/canvas/dashboardSchemas";
+import { UNTITLED_CANVAS_NAME } from "@hoggium/core/canvas/canvasNaming";
+import { channelDisplayLabel } from "@hoggium/core/canvas/channelName";
+import type { DashboardRecord } from "@hoggium/core/canvas/dashboardSchemas";
 import {
   type FeedQueryToken,
   feedQueryTypeScope,
   type ParsedFeedQuery,
   parseFeedQuery,
   type TypeValue,
-} from "@posthog/core/tasks/feedQuery";
+} from "@hoggium/core/tasks/feedQuery";
 import { singleLineTitle } from "@posthog/shared";
 import type { Task } from "@posthog/shared/domain-types";
-import { iconForTemplate } from "@posthog/ui/features/canvas/components/canvasTemplateIcon";
-import { useFeedQuerySuggestions } from "@posthog/ui/features/canvas/components/feedQuerySuggestions";
-import { applyFeedQuerySuggestion } from "@posthog/ui/features/canvas/components/feedQuerySuggestionUtils";
-import { useCanvasQueryResults } from "@posthog/ui/features/canvas/hooks/useCanvasQueryResults";
-import { useChannels } from "@posthog/ui/features/canvas/hooks/useChannels";
-import { useProjectTaskFeeds } from "@posthog/ui/features/canvas/hooks/useProjectTaskFeeds";
-import { useTaskFeedResults } from "@posthog/ui/features/canvas/hooks/useTaskFeedResults";
+import { iconForTemplate } from "@hoggium/ui/features/canvas/components/canvasTemplateIcon";
+import { useFeedQuerySuggestions } from "@hoggium/ui/features/canvas/components/feedQuerySuggestions";
+import { applyFeedQuerySuggestion } from "@hoggium/ui/features/canvas/components/feedQuerySuggestionUtils";
+import { useCanvasQueryResults } from "@hoggium/ui/features/canvas/hooks/useCanvasQueryResults";
+import { useChannels } from "@hoggium/ui/features/canvas/hooks/useChannels";
+import { useProjectTaskFeeds } from "@hoggium/ui/features/canvas/hooks/useProjectTaskFeeds";
+import { useTaskFeedResults } from "@hoggium/ui/features/canvas/hooks/useTaskFeedResults";
 import type {
   Command,
   CommandSection,
-} from "@posthog/ui/features/command/commandRow";
+} from "@hoggium/ui/features/command/commandRow";
 import {
   canvasRowParts,
   taskRowParts,
-} from "@posthog/ui/features/command/commandRowFacts";
-import { canvasHref } from "@posthog/ui/features/command/commandRowHref";
-import { commandRowMeta } from "@posthog/ui/features/command/commandRowMeta";
-import { TaskCommandIcon } from "@posthog/ui/features/command/TaskCommandIcon";
-import { closeSettings } from "@posthog/ui/features/settings/hooks/useOpenSettings";
-import { useDebouncedValue } from "@posthog/ui/primitives/hooks/useDebouncedValue";
+} from "@hoggium/ui/features/command/commandRowFacts";
+import { canvasHref } from "@hoggium/ui/features/command/commandRowHref";
+import { commandRowMeta } from "@hoggium/ui/features/command/commandRowMeta";
+import { TaskCommandIcon } from "@hoggium/ui/features/command/TaskCommandIcon";
+import { closeSettings } from "@hoggium/ui/features/settings/hooks/useOpenSettings";
+import { useDebouncedValue } from "@hoggium/ui/primitives/hooks/useDebouncedValue";
 import {
   navigateToChannelDashboard,
   navigateToFeed,
-} from "@posthog/ui/router/navigationBridge";
-import { openTask } from "@posthog/ui/router/useOpenTask";
+} from "@hoggium/ui/router/navigationBridge";
+import { openTask } from "@hoggium/ui/router/useOpenTask";
 import { useMemo } from "react";
 
 const FEED_QUERY_DEBOUNCE_MS = 300;

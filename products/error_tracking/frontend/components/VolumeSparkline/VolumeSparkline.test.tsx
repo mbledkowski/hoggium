@@ -7,7 +7,7 @@ import {
     hoverUntilTooltip,
     setupJsdom,
     setupSyncRaf,
-} from '@posthog/quill-charts/testing'
+} from '@hoggium/quill-charts/testing'
 
 import { initKeaTests } from '~/test/init'
 
@@ -193,7 +193,7 @@ describe('VolumeSparkline', () => {
     })
 
     describe('spike stripes', () => {
-        const SPIKE = { isSpike: true, color: 'var(--brand-yellow)' }
+        const SPIKE = { isSpike: true, color: 'var(--brand-purple)' }
 
         function renderStripes(data: SparklineData): HTMLElement[] {
             const { container } = render(
@@ -232,7 +232,7 @@ describe('VolumeSparkline', () => {
             { index: 2, expected: "Spike detected1 Jan 02:00 (UTC)10 occurrences4.5x this issue's baseline" },
             { index: 1, expected: null },
         ])('shows spike details only when hovering a spike bucket ($index)', async ({ index, expected }) => {
-            const data = buildData({ 2: { isSpike: true, color: 'var(--brand-yellow)', spikeMultiplier: 4.5 } })
+            const data = buildData({ 2: { isSpike: true, color: 'var(--brand-purple)', spikeMultiplier: 4.5 } })
             const wrapper = renderChart({ data, layout: 'compact', xAxis: 'minimal' })
 
             const tooltip = await hoverUntilTooltip(wrapper, index, data.length)

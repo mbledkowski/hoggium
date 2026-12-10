@@ -1,6 +1,9 @@
 package core
 
-import "testing"
+import (
+	"reflect"
+	"testing"
+)
 
 func TestDecodeStoredSetting(t *testing.T) {
 	cases := map[string]string{
@@ -18,6 +21,18 @@ func TestDecodeStoredSetting(t *testing.T) {
 	for raw, want := range cases {
 		if got := decodeStoredSetting(raw); got != want {
 			t.Errorf("decodeStoredSetting(%q) = %q, want %q", raw, got, want)
+		}
+	}
+}
+
+func TestParseInstanceSettingsPrefersTheCurrentPrefixInAnyRowOrder(t *testing.T) {
+	legacy := "constance:posthog:EMAIL_HOST\t\"smtp.example.com\"\n" +
+		"constance:posthog:EMAIL_PORT\t\"25\"\n"
+	current := "constance:hoggium:EMAIL_PORT\t\"587\"\n"
+	want := map[string]string{"EMAIL_HOST": "\"smtp.example.com\"", "EMAIL_PORT": "\"587\""}
+	for name, out := range map[string]string{"legacy rows first": legacy + current, "current row first": current + legacy} {
+		if got := parseInstanceSettings(out); !reflect.DeepEqual(got, want) {
+			t.Errorf("%s: parseStoredSettings(%q) = %v, want %v", name, out, got, want)
 		}
 	}
 }

@@ -22,7 +22,7 @@ import {
     ItemTitle,
     Text,
     TooltipProvider,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { SceneExport } from 'scenes/sceneTypes'
 import { urls } from 'scenes/urls'
@@ -85,7 +85,7 @@ export function ToolbarLaunch(): JSX.Element {
             <SceneContent>
                 <SceneTitleSection
                     name="Toolbar"
-                    description="Open PostHog on your website to inspect elements, review behavior, and test changes in context."
+                    description="Open Hoggium on your website to inspect elements, review behavior, and test changes in context."
                     resourceType={{ type: 'toolbar' }}
                 />
 

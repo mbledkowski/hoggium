@@ -1,19 +1,19 @@
 import { GitPullRequestIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
-import { parsePrUrl } from "@posthog/core/inbox/reportPresentation";
+import { parsePrUrl } from "@hoggium/core/inbox/reportPresentation";
 import type { SignalReport } from "@posthog/shared/types";
-import { ReportFeedbackFooter } from "@posthog/ui/features/inbox/components/detail/ReportFeedbackFooter";
-import { InboxDetailFrame } from "@posthog/ui/features/inbox/components/InboxDetailFrame";
-import { InboxMetaSeparator } from "@posthog/ui/features/inbox/components/InboxMetaRow";
-import { InboxReportDetailGate } from "@posthog/ui/features/inbox/components/InboxReportDetailGate";
-import { PrDiffStats } from "@posthog/ui/features/inbox/components/PrDiffStats";
-import { ReportChatLayout } from "@posthog/ui/features/inbox/components/ReportDetail";
-import { ReportDetailActions } from "@posthog/ui/features/inbox/components/ReportDetailActions";
-import { ReportReviewersSection } from "@posthog/ui/features/inbox/components/ReportReviewersSection";
-import { ReportImplementationPrLink } from "@posthog/ui/features/inbox/components/utils/ReportImplementationPrLink";
-import { ReportTrackerIssueLink } from "@posthog/ui/features/inbox/components/utils/ReportTrackerIssueLink";
-import { PrCommentsSection } from "@posthog/ui/features/pr-review/PrCommentsSection";
-import { PrDecisionBlock } from "@posthog/ui/features/pr-review/PrDecisionBlock";
-import { PrFilesChangedSection } from "@posthog/ui/features/pr-review/PrFilesChangedSection";
+import { ReportFeedbackFooter } from "@hoggium/ui/features/inbox/components/detail/ReportFeedbackFooter";
+import { InboxDetailFrame } from "@hoggium/ui/features/inbox/components/InboxDetailFrame";
+import { InboxMetaSeparator } from "@hoggium/ui/features/inbox/components/InboxMetaRow";
+import { InboxReportDetailGate } from "@hoggium/ui/features/inbox/components/InboxReportDetailGate";
+import { PrDiffStats } from "@hoggium/ui/features/inbox/components/PrDiffStats";
+import { ReportChatLayout } from "@hoggium/ui/features/inbox/components/ReportDetail";
+import { ReportDetailActions } from "@hoggium/ui/features/inbox/components/ReportDetailActions";
+import { ReportReviewersSection } from "@hoggium/ui/features/inbox/components/ReportReviewersSection";
+import { ReportImplementationPrLink } from "@hoggium/ui/features/inbox/components/utils/ReportImplementationPrLink";
+import { ReportTrackerIssueLink } from "@hoggium/ui/features/inbox/components/utils/ReportTrackerIssueLink";
+import { PrCommentsSection } from "@hoggium/ui/features/pr-review/PrCommentsSection";
+import { PrDecisionBlock } from "@hoggium/ui/features/pr-review/PrDecisionBlock";
+import { PrFilesChangedSection } from "@hoggium/ui/features/pr-review/PrFilesChangedSection";
 
 interface PullRequestDetailProps {
   reportId: string;

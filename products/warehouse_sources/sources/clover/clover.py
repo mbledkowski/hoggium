@@ -30,7 +30,7 @@ MERCHANT_ID_PATTERN = re.compile(r"[A-Za-z0-9]+")
 CONNECT_TIMEOUT_SECONDS = 10
 READ_TIMEOUT_SECONDS = 120
 PROBE_READ_TIMEOUT_SECONDS = 15
-REQUEST_HEADERS = {"Accept": "application/json", "User-Agent": "PostHog/1.0"}
+REQUEST_HEADERS = {"Accept": "application/json", "User-Agent": "Hoggium/1.0"}
 
 
 @frozen

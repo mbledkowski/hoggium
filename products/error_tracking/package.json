@@ -1,12 +1,12 @@
 {
-    "name": "@posthog/products-error-tracking",
+    "name": "@hoggium/products-error-tracking",
     "scripts": {
         "backend:test": "pytest -c ../../pytest.ini --rootdir ../.. backend/ -v --tb=short"
     },
     "dependencies": {
-        "@posthog/quill": "workspace:*",
-        "@posthog/quill-charts": "workspace:*",
-        "@posthog/quill-components": "workspace:*",
+        "@hoggium/quill": "workspace:*",
+        "@hoggium/quill-charts": "workspace:*",
+        "@hoggium/quill-components": "workspace:*",
         "kea": "catalog:",
         "kea-forms": "catalog:",
         "kea-loaders": "catalog:",

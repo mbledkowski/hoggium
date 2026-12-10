@@ -1,13 +1,13 @@
 import { useValues } from 'kea'
 import { useMemo } from 'react'
 
-import BlushingHog from '@posthog/brand/hoggies/png/ipad'
 import { IconWrench } from '@posthog/icons'
 import { LemonSkeleton } from '@posthog/lemon-ui'
 
 import { Link } from 'lib/lemon-ui/Link'
 import { Tooltip } from 'lib/lemon-ui/Tooltip'
 
+import IconDefault from 'public/plugin-default.svg'
 import IconPostHog from 'public/posthog-icon.svg'
 import IconAwsS3 from 'public/services/aws-s3.png'
 import Iconazure from 'public/services/azure.png'
@@ -33,7 +33,7 @@ function staticIconUrl(iconPath: string): string {
 
 /**
  * In some cases we don't have the backend telling us what provider we have for blob storage, so we can have some
- * heuristic to guess, then fallback to a shrugging hedgehog.
+ * heuristic to guess, then fall back to the generic icon.
  * @param url
  */
 export function mapUrlToProvider(url: string | undefined): string {
@@ -47,7 +47,7 @@ const SIZE_PX_MAP = {
 }
 
 // Some sources (e.g. unreleased "coming soon" stubs) reference an icon file that isn't shipped yet.
-// Rather than render a broken image, fall back to the shrugging hedgehog once the load fails.
+// Rather than render a broken image, fall back to the generic icon once the load fails.
 function SourceIconImage({ src, alt, sizePx }: { src: string; alt: string; sizePx: number }): JSX.Element {
     return (
         <img
@@ -65,7 +65,7 @@ function SourceIconImage({ src, alt, sizePx }: { src: string; alt: string; sizeP
                 const img = e.currentTarget
                 if (!img.dataset.fallbackApplied) {
                     img.dataset.fallbackApplied = 'true'
-                    img.src = BlushingHog
+                    img.src = IconDefault
                 }
             }}
         />
@@ -79,8 +79,9 @@ export const DATA_WAREHOUSE_SOURCE_ICON_MAP: Record<string, string> = {
     azure: Iconazure,
     // File upload has no backend SourceConfig (its `iconPath`), so map its icon here directly.
     FileUpload: IconFileUpload,
-    BlushingHog: BlushingHog, // fallback, we don't know what this is
+    BlushingHog: IconDefault, // fallback, we don't know what this is
     PostHog: IconPostHog,
+    Hoggium: IconPostHog,
 }
 
 export const DATA_WAREHOUSE_SOURCE_ICON_COMPONENT_MAP: Record<string, JSX.Element> = {

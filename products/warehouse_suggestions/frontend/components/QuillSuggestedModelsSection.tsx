@@ -1,6 +1,6 @@
 import { useContext } from 'react'
 
-import { Heading, Text, cn } from '@posthog/quill'
+import { Heading, Text, cn } from '@hoggium/quill'
 
 import {
     QUILL_ASSIGNEE_CELL_CLASS,

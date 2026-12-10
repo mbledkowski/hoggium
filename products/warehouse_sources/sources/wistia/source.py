@@ -56,7 +56,7 @@ class WistiaSource(ResumableSource[WistiaSourceConfig, WistiaResumeConfig]):
             category=DataWarehouseSourceCategory.MARKETING___EMAIL,
             label="Wistia",
             releaseStatus=ReleaseStatus.BETA,
-            caption="""Enter a Wistia API token to sync your videos, folders, channels, webinars, and viewer stats into the PostHog Data warehouse.
+            caption="""Enter a Wistia API token to sync your videos, folders, channels, webinars, and viewer stats into the Hoggium Data warehouse.
 
 Only the account owner can create API tokens. Go to the [API page of your Wistia account settings](https://account.wistia.com/account/api) and create a token with these permissions:
 - **Read all folder and media data** for media, folders, subfolders, captions, channels, and channel episodes

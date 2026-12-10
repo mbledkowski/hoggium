@@ -3,8 +3,8 @@ import {
   ANALYTICS_EVENTS,
   type ChannelsSurface,
 } from "@posthog/shared/analytics-events";
-import { useActivityFilterStore } from "@posthog/ui/features/canvas/stores/activityFilterStore";
-import { track } from "@posthog/ui/shell/analytics";
+import { useActivityFilterStore } from "@hoggium/ui/features/canvas/stores/activityFilterStore";
+import { track } from "@hoggium/ui/shell/analytics";
 import { useId } from "react";
 
 /** Narrows both Activity surfaces down to what hasn't been read yet. */

@@ -1,5 +1,5 @@
 import { IconPalette } from '@posthog/icons'
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@posthog/quill'
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@hoggium/quill'
 
 /** The body of a canvas with nothing to render yet. The web app only views canvases, so it points to the MCP server. */
 export function CanvasEmptyBody({ notice }: { notice?: string }): JSX.Element {
@@ -11,7 +11,7 @@ export function CanvasEmptyBody({ notice }: { notice?: string }): JSX.Element {
                 </EmptyMedia>
                 <EmptyTitle>Nothing to show yet</EmptyTitle>
                 <EmptyDescription>
-                    {notice ?? 'Ask your agent to build this canvas with the PostHog MCP server.'}
+                    {notice ?? 'Ask your agent to build this canvas with the Hoggium MCP server.'}
                 </EmptyDescription>
             </EmptyHeader>
         </Empty>

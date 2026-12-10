@@ -1,4 +1,4 @@
-"""Stamphog's consumers on its own GitHub App endpoint, and on the customer-facing PostHog App's.
+"""Stamphog's consumers on its own GitHub App endpoint, and on the customer-facing Hoggium App's.
 
 The registry imports this module on the first delivery, so it stays cheap: the handler defers
 the task import, which drags the GitHub and Temporal clients in.
@@ -82,7 +82,7 @@ def _refresh_broadcast_requests_on_review(delivery: WebhookDelivery) -> None:
         return
     if payload.get("action") == "submitted" and review.get("state") == "commented":
         return
-    # The PostHog App's installation is not stamphog's, so the task matches on the repository alone.
+    # The Hoggium App's installation is not stamphog's, so the task matches on the repository alone.
     _queue_broadcast_request_refreshes(payload, "")
 
 
@@ -115,7 +115,7 @@ WEBHOOK_CONSUMERS = (
         handler=_refresh_broadcast_requests_on_pull_request,
     ),
     # The stamphog App gets no review events, so a person's approval or its dismissal arrives
-    # through the PostHog App. GitHub delivers it to the region that holds that installation.
+    # through the Hoggium App. GitHub delivers it to the region that holds that installation.
     WebhookConsumer(
         name="stamphog_broadcast_request_reviews",
         provider="github",

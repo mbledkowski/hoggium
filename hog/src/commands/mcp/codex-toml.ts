@@ -18,7 +18,7 @@ interface ScanState {
 }
 
 // Fields a replaced entry loses. Codex refuses a `url` next to the stdio fields, and the auth
-// fields would send another server's credentials to PostHog, which logs in with OAuth instead.
+// fields would send another server's credentials to Hoggium, which logs in with OAuth instead.
 const REPLACED_FIELDS = new Set([
     'command',
     'args',
@@ -222,7 +222,7 @@ function fullKey(statement: Statement): string[] {
 }
 
 // The strings in a value, in order. hog doesn't unescape multi-line strings, so one counts as an
-// empty string: it never reads as PostHog's URL, and the strings after it keep their places.
+// empty string: it never reads as Hoggium's URL, and the strings after it keep their places.
 function stringsIn(value: string): string[] {
     const strings: string[] = []
     let i = 0

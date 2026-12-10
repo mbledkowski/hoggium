@@ -270,7 +270,7 @@ async function uploadFrom(
         for (const chunkId of prepared.duplicates) {
             warnings.push(`Duplicate chunk ID ${chunkId} across symbol sets: hog uploads the first one.`)
         }
-        // Event mode always replaces what PostHog has, because the payload changes with each release.
+        // Event mode always replaces what Hoggium has, because the payload changes with each release.
         const policy = {
             ...(options.releaseMode === 'event'
                 ? { force: true, skipOnConflict: false }
@@ -296,7 +296,7 @@ async function uploadFrom(
             }
             return { artifact, map }
         })
-        // posthog-cli creates the release even in event mode, so PostHog has a row to match the
+        // posthog-cli creates the release even in event mode, so Hoggium has a row to match the
         // app metadata of an event to.
         let releaseId: string | null = null
         if (releaseRequested(fields) || maps.some(({ map }) => map.releaseId === null)) {
@@ -451,45 +451,13 @@ async function uploadFrom(
             groups.set(key, [item])
         }
     }
-    // posthog-cli's upload events, so its dashboards keep working. `type` was plain or hermes there.
-    const kinds: Record<string, number> = {}
-    for (const item of planned) {
-        kinds[item.artifact.kind] = (kinds[item.artifact.kind] ?? 0) + 1
+    for (const group of groups.values()) {
+        const client = await session.getClient()
+        await client.upload(
+            group.map((item) => item.upload),
+            { concurrency: options.concurrency, ...group[0]!.policy, progress: statuses }
+        )
     }
-    const kindNames = Object.keys(kinds)
-    const uploadProperties = {
-        type: kindNames.length === 1 ? (kindNames[0] === 'js' ? 'plain' : kindNames[0]) : 'mixed',
-        kinds,
-        file_count: planned.length,
-        total_bytes: planned.reduce((sum, item) => sum + item.upload.size, 0),
-    }
-    ctx.telemetry.capture('error_tracking_cli_sourcemaps_upload_started', uploadProperties)
-    const uploadStarted = ctx.runtime.now()
-    const finished = (error?: unknown): void => {
-        const counts = [...statuses.values()]
-        ctx.telemetry.capture('error_tracking_cli_sourcemaps_upload_finished', {
-            ...uploadProperties,
-            duration_ms: ctx.runtime.now() - uploadStarted,
-            success: error === undefined,
-            uploaded: counts.filter((status) => status === 'uploaded').length,
-            skipped_already_present: counts.filter((status) => status === 'already_present').length,
-            skipped_too_large: counts.filter((status) => status === 'too_large').length,
-            error_code: error === undefined ? null : error instanceof HogError ? error.code : 'internal_error',
-        })
-    }
-    try {
-        for (const group of groups.values()) {
-            const client = await session.getClient()
-            await client.upload(
-                group.map((item) => item.upload),
-                { concurrency: options.concurrency, ...group[0]!.policy, progress: statuses }
-            )
-        }
-    } catch (error) {
-        finished(error)
-        throw error
-    }
-    finished()
 
     let deletedMaps: string[] = []
     if (options.deleteAfter && jsUploadable) {

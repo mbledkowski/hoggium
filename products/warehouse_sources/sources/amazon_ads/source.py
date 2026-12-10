@@ -74,7 +74,7 @@ class AmazonAdsSource(ResumableSource[AmazonAdsSourceConfig, AmazonAdsResumeConf
         # can't be told apart from the URL alone.
         targets_query_bad_request_message = (
             "Amazon Ads rejected the Sponsored Brands/Sponsored Display targets request for this "
-            "profile with a 400 error, so PostHog stopped retrying it. This can happen when the "
+            "profile with a 400 error, so Hoggium stopped retrying it. This can happen when the "
             "profile has no Sponsored Brands or Sponsored Display campaigns."
         )
         return {
@@ -94,7 +94,7 @@ class AmazonAdsSource(ResumableSource[AmazonAdsSourceConfig, AmazonAdsResumeConf
             name=ExternalDataSourceType.AMAZONADS,
             category=DataWarehouseSourceCategory.ADVERTISING,
             label="Amazon Ads",
-            caption="""Connect your Amazon Ads account to pull your advertising entity data into the PostHog Data warehouse.
+            caption="""Connect your Amazon Ads account to pull your advertising entity data into the Hoggium Data warehouse.
 
 You need a Login with Amazon (LWA) application with Advertising API access: enter its client ID and secret plus a refresh token authorized for your advertiser account. Pick the region that matches your advertising profiles (North America, Europe, or Far East). Your portfolios, your Sponsored Products, Sponsored Brands, Sponsored Display and Sponsored TV entities, Sponsored Products budget rules, daily performance reports (campaigns, search terms, targets, advertised and purchased products), change history and invoices are synced from every profile the token can access, along with your advertising accounts and the users who can access them.""",
             iconPath="/static/services/amazon_ads.png",

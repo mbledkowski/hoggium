@@ -19,7 +19,7 @@ export function AreaList(): JSX.Element {
     if (runsFailed) {
         return (
             <LemonBanner type="error" action={{ children: 'Try again', onClick: () => loadRuns() }}>
-                Couldn't load pull requests. Try again, and if it keeps happening, contact support.
+                Couldn't load pull requests. Try again, and if it keeps happening, contact your instance administrator.
             </LemonBanner>
         )
     }

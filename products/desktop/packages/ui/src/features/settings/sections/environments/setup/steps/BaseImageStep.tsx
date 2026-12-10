@@ -1,14 +1,14 @@
 import type {
   BaseImageChoice,
   EnvironmentSetupPlan,
-} from "@posthog/core/settings/environmentSetup";
+} from "@hoggium/core/settings/environmentSetup";
 import { Button, Label, Text } from "@posthog/quill";
 import type { SandboxCustomImage } from "@posthog/shared/domain-types";
-import { SettingsSelect } from "@posthog/ui/features/settings/components/SettingsSelect";
-import { StepBody } from "@posthog/ui/features/settings/sections/environments/setup/StepBody";
-import { StepFieldError } from "@posthog/ui/features/settings/sections/environments/setup/StepFieldError";
-import { ImageNameField } from "@posthog/ui/features/settings/sections/environments/setup/steps/ImageNameField";
-import { RadioCards } from "@posthog/ui/primitives/RadioCards";
+import { SettingsSelect } from "@hoggium/ui/features/settings/components/SettingsSelect";
+import { StepBody } from "@hoggium/ui/features/settings/sections/environments/setup/StepBody";
+import { StepFieldError } from "@hoggium/ui/features/settings/sections/environments/setup/StepFieldError";
+import { ImageNameField } from "@hoggium/ui/features/settings/sections/environments/setup/steps/ImageNameField";
+import { RadioCards } from "@hoggium/ui/primitives/RadioCards";
 
 interface BaseImageStepProps {
   plan: EnvironmentSetupPlan;

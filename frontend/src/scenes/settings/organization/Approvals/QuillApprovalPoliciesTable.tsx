@@ -10,7 +10,7 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
     Skeleton,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { getApprovalActionLabel } from 'scenes/approvals/utils'
 

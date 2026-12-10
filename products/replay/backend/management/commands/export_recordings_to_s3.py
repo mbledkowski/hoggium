@@ -1,6 +1,6 @@
 """Export a team's session recordings to an S3 bucket the customer owns, one .phrec file per session.
 
-The customer creates a role that trusts PostHog's recording-exports role and sends us its ARN.
+The customer creates a role that trusts Hoggium's recording-exports role and sends us its ARN.
 Each file plays back in Replay's file playback page.
 
 Usage:
@@ -75,7 +75,7 @@ class Command(BaseCommand):
         parser.add_argument(
             "--allow-cross-region", action="store_true", help="Price and allow a bucket outside our replay region."
         )
-        parser.add_argument("--role-arn", help="The customer's IAM role, trusting PostHog's recording-exports role.")
+        parser.add_argument("--role-arn", help="The customer's IAM role, trusting Hoggium's recording-exports role.")
         parser.add_argument(
             "--approved-by", metavar="EMAIL", help="The admin of the team's organization who sent the role ARN."
         )

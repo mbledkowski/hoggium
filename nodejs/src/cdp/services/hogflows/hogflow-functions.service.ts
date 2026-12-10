@@ -13,7 +13,7 @@ import { HogFunctionTemplateManagerService } from '../managers/hog-function-temp
 type FunctionActionType = 'function' | 'function_email' | 'function_sms'
 type Action = Extract<HogFlowAction, { type: FunctionActionType }>
 
-// Opcodes of @posthog/hogvm's Operation, a const enum that isolatedModules cannot import
+// Opcodes of @hoggium/hogvm's Operation, a const enum that isolatedModules cannot import
 const GET_GLOBAL = 1
 const CALL_GLOBAL = 2
 const STRING = 32

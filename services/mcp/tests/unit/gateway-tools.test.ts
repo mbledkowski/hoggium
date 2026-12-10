@@ -120,7 +120,7 @@ describe('gateway tools', () => {
 
         expect(tools).toHaveLength(1)
         expect(tools[0]!.name).toBe('linear__create_issue')
-        // PostHog's own names are kebab-case and never contain `__`, so the prefix is what
+        // Hoggium's own names are kebab-case and never contain `__`, so the prefix is what
         // keeps a vendor tool from shadowing one of ours.
         expect(tools[0]!.name).toContain('__')
         expect(tools[0]!.rawInputSchema).toEqual(INPUT_SCHEMA)
@@ -174,7 +174,7 @@ describe('gateway tools', () => {
 
     it('turns a gateway refusal into an actionable error instead of a bare HTTP failure', async () => {
         // Without this the agent sees a 403 and retries forever, rather than learning it
-        // needs a human to approve the tool in PostHog.
+        // needs a human to approve the tool in Hoggium.
         const request = vi.fn(async () => {
             throw Object.assign(new Error('Forbidden'), {
                 body: JSON.stringify({ detail: 'Tool needs approval in PostHog.', reason: 'needs_approval' }),

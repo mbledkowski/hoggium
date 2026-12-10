@@ -1,4 +1,4 @@
-import { Heading, Text } from '@posthog/quill'
+import { Heading, Text } from '@hoggium/quill'
 
 import type { HighlightExperimentResultApi } from 'products/today/frontend/generated/api.schemas'
 

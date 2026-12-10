@@ -3,7 +3,7 @@ import { useValues } from 'kea'
 import { memo } from 'react'
 
 import { IconBug, IconCursorClick, IconKeyboard, IconLive } from '@posthog/icons'
-import { Badge, Skeleton, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Badge, Skeleton, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import { PropertyIcon } from 'lib/components/PropertyIcon/PropertyIcon'
 import { TZLabel } from 'lib/components/TZLabel'

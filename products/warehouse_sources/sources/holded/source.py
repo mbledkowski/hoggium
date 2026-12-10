@@ -86,7 +86,10 @@ class HoldedSource(ResumableSource[HoldedSourceConfig, HoldedResumeConfig]):
             return False, INVALID_KEY_MESSAGE
         if status == 429:
             return False, "Holded rate limited the request. Wait a minute, then try again."
-        return False, "Couldn't connect to Holded. Try again, and if it keeps happening contact support."
+        return (
+            False,
+            "Couldn't connect to Holded. Try again, and if it keeps happening contact your instance administrator.",
+        )
 
     def get_resumable_source_manager(self, inputs: SourceInputs) -> ResumableSourceManager[HoldedResumeConfig]:
         return ResumableSourceManager[HoldedResumeConfig](inputs, HoldedResumeConfig)
@@ -133,7 +136,7 @@ class HoldedSource(ResumableSource[HoldedSourceConfig, HoldedResumeConfig]):
                         secret=True,
                         caption=(
                             "Create a key in Holded under **Settings > API**. Give it read permission for the "
-                            "tables you want to sync, and `account:info.read` so PostHog can check the key."
+                            "tables you want to sync, and `account:info.read` so Hoggium can check the key."
                         ),
                     ),
                 ],

@@ -1,4 +1,4 @@
-"""Tests for the generic OAuth connect/refresh dispatcher, including kinds with no dedicated business-logic class (Resend, Pardot, YouTube Analytics, PostHog connect)."""
+"""Tests for the generic OAuth connect/refresh dispatcher, including kinds with no dedicated business-logic class (Resend, Pardot, YouTube Analytics, Hoggium connect)."""
 
 import json
 import time
@@ -324,7 +324,7 @@ class TestOauthIntegrationModel(BaseTest):
                 {"error": "invalid_client", "error_description": "Client authentication failed."},
                 None,
                 '{"error":"invalid_client","error_description":"Client authentication failed."}',
-                ["Contact support"],
+                ["Contact your instance administrator"],
                 ["invalid_client", "Start the connection again"],
             ),
             (
@@ -341,7 +341,7 @@ class TestOauthIntegrationModel(BaseTest):
                 },
                 None,
                 '{"error":{"message":"Error validating client secret.","type":"OAuthException","code":1,"fbtrace_id":"fake-trace-id"}}',
-                ["Contact support"],
+                ["Contact your instance administrator"],
                 ["OAuthException", "fake-trace-id"],
             ),
             (
@@ -359,7 +359,7 @@ class TestOauthIntegrationModel(BaseTest):
                 None,
                 '{"error":{"message":"Invalid verification code format.","type":"OAuthException","code":100,"fbtrace_id":"fake-trace-id"}}',
                 ["Invalid verification code format"],
-                ["OAuthException", "fake-trace-id", "Contact support"],
+                ["OAuthException", "fake-trace-id", "Contact your instance administrator"],
             ),
             (
                 "non_json_error_body",

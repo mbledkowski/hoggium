@@ -12,7 +12,7 @@ import {
     ComboboxItem,
     ComboboxList,
     ComboboxTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { fullNameOrEmail } from 'lib/utils/strings'
 

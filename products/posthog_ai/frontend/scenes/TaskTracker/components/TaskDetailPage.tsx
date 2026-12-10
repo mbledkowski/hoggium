@@ -5,6 +5,7 @@ import { LemonButton } from '@posthog/lemon-ui'
 
 import { NotFound } from 'lib/components/NotFound'
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { urls } from 'scenes/urls'
 
 import { useThreadSkin } from '../../../hooks/useThreadSkin'
@@ -31,6 +32,7 @@ export function TaskDetailPage({ taskId, isMobile, titleActions }: TaskDetailPag
         useValues(sceneLogic)
     const { runTask, deleteTask, loadTask, updateTask } = useActions(sceneLogic)
     const { activeCreation, hasDesktopAccess } = useValues(taskTrackerSceneLogic)
+    const { proprietaryFeaturesAvailable, proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const isActiveCreation = activeCreation?.taskId === taskId
     const artifactsTabEnabled = useFeatureFlag('TODAY_RAIL_NAV')
     const skin = useThreadSkin()
@@ -82,7 +84,7 @@ export function TaskDetailPage({ taskId, isMobile, titleActions }: TaskDetailPag
                         targetBlank
                         className="hidden lg:inline-flex"
                     >
-                        Open in PostHog Desktop
+                        Open in Hoggium Desktop
                     </LemonButton>
                 )}
                 {prUrl && (
@@ -100,9 +102,11 @@ export function TaskDetailPage({ taskId, isMobile, titleActions }: TaskDetailPag
                         type="primary"
                         size="small"
                         icon={<IconPlay />}
-                        onClick={runTask}
+                        onClick={() => proprietaryFeaturesAvailable && runTask()}
                         loading={runTaskInFlight}
-                        disabledReason={runTaskInFlight ? 'Starting the run' : undefined}
+                        disabledReason={
+                            proprietaryFeaturesDisabledReason ?? (runTaskInFlight ? 'Starting the run' : undefined)
+                        }
                     >
                         {runButtonText}
                     </LemonButton>

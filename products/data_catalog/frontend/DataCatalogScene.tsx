@@ -4,7 +4,7 @@ import { Suspense, useMemo } from 'react'
 
 import { IconPlus, IconPlusSmall } from '@posthog/icons'
 import { LemonButton } from '@posthog/lemon-ui'
-import { Button, Spinner } from '@posthog/quill'
+import { Button, Spinner } from '@hoggium/quill'
 
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 import { LemonBadge } from 'lib/lemon-ui/LemonBadge'
@@ -109,7 +109,7 @@ export function DataCatalogScene(): JSX.Element {
             <SceneContent>
                 <SceneTitleSection
                     name="Data catalog"
-                    description="Define each metric once. PostHog AI and agents compute it from the definition you approve here."
+                    description="Define each metric once. Hoggium AI and agents compute it from the definition you approve here."
                     resourceType={{ type: 'data_warehouse' }}
                     actions={
                         todayRailNav ? (

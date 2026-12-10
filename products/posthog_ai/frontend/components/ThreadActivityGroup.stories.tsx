@@ -37,7 +37,7 @@ const group: ActivityGroup = {
 }
 
 const meta: Meta<typeof ThreadActivityGroup> = {
-    title: 'Products/PostHog AI/ThreadActivityGroup',
+    title: 'Products/Hoggium AI/ThreadActivityGroup',
     component: ThreadActivityGroup,
     args: {
         group,

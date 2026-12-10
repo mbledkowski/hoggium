@@ -1,7 +1,5 @@
-import * as scientistPng from '@posthog/brand/hoggies/png/scientist'
 import { IconScatter } from '@posthog/icons'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import type { SceneProductEmptyState } from 'lib/components/ProductEmptyState/types'
 
 import { ProductKey } from '~/queries/schema/schema-general'
@@ -10,8 +8,6 @@ import { ClustersSetupActions } from '../clusters/ClustersSetupActions'
 import { ClustersPreview } from './ClustersPreview'
 import { clustersSetupLogic } from './clustersSetupLogic'
 import { ClustersWaitingForData } from './ClustersWaitingForData'
-
-const HedgehogScientist = pngHoggie(scientistPng)
 
 export const clustersEmptyState: SceneProductEmptyState = {
     statusLogic: clustersSetupLogic,
@@ -22,7 +18,6 @@ export const clustersEmptyState: SceneProductEmptyState = {
         icon: <IconScatter />,
         accentColor: 'var(--color-product-llm-clusters-light)',
         accentColorDark: 'var(--color-product-llm-analytics-dark)',
-        hedgehog: HedgehogScientist,
         text: {
             'needs-setup': {
                 headline: 'Find the patterns in how people use your AI',

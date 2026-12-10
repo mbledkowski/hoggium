@@ -3,7 +3,7 @@
 {% block section %}
     <!-- prettier-ignore -->
     <p>
-        These destinations in project <b>{{ team }}</b> have filters that PostHog can't evaluate, so they haven't been sending events:
+        These destinations in project <b>{{ team }}</b> have filters that Hoggium can't evaluate, so they haven't been sending events:
     </p>
     {% for entry in broken %}
         <p>
@@ -29,7 +29,5 @@
 {% endblock %}
 {% block footer %}
     Need help?
-    <a href="https://posthog.com/questions?{{ utm_tags }}" target="_blank"><b>Visit support</b></a>
-    or
     <a href="https://posthog.com/docs?{{ utm_tags }}" target="_blank"><b>read our documentation</b></a>.
 {% endblock %}

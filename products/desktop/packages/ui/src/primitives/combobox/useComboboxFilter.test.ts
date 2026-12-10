@@ -1,4 +1,4 @@
-import { useComboboxFilter } from "@posthog/ui/primitives/combobox/useComboboxFilter";
+import { useComboboxFilter } from "@hoggium/ui/primitives/combobox/useComboboxFilter";
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 

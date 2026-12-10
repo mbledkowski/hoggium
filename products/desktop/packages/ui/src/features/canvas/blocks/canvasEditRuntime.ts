@@ -192,7 +192,7 @@ export function installCanvasEditing(
   post: Post,
   labels: Record<string, string>,
 ) {
-  const PRIMARY = "#f54e00";
+  const PRIMARY = "#e6313a";
   let enabled = false;
   let rev = 0;
   let hovered: HTMLElement | null = null;
@@ -214,9 +214,9 @@ export function installCanvasEditing(
   const label = document.createElement("div");
   const line = document.createElement("div");
   const openBox = document.createElement("div");
-  openBox.style.cssText = `position:fixed;left:0;top:0;border:1px dashed rgba(245,78,0,.55);border-radius:12px;opacity:0;transition:opacity 120ms ease;`;
-  hoverBox.style.cssText = `position:fixed;left:0;top:0;border:1px solid rgba(245,78,0,.45);border-radius:8px;opacity:0;transition:opacity 100ms ease;`;
-  selectBox.style.cssText = `position:fixed;left:0;top:0;border:1.5px solid ${PRIMARY};border-radius:10px;opacity:0;box-shadow:0 0 0 3px rgba(245,78,0,.08);transition:opacity 120ms ease;`;
+  openBox.style.cssText = `position:fixed;left:0;top:0;border:1px dashed rgba(230,49,58,.55);border-radius:12px;opacity:0;transition:opacity 120ms ease;`;
+  hoverBox.style.cssText = `position:fixed;left:0;top:0;border:1px solid rgba(230,49,58,.45);border-radius:8px;opacity:0;transition:opacity 100ms ease;`;
+  selectBox.style.cssText = `position:fixed;left:0;top:0;border:1.5px solid ${PRIMARY};border-radius:10px;opacity:0;box-shadow:0 0 0 3px rgba(230,49,58,.08);transition:opacity 120ms ease;`;
   label.style.cssText = `position:fixed;left:0;top:0;background:${PRIMARY};color:#fff;font:600 10.5px/18px system-ui,sans-serif;padding:0 7px;border-radius:5px 5px 0 0;opacity:0;white-space:nowrap;transition:opacity 120ms ease;`;
   line.style.cssText = `position:fixed;left:0;top:0;background:${PRIMARY};border-radius:99px;opacity:0;transition:opacity 120ms ease,transform 110ms ${EASE_OUT};`;
   const emptyHint = document.createElement("div");

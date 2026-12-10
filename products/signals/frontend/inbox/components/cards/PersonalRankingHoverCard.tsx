@@ -43,7 +43,7 @@ export function PersonalRankingHoverCard({
             <RankingScoreRows ranking={ranking} scores={INBOX_RANKING_SCORES} active={null} isStaff={isStaff} />
             <RankingScaleNote />
             <div className="opacity-70">
-                Your list is built from your recent activity in PostHog and these scores. It refreshes every few hours.
+                Your list is built from your recent activity in Hoggium and these scores. It refreshes every few hours.
             </div>
             {isStaff && <RankingStaffFooter ranking={ranking} />}
         </div>

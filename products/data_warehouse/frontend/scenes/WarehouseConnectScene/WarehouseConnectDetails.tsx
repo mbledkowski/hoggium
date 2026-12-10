@@ -1,6 +1,6 @@
 import posthog from 'posthog-js'
 
-import { Text } from '@posthog/quill'
+import { Text } from '@hoggium/quill'
 
 import { urls } from 'scenes/urls'
 

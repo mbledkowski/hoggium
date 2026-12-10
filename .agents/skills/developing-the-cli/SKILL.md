@@ -1,7 +1,7 @@
 ---
 name: developing-the-cli
 description: >
-  Changes PostHog's command line in this repo, which ships as two CLIs that must stay in step:
+  Changes Hoggium's command line in this repo, which ships as two CLIs that must stay in step:
   posthog-cli, the Rust CLI in `cli/`, and hog, its TypeScript successor in `hog/`. Use before
   writing, fixing, or reviewing code under `cli/` or `hog/`, including symbol and sourcemap uploads,
   dSYM, Hermes and ProGuard handling, releases, login and credentials, query, endpoints, and schema
@@ -13,7 +13,7 @@ description: >
 
 # Developing the CLI
 
-PostHog has two command lines in this repo:
+Hoggium has two command lines in this repo:
 
 | CLI           | Folder | Language        | Status                                                                                         |
 | ------------- | ------ | --------------- | ---------------------------------------------------------------------------------------------- |
@@ -89,7 +89,7 @@ cargo test --locked
 
 hog-worker's `cargo test` checks the container goldens. hog's tests and `hog/test/parity/` run the worker through the real CLI, so a worker change is tested there.
 
-Add the regression test on both sides too. hog tests drive the real CLI with `runHog` from `hog/src/testing.ts`, and its `respond` option fakes PostHog and object storage, so a hog test can cover the same failure as the Rust one without a server.
+Add the regression test on both sides too. hog tests drive the real CLI with `runHog` from `hog/src/testing.ts`, and its `respond` option fakes Hoggium and object storage, so a hog test can cover the same failure as the Rust one without a server.
 Use `/writing-tests` for both.
 
 ## Show the terminal in the PR

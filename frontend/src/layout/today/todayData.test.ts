@@ -8,7 +8,7 @@ import { isPaneProductShown, paneConfigProductForPath, paneProducts } from './to
 
 const CONSOLE_ROWS = [
     ['warehouse-overview', 'Overview', '/warehouse/overview'],
-    ['warehouse-posthog-data', 'PostHog data', '/warehouse/posthog-data'],
+    ['warehouse-posthog-data', 'Hoggium data', '/warehouse/posthog-data'],
     ['warehouse-source-data', 'Source data', '/warehouse/source-data'],
     ['warehouse-usage', 'Usage', '/warehouse/usage'],
     ['warehouse-queries', 'Queries', '/warehouse/queries'],

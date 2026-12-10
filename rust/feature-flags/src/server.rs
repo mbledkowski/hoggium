@@ -152,7 +152,7 @@ pub async fn serve_with_rate_limiter_clock<C>(
     };
 
     // Create ReadWriteClient for shared Redis (non-critical path: analytics, billing, cookieless)
-    // "shared" means the Redis client shares the cache with the Django PostHog web app.
+    // "shared" means the Redis client shares the cache with the Django Hoggium web app.
     // Automatically routes reads to replica and writes to primary
     let Some(redis_client) = create_readwrite_client(
         config.get_redis_writer_url(),
@@ -213,18 +213,7 @@ pub async fn serve_with_rate_limiter_clock<C>(
         }
     };
 
-    let geoip_service = match GeoIpClient::new(config.get_maxmind_db_path()) {
-        Ok(service) => Arc::new(service),
-        Err(e) => {
-            tracing::error!(
-                "Failed to create GeoIP service with DB path {}: {}",
-                config.get_maxmind_db_path().display(),
-                e
-            );
-            handles.fail_init(format!("geoip init failed: {e}"));
-            return;
-        }
-    };
+    let geoip_service = Arc::new(GeoIpClient::open_optional(config.get_maxmind_db_path()));
 
     let cohort_cache = Arc::new(CohortCacheManager::new(
         database_pools.non_persons_reader.clone(),

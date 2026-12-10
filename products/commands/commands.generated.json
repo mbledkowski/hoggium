@@ -82,8 +82,8 @@
         {
             "verb": "qa",
             "aliases": [],
-            "summary": "Run frontend QA on this pull request in PostHog Code and post a report.",
-            "dispatches_to": "PostHog Code",
+            "summary": "Run frontend QA on this pull request in Hoggium Code and post a report.",
+            "dispatches_to": "Hoggium Code",
             "options": [],
             "text": {
                 "name": "focus",
@@ -106,7 +106,7 @@
             "verb": "recreate",
             "aliases": [],
             "summary": "Re-create this approved fork pull request on a branch in this repository, so CI runs on it.",
-            "dispatches_to": "PostHog Review",
+            "dispatches_to": "Hoggium Review",
             "options": [
                 {
                     "name": "enqueue",
@@ -150,7 +150,7 @@
             "verb": "review",
             "aliases": [],
             "summary": "Start a Standard review of this pull request.",
-            "dispatches_to": "PostHog Review",
+            "dispatches_to": "Hoggium Review",
             "options": [
                 {
                     "name": "deep",

@@ -17,7 +17,6 @@ from posthog.models import Team, UploadedMedia
 from posthog.models.oauth import OAuthAccessToken, OAuthApplication
 from posthog.models.organization import Organization, OrganizationMembership
 from posthog.models.uploaded_media import MEDIA_PURPOSE_DESKTOP_FEEDBACK, MEDIA_PURPOSE_EMAIL
-from posthog.ph_client import PH_US_API_KEY
 
 from products.surveys.backend.desktop_feedback import (
     DESKTOP_FEEDBACK_MEDIA_RETENTION,
@@ -32,16 +31,20 @@ def _image_file(name: str = "example.png", image_format: str = "PNG") -> SimpleU
     return SimpleUploadedFile(name, buffer.getvalue(), content_type=content_types[image_format])
 
 
-@override_settings(OBJECT_STORAGE_ENABLED=True)
+@override_settings(OBJECT_STORAGE_ENABLED=True, SELF_CAPTURE=True)
 class TestDesktopFeedback(APIBaseTest):
     def setUp(self) -> None:
         super().setUp()
-        self.internal_org = Organization.objects.create(name="PostHog internal")
+        self.internal_org = Organization.objects.create(name="Hoggium internal")
         self.internal_team = Team.objects.create(
             organization=self.internal_org,
             name="Internal feedback",
-            api_token=PH_US_API_KEY,
         )
+        patcher = patch(
+            "products.surveys.backend.desktop_feedback.self_capture_team", return_value=self.internal_team
+        )
+        patcher.start()
+        self.addCleanup(patcher.stop)
 
     @patch("posthog.models.uploaded_media.object_storage.write")
     @patch("products.surveys.backend.desktop_feedback.get_client")
@@ -168,7 +171,7 @@ class TestDesktopFeedback(APIBaseTest):
         client.capture.return_value = "00000000-0000-0000-0000-000000000001"
         get_client.return_value = client
         oauth_app = OAuthApplication.objects.create(
-            name="PostHog Desktop test",
+            name="Hoggium Desktop test",
             client_type=OAuthApplication.CLIENT_CONFIDENTIAL,
             authorization_grant_type=OAuthApplication.GRANT_AUTHORIZATION_CODE,
             redirect_uris="https://example.com/callback",

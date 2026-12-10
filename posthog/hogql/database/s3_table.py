@@ -288,7 +288,7 @@ def build_function_call(
     compression: Optional[str] = None,
     credential_required: bool = False,
 ) -> str:
-    # Without a key, ClickHouse reads with its own role, which only suits a URL that PostHog built.
+    # Without a key, ClickHouse reads with its own role, which only suits a URL that Hoggium built.
     if credential_required and not (access_key and access_secret):
         raise ExposedHogQLError(_MISSING_CREDENTIAL_MESSAGE)
 
@@ -314,7 +314,7 @@ def build_function_call(
 
     if _reads_brotli_files(url):
         raise ExposedHogQLError(
-            "PostHog can't read Brotli-compressed (.br) files. Compress the files with gzip or zstd instead."
+            "Hoggium can't read Brotli-compressed (.br) files. Compress the files with gzip or zstd instead."
         )
 
     if is_azure_blob_url(url):

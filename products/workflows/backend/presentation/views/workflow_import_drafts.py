@@ -71,7 +71,7 @@ logger = structlog.get_logger(__name__)
 @frozen
 class ImportRun:
     results: list[dict[str, Any]]
-    # Whether PostHog read message content from Customer.io with the team's stored App API key.
+    # Whether Hoggium read message content from Customer.io with the team's stored App API key.
     content_fetched: bool
     # What happened to each Customer.io segment the automations check, in the response shape.
     segment_cohorts: list[dict[str, Any]]
@@ -312,7 +312,7 @@ class _CohortCreation:
             )
         except ValueError as error:
             logger.info("workflows.import.cohort_not_created", team_id=self.team.id, errors=str(error)[:500])
-            return _not_converted(label, f"PostHog could not save a cohort with its rules: {error}")
+            return _not_converted(label, f"Hoggium could not save a cohort with its rules: {error}")
         if not created.is_realtime:
             return _not_converted(
                 label,
@@ -424,7 +424,7 @@ def import_campaign(
             "workflow_id": None,
             "notes": [asdict(note) for note in extra_notes],
             "validation_errors": [
-                "Customer.io sent a value PostHog could not read, such as a delay that is not a number. "
+                "Customer.io sent a value Hoggium could not read, such as a delay that is not a number. "
                 "Check the automation in Customer.io and import it again."
             ],
             "status": "failed",

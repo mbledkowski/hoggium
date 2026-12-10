@@ -2,7 +2,7 @@
 name: auditing-experiments-flags
 metadata:
   audience: customer
-description: 'Audit PostHog experiments and feature flags for configuration issues, staleness, and best-practice violations. Read when the user asks to audit, health-check, or review experiments or feature flags, check flag hygiene, or verify experiment setup.'
+description: 'Audit Hoggium experiments and feature flags for configuration issues, staleness, and best-practice violations. Read when the user asks to audit, health-check, or review experiments or feature flags, check flag hygiene, or verify experiment setup.'
 ---
 
 # Auditing experiments and feature flags

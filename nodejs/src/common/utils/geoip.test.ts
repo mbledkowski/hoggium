@@ -44,13 +44,36 @@ describe('GeoIp', () => {
             commonCheck(geoip)
         })
 
-        it('should return null for lookups if MMDB file is missing', async () => {
+        it('should return null for lookups and disable mmdbSource if MMDB file is missing', async () => {
             service = new GeoIPService('non-existent-file.mmdb')
             const geoip = await service.get()
             expect(geoip).toBeTruthy()
+            expect(geoip.isAvailable).toBe(false)
+            expect(service.isAvailable).toBe(false)
+            expect(service.mmdbSource).toEqual({ kind: 'disabled' })
             expect(geoip.city('216.160.83.56')).toBeNull()
         })
 
+        it('should log an error diagnostic and disable lookups if MMDB file is corrupt', async () => {
+            const errorSpy = jest.spyOn(logger, 'error')
+            const tmpDir = await fs.mkdtemp('/tmp/hoggium-corrupt-mmdb-')
+            const corruptPath = `${tmpDir}/GeoLite2-City.mmdb`
+            try {
+                await fs.writeFile(corruptPath, 'not a valid mmdb')
+                service = new GeoIPService(corruptPath)
+                const geoip = await service.get()
+                expect(geoip.isAvailable).toBe(false)
+                expect(service.mmdbSource).toEqual({ kind: 'disabled' })
+                expect(geoip.city('216.160.83.56')).toBeNull()
+                expect(errorSpy).toHaveBeenCalledWith(
+                    '🌎',
+                    'Loading MMDB from disk failed, GeoIP lookups will be disabled',
+                    expect.objectContaining({ location: corruptPath })
+                )
+            } finally {
+                await fs.rm(tmpDir, { recursive: true, force: true })
+            }
+        })
         it('should only load mmdb from disk once', async () => {
             const getSpy = jest.spyOn(Reader, 'open')
             const res = await Promise.all([service.get(), service.get()])
@@ -139,14 +162,14 @@ describe('GeoIp', () => {
             )
         })
 
-        it.each<{ cloudDeployment: string | null; expected: MmdbMode }>([
-            { cloudDeployment: 'US', expected: 'required' },
-            { cloudDeployment: 'EU', expected: 'required' },
-            { cloudDeployment: 'DEV', expected: 'required' },
-            { cloudDeployment: 'E2E', expected: 'optional' },
-            { cloudDeployment: null, expected: 'optional' },
-        ])('defaults a GeoIP server on $cloudDeployment to $expected', ({ cloudDeployment, expected }) => {
-            expect(geoipServerDefaultMode(cloudDeployment)).toBe(expected)
+        it.each<{ cloudDeployment: string | null }>([
+            { cloudDeployment: 'US' },
+            { cloudDeployment: 'EU' },
+            { cloudDeployment: 'DEV' },
+            { cloudDeployment: 'E2E' },
+            { cloudDeployment: null },
+        ])('defaults a GeoIP server on $cloudDeployment to optional', ({ cloudDeployment }) => {
+            expect(geoipServerDefaultMode(cloudDeployment)).toBe('optional')
         })
     })
 

@@ -2,7 +2,7 @@ import { useActions, useValues } from 'kea'
 import { useId } from 'react'
 
 import { LemonDialog, LemonSwitch } from '@posthog/lemon-ui'
-import { Field, FieldLabel, Switch, Text } from '@posthog/quill'
+import { Field, FieldLabel, Switch, Text } from '@hoggium/quill'
 
 import { AccessControlAction } from 'lib/components/AccessControlAction'
 import { RestrictionScope, useRestrictedArea } from 'lib/components/RestrictedArea'

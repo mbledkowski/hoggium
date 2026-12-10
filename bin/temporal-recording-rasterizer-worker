@@ -68,4 +68,4 @@ docker run --rm --security-opt seccomp=unconfined --security-opt apparmor=unconf
     -v "$ROOT_DIR/nodejs/dist/session-replay/recording-rasterizer:/code/nodejs/dist/session-replay/recording-rasterizer" \
     -v "$ROOT_DIR/common/replay-headless/dist:/code/common/replay-headless/dist" \
     "$IMAGE_NAME" \
-    2>&1 | pnpm --filter=@posthog/nodejs exec pino-pretty --colorize
+    2>&1 | pnpm --filter=@hoggium/nodejs exec pino-pretty --colorize

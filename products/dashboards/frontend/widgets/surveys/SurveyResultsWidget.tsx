@@ -1,10 +1,8 @@
 import posthog from 'posthog-js'
 import { useState } from 'react'
 
-import * as trenchcoatPng from '@posthog/brand/hoggies/png/trenchcoat'
 import { LemonSkeleton } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { TZLabel } from 'lib/components/TZLabel'
 import { LemonButton } from 'lib/lemon-ui/LemonButton'
 import { LemonTag } from 'lib/lemon-ui/LemonTag'
@@ -22,8 +20,6 @@ import { WidgetCardBodyMessage, WidgetCardContent } from '../../components/Widge
 import type { DashboardWidgetComponentProps } from '../registry'
 import { SurveyPickerSelect } from './SurveyPickerSelect'
 import { patchSurveyResultsWidgetConfig } from './surveysWidgetConfigValidation'
-
-const HedgehogTrenchcoat = pngHoggie(trenchcoatPng)
 
 // Reuse the survey responses API types (SurveyResponseRowApi / SurveyResponseAnswerApi) rather than
 // redeclaring them. The widget payload is a strict subset: it drops question_index and the extra
@@ -109,7 +105,6 @@ function SurveyResultsWidgetMessage({
                     className="flex max-w-xs flex-col items-center gap-2 px-2 text-balance"
                     data-attr="survey-results-widget-message"
                 >
-                    <HedgehogTrenchcoat className="size-24 shrink-0" />
                     <p className="m-0 text-base font-semibold text-primary">{title}</p>
                     <p className="m-0 text-sm text-muted">{message}</p>
                     {cta}
@@ -128,7 +123,7 @@ function SurveyStatsSummary({ stats, rates }: { stats: SurveyStats; rates: Surve
     const segments: StackedBarSegment[] = [
         { count: sent, label: 'Submitted', colorClass: 'bg-success' },
         { count: dismissed, label: 'Dismissed', colorClass: 'bg-warning' },
-        { count: onlySeen, label: 'Unanswered', colorClass: 'bg-brand-blue' },
+        { count: onlySeen, label: 'Unanswered', colorClass: 'bg-blue-600' },
     ]
 
     return (

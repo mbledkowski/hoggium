@@ -9,7 +9,7 @@ import {
     FieldSet,
     RadioGroup,
     RadioGroupItem,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 export interface QuillChoice<T extends string> {
     value: T

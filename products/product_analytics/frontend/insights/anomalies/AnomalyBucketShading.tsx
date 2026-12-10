@@ -1,7 +1,7 @@
 /* eslint-disable react/forbid-dom-props -- pixel positions come from the chart scales */
 import { useMemo } from 'react'
 
-import { useChartLayout } from '@posthog/quill-charts'
+import { useChartLayout } from '@hoggium/quill-charts'
 
 import { ANOMALY_FILL_OPACITY } from './anomalyChartStyle'
 import { contiguousRuns } from './anomalyScorePoints'

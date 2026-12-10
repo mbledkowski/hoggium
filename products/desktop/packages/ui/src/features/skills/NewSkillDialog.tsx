@@ -1,4 +1,4 @@
-import { toast } from "@posthog/ui/primitives/toast";
+import { toast } from "@hoggium/ui/primitives/toast";
 import {
   Box,
   Button,

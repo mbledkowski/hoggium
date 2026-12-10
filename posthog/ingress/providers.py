@@ -26,7 +26,6 @@ _INCARNATION_MODULES = (
     "posthog.ingress.github.provider",
     "posthog.ingress.slack.provider",
     "posthog.ingress.teams.provider",
-    "posthog.ingress.pandadoc.provider",
     "posthog.ingress.mailgun.provider",
     "posthog.ingress.sns.provider",
     "posthog.ingress.vercel.provider",
@@ -43,7 +42,7 @@ class InvalidPayload(Exception):
     answers 400 and no consumer runs.
 
     Carries the provider's own message, which the view logs and never answers with: what the
-    provider tripped over is a hint to an unauthenticated caller about how PostHog reads a body.
+    provider tripped over is a hint to an unauthenticated caller about how Hoggium reads a body.
     A message that quotes a value the caller sent, or one the token carried, writes that value
     into the log of an endpoint a stranger can drive, so name the field instead of either value.
     """
@@ -83,8 +82,8 @@ class WebhookProvider(ABC):
     """One provider app: how a delivery is verified, and how it is read.
 
     The status codes are attributes rather than view arguments because they are part of the
-    provider's own protocol: PandaDoc answers 404 on a bad signature by design. Everything else
-    is a 202 transport receipt.
+    provider's own protocol: one that withholds the endpoint's existence answers 404 on a bad
+    signature by design. Everything else is a 202 transport receipt.
     """
 
     provider: str = ""

@@ -11,6 +11,7 @@ import api from 'lib/api'
 import { CodeSnippet } from 'lib/components/CodeSnippet'
 import { clearManualError, showServerFormError } from 'lib/forms/manualFormErrors'
 import { lemonToast } from 'lib/lemon-ui/LemonToast/LemonToast'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import {
     API_SCOPES,
     PROJECT_SECRET_API_KEY_ALLOWED_API_SCOPE_ACTION,
@@ -38,9 +39,18 @@ const GATEWAY_SCOPE = 'llm_gateway:read'
 // Rows that differ from API_SCOPES here. PAKs label llm_gateway "LLM gateway", but here it is the AI gateway
 // service credential. messaging_preference is OAuth-hidden, so it has no API_SCOPES row and only this picker offers it.
 const PROJECT_SECRET_SCOPE_ROWS: Record<string, { label: string; info?: string }> = {
-    dataset: { label: 'Dataset', info: 'Datasets, their items, revisions, and retention.' },
-    evaluation: { label: 'Evaluation', info: 'Offline experiments, their items, and results.' },
-    llm_analytics: { label: 'AI observability', info: 'Scorers, offline evaluation scores, and trace reviews.' },
+    dataset: {
+        label: 'Dataset',
+        info: 'Datasets, their items, revisions, and retention.',
+    },
+    evaluation: {
+        label: 'Evaluation',
+        info: 'Offline experiments, their items, and results.',
+    },
+    llm_analytics: {
+        label: 'AI observability',
+        info: 'Scorers, offline evaluation scores, and trace reviews.',
+    },
     llm_gateway: { label: 'AI gateway' },
     messaging_preference: {
         label: 'Recipient preference',
@@ -350,11 +360,17 @@ export const projectSecretAPIKeysLogic = kea<projectSecretAPIKeysLogicType>([
 
                 // Remove preset from payload as it's frontend-only
                 const { preset, ...apiPayload } = payload
+                const scopes = preflightLogic.values.proprietaryFeaturesDisabledReason
+                    ? apiPayload.scopes?.filter((scope) => !String(scope).startsWith('billing:'))
+                    : apiPayload.scopes
 
                 const key =
                     values.editingKeyId === 'new'
-                        ? await api.projectSecretApiKeys.create(apiPayload)
-                        : await api.projectSecretApiKeys.update(values.editingKeyId, apiPayload)
+                        ? await api.projectSecretApiKeys.create({ ...apiPayload, scopes })
+                        : await api.projectSecretApiKeys.update(values.editingKeyId, {
+                              ...apiPayload,
+                              scopes,
+                          })
 
                 breakpoint()
 
@@ -461,15 +477,22 @@ export const projectSecretAPIKeysLogic = kea<projectSecretAPIKeysLogicType>([
         setEditingKeyId: ({ id }: { id: string | null }) => {
             if (id) {
                 const key = values.keys.find((k: ProjectSecretAPIKeyApi) => k.id === id)
+                const scopes = ((key?.scopes ?? []) as ProjectSecretAPIKeyAllowedScope[]).filter(
+                    (scope) =>
+                        !(scope.startsWith('billing:') && preflightLogic.values.proprietaryFeaturesDisabledReason)
+                )
                 actions.resetEditingKey({
                     label: key?.label ?? '',
-                    scopes: (key?.scopes ?? []) as ProjectSecretAPIKeyAllowedScope[],
+                    scopes,
                     preset: undefined,
                 })
             }
         },
 
         setScopeRadioValue: ({ key, action }: { key: string; action: string }) => {
+            if (key === 'billing' && preflightLogic.values.proprietaryFeaturesDisabledReason) {
+                return
+            }
             const newScopes = (values.editingKey.scopes || []).filter((s: string) => !s.startsWith(key + ':'))
             if (action !== 'none') {
                 newScopes.push(`${key}:${action}` as ProjectSecretAPIKeyAllowedScope)
@@ -505,12 +528,12 @@ export const projectSecretAPIKeysLogic = kea<projectSecretAPIKeysLogicType>([
 
         showGatewayScopeDialog: () => {
             LemonDialog.open({
-                title: 'This key is for PostHog products only',
+                title: 'This key is for Hoggium products only',
                 width: 536,
                 content: (
                     <>
                         <p>
-                            Use AI gateway keys for PostHog services that call the gateway in production. These keys
+                            Use AI gateway keys for Hoggium services that call the gateway in production. These keys
                             don't expire and their requests aren't attributed to a person.
                         </p>
                         <p className="mb-0">
@@ -527,7 +550,7 @@ export const projectSecretAPIKeysLogic = kea<projectSecretAPIKeysLogicType>([
                     },
                 },
                 secondaryButton: {
-                    children: 'Create key for a PostHog product',
+                    children: 'Create key for a Hoggium product',
                     onClick: () => {
                         actions.confirmGatewayScope()
                         actions.submitEditingKey()

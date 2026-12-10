@@ -1,8 +1,7 @@
 import { useActions, useMountedLogic, useValues } from 'kea'
 
-import * as xRayPng from '@posthog/brand/hoggies/png/x-ray'
+import { IconSearch } from '@posthog/icons'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { DateFilter } from 'lib/components/DateFilter/DateFilter'
 import { FilterBar } from 'lib/components/FilterBar'
 import { FEATURE_FLAGS } from 'lib/constants'
@@ -20,17 +19,13 @@ import { PathCleaningToggle } from './PathCleaningToggle'
 import { Tiles } from './WebAnalyticsDashboard'
 import { WebAnalyticsCompareFilter, WebAnalyticsDomainSelector } from './WebAnalyticsFilters'
 
-const HedgehogXRay = pngHoggie(xRayPng)
-
 function NoUrlSelectedMessage(): JSX.Element {
     return (
-        <div className="border-2 border-dashed border-primary w-full p-4 @min-[48rem]/main-content:p-8 rounded flex flex-col @min-[48rem]/main-content:flex-row items-center justify-center gap-6 @min-[48rem]/main-content:gap-8">
-            <div className="flex-shrink-0">
-                <HedgehogXRay title="X-ray hedgehog" className="w-40 @min-[48rem]/main-content:w-60" />
-            </div>
-            <div className="flex-1 max-w-140 text-center @min-[48rem]/main-content:text-left">
+        <div className="border-2 border-dashed border-primary w-full p-4 @min-[48rem]/main-content:p-8 rounded flex flex-col items-center justify-center gap-3 text-center">
+            <IconSearch className="text-4xl text-muted" />
+            <div className="max-w-140">
                 <h2>Select a page to analyze</h2>
-                <p className="ml-0">
+                <p className="ml-0 mb-0">
                     See detailed performance metrics for any page on your site. Just use the search bar above to find
                     and select a page you want to analyze.
                 </p>

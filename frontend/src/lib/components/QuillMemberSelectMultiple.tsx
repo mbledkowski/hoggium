@@ -10,7 +10,7 @@ import {
     ComboboxValue,
     Spinner,
     useComboboxAnchor,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 // Large organizations have thousands of members, so the list shows the top matches only.
 const MAX_MEMBER_RESULTS = 100

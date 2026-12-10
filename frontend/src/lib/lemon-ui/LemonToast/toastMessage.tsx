@@ -5,7 +5,7 @@ import { Link } from '../Link'
 
 /**
  * Backend error details often embed a raw docs URL ("... see our docs: https://posthog.com/docs/..."),
- * which as plain toast text is unclickable. `renderDetailWithLinks` links PostHog-host URLs in place,
+ * which as plain toast text is unclickable. `renderDetailWithLinks` links Hoggium-host URLs in place,
  * leaving the prose (and any untrusted URL) untouched, so the copy button still carries the full text.
  */
 export function withClickableUrls(message: string | JSX.Element): string | JSX.Element {

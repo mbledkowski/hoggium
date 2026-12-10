@@ -2,17 +2,17 @@ import type { CloudRegion } from "@posthog/shared";
 import {
   clearAuthScopedQueries,
   refreshAuthStateQuery,
-} from "@posthog/ui/features/auth/authQueries";
-import { useAuthUiStateStore } from "@posthog/ui/features/auth/authUiStateStore";
-import type { IAuthSideEffects } from "@posthog/ui/features/auth/identifiers";
+} from "@hoggium/ui/features/auth/authQueries";
+import { useAuthUiStateStore } from "@hoggium/ui/features/auth/authUiStateStore";
+import type { IAuthSideEffects } from "@hoggium/ui/features/auth/identifiers";
 import {
   BROWSER_TABS_CLIENT,
   type BrowserTabsClient,
-} from "@posthog/ui/features/browser-tabs/browserTabsClient";
-import { resetCurrentChannel } from "@posthog/ui/features/canvas/stores/currentChannelStore";
-import { resetInboxReportActionDrafts } from "@posthog/ui/features/inbox/stores/inboxReportActionDraftStore";
-import { useOnboardingStore } from "@posthog/ui/features/onboarding/onboardingStore";
-import { openTaskInput } from "@posthog/ui/router/useOpenTask";
+} from "@hoggium/ui/features/browser-tabs/browserTabsClient";
+import { resetCurrentChannel } from "@hoggium/ui/features/canvas/stores/currentChannelStore";
+import { resetInboxReportActionDrafts } from "@hoggium/ui/features/inbox/stores/inboxReportActionDraftStore";
+import { useOnboardingStore } from "@hoggium/ui/features/onboarding/onboardingStore";
+import { openTaskInput } from "@hoggium/ui/router/useOpenTask";
 import { inject, injectable } from "inversify";
 
 // Web counterpart of the desktop RendererAuthSideEffects. Identical store/query

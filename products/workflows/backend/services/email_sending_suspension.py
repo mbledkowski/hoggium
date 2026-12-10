@@ -56,7 +56,7 @@ def _notify_in_app(team_id: int, suspended: bool, reason: str) -> None:
                 else "Email sending has been re-enabled for this project"
             ),
             body=(
-                f"Reason: {reason}. Check the Reputation tab and contact support to get sending re-enabled."
+                f"Reason: {reason}. Check the Reputation tab and contact your instance administrator to get sending re-enabled."
                 if suspended
                 else "Your workflows can deliver email again. Keep bounce and complaint rates low to stay enabled."
             ),

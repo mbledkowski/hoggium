@@ -1,4 +1,4 @@
-import type { ChartDimensions, ChartLayoutContextValue, ResolvedSeries } from '@posthog/quill-charts'
+import type { ChartDimensions, ChartLayoutContextValue, ResolvedSeries } from '@hoggium/quill-charts'
 
 import { type MarkerObstacles, placeMarkers, type Point } from './storyMarkerPlacement'
 import type { StoryPage } from './storyPages'

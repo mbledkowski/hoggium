@@ -9,7 +9,7 @@ Pod::Spec.new do |s|
   s.version        = package['version']
   s.summary        = 'Hands the session and pin catalog to the iOS Chart home-screen widget'
   s.license        = 'MIT'
-  s.author         = 'PostHog'
+  s.author         = 'Hoggium'
   s.homepage       = 'https://posthog.com'
   s.platforms      = { :ios => '16.4' }
   s.swift_version  = '5.9'

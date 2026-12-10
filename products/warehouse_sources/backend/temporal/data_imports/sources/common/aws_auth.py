@@ -29,16 +29,16 @@ AWS_AUTH_FIELD_NAME = "aws_auth"
 AWS_FLAT_STORED_SELECTS = frozenset({AWS_AUTH_FIELD_NAME})
 
 MISSING_ACCESS_KEYS_ERROR = "Enter both an AWS access key ID and a secret access key."
-UNKNOWN_AUTH_ERROR = "Choose how PostHog connects to AWS: with access keys or with an IAM role."
+UNKNOWN_AUTH_ERROR = "Choose how Hoggium connects to AWS: with access keys or with an IAM role."
 MISSING_ROLE_ERROR = "Select an AWS connection that holds your IAM role."
 ROLE_NOT_FOUND_ERROR = "The AWS connection for this source no longer exists. Select another one."
 ROLE_UNAVAILABLE_ERROR = (
-    "Connecting with an IAM role is not available on this PostHog instance. Connect with access keys instead."
+    "Connecting with an IAM role is not available on this Hoggium instance. Connect with access keys instead."
 )
-ROLE_ACCESS_DENIED_ERROR = "PostHog could not assume your IAM role"
+ROLE_ACCESS_DENIED_ERROR = "Hoggium could not assume your IAM role"
 # Carries no AWS error code, so a source's error patterns cannot read it as a rejected customer key.
 ROLE_CREDENTIALS_RETRY_ERROR = (
-    "PostHog could not get credentials for your IAM role from AWS. Try again in a few minutes."
+    "Hoggium could not get credentials for your IAM role from AWS. Try again in a few minutes."
 )
 ROLE_EXTERNAL_ID_NOT_ENFORCED_ERROR = "Your IAM role does not require an external ID"
 
@@ -58,7 +58,7 @@ AWS_AUTH_NON_RETRYABLE_ERRORS: dict[str, str | None] = {
 # botocore's mandatory refresh window. Inside it the credentials are about to expire, so always call STS.
 _MANDATORY_REFRESH_WINDOW = dt.timedelta(minutes=10)
 _REFRESH_BACKOFF_SECONDS = 60
-# One retry absorbs an STS hiccup. A denial is not retried, so a role that refuses PostHog fails fast.
+# One retry absorbs an STS hiccup. A denial is not retried, so a role that refuses Hoggium fails fast.
 _STS_CONFIG = Config(connect_timeout=5, read_timeout=10, retries={"max_attempts": 2, "mode": "standard"})
 
 
@@ -180,7 +180,7 @@ def aws_auth_field(
                 ],
             ),
         ],
-        caption="With an IAM role, PostHog reads with short-lived credentials and stores no key. Create a role connection with your role's ARN, then grant the role the permissions listed above.",
+        caption="With an IAM role, Hoggium reads with short-lived credentials and stores no key. Create a role connection with your role's ARN, then grant the role the permissions listed above.",
     )
 
 
@@ -239,7 +239,7 @@ def _integration_credentials(integration_id: int, team_id: int, session_actions:
     # config, so one organization cannot use a role that trusts another organization.
     organization_id = Team.objects.only("organization_id").get(id=team_id).organization_id
     external_id = f"posthog-{organization_id}"
-    session_name = f"PostHog-warehouse-source-{team_id}"
+    session_name = f"Hoggium-warehouse-source-{team_id}"
     policy = session_policy(session_actions)
 
     def assume_customer_role() -> dict[str, Any]:
@@ -262,7 +262,7 @@ def _integration_credentials(integration_id: int, team_id: int, session_actions:
                 ),
             )["Credentials"]
         except (BotoCoreError, ClientError) as e:
-            # A failure of PostHog's own role is a deployment problem, so it retries.
+            # A failure of Hoggium's own role is a deployment problem, so it retries.
             raise AwsAuthError(ROLE_CREDENTIALS_RETRY_ERROR) from e
 
         sts = boto3.client(
@@ -273,7 +273,7 @@ def _integration_credentials(integration_id: int, team_id: int, session_actions:
             aws_session_token=ours["SessionToken"],
         )
         try:
-            # A role that accepts a random external ID would let any PostHog organization use it.
+            # A role that accepts a random external ID would let any Hoggium organization use it.
             sts.assume_role(
                 RoleArn=aws_role_arn, RoleSessionName=session_name, ExternalId=f"posthog-{secrets.token_hex(16)}"
             )
@@ -296,7 +296,7 @@ def _integration_credentials(integration_id: int, team_id: int, session_actions:
             if e.response.get("Error", {}).get("Code") != "AccessDenied":
                 raise AwsAuthError(ROLE_CREDENTIALS_RETRY_ERROR) from e
             raise AwsAuthError(
-                f"{ROLE_ACCESS_DENIED_ERROR}. Check that its trust policy allows PostHog's role and requires the external ID {external_id}."
+                f"{ROLE_ACCESS_DENIED_ERROR}. Check that its trust policy allows Hoggium's role and requires the external ID {external_id}."
             ) from None
         except BotoCoreError as e:
             raise AwsAuthError(ROLE_CREDENTIALS_RETRY_ERROR) from e

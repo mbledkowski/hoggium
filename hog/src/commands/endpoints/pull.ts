@@ -82,7 +82,7 @@ export function endpointYaml(path: string, item: PullItem, types: ReadonlyMap<st
 }
 
 export default defineCommand({
-    description: 'Write PostHog endpoints to local YAML files',
+    description: 'Write Hoggium endpoints to local YAML files',
     args: { names: { description: 'The endpoints to pull', variadic: true, optional: true } },
     options: {
         all: { type: 'boolean', description: 'Pull every endpoint in the project' },
@@ -145,11 +145,11 @@ export default defineCommand({
             if (missing.length === args.names.length) {
                 throw new HogError(
                     'endpoint_not_found',
-                    `PostHog has no endpoint named ${missing.join(', ')}.`,
+                    `Hoggium has no endpoint named ${missing.join(', ')}.`,
                     'Run `hog endpoints list` to see the names.'
                 )
             }
-            problems.push(...missing.map((name) => ({ path: name, message: 'PostHog has no endpoint with this name' })))
+            problems.push(...missing.map((name) => ({ path: name, message: 'Hoggium has no endpoint with this name' })))
             selected = [...found.values()]
         }
         if (fileTarget && selected.length > 1) {
@@ -250,7 +250,7 @@ export default defineCommand({
         const messages = {
             preview: 'Dry run: no files written',
             cancelled: 'Cancelled: no files written',
-            nothing_to_do: 'The local files already match PostHog',
+            nothing_to_do: 'The local files already match Hoggium',
         }
         out.report({
             status: warnings.length > 0 ? 'partial' : 'unchanged',
@@ -266,10 +266,4 @@ export default defineCommand({
 
     exitCode: (result) => (result.problems.length > 0 ? EXIT_FAILURE : EXIT_SUCCESS),
 
-    telemetry: ({ result, options }) => ({
-        status: result.status,
-        all: options.all === true,
-        endpoint_count: result.plan.length,
-        written: result.written.length,
-    }),
 })

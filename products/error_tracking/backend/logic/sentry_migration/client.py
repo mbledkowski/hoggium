@@ -18,7 +18,7 @@ SENTRY_CLOUD_URL = "https://sentry.io"
 REQUEST_TIMEOUT_SECONDS = 15
 # A person waits on every call, so stop paging long before a slow walk times the request out.
 MAX_PAGES = 10
-# Upper bound on all Sentry calls one PostHog request makes, however many organizations the token sees.
+# Upper bound on all Sentry calls one Hoggium request makes, however many organizations the token sees.
 TOTAL_TIMEOUT_SECONDS = 45
 # A page of 100 projects is well under this. A self-hosted URL can point anywhere, so cap what one response may hold.
 MAX_RESPONSE_BYTES = 5 * 1024 * 1024
@@ -26,16 +26,16 @@ MAX_RESPONSE_BYTES = 5 * 1024 * 1024
 # of one-character patterns, and each one becomes a preview item.
 MAX_FILTER_PATTERNS = 1000
 # Sentry pages hold 100 items, but a self-hosted server can send thousands of small ones in a page under the size
-# cap. One budget covers every list in a PostHog request, so nested project lists can't multiply it.
+# cap. One budget covers every list in a Hoggium request, so nested project lists can't multiply it.
 MAX_LIST_ITEMS = 2000
 _TOO_MUCH_DATA_MESSAGE = (
-    "This token can see more Sentry data than PostHog can read in one go. "
+    "This token can see more Sentry data than Hoggium can read in one go. "
     "Use a token whose user belongs to fewer organizations, then connect again."
 )
 
 
 class SentryApiError(Exception):
-    """Sentry refused a request or answered with data PostHog cannot read. The message is shown to the user."""
+    """Sentry refused a request or answered with data Hoggium cannot read. The message is shown to the user."""
 
 
 @frozen
@@ -48,7 +48,7 @@ class SentryRateLimit:
 
 @frozen
 class SentryProjectConfig:
-    """The parts of a Sentry project's configuration that have a PostHog counterpart."""
+    """The parts of a Sentry project's configuration that have a Hoggium counterpart."""
 
     error_message_globs: tuple[str, ...]
     release_globs: tuple[str, ...]
@@ -81,7 +81,7 @@ def normalize_base_url(base_url: str | None) -> str:
 class SentryApiClient:
     """Reads project configuration through the Sentry web API with a token the user supplies.
 
-    The token belongs to the user's own Sentry account and no other PostHog process shares it,
+    The token belongs to the user's own Sentry account and no other Hoggium process shares it,
     so the calls go out directly rather than through posthog/egress. Every call goes through a
     pinned, bounded client, because a self-hosted Sentry URL is user input.
     """
@@ -124,7 +124,7 @@ class SentryApiClient:
         filters = self._get(api_url, f"{path}/filters/")
         keys = self._get_paginated(api_url, f"{path}/keys/")
         if not isinstance(details, dict) or not isinstance(filters, list):
-            raise SentryApiError("Sentry returned project settings in a format PostHog can't read.")
+            raise SentryApiError("Sentry returned project settings in a format Hoggium can't read.")
         return parse_project_config(details=details, filters=filters, keys=keys)
 
     def _region_url(self, organization: dict[str, Any]) -> str | None:
@@ -158,7 +158,7 @@ class SentryApiClient:
             response = self._request(f"{api_url}{path}{query}")
             page = self._json(response)
             if not isinstance(page, list):
-                raise SentryApiError("Sentry returned a list in a format PostHog can't read.")
+                raise SentryApiError("Sentry returned a list in a format Hoggium can't read.")
             if len(page) > self._list_items_left:
                 raise SentryApiError(_TOO_MUCH_DATA_MESSAGE)
             self._list_items_left -= len(page)
@@ -181,7 +181,7 @@ class SentryApiClient:
             )
         verdict = validate_url_and_pin_ips(url)
         if not verdict.allowed:
-            raise SentryApiError("PostHog can't connect to this Sentry URL.")
+            raise SentryApiError("Hoggium can't connect to this Sentry URL.")
         timeout = min(REQUEST_TIMEOUT_SECONDS, remaining)
         try:
             # total_timeout bounds the whole exchange, so a server that trickles bytes can't outlast the deadline.
@@ -203,14 +203,14 @@ class SentryApiClient:
                     },
                 )
         except (SSRFBlockedError, httpx.ProxyError) as err:
-            raise SentryApiError("PostHog can't connect to this Sentry URL.") from err
+            raise SentryApiError("Hoggium can't connect to this Sentry URL.") from err
         except httpx.TimeoutException as err:
             raise SentryApiError(
                 "Sentry took too long to answer. Try again, or use a token whose user belongs to fewer organizations."
             ) from err
         except httpx.HTTPError as err:
             logger.info("sentry_migration.request_failed", host=urlparse(url).hostname, error=type(err).__name__)
-            raise SentryApiError("PostHog couldn't reach Sentry. Check the Sentry URL and try again.") from err
+            raise SentryApiError("Hoggium couldn't reach Sentry. Check the Sentry URL and try again.") from err
 
         if response.status_code == 401:
             raise SentryApiError(
@@ -237,7 +237,7 @@ class SentryApiClient:
         try:
             return response.json()
         except ValueError as err:
-            raise SentryApiError("Sentry returned a response PostHog can't read. Check the Sentry URL.") from err
+            raise SentryApiError("Sentry returned a response Hoggium can't read. Check the Sentry URL.") from err
 
 
 def _lines(value: object) -> tuple[str, ...]:
@@ -255,7 +255,7 @@ def _filter_patterns(value: object, setting: str) -> tuple[str, ...]:
     patterns = _lines(value)
     if len(patterns) > MAX_FILTER_PATTERNS:
         raise SentryApiError(
-            f"This Sentry project has {len(patterns):,} {setting}, and PostHog can import up to "
+            f"This Sentry project has {len(patterns):,} {setting}, and Hoggium can import up to "
             f"{MAX_FILTER_PATTERNS:,}. Remove the ones you don't need in Sentry, then choose the project again."
         )
     return patterns
@@ -304,7 +304,7 @@ def parse_project_config(
     return SentryProjectConfig(
         error_message_globs=_filter_patterns(options.get("filters:error_messages"), "error message filters"),
         release_globs=_filter_patterns(options.get("filters:releases"), "release filters"),
-        # PostHog can't import an IP filter, so the preview reads only whether one is set and never splits the list.
+        # Hoggium can't import an IP filter, so the preview reads only whether one is set and never splits the list.
         ip_filter=_has_lines(options.get("filters:blacklisted_ips")),
         browser_extensions=active_filters.get("browser-extensions") is True,
         localhost=active_filters.get("localhost") is True,

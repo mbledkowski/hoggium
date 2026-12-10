@@ -6,7 +6,7 @@ import {
     DropdownMenuItem,
     DropdownMenuSeparator,
     FilterMenuTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { TodayRecentRadioSubmenu } from '~/layout/today/TodayRecentRadioSubmenu'
 

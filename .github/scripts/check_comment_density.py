@@ -7,6 +7,7 @@ Reads a unified diff on stdin, counts the added non-blank lines in code files, a
 counts how many of those are full-line comments. Writes a `status` (ok, warn, or
 alert), a one-line `summary`, and a Markdown `body` for the shared CI report to
 `$GITHUB_OUTPUT` (or to stdout when that variable is unset).
+Exact PostHog-to-Hoggium comment replacements in the same hunk are excluded.
 
 Usage:
     gh api repos/OWNER/REPO/pulls/N -H "Accept: application/vnd.github.diff" \\
@@ -161,35 +162,64 @@ def analyze(diff_text: str) -> Report:
     report = Report()
     lang = ""
     stats: FileStats | None = None
-    # The state tracks a block comment or a multi-line string across diff lines.
-    state: ParserState = None
+    old_state: ParserState = None
+    new_state: ParserState = None
+    removed_comments: dict[str, int] = {}
+    added_comments: dict[str, int] = {}
 
     for raw in diff_text.splitlines():
         if raw.startswith("diff --git "):
             path = raw.split(" b/", 1)[-1]
             lang = _extension(path)
             stats = None
-            state = None
+            old_state = new_state = None
+            removed_comments.clear()
+            added_comments.clear()
             if lang in CODE_LANGS and not EXCLUDED_PATHS.search(path):
                 stats = report.files.setdefault(path, FileStats(path))
             continue
         if raw.startswith("@@"):
-            state = None
+            old_state = new_state = None
+            removed_comments.clear()
+            added_comments.clear()
             continue
         if stats is None or raw.startswith(DIFF_SKIP_PREFIXES):
             continue
-        # Context lines are part of the new file too, so they move the state;
-        # removed lines are not and are skipped entirely.
         added = raw.startswith("+")
-        if not added and not raw.startswith(" "):
+        removed = raw.startswith("-")
+        if not added and not removed and not raw.startswith(" "):
             continue
         line = raw[1:].strip()
         if not line:
             continue
 
-        is_comment, state = _classify(lang, line, state)
+        if not added:
+            old_comment, old_state = _classify(lang, line, old_state)
+            if removed:
+                if old_comment:
+                    rebranded = (
+                        line.replace("PostHog", "Hoggium").replace("POSTHOG", "HOGGIUM").replace("posthog", "hoggium")
+                    )
+                    if rebranded != line:
+                        if added_comments.get(rebranded, 0):
+                            added_comments[rebranded] -= 1
+                            stats.added -= 1
+                            stats.comments -= 1
+                            report.added -= 1
+                            report.comments -= 1
+                        else:
+                            removed_comments[rebranded] = removed_comments.get(rebranded, 0) + 1
+                continue
+
+        is_comment, new_state = _classify(lang, line, new_state)
         if not added:
             continue
+        if is_comment:
+            if removed_comments.get(line, 0):
+                removed_comments[line] -= 1
+                continue
+            if "Hoggium" in line or "HOGGIUM" in line or "hoggium" in line:
+                added_comments[line] = added_comments.get(line, 0) + 1
 
         stats.added += 1
         report.added += 1
@@ -223,7 +253,8 @@ def render_body(report: Report) -> str:
     lines = [
         f"This section warns when comments are more than {round(100 * WARN_RATIO)}% of the code lines a PR adds, "
         f"and alerts above {round(100 * ALERT_RATIO)}%. Before agent-assisted PRs, the typical share was about 2%. "
-        "Only full-line comments count. Docstrings, generated files, snapshots, migrations, and workflow files are left out.",
+        "Only full-line comments count. Exact PostHog-to-Hoggium comment replacements in the same hunk are excluded. "
+        "Docstrings, generated files, snapshots, migrations, and workflow files are left out.",
         "",
         "Comments that restate the code, record how the change came about, or narrate the next line "
         "add noise for the next reader. Keep the comments that explain a reason the code cannot show, "

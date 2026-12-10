@@ -45,7 +45,7 @@ SOURCE_KEY = "RevolutBusiness"
 _SCOPES = [f"`{scope}`" for scope in dict.fromkeys(READ_SCOPES.values())]
 CAPTION = f"""Enter a Revolut Business API key to import your accounts, transactions, cards, team and accounting settings.
 
-Create the key in the [API Console](https://developer.revolut.com/docs/guides/api-console/introduction) of the Revolut Business app, for the environment you select below. Turn off request signing for the key, because PostHog does not sign requests.
+Create the key in the [API Console](https://developer.revolut.com/docs/guides/api-console/introduction) of the Revolut Business app, for the environment you select below. Turn off request signing for the key, because Hoggium does not sign requests.
 
 Give the key the read permission of each table you want to sync: {", ".join(_SCOPES[:-1])} and {_SCOPES[-1]}. Expenses are only available in Production.
 """

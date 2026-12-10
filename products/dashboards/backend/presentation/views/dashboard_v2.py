@@ -57,8 +57,8 @@ class QueryBatchTargetSerializer(serializers.Serializer):
     language = serializers.ChoiceField(
         choices=QueryBatchLanguage.choices,
         help_text=(
-            "'query': `query` is a PostHog query node as JSON, bare or as `{query: <query node>, filters?, "
-            "variables?}`, as a PostHog dashboard sends to `/query`. 'insight' is a deprecated name for 'query'. "
+            "'query': `query` is a Hoggium query node as JSON, bare or as `{query: <query node>, filters?, "
+            "variables?}`, as a Hoggium dashboard sends to `/query`. 'insight' is a deprecated name for 'query'. "
             "'hogql': `query` is SQL that reads the time range through `{filters}`. 'promql' and 'logql': `query` "
             "is the expression, run as a range query over the panel's time range."
         ),
@@ -103,7 +103,7 @@ class QueryBatchPropertySerializer(serializers.Serializer):
         choices=QueryBatchPropertyType.choices, help_text="Whether `key` is an event or a person property."
     )
     operator = serializers.CharField(
-        max_length=40, help_text="A PostHog property operator, such as `exact`, `is_not` or `icontains`."
+        max_length=40, help_text="A Hoggium property operator, such as `exact`, `is_not` or `icontains`."
     )
     value = serializers.ListField(
         # A property value is matched exactly, so surrounding spaces and an empty string are kept as sent.

@@ -162,11 +162,11 @@ const DisabledBanner = ({ rule }: { rule: ErrorTrackingRule }): JSX.Element => {
                 type="warning"
                 action={{
                     onClick: () => openSidePanel(SidePanelTab.Support, 'bug:error_tracking'),
-                    children: 'Contact support',
+                    children: 'Contact your instance administrator',
                 }}
             >
-                This rule has been disabled due to an error. Editing the rule will re-enable it. If you need help, reach
-                out to support.
+                This rule has been disabled due to an error. Editing the rule will re-enable it. If you need help,
+                contact your instance administrator.
             </LemonBanner>
             {message && (
                 <LemonBanner className="mx-2 mt-1" type="error">

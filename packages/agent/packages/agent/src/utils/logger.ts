@@ -39,7 +39,7 @@ export class Logger {
     this.debugEnabled = config.debug ?? false;
     this.minLevel = config.level;
     this.format = config.format ?? "text";
-    this.prefix = config.prefix ?? "[PostHog Agent]";
+    this.prefix = config.prefix ?? "[Hoggium Agent]";
     this.scope = config.scope ?? "agent";
     this.onLog = config.onLog;
   }

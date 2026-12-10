@@ -3,12 +3,12 @@ import {
   type CanvasCommentHighlight,
   type CanvasNavIntent,
   canvasToHostMessageSchema,
-} from "@posthog/core/canvas/freeformSchemas";
+} from "@hoggium/core/canvas/freeformSchemas";
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
-import { track } from "@posthog/ui/shell/analytics";
-import { logger } from "@posthog/ui/shell/logger";
-import { openExternalUrl } from "@posthog/ui/shell/openExternal";
-import { useThemeStore } from "@posthog/ui/shell/themeStore";
+import { track } from "@hoggium/ui/shell/analytics";
+import { logger } from "@hoggium/ui/shell/logger";
+import { openExternalUrl } from "@hoggium/ui/shell/openExternal";
+import { useThemeStore } from "@hoggium/ui/shell/themeStore";
 import {
   useCallback,
   useEffect,
@@ -187,7 +187,7 @@ export function FreeformCanvas({
       // This host's policy is to log dropped opens rather than drop silently.
       onExternalOpenBlocked: (url, reason) => {
         if (reason === "unsafe-url") {
-          log.warn("Blocked non-PostHog canvas external URL", { url });
+          log.warn("Blocked non-Hoggium canvas external URL", { url });
         } else if (reason === "no-interaction") {
           log.warn("Ignored canvas external URL open without interaction", {
             url,

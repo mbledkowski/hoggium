@@ -134,8 +134,6 @@ export const OAUTH_SCOPES_SUPPORTED = [
     'integration:write',
     'knowledge_writer:read',
     'knowledge_writer:write',
-    'legal_document:read',
-    'legal_document:write',
     'link:read',
     'link:write',
     'live_debugger:read',

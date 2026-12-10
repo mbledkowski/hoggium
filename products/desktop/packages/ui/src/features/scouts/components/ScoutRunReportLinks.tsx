@@ -1,9 +1,9 @@
-import type { ScoutRun } from "@posthog/api-client/posthog-client";
-import { deriveHeadline } from "@posthog/core/inbox/reportPresentation";
-import { scoutRunReports } from "@posthog/core/scouts/scoutPresentation";
+import type { ScoutRun } from "@hoggium/api-client/posthog-client";
+import { deriveHeadline } from "@hoggium/core/inbox/reportPresentation";
+import { scoutRunReports } from "@hoggium/core/scouts/scoutPresentation";
 import { Badge, Button, Skeleton } from "@posthog/quill";
-import { useInboxReportById } from "@posthog/ui/features/inbox/hooks/useInboxReports";
-import { useOpenInboxReport } from "@posthog/ui/features/inbox/hooks/useOpenInboxReport";
+import { useInboxReportById } from "@hoggium/ui/features/inbox/hooks/useInboxReports";
+import { useOpenInboxReport } from "@hoggium/ui/features/inbox/hooks/useOpenInboxReport";
 import { useInView } from "framer-motion";
 import { useRef, useState } from "react";
 

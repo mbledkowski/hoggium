@@ -2,11 +2,9 @@ import { BindLogic, useActions, useValues } from 'kea'
 import posthog from 'posthog-js'
 import { useEffect } from 'react'
 
-import * as organizedPng from '@posthog/brand/hoggies/png/organized'
 import { IconChevronDown } from '@posthog/icons'
 import { LemonBadge, LemonButton, LemonSkeleton, LemonTag, Tooltip } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { CardTopHeadingRow } from 'lib/components/Cards/CardTopHeadingRow'
 import { TZLabel } from 'lib/components/TZLabel'
 import { Link } from 'lib/lemon-ui/Link'
@@ -41,8 +39,6 @@ import {
     TicketSlaIcon,
     type ConversationsWidgetTicket,
 } from './conversationsWidgetUtils'
-
-const HedgehogOrganized = pngHoggie(organizedPng)
 
 export type { ConversationsWidgetTicket } from './conversationsWidgetUtils'
 
@@ -276,7 +272,6 @@ export function ConversationsWidget({
                         className="flex max-w-xs flex-col items-center gap-2 px-2 text-balance"
                         data-attr="conversations-widget-empty-state"
                     >
-                        <HedgehogOrganized className="size-20 shrink-0" />
                         <p className="m-0 text-base font-semibold text-primary">
                             {hasActiveFilters ? 'No tickets found' : 'No tickets yet'}
                         </p>

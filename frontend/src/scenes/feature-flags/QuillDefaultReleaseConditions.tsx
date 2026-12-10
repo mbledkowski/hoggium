@@ -1,6 +1,6 @@
 import { useId } from 'react'
 
-import { Button, Field, FieldLabel, Switch, Text } from '@posthog/quill'
+import { Button, Field, FieldLabel, Switch, Text } from '@hoggium/quill'
 
 import { FeatureFlagFilters } from '~/types'
 

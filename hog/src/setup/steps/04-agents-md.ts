@@ -9,15 +9,15 @@ export const agentsMd: Step = {
     summary: (run) => {
         const changed = run.context.agentsMd?.filter((file) => file.status !== 'unchanged')
         return changed?.length
-            ? `Added the PostHog section to ${changed.map((file) => file.path).join(' and ')}`
-            : '`AGENTS.md` has the PostHog section'
+            ? `Added the Hoggium section to ${changed.map((file) => file.path).join(' and ')}`
+            : '`AGENTS.md` has the Hoggium section'
     },
 
     async advance(run) {
         if (!run.input.next) {
             return runNext(
                 'setup_agents_md_pending',
-                `Run \`${SETUP_COMMAND}\` to add the PostHog section to \`AGENTS.md\`.`
+                `Run \`${SETUP_COMMAND}\` to add the Hoggium section to \`AGENTS.md\`.`
             )
         }
 

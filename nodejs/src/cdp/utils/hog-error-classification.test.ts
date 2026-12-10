@@ -1,4 +1,4 @@
-import { HogVMException } from '@posthog/hogvm'
+import { HogVMException } from '@hoggium/hogvm'
 
 import { compileHog } from '../templates/compiler'
 import { HogFunctionFilterGlobals } from '../types'

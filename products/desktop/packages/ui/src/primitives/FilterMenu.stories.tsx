@@ -2,7 +2,7 @@ import { DropdownMenu, DropdownMenuContent } from "@posthog/quill";
 import {
   FilterMenuTrigger,
   FilterRadioSubMenu,
-} from "@posthog/ui/primitives/FilterMenu";
+} from "@hoggium/ui/primitives/FilterMenu";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 

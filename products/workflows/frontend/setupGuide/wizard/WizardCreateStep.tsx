@@ -1,11 +1,15 @@
 import { useValues } from 'kea'
 
+import { preflightLogic } from 'lib/logic/preflightLogic'
+
+import { templateNeedsProprietaryFeatures } from '../../Workflows/templates/workflowTemplateDisplay'
 import { WorkflowTemplateMeta } from '../../Workflows/templates/WorkflowTemplateMeta'
 import { WorkflowTemplateSteps } from '../../Workflows/templates/WorkflowTemplateSteps'
 import { workflowsOnboardingWizardLogic } from './workflowsOnboardingWizardLogic'
 
 export function WizardCreateStep(): JSX.Element | null {
     const { selectedTemplate, startsBlank } = useValues(workflowsOnboardingWizardLogic)
+    const { proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
 
     if (startsBlank) {
         return (
@@ -21,6 +25,11 @@ export function WizardCreateStep(): JSX.Element | null {
         return null
     }
 
+    const unavailableReason =
+        proprietaryFeaturesDisabledReason && templateNeedsProprietaryFeatures(selectedTemplate)
+            ? proprietaryFeaturesDisabledReason
+            : undefined
+
     return (
         <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-2">
@@ -30,6 +39,7 @@ export function WizardCreateStep(): JSX.Element | null {
                     <p className="mb-0 text-secondary whitespace-pre-line">{selectedTemplate.description}</p>
                 )}
                 <WorkflowTemplateMeta template={selectedTemplate} />
+                {unavailableReason && <p className="mb-0 text-sm text-danger">{unavailableReason}</p>}
             </div>
             <div className="border-t pt-4">
                 <h4 className="mb-2 text-sm font-semibold">What happens next</h4>

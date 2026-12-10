@@ -1,22 +1,22 @@
 import type {
   CreateResourceCommentRequest,
   ResourceComment,
-} from "@posthog/api-client/posthog-client";
+} from "@hoggium/api-client/posthog-client";
 import {
   type CommentTarget,
   commentTargetKey,
-} from "@posthog/core/comments/anchors";
+} from "@hoggium/core/comments/anchors";
 import {
   SESSION_SERVICE,
   type SessionService,
-} from "@posthog/core/sessions/sessionService";
-import { useService } from "@posthog/di/react";
+} from "@hoggium/core/sessions/sessionService";
+import { useService } from "@hoggium/di/react";
 import {
   getAuthIdentity,
   useAuthStateValue,
-} from "@posthog/ui/features/auth/store";
-import { AUTH_SCOPED_QUERY_META } from "@posthog/ui/features/auth/useCurrentUser";
-import { toast } from "@posthog/ui/primitives/toast";
+} from "@hoggium/ui/features/auth/store";
+import { AUTH_SCOPED_QUERY_META } from "@hoggium/ui/features/auth/useCurrentUser";
+import { toast } from "@hoggium/ui/primitives/toast";
 import {
   type QueryClient,
   type QueryKey,

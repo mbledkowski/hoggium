@@ -2,20 +2,20 @@ import type {
   McpAuthType,
   McpRecommendedServer,
   McpServerInstallation,
-} from "@posthog/api-client/posthog-client";
+} from "@hoggium/api-client/posthog-client";
 import {
   installCustomWithOAuth,
   installTemplateWithOAuth,
   reauthorizeWithOAuth,
-} from "@posthog/core/mcp-servers/installFlow";
-import { useHostTRPC, useHostTRPCClient } from "@posthog/host-router/react";
+} from "@hoggium/core/mcp-servers/installFlow";
+import { useHostTRPC, useHostTRPCClient } from "@hoggium/host-router/react";
 import {
   createOAuthCallback,
   mcpKeys,
-} from "@posthog/ui/features/mcp-server-manager/useMcpConnect";
-import { useAuthenticatedMutation } from "@posthog/ui/hooks/useAuthenticatedMutation";
-import { useAuthenticatedQuery } from "@posthog/ui/hooks/useAuthenticatedQuery";
-import { toast } from "@posthog/ui/primitives/toast";
+} from "@hoggium/ui/features/mcp-server-manager/useMcpConnect";
+import { useAuthenticatedMutation } from "@hoggium/ui/hooks/useAuthenticatedMutation";
+import { useAuthenticatedQuery } from "@hoggium/ui/hooks/useAuthenticatedQuery";
+import { toast } from "@hoggium/ui/primitives/toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSubscription } from "@trpc/tanstack-react-query";
 import { useCallback, useMemo } from "react";

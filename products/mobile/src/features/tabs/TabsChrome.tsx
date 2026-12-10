@@ -4,7 +4,6 @@ import { Linking } from 'react-native'
 import { useAuthStore } from '@/auth/authStore'
 import { useProjectScope } from '@/auth/useProjectScope'
 import { useViewer } from '@/auth/useViewer'
-import { usePostHogStatus } from '@/features/status/usePostHogStatus'
 import { ViewsToast } from '@/features/views/ViewsToast'
 import { navListWebUrl } from '@/features/views/webLinks'
 import { track } from '@/lib/analytics'
@@ -33,7 +32,6 @@ export function TabsChrome(): ReactElement {
     const [menuOpen, setMenuOpen] = useState(false)
     const [confirmingSignOut, setConfirmingSignOut] = useState(false)
     const scope = useProjectScope()
-    const status = usePostHogStatus(scope?.host)
     // A list's tab has no menu of its own, so its pin toast draws from here, inside the tabs' overlay host.
     const toasts = useNavToasts()
 
@@ -91,19 +89,12 @@ export function TabsChrome(): ReactElement {
             <TabsHeader
                 tab={tab}
                 slot={slot}
-                status={status}
                 nativeRail={nativeRail}
                 onMore={() => setMenuOpen(true)}
             />
             <NavMenu
                 visible={menuOpen}
                 projectName={viewer.projectName}
-                status={status}
-                onOpenStatus={() => {
-                    closeMenu()
-                    track('mobile_status_opened', { source: 'tabs_menu' })
-                    Linking.openURL(status.pageUrl).catch(() => toasts.show("Couldn't open PostHog status."))
-                }}
                 navList={navList}
                 editPins={
                     editPins && {

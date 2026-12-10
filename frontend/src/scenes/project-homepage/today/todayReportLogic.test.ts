@@ -152,7 +152,7 @@ describe('todayReportLogic', () => {
             ['openReportDiscussion', 'discussReport'] as const,
             'createPrFromReport',
         ],
-    ])('starting with PostHog %s through a task linked to the report', async (_, overrides, kickoffs, other) => {
+    ])('starting with Hoggium %s through a task linked to the report', async (_, overrides, kickoffs, other) => {
         const report = makeReport(overrides as Partial<SignalReport>)
         useMocks({
             get: {
@@ -167,7 +167,7 @@ describe('todayReportLogic', () => {
         logic.mount()
         await expectLogic(logic).toDispatchActions(['loadFullReportSuccess', 'loadPageSuccess'])
 
-        await expectLogic(kickoffLogic, () => logic.actions.startWithPostHog())
+        await expectLogic(kickoffLogic, () => logic.actions.startWithHoggium())
             .toDispatchActions(
                 kickoffs.map(
                     (kickoff) =>

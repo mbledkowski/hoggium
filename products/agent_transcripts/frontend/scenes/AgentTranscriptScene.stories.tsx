@@ -76,7 +76,7 @@ async function uploadTranscript(canvasElement: HTMLElement): Promise<void> {
     }
     await userEvent.upload(
         input,
-        new File(['{"type":"user","message":"Set up PostHog"}'], 'posthog-session-log.jsonl', {
+        new File(['{"type":"user","message":"Set up Hoggium"}'], 'posthog-session-log.jsonl', {
             type: 'application/jsonl',
         })
     )

@@ -128,7 +128,7 @@ describe("buildInstallationSettingsUrl", () => {
         { type: "Organization", name: "acme" },
         "42",
       ),
-    ).toBe("https://github.com/apps/posthog");
+    ).toBe("https://github.com/settings/installations");
   });
 
   it("matches the organization account type case-insensitively", () => {
@@ -137,7 +137,7 @@ describe("buildInstallationSettingsUrl", () => {
         { type: "organization", name: "acme" },
         "42",
       ),
-    ).toBe("https://github.com/apps/posthog");
+    ).toBe("https://github.com/settings/installations");
   });
 
   it("builds a personal settings url otherwise", () => {

@@ -1,4 +1,4 @@
-import { Badge, Button, FieldContent, FieldDescription, FieldTitle } from '@posthog/quill'
+import { Badge, Button, FieldContent, FieldDescription, FieldTitle } from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 
@@ -36,7 +36,7 @@ export function QuillGithubSection({
     return (
         <QuillSettingsSubsection
             title="GitHub Issues"
-            description="Connect a GitHub App installation to sync issues as support tickets. Comments sync bidirectionally — replies from PostHog appear on the GitHub issue."
+            description="Connect a GitHub App installation to sync issues as support tickets. Comments sync bidirectionally — replies from Hoggium appear on the GitHub issue."
         >
             {!githubConnected ? (
                 <div className="flex flex-col gap-2">
@@ -44,7 +44,7 @@ export function QuillGithubSection({
                         <FieldTitle>Connection</FieldTitle>
                         <FieldDescription>
                             {githubIntegrations.length === 0
-                                ? 'First, install the PostHog GitHub App from the integrations page, then come back here to select which repositories to monitor.'
+                                ? 'First, install the Hoggium GitHub App from the integrations page, then come back here to select which repositories to monitor.'
                                 : 'Select a GitHub App installation to connect. Issues from selected repositories will become support tickets.'}
                         </FieldDescription>
                     </FieldContent>

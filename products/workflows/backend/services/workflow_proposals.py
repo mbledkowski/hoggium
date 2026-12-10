@@ -474,7 +474,7 @@ def conversion_evidence_error(
 ) -> Optional[str]:
     """Why a suggestion aimed at conversion could not be measured, or None when it can be.
 
-    The window is refused rather than cut to size, so the producer's numbers and PostHog's cover the same runs."""
+    The window is refused rather than cut to size, so the producer's numbers and Hoggium's cover the same runs."""
     if target_metric_in(evidence) != TARGET_CONVERSION_METRIC:
         return None
     if "conversion" in changes:
@@ -517,7 +517,7 @@ def conversion_sample_error(
     evidence: Mapping,
     measured: Optional[Mapping],
 ) -> Optional[str]:
-    """Why PostHog's own reading is too small to judge a suggestion aimed at conversion, or None.
+    """Why Hoggium's own reading is too small to judge a suggestion aimed at conversion, or None.
 
     A rate on too few runs is noise, and an email sent too few times in the window cannot be what moved it.
     A failed read leaves the suggestion filed and marked unverified, so only a reading that came back can refuse it.
@@ -546,21 +546,21 @@ def conversion_sample_error(
     if changed_emails and step_id not in changed_emails:
         return (
             f"This suggestion changes the email step {', '.join(changed_emails)}. Set `step_id` to that step, "
-            "so PostHog counts the sends of the email that changes."
+            "so Hoggium counts the sends of the email that changes."
         )
     if not measured:
         return None
     runs = int(measured["target"].get("n") or 0)
     if runs < MIN_EVIDENCE_SAMPLE:
         return (
-            f"Conversion needs at least {MIN_EVIDENCE_SAMPLE} settled runs in the window. PostHog counts {runs} there."
+            f"Conversion needs at least {MIN_EVIDENCE_SAMPLE} settled runs in the window. Hoggium counts {runs} there."
         )
     # The guardrails divide by every send of the step, tracked or not.
     sends = int((measured.get("guardrails") or [{}])[0].get("n") or 0)
     if step_id in base_emails and sends < MIN_EVIDENCE_SAMPLE:
         return (
             f"Conversion needs at least {MIN_EVIDENCE_SAMPLE} sends of this email step in the window. "
-            f"PostHog counts {sends} there."
+            f"Hoggium counts {sends} there."
         )
     return None
 
@@ -887,7 +887,7 @@ class AbsoluteWindow:
 def absolute_window(window: object, now: datetime) -> Optional[AbsoluteWindow]:
     """The bounds of an ISO 8601 interval such as "2026-10-07T22:00:00Z/2026-10-14T22:00:00Z", or None.
 
-    A producer that reads only closed days names them this way, so PostHog must read the same days back."""
+    A producer that reads only closed days names them this way, so Hoggium must read the same days back."""
     if not isinstance(window, str) or window.count("/") != 1:
         return None
     try:

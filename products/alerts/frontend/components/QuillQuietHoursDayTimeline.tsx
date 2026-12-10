@@ -1,4 +1,4 @@
-import { Text, cn } from '@posthog/quill'
+import { Text, cn } from '@hoggium/quill'
 
 import { MINUTES_PER_DAY } from 'products/alerts/frontend/logic/scheduleRestrictionValidation'
 

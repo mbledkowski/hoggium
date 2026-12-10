@@ -172,7 +172,7 @@ export function SessionsListHost(): JSX.Element {
                             errorState={
                                 <ListErrorState
                                     title="Couldn't load sessions"
-                                    description="Try again. If it keeps happening, contact support."
+                                    description="Try again. If it keeps happening, contact your instance administrator."
                                     retry={{ onClick: reload, 'data-attr': `${DATA_ATTR}-retry` }}
                                 />
                             }

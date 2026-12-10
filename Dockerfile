@@ -1,7 +1,7 @@
 #
 # This Dockerfile builds the self-hosted FOSS application.
 #
-# PostHog has sunset support for self-hosted K8s deployments.
+# Hoggium has sunset support for self-hosted K8s deployments.
 # See: https://posthog.com/blog/sunsetting-helm-support-posthog
 #
 # The stages are used to:
@@ -13,7 +13,6 @@
 # - cli-catalog-build: build the API tool catalog that hog downloads from /api/cli/catalog.json
 # - posthog-python-deps: fetch and build Python dependencies
 # - posthog-build: build Django collectstatic
-# - fetch-geoip-db: fetch the GeoIP database
 #
 # Node.js services are built separately using Dockerfile.node.
 #
@@ -75,11 +74,11 @@ COPY packages/agent/packages/agent-contracts/src/ packages/agent/packages/agent-
 COPY --from=product-manifests /manifests/products/ products/
 COPY docs/onboarding/ docs/onboarding/
 RUN --mount=type=cache,id=pnpm,target=/tmp/pnpm-store-v24 \
-    CI=1 pnpm --filter=@posthog/frontend... install --frozen-lockfile --store-dir /tmp/pnpm-store-v24
+    CI=1 pnpm --filter=@hoggium/frontend... install --frozen-lockfile --store-dir /tmp/pnpm-store-v24
 
 COPY products/ products/
 COPY frontend/ frontend/
-RUN bin/turbo --filter=@posthog/frontend build
+RUN bin/turbo --filter=@hoggium/frontend build
 
 
 #
@@ -95,8 +94,8 @@ COPY patches/ patches/
 COPY common/esbuilder/ common/esbuilder/
 COPY common/plugin_transpiler/ common/plugin_transpiler/
 RUN --mount=type=cache,id=pnpm,target=/tmp/pnpm-store-v24 \
-    NODE_OPTIONS="--max-old-space-size=4096" CI=1 pnpm --filter=@posthog/plugin-transpiler... install --frozen-lockfile --store-dir /tmp/pnpm-store-v24 && \
-    NODE_OPTIONS="--max-old-space-size=4096" bin/turbo --filter=@posthog/plugin-transpiler build
+    NODE_OPTIONS="--max-old-space-size=4096" CI=1 pnpm --filter=@hoggium/plugin-transpiler... install --frozen-lockfile --store-dir /tmp/pnpm-store-v24 && \
+    NODE_OPTIONS="--max-old-space-size=4096" bin/turbo --filter=@hoggium/plugin-transpiler build
 
 COPY products/canvas/packages/canvas_builder/ products/canvas/packages/canvas_builder/
 RUN --mount=type=cache,id=npm,target=/root/.npm \
@@ -127,7 +126,7 @@ COPY tools/openapi-codegen/package.json tools/openapi-codegen/
 COPY packages/ packages/
 # No install scripts: the catalog build only needs esbuild and tsx, which run from their platform packages.
 RUN --mount=type=cache,id=pnpm,target=/tmp/pnpm-store-v24 \
-    CI=1 pnpm --filter=@posthog/mcp... install --frozen-lockfile --ignore-scripts --store-dir /tmp/pnpm-store-v24
+    CI=1 pnpm --filter=@hoggium/mcp... install --frozen-lockfile --ignore-scripts --store-dir /tmp/pnpm-store-v24
 COPY services/mcp/ services/mcp/
 # The tool code imports a few files from products/.
 COPY products/ products/
@@ -255,26 +254,6 @@ RUN find /code/staticfiles \( -name '*.map' -o -name '*.map.gz' -o -name '*.map.
 #
 # ---------------------------------------------------------
 #
-FROM debian:bookworm-slim AS fetch-geoip-db
-WORKDIR /code
-SHELL ["/bin/bash", "-e", "-o", "pipefail", "-c"]
-
-# Fetch the GeoLite2-City database that will be used for IP geolocation within Django.
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends \
-    "ca-certificates" \
-    "curl" \
-    "brotli" \
-    && \
-    rm -rf /var/lib/apt/lists/* && \
-    mkdir share && \
-    ( curl -s -L "https://mmdbcdn.posthog.net/" --http1.1 | brotli --decompress --output=./share/GeoLite2-City.mmdb ) && \
-    chmod -R 755 ./share/GeoLite2-City.mmdb
-
-
-#
-# ---------------------------------------------------------
-#
 # Same digest as the posthog-build stage, so the interpreter matches the one the wheels were built against.
 FROM python:3.14.10-slim-bookworm@sha256:e60ad028afdcdd14772a3d46decf0eaf616720f9102aeb4397a2045ff6718c3d
 WORKDIR /code
@@ -351,8 +330,8 @@ COPY --from=posthog-build --chown=posthog:posthog /python-runtime /python-runtim
 ENV PATH=/python-runtime/bin:$PATH \
     PYTHONPATH=/python-runtime
 
-# Copy the GeoLite2-City database from the fetch-geoip-db stage.
-COPY --from=fetch-geoip-db --chown=posthog:posthog /code/share/GeoLite2-City.mmdb /code/share/GeoLite2-City.mmdb
+# Keep an empty mount point for an optional operator-supplied GeoLite2-City.mmdb.
+RUN mkdir -p /code/share
 
 # Copy the pre-warmed tiktoken encoding cache and point tiktoken at it so token counting never
 # reaches out to OpenAI's blob host at runtime (see the posthog-build stage for details).

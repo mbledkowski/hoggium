@@ -5,6 +5,7 @@ import { IconArrowRight, IconBug, IconPeople, IconSearch, IconThumbsDown, IconTh
 import { LemonButton, LemonTag, Link } from '@posthog/lemon-ui'
 
 import { TZLabel } from 'lib/components/TZLabel'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { organizationLogic } from 'scenes/organizationLogic'
 import { AIAccessRequest } from 'scenes/settings/organization/AIAccessRequest'
 import { urls } from 'scenes/urls'
@@ -64,6 +65,7 @@ function SummaryNote({
     view: Exclude<IssueSummaryView, 'hidden' | 'ready'>
     canManageAiSettings: boolean
 }): JSX.Element {
+    const { proprietaryFeaturesAvailable } = useValues(preflightLogic)
     switch (view) {
         case 'failed':
             return <>Couldn't load the summary.</>
@@ -87,6 +89,9 @@ function SummaryNote({
                 </>
             )
         case 'out_of_credits':
+            if (!proprietaryFeaturesAvailable) {
+                return <>No summary. Your organization reached its AI credits limit.</>
+            }
             return canManageAiSettings ? (
                 <>
                     No summary. Your organization reached its AI credits limit.{' '}

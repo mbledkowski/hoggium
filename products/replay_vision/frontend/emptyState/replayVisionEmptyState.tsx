@@ -1,7 +1,5 @@
-import * as xRayPng from '@posthog/brand/hoggies/png/x-ray'
 import { IconEye } from '@posthog/icons'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import type { SceneProductEmptyState } from 'lib/components/ProductEmptyState/types'
 import { urls } from 'scenes/urls'
 
@@ -10,8 +8,6 @@ import { ProductKey } from '~/queries/schema/schema-general'
 import { visionDocsUrl } from '../components/DocsLink'
 import { replayVisionSetupLogic } from '../replayVisionSetupLogic'
 import { ReplayVisionObservationPreview } from './ReplayVisionObservationPreview'
-
-const HedgehogXRay = pngHoggie(xRayPng)
 
 export const replayVisionEmptyState: SceneProductEmptyState = {
     statusLogic: replayVisionSetupLogic,
@@ -22,8 +18,6 @@ export const replayVisionEmptyState: SceneProductEmptyState = {
         // Replay vision shares session replay's product color (see the manifest's iconColor).
         accentColor: 'var(--color-product-session-replay-light)',
         accentColorDark: 'var(--color-product-session-replay-dark)',
-        hedgehog: HedgehogXRay,
-        hedgehogPlacement: 'beside',
         text: {
             'needs-setup': {
                 headline: "AI watches your recordings so you don't have to",

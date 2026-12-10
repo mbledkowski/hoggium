@@ -23,7 +23,7 @@ jest.unmock('posthog-js')
 const INGESTION_HOST = 'https://ingest.example.com'
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 const TEST_SENDER_FOR_WORKFLOW =
-    "You don't have a verified email sender yet. You can send a test from the PostHog test sender to verified members of your organization. To email your users, set up your own domain."
+    "You don't have a verified email sender yet. You can send a test from the Hoggium test sender to verified members of your organization. To email your users, set up your own domain."
 const NO_SENDER = 'Set up an email sender before sending'
 const UNVERIFIED_SENDER = "Verify the sender's domain before sending"
 
@@ -33,7 +33,7 @@ const verified = { id: 1, kind: 'email', config: { verified: true } }
 const testSender = {
     integration_id: 12,
     from_address: 'test@example.com',
-    display_name: 'Example via PostHog',
+    display_name: 'Example via Hoggium',
     organization_blocked: false,
     adoption_enabled: true,
 }

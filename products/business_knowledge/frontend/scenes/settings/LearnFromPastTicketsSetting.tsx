@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { LemonBanner, LemonButton, Spinner } from '@posthog/lemon-ui'
-import { Button, Heading, Item, ItemContent, ItemDescription, Spinner as QuillSpinner, Text } from '@posthog/quill'
+import { Button, Heading, Item, ItemContent, ItemDescription, Spinner as QuillSpinner, Text } from '@hoggium/quill'
 
 import { dayjs } from 'lib/dayjs'
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
@@ -43,7 +43,7 @@ export function LearnFromPastTicketsSetting(): JSX.Element | null {
                     </Heading>
                     <Text size="xs" variant="muted" render={<p className="m-0" />}>
                         Learn from support tickets resolved in the last 90 days, not only from new ones. Tickets that
-                        were already read are skipped. PostHog reads them in the background, which can take a few hours.
+                        were already read are skipped. Hoggium reads them in the background, which can take a few hours.
                     </Text>
                 </div>
                 <Item tone="info" size="sm">
@@ -91,7 +91,7 @@ export function LearnFromPastTicketsSetting(): JSX.Element | null {
                 <h4 className="m-0 font-semibold">Learn from past tickets</h4>
                 <p className="m-0 text-secondary">
                     Learn from support tickets resolved in the last 90 days, not only from new ones. Tickets that were
-                    already read are skipped. PostHog reads them in the background, which can take a few hours.
+                    already read are skipped. Hoggium reads them in the background, which can take a few hours.
                 </p>
             </div>
             <LemonBanner type="info" className="w-full">

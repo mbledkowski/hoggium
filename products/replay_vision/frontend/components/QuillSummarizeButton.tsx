@@ -3,7 +3,7 @@ import posthog from 'posthog-js'
 import { useState } from 'react'
 
 import { IconChevronDown, IconLogomark, IconNotebook } from '@posthog/icons'
-import { Button, ButtonGroup, DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@posthog/quill'
+import { Button, ButtonGroup, DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@hoggium/quill'
 
 import { LemonMenuItems } from 'lib/lemon-ui/LemonMenu/LemonMenu'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'

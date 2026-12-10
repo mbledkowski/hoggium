@@ -5,12 +5,12 @@ import type { BrowserTab } from "@posthog/shared";
 import {
   isTabAppView,
   resolveTabAppViewDisplay,
-} from "@posthog/ui/features/browser-tabs/tabAppViews";
-import { ActivityDetailCloseButton } from "@posthog/ui/features/canvas/components/ActivityDetailCloseButton";
-import { useActivitySelection } from "@posthog/ui/features/canvas/stores/activityDetailStore";
-import { TaskHeaderActions } from "@posthog/ui/features/task-detail/components/TaskHeaderActions";
-import { useTasks } from "@posthog/ui/features/tasks/useTasks";
-import { ChromeBar } from "@posthog/ui/primitives/ChromeBar";
+} from "@hoggium/ui/features/browser-tabs/tabAppViews";
+import { ActivityDetailCloseButton } from "@hoggium/ui/features/canvas/components/ActivityDetailCloseButton";
+import { useActivitySelection } from "@hoggium/ui/features/canvas/stores/activityDetailStore";
+import { TaskHeaderActions } from "@hoggium/ui/features/task-detail/components/TaskHeaderActions";
+import { useTasks } from "@hoggium/ui/features/tasks/useTasks";
+import { ChromeBar } from "@hoggium/ui/primitives/ChromeBar";
 import type { ReactNode } from "react";
 import { TileDropZones } from "./TileDropZones";
 import { TileTabContent } from "./TileTabContent";

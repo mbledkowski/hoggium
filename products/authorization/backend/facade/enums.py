@@ -149,7 +149,6 @@ class ResourceType(StrEnum):
     INTERACTIVE_RUN = "interactive_run"
     INTERNAL_RUN = "internal_run"
     KNOWLEDGE_WRITER = "knowledge_writer"
-    LEGAL_DOCUMENT = "legal_document"
     LINK = "link"
     LIVE_DEBUGGER = "live_debugger"
     LLM_GATEWAY = "llm_gateway"

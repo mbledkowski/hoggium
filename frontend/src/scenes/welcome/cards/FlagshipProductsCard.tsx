@@ -24,7 +24,7 @@ export function FlagshipProductsCard(): JSX.Element {
 
     return (
         <LemonCard hoverEffect={false} className="p-4">
-            <h2 className="text-lg font-semibold mb-1">What you get with PostHog</h2>
+            <h2 className="text-lg font-semibold mb-1">What you get with Hoggium</h2>
             <p className="text-xs text-muted mb-3 m-0">
                 One platform, one set of events. Click any product to see how it works.
             </p>

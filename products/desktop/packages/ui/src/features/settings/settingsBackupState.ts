@@ -1,8 +1,8 @@
 import type {
   SettingsBackupSnapshot,
   SettingsBackupState,
-} from "@posthog/core/settings/settingsBackup";
-import { useThemeStore } from "@posthog/ui/shell/themeStore";
+} from "@hoggium/core/settings/settingsBackup";
+import { useThemeStore } from "@hoggium/ui/shell/themeStore";
 import { useSettingsStore } from "./settingsStore";
 
 export const settingsBackupState: SettingsBackupState = {

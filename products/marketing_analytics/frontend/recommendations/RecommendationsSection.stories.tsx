@@ -280,7 +280,7 @@ const RESULTS: MarketingAnalyticsRecommendation[] = [
         level: 'account',
         subject: 'Acme Ads',
         action: "Add utm_term={keyword} to the account's Final URL suffix",
-        reason: "98% of the project's 4,310 Google Ads sessions in the selected dates have no utm_term, so PostHog conversion goals cannot be tied to the keyword that brought each visitor.",
+        reason: "98% of the project's 4,310 Google Ads sessions in the selected dates have no utm_term, so Hoggium conversion goals cannot be tied to the keyword that brought each visitor.",
         impactDirection: 'gain',
     }),
 ]
@@ -493,7 +493,7 @@ const MOCKS_WITH_GAPS: Mocks = {
             {
                 kind: 'posthog_conversions_not_ready',
                 message:
-                    'PostHog conversions for this period are still being computed, so CPAs count the conversions Google Ads reports. Check again in a few minutes.',
+                    'Hoggium conversions for this period are still being computed, so CPAs count the conversions Google Ads reports. Check again in a few minutes.',
             },
             {
                 kind: 'conversion_action_tables_not_synced',
@@ -580,7 +580,7 @@ export const PostHogConversionGapsInModal: Story = {
                         {
                             kind: 'posthog_campaigns_unmatched',
                             message:
-                                'PostHog conversions from 2 utm_campaign values match no Google Ads campaign, so campaigns without PostHog conversions are not judged by CPA. The UTM audit lists them; map each one to its campaign in campaign name mappings.',
+                                'Hoggium conversions from 2 utm_campaign values match no Google Ads campaign, so campaigns without Hoggium conversions are not judged by CPA. The UTM audit lists them; map each one to its campaign in campaign name mappings.',
                         },
                     ],
                 }),
@@ -591,7 +591,7 @@ export const PostHogConversionGapsInModal: Story = {
         await openRecommendations(canvasElement)
         // The section has a button with the same label, so the modal's is found by its data-attr.
         const modal = within(canvasElement.ownerDocument.body)
-        await modal.findByText('CPAs from your PostHog goals: Sign ups, Purchases')
+        await modal.findByText('CPAs from your Hoggium goals: Sign ups, Purchases')
         const modalButton = canvasElement.ownerDocument.querySelector<HTMLElement>(
             '[data-attr="marketing-recommendations-modal-data-gaps"]'
         )

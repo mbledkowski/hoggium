@@ -1,6 +1,6 @@
 # MCP tool definitions. Tools are opt-in: an operation is exposed only when it has an entry here.
-# List operations without an entry: pnpm --filter=@posthog/mcp run scaffold-yaml -- --candidates --product messaging
-# Add one: pnpm --filter=@posthog/mcp run scaffold-yaml -- --add <operationId> --product messaging
+# List operations without an entry: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --candidates --product messaging
+# Add one: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --add <operationId> --product messaging
 # To keep an operation off on purpose, set enabled: false and give a disabled_reason.
 category: Messaging
 feature: messaging
@@ -130,9 +130,9 @@ tools:
             data belongs there. Check for an active run first, then ask the user to create the API key themselves and
             treat it as a secret: never repeat it or write it to a file. Pass the step keys from
             provider-imports-providers, and any `settings` it lists: ask the user for a setting whose `default` is null,
-            such as Mailgun's region, and don't guess it, because PostHog sends the key to that region. Returns at once
+            such as Mailgun's region, and don't guess it, because Hoggium sends the key to that region. Returns at once
             with the run. Poll provider-imports-get until `status` is `completed` or `failed`. A second start while a
-            run is active returns 409. Importing again adds what's new and leaves anything changed or deleted in PostHog
+            run is active returns 409. Importing again adds what's new and leaves anything changed or deleted in Hoggium
             as it is. Creates people only when the `new_people` step is selected, and each new person counts as one
             event, so ask the user before including it. Imported drafts never send on their own.
     provider-imports-get:
@@ -175,11 +175,11 @@ tools:
             readOnly: true
             destructive: false
             idempotent: true
-        title: List email tools PostHog can import from
+        title: List email tools Hoggium can import from
         description: >
             List the email tools this project can import from, what each one can bring over (`steps`, with the keys to
             pass to provider-imports-create), what stays behind (`not_imported`), and what the person does afterward
-            (`next_steps`), and any choices to make first (`settings`). `retains_credentials: false` means PostHog
+            (`next_steps`), and any choices to make first (`settings`). `retains_credentials: false` means Hoggium
             deletes the API key when the run ends, so every import needs it again. Load the
             migrating-from-email-providers skill before you start a move.
     supabase-auth-emails-settings-get:
@@ -189,7 +189,7 @@ tools:
             - hog_flow:read
         title: Get the Supabase auth email settings
         description: >
-            Get how the project sends a Supabase project's auth emails through PostHog email templates, including the
+            Get how the project sends a Supabase project's auth emails through Hoggium email templates, including the
             hook URL to paste into Supabase and every email type it can map. Call this before
             supabase-auth-emails-settings-update, because that tool replaces the whole template mapping.
     supabase-auth-emails-settings-update:

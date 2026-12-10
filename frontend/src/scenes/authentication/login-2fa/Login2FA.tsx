@@ -112,7 +112,8 @@ export function Login2FA(): JSX.Element {
                 )}
                 {!passkeysAvailable && !totpAvailable && (
                     <AuthBanner variant="danger">
-                        No 2FA methods available. Please contact support if you believe this is an error.
+                        No 2FA methods available. Please contact your instance administrator if you believe this is an
+                        error.
                     </AuthBanner>
                 )}
             </AuthSceneCard>

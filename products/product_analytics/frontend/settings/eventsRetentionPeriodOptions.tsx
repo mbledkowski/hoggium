@@ -27,21 +27,20 @@ function choiceOption(
                         <IconLock />
                         {option.label}
                     </span>
-                    <span className="text-xs text-secondary">Upgrade</span>
+                    <span className="text-xs text-secondary">Locked</span>
                 </span>
             ),
-            disabledReason: `Your plan keeps events for up to ${retentionPeriodLabel(planMonths)}. Upgrade your plan to keep them longer.`,
+            disabledReason: `Your plan keeps events for up to ${retentionPeriodLabel(planMonths)}.`,
         }
     }
     if (months < minMonths || months > maxMonths) {
         return {
             ...option,
-            disabledReason: `This organization can keep events for ${retentionPeriodLabel(minMonths)} to ${retentionPeriodLabel(maxMonths)}. Contact PostHog support to change this.`,
+            disabledReason: `This organization can keep events for ${retentionPeriodLabel(minMonths)} to ${retentionPeriodLabel(maxMonths)}. Contact your administrator to change this.`,
         }
     }
     return option
 }
-
 export function eventsRetentionPeriodOptions(
     choices: EventsRetentionPeriodChoices
 ): LemonSelectSection<number | null>[] {

@@ -196,11 +196,11 @@ def join_channels(
 
     if not can_change_workspace_settings(integration, user):
         raise WorkspaceSettingsError(
-            "Only the person who last connected Slack, a Slack admin or owner, or a project admin can add PostHog "
+            "Only the person who last connected Slack, a Slack admin or owner, or a project admin can add Hoggium "
             "to channels."
         )
     if not has_scopes(integration, [CHANNELS_JOIN_SCOPE]):
-        raise WorkspaceSettingsError("This Slack install can't join channels. Invite PostHog with /invite @PostHog.")
+        raise WorkspaceSettingsError("This Slack install can't join channels. Invite the bot with /invite @Hoggium.")
 
     # The ids come from the browser, so only channels from the same list the page showed are joined.
     allowed = {option.id for option in public_channel_options(integration)}

@@ -1,7 +1,7 @@
 import { ComponentProps } from 'react'
 
 import { IconCheck, IconInfo } from '@posthog/icons'
-import { Button, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Button, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import { isObject } from 'lib/utils/guards'
 

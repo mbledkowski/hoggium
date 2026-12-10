@@ -2,7 +2,6 @@ import {
   ArrowLeft,
   ArrowRight,
   CheckCircle,
-  Lifebuoy,
   SignOut,
 } from "@phosphor-icons/react";
 import {
@@ -10,8 +9,8 @@ import {
   buildCompletedProps,
   buildStepCompletedProps,
   type StepCompletedContext,
-} from "@posthog/core/onboarding/analytics";
-import type { OnboardingStep } from "@posthog/core/onboarding/steps";
+} from "@hoggium/core/onboarding/analytics";
+import type { OnboardingStep } from "@hoggium/core/onboarding/steps";
 import {
   Button,
   ButtonGroup,
@@ -23,23 +22,23 @@ import {
   Text,
 } from "@posthog/quill";
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
-import { useOptionalAuthenticatedClient } from "@posthog/ui/features/auth/authClient";
-import { useAuthStateValue } from "@posthog/ui/features/auth/store";
-import { useLogoutMutation } from "@posthog/ui/features/auth/useAuthMutations";
-import { useCurrentUser } from "@posthog/ui/features/auth/useCurrentUser";
-import { ConsentStep } from "@posthog/ui/features/consent/ConsentStep";
-import { useUserGithubIntegrations } from "@posthog/ui/features/integrations/useIntegrations";
-import { ConnectGitHubStep } from "@posthog/ui/features/onboarding/components/ConnectGitHubStep";
-import { InstallCliStep } from "@posthog/ui/features/onboarding/components/InstallCliStep";
-import { useOnboardingFlow } from "@posthog/ui/features/onboarding/hooks/useOnboardingFlow";
-import { useOnboardingStore } from "@posthog/ui/features/onboarding/onboardingStore";
-import { useSettingsStore } from "@posthog/ui/features/settings/settingsStore";
-import { shipIt } from "@posthog/ui/primitives/confetti";
-import { FullScreenLayout } from "@posthog/ui/primitives/FullScreenLayout";
-import { ProductWordmark } from "@posthog/ui/primitives/ProductWordmark";
-import { openTaskInput } from "@posthog/ui/router/useOpenTask";
-import { track } from "@posthog/ui/shell/analytics";
-import { isMac, isWindows } from "@posthog/ui/utils/platform";
+import { useOptionalAuthenticatedClient } from "@hoggium/ui/features/auth/authClient";
+import { useAuthStateValue } from "@hoggium/ui/features/auth/store";
+import { useLogoutMutation } from "@hoggium/ui/features/auth/useAuthMutations";
+import { useCurrentUser } from "@hoggium/ui/features/auth/useCurrentUser";
+import { ConsentStep } from "@hoggium/ui/features/consent/ConsentStep";
+import { useUserGithubIntegrations } from "@hoggium/ui/features/integrations/useIntegrations";
+import { ConnectGitHubStep } from "@hoggium/ui/features/onboarding/components/ConnectGitHubStep";
+import { InstallCliStep } from "@hoggium/ui/features/onboarding/components/InstallCliStep";
+import { useOnboardingFlow } from "@hoggium/ui/features/onboarding/hooks/useOnboardingFlow";
+import { useOnboardingStore } from "@hoggium/ui/features/onboarding/onboardingStore";
+import { useSettingsStore } from "@hoggium/ui/features/settings/settingsStore";
+import { shipIt } from "@hoggium/ui/primitives/confetti";
+import { FullScreenLayout } from "@hoggium/ui/primitives/FullScreenLayout";
+import { ProductWordmark } from "@hoggium/ui/primitives/ProductWordmark";
+import { openTaskInput } from "@hoggium/ui/router/useOpenTask";
+import { track } from "@hoggium/ui/shell/analytics";
+import { isMac, isWindows } from "@hoggium/ui/utils/platform";
 import { AnimatePresence, motion } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useHotkeys } from "react-hotkeys-hook";
@@ -53,9 +52,7 @@ const stepVariants = {
   exit: (dir: number) => ({ opacity: 0, x: dir * -20 }),
 };
 
-interface OnboardingFlowProps {
-  onOpenSupport?: () => void;
-}
+
 
 function OnboardingAccount({
   email,
@@ -86,7 +83,7 @@ function OnboardingAccount({
         </ItemMedia>
         <ItemContent>
           <ItemTitle className="max-w-full truncate font-normal text-xs">
-            Signed in as {email ?? "your PostHog account"}
+            Signed in as {email ?? "your Hoggium account"}
           </ItemTitle>
         </ItemContent>
         <ItemActions>
@@ -156,7 +153,6 @@ function OnboardingHeader({
   totalSteps,
   onBack,
   onNext,
-  onOpenSupport,
   onSkip,
   showSkipSetup,
 }: {
@@ -164,7 +160,6 @@ function OnboardingHeader({
   totalSteps: number;
   onBack: () => void;
   onNext: () => void;
-  onOpenSupport?: () => void;
   onSkip: () => void;
   showSkipSetup: boolean;
 }) {
@@ -186,15 +181,6 @@ function OnboardingHeader({
         onNext={onNext}
       />
       <div className="no-drag ml-auto flex items-center gap-1">
-        <Button
-          size="xs"
-          variant="link-muted"
-          className="min-h-8 px-2 text-xs opacity-80 hover:opacity-100"
-          onClick={onOpenSupport}
-        >
-          <Lifebuoy size={12} />
-          Get support
-        </Button>
         {showSkipSetup && (
           <Button
             size="xs"
@@ -211,7 +197,7 @@ function OnboardingHeader({
   );
 }
 
-export function OnboardingFlow({ onOpenSupport }: OnboardingFlowProps) {
+export function OnboardingFlow() {
   const [consentSubmitting, setConsentSubmitting] = useState(false);
   const [isCompleting, setIsCompleting] = useState(false);
   const completionStartedRef = useRef(false);
@@ -414,7 +400,6 @@ export function OnboardingFlow({ onOpenSupport }: OnboardingFlowProps) {
           totalSteps={activeSteps.length}
           onBack={back}
           onNext={next}
-          onOpenSupport={onOpenSupport}
           onSkip={handleSkip}
           showSkipSetup={IS_DEV && isAuthenticated}
         />

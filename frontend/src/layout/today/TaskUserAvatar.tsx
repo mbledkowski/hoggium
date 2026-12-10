@@ -1,8 +1,6 @@
-import { Avatar, AvatarFallback, AvatarImage } from '@posthog/quill'
+import { Avatar, AvatarFallback } from '@hoggium/quill'
 
 import { NUM_LETTERMARK_STYLES } from 'lib/lemon-ui/Lettermark/Lettermark'
-import { inStorybookTestRunner } from 'lib/utils/dom'
-import { gravatarUrl } from 'lib/utils/gravatar'
 
 import { TaskUserBasicInfoApi } from 'products/tasks/frontend/generated/api.schemas'
 
@@ -22,7 +20,7 @@ function initials(name: string): string {
         .join('')
 }
 
-/** PostHog Desktop's seed hash, so a person keeps the same color in both apps. */
+/** Hoggium Desktop's seed hash, so a person keeps the same color in both apps. */
 export function avatarColorIndex(seed: string): number {
     let hash = 0
     for (let index = 0; index < seed.length; index += 1) {
@@ -31,14 +29,12 @@ export function avatarColorIndex(seed: string): number {
     return (hash % NUM_LETTERMARK_STYLES) + 1
 }
 
-/** A person's Gravatar, or their initials on their own lettermark color. */
+/** A person's initials on their own lettermark color. */
 export function TaskUserAvatar({ user, className }: { user: TaskAvatarUser; className?: string }): JSX.Element {
     const name = taskUserName(user)
     const color = avatarColorIndex(user.uuid || user.email || name)
     return (
         <Avatar size="xs" className={className}>
-            {/* A Gravatar loads at an unknown time, so snapshots keep the initials. */}
-            {user.email && !inStorybookTestRunner() && <AvatarImage src={gravatarUrl(user.email)} alt={name} />}
             <AvatarFallback
                 // The palette is 16 theme-independent pairs in base.scss, picked per person at runtime.
                 style={{

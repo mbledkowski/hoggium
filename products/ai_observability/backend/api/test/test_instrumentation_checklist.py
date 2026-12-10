@@ -156,7 +156,7 @@ class TestInstrumentationChecklist(ClickhouseTestMixin, APIBaseTest):
         assert set(body) == CHECKLIST_FIELDS
         warnings = [item for item in body["checks"] if item["status"] == "warning"]
         assert warnings
-        assert body["agent_prompt"].startswith("My PostHog AI observability setup is missing some instrumentation.")
+        assert body["agent_prompt"].startswith("My Hoggium AI observability setup is missing some instrumentation.")
         assert all(
             f"- {item['title']}: {item['detail']} Docs: {item['docs_url']}" in body["agent_prompt"] for item in warnings
         )

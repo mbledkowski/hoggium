@@ -4,7 +4,7 @@ import { useValues } from 'kea'
 import { useMemo, useState } from 'react'
 
 import { IconPlus, IconX } from '@posthog/icons'
-import { Button, ButtonGroup, Popover, PopoverContent, PopoverTrigger } from '@posthog/quill'
+import { Button, ButtonGroup, Popover, PopoverContent, PopoverTrigger } from '@hoggium/quill'
 
 import { propertyDefinitionsModel } from '~/models/propertyDefinitionsModel'
 import { PropertyDefinitionType } from '~/types'

@@ -43,7 +43,7 @@ cd nodejs
 
 if [[ -n $DEBUG ]]; then
   echo "🧐 Verifying installed packages..."
-  pnpm --filter=@posthog/nodejs install
+  pnpm --filter=@hoggium/nodejs install
 fi
 
 if [ $? -ne 0 ]; then

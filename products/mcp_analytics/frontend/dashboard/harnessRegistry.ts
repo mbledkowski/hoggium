@@ -1,4 +1,4 @@
-import { type ChartTheme } from '@posthog/quill-charts'
+import { type ChartTheme } from '@hoggium/quill-charts'
 
 import { type AiLab } from 'lib/components/BrandMark/aiLabShades'
 import { type BrandMarkName } from 'lib/components/BrandMark/brandMarks'
@@ -62,10 +62,10 @@ export const HARNESS_BY_LABEL: Record<string, HarnessDescriptor> = {
     opencode: { mark: 'opencode', brand: 'monochrome' },
     Kiro: { mark: 'Kiro' },
     'Desktop Commander': { mark: 'Desktop Commander' },
-    'PostHog CLI': { mark: 'PostHog', brand: 'posthog' },
-    'PostHog Wizard': { mark: 'PostHog', brand: 'posthog', shade: 8 },
-    'PostHog WebMCP': { mark: 'PostHog', brand: 'posthog', shade: -8 },
-    'PostHog Harness': { mark: 'PostHog', brand: 'posthog', shade: 16 },
+    'Hoggium CLI': { mark: 'Hoggium', brand: 'posthog' },
+    'Hoggium Wizard': { mark: 'Hoggium', brand: 'posthog', shade: 8 },
+    'Hoggium WebMCP': { mark: 'Hoggium', brand: 'posthog', shade: -8 },
+    'Hoggium Harness': { mark: 'Hoggium', brand: 'posthog', shade: 16 },
     Devin: {},
     Amp: {},
     'Copilot CLI': {},
@@ -83,7 +83,7 @@ export const HARNESS_BY_LABEL: Record<string, HarnessDescriptor> = {
     'Rust MCP SDK': {},
     // Not backend labels: clients the classifier does not recognize keep their own name, and these
     // two names are common enough to get a mark.
-    'PostHog AI': { mark: 'PostHog', brand: 'posthog' },
+    'Hoggium AI': { mark: 'Hoggium', brand: 'posthog' },
     Slack: { mark: 'Slack' },
 }
 

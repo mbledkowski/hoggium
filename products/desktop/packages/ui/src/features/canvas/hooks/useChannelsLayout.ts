@@ -1,5 +1,5 @@
 import { CHANNELS_LAYOUT_FLAG } from "@posthog/shared";
-import { useFeatureFlag } from "@posthog/ui/features/feature-flags/useFeatureFlag";
+import { useFeatureFlag } from "@hoggium/ui/features/feature-flags/useFeatureFlag";
 
 /**
  * The single gate for the new channels layout — read this, not the raw flag.

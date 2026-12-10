@@ -261,7 +261,7 @@ def sso_login(request: HttpRequest, backend: str) -> HttpResponse:
     if not sso_providers[backend]:
         return redirect(sso_failure_redirect_url(request, "improperly_configured_sso", is_reauth=is_reauth))
 
-    # The one known `connect_from` value is "posthog_code" - what PH Code uses when linking GH profile to PostHog user
+    # The one known `connect_from` value is "posthog_code" - what PH Code uses when linking GH profile to Hoggium user
     connect_from = (request.GET.get("connect_from") or "").strip()
     if connect_from and backend == "github":
         if not request.user.is_authenticated:
@@ -807,7 +807,7 @@ class LoginViewSet(NonCreatingViewSetMixin, viewsets.GenericViewSet):
 # Known good emails seeded by setup_dev / generate_demo_data so the frontend can
 # label them. Anything else is shown without a label.
 DEV_LOGIN_KNOWN_EMAIL_LABELS = {
-    "test@posthog.com": "Default test user",
+    "test@example.com": "Default test user",
 }
 
 # Name pools for dev-login fresh account creation, so test accounts are easy to

@@ -1,4 +1,4 @@
-import { useSettingsStore } from "@posthog/ui/features/settings/settingsStore";
+import { useSettingsStore } from "@hoggium/ui/features/settings/settingsStore";
 import { renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import { useMessagingModeStore } from "../messagingModeStore";

@@ -947,8 +947,8 @@ mod tests {
         }
 
         let team_id: TeamId = 42;
-        let data_key = "posthog:1:cache/teams/42/feature_flags/flags.json";
-        let etag_key = "posthog:1:cache/teams/42/feature_flags/flags.json:etag";
+        let data_key = "hoggium:1:cache/teams/42/feature_flags/flags.json";
+        let etag_key = "hoggium:1:cache/teams/42/feature_flags/flags.json:etag";
 
         let mut redis = MockRedisClient::new();
         redis.set_ret(data_key, Ok(()));

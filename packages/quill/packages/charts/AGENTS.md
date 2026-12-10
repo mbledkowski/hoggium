@@ -1,6 +1,6 @@
 # Charts — Agent Reference
 
-Quick-reference for agents using `@posthog/quill-charts`. Canvas-rendered charts, D3 scales, React DOM overlays, themed via quill design tokens. Ships no CSS — colors come from CSS variables at runtime.
+Quick-reference for agents using `@hoggium/quill-charts`. Canvas-rendered charts, D3 scales, React DOM overlays, themed via quill design tokens. Ships no CSS — colors come from CSS variables at runtime.
 
 This file is the map. Prop-level semantics live in the JSDoc on the config and props types (`src/core/types.ts`, `src/utils/use-axis-formatters.ts`, each chart's `*Props`), and behavior that spans several fields lives in [`src/docs/`](./src/docs/). Read the type, then the topic doc, in that order.
 
@@ -28,7 +28,7 @@ This file is the map. Prop-level semantics live in the JSDoc on the config and p
 | `Sparkline`            | Tiny inline trend, no axes — gradient line or stacked bars; tooltip off by default                                                          |
 | `Gauge`                | One value against a min and max, colored by thresholds (Apdex, error budget, CPU); optional target tick                                     |
 
-For a headline stat tile (number, change pill, sparkline), use `Metric` from `@posthog/quill-components/metric`.
+For a headline stat tile (number, change pill, sparkline), use `Metric` from `@hoggium/quill-components/metric`.
 
 Share of total over time takes a time-series chart in its 100% form: `TimeSeriesLineChart` with `fill` series and `percentStackView` for a stacked area, or `TimeSeriesBarChart` with `barLayout: 'percent'` for bars.
 Pick the one that matches the design you are copying.
@@ -38,7 +38,7 @@ Behavior notes per chart: [docs/chart-types.md](./src/docs/chart-types.md).
 ## Theme wiring
 
 ```tsx
-import { useChartTheme } from '@posthog/quill-charts'
+import { useChartTheme } from '@hoggium/quill-charts'
 
 const theme = useChartTheme() // reads CSS vars, tracks light/dark switches
 <LineChart series={series} labels={labels} theme={theme} />
@@ -109,7 +109,7 @@ Charts fill their container and need a parent with real dimensions — a zero-he
 
 ## Testing
 
-Import helpers from `@posthog/quill-charts/testing` (jsdom only): `setupChartTests()` sets up a test file, `findChart()` waits for the chart and returns an accessor over its stable `data-attr` hooks, and `chart.hoverTooltip(i)` reads the tooltip at a label. `renderChart` adds tooltip-context capture for library tests. The `data-attr` selectors are a public contract. [docs/TESTING.md](./src/docs/TESTING.md)
+Import helpers from `@hoggium/quill-charts/testing` (jsdom only): `setupChartTests()` sets up a test file, `findChart()` waits for the chart and returns an accessor over its stable `data-attr` hooks, and `chart.hoverTooltip(i)` reads the tooltip at a label. `renderChart` adds tooltip-context capture for library tests. The `data-attr` selectors are a public contract. [docs/TESTING.md](./src/docs/TESTING.md)
 
 ## Docs index
 

@@ -13,25 +13,25 @@ import {
 import type {
   McpRecommendedServer,
   McpServerInstallation,
-} from "@posthog/api-client/posthog-client";
-import { resolveServerDetails } from "@posthog/core/mcp-servers/resolveServerName";
-import { getInstallationStatus } from "@posthog/core/mcp-servers/status";
+} from "@hoggium/api-client/posthog-client";
+import { resolveServerDetails } from "@hoggium/core/mcp-servers/resolveServerName";
+import { getInstallationStatus } from "@hoggium/core/mcp-servers/status";
 import {
   countActiveTools,
   countRemovedTools,
   countToolsByApproval,
   filterToolsByName,
   sortToolsForDisplay,
-} from "@posthog/core/mcp-servers/toolDerivation";
-import { ServerIcon } from "@posthog/ui/features/mcp-servers/components/parts/icons";
+} from "@hoggium/core/mcp-servers/toolDerivation";
+import { ServerIcon } from "@hoggium/ui/features/mcp-servers/components/parts/icons";
 import {
   STATUS_COLORS,
   STATUS_LABELS,
-} from "@posthog/ui/features/mcp-servers/components/parts/statusBadge";
-import { ToolRow } from "@posthog/ui/features/mcp-servers/components/parts/ToolRow";
-import { useMcpInstallationTools } from "@posthog/ui/features/mcp-servers/hooks/useMcpInstallationTools";
-import { LoadingState } from "@posthog/ui/primitives/LoadingState";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
+} from "@hoggium/ui/features/mcp-servers/components/parts/statusBadge";
+import { ToolRow } from "@hoggium/ui/features/mcp-servers/components/parts/ToolRow";
+import { useMcpInstallationTools } from "@hoggium/ui/features/mcp-servers/hooks/useMcpInstallationTools";
+import { LoadingState } from "@hoggium/ui/primitives/LoadingState";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
 import {
   Badge,
   Button,

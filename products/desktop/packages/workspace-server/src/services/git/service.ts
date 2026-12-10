@@ -271,7 +271,7 @@ export class GitService extends TypedEventEmitter<GitCloneEvents> {
     env?: Record<string, string>,
   ): Promise<{ success: boolean; message: string; prUrl: string | null }> {
     const prFooter =
-      "\n\n---\n*Created with [PostHog Desktop](https://posthog.com/desktop?ref=pr)*";
+      "\n\n---\n*Created with [Hoggium Desktop](https://github.com/mbledkowski/hoggium)*";
     const args = ["pr", "create"];
     if (title) {
       args.push("--title", title);

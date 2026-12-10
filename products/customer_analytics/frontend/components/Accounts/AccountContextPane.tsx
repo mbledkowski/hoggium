@@ -1,17 +1,12 @@
 import { useActions, useValues } from 'kea'
 
-import * as businessEvolutionPng from '@posthog/brand/hoggies/png/business-evolution'
 import { LemonBanner, LemonButton, LemonSkeleton } from '@posthog/lemon-ui'
-
-import { pngHoggie } from 'lib/brand/hoggies'
 
 import { AccountContextFacts } from './AccountContextFacts'
 import { accountContextLogic, type AccountContextLogicProps, type AccountContextResult } from './accountContextLogic'
 import { AccountContextSignals } from './AccountContextSignals'
 import { AccountContextThreads } from './AccountContextThreads'
 import type { AccountViewTileLogicProps } from './accountViewTileConfig'
-
-const HedgehogBusiness = pngHoggie(businessEvolutionPng)
 
 interface EmptyStateCopy {
     title: string
@@ -22,7 +17,7 @@ interface EmptyStateCopy {
 const UNAVAILABLE_STATES: Record<Exclude<AccountContextResult['status'], 'loaded' | 'failed'>, EmptyStateCopy> = {
     not_configured: {
         title: "Context isn't set up",
-        detail: 'This project has no context source yet. Ask your PostHog admin to connect one.',
+        detail: 'This project has no context source yet. Ask your Hoggium admin to connect one.',
         dataAttr: 'account-context-not-set-up',
     },
     no_external_id: {
@@ -61,7 +56,6 @@ function ContextEmptyState({
 }): JSX.Element {
     return (
         <div className="flex flex-col items-center justify-center gap-2 p-8 text-center" data-attr={dataAttr}>
-            <HedgehogBusiness className="w-24 h-24" />
             <h4 className="mb-0">{title}</h4>
             <p className="text-secondary max-w-sm mb-0">{detail}</p>
             {action}

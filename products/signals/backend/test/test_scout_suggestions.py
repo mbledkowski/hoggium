@@ -140,9 +140,9 @@ class TestBuiltinSkillReads(SimpleTestCase):
         ]
     )
     def test_prompt_reads_the_builtin_skill_locally(self, _name, prompt, skill_name):
-        self.assertIn(f"{skill_name} is a built-in PostHog skill installed in this sandbox", prompt)
+        self.assertIn(f"{skill_name} is a built-in Hoggium skill installed in this sandbox", prompt)
         self.assertIn("do not fetch it with `skill-get`", prompt)
-        self.assertNotIn("from the PostHog MCP", prompt)
+        self.assertNotIn("from the Hoggium MCP", prompt)
         self.assertNotIn("If the skill is unavailable", prompt)
 
 

@@ -6,7 +6,7 @@ import {
     DialogFooter,
     DialogHeader,
     DialogTitle,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 export interface QuillEditApprovedMetricDialogProps {
     open: boolean

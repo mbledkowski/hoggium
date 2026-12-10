@@ -138,7 +138,7 @@ def apply_exposure_criteria_defaults(exposure_criteria: Union[dict, None]) -> di
     """
     result = dict(exposure_criteria or {})
     if warehouse_native_exposure_config(result) is not None:
-        # Test account filters match PostHog persons and events, which warehouse rows do not have. The exposure
+        # Test account filters match Hoggium persons and events, which warehouse rows do not have. The exposure
         # forms hide the switch, so the saved value is what makes the runner accept the experiment.
         result["filterTestAccounts"] = False
     elif result.get("filterTestAccounts") is None:

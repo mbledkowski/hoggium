@@ -59,7 +59,7 @@ export function getPropertyDefinitionIcon(definition: PropertyDefinition): JSX.E
         return (
             <IconWithBadge
                 icon={<IconLogomark />}
-                tooltipTitle="PostHog event property"
+                tooltipTitle="Hoggium event property"
                 className="taxonomy-icon taxonomy-icon-muted"
                 verified={definition.verified}
                 hidden={definition.hidden}
@@ -90,7 +90,7 @@ export function getAccountCustomPropertyDefinitionIcon(
         return (
             <IconWithBadge
                 icon={<IconLogomark />}
-                tooltipTitle="PostHog sets this property automatically"
+                tooltipTitle="Hoggium sets this property automatically"
                 className="taxonomy-icon taxonomy-icon-muted"
             />
         )
@@ -103,7 +103,7 @@ export function getPersonPropertyDefinitionIcon(definition: PropertyDefinition):
         return (
             <IconWithBadge
                 icon={<IconLogomark />}
-                tooltipTitle="PostHog person property"
+                tooltipTitle="Hoggium person property"
                 className="taxonomy-icon taxonomy-icon-muted"
                 verified={definition.verified}
                 hidden={definition.hidden}
@@ -140,7 +140,7 @@ export function getEventDefinitionIcon(definition: EventDefinition & { value?: s
                 icon={<IconLeave />}
                 verified={definition.verified}
                 hidden={definition.hidden}
-                tooltipTitle="PostHog event"
+                tooltipTitle="Hoggium event"
                 className="taxonomy-icon taxonomy-icon-ph taxonomy-icon-muted"
             />
         )
@@ -162,7 +162,7 @@ export function getEventDefinitionIcon(definition: EventDefinition & { value?: s
                 icon={<IconLogomark />}
                 verified={definition.verified}
                 hidden={definition.hidden}
-                tooltipTitle="PostHog event"
+                tooltipTitle="Hoggium event"
                 className="taxonomy-icon taxonomy-icon-muted"
             />
         )

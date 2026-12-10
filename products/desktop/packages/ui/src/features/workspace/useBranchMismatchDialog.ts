@@ -4,8 +4,8 @@ import {
   buildCheckoutBranchRequest,
   decideBeforeSubmit,
   resolveSwitchErrorMessage,
-} from "@posthog/core/workspace/branchMismatchDialog";
-import { useHostTRPC } from "@posthog/host-router/react";
+} from "@hoggium/core/workspace/branchMismatchDialog";
+import { useHostTRPC } from "@hoggium/host-router/react";
 import { ANALYTICS_EVENTS } from "@posthog/shared";
 import { useMutation } from "@tanstack/react-query";
 import { useCallback, useRef, useState } from "react";

@@ -7,7 +7,7 @@ import { QueuedMessageList } from './QueuedMessageList'
 // Logic-free and controlled — the story owns the queue and wires `onUpdate` / `onRemove`, exactly as the
 // run surface does. Hover a row to reveal edit/remove; editing swaps the row for an inline editor.
 const meta: Meta<typeof QueuedMessageList> = {
-    title: 'Products/PostHog AI/QueuedMessageList',
+    title: 'Products/Hoggium AI/QueuedMessageList',
     component: QueuedMessageList,
     tags: ['autodocs'],
     render: ({ messages, steerPending, hold }) => {

@@ -173,7 +173,7 @@ export function ProviderImportModal(): JSX.Element {
                             : `Import ${customerIOImports.slice(0, -1).join(', ')} and ${customerIOImports.at(-1)} from Customer.io.`
                         : selectedProvider
                           ? undefined
-                          : 'Bring your data with you when you move to PostHog.'
+                          : 'Bring your data with you when you move to Hoggium.'
                 }
                 isOpen={isImportModalOpen}
                 onClose={closeImportModal}

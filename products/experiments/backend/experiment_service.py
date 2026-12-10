@@ -225,7 +225,7 @@ BACKDATED_LAUNCH_THRESHOLD = timedelta(days=1)
 
 
 def _is_imported_concluded(experiment: Experiment) -> bool:
-    """An experiment whose end_date has passed at create or launch never ran in PostHog: it is an import."""
+    """An experiment whose end_date has passed at create or launch never ran in Hoggium: it is an import."""
     return experiment.end_date is not None and experiment.end_date <= timezone.now()
 
 
@@ -1512,7 +1512,7 @@ class ExperimentService:
         try:
             flag_age = timezone.now() - experiment.feature_flag.created_at
             # No health check reads a feature flag rule yet, so a rule-linked launch reports no findings. The findings
-            # go to PostHog's own analytics, not to the launcher, so the flag's calls are read whatever the launcher may
+            # go to Hoggium's own analytics, not to the launcher, so the flag's calls are read whatever the launcher may
             # query.
             health_context = (
                 None if experiment.is_rule_linked else load_health_context(experiment, can_read_flag_calls=True)
@@ -3902,7 +3902,7 @@ class ExperimentService:
 
         # --- validate updated fields (BEFORE any mutation) --------------------
         # Run the pure payload validations that can raise 400 *before* the flag
-        # write below. PostHog has no ATOMIC_REQUESTS, so _sync_feature_flag_on_update
+        # write below. Hoggium has no ATOMIC_REQUESTS, so _sync_feature_flag_on_update
         # autocommits; validating after it would let an invalid payload persist a
         # flag change while the request still 400s, leaving the flag and experiment
         # inconsistent. These checks read update_data + the experiment only (no DB

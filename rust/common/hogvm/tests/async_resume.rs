@@ -244,7 +244,7 @@ fn telemetry_traces_opcodes() {
 
 #[test]
 fn resumes_a_node_produced_state() {
-    // A real VMState captured from the Node reference VM (@posthog/hogvm) for the open-upvalue
+    // A real VMState captured from the Node reference VM (@hoggium/hogvm) for the open-upvalue
     // program (let x := 5; let f := () -> x; let y := asyncFetch(0); return f() + y), suspended on
     // asyncFetch. Rust must resume it from Node's exact wire format — reconstructing the program from
     // the state's own `bytecodes` — and reach f() + y = 5 + 37 = 42. Frozen oracle (no Node at test

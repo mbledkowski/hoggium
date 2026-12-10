@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { Button, FieldLegend, FieldSet, Skeleton, Text } from '@posthog/quill'
+import { Button, FieldLegend, FieldSet, Skeleton, Text } from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 import { getAccessControlDisabledReason } from 'lib/utils/accessControlUtils'

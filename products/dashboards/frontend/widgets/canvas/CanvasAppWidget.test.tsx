@@ -133,7 +133,7 @@ describe('CanvasAppWidget', () => {
         )
 
         expect(screen.getByText('No canvases yet')).toBeInTheDocument()
-        expect(screen.getByText(/PostHog MCP server/)).toBeInTheDocument()
+        expect(screen.getByText(/Hoggium MCP server/)).toBeInTheDocument()
         expect(screen.queryByText('New canvas')).not.toBeInTheDocument()
         expect(screen.queryByText('No canvas selected')).not.toBeInTheDocument()
     })

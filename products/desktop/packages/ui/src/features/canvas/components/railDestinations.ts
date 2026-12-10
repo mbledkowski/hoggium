@@ -11,27 +11,27 @@ import {
 } from "@phosphor-icons/react";
 import type { RailVisit } from "@posthog/shared";
 import type { SidebarNavItem } from "@posthog/shared/analytics-events";
-import { readMirror } from "@posthog/ui/features/browser-tabs/tabsSync";
-import { SpacesIcon } from "@posthog/ui/features/canvas/components/SpacesIcon";
+import { readMirror } from "@hoggium/ui/features/browser-tabs/tabsSync";
+import { SpacesIcon } from "@hoggium/ui/features/canvas/components/SpacesIcon";
 import {
   isRestorableVisitHref,
   type NavRailPane,
   railPaneFoldsIntoWork,
-} from "@posthog/ui/features/canvas/railPane";
+} from "@hoggium/ui/features/canvas/railPane";
 import {
   applyTabViewState,
   showChannelList,
-} from "@posthog/ui/features/canvas/stores/channelPaneStore";
-import { useCurrentChannelStore } from "@posthog/ui/features/canvas/stores/currentChannelStore";
-import { requestSidebarSearchFocus } from "@posthog/ui/features/canvas/stores/sidebarSearchStore";
+} from "@hoggium/ui/features/canvas/stores/channelPaneStore";
+import { useCurrentChannelStore } from "@hoggium/ui/features/canvas/stores/currentChannelStore";
+import { requestSidebarSearchFocus } from "@hoggium/ui/features/canvas/stores/sidebarSearchStore";
 import {
   formatHotkey,
   SHORTCUTS,
-} from "@posthog/ui/features/command/keyboard-shortcuts";
-import { isInboxTriagePath } from "@posthog/ui/features/inbox/triageRoute";
-import { useSidebarStore } from "@posthog/ui/features/sidebar/sidebarStore";
-import type { CountBadgeTone } from "@posthog/ui/primitives/CountBadge";
-import { LoopIcon } from "@posthog/ui/primitives/LoopIcon";
+} from "@hoggium/ui/features/command/keyboard-shortcuts";
+import { isInboxTriagePath } from "@hoggium/ui/features/inbox/triageRoute";
+import { useSidebarStore } from "@hoggium/ui/features/sidebar/sidebarStore";
+import type { CountBadgeTone } from "@hoggium/ui/primitives/CountBadge";
+import { LoopIcon } from "@hoggium/ui/primitives/LoopIcon";
 import {
   navigateToActivity,
   navigateToCanvases,
@@ -43,9 +43,9 @@ import {
   navigateToLoops,
   navigateToSpaces,
   navigateToSpacesContext,
-} from "@posthog/ui/router/navigationBridge";
-import { hrefPath } from "@posthog/ui/router/reportNavigation";
-import { getRouterOrNull } from "@posthog/ui/router/routerRef";
+} from "@hoggium/ui/router/navigationBridge";
+import { hrefPath } from "@hoggium/ui/router/reportNavigation";
+import { getRouterOrNull } from "@hoggium/ui/router/routerRef";
 import type { ComponentType } from "react";
 
 export interface RailCounts {

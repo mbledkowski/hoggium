@@ -32,7 +32,7 @@ export function MyTicketsScene(): JSX.Element {
             <SceneContent>
                 <SceneTitleSection
                     name="Your tickets"
-                    description="Support conversations with the PostHog team"
+                    description="Support conversations with the support team"
                     resourceType={{ type: 'conversation' }}
                 />
                 <p className="text-muted-alt">
@@ -54,7 +54,7 @@ export function MyTicketsScene(): JSX.Element {
             <SceneContent>
                 <SceneTitleSection
                     name="Your tickets"
-                    description="Support conversations with the PostHog team"
+                    description="Support conversations with the support team"
                     resourceType={{ type: 'conversation' }}
                 />
                 <div className="flex items-center justify-center h-40">
@@ -92,7 +92,7 @@ export function MyTicketsScene(): JSX.Element {
         <SceneContent className="flex-1 min-h-0 pb-4">
             <SceneTitleSection
                 name="Your tickets"
-                description="Support conversations with the PostHog team"
+                description="Support conversations with the support team"
                 resourceType={{ type: 'conversation' }}
             />
             {/* Overflow clipping is only safe in the side-by-side row, where the list has a bounded

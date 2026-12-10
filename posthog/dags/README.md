@@ -1,6 +1,6 @@
-# Posthog DAGs
+# Hoggium DAGs
 
-This directory contains [Dagster](https://dagster.io/) data pipelines (DAGs) for PostHog. Dagster is a data orchestration framework that allows us to define, schedule, and monitor data workflows.
+This directory contains [Dagster](https://dagster.io/) data pipelines (DAGs) for Hoggium. Dagster is a data orchestration framework that allows us to define, schedule, and monitor data workflows.
 
 ## What is Dagster?
 

@@ -1,5 +1,5 @@
 import { type DragDropEvents, DragDropProvider } from "@dnd-kit/react";
-import type { TaskData } from "@posthog/core/sidebar/sidebarData.types";
+import type { TaskData } from "@hoggium/core/sidebar/sidebarData.types";
 import {
   Button,
   Dialog,
@@ -16,17 +16,17 @@ import {
   ANALYTICS_EVENTS,
   type TaskListAppearanceChangedProperties,
 } from "@posthog/shared/analytics-events";
-import { TaskStatusDot } from "@posthog/ui/features/sidebar/components/items/TaskStatusDot";
-import { taskDot } from "@posthog/ui/features/sidebar/components/items/taskStatusVocabulary";
-import { taskMetadata } from "@posthog/ui/features/sidebar/components/ListItemMetadata";
-import { SidebarItem } from "@posthog/ui/features/sidebar/components/SidebarItem";
+import { TaskStatusDot } from "@hoggium/ui/features/sidebar/components/items/TaskStatusDot";
+import { taskDot } from "@hoggium/ui/features/sidebar/components/items/taskStatusVocabulary";
+import { taskMetadata } from "@hoggium/ui/features/sidebar/components/ListItemMetadata";
+import { SidebarItem } from "@hoggium/ui/features/sidebar/components/SidebarItem";
 import {
   LIST_ITEM_METADATA_FIELDS,
   type ListItemMetadataField,
   moveListItemMetadataField,
-} from "@posthog/ui/features/sidebar/listItemAppearance";
-import { useSidebarStore } from "@posthog/ui/features/sidebar/sidebarStore";
-import { track } from "@posthog/ui/shell/analytics";
+} from "@hoggium/ui/features/sidebar/listItemAppearance";
+import { useSidebarStore } from "@hoggium/ui/features/sidebar/sidebarStore";
+import { track } from "@hoggium/ui/shell/analytics";
 import { useEffect, useRef, useState } from "react";
 import { SortableListItemMetadataField } from "./SortableListItemMetadataField";
 

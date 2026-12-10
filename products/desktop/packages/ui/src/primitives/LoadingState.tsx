@@ -1,5 +1,5 @@
 import { cn } from "@posthog/quill";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
 import type { ComponentProps } from "react";
 
 interface LoadingStateProps extends Omit<ComponentProps<"div">, "children"> {

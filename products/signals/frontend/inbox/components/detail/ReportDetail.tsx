@@ -131,7 +131,7 @@ function prGuidancePrompt(isRetry: boolean, guidanceQuestion: string | null): st
     if (isRetry) {
         return 'Monitoring research stopped before saving a check. Retry as-is, or add guidance on what to monitor.'
     }
-    return guidanceQuestion ?? 'Tell PostHog which event, property, or action to monitor for this pull request.'
+    return guidanceQuestion ?? 'Tell Hoggium which event, property, or action to monitor for this pull request.'
 }
 
 function prGuidanceDisabledReason(
@@ -142,7 +142,7 @@ function prGuidanceDisabledReason(
     if (expiredReason) {
         return expiredReason
     }
-    return !isRetry && !draftNote.trim() ? 'Add guidance on what PostHog should monitor' : undefined
+    return !isRetry && !draftNote.trim() ? 'Add guidance on what Hoggium should monitor' : undefined
 }
 
 function isUnmeasuredPrReport(
@@ -488,7 +488,7 @@ export function InboxDetailFrame({
         <div className="flex flex-1 flex-col gap-6">
             {report.research_context?.mode === 'data_only' && (
                 <LemonBanner type="info">
-                    This report uses only your PostHog data. Without code access, agents can find problems but can't
+                    This report uses only your Hoggium data. Without code access, agents can find problems but can't
                     trace them to the underlying code, so findings may be less specific.{' '}
                     <Link to={urls.settings('environment-integrations', 'integration-github')}>GitHub access</Link>{' '}
                     helps agents investigate root causes and pinpoint what to change.

@@ -9,7 +9,7 @@ import {
     IconThumbsUpFilled,
     IconX,
 } from '@posthog/icons'
-import { Button, ChatMessageFooter, Input, Text } from '@posthog/quill'
+import { Button, ChatMessageFooter, Input, Text } from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 
@@ -89,7 +89,7 @@ export function QuillSuccessActions({ retriable, hideRatingAndRetry, content }: 
                         >
                             <Input
                                 aria-label="What disappointed you about the answer?"
-                                placeholder="Help us improve PostHog AI…"
+                                placeholder="Help us improve Hoggium AI…"
                                 value={feedback}
                                 onChange={(event) => setFeedback(event.target.value)}
                                 autoFocus

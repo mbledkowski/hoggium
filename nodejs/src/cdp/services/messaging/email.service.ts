@@ -600,7 +600,7 @@ const PRINTABLE_ASCII = /^[\x20-\x7E]*$/
 const RFC_2047_MAX_ENCODED_WORD_LENGTH = 75
 
 // A header the send path sets itself wins, so a caller's List-Unsubscribe can't replace the one marketing mail needs.
-// PostHog's headers go first: SES forwards only the first 10 KB of headers in its event notifications.
+// Hoggium's headers go first: SES forwards only the first 10 KB of headers in its event notifications.
 function withCallerHeaders(own: MessageHeader[], headers: Record<string, string> | undefined): MessageHeader[] {
     if (!headers) {
         return own
@@ -1192,7 +1192,7 @@ export class EmailService {
                     // fault, so it must not enter retry or abort handling.
                     logLevel: 'error',
                     reason: workflowPause.byStaff
-                        ? `Skipping send: PostHog staff paused email sending for this workflow.${pauseDetail} Contact support to get sending re-enabled.`
+                        ? `Skipping send: Hoggium staff paused email sending for this workflow.${pauseDetail} Contact support to get sending re-enabled.`
                         : `Skipping send: email sending is paused for this workflow.${pauseDetail} Resume it from the workflow page once the audience is cleaned up.`,
                     metricName: 'email_paused',
                     statusReason: 'sending_paused',

@@ -1,4 +1,4 @@
-"""Turns a Postmark template into PostHog's Liquid, and says what did not carry over.
+"""Turns a Postmark template into Hoggium's Liquid, and says what did not carry over.
 
 Mustachio has no scope chain: inside `{{#person}}` a name reads only from `person`, and inside `{{#each items}}` the
 parent of an item is the list, so `../../x` reaches the object holding the list. Liquid has no sections at all, so the
@@ -298,7 +298,7 @@ def convert_template(template: dict[str, Any], layout: dict[str, Any] | None = N
         notes.append(f"Postmark couldn't find the layout {layout_alias}, so this template has no layout. Add it again.")
     elif layout is not None:
         notes.append(
-            f"PostHog has no layouts, so this template has its own copy of the layout {layout_alias}. "
+            f"Hoggium has no layouts, so this template has its own copy of the layout {layout_alias}. "
             "A change to one copy doesn't reach the others."
         )
         if not (html_placed and text_placed):
@@ -309,25 +309,25 @@ def convert_template(template: dict[str, Any], layout: dict[str, Any] | None = N
     if tags := list(dict.fromkeys(tag for part in parts for tag in part.unsupported_tags)):
         shown = ", ".join(tags[:_MAX_NOTED_TAGS])
         more = f" and {len(tags) - _MAX_NOTED_TAGS} more" if len(tags) > _MAX_NOTED_TAGS else ""
-        notes.append(f"PostHog can't convert {shown}{more}, so it appears as plain text. Rewrite it in Liquid.")
+        notes.append(f"Hoggium can't convert {shown}{more}, so it appears as plain text. Rewrite it in Liquid.")
     if any(part.uses_this for part in parts):
         notes.append(
             "This template uses `this`. Postmark's template engine reads it as a value named this, not the current "
-            "value, and PostHog does the same. If you meant the current value, change it in Liquid."
+            "value, and Hoggium does the same. If you meant the current value, change it in Liquid."
         )
     if any(part.uses_if for part in parts):
         notes.append(
-            "This template uses `{{#if}}`, which Postmark's syntax page doesn't describe. PostHog shows that part when "
+            "This template uses `{{#if}}`, which Postmark's syntax page doesn't describe. Hoggium shows that part when "
             "the value isn't empty, so check that the output is right."
         )
     if _STYLE_BLOCK.search(html_source):
         notes.append(
-            "Postmark copies CSS from a style block onto each element when it sends. PostHog sends the style block as "
+            "Postmark copies CSS from a style block onto each element when it sends. Hoggium sends the style block as "
             "it is, so check this email in the mail clients you care about."
         )
     if html_source and not any(part.uses_unsubscribe_link for part in parts):
         notes.append(
-            "On a broadcast stream, Postmark adds an unsubscribe link when a template has none. PostHog doesn't, so add "
+            "On a broadcast stream, Postmark adds an unsubscribe link when a template has none. Hoggium doesn't, so add "
             "one with {{ unsubscribe_url }} if you send this as marketing email."
         )
     if template.get("Active") is False:

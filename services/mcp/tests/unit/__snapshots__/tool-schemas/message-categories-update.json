@@ -15,7 +15,7 @@
             "type": "string"
         },
         "name": {
-            "description": "Display name of the category, shown in the PostHog app.",
+            "description": "Display name of the category, shown in the Hoggium app.",
             "maxLength": 128,
             "type": "string"
         },

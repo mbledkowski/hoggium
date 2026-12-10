@@ -4,6 +4,7 @@ import { LemonButton, LemonTag, Link, Tooltip } from '@posthog/lemon-ui'
 
 import { TZLabel } from 'lib/components/TZLabel'
 import { ProfilePicture } from 'lib/lemon-ui/ProfilePicture'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { percentage } from 'lib/utils/numbers'
 import { urls } from 'scenes/urls'
 
@@ -25,6 +26,7 @@ function EnabledText({ enabled }: { enabled: boolean }): JSX.Element {
 }
 
 export function ScannerSetupCard({ scannerId }: { scannerId: string }): JSX.Element | null {
+    const { proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const { scanner, experimentContext } = useValues(replayScannerLogic({ id: scannerId }))
     const { dashboardId } = useValues(scannerDashboardLogic({ scannerId }))
     const { naming } = useModelNaming()
@@ -138,7 +140,7 @@ export function ScannerSetupCard({ scannerId }: { scannerId: string }): JSX.Elem
             {scope && (
                 <LabeledRow label="Experiment">
                     {/* The name loads with the scanner; until then, or for an experiment the viewer can't open, the ID stands in. */}
-                    <Link to={urls.experiment(scope.experimentId)}>
+                    <Link to={urls.experiment(scope.experimentId)} disabledReason={proprietaryFeaturesDisabledReason}>
                         {experimentContext?.experiment.id === scope.experimentId
                             ? experimentContext.experiment.name
                             : `Experiment ${scope.experimentId}`}

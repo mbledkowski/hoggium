@@ -1,9 +1,9 @@
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia } from '@hoggium/quill'
+import { SankeyChart } from '@hoggium/quill-charts'
+import type { SankeyChartConfig } from '@hoggium/quill-charts'
 import { type ReactElement, useMemo } from 'react'
 
 import { emptyStateIllustration } from '@posthog/mcp-ui'
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia } from '@posthog/quill'
-import { SankeyChart } from '@posthog/quill-charts'
-import type { SankeyChartConfig } from '@posthog/quill-charts'
 
 import { parsePathNodeKey } from 'products/product_analytics/frontend/insights/paths/pathsChartTransforms'
 

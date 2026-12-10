@@ -1024,7 +1024,7 @@ class CustomPropertyDefinitionConflictError(Exception):
 
 
 class CanonicalCustomPropertyReadOnlyError(Exception):
-    """Canonical names and types identify the properties that PostHog records.
+    """Canonical names and types identify the properties that Hoggium records.
     Manual API writes must preserve those identifiers and their system-managed values.
     """
 
@@ -1748,7 +1748,7 @@ def create_custom_property_definition(
 
 
 def _assert_canonical_fields_unchanged(definition: CustomPropertyDefinition, fields: dict[str, Any]) -> None:
-    """Refuse a rename or a type change on a canonical property — PostHog owns both.
+    """Refuse a rename or a type change on a canonical property — Hoggium owns both.
 
     Everything else on the definition (description, position in a view) stays editable. Deleting
     it is allowed: the next recorded value recreates it.
@@ -1758,7 +1758,7 @@ def _assert_canonical_fields_unchanged(definition: CustomPropertyDefinition, fie
     for attr in ("name", "display_type"):
         if attr in fields and fields[attr] != getattr(definition, attr):
             raise CanonicalCustomPropertyReadOnlyError(
-                f"'{definition.name}' is set by PostHog, so its {attr.replace('_', ' ')} can't be changed."
+                f"'{definition.name}' is set by Hoggium, so its {attr.replace('_', ' ')} can't be changed."
             )
 
 
@@ -2274,9 +2274,7 @@ _ONE_PROFILE_BINDING_ERROR = "A person/group property source needs exactly one o
 # retry for a full day, while profile sync activities time out after six hours.
 STALE_RUNNING_RUN_AFTER = timedelta(hours=6)
 STALE_ACCOUNT_RUNNING_RUN_AFTER = timedelta(hours=25)
-STALE_RUNNING_RUN_ERROR = (
-    "This run stopped reporting progress. Run the warehouse source again. If it keeps failing, contact support."
-)
+STALE_RUNNING_RUN_ERROR = "This run stopped reporting progress. Run the warehouse source again. If it keeps failing, contact your instance administrator."
 
 
 def _expire_stale_running_runs(team_id: int, runs: "Iterable[CustomPropertySyncRun | None]") -> None:
@@ -5373,7 +5371,7 @@ def set_custom_property_value(
     definition = _get_custom_property_definition(team_id, definition_id)
     if definition is not None and definition.name in CANONICAL_DISPLAY_TYPE_BY_NAME:
         raise CanonicalCustomPropertyReadOnlyError(
-            "This custom property is managed by PostHog and can't be edited manually."
+            "This custom property is managed by Hoggium and can't be edited manually."
         )
     if _source_backed_definition_ids(team_id, [definition_id]):
         raise CustomPropertyValueSourceManaged(
@@ -5400,7 +5398,7 @@ def clear_custom_property_value(
     definition = _get_custom_property_definition(team_id, definition_id)
     if definition is not None and definition.name in CANONICAL_DISPLAY_TYPE_BY_NAME:
         raise CanonicalCustomPropertyReadOnlyError(
-            "This custom property is managed by PostHog and can't be edited manually."
+            "This custom property is managed by Hoggium and can't be edited manually."
         )
     if _source_backed_definition_ids(team_id, [definition_id]):
         raise CustomPropertyValueSourceManaged(

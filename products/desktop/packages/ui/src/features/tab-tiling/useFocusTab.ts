@@ -1,7 +1,7 @@
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
-import type { TabRef } from "@posthog/ui/features/browser-tabs/useGoToTab";
-import { useGoToTab } from "@posthog/ui/features/browser-tabs/useGoToTab";
-import { track } from "@posthog/ui/shell/analytics";
+import type { TabRef } from "@hoggium/ui/features/browser-tabs/useGoToTab";
+import { useGoToTab } from "@hoggium/ui/features/browser-tabs/useGoToTab";
+import { track } from "@hoggium/ui/shell/analytics";
 import { useCallback } from "react";
 import { useTileLayoutStore } from "./tileLayoutStore";
 import { groupForTab, tabIdsIn } from "./tileTree";

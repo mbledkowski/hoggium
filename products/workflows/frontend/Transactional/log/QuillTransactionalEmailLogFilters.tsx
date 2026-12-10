@@ -13,7 +13,7 @@ import {
     InputGroupAddon,
     InputGroupInput,
     InputGroupText,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import type { EmailDeliveryStatusEnumApi } from 'products/messaging/frontend/generated/api.schemas'
 

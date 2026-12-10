@@ -237,7 +237,7 @@ class TestPostHogAppReviewWebhook(SimpleTestCase):
 
         assert response.status_code == 202
         if refreshes:
-            # The PostHog App's installation is not stamphog's, so it must not narrow the match.
+            # The Hoggium App's installation is not stamphog's, so it must not narrow the match.
             broadcast_request_delay.assert_called_once_with(repository="acme/widgets", pr_number=7, installation_id="")
         else:
             broadcast_request_delay.assert_not_called()

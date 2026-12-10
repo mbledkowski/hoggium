@@ -6,8 +6,8 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
-	"github.com/posthog/posthog/bin/hobby-installer/tui/steps"
-	"github.com/posthog/posthog/bin/hobby-installer/ui"
+	"github.com/mbledkowski/hoggium/bin/hobby-installer/tui/steps"
+	"github.com/mbledkowski/hoggium/bin/hobby-installer/ui"
 )
 
 type step int
@@ -43,9 +43,9 @@ type model struct {
 	install  steps.InstallModel
 	complete steps.CompleteModel
 
-	posthogVersion         string
-	posthogVersionExplicit bool
-	posthogDomain          string
+	hoggiumVersion         string
+	hoggiumVersionExplicit bool
+	hoggiumDomain          string
 }
 
 func initialModel() model {
@@ -83,7 +83,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m.advanceStep(msg)
 	case steps.ErrorMsg:
 		m.err = msg.Err
-		m.complete = steps.NewCompleteModel(false, msg.Err.Error(), m.posthogDomain)
+		m.complete = steps.NewCompleteModel(false, msg.Err.Error(), m.hoggiumDomain)
 		m.step = stepComplete
 		return m, m.complete.Init()
 	}
@@ -138,10 +138,10 @@ func (m model) advanceStep(msg steps.StepCompleteMsg) (tea.Model, tea.Cmd) {
 		return m, m.version.Init()
 
 	case stepVersion:
-		m.posthogVersion = msg.Data.(string)
-		m.posthogVersionExplicit = m.version.IsCustomMode() || m.posthogVersion != "latest"
+		m.hoggiumVersion = msg.Data.(string)
+		m.hoggiumVersionExplicit = m.version.IsCustomMode() || m.hoggiumVersion != "latest"
 		if existingDomain := m.domain.GetExistingDomain(); existingDomain != "" {
-			m.posthogDomain = existingDomain
+			m.hoggiumDomain = existingDomain
 			m.step = stepChecks
 			m.checks = steps.NewChecksModel()
 			return m, m.checks.Init()
@@ -151,7 +151,7 @@ func (m model) advanceStep(msg steps.StepCompleteMsg) (tea.Model, tea.Cmd) {
 		return m, m.domain.Init()
 
 	case stepDomain:
-		m.posthogDomain = msg.Data.(string)
+		m.hoggiumDomain = msg.Data.(string)
 		m.step = stepChecks
 		m.checks = steps.NewChecksModel()
 		return m, m.checks.Init()
@@ -159,11 +159,11 @@ func (m model) advanceStep(msg steps.StepCompleteMsg) (tea.Model, tea.Cmd) {
 	case stepChecks:
 		m.step = stepInstall
 		m.install = steps.NewInstallModel()
-		m.install.SetConfig(m.mode == modeUpgrade, m.posthogVersion, m.posthogVersionExplicit, m.posthogDomain)
+		m.install.SetConfig(m.mode == modeUpgrade, m.hoggiumVersion, m.hoggiumVersionExplicit, m.hoggiumDomain)
 		return m, m.install.Init()
 	case stepInstall:
 		m.step = stepComplete
-		m.complete = steps.NewCompleteModel(true, "", m.posthogDomain)
+		m.complete = steps.NewCompleteModel(true, "", m.hoggiumDomain)
 		return m, m.complete.Init()
 	}
 	return m, nil

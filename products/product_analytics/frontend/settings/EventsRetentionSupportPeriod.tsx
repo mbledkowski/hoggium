@@ -39,7 +39,7 @@ export function EventsRetentionSupportPeriod({
     return (
         <>
             <span className="font-semibold">{retentionPeriodLabel(modalProps.supportMonths)}</span>
-            <LemonTag>Set by PostHog support</LemonTag>
+            <LemonTag>Set by an administrator</LemonTag>
             <LemonButton
                 type="secondary"
                 size="small"

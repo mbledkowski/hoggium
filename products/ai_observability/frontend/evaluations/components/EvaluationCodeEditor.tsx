@@ -8,6 +8,8 @@ import { LemonMenu, LemonMenuItem } from 'lib/lemon-ui/LemonMenu'
 import { CodeEditorResizeable } from 'lib/monaco/CodeEditorResizable'
 import { openAiPrompt } from 'lib/utils/openAiPrompt'
 
+import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
+
 import { useAttachedContext } from 'products/posthog_ai/frontend/api/logics'
 
 import { evaluationIsDetector } from '../constants'
@@ -52,7 +54,7 @@ const HOG_EVAL_COMMON_GLOBAL_DEFINITIONS: readonly HogGlobalDefinition[] = [
         },
         fields: [
             { name: 'uuid', type: 'string', description: 'The event UUID.' },
-            { name: 'event', type: 'string', description: 'The PostHog event name.' },
+            { name: 'event', type: 'string', description: 'The Hoggium event name.' },
             { name: 'timestamp', type: 'string', description: 'When the event was captured.' },
             { name: 'input', type: 'string', description: 'The raw input serialized as a string.' },
             { name: 'output', type: 'string', description: 'The raw output serialized as a string.' },
@@ -191,6 +193,7 @@ const HOG_EVAL_GLOBALS_BY_TARGET = {
 export function EvaluationCodeEditor(): JSX.Element {
     const { evaluation } = useValues(llmEvaluationLogic)
     const { setHogSource, setAllowsNA, setTrueIsFailure } = useActions(llmEvaluationLogic)
+    const { aiChatBackendAvailable } = useValues(aiShellLogic)
 
     useAttachedContext(
         evaluation?.evaluation_type === 'hog' ? hogAdaptContext(evaluation, evaluation.evaluation_config.source) : null
@@ -267,9 +270,10 @@ export function EvaluationCodeEditor(): JSX.Element {
                             size="xsmall"
                             icon={<IconSparkles />}
                             onClick={() => void openAiPrompt(HOG_ADAPT_PROMPT)}
+                            disabledReason={aiChatBackendAvailable ? undefined : AI_CHAT_UNAVAILABLE_REASON}
                             data-attr="llma-evaluation-hog-adapt-with-ai"
                         >
-                            Adapt with PostHog AI
+                            Adapt with Hoggium AI
                         </LemonButton>
                     </div>
                     <div className="flex items-center gap-2">

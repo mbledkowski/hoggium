@@ -3,7 +3,7 @@ name: auditing-warehouse-source-health
 metadata:
   audience: customer
 description: >
-  Audit the health of a PostHog project's data warehouse sources and syncs — find every broken or degraded source
+  Audit the health of a Hoggium project's data warehouse sources and syncs — find every broken or degraded source
   connection, sync schema, and webhook channel. Use when the user asks "why are my imports failing?", "what's broken
   with my sources?", "why is my warehouse data stale?", or wants a one-shot triage of source/sync health before
   deciding where to dig in. Produces a prioritized report grouped by severity, with recommended next steps. For
@@ -137,7 +137,7 @@ Do not judge staleness by `last_synced_at`. It moves only when a sync loads new 
 with few writes, can have an old `last_synced_at` while every sync succeeds. Report that as "no new data", not as a
 broken sync.
 
-`last_checked_at` is null until the first successful sync. For a schema whose last successful sync ran before PostHog
+`last_checked_at` is null until the first successful sync. For a schema whose last successful sync ran before Hoggium
 recorded `last_checked_at`, the API returns `last_synced_at` in its place. So when `last_checked_at` is null, or is old
 and equal to `last_synced_at`, check the job history before you call the schema broken. Query
 `system.source_sync_jobs` with `execute-sql`:

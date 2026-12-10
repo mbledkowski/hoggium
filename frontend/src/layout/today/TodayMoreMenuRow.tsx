@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { DropdownMenuItem, cn } from '@posthog/quill'
+import { DropdownMenuItem, cn } from '@hoggium/quill'
 
 import { TODAY_PANE_INTROS } from './todayPaneIntros'
 import { TODAY_PANES } from './todayRailItems'

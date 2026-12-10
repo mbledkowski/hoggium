@@ -1,5 +1,5 @@
 import { IconFilter } from '@posthog/icons'
-import { Badge, Button, Text, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Badge, Button, Text, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import { IconSubArrowRight } from 'lib/lemon-ui/icons'
 

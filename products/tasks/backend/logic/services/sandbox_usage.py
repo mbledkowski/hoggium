@@ -4,7 +4,7 @@ One ``SandboxSession`` row per provisioned sandbox records its resource shape an
 the boundary timestamps of its lifetime (provisioned / user-attributed / last user
 activity / ended). The ledger stores raw usage only — no pricing or credit
 conversion — so any billable-window policy can be computed later without a
-backfill. Pre-warm time is PostHog's cost: a warm sandbox stays unattributed until
+backfill. Pre-warm time is Hoggium's cost: a warm sandbox stays unattributed until
 a user claims its run with their first message.
 
 The write helpers swallow and log every failure: the ledger must never break
@@ -444,7 +444,7 @@ class SandboxComputeUsageByTeam:
     credits: list[tuple[int, int]]
     cpu_millicore_seconds: list[tuple[int, int]]
     memory_mib_seconds: list[tuple[int, int]]
-    # Never part of `credits`: it bills into the PostHog AI meter, `credits` into PostHog Desktop's.
+    # Never part of `credits`: it bills into the Hoggium AI meter, `credits` into Hoggium Desktop's.
     ai_credits: list[tuple[int, int]] = field(default_factory=list)
 
 

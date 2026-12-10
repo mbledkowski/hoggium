@@ -50,7 +50,7 @@ class OrganizationAITermsAdmin(admin.ModelAdmin):
     def get_fields(self, request: HttpRequest, obj: OrganizationAITerms | None = None) -> tuple[str, ...]:
         return ("id", "name", "is_ai_data_processing_approved", "desktop_beta_terms_display")
 
-    @admin.display(description="PostHog Desktop beta terms")
+    @admin.display(description="Hoggium Desktop beta terms")
     def desktop_beta_terms_display(self, organization: OrganizationAITerms) -> SafeString:
         accepted = "Accepted" if _desktop_beta_terms_accepted(organization) else "Not accepted"
         return format_html(

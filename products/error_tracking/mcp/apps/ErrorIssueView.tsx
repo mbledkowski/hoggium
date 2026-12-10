@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 
 import { DescriptionList, formatDate } from '@posthog/mcp-ui'
-import { Badge, Button, Card, CardContent } from '@posthog/quill'
+import { Badge, Button, Card, CardContent } from '@hoggium/quill'
 
 import type { ErrorTrackingIssueSummaryApi, IssueSummaryStatusEnumApi } from '../../frontend/generated/api.schemas'
 

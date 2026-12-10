@@ -59,6 +59,10 @@ function tokenRequests(runtime: FakeRuntime): FakeRuntime['requests'] {
 }
 
 describe('OAuth credentials', () => {
+    test('the CLI logs in as the public client the instance provisions', () => {
+        expect(HOG_CLIENT_ID).toBe('hoggium-cli')
+    })
+
     test.each([
         ['renews a token PostHog rejects and sends the request once more', 3_600_000, 0, 'pha_new', 2, OK],
         ['renews a token about to expire mid-command before it sends', 11 * 60_000, 2 * 60_000, 'pha_new', 1, OK],
@@ -123,7 +127,7 @@ describe('OAuth credentials', () => {
         expect(tokenRequests(runtime)).toEqual([])
     })
 
-    test('a stored personal API key that PostHog rejects is sent only once', async () => {
+    test('a stored personal API key that Hoggium rejects is sent only once', async () => {
         const record = { store: 'keychain', type: 'personal_api_key', projectId: '42', host: EU }
         const runtime = fakeRuntime({
             files: { [SETTINGS_FILE]: JSON.stringify({ logins: { [EU]: { '42': record } }, host: EU }) },
@@ -138,7 +142,7 @@ describe('OAuth credentials', () => {
         expect(runtime.requests).toHaveLength(1)
     })
 
-    test('renew a token about to expire, keeping the refresh token PostHog did not rotate', async () => {
+    test('renew a token about to expire, keeping the refresh token Hoggium did not rotate', async () => {
         const runtime = fakeRuntime({
             ...stored('pha_old', 30_000),
             respond: () => ({ status: 200, body: { access_token: 'pha_new', expires_in: 3600, scope: 'openid' } }),
@@ -229,7 +233,7 @@ describe('OAuth credentials', () => {
         expect((error as HogError).code).toBe('session_expired')
     })
 
-    test('a renewal and a logout that PostHog redirects never send the refresh token to where it points', async () => {
+    test('a renewal and a logout that Hoggium redirects never send the refresh token to where it points', async () => {
         const runtime = fakeRuntime({
             ...stored('pha_old', 30_000),
             respond: (url) =>

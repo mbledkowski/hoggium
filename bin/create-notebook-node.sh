@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Script to create a new PostHog notebook node
+# Script to create a new Hoggium notebook node
 # Usage: ./bin/create-notebook-node.sh
 
 set -e
@@ -15,7 +15,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
 
 # Ask for node name
-echo -e "${BLUE}Creating a new PostHog notebook node${NC}"
+echo -e "${BLUE}Creating a new Hoggium notebook node${NC}"
 echo ""
 read -p "Enter the node name (PascalCase, e.g., 'RelatedGroups'): " NODE_NAME
 

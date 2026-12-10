@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { lemonToast } from '@posthog/lemon-ui'
-import { Text } from '@posthog/quill'
+import { Text } from '@hoggium/quill'
 
 import api from 'lib/api'
 import { FEATURE_FLAGS } from 'lib/constants'
@@ -25,7 +25,7 @@ import { QuillDataWarehouseManagedViewsetCard } from './QuillDataWarehouseManage
 
 const PRODUCT_TITLE = 'Managed viewsets'
 const PRODUCT_DESCRIPTION =
-    'Configure automatically managed database views for analytics features. These views are created and maintained by PostHog to provide optimized data access.'
+    'Configure automatically managed database views for analytics features. These views are created and maintained by Hoggium to provide optimized data access.'
 
 const UPCOMING_MESSAGE =
     'Managed viewsets is an upcoming feature. It will be available as part of a future product release.'

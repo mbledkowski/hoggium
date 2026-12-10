@@ -1,14 +1,14 @@
 import { Button, Text } from "@posthog/quill";
 import type { BrowserTab } from "@posthog/shared";
-import { WebsiteDashboard } from "@posthog/ui/features/canvas/components/WebsiteDashboard";
-import { TaskDetail } from "@posthog/ui/features/task-detail/components/TaskDetail";
+import { WebsiteDashboard } from "@hoggium/ui/features/canvas/components/WebsiteDashboard";
+import { TaskDetail } from "@hoggium/ui/features/task-detail/components/TaskDetail";
 import {
   getCachedTask,
   getCachedTaskDetail,
   taskDetailQuery,
-} from "@posthog/ui/features/tasks/queries";
-import { pickFreshestTask } from "@posthog/ui/features/tasks/taskFreshness";
-import { TaskDetailSkeleton } from "@posthog/ui/router/routeSkeletons";
+} from "@hoggium/ui/features/tasks/queries";
+import { pickFreshestTask } from "@hoggium/ui/features/tasks/taskFreshness";
+import { TaskDetailSkeleton } from "@hoggium/ui/router/routeSkeletons";
 import { useQuery } from "@tanstack/react-query";
 import { memo } from "react";
 import { TileRouter } from "./TileRouter";

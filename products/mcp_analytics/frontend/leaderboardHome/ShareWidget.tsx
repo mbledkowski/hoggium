@@ -1,7 +1,7 @@
 import { type ReactNode, useMemo, useState } from 'react'
 
-import { type ChartTheme, type TimeInterval, type TooltipContext } from '@posthog/quill-charts'
-import { Button, ToggleGroup, ToggleGroupItem } from '@posthog/quill-primitives'
+import { type ChartTheme, type TimeInterval, type TooltipContext } from '@hoggium/quill-charts'
+import { Button, ToggleGroup, ToggleGroupItem } from '@hoggium/quill-primitives'
 
 import { type AiLab } from 'lib/components/BrandMark/aiLabShades'
 import { cn } from 'lib/utils/css-classes'

@@ -2,7 +2,7 @@ import { ColumnDef } from '@tanstack/react-table'
 import { useState } from 'react'
 
 import { IconChevronRight } from '@posthog/icons'
-import { DataTable, Skeleton } from '@posthog/quill'
+import { DataTable, Skeleton } from '@hoggium/quill'
 
 import { ReleaseTimelineAxis } from './ReleaseTimelineAxis'
 import { ReleaseTrackGrid } from './ReleaseTrackGrid'

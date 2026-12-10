@@ -163,7 +163,7 @@ export function LiveFilterSheet({ onClose }: { onClose: () => void }): ReactElem
                             <View style={styles.switchRow}>
                                 <View style={styles.switchLabel}>
                                     <Text style={styles.label}>Exclude bot traffic</Text>
-                                    <Text style={styles.hint}>Hide events PostHog identifies as bots.</Text>
+                                    <Text style={styles.hint}>Hide events Hoggium identifies as bots.</Text>
                                 </View>
                                 <Switch
                                     accessibilityLabel="Exclude bot traffic"

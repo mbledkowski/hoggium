@@ -1,6 +1,6 @@
 import { type ReactElement } from 'react'
 
-import { Highlight } from '@posthog/quill'
+import { Highlight } from '@hoggium/quill'
 
 import { storyTextParts } from './storyMarks'
 

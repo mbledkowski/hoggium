@@ -427,7 +427,7 @@ def get_or_create_saved_insight(
 
 
 def create_sample_insight(*, team_id: int, name: str, description: str, query: dict[str, Any]) -> int:
-    """Create an insight that PostHog generates for a dashboard, with no author, and return its id."""
+    """Create an insight that Hoggium generates for a dashboard, with no author, and return its id."""
     return logic.create_sample_insight(team_id=team_id, name=name, description=description, query=query)
 
 

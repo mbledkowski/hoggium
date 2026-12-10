@@ -685,7 +685,7 @@ class TestHandlePosthogLinkUnfurl(APIBaseTest):
         mock_resolve: MagicMock,
     ) -> None:
         # Slack credits a bot-posted message to our bot user or to a placeholder author, and neither
-        # resolves to a PostHog user, so without this path a chart link in the agent's answer never
+        # resolves to a Hoggium user, so without this path a chart link in the agent's answer never
         # unfurls. The attribution stays narrow: a thread whose run was told to share links, and the
         # actor is the one the run recorded rather than the mapping's stale column.
         write_auth_state_ok(self.integration.id, bot_user_id="U_OUR_BOT")
@@ -780,7 +780,7 @@ class TestHandlePosthogLinkUnfurl(APIBaseTest):
             for payload in mock_client.chat_unfurl.call_args.kwargs["unfurls"].values()
             for block in payload["blocks"]
         ]
-        return [block for block in blocks if block["type"] == "context" and "@PostHog" in block["elements"][0]["text"]]
+        return [block for block in blocks if block["type"] == "context" and "@Hoggium" in block["elements"][0]["text"]]
 
     @parameterized.expand([("ai_approved", True, 1), ("ai_not_approved", False, 0)])
     @patch("products.slack_app.backend.api.resolve_slack_user")
@@ -823,7 +823,7 @@ class TestHandlePosthogLinkUnfurl(APIBaseTest):
         self._unfurl_links([f"http://testserver/project/{self.team.pk}/insights/{self.insight.short_id}"])
 
         text = self._invite_blocks(mock_client)[0]["elements"][0]["text"]
-        assert "Set up the @PostHog bot" in text
+        assert "Set up the @Hoggium bot" in text
         assert "about this insight here" in text
         assert "mention" not in text
 

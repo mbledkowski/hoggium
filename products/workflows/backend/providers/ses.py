@@ -419,7 +419,7 @@ def _raise_if_domain_setup_denied(error: ClientError, domain: str) -> None:
     if error.response["Error"]["Code"] in ("AccessDenied", "AccessDeniedException"):
         logger.warning("SES denied setting up email domain '%s'", domain, exc_info=error)
         raise exceptions.ValidationError(
-            "Our email provider refused to set up this domain. Contact support for help."
+            "Our email provider refused to set up this domain. Contact your instance administrator for help."
         ) from error
 
 
@@ -683,7 +683,7 @@ class SESProvider:
         if foreign_tenants:
             raise exceptions.ValidationError(
                 "This domain is already associated with another organization in SES. "
-                "Please contact support if you believe this is a mistake."
+                "Please contact your instance administrator if you believe this is a mistake."
             )
 
         # NOTE: For sesv1, domain Identity creation is done through verification

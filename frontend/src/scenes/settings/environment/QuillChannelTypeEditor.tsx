@@ -7,7 +7,7 @@ import {
     AutocompleteList,
     Button,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { PropertyValue } from 'lib/components/PropertyFilters/components/PropertyValue'
 import { VerticalNestedDND } from 'lib/components/VerticalNestedDND/VerticalNestedDND'

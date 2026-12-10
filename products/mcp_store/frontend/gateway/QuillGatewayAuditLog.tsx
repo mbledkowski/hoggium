@@ -22,7 +22,7 @@ import {
     ToggleGroup,
     ToggleGroupItem,
     DataTableProps,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { QuillPersonAvatar } from 'lib/components/QuillPersonAvatar/QuillPersonAvatar'
 import { QuillTablePagination } from 'lib/components/QuillTablePagination/QuillTablePagination'

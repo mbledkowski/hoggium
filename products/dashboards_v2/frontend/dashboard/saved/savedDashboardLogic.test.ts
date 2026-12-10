@@ -205,13 +205,13 @@ describe('savedDashboardLogic', () => {
         ])
     })
 
-    it('makes a board managed outside PostHog read-only', async () => {
+    it('makes a board managed outside Hoggium read-only', async () => {
         useMocks({ get: { [BOARD_URL]: () => ({ ...board(1, 'Mine'), managed_by: 'iac' }) } })
         logic = savedDashboardLogic({ uid: 'b1' })
         logic.mount()
         await expectLogic(logic).toFinishAllListeners()
 
-        expect(logic.values.disabledReasonFor('moveTile')).toContain('managed outside PostHog')
+        expect(logic.values.disabledReasonFor('moveTile')).toContain('managed outside Hoggium')
         logic.actions.openDashboard({ ...logic.values.dashboard!, title: 'Imported' })
         expect(logic.values.dashboard!.title).toBe('Mine')
     })

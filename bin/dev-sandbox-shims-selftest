@@ -41,7 +41,7 @@ check wrap pnpm i
 check wrap pnpm add lodash
 check wrap pnpm update
 check wrap pnpm up
-check wrap pnpm --filter=@posthog/frontend install
+check wrap pnpm --filter=@hoggium/frontend install
 # pnpm: everything else passes through
 check pass pnpm dev
 check pass pnpm exec tsc

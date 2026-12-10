@@ -20,7 +20,7 @@ from django.views.decorators.http import require_safe
 from posthog.dataclasses import frozen
 
 CLI_CATALOG_JSON = Path(settings.BASE_DIR) / "services" / "mcp" / "dist" / "cli-catalog.json"
-BUILD_COMMAND = "pnpm --filter=@posthog/mcp run build:cli:catalog"
+BUILD_COMMAND = "pnpm --filter=@hoggium/mcp run build:cli:catalog"
 
 # hog checks for a new catalog once a day, and a deploy is the only thing that changes it.
 CACHE_MAX_AGE_SECONDS = 60 * 60
@@ -66,7 +66,7 @@ def cli_catalog(request: HttpRequest) -> HttpResponseBase:
     catalog = load_cli_catalog(CLI_CATALOG_JSON)
     if catalog is None:
         return JsonResponse(
-            {"detail": f"This PostHog has no CLI tool catalog. Build it with `{BUILD_COMMAND}`."}, status=404
+            {"detail": f"This Hoggium has no CLI tool catalog. Build it with `{BUILD_COMMAND}`."}, status=404
         )
 
     accepts_gzip = re.search(r"\bgzip\b", request.headers.get("Accept-Encoding", "")) is not None

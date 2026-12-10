@@ -1,4 +1,4 @@
-import type { FileAttachment } from "@posthog/core/message-editor/content";
+import type { FileAttachment } from "@hoggium/core/message-editor/content";
 import {
   isGifFile,
   isRasterImageFile,
@@ -7,8 +7,8 @@ import {
 import {
   Attachment,
   type AttachmentUploadStatus,
-} from "@posthog/ui/features/message-editor/components/Attachment";
-import { SafeImagePreview } from "@posthog/ui/primitives/SafeImagePreview";
+} from "@hoggium/ui/features/message-editor/components/Attachment";
+import { SafeImagePreview } from "@hoggium/ui/primitives/SafeImagePreview";
 import { Dialog, Flex, Text } from "@radix-ui/themes";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";

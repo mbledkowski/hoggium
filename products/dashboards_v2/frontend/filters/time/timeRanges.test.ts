@@ -1,4 +1,4 @@
-import { CUSTOM_RANGE } from '@posthog/quill'
+import { CUSTOM_RANGE } from '@hoggium/quill'
 
 import { type TimeRangePreset, describeTimeRange, fromPickerValue, toPickerValue } from './timeRanges'
 import { type TimeRange } from './timeRangeSchema'

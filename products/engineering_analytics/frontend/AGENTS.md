@@ -29,6 +29,6 @@ These rules add to `frontend/src/AGENTS.md`. Use `scenes/RepoOverviewScene.tsx` 
 
 ## Components and copy
 
-- Use Lemon components outside charts, `@posthog/quill-charts` for charts, and `MetricTile` or `StatCard` for headline figures.
-- Import from `@posthog/quill` only for UI behind the `today-rail-nav` feature flag. Read [`frontend/src/design.md`](../../../frontend/src/design.md) before you add that UI.
+- Use Lemon components outside charts, `@hoggium/quill-charts` for charts, and `MetricTile` or `StatCard` for headline figures.
+- Import from `@hoggium/quill` only for UI behind the `today-rail-nav` feature flag. Read [`frontend/src/design.md`](../../../frontend/src/design.md) before you add that UI.
 - Do not put a paragraph under a section title. Method caveats go in column and card tooltips.

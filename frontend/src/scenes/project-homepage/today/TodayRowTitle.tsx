@@ -1,7 +1,7 @@
 import { Collapsible } from '@base-ui/react/collapsible'
 import type { MouseEvent } from 'react'
 
-import { Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 

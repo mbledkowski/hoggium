@@ -195,8 +195,8 @@
                       "@posthog/*",
                       "!@posthog/shared",
                       "!@posthog/platform",
-                      "!@posthog/workspace-client",
-                      "!@posthog/api-client"
+                      "!@hoggium/workspace-client",
+                      "!@hoggium/api-client"
                     ],
                     "message": "core is a pure layer. Allowed @posthog deps: shared, platform, workspace-client, api-client. Never ui/* or workspace-server/*."
                   }
@@ -253,8 +253,8 @@
                       "electron",
                       "node:*",
                       "@posthog/*",
-                      "!@posthog/api-client",
-                      "!@posthog/workspace-server"
+                      "!@hoggium/api-client",
+                      "!@hoggium/workspace-server"
                     ],
                     "message": "workspace-client must run in any JS environment."
                   }
@@ -305,13 +305,13 @@
                 "patterns": [
                   {
                     "group": [
-                      "@posthog/ui",
-                      "@posthog/api-client",
-                      "@posthog/core",
-                      "@posthog/workspace-client",
-                      "@posthog/host-router"
+                      "@hoggium/ui",
+                      "@hoggium/api-client",
+                      "@hoggium/core",
+                      "@hoggium/workspace-client",
+                      "@hoggium/host-router"
                     ],
-                    "message": "workspace-server must not depend on UI, the PostHog API, core, workspace-client, or host-router."
+                    "message": "workspace-server must not depend on UI, the Hoggium API, core, workspace-client, or host-router."
                   }
                 ]
               }
@@ -331,11 +331,11 @@
                 "paths": {
                   "@posthog/quill": {
                     "importNames": ["Spinner"],
-                    "message": "Use Spinner or LoadingState from @posthog/ui/primitives so every loading indicator shares one glyph, size scale and compositor-only animation."
+                    "message": "Use Spinner or LoadingState from @hoggium/ui/primitives so every loading indicator shares one glyph, size scale and compositor-only animation."
                   },
                   "@radix-ui/themes": {
                     "importNames": ["Spinner"],
-                    "message": "Use Spinner or LoadingState from @posthog/ui/primitives so every loading indicator shares one glyph, size scale and compositor-only animation."
+                    "message": "Use Spinner or LoadingState from @hoggium/ui/primitives so every loading indicator shares one glyph, size scale and compositor-only animation."
                   },
                   "@phosphor-icons/react": {
                     "importNames": [
@@ -346,7 +346,7 @@
                       "CircleNotch",
                       "CircleNotchIcon"
                     ],
-                    "message": "Use Spinner from @posthog/ui/primitives/Spinner instead of spinning a phosphor glyph."
+                    "message": "Use Spinner from @hoggium/ui/primitives/Spinner instead of spinning a phosphor glyph."
                   }
                 },
                 "patterns": [
@@ -355,12 +355,12 @@
                       "electron",
                       "node:*",
                       "@posthog/*",
-                      "!@posthog/core",
-                      "!@posthog/api-client",
+                      "!@hoggium/core",
+                      "!@hoggium/api-client",
                       "!@posthog/shared",
                       "!@posthog/shared/*",
-                      "!@posthog/workspace-client",
-                      "!@posthog/workspace-client/client",
+                      "!@hoggium/workspace-client",
+                      "!@hoggium/workspace-client/client",
                       "!@posthog/platform",
                       "!@posthog/platform/*",
                       "!@posthog/quill",

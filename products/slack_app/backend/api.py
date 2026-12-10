@@ -258,7 +258,7 @@ SLACK_PLACEHOLDER_USER_ID = "U00"
 ONBOARDING_DEDUPE_TTL_SECONDS = 60 * 10
 
 # Shown when the alerts platform owns an insight alert and refuses a snooze from Slack.
-NOT_SNOOZABLE_FROM_SLACK = "This alert couldn't be snoozed from Slack. Snooze it in PostHog instead."
+NOT_SNOOZABLE_FROM_SLACK = "This alert couldn't be snoozed from Slack. Snooze it in Hoggium instead."
 
 EDITED_MENTION_WINDOW_SECONDS = 60 * 60
 # Outlives the window, because an expired marker would let an edit start a second run.
@@ -360,7 +360,7 @@ def _clear_pending_repo_picker(*, integration_id: int, channel: str, thread_ts: 
 class SlackUserContext:
     user: User
     # `None` on the linked-user path: the OAuth link binds slack_user_id to a
-    # PostHog user without ever consulting Slack's email, so no value is
+    # Hoggium user without ever consulting Slack's email, so no value is
     # available. The email-matching path still always populates this.
     slack_email: str | None
 
@@ -392,12 +392,12 @@ class RulesCommand:
 
 
 QUOTA_EXHAUSTED_MESSAGE = (
-    "Your team has used its monthly PostHog AI credits. "
+    "Your team has used its monthly Hoggium AI credits. "
     "Top up at https://us.posthog.com/organization/billing to continue."
 )
 
 AI_PROCESSING_NOT_APPROVED_MESSAGE = (
-    ":lock: *PostHog AI is turned off for your organization*\n"
+    ":lock: *Hoggium AI is turned off for your organization*\n"
     "I can't work on this request until AI analysis is on. "
     "Ask an organization admin to turn it on in <{settings_url}|organization settings>."
 )
@@ -544,7 +544,7 @@ def resolve_slack_user(
     *,
     post_feedback: bool = True,
 ) -> SlackUserContext | None:
-    """Resolve a Slack user to a PostHog user. Posts an ephemeral error message and returns None on failure (unless post_feedback is False)."""
+    """Resolve a Slack user to a Hoggium user. Posts an ephemeral error message and returns None on failure (unless post_feedback is False)."""
     if slack_user_id == SLACK_PLACEHOLDER_USER_ID:
         # There is no real user behind the placeholder, so there is nobody to
         # resolve or to post feedback to.
@@ -554,7 +554,7 @@ def resolve_slack_user(
         slack_team_id = integration.integration_id
 
         # Linked-user path: when the user has bound their Slack identity to a
-        # PostHog account via the OAuth link flow, we resolve directly without
+        # Hoggium account via the OAuth link flow, we resolve directly without
         # paying for users.info / email matching. Falls through to the email
         # path on miss so this stays additive — a workspace with no links
         # behaves exactly like before.
@@ -581,8 +581,8 @@ def resolve_slack_user(
                         slack_user_id,
                         thread_ts,
                         (
-                            "Sorry, you don't have access to the PostHog project connected to this Slack workspace. "
-                            "Please ask an admin of your PostHog organization to grant you access."
+                            "Sorry, you don't have access to the Hoggium project connected to this Slack workspace. "
+                            "Please ask an admin of your Hoggium organization to grant you access."
                         ),
                     )
                 return None
@@ -608,7 +608,7 @@ def resolve_slack_user(
                     (
                         "Sorry, I couldn't find your email address in Slack. "
                         "Please make sure your email is visible in your Slack profile, "
-                        "and contact the PostHog team if the issue persists."
+                        "and contact the Hoggium team if the issue persists."
                     ),
                     prefer_thread_message=True,
                 )
@@ -646,7 +646,7 @@ def resolve_slack_user(
                     thread_ts,
                     (
                         f"Sorry, I couldn't find {slack_email} in the {organization_name} organization. "
-                        f"Please make sure you're a member of that PostHog organization."
+                        f"Please make sure you're a member of that Hoggium organization."
                     ),
                     prefer_thread_message=True,
                 )
@@ -685,8 +685,8 @@ def resolve_slack_user(
                     slack_user_id,
                     thread_ts,
                     (
-                        "Sorry, you don't have access to the PostHog project connected to this Slack workspace. "
-                        "Please ask an admin of your PostHog organization to grant you access."
+                        "Sorry, you don't have access to the Hoggium project connected to this Slack workspace. "
+                        "Please ask an admin of your Hoggium organization to grant you access."
                     ),
                 )
             return None
@@ -705,7 +705,7 @@ def resolve_slack_user(
         return None
 
 
-# Slack delivers a single webhook URL per app, but the workspace's PostHog Integration may live
+# Slack delivers a single webhook URL per app, but the workspace's Hoggium Integration may live
 # in either Cloud region. Whichever region Slack hits, we route the event to the region that
 # owns the workspace. US is the primary; when both regions hold a row for the same workspace
 # (only possible during cutover or migration), US wins. This means:
@@ -1001,7 +1001,7 @@ _VALID_WORKSPACE_CLAIM_KINDS = frozenset(SLACK_INTEGRATION_KINDS)
 def slack_workspace_claims_view(request: HttpRequest) -> HttpResponse:
     """Cross-region probe: does this region hold an Integration row for the given Slack workspace?
 
-    Both Cloud regions provision the PostHog Desktop Slack signing secret, so a region can HMAC-sign
+    Both Cloud regions provision the Hoggium Desktop Slack signing secret, so a region can HMAC-sign
     a small JSON body and the receiver can verify it with the same routine that validates real
     Slack webhooks. The signed body covers every filter, so a captured signature cannot be replayed
     against a different workspace.
@@ -1405,7 +1405,7 @@ def _resolve_pending_repo_picker_from_followup(event: dict[str, Any], integratio
 
     mentioning_user_id = pending_picker.get("mentioning_user_id")
     if not isinstance(mentioning_user_id, int):
-        # Without a known PostHog user we can't scope the picker to a personal install;
+        # Without a known Hoggium user we can't scope the picker to a personal install;
         # let the message fall through to the standard flow, which will re-resolve and re-post.
         return False
 
@@ -1498,7 +1498,7 @@ _MENTION_WITH_TRAILING_SLASH_RE = re.compile(r"<@[A-Z0-9]+>(/?)")
 def _every_mention_is_a_path_segment(event: dict[str, Any]) -> bool:
     """Whether every user mention in the text is glued to a following ``/``.
 
-    Slack linkifies a typed ``@PostHog`` even inside an org-scoped package or repo path, so
+    Slack linkifies a typed ``@Hoggium`` even inside an org-scoped package or repo path, so
     ``@PostHog/react-native-plugin`` reaches us as ``<@BOT>/react-native-plugin`` and fires a
     real ``app_mention``. Nobody addressed the app in that message, they named a package, and
     answering it starts an agent run against a prompt that is only the path's tail.
@@ -1538,7 +1538,7 @@ def _app_mention_ignore_reason(event: dict[str, Any]) -> str | None:
       mention is edited. The new event_id bypasses Temporal workflow dedup, so without
       this guard the edit spawns a duplicate task alongside the original.
     - "bot_author" / "app_authored": see ``_app_authorship_ignore_reason``. Foreign bots
-      that quote `<@PostHog>` in their text (incident bots, alert relays, our own
+      that quote `<@Hoggium>` in their text (incident bots, alert relays, our own
       notifications integration) would trigger reply loops on every re-post.
     - "path_mention": see ``_every_mention_is_a_path_segment``.
     """
@@ -1885,7 +1885,7 @@ def resolve_posthog_user_from_event(
     candidate_integrations: Sequence[WorkspaceIntegration],
     slack_email: str | None = None,
 ) -> User | None:
-    """Resolve the acting Slack user to a PostHog ``User`` who is a member of
+    """Resolve the acting Slack user to a Hoggium ``User`` who is a member of
     at least one organization connected to this Slack workspace.
 
     The probe is used to call Slack's ``users.info``; the candidate list scopes
@@ -1903,7 +1903,7 @@ def resolve_posthog_user_from_event(
         return None
 
     # Linked-user path: short-circuit the email match when the user has bound
-    # their Slack identity to a PostHog account.
+    # their Slack identity to a Hoggium account.
     slack_team_id = probe_integration.integration_id
     linked_user = find_linked_posthog_user(
         slack_user_id=slack_user_id,
@@ -1944,7 +1944,7 @@ def _post_pick_a_project_hint(
     candidates: Sequence[WorkspaceIntegration],
     event: dict[str, Any],
 ) -> bool:
-    """Tell the user that this workspace is connected to multiple PostHog
+    """Tell the user that this workspace is connected to multiple Hoggium
     projects, list the ones they can reach, and point at the two ways to pick one.
 
     The slash command reads the same on both surfaces this runs on: a channel mention, and a DM,
@@ -1959,7 +1959,7 @@ def _post_pick_a_project_hint(
     if not isinstance(slack_user_id, str) or not isinstance(channel, str) or not isinstance(thread_ts, str):
         return False
     text = pick_a_project_message(
-        "This Slack workspace is connected to multiple PostHog projects. You can work in any of these:",
+        "This Slack workspace is connected to multiple Hoggium projects. You can work in any of these:",
         candidates,
         set_command=SLASH_COMMAND_PREFIX,
         home_tab_url=app_home_url(probe.integration),
@@ -2005,7 +2005,7 @@ def _post_project_picker(
             user=slack_user_id,
             # Slack renders an ephemeral only on the surface the person is viewing.
             thread_ts=thread_ts if mention_is_threaded and isinstance(thread_ts, str) else None,
-            text="Which PostHog project should I use?",
+            text="Which Hoggium project should I use?",
             blocks=project_picker.build_project_picker_blocks(
                 candidates,
                 context_token=context_token,
@@ -2122,13 +2122,13 @@ def _post_user_resolution_failure_reply(
     ephemeral_only: bool = False,
     mention_is_threaded: bool = True,
 ) -> bool:
-    """Tell a Slack user when we can't route their mention to a PostHog project.
+    """Tell a Slack user when we can't route their mention to a Hoggium project.
 
     Posts in-thread (with the established ephemeral fallback in
     ``_post_slack_user_feedback``) so the message lands in the place the
     mention happened. ``failure_reason`` is mapped to the user-facing text by
     ``user_resolution_failure_reply``; ``slack_email`` is woven in when known
-    so the user sees which address PostHog tried to match.
+    so the user sees which address Hoggium tried to match.
 
     ``ephemeral_only`` restricts the reply to a message only the mentioner sees and
     drops the invite button, for channels where a channel-visible post would expose
@@ -2228,8 +2228,8 @@ _ASSISTANT_SUGGESTED_PROMPTS = [
     {"title": "Work an inbox item", "message": "Pick up a signals inbox item that needs a code fix"},
 ]
 _ASSISTANT_UNAVAILABLE = (
-    "I can only help PostHog org members whose project has a connected repo. Make sure your Slack "
-    "email matches your PostHog account and that a repo is connected, then try again."
+    "I can only help Hoggium org members whose project has a connected repo. Make sure your Slack "
+    "email matches your Hoggium account and that a repo is connected, then try again."
 )
 
 
@@ -2397,7 +2397,7 @@ def _route_assistant_event(
     )
 
     # Share the mention path's user resolution + access filter, so the DM only ever sees and runs
-    # against projects the resolved PostHog user can actually access (no cross-org metadata leak).
+    # against projects the resolved Hoggium user can actually access (no cross-org metadata leak).
     resolution = resolve_user_for_workspace(
         workspace_result=result,
         slack_team_id=slack_team_id,
@@ -2406,7 +2406,7 @@ def _route_assistant_event(
     )
     if event_type == "assistant_thread_started":
         # Captured before the membership check, so the event counts every time Slack opens the agent container,
-        # including for a person who is not linked to a PostHog user yet.
+        # including for a person who is not linked to a Hoggium user yet.
         capture_slack_event(
             probe,
             "slack app assistant thread started",
@@ -2587,7 +2587,7 @@ def _handle_app_uninstalled(request: HttpRequest, slack_team_id: str) -> str:
 def _poster_user_ids(
     slack_team_id: str, slack_user_id: str, channel: str, event_id: str | None
 ) -> Callable[[], tuple[int, ...]]:
-    """Resolve the poster's PostHog accounts on the first call only, the same way a Slack command does."""
+    """Resolve the poster's Hoggium accounts on the first call only, the same way a Slack command does."""
 
     @functools.cache
     def resolve() -> tuple[int, ...]:
@@ -2671,8 +2671,8 @@ def _route_untagged_question(
 ) -> str:
     """Start the classifier workflow for a top-level channel post nobody tagged the app in.
 
-    Every drop here is silent: nobody asked PostHog anything, so nobody waits for an answer.
-    An author without a PostHog account is a normal drop, not a failure.
+    Every drop here is silent: nobody asked Hoggium anything, so nobody waits for an answer.
+    An author without a Hoggium account is a normal drop, not a failure.
     Externally shared channels are out, because people outside the organization would see the reply.
     """
     if is_ext_shared_channel or not is_untagged_question_candidate(event):
@@ -3093,7 +3093,7 @@ def route_posthog_code_event_to_relevant_region(
                 _report_slack_mention_dropped(event, slack_team_id, reason="no_integration", replied=False)
             return region_route
 
-        # A reply on a thread that mirrors a PostHog discussion becomes a comment, not agent work.
+        # A reply on a thread that mirrors a Hoggium discussion becomes a comment, not agent work.
         if event_type == "message":
             try:
                 ingested = try_ingest_discussion_reply(
@@ -3180,7 +3180,7 @@ def route_posthog_code_event_to_relevant_region(
             # mention analytics-side so the unknown-user funnel keeps reporting (it
             # ran on every mention before this PR moved resolution up).
             probe = workspace_result.candidates[0]
-            # ``no_team_access`` means the Slack user *did* map to a PostHog user, just
+            # ``no_team_access`` means the Slack user *did* map to a Hoggium user, just
             # one without access here. Reusing whoever mention-received attributed to
             # keeps the two halves of the funnel joinable on the same actor.
             attributed_user = _report_slack_mention_received(event, probe, slack_team_id, posthog_user=None)
@@ -3216,7 +3216,7 @@ def route_posthog_code_event_to_relevant_region(
         candidates = resolution.candidates
         target = resolution.integration
 
-        # Recognised but not run: unrecognised, ``@PostHog project 452770`` becomes a task about
+        # Recognised but not run: unrecognised, ``@Hoggium project 452770`` becomes a task about
         # its own syntax. Only a message addressed to the app can be a command.
         if untagged_followup_mapping is None:
             command_probe = resolution.resolved_or_first()
@@ -3540,7 +3540,7 @@ def _hand_off_command(
     posthog_user: User,
     is_ext_shared_channel: bool,
 ) -> bool:
-    """Hand a mention such as ``@PostHog review --deep <PR URL>`` to the commands product.
+    """Hand a mention such as ``@Hoggium review --deep <PR URL>`` to the commands product.
 
     Commands decides whether it is a command, runs it without the agent and answers in the thread.
     False leaves the mention to the agent: free text, a mistyped command, or an organization outside
@@ -3560,7 +3560,7 @@ def _hand_off_command(
     # Nearly every mention is free text for the agent, and this keeps their path free of queries.
     if not commands_api.may_hold_command(text):
         return False
-    # The answer is visible in the thread, which would announce PostHog in a shared channel that has
+    # The answer is visible in the thread, which would announce Hoggium in a shared channel that has
     # not approved it yet. The agent path has the approval gate for that.
     if is_ext_shared_channel and shared_channel_access(probe, channel) != SharedChannelAccess.ALLOWED:
         return False
@@ -3678,13 +3678,13 @@ def _route_member_joined_channel(
     incoming_host: str,
     is_ext_shared_channel: bool,
 ) -> str:
-    """Welcome the @PostHog bot to a new channel exactly once.
+    """Welcome the @Hoggium bot to a new channel exactly once.
 
     Slack fires ``member_joined_channel`` for every user (including bot users)
     added to a channel. We only act when the joining user is our own bot, and
     we cache the first post per (workspace, channel) so retries and re-adds
     don't double-post. Externally-shared channels get no welcome — anyone
-    outside the home workspace would see it, and the first @PostHog mention
+    outside the home workspace would see it, and the first @Hoggium mention
     there will run the existing approval flow.
     """
     joined_user = event.get("user") if isinstance(event.get("user"), str) else None
@@ -3974,7 +3974,7 @@ def _post_channel_approval_prompt(
     org_label = _org_label(integration)
     text = (
         f":wave: This is an externally-shared Slack channel. My answers can pull from {org_label}'s "
-        "PostHog project — including data about users, customers, and other internal metrics that aren't "
+        "Hoggium project — including data about users, customers, and other internal metrics that aren't "
         "otherwise visible in this channel — and anything I post will be seen by every member here, "
         f"including people outside {org_label}'s workspace. A member of {org_label} can enable me below."
     )
@@ -3993,7 +3993,7 @@ def _post_channel_approval_prompt(
                     "type": "button",
                     "action_id": CHANNEL_APPROVAL_ACTION_APPROVE,
                     "style": "primary",
-                    "text": {"type": "plain_text", "text": "✅ Allow PostHog in this channel"},
+                    "text": {"type": "plain_text", "text": "✅ Allow Hoggium in this channel"},
                     "value": context_token,
                 },
                 {
@@ -4018,7 +4018,7 @@ def _post_channel_approval_prompt(
         slack.client.chat_postEphemeral(
             channel=channel,
             user=slack_user_id,
-            text="The PostHog Slack app needs approval before answering in this externally-shared channel.",
+            text="The Hoggium Slack app needs approval before answering in this externally-shared channel.",
             blocks=blocks,
         )
     except Exception:
@@ -4040,7 +4040,7 @@ def _post_untagged_followup_prompt(
     *,
     is_ext_shared_channel: bool,
 ) -> bool:
-    """Ask the replier whether their message should go to PostHog.
+    """Ask the replier whether their message should go to Hoggium.
 
     Posted when the thread creator's mode is ``ask``. The whole event is stashed
     behind a one-off token so a click can dispatch the original message rather
@@ -4080,7 +4080,7 @@ def _post_untagged_followup_prompt(
     )
 
     home_tab_url = app_home_url(integration)
-    home_tab_label = f"<{home_tab_url}|PostHog app Home tab>" if home_tab_url else "PostHog app Home tab"
+    home_tab_label = f"<{home_tab_url}|Hoggium app Home tab>" if home_tab_url else "Hoggium app Home tab"
     blocks: list[dict[str, Any]] = [
         {
             "type": "section",
@@ -4125,7 +4125,7 @@ def _post_untagged_followup_prompt(
             channel=channel,
             user=slack_user_id,
             thread_ts=thread_ts,
-            text="Want PostHog to pick up your message in this thread?",
+            text="Want Hoggium to pick up your message in this thread?",
             blocks=blocks,
         )
     except Exception:
@@ -4175,7 +4175,7 @@ def _post_untagged_question_prompt(
     )
 
     home_tab_url = app_home_url(integration)
-    home_tab_label = f"<{home_tab_url}|PostHog app Home tab>" if home_tab_url else "PostHog app Home tab"
+    home_tab_label = f"<{home_tab_url}|Hoggium app Home tab>" if home_tab_url else "Hoggium app Home tab"
     blocks: list[dict[str, Any]] = [
         {
             "type": "section",
@@ -4183,7 +4183,7 @@ def _post_untagged_question_prompt(
             "text": {
                 "type": "mrkdwn",
                 "text": (
-                    "I think I can answer your question from your PostHog data. Want me to reply in a thread? "
+                    "I think I can answer your question from your Hoggium data. Want me to reply in a thread? "
                     "Only you can see this."
                 ),
             },
@@ -4223,7 +4223,7 @@ def _post_untagged_question_prompt(
         slack.client.chat_postEphemeral(
             channel=channel,
             user=slack_user_id,
-            text="PostHog can answer your question. Want a reply?",
+            text="Hoggium can answer your question. Want a reply?",
             blocks=blocks,
         )
     except Exception:
@@ -4353,7 +4353,7 @@ def _handle_untagged_question_turn_off(payload: dict) -> HttpResponse:
             "replace_original": True,
             "text": (
                 "Got it. I'll only answer your questions in channels when you tag me. "
-                "You can change this in the PostHog app Home tab."
+                "You can change this in the Hoggium app Home tab."
             ),
         },
     )
@@ -4417,7 +4417,7 @@ def post_thread_join_prompt(
         timeout=THREAD_JOIN_PROMPT_MAX_AGE_SECONDS,
     )
     home_tab_url = app_home_url(integration)
-    home_tab_label = f"<{home_tab_url}|PostHog app Home tab>" if home_tab_url else "PostHog app Home tab"
+    home_tab_label = f"<{home_tab_url}|Hoggium app Home tab>" if home_tab_url else "Hoggium app Home tab"
     thread_url = _thread_permalink(slack, channel, thread_ts)
     thread_label = f"<{thread_url}|your thread>" if thread_url else "your thread"
     blocks: list[dict[str, Any]] = [
@@ -4463,7 +4463,7 @@ def post_thread_join_prompt(
         # A DM notifies the creator. An ephemeral message in the thread does not, so they often miss it.
         slack.client.chat_postMessage(
             channel=owner_slack_user_id,
-            text="Someone wants to join your PostHog thread.",
+            text="Someone wants to join your Hoggium thread.",
             blocks=blocks,
         )
         slack.client.chat_postEphemeral(
@@ -4851,8 +4851,8 @@ def _work_focus_click(payload: dict, action_id: str) -> _WorkFocusClick | None:
     if posthog_user is None or not _can_access_team(posthog_user, integration):
         client.chat_postMessage(
             channel=slack_user_id,
-            text="You need access to the PostHog project connected to this Slack workspace to start a task. "
-            "Ask an admin of your PostHog organization for access.",
+            text="You need access to the Hoggium project connected to this Slack workspace to start a task. "
+            "Ask an admin of your Hoggium organization for access.",
         )
         return None
     return _WorkFocusClick(integration=integration, posthog_user=posthog_user, choice=choice, action=action)
@@ -5039,7 +5039,7 @@ def _handle_reply_suggestion_click(payload: dict, clicked: reply_suggestions.Cli
             channel,
             clicker_slack_user_id,
             thread_ts,
-            "Only members of this PostHog project can reply to the agent. Ask a project member to reply instead.",
+            "Only members of this Hoggium project can reply to the agent. Ask a project member to reply instead.",
         )
         return HttpResponse(status=200)
 
@@ -5087,7 +5087,7 @@ def _handle_reply_suggestion_click(payload: dict, clicked: reply_suggestions.Cli
                 channel,
                 clicker_slack_user_id,
                 thread_ts,
-                "This report is no longer linked to this Slack thread. Open it in PostHog to start implementation.",
+                "This report is no longer linked to this Slack thread. Open it in Hoggium to start implementation.",
             )
             return HttpResponse(status=200)
 
@@ -5167,18 +5167,18 @@ def _report_slack_mention_received(
     posthog_user: User | None = None,
     awaited_request_reply: bool = False,
 ) -> User | None:
-    """Capture a product-analytics event each time the @PostHog bot is mentioned.
+    """Capture a product-analytics event each time the @Hoggium bot is mentioned.
 
-    Returns the PostHog user the event was attributed to (``None`` when the Slack user
+    Returns the Hoggium user the event was attributed to (``None`` when the Slack user
     maps to nobody), so a caller that goes on to report a drop for the same mention
     attributes both events to the same person instead of re-resolving.
 
     A Slack thread is treated as the session: ``thread_ts`` identifies it, and a mention whose
     ``thread_ts`` is absent or equal to its own ``ts`` is the session's first message. The acting
-    Slack user is resolved to a PostHog ``User`` so the event is attributed to a real person where
+    Slack user is resolved to a Hoggium ``User`` so the event is attributed to a real person where
     one exists; otherwise it falls back to a stable Slack-derived distinct id.
 
-    When the caller has already resolved the PostHog user at routing time it passes ``posthog_user``
+    When the caller has already resolved the Hoggium user at routing time it passes ``posthog_user``
     so we skip the redundant Slack ``users.info`` + ``OrganizationMembership`` roundtrip.
     """
     try:
@@ -5195,7 +5195,7 @@ def _report_slack_mention_received(
                 probe_integration=integration,
                 candidate_integrations=[integration],
             )
-        # Prefer the resolved PostHog user's distinct id so the event attributes to a real person;
+        # Prefer the resolved Hoggium user's distinct id so the event attributes to a real person;
         # fall back to a stable Slack-derived id so anonymous-but-valid mentions are still captured.
         identified_distinct_id = posthog_user.distinct_id if posthog_user else None
         distinct_id = identified_distinct_id or f"slack:{slack_team_id}:{slack_user_id or 'unknown'}"
@@ -5318,7 +5318,7 @@ def _report_slack_mention_dropped(
 
 
 def _start_onboarding_on_mention(event: dict, slack_team_id: str, workspace_result: ResolutionResult) -> None:
-    """Someone who only tags PostHog in channels may never open its DM or Home tab, so their mention starts the
+    """Someone who only tags Hoggium in channels may never open its DM or Home tab, so their mention starts the
     onboarding and turns the daily work focus on by default. It runs after the mention is handled, so a slow start
     never delays the answer. A guest from
     another workspace in a shared channel gets no onboarding, because it would come from this workspace's app."""
@@ -5359,7 +5359,7 @@ def _start_mention_workflow(
     ``untagged_followup`` toggles two mention-only side effects: the
     ``slack_mention_received`` analytics fire (which would otherwise pollute
     the mention funnel with non-mentions) and the pending-picker resolution
-    (which is meaningful only when the user actually typed ``@PostHog``). It
+    (which is meaningful only when the user actually typed ``@Hoggium``). It
     is also threaded into the workflow inputs so the workflow runs the
     classifier activity at the top of its body and short-circuits if the
     mapping is gone by the time the followup activity runs.
@@ -5828,7 +5828,7 @@ def _handle_repo_picker_options(payload: dict) -> JsonResponse:
 
     mentioning_user_id = ctx.get("mentioning_user_id") if ctx else None
     if not isinstance(mentioning_user_id, int):
-        # Without a known PostHog user we can't scope the options to a personal install;
+        # Without a known Hoggium user we can't scope the options to a personal install;
         # return empty rather than falling back to the team install — the user can re-mention.
         logger.info("slack_app_repo_picker_options_missing_user_id", context_token=context_token)
         return JsonResponse({"options": []})
@@ -5911,7 +5911,7 @@ def _handle_repo_picker_submit(payload: dict) -> HttpResponse:
                 SlackIntegration(integration).client,
                 channel=channel,
                 thread_ts=thread_ts,
-                text="Repository selection expired. Please mention PostHog again to retry.",
+                text="Repository selection expired. Please mention Hoggium again to retry.",
             )
         except Exception:
             logger.warning(
@@ -6082,7 +6082,7 @@ def _resolve_channel_approval_context(payload: dict) -> tuple[WorkspaceIntegrati
 
 
 def _is_org_member(integration: WorkspaceIntegration, clicker_slack_user_id: str) -> User | None:
-    """Resolve the clicker to a PostHog ``User`` belonging to the integration's
+    """Resolve the clicker to a Hoggium ``User`` belonging to the integration's
     organization, or ``None`` if no such membership exists.
     """
     return resolve_posthog_user_from_event(
@@ -6097,7 +6097,7 @@ def _org_label(integration: WorkspaceIntegration) -> str:
         org_name = integration.team.organization.name
     except Exception:
         org_name = ""
-    return f"*{org_name}*" if org_name else "this PostHog organization"
+    return f"*{org_name}*" if org_name else "this Hoggium organization"
 
 
 def _reject_non_member_click(
@@ -6115,14 +6115,14 @@ def _reject_non_member_click(
         integration,
         channel_id,
         thread_ts,
-        f":warning: Only members of {_org_label(integration)} can manage the PostHog Slack app in this channel.",
+        f":warning: Only members of {_org_label(integration)} can manage the Hoggium Slack app in this channel.",
     )
     _delete_ephemeral_via_response_url(response_url)
 
 
 def _handle_channel_approval_submit(payload: dict) -> HttpResponse:
     """Approve the bot for this Slack channel after verifying the clicker is a
-    member of the integration's PostHog organization.
+    member of the integration's Hoggium organization.
 
     The prompt is ephemeral to the mentioner; every outcome (approve, deny,
     non-member rejection) is posted as a public threaded reply so the whole
@@ -6157,7 +6157,7 @@ def _handle_channel_approval_submit(payload: dict) -> HttpResponse:
         integration,
         channel_id,
         thread_ts,
-        f"✅ <@{clicker_slack_user_id}> enabled the PostHog Slack app in this channel.",
+        f"✅ <@{clicker_slack_user_id}> enabled the Hoggium Slack app in this channel.",
     )
     _delete_ephemeral_via_response_url(response_url)
     return HttpResponse(status=200)
@@ -6190,7 +6190,7 @@ def _handle_channel_approval_deny(payload: dict) -> HttpResponse:
         integration,
         channel_id,
         thread_ts,
-        f"✋ <@{clicker_slack_user_id}> dismissed the PostHog Slack app for this channel. Mention me again to retry.",
+        f"✋ <@{clicker_slack_user_id}> dismissed the Hoggium Slack app for this channel. Mention me again to retry.",
     )
     _delete_ephemeral_via_response_url(response_url)
     return HttpResponse(status=200)
@@ -6202,7 +6202,7 @@ _REPORT_ACTION_NO_ACCESS = (
 _REMOVE_REVIEWER_FEEDBACK = {
     "removed": "You're no longer a suggested reviewer on this report.",
     "not_reviewer": "You aren't a suggested reviewer on this report.",
-    "failed": "PostHog couldn't remove you from this report. Try again from the inbox.",
+    "failed": "Hoggium couldn't remove you from this report. Try again from the inbox.",
 }
 
 
@@ -6291,7 +6291,7 @@ def _handle_signals_report_state_click(payload: dict) -> HttpResponse:
         return HttpResponse(status=200)
 
     slack_user_id = payload.get("user", {}).get("id", "")
-    # Only PostHog org members may act — a non-member in a shared channel must not change reports.
+    # Only Hoggium org members may act — a non-member in a shared channel must not change reports.
     org_member = _is_org_member(integration, slack_user_id)
     if org_member is None:
         logger.warning(
@@ -6339,7 +6339,7 @@ def _handle_signals_report_state_click(payload: dict) -> HttpResponse:
         text = (
             f"This report is already {verb}."
             if outcome == "unchanged"
-            else f"This report couldn't be {verb} from Slack. Open it in PostHog to check its status."
+            else f"This report couldn't be {verb} from Slack. Open it in Hoggium to check its status."
         )
         inbox_interactivity.post_response_url(
             payload.get("response_url", ""),
@@ -6357,7 +6357,7 @@ def _replace_message_stripping_actions(
     """Best-effort: replace the original message's interactive buttons with a context line.
 
     When keep_link_buttons is True, link buttons (elements with a "url" key, e.g. "View in
-    PostHog") are preserved instead of being dropped along with the interactive ones.
+    Hoggium") are preserved instead of being dropped along with the interactive ones.
     """
     response_url = payload.get("response_url")
     if not response_url:
@@ -6395,7 +6395,7 @@ def _post_signals_report_state_feedback(payload: dict, *, resolving: bool, slack
     text = f"✅ {verb} by {actor}"
 
     # keep_link_buttons=False: messages posted before the follow-up carried "Review PR"/"Open in
-    # PostHog" link buttons in the same actions block as Dismiss, so dropping the whole block here
+    # Hoggium" link buttons in the same actions block as Dismiss, so dropping the whole block here
     # matches existing behavior rather than the default.
     _replace_message_stripping_actions(payload, text, keep_link_buttons=False)
 
@@ -6718,7 +6718,7 @@ def _post_insight_alert_snooze_modal_confirmation(
     actor = f"<@{slack_user_id}>" if slack_user_id else "a teammate"
     text = f"😴 Snoozed until {until.strftime('%Y-%m-%d %H:%M')} UTC by {actor}"
     try:
-        # Insight-alert surface: anchored on the alert the bot posted, not on an @PostHog prompt.
+        # Insight-alert surface: anchored on the alert the bot posted, not on an @Hoggium prompt.
         SlackIntegration(integration).client.chat_postMessage(
             channel=channel, thread_ts=meta.get("message_ts"), text=text
         )

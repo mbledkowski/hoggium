@@ -1,4 +1,4 @@
-import { Button, Item, ItemContent, ItemDescription } from '@posthog/quill'
+import { Button, Item, ItemContent, ItemDescription } from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 
@@ -7,7 +7,7 @@ export function QuillEmailUnavailableForInvitesBanner(): JSX.Element {
         <Item tone="info" size="sm" className="w-full">
             <ItemContent>
                 <ItemDescription>
-                    This PostHog instance isn't{' '}
+                    This Hoggium instance isn't{' '}
                     <Button
                         variant="link"
                         size="inline"

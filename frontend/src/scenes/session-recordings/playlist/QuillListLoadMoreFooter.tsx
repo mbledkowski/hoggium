@@ -1,4 +1,4 @@
-import { Button, Spinner, Text } from '@posthog/quill'
+import { Button, Spinner, Text } from '@hoggium/quill'
 
 import type { ListLoadMoreFooterProps } from './ListLoadMoreFooter'
 import { widerDateRange } from './playlistUtils'

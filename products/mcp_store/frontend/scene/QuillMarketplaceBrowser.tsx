@@ -14,7 +14,7 @@ import {
     InputGroup,
     InputGroupAddon,
     InputGroupInput,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import type { MCPServerTemplateApi } from '../generated/api.schemas'
 import { mcpStoreLogic } from '../mcpStoreLogic'

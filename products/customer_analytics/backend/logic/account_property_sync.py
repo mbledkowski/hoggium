@@ -56,7 +56,9 @@ _PARQUET_BATCH_SIZE = 50_000
 _CHECKPOINT_INTERVAL_SECONDS = 60.0
 _SEGMENTS_REQUIRED_FOR_CLEANUP = frozenset({"tracked", "ignored"})
 _COUNT_KEYS = ("rows_read", "changed", "matched", "written", "source_errors", "source_count")
-_RUN_FAILED_ERROR = "Couldn't update accounts. Run the source view again. If it keeps failing, contact support."
+_RUN_FAILED_ERROR = (
+    "Couldn't update accounts. Run the source view again. If it keeps failing, contact your instance administrator."
+)
 _INVALID_VALUE_ERROR = (
     "A warehouse value doesn't match this property's type. Update the source data, then run the view again."
 )

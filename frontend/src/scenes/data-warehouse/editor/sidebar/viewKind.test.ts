@@ -26,7 +26,7 @@ describe('viewKind', () => {
                 { type: 'table', table: { type: 'batch_export' } },
                 'batch export',
             ],
-            ['a PostHog table has no badge', { type: 'table', table: { type: 'posthog' } }, null],
+            ['a Hoggium table has no badge', { type: 'table', table: { type: 'posthog' } }, null],
             ['a row with no record has no badge', undefined, null],
         ])('%s', (_name, record, expected) => {
             expect(getTableKindLabel(record)).toEqual(expected)

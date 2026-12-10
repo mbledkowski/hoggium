@@ -250,7 +250,7 @@ impl PartExtractor for PlainGzipExtractor {
 /// up front, not corruption.
 ///
 /// `MultiGzDecoder` decodes every gzip member in the file, not just the first.
-/// PostHog's own S3 batch exports compress each record as its own gzip member
+/// Hoggium's own S3 batch exports compress each record as its own gzip member
 /// and concatenate them, so a single-member decoder would stop after the first
 /// event and report a clean EOF, importing a truncated part as complete.
 /// Single-member streams (Mixpanel, Amplitude) decode identically.

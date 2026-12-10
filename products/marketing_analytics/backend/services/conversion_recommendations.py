@@ -20,6 +20,7 @@ from posthog.models import Team, User
 from posthog.models.team.extensions import get_or_create_team_extension
 from posthog.models.team.team_marketing_analytics_config import TeamMarketingAnalyticsConfig
 from posthog.ph_client import feature_enabled_or_false
+from posthog.settings import EE_AVAILABLE
 from posthog.taxonomy.definition_listing import DefinitionListTimedOut, definition_read_db_alias
 from posthog.taxonomy.property_access import restricted_property_names
 from posthog.user_permissions import UserPermissions
@@ -602,7 +603,7 @@ class ConversionRecommendationService:
             runs.filter(pk=run_id, status=ConversionRecommendationRun.Status.RUNNING).update(
                 status=ConversionRecommendationRun.Status.FAILED,
                 completed_at=timezone.now(),
-                error="Could not analyze the sources. Scan again to retry, or review events with PostHog AI.",
+                error="Could not analyze the sources. Scan again to retry, or review events with Hoggium AI.",
             )
 
     def visible_results(self, run: ConversionRecommendationRun | None) -> ConversionRecommendationResults:

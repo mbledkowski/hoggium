@@ -1,7 +1,7 @@
 import { useId } from 'react'
 
 import { IconGear } from '@posthog/icons'
-import { Button, Field, Switch } from '@posthog/quill'
+import { Button, Field, Switch } from '@hoggium/quill'
 
 import { QuillChartOptionLabel } from 'lib/components/ChartOptions/QuillChartOptionLabel'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'

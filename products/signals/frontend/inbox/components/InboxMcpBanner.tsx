@@ -20,14 +20,14 @@ export function InboxMcpBanner(): JSX.Element | null {
             dismissKey={`inbox-mcp-banner-${user?.uuid ?? 'anonymous'}`}
             className="!bg-fill-info-secondary"
             action={{
-                children: 'Install PostHog MCP',
+                children: 'Install Hoggium MCP',
                 type: 'primary',
                 to: 'https://posthog.com/docs/model-context-protocol#get-started-in-30-seconds',
                 targetBlank: true,
                 'data-attr': 'inbox-mcp-banner-install',
             }}
         >
-            Use the self-driving inbox with your agents through PostHog MCP.
+            Use the self-driving inbox with your agents through Hoggium MCP.
         </LemonBanner>
     )
 }

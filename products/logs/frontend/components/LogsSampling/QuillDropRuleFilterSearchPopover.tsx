@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 
-import { Popover, PopoverContent } from '@posthog/quill'
+import { Popover, PopoverContent } from '@hoggium/quill'
 
 import { InfiniteSelectResults } from 'lib/components/TaxonomicFilter/InfiniteSelectResults'
 import { TaxonomicFilterSearchInput } from 'lib/components/TaxonomicFilter/TaxonomicFilter'

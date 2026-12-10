@@ -1,4 +1,4 @@
-import { Skeleton, SkeletonText } from '@posthog/quill'
+import { Skeleton, SkeletonText } from '@hoggium/quill'
 
 const INTRO_LINES = 2
 const STEP_COUNT = 3

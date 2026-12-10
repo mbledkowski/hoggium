@@ -434,7 +434,7 @@ func restartProcess(_ context.Context, _ *mcp.CallToolRequest, in processInput) 
 func newMCPServer() *mcp.Server {
 	server := mcp.NewServer(
 		&mcp.Implementation{Name: "phrocs", Version: Version},
-		&mcp.ServerOptions{Instructions: "Tools for inspecting and controlling the local PostHog dev environment run by phrocs. " +
+		&mcp.ServerOptions{Instructions: "Tools for inspecting and controlling the local Hoggium dev environment run by phrocs. " +
 			"Start the dev environment with `./bin/start` before using these tools. " +
 			"Start with get_process_status; it lists failed processes first with their last output line."},
 	)

@@ -4,11 +4,11 @@ import {
   buildChannelContextText,
   buildCustomInstructionsText,
   buildPromptBlocks,
-} from "@posthog/core/editor/prompt-builder";
+} from "@hoggium/core/editor/prompt-builder";
 import type {
   ConnectParams,
   SessionService,
-} from "@posthog/core/sessions/sessionService";
+} from "@hoggium/core/sessions/sessionService";
 import {
   getTaskRepository,
   Saga,

@@ -122,11 +122,11 @@ class TestPRMonitoringOutputValidation(SimpleTestCase):
         unavailable = PRMonitoringOutput(
             inspected_commit="a" * 40,
             unavailable=True,
-            guidance_question=f"  Should PostHog watch `order_submitted` ({secret})?  ",
+            guidance_question=f"  Should Hoggium watch `order_submitted` ({secret})?  ",
         )
         assert unavailable.guidance_question is not None
         assert secret not in unavailable.guidance_question
-        assert unavailable.guidance_question.startswith("Should PostHog watch `order_submitted`")
+        assert unavailable.guidance_question.startswith("Should Hoggium watch `order_submitted`")
 
         measured = PRMonitoringOutput.model_validate({**_valid_output_payload(), "guidance_question": "Ignored"})
         assert measured.guidance_question is None
@@ -263,7 +263,7 @@ class TestMonitorPR(APIBaseTest):
             PRMonitoringOutput(
                 inspected_commit="a" * 40,
                 unavailable=True,
-                guidance_question="No direct checkout metric exists. Should PostHog monitor `order_submitted`?",
+                guidance_question="No direct checkout metric exists. Should Hoggium monitor `order_submitted`?",
             )
             if scenario == "unmeasurable"
             else self.output()
@@ -798,7 +798,7 @@ class TestMonitorPR(APIBaseTest):
         assert capped.status_code == 429 and int(capped.headers["Retry-After"]) >= 1
 
     def test_unmeasured_retries_parent_inbox_access_and_daily_project_cap(self):
-        question = "Checkout lacks a direct completion event. Should PostHog monitor `order_submitted` instead?"
+        question = "Checkout lacks a direct completion event. Should Hoggium monitor `order_submitted` instead?"
         report, inputs = self.request_report()
         pr = load_pull_request(self.team.id, PR_URL)
         finish_monitoring_research(

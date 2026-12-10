@@ -113,11 +113,11 @@ PERFORMANCE_MAX_GAP = (
 )
 UNMATCHED_MIN_SHARE = 0.05
 POSTHOG_CONVERSIONS_FAILED_GAP = (
-    "PostHog conversions could not be counted for this period, so CPAs use the conversions Google Ads reports."
+    "Hoggium conversions could not be counted for this period, so CPAs use the conversions Google Ads reports."
 )
 NO_CAMPAIGN_ID = "-"
 POSTHOG_CONVERSIONS_NOT_READY_GAP = (
-    "PostHog conversions for this period are still being computed, so CPAs count the conversions Google Ads reports. "
+    "Hoggium conversions for this period are still being computed, so CPAs count the conversions Google Ads reports. "
     "Check again in a few minutes."
 )
 
@@ -178,7 +178,7 @@ class MarketingAnalyticsRecommendationsQueryRunner(
         # it as the saving user, so it has to name every warehouse table a run reads.
         sources = self.sources
         if self._recommendation_goals:
-            # PostHog conversions map onto the campaigns of every Google Ads source, not only the ones the query names.
+            # Hoggium conversions map onto the campaigns of every Google Ads source, not only the ones the query names.
             sources = [*sources, *(source for source in self._project_sources() if source.sourceType == "GoogleAds")]
         source_tables = [table for source in sources for field, table in source if field.endswith("Table")]
         goal_tables = [
@@ -232,7 +232,7 @@ class MarketingAnalyticsRecommendationsQueryRunner(
         payload = super().get_cache_payload()
         # Resolutions apply after the cache, so both views of the results share one entry.
         payload["query"].pop("includeResolved", None)
-        # These live in the team's config, not in the query, and each one changes the PostHog conversions.
+        # These live in the team's config, not in the query, and each one changes the Hoggium conversions.
         if self._recommendation_goals:
             config = self.team.marketing_analytics_config
             payload["posthog_conversions"] = {
@@ -1143,12 +1143,12 @@ def _posthog_gaps(posthog: PostHogConversions) -> list[MarketingAnalyticsRecomme
         )
     if posthog.unmatched_campaigns:
         count = len(posthog.unmatched_campaigns)
-        # Anyone who can send events sets utm_campaign, and data gaps reach PostHog AI, so the message names no value.
+        # Anyone who can send events sets utm_campaign, and data gaps reach Hoggium AI, so the message names no value.
         gaps.append(
             MarketingAnalyticsRecommendationsDataGap(
                 kind=MarketingAnalyticsRecommendationsDataGapKind.POSTHOG_CAMPAIGNS_UNMATCHED,
-                message=f"PostHog conversions from {count} utm_campaign value{'s' if count != 1 else ''} match no "
-                "Google Ads campaign, so campaigns without PostHog conversions are not judged by CPA. The UTM audit "
+                message=f"Hoggium conversions from {count} utm_campaign value{'s' if count != 1 else ''} match no "
+                "Google Ads campaign, so campaigns without Hoggium conversions are not judged by CPA. The UTM audit "
                 "lists them; map each one to its campaign in campaign name mappings.",
             )
         )

@@ -1,7 +1,7 @@
-# @posthog/web
+# @hoggium/web
 
-Browser host for PostHog Desktop. Boots the same `@posthog/ui` shell and
-`@posthog/core` services as the desktop app, with web platform adapters —
+Browser host for Hoggium Desktop. Boots the same `@hoggium/ui` shell and
+`@hoggium/core` services as the desktop app, with web platform adapters —
 no Electron, no local workspace-server. Scope today: auth + cloud tasks
 (local workspaces, terminal, and local git need a workspace backend and are
 out of scope for the web host's first iteration).
@@ -9,7 +9,7 @@ out of scope for the web host's first iteration).
 ## Run
 
 ```bash
-pnpm --filter @posthog/web dev   # Vite on http://localhost:5273
+pnpm --filter @hoggium/web dev   # Vite on http://localhost:5273
 ```
 
 No separate backend process: the host router slice runs in the browser
@@ -23,7 +23,7 @@ to-do list for widening the web surface.
 ## Testing
 
 ```bash
-pnpm --filter @posthog/web test:e2e   # Playwright: happy-path browser e2e
+pnpm --filter @hoggium/web test:e2e   # Playwright: happy-path browser e2e
 ```
 
 - **`tests/e2e/`** drives stock Chromium against the Vite dev server (Playwright
@@ -37,7 +37,7 @@ pnpm --filter @posthog/web test:e2e   # Playwright: happy-path browser e2e
   jsdom unit test that imported the whole composition root was tried but dropped
   — evaluating the entire app graph took ~30s+ per run, and the e2e already
   covers it.) The capability *mechanism* is unit-tested in
-  `@posthog/di` (`hostCapabilities.test.ts`).
+  `@hoggium/di` (`hostCapabilities.test.ts`).
 
 ## Auth
 
@@ -60,7 +60,7 @@ and are cleared, forcing a clean re-auth.
 Build a static bundle and serve it:
 
 ```bash
-pnpm --filter @posthog/web build   # Vite output: apps/web/dist
+pnpm --filter @hoggium/web build   # Vite output: apps/web/dist
 ```
 
 Serve `dist/` as a single-page app with a fallback to `index.html` for unknown
@@ -85,9 +85,9 @@ All are Vite build-time vars (`import.meta.env.*`), baked in at build time.
 
 | Var | Required | Purpose |
 | --- | --- | --- |
-| `VITE_POSTHOG_API_KEY` | Recommended | Real `phc_…` project key. Enables posthog-js analytics, error/rejection capture, session recording, and real feature flags. The guard in `main.tsx` requires the `phc_` prefix; without it posthog stays uninitialized, the tracker/analytics service no-op and every flag reads `false`. |
-| `VITE_POSTHOG_API_HOST` | No | posthog-js ingestion host. Default `https://internal-c.posthog.com`. |
-| `VITE_POSTHOG_UI_HOST` | No | posthog-js UI host. Default `https://us.i.posthog.com`. |
+| `VITE_POSTHOG_API_KEY` | No | A `phc_…` key for a project you control. Enables posthog-js analytics, error/rejection capture, session recording, and real feature flags. Without it (and `VITE_POSTHOG_API_HOST`) posthog stays uninitialized, the tracker/analytics service no-op and every flag reads `false`. |
+| `VITE_POSTHOG_API_HOST` | With the key | posthog-js ingestion host. No default: analytics is off without it. |
+| `VITE_POSTHOG_UI_HOST` | No | posthog-js UI host. Defaults to the API host. |
 | `VITE_POSTHOG_ACCESS_TOKEN_OVERRIDE` | No | Dev/test only: a static access token that bypasses the OAuth flow (`AUTH_TOKEN_OVERRIDE`). Leave unset in production. |
 
 Session recording turns on whenever posthog-js initializes (any build with a
@@ -104,7 +104,7 @@ as database rows (Django admin → OAuth applications), and they must include:
 - `https://<web-origin>/callback` for the deployed host. `http` is rejected for
   non-loopback hosts by `OAuthApplication` redirect validation, so the origin
   must be HTTPS.
-- `http://localhost/callback` (portless) for local dev — PostHog's authorize
+- `http://localhost/callback` (portless) for local dev — Hoggium's authorize
   view extends RFC 8252 §7.3 loopback port flexibility to `localhost`
   (`posthog/api/oauth/views.py: validate_redirect_uri`), so the portless form
   matches the Vite dev server on any port. If desktop dev builds can already
@@ -132,7 +132,7 @@ but sending a task with an attachment fails at the upload step.
 
 ### `posthog_web` integration connect origin — required for Slack / GitHub connect
 
-PostHog brokers the Slack/GitHub OAuth server-side and, on completion, redirects
+Hoggium brokers the Slack/GitHub OAuth server-side and, on completion, redirects
 to a target chosen by the `connect_from` value (`posthog_code` →
 `posthog-code://…`, `posthog_mobile` → `posthog://…`) — a per-known-client
 mapping, not an open redirect. The web host's `startFlow` opens
@@ -161,7 +161,7 @@ or backend change, not just configuration.
   `getIntegrations()`, not a callback relay) but gated on backend support for the
   `posthog_web` connect origin (see Hosting). Even with that mapping, the GitHub
   *user* flow (`POST /api/users/@me/integrations/github/start/`) hardcodes
-  `connect_from: "posthog_code"` in `@posthog/api-client` and returns **400** on
+  `connect_from: "posthog_code"` in `@hoggium/api-client` and returns **400** on
   web — it needs a host-parameterized `connect_from`. Where a project already has
   the integration connected, the settings pages render the connected/manage state
   correctly.

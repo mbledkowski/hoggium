@@ -58,12 +58,14 @@ import { isSharedView } from '~/exporter/exporterViewLogic'
 import { FileSystemIconType, ProductKey } from '~/queries/schema/schema-general'
 import { loadCoreFilterDefinitions } from '~/taxonomy/loadCoreFilterDefinitions'
 import { AccessControlLevel, UserType } from '~/types'
+import type { PreflightStatus } from '~/types'
 
 import { parseCouponCampaign } from './coupons/utils'
 import { isOnboardingRedirectSuppressed } from './onboarding/onboardingDelegationState'
 import { organizationLogic } from './organizationLogic'
 import { isPathOpenWhileProjectPendingDeletion, projectLogic } from './projectLogic'
 import type { SceneProps } from './sceneTypes'
+import { getSceneUnavailableReason } from './sceneUnavailable'
 import { teamLogic } from './teamLogic'
 import { userLogic } from './userLogic'
 
@@ -166,7 +168,6 @@ const pathPrefixesOnboardingNotRequiredFor = [
     urls.organizationBilling(),
     urls.billingAuthorizationStatus(),
     '/instance',
-    urls.moveToPostHogCloud(),
     urls.unsubscribe(),
     urls.debugHog(),
     urls.debugQuery(),
@@ -202,7 +203,6 @@ const pathPrefixesOnboardingNotRequiredFor = [
     urls.verifyEmail(),
     '/startups',
     '/coupons',
-    '/legal',
     // The transcript request email links here, and an organization an AI agent set up may not have finished onboarding.
     '/agent-transcript',
 ]
@@ -227,12 +227,6 @@ function isProjectAccessDenied(sceneId: string, pathname: string, isCurrentProje
         return true
     }
     return isCurrentProjectAccessDenied && !isAccountSettingsPath(pathname)
-}
-
-// `isHobby` is true until preflight loads, so a cloud user must not be redirected before it loads
-function isCloudOnlySceneOnSelfHosted(sceneId: string | null): boolean {
-    const { preflight, isHobby } = preflightLogic.values
-    return !!sceneId && !!sceneConfigurations[sceneId]?.cloudOnly && !!preflight && isHobby
 }
 
 function isFirstProjectWithoutData(user: UserType): boolean {
@@ -464,7 +458,10 @@ export interface sceneLogicMeta {
                 hash: string
                 pathname: string
                 search: string
-            }
+            },
+            preflight: PreflightStatus | null,
+            isHobby: boolean,
+            proprietaryFeaturesAvailable: boolean
         ) => string | null
         activeExportedScene: (
             activeSceneId: string | null,
@@ -511,7 +508,10 @@ export const sceneLogic = kea<sceneLogicType>([
     })),
     afterMount(({ cache }) => {
         cache.mountedSceneLogic = null as MountedSceneLogic | null
-        cache.lastTrackedScene = null as { sceneId?: string; sceneKey?: string } | null
+        cache.lastTrackedScene = null as {
+            sceneId?: string
+            sceneKey?: string
+        } | null
         cache.homepageSave = Promise.resolve()
         cache.homepageRequest = 0
     }),
@@ -638,7 +638,9 @@ export const sceneLogic = kea<sceneLogicType>([
         homepageSaving: [false, { setHomepageSaving: (_, { saving }) => saving }],
         sceneLoadExceptionEvent: [
             null as SupportTicketExceptionEvent | null,
-            { setSceneLoadExceptionEvent: (_, { exceptionEvent }) => exceptionEvent ?? null },
+            {
+                setSceneLoadExceptionEvent: (_, { exceptionEvent }) => exceptionEvent ?? null,
+            },
         ],
     })),
     selectors({
@@ -656,6 +658,11 @@ export const sceneLogic = kea<sceneLogicType>([
                 teamLogic.selectors.isCurrentTeamUnavailable,
                 teamLogic.selectors.isCurrentProjectAccessDenied,
                 router.selectors.location,
+                // Not read below: `getSceneUnavailableReason` reads preflight itself. Listed so the scene
+                // is swapped for the unavailable page as soon as preflight says it cannot run here.
+                preflightLogic.selectors.preflight,
+                preflightLogic.selectors.isHobby,
+                preflightLogic.selectors.proprietaryFeaturesAvailable,
             ],
             (
                 sceneId: string | null,
@@ -668,6 +675,10 @@ export const sceneLogic = kea<sceneLogicType>([
 
                 if (sceneId && isProjectAccessDenied(sceneId, location.pathname, isCurrentProjectAccessDenied)) {
                     return Scene.ErrorProjectAccessDenied
+                }
+                if (sceneId && getSceneUnavailableReason(sceneId)) {
+                    // The address stays, so a shared link lands here and reads why instead of failing.
+                    return Scene.ErrorFeatureUnavailable
                 }
 
                 // Get the access control resource type for the current scene
@@ -761,7 +772,9 @@ export const sceneLogic = kea<sceneLogicType>([
                         // rebuild. Re-throw anything else so genuine build bugs (wrong
                         // prop shape, missing reducer, etc.) still surface loudly.
                         if (e instanceof Error && e.message.includes('Undefined key for logic')) {
-                            posthog.captureException(e, { source: 'sceneLogic.activeSceneLogic' })
+                            posthog.captureException(e, {
+                                source: 'sceneLogic.activeSceneLogic',
+                            })
                             return null
                         }
                         throw e
@@ -784,7 +797,13 @@ export const sceneLogic = kea<sceneLogicType>([
             (s) => [
                 // We're effectively passing the selector through to the scene logic, and "recalculating"
                 // this every time it's rendered. Caching will happen within the scene's breadcrumb selector.
-                (state, props): { title: string; iconType: FileSystemIconType | 'loading' | 'blank' } => {
+                (
+                    state,
+                    props
+                ): {
+                    title: string
+                    iconType: FileSystemIconType | 'loading' | 'blank'
+                } => {
                     const activeSceneLogic = sceneLogic.selectors.activeSceneLogic(state, props)
                     const activeExportedScene = sceneLogic.selectors.activeExportedScene(state, props)
                     if (activeSceneLogic && 'breadcrumbs' in activeSceneLogic.selectors) {
@@ -815,7 +834,10 @@ export const sceneLogic = kea<sceneLogicType>([
                 },
             ],
             (titleAndIcon: { iconType: FileSystemIconType | 'blank' | 'loading'; title: string }) =>
-                titleAndIcon as { title: string; iconType: FileSystemIconType | 'loading' | 'blank' },
+                titleAndIcon as {
+                    title: string
+                    iconType: FileSystemIconType | 'loading' | 'blank'
+                },
             { resultEqualityCheck: equal },
         ],
         activeSceneProductKey: [
@@ -827,8 +849,10 @@ export const sceneLogic = kea<sceneLogicType>([
     }),
     listeners(({ values, actions, cache, props, selectors }) => ({
         [preflightLogic.actionTypes.loadPreflightSuccess]: () => {
-            if (isCloudOnlySceneOnSelfHosted(values.loadingScene ?? values.sceneId)) {
-                router.actions.replace(urls.moveToPostHogCloud())
+            // The scene opened before preflight said it cannot run here, so its logic mounted. Stop it:
+            // the page stays, the requests must not.
+            if (values.activeSceneId === Scene.ErrorFeatureUnavailable) {
+                unmountSceneLogic(cache)
             }
         },
         [teamLogic.actionTypes.currentProjectAccessDenied]: () => {
@@ -878,7 +902,9 @@ export const sceneLogic = kea<sceneLogicType>([
                     if (homepageSource && requestId === cache.homepageRequest) {
                         actions.homepageSaved(tab)
                         lemonToast.success('Homepage updated')
-                        posthog.capture('dashboard set as homepage', { source: homepageSource })
+                        posthog.capture('dashboard set as homepage', {
+                            source: homepageSource,
+                        })
                     }
                 } catch (error) {
                     console.error('Failed to persist homepage', error)
@@ -923,8 +949,12 @@ export const sceneLogic = kea<sceneLogicType>([
             }
 
             let newLogicErrored = false
-            // A scene behind the access denied screen would keep loading and polling the refused project.
-            if (exportedScene?.logic && values.activeSceneId !== Scene.ErrorProjectAccessDenied) {
+            // A scene behind the access denied or unavailable screen would keep loading and polling the refused project or API.
+            if (
+                exportedScene?.logic &&
+                values.activeSceneId !== Scene.ErrorProjectAccessDenied &&
+                values.activeSceneId !== Scene.ErrorFeatureUnavailable
+            ) {
                 try {
                     const builtLogicProps = { ...exportedScene?.paramsToProps?.(params) }
                     const mountedLogic = cache.mountedSceneLogic
@@ -957,7 +987,9 @@ export const sceneLogic = kea<sceneLogicType>([
                     }
                 } catch (error) {
                     actions.setSceneLoadExceptionEvent(
-                        captureSceneLoadFailure(error, sceneId, 'logic_mount', { sceneKey })
+                        captureSceneLoadFailure(error, sceneId, 'logic_mount', {
+                            sceneKey,
+                        })
                     )
                     newLogicErrored = true
                 }
@@ -993,14 +1025,6 @@ export const sceneLogic = kea<sceneLogicType>([
             if (sceneId === Scene.Login && preflight?.demo) {
                 // In the demo environment, there's only passwordless "login" via the signup scene
                 router.actions.replace(urls.signup())
-                return
-            }
-            if (sceneId === Scene.MoveToPostHogCloud && preflight?.cloud) {
-                router.actions.replace(urls.projectRoot())
-                return
-            }
-            if (isCloudOnlySceneOnSelfHosted(sceneId)) {
-                router.actions.replace(urls.moveToPostHogCloud())
                 return
             }
 
@@ -1128,6 +1152,11 @@ export const sceneLogic = kea<sceneLogicType>([
         },
         loadScene: async ({ sceneId, sceneKey, params, method }, breakpoint) => {
             const clickedLink = method === 'PUSH'
+            if (getSceneUnavailableReason(sceneId)) {
+                // Nothing of the scene loads: the address stays and shows why the scene cannot run here.
+                actions.setScene(sceneId, sceneKey, params, clickedLink, preloadedScenes[Scene.ErrorFeatureUnavailable])
+                return
+            }
             if (values.sceneId === sceneId && values.exportedScenes[sceneId]) {
                 actions.setScene(sceneId, sceneKey, params, clickedLink, values.exportedScenes[sceneId])
                 return
@@ -1183,7 +1212,10 @@ export const sceneLogic = kea<sceneLogicType>([
                     // scene that failed while the previous one stays rendered, and nothing reaches
                     // error tracking. Report it, then render an error where the URL points.
                     actions.setSceneLoadExceptionEvent(
-                        captureSceneLoadFailure(error, sceneId, 'import', { sceneKey, source: 'sceneLogic.loadScene' })
+                        captureSceneLoadFailure(error, sceneId, 'import', {
+                            sceneKey,
+                            source: 'sceneLogic.loadScene',
+                        })
                     )
                     actions.setScene(Scene.ErrorSceneLoad, undefined, emptySceneParams, clickedLink)
                     return
@@ -1193,6 +1225,16 @@ export const sceneLogic = kea<sceneLogicType>([
                 // Break before the `values` read below: the import can outlive this logic, and a
                 // detached path throws. The `sceneId` check this replaces read `values` itself.
                 breakpoint()
+                if (getSceneUnavailableReason(sceneId)) {
+                    actions.setScene(
+                        sceneId,
+                        sceneKey,
+                        params,
+                        clickedLink,
+                        preloadedScenes[Scene.ErrorFeatureUnavailable]
+                    )
+                    return
+                }
                 const { default: defaultExport, logic, scene: _scene, ...others } = importedScene
 
                 if (_scene) {
@@ -1246,7 +1288,9 @@ export const sceneLogic = kea<sceneLogicType>([
                 try {
                     return handler(params, searchParams, hashParams, payload)
                 } catch (error) {
-                    posthog.captureException(error, { extra: { source: 'sceneLogic.urlToAction' } })
+                    posthog.captureException(error, {
+                        extra: { source: 'sceneLogic.urlToAction' },
+                    })
                     actions.loadScene(Scene.Error404, undefined, emptySceneParams, payload.method)
                 }
             }

@@ -1,7 +1,7 @@
 import { useValues } from 'kea'
 import { useMemo } from 'react'
 
-import { Text } from '@posthog/quill'
+import { Text } from '@hoggium/quill'
 import {
     ReferenceLine,
     TimeSeriesBarChart,
@@ -9,7 +9,7 @@ import {
     TimeSeriesLineChart,
     type TimeSeriesLineChartConfig,
     type Series,
-} from '@posthog/quill-charts'
+} from '@hoggium/quill-charts'
 
 import { useChartConfig, useChartTheme } from 'lib/charts/hooks'
 import { dayjs } from 'lib/dayjs'

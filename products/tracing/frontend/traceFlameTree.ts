@@ -1,4 +1,4 @@
-import type { FlameNode } from '@posthog/quill-charts'
+import type { FlameNode } from '@hoggium/quill-charts'
 
 import { humanFriendlyNumber } from 'lib/utils/numbers'
 

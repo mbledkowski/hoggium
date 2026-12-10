@@ -8,6 +8,7 @@ import {
     destinationSteps,
     StepCatalogContext,
     stepKindName,
+    stepUnavailableReason,
     workflowStepSections,
 } from './workflowStepCatalog'
 
@@ -30,7 +31,7 @@ describe('workflowStepCatalog', () => {
             AI: ['Create AI task', 'Run scout', 'Replay Vision'],
             Delays: ['Delay', 'Time window', 'Wait until'],
             'Audience split': ['Conditional branch', 'Cohort branch'],
-            'PostHog actions': ['Set variable', 'Capture event', 'Update person property', 'Set group property'],
+            'Hoggium actions': ['Set variable', 'Capture event', 'Update person property', 'Set group property'],
             Support: ['Get ticket', 'Update ticket', 'Send message'],
         })
     })
@@ -53,6 +54,33 @@ describe('workflowStepCatalog', () => {
         },
     ])('$name', ({ context, ai }) => {
         expect(listed(context).AI).toEqual(ai)
+    })
+
+    it.each([
+        ['without the proprietary components', false],
+        ['with the proprietary components', true],
+        ['while preflight loads', null],
+    ])('marks the proprietary-only steps unavailable %s', (_, proprietaryFeaturesAvailable) => {
+        const preflight =
+            proprietaryFeaturesAvailable === null
+                ? null
+                : { proprietary_features_available: proprietaryFeaturesAvailable }
+        const steps = workflowStepSections({
+            featureFlags: {},
+            currentTeam: mainEnvironment,
+            isRowScopedTrigger: false,
+        }).flatMap((section) => section.steps)
+
+        // Every step stays listed, so the unsupported ones are visible but not selectable.
+        expect(steps.map((step) => step.name)).toContain('Replay Vision')
+        expect(steps.map((step) => step.name)).toContain('Create AI task')
+
+        const unavailable = steps.filter((step) => stepUnavailableReason(step, preflight)).map((step) => step.name)
+        if (proprietaryFeaturesAvailable === false) {
+            expect(unavailable).toEqual(['Create AI task', 'Replay Vision'])
+        } else {
+            expect(unavailable).toEqual([])
+        }
     })
 
     it('offers no step that needs a person to a workflow that runs on warehouse rows', () => {

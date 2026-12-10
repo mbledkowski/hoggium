@@ -17,14 +17,14 @@ const {
   toastWarning: vi.fn(),
 }));
 
-vi.mock("@posthog/ui/shell/analytics", () => ({
+vi.mock("@hoggium/ui/shell/analytics", () => ({
   captureException,
   getAnalyticsSessionId,
 }));
-vi.mock("@posthog/ui/primitives/toast", () => ({
+vi.mock("@hoggium/ui/primitives/toast", () => ({
   toast: { error: toastError, success: toastSuccess, warning: toastWarning },
 }));
-vi.mock("@posthog/ui/router/useAppView", () => ({
+vi.mock("@hoggium/ui/router/useAppView", () => ({
   getAppViewSnapshot: () => ({ type: "task-detail", taskId: "task-123" }),
 }));
 
@@ -94,7 +94,7 @@ describe("FeedbackModal", () => {
   it("asks for specific Desktop feedback", async () => {
     await renderModal("feedback");
     expect(
-      screen.getByText("What should we improve in PostHog Desktop?"),
+      screen.getByText("What should we improve in Hoggium Desktop?"),
     ).toBeInTheDocument();
     expect(
       screen.getByPlaceholderText("What happened, and what did you expect?"),
@@ -131,14 +131,14 @@ describe("FeedbackModal", () => {
     );
   });
 
-  it("does not ask for a type before opening PostHog web", async () => {
+  it("does not ask for a type before opening Hoggium web", async () => {
     const user = userEvent.setup();
     await renderModal("posthog-web");
     expect(
       screen.queryByRole("combobox", { name: "Feedback type" }),
     ).not.toBeInTheDocument();
     await user.type(
-      screen.getByPlaceholderText("What are you looking for in PostHog web?"),
+      screen.getByPlaceholderText("What are you looking for in Hoggium web?"),
       "Example feedback",
     );
     await user.click(screen.getByRole("button", { name: "Send feedback" }));

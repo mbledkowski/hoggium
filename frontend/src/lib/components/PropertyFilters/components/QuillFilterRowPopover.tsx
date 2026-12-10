@@ -1,4 +1,4 @@
-import { Popover, PopoverContent, PopoverTrigger } from '@posthog/quill'
+import { Popover, PopoverContent, PopoverTrigger } from '@hoggium/quill'
 
 export interface QuillFilterRowPopoverProps {
     open: boolean

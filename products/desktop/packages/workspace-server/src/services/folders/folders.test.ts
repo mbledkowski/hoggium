@@ -69,7 +69,7 @@ vi.mock("@posthog/git/sagas/init", () => ({
   },
 }));
 
-import type { RootLogger } from "@posthog/di/logger";
+import type { RootLogger } from "@hoggium/di/logger";
 import {
   getLinkedWorktreeMainPath,
   getRemoteUrl,
@@ -316,7 +316,7 @@ describe("FoldersService", () => {
         {
           id: "folder-1",
           path: "/home/user/my-billing-fork",
-          remoteUrl: "PostHog/billing.git",
+          remoteUrl: "Hoggium/billing.git",
           lastAccessedAt: "2024-01-01T00:00:00.000Z",
           createdAt: "2024-01-01T00:00:00.000Z",
           updatedAt: "2024-01-01T00:00:00.000Z",
@@ -335,7 +335,7 @@ describe("FoldersService", () => {
         {
           id: "folder-1",
           path: "/home/user/ph-tour-demo",
-          remoteUrl: "PostHog/hogotchi",
+          remoteUrl: "Hoggium/hogotchi",
           lastAccessedAt: "2024-01-01T00:00:00.000Z",
           createdAt: "2024-01-01T00:00:00.000Z",
           updatedAt: "2024-01-01T00:00:00.000Z",
@@ -354,7 +354,7 @@ describe("FoldersService", () => {
         {
           id: "folder-1",
           path: "/home/user/hogotchi",
-          remoteUrl: "PostHog/hogotchi",
+          remoteUrl: "Hoggium/hogotchi",
           lastAccessedAt: "2024-01-01T00:00:00.000Z",
           createdAt: "2024-01-01T00:00:00.000Z",
           updatedAt: "2024-01-01T00:00:00.000Z",
@@ -373,7 +373,7 @@ describe("FoldersService", () => {
         {
           id: "folder-1",
           path: "/home/user/Hogotchi",
-          remoteUrl: "PostHog/hogotchi",
+          remoteUrl: "Hoggium/hogotchi",
           lastAccessedAt: "2024-01-01T00:00:00.000Z",
           createdAt: "2024-01-01T00:00:00.000Z",
           updatedAt: "2024-01-01T00:00:00.000Z",

@@ -1,14 +1,10 @@
-import './PlanCards.scss'
-
 import clsx from 'clsx'
 import { useActions, useValues } from 'kea'
-import React, { useState } from 'react'
+import React from 'react'
 
-import * as heartPng from '@posthog/brand/hoggies/png/heart'
 import { IconCheck, IconX } from '@posthog/icons'
 import { LemonButton } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { BillingUpgradeCTA } from 'lib/components/BillingUpgradeCTA'
 import { billingLogic } from 'lib/logic/billing/billingLogic'
 import { pluralize } from 'lib/utils/strings'
@@ -49,10 +45,8 @@ type PlanCardProps = {
     planData: PlanData
     product: BillingProductV2Type
     highlight?: boolean
-    hogPosition?: 'top-right' | 'top-left'
 }
 
-const HedgehogHeart = pngHoggie(heartPng)
 
 // Retention differs per product: analytics is measured in years, session replay in months. Billing
 // supplies the unit ('year(s)' | 'month(s)' | 'day(s)'), so format from it rather than assuming years.
@@ -64,11 +58,10 @@ export function formatDataRetentionFeature(feature?: BillingFeatureType): string
     return `${pluralize(feature.limit, singularUnit)} data retention`
 }
 
-export const PlanCard: React.FC<PlanCardProps> = ({ planData, product, highlight, hogPosition = 'top-right' }) => {
+export const PlanCard: React.FC<PlanCardProps> = ({ planData, product, highlight }) => {
     const { billing } = useValues(billingLogic)
     const { billingProductLoading } = useValues(billingProductLogic({ product }))
 
-    const [isHovering, setIsHovering] = useState<boolean | undefined>(undefined)
     const { goToNextStep } = useActions(onboardingLogic)
     const { startPaymentEntryFlow } = useActions(paymentEntryLogic)
 
@@ -96,7 +89,6 @@ export const PlanCard: React.FC<PlanCardProps> = ({ planData, product, highlight
         ...planData.features,
     ]
 
-    const hogPositionClass = hogPosition === 'top-right' ? 'CheekyHogTopRight' : 'CheekyHogTopLeft'
 
     const cardDisabled = planData.ctaAction === 'billing' && !!billingProductLoading
 
@@ -120,18 +112,7 @@ export const PlanCard: React.FC<PlanCardProps> = ({ planData, product, highlight
     }
 
     return (
-        <div className="relative" onMouseEnter={() => setIsHovering(true)} onMouseLeave={() => setIsHovering(false)}>
-            {!cardDisabled && (
-                <HedgehogHeart
-                    width="100"
-                    height="100"
-                    className={clsx(
-                        hogPositionClass,
-                        isHovering === true && `${hogPositionClass}--peek`,
-                        isHovering === false && `${hogPositionClass}--hide`
-                    )}
-                />
-            )}
+        <div className="relative">
             <div
                 role="button"
                 tabIndex={0}
@@ -271,13 +252,12 @@ export const PlanCards: React.FC<{ product: BillingProductV2Type }> = ({ product
         <div className="px-4">
             <div className="py-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    {PLANS_DATA.map((planData, index) => (
+                    {PLANS_DATA.map((planData) => (
                         <PlanCard
                             key={planData.plan}
                             planData={planData}
                             product={product}
                             highlight={planData.plan === Plan.RIDICULOUSLY_CHEAP}
-                            hogPosition={index === 0 ? 'top-left' : 'top-right'}
                         />
                     ))}
                 </div>

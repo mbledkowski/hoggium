@@ -1,15 +1,12 @@
+import { Progress, Skeleton } from '@hoggium/quill'
 import { useMountedLogic, useValues } from 'kea'
 
-import * as magnifyingGlassPng from '@posthog/brand/hoggies/png/magnifying-glass'
-import { Progress, Skeleton } from '@posthog/quill'
-
-import { pngHoggie } from 'lib/brand/hoggies'
+import { IconSearch } from '@posthog/icons'
 
 import { highlightPicksLogic } from '../highlightPicksLogic'
 import { highlightPicksStarterLogic } from '../highlightPicksStarterLogic'
 import { QuillHighlightPicksStateFrame } from './QuillHighlightPicksStateFrame'
 
-const HedgehogMagnifyingGlass = pngHoggie(magnifyingGlassPng)
 const PLACEHOLDER_ROWS = 3
 
 export function QuillHighlightPicksScanningState({ size }: { size: 'small' | 'large' }): JSX.Element {
@@ -22,7 +19,7 @@ export function QuillHighlightPicksScanningState({ size }: { size: 'small' | 'la
         <>
             <QuillHighlightPicksStateFrame
                 size={size}
-                image={HedgehogMagnifyingGlass}
+                icon={IconSearch}
                 title="Scanning your sessions"
                 body="Highlights show up here a few minutes after scans finish."
                 dataAttr="vision-highlight-picks-scanning"

@@ -15,7 +15,7 @@ description: >
 
 This skill is the _methodology_ for investigating slow ClickHouse queries and writing up a
 performance report. It pairs with [`querying-production-databases`](../querying-production-databases/SKILL.md),
-which is the _mechanism_ (the PostHog MCP's direct-query connections, with `sendRawQuery`). Run every
+which is the _mechanism_ (the Hoggium MCP's direct-query connections, with `sendRawQuery`). Run every
 query in this skill through that one. Use [`querying-production-databases-via-metabase`](../querying-production-databases-via-metabase/SKILL.md)
 only for the shareable Metabase links in a report.
 
@@ -164,7 +164,7 @@ mentioned. Diff against history only after the independent pass is done.
 ## Grounding recommendations in code
 
 A recommendation like "audit pipeline X" or "materialize property Y" is far more useful when it points at
-the actual code. For each recommendation that maps to a concrete place in the PostHog codebase, **spawn a
+the actual code. For each recommendation that maps to a concrete place in the Hoggium codebase, **spawn a
 background research agent** (the `Agent` tool, `run_in_background: true`, `subagent_type: general-purpose`
 or `Explore`) to read the source and return: how the relevant code works today, the specific file /
 function to change, any constraints, and whether a better mechanism already exists. Spawn **one agent per

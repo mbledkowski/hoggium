@@ -3,8 +3,9 @@ import './registry'
 
 import { FEATURE_FLAGS } from 'lib/constants'
 import type { FeatureFlagsSet } from 'lib/logic/featureFlagLogic'
+import { PROPRIETARY_FEATURE_UNAVAILABLE_REASON } from 'lib/logic/preflightLogic'
 
-import type { HogFunctionTemplateType, TeamPublicType, TeamType } from '~/types'
+import type { HogFunctionTemplateType, PreflightStatus, TeamPublicType, TeamType } from '~/types'
 
 import { PERSON_DEPENDENT_ACTION_TYPES } from '../workflowLogic'
 import type { CreateActionType } from './hogFlowEditorLogic'
@@ -167,19 +168,19 @@ const POSTHOG_NODES_TO_SHOW: CreateActionType[] = [
     {
         type: 'function',
         name: 'Capture event',
-        description: 'Capture an event to PostHog.',
+        description: 'Capture an event to Hoggium.',
         config: { template_id: 'template-posthog-capture', inputs: {} },
     },
     {
         type: 'function',
         name: 'Update person property',
-        description: 'Set properties of a person in PostHog.',
+        description: 'Set properties of a person in Hoggium.',
         config: { template_id: 'template-posthog-update-person-properties', inputs: {} },
     },
     {
         type: 'function',
         name: 'Set group property',
-        description: 'Set properties of a group in PostHog.',
+        description: 'Set properties of a group in Hoggium.',
         config: { template_id: 'template-posthog-group-identify', inputs: {} },
     },
 ]
@@ -246,6 +247,26 @@ function posthogSteps({ featureFlags }: StepCatalogContext): CreateActionType[] 
 
 const BETA_TEMPLATE_IDS = new Set(['template-posthog-create-task'])
 
+// Creating an AI task is only implemented by the proprietary task service; without it the API answers 501.
+// Replay Vision sends every scan to the proprietary AI gateway, which this installation may not have.
+const PROPRIETARY_ONLY_TEMPLATE_IDS = new Set(['template-posthog-create-task', 'template-posthog-replay-vision'])
+
+/** Why this step cannot be added on this installation, when it cannot. */
+export function stepUnavailableReason(
+    step: CreateActionType,
+    preflight: Pick<PreflightStatus, 'proprietary_features_available'> | null
+): string | undefined {
+    const templateId = templateIdOf(step)
+    if (
+        templateId &&
+        PROPRIETARY_ONLY_TEMPLATE_IDS.has(templateId) &&
+        preflight?.proprietary_features_available === false
+    ) {
+        return PROPRIETARY_FEATURE_UNAVAILABLE_REASON
+    }
+    return undefined
+}
+
 export function isBetaStep(step: CreateActionType): boolean {
     const templateId = templateIdOf(step)
     return !!templateId && BETA_TEMPLATE_IDS.has(templateId)
@@ -262,7 +283,7 @@ export function workflowStepSections(context: StepCatalogContext): StepCatalogSe
         { key: 'ai', title: 'AI', steps: aiSteps(context) },
         { key: 'delays', title: 'Delays', steps: forTrigger(DELAY_NODES_TO_SHOW, context.isRowScopedTrigger) },
         { key: 'split', title: 'Audience split', steps: forTrigger(LOGIC_NODES_TO_SHOW, context.isRowScopedTrigger) },
-        { key: 'posthog', title: 'PostHog actions', steps: posthogSteps(context) },
+        { key: 'posthog', title: 'Hoggium actions', steps: posthogSteps(context) },
         ...getRegisteredActionNodeCategories(context.featureFlags).map((category) => ({
             key: category.label,
             title: category.label,

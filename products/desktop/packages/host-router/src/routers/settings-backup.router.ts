@@ -1,5 +1,5 @@
-import { saveSettingsBackupInput } from "@posthog/core/settings/schemas";
-import { publicProcedure, router } from "@posthog/host-trpc/trpc";
+import { saveSettingsBackupInput } from "@hoggium/core/settings/schemas";
+import { publicProcedure, router } from "@hoggium/host-trpc/trpc";
 import {
   type ISettingsBackupFiles,
   SETTINGS_BACKUP_FILES,

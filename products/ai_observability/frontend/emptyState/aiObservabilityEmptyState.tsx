@@ -1,15 +1,11 @@
-import * as robotPng from '@posthog/brand/hoggies/png/robot'
 import { IconLlmAnalytics } from '@posthog/icons'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import type { SceneProductEmptyState } from 'lib/components/ProductEmptyState/types'
 
 import { ProductKey } from '~/queries/schema/schema-general'
 
 import { aiObservabilitySharedLogic } from '../aiObservabilitySharedLogic'
 import { AIObservabilityTracePreview } from './AIObservabilityTracePreview'
-
-const HedgehogRobot = pngHoggie(robotPng)
 
 export const aiObservabilityEmptyState: SceneProductEmptyState = {
     statusLogic: aiObservabilitySharedLogic,
@@ -19,7 +15,6 @@ export const aiObservabilityEmptyState: SceneProductEmptyState = {
         icon: <IconLlmAnalytics />,
         accentColor: 'var(--color-product-llm-analytics-light)',
         accentColorDark: 'var(--color-product-llm-analytics-dark)',
-        hedgehog: HedgehogRobot,
         text: {
             'needs-setup': {
                 headline: 'See how your AI is doing in the wild',

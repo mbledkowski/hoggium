@@ -177,7 +177,6 @@ WORKFLOWS_TEMPLATE_ID_MAP: dict[str, str] = {
     "proxy_provisioned": "01a16311-b3de-0000-8aec-7c865f3e5432",
     "delegation_invite": "01a1646f-0222-0000-db43-2831af7b0f2d",
     "provisioning_welcome": "01a1646f-ba3d-0000-ecbb-d588b45bcb19",
-    "baa_signed_ai_disabled": "01a16470-2afa-0000-aec4-390d56587c4c",
     "integration_access_requested": "01a16470-c82d-0000-6436-a68687c19f8c",
     "posthog_ai_access_requested": "01a16471-350d-0000-75a6-3ebb077c03a1",
     "wizard_pr_ready": "01a16471-c17b-0000-8ee5-eb254065b7a1",
@@ -309,7 +308,7 @@ def _queue_workflows_email(
         payload["distinct_id"] = distinct_id
     try:
         response = requests.post(
-            # The path names no project, because PostHog sends from the project the secret API key belongs to.
+            # The path names no project, because Hoggium sends from the project the secret API key belongs to.
             f"{settings.POSTHOG_HOST.rstrip('/')}/api/messaging/send/email/",
             headers={
                 "Content-Type": "application/json",
@@ -802,7 +801,7 @@ def raise_if_delivery_rejected(campaign_key: str, email: str) -> None:
 # and mail clients expect the literal `&` between query parameters.
 _PASSTHROUGH_KEYS = {"utm_tags"}
 
-# Keys whose values are PostHog-generated URLs (built from `settings.SITE_URL`
+# Keys whose values are Hoggium-generated URLs (built from `settings.SITE_URL`
 # + a path) and should remain clickable in the rendered email. Defanging would
 # break every "click here" button, so URL-shape characters (`:`, `/`, `.`) are
 # preserved — but attribute-injection characters (`<`, `>`, `"`, `'`, `&`) are

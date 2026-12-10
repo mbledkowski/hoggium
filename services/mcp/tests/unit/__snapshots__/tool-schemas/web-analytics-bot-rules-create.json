@@ -38,7 +38,7 @@
             "type": "array"
         },
         "name": {
-            "description": "Label reported by the `Bot name` property when the rule matches. Also the operator for a rule on a bot PostHog does not know.",
+            "description": "Label reported by the `Bot name` property when the rule matches. Also the operator for a rule on a bot Hoggium does not know.",
             "type": "string"
         }
     },

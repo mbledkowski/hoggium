@@ -41,9 +41,11 @@ export function sandboxEventsCapturedInMemory(postgres: PostgresRouter): Sandbox
     let events: SandboxEmailEvents | undefined
     jest.isolateModules(() => {
         jest.doMock('posthog-node', () => ({ PostHog: InMemoryPostHog }))
-        jest.requireActual<typeof import('~/common/config/config')>(
-            '~/common/config/config'
-        ).defaultConfig.POSTHOG_API_KEY = 'phc_sandbox_analytics_test'
+        const config = jest.requireActual<typeof import('~/common/config/config')>('~/common/config/config')
+            .defaultConfig
+        // Self-capture is only enabled when both are set; the client itself is in-memory here.
+        config.POSTHOG_API_KEY = 'phc_sandbox_analytics_test'
+        config.POSTHOG_HOST_URL = 'http://localhost:8010'
         const { TeamManager } =
             jest.requireActual<typeof import('~/common/utils/team-manager')>('~/common/utils/team-manager')
         const { SandboxEmailEvents } =

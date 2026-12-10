@@ -1,8 +1,8 @@
 import {
   buildScoutCreatorIndex,
   type ScoutCreatorIndex,
-} from "@posthog/core/scouts/scoutPresentation";
-import { useAuthenticatedQuery } from "@posthog/ui/hooks/useAuthenticatedQuery";
+} from "@hoggium/core/scouts/scoutPresentation";
+import { useAuthenticatedQuery } from "@hoggium/ui/hooks/useAuthenticatedQuery";
 import { useAuthStateValue } from "../../auth/store";
 import { scoutQueryKeys } from "./scoutQueryKeys";
 

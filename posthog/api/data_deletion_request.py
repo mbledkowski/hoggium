@@ -150,7 +150,7 @@ class DataDeletionRequestSerializer(serializers.ModelSerializer):
             "id": {"help_text": "Deletion request identifier."},
             "status": {"help_text": "Current deletion workflow status."},
             "submission_id": {"help_text": "Client-generated idempotency identifier."},
-            "created_by_staff": {"help_text": "Whether the submitter was a PostHog staff user."},
+            "created_by_staff": {"help_text": "Whether the submitter was a Hoggium staff user."},
             "created_at": {"help_text": "Time when the request was submitted."},
             "updated_at": {"help_text": "Time when the request last changed."},
             "approved_at": {"help_text": "Time when the request was approved, if approved."},

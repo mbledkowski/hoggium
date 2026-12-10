@@ -1,5 +1,5 @@
 use anyhow::{bail, Context, Error, Result};
-use inquire::{Select, Text};
+use inquire::Text;
 use serde::{Deserialize, Serialize};
 use std::io::IsTerminal;
 use std::time::Duration;
@@ -7,12 +7,9 @@ use std::{io, thread};
 use tracing::info;
 
 use crate::{
-    invocation_context::{context, init_context},
+    invocation_context::DEFAULT_HOST,
     utils::{
-        auth::{
-            env_id_validator, host_validator, token_validator, CredentialProvider, HomeDirProvider,
-            Token,
-        },
+        auth::{host_validator, CredentialProvider, HomeDirProvider, Token},
         describe_failed_response, redact_request_error, redact_url,
         web_url::WebUrl,
     },
@@ -58,24 +55,15 @@ pub fn login(host_override: Option<String>) -> Result<()> {
 }
 
 pub fn login_with_use_cases(host_override: Option<String>, use_cases: Vec<&str>) -> Result<()> {
-    let host = if let Some(override_host) = host_override {
+    let host = match host_override {
         // Strip trailing slashes to avoid double slashes in URLs
-        override_host.trim_end_matches('/').to_string()
-    } else {
-        // Prompt user to select region or manual login
-        let options = vec!["US", "EU", "Manual"];
-        let selection = Select::new("Select your PostHog region:", options)
-            .with_help_message("Choose the region where your PostHog data is hosted, or 'Manual' to enter your own details")
-            .prompt()?;
-
-        match selection {
-            "US" => "https://us.posthog.com".to_string(),
-            "EU" => "https://eu.posthog.com".to_string(),
-            "Manual" => {
-                return manual_login();
-            }
-            _ => unreachable!(),
-        }
+        Some(override_host) => override_host.trim_end_matches('/').to_string(),
+        None => Text::new("Enter the Hoggium host URL")
+            .with_default(DEFAULT_HOST)
+            .with_validator(host_validator)
+            .prompt()?
+            .trim_end_matches('/')
+            .to_string(),
     };
 
     info!("🔐 Starting OAuth Device Flow authentication...");
@@ -136,12 +124,7 @@ pub fn login_with_use_cases(host_override: Option<String>, use_cases: Vec<&str>)
 
     info!("Token saved to: {}", provider.report_location());
 
-    complete_login(
-        &provider,
-        "interactive_login",
-        &authorized_scopes,
-        &use_cases,
-    )
+    complete_login(&provider, &authorized_scopes, &use_cases)
 }
 
 fn request_device_code(host: &str) -> Result<DeviceCodeResponse, Error> {
@@ -293,13 +276,9 @@ fn recommended_next_command(scopes: &[String], use_cases: &[&str]) -> &'static s
 
 fn complete_login(
     provider: &HomeDirProvider,
-    command_name: &str,
     scopes: &[String],
     use_cases: &[&str],
 ) -> Result<(), Error> {
-    // Login is the only command that doesn't have a context coming in - because it modifies the context
-    init_context(None, false, None, None)?;
-    context().capture_command_invoked(command_name);
     let next_command = recommended_next_command(scopes, use_cases);
 
     crate::safe_println!();
@@ -311,36 +290,6 @@ fn complete_login(
     crate::safe_println!();
 
     Ok(())
-}
-
-fn manual_login() -> Result<(), Error> {
-    info!("🔐 Manual login...");
-
-    let host = Text::new("Enter the PostHog host URL")
-        .with_default("https://us.posthog.com")
-        .with_validator(host_validator)
-        .prompt()?;
-
-    let env_id = Text::new("Enter your project ID (the number in your PostHog homepage URL)")
-        .with_validator(env_id_validator)
-        .prompt()?;
-
-    let token = Text::new("Enter your personal API token")
-        .with_validator(token_validator)
-        .with_help_message("See posthog.com/docs/api#private-endpoint-authentication. It will need to have the 'error tracking write' scope. To enable tooling, select the 'Agent CLI' preset.")
-        .prompt()?;
-
-    let token = Token {
-        host: Some(host.trim_end_matches('/').to_string()),
-        token,
-        env_id,
-    };
-    let provider = HomeDirProvider;
-    provider.store_credentials(token)?;
-
-    info!("Token saved to: {}", provider.report_location());
-
-    complete_login(&provider, "manual_login", &[], &[])
 }
 
 #[cfg(test)]
@@ -409,8 +358,8 @@ mod tests {
         };
 
         for url in [
-            "https://us.posthog.com/cli/authorize?code=ABCD-1234",
             "http://localhost:8010/cli/authorize?code=ABCD-1234",
+            "https://hoggium.example.test/cli/authorize?code=ABCD-1234",
         ] {
             assert!(parse(url).is_ok(), "{url} should be accepted");
         }
@@ -420,7 +369,7 @@ mod tests {
             "javascript:void(0)",
             "custom-app://open",
             "not a url",
-            "https://us.posthog.com/cli/authorize?code=ABCD$1234",
+            "http://localhost:8010/cli/authorize?code=ABCD$1234",
         ] {
             assert!(parse(url).is_err(), "{url} should be rejected");
         }
@@ -429,14 +378,14 @@ mod tests {
     #[test]
     fn verification_url_keeps_the_server_code_and_adds_the_use_cases() {
         let url =
-            WebUrl::try_from("https://us.posthog.com/cli/authorize?code=ABCD-1234".to_string())
+            WebUrl::try_from("http://localhost:8010/cli/authorize?code=ABCD-1234".to_string())
                 .unwrap();
 
         assert_eq!(
             url.with_query_pair("use_cases", &DEFAULT_LOGIN_USE_CASES.join(","))
                 .unwrap()
                 .to_string(),
-            "https://us.posthog.com/cli/authorize?code=ABCD-1234&use_cases=agent-cli"
+            "http://localhost:8010/cli/authorize?code=ABCD-1234&use_cases=agent-cli"
         );
     }
 }

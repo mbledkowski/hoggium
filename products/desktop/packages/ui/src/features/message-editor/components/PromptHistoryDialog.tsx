@@ -13,9 +13,9 @@ import {
 } from "@posthog/quill";
 import { formatRelativeTimeLong } from "@posthog/shared";
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
-import { useTaskInputHistoryStore } from "@posthog/ui/features/message-editor/taskInputHistoryStore";
-import { track } from "@posthog/ui/shell/analytics";
-import { showMessageBox } from "@posthog/ui/utils/dialog";
+import { useTaskInputHistoryStore } from "@hoggium/ui/features/message-editor/taskInputHistoryStore";
+import { track } from "@hoggium/ui/shell/analytics";
+import { showMessageBox } from "@hoggium/ui/utils/dialog";
 import Fuse from "fuse.js";
 import { useMemo, useRef, useState } from "react";
 

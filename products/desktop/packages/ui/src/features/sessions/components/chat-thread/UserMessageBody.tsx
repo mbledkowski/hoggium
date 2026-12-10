@@ -1,10 +1,10 @@
 import { CaretDown } from "@phosphor-icons/react";
 import { cn } from "@posthog/quill";
-import { ChatMarkdown } from "@posthog/ui/features/sessions/components/chat-thread/ChatMarkdown";
+import { ChatMarkdown } from "@hoggium/ui/features/sessions/components/chat-thread/ChatMarkdown";
 import {
   hasFileMentions,
   parseFileMentions,
-} from "@posthog/ui/features/sessions/components/session-update/parseFileMentions";
+} from "@hoggium/ui/features/sessions/components/session-update/parseFileMentions";
 import { useEffect, useRef, useState } from "react";
 
 /**

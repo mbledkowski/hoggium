@@ -6,14 +6,14 @@ import {
 } from "@phosphor-icons/react";
 import { Button } from "@posthog/quill";
 import type { SignalReport } from "@posthog/shared/types";
-import { InboxDetailFrame } from "@posthog/ui/features/inbox/components/InboxDetailFrame";
-import { InboxReportCopyLinkMenu } from "@posthog/ui/features/inbox/components/InboxReportCopyLinkMenu";
-import { InboxReportDetailGate } from "@posthog/ui/features/inbox/components/InboxReportDetailGate";
-import { useReportPage } from "@posthog/ui/features/inbox/components/ReportPageContext";
-import { ReportTrackerIssueLink } from "@posthog/ui/features/inbox/components/utils/ReportTrackerIssueLink";
-import { useInboxBackTarget } from "@posthog/ui/features/inbox/hooks/useInboxBackTarget";
-import { useInboxRestoreReport } from "@posthog/ui/features/inbox/hooks/useInboxRestoreReport";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
+import { InboxDetailFrame } from "@hoggium/ui/features/inbox/components/InboxDetailFrame";
+import { InboxReportCopyLinkMenu } from "@hoggium/ui/features/inbox/components/InboxReportCopyLinkMenu";
+import { InboxReportDetailGate } from "@hoggium/ui/features/inbox/components/InboxReportDetailGate";
+import { useReportPage } from "@hoggium/ui/features/inbox/components/ReportPageContext";
+import { ReportTrackerIssueLink } from "@hoggium/ui/features/inbox/components/utils/ReportTrackerIssueLink";
+import { useInboxBackTarget } from "@hoggium/ui/features/inbox/hooks/useInboxBackTarget";
+import { useInboxRestoreReport } from "@hoggium/ui/features/inbox/hooks/useInboxRestoreReport";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
 import { useNavigate } from "@tanstack/react-router";
 
 interface DismissedReportDetailProps {

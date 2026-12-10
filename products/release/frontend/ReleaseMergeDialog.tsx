@@ -17,7 +17,7 @@ import {
     Input,
     RadioGroup,
     RadioGroupItem,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { MERGE_LIMIT_REASON, MERGE_SOURCE_LIMIT } from './releaseMerge'
 import { releaseMergeLogic } from './releaseMergeLogic'

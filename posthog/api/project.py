@@ -599,7 +599,7 @@ class ProjectBackwardCompatSerializer(
     available_error_tracking_ai_features = serializers.SerializerMethodField()  # Compat with TeamSerializer
     flag_evaluations_mode = serializers.SerializerMethodField(  # Compat with TeamSerializer
         help_text=(
-            "Which table this project's feature flag usage data is read from. PostHog sets it for the "
+            "Which table this project's feature flag usage data is read from. Hoggium sets it for the "
             "whole organization. 0 reads the events table. 1 and 2 read the flag_evaluations table. An "
             "organization whose every project reads the native JSON events table reads as 2."
         )
@@ -615,7 +615,7 @@ class ProjectBackwardCompatSerializer(
     person_on_events_querying_enabled = serializers.BooleanField(read_only=True)  # Compat with TeamSerializer
     api_host = serializers.SerializerMethodField(  # Compat with TeamSerializer
         help_text=(
-            "Host the PostHog SDKs send events to, set as their `api_host` option. It is "
+            "Host the SDKs send events to, set as their `api_host` option. It is "
             "`https://us.i.posthog.com` on US Cloud, `https://eu.i.posthog.com` on EU Cloud, "
             "and the instance URL when self-hosted."
         )
@@ -924,7 +924,7 @@ class ProjectBackwardCompatSerializer(
                     "Origins permitted to record session replays and heatmaps. Empty list allows all origins."
                 )
             },
-            "anonymize_ips": {"help_text": "When true, PostHog drops the IP address from every ingested event."},
+            "anonymize_ips": {"help_text": "When true, Hoggium drops the IP address from every ingested event."},
             "timezone": {
                 "help_text": "IANA timezone used for date-based filters and reporting (e.g. `America/Los_Angeles`)."
             },

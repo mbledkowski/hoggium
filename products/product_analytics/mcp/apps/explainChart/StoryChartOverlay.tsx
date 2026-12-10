@@ -1,6 +1,6 @@
 import { type ReactElement } from 'react'
 
-import { useChartLayout } from '@posthog/quill-charts'
+import { useChartLayout } from '@hoggium/quill-charts'
 
 import { StoryChartHighlight } from './StoryChartHighlight'
 import { StoryChartMarker } from './StoryChartMarker'

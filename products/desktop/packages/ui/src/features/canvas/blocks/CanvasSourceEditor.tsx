@@ -1,31 +1,31 @@
 import "./blocks.css";
-import { CANVAS_ENTRY_PATH } from "@posthog/core/canvas/blockLibrary/blockProject";
-import { parseParamSchema } from "@posthog/core/canvas/blockLibrary/params";
-import type { SourceRange } from "@posthog/core/canvas/blockLibrary/sourceEdits";
+import { CANVAS_ENTRY_PATH } from "@hoggium/core/canvas/blockLibrary/blockProject";
+import { parseParamSchema } from "@hoggium/core/canvas/blockLibrary/params";
+import type { SourceRange } from "@hoggium/core/canvas/blockLibrary/sourceEdits";
 import {
   type CanvasNavIntent,
   canvasToHostMessageSchema,
-} from "@posthog/core/canvas/freeformSchemas";
+} from "@hoggium/core/canvas/freeformSchemas";
 import {
   type CanvasEditSelection,
   useCanvasSourceEntry,
   useCanvasSourceStore,
-} from "@posthog/ui/features/canvas/blocks/canvasSourceStore";
+} from "@hoggium/ui/features/canvas/blocks/canvasSourceStore";
 import {
   CANVAS_EDITOR_CHANNEL,
   postToCanvasEditor,
-} from "@posthog/ui/features/canvas/blocks/editorFrame";
-import { SourceDragOverlay } from "@posthog/ui/features/canvas/blocks/SourceDragOverlay";
+} from "@hoggium/ui/features/canvas/blocks/editorFrame";
+import { SourceDragOverlay } from "@hoggium/ui/features/canvas/blocks/SourceDragOverlay";
 import {
   activeSourceDrag,
   beginSourceDrag,
   type SourceDropHit,
-} from "@posthog/ui/features/canvas/blocks/sourceDrag";
-import { useCanvasSourceActions } from "@posthog/ui/features/canvas/blocks/useCanvasSourceActions";
-import { createCanvasHostMessageRouter } from "@posthog/ui/features/canvas/freeform/canvasHostMessageRouter";
-import { buildSandboxDocument } from "@posthog/ui/features/canvas/freeform/sandboxRuntime";
-import { openExternalUrl } from "@posthog/ui/shell/openExternal";
-import { useThemeStore } from "@posthog/ui/shell/themeStore";
+} from "@hoggium/ui/features/canvas/blocks/sourceDrag";
+import { useCanvasSourceActions } from "@hoggium/ui/features/canvas/blocks/useCanvasSourceActions";
+import { createCanvasHostMessageRouter } from "@hoggium/ui/features/canvas/freeform/canvasHostMessageRouter";
+import { buildSandboxDocument } from "@hoggium/ui/features/canvas/freeform/sandboxRuntime";
+import { openExternalUrl } from "@hoggium/ui/shell/openExternal";
+import { useThemeStore } from "@hoggium/ui/shell/themeStore";
 import {
   useCallback,
   useEffect,

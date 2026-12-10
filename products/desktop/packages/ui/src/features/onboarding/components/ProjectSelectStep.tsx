@@ -16,21 +16,21 @@ import {
   Text,
 } from "@posthog/quill";
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
-import { useOptionalAuthenticatedClient } from "@posthog/ui/features/auth/authClient";
-import { OAuthControls } from "@posthog/ui/features/auth/OAuthControls";
+import { useOptionalAuthenticatedClient } from "@hoggium/ui/features/auth/authClient";
+import { OAuthControls } from "@hoggium/ui/features/auth/OAuthControls";
 import {
   useAuthStateFetched,
   useAuthStateValue,
-} from "@posthog/ui/features/auth/store";
-import { useSelectProjectMutation } from "@posthog/ui/features/auth/useAuthMutations";
-import { useCurrentUser } from "@posthog/ui/features/auth/useCurrentUser";
+} from "@hoggium/ui/features/auth/store";
+import { useSelectProjectMutation } from "@hoggium/ui/features/auth/useAuthMutations";
+import { useCurrentUser } from "@hoggium/ui/features/auth/useCurrentUser";
 import {
   type ProjectInfo,
   useProjects,
-} from "@posthog/ui/features/projects/useProjects";
-import { track } from "@posthog/ui/shell/analytics";
-import { logger } from "@posthog/ui/shell/logger";
-import { FIELD_CONTENT_CLASS } from "@posthog/ui/styles/fieldTrigger";
+} from "@hoggium/ui/features/projects/useProjects";
+import { track } from "@hoggium/ui/shell/analytics";
+import { logger } from "@hoggium/ui/shell/logger";
+import { FIELD_CONTENT_CLASS } from "@hoggium/ui/styles/fieldTrigger";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useMemo, useRef, useState } from "react";
 import { StepActions } from "./StepActions";
@@ -99,7 +99,7 @@ export function ProjectSelectStep({ onNext, onBack }: ProjectSelectStepProps) {
             Choose a project
           </Heading>
           <Text size="sm" variant="muted">
-            Choose the PostHog project you want to use with Desktop.
+            Choose the Hoggium project you want to use with Desktop.
           </Text>
         </div>
 

@@ -1,13 +1,13 @@
-import { requestErrorStatus } from "@posthog/api-client/fetcher";
-import type { PostHogAPIClient } from "@posthog/api-client/posthog-client";
-import { humanizeIdentifier } from "@posthog/core/inbox/activityLog";
+import { requestErrorStatus } from "@hoggium/api-client/fetcher";
+import type { PostHogAPIClient } from "@hoggium/api-client/posthog-client";
+import { humanizeIdentifier } from "@hoggium/core/inbox/activityLog";
 import type {
   SignalReportStatus,
   Task,
   TaskRunArtefactContent,
 } from "@posthog/shared/types";
 import { isTerminalStatus } from "@posthog/shared/types";
-import { useAuthenticatedQuery } from "@posthog/ui/hooks/useAuthenticatedQuery";
+import { useAuthenticatedQuery } from "@hoggium/ui/hooks/useAuthenticatedQuery";
 
 // Task↔report associations are unlabelled — a task's purpose is derived from the report's
 // `task_run` artefacts (the signals pipeline writes product="signals" with one of these types;

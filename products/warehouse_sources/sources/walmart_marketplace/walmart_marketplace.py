@@ -387,7 +387,7 @@ def validate_credentials(client_id: str, client_secret: str) -> tuple[bool, str 
             timeout=PROBE_TIMEOUT_SECONDS,
         )
     except requests.RequestException:
-        return False, "PostHog couldn't reach Walmart. Wait a few minutes and try again."
+        return False, "Hoggium couldn't reach Walmart. Wait a few minutes and try again."
     if response.status_code == 200:
         return True, None
     if response.status_code in (400, 401):

@@ -1,7 +1,7 @@
 import type { SignalReport } from "@posthog/shared/types";
-import { ReportPage } from "@posthog/ui/features/inbox/components/ReportPage";
-import { getCachedInboxReportDetail } from "@posthog/ui/features/inbox/inboxQueries";
-import { validSourceHref } from "@posthog/ui/router/reportNavigation";
+import { ReportPage } from "@hoggium/ui/features/inbox/components/ReportPage";
+import { getCachedInboxReportDetail } from "@hoggium/ui/features/inbox/inboxQueries";
+import { validSourceHref } from "@hoggium/ui/router/reportNavigation";
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/reports/$reportId")({

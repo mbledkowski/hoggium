@@ -46,7 +46,7 @@ def _refuse_unknown_field(serializer: serializers.Serializer, message: str) -> N
 class EmailBatchRecipientSerializer(serializers.Serializer):
     to = serializers.EmailField(
         validators=[validate_pipeline_address],
-        help_text="Email address of this recipient. An address PostHog can't send to fails only this recipient's "
+        help_text="Email address of this recipient. An address Hoggium can't send to fails only this recipient's "
         "result, with `invalid_recipient`.",
     )
     distinct_id = serializers.CharField(
@@ -138,7 +138,7 @@ class SendEmailBatchSerializer(SendEmailSerializer):
     def validate(self, data: dict[str, Any]) -> dict[str, Any]:
         _refuse_unknown_field(
             self,
-            "A batch send doesn't take this field, so PostHog didn't send it. Each recipient's `to` "
+            "A batch send doesn't take this field, so Hoggium didn't send it. Each recipient's `to` "
             "and `distinct_id` go in `recipients`.",
         )
         data = super().validate(data)
@@ -183,7 +183,7 @@ class EmailBatchResultSerializer(serializers.Serializer):
     status = serializers.ChoiceField(
         choices=EmailBatchResultStatus.choices,
         required=False,
-        help_text="`queued` when PostHog accepted the email. The email can still be skipped later, so read its "
+        help_text="`queued` when Hoggium accepted the email. The email can still be skipped later, so read its "
         "status to see whether it went out. Absent with `error`.",
     )
     replayed = serializers.BooleanField(
@@ -245,7 +245,7 @@ EMAIL_BATCH_RESPONSES: dict[int, ResponseDeclaration] = {
 
 def batch_too_large() -> ExplainedRefusal:
     return ExplainedRefusal(
-        "The batch is larger than PostHog can send at once, so PostHog didn't send it.",
+        "The batch is larger than Hoggium can send at once, so Hoggium didn't send it.",
         code="content_too_large",
         status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
         why=f"A batch send takes at most {BATCH_BODY_MAX_BYTES // (1024 * 1024)} MiB of request body, and the email "
@@ -261,7 +261,7 @@ def unconfirmed_batch() -> ExplainedRefusal:
         "used it, so each email goes out once.",
         code="delivery_unavailable",
         status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-        why="PostHog's email pipeline didn't answer for each recipient of the batch.",
+        why="Hoggium's email pipeline didn't answer for each recipient of the batch.",
         fix="Send the batch again with the same `idempotency_key` for each recipient within 24 hours of its first "
         "request.",
     )

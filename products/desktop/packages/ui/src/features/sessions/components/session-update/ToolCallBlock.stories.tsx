@@ -1,9 +1,9 @@
 import { toolInfoFromToolUse } from "@posthog/agent/adapters/claude/conversion/tool-use-to-acp";
-import { ToolCallBlock } from "@posthog/ui/features/sessions/components/session-update/ToolCallBlock";
+import { ToolCallBlock } from "@hoggium/ui/features/sessions/components/session-update/ToolCallBlock";
 import type {
   CodeToolKind,
   ToolCall,
-} from "@posthog/ui/features/sessions/types";
+} from "@hoggium/ui/features/sessions/types";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 function buildToolCallData(
@@ -699,7 +699,7 @@ export const QuestionPending: Story = {
 const planText = `# Add Dark Mode Support
 
 ## Overview
-Add dark mode toggle to PostHog app with theme persistence.
+Add dark mode toggle to Hoggium app with theme persistence.
 
 ## Implementation Steps
 - Create \`useThemeStore\` Zustand store with theme state

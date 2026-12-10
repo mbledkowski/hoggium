@@ -10,8 +10,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@posthog/quill";
-import { FolderPicker } from "@posthog/ui/features/folder-picker/FolderPicker";
-import { RepositoriesField } from "@posthog/ui/features/integrations/components/RepositoriesField";
+import { FolderPicker } from "@hoggium/ui/features/folder-picker/FolderPicker";
+import { RepositoriesField } from "@hoggium/ui/features/integrations/components/RepositoriesField";
 import { useState } from "react";
 
 interface TaskRepositoryDialogProps {

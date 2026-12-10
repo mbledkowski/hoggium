@@ -6,7 +6,7 @@ import {
   type ReportChartOpenTarget,
   reportChartHeightClass,
   reportChartOpenTarget,
-} from "@posthog/core/inbox/reportCharts";
+} from "@hoggium/core/inbox/reportCharts";
 import { cn } from "@posthog/quill";
 import {
   BarChart,
@@ -18,11 +18,11 @@ import {
 } from "@posthog/quill-charts";
 import { getCloudUrlFromRegion } from "@posthog/shared";
 import type { SignalReportChart } from "@posthog/shared/types";
-import { useAuthStateValue } from "@posthog/ui/features/auth/store";
-import { AgentTextMarkdown } from "@posthog/ui/features/inbox/components/utils/AgentTextMarkdown";
-import { useReportChartData } from "@posthog/ui/features/inbox/hooks/useReportChartData";
-import { Button } from "@posthog/ui/primitives/Button";
-import { openExternalUrl } from "@posthog/ui/shell/openExternal";
+import { useAuthStateValue } from "@hoggium/ui/features/auth/store";
+import { AgentTextMarkdown } from "@hoggium/ui/features/inbox/components/utils/AgentTextMarkdown";
+import { useReportChartData } from "@hoggium/ui/features/inbox/hooks/useReportChartData";
+import { Button } from "@hoggium/ui/primitives/Button";
+import { openExternalUrl } from "@hoggium/ui/shell/openExternal";
 import { useMemo } from "react";
 
 export type ReportChartCardState =
@@ -321,7 +321,7 @@ function ReportChartCard({
           ? {
               kind: "error",
               message:
-                "Couldn't run the query behind this chart. Open it in PostHog to investigate.",
+                "Couldn't run the query behind this chart. Open it in Hoggium to investigate.",
             }
           : { kind: "data", data: query.data };
 

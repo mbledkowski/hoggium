@@ -1,6 +1,3 @@
-import { useActions, useValues } from 'kea'
-
-import { IconPlay } from '@posthog/icons'
 import {
     Button,
     Empty,
@@ -9,7 +6,12 @@ import {
     EmptyHeader,
     EmptyMedia,
     EmptyTitle,
-} from '@posthog/quill-primitives'
+} from '@hoggium/quill-primitives'
+import { useActions, useValues } from 'kea'
+
+import { IconPlay } from '@posthog/icons'
+
+import { preflightLogic } from 'lib/logic/preflightLogic'
 
 import { isPiTaskRuntime } from '../../../types/taskTypes'
 import { taskDetailSceneLogic } from '../taskDetailSceneLogic'
@@ -17,6 +19,7 @@ import { taskDetailSceneLogic } from '../taskDetailSceneLogic'
 export function QuillTaskNotRunEmpty({ taskId }: { taskId: string }): JSX.Element {
     const { task, runTaskInFlight } = useValues(taskDetailSceneLogic({ taskId }))
     const { runTask } = useActions(taskDetailSceneLogic({ taskId }))
+    const { proprietaryFeaturesAvailable, proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const canRun = !!task && !isPiTaskRuntime(task.runtime)
 
     return (
@@ -33,8 +36,13 @@ export function QuillTaskNotRunEmpty({ taskId }: { taskId: string }): JSX.Elemen
                     <Button
                         variant="primary"
                         size="lg"
-                        onClick={runTask}
+                        onClick={() => {
+                            if (proprietaryFeaturesAvailable) {
+                                runTask()
+                            }
+                        }}
                         loading={runTaskInFlight}
+                        disabledReason={!proprietaryFeaturesAvailable ? proprietaryFeaturesDisabledReason : undefined}
                         className="w-full max-w-60"
                         data-attr="task-empty-run"
                     >

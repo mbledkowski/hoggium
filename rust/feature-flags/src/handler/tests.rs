@@ -112,28 +112,28 @@ enum GeoipExpected {
 #[case(
     false,
     true,
-    IpAddr::V4(Ipv4Addr::new(8, 8, 8, 8)),
+    IpAddr::V4(Ipv4Addr::new(216, 160, 83, 56)),
     GeoipExpected::NameAndCountry
 )]
 // GeoIP on, public IP, no person props → geoip only
 #[case(
     false,
     false,
-    IpAddr::V4(Ipv4Addr::new(8, 8, 8, 8)),
+    IpAddr::V4(Ipv4Addr::new(216, 160, 83, 56)),
     GeoipExpected::CountryOnly
 )]
 // GeoIP off, public IP, with person props → only the person prop survives
 #[case(
     true,
     true,
-    IpAddr::V4(Ipv4Addr::new(8, 8, 8, 8)),
+    IpAddr::V4(Ipv4Addr::new(216, 160, 83, 56)),
     GeoipExpected::NameOnly
 )]
 // GeoIP off, public IP, no person props → nothing
 #[case(
     true,
     false,
-    IpAddr::V4(Ipv4Addr::new(8, 8, 8, 8)),
+    IpAddr::V4(Ipv4Addr::new(216, 160, 83, 56)),
     GeoipExpected::None
 )]
 // GeoIP on, loopback IP → GeoIP is on but resolves nothing
@@ -234,7 +234,7 @@ async fn test_canonical_log_records_geoip_divergence(
     #[case] expected_country: &str,
 ) {
     let geoip_service = create_test_geoip_service();
-    let ip = IpAddr::V4(Ipv4Addr::new(8, 8, 8, 8));
+    let ip = IpAddr::V4(Ipv4Addr::new(216, 160, 83, 56));
 
     // The `matches_lookup` case is only meaningful if the lookup really resolves this value.
     assert_eq!(
@@ -524,7 +524,7 @@ fn test_get_person_property_overrides_ipv4() {
     let result = properties::get_person_property_overrides(
         false,
         Some(HashMap::new()),
-        &IpAddr::V4(Ipv4Addr::new(8, 8, 8, 8)),
+        &IpAddr::V4(Ipv4Addr::new(216, 160, 83, 56)),
         &geoip_service,
     );
     assert!(result.is_some());
@@ -538,12 +538,25 @@ fn test_get_person_property_overrides_ipv6() {
     let result = properties::get_person_property_overrides(
         false,
         Some(HashMap::new()),
-        &IpAddr::V6(Ipv6Addr::new(0x2001, 0x4860, 0x4860, 0, 0, 0, 0, 0x8888)),
+        &IpAddr::V6(Ipv6Addr::new(0x2001, 0x218, 0, 0, 0, 0, 0, 1)),
         &geoip_service,
     );
     assert!(result.is_some());
     let props = result.unwrap();
     assert!(props.contains_key("$geoip_country_name"));
+}
+
+#[test]
+fn test_get_person_property_overrides_omits_enrichment_without_database() {
+    let geoip_service = GeoIpClient::disabled();
+    let name = Value::String("John".to_string());
+    let result = properties::get_person_property_overrides(
+        false,
+        Some(HashMap::from([("name".to_string(), name.clone())])),
+        &IpAddr::V4(Ipv4Addr::new(216, 160, 83, 56)),
+        &geoip_service,
+    );
+    assert_eq!(result, Some(HashMap::from([("name".to_string(), name)])));
 }
 
 #[test]
@@ -1486,7 +1499,7 @@ async fn test_fetch_and_filter_preserves_evaluation_metadata() {
     };
     let json_string = serde_json::to_string(&wrapper).unwrap();
     let pickled_bytes = serde_pickle::to_vec(&json_string, Default::default()).unwrap();
-    let cache_key = format!("posthog:1:cache/teams/{}/feature_flags/flags.json", team.id);
+    let cache_key = format!("hoggium:1:cache/teams/{}/feature_flags/flags.json", team.id);
     redis_client
         .set_bytes(cache_key, pickled_bytes, None)
         .await

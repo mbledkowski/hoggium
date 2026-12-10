@@ -1,4 +1,4 @@
-import { Label } from '@posthog/quill'
+import { Label } from '@hoggium/quill'
 
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 import { LemonLabel } from 'lib/lemon-ui/LemonLabel'

@@ -375,7 +375,11 @@ def fetch_rust_crates() -> None:
 
 
 def ensure_demo_data() -> None:
-    """Generate demo data on first boot; skip if already present."""
+    """Generate demo data on first boot; skip if an existing volume was already seeded.
+
+    The legacy demo address is matched only as a sentinel for volumes seeded
+    before the default changed, so the seed does not run a second time.
+    """
     result = run_quiet(
         [
             "psql",
@@ -386,7 +390,7 @@ def ensure_demo_data() -> None:
             "-d",
             "posthog",
             "-tAc",
-            "SELECT 1 FROM posthog_user WHERE email='test@posthog.com' LIMIT 1",
+            "SELECT 1 FROM posthog_user WHERE email IN ('test@example.com', 'test@posthog.com') LIMIT 1",
         ]
     )
     if result.stdout.strip() == b"1":
@@ -399,8 +403,7 @@ def ensure_demo_data() -> None:
 def install_geoip() -> None:
     """Symlink GeoIP database from the Docker image into the worktree.
 
-    The .json sidecar prevents bin/start's download-mmdb from clobbering
-    the symlink and re-fetching on every boot.
+    The .json sidecar marks the DB as present so boot scripts do not try to fetch it again.
     """
     share = WORKSPACE / "share"
     share.mkdir(parents=True, exist_ok=True)
@@ -412,13 +415,6 @@ def install_geoip() -> None:
     sidecar = share / "GeoLite2-City.json"
     if not sidecar.exists():
         sidecar.write_text(f'{{ "date": "{time.strftime("%Y-%m-%d")}" }}\n')
-
-
-def create_kafka_topics() -> None:
-    info("Pre-creating Kafka topics...")
-    for topic in ("clickhouse_events_json",):
-        if run_quiet(["rpk", "topic", "describe", topic, "--brokers", "kafka:9092"]).returncode != 0:
-            run(["rpk", "topic", "create", topic, "--brokers", "kafka:9092", "-p", "1", "-r", "1"])
 
 
 def generate_mprocs_config() -> None:
@@ -772,7 +768,6 @@ def run_setup() -> None:
         # Gate DB work on infra being ready (and the cache restore having landed)
         # so we never migrate a half-restored database.
         _wait_for_databases()
-        create_kafka_topics()
         _write_status("running migrations")
         run(["python", "manage.py", "sandbox_migrate", "--progress-file", str(PROGRESS_FILE)])
         _write_status("seeding demo data")

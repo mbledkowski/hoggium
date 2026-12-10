@@ -4,7 +4,7 @@ sidebar: Handbook
 showTitle: true
 ---
 
-> ❗️ This guide is intended only for development of PostHog itself.
+> ❗️ This guide is intended only for development of Hoggium itself.
 > If you're looking for documentation on writing HogQL (or SQL) queries, go to the [SQL](https://posthog.com/docs/sql) docs.
 
 HogQL is our layer on top of ClickHouse SQL which provides nice features such as:
@@ -86,7 +86,7 @@ Column counts accept unqualified columns and `properties.<key>` references and e
 Daily groups with no matching rows remain absent, but groups whose counted values are all null remain present with zero.
 An empty ungrouped count remains one row containing zero.
 
-Run it against the existing local PostHog database, from the repository root with the Python environment activated and the development services running:
+Run it against the existing local Hoggium database, from the repository root with the Python environment activated and the development services running:
 
 ```bash
 set -a

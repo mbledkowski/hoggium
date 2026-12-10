@@ -8,13 +8,13 @@ from unittest.mock import AsyncMock, MagicMock, patch
 from django.conf import settings
 
 from parameterized import parameterized
+from posthoganalytics import Posthog
 from rest_framework.exceptions import APIException
 
 from posthog.hogql.errors import ExposedHogQLError, InternalHogQLError, QueryError, ResolutionError
 
 from posthog.errors import ExposedCHQueryError
 from posthog.exceptions import ClickHouseQueryMemoryLimitExceeded, ClickHouseQueryTimeOut
-from posthog.ph_client import PH_EU_HOST, PH_US_HOST
 
 from products.subscriptions.backend.facade.contracts import PromptRejectedError
 from products.subscriptions.backend.logic.report_text import ReportDocument, ReportLinkItem, ReportText, ReportTextItem
@@ -485,15 +485,22 @@ async def test_request_hogql_fix_traces_call_as_billable_subscriptions_usage(
     }
 
 
-@pytest.mark.parametrize("region,expected_host", [("EU", PH_EU_HOST), ("US", PH_US_HOST)])
+TEST_CAPTURE_API_KEY = "phc_test_subscription_capture"
+TEST_CAPTURE_HOST = "http://localhost:8010"
+
+
+@pytest.mark.parametrize("region", ["EU", "US"])
 @patch(f"{_SG}.is_privacy_mode_enabled", return_value=False)
-def test_cloud_subscription_traces_capture_to_the_deployment_region(
-    _mock_privacy_mode: MagicMock, region: str, expected_host: str
-) -> None:
+def test_subscription_traces_capture_to_the_configured_project(_mock_privacy_mode: MagicMock, region: str) -> None:
+    # A deployment region no longer selects a destination: every trace goes to the project this
+    # instance resolves for itself.
+    def make_client(*_args: object, before_send: object = None) -> Posthog:
+        return Posthog(TEST_CAPTURE_API_KEY, host=TEST_CAPTURE_HOST, before_send=before_send, send=False)
+
     with (
         patch(f"{_SG}.is_cloud", return_value=True),
         patch(f"{_SG}.get_instance_region", return_value=region),
-        patch(f"{_SG}.posthoganalytics.default_client", MagicMock(host=PH_US_HOST, privacy_mode=False)),
+        patch(f"{_SG}.get_client", side_effect=make_client),
         patch.dict(f"{_SG}._regional_analytics_clients", clear=True),
     ):
         _, config = ai_subscription_llm_tracing(
@@ -504,7 +511,7 @@ def test_cloud_subscription_traces_capture_to_the_deployment_region(
     assert isinstance(callbacks, list)
     (handler,) = callbacks
     assert isinstance(handler, MaxCallbackHandler)
-    assert handler._ph_client.host == expected_host
+    assert handler._ph_client.host == TEST_CAPTURE_HOST
 
 
 @patch(f"{_RP}.resolve_prompt", return_value="Fix this query. Intent: {{{description}}} Error: {{{error}}}")

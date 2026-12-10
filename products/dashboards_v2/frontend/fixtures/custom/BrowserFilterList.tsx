@@ -1,6 +1,6 @@
 import { useContext } from 'react'
 
-import { Button, Progress } from '@posthog/quill'
+import { Button, Progress } from '@hoggium/quill'
 
 import { PropertyOperator } from '~/types'
 

@@ -415,7 +415,7 @@ class TestStamphogRepoConfigAPI(StamphogTeamScopedTestMixin, APIBaseTest):
         other_team = Team.objects.create_with_data(organization=self.organization, initiating_user=self.user)
         self.client.post(self.url, {"repository": "PostHog/posthog", "installation_id": "1"}, format="json")
         StamphogRepoConfig.objects.unscoped().create(
-            team_id=other_team.id, repository="PostHog/other", installation_id="2"
+            team_id=other_team.id, repository="Hoggium/other", installation_id="2"
         )
 
         response = self.client.get(self.url)
@@ -465,7 +465,7 @@ class TestStamphogRepoConfigAPI(StamphogTeamScopedTestMixin, APIBaseTest):
     def test_cannot_retrieve_other_teams_config(self) -> None:
         other_team = Team.objects.create_with_data(organization=self.organization, initiating_user=self.user)
         theirs = StamphogRepoConfig.objects.unscoped().create(
-            team_id=other_team.id, repository="PostHog/other", installation_id="2"
+            team_id=other_team.id, repository="Hoggium/other", installation_id="2"
         )
         response = self.client.get(f"{self.url}{theirs.id}/")
         assert response.status_code == status.HTTP_404_NOT_FOUND
@@ -479,7 +479,7 @@ class TestStamphogRepoConfigAPI(StamphogTeamScopedTestMixin, APIBaseTest):
     def test_cannot_delete_other_teams_config(self) -> None:
         other_team = Team.objects.create_with_data(organization=self.organization, initiating_user=self.user)
         theirs = StamphogRepoConfig.objects.unscoped().create(
-            team_id=other_team.id, repository="PostHog/other", installation_id="2"
+            team_id=other_team.id, repository="Hoggium/other", installation_id="2"
         )
         response = self.client.delete(f"{self.url}{theirs.id}/")
         assert response.status_code == status.HTTP_404_NOT_FOUND
@@ -501,7 +501,7 @@ class TestStamphogRepoConfigAPI(StamphogTeamScopedTestMixin, APIBaseTest):
         # Both routes disable through the same facade transaction, so both must land the supersede
         # and the audit row.
         mine = StamphogRepoConfig.objects.unscoped().create(
-            team_id=self.team.id, repository="PostHog/mine", installation_id="3", enabled=True, digest_enabled=True
+            team_id=self.team.id, repository="Hoggium/mine", installation_id="3", enabled=True, digest_enabled=True
         )
         pull_request = PullRequest.objects.unscoped().create(
             team_id=self.team.id, repo_config=mine, pr_number=9, author_login="dev"
@@ -630,7 +630,7 @@ class TestStamphogRepoConfigAPI(StamphogTeamScopedTestMixin, APIBaseTest):
         # configured and silently never post.
         response = self.client.post(self.url, {"repository": "PostHog/quiet", "enabled": False, "digest_enabled": True})
         assert response.status_code == status.HTTP_400_BAD_REQUEST, response.content
-        assert not StamphogRepoConfig.objects.unscoped().filter(repository="PostHog/quiet").exists()
+        assert not StamphogRepoConfig.objects.unscoped().filter(repository="Hoggium/quiet").exists()
 
 
 def _repo_config_dto(*, enabled: bool, digest_enabled: bool) -> contracts.RepoConfigDTO:
@@ -902,7 +902,7 @@ class TestReviewRunAPI(StamphogTeamScopedTestMixin, APIBaseTest):
     def test_list_only_returns_own_team_runs(self) -> None:
         other_team = Team.objects.create_with_data(organization=self.organization, initiating_user=self.user)
         other_repo_config = StamphogRepoConfig.objects.unscoped().create(
-            team_id=other_team.id, repository="PostHog/other", installation_id="2"
+            team_id=other_team.id, repository="Hoggium/other", installation_id="2"
         )
         mine = self._make_run()
         self._make_run(team=other_team, repo_config=other_repo_config)
@@ -1591,7 +1591,7 @@ class TestSyncInstallationAPI(StamphogTeamScopedTestMixin, APIBaseTest):
 
     @patch(
         f"{_GITHUB_FACADE}.list_user_accessible_repositories",
-        return_value=["PostHog/mine", "PostHog/theirs"],
+        return_value=["Hoggium/mine", "Hoggium/theirs"],
     )
     @patch(f"{_VIEWS}.user_can_access_installation", return_value=True)
     @patch(f"{_VIEWS}.exchange_oauth_code_for_user_token", return_value="user-token")
@@ -1600,7 +1600,7 @@ class TestSyncInstallationAPI(StamphogTeamScopedTestMixin, APIBaseTest):
         # offered for adding, or its webhooks would resolve to the wrong team.
         other_team = Team.objects.create_with_data(organization=self.organization, initiating_user=self.user)
         theirs = StamphogRepoConfig.objects.unscoped().create(
-            team_id=other_team.id, repository="PostHog/theirs", installation_id="42"
+            team_id=other_team.id, repository="Hoggium/theirs", installation_id="42"
         )
 
         response = self.client.post(
@@ -1609,11 +1609,11 @@ class TestSyncInstallationAPI(StamphogTeamScopedTestMixin, APIBaseTest):
 
         assert response.status_code == status.HTTP_200_OK, response.content
         body = response.json()
-        assert (body["synced"], body["skipped"], body["available_count"]) == ([], ["PostHog/theirs"], 1)
+        assert (body["synced"], body["skipped"], body["available_count"]) == ([], ["Hoggium/theirs"], 1)
         theirs.refresh_from_db()
         assert theirs.team_id == other_team.id
         assert not (
-            StamphogRepoConfig.objects.unscoped().filter(team_id=self.team.id, repository="PostHog/theirs").exists()
+            StamphogRepoConfig.objects.unscoped().filter(team_id=self.team.id, repository="Hoggium/theirs").exists()
         )
 
     @patch(f"{_GITHUB_FACADE}.list_user_accessible_repositories", return_value=["PostHog/posthog"])
@@ -1771,7 +1771,7 @@ class TestSyncInstallationAPI(StamphogTeamScopedTestMixin, APIBaseTest):
         assert response.status_code == status.HTTP_400_BAD_REQUEST, response.content
 
     @patch(f"{_GITHUB_FACADE}.list_user_accessible_repositories", return_value=["PostHog/posthog"])
-    @patch(f"{_VIEWS}.list_user_installations", return_value=[{"id": "42", "account_login": "PostHog"}])
+    @patch(f"{_VIEWS}.list_user_installations", return_value=[{"id": "42", "account_login": "Hoggium"}])
     @patch(f"{_VIEWS}.exchange_oauth_code_for_user_token", return_value="user-token")
     def test_discovery_without_installation_id_syncs_discovered_installation(
         self, mock_exchange, mock_discover, mock_list
@@ -1894,7 +1894,7 @@ class TestRoutingRunAPI(StamphogTeamScopedTestMixin, APIBaseTest):
         # Another team's run about the same owner must never show up.
         other_team = Team.objects.create_with_data(organization=self.organization, initiating_user=self.user)
         other_config = StamphogRepoConfig.objects.unscoped().create(
-            team_id=other_team.id, repository="PostHog/other", installation_id="2"
+            team_id=other_team.id, repository="Hoggium/other", installation_id="2"
         )
         self.other_teams_run = self._make_run(
             other_team.id,

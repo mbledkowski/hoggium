@@ -356,7 +356,7 @@ Evidence:        - Last Completed job 3 Aug 09:12 UTC, 41k rows
                  - 26 Failed jobs since, all with <error class>
                  - Logs show <the decisive line>
 Cause:           <one sentence>
-Side:            Customer side / PostHog side
+Side:            Customer side / Hoggium side
 Recommended action: <exactly one action>
 Who runs it:     Customer / support agent in the customer's project / engineering
 ```

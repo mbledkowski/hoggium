@@ -12,7 +12,7 @@ import {
     ChatMessage,
     ChatMessageContent,
     Skeleton,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { NotFound } from 'lib/components/NotFound'
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
@@ -138,7 +138,7 @@ export function Thread({ compact = false }: { compact?: boolean }): JSX.Element 
         active: panelId === SIDE_PANEL_PANEL_ID && rendersSandboxThread,
     })
 
-    // The quill thread spaces its rows like PostHog Desktop, with the 2.0 thread's side gutter; the lemon
+    // The quill thread spaces its rows like Hoggium Desktop, with the 2.0 thread's side gutter; the lemon
     // thread keeps its tighter rhythm.
     const containerClassName = cn(
         '@container/thread flex flex-col items-stretch w-full max-w-180 self-center grow mx-auto',
@@ -363,7 +363,7 @@ function LegacyThread({ showTrailers }: { showTrailers: boolean }): JSX.Element 
             {showTrailers && conversationId && isPromptVisible && !streamingActive && (
                 <AssistantNote>
                     <div className="flex flex-col gap-2">
-                        <span className="text-xs text-muted">How is PostHog AI doing? (optional)</span>
+                        <span className="text-xs text-muted">How is Hoggium AI doing? (optional)</span>
                         <FeedbackDisplay conversationId={conversationId} />
                     </div>
                 </AssistantNote>
@@ -375,7 +375,7 @@ function LegacyThread({ showTrailers }: { showTrailers: boolean }): JSX.Element 
             )}
             {showTrailers && conversationId && isThankYouVisible && !streamingActive && (
                 <AssistantNote>
-                    <p className="m-0 text-sm text-secondary">Thanks for your feedback and using PostHog AI!</p>
+                    <p className="m-0 text-sm text-secondary">Thanks for your feedback and using Hoggium AI!</p>
                 </AssistantNote>
             )}
             {showTrailers && conversationId && ticketPromptData.needed && (
@@ -397,7 +397,7 @@ function LegacyThread({ showTrailers }: { showTrailers: boolean }): JSX.Element 
 
 /**
  * Persistent sandbox surfaces mounted between the thread and the sticky composer: the
- * "PostHog resources used" bar and the context-usage indicator. Both read `runStreamLogic`
+ * "Hoggium resources used" bar and the context-usage indicator. Both read `runStreamLogic`
  * values directly, so this binds the same logic instance `Thread`'s sandbox path uses. Renders
  * nothing for non-sandbox conversations; the inner components hide themselves when empty.
  */
@@ -621,7 +621,7 @@ const Message = React.memo(function Message({
                                 <Tooltip
                                     title={
                                         <>
-                                            This is a PostHog AI command:
+                                            This is a Hoggium AI command:
                                             <br />
                                             <i>{maybeCommand.description}</i>
                                         </>
@@ -876,7 +876,7 @@ const Message = React.memo(function Message({
                         <div className="flex items-center gap-1.5">
                             <IconWarning className="text-xl text-warning" />
                             <i>
-                                PostHog AI is generating this answer one more time because the previous attempt has
+                                Hoggium AI is generating this answer one more time because the previous attempt has
                                 failed.
                             </i>
                         </div>

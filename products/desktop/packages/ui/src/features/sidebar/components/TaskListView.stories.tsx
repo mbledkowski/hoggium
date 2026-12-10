@@ -1,6 +1,6 @@
-import type { TaskData } from "@posthog/core/sidebar/sidebarData.types";
-import { useArchivingTasksStore } from "@posthog/ui/features/sidebar/archivingTasksStore";
-import { useSidebarStore } from "@posthog/ui/features/sidebar/sidebarStore";
+import type { TaskData } from "@hoggium/core/sidebar/sidebarData.types";
+import { useArchivingTasksStore } from "@hoggium/ui/features/sidebar/archivingTasksStore";
+import { useSidebarStore } from "@hoggium/ui/features/sidebar/sidebarStore";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useState } from "react";
 import { fn } from "storybook/test";

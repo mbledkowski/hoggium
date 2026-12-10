@@ -35,7 +35,7 @@ _INVALID_CA_CERTIFICATE_ERROR = (
 )
 
 _INVALID_CLIENT_KEY_ERROR = (
-    "PostHog can't read the client key you configured. Paste the complete key in PEM format (PKCS#8 or "
+    "Hoggium can't read the client key you configured. Paste the complete key in PEM format (PKCS#8 or "
     "PKCS#1), or clear the client certificate."
 )
 
@@ -53,7 +53,7 @@ _CLIENT_CERTIFICATE_REJECTED_ERROR = (
 # on every attempt until the user changes the source.
 CERTIFICATE_ERRORS: dict[str, str] = {
     "certificate verify failed": (
-        "PostHog could not verify your database's TLS certificate. Either an authority PostHog trusts did not "
+        "Hoggium could not verify your database's TLS certificate. Either an authority Hoggium trusts did not "
         "sign it, or it does not match the host. Add the authority that signed it, check the host, or turn "
         "off certificate verification and remove the certificate authority."
     ),
@@ -253,7 +253,7 @@ def client_certificate_fields() -> list[SourceFieldInputConfig]:
             type=SourceFieldInputConfigType.TEXTAREA,
             required=False,
             placeholder="-----BEGIN CERTIFICATE-----",
-            caption="A PEM certificate that PostHog presents to your database. Add it when your database requires one.",
+            caption="A PEM certificate that Hoggium presents to your database. Add it when your database requires one.",
             secret=False,
         ),
         SourceFieldInputConfig(

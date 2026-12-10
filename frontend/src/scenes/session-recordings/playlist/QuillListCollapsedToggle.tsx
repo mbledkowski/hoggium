@@ -1,5 +1,5 @@
 import { IconSidebarClose } from '@posthog/icons'
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 export function QuillListCollapsedToggle({ onExpand }: { onExpand: () => void }): JSX.Element {
     return (

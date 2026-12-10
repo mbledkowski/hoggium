@@ -1,7 +1,7 @@
 version: 2
 
 # Tests + docs for marts. Every mart ships with tests: they are dbt's equivalent
-# of the aliasing/validation the PostHog view path enforces automatically.
+# of the aliasing/validation the Hoggium view path enforces automatically.
 models:
     - name: fct_daily_active_users
       description: One row per day with the count of distinct active persons.

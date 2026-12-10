@@ -5,7 +5,7 @@ import clsx from 'clsx'
 import { BindLogic, useValues } from 'kea'
 import { CSSProperties, Suspense, useEffect, useSyncExternalStore } from 'react'
 
-import { DashboardLoadingState } from '@posthog/products-dashboards/frontend/components/DashboardLoadingState/DashboardLoadingState'
+import { DashboardLoadingState } from '@hoggium/products-dashboards/frontend/components/DashboardLoadingState/DashboardLoadingState'
 
 import { Logo } from 'lib/brand'
 import { imageSizeFromParams } from 'lib/components/ImageSize/imageSizeUtils'
@@ -126,13 +126,13 @@ export function Exporter(props: ExportedData): JSX.Element {
     useEffect(() => {
         if (dashboard && (type === ExportType.Scene || type === ExportType.Embed)) {
             const baseTitle = dashboard.name || 'Dashboard'
-            document.title = whitelabel ? baseTitle : `${baseTitle} • PostHog`
+            document.title = whitelabel ? baseTitle : `${baseTitle} • Hoggium`
         } else if (insight && (type === ExportType.Scene || type === ExportType.Embed)) {
             const baseTitle = insight.name || insight.derived_name || 'Insight'
-            document.title = whitelabel ? baseTitle : `${baseTitle} • PostHog`
+            document.title = whitelabel ? baseTitle : `${baseTitle} • Hoggium`
         } else if (notebook && (type === ExportType.Scene || type === ExportType.Embed)) {
             const baseTitle = notebook.title || 'Notebook'
-            document.title = whitelabel ? baseTitle : `${baseTitle} • PostHog`
+            document.title = whitelabel ? baseTitle : `${baseTitle} • Hoggium`
         }
     }, [dashboard, insight, notebook, type, whitelabel])
 
@@ -261,12 +261,12 @@ export function Exporter(props: ExportedData): JSX.Element {
                     <div className="Exporter-footer text-center pb-4">
                         {type === ExportType.Image ? <Logo size="xs" /> : null}
                         <div>
-                            Made with{' '}
+                            Made with Hoggium, a fork of{' '}
                             <Link
                                 to="https://posthog.com?utm_medium=in-product&utm_campaign=shared-dashboard"
                                 target="_blank"
                             >
-                                PostHog — open-source product analytics
+                                Hoggium
                             </Link>
                         </div>
                     </div>

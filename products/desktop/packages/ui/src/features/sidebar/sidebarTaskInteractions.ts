@@ -1,8 +1,8 @@
 import type { Task } from "@posthog/shared/domain-types";
-import { taskDetailQuery } from "@posthog/ui/features/tasks/queries";
-import { taskKeys } from "@posthog/ui/features/tasks/taskKeys";
-import { navigateToTaskDetail } from "@posthog/ui/router/navigationBridge";
-import { openTask } from "@posthog/ui/router/useOpenTask";
+import { taskDetailQuery } from "@hoggium/ui/features/tasks/queries";
+import { taskKeys } from "@hoggium/ui/features/tasks/taskKeys";
+import { navigateToTaskDetail } from "@hoggium/ui/router/navigationBridge";
+import { openTask } from "@hoggium/ui/router/useOpenTask";
 import type { QueryClient } from "@tanstack/react-query";
 
 function getCachedTask(queryClient: QueryClient, taskId: string): Task | null {

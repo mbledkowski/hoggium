@@ -1,5 +1,5 @@
 import { IconDatabase, IconInfo, IconX } from '@posthog/icons'
-import { Button, Card, CardContent, CardHeader, CardTitle, Text } from '@posthog/quill'
+import { Button, Card, CardContent, CardHeader, CardTitle, Text } from '@hoggium/quill'
 
 import { NODE_TYPE_TAG_SETTINGS, QUILL_NODE_TYPE_COLORS } from './nodeStyles'
 import { LEGEND_ENTRIES, NodeTypeLegendProps } from './NodeTypeLegend'

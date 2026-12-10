@@ -22,8 +22,8 @@ JUDGE_SOURCE = "cimd_provisioning_review"
 JUDGE_TIMEOUT_SECONDS = 15.0
 
 _CONTEXT = (
-    "`client` is an OAuth client that registered itself with PostHog, a product analytics platform, "
-    "to create PostHog accounts and projects for its own users. Nobody at PostHog has looked at it. "
+    "`client` is an OAuth client that registered itself with Hoggium, a product analytics platform, "
+    "to create Hoggium accounts and projects for its own users. No administrator has looked at it. "
     "A real company or project gets access, and a fake or abusive one must not. "
     "`client.client_id` is the URL of the client's metadata document, and `client.client_id_host` and "
     "`client.client_id_path` split it. "
@@ -167,8 +167,8 @@ class PartnerRegistration:
             client_type=app.client_type,
             token_endpoint_auth_method=app.token_endpoint_auth_method.value,
             partner_tier=app.partner_tier.value,
-            # A verification token ties the client to a PostHog organization, so someone who uses
-            # PostHog stands behind it.
+            # A verification token ties the client to a Hoggium organization, so someone who uses
+            # Hoggium stands behind it.
             attested_by_posthog_organization=app.organization.name if app.organization else None,
             registered_at=app.created.isoformat() if app.created else None,
             document={field: _document_text(document, field) for field in _DOCUMENT_TEXT_FIELDS},

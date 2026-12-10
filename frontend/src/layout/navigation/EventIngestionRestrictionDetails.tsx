@@ -25,7 +25,7 @@ const RESTRICTION_EFFECTS: Partial<Record<string, RestrictionEffect>> = {
     [RestrictionType.REDIRECT_TO_DLQ]: {
         label: 'Events held',
         description:
-            'Matching events are set aside and not processed. Contact support to find out whether they can be recovered.',
+            'Matching events are set aside and not processed. Contact your instance administrator to find out whether they can be recovered.',
     },
     [RestrictionType.REDIRECT_TO_TOPIC]: {
         label: 'Events rerouted',
@@ -35,7 +35,8 @@ const RESTRICTION_EFFECTS: Partial<Record<string, RestrictionEffect>> = {
 
 const UNKNOWN_EFFECT: RestrictionEffect = {
     label: 'Restricted',
-    description: 'Matching events are handled differently from normal. Contact support for details.',
+    description:
+        'Matching events are handled differently from normal. Contact your instance administrator for details.',
 }
 
 const PIPELINE_LABELS: Record<IngestionPipelineEnumApi, string> = {
@@ -96,8 +97,9 @@ export function EventIngestionRestrictionDetails({
     return (
         <div className="deprecated-space-y-4">
             <p>
-                PostHog has applied one or more restrictions to events sent with this project's token. Restrictions are
-                usually put in place to protect the ingestion pipeline. Contact support if you need one removed.
+                Hoggium has applied one or more restrictions to events sent with this project's token. Restrictions are
+                usually put in place to protect the ingestion pipeline. Contact your instance administrator if you need
+                one removed.
             </p>
             <ul className="deprecated-space-y-3">
                 {restrictions.map((restriction) => {

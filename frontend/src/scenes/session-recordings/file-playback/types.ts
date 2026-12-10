@@ -1,6 +1,6 @@
 import { eventWithTime } from 'posthog-js/rrweb-types'
 
-import type { ViewportResolution } from '@posthog/replay-shared'
+import type { ViewportResolution } from '@hoggium/replay-shared'
 
 import { PersonType, RecordingSnapshot, SessionRecordingType } from '~/types'
 

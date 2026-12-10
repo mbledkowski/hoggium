@@ -7,7 +7,7 @@ use serde_json::Value;
 pub struct SupportedProvider {
     /// Accept any span whose attribute key starts with one of these prefixes.
     prefixes: &'static [&'static str],
-    /// Maps a span's attributes to a PostHog event type.
+    /// Maps a span's attributes to a Hoggium event type.
     pub classify: fn(&serde_json::Map<String, Value>) -> &'static str,
 }
 
@@ -25,7 +25,7 @@ fn classify_by_key(
         .unwrap_or("$ai_span")
 }
 
-/// Maps the standard OTel GenAI `gen_ai.operation.name` value to a PostHog event
+/// Maps the standard OTel GenAI `gen_ai.operation.name` value to a Hoggium event
 /// type. Shared so the Vercel provider can reuse it for AI SDK 7 spans.
 fn classify_gen_ai_operation(op: &str) -> &'static str {
     match op {

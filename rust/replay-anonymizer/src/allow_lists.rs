@@ -113,7 +113,7 @@ impl AllowLists {
         }
     }
 
-    /// Parse the `{ "text": [...], "url": [...] }` allow-list document PostHog ships (the shape
+    /// Parse the `{ "text": [...], "url": [...] }` allow-list document Hoggium ships (the shape
     /// the Node addon loads from S3), with the TS loader's sanitize limits: non-string and
     /// over-long entries are dropped, each list is capped at 500k entries. Missing or non-array
     /// fields become empty lists (fail-safe: over-redaction, never under-redaction); only invalid

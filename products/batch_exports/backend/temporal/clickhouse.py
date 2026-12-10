@@ -1,6 +1,6 @@
 """The ClickHouse endpoint a batch export query connects to.
 
-`get_client` connects a project's query to the events cluster when the switches that move the rest of PostHog to
+`get_client` connects a project's query to the events cluster when the switches that move the rest of Hoggium to
 events_json include the project. A batch export can read a table those switches did not choose: the events model reads
 the table of `batch_exports_read_new_events_table`, and the persons and sessions models read tables of the main
 cluster. Batch exports connect through this module, which follows the table the query reads.

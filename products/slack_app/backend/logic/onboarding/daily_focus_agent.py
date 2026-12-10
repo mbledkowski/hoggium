@@ -104,7 +104,7 @@ class DailyFocusAgentOutput(BaseModel):
 
 
 def agent_owner_id(integration: WorkspaceIntegration, slack_user_id: str) -> int | None:
-    """The PostHog user the run acts as and whose Slack MCP it mounts, when the agent flag is on for them and their
+    """The Hoggium user the run acts as and whose Slack MCP it mounts, when the agent flag is on for them and their
     Slack MCP works. None keeps the person on the pipeline."""
     # The gateway refuses a model outside the billing product's pin, and the run then starts on the default model
     # without a word. Keep the person on the pipeline instead of paying for a model nobody chose.

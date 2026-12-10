@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { Empty, EmptyDescription, EmptyHeader, Skeleton, Text } from '@posthog/quill'
+import { Empty, EmptyDescription, EmptyHeader, Skeleton, Text } from '@hoggium/quill'
 
 import { issueRateLimitConfigLogic } from './issueRateLimitConfigLogic'
 import { QuillRateLimitChartToolbar } from './QuillRateLimitChartToolbar'

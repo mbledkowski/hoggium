@@ -90,7 +90,7 @@ describe('inviteSignupLogic', () => {
         expect(logic.values.signupManualErrors).toEqual({
             generic: {
                 code: 'network_error',
-                detail: "We couldn't reach PostHog. Check your connection and try again. Your details are still filled in.",
+                detail: "We couldn't reach Hoggium. Check your connection and try again. Your details are still filled in.",
             },
         })
         expect(captureExceptionSpy).toHaveBeenCalledTimes(1)

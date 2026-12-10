@@ -170,7 +170,7 @@
       }
     },
     {
-      "name": "a PostHog AI run",
+      "name": "a Hoggium AI run",
       "origin_product": "posthog_ai",
       "end_run_when_done": false,
       "caller_ends_run": false,

@@ -9,7 +9,7 @@ import {
 import { isPostHogExecDescriptor } from "@posthog/harness/extensions/posthog-mcp-policy";
 
 const MAX_BODY_CHARS = 2000;
-// PostHog Logs only facets attribute key/value pairs shorter than 256 chars,
+// Hoggium Logs only facets attribute key/value pairs shorter than 256 chars,
 // so free-text attribute values are capped well below that.
 const MAX_ATTR_CHARS = 200;
 // The SDK default export timeout is 30s; a hanging endpoint must not hold up
@@ -64,7 +64,7 @@ export function toolNameAttribute(
 // Agents read pages with read and search tools and with shell commands; an edit is not a read.
 const WIKI_READ_TOOL_KINDS = new Set(["read", "search", "execute"]);
 const WIKI_PAGE_RETRIEVE_TOOL = /^(?:task-)?context-wiki-page-retrieve$/;
-// The PostHog MCP `exec` tool takes `call [--flags] <tool> <json input>`.
+// The Hoggium MCP `exec` tool takes `call [--flags] <tool> <json input>`.
 const MCP_EXEC_CALL = /^\s*call\s+(?:--\S+\s+)*(\S+)\s*([\s\S]*)$/;
 // `exec` also takes `--json` and `--confirm` after the tool name or the JSON body.
 const MCP_EXEC_BODY_FLAGS =
@@ -109,7 +109,7 @@ export function collectContextWikiPages(
   }
 }
 
-/** The page a context wiki retrieve tool asked for, called directly or through PostHog MCP `exec`. */
+/** The page a context wiki retrieve tool asked for, called directly or through Hoggium MCP `exec`. */
 function mcpRetrievedPagePath(
   update: Record<string, unknown>,
 ): string | undefined {

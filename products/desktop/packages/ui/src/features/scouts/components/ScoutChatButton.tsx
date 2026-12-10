@@ -1,15 +1,15 @@
 import { SparkleIcon } from "@phosphor-icons/react";
-import { buildScoutCheckinPrompt } from "@posthog/core/scouts/scoutPrompts";
+import { buildScoutCheckinPrompt } from "@hoggium/core/scouts/scoutPrompts";
 import { Button } from "@posthog/quill";
 import type { ScoutSurface } from "@posthog/shared";
 import { prettifyScoutSkillName } from "@posthog/shared/scout-names";
-import { Tooltip } from "@posthog/ui/primitives/Tooltip";
+import { Tooltip } from "@hoggium/ui/primitives/Tooltip";
 import { useMemo } from "react";
 import { useScoutChatTask } from "../hooks/useScoutChatTask";
 
 /**
  * One-click check-in on a scout: creates an auto-mode cloud task that asks
- * PostHog about this scout and opens it. Icon-only unless a label is given.
+ * Hoggium about this scout and opens it. Icon-only unless a label is given.
  */
 export function ScoutChatButton({
   skillName,
@@ -53,14 +53,14 @@ export function ScoutChatButton({
   }
 
   return (
-    <Tooltip content="Ask PostHog about this agent">
+    <Tooltip content="Ask Hoggium about this agent">
       <Button
         type="button"
         variant="default"
         size="icon-sm"
         onClick={() => void runTask()}
         disabled={isRunning}
-        aria-label={`Ask PostHog about the ${displayName} agent`}
+        aria-label={`Ask Hoggium about the ${displayName} agent`}
         className={isRunning ? "animate-pulse text-(--iris-9)" : undefined}
         data-attr="scout-discuss"
       >

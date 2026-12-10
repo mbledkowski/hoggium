@@ -51,7 +51,7 @@ _STEPS: tuple[tuple[str, int, str], ...] = (
     ("1d", 86400, "day"),
     ("1w", 604800, "week"),
 )
-# PostHog ingests metrics once a minute, so a shorter PromQL step only repeats points.
+# Hoggium ingests metrics once a minute, so a shorter PromQL step only repeats points.
 SCRAPE_SECONDS = 60
 DEFAULT_MAX_DATA_POINTS = 300
 LOG_LINE_LIMIT = 1000
@@ -249,7 +249,7 @@ def _query_range(team: Team, data: dict[str, str], budget: Optional[BudgetSpec],
         try:
             return asyncio.run(_query_range_async(team.pk, data, cancelled))
         except SnuffleNotConfiguredError as exc:
-            raise TelemetryTargetError("LogQL queries are not available on this PostHog instance.") from exc
+            raise TelemetryTargetError("LogQL queries are not available on this Hoggium instance.") from exc
         except (TimeoutError, httpx.TimeoutException) as exc:
             raise TelemetryTargetError("The LogQL query timed out. Try a shorter date range.") from exc
         except httpx.RequestError as exc:

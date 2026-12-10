@@ -1,6 +1,3 @@
-import { useActions, useValues } from 'kea'
-
-import { IconCheckCircle, IconCircleDashed, IconWarning } from '@posthog/icons'
 import {
     Badge,
     Button,
@@ -11,7 +8,10 @@ import {
     ItemMedia,
     ItemTitle,
     Skeleton,
-} from '@posthog/quill'
+} from '@hoggium/quill'
+import { useActions, useValues } from 'kea'
+
+import { IconCheckCircle, IconCircleDashed, IconWarning } from '@posthog/icons'
 
 import { PayGateMini } from 'lib/components/PayGateMini/PayGateMini'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
@@ -42,12 +42,16 @@ export function QuillIdentityProviderFeatureSection({
     configs,
     configsToDisplay,
     restrictionReason,
+    proprietaryFeaturesAvailable,
+    proprietaryFeaturesDisabledReason,
     configureButtonLabel,
 }: {
     configScope: ConfigScopeEnumApi
     configs: IdentityProviderConfigApi[]
     configsToDisplay: (IdentityProviderConfigApi | undefined)[]
     restrictionReason: string | null
+    proprietaryFeaturesAvailable: boolean
+    proprietaryFeaturesDisabledReason: string | undefined
     configureButtonLabel: (config: IdentityProviderConfigApi | undefined) => string
 }): JSX.Element {
     const { identityProviderConfigs, identityProviderConfigsLoading, identityProviderConfigsLoadFailed } =
@@ -137,7 +141,11 @@ export function QuillIdentityProviderFeatureSection({
                                             to={urls.identityProviderConfig(configScope, config?.id ?? 'new')}
                                         />
                                     }
-                                    disabledReason={restrictionReason}
+                                    disabledReason={
+                                        !proprietaryFeaturesAvailable
+                                            ? proprietaryFeaturesDisabledReason
+                                            : restrictionReason
+                                    }
                                     data-attr={`configure-${configScope}-identity-provider`}
                                 >
                                     {configureButtonLabel(config)}
@@ -152,6 +160,9 @@ export function QuillIdentityProviderFeatureSection({
                             nativeButton={false}
                             render={<LinkPrimitive to={urls.identityProviderConfig(configScope, 'new')} />}
                             tooltip="You probably don't need multiple configurations. Only create a new configuration if you use multiple IdPs or apps within your IdP for SSO."
+                            disabledReason={
+                                !proprietaryFeaturesAvailable ? proprietaryFeaturesDisabledReason : undefined
+                            }
                             data-attr={`new-${configScope}-identity-provider-from-settings`}
                         >
                             {`Add a new ${feature.name} configuration`}

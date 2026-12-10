@@ -1,11 +1,11 @@
 import { Sparkle } from "@phosphor-icons/react";
-import { windowDays } from "@posthog/core/billing/spendAnalysisFormat";
-import { buildAnalysisPrompt } from "@posthog/core/billing/spendAnalysisPrompt";
-import type { SpendAnalysisResponse } from "@posthog/core/billing/spendAnalysisTypes";
-import { deriveSpendSuggestions } from "@posthog/core/billing/spendSuggestions";
+import { windowDays } from "@hoggium/core/billing/spendAnalysisFormat";
+import { buildAnalysisPrompt } from "@hoggium/core/billing/spendAnalysisPrompt";
+import type { SpendAnalysisResponse } from "@hoggium/core/billing/spendAnalysisTypes";
+import { deriveSpendSuggestions } from "@hoggium/core/billing/spendSuggestions";
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
-import { openTaskInput } from "@posthog/ui/router/useOpenTask";
-import { track } from "@posthog/ui/shell/analytics";
+import { openTaskInput } from "@hoggium/ui/router/useOpenTask";
+import { track } from "@hoggium/ui/shell/analytics";
 import { Button, Flex, Separator, Text } from "@radix-ui/themes";
 import { UsageCard } from "./UsageCard";
 
@@ -50,7 +50,7 @@ export function SpendInsights({ data }: { data: SpendAnalysisResponse }) {
             rel="noreferrer"
             className="text-(--accent-11) underline"
           >
-            PostHog AI observability
+            Hoggium AI observability
           </a>{" "}
           in your own project for the full slice-and-dice experience.
         </Text>

@@ -56,7 +56,7 @@ def _wizard_region() -> str:
 
 
 def _format_wizard_output(result: ExecutionResult) -> str:
-    sections = [f"PostHog setup wizard output (exit code {result.exit_code})"]
+    sections = [f"Hoggium setup wizard output (exit code {result.exit_code})"]
     if result.stdout:
         sections += ["", "=== stdout ===", result.stdout]
     if result.stderr:
@@ -95,9 +95,9 @@ def _build_wizard_command(repo_path: str, project_id: int) -> str:
 @activity.defn
 @asyncify
 def run_wizard(input: RunWizardInput) -> None:
-    """Run the PostHog setup wizard in the sandbox before the agent starts.
+    """Run the Hoggium setup wizard in the sandbox before the agent starts.
 
-    The wizard performs the real PostHog integration (modifies source, installs deps, writes
+    The wizard performs the real Hoggium integration (modifies source, installs deps, writes
     posthog-setup-report.md), leaving the changes uncommitted in the working tree. The downstream
     agent then only has to commit them, open a PR, and keep it green. A non-zero exit fails the run
     rather than handing a half-integrated tree to the agent.
@@ -112,7 +112,7 @@ def run_wizard(input: RunWizardInput) -> None:
         org, repo = input.repository.lower().split("/")
         repo_path = f"/tmp/workspace/repos/{org}/{repo}"
 
-        emit_agent_log(ctx.run_id, "info", "Running the PostHog setup wizard")
+        emit_agent_log(ctx.run_id, "info", "Running the Hoggium setup wizard")
         sandbox = get_sandbox_class_for_sandbox_id(input.sandbox_id).get_by_id(input.sandbox_id)
         command = _build_wizard_command(repo_path, ctx.team_id)
 
@@ -141,13 +141,13 @@ def run_wizard(input: RunWizardInput) -> None:
             emit_agent_log(ctx.run_id, "debug", result.stdout)
         if result.exit_code == WIZARD_TIMEOUT_EXIT_CODE:
             minutes = WIZARD_RUN_TIMEOUT_SECONDS // 60
-            emit_agent_log(ctx.run_id, "error", f"PostHog setup wizard timed out after {minutes} minutes")
-            raise RuntimeError(f"PostHog setup wizard timed out after {minutes} minutes")
+            emit_agent_log(ctx.run_id, "error", f"Hoggium setup wizard timed out after {minutes} minutes")
+            raise RuntimeError(f"Hoggium setup wizard timed out after {minutes} minutes")
         if result.exit_code != 0:
             # The wizard prints its fatal error to stdout (e.g. "Something went wrong: ..."); stderr is
             # mostly npm noise. Prefer the stdout tail so the real cause shows at error level.
             detail = (result.stdout or "").strip()[-2000:] or (result.stderr or "").strip()[-2000:]
-            emit_agent_log(ctx.run_id, "error", f"PostHog setup wizard failed (exit {result.exit_code}): {detail}")
-            raise RuntimeError(f"PostHog setup wizard failed (exit {result.exit_code}): {detail}")
+            emit_agent_log(ctx.run_id, "error", f"Hoggium setup wizard failed (exit {result.exit_code}): {detail}")
+            raise RuntimeError(f"Hoggium setup wizard failed (exit {result.exit_code}): {detail}")
 
-        emit_agent_log(ctx.run_id, "info", "PostHog setup wizard completed")
+        emit_agent_log(ctx.run_id, "info", "Hoggium setup wizard completed")

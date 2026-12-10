@@ -665,7 +665,7 @@ def restore_source_destination(
     )
     if configuration_id is None:
         raise AlertDestinationValidationError(
-            "PostHog alerts doesn't check this alert yet, so it can't send the standard message.", field="type"
+            "Hoggium alerts doesn't check this alert yet, so it can't send the standard message.", field="type"
         )
     retired = set(retired_hog_function_ids)
     others = [group for group in hog_function_groups if retired.isdisjoint(group.hog_function_ids)]

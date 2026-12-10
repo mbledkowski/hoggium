@@ -4,7 +4,7 @@ __all__ = ["RunMode", "derive_run_mode", "run_mode"]
 
 
 class RunMode(StrEnum):
-    """How this PostHog process is deployed."""
+    """How this Hoggium process is deployed."""
 
     CLOUD_US = "US"
     CLOUD_EU = "EU"

@@ -1,4 +1,4 @@
-import { Card, CardContent, Item, ItemContent, ItemDescription } from '@posthog/quill'
+import { Card, CardContent, Item, ItemContent, ItemDescription } from '@hoggium/quill'
 
 import { PlatformAlertCreateDestinationApi } from 'products/alerts_platform/frontend/generated/api.schemas'
 

@@ -6,7 +6,7 @@ import posthog from 'posthog-js'
 
 import { IconAI, IconCopy, IconPlus } from '@posthog/icons'
 import { LemonBanner, LemonButton, LemonModal, LemonTextArea } from '@posthog/lemon-ui'
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import { preflightLogic } from 'lib/logic/preflightLogic'
 import { useQuillSurface } from 'lib/ui/QuillSurface/quillSurfaceContext'
@@ -30,7 +30,7 @@ export function AiRegexHelper({ onApply }: AiRegexHelperProps): JSX.Element {
     const aiAvailable = preflight?.openai_available
 
     const disabledReason = !aiAvailable
-        ? 'To use AI features, set environment variable OPENAI_API_KEY for this instance of PostHog'
+        ? 'To use AI features, set environment variable OPENAI_API_KEY for this instance of Hoggium'
         : !dataProcessingAccepted
           ? dataProcessingApprovalDisabledReason || 'You must accept the data processing agreement to use AI features'
           : isLoading

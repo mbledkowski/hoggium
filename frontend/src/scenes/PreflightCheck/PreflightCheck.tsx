@@ -75,15 +75,6 @@ export function PreflightCheck(): JSX.Element {
                 className="font-semibold no-underline cursor-pointer hover:underline hover:underline-offset-2 text-warning"
             >
                 documentation
-            </Link>{' '}
-            <span>or</span>{' '}
-            <Link
-                to="https://posthog.com/support"
-                target="_blank"
-                targetBlankIcon={false}
-                className="font-semibold no-underline cursor-pointer hover:underline hover:underline-offset-2 text-warning"
-            >
-                visit community support
             </Link>
             <span>.</span>
         </p>

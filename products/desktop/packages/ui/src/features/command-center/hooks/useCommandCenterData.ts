@@ -1,14 +1,14 @@
 import {
   type CommandCenterCellData as BaseCommandCenterCellData,
   buildCommandCenterCells,
-} from "@posthog/core/command-center/cells";
+} from "@hoggium/core/command-center/cells";
 import {
   buildStatusSummary,
   type CellStatus,
   hasUnseenCompletion,
   type StatusSummary,
-} from "@posthog/core/command-center/status";
-import { taskActivityAt } from "@posthog/core/tasks/taskActivity";
+} from "@hoggium/core/command-center/status";
+import { taskActivityAt } from "@hoggium/core/tasks/taskActivity";
 import type { Task } from "@posthog/shared/domain-types";
 import { useMemo } from "react";
 import { useTaskViewed } from "../../sidebar/useTaskViewed";

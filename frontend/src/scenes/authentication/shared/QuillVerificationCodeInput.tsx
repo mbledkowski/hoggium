@@ -1,6 +1,6 @@
 import { OTPField } from '@base-ui/react/otp-field'
 
-import { cn } from '@posthog/quill'
+import { cn } from '@hoggium/quill'
 
 import { normalizeVerificationCode } from './verificationCode'
 

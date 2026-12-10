@@ -11,9 +11,9 @@ import type {
   ReadResourceResult,
   Tool,
 } from "@modelcontextprotocol/sdk/types.js";
-import { applyCspToHtml } from "@posthog/core/mcp-apps/csp";
-import type { McpUiResource } from "@posthog/core/mcp-apps/schemas";
-import { getAppViewSnapshot } from "@posthog/ui/router/useAppView";
+import { applyCspToHtml } from "@hoggium/core/mcp-apps/csp";
+import type { McpUiResource } from "@hoggium/core/mcp-apps/schemas";
+import { getAppViewSnapshot } from "@hoggium/ui/router/useAppView";
 import { useCallback, useEffect, useRef } from "react";
 import { logger } from "../../../shell/logger";
 import { useDraftStore } from "../../message-editor/draftStore";

@@ -1,4 +1,4 @@
-import { CONTRIBUTION } from "@posthog/di/contribution";
+import { CONTRIBUTION } from "@hoggium/di/contribution";
 import { ContainerModule } from "inversify";
 import { TaskActivityContribution } from "./taskActivity.contribution";
 

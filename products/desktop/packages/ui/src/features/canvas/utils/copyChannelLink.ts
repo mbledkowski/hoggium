@@ -2,9 +2,9 @@ import {
   ANALYTICS_EVENTS,
   type ChannelsSurface,
 } from "@posthog/shared/analytics-events";
-import { toast } from "@posthog/ui/primitives/toast";
-import { track } from "@posthog/ui/shell/analytics";
-import { channelShareUrl } from "@posthog/ui/utils/posthogLinks";
+import { toast } from "@hoggium/ui/primitives/toast";
+import { track } from "@hoggium/ui/shell/analytics";
+import { channelShareUrl } from "@hoggium/ui/utils/posthogLinks";
 
 /**
  * Copy a channel's — or, with `taskId`, a thread's — shareable https link

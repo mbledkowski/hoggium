@@ -13,7 +13,7 @@ import {
     TableRow,
     Text,
     cn,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { CustomSqlCodeEditor } from './CustomSqlCodeEditor'
 import { CodeEditorInstance, insertOutputColumn } from './customSqlEditor'

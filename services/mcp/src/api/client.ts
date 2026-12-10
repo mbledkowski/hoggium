@@ -6,7 +6,6 @@ import { getUserAgent } from '@/lib/constants'
 import {
     describeTransportCause,
     ErrorCode,
-    ExperimentNotStartedError,
     formatSafeRequestTarget,
     hasTimeoutCause,
     isTimeoutError,
@@ -28,13 +27,6 @@ import type {
     ApiRedactedPersonalApiKey,
     ApiUser,
 } from '@/schema/api'
-import type {
-    Experiment,
-    ExperimentExposureQuery,
-    ExperimentExposureQueryResponse,
-    ResolvedMetricEntry,
-} from '@/schema/experiments'
-import { buildMetricEntries, ExperimentExposureQuerySchema } from '@/schema/experiments'
 import { isShortId } from '@/tools/insights/utils'
 
 import type { Schemas } from './generated.js'
@@ -259,13 +251,13 @@ export interface ApiConfig {
     mcpConversationId?: string | undefined
     /**
      * Sandbox-provisioned task id (from the inbound `x-posthog-task-id` MCP header). Forwarded
-     * to the PostHog API as `X-PostHog-Task-Id` on every call so writes can be attributed to
+     * to the Hoggium API as `X-PostHog-Task-Id` on every call so writes can be attributed to
      * the agent's task; the API validates it against the token's team.
      */
     taskId?: string | undefined
     /** One tool call's stated intent, forwarded as `x-posthog-intent`. Set it through `withIntent`. */
     intent?: string | undefined
-    /** Called only for a trusted PostHog API response marked as private. */
+    /** Called only for a trusted Hoggium API response marked as private. */
     onPrivateResponse?: (() => void) | undefined
     clientIp?: string | undefined
     clientIpSigningKeys?: string[] | undefined
@@ -367,10 +359,10 @@ export class ApiClient {
             'User-Agent': getUserAgent({ clientUserAgent: sanitizeHeaderValue(this.config.clientUserAgent) }),
             ...sanitizeHeaders({
                 // Forward the originating client's User-Agent as a custom header so the
-                // PostHog API can attach it to analytics events for MCP source attribution.
+                // Hoggium API can attach it to analytics events for MCP source attribution.
                 'x-posthog-mcp-user-agent': this.config.clientUserAgent,
                 // Forward MCP clientInfo fields from the initialize request so the
-                // PostHog API can attach them to analytics events.
+                // Hoggium API can attach them to analytics events.
                 'x-posthog-mcp-client-name': this.config.mcpClientName,
                 'x-posthog-mcp-client-version': this.config.mcpClientVersion,
                 'x-posthog-mcp-protocol-version': this.config.mcpProtocolVersion,
@@ -602,7 +594,7 @@ export class ApiClient {
     }
 
     /**
-     * Maps a non-OK PostHog API response to the typed error that best describes
+     * Maps a non-OK Hoggium API response to the typed error that best describes
      * it (invalid key, rate limit, permission, validation, or generic API
      * error). Shared by fetchJson and the SSE path (requestSSE) so both surface
      * the same recoverable-vs-genuine-failure signal to the tool-error
@@ -612,50 +604,9 @@ export class ApiClient {
      * The response body is read by the caller (SSE and JSON paths read it at
      * different points) and passed in as `errorText`.
      */
-    /**
-     * A 404 for a path that names an experiment, answered with DRF's generic detail, means the
-     * experiment itself is missing: `get_object()` fails the same way on the resource and on
-     * every lifecycle action under it. That gets the message naming the recovery path, typed as
-     * a 4xx so `handleToolError` treats it as agent-recoverable instead of capturing an exception
-     * per guessed id. A sub-resource that wrote its own detail (a missing recalculation run) is
-     * answering about itself and passes through untouched.
-     */
-    private buildExperimentNotFoundError(
-        response: Response,
-        errorText: string,
-        url: string,
-        method: string
-    ): PostHogApiError | undefined {
-        const experimentMatch = /\/experiments\/(\d+)(?:\/|$)/.exec(url.split('?')[0]!)
-        if (!experimentMatch) {
-            return undefined
-        }
-        let detail: unknown
-        try {
-            detail = JSON.parse(errorText)?.detail
-        } catch {
-            detail = undefined
-        }
-        if (detail !== undefined && detail !== 'Not found.') {
-            return undefined
-        }
-        const experimentId = experimentMatch[1]
-        console.error(`[API] Experiment ${experimentId} not found on ${method} ${formatSafeRequestTarget(url)}`)
-        return new PostHogApiError({
-            status: response.status,
-            statusText: response.statusText,
-            body: errorText,
-            url,
-            method,
-            message:
-                `Experiment ${experimentId} not found in this project. ` +
-                `If the id is correct, the experiment may belong to a different project — ` +
-                `call experiment-list to see experiments accessible with your current API key and project, or switch-project first.`,
-        })
-    }
 
     /**
-     * PostHog also answers 401 when the token is valid but the account state is not, so the
+     * Hoggium also answers 401 when the token is valid but the account state is not, so the
      * sentinel must retain the account-access hint without echoing arbitrary server details.
      * The original body remains available to callers that need the account-state response.
      */
@@ -678,12 +629,6 @@ export class ApiClient {
     }
 
     private buildApiError(response: Response, errorText: string, url: string, method: string): Error {
-        if (response.status === 404) {
-            const experimentNotFound = this.buildExperimentNotFoundError(response, errorText, url, method)
-            if (experimentNotFound) {
-                return experimentNotFound
-            }
-        }
 
         if (response.status === 401) {
             return this.buildUnauthorizedError(response, errorText, url, method)
@@ -1195,247 +1140,6 @@ export class ApiClient {
         }
     }
 
-    experiments({ projectId }: { projectId: string }): Endpoint {
-        return {
-            get: async ({ experimentId }: { experimentId: number }): Promise<Result<Experiment>> => {
-                return this.fetchJson<Experiment>(
-                    `${this.baseUrl}/api/projects/${projectId}/experiments/${experimentId}/`
-                )
-            },
-
-            getHealth: async ({
-                experimentId,
-                atLaunch = false,
-                signal,
-            }: {
-                experimentId: number
-                atLaunch?: boolean
-                signal?: AbortSignal
-            }): Promise<Result<Schemas.ExperimentHealth>> => {
-                return this.fetchJson<Schemas.ExperimentHealth>(
-                    `${this.baseUrl}/api/projects/${projectId}/experiments/${experimentId}/health/${atLaunch ? '?at_launch=true' : ''}`,
-                    { signal }
-                )
-            },
-
-            getExposures: async ({
-                experimentId,
-                refresh = false,
-            }: {
-                experimentId: number
-                refresh: boolean
-            }): Promise<
-                Result<{
-                    exposures: ExperimentExposureQueryResponse
-                }>
-            > => {
-                /**
-                 * we have to get the experiment details first. There's no guarantee
-                 * that the user has queried for the experiment details before.
-                 */
-                const experimentDetails = await this.experiments({ projectId }).get({
-                    experimentId,
-                })
-                if (!experimentDetails.success) {
-                    return experimentDetails
-                }
-
-                const experiment = experimentDetails.data
-
-                /**
-                 * Validate that the experiment has started
-                 */
-                if (!experiment.start_date) {
-                    return {
-                        success: false,
-                        error: new ExperimentNotStartedError(
-                            `Experiment "${experiment.name}" has not started yet. Exposure data is only available for started experiments.`
-                        ),
-                    }
-                }
-
-                /**
-                 * create the exposure query
-                 */
-                const exposureQuery: ExperimentExposureQuery = {
-                    kind: 'ExperimentExposureQuery',
-                    experiment_id: experimentId,
-                    experiment_name: experiment.name,
-                    exposure_criteria: experiment.exposure_criteria,
-                    feature_flag: experiment.feature_flag ?? undefined,
-                    start_date: experiment.start_date,
-                    end_date: experiment.end_date,
-                    holdout: experiment.holdout,
-                }
-
-                // Validate against existing ExperimentExposureQuerySchema
-                const validated = ExperimentExposureQuerySchema.parse(exposureQuery)
-
-                // The API expects a QueryRequest object with the query wrapped
-                const queryRequest: any = {
-                    query: validated,
-                    ...(refresh ? { refresh: 'force_blocking' } : {}),
-                }
-
-                const result = await this.fetchJson<ExperimentExposureQueryResponse>(
-                    `${this.baseUrl}/api/environments/${projectId}/query/`,
-                    {
-                        method: 'POST',
-                        body: JSON.stringify(queryRequest),
-                    },
-                    { idempotent: true }
-                )
-
-                if (!result.success) {
-                    return result
-                }
-
-                return {
-                    success: true,
-                    data: {
-                        exposures: result.data,
-                    },
-                }
-            },
-
-            getMetricResults: async ({
-                experimentId,
-                refresh = false,
-            }: {
-                experimentId: number
-                refresh?: boolean
-            }): Promise<
-                Result<{
-                    experiment: Experiment
-                    primaryMetricEntries: ResolvedMetricEntry[]
-                    secondaryMetricEntries: ResolvedMetricEntry[]
-                    primaryMetricsResults: any[]
-                    secondaryMetricsResults: any[]
-                    exposures: ExperimentExposureQueryResponse
-                }>
-            > => {
-                /**
-                 * we have to get the experiment details first. There's no guarantee
-                 * that the user has queried for the experiment details before.
-                 */
-                const experimentDetails = await this.experiments({ projectId }).get({
-                    experimentId,
-                })
-
-                if (!experimentDetails.success) {
-                    return experimentDetails
-                }
-
-                const experiment = experimentDetails.data
-
-                /**
-                 * Validate that the experiment has started
-                 */
-                if (!experiment.start_date) {
-                    return {
-                        success: false,
-                        error: new Error(
-                            `Experiment "${experiment.name}" has not started yet. Results are only available for started experiments.`
-                        ),
-                    }
-                }
-
-                /**
-                 * let's get the experiment exposure details to get the full
-                 * picture of the resutls.
-                 */
-                const experimentExposure = await this.experiments({ projectId }).getExposures({
-                    experimentId,
-                    refresh,
-                })
-                if (!experimentExposure.success) {
-                    return experimentExposure
-                }
-
-                const { exposures } = experimentExposure.data
-
-                // Build the per-position metric entries. Each entry knows whether the metric
-                // was defined inline on the experiment or attached via a shared saved metric, so
-                // the result row can be self-describing to MCP callers.
-                const primaryMetricEntries = buildMetricEntries(experiment, 'primary')
-                const secondaryMetricEntries = buildMetricEntries(experiment, 'secondary')
-
-                // Execute queries for primary metrics
-                const primaryResults = await Promise.all(
-                    primaryMetricEntries.map(async ({ metric }) => {
-                        try {
-                            const queryBody = {
-                                kind: 'ExperimentQuery',
-                                metric,
-                                experiment_id: experimentId,
-                            }
-
-                            const queryRequest = {
-                                query: queryBody,
-                                ...(refresh ? { refresh: 'force_blocking' } : {}),
-                            }
-
-                            const result = await this.fetchJson<unknown>(
-                                `${this.baseUrl}/api/environments/${projectId}/query/`,
-                                {
-                                    method: 'POST',
-                                    body: JSON.stringify(queryRequest),
-                                },
-                                { idempotent: true }
-                            )
-
-                            return result.success ? result.data : null
-                        } catch {
-                            return null
-                        }
-                    })
-                )
-
-                // Execute queries for secondary metrics
-                const secondaryResults = await Promise.all(
-                    secondaryMetricEntries.map(async ({ metric }) => {
-                        try {
-                            const queryBody = {
-                                kind: 'ExperimentQuery',
-                                metric,
-                                experiment_id: experimentId,
-                            }
-
-                            const queryRequest = {
-                                query: queryBody,
-                                ...(refresh ? { refresh: 'force_blocking' } : {}),
-                            }
-
-                            const result = await this.fetchJson<unknown>(
-                                `${this.baseUrl}/api/environments/${projectId}/query/`,
-                                {
-                                    method: 'POST',
-                                    body: JSON.stringify(queryRequest),
-                                },
-                                { idempotent: true }
-                            )
-
-                            return result.success ? result.data : null
-                        } catch {
-                            return null
-                        }
-                    })
-                )
-
-                return {
-                    success: true,
-                    data: {
-                        experiment,
-                        primaryMetricEntries,
-                        secondaryMetricEntries,
-                        primaryMetricsResults: primaryResults,
-                        secondaryMetricsResults: secondaryResults,
-                        exposures,
-                    },
-                }
-            },
-        }
-    }
 
     insights({ projectId }: { projectId: string }): Endpoint {
         return {
@@ -1911,7 +1615,7 @@ export class ApiClient {
     }
 
     /**
-     * Global search across PostHog entities
+     * Global search across Hoggium entities
      */
     search({ projectId }: { projectId: string }): Endpoint {
         return {

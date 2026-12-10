@@ -62,7 +62,7 @@ describe('engagement events banner restricted area event', () => {
         {
             when: 'engagement capture is already on',
             captureOn: true,
-            shownText: 'Email engagement is being captured as PostHog events.',
+            shownText: 'Email engagement is being captured as Hoggium events.',
             expectedEvents: 0,
         },
     ])(

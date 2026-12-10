@@ -417,7 +417,7 @@ function NextAllowance({ allowance }: { allowance: EmailSendingAllowanceApi }): 
                 <div className="text-secondary mt-1">
                     {allowance.tier >= allowance.max_tier
                         ? 'You have the highest allowance.'
-                        : 'PostHog set this allowance for your project, so it does not change on its own.'}
+                        : 'Hoggium set this allowance for your project, so it does not change on its own.'}
                 </div>
             </div>
         )
@@ -513,8 +513,8 @@ const ALLOWANCE_CHANGE_REASONS: Record<string, string> = {
     workflow_auto_paused: 'A workflow was paused for high bounce or spam complaint rates.',
     ses_reputation_high: 'Our email provider reported a reputation problem with this project.',
     ses_tenant_paused: 'Our email provider paused sending for this project.',
-    staff_suspension: 'PostHog suspended email sending for this project.',
-    staff_set: 'Set by PostHog.',
+    staff_suspension: 'Hoggium suspended email sending for this project.',
+    staff_set: 'Set by Hoggium.',
 }
 
 function AllowanceChanges({ changes }: { changes: readonly EmailSendingAllowanceChangeApi[] }): JSX.Element | null {
@@ -569,7 +569,7 @@ function SendingAllowanceCard({ allowance }: { allowance: EmailSendingAllowanceA
                     <h3 className="mb-0">Sending allowance</h3>
                     <Tooltip
                         openOnClick
-                        title="Every project shares PostHog's sending infrastructure, so new senders start with a small daily allowance that grows with a clean sending record. Emails above the allowance are not dropped, they are sent later."
+                        title="Every project shares Hoggium's sending infrastructure, so new senders start with a small daily allowance that grows with a clean sending record. Emails above the allowance are not dropped, they are sent later."
                     >
                         <button type="button" aria-label="About the sending allowance" className="inline-flex">
                             <IconInfo className="text-secondary text-base" />
@@ -645,8 +645,8 @@ export function WorkflowsReputation(): JSX.Element {
             {awsReputation?.sending_status === 'DISABLED' && (
                 <LemonBanner type="error" data-attr="workflows-reputation-disabled-banner">
                     {awsReputation.findings.length > 0
-                        ? 'Email sending is paused for this project because of reputation problems. Fix the open findings below, then contact support to get sending re-enabled.'
-                        : 'Email sending is paused for this project. Contact support to get sending re-enabled.'}
+                        ? 'Email sending is paused for this project because of reputation problems. Fix the open findings below, then contact your instance administrator to get sending re-enabled.'
+                        : 'Email sending is paused for this project. Contact your instance administrator to get sending re-enabled.'}
                 </LemonBanner>
             )}
             <LemonBanner type="info" data-attr="workflows-reputation-beta-banner">

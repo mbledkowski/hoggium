@@ -11,7 +11,7 @@ export const getAndroidInstallSteps = (ctx: OnboardingComponentsContext): StepDe
             badge: 'required',
             content: (
                 <>
-                    <Markdown>Add the PostHog Android SDK to your `build.gradle` dependencies:</Markdown>
+                    <Markdown>Add the Android SDK to your `build.gradle` dependencies:</Markdown>
                     <CodeBlock
                         blocks={[
                             {
@@ -29,11 +29,11 @@ export const getAndroidInstallSteps = (ctx: OnboardingComponentsContext): StepDe
             ),
         },
         {
-            title: 'Configure PostHog',
+            title: 'Configure Hoggium',
             badge: 'required',
             content: (
                 <>
-                    <Markdown>Initialize PostHog in your Application class:</Markdown>
+                    <Markdown>Initialize Hoggium in your Application class:</Markdown>
                     <CodeBlock
                         blocks={[
                             {
@@ -79,7 +79,7 @@ export const getAndroidEventStep = (ctx: OnboardingComponentsContext): StepDefin
         content: (
             <>
                 <Markdown>
-                    Once installed, PostHog will automatically start capturing events. You can also manually send events
+                    Once installed, Hoggium will automatically start capturing events. You can also manually send events
                     to test your integration:
                 </Markdown>
                 <CodeBlock

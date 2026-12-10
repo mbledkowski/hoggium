@@ -3,7 +3,7 @@
  * MCP service uses these Zod schemas for generated tool handlers.
  * To regenerate: hogli build:openapi
  *
- * PostHog API - MCP 37 enabled ops
+ * Hoggium API - MCP 37 enabled ops
  * OpenAPI spec version: 1.0.0
  */
 import * as zod from 'zod'
@@ -8816,7 +8816,7 @@ export const ErrorTrackingQueryIssuesListCreateBody = () => zod.object({
         .max(errorTrackingQueryIssuesListCreateBodyUserMax)
         .optional()
         .describe('Search user\/email text.'),
-    personId: zod.string().optional().describe('Filter by exact PostHog person UUID.'),
+    personId: zod.string().optional().describe('Filter by exact Hoggium person UUID.'),
     url: zod
         .string()
         .max(errorTrackingQueryIssuesListCreateBodyUrlMax)
@@ -8928,7 +8928,7 @@ export const ErrorTrackingSettingsUpdateSettingsPartialUpdateBody = () => zod.ob
         .boolean()
         .optional()
         .describe(
-            "Whether PostHog writes an AI summary of each new issue in this project. Each summary uses the organization's AI credits. Setting it to true fails until the organization approves AI data processing. Setting it to false always succeeds."
+            "Whether Hoggium writes an AI summary of each new issue in this project. Each summary uses the organization's AI credits. Setting it to true fails until the organization approves AI data processing. Setting it to false always succeeds."
         ),
 })
 

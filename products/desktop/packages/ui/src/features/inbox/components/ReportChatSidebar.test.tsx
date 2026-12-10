@@ -22,34 +22,34 @@ vi.mock("@tanstack/react-query", async (importOriginal) => {
   };
 });
 
-vi.mock("@posthog/ui/features/inbox/hooks/useReportTasks", () => ({
+vi.mock("@hoggium/ui/features/inbox/hooks/useReportTasks", () => ({
   findContinuableImplementationTask,
   findLatestDiscussionTask: () => null,
   findPendingStartedTaskId: () => null,
   useReportTasks,
 }));
 
-vi.mock("@posthog/ui/features/canvas/hooks/useTaskChannels", () => ({
+vi.mock("@hoggium/ui/features/canvas/hooks/useTaskChannels", () => ({
   useTaskChannels: () => ({ generalChannel: null }),
 }));
 
-vi.mock("@posthog/ui/features/inbox/hooks/useDiscussReport", () => ({
+vi.mock("@hoggium/ui/features/inbox/hooks/useDiscussReport", () => ({
   useDiscussReport: () => ({ discussReport: vi.fn(), isDiscussing: false }),
 }));
 
-vi.mock("@posthog/ui/features/inbox/hooks/useReportActionTracker", () => ({
+vi.mock("@hoggium/ui/features/inbox/hooks/useReportActionTracker", () => ({
   useReportActionTracker: () => vi.fn(),
 }));
 
-vi.mock("@posthog/ui/router/useOpenTask", () => ({
+vi.mock("@hoggium/ui/router/useOpenTask", () => ({
   useOpenTask: () => vi.fn(),
 }));
 
-vi.mock("@posthog/ui/primitives/ResizableSidebar", () => ({
+vi.mock("@hoggium/ui/primitives/ResizableSidebar", () => ({
   ResizableSidebar: ({ children }: { children: ReactNode }) => children,
 }));
 
-vi.mock("@posthog/ui/features/sessions/components/EmbeddedSessionView", () => ({
+vi.mock("@hoggium/ui/features/sessions/components/EmbeddedSessionView", () => ({
   EmbeddedSessionView: () => <div>Existing conversation</div>,
 }));
 

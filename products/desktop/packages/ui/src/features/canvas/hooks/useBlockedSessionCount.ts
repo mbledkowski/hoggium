@@ -1,7 +1,7 @@
-import { countSessionsByChannel } from "@posthog/core/canvas/channelUnread";
-import { useArchivedTaskIds } from "@posthog/ui/features/archive/useArchivedTaskIds";
-import { useSessionStore } from "@posthog/ui/features/sessions/sessionStore";
-import { useTasks } from "@posthog/ui/features/tasks/useTasks";
+import { countSessionsByChannel } from "@hoggium/core/canvas/channelUnread";
+import { useArchivedTaskIds } from "@hoggium/ui/features/archive/useArchivedTaskIds";
+import { useSessionStore } from "@hoggium/ui/features/sessions/sessionStore";
+import { useTasks } from "@hoggium/ui/features/tasks/useTasks";
 import { useMemo } from "react";
 
 const NO_BLOCKED: ReadonlySet<string> = new Set();

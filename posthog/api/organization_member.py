@@ -17,7 +17,7 @@ from rest_framework.serializers import raise_errors_on_nested_writes
 # Import from `.models`, not `.admin`. `social_django.admin` re-exports
 # `UserSocialAuth` for convenience, but importing that module triggers
 # `@admin.register(UserSocialAuth)` as a setup-time side effect — and
-# `PostHogConfig.ready()` later wraps `admin.site._registry` with
+# `HoggiumConfig.ready()` later wraps `admin.site._registry` with
 # `LazyAdminRegistry`, throwing the registration away. `.models` is the
 # semantically-correct source for the model class and keeps the setup-time
 # admin-import surface as small as possible.
@@ -182,7 +182,7 @@ class MemberOffboardingResourceSerializer(serializers.Serializer):
         required=False, allow_null=True, help_text="Subscription recipients, Slack channels, or safe webhook host."
     )
     password_protected = serializers.BooleanField(help_text="Whether all active public links require a password.")
-    url = serializers.CharField(allow_null=True, help_text="Project-scoped path to open the resource in PostHog.")
+    url = serializers.CharField(allow_null=True, help_text="Project-scoped path to open the resource in Hoggium.")
 
 
 @extend_schema(extensions={"x-product": "platform_features"})

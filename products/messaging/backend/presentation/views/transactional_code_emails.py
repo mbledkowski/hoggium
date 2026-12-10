@@ -56,7 +56,7 @@ class CodeEmailSerializer(serializers.Serializer):
     description = serializers.CharField(help_text="What the email is for. Empty when nobody added one.")
     tags = serializers.ListField(child=serializers.CharField(), help_text="Tags for organizing transactional emails.")
     sensitive = serializers.BooleanField(
-        help_text="True when PostHog keeps no copy of each sent email's body, turns click tracking off by default, "
+        help_text="True when Hoggium keeps no copy of each sent email's body, turns click tracking off by default, "
         "and records only the site address of a clicked link when click tracking is on."
     )
     source_url = serializers.CharField(
@@ -66,7 +66,7 @@ class CodeEmailSerializer(serializers.Serializer):
         choices=CodeEmailSourceOrigin.choices,
         read_only=True,
         allow_null=True,
-        help_text="How `source_url` was set: `manual` when a person linked or unlinked it, `detected` when PostHog "
+        help_text="How `source_url` was set: `manual` when a person linked or unlinked it, `detected` when Hoggium "
         "found the file in a connected GitHub repository. Setting `source_url` makes it `manual`. Null when no link "
         "was ever set or cleared.",
     )

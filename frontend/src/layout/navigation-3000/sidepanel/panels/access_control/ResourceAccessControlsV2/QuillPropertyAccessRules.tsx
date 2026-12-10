@@ -3,7 +3,7 @@ import { useActions, useValues } from 'kea'
 import { createContext, useContext } from 'react'
 
 import { IconPlus, IconTrash } from '@posthog/icons'
-import { Button, DataTable, Skeleton, Text } from '@posthog/quill'
+import { Button, DataTable, Skeleton, Text } from '@hoggium/quill'
 
 import { AIEventPropertyEnumApi, AccessLevelEnumApi } from 'products/access_control/frontend/generated/api.schemas'
 

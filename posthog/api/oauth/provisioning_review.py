@@ -55,7 +55,7 @@ REVIEW_DISPATCH_MAX_RETRIES = 8
 # be running. Inside this window that request costs no Temporal round trip.
 REVIEW_DISPATCH_DEDUP_SECONDS = 60
 ORGANIZATION_LINK_REQUIRED_MESSAGE = (
-    "Link this client to a PostHog organization before it can provision. An organization admin creates a CIMD "
+    "Link this client to a Hoggium organization before it can provision. An organization admin creates a CIMD "
     "verification token in organization settings, and you publish it in your client metadata document, then register "
     "again."
 )
@@ -93,7 +93,7 @@ def review_required() -> bool:
 
 
 def application_console_url(application_id: object) -> str:
-    """The app's page in PostHog Admin, where staff read its review and decide."""
+    """The app's page in Hoggium Admin, where staff read its review and decide."""
     return f"{settings.SITE_URL}/admin/console/oauth-applications/{application_id}/"
 
 
@@ -189,7 +189,7 @@ def ensure_review_running(app: OAuthApplication) -> CIMDProvisioningReview | Non
     return review
 
 
-# PostHog serves documents that its own customers control under paths on these domains, such as
+# Hoggium serves documents that its own customers control under paths on these domains, such as
 # webhook responses, so one tenant's accepted client must not vouch for another tenant's.
 SHARED_POSTHOG_DOMAINS = frozenset({"posthog.com"})
 
@@ -311,7 +311,7 @@ REVIEW_EMAIL_TEMPLATES = {
 REVIEW_EMAIL_SUBJECTS = {
     ProvisioningReviewStatus.ACCEPTED: "{app_name} is approved for provisioning",
     ProvisioningReviewStatus.DECLINED: "{app_name} wasn't approved for provisioning",
-    ProvisioningReviewStatus.CHANGES_REQUESTED: "PostHog needs more information about {app_name}",
+    ProvisioningReviewStatus.CHANGES_REQUESTED: "Hoggium needs more information about {app_name}",
     ProvisioningReviewStatus.REJECTED: "{app_name} is blocked from provisioning",
     ProvisioningReviewStatus.NEEDS_HUMAN: "{app_name} is waiting for a manual review",
 }
@@ -516,7 +516,7 @@ def send_partner_note(app: OAuthApplication, *, user: User, note: str) -> CIMDPr
     internal reason, so the note answers ``partner_message``."""
     note = note.strip()
     if not note:
-        raise PartnerNoteRefused("Write a note for PostHog staff.")
+        raise PartnerNoteRefused("Write a note for Hoggium staff.")
     with transaction.atomic():
         review = (
             CIMDProvisioningReview.objects.select_for_update()
@@ -529,7 +529,7 @@ def send_partner_note(app: OAuthApplication, *, user: User, note: str) -> CIMDPr
         # Read from the locked review's app, so a block staff saved since the request read the app is seen.
         if review.application.provisioning.disabled:
             raise PartnerNoteRefused(
-                "PostHog blocked provisioning for this application, so it can't be reviewed again."
+                "Hoggium blocked provisioning for this application, so it can't be reviewed again."
             )
         if review.status not in PARTNER_NOTE_STATUSES:
             raise PartnerNoteRefused(
@@ -541,7 +541,7 @@ def send_partner_note(app: OAuthApplication, *, user: User, note: str) -> CIMDPr
             f"cimd-provisioning-review-note:{review.pk}", True, timeout=PARTNER_NOTE_COOLDOWN_SECONDS
         ):
             raise PartnerNoteRefused(
-                "You sent a note a few minutes ago, and PostHog staff will read it. Wait a few minutes to add another."
+                "You sent a note a few minutes ago, and Hoggium staff will read it. Wait a few minutes to add another."
             )
         message = (
             f"{user.email} asked for another review: {note}"
@@ -712,7 +712,7 @@ def _partner_event(entry: Mapping[str, Any], organization_id: str | None) -> Par
 
 @frozen
 class RegisteredPartnerDetails:
-    """How PostHog treats the app now, from the app's own record, which every metadata refresh updates. The homepage,
+    """How Hoggium treats the app now, from the app's own record, which every metadata refresh updates. The homepage,
     policy links and contacts are kept only in the document saved when the review opened. The document is the app's own
     public file, so its owners can see all of it."""
 

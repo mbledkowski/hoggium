@@ -2,11 +2,9 @@ import clsx from 'clsx'
 import { useActions, useMountedLogic, useValues } from 'kea'
 import { useCallback } from 'react'
 
-import * as panicPng from '@posthog/brand/hoggies/png/panic'
-import * as starPng from '@posthog/brand/hoggies/png/star'
-import { errorTrackingSetupLogic } from '@posthog/products-error-tracking/frontend/emptyState/errorTrackingSetupLogic'
+import { IconCheckCircle } from '@posthog/icons'
+import { errorTrackingSetupLogic } from '@hoggium/products-error-tracking/frontend/emptyState/errorTrackingSetupLogic'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { productSetupStatusLogic } from 'lib/components/ProductEmptyState/productSetupStatusLogic'
 import { ProductIntroduction } from 'lib/components/ProductIntroduction/ProductIntroduction'
 import { TZLabel } from 'lib/components/TZLabel'
@@ -26,9 +24,6 @@ import { QueryFeature } from '~/queries/nodes/DataTable/queryFeatures'
 import { Query } from '~/queries/Query/Query'
 import { ErrorTrackingIssue, ProductIntentContext, ProductKey } from '~/queries/schema/schema-general'
 import { QueryContext, QueryContextColumnComponent } from '~/queries/types'
-
-const HedgehogStar = pngHoggie(starPng)
-const HedgehogPanic = pngHoggie(panicPng)
 
 export const CustomGroupTitleColumn: QueryContextColumnComponent = (props) => {
     const record = props.record as ErrorTrackingIssue
@@ -84,7 +79,7 @@ const issuesContext: QueryContext = {
 
 const emptyIssuesContext: QueryContext = {
     ...issuesContext,
-    emptyStateIcon: <HedgehogStar className="w-32 mb-2" />,
+    emptyStateIcon: <IconCheckCircle className="text-5xl mb-2 text-success" />,
     emptyStateHeading: 'No errors found!',
     emptyStateDetail: 'Keep up the great work!',
 }
@@ -133,9 +128,6 @@ export const WebAnalyticsErrorTrackingTile = ({ tile }: { tile: ErrorTrackingTil
                     Set up error tracking
                 </LemonButton>
             }
-            customHog={HedgehogPanic}
-            hogLayout="vertical"
-            hogClassName="w-24 sm:w-24 lg:w-24 mb-2"
             className="my-0 p-4"
         />
     ) : errorTrackingStatus === 'loading' ? (

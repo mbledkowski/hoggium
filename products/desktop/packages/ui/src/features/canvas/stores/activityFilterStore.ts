@@ -2,8 +2,8 @@ import type {
   SignalReportPriority,
   SourceProduct,
 } from "@posthog/shared/types";
-import type { InboxSortField } from "@posthog/ui/features/inbox/filterOptions";
-import type { InboxPrFilter } from "@posthog/ui/features/inbox/stores/inboxSignalsFilterStore";
+import type { InboxSortField } from "@hoggium/ui/features/inbox/filterOptions";
+import type { InboxPrFilter } from "@hoggium/ui/features/inbox/stores/inboxSignalsFilterStore";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 

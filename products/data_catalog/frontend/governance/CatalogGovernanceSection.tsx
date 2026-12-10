@@ -1,5 +1,3 @@
-import { useActions, useValues } from 'kea'
-
 import {
     Button,
     Empty,
@@ -12,7 +10,8 @@ import {
     ItemDescription,
     ItemTitle,
     Skeleton,
-} from '@posthog/quill'
+} from '@hoggium/quill'
+import { useActions, useValues } from 'kea'
 
 import { UsageScanWindow } from '../components/UsageScanWindow'
 import { usageLogic } from '../usageLogic'
@@ -84,7 +83,8 @@ function GovernanceContent(): JSX.Element {
             <Item variant="outline" tone="destructive">
                 <ItemContent>
                     <ItemDescription>
-                        Couldn't load the usage scan. Refresh the page, and if it keeps happening contact support.
+                        Couldn't load the usage scan. Refresh the page, and if it keeps happening contact your instance
+                        administrator.
                     </ItemDescription>
                 </ItemContent>
             </Item>

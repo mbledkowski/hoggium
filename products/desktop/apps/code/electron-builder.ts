@@ -24,10 +24,10 @@ const deeplinkSchemes = isTestChannelBuild
   : ["posthog-code"];
 
 const config: Configuration = {
-  // Original release bundle id; changing it breaks existing installs' data dir and Keychain entries.
-  appId: "com.posthog.array",
-  productName: "PostHog",
-  executableName: "PostHog",
+  // Hoggium installs fresh: no upstream bundle id or data dir is carried over.
+  appId: "com.hoggium.desktop",
+  productName: "Hoggium",
+  executableName: "Hoggium",
 
   directories: {
     output: "out",
@@ -50,7 +50,7 @@ const config: Configuration = {
     "package.json",
     "!node_modules/**/*",
     ...packagedFileGlobs,
-    // Sourcemaps are uploaded to PostHog at build time, not consumed in the app.
+    // Sourcemaps are uploaded to Hoggium at build time, not consumed in the app.
     "!**/*.map",
     // better-sqlite3 ships its C amalgamation sources; only the built .node runs.
     "!node_modules/better-sqlite3/deps/**",
@@ -78,7 +78,7 @@ const config: Configuration = {
 
   protocols: [
     {
-      name: "PostHog",
+      name: "Hoggium",
       schemes: deeplinkSchemes,
     },
   ],
@@ -86,7 +86,7 @@ const config: Configuration = {
   mac: {
     target: ["dmg", "zip"],
     // biome-ignore lint/suspicious/noTemplateCurlyInString: electron-builder interpolation tokens, not JS template literals
-    artifactName: "PostHog-Desktop-${version}-${arch}-mac.${ext}",
+    artifactName: "Hoggium-Desktop-${version}-${arch}-mac.${ext}",
     icon: "build/app-icon.icns",
     category: "public.app-category.productivity",
     hardenedRuntime: true,
@@ -98,7 +98,7 @@ const config: Configuration = {
       // Shown in the macOS microphone-permission prompt when a user records a
       // custom notification sound.
       NSMicrophoneUsageDescription:
-        "PostHog uses the microphone to record custom notification sounds.",
+        "Hoggium uses the microphone to record custom notification sounds.",
     },
     notarize: !skipNotarize,
   },
@@ -119,7 +119,7 @@ const config: Configuration = {
   win: {
     target: ["nsis"],
     // biome-ignore lint/suspicious/noTemplateCurlyInString: electron-builder interpolation tokens, not JS template literals
-    artifactName: "PostHog-Desktop-${version}-${arch}-win.${ext}",
+    artifactName: "Hoggium-Desktop-${version}-${arch}-win.${ext}",
     // electron-builder generates the multi-size .ico from this 1024px PNG; a real
     // .ico must be >=256px and the committed app-icon.ico is only 32px.
     icon: "build/app-icon.png",
@@ -147,28 +147,28 @@ const config: Configuration = {
   linux: {
     target: ["AppImage", "deb", "rpm"],
     // biome-ignore lint/suspicious/noTemplateCurlyInString: electron-builder interpolation tokens, not JS template literals
-    artifactName: "PostHog-Desktop-${version}-${arch}-linux.${ext}",
+    artifactName: "Hoggium-Desktop-${version}-${arch}-linux.${ext}",
     icon: "build/app-icon.png",
     category: "Development",
     mimeTypes: ["x-scheme-handler/posthog-code"],
   },
 
   deb: {
-    packageName: "posthog-code",
-    maintainer: "PostHog <eng@posthog.com>",
+    packageName: "hoggium",
+    // A .deb needs a maintainer; forks set HOGGIUM_MAINTAINER to their own contact.
+    maintainer: process.env.HOGGIUM_MAINTAINER ?? "Hoggium <maintainer@localhost>",
     packageCategory: "devel",
   },
 
   rpm: {
-    packageName: "posthog-code",
+    packageName: "hoggium",
   },
 
-  // Installs built from this config poll the CloudFront-fronted update feed
-  // (the S3 bucket is private; reads go through the CDN).
-  publish: {
-    provider: "generic",
-    url: "https://desktop-releases.posthog.com/stable",
-  },
+  // No update feed unless the operator names one: electron-updater refuses to
+  // check without a baked feed, so an independent build never polls upstream.
+  publish: process.env.HOGGIUM_UPDATE_FEED_URL
+    ? { provider: "generic", url: process.env.HOGGIUM_UPDATE_FEED_URL }
+    : undefined,
 };
 
 export default config;

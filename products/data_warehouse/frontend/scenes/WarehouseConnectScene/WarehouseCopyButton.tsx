@@ -1,7 +1,7 @@
 import posthog from 'posthog-js'
 
 import { IconCopy } from '@posthog/icons'
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import { copyToClipboard } from 'lib/utils/copyToClipboard'
 

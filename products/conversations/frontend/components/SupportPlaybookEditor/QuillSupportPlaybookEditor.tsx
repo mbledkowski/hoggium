@@ -13,7 +13,7 @@ import {
     ItemDescription,
     Skeleton,
     Textarea,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import type { SupportPlaybookEditorProps } from './SupportPlaybookEditor'
 

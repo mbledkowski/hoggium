@@ -11,6 +11,7 @@ export function SCIMConfigFields({
     canRegenerateToken,
     tokenLoading,
     disabled,
+    disabledReason,
     onRegenerateToken,
 }: {
     scimEnabled: boolean
@@ -19,9 +20,13 @@ export function SCIMConfigFields({
     canRegenerateToken: boolean
     tokenLoading: boolean
     disabled: boolean
+    disabledReason?: string
     onRegenerateToken: () => void
 }): JSX.Element {
     const confirmRegenerateToken = (): void => {
+        if (disabledReason) {
+            return
+        }
         LemonDialog.open({
             title: 'Regenerate SCIM token?',
             description:
@@ -49,7 +54,8 @@ export function SCIMConfigFields({
                         checked={value}
                         onChange={onChange}
                         label="Enable SCIM provisioning"
-                        disabled={disabled}
+                        disabled={disabled || !!disabledReason}
+                        disabledReason={disabledReason}
                     />
                 )}
             </LemonField>
@@ -84,6 +90,7 @@ export function SCIMConfigFields({
                                     icon={<IconRefresh />}
                                     onClick={confirmRegenerateToken}
                                     loading={tokenLoading}
+                                    disabledReason={disabledReason}
                                     data-attr="regenerate-scim-token"
                                 >
                                     Regenerate token

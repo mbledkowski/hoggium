@@ -1,4 +1,4 @@
-import { type ValueDomain } from '@posthog/quill-charts'
+import { type ValueDomain } from '@hoggium/quill-charts'
 
 import { formatMs, formatMsAsSeconds } from '../../dashboard/formatters'
 import { type ToolRow } from '../mcpDashboardOverviewLogic'

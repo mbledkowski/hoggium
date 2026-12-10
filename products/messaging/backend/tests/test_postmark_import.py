@@ -312,7 +312,7 @@ class TestPostmarkImport(BaseTest):
         assert "layout base-layout" in receipt.description
         assert receipt.draft_content is None
         items = {item["label"]: item for item in run.progress["templates"]["items"]}
-        assert "PostHog has no layouts" in items["Base layout (layout)"]["notes"][0]
+        assert "Hoggium has no layouts" in items["Base layout (layout)"]["notes"][0]
         assert run.progress["templates"]["counts"]["layouts"] == 1
 
         dotted = MessageTemplate.objects.get(team_id=self.team.id, key="password-reset")
@@ -564,7 +564,7 @@ class TestPostmarkImport(BaseTest):
         run = runs.start_run(self.team.id, "postmark", ["suppressions"], PRODUCTION_TOKEN, self.user.id)
 
         with patch(f"products.messaging.backend.provider_imports.postmark.{budget}", limit):
-            with self.assertRaisesRegex(ImportTooLarge, "more suppressed addresses than PostHog can import"):
+            with self.assertRaisesRegex(ImportTooLarge, "more suppressed addresses than Hoggium can import"):
                 runs.run_step(self.team.id, run.id, "suppressions", attempt=1)
 
         assert "ImportTooLarge" in (STEP_RETRY_POLICY.non_retryable_error_types or [])

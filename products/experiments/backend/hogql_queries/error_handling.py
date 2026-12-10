@@ -53,7 +53,7 @@ ERROR_TYPE_MESSAGES: dict[type, str] = {
     StatisticError: "Unable to calculate experiment statistics. Please ensure your experiment has sufficient data and try again.",
     InternalHogQLError: "Unable to process your experiment query. Please check your metric configuration and try again.",
     ExposedCHQueryError: "Unable to retrieve experiment data. Please try refreshing the page.",
-    ClickHouseQueryMemoryLimitExceeded: "This experiment query is using too much memory. Try viewing a shorter time period or contact support for help.",
+    ClickHouseQueryMemoryLimitExceeded: "This experiment query is using too much memory. Try viewing a shorter time period or contact your instance administrator for help.",
     ZeroDivisionError: "Unable to calculate results due to insufficient data. Please wait for more experiment data.",
 }
 

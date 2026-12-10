@@ -1,7 +1,7 @@
-import { countActiveTaskCells } from "@posthog/core/command-center/grid";
-import { useCommandCenterStore } from "@posthog/ui/features/command-center/commandCenterStore";
-import { useSidebarStore } from "@posthog/ui/features/sidebar/sidebarStore";
-import { useTasks } from "@posthog/ui/features/tasks/useTasks";
+import { countActiveTaskCells } from "@hoggium/core/command-center/grid";
+import { useCommandCenterStore } from "@hoggium/ui/features/command-center/commandCenterStore";
+import { useSidebarStore } from "@hoggium/ui/features/sidebar/sidebarStore";
+import { useTasks } from "@hoggium/ui/features/tasks/useTasks";
 import { useMemo } from "react";
 
 /**

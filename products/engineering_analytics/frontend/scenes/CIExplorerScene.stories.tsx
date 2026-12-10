@@ -104,7 +104,7 @@ const meta: Meta = {
         viewMode: 'story',
         mockDate: '2026-07-02',
         featureFlags: [FEATURE_FLAGS.ENGINEERING_ANALYTICS],
-        pageUrl: urls.engineeringAnalyticsCIExplorer('PostHog', 'posthog', NUMBER),
+        pageUrl: urls.engineeringAnalyticsCIExplorer('Hoggium', 'posthog', NUMBER),
         testOptions: { waitForSelector: '.CIExplorer__card' },
     },
     decorators: [
@@ -134,7 +134,7 @@ export const Overview: Story = {
 export const Activity: Story = {
     render: () => <App />,
     parameters: {
-        pageUrl: `${urls.engineeringAnalyticsCIExplorer('PostHog', 'posthog', NUMBER)}?view=activity`,
+        pageUrl: `${urls.engineeringAnalyticsCIExplorer('Hoggium', 'posthog', NUMBER)}?view=activity`,
         testOptions: { waitForSelector: '[data-attr="ci-explorer-activity-commit"]' },
     },
 }

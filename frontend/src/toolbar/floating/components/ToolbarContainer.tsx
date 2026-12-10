@@ -9,7 +9,6 @@ import { toolbarConfigLogic } from '../../shared/toolbarConfigLogic'
 import { Toolbar } from './bar/Toolbar'
 import { ToolbarFixedZones } from './bar/ToolbarFixedZones'
 import { Elements } from './elements/Elements'
-import { HedgehogButton } from './hedgehog/HedgehogButton'
 
 export function ToolbarContainer(): JSX.Element {
     const { buttonVisible } = useValues(toolbarConfigLogic)
@@ -31,7 +30,6 @@ export function ToolbarContainer(): JSX.Element {
                 <div id="button-toolbar" {...themeProps}>
                     <Toolbar />
                 </div>
-                <HedgehogButton />
                 <div
                     ref={setFloatingContainer}
                     {...themeProps}

@@ -1,7 +1,3 @@
-import { useActions, useValues } from 'kea'
-import React from 'react'
-
-import { IconChevronDown, IconCode, IconFlag, IconFlask, IconSparkles, IconWrench } from '@posthog/icons'
 import {
     Button,
     DropdownMenu,
@@ -12,17 +8,23 @@ import {
     DropdownMenuSubContent,
     DropdownMenuSubTrigger,
     DropdownMenuTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
+import { useActions, useValues } from 'kea'
+import React from 'react'
+
+import { IconChevronDown, IconCode, IconFlag, IconFlask, IconSparkles, IconWrench } from '@posthog/icons'
 
 import { FEATURE_FLAGS } from 'lib/constants'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 import { featureFlagLogic as enabledFeaturesLogic } from 'lib/logic/featureFlagLogic'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { addProductIntentForCrossSell } from 'lib/utils/product-intents'
 import { maxLogic } from 'scenes/max/maxLogic'
 import { createSuggestionGroup } from 'scenes/max/utils'
 import { urls } from 'scenes/urls'
 
 import { SIDE_PANEL_PANEL_ID } from '~/layout/ai/aiPanelIds'
+import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
 import { sidePanelLogic } from '~/layout/navigation-3000/sidepanel/sidePanelLogic'
 import { ProductIntentContext, ProductKey } from '~/queries/schema/schema-general'
 import { SidePanelTab } from '~/types'
@@ -41,6 +43,8 @@ export function QuillNewFeatureFlagMenu({
     rulesV2DisabledReason?: string | null
 }): JSX.Element {
     const { featureFlags } = useValues(enabledFeaturesLogic)
+    const { aiChatBackendAvailable } = useValues(aiShellLogic)
+    const { proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const { setActiveGroup } = useActions(maxLogic({ panelId: SIDE_PANEL_PANEL_ID }))
     const { openSidePanel } = useActions(sidePanelLogic)
 
@@ -182,8 +186,12 @@ export function QuillNewFeatureFlagMenu({
                     data-attr="new-experiment-menu-item"
                     data-attr-flag-type="experiment"
                     description="Run A/B tests with statistical analysis"
+                    disabledReason={proprietaryFeaturesDisabledReason}
                     render={<Button size="row" left render={<LinkPrimitive to={urls.experiment('new')} />} />}
                     onClick={() => {
+                        if (preflightLogic.values.proprietaryFeaturesDisabledReason) {
+                            return
+                        }
                         void addProductIntentForCrossSell({
                             from: ProductKey.FEATURE_FLAGS,
                             to: ProductKey.EXPERIMENTS,
@@ -198,7 +206,10 @@ export function QuillNewFeatureFlagMenu({
                 <DropdownMenuItem
                     data-attr="new-feature-flag-ai-menu-item"
                     data-attr-flag-type="ai"
-                    description="Not sure? Ask AI to do it for you"
+                    description={
+                        aiChatBackendAvailable ? 'Not sure? Ask AI to do it for you' : AI_CHAT_UNAVAILABLE_REASON
+                    }
+                    disabledReason={aiChatBackendAvailable ? undefined : AI_CHAT_UNAVAILABLE_REASON}
                     onClick={() => {
                         setActiveGroup(
                             createSuggestionGroup(

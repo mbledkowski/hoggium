@@ -2,7 +2,7 @@ import { open } from "node:fs/promises";
 import {
   FEEDBACK_SUBMISSION_SERVICE,
   type IFeedbackSubmissionService,
-} from "@posthog/core/feedback/feedbackAttachmentService";
+} from "@hoggium/core/feedback/feedbackAttachmentService";
 import type {
   FeedbackSubmissionInput,
   IFeedbackContext,

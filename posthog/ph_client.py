@@ -15,14 +15,7 @@ import posthoganalytics
 from posthoganalytics.contexts import get_tags
 
 from posthog.clickhouse.query_tagging import get_query_tags
-from posthog.cloud_utils import is_cloud, is_hobby
-from posthog.utils import get_instance_region
-
-PH_US_API_KEY = "sTMFPsFhdP1Ssg"
-PH_US_HOST = "https://us.i.posthog.com"
-
-PH_EU_API_KEY = "phc_dZ4GK1LRjhB97XozMSkEwPXx7OVANaJEwLErkY1phUF"
-PH_EU_HOST = "https://eu.i.posthog.com"
+from posthog.cloud_utils import is_cloud
 
 # A `sync_mode` client sends, and retries, in the calling thread. One retry recovers a send whose
 # connection dropped, and the short timeout keeps both tries under the SDK's default wait for one.
@@ -34,12 +27,6 @@ logger = structlog.get_logger(__name__)
 
 def filter_scout_experiment_capture(message: dict[str, Any]) -> dict[str, Any] | None:
     if get_query_tags().is_scout_experiment is True:
-        return None
-    return message
-
-
-def drop_exception_capture(message: dict[str, Any]) -> dict[str, Any] | None:
-    if message.get("event") == "$exception":
         return None
     return message
 
@@ -90,8 +77,26 @@ def filter_sql_query_capture(message: dict[str, Any]) -> dict[str, Any] | None:
     return {**message, "properties": properties}
 
 
-def self_hosted_capture_reaches_posthog() -> bool:
-    return is_hobby() and not settings.TEST and not settings.SELF_CAPTURE
+def default_before_send(*, private_scout_capture: bool) -> BeforeSend:
+    # Events only ever reach the project this instance resolves for itself, so there is no other
+    # operator's error tracking to keep an install's exceptions away from; the filters below are the
+    # privacy rules that apply to whatever destination the operator chose.
+    hooks: list[BeforeSend] = []
+    if private_scout_capture:
+        hooks.append(filter_scout_experiment_capture)
+    hooks.append(filter_sql_query_capture)
+    hooks.append(redact_sensitive_url_segments)
+    hooks.append(suppress_last_seen_updates)
+
+    def chained(message: dict[str, Any]) -> dict[str, Any] | None:
+        for hook in hooks:
+            next_message = hook(message)
+            if next_message is None:
+                return None
+            message = next_message
+        return message
+
+    return chained
 
 
 _URL_SEPARATOR = r"(?:/|%2F)"
@@ -150,29 +155,6 @@ def redact_sensitive_url_segments(message: dict[str, Any]) -> dict[str, Any]:
     properties = message.get("properties")
     redacted = _redact_sensitive_urls(properties)
     return message if redacted is properties else {**message, "properties": redacted}
-
-
-def default_before_send(*, private_scout_capture: bool, self_hosted: bool) -> BeforeSend:
-    # A self-hosted install captures to the PostHog US project by default. Its exceptions carry
-    # that install's own stack traces and data, so they must not reach our error tracking.
-    hooks: list[BeforeSend] = []
-    if private_scout_capture:
-        hooks.append(filter_scout_experiment_capture)
-    if self_hosted:
-        hooks.append(drop_exception_capture)
-    hooks.append(filter_sql_query_capture)
-    hooks.append(redact_sensitive_url_segments)
-    hooks.append(suppress_last_seen_updates)
-
-    def chained(message: dict[str, Any]) -> dict[str, Any] | None:
-        for hook in hooks:
-            next_message = hook(message)
-            if next_message is None:
-                return None
-            message = next_message
-        return message
-
-    return chained
 
 
 def _persisted_on_self_hosted(key: str) -> bool:
@@ -248,17 +230,34 @@ def get_feature_flag_or_none(
         return None
 
 
+def self_capture_team():
+    """The team this instance captures its own analytics into, or None when it has none.
+
+    There is no hosted project to fall back to, and nothing resolves unless the operator opted in
+    with SELF_CAPTURE.
+    """
+    if not settings.SELF_CAPTURE:
+        return None
+    from posthog.utils import resolve_self_capture_team  # noqa: PLC0415 - posthog.utils is a heavier module
+
+    return resolve_self_capture_team()
+
+
+def self_capture_credentials() -> tuple[str, str] | None:
+    """(api key, host) for this instance's own analytics project, or None when nothing should be sent."""
+    team = self_capture_team()
+    if team is None or not team.api_token:
+        return None
+    return team.api_token, settings.SELF_CAPTURE_HOST or settings.SITE_URL
+
+
 def get_regional_ph_client(**kwargs: Any):
-    if not is_cloud():
-        return
+    """Capture client for this deployment's own project, or None when it has none.
 
-    # send EU data to EU, US data to US
-    region = get_instance_region()
-
-    if not region:
-        return
-
-    return get_client(region, **kwargs)
+    Kept for callers whose events used to be routed to the hosted project of a deployment region.
+    A region no longer selects a destination; only the project this instance resolves exists.
+    """
+    return get_client(**kwargs)
 
 
 class ScopedCapture:
@@ -274,7 +273,7 @@ class ScopedCapture:
         self._client = client
 
     def __call__(self, *args: Any, **kwargs: Any) -> None:
-        if is_cloud() and self._client:
+        if self._client:
             self._client.capture(*args, **kwargs)
 
     def alias(self, previous_id: str, distinct_id: str) -> None:
@@ -282,7 +281,7 @@ class ScopedCapture:
 
         Ingestion refuses the merge when the ``distinct_id`` person is already identified.
         """
-        if is_cloud() and self._client:
+        if self._client:
             self._client.alias(previous_id=previous_id, distinct_id=distinct_id)
 
     def flush(self) -> None:
@@ -308,9 +307,8 @@ def ph_scoped_capture(
 ) -> Iterator[ScopedCapture]:
     """Use this instead of posthoganalytics.capture() in Celery tasks — the global
     client's background flush may never run before the worker exits, silently losing events.
-    This creates a dedicated client and flushes on context-manager exit.
-    Pass the deployment region when events must stay in their regional project.
-    Set event_region when the event's region differs from its destination.
+    This creates a dedicated client and flushes on context-manager exit. `region` and
+    `event_region` only stamp the events' `region` property; they do not select a destination.
 
     In a long-lived worker (e.g. Temporal activities), prefer `ph_background_capture` —
     the client setup and synchronous flush here add seconds of blocking per call.
@@ -334,7 +332,8 @@ def ph_scoped_capture(
     try:
         yield ScopedCapture(ph_client)
     finally:
-        ph_client.shutdown()
+        if ph_client is not None:
+            ph_client.shutdown()
     if errors:
         raise errors[0]
 
@@ -358,15 +357,16 @@ def ph_background_capture(event_region: str | None = None) -> ScopedCapture:
             client = _background_clients.get(event_region)
             if client is None:
                 client = get_client()
-                if client and event_region is not None:
-                    # The client's own `region` super property would otherwise overwrite the event's region.
-                    client.super_properties["region"] = event_region
-                # The SDK's own atexit hook only joins the consumer mid-batch without
-                # draining the queue. atexit is LIFO, so this flush (registered after
-                # the client's hook) runs first and drains what a graceful shutdown
-                # enqueued last. Bounded (SDK default 10s) so a dead network can't
-                # stall process exit.
-                atexit.register(client.flush)
+                if client is not None:
+                    if event_region is not None:
+                        # The client's own `region` super property would otherwise overwrite the event's region.
+                        client.super_properties["region"] = event_region
+                    # The SDK's own atexit hook only joins the consumer mid-batch without
+                    # draining the queue. atexit is LIFO, so this flush (registered after
+                    # the client's hook) runs first and drains what a graceful shutdown
+                    # enqueued last. Bounded (SDK default 10s) so a dead network can't
+                    # stall process exit.
+                    atexit.register(client.flush)
                 _background_clients[event_region] = client
     return ScopedCapture(client)
 
@@ -374,6 +374,8 @@ def ph_background_capture(event_region: str | None = None) -> ScopedCapture:
 def flush_background_capture() -> None:
     """Drain the process-lifetime clients, for a process that exits without running atexit hooks."""
     for client in list(_background_clients.values()):
+        if client is None:
+            continue
         try:
             client.flush()
         except Exception:
@@ -381,22 +383,22 @@ def flush_background_capture() -> None:
 
 
 def get_client(region: str = "US", **kwargs: Any):
+    """A capture client pointed at this instance's own project, or None when nothing should be sent.
+
+    `region` is carried as the `region` super property that existing event payloads and their
+    readers rely on; it no longer selects a destination. Without an explicitly configured project
+    this returns None, and callers must treat capture as unavailable rather than assuming a client.
+    """
     from posthoganalytics import Posthog
 
-    api_key = None
-    host = None
-    if region == "EU":
-        api_key = PH_EU_API_KEY
-        host = PH_EU_HOST
-    elif region == "US":
-        api_key = PH_US_API_KEY
-        host = PH_US_HOST
-    else:
-        return
+    credentials = self_capture_credentials()
+    if credentials is None:
+        return None
+    api_key, host = credentials
 
     # A fresh client does not inherit the module-level `disabled` flag that apps.py sets
-    # under TEST, so without this a test that runs in cloud mode captures to the real
-    # project. Callers can still pass `disabled` explicitly to override.
+    # under TEST, so without this a test that runs with self-capture on captures to the
+    # instance's project. Callers can still pass `disabled` explicitly to override.
     kwargs.setdefault("disabled", bool(settings.TEST or os.environ.get("OPT_OUT_CAPTURE", False)))
     before_send = kwargs.get("before_send")
     private_scout_capture = settings.SCOUT_LIVE_TRIALS_PRIVATE_CAPTURE

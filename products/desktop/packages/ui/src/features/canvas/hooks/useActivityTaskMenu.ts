@@ -1,16 +1,16 @@
 import {
   activityCanvasId,
   type TaskActivityItem,
-} from "@posthog/core/canvas/taskActivity";
-import { useArchiveTask } from "@posthog/ui/features/archive/useArchiveTask";
-import type { TaskRowMenuProps } from "@posthog/ui/features/canvas/components/TaskRowMenu";
-import { useCommandCenterStore } from "@posthog/ui/features/command-center/commandCenterStore";
+} from "@hoggium/core/canvas/taskActivity";
+import { useArchiveTask } from "@hoggium/ui/features/archive/useArchiveTask";
+import type { TaskRowMenuProps } from "@hoggium/ui/features/canvas/components/TaskRowMenu";
+import { useCommandCenterStore } from "@hoggium/ui/features/command-center/commandCenterStore";
 import {
   placeCanvasInCommandCenter,
   placeTaskInCommandCenter,
-} from "@posthog/ui/features/command-center/placeTaskInCommandCenter";
-import { usePinnedTasks } from "@posthog/ui/features/sidebar/usePinnedTasks";
-import { toast } from "@posthog/ui/primitives/toast";
+} from "@hoggium/ui/features/command-center/placeTaskInCommandCenter";
+import { usePinnedTasks } from "@hoggium/ui/features/sidebar/usePinnedTasks";
+import { toast } from "@hoggium/ui/primitives/toast";
 import { useCallback, useEffect, useRef } from "react";
 
 /**

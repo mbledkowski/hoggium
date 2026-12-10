@@ -1,6 +1,6 @@
-# PostHog Custom Commands
+# Hoggium Custom Commands
 
-Custom Python commands for the PostHog monorepo. They extend hogli with PostHog-specific functionality that's too complex for YAML definitions.
+Custom Python commands for the Hoggium monorepo. They extend hogli with Hoggium-specific functionality that's too complex for YAML definitions.
 
 ## How It Works
 
@@ -50,7 +50,7 @@ That's it. No side-effect imports, no central registration list to maintain.
 `config.boot_modules` in `hogli.yaml` lists modules imported once at startup. They register hooks via `hogli.hooks`:
 
 - `hogli_commands.prechecks` — declares the `migrations` precheck (used by `dev:start`).
-- `hogli_commands.telemetry_props` — adds PostHog environment props (`environment`, `actor`, `agent`, `is_agent`, `git_hook`, `is_worktree`, `is_posthog_dev`, `process_manager`, `has_devenv_config`, `repo_sha`, `repo_commit_date`, `git_branch`, `pr_number`, `command_kind`, `session_id`, `session_id_source`, `is_rerun`) to every `command_started` / `command_completed` event.
+- `hogli_commands.telemetry_props` — adds Hoggium environment props (`environment`, `actor`, `agent`, `is_agent`, `git_hook`, `is_worktree`, `is_posthog_dev`, `process_manager`, `has_devenv_config`, `repo_sha`, `repo_commit_date`, `git_branch`, `pr_number`, `command_kind`, `session_id`, `session_id_source`, `is_rerun`) to every `command_started` / `command_completed` event.
 - `hogli_commands.hint_hook` — shows a contextual hint after successful commands.
 
 Add a new boot module by creating a file that calls one of the `register_*` helpers from `hogli.hooks` at import time, then list it under `config.boot_modules:`. Keep these modules import-light: the precheck handler in `prechecks.py` is the canonical example of deferring its heavy import until the handler actually fires.
@@ -71,12 +71,11 @@ tools/hogli-commands/
 └── hogli_commands/
     ├── __init__.py       # Only the common/ sys.path workaround
     ├── prechecks.py      # Boot module — registers the migrations precheck
-    ├── telemetry_props.py# Boot module — registers PostHog telemetry props
+    ├── telemetry_props.py# Boot module — registers Hoggium telemetry props
     ├── hint_hook.py      # Boot module — registers the post-command hint hook
     ├── build.py          # Lazy: hogli build
     ├── doctor.py         # Lazy: hogli doctor / doctor:disk / doctor:zombies / doctor:report
     ├── ...               # Other lazy command modules
-    ├── devbox/           # Devbox subpackage (lazy)
     ├── devenv/           # Intent-based dev environment subpackage (lazy)
     └── product/          # Product scaffolding subpackage (lazy)
 ```

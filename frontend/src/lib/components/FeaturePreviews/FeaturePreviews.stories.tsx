@@ -7,7 +7,6 @@ import { setFeatureFlags, useStorybookMocks } from '~/mocks/browser'
 
 import blankDashboardHog from 'public/blank-dashboard-hog.png'
 import earlyAccessFeatureDemo from 'public/early-access-feature-demo.png'
-import selfDrivingHog from 'public/hedgehog/self-driving-hog.png'
 
 import { FeaturePreviews, FeaturePreviewsComingSoon } from './FeaturePreviews'
 
@@ -50,7 +49,7 @@ export const Basic: Story = {
             {
                 name: 'Data Warehouse',
                 description:
-                    'The PostHog data warehouse gives you a place to put all of your most important data, query across these datasets, and analyze alongside the product analytics data already in PostHog',
+                    'The Hoggium data warehouse gives you a place to put all of your most important data, query across these datasets, and analyze alongside the product analytics data already in Hoggium',
                 stage: 'beta',
                 documentationUrl: 'https://docs.example.com',
                 flagKey: 'data-warehouse',
@@ -102,7 +101,6 @@ const QUILL_FEATURES = [
         stage: 'alpha',
         documentationUrl: '',
         flagKey: 'session-summaries',
-        imageUrl: selfDrivingHog,
         payload: {},
     },
     {

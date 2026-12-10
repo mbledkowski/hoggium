@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { open, rename, unlink, writeFile } from "node:fs/promises";
-import { MAX_SETTINGS_BACKUP_BYTES } from "@posthog/core/settings/schemas";
+import { MAX_SETTINGS_BACKUP_BYTES } from "@hoggium/core/settings/schemas";
 import type { ISettingsBackupFiles } from "@posthog/platform/settings-backup-files";
 import { app, dialog } from "electron";
 import { injectable } from "inversify";
@@ -38,7 +38,7 @@ export class ElectronSettingsBackupFiles implements ISettingsBackupFiles {
     const parent = resolveDialogParent();
     const options = {
       title: "Import settings and sounds",
-      filters: [{ name: "PostHog backup", extensions: ["json"] }],
+      filters: [{ name: "Hoggium backup", extensions: ["json"] }],
       properties: ["openFile" as const],
     };
     const result = parent
@@ -62,7 +62,7 @@ export class ElectronSettingsBackupFiles implements ISettingsBackupFiles {
       const stat = await file.stat();
       if (!stat.isFile() || stat.size > MAX_SETTINGS_BACKUP_BYTES)
         throw new BackupFileError(
-          "Choose a PostHog backup file of 64 MB or less.",
+          "Choose a Hoggium backup file of 64 MB or less.",
         );
       // Bound the read even if another process grows the file after stat().
       const buffer = Buffer.alloc(stat.size + 1);
@@ -99,7 +99,7 @@ export class ElectronSettingsBackupFiles implements ISettingsBackupFiles {
     const options = {
       title: "Export settings and sounds",
       defaultPath: input.defaultName,
-      filters: [{ name: "PostHog backup", extensions: ["json"] }],
+      filters: [{ name: "Hoggium backup", extensions: ["json"] }],
       // Without this, the Linux dialog can replace the chosen file with no prompt.
       properties: ["showOverwriteConfirmation" as const],
     };

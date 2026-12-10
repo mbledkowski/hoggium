@@ -378,7 +378,7 @@ describe('emailImpactLogic', () => {
                 expect(session()?.value).toBe(3)
                 expect(session()?.note).toBe(
                     sensitiveNote
-                        ? "From sends with link tracking on. PostHog doesn't tag links with a query in sensitive sends."
+                        ? "From sends with link tracking on. Hoggium doesn't tag links with a query in sensitive sends."
                         : 'From sends with link tracking on'
                 )
                 expect(!!session()?.noteDetail?.includes(TAG_DATE_NOTE)).toBe(sensitiveNote)
@@ -499,7 +499,7 @@ describe('emailImpactLogic', () => {
         [
             'a request failure without the shorter-period hint',
             [404, { detail: 'Not found.' }],
-            "This email's impact couldn't load. Try again, and if it keeps failing, contact support.",
+            "This email's impact couldn't load. Try again, and if it keeps failing, contact your instance administrator.",
         ],
     ])('explains %s, and clears it once a retry answers', async (_, response, message) => {
         answer = response as [number, unknown]

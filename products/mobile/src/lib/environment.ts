@@ -6,12 +6,7 @@ import { APP_VARIANTS, type AppVariant, isAppVariant, variantForAppId } from './
 
 export type { AppVariant } from './appVariants'
 
-export type HostKind = 'cloud-us' | 'cloud-eu' | 'local' | 'custom'
-
-const CLOUD_HOSTNAMES: Record<string, HostKind> = {
-    'us.posthog.com': 'cloud-us',
-    'eu.posthog.com': 'cloud-eu',
-}
+export type HostKind = 'local' | 'custom'
 
 /**
  * The variant the native binary was built as. The bundle id comes first because an over-the-air update replaces
@@ -37,8 +32,13 @@ export const isInternalBuild: boolean = appVariant !== 'production'
 export const appScheme: string = APP_VARIANTS[buildVariant].scheme
 
 export function isLoopbackHost(hostname: string): boolean {
-    const bare = hostname.replace(/^\[|\]$/g, '').toLowerCase()
-    return bare === 'localhost' || bare === '127.0.0.1' || bare === '::1'
+    const normalized = hostname.toLowerCase().replace(/^\[|\]$/g, '')
+    return (
+        normalized === 'localhost' ||
+        normalized === '127.0.0.1' ||
+        normalized === '::1' ||
+        normalized === '10.0.2.2'
+    )
 }
 
 export function hostKind(host: string): HostKind {
@@ -48,13 +48,17 @@ export function hostKind(host: string): HostKind {
     } catch {
         return 'custom'
     }
-    return CLOUD_HOSTNAMES[hostname.toLowerCase()] ?? (isLoopbackHost(hostname) ? 'local' : 'custom')
+    return isLoopbackHost(hostname) ? 'local' : 'custom'
 }
 
-export function isCloudHost(host: string): boolean {
-    const kind = hostKind(host)
-    return kind === 'cloud-us' || kind === 'cloud-eu'
+export function configuredAppLinkHosts(): string[] {
+    const raw = process.env.EXPO_PUBLIC_APP_LINK_HOSTS ?? ''
+    return raw
+        .split(',')
+        .map((host) => host.trim().toLowerCase())
+        .filter(Boolean)
 }
+
 
 // expo-updates has no channel or update in development builds and on the web, and can throw there.
 function readUpdates(): { channel: string | null; id: string | null; createdAt: Date | null } {
@@ -86,13 +90,11 @@ const VARIANT_LABELS: Record<RibbonTone, string> = {
 
 export function hostLabel(host: string): string {
     switch (hostKind(host)) {
-        case 'cloud-us':
-            return 'US cloud'
-        case 'cloud-eu':
-            return 'EU cloud'
+        case 'local':
+            return 'Local'
         default:
             try {
-                return new URL(host).host
+                return new URL(host).hostname
             } catch {
                 return host
             }

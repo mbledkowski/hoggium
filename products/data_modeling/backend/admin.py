@@ -38,7 +38,7 @@ class DataModelingDAGAdmin(admin.ModelAdmin):
         if not dag.pk:
             return "—"
         return format_html(
-            '<a href="{}?dag={}">Schedule tiers and last run: now in PostHog Admin &#8599;</a>',
+            '<a href="{}?dag={}">Schedule tiers and last run: now in Hoggium Admin &#8599;</a>',
             reverse("admin_console_tool", kwargs={"tool_key": "dag-tiers"}),
             dag.pk,
         )

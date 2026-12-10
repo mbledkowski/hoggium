@@ -169,7 +169,7 @@ class TestExperimentsConsole(BaseTest):
         assert cancel_workflow.called == expect_cancel
         history = LogEntry.objects.filter(object_id=str(run.pk)).values_list("user_id", "change_message")
         assert list(history) == (
-            [(self.user.pk, "Manually marked failed from PostHog Admin.")] if expect_cancel else []
+            [(self.user.pk, "Manually marked failed from Hoggium Admin.")] if expect_cancel else []
         )
 
     @parameterized.expand(

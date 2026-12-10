@@ -14,7 +14,7 @@ import {
     ItemGroup,
     ItemSeparator,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import type { SeasonalChecklistApi } from '../generated/api.schemas'
 import { todaySeasonalChecklistLogic } from './todaySeasonalChecklistLogic'

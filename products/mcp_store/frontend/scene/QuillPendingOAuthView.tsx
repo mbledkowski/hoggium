@@ -1,5 +1,5 @@
 import { IconTrash } from '@posthog/icons'
-import { Button, Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '@posthog/quill'
+import { Button, Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '@hoggium/quill'
 
 export function QuillPendingOAuthView({
     restrictedReason,

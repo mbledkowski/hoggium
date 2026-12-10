@@ -5,7 +5,7 @@ import { urls } from 'scenes/urls'
 
 import { initKeaTests } from '~/test/init'
 
-import { preflightLogic } from './preflightLogic'
+import { preflightLogic, MCP_SERVER_UNAVAILABLE_REASON, PROPRIETARY_FEATURE_UNAVAILABLE_REASON } from './preflightLogic'
 
 describe('preflightLogic', () => {
     let logic: ReturnType<typeof preflightLogic.build>
@@ -164,6 +164,76 @@ describe('preflightLogic', () => {
                 })
         })
     })
+    describe('proprietary features', () => {
+        it('disables proprietary features when the preflight reports them unavailable', async () => {
+            await expectLogic(logic).toDispatchActions(['loadPreflightSuccess'])
+            await expectLogic(logic, () => {
+                logic.actions.loadPreflightSuccess({
+                    ...preflightLogic.values.preflight!,
+                    proprietary_features_available: false,
+                })
+            })
+                .toDispatchActions(['loadPreflightSuccess'])
+                .toMatchValues({
+                    proprietaryFeaturesAvailable: false,
+                    proprietaryFeaturesDisabledReason: PROPRIETARY_FEATURE_UNAVAILABLE_REASON,
+                })
+        })
+
+        it.each<[string, boolean | undefined]>([
+            ['available', true],
+            ['absent from the response', undefined],
+        ])('treats proprietary features as available when the field is %s', async (_, value) => {
+            await expectLogic(logic).toDispatchActions(['loadPreflightSuccess'])
+            await expectLogic(logic, () => {
+                logic.actions.loadPreflightSuccess({
+                    ...preflightLogic.values.preflight!,
+                    proprietary_features_available: value,
+                })
+            })
+                .toDispatchActions(['loadPreflightSuccess'])
+                .toMatchValues({
+                    proprietaryFeaturesAvailable: true,
+                    proprietaryFeaturesDisabledReason: undefined,
+                })
+        })
+    })
+
+    describe('MCP server availability', () => {
+        it('reports the MCP server as unavailable when the preflight reports it unavailable', async () => {
+            await expectLogic(logic).toDispatchActions(['loadPreflightSuccess'])
+            await expectLogic(logic, () => {
+                logic.actions.loadPreflightSuccess({
+                    ...preflightLogic.values.preflight!,
+                    webmcp_available: false,
+                })
+            })
+                .toDispatchActions(['loadPreflightSuccess'])
+                .toMatchValues({
+                    mcpServerAvailable: false,
+                    mcpServerUnavailableReason: MCP_SERVER_UNAVAILABLE_REASON,
+                })
+        })
+
+        it.each<[string, boolean | undefined]>([
+            ['available', true],
+            ['absent from the response', undefined],
+        ])('treats the MCP server as available when the field is %s', async (_, value) => {
+            await expectLogic(logic).toDispatchActions(['loadPreflightSuccess'])
+            await expectLogic(logic, () => {
+                logic.actions.loadPreflightSuccess({
+                    ...preflightLogic.values.preflight!,
+                    webmcp_available: value,
+                })
+            })
+                .toDispatchActions(['loadPreflightSuccess'])
+                .toMatchValues({
+                    mcpServerAvailable: true,
+                    mcpServerUnavailableReason: undefined,
+                })
+        })
+    })
+
     describe('check summaries', () => {
         it('creates check summaries correctly for live mode', async () => {
             await expectLogic(logic, async () => {

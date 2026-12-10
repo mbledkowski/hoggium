@@ -112,7 +112,7 @@ describe('hog query', () => {
         ])
     })
 
-    test('run keeps columns that share a name, and tells agents how to get rows PostHog cut off', async () => {
+    test('run keeps columns that share a name, and tells agents how to get rows Hoggium cut off', async () => {
         const result = await runHog(['query', 'run', 'select a.id, b.id from a join b on a.id = b.id'], {
             env: TEST_CREDENTIALS,
             respond: () => ({ status: 200, body: { columns: ['id', 'id'], results: [[1, 2]], hasMore: true } }),
@@ -244,7 +244,7 @@ describe('hog query', () => {
                     },
                 },
             },
-            { code: 'hogql_query_error', message: 'The query failed in PostHog: Unable to resolve field: nope' },
+            { code: 'hogql_query_error', message: 'The query failed in Hoggium: Unable to resolve field: nope' },
         ],
         [
             'a query PostHog no longer has says to run it again',
@@ -356,7 +356,7 @@ describe('hog query', () => {
             { type: 'validation_error', code: 'hogql_query_error', detail: 'Unable to resolve field: nope' },
             {
                 code: 'hogql_query_error',
-                message: 'PostHog answered with HTTP 400: Unable to resolve field: nope',
+                message: 'Hoggium answered with HTTP 400: Unable to resolve field: nope',
                 hint: expect.stringContaining('hog query check'),
             },
         ],
@@ -366,7 +366,7 @@ describe('hog query', () => {
             400,
             { type: 'validation_error', code: null, detail: 'Unable to resolve field: nope' },
             {
-                message: 'PostHog answered with HTTP 400: Unable to resolve field: nope',
+                message: 'Hoggium answered with HTTP 400: Unable to resolve field: nope',
                 hint: expect.stringContaining('hog query check'),
             },
         ],
@@ -384,7 +384,7 @@ describe('hog query', () => {
             { type: 'validation_error', code: 'hogql_query_error', detail: 'Unable to resolve field: nope' },
             {
                 code: 'hogql_query_error',
-                message: 'PostHog answered with HTTP 400.',
+                message: 'Hoggium answered with HTTP 400.',
                 hint: expect.stringContaining('hidden in CI'),
             },
         ],
@@ -393,7 +393,7 @@ describe('hog query', () => {
             { JENKINS_URL: 'https://jenkins.example.com/' },
             400,
             { type: 'validation_error', code: 'hogql_query_error', detail: 'Unable to resolve field: nope' },
-            { message: 'PostHog answered with HTTP 400.', hint: expect.stringContaining('hidden in CI') },
+            { message: 'Hoggium answered with HTTP 400.', hint: expect.stringContaining('hidden in CI') },
         ],
     ])('run: %s', async (_name, env, status, body, error) => {
         const result = await runHog(['query', 'run', 'select nope from events'], {

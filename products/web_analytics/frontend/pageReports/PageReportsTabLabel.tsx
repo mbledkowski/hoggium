@@ -1,13 +1,9 @@
 import { useActions, useValues } from 'kea'
 
-import * as megaphonePng from '@posthog/brand/hoggies/png/megaphone'
+import { IconMegaphone } from '@posthog/icons'
 import { Tooltip } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
-
 import { pageReportsTeaserLogic } from './pageReportsTeaserLogic'
-
-const MegaphoneHog = pngHoggie(megaphonePng)
 
 export function PageReportsTabLabel(): JSX.Element {
     const { showTeaser } = useValues(pageReportsTeaserLogic)
@@ -30,14 +26,13 @@ export function PageReportsTabLabel(): JSX.Element {
             }
             placement="bottom"
         >
-            <span className="group inline-flex items-center" onMouseEnter={hoverTeaser} data-attr="page-reports-teaser">
-                <span className="relative z-10">Page reports</span>
-                <span className="relative -my-3 -ml-2 h-7 w-8 translate-y-0.5 overflow-hidden" aria-hidden>
-                    <MegaphoneHog
-                        className="absolute left-0 top-2.5 w-8 rotate-6 transition-transform duration-300 ease-out group-hover:-translate-y-2 group-hover:rotate-0 motion-reduce:transition-none"
-                        loading="eager"
-                    />
-                </span>
+            <span
+                className="group inline-flex items-center gap-1"
+                onMouseEnter={hoverTeaser}
+                data-attr="page-reports-teaser"
+            >
+                <span>Page reports</span>
+                <IconMegaphone className="size-3.5 text-secondary" aria-hidden />
             </span>
         </Tooltip>
     )

@@ -44,8 +44,18 @@ function pickDownloadSize(files: UpdateInfo["files"]): number | null {
   return sizes.length > 0 ? Math.max(...sizes) : null;
 }
 
+// electron-vite bakes the feed URL for packaged installs, which launch without
+// the operator's shell environment; the main-process tsconfig has no
+// import.meta.env type, so the cast names the shape vite injects.
+const bakedFeedUrl: string =
+  (import.meta as unknown as { env?: Record<string, string | undefined> }).env
+    ?.HOGGIUM_UPDATE_FEED_URL ?? "";
+
 @injectable()
 export class ElectronUpdater implements IUpdater {
+  private readonly feedConfigured: boolean;
+  private e2eFeed = false;
+
   constructor() {
     autoUpdater.logger = log;
     autoUpdater.disableDifferentialDownload = true;
@@ -54,12 +64,20 @@ export class ElectronUpdater implements IUpdater {
     autoUpdater.autoDownload = false;
     autoUpdater.autoInstallOnAppQuit = true;
 
+    // Hoggium publishes no release feed. Updates work only when the operator
+    // built this app with a feed of their own.
+    const feedUrl = process.env.HOGGIUM_UPDATE_FEED_URL?.trim() || bakedFeedUrl;
+    this.feedConfigured = feedUrl.length > 0;
+
     // E2E only: redirect the updater at a local feed so a packaged build can be
     // driven through a real download and install against test artifacts. The env
     // var is never set in production.
     const e2eFeedUrl = process.env.POSTHOG_E2E_UPDATE_FEED;
     if (e2eFeedUrl) {
+      this.e2eFeed = true;
       autoUpdater.setFeedURL({ provider: "generic", url: e2eFeedUrl });
+    } else if (feedUrl) {
+      autoUpdater.setFeedURL({ provider: "generic", url: feedUrl });
     }
   }
 
@@ -67,11 +85,15 @@ export class ElectronUpdater implements IUpdater {
     return (
       app.isPackaged &&
       !process.env.ELECTRON_DISABLE_AUTO_UPDATE &&
+      (this.feedConfigured || this.e2eFeed) &&
       (process.platform === "darwin" || process.platform === "win32")
     );
   }
 
   public check(): void {
+    if (!this.isSupported()) {
+      return;
+    }
     void autoUpdater.checkForUpdates().catch(() => undefined);
   }
 

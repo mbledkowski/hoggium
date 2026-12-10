@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { IconPlus } from '@posthog/icons'
-import { Button, Heading, Item, ItemContent, ItemDescription, Text } from '@posthog/quill'
+import { Button, Heading, Item, ItemContent, ItemDescription, Text } from '@hoggium/quill'
 
 import { EventSelect } from 'lib/components/EventSelect/EventSelect'
 import { SlackChannelPicker } from 'lib/integrations/SlackIntegrationHelpers'

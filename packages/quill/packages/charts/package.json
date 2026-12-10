@@ -1,5 +1,5 @@
 {
-    "name": "@posthog/quill-charts",
+    "name": "@hoggium/quill-charts",
     "version": "0.3.0-beta.16",
     "description": "Canvas-based charting library for trends, dashboards, and any chart that needs to render thousands of points smoothly. D3 (scale/shape/color/array sub-packages) powers the scales; the canvas does the drawing; React handles overlays.",
     "license": "MIT",
@@ -49,7 +49,7 @@
         "simple-statistics": "^7.11.0"
     },
     "devDependencies": {
-        "@posthog/quill-tokens": "workspace:*",
+        "@hoggium/quill-tokens": "workspace:*",
         "@storybook/react": "catalog:",
         "@testing-library/dom": ">=9.3.4",
         "@testing-library/react": "^16.3.3",

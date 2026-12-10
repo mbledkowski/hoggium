@@ -1,5 +1,5 @@
-import { ShowActionsRow } from "@posthog/ui/features/sessions/components/session-update/ShowActionsRow";
-import type { ToolCall } from "@posthog/ui/features/sessions/types";
+import { ShowActionsRow } from "@hoggium/ui/features/sessions/components/session-update/ShowActionsRow";
+import type { ToolCall } from "@hoggium/ui/features/sessions/types";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 function showActionsCall(actions: unknown[]): ToolCall {
@@ -32,7 +32,7 @@ export const Pills: Story = {
       { kind: "open_space", label: "Open #growth", channel_id: "chan-1" },
       {
         kind: "open_canvas",
-        label: "Explore PostHog Desktop",
+        label: "Explore Hoggium Desktop",
         channel_id: "chan-1",
         canvas_id: "canvas-1",
       },
@@ -48,16 +48,16 @@ export const CardsAndPills: Story = {
     toolCall: showActionsCall([
       {
         kind: "compose",
-        label: "Add PostHog to your app",
+        label: "Add Hoggium to your app",
         description:
           "Opens a task that instruments your codebase and files a PR to review",
-        prompt: "Add PostHog analytics to my app and open a pull request",
+        prompt: "Add Hoggium analytics to my app and open a pull request",
       },
       {
         kind: "compose",
         label: "Set up error tracking",
         description: "Wires exception capture into your existing SDK setup",
-        prompt: "Enable PostHog error tracking in my app",
+        prompt: "Enable Hoggium error tracking in my app",
       },
       { kind: "open_inbox", label: "Review findings" },
       { kind: "open_space", label: "Open #growth", channel_id: "chan-1" },
@@ -71,10 +71,10 @@ export const SingleCard: Story = {
     toolCall: showActionsCall([
       {
         kind: "compose",
-        label: "Add PostHog to your app",
+        label: "Add Hoggium to your app",
         description:
           "Opens a task that instruments your codebase and files a PR to review",
-        prompt: "Add PostHog analytics to my app and open a pull request",
+        prompt: "Add Hoggium analytics to my app and open a pull request",
       },
     ]),
     turnComplete: true,

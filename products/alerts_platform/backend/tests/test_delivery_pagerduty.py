@@ -53,16 +53,16 @@ class TestPagerDutyBody(SimpleTestCase):
             "routing_key": ROUTING_KEY,
             "event_action": "trigger",
             "dedup_key": "cfg-1::2026-09-30T09:00:00+00:00",
-            "client": "PostHog",
+            "client": "Hoggium",
             "client_url": ALERT_URL,
             "payload": {
                 "summary": "API errors is firing",
-                "source": "PostHog alerts platform",
+                "source": "Hoggium alerts platform",
                 "severity": "critical",
                 "timestamp": "2026-09-30T10:00:00+00:00",
                 "custom_details": {
                     "Value": "312",
-                    "delivered_by": "PostHog alerts platform",
+                    "delivered_by": "Hoggium alerts platform",
                     "configuration_id": "cfg-1",
                 },
             },
@@ -144,7 +144,7 @@ class TestPagerDutyTransport(SimpleTestCase):
     @parameterized.expand(
         [
             ("bad routing key", {}, b'{"errors": ["Invalid routing key"]}', None, True),
-            # PagerDuty rejected the event PostHog built, which the owner cannot fix.
+            # PagerDuty rejected the event Hoggium built, which the owner cannot fix.
             ("malformed event", {}, b'{"errors": ["\'payload.summary\' is missing"]}', None, False),
             # A compressed body would decode past the read cap, so it is not read.
             ("compressed", {"Content-Encoding": "gzip"}, b'{"errors": ["Invalid routing key"]}', None, False),

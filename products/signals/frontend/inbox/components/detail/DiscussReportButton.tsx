@@ -6,6 +6,8 @@ import { LemonButton, LemonMenuItems, LemonMenuOverlay } from '@posthog/lemon-ui
 
 import { LemonTextArea } from 'lib/lemon-ui/LemonTextArea'
 
+import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
+
 import { REPORT_DISCUSSION_QUESTION_MAX_LENGTH } from '../../inboxTaskKickoffLogic'
 import { reportQuickAskLogic } from '../../logics/reportQuickAskLogic'
 import { SignalReport } from '../../types'
@@ -14,6 +16,8 @@ import { REPORT_PR_AI_ACTION_ICONS } from './reportPrAiActionIcons'
 export function DiscussReportButton({ report, reportUrl }: { report: SignalReport; reportUrl: string }): JSX.Element {
     const logic = reportQuickAskLogic({ report, reportUrl })
     const { isDiscussing, disabledReason, placeholder, suggestions, question, isOpen, prActions } = useValues(logic)
+    const { aiChatBackendAvailable } = useValues(aiShellLogic)
+    const unavailableReason = aiChatBackendAvailable ? undefined : AI_CHAT_UNAVAILABLE_REASON
     const { setQuestion, setOpen, fillFromSuggestion, submit, openInSidebar, startPrAction } = useActions(logic)
     const textAreaRef = useRef<HTMLTextAreaElement>(null)
 
@@ -32,17 +36,18 @@ export function DiscussReportButton({ report, reportUrl }: { report: SignalRepor
             size="small"
             icon={<IconSparkles />}
             loading={isDiscussing}
-            disabledReason={disabledReason}
+            disabledReason={unavailableReason ?? disabledReason}
             onClick={openInSidebar}
-            tooltip="Ask PostHog AI about this report in the sidebar"
+            tooltip="Ask Hoggium AI about this report in the sidebar"
             sideAction={{
                 tooltip: 'Quick ask and more AI actions',
                 'aria-label': 'Quick ask and more AI actions',
                 'data-attr': 'inbox-report-ask-ai-actions',
+                disabledReason: unavailableReason,
                 dropdown: {
                     placement: 'bottom-end',
                     closeOnClickInside: false,
-                    visible: isOpen,
+                    visible: isOpen && aiChatBackendAvailable,
                     onVisibilityChange: setOpen,
                     overlay: (
                         <div className="flex w-[22rem] max-w-full flex-col gap-2 p-2">
@@ -78,6 +83,7 @@ export function DiscussReportButton({ report, reportUrl }: { report: SignalRepor
                                 placeholder={placeholder}
                                 maxLength={REPORT_DISCUSSION_QUESTION_MAX_LENGTH}
                                 rows={3}
+                                disabled={!aiChatBackendAvailable}
                                 // Focus scrolls the textarea into view, which on a short viewport
                                 // hides the suggestions above it.
                                 autoFocus={suggestions.length === 0}
@@ -95,7 +101,9 @@ export function DiscussReportButton({ report, reportUrl }: { report: SignalRepor
                                     onClick={submit}
                                     loading={isDiscussing}
                                     disabledReason={
-                                        disabledReason ?? (question.trim() ? undefined : 'Enter a question first')
+                                        unavailableReason ??
+                                        disabledReason ??
+                                        (question.trim() ? undefined : 'Enter a question first')
                                     }
                                     tooltip="AI works on it in the background. The sidebar stays as it is."
                                     data-attr="inbox-report-ask-ai-quick-submit"

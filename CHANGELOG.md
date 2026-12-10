@@ -1,3 +1,3 @@
 # Changelog
 
-Updates to the PostHog project can be found on [our changelog](https://posthog.com/changelog).
+Hoggium publishes no changelog of its own. Changes in the upstream PostHog project are listed in the [PostHog changelog](https://posthog.com/changelog).

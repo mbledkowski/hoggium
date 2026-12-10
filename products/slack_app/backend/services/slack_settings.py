@@ -53,10 +53,10 @@ def resolve_untagged_followup_mode(
 
 
 def resolve_untagged_question_mode(slack_workspace_id: str, slack_user_id: str | None) -> UntaggedFollowupMode:
-    """Resolve what PostHog does with this Slack user's top-level channel questions that do not tag it.
+    """Resolve what Hoggium does with this Slack user's top-level channel questions that do not tag it.
 
     Read from the author's own row, so one person's choice never changes what happens
-    to anyone else's messages. An absent row or empty column resolves to `ASK`: PostHog
+    to anyone else's messages. An absent row or empty column resolves to `ASK`: Hoggium
     offers privately and answers only after the author confirms. An unknown value
     resolves to `NEVER`.
     """
@@ -156,7 +156,7 @@ def _set_untagged_mode(
 
 
 def resolve_thread_join_mode(integration: WorkspaceIntegration, slack_user_id: str | None) -> ThreadJoinMode:
-    """Resolve what happens when someone else tags PostHog in a thread this Slack user started.
+    """Resolve what happens when someone else tags Hoggium in a thread this Slack user started.
 
     An absent row or empty column resolves to `ALLOW`, also when the run bills to the creator's own
     plan, so anyone can join until the creator picks a stricter mode.
@@ -269,7 +269,7 @@ OnboardingCompletedReason = Literal["finished", "nothing_to_set_up"]
 
 @frozen(slots=False)
 class OnboardingState:
-    """A person's onboarding thread in the PostHog DM. ``root_ts`` is None until the top message is posted,
+    """A person's onboarding thread in the Hoggium DM. ``root_ts`` is None until the top message is posted,
     and stays None when there was nothing to set up. ``planned`` holds the step keys the thread promised at
     its start, in display order."""
 
@@ -477,7 +477,7 @@ def set_personal_default_integration(slack_workspace_id: str, slack_user_id: str
 
 
 def resolve_external_channels_enabled(slack_workspace_id: str) -> bool:
-    """Whether PostHog may work in externally shared channels of this workspace.
+    """Whether Hoggium may work in externally shared channels of this workspace.
 
     An admin's choice wins. With no choice, a workspace where someone already approved an externally
     shared channel stays on, so the people who use it today keep it, and every other workspace is off.

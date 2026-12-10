@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 
-import { useChartLayout } from '@posthog/quill-charts'
+import { useChartLayout } from '@hoggium/quill-charts'
 
 /**
  * Returns the left and right pixel edges of a bucket, or null when its label does not resolve. Unclipped, so an edge

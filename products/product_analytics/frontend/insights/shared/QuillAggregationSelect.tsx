@@ -15,7 +15,7 @@ import {
     PopoverContent,
     SelectTriggerIcon,
     cn,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { HogQLEditor } from 'lib/components/HogQLEditor/HogQLEditor'
 import type { LemonSelectOptionLeaf } from 'lib/lemon-ui/LemonSelect'

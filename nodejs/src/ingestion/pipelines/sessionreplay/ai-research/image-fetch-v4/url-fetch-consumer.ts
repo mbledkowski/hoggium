@@ -1,7 +1,7 @@
 import { Message } from 'node-rdkafka'
 import pLimit from 'p-limit'
 
-import type { UrlJob } from '@posthog/ai-research-v4-native'
+import type { UrlJob } from '@hoggium/ai-research-v4-native'
 
 import { logger } from '~/common/utils/logger'
 

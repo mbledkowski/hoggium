@@ -20,7 +20,7 @@ GitHub's `CODEOWNERS` can stay in place for required approvals.
 
 The format is defined in [SPEC.md](https://github.com/PostHog/posthog/blob/master/packages/owners-yaml/SPEC.md).
 The website at [owners-yaml.posthog.dev](https://owners-yaml.posthog.dev) walks through setup with commands you can copy.
-PostHog's monorepo uses it for about 30 teams.
+Hoggium's monorepo uses it for about 30 teams.
 The same files route review requests, give every agent-opened pull request one accountable owner, and send daily digests, flaky-test reports, and alerts to the right team channel.
 
 ## Quick start
@@ -284,7 +284,7 @@ The export covers test files only and never writes `.github/CODEOWNERS`.
 
 Each command is a plain [click](https://click.palletsprojects.com/) command named `owners:<name>`, such as `owners_yaml.cli:cmd_lint`.
 A click-based CLI can register them directly.
-PostHog's `hogli` does this in its `hogli.yaml`:
+Hoggium's `hogli` does this in its `hogli.yaml`:
 
 ```yaml
 owners:

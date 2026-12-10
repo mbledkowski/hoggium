@@ -21,19 +21,19 @@ import { ReasoningLevelSelector } from "./ReasoningLevelSelector";
 configure({ asyncUtilTimeout: 5000 });
 
 const openUrlInBrowser = vi.hoisted(() => vi.fn());
-vi.mock("@posthog/ui/utils/browser", () => ({ openUrlInBrowser }));
-vi.mock("@posthog/ui/features/feature-flags/useFeatureFlag", () => ({
+vi.mock("@hoggium/ui/utils/browser", () => ({ openUrlInBrowser }));
+vi.mock("@hoggium/ui/features/feature-flags/useFeatureFlag", () => ({
   useFeatureFlag: () => true,
 }));
 
 const useAdapterSubscription = vi.hoisted(() => vi.fn());
 const applyModelAccess = vi.hoisted(() => vi.fn());
 vi.mock(
-  "@posthog/ui/features/settings/adapterSubscription",
+  "@hoggium/ui/features/settings/adapterSubscription",
   async (importOriginal) => {
     const actual =
       await importOriginal<
-        typeof import("@posthog/ui/features/settings/adapterSubscription")
+        typeof import("@hoggium/ui/features/settings/adapterSubscription")
       >();
     return {
       ...actual,
@@ -970,7 +970,7 @@ describe("ReasoningLevelSelector", () => {
     expect(onModelChange).not.toHaveBeenCalled();
   }, 20000);
 
-  it("lets every model through on PostHog credits", async () => {
+  it("lets every model through on Hoggium credits", async () => {
     const onModelChange = vi.fn();
     const user = userEvent.setup({ pointerEventsCheck: 0 });
     render(
@@ -1064,7 +1064,7 @@ describe("ReasoningLevelSelector", () => {
   );
 
   it("shows the login note only when the logged-out billing pick needs it", async () => {
-    // Persisted billing is PostHog, account is logged out: no login prompt.
+    // Persisted billing is Hoggium, account is logged out: no login prompt.
     useAdapterSubscription.mockReturnValue(
       subscriptionState({ subscriptionOn: false, loggedIn: false }),
     );

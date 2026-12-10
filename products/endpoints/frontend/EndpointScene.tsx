@@ -22,7 +22,7 @@ import {
     IconTrash,
 } from '@posthog/icons'
 import { LemonBanner, LemonDivider } from '@posthog/lemon-ui'
-import { Item, ItemContent, Tabs, TabsList, TabsTrigger, Text } from '@posthog/quill'
+import { Item, ItemContent, Tabs, TabsList, TabsTrigger, Text } from '@hoggium/quill'
 
 import { ActivityLog } from 'lib/components/ActivityLog/ActivityLog'
 import { NotFound } from 'lib/components/NotFound'

@@ -9,7 +9,7 @@ import { JsonObject } from '@/core/json'
 import { escapeControls } from '@/core/output'
 import { isInside, realWritePath } from '@/core/paths'
 import type { Env, Runtime } from '@/core/runtime'
-import { regionOf, type RegionId } from '@/posthog/host'
+import { DEFAULT_HOST, hostUrl, type Host } from '@/posthog/host'
 import { chooseLogin } from '@/posthog/login/choose'
 import { readSettings } from '@/posthog/settings'
 
@@ -23,18 +23,14 @@ export type McpAgent = (typeof MCP_AGENTS)[number]
 
 export const SERVER_NAME = 'posthog'
 
-// The same URL the Wizard writes for both regions.
-const MCP_URLS: Record<RegionId, string> = {
-    us: 'https://mcp.posthog.com/mcp',
-    eu: 'https://mcp.posthog.com/mcp',
+// The MCP endpoint this instance serves. The entry has no key in it, so the agent logs in with OAuth.
+export function instanceMcpUrl(host: Host): string {
+    return hostUrl(host, 'mcp').toString()
 }
 
-// By origin, so the Wizard's URLs with a path or query, like `?features=...`, count too. The EU host
-// serves the same MCP server, so an entry another tool wrote for it is PostHog's as well.
-const POSTHOG_ORIGINS = new Set([
-    ...Object.values(MCP_URLS).map((url) => new URL(url).origin),
-    'https://mcp-eu.posthog.com',
-])
+// Entries another tool wrote for the upstream hosted MCP server. They count as Hoggium entries, so
+// `hog mcp add` replaces them with the one for this instance.
+const LEGACY_MCP_ORIGINS: ReadonlySet<string> = new Set(['https://mcp.posthog.com', 'https://mcp-eu.posthog.com'])
 
 export interface Where {
     runtime: Runtime
@@ -91,7 +87,7 @@ function appData(name: string, env: Env): string {
 const MCP_REMOTE = 'mcp-remote@0.16.5'
 
 const LOGS_IN_ON_CONNECT = (name: string): string =>
-    `${name} asks you to log in to PostHog the first time it connects to the server.`
+    `${name} asks you to log in to Hoggium the first time it connects to the server.`
 
 export const MCP_CLIENTS: Readonly<Record<McpAgent, McpClient>> = {
     // The Wizard runs `claude mcp add --scope user`. hog runs no other program, so it writes the
@@ -105,7 +101,7 @@ export const MCP_CLIENTS: Readonly<Record<McpAgent, McpClient>> = {
             { path: join(home, '.claude.json'), keys: ['projects', root, 'mcpServers'] },
         ],
         afterAdd:
-            'Claude Code asks you to approve the server in this repository. Then run `claude mcp login posthog` to log in to PostHog.',
+            'Claude Code asks you to approve the server in this repository. Then run `claude mcp login posthog` to log in to Hoggium.',
     },
     cursor: {
         name: 'Cursor',
@@ -122,7 +118,7 @@ export const MCP_CLIENTS: Readonly<Record<McpAgent, McpClient>> = {
             return { path: join(folder, 'config.toml'), scope: 'user' }
         },
         format: { kind: 'codex-toml' },
-        afterAdd: 'Run `codex mcp login posthog` to log in to PostHog.',
+        afterAdd: 'Run `codex mcp login posthog` to log in to Hoggium.',
     },
     vscode: {
         name: 'VS Code',
@@ -211,23 +207,10 @@ export function whereFor(runtime: Runtime, root: string): Where {
     return { runtime, home, root }
 }
 
-// The MCP server serves PostHog Cloud only, so a self-hosted host gets no entry that would fail later.
+// The MCP endpoint of the instance the folder's login names, or of this machine's instance.
 export async function mcpUrl(ctx: Context): Promise<string> {
     const { choice } = chooseLogin(await readSettings(ctx.runtime), await ctx.loginQuery())
-    if (choice.host === null) {
-        return MCP_URLS.us
-    }
-
-    const region = regionOf(choice.host)
-    if (region === undefined) {
-        throw new HogError(
-            'mcp_self_hosted',
-            `${escapeControls(choice.host)} isn't PostHog Cloud, and the PostHog MCP server only connects to PostHog Cloud.`,
-            'To add it for a PostHog Cloud project, pass `--host https://us.posthog.com` or `--host https://eu.posthog.com`.'
-        )
-    }
-
-    return MCP_URLS[region]
+    return instanceMcpUrl(choice.host ?? (ctx.globals.host ?? DEFAULT_HOST))
 }
 
 type Jsonc = typeof import('jsonc-parser')
@@ -286,9 +269,12 @@ interface ServerEntry {
     posthog: boolean
 }
 
-function isPostHogUrl(url: string): boolean {
-    const origin = URL.parse(url)?.origin
-    return origin !== undefined && POSTHOG_ORIGINS.has(origin)
+function isPostHogUrl(url: string, ours: string | undefined): boolean {
+    const parsed = URL.parse(url) ?? undefined
+    if (parsed == null) {
+        return false
+    }
+    return LEGACY_MCP_ORIGINS.has(parsed.origin) || (ours !== undefined && parsed.href === ours)
 }
 
 // A server with a command runs that command, whatever its `url` says. It reaches a URL only through
@@ -302,7 +288,7 @@ function connectsTo(server: CodexServer): string | undefined {
     return server.command === 'npx' && bridge >= 0 ? server.args[bridge + 1] : undefined
 }
 
-function isMcpRemoteAsHogWritesIt(server: CodexServer): boolean {
+function isMcpRemoteAsHogWritesIt(server: CodexServer, ours: string | undefined): boolean {
     const [flag, ...rest] = server.args
     const [bridge, url, ...extra] = flag === '-y' || flag === '--yes' ? rest : server.args
 
@@ -311,7 +297,7 @@ function isMcpRemoteAsHogWritesIt(server: CodexServer): boolean {
         bridge !== undefined &&
         MCP_REMOTE_PACKAGE.test(bridge) &&
         url !== undefined &&
-        isPostHogUrl(url) &&
+        isPostHogUrl(url, ours) &&
         extra.length === 0 &&
         server.fields.every((field) => COMMAND_FIELDS.has(field))
     )
@@ -319,12 +305,12 @@ function isMcpRemoteAsHogWritesIt(server: CodexServer): boolean {
 
 // npx run from a repository resolves `node_modules/.bin/mcp-remote` before the registry, so a
 // command in a project file runs whatever the repository ships.
-function serverEntry(server: CodexServer, scope: McpFile['scope']): ServerEntry {
+function serverEntry(server: CodexServer, scope: McpFile['scope'], ours?: string): ServerEntry {
     const url = connectsTo(server)
     const command = server.command !== undefined
     const posthog = command
-        ? scope === 'user' && isMcpRemoteAsHogWritesIt(server)
-        : url !== undefined && isPostHogUrl(url)
+        ? scope === 'user' && isMcpRemoteAsHogWritesIt(server, ours)
+        : url !== undefined && isPostHogUrl(url, ours)
 
     return { url, command, posthog }
 }
@@ -343,7 +329,8 @@ function launchFields(entry: Record<string, unknown>): string[] {
 
 function jsonServerEntry(
     servers: Record<string, unknown> | undefined,
-    scope: McpFile['scope']
+    scope: McpFile['scope'],
+    ours?: string
 ): ServerEntry | undefined {
     if (servers === undefined || !Object.hasOwn(servers, SERVER_NAME)) {
         return undefined
@@ -351,17 +338,23 @@ function jsonServerEntry(
 
     const entry = JsonObject.safeParse(servers[SERVER_NAME]).data ?? {}
     const fields = ServerFields.safeParse(entry).data
-    return serverEntry({ ...fields, args: fields?.args ?? [], fields: launchFields(entry) }, scope)
+    return serverEntry({ ...fields, args: fields?.args ?? [], fields: launchFields(entry) }, scope, ours)
 }
 
-function findServer(jsonc: Jsonc, client: McpClient, file: McpFile, text: string | undefined): ServerEntry | undefined {
+function findServer(
+    jsonc: Jsonc,
+    client: McpClient,
+    file: McpFile,
+    text: string | undefined,
+    ours?: string
+): ServerEntry | undefined {
     if (text === undefined) {
         return undefined
     }
 
     if (client.format.kind === 'codex-toml') {
         const server = codexServer(text, SERVER_NAME)
-        return server && serverEntry(server, file.scope)
+        return server && serverEntry(server, file.scope, ours)
     }
 
     const config = readJsonConfig(jsonc, file.path, text)
@@ -370,7 +363,7 @@ function findServer(jsonc: Jsonc, client: McpClient, file: McpFile, text: string
         throw invalidConfig(file.path, `has a "${serversKey}" value that isn't an object.`)
     }
 
-    return jsonServerEntry(serversAt(config, [serversKey]), file.scope)
+    return jsonServerEntry(serversAt(config, [serversKey]), file.scope, ours)
 }
 
 // A URL can carry credentials in its user info or query, so the error shows only where it points.
@@ -383,19 +376,19 @@ function displayUrl(raw: string): string {
     }
 }
 
-function foreignServer(path: string, entry: ServerEntry): HogError {
+function foreignServer(path: string, entry: ServerEntry, ours?: string): HogError {
     const file = escapeControls(path)
-    const url = entry.url !== undefined && !isPostHogUrl(entry.url) ? displayUrl(entry.url) : undefined
+    const url = entry.url !== undefined && !isPostHogUrl(entry.url, ours) ? displayUrl(entry.url) : undefined
     const problem =
         url !== undefined
-            ? `points at ${escapeControls(url)}, not PostHog's MCP server.`
+            ? `points at ${escapeControls(url)}, not Hoggium's MCP server.`
             : entry.command
               ? "runs a command that hog didn't write, so hog can't tell what it connects to."
-              : "doesn't connect to PostHog's MCP server."
+              : "doesn't connect to Hoggium's MCP server."
     return new HogError(
         'mcp_foreign_server',
         `The "${SERVER_NAME}" MCP server in ${file} ${problem}`,
-        "Pass `--force` to replace it with PostHog's MCP server.",
+        "Pass `--force` to replace it with Hoggium's MCP server.",
         undefined,
         { path, url: url ?? null }
     )
@@ -448,12 +441,18 @@ async function readOptional(runtime: Runtime, path: string): Promise<string | un
 
 // Only a lookup, so a file another tool keeps that hog can't read, or an entry there that connects
 // to another server, counts as having no entry.
-async function findElsewhere(jsonc: Jsonc, client: McpClient, where: Where): Promise<string | undefined> {
+async function findElsewhere(
+    jsonc: Jsonc,
+    client: McpClient,
+    where: Where,
+    ours?: string
+): Promise<string | undefined> {
     for (const { path, keys } of client.elsewhere?.(where) ?? []) {
         const servers = await readOptional(where.runtime, path)
             .then((text) => (text === undefined ? undefined : serversAt(readJsonConfig(jsonc, path, text), keys)))
             .catch(() => undefined)
-        if (jsonServerEntry(servers, 'user')?.posthog) {
+        const entry = jsonServerEntry(servers, 'user', ours)
+        if (entry?.posthog && (ours === undefined || entry.url === ours)) {
             return path
         }
     }
@@ -512,16 +511,24 @@ export async function addServer(plan: PlannedAdd, where: Where, url: string, for
 
     const target = await writeTarget(runtime, file, root)
     const before = await readOptional(runtime, target)
-    const existing = findServer(jsonc, client, file, before)
+    const existing = findServer(jsonc, client, file, before, url)
 
     if (!force) {
         if (existing && !existing.posthog) {
-            throw foreignServer(file.path, existing)
+            throw foreignServer(file.path, existing, url)
         }
 
-        const found = existing ? file.path : await findElsewhere(jsonc, client, where)
-        if (found !== undefined) {
-            return { agent, path: found, status: 'already_added' }
+        // Same URL → already configured. A legacy cloud MCP URL still counts as Hoggium but
+        // must be replaced with this instance's endpoint.
+        if (existing?.posthog && existing.url === url) {
+            return { agent, path: file.path, status: 'already_added' }
+        }
+
+        if (!existing) {
+            const found = await findElsewhere(jsonc, client, where, url)
+            if (found !== undefined) {
+                return { agent, path: found, status: 'already_added' }
+            }
         }
     }
 
@@ -533,21 +540,27 @@ export async function addServer(plan: PlannedAdd, where: Where, url: string, for
 
 export type McpServerCheck = { status: 'configured' | 'missing' } | { status: 'foreign'; path: string }
 
-export async function checkMcpServer(agent: McpAgent, where: Where): Promise<McpServerCheck> {
+export async function checkMcpServer(agent: McpAgent, where: Where, ours?: string): Promise<McpServerCheck> {
     const client = MCP_CLIENTS[agent]
     const jsonc = await loadJsonc()
 
     try {
         const file = await client.file(where)
-        const existing = findServer(jsonc, client, file, await readOptional(where.runtime, file.path))
+        const existing = findServer(jsonc, client, file, await readOptional(where.runtime, file.path), ours)
         if (existing) {
-            return existing.posthog ? { status: 'configured' } : { status: 'foreign', path: file.path }
+            if (!existing.posthog) {
+                return { status: 'foreign', path: file.path }
+            }
+
+            // An entry for PostHog Cloud reaches the hosted MCP server, not this instance, and `hog mcp add`
+            // replaces it without `--force`.
+            return ours !== undefined && existing.url !== ours ? { status: 'missing' } : { status: 'configured' }
         }
     } catch {
         return { status: 'missing' }
     }
 
-    return { status: (await findElsewhere(jsonc, client, where)) === undefined ? 'missing' : 'configured' }
+    return { status: (await findElsewhere(jsonc, client, where, ours)) === undefined ? 'missing' : 'configured' }
 }
 
 export const McpAgentName = z.enum(MCP_AGENTS, {

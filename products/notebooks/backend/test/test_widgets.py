@@ -2016,7 +2016,7 @@ class TestWidgetData(APIBaseTest):
             schema_hash="",
         )
         failure = WidgetSourceGenerationError(
-            "Source generation failed because the AI service rejected the request. Try another model, and contact support if it keeps happening.",
+            "Source generation failed because the AI service rejected the request. Try another model, and contact your instance administrator if it keeps happening.",
             "source_generation_request_rejected",
             status_code=400,
             request_id="req_widget",

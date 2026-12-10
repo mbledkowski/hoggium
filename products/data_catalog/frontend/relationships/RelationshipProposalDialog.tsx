@@ -13,7 +13,7 @@ import {
     FieldLabel,
     Input,
     Textarea,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import {
     RELATIONSHIP_PROPOSAL_FIELDS,

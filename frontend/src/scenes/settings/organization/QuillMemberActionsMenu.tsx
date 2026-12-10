@@ -8,7 +8,7 @@ import {
     DropdownMenuItem,
     DropdownMenuSeparator,
     DropdownMenuTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { fullNameOrEmail } from 'lib/utils/strings'
 import { organizationLogic } from 'scenes/organizationLogic'

@@ -1,5 +1,6 @@
 import { router } from 'kea-router'
 
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { getCurrentTeamId, getCurrentUserIdOrNone } from 'lib/utils/getAppContext'
 import { openAiPrompt } from 'lib/utils/openAiPrompt'
 import * as retryImportModule from 'lib/utils/retryImport'
@@ -7,7 +8,7 @@ import { openInAppAiPrompt } from 'scenes/max/openInAppAiPrompt'
 
 import { sidePanelStateLogic } from '~/layout/navigation-3000/sidepanel/sidePanelStateLogic'
 import { initKeaTests } from '~/test/init'
-import { SidePanelTab } from '~/types'
+import { PreflightStatus, SidePanelTab } from '~/types'
 
 import { aiPromptLogic } from './aiPromptLogic'
 import { AI_PROMPT_HANDOFF_KEY, AiPromptRequest } from './aiPromptRequest'
@@ -105,15 +106,43 @@ describe('aiPromptLogic', () => {
             expect(closed).toBe(target === 'new-tab')
             logic.unmount()
             logic.mount()
-            expect(logic.values.pendingPrompts[destination]).toMatchObject({ prompt: 'Explain the demo chart' })
+            expect(logic.values.pendingPrompts[destination]).toMatchObject({
+                prompt: 'Explain the demo chart',
+            })
             sidePanelStateLogic.unmount()
             logic.unmount()
         }
     )
 
+    it('does not open a tab or save a prompt when the installation has no chat backend', async () => {
+        preflightLogic.mount()
+        preflightLogic.actions.loadPreflightSuccess({
+            ai_chat_available: false,
+        } as PreflightStatus)
+        const open = jest.spyOn(window, 'open').mockReturnValue(null)
+        try {
+            expect(await openAiPrompt('Explain the demo chart', { target: 'new-tab' })).toBe(false)
+            expect(open).not.toHaveBeenCalled()
+            expect(sessionStorage.getItem(AI_PROMPT_HANDOFF_KEY)).toBeNull()
+        } finally {
+            open.mockRestore()
+            preflightLogic.unmount()
+        }
+    })
+
     it.each([
-        { shown: 'both from one caller', firstCancelled: false, results: [true, true], tabs: 1 },
-        { shown: 'the first from a caller that went away', firstCancelled: true, results: [false, true], tabs: 2 },
+        {
+            shown: 'both from one caller',
+            firstCancelled: false,
+            results: [true, true],
+            tabs: 1,
+        },
+        {
+            shown: 'the first from a caller that went away',
+            firstCancelled: true,
+            results: [false, true],
+            tabs: 2,
+        },
     ])('opens a repeated prompt once when $shown', async ({ firstCancelled, results, tabs }) => {
         const realRetryImport = retryImportModule.retryImport
         let releaseChunk = (): void => {}
@@ -129,7 +158,9 @@ describe('aiPromptLogic', () => {
         const popup = {
             opener: window,
             location: { href: '' },
-            sessionStorage: { setItem: (key: string, value: string) => popupStorage.set(key, value) },
+            sessionStorage: {
+                setItem: (key: string, value: string) => popupStorage.set(key, value),
+            },
             close: () => {},
         }
         const open = jest.spyOn(window, 'open').mockImplementation(() => {
@@ -142,7 +173,9 @@ describe('aiPromptLogic', () => {
                 target: 'new-tab',
                 isCancelled: () => firstCancelled,
             })
-            const second = openAiPrompt('Explain the demo chart', { target: 'new-tab' })
+            const second = openAiPrompt('Explain the demo chart', {
+                target: 'new-tab',
+            })
             releaseChunk()
 
             expect(await Promise.all([first, second])).toEqual(results)
@@ -159,18 +192,26 @@ describe('aiPromptLogic', () => {
     })
 
     it.each([
-        { shown: 'closes the panel', act: () => sidePanelStateLogic.actions.closeSidePanel(), kept: false },
+        {
+            shown: 'closes the panel',
+            act: () => sidePanelStateLogic.actions.closeSidePanel(),
+            kept: false,
+        },
         {
             shown: 'switches to another panel tab',
             act: () => sidePanelStateLogic.actions.openSidePanel(SidePanelTab.Notebooks),
             kept: false,
         },
         {
-            shown: 'opens PostHog AI again',
+            shown: 'opens Hoggium AI again',
             act: () => sidePanelStateLogic.actions.openSidePanel(SidePanelTab.Max),
             kept: true,
         },
-        { shown: 'goes to another page', act: () => router.actions.push('/insights/second'), kept: false },
+        {
+            shown: 'goes to another page',
+            act: () => router.actions.push('/insights/second'),
+            kept: false,
+        },
         {
             shown: 'changes only the query',
             act: () => router.actions.replace('/insights/first', { step: 'useful' }, router.values.hashParams),
@@ -195,9 +236,24 @@ describe('aiPromptLogic', () => {
     })
 
     it.each([
-        { shown: 'leaves the AI scene', path: '/insights', search: {}, kept: false },
-        { shown: 'opens a task on the AI scene', path: '/ai', search: { task: 'task-1' }, kept: false },
-        { shown: 'stays on the AI scene', path: '/ai', search: { chat: 'new' }, kept: true },
+        {
+            shown: 'leaves the AI scene',
+            path: '/insights',
+            search: {},
+            kept: false,
+        },
+        {
+            shown: 'opens a task on the AI scene',
+            path: '/ai',
+            search: { task: 'task-1' },
+            kept: false,
+        },
+        {
+            shown: 'stays on the AI scene',
+            path: '/ai',
+            search: { chat: 'new' },
+            kept: true,
+        },
     ])('clears a queued scene request when the person $shown', ({ path, search, kept }) => {
         router.actions.push('/ai')
         const logic = aiPromptLogic()
@@ -214,7 +270,11 @@ describe('aiPromptLogic', () => {
     })
 
     it.each([
-        { shown: 'the page changes', go: () => router.actions.push('/insights/second'), opened: false },
+        {
+            shown: 'the page changes',
+            go: () => router.actions.push('/insights/second'),
+            opened: false,
+        },
         {
             shown: 'the page changes and comes back',
             go: () => {
@@ -259,7 +319,9 @@ describe('aiPromptLogic', () => {
         })
 
         try {
-            const launch = openAiPrompt('Explain this insight', { target: target ?? 'scene' })
+            const launch = openAiPrompt('Explain this insight', {
+                target: target ?? 'scene',
+            })
             go()
             releaseChunk()
 

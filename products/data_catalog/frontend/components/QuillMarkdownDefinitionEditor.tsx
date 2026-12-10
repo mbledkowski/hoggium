@@ -1,4 +1,4 @@
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import { METRIC_MARKDOWN_MAX_LENGTH } from '../common'
 import { MetricMarkdownEditorField } from './MetricMarkdownEditorField'

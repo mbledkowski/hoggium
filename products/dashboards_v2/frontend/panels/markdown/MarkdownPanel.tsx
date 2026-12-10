@@ -22,7 +22,7 @@ import {
     PopoverTrigger,
     Separator,
     Toggle,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import {
     DEFAULT_INLINE_MARKDOWN_SLASH_COMMANDS,

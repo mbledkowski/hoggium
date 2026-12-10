@@ -58,7 +58,7 @@ STRIPE_API_VERSION_ENDIVE = "2026-10-28.endive"
 STRIPE_V2_MONEY_MANAGEMENT_VERSIONS = (STRIPE_API_VERSION_ENDIVE,)
 
 # `Customer.has_payment_method` is an undocumented, version-agnostic field that Stripe grants per
-# account to PostHog merchants only. When it is `false`, `/v1/customers/:id/payment_methods` is
+# account to Hoggium merchants only. When it is `false`, `/v1/customers/:id/payment_methods` is
 # empty, so the payment-method sweeps skip that call. Stripe's terms for the field: send the expand
 # only on the customer list that feeds those sweeps, stop sending it for the rest of a sync after
 # Stripe refuses it, and never store its value. The flag is the kill switch for the expand.
@@ -80,7 +80,7 @@ HISTORY_SNAPSHOT_EVENT_TYPE = "snapshot"
 # type. Stripe object types never contain ":", so this can never collide with a real one.
 PAYMENT_METHOD_HISTORY_MAPPING_KEY = "payment_method:history"
 
-# Maps PostHog resource name -> Stripe API object type (as it appears in webhook data.object.object)
+# Maps Hoggium resource name -> Stripe API object type (as it appears in webhook data.object.object)
 #
 # This is what the webhook HogFunction routes on: it reads `data.object.object` off the incoming
 # event and looks the value up here to find the table to write into. A resource missing from this

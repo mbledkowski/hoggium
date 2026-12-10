@@ -29,18 +29,18 @@ import {
     dashboardsCopyGroupCreate,
     dashboardsPartialUpdate,
     dashboardsRetrieve,
-} from '@posthog/products-dashboards/frontend/generated/api'
+} from '@hoggium/products-dashboards/frontend/generated/api'
 import type {
     DashboardTileGroupApi,
     DashboardWidgetRunResultApi,
-} from '@posthog/products-dashboards/frontend/generated/api.schemas'
-import { isWidgetConfigValidationError, updateDashboardWidgetTile } from '@posthog/products-dashboards/frontend/utils'
-import { DASHBOARD_WIDGET_FETCH_ERROR_MESSAGE } from '@posthog/products-dashboards/frontend/widgets/constants'
+} from '@hoggium/products-dashboards/frontend/generated/api.schemas'
+import { isWidgetConfigValidationError, updateDashboardWidgetTile } from '@hoggium/products-dashboards/frontend/utils'
+import { DASHBOARD_WIDGET_FETCH_ERROR_MESSAGE } from '@hoggium/products-dashboards/frontend/widgets/constants'
 import {
     applyIssueMetadataToWidgetListResult,
     type WidgetIssueMetadataContext,
     type WidgetIssueMetadataDelta,
-} from '@posthog/products-dashboards/frontend/widgets/error_tracking/applyWidgetIssueMetadataChange'
+} from '@hoggium/products-dashboards/frontend/widgets/error_tracking/applyWidgetIssueMetadataChange'
 
 import api, { getJSONOrNull } from 'lib/api'
 import { ApiError, isAccessDeniedError } from 'lib/api-error'

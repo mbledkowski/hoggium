@@ -1,7 +1,5 @@
-import * as phoneCallPng from '@posthog/brand/hoggies/png/phone-call'
 import { IconSupport } from '@posthog/icons'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import type { SceneProductEmptyState } from 'lib/components/ProductEmptyState/types'
 
 import { ProductKey } from '~/queries/schema/schema-general'
@@ -9,8 +7,6 @@ import { ProductKey } from '~/queries/schema/schema-general'
 import { SupportSetupCard } from '../components/SupportSetupCard/SupportSetupCard'
 import { SupportPreview } from './SupportPreview'
 import { supportSetupLogic } from './supportSetupLogic'
-
-const HedgehogPhoneCall = pngHoggie(phoneCallPng)
 
 export const supportEmptyState: SceneProductEmptyState = {
     statusLogic: supportSetupLogic,
@@ -20,7 +16,6 @@ export const supportEmptyState: SceneProductEmptyState = {
         icon: <IconSupport />,
         accentColor: 'var(--color-product-support-light)',
         accentColorDark: 'var(--color-product-support-dark)',
-        hedgehog: HedgehogPhoneCall,
         text: {
             'needs-setup': {
                 headline: 'Answer support tickets with full product context',

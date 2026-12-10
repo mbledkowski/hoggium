@@ -4,7 +4,7 @@ use clap::Subcommand;
 
 #[derive(Debug, Subcommand)]
 pub enum LogsCommand {
-    /// Import historical logs from another log store into PostHog
+    /// Import historical logs from another log store into Hoggium
     Import {
         #[command(subcommand)]
         cmd: ImportSource,

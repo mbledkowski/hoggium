@@ -22,7 +22,7 @@ export function SupportSetupTestTicket({ preview }: { preview: boolean }): JSX.E
                 <span className="text-sm font-semibold">See a ticket now</span>
                 <span className="text-xs text-secondary">
                     Send a test ticket as a customer and open it in your inbox. It gets the tag "test", and replies to
-                    it stay in PostHog.
+                    it stay in Hoggium.
                 </span>
             </div>
             <div className="flex flex-wrap gap-2">

@@ -14,7 +14,7 @@ import {
     LemonTag,
     Spinner,
 } from '@posthog/lemon-ui'
-import { Badge } from '@posthog/quill'
+import { Badge } from '@hoggium/quill'
 
 import { CodeSnippet, Language } from 'lib/components/CodeSnippet'
 import { HogQLDropdown } from 'lib/components/HogQLDropdown/HogQLDropdown'

@@ -470,7 +470,7 @@
               },
               "event": {
                   "chain": null,
-                  "description": "Event name, e.g. '$pageview' or 'purchase'. Autocapture/PostHog events are prefixed with '$'.",
+                  "description": "Event name, e.g. '$pageview' or 'purchase'. Autocapture/Hoggium events are prefixed with '$'.",
                   "fields": null,
                   "hogql_value": "event",
                   "id": null,
@@ -18256,7 +18256,7 @@
               },
               "event": {
                   "chain": null,
-                  "description": "Event name, e.g. '$pageview' or 'purchase'. Autocapture/PostHog events are prefixed with '$'.",
+                  "description": "Event name, e.g. '$pageview' or 'purchase'. Autocapture/Hoggium events are prefixed with '$'.",
                   "fields": null,
                   "hogql_value": "event",
                   "id": null,

@@ -1,5 +1,5 @@
 import { IconRedo, IconUndo } from '@posthog/icons'
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import { AddTileMenu } from '../../tiles/menu/AddTileMenu'
 import { useDashboard } from '../core/dashboardContext'

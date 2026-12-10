@@ -1,5 +1,5 @@
-import { browserTabsStore } from "@posthog/core/browser-tabs/browserTabsStore";
-import { createSelectors } from "@posthog/ui/hooks/createSelectors";
+import { browserTabsStore } from "@hoggium/core/browser-tabs/browserTabsStore";
+import { createSelectors } from "@hoggium/ui/hooks/createSelectors";
 
 const tabs = createSelectors(browserTabsStore);
 

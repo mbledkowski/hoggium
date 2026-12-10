@@ -11,7 +11,7 @@ import { writeToClipboard } from 'lib/utils/writeToClipboard'
 import { IconErrorOutline, IconGift } from '../icons'
 import { LemonButton } from '../LemonButton'
 import { Spinner } from '../Spinner'
-import { getHelp } from './getHelp'
+import { getHelp, isGetHelpAvailable } from './getHelp'
 import { quillToastBackend, quillToastsMounted } from './quillToast'
 import {
     type ToastBackend,
@@ -65,14 +65,6 @@ export const GET_HELP_BUTTON: ToastButton = {
     action: getHelp,
 }
 
-// Fallback for when submitting a support ticket in-app fails: let the user reach us
-// directly by email instead of being sent back to the form that just failed.
-export const EMAIL_SUPPORT_BUTTON: ToastButton = {
-    label: 'Email us directly',
-    action: () => {
-        window.location.href = 'mailto:supportreply@posthog.com?subject=PostHog support request'
-    },
-}
 
 const successIcon = (): JSX.Element => (isChristmas() ? <IconGift className="text-green-600" /> : <IconCheckCircle />)
 
@@ -346,7 +338,8 @@ export const lemonToast = {
         captureToast('toast error', capturedMessage ?? String(message), button, options.toastId)
         return show('error', message, {
             ...options,
-            button: button !== undefined ? button : hideButton ? undefined : GET_HELP_BUTTON,
+            button:
+                button !== undefined ? button : hideButton || !isGetHelpAvailable() ? undefined : GET_HELP_BUTTON,
         })
     },
     promise(

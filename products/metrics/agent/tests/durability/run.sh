@@ -1,5 +1,5 @@
 #!/bin/sh
-# Durability test: samples scraped while PostHog is unreachable must survive
+# Durability test: samples scraped while Hoggium is unreachable must survive
 # an agent restart and arrive once the destination comes back.
 #
 # Timeline: agent scrapes with the sink absent (outage) -> agent is killed and

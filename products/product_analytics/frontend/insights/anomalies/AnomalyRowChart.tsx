@@ -9,7 +9,7 @@ import {
     type Series,
     TimeSeriesLineChart,
     type TooltipContext,
-} from '@posthog/quill-charts'
+} from '@hoggium/quill-charts'
 
 import { makeChartErrorHandler } from 'lib/charts/chartErrorHandler'
 import { useChartTheme } from 'lib/charts/hooks'

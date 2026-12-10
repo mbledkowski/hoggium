@@ -581,7 +581,7 @@ class HogFunctionSerializer(HogFunctionMinimalSerializer):
             names = ", ".join(sorted(unexpected))
             raise serializers.ValidationError(
                 {
-                    "hog": f"Reserved for PostHog's own use and not callable from a function's code: {names}. "
+                    "hog": f"Reserved for Hoggium's own use and not callable from a function's code: {names}. "
                     "Use the matching workflow step or destination template instead."
                 }
             )
@@ -828,7 +828,7 @@ class HogFunctionSerializer(HogFunctionMinimalSerializer):
                 if transformation_count >= enabled_cap:
                     raise serializers.ValidationError(
                         {
-                            "type": f"Maximum of {enabled_cap} enabled {humanize_hog_function_type(hog_type)} functions allowed per team. Please contact support if you need this limit increased, or disable some existing ones."
+                            "type": f"Maximum of {enabled_cap} enabled {humanize_hog_function_type(hog_type)} functions allowed per team. Please contact your instance administrator if you need this limit increased, or disable some existing ones."
                         }
                     )
 
@@ -847,7 +847,7 @@ class HogFunctionSerializer(HogFunctionMinimalSerializer):
             if hog_code_size > MAX_HOG_CODE_SIZE_BYTES:
                 raise serializers.ValidationError(
                     {
-                        "hog": f"HOG code exceeds maximum size of {MAX_HOG_CODE_SIZE_BYTES // 1024}KB. Please simplify your code or contact support if you need this limit increased."
+                        "hog": f"HOG code exceeds maximum size of {MAX_HOG_CODE_SIZE_BYTES // 1024}KB. Please simplify your code or contact your instance administrator if you need this limit increased."
                     }
                 )
 

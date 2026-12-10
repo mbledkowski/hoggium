@@ -18,7 +18,7 @@ const mocks = vi.hoisted(() => ({
   reseedMirror: vi.fn(),
 }));
 
-vi.mock("@posthog/ui/router/routerRef", () => ({
+vi.mock("@hoggium/ui/router/routerRef", () => ({
   getRouterOrNull: mocks.getRouterOrNull,
 }));
 vi.mock("./tabsSync", () => ({

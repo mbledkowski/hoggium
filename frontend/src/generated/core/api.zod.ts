@@ -4,7 +4,7 @@
  *   hogli build:openapi
  * Questions or issues? #team-devex on Slack
  *
- * PostHog API - core
+ * Hoggium API - core
  * OpenAPI spec version: 1.0.0
  */
 import * as zod from 'zod'
@@ -57,7 +57,7 @@ export const OauthDeviceLookupCreateBody = /* @__PURE__ */ zod.object({
  *
  * A partner embeds the plaintext token in their CIMD metadata document as
  * `verification_token` inside the `com.posthog` object (the legacy top-level
- * `posthog_verification_token` field still works as a fallback). When PostHog fetches
+ * `posthog_verification_token` field still works as a fallback). When Hoggium fetches
  * the metadata, matching the token links the partner app to this organization and
  * grants a higher default rate limit for account provisioning.
  *
@@ -94,7 +94,7 @@ export const CimdVerificationTokensCreateBody = /* @__PURE__ */ zod
  *
  * A partner embeds the plaintext token in their CIMD metadata document as
  * `verification_token` inside the `com.posthog` object (the legacy top-level
- * `posthog_verification_token` field still works as a fallback). When PostHog fetches
+ * `posthog_verification_token` field still works as a fallback). When Hoggium fetches
  * the metadata, matching the token links the partner app to this organization and
  * grants a higher default rate limit for account provisioning.
  *
@@ -543,7 +543,7 @@ export const InvitesDelegateCreateBody = /* @__PURE__ */ zod.object({
     target_email: zod
         .email()
         .describe(
-            "Email of the teammate who should complete setup on the inviter's behalf. Receives a PostHog-branded delegation invite granting admin-level membership on accept."
+            "Email of the teammate who should complete setup on the inviter's behalf. Receives a Hoggium-branded delegation invite granting admin-level membership on accept."
         ),
     message: zod
         .string()
@@ -609,7 +609,7 @@ export const NotificationLocksBulkUpdateCreateBody = /* @__PURE__ */ zod.object(
 })
 
 /**
- * Tell PostHog staff about the application. On a declined review, or one where staff asked for changes, the note asks for another review. A blocked application cannot send one.
+ * Tell Hoggium staff about the application. On a declined review, or one where staff asked for changes, the note asks for another review. A blocked application cannot send one.
  * @summary Send a note on the app's provisioning review
  */
 export const oauthApplicationsReviewNoteCreateBodyNoteMax = 4000
@@ -619,7 +619,7 @@ export const OauthApplicationsReviewNoteCreateBody = /* @__PURE__ */ zod.object(
         .string()
         .max(oauthApplicationsReviewNoteCreateBodyNoteMax)
         .describe(
-            'What PostHog staff should know about the application: what it does, why it provisions, and what changed since the last decision. Sending a note on a declined review, or one that asked for changes, asks for another review.'
+            'What Hoggium staff should know about the application: what it does, why it provisions, and what changed since the last decision. Sending a note on a declined review, or one that asked for changes, asks for another review.'
         ),
 })
 
@@ -1157,30 +1157,14 @@ export const ProjectSecretApiKeysPartialUpdateBody = /* @__PURE__ */ zod.object(
         ),
 })
 
-export const PropertyDefinitionsUpdateBody = /* @__PURE__ */ zod
-    .object({
-        description: zod.string().nullish(),
-        tags: zod.array(zod.unknown()).optional(),
-        property_type: zod
-            .union([
-                zod
-                    .enum(['DateTime', 'String', 'Numeric', 'Boolean', 'Duration'])
-                    .describe(
-                        '\* `DateTime` - DateTime\n\* `String` - String\n\* `Numeric` - Numeric\n\* `Boolean` - Boolean\n\* `Duration` - Duration'
-                    ),
-                zod.enum(['']),
-                zod.null(),
-            ])
-            .optional(),
-        verified: zod.boolean().optional(),
-        hidden: zod.boolean().nullish(),
-    })
-    .describe('Serializer mixin that handles tags for objects.')
+export const PropertyDefinitionsUpdateBody = /* @__PURE__ */ zod.looseObject({})
+
+export const propertyDefinitionsPartialUpdateBodyNameMax = 400
 
 export const PropertyDefinitionsPartialUpdateBody = /* @__PURE__ */ zod
     .object({
-        description: zod.string().nullish(),
-        tags: zod.array(zod.unknown()).optional(),
+        name: zod.string().max(propertyDefinitionsPartialUpdateBodyNameMax).optional(),
+        is_numerical: zod.boolean().optional(),
         property_type: zod
             .union([
                 zod
@@ -1192,8 +1176,7 @@ export const PropertyDefinitionsPartialUpdateBody = /* @__PURE__ */ zod
                 zod.null(),
             ])
             .optional(),
-        verified: zod.boolean().optional(),
-        hidden: zod.boolean().nullish(),
+        tags: zod.array(zod.unknown()).optional(),
     })
     .describe('Serializer mixin that handles tags for objects.')
 
@@ -1585,10 +1568,10 @@ export const WorkloadTrustPolicyRequestsCreateBody = /* @__PURE__ */ zod.object(
 })
 
 /**
- * Public, unauthenticated endpoint for self-service revocation of a leaked PostHog personal API key, project secret API key, legacy feature flags secure API key, or OAuth access/refresh token. If the token matches a real credential, it is revoked immediately and the owner is notified by email. This includes an expired OAuth access token: the paired refresh token it protects may still be live. A legacy feature flags secure API key is matched through its migrated project secret API key row and rolled like any other project secret API key.
+ * Public, unauthenticated endpoint for self-service revocation of a leaked Hoggium personal API key, project secret API key, legacy feature flags secure API key, or OAuth access/refresh token. If the token matches a real credential, it is revoked immediately and the owner is notified by email. This includes an expired OAuth access token: the paired refresh token it protects may still be live. A legacy feature flags secure API key is matched through its migrated project secret API key row and rolled like any other project secret API key.
  *
  * This endpoint only checks the region it is running on. `"found": false` does not guarantee the token is safe. If you're not sure which region issued it, check both: https://app.posthog.com/api/revoke_leaked_key and https://eu.posthog.com/api/revoke_leaked_key.
- * @summary Report and revoke a leaked PostHog API key or token
+ * @summary Report and revoke a leaked Hoggium API key or token
  */
 export const revokeLeakedKeyCreateBodyTokenMax = 200
 
@@ -1597,7 +1580,7 @@ export const RevokeLeakedKeyCreateBody = /* @__PURE__ */ zod.object({
         .string()
         .max(revokeLeakedKeyCreateBodyTokenMax)
         .describe(
-            'The leaked PostHog personal API key, project secret API key, legacy feature flags secure API key, or OAuth access\/refresh token to revoke.'
+            'The leaked Hoggium personal API key, project secret API key, legacy feature flags secure API key, or OAuth access\/refresh token to revoke.'
         ),
 })
 
@@ -1625,7 +1608,7 @@ export const UsersUpdateBody = /* @__PURE__ */ zod.object({
     anonymize_data: zod
         .boolean()
         .nullish()
-        .describe('Whether PostHog should anonymize events captured for this user when identified.'),
+        .describe('Whether Hoggium should anonymize events captured for this user when identified.'),
     allow_impersonation: zod.boolean().nullish(),
     toolbar_mode: zod
         .union([
@@ -1682,7 +1665,7 @@ export const UsersUpdateBody = /* @__PURE__ */ zod.object({
         .boolean()
         .optional()
         .describe(
-            'When true, the user has opted out of in-app hints promoting the PostHog MCP integration after taking actions.'
+            'When true, the user has opted out of in-app hints promoting the Hoggium MCP integration after taking actions.'
         ),
     ui_configuration: zod
         .unknown()
@@ -1716,7 +1699,7 @@ export const UsersPartialUpdateBody = /* @__PURE__ */ zod.object({
     anonymize_data: zod
         .boolean()
         .nullish()
-        .describe('Whether PostHog should anonymize events captured for this user when identified.'),
+        .describe('Whether Hoggium should anonymize events captured for this user when identified.'),
     allow_impersonation: zod.boolean().nullish(),
     toolbar_mode: zod
         .union([
@@ -1773,7 +1756,7 @@ export const UsersPartialUpdateBody = /* @__PURE__ */ zod.object({
         .boolean()
         .optional()
         .describe(
-            'When true, the user has opted out of in-app hints promoting the PostHog MCP integration after taking actions.'
+            'When true, the user has opted out of in-app hints promoting the Hoggium MCP integration after taking actions.'
         ),
     ui_configuration: zod
         .unknown()
@@ -1804,7 +1787,7 @@ export const UsersHedgehogConfigPartialUpdateBody = /* @__PURE__ */ zod.object({
     anonymize_data: zod
         .boolean()
         .nullish()
-        .describe('Whether PostHog should anonymize events captured for this user when identified.'),
+        .describe('Whether Hoggium should anonymize events captured for this user when identified.'),
     allow_impersonation: zod.boolean().nullish(),
     toolbar_mode: zod
         .union([
@@ -1861,7 +1844,7 @@ export const UsersHedgehogConfigPartialUpdateBody = /* @__PURE__ */ zod.object({
         .boolean()
         .optional()
         .describe(
-            'When true, the user has opted out of in-app hints promoting the PostHog MCP integration after taking actions.'
+            'When true, the user has opted out of in-app hints promoting the Hoggium MCP integration after taking actions.'
         ),
     ui_configuration: zod
         .unknown()
@@ -1872,7 +1855,7 @@ export const UsersHedgehogConfigPartialUpdateBody = /* @__PURE__ */ zod.object({
 })
 
 /**
- * Submit the `tokens` object of the `auth.json` that `codex login` wrote on the user's machine. PostHog refreshes the chain once to prove it works, stores the rotated tokens encrypted, and from then on refreshes them for the user's Codex cloud runs. Only the owning user can connect. No response carries a token.
+ * Submit the `tokens` object of the `auth.json` that `codex login` wrote on the user's machine. Hoggium refreshes the chain once to prove it works, stores the rotated tokens encrypted, and from then on refreshes them for the user's Codex cloud runs. Only the owning user can connect. No response carries a token.
  * @summary Connect a ChatGPT account for Codex cloud tasks
  */
 export const UsersIntegrationsCodexCreateBody = /* @__PURE__ */ zod.object({
@@ -1890,7 +1873,7 @@ export const UsersIntegrationsCodexCreateBody = /* @__PURE__ */ zod.object({
                 ),
         })
         .describe(
-            'The `tokens` object of the `auth.json` that `codex login` wrote. PostHog refreshes the chain once, stores the rotated tokens, and refreshes them for cloud runs from then on.'
+            'The `tokens` object of the `auth.json` that `codex login` wrote. Hoggium refreshes the chain once, stores the rotated tokens, and refreshes them for cloud runs from then on.'
         ),
 })
 
@@ -1927,7 +1910,7 @@ export const UsersIntegrationsGithubStartCreateBody = /* @__PURE__ */ zod.object
     team_id: zod
         .number()
         .nullish()
-        .describe("Optional team\/project id (e.g. PostHog Desktop); web UI uses the session's current team."),
+        .describe("Optional team\/project id (e.g. Hoggium Desktop); web UI uses the session's current team."),
     connect_from: zod
         .string()
         .optional()
@@ -1936,7 +1919,7 @@ export const UsersIntegrationsGithubStartCreateBody = /* @__PURE__ */ zod.object
 
 /**
  * Mint a Sign-in-with-Slack invite URL initiated from settings, without
- * Slack-DM context. The returned URL takes the user through PostHog login
+ * Slack-DM context. The returned URL takes the user through Hoggium login
  * (already satisfied here), then to Slack OAuth, then back to our callback
  * which writes the ``UserIntegration`` row.
  *
@@ -1964,7 +1947,7 @@ export const UsersIntegrationsSlackStartCreateBody = /* @__PURE__ */ zod
             ),
     })
     .describe(
-        "Settings-initiated link can target a specific PostHog team + Slack workspace.\n\nBoth are optional — when omitted we fall back to the user's ``current_team``\nand that team's first Slack ``Integration`` (mirrors ``github_start`` for\nthe simple case). The frontend passes both explicitly once it has the\nlinkable-workspace list and the user has picked a workspace."
+        "Settings-initiated link can target a specific Hoggium team + Slack workspace.\n\nBoth are optional — when omitted we fall back to the user's ``current_team``\nand that team's first Slack ``Integration`` (mirrors ``github_start`` for\nthe simple case). The frontend passes both explicitly once it has the\nlinkable-workspace list and the user has picked a workspace."
     )
 
 /**
@@ -2080,7 +2063,7 @@ export const UsersScenePersonalisationCreateBody = /* @__PURE__ */ zod.object({
     anonymize_data: zod
         .boolean()
         .nullish()
-        .describe('Whether PostHog should anonymize events captured for this user when identified.'),
+        .describe('Whether Hoggium should anonymize events captured for this user when identified.'),
     allow_impersonation: zod.boolean().nullish(),
     toolbar_mode: zod
         .union([
@@ -2137,7 +2120,7 @@ export const UsersScenePersonalisationCreateBody = /* @__PURE__ */ zod.object({
         .boolean()
         .optional()
         .describe(
-            'When true, the user has opted out of in-app hints promoting the PostHog MCP integration after taking actions.'
+            'When true, the user has opted out of in-app hints promoting the Hoggium MCP integration after taking actions.'
         ),
     ui_configuration: zod
         .unknown()
@@ -2171,7 +2154,7 @@ export const UsersTwoFactorBackupCodesCreateBody = /* @__PURE__ */ zod.object({
     anonymize_data: zod
         .boolean()
         .nullish()
-        .describe('Whether PostHog should anonymize events captured for this user when identified.'),
+        .describe('Whether Hoggium should anonymize events captured for this user when identified.'),
     allow_impersonation: zod.boolean().nullish(),
     toolbar_mode: zod
         .union([
@@ -2228,7 +2211,7 @@ export const UsersTwoFactorBackupCodesCreateBody = /* @__PURE__ */ zod.object({
         .boolean()
         .optional()
         .describe(
-            'When true, the user has opted out of in-app hints promoting the PostHog MCP integration after taking actions.'
+            'When true, the user has opted out of in-app hints promoting the Hoggium MCP integration after taking actions.'
         ),
     ui_configuration: zod
         .unknown()
@@ -2262,7 +2245,7 @@ export const UsersTwoFactorDisableCreateBody = /* @__PURE__ */ zod.object({
     anonymize_data: zod
         .boolean()
         .nullish()
-        .describe('Whether PostHog should anonymize events captured for this user when identified.'),
+        .describe('Whether Hoggium should anonymize events captured for this user when identified.'),
     allow_impersonation: zod.boolean().nullish(),
     toolbar_mode: zod
         .union([
@@ -2319,7 +2302,7 @@ export const UsersTwoFactorDisableCreateBody = /* @__PURE__ */ zod.object({
         .boolean()
         .optional()
         .describe(
-            'When true, the user has opted out of in-app hints promoting the PostHog MCP integration after taking actions.'
+            'When true, the user has opted out of in-app hints promoting the Hoggium MCP integration after taking actions.'
         ),
     ui_configuration: zod
         .unknown()
@@ -2350,7 +2333,7 @@ export const UsersTwoFactorValidateCreateBody = /* @__PURE__ */ zod.object({
     anonymize_data: zod
         .boolean()
         .nullish()
-        .describe('Whether PostHog should anonymize events captured for this user when identified.'),
+        .describe('Whether Hoggium should anonymize events captured for this user when identified.'),
     allow_impersonation: zod.boolean().nullish(),
     toolbar_mode: zod
         .union([
@@ -2407,7 +2390,7 @@ export const UsersTwoFactorValidateCreateBody = /* @__PURE__ */ zod.object({
         .boolean()
         .optional()
         .describe(
-            'When true, the user has opted out of in-app hints promoting the PostHog MCP integration after taking actions.'
+            'When true, the user has opted out of in-app hints promoting the Hoggium MCP integration after taking actions.'
         ),
     ui_configuration: zod
         .unknown()
@@ -2438,7 +2421,7 @@ export const UsersValidate2faCreateBody = /* @__PURE__ */ zod.object({
     anonymize_data: zod
         .boolean()
         .nullish()
-        .describe('Whether PostHog should anonymize events captured for this user when identified.'),
+        .describe('Whether Hoggium should anonymize events captured for this user when identified.'),
     allow_impersonation: zod.boolean().nullish(),
     toolbar_mode: zod
         .union([
@@ -2495,7 +2478,7 @@ export const UsersValidate2faCreateBody = /* @__PURE__ */ zod.object({
         .boolean()
         .optional()
         .describe(
-            'When true, the user has opted out of in-app hints promoting the PostHog MCP integration after taking actions.'
+            'When true, the user has opted out of in-app hints promoting the Hoggium MCP integration after taking actions.'
         ),
     ui_configuration: zod
         .unknown()
@@ -2526,7 +2509,7 @@ export const UsersCancelEmailChangeRequestPartialUpdateBody = /* @__PURE__ */ zo
     anonymize_data: zod
         .boolean()
         .nullish()
-        .describe('Whether PostHog should anonymize events captured for this user when identified.'),
+        .describe('Whether Hoggium should anonymize events captured for this user when identified.'),
     allow_impersonation: zod.boolean().nullish(),
     toolbar_mode: zod
         .union([
@@ -2583,7 +2566,7 @@ export const UsersCancelEmailChangeRequestPartialUpdateBody = /* @__PURE__ */ zo
         .boolean()
         .optional()
         .describe(
-            'When true, the user has opted out of in-app hints promoting the PostHog MCP integration after taking actions.'
+            'When true, the user has opted out of in-app hints promoting the Hoggium MCP integration after taking actions.'
         ),
     ui_configuration: zod
         .unknown()
@@ -2614,7 +2597,7 @@ export const UsersRequestEmailVerificationCreateBody = /* @__PURE__ */ zod.objec
     anonymize_data: zod
         .boolean()
         .nullish()
-        .describe('Whether PostHog should anonymize events captured for this user when identified.'),
+        .describe('Whether Hoggium should anonymize events captured for this user when identified.'),
     allow_impersonation: zod.boolean().nullish(),
     toolbar_mode: zod
         .union([
@@ -2671,7 +2654,7 @@ export const UsersRequestEmailVerificationCreateBody = /* @__PURE__ */ zod.objec
         .boolean()
         .optional()
         .describe(
-            'When true, the user has opted out of in-app hints promoting the PostHog MCP integration after taking actions.'
+            'When true, the user has opted out of in-app hints promoting the Hoggium MCP integration after taking actions.'
         ),
     ui_configuration: zod
         .unknown()

@@ -4,7 +4,7 @@ Team discovery activity for AI observability workflows.
 Discovers projects that explicitly enabled clustering and have AI data processing consent.
 
 Config is read from the `llm-analytics-clustering-workflows` feature flag
-payload so it can be changed from the PostHog UI without a deploy.
+payload so it can be changed from the Hoggium UI without a deploy.
 Only the operational skip list applies to discovery. Legacy rollout fields remain
 parseable for callers and histories that still carry the old configuration.
 """
@@ -38,7 +38,7 @@ FEATURE_FLAG_KEY = "llm-analytics-clustering-workflows"
 # Discovery does not read this field, because only projects that enabled clustering run.
 DEFAULT_GUARANTEED_TEAM_IDS: list[int] = [
     1,  # Local development
-    2,  # Internal PostHog project
+    2,  # Internal Hoggium project
 ]
 # Default for the legacy `sample_percentage` payload field. Discovery does not sample
 # projects, so this value does not change which projects run.

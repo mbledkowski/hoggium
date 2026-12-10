@@ -1,6 +1,5 @@
 import { ReactNode } from 'react'
 
-import * as float from '@posthog/brand/hoggies/png/float'
 import { IconCheckCircle, IconCode, IconGitBranch, IconPlus, IconRefresh } from '@posthog/icons'
 import {
     Button,
@@ -14,9 +13,8 @@ import {
     ItemMedia,
     ItemTitle,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { AccessControlAction } from 'lib/components/AccessControlAction'
 import { TZLabel } from 'lib/components/TZLabel'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
@@ -26,7 +24,6 @@ import { AccessControlLevel, AccessControlResourceType } from '~/types'
 
 import { ChecksHealth, RefreshSummary, healthyMessage, materializedModelsMessage } from './healthyMessage'
 
-const HedgehogFloat = pngHoggie(float)
 const HEADING_ID = 'models-overview-empty-state-heading'
 const STEPS_HEADING_ID = 'models-overview-first-view-steps-heading'
 
@@ -132,7 +129,6 @@ function EmptyStateCard({
         <Card role="region" aria-labelledby={HEADING_ID} data-attr={dataAttr}>
             <CardContent className="flex flex-col gap-6">
                 <div className="flex flex-col items-start gap-4 @min-[40rem]/main-content:flex-row @min-[40rem]/main-content:items-center">
-                    <HedgehogFloat className="w-28 shrink-0 self-center @min-[40rem]/main-content:w-36" />
                     <div className="flex min-w-0 flex-col gap-2">
                         <Heading size="lg" render={<h2 id={HEADING_ID} className="m-0" />}>
                             {heading}

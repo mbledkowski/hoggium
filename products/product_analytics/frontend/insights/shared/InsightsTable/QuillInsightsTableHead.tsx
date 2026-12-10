@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 import { CSSProperties, ReactNode } from 'react'
 
-import { Button, Checkbox, TableHead } from '@posthog/quill'
+import { Button, Checkbox, TableHead } from '@hoggium/quill'
 
 import { PropertyKeyInfo } from 'lib/components/PropertyKeyInfo'
 import { Sorting } from 'lib/lemon-ui/LemonTable/sorting'

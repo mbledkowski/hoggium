@@ -1,7 +1,7 @@
 import { useId } from 'react'
 
 import { IconCopy } from '@posthog/icons'
-import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupTextarea, Label } from '@posthog/quill'
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupTextarea, Label } from '@hoggium/quill'
 
 import { copyToClipboard } from 'lib/utils/copyToClipboard'
 

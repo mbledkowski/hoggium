@@ -14,7 +14,7 @@ import {
     FieldError,
     FieldLabel,
     Input,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { aeoPromptsTopicsRenameBodyNewTopicMax } from 'products/web_analytics/frontend/generated/api.zod'
 

@@ -1,6 +1,6 @@
-import { publicProcedure, router } from "@posthog/host-trpc/trpc";
-import type { ArchiveService } from "@posthog/workspace-server/services/archive/archive";
-import { ARCHIVE_SERVICE } from "@posthog/workspace-server/services/archive/identifiers";
+import { publicProcedure, router } from "@hoggium/host-trpc/trpc";
+import type { ArchiveService } from "@hoggium/workspace-server/services/archive/archive";
+import { ARCHIVE_SERVICE } from "@hoggium/workspace-server/services/archive/identifiers";
 import {
   archivedTaskIdsOutput,
   archiveScopeInput,
@@ -11,7 +11,7 @@ import {
   listArchivedTasksOutput,
   unarchiveTaskInput,
   unarchiveTaskOutput,
-} from "@posthog/workspace-server/services/archive/schemas";
+} from "@hoggium/workspace-server/services/archive/schemas";
 
 export const archiveRouter = router({
   archive: publicProcedure

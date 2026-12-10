@@ -649,7 +649,10 @@ export const integrationsLogic = kea<integrationsLogicType>([
     })),
 
     actions({
-        handleOauthCallback: (kind: IntegrationKind, searchParams: any) => ({ kind, searchParams }),
+        handleOauthCallback: (kind: IntegrationKind, searchParams: any) => ({
+            kind,
+            searchParams,
+        }),
         newGoogleCloudKey: (kind: string, key: File, callback?: (integration: IntegrationType) => void) => ({
             kind,
             key,
@@ -664,12 +667,18 @@ export const integrationsLogic = kea<integrationsLogicType>([
             projectId: number | string,
             failed: boolean
         ) => ({ response, projectId, failed }),
-        openNewIntegrationModal: (kind: IntegrationKind, id: string) => ({ kind, id }),
+        openNewIntegrationModal: (kind: IntegrationKind, id: string) => ({
+            kind,
+            id,
+        }),
         closeNewIntegrationModal: true,
         openSetupModal: (integration?: IntegrationType, channelType?: ChannelType) => ({ integration, channelType }),
         closeSetupModal: true,
         loadGitHubRepositories: (integrationId: number) => ({ integrationId }),
-        loadGitHubRepositoriesPage: (integrationId: number, offset: number) => ({ integrationId, offset }),
+        loadGitHubRepositoriesPage: (integrationId: number, offset: number) => ({
+            integrationId,
+            offset,
+        }),
         loadGitHubRepositoriesPageSuccess: (
             integrationId: number,
             repositories: GitHubRepoApi[],
@@ -681,7 +690,9 @@ export const integrationsLogic = kea<integrationsLogicType>([
             hasMore,
             total,
         }),
-        loadGitHubRepositoriesPageFailure: (integrationId: number) => ({ integrationId }),
+        loadGitHubRepositoriesPageFailure: (integrationId: number) => ({
+            integrationId,
+        }),
         setAccessRequestReason: (reason: string) => ({ reason }),
         startPolling: true,
         stopPolling: true,
@@ -840,7 +851,10 @@ export const integrationsLogic = kea<integrationsLogicType>([
                     let offset = 0
                     let hasNext = true
                     while (hasNext) {
-                        const res = await integrationsList(String(projectId), { limit: 100, offset })
+                        const res = await integrationsList(String(projectId), {
+                            limit: 100,
+                            offset,
+                        })
                         await breakpoint()
                         for (const integration of res.results) {
                             // The API serves kinds this union does not name yet, and consumers such as
@@ -1145,9 +1159,9 @@ export const integrationsLogic = kea<integrationsLogicType>([
                 return
             }
 
-            // Stripe marketplace installs redirect here without a PostHog-minted state, so we
+            // Stripe marketplace installs redirect here without a Hoggium-minted state, so we
             // can't verify the callback against a CSRF cookie. Without that, an attacker could
-            // capture their own Connect-OAuth callback URL and trick a logged-in PostHog admin
+            // capture their own Connect-OAuth callback URL and trick a logged-in Hoggium admin
             // into visiting it, silently linking the attacker's Stripe account to the victim's
             // team. Redirect to a confirmation page that shows the user the Stripe account
             // they're about to link, and only POST to /integrations/ on explicit confirm.
@@ -1252,7 +1266,7 @@ export const integrationsLogic = kea<integrationsLogicType>([
                               integration.config?.account?.name || integrationName,
                               !!integration.installation_shared
                           )
-                        : 'This cannot be undone. PostHog resources configured to use this integration will remain but will stop working.',
+                        : 'This cannot be undone. Resources configured to use this integration will remain but will stop working.',
                 primaryButton: {
                     children: 'Disconnect',
                     status: 'danger',

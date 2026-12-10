@@ -12,7 +12,7 @@ from whitenoise.compress import Compressor
 from posthog.openapi.enum_names import ChoicesEnumNameOverrides
 from posthog.run_mode import derive_run_mode
 from posthog.scopes.exposure import get_scope_descriptions
-from posthog.settings.base_variables import BASE_DIR, CLOUD_DEPLOYMENT, DEBUG, TEST
+from posthog.settings.base_variables import BASE_DIR, CLOUD_DEPLOYMENT, DEBUG, SITE_URL, TEST
 from posthog.settings.utils import generate_rsa_private_key_pem, get_from_env, get_list, str_to_bool
 from posthog.utils_cors import CORS_ALLOWED_TRACING_HEADERS
 
@@ -104,7 +104,7 @@ PRODUCTS_APPS = [
     "products.mcp_registry.backend.apps.McpRegistryConfig",
     "products.platform_features.backend.apps.PlatformFeaturesConfig",
     "products.streamlit_apps.backend.apps.StreamlitAppsConfig",
-    "products.legal_documents.backend.apps.LegalDocumentsConfig",
+    "posthog.retired_legal_documents.apps.LegalDocumentsConfig",
     "products.commands.backend.apps.CommandsConfig",
     "products.access_control.backend.apps.AccessControlConfig",
     "products.warehouse_sources_queue.backend.apps.WarehouseSourcesQueueConfig",
@@ -141,12 +141,14 @@ PRODUCTS_APPS = [
     "products.agent_transcripts.backend.apps.AgentTranscriptsConfig",
 ]
 
+ADMIN_PORTAL_ENABLED = get_from_env("ADMIN_PORTAL_ENABLED", True, type_cast=str_to_bool)
+
 INSTALLED_APPS = [
     "whitenoise.runserver_nostatic",  # makes sure that whitenoise handles static files in development
     # `SimpleAdminConfig` skips Django's eager `autodiscover_modules('admin')` at
     # startup. We invoke autodiscover ourselves from `register_all_admin()` (called by
-    # the admin URL conf in `ee/urls.py`, and by `LazyAdminRegistry`), which keeps
-    # every product/admin import out of `django.setup()`.
+    # the admin URL conf in `posthog/admin/urls.py`, and by `LazyAdminRegistry`), which
+    # keeps every product/admin import out of `django.setup()`.
     "django.contrib.admin.apps.SimpleAdminConfig",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -156,7 +158,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.postgres",
     "django.contrib.staticfiles",
-    "posthog.apps.PostHogConfig",
+    "posthog.apps.HoggiumConfig",
     "rest_framework",
     "loginas",
     "corsheaders",
@@ -468,7 +470,7 @@ RISK_BASELINE_REFRESH_S = get_from_env("RISK_BASELINE_REFRESH_S", 300.0, type_ca
 # resurfacing a long-lived anomaly periodically.
 RISK_REEMIT_COOLDOWN_S = get_from_env("RISK_REEMIT_COOLDOWN_S", 3600.0, type_cast=float)
 
-PROJECT_SWITCHING_TOKEN_ALLOWLIST = get_list(os.getenv("PROJECT_SWITCHING_TOKEN_ALLOWLIST", "sTMFPsFhdP1Ssg"))
+PROJECT_SWITCHING_TOKEN_ALLOWLIST = get_list(os.getenv("PROJECT_SWITCHING_TOKEN_ALLOWLIST", ""))
 
 ####
 # 2FA
@@ -636,8 +638,7 @@ SPECTACULAR_SETTINGS = {
     "SWAGGER_UI_FAVICON_HREF": "SIDECAR",
     "REDOC_DIST": "SIDECAR",
     "SERVERS": [
-        {"url": "https://us.posthog.com", "description": "PostHog Cloud US"},
-        {"url": "https://eu.posthog.com", "description": "PostHog Cloud EU"},
+        {"url": SITE_URL, "description": "Hoggium"},
     ],
     "AUTHENTICATION_WHITELIST": ["posthog.auth.PersonalAPIKeyAuthentication"],
     "GET_MOCK_REQUEST": "posthog.api.documentation.build_openapi_mock_request",
@@ -1021,9 +1022,9 @@ PROXY_USE_GATEWAY_API = get_from_env("PROXY_USE_GATEWAY_API", False, type_cast=s
 PROXY_TARGET_CNAME = get_from_env("PROXY_TARGET_CNAME", "")
 PROXY_BASE_CNAME = get_from_env("PROXY_BASE_CNAME", "")
 
-# PostHog's own (first-party) organizations, set per-region to PostHog's internal org id(s).
+# Hoggium's own (first-party) organizations, set per-region to Hoggium's internal org id(s).
 # A generic allowlist for gating internal-only behaviour; today it lets these orgs register
-# reserved, PostHog-owned proxy domains (e.g. internal proxies on posthog.com). Empty by
+# reserved, Hoggium-owned proxy domains (e.g. internal proxies on posthog.com). Empty by
 # default, so every such gate stays closed for other orgs unless a deployment lists an id here.
 POSTHOG_INTERNAL_ORG_IDS = get_list(get_from_env("POSTHOG_INTERNAL_ORG_IDS", ""))
 
@@ -1050,7 +1051,7 @@ LOGO_DEV_PUBLISHABLE_KEY = get_from_env("LOGO_DEV_PUBLISHABLE_KEY", LOGO_DEV_TOK
 LOGO_DEV_SECRET_KEY = get_from_env("LOGO_DEV_SECRET_KEY", "")
 
 ####
-# Docs library: the business knowledge library that holds the PostHog documentation. `docs-search`
+# Docs library: the business knowledge library that holds the Hoggium documentation. `docs-search`
 # reads it over HTTP, so every region can reach the one project that holds it.
 # The key is a project secret API key limited to that library. Docs search stays on Inkeep while it is empty.
 DOCS_SEARCH_LIBRARY_API_KEY = get_from_env("DOCS_SEARCH_LIBRARY_API_KEY", "")
@@ -1080,9 +1081,9 @@ TYPESAFE_EGRESS_HOURLY_BUDGET = get_from_env("TYPESAFE_EGRESS_HOURLY_BUDGET", 20
 # way clients fetched feature flags before the Rust feature flags service.
 DECIDE_BILLING_SAMPLING_RATE = get_from_env("DECIDE_BILLING_SAMPLING_RATE", 0.1, type_cast=float)
 DECIDE_BILLING_ANALYTICS_TOKEN = get_from_env("DECIDE_BILLING_ANALYTICS_TOKEN", None, type_cast=str, optional=True)
-# Self-hosted installs turn this off: only the cloud billing task reads and deletes the request
-# counters, so elsewhere they grow in Redis forever. The Rust feature flags service reads the same variable.
-FLAGS_BILLING_COUNTERS_ENABLED = get_from_env("FLAGS_BILLING_COUNTERS_ENABLED", True, type_cast=str_to_bool)
+# Off by default: only a billing deployment reads and deletes the request counters, so elsewhere
+# they would grow in Redis forever. The Rust feature flags service reads the same variable.
+FLAGS_BILLING_COUNTERS_ENABLED = get_from_env("FLAGS_BILLING_COUNTERS_ENABLED", False, type_cast=str_to_bool)
 
 ####
 # /remote_config
@@ -1342,8 +1343,8 @@ OAUTH_EXPIRED_TOKEN_RETENTION_PERIOD = 60 * 60 * 24 * 30  # 30 days
 # Leave it empty on the instance that issues them. One metadata document serves every region and carries one token,
 # so every other instance refuses to create tokens and checks published tokens with this one.
 CIMD_VERIFICATION_TOKEN_ISSUER_URL: str = get_from_env("CIMD_VERIFICATION_TOKEN_ISSUER_URL", "").rstrip("/")
-# Provisioning partner reviews post a thread per review to this channel in PostHog's own Slack workspace, with the
-# token of PostHog's staff bot for reviews. Leave either empty to post nothing.
+# Provisioning partner reviews post a thread per review to this channel in Hoggium's own Slack workspace, with the
+# token of Hoggium's staff bot for reviews. Leave either empty to post nothing.
 PROVISIONING_REVIEW_SLACK_BOT_TOKEN: str = get_from_env("PROVISIONING_REVIEW_SLACK_BOT_TOKEN", "")
 PROVISIONING_REVIEW_SLACK_CHANNEL: str = get_from_env("PROVISIONING_REVIEW_SLACK_CHANNEL", "")
 # Verifies the button clicks Slack sends that bot's interactivity endpoint.
@@ -1418,17 +1419,18 @@ ID_JAG_ALLOWED_AUDIENCES: list[str] = get_list(get_from_env("ID_JAG_ALLOWED_AUDI
 # e.g. "https://mcp.posthog.com,https://mcp.us.posthog.com" on Cloud. SITE_URL is always accepted.
 ID_JAG_ALLOWED_RESOURCES: list[str] = get_list(get_from_env("ID_JAG_ALLOWED_RESOURCES", ""))
 
-# Callback URLs of services/oauth-proxy. See OAuthApplication.redirect_uri_allowed for the paths under them.
+# Callback URLs of an operator's own services/oauth-proxy. Empty by default: this instance issues and
+# accepts its own OAuth callbacks. See OAuthApplication.redirect_uri_allowed for the paths under them.
 # Each ends in "/" because a client's own path is the callback followed by "<client_id>/".
 OAUTH_PROXY_CALLBACK_URLS: list[str] = [
-    url if url.endswith("/") else f"{url}/"
-    for url in get_list(get_from_env("OAUTH_PROXY_CALLBACK_URLS", "https://oauth.posthog.com/oauth/callback/"))
-    if url
+    url if url.endswith("/") else f"{url}/" for url in get_list(get_from_env("OAUTH_PROXY_CALLBACK_URLS", "")) if url
 ]
 
 TOOLBAR_OAUTH_STATE_TTL_SECONDS = 60 * 5
 TOOLBAR_OAUTH_EXCHANGE_TIMEOUT_SECONDS = 10
-TOOLBAR_OAUTH_APPLICATION_NAME = "PostHog Toolbar"
+TOOLBAR_OAUTH_APPLICATION_NAME = "Hoggium Toolbar"
+# Toolbar apps created before the rename keep the old name until the toolbar next uses them.
+TOOLBAR_OAUTH_LEGACY_APPLICATION_NAMES = ("PostHog Toolbar",)
 TOOLBAR_OAUTH_SCOPES = [
     "openid",
     "user:read",
@@ -1531,7 +1533,7 @@ except ValueError:
     WIZARD_GATEWAY_TOKEN_CAP_USD_BY_PROGRAM = {}
     WIZARD_GATEWAY_TOKEN_CAP_USD_BY_PROGRAM_INVALID = True
 
-# PostHog Desktop on the Go ai-gateway. A dedicated relay-team phs_ keeps the mint ceiling to desktop
+# Hoggium Desktop on the Go ai-gateway. A dedicated relay-team phs_ keeps the mint ceiling to desktop
 # tokens. Unset refuses mints as `unconfigured`.
 DESKTOP_GATEWAY_URL = get_from_env("DESKTOP_GATEWAY_URL", "")
 DESKTOP_GATEWAY_MINT_KEY = get_from_env("DESKTOP_GATEWAY_MINT_KEY", "")
@@ -1562,7 +1564,7 @@ DEV_GATEWAY_TOKEN_MAX_TTL_SECONDS = get_from_env("DEV_GATEWAY_TOKEN_MAX_TTL_SECO
 DEV_GATEWAY_DAILY_CAP_USD = get_from_env("DEV_GATEWAY_DAILY_CAP_USD", "1000")
 DEV_GATEWAY_MINTS_PER_HOUR = get_from_env("DEV_GATEWAY_MINTS_PER_HOUR", 20, type_cast=int)
 
-# Users who joined PostHog at or after this ISO 8601 instant cannot use Desktop while the
+# Users who joined Hoggium at or after this ISO 8601 instant cannot use Desktop while the
 # posthog-desktop-signup-gate flag is on for them, unless posthog-desktop-access-override matches
 # them. An empty value turns the signup gate off.
 DESKTOP_SIGNUP_CUTOFF = get_from_env("DESKTOP_SIGNUP_CUTOFF", "" if TEST else "2026-10-01T00:00:00+00:00")
@@ -1582,9 +1584,9 @@ try:
 except ValueError:
     MCP_STORE_INTERNAL_ALLOWED_URLS_BY_TEAM = {}
 
-# The catalog sync probes every catalog server over the network, so CI jobs that start a
-# Celery worker turn it off to keep test runs from reaching third-party hosts.
-MCP_CATALOG_SYNC_ON_WORKER_READY: bool = get_from_env("MCP_CATALOG_SYNC_ON_WORKER_READY", True, type_cast=str_to_bool)
+# The catalog sync probes every catalog server over the network, so it runs only when an operator
+# turns the MCP store on; CI jobs and installs that never configured it stay offline.
+MCP_CATALOG_SYNC_ON_WORKER_READY: bool = get_from_env("MCP_CATALOG_SYNC_ON_WORKER_READY", False, type_cast=str_to_bool)
 
 AEO_ANTHROPIC_MODEL = get_from_env("AEO_ANTHROPIC_MODEL", "claude-sonnet-5")
 # Setup's site research and prompt writing. A faster model than the Claude engine's, since a person waits on it.

@@ -12,7 +12,7 @@ export function ErrorsSetupState({ tracesHref, 'data-attr': dataAttr }: ErrorsSe
         <div className="flex flex-col items-center gap-2 py-8 text-center">
             <h3 className="m-0 text-sm font-semibold text-primary">No errors captured yet</h3>
             <p className="m-0 max-w-120 text-secondary">
-                Errors show here once your AI events report failed calls. PostHog's SDK wrappers mark a failed LLM call
+                Errors show here once your AI events report failed calls. The SDK wrappers mark a failed LLM call
                 as an error for you. If you capture events yourself, set <code>$ai_is_error</code> to true and{' '}
                 <code>$ai_error</code> to the error message.
             </p>

@@ -5,7 +5,7 @@ import {
   PushPinSlashIcon,
   TrashIcon,
 } from "@phosphor-icons/react";
-import type { DashboardRecord } from "@posthog/core/canvas/dashboardSchemas";
+import type { DashboardRecord } from "@hoggium/core/canvas/dashboardSchemas";
 import {
   Badge,
   Button,
@@ -20,22 +20,22 @@ import {
 } from "@posthog/quill";
 import { formatRelativeTimeShort } from "@posthog/shared";
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
-import { CanvasPreviewFrame } from "@posthog/ui/features/canvas/components/CanvasPreviewFrame";
+import { CanvasPreviewFrame } from "@hoggium/ui/features/canvas/components/CanvasPreviewFrame";
 import {
   ActivityPresenceAvatar,
   canvasAuthor,
-} from "@posthog/ui/features/canvas/components/ChannelItemPresence";
-import { NewCanvasMenu } from "@posthog/ui/features/canvas/components/NewCanvasMenu";
-import { deleteCanvasWithUndo } from "@posthog/ui/features/canvas/deleteCanvasWithUndo";
-import { useCanvasTemplates } from "@posthog/ui/features/canvas/hooks/useCanvasTemplates";
+} from "@hoggium/ui/features/canvas/components/ChannelItemPresence";
+import { NewCanvasMenu } from "@hoggium/ui/features/canvas/components/NewCanvasMenu";
+import { deleteCanvasWithUndo } from "@hoggium/ui/features/canvas/deleteCanvasWithUndo";
+import { useCanvasTemplates } from "@hoggium/ui/features/canvas/hooks/useCanvasTemplates";
 import {
   useDashboardMutations,
   useDashboards,
-} from "@posthog/ui/features/canvas/hooks/useDashboards";
-import { useIsCanvasPendingDelete } from "@posthog/ui/features/canvas/stores/pendingCanvasDeleteStore";
-import { copyCanvasLink } from "@posthog/ui/features/canvas/utils/copyCanvasLink";
-import { toast } from "@posthog/ui/primitives/toast";
-import { track } from "@posthog/ui/shell/analytics";
+} from "@hoggium/ui/features/canvas/hooks/useDashboards";
+import { useIsCanvasPendingDelete } from "@hoggium/ui/features/canvas/stores/pendingCanvasDeleteStore";
+import { copyCanvasLink } from "@hoggium/ui/features/canvas/utils/copyCanvasLink";
+import { toast } from "@hoggium/ui/primitives/toast";
+import { track } from "@hoggium/ui/shell/analytics";
 import { Box, Flex } from "@radix-ui/themes";
 import { Link } from "@tanstack/react-router";
 import { memo, useState } from "react";

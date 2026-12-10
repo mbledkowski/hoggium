@@ -38,7 +38,7 @@ function getAppPath(): string {
   }
 
   if (process.platform === "win32") {
-    const winPath = path.join(outDir, "win-unpacked/PostHog.exe");
+    const winPath = path.join(outDir, "win-unpacked/Hoggium.exe");
     if (existsSync(winPath)) return winPath;
 
     throw new Error(
@@ -47,7 +47,7 @@ function getAppPath(): string {
   }
 
   if (process.platform === "linux") {
-    const linuxPath = path.join(outDir, "linux-unpacked/PostHog");
+    const linuxPath = path.join(outDir, "linux-unpacked/Hoggium");
     if (existsSync(linuxPath)) return linuxPath;
 
     throw new Error(

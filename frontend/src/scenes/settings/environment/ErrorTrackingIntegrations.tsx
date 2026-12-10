@@ -1,4 +1,4 @@
-import { Heading } from '@posthog/quill'
+import { Heading } from '@hoggium/quill'
 
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 import {

@@ -9,7 +9,7 @@ describe('gitlab template', () => {
         await tester.beforeEach()
     })
 
-    it('puts the title in a code span and adds the stack trace and the PostHog link after the description', async () => {
+    it('puts the title in a code span and adds the stack trace and the Hoggium link after the description', async () => {
         const response = await tester.invoke(
             {
                 gitlab_project: { access_token: 'token', hostname: 'https://gitlab.com', project_id: 1 },

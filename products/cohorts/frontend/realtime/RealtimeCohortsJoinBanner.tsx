@@ -27,7 +27,7 @@ const BANNERS: Record<ShownJoinState, JoinBanner> = {
     },
     refused: {
         type: 'warning',
-        text: "Realtime cohorts couldn't be turned on for this project automatically. Contact support and we'll take a look.",
+        text: "Realtime cohorts couldn't be turned on for this project automatically. Contact your instance administrator to take a look.",
         // A refusal belongs to one project, so closing it in one project leaves it showing in the others.
         dismissKey: (teamId) => `realtime-cohorts-join-refused-${teamId}`,
     },

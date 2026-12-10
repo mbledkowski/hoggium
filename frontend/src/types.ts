@@ -9,7 +9,6 @@ import { LemonTableColumns } from '@posthog/lemon-ui'
 import { PaginatedResponse } from 'lib/api'
 import type { Describer } from 'lib/components/ActivityLog/humanizeActivity'
 import { CommonFilters, HeatmapFilters, HeatmapFixedPositionMode } from 'lib/components/heatmaps/types'
-import { HedgehogActorOptions } from 'lib/components/HedgehogMode/types'
 import { SessionRecordingTriggerGroupsConfig, UrlTriggerConfig } from 'lib/components/IngestionControls/types'
 import type { ProductSetupProbe } from 'lib/components/ProductEmptyState/setupProbes'
 import { JSONContent } from 'lib/components/RichContentEditor/types'
@@ -494,9 +493,9 @@ export type HedgehogColorOptions =
 
 export type MinimalHedgehogConfig = {
     use_as_profile: boolean
-    color: HedgehogActorOptions['color']
-    skin: HedgehogActorOptions['skin']
-    accessories: HedgehogActorOptions['accessories']
+    color: HedgehogColorOptions | null
+    skin?: string
+    accessories: string[]
 }
 
 export type HedgehogConfig = {
@@ -504,7 +503,7 @@ export type HedgehogConfig = {
     use_as_profile: boolean
     party_mode_enabled: boolean
     enabled: boolean
-    actor_options: HedgehogActorOptions
+    actor_options: Record<string, any>
 }
 
 export interface NotificationSettings {
@@ -662,7 +661,6 @@ export interface OrganizationType extends OrganizationBasicType {
     is_ai_training_opted_in?: boolean
     is_ai_training_locked?: boolean
     is_ai_training_cta_shown?: boolean
-    has_signed_baa?: boolean
     members_can_invite?: boolean
     members_can_create_projects?: boolean
     members_can_use_personal_api_keys: boolean
@@ -1075,7 +1073,7 @@ export interface ToolbarParams {
     userEmail?: string
     dataAttributes?: string[]
     toolbarFlagsKey?: string
-    uiHost?: string /** PostHog app URL, used for OAuth and UI links */
+    uiHost?: string /** Hoggium app URL, used for OAuth and UI links */
 }
 
 export interface ToolbarProps extends ToolbarParams {
@@ -1515,7 +1513,7 @@ import type {
     RecordingSnapshot as _RecordingSnapshot,
     SessionRecordingSnapshotSource as _SessionRecordingSnapshotSource,
     SessionRecordingSnapshotSourceResponse as _SessionRecordingSnapshotSourceResponse,
-} from '@posthog/replay-shared'
+} from '@hoggium/replay-shared'
 
 export type RecordingSegment = _RecordingSegment
 export type EncodedRecordingSnapshot = _EncodedRecordingSnapshot
@@ -1749,7 +1747,7 @@ export interface PersonListParams {
     search?: string
     cohort?: number
     distinct_id?: string
-    include_total?: boolean // PostHog 3000-only
+    include_total?: boolean // Hoggium 3000-only
     limit?: number
     /** Names the ClickHouse query so `api.cancelQuery` can stop it. Up to 128 characters. */
     client_query_id?: string
@@ -4285,7 +4283,10 @@ export interface FeatureFlagUnsupportedConfig extends WithoutFeatureFlagFiltersK
  */
 export type FeatureFlagRulesV2DraftRule =
     | (Omit<FeatureFlagRulesV2TargetedReleaseRule, 'id'> & { id?: string })
-    | (Omit<FeatureFlagRulesV2PercentageRolloutRule, 'id' | 'seed'> & { id?: string; seed?: string })
+    | (Omit<FeatureFlagRulesV2PercentageRolloutRule, 'id' | 'seed'> & {
+          id?: string
+          seed?: string
+      })
     | (Omit<FeatureFlagRulesV2ExperimentRule, 'id' | 'seed' | 'holdout'> & {
           id?: string
           seed?: string
@@ -4325,7 +4326,12 @@ export interface FeatureFlagType extends Omit<FeatureFlagBasicType, 'id' | 'team
     last_modified_by: UserBasicType | null
     experiment_set: number[] | null
     experiment_set_metadata:
-        | { id: number; name: string; is_running: boolean; feature_flag_rule_id?: string | null }[]
+        | {
+              id: number
+              name: string
+              is_running: boolean
+              feature_flag_rule_id?: string | null
+          }[]
         | null
     features: MinimalEarlyAccessFeatureType[] | null
     surveys: Survey[] | null
@@ -4346,7 +4352,9 @@ export interface FeatureFlagType extends Omit<FeatureFlagBasicType, 'id' | 'team
     is_used_in_replay_settings?: boolean
 }
 
-export type FeatureFlagWithV1Config = FeatureFlagType & { filters: FeatureFlagFilters }
+export type FeatureFlagWithV1Config = FeatureFlagType & {
+    filters: FeatureFlagFilters
+}
 
 export interface OrganizationFeatureFlag {
     flag_id: number | null
@@ -4589,13 +4597,16 @@ export interface PreflightStatus {
             client_id?: string
         }
     }
-    /** Whether PostHog is running in settings.DEBUG or settings.E2E_TESTING. */
+    /** Whether Hoggium is running in settings.DEBUG or settings.E2E_TESTING. */
     is_debug?: boolean
     /** Whether one-click dev login is enabled (DEBUG and ALLOW_DEV_LOGIN). */
     allow_dev_login?: boolean
-    /** Whether PostHog is running with settings.TEST. */
+    /** Whether Hoggium is running with settings.TEST. */
     is_test?: boolean
     licensed_users_available?: number | null
+    ai_chat_available?: boolean
+    /** False means features that need this installation's proprietary components are unavailable. */
+    proprietary_features_available?: boolean
     openai_available?: boolean
     anthropic_available?: boolean
     site_url?: string
@@ -4609,6 +4620,14 @@ export interface PreflightStatus {
     /** ISO time from which a new experiment counts `$experiment_exposure` (`EXPERIMENT_EXPOSURE_EVENT_CUTOFF`). Null when every experiment counts `$feature_flag_called`. */
     experiment_exposure_event_cutoff?: string | null
     object_storage: boolean
+    /** False when no page renderer is configured, so rendered image exports and dashboard PDFs cannot run. */
+    image_exports_available?: boolean
+    /** False when no page renderer is configured, so server-rendered heatmap screenshots cannot run. */
+    heatmap_screenshots_available?: boolean
+    /** Operator-supplied Protomaps PMTiles URL; absent/empty means maps are unavailable. */
+    map_tiles_url?: string | null
+    /** Operator-supplied Protomaps glyph URL template. */
+    map_glyphs_url?: string | null
     wizard_cloud_run_available: boolean
     public_egress_ip_addresses?: string[]
     dev_disable_navigation_hooks?: boolean
@@ -4721,7 +4740,7 @@ export interface EventDefinition {
     default_columns?: string[]
     enforcement_mode?: SchemaEnforcementMode
     media_preview_urls?: string[]
-    /** Name of a single property on this event to display alongside it in PostHog UI surfaces. */
+    /** Name of a single property on this event to display alongside it in Hoggium UI surfaces. */
     primary_property?: string | null
     /** Only set when the request asked for `include=query_usage`. */
     query_usage?: QueryUsageApi | null
@@ -5041,7 +5060,7 @@ export interface CoreFilterDefinition {
     type?: PropertyType
     /** Virtual properties are not "sent as", because they are calculated from other properties or SQL expressions **/
     virtual?: boolean
-    /** whether this is a property PostHog adds to aid with debugging */
+    /** whether this is a property Hoggium adds to aid with debugging */
     used_for_debug?: boolean
     /** Name of a single property on events of this name that UIs should display alongside the event. */
     primary_property?: string
@@ -5085,7 +5104,7 @@ export interface AppContext {
      * record to pin specific multivariate variants (e.g. an experiment arm) for a story.
      */
     persisted_feature_flags?: string[] | Record<string, string | boolean>
-    /** Whether the server's access gate gives this user PostHog AI 2.0. Absent when no user is signed in. */
+    /** Whether the server's access gate gives this user Hoggium AI 2.0. Absent when no user is signed in. */
     posthog_ai_access?: boolean
     anonymous: boolean
     effective_resource_access_control: Record<AccessControlResourceType, AccessControlLevel>
@@ -5403,7 +5422,7 @@ export const SubscriptionResourceTypes = {
     AiPrompt: 'ai_prompt',
 } as const satisfies Record<string, SubscriptionResourceType>
 
-// TODO: migrate to SubscriptionApi from @posthog/products-subscriptions/frontend/generated/api.schemas.
+// TODO: migrate to SubscriptionApi from @hoggium/products-subscriptions/frontend/generated/api.schemas.
 // This hand-written interface predates the generated type and now requires
 // dual-maintenance for every backend field change.
 export interface SubscriptionType {
@@ -5508,7 +5527,7 @@ export const INTEGRATION_KINDS = [
 
 export type IntegrationKind = (typeof INTEGRATION_KINDS)[number]
 
-// Canonical bot scopes PostHog requests during the Slack OAuth install flow. Single source of
+// Canonical bot scopes Hoggium requests during the Slack OAuth install flow. Single source of
 // truth for both the frontend (app-manifest snippet + IntegrationView scope-mismatch banner)
 // and the backend (`POSTHOG_SLACK_SCOPE` in posthog/models/integration/oauth.py, via posthog/schema.py).
 // Widening this list will surface the "Required scopes are missing" banner for any workspace
@@ -5578,7 +5597,7 @@ export interface IntegrationType {
     installation_shared?: IntegrationConfigApi['installation_shared']
     /** GitHub only. `unavailable` once the App was removed or suspended on GitHub. */
     installation_status?: IntegrationConfigApi['installation_status']
-    /** Linear only. True when the workspace last authorized PostHog before the app had webhooks. */
+    /** Linear only. True when the workspace last authorized Hoggium before the app had webhooks. */
     needs_webhook_reconnect?: IntegrationConfigApi['needs_webhook_reconnect']
 }
 
@@ -5698,7 +5717,9 @@ export type ExportContext = (
     | QueryExportContext
     | ReplayExportContext
     | HeatmapExportContext
-    | { image_size: import('products/subscriptions/frontend/generated/api.schemas').ImageSizeApi }
+    | {
+          image_size: import('products/subscriptions/frontend/generated/api.schemas').ImageSizeApi
+      }
 ) & {
     image_size?: import('products/subscriptions/frontend/generated/api.schemas').ImageSizeApi
     row_limit?: number // Some exports have different row limits, e.g. logs
@@ -5983,7 +6004,6 @@ export enum ActivityScope {
     OAUTH_APPLICATION = 'OAuthApplication',
     WORKLOAD_TRUST_POLICY = 'WorkloadTrustPolicy',
     WORKLOAD_TRUST_POLICY_REQUEST = 'WorkloadTrustPolicyRequest',
-    LEGAL_DOCUMENT = 'LegalDocument',
     ERROR_TRACKING_ISSUE = 'ErrorTrackingIssue',
     DATA_WAREHOUSE_EXPRESSION = 'DataWarehouseExpression',
     DATA_WAREHOUSE_SAVED_QUERY = 'DataWarehouseSavedQuery',
@@ -6649,7 +6669,7 @@ export interface ExternalDataJob {
     billable?: boolean | null
     /**
      * Destinations this run delivered to, snapshotted when it started. Empty on runs that predate
-     * destinations, which wrote to the PostHog warehouse alone. `rows_synced` counts the rows read
+     * destinations, which wrote to the Hoggium warehouse alone. `rows_synced` counts the rows read
      * from the source once, not once per destination.
      */
     destination_ids?: string[]
@@ -7205,8 +7225,6 @@ export type OnboardingProduct = {
     capabilities?: string[]
     /** Title + problem pairs shown in the post-onboarding modal. Falls back to capabilities if absent. */
     valueProps?: { title: string; problem: string }[]
-    /** Hedgehog illustration for the post-onboarding modal. Falls back to HedgehogSuperhero if absent. */
-    hedgehog?: React.ComponentType<{ className?: string }>
 }
 
 export type CyclotronJobInputSchemaType = {
@@ -7720,7 +7738,11 @@ export interface Conversation {
      */
     agent_runtime?: 'langgraph' | 'sandbox'
     /** Backing products/tasks Task for sandbox conversations. Null until the first message creates it. `latest_run` is the newest TaskRun id used to bootstrap the sandbox stream. */
-    task?: { id: string; latest_run: string | null; runtime?: TaskRuntimeEnumApi } | null
+    task?: {
+        id: string
+        latest_run: string | null
+        runtime?: TaskRuntimeEnumApi
+    } | null
 }
 
 export interface ConversationDetail extends Conversation {
@@ -7800,7 +7822,10 @@ export interface ProductManifest {
     urls?: Record<string, string | ((...args: any[]) => string)>
     fileSystemTypes?: Record<string, FileSystemType>
     treeItemsNew?: FileSystemImport[]
-    treeItemsProducts?: (FileSystemImport & { intents: ProductKey[]; category: ProductItemCategory })[] // Require `intents` and `category to be set for products
+    treeItemsProducts?: (FileSystemImport & {
+        intents: ProductKey[]
+        category: ProductItemCategory
+    })[] // Require `intents` and `category to be set for products
     treeItemsGames?: FileSystemImport[]
     treeItemsMetadata?: FileSystemImport[]
     /**

@@ -43,7 +43,7 @@ class AircallSource(ResumableSource[AircallSourceConfig, AircallResumeConfig]):
 
     def get_non_retryable_errors(self) -> dict[str, str | None]:
         return {
-            "400 Client Error: Bad Request for url: https://api.aircall.io": "Aircall rejected the request. Contact support if this keeps happening so we can look into it.",
+            "400 Client Error: Bad Request for url: https://api.aircall.io": "Aircall rejected the request. Contact your instance administrator if this keeps happening so we can look into it.",
             "401 Client Error: Unauthorized for url: https://api.aircall.io": "Aircall authentication failed. Please check your API ID and API token.",
             "403 Client Error: Forbidden for url: https://api.aircall.io": "Aircall denied access. Please check that your API key has the required permissions.",
         }
@@ -54,7 +54,7 @@ class AircallSource(ResumableSource[AircallSourceConfig, AircallResumeConfig]):
             name=ExternalDataSourceType.AIRCALL,
             category=DataWarehouseSourceCategory.COMMUNICATION,
             label="Aircall",
-            caption="""Enter your Aircall API credentials to pull your Aircall data into the PostHog Data warehouse.
+            caption="""Enter your Aircall API credentials to pull your Aircall data into the Hoggium Data warehouse.
 
 You can create an API key (API ID + API token) in your [Aircall dashboard](https://dashboard.aircall.io/integrations/api-keys). The key has read access to all of your company's data.""",
             iconPath="/static/services/aircall.png",

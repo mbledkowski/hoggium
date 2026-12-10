@@ -467,7 +467,7 @@ pub fn inject_event_mode(
     Ok((Action::ReleaseUpdated, existing))
 }
 
-// A pair whose release changed gets a new chunk id, because PostHog binds a symbol set to one
+// A pair whose release changed gets a new chunk id, because Hoggium binds a symbol set to one
 // release.
 pub fn inject_symbol_set_mode(
     pair: &mut SourcePair,

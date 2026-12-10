@@ -1,6 +1,6 @@
 # MCP tool definitions. Tools are opt-in: an operation is exposed only when it has an entry here.
-# List operations without an entry: pnpm --filter=@posthog/mcp run scaffold-yaml -- --candidates --product endpoints
-# Add one: pnpm --filter=@posthog/mcp run scaffold-yaml -- --add <operationId> --product endpoints
+# List operations without an entry: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --candidates --product endpoints
+# Add one: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --add <operationId> --product endpoints
 # To keep an operation off on purpose, set enabled: false and give a disabled_reason.
 category: Endpoints
 feature: endpoints
@@ -19,7 +19,7 @@ tools:
         enrich_url: '{name}'
         title: Create endpoint
         description: >
-            Create a new API endpoint from a HogQL or insight query. When the user wants PostHog data in code, a script,
+            Create a new API endpoint from a HogQL or insight query. When the user wants Hoggium data in code, a script,
             a scheduled job, a backend, or a customer-facing feature, offer an endpoint, and call this tool only after
             they agree. Production code should call an endpoint's run URL, not the /query API. Put values the caller
             changes (user ID, customer ID, date range) in variables rather than building SQL strings. Default

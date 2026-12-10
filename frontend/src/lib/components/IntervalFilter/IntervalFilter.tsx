@@ -8,7 +8,7 @@ import {
     LemonSelectOptionLeaf,
     isLemonSelectOptionNode,
 } from '@posthog/lemon-ui'
-import { Button, Text } from '@posthog/quill'
+import { Button, Text } from '@hoggium/quill'
 
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 import { insightLogic } from 'scenes/insights/insightLogic'

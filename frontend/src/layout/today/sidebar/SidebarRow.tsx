@@ -1,6 +1,6 @@
 import './sidebar.scss'
 
-import { cn } from '@posthog/quill'
+import { cn } from '@hoggium/quill'
 
 import { SidebarOption } from './SidebarOption'
 
@@ -17,6 +17,7 @@ interface SidebarRowProps {
     /** Keeps the action shown without a hover, for a state the row must always show, like a star. */
     actionVisible?: boolean
     dataAttr?: string
+    disabledReason?: string
     onClick?: () => void
 }
 
@@ -43,6 +44,7 @@ export function SidebarRow({
     action,
     actionVisible = false,
     dataAttr,
+    disabledReason,
     onClick,
 }: SidebarRowProps): JSX.Element {
     return (
@@ -60,6 +62,7 @@ export function SidebarRow({
                 variant={variant}
                 title={label}
                 data-attr={dataAttr}
+                disabledReason={disabledReason}
                 // Capture-phase, so Cmd/Ctrl-clicks count too: the link's own handler returns
                 // for those before it calls onClick. Middle-clicks only fire auxclick.
                 onClickCapture={onClick}

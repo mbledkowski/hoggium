@@ -85,8 +85,8 @@ logger = logging.getLogger(__name__)
 
 # The key check runs on the request path, so it gets a short timeout and doesn't wait out a rate limit.
 CREDENTIAL_CHECK_TIMEOUT_SECONDS = 10
-MISSING_KEY_MESSAGE = "Enter your Mailchimp API key. PostHog doesn't keep it between imports."
-EXPIRED_KEY_MESSAGE = "PostHog deleted the Mailchimp API key when this import ended. Start a new import."
+MISSING_KEY_MESSAGE = "Enter your Mailchimp API key. Hoggium doesn't keep it between imports."
+EXPIRED_KEY_MESSAGE = "Hoggium deleted the Mailchimp API key when this import ended. Start a new import."
 NO_DATA_CENTER_MESSAGE = (
     "This doesn't look like a Mailchimp API key. A key ends with your data center, such as -us21. Copy the whole key "
     "from your Mailchimp API keys page."
@@ -98,7 +98,7 @@ INVALID_KEY_MESSAGE = (
 LOST_ACCESS_MESSAGE = (
     "Mailchimp stopped accepting this API key during the import. Check it's still active and import again."
 )
-RATE_LIMITED_MESSAGE = "Mailchimp kept asking PostHog to slow down. Import again later."
+RATE_LIMITED_MESSAGE = "Mailchimp kept asking Hoggium to slow down. Import again later."
 IMPORT_TAG = "imported-from-mailchimp"
 CAMPAIGNS_SETTING = "campaigns"
 UNSENT_CAMPAIGNS = "unsent"
@@ -115,11 +115,11 @@ _MAILCHIMP_IMAGE = re.compile(
     r"//(?:(?:[a-z0-9-]+\.)*mcusercontent|gallery\.mailchimp|cdn-images\.mailchimp)\.com/", re.IGNORECASE
 )
 HOSTED_IMAGES_NOTE = (
-    "Mailchimp still hosts images in this email. Upload them to PostHog and replace them before you close your "
+    "Mailchimp still hosts images in this email. Upload them to Hoggium and replace them before you close your "
     "Mailchimp account."
 )
 HOSTED_IMAGES_NEXT_STEP = (
-    "Mailchimp keeps hosting the images in your emails. Upload them to PostHog before you close your Mailchimp account."
+    "Mailchimp keeps hosting the images in your emails. Upload them to Hoggium before you close your Mailchimp account."
 )
 # Each audience becomes its own cohort, and the contacts step saves them all in one transaction.
 MAX_AUDIENCES = 500
@@ -141,31 +141,31 @@ _SEGMENT_FIELDS = "segments.id,segments.name,segments.type,total_items"
 UNLISTED_SEGMENTS_NOTE = (
     "Mailchimp couldn't share this audience's tags and segments, so their cohorts stay as they are. Import again."
 )
-STOPPED_READING_NOTE = "Mailchimp failed several reads, so PostHog stopped. Import again later."
+STOPPED_READING_NOTE = "Mailchimp failed several reads, so Hoggium stopped. Import again later."
 UNREADABLE_SEGMENT_NOTE = "Mailchimp couldn't share its members, so its cohort stays as it is. Import again."
 # Mailchimp calls a tag a static segment. A fuzzy segment is one Mailchimp makes for its own use.
 _SEGMENT_KINDS = {"static": "tag", "saved": "segment"}
 NO_AUDIENCES_NOTE = "Mailchimp returned no audiences, so no cohort changed."
 ALL_DELETED_NOTE = (
     "Every audience of this account was deleted in Mailchimp, so this import takes everyone out of this cohort. The "
-    "people stay in PostHog."
+    "people stay in Hoggium."
 )
 NO_AUDIENCES_ROLE_MESSAGE = (
     "Mailchimp returned no audiences, but this API key may not see all of them, so no cohort changed. Import with the "
     "API key of an owner or admin of the account."
 )
 NO_AUDIENCES_UNCONFIRMED_MESSAGE = (
-    "Mailchimp returned no audiences, but PostHog couldn't confirm that with a second read, so no cohort changed. Import "
+    "Mailchimp returned no audiences, but Hoggium couldn't confirm that with a second read, so no cohort changed. Import "
     "again in a few minutes."
 )
-DELETED_AUDIENCE_NOTE = "This audience was deleted in Mailchimp, so this import takes everyone out of its cohort. The people stay in PostHog."
+DELETED_AUDIENCE_NOTE = "This audience was deleted in Mailchimp, so this import takes everyone out of its cohort. The people stay in Hoggium."
 NOT_EMPTIED_NOTE = (
-    "This audience was deleted in Mailchimp, but PostHog couldn't empty its cohort. Import again as someone who can edit "
+    "This audience was deleted in Mailchimp, but Hoggium couldn't empty its cohort. Import again as someone who can edit "
     "it."
 )
 UNCONFIRMED_AUDIENCE_MESSAGE = (
-    "Mailchimp doesn't list the audience of the cohort \"{cohort}\", and PostHog couldn't confirm it was deleted, so no "
-    "cohort changed. Import with the API key of an owner or admin of the account, or delete the cohorts of that audience in PostHog."
+    "Mailchimp doesn't list the audience of the cohort \"{cohort}\", and Hoggium couldn't confirm it was deleted, so no "
+    "cohort changed. Import with the API key of an owner or admin of the account, or delete the cohorts of that audience in Hoggium."
 )
 # Mailchimp says "Owners and Admins have full account access": https://mailchimp.com/help/manage-user-levels-in-your-account/.
 # For any other role, an audience it can't see would look deleted.
@@ -217,7 +217,7 @@ class MailchimpImportProvider(ImportProvider):
     )
     api_key_label = "Mailchimp API key"
     api_key_help = (
-        "Mailchimp API keys can read and change everything in your account. PostHog only reads from it, deletes the "
+        "Mailchimp API keys can read and change everything in your account. Hoggium only reads from it, deletes the "
         "key as soon as the import ends, and asks for it again next time."
     )
     api_key_url = "https://us1.admin.mailchimp.com/account/api/"
@@ -226,15 +226,15 @@ class MailchimpImportProvider(ImportProvider):
         "Mailchimp, so rebuild what you need."
     )
     next_steps = (
-        "Add your sending domain in PostHog and publish its DNS records.",
+        "Add your sending domain in Hoggium and publish its DNS records.",
         "Open each template with notes and fix what they mention, then send yourself a test.",
-        "Mailchimp fills merge tags such as *|COMPANY|* from the audience. PostHog reads *|FNAME|* and *|LNAME|* "
+        "Mailchimp fills merge tags such as *|COMPANY|* from the audience. Hoggium reads *|FNAME|* and *|LNAME|* "
         "from the first_name and last_name person properties and every other tag from the property of the same "
-        "name. The Contacts step fills these in from your merge fields. Send them to PostHog for people who join later.",
+        "name. The Contacts step fills these in from your merge fields. Send them to Hoggium for people who join later.",
         HOSTED_IMAGES_NEXT_STEP,
         "Recipients see the imported audience and group names on the email preferences page. Rename any you don't "
         "want them to see.",
-        "Import once more right before you delete an audience or close your Mailchimp account. PostHog can't see who "
+        "Import once more right before you delete an audience or close your Mailchimp account. Hoggium can't see who "
         "unsubscribed after that. The next import takes everyone out of a deleted audience's cohort.",
         "Once nothing sends through Mailchimp, delete the API key you created for this import.",
     )
@@ -242,7 +242,7 @@ class MailchimpImportProvider(ImportProvider):
         ImportSettingSpec(
             key=CAMPAIGNS_SETTING,
             label="Campaigns",
-            help="Each campaign you import becomes a draft template in PostHog. None of them send on their own.",
+            help="Each campaign you import becomes a draft template in Hoggium. None of them send on their own.",
             choices=(
                 ImportSettingChoice(value=UNSENT_CAMPAIGNS, label="Drafts, paused and scheduled campaigns"),
                 ImportSettingChoice(
@@ -263,10 +263,10 @@ class MailchimpImportProvider(ImportProvider):
             ),
             count_labels=(
                 ("created", "New categories"),
-                ("already_present", "Already in PostHog, left as they are"),
+                ("already_present", "Already in Hoggium, left as they are"),
                 ("empty_audiences", "Empty audiences, not imported"),
                 ("opted_out", "People with a new opt-out"),
-                ("already_opted_out", "People already opted out in PostHog, left as they are"),
+                ("already_opted_out", "People already opted out in Hoggium, left as they are"),
                 ("unsubscribed", "Unsubscribed contacts"),
                 ("never_subscribed", "Contacts who never subscribed or didn't confirm"),
                 ("archived", "Archived contacts"),
@@ -284,10 +284,10 @@ class MailchimpImportProvider(ImportProvider):
             ),
             count_labels=(
                 ("created", "New categories"),
-                ("already_present", "Already in PostHog, left as they are"),
+                ("already_present", "Already in Hoggium, left as they are"),
                 ("hidden_groups", "Hidden group categories, not imported"),
                 ("opted_out", "People with a new group opt-out"),
-                ("already_opted_out", "People already opted out in PostHog, left as they are"),
+                ("already_opted_out", "People already opted out in Hoggium, left as they are"),
                 ("invalid", "Skipped because the address isn't valid"),
                 ("missing", "Audiences Mailchimp couldn't find, skipped"),
             ),
@@ -296,12 +296,12 @@ class MailchimpImportProvider(ImportProvider):
             key="cleaned",
             label="Cleaned contacts",
             description=(
-                "Adds contacts Mailchimp cleaned after their address bounced to your PostHog suppression list. These "
+                "Adds contacts Mailchimp cleaned after their address bounced to your Hoggium suppression list. These "
                 "block all email, as they do in Mailchimp."
             ),
             count_labels=(
                 ("bounced", "Cleaned addresses, which block all email"),
-                ("already_present", "Already in PostHog, left as they are"),
+                ("already_present", "Already in Hoggium, left as they are"),
                 ("invalid", "Skipped because the address isn't valid"),
                 ("missing", "Audiences Mailchimp couldn't find, skipped"),
             ),
@@ -310,12 +310,12 @@ class MailchimpImportProvider(ImportProvider):
             key="complaints",
             label="Abuse reports",
             description=(
-                "Adds contacts who marked a campaign as spam to your PostHog suppression list. These block marketing "
+                "Adds contacts who marked a campaign as spam to your Hoggium suppression list. These block marketing "
                 "email only."
             ),
             count_labels=(
                 ("complained", "Spam complaints, which block marketing email only"),
-                ("already_present", "Already in PostHog, left as they are"),
+                ("already_present", "Already in Hoggium, left as they are"),
                 ("invalid", "Skipped because the address isn't valid"),
                 ("missing", "Audiences Mailchimp couldn't find, skipped"),
             ),
@@ -326,8 +326,8 @@ class MailchimpImportProvider(ImportProvider):
             key="contacts",
             label="Contacts",
             description=(
-                "Matches each subscribed contact to a person in PostHog by email and copies their merge fields where "
-                "PostHog has no value. Fills a cohort with all your subscribed contacts and one for each audience, tag and "
+                "Matches each subscribed contact to a person in Hoggium by email and copies their merge fields where "
+                "Hoggium has no value. Fills a cohort with all your subscribed contacts and one for each audience, tag and "
                 "segment. Tags and segments don't update on their own: import again to refresh their cohorts. "
                 "Contacts who unsubscribed, never subscribed, were archived or were cleaned stay out. Needs Audiences, "
                 "Groups, Cleaned contacts and Abuse reports selected too, so no one who left in Mailchimp gets "
@@ -343,13 +343,13 @@ class MailchimpImportProvider(ImportProvider):
             key="templates",
             label="Templates",
             description=(
-                "Copies your saved templates into your PostHog library, with merge tags converted to Liquid, and notes "
+                "Copies your saved templates into your Hoggium library, with merge tags converted to Liquid, and notes "
                 "anything to review."
             ),
             count_labels=(
                 ("created", "New templates"),
                 ("needs_review", "New templates to review"),
-                ("already_present", "Already in PostHog, left as they are"),
+                ("already_present", "Already in Hoggium, left as they are"),
                 ("no_content", "Skipped because Mailchimp doesn't share their HTML"),
                 ("missing", "Mailchimp couldn't find these, skipped"),
             ),
@@ -358,13 +358,13 @@ class MailchimpImportProvider(ImportProvider):
             key="campaigns",
             label="Campaigns",
             description=(
-                "Copies each campaign's email into your PostHog library as a draft template, with merge tags converted "
+                "Copies each campaign's email into your Hoggium library as a draft template, with merge tags converted "
                 "to Liquid."
             ),
             count_labels=(
                 ("created", "New templates"),
                 ("needs_review", "New templates to review"),
-                ("already_present", "Already in PostHog, left as they are"),
+                ("already_present", "Already in Hoggium, left as they are"),
                 ("no_content", "Skipped because they have no content"),
                 ("missing", "Mailchimp couldn't find these, skipped"),
             ),
@@ -738,7 +738,7 @@ def _save_left_members(context: ImportContext, target: _Target, items: list[dict
                 notes=(
                     f"Subscribed contacts in this audience in Mailchimp: {members}. "
                     + (
-                        "The Contacts step matches them to people in PostHog."
+                        "The Contacts step matches them to people in Hoggium."
                         if "contacts" in context.steps
                         else "To send to them, import again with Contacts selected."
                     ),
@@ -915,9 +915,9 @@ def _fetch_contacts(client: MailchimpClient, context: ImportContext) -> Iterator
             if page.checkpoint and page.checkpoint.get("restarts"):
                 # Contacts collected before the list changed may have left it, so the step starts over.
                 raise ImportProviderUnavailable(
-                    f"{_audience_name(audience)}: this audience changed in Mailchimp while PostHog read it."
+                    f"{_audience_name(audience)}: this audience changed in Mailchimp while Hoggium read it."
                 )
-            # Holds the contacts in memory. Nothing reaches PostHog until the page this step yields saves.
+            # Holds the contacts in memory. Nothing reaches Hoggium until the page this step yields saves.
             _whole_lists_only(page).save()
             read += page.processed
         name = _audience_name(audience)
@@ -1111,7 +1111,7 @@ def _read_segment(
         for page in _read_targets(client, [target], None, collect):
             restarted = page.checkpoint is not None and page.checkpoint.get("restarts")
             if restarted or page.save().warnings:
-                return "It changed in Mailchimp while PostHog read it, so its cohort stays as it is. Import again."
+                return "It changed in Mailchimp while Hoggium read it, so its cohort stays as it is. Import again."
     except (MailchimpKeyRejected, MailchimpRateLimited):
         raise
     except MailchimpAPIError:
@@ -1507,7 +1507,7 @@ def _read_template(
             label=label,
             skipped=(
                 "Mailchimp's API doesn't share this template's HTML, and no recent campaign made from it has any. In Mailchimp, "
-                "export the template as HTML, then paste it into a new PostHog template. Or create a campaign from it "
+                "export the template as HTML, then paste it into a new Hoggium template. Or create a campaign from it "
                 "and import again."
             ),
         )
@@ -1604,7 +1604,7 @@ def _read_campaign(
         subject = subject_lines[0]
         if len(subject_lines) > 1:
             extra_notes.append(
-                f"This campaign tests {len(subject_lines)} subject lines in Mailchimp. PostHog used the first one."
+                f"This campaign tests {len(subject_lines)} subject lines in Mailchimp. Hoggium used the first one."
             )
     if not body.strip() and not text.strip() and variants:
         # An A/B test keeps its content per variation, and a template holds one email.
@@ -1612,7 +1612,7 @@ def _read_campaign(
         if len(variants) > 1:
             label_text = _clean(variants[0].get("content_label")) or "the first one"
             extra_notes.append(
-                f"This campaign is an A/B test with {len(variants)} variations. PostHog imported {label_text}."
+                f"This campaign is an A/B test with {len(variants)} variations. Hoggium imported {label_text}."
             )
     if not body.strip() and text.strip():
         # A plain-text campaign has no HTML, so the text becomes a simple HTML body the editor can open.
@@ -1677,7 +1677,7 @@ def _save_emails(context: ImportContext, emails: list[_Email]) -> SavedPage:
                     label=source.label,
                     status="skipped",
                     notes=(
-                        f"A template with the key {source.key} is already in PostHog, or was deleted there, so it "
+                        f"A template with the key {source.key} is already in Hoggium, or was deleted there, so it "
                         "stays as it is.",
                     ),
                 )

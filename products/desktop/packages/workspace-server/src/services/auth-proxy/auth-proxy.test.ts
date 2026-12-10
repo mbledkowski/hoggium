@@ -1,5 +1,5 @@
 import http from "node:http";
-import type { RootLogger } from "@posthog/di/logger";
+import type { RootLogger } from "@hoggium/di/logger";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AuthProxyService, MAX_BODY_BYTES, PROXY_TIMEOUTS } from "./auth-proxy";
 import type {
@@ -1075,7 +1075,7 @@ describe("AuthProxyService gateway sessions", () => {
     source.getRoute.mockResolvedValue({
       mode: "blocked",
       reason: "not_rolled_out",
-      detail: "PostHog AI isn't available for this project right now.",
+      detail: "Hoggium AI isn't available for this project right now.",
       status: 403,
     });
 
@@ -1089,7 +1089,7 @@ describe("AuthProxyService gateway sessions", () => {
       error: {
         type: "permission_error",
         code: "not_rolled_out",
-        message: "PostHog AI isn't available for this project right now.",
+        message: "Hoggium AI isn't available for this project right now.",
       },
     });
     expect(goFetch).not.toHaveBeenCalled();
@@ -1138,7 +1138,7 @@ describe("AuthProxyService gateway sessions", () => {
     source.getRoute.mockResolvedValue({
       mode: "blocked",
       reason: "credit_bucket_exhausted",
-      detail: "Your organization has reached its PostHog Desktop usage limit",
+      detail: "Your organization has reached its Hoggium Desktop usage limit",
       status: 402,
     });
 
@@ -1153,7 +1153,7 @@ describe("AuthProxyService gateway sessions", () => {
     };
     expect(body.error.code).toBe("credit_bucket_exhausted");
     expect(body.error.message).toBe(
-      "Your organization has reached its PostHog Desktop usage limit",
+      "Your organization has reached its Hoggium Desktop usage limit",
     );
   });
 

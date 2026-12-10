@@ -2,7 +2,7 @@ import type { Decorator, Meta, StoryObj } from '@storybook/react'
 import { within } from '@testing-library/dom'
 
 import { LemonButton } from '@posthog/lemon-ui'
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import { FEATURE_FLAGS } from 'lib/constants'
 import { QuillSurfaceContext } from 'lib/ui/QuillSurface/quillSurfaceContext'

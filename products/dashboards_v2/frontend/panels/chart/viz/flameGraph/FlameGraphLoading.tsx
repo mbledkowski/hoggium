@@ -1,6 +1,6 @@
 import './FlameGraphLoading.css'
 
-import { Skeleton } from '@posthog/quill'
+import { Skeleton } from '@hoggium/quill'
 
 // Each row's frames as widths, narrowing with depth like a call stack.
 const ROWS = [['full'], ['3-5', '1-3'], ['2-5', '1-6', '1-5'], ['1-4', '1-12']]

@@ -1,7 +1,7 @@
 import { ReactNode, RefCallback, useId } from 'react'
 
 import { IconChevronRight } from '@posthog/icons'
-import { AutocompleteItem, Button, cn } from '@posthog/quill'
+import { AutocompleteItem, Button, cn } from '@hoggium/quill'
 
 import { SidebarSectionResizeHandle } from './SidebarSectionResizeHandle'
 import { SECTION_TOGGLE_ATTR } from './sidebarTreeKeys'
@@ -16,7 +16,7 @@ const TRIGGER_CLASS_NAME =
 
 export interface SidebarSectionProps {
     label: string
-    /** Shows before the label, for a section whose source matters, such as the PostHog mark. */
+    /** Shows before the label, for a section whose source matters, such as the Hoggium mark. */
     icon?: JSX.Element | null
     open: boolean
     /** Shows next to the label while the section is collapsed. */

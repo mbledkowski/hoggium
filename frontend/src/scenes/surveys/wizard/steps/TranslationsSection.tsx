@@ -5,6 +5,7 @@ import { LemonButton, LemonDialog, LemonInputSelect, LemonTag } from '@posthog/l
 
 import { GuidedWizardPanel } from 'lib/components/GuidedWizard/GuidedWizardPanel'
 import { GuidedWizardSection } from 'lib/components/GuidedWizard/GuidedWizardSection'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 
 import { BaseLanguagePicker } from '../../BaseLanguagePicker'
 import { COMMON_LANGUAGES, getSurveyLanguageLabel, getSurveyLanguageName } from '../../language'
@@ -29,6 +30,7 @@ export function TranslationsSection({ editingLanguage, setEditingLanguage }: Tra
     const { survey, generatingTranslationDrafts, dataProcessingAccepted, aiGeneratedTranslationFields } =
         useValues(surveyLogic)
     const { generateTranslationDrafts } = useActions(surveyLogic)
+    const { proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
 
     const {
         baseLanguage,
@@ -122,11 +124,12 @@ export function TranslationsSection({ editingLanguage, setEditingLanguage }: Tra
                                     icon={<IconSparkles />}
                                     loading={generatingTranslationDrafts}
                                     disabledReason={
-                                        survey.id === 'new'
+                                        proprietaryFeaturesDisabledReason ??
+                                        (survey.id === 'new'
                                             ? 'Save the survey before generating translations'
                                             : !dataProcessingAccepted
                                               ? 'AI data processing must be approved to generate translations'
-                                              : undefined
+                                              : undefined)
                                     }
                                     onClick={() => generateTranslationDrafts(activeLanguage)}
                                 >

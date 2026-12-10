@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { IconWarning } from '@posthog/icons'
-import { Button, Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@posthog/quill'
+import { Button, Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@hoggium/quill'
 
 import { releaseLogic } from './releaseLogic'
 

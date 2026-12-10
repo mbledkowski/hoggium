@@ -1,11 +1,7 @@
 import { useValues } from 'kea'
 
-import * as asleepPng from '@posthog/brand/hoggies/png/asleep'
-import * as magnifyingGlassPng from '@posthog/brand/hoggies/png/magnifying-glass'
 import { LemonButton, LemonTag, Link } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
-import { cn } from 'lib/utils/css-classes'
 import { urls } from 'scenes/urls'
 
 import { observationsDockLogic } from '../logics/observationsDockLogic'
@@ -14,9 +10,6 @@ import { ScanBlock } from '../utils/scanEligibility'
 import { VisionDocsLink } from './DocsLink'
 import { ScannerPicker } from './ScannerPicker'
 import { scannerTypeIcon } from './ScannerTypeBadge'
-
-const HedgehogMagnifyingGlass = pngHoggie(magnifyingGlassPng)
-const HedgehogAsleep = pngHoggie(asleepPng)
 
 const SKIPPED_TITLE: Partial<Record<ScanBlock['kind'], string>> = {
     too_short: 'Too short to scan',
@@ -61,9 +54,9 @@ const EXAMPLE_SCANS: ExampleScan[] = [
     },
 ]
 
-function ExampleScanRows({ className }: { className?: string }): JSX.Element {
+function ExampleScanRows(): JSX.Element {
     return (
-        <div className={cn('relative flex min-w-0 flex-col', className)} data-attr="vision-observations-empty-examples">
+        <div className="relative flex min-w-0 flex-col" data-attr="vision-observations-empty-examples">
             <span className="pb-1 text-xs text-secondary">Examples, not your data</span>
             <div className="rounded border border-primary opacity-60">
                 {EXAMPLE_SCANS.map((scan) => (
@@ -113,7 +106,6 @@ export function RecordingObservationsEmptyState({
     if (scanBlock) {
         return (
             <div className="flex flex-wrap items-center gap-4 px-4 py-3" data-attr={SKIPPED_ATTR[surface]}>
-                <HedgehogAsleep className="h-14 w-14 shrink-0" />
                 <div className="flex min-w-0 flex-1 basis-64 flex-col gap-0.5">
                     <span className="text-sm font-semibold">
                         {SKIPPED_TITLE[scanBlock.kind] ?? 'Replay vision skipped this recording'}
@@ -135,8 +127,7 @@ export function RecordingObservationsEmptyState({
 
     return (
         <div className="@container" data-attr={EMPTY_ATTR[surface]}>
-            <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-3 px-4 py-4 @[760px]:grid-cols-[6rem_minmax(0,1fr)_minmax(14rem,36%)] @[760px]:gap-x-5 @[760px]:px-5">
-                <HedgehogMagnifyingGlass className="h-16 w-16 @[760px]:h-24 @[760px]:w-24" />
+            <div className="grid items-center gap-y-3 px-4 py-4 @[760px]:grid-cols-[minmax(0,1fr)_minmax(14rem,36%)] @[760px]:gap-x-5 @[760px]:px-5">
                 <div className="flex min-w-0 flex-col gap-2">
                     <span className="text-sm font-semibold">No observations yet</span>
                     <p className="m-0 max-w-[52ch] text-xs text-secondary">
@@ -168,7 +159,7 @@ export function RecordingObservationsEmptyState({
                         </VisionDocsLink>
                     </div>
                 </div>
-                <ExampleScanRows className="col-span-2 @[760px]:col-span-1" />
+                <ExampleScanRows />
             </div>
         </div>
     )

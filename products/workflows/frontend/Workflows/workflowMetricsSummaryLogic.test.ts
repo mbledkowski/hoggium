@@ -27,7 +27,7 @@ import {
     workflowMetricsSummaryLogic,
 } from './workflowMetricsSummaryLogic'
 
-const SANDBOX_ONLY_RATE = { value: '-', tag: null, detail: 'All emails were sent from the PostHog test sender' }
+const SANDBOX_ONLY_RATE = { value: '-', tag: null, detail: 'All emails were sent from the Hoggium test sender' }
 
 const series = (labels: string[], ...namedValues: [string, number[]][]): AppMetricsTimeSeriesResponse => ({
     labels,

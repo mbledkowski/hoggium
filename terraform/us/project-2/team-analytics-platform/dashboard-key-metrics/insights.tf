@@ -1,8 +1,8 @@
 # =============================================================================
-# PostHog Insights Configuration
+# Hoggium Insights Configuration
 # =============================================================================
 #
-# This file demonstrates how to manage PostHog insights using Terraform.
+# This file demonstrates how to manage Hoggium insights using Terraform.
 # Insights can be linked to dashboards via dashboard_ids.
 #
 # For more information, see:
@@ -192,7 +192,7 @@ locals {
   })
 }
 
-# Terraform configuration for PostHog insight
+# Terraform configuration for Hoggium insight
 # Compatible with posthog provider v1.0
 # Source insight ID: 5089102
 # Short ID: tycwiOT1
@@ -271,7 +271,7 @@ resource "posthog_insight" "shared_dashboard_stats" {
   dashboard_ids = [posthog_dashboard.team_analytics_platform_key_metrics.id]
 }
 
-# Terraform configuration for PostHog insight
+# Terraform configuration for Hoggium insight
 # Compatible with posthog provider v1.0
 # Source insight ID: 5088513
 # Short ID: DeafU0xe
@@ -334,7 +334,7 @@ resource "posthog_insight" "dashboards_created_from_template_unique_users" {
   dashboard_ids = [posthog_dashboard.team_analytics_platform_key_metrics.id, 778670]
 }
 
-# Terraform configuration for PostHog insight
+# Terraform configuration for Hoggium insight
 # Compatible with posthog provider v1.0
 # Source insight ID: 5089292
 # Short ID: lvR7dwxH
@@ -383,7 +383,7 @@ resource "posthog_insight" "export_successes_and_failures" {
   description   = "More details about the unknown errors can be found here: ${each.value.unknown_result_sql}"
 }
 
-# Terraform configuration for PostHog insight
+# Terraform configuration for Hoggium insight
 # Compatible with posthog provider v1.0
 # Source insight ID: 3901616
 # Short ID: KUvN6RsQ
@@ -431,7 +431,7 @@ resource "posthog_insight" "usage_by_role" {
   dashboard_ids = [posthog_dashboard.team_analytics_platform_key_metrics.id]
 }
 
-# Terraform configuration for PostHog insight
+# Terraform configuration for Hoggium insight
 # Compatible with posthog provider v1.0
 # Source insight ID: 5088924
 # Short ID: GhRIGhBU
@@ -488,7 +488,7 @@ resource "posthog_insight" "alert_creation" {
   dashboard_ids = [posthog_dashboard.team_analytics_platform_key_metrics.id]
 }
 
-# Terraform configuration for PostHog insight
+# Terraform configuration for Hoggium insight
 # Compatible with posthog provider v1.0
 # Source insight ID: 5512297
 # Short ID: pfwTATaa
@@ -585,7 +585,7 @@ resource "posthog_insight" "api_calls_originating_from_our_terraform_provider" {
   dashboard_ids = [posthog_dashboard.team_analytics_platform_key_metrics.id, 821321]
 }
 
-# Terraform configuration for PostHog insight
+# Terraform configuration for Hoggium insight
 # Compatible with posthog provider v1.0.6
 # Source insight ID: 7067184
 # Short ID: a5XEngMW
@@ -628,7 +628,7 @@ resource "posthog_insight" "dashboard_created_unique_users_by_event_s_source" {
   dashboard_ids = [posthog_dashboard.team_analytics_platform_key_metrics.id]
 }
 
-# Terraform configuration for PostHog insight
+# Terraform configuration for Hoggium insight
 # Compatible with posthog provider v1.0.6
 # Source insight ID: 6984945
 # Short ID: US61ntVv

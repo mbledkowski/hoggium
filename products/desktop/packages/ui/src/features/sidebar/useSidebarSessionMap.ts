@@ -1,4 +1,4 @@
-import { computeSidebarSessionSignature } from "@posthog/core/sidebar/buildSidebarData";
+import { computeSidebarSessionSignature } from "@hoggium/core/sidebar/buildSidebarData";
 import type { AgentSession } from "@posthog/shared";
 import { useMemo } from "react";
 import { useSessionStore } from "../sessions/sessionStore";

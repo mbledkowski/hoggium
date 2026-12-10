@@ -12,7 +12,7 @@ import {
     Tooltip,
     TooltipContent,
     TooltipTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import type { TopicClusterApi } from '../generated/api.schemas'
 import { TopicCoverageBar } from '../tabs/TopicCoverageBar'

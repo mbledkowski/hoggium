@@ -1,8 +1,8 @@
 #!/bin/bash
 # phw: shell function for working with git worktrees, sourced by bin/dev-shell.sh.
 
-# Find bin/posthog-worktree in the owning checkout, regardless of cwd.
-PHW_ROOT="${POSTHOG_DEV_ROOT:-}"
+# Find bin/hoggium-worktree in the owning checkout, regardless of cwd.
+PHW_ROOT="${HOGGIUM_DEV_ROOT:-}"
 source "$PHW_ROOT/bin/helpers/_utils.sh" 2>/dev/null || {
     # Fallback error function if utils not available
     error() { echo "Error: $*" >&2; }
@@ -36,8 +36,8 @@ _switch_to_worktree() {
         _clean_environment
         cd "$worktree_path"
         # Don't source .envrc in an unreviewed worktree: it runs code from that branch.
-        if [[ ! -x .posthog-dev/venv/bin/python ]]; then
-            echo "This worktree has no dev environment yet. Review it, then run: $PHW_ROOT/bin/posthog-worktree setup \"${worktree_path}\""
+        if [[ ! -x .hoggium-dev/venv/bin/python ]]; then
+            echo "This worktree has no dev environment yet. Review it, then run: $PHW_ROOT/bin/hoggium-worktree setup \"${worktree_path}\""
         else
             _activate_env
         fi
@@ -48,7 +48,7 @@ _switch_to_worktree() {
 }
 
 phw() {
-    local script_path="$PHW_ROOT/bin/posthog-worktree"
+    local script_path="$PHW_ROOT/bin/hoggium-worktree"
     local command="$1"
     local branch="$2"
     

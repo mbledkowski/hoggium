@@ -1,4 +1,4 @@
-import { Empty, EmptyDescription, EmptyHeader } from '@posthog/quill'
+import { Empty, EmptyDescription, EmptyHeader } from '@hoggium/quill'
 
 export function GovernanceTableEmpty({ children }: { children: string }): JSX.Element {
     return (

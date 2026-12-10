@@ -1,7 +1,7 @@
 import { ReactNode, useState } from 'react'
 
 import { IconLive } from '@posthog/icons'
-import { Badge, Collapsible, CollapsibleContent, CollapsibleTrigger } from '@posthog/quill'
+import { Badge, Collapsible, CollapsibleContent, CollapsibleTrigger } from '@hoggium/quill'
 
 export function OngoingRecordingsGroup({
     count,

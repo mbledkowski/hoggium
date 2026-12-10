@@ -8,14 +8,14 @@ import {
   TerminalIcon,
   WarningIcon,
 } from "@phosphor-icons/react";
-import type { MentionChip } from "@posthog/core/message-editor/content";
-import { xmlToContent } from "@posthog/core/message-editor/content";
+import type { MentionChip } from "@hoggium/core/message-editor/content";
+import { xmlToContent } from "@hoggium/core/message-editor/content";
 import { Chip } from "@posthog/quill";
 import { splitMentionSegments } from "@posthog/shared";
-import { splitLinkSegments } from "@posthog/ui/features/canvas/utils/linkify";
-import { GithubRefChip } from "@posthog/ui/features/editor/components/GithubRefChip";
-import { parseGithubIssueUrl } from "@posthog/ui/features/message-editor/githubIssueUrl";
-import { handleShareLinkClick } from "@posthog/ui/utils/shareLinks";
+import { splitLinkSegments } from "@hoggium/ui/features/canvas/utils/linkify";
+import { GithubRefChip } from "@hoggium/ui/features/editor/components/GithubRefChip";
+import { parseGithubIssueUrl } from "@hoggium/ui/features/message-editor/githubIssueUrl";
+import { handleShareLinkClick } from "@hoggium/ui/utils/shareLinks";
 import { Fragment, useMemo } from "react";
 import "./mention-chip.css";
 

@@ -2,7 +2,7 @@
 module.exports = (config) => ({
     type: 'widget',
     name: 'HedgehogWidget',
-    displayName: 'Hedgehog',
+    displayName: 'Charts',
     // Relative to the app's bundle id, so each app variant gets its own widget id.
     bundleIdentifier: '.HedgehogWidget',
     // Interactive widgets (Button(intent:)) and animated changes between timeline entries need iOS 17.

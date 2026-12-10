@@ -5,7 +5,9 @@ from products.workflows.backend.facade.api import get_email_sending_state, list_
 from products.workflows.backend.facade.contracts import OwnedWorkflowHealth
 
 SENDING_SUSPENDED = "Email sending is suspended for this project"
-SENDING_SUSPENDED_DETAIL = "Workflow and broadcast emails are not delivered. Contact support to turn sending back on"
+SENDING_SUSPENDED_DETAIL = (
+    "Workflow and broadcast emails are not delivered. Contact your instance administrator to turn sending back on"
+)
 EMAILS_PAUSED = "Emails are paused for workflow ‘{workflow}’"
 EMAILS_PAUSED_DETAIL = "It sends no emails until sending resumes"
 FAILING = "Workflow ‘{workflow}’ failed {failed} times in the last 7 days"

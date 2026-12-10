@@ -1,5 +1,5 @@
-import type { GithubConnectClient } from "@posthog/core/onboarding/identifiers";
-import { getAuthenticatedClient } from "@posthog/ui/features/auth/authClientImperative";
+import type { GithubConnectClient } from "@hoggium/core/onboarding/identifiers";
+import { getAuthenticatedClient } from "@hoggium/ui/features/auth/authClientImperative";
 
 async function authedClient() {
   const client = await getAuthenticatedClient();

@@ -3,10 +3,10 @@ import {
   fileChannelTaskInput,
   listChannelTasksInput,
   unfileChannelTaskInput,
-} from "@posthog/core/canvas/channelTaskSchemas";
-import { CHANNEL_TASKS_SERVICE } from "@posthog/core/canvas/identifiers";
-import type { IChannelTasksService } from "@posthog/core/canvas/services";
-import { publicProcedure, router } from "@posthog/host-trpc/trpc";
+} from "@hoggium/core/canvas/channelTaskSchemas";
+import { CHANNEL_TASKS_SERVICE } from "@hoggium/core/canvas/identifiers";
+import type { IChannelTasksService } from "@hoggium/core/canvas/services";
+import { publicProcedure, router } from "@hoggium/host-trpc/trpc";
 import { z } from "zod";
 
 export const channelTasksRouter = router({

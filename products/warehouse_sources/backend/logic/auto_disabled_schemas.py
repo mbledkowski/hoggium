@@ -1,4 +1,4 @@
-"""Schemas PostHog stopped syncing itself after an error that retrying would not fix, and turning them back on.
+"""Schemas Hoggium stopped syncing itself after an error that retrying would not fix, and turning them back on.
 
 `auto_disabled_at` tells these apart from schemas the user turned off or that discovery left off. Only a schema
 with the stamp set is ever listed here.

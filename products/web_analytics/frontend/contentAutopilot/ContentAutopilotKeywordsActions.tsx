@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { IconPencil } from '@posthog/icons'
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import { contentAutopilotKeywordsLogic } from './contentAutopilotKeywordsLogic'
 import { ContentAutopilotKeywordSuggestButton } from './ContentAutopilotKeywordSuggestButton'

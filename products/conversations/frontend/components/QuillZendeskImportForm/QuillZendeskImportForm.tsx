@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 import { useId } from 'react'
 
-import { Field, FieldLabel, Input, Text } from '@posthog/quill'
+import { Field, FieldLabel, Input, Text } from '@hoggium/quill'
 
 import { zendeskImportLogic } from '../../scenes/settings/zendeskImportLogic'
 import { QuillImportInboxField } from '../QuillImportInboxField/QuillImportInboxField'

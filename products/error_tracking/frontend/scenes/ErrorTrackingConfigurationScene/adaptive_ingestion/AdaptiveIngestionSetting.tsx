@@ -2,7 +2,7 @@ import { useActions, useValues } from 'kea'
 import { useId } from 'react'
 
 import { LemonBanner, LemonSwitch } from '@posthog/lemon-ui'
-import { Field, FieldLabel, Item, ItemContent, ItemDescription, Skeleton, Switch } from '@posthog/quill'
+import { Field, FieldLabel, Item, ItemContent, ItemDescription, Skeleton, Switch } from '@hoggium/quill'
 
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 import { LemonSkeleton } from 'lib/lemon-ui/LemonSkeleton'

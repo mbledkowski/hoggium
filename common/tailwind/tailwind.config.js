@@ -43,7 +43,7 @@ const deprecatedColors = {
     'danger-3000-button-border-light': 'var(--danger-3000-button-border-light)',
     'danger-3000-button-border-hover-light': 'var(--danger-3000-button-border-hover-light)',
 
-    // PostHog 3000 - Dark mode
+    // Hoggium 3000 - Dark mode
     'text-3000-dark': 'var(--text-3000-dark)',
     'text-secondary-3000-dark': 'var(--color-text-secondary-3000-dark)',
     'muted-3000-dark': 'var(--muted-3000-dark)',
@@ -287,9 +287,9 @@ const deprecatedColors = {
     'border-bold': 'var(--border-bold)',
     transparent: 'var(--transparent)',
     link: 'var(--link)',
-    'brand-blue': 'var(--brand-blue)',
     'brand-red': 'var(--brand-red)',
-    'brand-yellow': 'var(--brand-yellow)',
+    'brand-green': 'var(--brand-green)',
+    'brand-purple': 'var(--brand-purple)',
     'brand-key': 'var(--brand-key)',
     accent: 'var(--color-accent)',
     'text-3000': 'var(--text-3000)',
@@ -337,11 +337,11 @@ const config = {
         '../../products/**/frontend/**/*.{ts,tsx}',
         '../../products/**/mcp/apps/**/*.{ts,tsx}',
         '../../services/mcp/src/ui-apps/lib/**/*.{ts,tsx}',
-        // @posthog/quill ships BEM CSS for component look, but uses Tailwind
+        // @hoggium/quill ships BEM CSS for component look, but uses Tailwind
         // utilities for layout/spacing in its compiled JS. Scan dist here so
         // those utilities get compiled into this pre-built Tailwind bundle.
         '../../packages/quill/packages/quill/dist/**/*.{js,cjs}',
-        // @posthog/quill-charts is consumed from source; its overlays, legends and
+        // @hoggium/quill-charts is consumed from source; its overlays, legends and
         // blocks use Tailwind utilities, so scan its src or those classes get purged.
         '../../packages/quill/packages/charts/src/**/*.{ts,tsx}',
         '!../../frontend/src/**/*Type.ts',
@@ -771,7 +771,6 @@ const config = {
             fontFamily: {
                 sans: [
                     'Emoji Flags Polyfill',
-                    'RoundHog',
                     '-apple-system',
                     'BlinkMacSystemFont',
                     'Inter',
@@ -787,7 +786,6 @@ const config = {
                 ],
                 title: [
                     'Emoji Flags Polyfill',
-                    'RoundHog',
                     '-apple-system',
                     'BlinkMacSystemFont',
                     'Inter',

@@ -1,11 +1,11 @@
-import { blockDefinition } from "@posthog/core/canvas/blockLibrary/blockDefinitions";
-import type { SourceDropTarget } from "@posthog/core/canvas/blockLibrary/sourceEdits";
-import type { CanvasEditSelection } from "@posthog/ui/features/canvas/blocks/canvasSourceStore";
+import { blockDefinition } from "@hoggium/core/canvas/blockLibrary/blockDefinitions";
+import type { SourceDropTarget } from "@hoggium/core/canvas/blockLibrary/sourceEdits";
+import type { CanvasEditSelection } from "@hoggium/ui/features/canvas/blocks/canvasSourceStore";
 import {
   canvasEditorFrame,
   postToCanvasEditor,
-} from "@posthog/ui/features/canvas/blocks/editorFrame";
-import { libraryLabel } from "@posthog/ui/features/canvas/blocks/libraryCatalog";
+} from "@hoggium/ui/features/canvas/blocks/editorFrame";
+import { libraryLabel } from "@hoggium/ui/features/canvas/blocks/libraryCatalog";
 import { create } from "zustand";
 
 export type SourceDragSource =

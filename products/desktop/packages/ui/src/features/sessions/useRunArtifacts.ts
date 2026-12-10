@@ -1,15 +1,15 @@
 import {
   SESSION_SERVICE,
   type SessionService,
-} from "@posthog/core/sessions/sessionService";
-import { useService } from "@posthog/di/react";
+} from "@hoggium/core/sessions/sessionService";
+import { useService } from "@hoggium/di/react";
 import type { TaskRunArtifact } from "@posthog/shared";
 import {
   getAuthIdentity,
   useAuthStateValue,
-} from "@posthog/ui/features/auth/store";
-import { useCompletedArtifactUploads } from "@posthog/ui/features/sessions/components/countArtifactUploads";
-import { useSessionSelector } from "@posthog/ui/features/sessions/sessionStore";
+} from "@hoggium/ui/features/auth/store";
+import { useCompletedArtifactUploads } from "@hoggium/ui/features/sessions/components/countArtifactUploads";
+import { useSessionSelector } from "@hoggium/ui/features/sessions/sessionStore";
 import {
   keepPreviousData,
   type UseQueryResult,

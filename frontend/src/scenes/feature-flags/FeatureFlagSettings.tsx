@@ -3,7 +3,7 @@ import { Form, Field as KeaField } from 'kea-forms'
 import { useId } from 'react'
 
 import { LemonButton, LemonDialog, LemonSwitch, LemonTextArea } from '@posthog/lemon-ui'
-import { Button, Field, FieldError, FieldLabel, Switch, Textarea } from '@posthog/quill'
+import { Button, Field, FieldError, FieldLabel, Switch, Textarea } from '@hoggium/quill'
 
 import { RestrictionScope, useRestrictedArea } from 'lib/components/RestrictedArea'
 import { TeamMembershipLevel } from 'lib/constants'

@@ -23,7 +23,7 @@ export const getAnthropicSteps = (ctx: OnboardingComponentsContext): StepDefinit
                         </Markdown>
                     </CalloutBox>
 
-                    <Markdown>Install the PostHog SDK and the Anthropic SDK.</Markdown>
+                    <Markdown>Install the SDK and the Anthropic SDK.</Markdown>
 
                     <CodeBlock
                         blocks={[
@@ -48,13 +48,13 @@ export const getAnthropicSteps = (ctx: OnboardingComponentsContext): StepDefinit
             ),
         },
         {
-            title: 'Configure PostHog',
+            title: 'Configure Hoggium',
             badge: 'required',
             content: (
                 <>
                     <Markdown>
                         {dedent`
-                            Create a PostHog client, then swap in PostHog's Anthropic wrapper.
+                            Create a client, then swap in the SDK's Anthropic wrapper.
                         `}
                     </Markdown>
 
@@ -103,7 +103,7 @@ export const getAnthropicSteps = (ctx: OnboardingComponentsContext): StepDefinit
                 <>
                     <Markdown>
                         {dedent`
-                            When you use the wrapped client to call Anthropic, PostHog automatically captures an
+                            When you use the wrapped client to call Anthropic, Hoggium automatically captures an
                             \`$ai_generation\` event.
                         `}
                     </Markdown>

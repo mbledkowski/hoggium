@@ -1,6 +1,7 @@
 from datetime import timedelta
 from decimal import Decimal
 
+import pytest
 from posthog.test.base import APIBaseTest
 from unittest.mock import MagicMock, patch
 
@@ -28,17 +29,7 @@ from products.billing_alerts.backend.presentation.serializers import (
 from products.cdp.backend.models.hog_functions.hog_function import HogFunction
 
 
-class TestBillingAlertAPI(APIBaseTest):
-    def setUp(self) -> None:
-        super().setUp()
-        self.organization_membership.level = OrganizationMembership.Level.ADMIN
-        self.organization_membership.save()
-        self.url = f"/api/organizations/{self.organization.id}/billing/alerts/"
-        # The API is gated behind the `billing-alerts` flag; enable it for the default test org.
-        ff_patcher = patch("posthoganalytics.feature_enabled", return_value=True)
-        ff_patcher.start()
-        self.addCleanup(ff_patcher.stop)
-
+class _BillingAlertAPITestBase(APIBaseTest):
     def _payload(self, **overrides) -> dict:
         payload = {
             "name": "Period spend cap",
@@ -85,6 +76,19 @@ class TestBillingAlertAPI(APIBaseTest):
             for config in EVENT_KIND_CONFIG.values()
         ]
         return destinations[0]
+
+
+@pytest.mark.skip(reason="Billing alert HTTP routes are intentionally disabled in this fork")
+class TestBillingAlertAPIRoutesDisabled(_BillingAlertAPITestBase):
+    def setUp(self) -> None:
+        super().setUp()
+        self.organization_membership.level = OrganizationMembership.Level.ADMIN
+        self.organization_membership.save()
+        self.url = f"/api/organizations/{self.organization.id}/billing/alerts/"
+        # The API is gated behind the `billing-alerts` flag; enable it for the default test org.
+        ff_patcher = patch("posthoganalytics.feature_enabled", return_value=True)
+        ff_patcher.start()
+        self.addCleanup(ff_patcher.stop)
 
     def test_create_billing_alert(self) -> None:
         response = self.client.post(self.url, self._payload(), format="json")
@@ -270,21 +274,6 @@ class TestBillingAlertAPI(APIBaseTest):
         assert alert.snoozed_until == snoozed_until
         assert alert.consecutive_failures == 3
 
-    def test_model_rejects_execution_team_from_different_organization(self) -> None:
-        other_org = Organization.objects.create(name="Other")
-        other_team = Team.objects.create(organization=other_org, name="Other project")
-        alert = BillingAlertConfiguration(
-            organization_id=self.organization.id,
-            team_id=other_team.id,
-            name="Daily spend spike",
-            metric=BillingAlertConfiguration.Metric.SPEND,
-            threshold_type=BillingAlertConfiguration.ThresholdType.RELATIVE_INCREASE,
-            threshold_percentage=Decimal("50"),
-        )
-
-        with self.assertRaises(ValidationError):
-            alert.full_clean()
-
     def test_list_is_scoped_to_organization(self) -> None:
         other_org = Organization.objects.create(name="Other")
         other_team = Team.objects.create(organization=other_org, name="Other project")
@@ -303,26 +292,6 @@ class TestBillingAlertAPI(APIBaseTest):
         assert response.status_code == status.HTTP_200_OK
         results = response.json()["results"]
         assert [row["name"] for row in results] == ["Visible alert"]
-
-    def test_complete_destinations_are_loaded_once_for_alert_list_serializer(self) -> None:
-        slack_alert = self._alert(name="Slack alert")
-        webhook_alert = self._alert(name="Webhook alert")
-        empty_alert = self._alert(name="Empty alert")
-        self._destination(slack_alert, "template-slack")
-        self._destination(slack_alert, "template-slack")
-        self._destination(webhook_alert, "template-webhook")
-
-        serializer = BillingAlertConfigurationSerializer(
-            [slack_alert, webhook_alert, empty_alert],
-            many=True,
-        )
-
-        with self.assertNumQueries(1):
-            data = list(serializer.data)
-
-        assert len(data[0]["destinations"][0]["hog_function_ids"]) == len(EVENT_KIND_CONFIG)
-        assert len(data[1]["destinations"][0]["hog_function_ids"]) == len(EVENT_KIND_CONFIG)
-        assert data[2]["destinations"] == []
 
     def test_api_is_gated_behind_billing_alerts_flag(self) -> None:
         with patch("posthoganalytics.feature_enabled", return_value=False):
@@ -371,42 +340,6 @@ class TestBillingAlertAPI(APIBaseTest):
 
         assert response.status_code == status.HTTP_403_FORBIDDEN
         assert not BillingAlertConfiguration.objects.exists()
-
-    def test_webhook_destinations_require_https(self) -> None:
-        serializer = BillingAlertDestinationCreateDataSerializer(
-            data={"type": "webhook", "webhook_url": "http://example.com/billing-alert"},
-        )
-
-        assert serializer.is_valid() is False
-        assert "webhook_url" in serializer.errors
-
-        serializer = BillingAlertDestinationCreateDataSerializer(
-            data={"type": "webhook", "webhook_url": "https://"},
-        )
-
-        assert serializer.is_valid() is False
-        assert "webhook_url" in serializer.errors
-
-        serializer = BillingAlertDestinationCreateDataSerializer(
-            data={"type": "webhook", "webhook_url": "https://example.com/billing-alert"},
-        )
-
-        assert serializer.is_valid(), serializer.errors
-
-    def test_teams_destinations_require_a_microsoft_workflow_webhook(self) -> None:
-        invalid = BillingAlertDestinationCreateDataSerializer(
-            data={"type": "teams", "webhook_url": "https://example.com/teams"},
-        )
-        valid = BillingAlertDestinationCreateDataSerializer(
-            data={
-                "type": "teams",
-                "webhook_url": "https://example.powerautomate.com/workflows/abc",
-            },
-        )
-
-        assert invalid.is_valid() is False
-        assert "webhook_url" in invalid.errors
-        assert valid.is_valid(), valid.errors
 
     def test_fields_the_platform_ignores_are_not_writable(self) -> None:
         response = self.client.post(
@@ -542,3 +475,78 @@ class TestBillingAlertAPI(APIBaseTest):
         assert second_check.status_code == status.HTTP_200_OK
         assert throttled.status_code == status.HTTP_429_TOO_MANY_REQUESTS
         assert evaluate_and_dispatch.call_count == 2
+
+
+class TestBillingAlertDirectLogic(_BillingAlertAPITestBase):
+    """Direct facade/serializer/model cases that do not require billing alert HTTP routes."""
+
+    def test_model_rejects_execution_team_from_different_organization(self) -> None:
+        other_org = Organization.objects.create(name="Other")
+        other_team = Team.objects.create(organization=other_org, name="Other project")
+        alert = BillingAlertConfiguration(
+            organization_id=self.organization.id,
+            team_id=other_team.id,
+            name="Daily spend spike",
+            metric=BillingAlertConfiguration.Metric.SPEND,
+            threshold_type=BillingAlertConfiguration.ThresholdType.RELATIVE_INCREASE,
+            threshold_percentage=Decimal("50"),
+        )
+
+        with self.assertRaises(ValidationError):
+            alert.full_clean()
+
+    def test_complete_destinations_are_loaded_once_for_alert_list_serializer(self) -> None:
+        slack_alert = self._alert(name="Slack alert")
+        webhook_alert = self._alert(name="Webhook alert")
+        empty_alert = self._alert(name="Empty alert")
+        self._destination(slack_alert, "template-slack")
+        self._destination(slack_alert, "template-slack")
+        self._destination(webhook_alert, "template-webhook")
+
+        serializer = BillingAlertConfigurationSerializer(
+            [slack_alert, webhook_alert, empty_alert],
+            many=True,
+        )
+
+        with self.assertNumQueries(1):
+            data = list(serializer.data)
+
+        assert len(data[0]["destinations"][0]["hog_function_ids"]) == len(EVENT_KIND_CONFIG)
+        assert len(data[1]["destinations"][0]["hog_function_ids"]) == len(EVENT_KIND_CONFIG)
+        assert data[2]["destinations"] == []
+
+    def test_webhook_destinations_require_https(self) -> None:
+        serializer = BillingAlertDestinationCreateDataSerializer(
+            data={"type": "webhook", "webhook_url": "http://example.com/billing-alert"},
+        )
+
+        assert serializer.is_valid() is False
+        assert "webhook_url" in serializer.errors
+
+        serializer = BillingAlertDestinationCreateDataSerializer(
+            data={"type": "webhook", "webhook_url": "https://"},
+        )
+
+        assert serializer.is_valid() is False
+        assert "webhook_url" in serializer.errors
+
+        serializer = BillingAlertDestinationCreateDataSerializer(
+            data={"type": "webhook", "webhook_url": "https://example.com/billing-alert"},
+        )
+
+        assert serializer.is_valid(), serializer.errors
+
+    def test_teams_destinations_require_a_microsoft_workflow_webhook(self) -> None:
+        invalid = BillingAlertDestinationCreateDataSerializer(
+            data={"type": "teams", "webhook_url": "https://example.com/teams"},
+        )
+        valid = BillingAlertDestinationCreateDataSerializer(
+            data={
+                "type": "teams",
+                "webhook_url": "https://example.powerautomate.com/workflows/abc",
+            },
+        )
+
+        assert invalid.is_valid() is False
+        assert "webhook_url" in invalid.errors
+        assert valid.is_valid(), valid.errors

@@ -37,7 +37,7 @@ export function ImpactLiftLine(): JSX.Element | null {
     }
     return (
         <p className="text-sm m-0">
-            PostHog followed none of the sends in this period to see who did <strong>{event}</strong>.
+            Hoggium followed none of the sends in this period to see who did <strong>{event}</strong>.
             <FollowedNote note={followedNote} />
         </p>
     )
@@ -91,7 +91,7 @@ function NoClickToFollow({ impact }: { impact: TransactionalEmailImpactApi }): J
     return (
         <>
             <span>
-                {impact.clicked === 0 ? noClickReason(impact) : 'PostHog followed none of the clicked sends.'}
+                {impact.clicked === 0 ? noClickReason(impact) : 'Hoggium followed none of the clicked sends.'}
             </span>{' '}
         </>
     )

@@ -6,7 +6,7 @@ import {
     DropdownMenuSub,
     DropdownMenuSubContent,
     DropdownMenuSubTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { QuillDashboardWidgetPlacementMenu } from 'lib/components/Cards/InsightCard/QuillDashboardWidgetPlacementMenu'
 import { useOnMountEffect } from 'lib/hooks/useOnMountEffect'

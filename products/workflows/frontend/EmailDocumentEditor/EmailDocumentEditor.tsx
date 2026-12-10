@@ -460,7 +460,6 @@ export function EmailDocumentEditor(): JSX.Element {
                     <EmailEditorSwitch.ConvertedNotice />
                     {/* The editor stays mounted behind the Plain text tab, where the prompt would count as shown */}
                     {activeContentTab === 'visual' ? <EmailEditorFeedback /> : null}
-                    <EmailEditorSwitch.UseOldButton />
                     {mode === 'edit' ? (
                         <LemonButton
                             size="xsmall"

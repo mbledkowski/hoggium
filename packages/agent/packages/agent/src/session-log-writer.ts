@@ -34,7 +34,7 @@ export interface SessionLogSink {
 }
 
 export interface SessionLogWriterOptions {
-  /** PostHog API client for log persistence */
+  /** Hoggium API client for log persistence */
   posthogAPI?: PostHogAPIClient;
   /** Logger instance */
   logger?: Logger;

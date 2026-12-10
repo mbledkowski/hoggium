@@ -59,7 +59,7 @@ class TestBuildExploreHint(TestCase):
         hint = build_followup_invite(self._integration(REQUIRED_SLACK_SCOPES), utm_tags="utm", ai_enabled=True)
         assert hint is not None
         assert hint["type"] == "context"
-        assert "@PostHog" in hint["elements"][0]["text"]
+        assert "@Hoggium" in hint["elements"][0]["text"]
 
     def test_bot_not_ready_links_docs(self) -> None:
         hint = build_followup_invite(self._integration(frozenset({"chat:write"})), utm_tags="utm", ai_enabled=True)

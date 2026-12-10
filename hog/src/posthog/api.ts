@@ -23,7 +23,7 @@ export interface HttpRequest {
     form?: Record<string, string>
     token?: string
     timeoutMs?: number
-    // The request goes to the PostHog API, so its answer can carry notices (see `Notices.watch`).
+    // The request goes to the Hoggium API, so its answer can carry notices (see `Notices.watch`).
     posthog?: boolean
     // `manual` returns a 3xx to the caller instead of sending the request again to its target.
     redirect?: RequestRedirect
@@ -37,7 +37,7 @@ export interface HttpResponse {
     headers: Headers
 }
 
-// Sends one JSON request to PostHog. Any failure before the whole body arrives, including the
+// Sends one JSON request to Hoggium. Any failure before the whole body arrives, including the
 // deadline, is a `network_error`, so callers handle a dropped connection in one place.
 export async function sendRequest(fetchFn: RuntimeFetch, url: URL, request: HttpRequest): Promise<HttpResponse> {
     const headers: Record<string, string> = {
@@ -164,7 +164,7 @@ export class PostHogApi {
     // that starts with `/`, like `/api/users/@me/`, is relative to the host instead.
     private url(path: string): URL {
         const { host, projectId } = this.session.current
-        // hostUrl keeps the path a self-hosted PostHog can sit under, which `new URL` would drop. A
+        // hostUrl keeps the path a self-hosted Hoggium can sit under, which `new URL` would drop. A
         // path from a pagination link already starts with it.
         const root = hostUrl(host, '')
         let url: URL
@@ -173,15 +173,15 @@ export class PostHogApi {
         } else {
             url = new URL(path, hostUrl(host, `api/environments/${projectId}/`))
         }
-        // A path from a link PostHog sent, such as `//other.example/`, must not carry the token elsewhere.
+        // A path from a link Hoggium sent, such as `//other.example/`, must not carry the token elsewhere.
         if (url.origin !== root.origin) {
-            throw new HogError('unexpected_response', `PostHog sent a link to another host: ${url.origin}.`)
+            throw new HogError('unexpected_response', `Hoggium sent a link to another host: ${url.origin}.`)
         }
         return url
     }
 
     // Each call names the schema of the answer it expects, so a command never works with a shape
-    // PostHog didn't send.
+    // Hoggium didn't send.
     get<T>(path: string, schema: Schema<T>, options: { timeoutMs?: number } = {}): Promise<T> {
         return this.request('GET', path, schema, undefined, options.timeoutMs)
     }
@@ -210,7 +210,7 @@ export class PostHogApi {
         let response = await send()
         let missing = await this.missingScopes(response)
         const workload = this.session.current.status().kind === 'workload'
-        // PostHog checks scopes before any work, so one retry is safe for a POST too.
+        // Hoggium checks scopes before any work, so one retry is safe for a POST too.
         if (missing && !workload && (await this.stepUp?.(missing))) {
             response = await send()
             missing = await this.missingScopes(response)
@@ -225,7 +225,7 @@ export class PostHogApi {
             throw stepUpRequired(missing, { host: this.session.current.host })
         }
         if (response.text && response.json === undefined) {
-            const message = `PostHog answered with HTTP ${response.status} and a body that isn't JSON.`
+            const message = `Hoggium answered with HTTP ${response.status} and a body that isn't JSON.`
             const hint = response.status === 404 ? 'Check the host and the project ID.' : undefined
             throw response.ok
                 ? new HogError('unexpected_response', message, hint)
@@ -236,8 +236,8 @@ export class PostHogApi {
         }
         return parseOrThrow(schema, response.json, {
             code: 'unexpected_response',
-            context: `PostHog's answer to ${method} ${url.pathname} isn't what hog expects.`,
-            hint: 'Check that the host runs a recent version of PostHog.',
+            context: `Hoggium's answer to ${method} ${url.pathname} isn't what hog expects.`,
+            hint: 'Check that the host runs a recent version of Hoggium.',
         })
     }
 
@@ -265,7 +265,7 @@ export class PostHogApi {
             403: 'Check that the personal API key has access to this project.',
             404: 'Check the host and the project ID.',
         }
-        return new ApiError(status, error.code ?? `http_${status}`, `PostHog answered with HTTP ${status}.`, {
+        return new ApiError(status, error.code ?? `http_${status}`, `Hoggium answered with HTTP ${status}.`, {
             type: error.type,
             hint: hints[status],
             serverDetail: error.detail,

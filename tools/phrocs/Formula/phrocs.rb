@@ -3,7 +3,7 @@
 
 # This file is auto-updated by CI on semver releases. DO NOT EDIT.
 class Phrocs < Formula
-  desc "PostHog development process runner"
+  desc "Hoggium development process runner"
   homepage "https://github.com/PostHog/posthog/tree/master/tools/phrocs"
   version "VERSION_PLACEHOLDER"
 

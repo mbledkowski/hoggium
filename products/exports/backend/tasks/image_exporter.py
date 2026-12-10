@@ -40,6 +40,7 @@ from posthog.exceptions_capture import capture_exception
 from posthog.hogql_queries.query_runner import ExecutionMode
 from posthog.query_creator_access import creator_access_revoked, report_creator_access_revoked
 from posthog.schema_migrations.upgrade_manager import upgrade_insight
+from posthog.settings.exports import is_image_export_available
 from posthog.tasks.exporter import EXPORT_TIMER
 from posthog.utils import absolute_uri
 
@@ -50,8 +51,10 @@ from products.exports.backend.models.exported_asset import ExportedAsset, get_re
 from products.exports.backend.tasks.dashboard_pdf import PDF_PAGE_WIDTH, render_dashboard_pdf, validate_dashboard_pdf
 from products.exports.backend.tasks.exporter_utils import log_error_if_site_url_not_reachable
 from products.exports.backend.tasks.failure_handler import (
+    IMAGE_EXPORT_RENDERER_REQUIRED,
     BrowserlessUnavailable,
     InvalidExportContext,
+    RenderBackendNotConfigured,
     classify_failure_type,
     is_reportable_export_failure,
 )
@@ -92,6 +95,11 @@ def _build_cache_keys_param(insight_cache_keys: Optional[dict[int, str]]) -> str
 
 
 def _exporter_url(query_string: str) -> str:
+    if settings.PAGE_EXPORT_SITE_URL and settings.BROWSERLESS_CDP_URL in {
+        "ws://page-export:3000",
+        "ws://127.0.0.1:3007",
+    }:
+        return f"{settings.PAGE_EXPORT_SITE_URL.rstrip('/')}/exporter?{query_string}"
     # absolute_uri rejects a `%5c` anywhere in its input, but cache keys embed path-cleaning regexes with backslashes
     return f"{absolute_uri('/exporter')}?{query_string}"
 
@@ -364,11 +372,8 @@ def _export_rendered_asset(
                 "The SITE_URL is not set. The exporter must have HTTP access to the web app in order to work"
             )
 
-        if not settings.BROWSERLESS_CDP_URL:
-            raise Exception(
-                "BROWSERLESS_CDP_URL is not set. Image exports render via a browserless service and "
-                "cannot run without one configured"
-            )
+        if not is_image_export_available():
+            raise RenderBackendNotConfigured(IMAGE_EXPORT_RENDERER_REQUIRED)
 
         image_id = str(uuid.uuid4())
         extension = "pdf" if exported_asset.export_format == ExportedAsset.ExportFormat.PDF else "png"

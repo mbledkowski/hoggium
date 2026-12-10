@@ -1,10 +1,10 @@
-"""Turns Mailchimp merge tags into PostHog's Liquid, and says what did not carry over.
+"""Turns Mailchimp merge tags into Hoggium's Liquid, and says what did not carry over.
 
 Mailchimp writes a merge tag as `*|NAME|*` and fills it from the audience member, escaped for HTML unless it's written
 `*|HTML:NAME|*`. Conditions use `*|IF:NAME|*`, `*|IFNOT:NAME|*`, `*|ELSEIF:NAME|*`, `*|ELSE:|*` and `*|END:IF|*`, with
 an optional `=` or `!=` comparison. See https://mailchimp.com/help/all-the-merge-tags-cheat-sheet/.
 
-Each tag converts on its own. A tag PostHog can't convert stays exactly as written and is named in a note, so a person
+Each tag converts on its own. A tag Hoggium can't convert stays exactly as written and is named in a note, so a person
 decides what it becomes. Conditions convert only when every condition in the text converts and they nest correctly,
 because a half-converted condition would change which parts a recipient sees.
 """
@@ -24,7 +24,7 @@ _MAX_OUTPUT_CHARS = 5_000_000
 _MERGE_TAG = re.compile(r"\*\|([^|\n]{1,200}?)\|\*")
 _OPENING = re.compile(r"\{[{%]")
 _NAME = re.compile(r"[A-Za-z][A-Za-z0-9_]{0,49}")
-# An HTML entity inside a tag means the editor encoded what the sender typed, so the value PostHog would compare
+# An HTML entity inside a tag means the editor encoded what the sender typed, so the value Hoggium would compare
 # against isn't the one Mailchimp compares against.
 _ENTITY = re.compile(r"&(?:[A-Za-z]+|#\d+|#[xX][0-9a-fA-F]+);")
 _NUMBER = re.compile(r"\s*-?\d+(?:\.\d+)?\s*")
@@ -129,17 +129,17 @@ def convert_email(
     send_notes: list[str] = []
     if unsupported := list(dict.fromkeys(tag for part in parts for tag in part.unsupported)):
         notes.append(
-            f"PostHog can't convert {_shown(unsupported)}, so it stays as written. Replace it with Liquid or remove it."
+            f"Hoggium can't convert {_shown(unsupported)}, so it stays as written. Replace it with Liquid or remove it."
             if len(unsupported) == 1
-            else f"PostHog can't convert {_shown(unsupported)}, so they stay as written. Replace them with Liquid or "
+            else f"Hoggium can't convert {_shown(unsupported)}, so they stay as written. Replace them with Liquid or "
             "remove them."
         )
     if any(part.too_large for part in parts):
         notes.append("This email is too large to convert, so its merge tags stay as written.")
     if any(part.has_conditions for part in parts):
-        notes.append("PostHog converted the IF conditions to Liquid. Send yourself a test to check each one.")
+        notes.append("Hoggium converted the IF conditions to Liquid. Send yourself a test to check each one.")
     if any(part.preferences_link for part in parts):
-        notes.append("*|UPDATE_PROFILE|* now opens the PostHog preferences page.")
+        notes.append("*|UPDATE_PROFILE|* now opens the Hoggium preferences page.")
     if expects_subject and not subject:
         notes.append("This email has no subject in Mailchimp. Add one here.")
     fields = [name for name in dict.fromkeys(name for part in parts for name in part.merge_fields) if name != "EMAIL"]

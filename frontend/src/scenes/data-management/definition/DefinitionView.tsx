@@ -1,3 +1,4 @@
+import { Button } from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
 import { router } from 'kea-router'
 import posthog from 'posthog-js'
@@ -5,7 +6,6 @@ import { useMemo } from 'react'
 
 import { IconBadge, IconEye, IconHide, IconInfo } from '@posthog/icons'
 import { LemonTag, LemonTagType, Link, Spinner, Tooltip } from '@posthog/lemon-ui'
-import { Button } from '@posthog/quill'
 
 import { FlaggedFeature } from 'lib/components/FlaggedFeature'
 import { ImageCarousel } from 'lib/components/ImageCarousel/ImageCarousel'
@@ -25,6 +25,7 @@ import { LemonField } from 'lib/lemon-ui/LemonField'
 import { LemonRadio } from 'lib/lemon-ui/LemonRadio'
 import { ProfilePicture } from 'lib/lemon-ui/ProfilePicture'
 import { SpinnerOverlay } from 'lib/lemon-ui/Spinner/Spinner'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { getPrimaryPropertyForEvent } from 'lib/utils/events'
 import {
     DefinitionLogicProps,
@@ -151,6 +152,7 @@ export function DefinitionView(rawProps: DefinitionLogicProps): JSX.Element {
     const { deleteDefinition, stopIngestingEvent } = useActions(logic)
     const todayRailNav = useFeatureFlag('TODAY_RAIL_NAV')
     const showUsageSection = useFeatureFlag('DEFINITION_USAGE_SECTION')
+    const { proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
 
     const memoizedQuery = useMemo(() => {
         const columnsToUse =
@@ -209,9 +211,11 @@ export function DefinitionView(rawProps: DefinitionLogicProps): JSX.Element {
         }
     }
 
-    // `hidden` is only on the enterprise definition, which the drop also needs. Dropping a PostHog
+    // `hidden` is only on the enterprise definition, which the drop also needs. Dropping a Hoggium
     // event such as $pageview breaks other products, so the API refuses those too.
     const canStopIngesting = isEvent && 'hidden' in definition && !definition.name.startsWith('$')
+    const canShowProprietaryStopIngesting =
+        isEvent && !definition.name.startsWith('$') && !('hidden' in definition) && !!proprietaryFeaturesDisabledReason
 
     const recreatedNote = `The definition will be re-created if the ${singular} is seen again.`
 
@@ -224,34 +228,38 @@ export function DefinitionView(rawProps: DefinitionLogicProps): JSX.Element {
                         The {singular} definition will disappear from selectors. Existing event data will not be
                         deleted, see <Link to={DEFINITIONS_DOCS_URL}>docs</Link>.
                     </p>
-                    {!canStopIngesting && <p>{recreatedNote}</p>}
+                    {!canStopIngesting && !canShowProprietaryStopIngesting && <p>{recreatedNote}</p>}
                 </>
             ),
             initialValues: { deleteMode: 'definition_only' },
-            content: canStopIngesting ? (
-                <LemonField name="deleteMode">
-                    {({ value, onChange }) => (
-                        <LemonRadio
-                            value={value}
-                            onChange={onChange}
-                            options={[
-                                {
-                                    value: 'definition_only',
-                                    label: 'Delete definition only',
-                                    description: recreatedNote,
-                                },
-                                {
-                                    value: 'stop_ingesting',
-                                    label: 'Delete and stop ingesting',
-                                    description:
-                                        "New events are dropped before they enter the database and can't be recovered.",
-                                    'data-attr': 'event-definition-delete-stop-ingesting',
-                                },
-                            ]}
-                        />
-                    )}
-                </LemonField>
-            ) : undefined,
+            content:
+                canStopIngesting || canShowProprietaryStopIngesting ? (
+                    <LemonField name="deleteMode">
+                        {({ value, onChange }) => (
+                            <LemonRadio
+                                value={value}
+                                onChange={onChange}
+                                options={[
+                                    {
+                                        value: 'definition_only',
+                                        label: 'Delete definition only',
+                                        description: recreatedNote,
+                                    },
+                                    {
+                                        value: 'stop_ingesting',
+                                        label: 'Delete and stop ingesting',
+                                        description:
+                                            "New events are dropped before they enter the database and can't be recovered.",
+                                        'data-attr': 'event-definition-delete-stop-ingesting',
+                                        disabledReason: canShowProprietaryStopIngesting
+                                            ? proprietaryFeaturesDisabledReason
+                                            : undefined,
+                                    },
+                                ]}
+                            />
+                        )}
+                    </LemonField>
+                ) : undefined,
             getPrimaryButtonProps: ({ deleteMode }) => ({
                 status: 'danger',
                 children: deleteMode === 'stop_ingesting' ? 'Delete and drop events' : 'Delete definition',

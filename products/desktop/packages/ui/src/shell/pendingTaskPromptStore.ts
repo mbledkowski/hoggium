@@ -1,5 +1,5 @@
-import type { UserMessageAttachment } from "@posthog/ui/features/sessions/userMessageTypes";
-import { electronStorage } from "@posthog/ui/shell/rendererStorage";
+import type { UserMessageAttachment } from "@hoggium/ui/features/sessions/userMessageTypes";
+import { electronStorage } from "@hoggium/ui/shell/rendererStorage";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
@@ -149,4 +149,4 @@ import {
   buildPendingPromptKey,
   capPendingPrompts,
   listPendingPromptsNewestFirst,
-} from "@posthog/core/tasks/pendingPrompts";
+} from "@hoggium/core/tasks/pendingPrompts";

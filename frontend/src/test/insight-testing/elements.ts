@@ -1,6 +1,6 @@
 import { within } from '@testing-library/react'
 
-import { getChart } from '@posthog/quill-charts/testing'
+import { getChart } from '@hoggium/quill-charts/testing'
 
 // DOM element accessors and cleanup helpers for insight tests. These aren't
 // user actions (those live in interactions.ts) — they're getters for asserting

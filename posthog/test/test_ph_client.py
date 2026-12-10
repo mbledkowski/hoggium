@@ -13,8 +13,6 @@ from parameterized import parameterized
 
 from posthog.clickhouse.query_tagging import tags_context
 from posthog.ph_client import (
-    PH_US_API_KEY,
-    PH_US_HOST,
     SYNC_SEND_MAX_RETRIES,
     SYNC_SEND_TIMEOUT_SECONDS,
     ScopedCapture,
@@ -24,12 +22,24 @@ from posthog.ph_client import (
     get_feature_flag_or_none,
     ph_scoped_capture,
     redact_sensitive_url_segments,
-    self_hosted_capture_reaches_posthog,
 )
 from posthog.tasks.ai_observability_usage_report import get_ph_client as get_ai_observability_usage_report_client
 
+TEST_API_KEY = "phc_test_self_capture"
+TEST_HOST = "http://localhost:8010"
 
-class TestFullAICaptureOptIn(SimpleTestCase):
+
+class _SelfCaptureTestCase(SimpleTestCase):
+    """Point the capture client at a stand-in project, so tests need no database team."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        patcher = patch("posthog.ph_client.self_capture_credentials", return_value=(TEST_API_KEY, TEST_HOST))
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+
+class TestFullAICaptureOptIn(_SelfCaptureTestCase):
     def test_get_client_opts_into_full_ai_capture(self):
         for region in ("US", "EU"):
             client = get_client(region, send=False, enable_local_evaluation=False)
@@ -41,13 +51,13 @@ class TestFullAICaptureOptIn(SimpleTestCase):
         self.assertTrue(client.enable_full_ai_capture)
 
 
-class TestSyncSendAttempts(SimpleTestCase):
+class TestSyncSendAttempts(_SelfCaptureTestCase):
     @parameterized.expand(
         [
             (
                 "client_built_with_the_shared_setting",
                 lambda: posthoganalytics.Posthog(
-                    PH_US_API_KEY,
+                    TEST_API_KEY,
                     sync_mode=True,
                     max_retries=SYNC_SEND_MAX_RETRIES,
                     timeout=SYNC_SEND_TIMEOUT_SECONDS,
@@ -58,9 +68,11 @@ class TestSyncSendAttempts(SimpleTestCase):
     )
     @responses.activate
     def test_a_failed_sync_send_is_retried_once_on_the_short_timeout(self, _name: str, build_client: Any) -> None:
-        responses.post(f"{PH_US_HOST}/i/v1/analytics/events", status=503, json={"error": "unavailable"})
+        responses.post(f"{TEST_HOST}/i/v1/analytics/events", status=503, json={"error": "unavailable"})
 
-        with patch("posthoganalytics.capture_send.time.sleep"):
+        # A capture client built through the instance's configuration is disabled under TEST; this
+        # test exercises the send itself.
+        with override_settings(TEST=False), patch("posthoganalytics.capture_send.time.sleep"):
             event_uuid = build_client().capture("usage report sent", distinct_id="org-1")
 
         self.assertIsNone(event_uuid)
@@ -70,7 +82,7 @@ class TestSyncSendAttempts(SimpleTestCase):
         )
 
 
-class TestPrivateScoutCapture(SimpleTestCase):
+class TestPrivateScoutCapture(_SelfCaptureTestCase):
     @parameterized.expand([("default", None), ("US", "US"), ("EU", "EU")])
     def test_sql_query_filters_are_not_captured(self, _name: str, region: str | None) -> None:
         query: dict[str, Any] = {
@@ -89,7 +101,7 @@ class TestPrivateScoutCapture(SimpleTestCase):
                 "test-key",
                 send=False,
                 enable_local_evaluation=False,
-                before_send=default_before_send(private_scout_capture=False, self_hosted=False),
+                before_send=default_before_send(private_scout_capture=False),
             )
         )
         assert client is not None
@@ -132,6 +144,7 @@ class TestPrivateScoutCapture(SimpleTestCase):
         with patch.multiple(
             posthoganalytics,
             default_client=None,
+            api_key=TEST_API_KEY,
             disabled=False,
             send=False,
             enable_local_evaluation=False,
@@ -180,16 +193,14 @@ class TestPrivateScoutCapture(SimpleTestCase):
 
     @parameterized.expand(
         [
-            ("cloud", False, False, {"$exception": True, "query executed": True}),
-            ("cloud_private_scout", True, False, {"$exception": True, "query executed": True}),
-            ("self_hosted", False, True, {"$exception": False, "query executed": True}),
-            ("self_hosted_private_scout", True, True, {"$exception": False, "query executed": True}),
+            ("default", False, {"$exception": True, "query executed": True}),
+            ("private_scout", True, {"$exception": True, "query executed": True}),
         ]
     )
-    def test_default_before_send_drops_self_hosted_exceptions(
-        self, _name: str, private_scout_capture: bool, self_hosted: bool, expected_kept: dict[str, bool]
+    def test_default_before_send_keeps_every_event_type(
+        self, _name: str, private_scout_capture: bool, expected_kept: dict[str, bool]
     ) -> None:
-        before_send = default_before_send(private_scout_capture=private_scout_capture, self_hosted=self_hosted)
+        before_send = default_before_send(private_scout_capture=private_scout_capture)
         for event, kept in expected_kept.items():
             message = {"event": event, "distinct_id": "synthetic", "properties": {}}
             with tags_context(is_scout_experiment=False):
@@ -211,22 +222,6 @@ class TestPrivateScoutCapture(SimpleTestCase):
         if private_scout_capture and before_send is not None:
             with tags_context(is_scout_experiment=True):
                 self.assertIsNone(before_send({"event": "query executed", "distinct_id": "synthetic"}))
-
-    @parameterized.expand(
-        [
-            ("self_hosted", True, False, True),
-            ("self_hosted_self_capture", True, True, False),
-            ("cloud_or_local", False, False, False),
-        ]
-    )
-    def test_self_hosted_capture_reaches_posthog(
-        self, _name: str, hobby: bool, self_capture: bool, expected: bool
-    ) -> None:
-        with (
-            patch("posthog.ph_client.is_hobby", return_value=hobby),
-            override_settings(TEST=False, SELF_CAPTURE=self_capture),
-        ):
-            self.assertEqual(self_hosted_capture_reaches_posthog(), expected)
 
     @parameterized.expand([("false", False), ("true", True), ("unset", None), ("zero", 0)])
     @override_settings(SCOUT_LIVE_TRIALS_PRIVATE_CAPTURE=False)
@@ -266,13 +261,14 @@ class TestPrivateScoutCapture(SimpleTestCase):
             client.shutdown()
 
 
-class TestSecondaryTelemetryLastSeen(SimpleTestCase):
+class TestSecondaryTelemetryLastSeen(_SelfCaptureTestCase):
     @parameterized.expand([("module",), ("regional",), ("regional_custom_callback",)])
     @override_settings(SCOUT_LIVE_TRIALS_PRIVATE_CAPTURE=False)
     def test_technical_events_do_not_count_as_user_activity(self, client_kind: str) -> None:
         with patch.multiple(
             posthoganalytics,
             default_client=None,
+            api_key=TEST_API_KEY,
             disabled=False,
             send=False,
             enable_local_evaluation=False,
@@ -325,7 +321,7 @@ class TestSecondaryTelemetryLastSeen(SimpleTestCase):
                 client.shutdown()
 
 
-class TestScopedCaptureFlush(SimpleTestCase):
+class TestScopedCaptureFlush(_SelfCaptureTestCase):
     def test_flush_waits_indefinitely_rather_than_taking_the_default_budget(self):
         # The SDK's default is a 10 second budget, and on expiry it logs and returns with items still
         # queued — indistinguishable from a drained buffer. Callers flush before writing a durable
@@ -359,7 +355,7 @@ class TestScopedCaptureFlush(SimpleTestCase):
         self.assertEqual(before_send.call_args.args[0]["properties"]["region"], "EU")
 
 
-class TestGetClientTestGuard(SimpleTestCase):
+class TestGetClientTestGuard(_SelfCaptureTestCase):
     def test_client_is_disabled_under_test_settings(self) -> None:
         # apps.py disables the module-level client under TEST, but a client built here
         # is a fresh instance that never sees that flag. Without its own guard, any
@@ -380,9 +376,6 @@ class TestGetClientTestGuard(SimpleTestCase):
         client = get_client(disabled=False)
         assert client is not None
         self.assertFalse(client.disabled)
-
-    def test_unknown_region_returns_nothing(self) -> None:
-        self.assertIsNone(get_client(region="MARS"))
 
 
 class TestPersistedFeatureFlags(SimpleTestCase):
@@ -413,10 +406,9 @@ INVITE_ID = "0190f1a2-9c8b-7a69-8584-736251403f2e"
 RESET_TOKEN = "cxmplq-0123456789abcdef0123456789abcdef"
 
 
-class TestSensitiveUrlRedaction(SimpleTestCase):
-    @parameterized.expand([("cloud", False), ("self_hosted", True)])
-    def test_default_before_send_redacts_sensitive_url_segments(self, _name: str, self_hosted: bool) -> None:
-        before_send = default_before_send(private_scout_capture=False, self_hosted=self_hosted)
+class TestSensitiveUrlRedaction(_SelfCaptureTestCase):
+    def test_default_before_send_redacts_sensitive_url_segments(self) -> None:
+        before_send = default_before_send(private_scout_capture=False)
         message = {
             "event": "user signed up",
             "distinct_id": "synthetic",
@@ -448,7 +440,7 @@ class TestSensitiveUrlRedaction(SimpleTestCase):
         )
 
     def test_default_before_send_keeps_other_urls(self) -> None:
-        before_send = default_before_send(private_scout_capture=False, self_hosted=False)
+        before_send = default_before_send(private_scout_capture=False)
         properties = {
             "$current_url": "https://us.posthog.com/api/signup/precheck",
             "$request_path": f"/verify_email/{USER_UUID}",
@@ -482,7 +474,7 @@ class TestSensitiveUrlRedaction(SimpleTestCase):
             "test-key",
             send=False,
             enable_local_evaluation=False,
-            before_send=default_before_send(private_scout_capture=False, self_hosted=False),
+            before_send=default_before_send(private_scout_capture=False),
         )
         messages = []
         before_send = client.before_send

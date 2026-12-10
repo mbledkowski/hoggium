@@ -1,12 +1,12 @@
-import { setRootContainer } from "@posthog/di/container";
+import { setRootContainer } from "@hoggium/di/container";
 import type { Adapter } from "@posthog/shared";
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
-import { ANALYTICS_TRACKER, track } from "@posthog/ui/shell/analytics";
+import { ANALYTICS_TRACKER, track } from "@hoggium/ui/shell/analytics";
 import {
   initializePostHog,
   posthogAnalyticsTracker,
   registerAdapterSubscription,
-} from "@posthog/ui/shell/posthogAnalyticsImpl";
+} from "@hoggium/ui/shell/posthogAnalyticsImpl";
 import posthog from "posthog-js/dist/module.full.no-external";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 

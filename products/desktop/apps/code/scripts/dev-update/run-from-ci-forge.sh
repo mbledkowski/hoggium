@@ -21,8 +21,8 @@ command -v gh >/dev/null || {
   exit 1
 }
 
-if pgrep -x "PostHog Code|PostHog" >/dev/null; then
-  echo "PostHog is already running. Quit it first; the test build shares its single-instance lock and data dir." >&2
+if pgrep -x "Hoggium Code|Hoggium" >/dev/null; then
+  echo "Hoggium is already running. Quit it first; the test build shares its single-instance lock and data dir." >&2
   exit 1
 fi
 
@@ -84,7 +84,7 @@ SERVE_PID=$!
 
 APP_LOG="out/run-from-ci-forge-app.log"
 echo
-echo "==> launching Forge PostHog Code 1.0.0 (feed http://127.0.0.1:$PORT)"
+echo "==> launching Forge Hoggium Code 1.0.0 (feed http://127.0.0.1:$PORT)"
 echo "    Its built-in Squirrel.Mac client downloads 2.0.0 in the background."
 echo "    When prompted, click Restart (or quit and reopen) to apply the swap."
 echo "    It relaunches into 2.0.0. Quit the app (or Ctrl+C) to finish."

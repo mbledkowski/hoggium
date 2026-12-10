@@ -72,12 +72,12 @@ export const linkTabSchema = z.object({
     id: z.string().min(1),
     title: z.string(),
     color: tabColorSchema,
-    /** A path in PostHog, such as `/dashboard-v2?tab=errors`, or an http(s) URL. Anything else could run script. */
+    /** A path in Hoggium, such as `/dashboard-v2?tab=errors`, or an http(s) URL. Anything else could run script. */
     href: z
         .string()
         .refine(
             (href) => /^\/(?![/\\])/.test(href) || /^https?:\/\//i.test(href),
-            'A link tab goes to a PostHog path or an http(s) URL'
+            'A link tab goes to a Hoggium path or an http(s) URL'
         ),
 })
 
@@ -105,7 +105,7 @@ export const dashboardSchema = z.object({
     version: z.literal(DASHBOARD_SCHEMA_VERSION, {
         error: (issue) =>
             typeof issue.input === 'number' && issue.input > DASHBOARD_SCHEMA_VERSION
-                ? 'This dashboard was saved by a newer version of PostHog. Refresh the page to open it.'
+                ? 'This dashboard was saved by a newer version of Hoggium. Refresh the page to open it.'
                 : `A dashboards v2 document has version ${DASHBOARD_SCHEMA_VERSION}`,
     }),
     title: z.string(),

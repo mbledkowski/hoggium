@@ -202,7 +202,7 @@ def validate_credentials(access_token: str, instance_url: str) -> bool:
     raise CodyCredentialsError(
         f"Sourcegraph Analytics returned an unexpected response (HTTP {response.status_code}) while "
         "validating credentials. If your instance URL and access token look correct, please try "
-        "again shortly or contact support."
+        "again shortly or contact your instance administrator."
     )
 
 

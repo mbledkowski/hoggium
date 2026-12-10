@@ -1,6 +1,6 @@
 import posthog, { DisplaySurveyType } from 'posthog-js'
 
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import type { FeedbackSurveyButtonProps } from './FeedbackSurveyButton'
 

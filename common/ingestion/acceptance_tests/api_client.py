@@ -1,4 +1,4 @@
-"""PostHog API client for acceptance tests."""
+"""Hoggium API client for acceptance tests."""
 
 import os
 import json
@@ -16,7 +16,7 @@ logger = logging.getLogger(__name__)
 
 
 class PostHogTestClient:
-    """Client for interacting with PostHog API during tests."""
+    """Client for interacting with Hoggium API during tests."""
 
     def __init__(self, base_url: Optional[str] = None, personal_api_key: Optional[str] = None):
         self.base_url = base_url or get_service_url()
@@ -110,13 +110,13 @@ class PostHogTestClient:
         properties = event_data.get("properties", {})
         timestamp = event_data.get("timestamp")
 
-        logger.info("Creating PostHog client instance")
+        logger.info("Creating client instance")
         logger.debug("Host: %s", self.base_url)
 
         # Create PostHog client instance with the API key
         posthog_client = Posthog(api_key, host=self.base_url, debug=True)
 
-        logger.info("Sending capture event using PostHog client")
+        logger.info("Sending capture event using the client")
         logger.debug("Event: %s", event_name)
         logger.debug("Distinct ID: %s", distinct_id)
         logger.debug("Properties: %s", properties)
@@ -131,12 +131,12 @@ class PostHogTestClient:
         else:
             posthog_client.capture(distinct_id=distinct_id, event=event_name, properties=properties)
 
-        logger.info("Event sent via PostHog client")
+        logger.info("Event sent via the client")
 
         # Flush to ensure the event is sent immediately
-        logger.debug("Flushing PostHog client")
+        logger.debug("Flushing client")
         posthog_client.flush()
-        logger.debug("PostHog client flushed")
+        logger.debug("Hoggium client flushed")
 
         # Shutdown the client
         posthog_client.shutdown()

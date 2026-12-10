@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import { Button, Input } from '@posthog/quill'
+import { Button, Input } from '@hoggium/quill'
 
 import { METRIC_FIELD_COPY } from '../common'
 import { WORKING_REASON } from '../metricSceneActions'

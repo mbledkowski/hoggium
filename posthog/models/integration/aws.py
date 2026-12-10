@@ -222,7 +222,7 @@ def validate_aws_role_arn(aws_role_arn: str, our_aws_role_arn: str, external_id:
 
     if not _assume_role_is_allowed(external_sts, aws_role_arn, ExternalId=external_id):
         raise common.IntegrationError(
-            f"AWS didn't let PostHog assume the role '{aws_role_arn}'. Check that its trust policy allows "
+            f"AWS didn't let Hoggium assume the role '{aws_role_arn}'. Check that its trust policy allows "
             f"'{our_aws_role_arn}' to assume it, with an sts:ExternalId condition equal to '{external_id}', "
             "and that the ARN matches the role in IAM."
         )
@@ -318,7 +318,7 @@ class AWSRoleBasedIntegration:
 
     @classmethod
     def our_aws_role_arn(cls) -> str:
-        """The PostHog role that assumes the customer's role."""
+        """The Hoggium role that assumes the customer's role."""
         return get_or_settings("BATCH_EXPORT_S3_EXTERNAL_ROLE_ARN", CredentialsCaller.INTEGRATIONS)
 
     @staticmethod
@@ -336,7 +336,7 @@ class AWSS3RoleBasedIntegration(AWSRoleBasedIntegration):
 
 
 class AWSWarehouseSourcesRoleBasedIntegration(AWSRoleBasedIntegration):
-    """A customer's AWS role that data warehouse sources read with, through the warehouse sources PostHog role."""
+    """A customer's AWS role that data warehouse sources read with, through the warehouse sources Hoggium role."""
 
     integration_kind: ClassVar[Literal[model.Integration.IntegrationKind.AWS_WAREHOUSE_SOURCES]] = (
         model.Integration.IntegrationKind.AWS_WAREHOUSE_SOURCES
@@ -345,7 +345,7 @@ class AWSWarehouseSourcesRoleBasedIntegration(AWSRoleBasedIntegration):
     @classmethod
     def our_aws_role_arn(cls) -> str:
         if not settings.WAREHOUSE_SOURCES_AWS_ROLE_ARN:
-            raise common.IntegrationError("Connecting with an AWS role is not available on this PostHog instance.")
+            raise common.IntegrationError("Connecting with an AWS role is not available on this Hoggium instance.")
         return settings.WAREHOUSE_SOURCES_AWS_ROLE_ARN
 
 

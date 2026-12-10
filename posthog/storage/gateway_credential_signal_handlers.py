@@ -9,7 +9,7 @@ so they re-project only on their own save/delete and on gateway/team changes.
 
 A pre_save fallback handles credentials loaded with hash/scope deferred (.only()/.defer()),
 where post_init skips the snapshot — without it a deferred-load rotation wouldn't clear the
-old hash. Wired from PostHogConfig.ready(). All handlers no-op without AI_GATEWAY_REDIS_URL,
+old hash. Wired from HoggiumConfig.ready(). All handlers no-op without AI_GATEWAY_REDIS_URL,
 and skip credentials that never held the gateway scope before touching Celery/Redis.
 Mutations must go through .save()/.delete(); bulk_update()/.update() bypass signals.
 """

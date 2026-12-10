@@ -1,7 +1,7 @@
 import clsx from 'clsx'
 import { useCallback, useMemo } from 'react'
 
-import { BarChart, type BarChartConfig, type Series, ValueLabels } from '@posthog/quill-charts'
+import { BarChart, type BarChartConfig, type Series, ValueLabels } from '@hoggium/quill-charts'
 
 import { useChartConfig, useChartTheme } from 'lib/charts/hooks'
 import { getColorVar } from 'lib/colors'
@@ -16,7 +16,7 @@ const formatCount = (count: number, total: number): string => {
 }
 
 // Define a type for the color classes to ensure type safety
-type ColorClass = 'bg-brand-blue' | 'bg-warning' | 'bg-success' | 'bg-danger' | 'bg-muted'
+type ColorClass = 'bg-blue-600' | 'bg-warning' | 'bg-success' | 'bg-danger' | 'bg-muted'
 
 export interface StackedBarSegment {
     count: number
@@ -26,7 +26,7 @@ export interface StackedBarSegment {
 }
 
 const COLOR_VARIABLES: Record<ColorClass, string> = {
-    'bg-brand-blue': 'brand-blue',
+    'bg-blue-600': 'data-color-1',
     'bg-warning': 'warning',
     'bg-success': 'success',
     'bg-danger': 'danger',

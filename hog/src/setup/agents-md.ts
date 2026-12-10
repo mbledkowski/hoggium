@@ -9,7 +9,7 @@ import type { Product, ProductId } from './products'
 
 const START = '<!-- posthog:setup:start -->'
 const END = '<!-- posthog:setup:end -->'
-const IN_PROGRESS = 'PostHog setup is in progress for this folder.'
+const IN_PROGRESS = 'Hoggium setup is in progress for this folder.'
 // Claude Code reads CLAUDE.md, and a CLAUDE.md that imports AGENTS.md, on a line of its own or
 // inside a sentence, already shows the block.
 const IMPORTS_AGENTS_MD = /(^|\s)@(\.\/)?AGENTS\.md(?![\w.-])/m
@@ -24,9 +24,9 @@ export interface WrittenFile {
 
 export function earlyBlock(): string {
     return [
-        '## PostHog',
+        '## Hoggium',
         '',
-        `${IN_PROGRESS} Run \`hog setup\` to go on with it. Don't install PostHog any other way.`,
+        `${IN_PROGRESS} Run \`hog setup\` to go on with it. Don't install Hoggium any other way.`,
     ].join('\n')
 }
 
@@ -51,7 +51,7 @@ const USE_CASES: readonly UseCase[] = [
         command: '`hog query run "<HogQL>"` (see `hog skills search query data` for how to write HogQL)',
     },
     {
-        text: "Sending PostHog's browser requests through the app's own domain (reverse proxy)",
+        text: "Sending Hoggium's browser requests through the app's own domain (reverse proxy)",
         products: [],
         command: '`hog skills read instrument-reverse-proxy`',
     },
@@ -90,9 +90,9 @@ export function finalBlock(options: {
     }
 
     return [
-        '## PostHog',
+        '## Hoggium',
         '',
-        `This folder sends data to PostHog project ${projectId} on ${host}, set in \`posthog.json\`. Start PostHog tasks with these commands:`,
+        `This folder sends data to Hoggium project ${projectId} on ${host}, set in \`posthog.json\`. Start Hoggium tasks with these commands:`,
         '',
         ...lines,
         '- Anything else: `hog skills search <keywords>`',
@@ -125,7 +125,7 @@ function withBlock(path: string, text: string, body: string): string {
     if (text.includes(START) || text.includes(END)) {
         throw new HogError(
             'setup_block_broken',
-            `${path} has only one of the two PostHog setup markers, ${START} and ${END}.`,
+            `${path} has only one of the two Hoggium setup markers, ${START} and ${END}.`,
             `Remove the remaining marker from ${path}, then run \`hog setup\` again.`
         )
     }

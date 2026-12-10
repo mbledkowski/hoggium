@@ -1,9 +1,9 @@
 import './PanelView.css'
 
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle, IconStack, IconStackItem, Skeleton } from '@hoggium/quill'
 import { type ComponentType, Suspense, memo, useContext, useLayoutEffect } from 'react'
 
 import { IconLineGraph, IconPuzzle, IconWarning, IconWrench } from '@posthog/icons'
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle, IconStack, IconStackItem, Skeleton } from '@posthog/quill'
 
 import { ErrorBoundary, PANEL_ERROR_TAG } from './ErrorBoundary'
 import type { PanelType } from './panelDefinition'
@@ -15,7 +15,7 @@ export function PanelCrashed(): JSX.Element {
         <PanelMessage
             problem="error"
             title="This panel hit an error"
-            description="Refresh the page, and if it keeps happening contact support."
+            description="Refresh the page, and if it keeps happening contact your instance administrator."
         />
     )
 }

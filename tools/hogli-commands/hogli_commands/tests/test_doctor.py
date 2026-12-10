@@ -92,7 +92,7 @@ def _neutralize_compose_project(monkeypatch: pytest.MonkeyPatch, tmp_path: Path)
         pytest.param("/usr/bin/lsof -p 123", id="lsof"),
         pytest.param("watchman watch-project /some/path", id="watchman"),
         pytest.param(
-            "/Users/x/code/github/posthog/.posthog-dev/venv/bin/python -P -m hogli watch", id="hogli-watch-background"
+            "/Users/x/code/github/posthog/.hoggium-dev/venv/bin/python -P -m hogli watch", id="hogli-watch-background"
         ),
     ],
 )

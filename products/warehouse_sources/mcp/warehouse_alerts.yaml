@@ -1,6 +1,6 @@
 # MCP tool definitions. Tools are opt-in: an operation is exposed only when it has an entry here.
-# List operations without an entry: pnpm --filter=@posthog/mcp run scaffold-yaml -- --candidates --product warehouse_sources
-# Add one: pnpm --filter=@posthog/mcp run scaffold-yaml -- --add <operationId> --product warehouse_sources --file ../../products/warehouse_sources/mcp/warehouse_alerts.yaml
+# List operations without an entry: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --candidates --product warehouse_sources
+# Add one: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --add <operationId> --product warehouse_sources --file ../../products/warehouse_sources/mcp/warehouse_alerts.yaml
 # To keep an operation off on purpose, set enabled: false and give a disabled_reason.
 category: Warehouse sync alerts
 feature: alerts_platform
@@ -18,7 +18,7 @@ tools:
         title: Choose where a sync failure alert notifies
         description: >
             Add a notification destination to a warehouse sync failure alert, so the user hears about failed syncs
-            without opening PostHog. The id is the alert ID from platform-alerts-create or platform-alerts-list. An
+            without opening Hoggium. The id is the alert ID from platform-alerts-create or platform-alerts-list. An
             alert has at most 5 destinations, and each one sends a message every time the alert fires or resolves. Set
             type and the fields it needs. slack: slack_workspace_id (the Slack integration ID of the project) and
             slack_channel_id, plus an optional slack_channel_name; the Slack workspace must already be connected under

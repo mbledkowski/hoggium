@@ -35,7 +35,7 @@ const TRIGGER_LABEL: Record<ReviewTriggerEnumApi, string> = {
     [ReviewTriggerEnumApi.SelfDriving]: 'Self-driving',
     [ReviewTriggerEnumApi.BotAdmission]: 'Bot author',
     [ReviewTriggerEnumApi.Manual]: 'Requested',
-    [ReviewTriggerEnumApi.ReviewhogClean]: 'Clean PostHog Review',
+    [ReviewTriggerEnumApi.ReviewhogClean]: 'Clean Hoggium Review',
     [ReviewTriggerEnumApi.Label]: 'Label',
     [ReviewTriggerEnumApi.All]: 'Every PR',
 }

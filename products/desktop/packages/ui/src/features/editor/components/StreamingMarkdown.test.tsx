@@ -1,15 +1,15 @@
-import { StreamingMarkdown } from "@posthog/ui/features/editor/components/StreamingMarkdown";
+import { StreamingMarkdown } from "@hoggium/ui/features/editor/components/StreamingMarkdown";
 import { Theme } from "@radix-ui/themes";
 import { render, screen } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("@posthog/ui/shell/themeStore", () => ({
+vi.mock("@hoggium/ui/shell/themeStore", () => ({
   useThemeStore: (selector: (state: { isDarkMode: boolean }) => unknown) =>
     selector({ isDarkMode: false }),
 }));
 
-vi.mock("@posthog/ui/utils/syntax-highlight", () => ({
+vi.mock("@hoggium/ui/utils/syntax-highlight", () => ({
   highlightSyntax: () => null,
 }));
 

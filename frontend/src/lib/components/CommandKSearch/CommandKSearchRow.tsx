@@ -2,7 +2,7 @@ import { useActions } from 'kea'
 import { memo } from 'react'
 
 import { IconArrowRight, IconChevronDown, IconFilter, IconFolder, IconPerson, IconSparkles } from '@posthog/icons'
-import { Button, Skeleton, cn } from '@posthog/quill'
+import { Button, Skeleton, cn } from '@hoggium/quill'
 
 import { getIconForItem, getItemTypeDisplayName } from 'lib/components/Search/searchItemDisplay'
 import { capitalizeFirstLetter } from 'lib/utils/strings'
@@ -61,7 +61,7 @@ function RowContent({ row }: { row: CommandKRow }): JSX.Element | null {
             return (
                 <>
                     <IconSparkles className="size-4 shrink-0 text-primary" />
-                    <span className="shrink-0">Ask PostHog AI:</span>
+                    <span className="shrink-0">Ask Hoggium AI:</span>
                     <span className="truncate text-muted-foreground">{row.question}</span>
                 </>
             )

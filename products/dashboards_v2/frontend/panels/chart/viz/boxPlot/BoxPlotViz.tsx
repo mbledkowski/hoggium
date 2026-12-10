@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 
-import { BoxPlot } from '@posthog/quill-charts'
+import { BoxPlot } from '@hoggium/quill-charts'
 
 import type { DataFrame } from '../../../../query/queryTypes'
 import { boxPlotFromFrames } from '../../data/frameShapes'

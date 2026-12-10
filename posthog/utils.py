@@ -54,7 +54,7 @@ from rest_framework.request import Request
 from rest_framework.utils.encoders import JSONEncoder
 
 from posthog.cloud_utils import get_cached_instance_license, is_cloud
-from posthog.constants import POSTHOG_JS_CLOUD_HOST, POSTHOG_JS_CLOUD_TOKEN, AvailableFeature
+from posthog.constants import AvailableFeature
 from posthog.dataclasses import frozen
 from posthog.exceptions import RequestParsingError, UnspecifiedCompressionFallbackParsingError
 from posthog.exceptions_capture import capture_exception
@@ -690,12 +690,9 @@ def _build_template_context(
 
     if settings.E2E_TESTING:
         context["e2e_testing"] = True
-        context["js_posthog_api_key"] = "phc_ex7Mnvi4DqeB6xSQoXU1UVPzAmUIpiciRKQQXGGTYQO"
-        context["js_posthog_host"] = "https://internal-cf.posthog.com"
-        context["js_posthog_ui_host"] = "https://us.posthog.com"
 
     elif settings.SELF_CAPTURE:
-        # posthog-js uses this token to evaluate PostHog's own gating flags, so it must point at the
+        # posthog-js uses this token to evaluate the instance's own gating flags, so it must point at the
         # team the server-side bootstrap evaluates against via _build_flag_provider(). Both resolve
         # through resolve_self_flags_team() for that reason: the POSTHOG_SELF_TEAM_ID override when
         # it is set, else the dogfood-flags team that `sync_feature_flags_from_api` writes to. Do NOT
@@ -711,10 +708,8 @@ def _build_template_context(
             # unset, because sending any other team's token is the mismatch described above.
             context["js_posthog_api_key"] = posthoganalytics.api_key
             context["js_posthog_host"] = ""  # Becomes location.origin in the frontend
-    else:
-        context["js_posthog_api_key"] = POSTHOG_JS_CLOUD_TOKEN
-        context["js_posthog_host"] = POSTHOG_JS_CLOUD_HOST
-        context["js_posthog_ui_host"] = "https://us.posthog.com"
+    # Without self-capture there is no project to report to, so no key or host is injected and
+    # posthog-js is never loaded. head.html guards on the key.
 
     context["js_capture_time_to_see_data"] = settings.CAPTURE_TIME_TO_SEE_DATA
     context["js_url"] = get_js_url(request)
@@ -1152,7 +1147,7 @@ def resolve_self_flags_team() -> Optional["Team"]:
     """Resolve the team whose flag definitions represent this instance, honoring the override.
 
     This must stay in lockstep with `_build_flag_provider()`, which pins the same team for the
-    server-side bootstrap. posthog-js evaluates PostHog's own gating flags with this team's token,
+    server-side bootstrap. posthog-js evaluates Hoggium's own gating flags with this team's token,
     so when the two resolve to different teams the browser reloads flags against a team that holds
     no definitions for them.
 
@@ -1171,16 +1166,17 @@ def resolve_self_flags_team() -> Optional["Team"]:
         return None
 
 
-def _build_flag_provider() -> "HyperCacheFlagProvider":
+def _build_flag_provider() -> Optional["HyperCacheFlagProvider"]:
     """Construct the HyperCache flag-definition provider for this deploy.
 
-    Single source of truth shared by PostHogConfig.ready() (WSGI) and
+    Single source of truth shared by HoggiumConfig.ready() (WSGI) and
     initialize_self_capture_api_token() (ASGI). Callers assign the result to
     posthoganalytics.flag_definition_cache_provider and handle loading themselves.
+
+    Returns None when this install has no local team to read definitions from. The SDK then keeps
+    the disabled path: there is no hosted flag service to fall back to, and a client with no
+    definitions would only fail the same way later.
     """
-    from products.feature_flags.backend.cache_keys import (
-        EU_CROSS_REGION_MIRROR_CACHE_KEY,  # noqa: PLC0415 — this core module doesn't otherwise depend on product code
-    )
     from products.feature_flags.backend.sdk_cache_provider import (  # noqa: PLC0415 — keeps the heavy dep off the import path
         HyperCacheFlagProvider,
     )
@@ -1191,17 +1187,12 @@ def _build_flag_provider() -> "HyperCacheFlagProvider":
         # through the same override in resolve_self_flags_team(), so both stay on this team.
         return HyperCacheFlagProvider.for_static_team(explicit_team_id)
     if settings.SELF_CAPTURE and not settings.E2E_TESTING:
-        # Local/self-hosted: read flag definitions from the dogfood team
+        # Self-capture on: read flag definitions from the dogfood team
         # (project.teams.first()), resolved lazily once teams/migrations exist.
         # Intentionally the FIRST team, not self-capture's current_team — see
         # resolve_dogfood_flags_team().
         return HyperCacheFlagProvider.for_dynamic_resolution(get_dogfood_flags_team_id)
-    if get_instance_region() == "EU":
-        # EU has no rows for PostHog's own team — reads go to the sentinel-keyed
-        # mirror that cross_region_flag_sync writes (see the key's definition).
-        return HyperCacheFlagProvider.for_static_team(EU_CROSS_REGION_MIRROR_CACHE_KEY)
-    # Cloud (SELF_CAPTURE off) or E2E, non-EU: the canonical PostHog-internal team is 2.
-    return HyperCacheFlagProvider.for_static_team(2)
+    return None
 
 
 async def initialize_self_capture_api_token():
@@ -1209,13 +1200,13 @@ async def initialize_self_capture_api_token():
 
     Overwrites process-global SDK config (api_key, host, disabled, and the
     flag-definition cache provider) from the DB-resolved self-capture team — the
-    async counterpart to PostHogConfig.ready()'s WSGI path. Mainly the local dev
+    async counterpart to HoggiumConfig.ready()'s WSGI path. Mainly the local dev
     self-capture bootstrap; also invoked by the Dagster PostHogAnalyticsResource.
     """
     team = await sync_to_async(resolve_self_capture_team)()
     local_api_key = team.api_token if team else None
 
-    # This is running _after_ PostHogConfig.ready(), so we re-enable posthoganalytics while setting the params
+    # This is running _after_ HoggiumConfig.ready(), so we re-enable posthoganalytics while setting the params
     if local_api_key is not None:
         posthoganalytics.disabled = False
         posthoganalytics.api_key = local_api_key
@@ -1226,10 +1217,11 @@ async def initialize_self_capture_api_token():
         # Without this the ASGI process has no local flag definitions and falls back to a remote
         # flags call against SITE_URL (unreachable server-side in dev), so feature_enabled()
         # always returns False. Mirror ready() so ASGI evaluates flags from HyperCache too.
-        posthoganalytics.flag_definition_cache_provider = _build_flag_provider()  # ty: ignore[invalid-assignment]
-
-        if posthoganalytics.feature_flag_definitions() is None:
-            await sync_to_async(posthoganalytics.load_feature_flags)()
+        provider = _build_flag_provider()
+        if provider is not None:
+            posthoganalytics.flag_definition_cache_provider = provider  # ty: ignore[invalid-assignment]
+            if posthoganalytics.feature_flag_definitions() is None:
+                await sync_to_async(posthoganalytics.load_feature_flags)()
 
 
 BOTH_DEFAULTS_PRESENT_TTL_SECONDS = 24 * 60 * 60
@@ -1830,7 +1822,7 @@ def get_can_create_org(user: Union["AbstractBaseUser", "AnonymousUser"]) -> bool
         if license is not None and AvailableFeature.ZAPIER in license.available_features:
             return True
         else:
-            logger.warning("You have configured MULTI_ORG_ENABLED, but not the required premium PostHog plan!")
+            logger.warning("You have configured MULTI_ORG_ENABLED, but not the required premium Hoggium plan!")
 
     return False
 
@@ -2548,9 +2540,7 @@ def patchable(fn):
     Used in benchmarking scripts and tests.
     """
 
-    import posthog
-
-    if not posthog.settings.TEST:
+    if not settings.TEST:
         return fn
 
     @wraps(fn)

@@ -7,9 +7,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@posthog/quill";
-import { CodeBlock } from "@posthog/ui/primitives/CodeBlock";
-import { openTaskInput } from "@posthog/ui/router/useOpenTask";
-import { formatCapturedLogs } from "@posthog/ui/shell/logCapture";
+import { CodeBlock } from "@hoggium/ui/primitives/CodeBlock";
+import { openTaskInput } from "@hoggium/ui/router/useOpenTask";
+import { formatCapturedLogs } from "@hoggium/ui/shell/logCapture";
 import { serializeError } from "./errorDetails";
 import { useErrorDetailsStore } from "./errorDetailsStore";
 
@@ -61,7 +61,7 @@ export function ErrorDetailsDialog() {
     close();
     openTaskInput({
       initialPrompt: [
-        `Investigate this error from the PostHog app: ${detail.title}`,
+        `Investigate this error from the Hoggium app: ${detail.title}`,
         "",
         "## Error",
         "```",

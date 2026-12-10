@@ -1,2 +1,2 @@
-export type { Environment } from "@posthog/workspace-server/services/environment/schemas";
-export { slugifyEnvironmentName } from "@posthog/workspace-server/services/environment/schemas";
+export type { Environment } from "@hoggium/workspace-server/services/environment/schemas";
+export { slugifyEnvironmentName } from "@hoggium/workspace-server/services/environment/schemas";

@@ -23,7 +23,7 @@
             "type": "string"
         },
         "recipient_distinct_id": {
-            "description": "PostHog distinct_id to link the ticket to a person. Falls back to recipient_email.",
+            "description": "Hoggium distinct_id to link the ticket to a person. Falls back to recipient_email.",
             "maxLength": 400,
             "type": "string"
         },

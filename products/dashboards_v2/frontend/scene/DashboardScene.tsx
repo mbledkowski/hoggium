@@ -2,8 +2,8 @@ import { BindLogic, useActions, useValues } from 'kea'
 import { combineUrl, router } from 'kea-router'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
-import { Button, Spinner } from '@posthog/quill'
-import { ChartThemeProvider } from '@posthog/quill-charts'
+import { Button, Spinner } from '@hoggium/quill'
+import { ChartThemeProvider } from '@hoggium/quill-charts'
 
 import { useChartTheme } from 'lib/charts/hooks'
 import { FlaggedFeature } from 'lib/components/FlaggedFeature'

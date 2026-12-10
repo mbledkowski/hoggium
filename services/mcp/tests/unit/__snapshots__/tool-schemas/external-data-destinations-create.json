@@ -13,10 +13,10 @@
                     "type": "null"
                 }
             ],
-            "description": "Integration holding this destination's credentials. Required for every type except the PostHog warehouse."
+            "description": "Integration holding this destination's credentials. Required for every type except the Hoggium warehouse."
         },
         "migration_item_id": {
-            "description": "The warehouse migration item that planned this destination. The integration must keep every setting the connect page prefilled from it, or creation fails before PostHog connects anywhere.",
+            "description": "The warehouse migration item that planned this destination. The integration must keep every setting the connect page prefilled from it, or creation fails before Hoggium connects anywhere.",
             "type": "string"
         },
         "name": {
@@ -25,7 +25,7 @@
             "type": "string"
         },
         "type": {
-            "description": "Where synced rows are written. The PostHog warehouse is managed for you, so you cannot create one here.\n\n* `PostHogWarehouse` - PostHog warehouse\n* `Redshift` - Redshift\n* `Snowflake` - Snowflake\n* `BigQuery` - BigQuery\n* `Postgres` - Postgres\n* `Databricks` - Databricks\n* `AzureBlob` - Azure Blob\n* `S3` - S3\n* `MotherDuck` - MotherDuck",
+            "description": "Where synced rows are written. The Hoggium warehouse is managed for you, so you cannot create one here.\n\n* `PostHogWarehouse` - Hoggium warehouse\n* `Redshift` - Redshift\n* `Snowflake` - Snowflake\n* `BigQuery` - BigQuery\n* `Postgres` - Postgres\n* `Databricks` - Databricks\n* `AzureBlob` - Azure Blob\n* `S3` - S3\n* `MotherDuck` - MotherDuck",
             "enum": [
                 "PostHogWarehouse",
                 "Redshift",

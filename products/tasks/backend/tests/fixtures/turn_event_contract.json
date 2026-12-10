@@ -1,0 +1,180 @@
+[
+	{
+		"name": "raw ACP success",
+		"event": {
+			"type": "notification",
+			"notification": { "result": { "stopReason": "end_turn" } }
+		},
+		"expect": {
+			"turn_complete": true,
+			"idle_resume": false,
+			"pi_error": false,
+			"session_update": false,
+			"successful": true
+		}
+	},
+	{
+		"name": "raw ACP cancellation",
+		"event": {
+			"type": "notification",
+			"notification": { "result": { "stopReason": "cancelled" } }
+		},
+		"expect": {
+			"turn_complete": false,
+			"idle_resume": false,
+			"pi_error": false,
+			"session_update": false,
+			"successful": false
+		}
+	},
+	{
+		"name": "synthetic ACP completion takes its reason from params",
+		"event": {
+			"type": "notification",
+			"notification": {
+				"method": "_posthog/turn_complete",
+				"params": { "stopReason": "end_turn" },
+				"result": { "stopReason": "cancelled" }
+			}
+		},
+		"expect": {
+			"turn_complete": true,
+			"idle_resume": false,
+			"pi_error": false,
+			"session_update": false,
+			"successful": true
+		}
+	},
+	{
+		"name": "synthetic ACP cancellation",
+		"event": {
+			"type": "notification",
+			"notification": {
+				"method": "_posthog/turn_complete",
+				"params": { "stopReason": "cancelled" }
+			}
+		},
+		"expect": {
+			"turn_complete": true,
+			"idle_resume": false,
+			"pi_error": false,
+			"session_update": false,
+			"successful": false
+		}
+	},
+	{
+		"name": "synthetic ACP idle resume",
+		"event": {
+			"type": "notification",
+			"notification": {
+				"method": "_posthog/turn_complete",
+				"params": { "stopReason": "idle_resume" }
+			}
+		},
+		"expect": {
+			"turn_complete": true,
+			"idle_resume": true,
+			"pi_error": false,
+			"session_update": false,
+			"successful": false
+		}
+	},
+	{
+		"name": "ACP background completion is not foreground success",
+		"event": {
+			"type": "notification",
+			"notification": {
+				"method": "_posthog/background_turn_complete",
+				"params": { "stopReason": "end_turn" }
+			}
+		},
+		"expect": {
+			"turn_complete": false,
+			"idle_resume": false,
+			"pi_error": false,
+			"session_update": false,
+			"successful": false
+		}
+	},
+	{
+		"name": "ACP session update with unrelated stop reason",
+		"event": {
+			"type": "notification",
+			"notification": {
+				"method": "session/update",
+				"params": { "stopReason": "end_turn" }
+			}
+		},
+		"expect": {
+			"turn_complete": false,
+			"idle_resume": false,
+			"pi_error": false,
+			"session_update": true,
+			"successful": false
+		}
+	},
+	{
+		"name": "Pi end turn",
+		"event": {
+			"type": "pi_event",
+			"event": { "type": "turn_completed", "stopReason": "end_turn" }
+		},
+		"expect": {
+			"turn_complete": true,
+			"idle_resume": false,
+			"pi_error": false,
+			"session_update": false,
+			"successful": true
+		}
+	},
+	{
+		"name": "Pi runtime error",
+		"event": {
+			"type": "pi_event",
+			"event": { "type": "turn_completed", "stopReason": "error" }
+		},
+		"expect": {
+			"turn_complete": true,
+			"idle_resume": false,
+			"pi_error": true,
+			"session_update": false,
+			"successful": false
+		}
+	},
+	{
+		"name": "nonterminal Pi event",
+		"event": {
+			"type": "pi_event",
+			"event": { "type": "assistant_message_chunk", "stopReason": "end_turn" }
+		},
+		"expect": {
+			"turn_complete": false,
+			"idle_resume": false,
+			"pi_error": false,
+			"session_update": false,
+			"successful": false
+		}
+	},
+	{
+		"name": "malformed notification envelope",
+		"event": { "type": "notification", "notification": "not an object" },
+		"expect": {
+			"turn_complete": false,
+			"idle_resume": false,
+			"pi_error": false,
+			"session_update": false,
+			"successful": false
+		}
+	},
+	{
+		"name": "malformed notification method",
+		"event": { "type": "notification", "notification": { "method": 1 } },
+		"expect": {
+			"turn_complete": false,
+			"idle_resume": false,
+			"pi_error": false,
+			"session_update": false,
+			"successful": false
+		}
+	}
+]

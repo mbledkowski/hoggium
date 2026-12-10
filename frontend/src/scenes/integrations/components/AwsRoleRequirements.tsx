@@ -7,7 +7,7 @@ import { Region } from '~/types'
 
 export type AwsRoleArnByRegion = Partial<Record<Region, string>>
 
-// PostHog's own role, which a customer's trust policy has to name. Mirrors
+// Hoggium's own role, which a customer's trust policy has to name. Mirrors
 // BATCH_EXPORT_S3_EXTERNAL_ROLE_ARN per region, the role batch exports assume from.
 const BATCH_EXPORTS_ROLE_ARN_BY_REGION: AwsRoleArnByRegion = {
     [Region.US]: 'arn:aws:iam::309986977637:role/posthog-external-batch-exports',
@@ -37,18 +37,18 @@ export function AwsRoleRequirements({
     const steps: JSX.Element[] = [
         posthogRoleArn ? (
             <>
-                Create an IAM role with a trust policy that allows PostHog's role <code>{posthogRoleArn}</code> to
+                Create an IAM role with a trust policy that allows Hoggium's role <code>{posthogRoleArn}</code> to
                 assume it.
             </>
         ) : (
             <>
-                Create an IAM role with a trust policy that allows PostHog's role to assume it. Check with your instance
+                Create an IAM role with a trust policy that allows Hoggium's role to assume it. Check with your instance
                 administrator to obtain the role to trust.
             </>
         ),
         <>
             The trust policy must require an <code>sts:ExternalId</code> condition equal to{' '}
-            <code>posthog-{currentOrganization?.id}</code>. PostHog verifies this condition is enforced and {jobs} will
+            <code>posthog-{currentOrganization?.id}</code>. Hoggium verifies this condition is enforced and {jobs} will
             fail without it.
         </>,
         permissions,

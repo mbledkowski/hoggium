@@ -1,4 +1,4 @@
-import { Button, TableCell, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Button, TableCell, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import { humanFriendlyNumber } from 'lib/utils/numbers'
 

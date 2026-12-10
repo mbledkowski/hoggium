@@ -1,16 +1,7 @@
-import * as motion from 'motion/react-client'
 import { ComponentType } from 'react'
 
-import * as floatPng from '@posthog/brand/hoggies/png/float'
-import * as magnifyingGlassPng from '@posthog/brand/hoggies/png/magnifying-glass'
-import * as shockedPng from '@posthog/brand/hoggies/png/shocked'
+import { IconClock, IconMessage, IconSearch } from '@posthog/icons'
 import { LemonButton } from '@posthog/lemon-ui'
-
-import { pngHoggie } from 'lib/brand/hoggies'
-
-const HedgehogFloat = pngHoggie(floatPng)
-const HedgehogMagnifyingGlass = pngHoggie(magnifyingGlassPng)
-const HedgehogShocked = pngHoggie(shockedPng)
 
 interface Props {
     type: 'question' | 'survey'
@@ -28,10 +19,7 @@ type BannerVariant = 'filtered' | 'live' | 'empty'
 interface BannerConfig {
     title: string
     description: string
-    bubbleText: string
-    Hog: ComponentType<{ className?: string }>
-    hogDuration: number
-    hogAnimation: Record<string, number[]>
+    Icon: ComponentType<{ className?: string }>
 }
 
 function getBannerConfig(
@@ -43,30 +31,21 @@ function getBannerConfig(
         case 'filtered':
             return {
                 title: 'No responses match current filters',
-                description: 'Try adjusting your filters to see matching responses.',
-                bubbleText: getFilterBubbleText(activeFilterTypes),
-                Hog: HedgehogMagnifyingGlass,
-                hogDuration: 1.2,
-                hogAnimation: { x: [0, -24, 0, 24, 0], y: [0, -3, 0, -3, 0], rotate: [0, -2, 0, 2, 0] },
+                description: `${getFilterBubbleText(activeFilterTypes)} to see matching responses.`,
+                Icon: IconSearch,
             }
         case 'live':
             return {
                 title: 'Your survey is live. Results will show up soon.',
                 description:
                     'As soon as people answer this survey, you will see results here. Go relax, and check back soon.',
-                bubbleText: 'Waiting for first replies',
-                Hog: HedgehogFloat,
-                hogDuration: 1.1,
-                hogAnimation: { y: [0, -5, 0, -3, 0], rotate: [0, -4, 0, 2, 0] },
+                Icon: IconClock,
             }
         case 'empty':
             return {
                 title: `No responses for this ${type}`,
                 description: `Once people start responding to your ${type}, their answers will appear here.`,
-                bubbleText: 'No answers collected yet',
-                Hog: HedgehogShocked,
-                hogDuration: 1.1,
-                hogAnimation: { y: [0, -5, 0, -3, 0], rotate: [0, -4, 0, 2, 0] },
+                Icon: IconMessage,
             }
     }
 }
@@ -93,57 +72,11 @@ export function SurveyNoResponsesBanner({
     activeFilterTypes,
 }: Props): JSX.Element {
     const variant: BannerVariant = isFiltered ? 'filtered' : type === 'survey' ? 'live' : 'empty'
-    const { title, description, bubbleText, Hog, hogDuration, hogAnimation } = getBannerConfig(
-        variant,
-        type,
-        activeFilterTypes
-    )
-
-    const baseTransition = { duration: hogDuration, ease: 'easeInOut' }
-    const delayedTransition = { ...baseTransition, delay: 0.1 }
-    const yTransition = isFiltered ? baseTransition : delayedTransition
-    const hogTransition = {
-        ...(isFiltered ? { x: baseTransition } : {}),
-        y: yTransition,
-        rotate: yTransition,
-    }
+    const { title, description, Icon } = getBannerConfig(variant, type, activeFilterTypes)
 
     return (
         <div className="w-full rounded flex flex-col items-center justify-center gap-5 py-8">
-            <div className="relative w-[380px] max-w-[90vw] h-42 overflow-hidden">
-                <div className="absolute bottom-2 left-1/2 -translate-x-1/2 w-36 h-3 rounded-full bg-black/10 blur-sm" />
-                <motion.div
-                    className="absolute left-1/2 top-0 z-20 -translate-x-1/2 max-w-[220px] rounded-full border bg-surface-primary px-3 py-1 text-center text-xs text-secondary shadow-sm"
-                    initial={{ opacity: 0, y: 4, scale: 0.96 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    transition={{
-                        duration: 0.3,
-                        delay: hogDuration + 0.2,
-                        ease: 'easeOut',
-                    }}
-                >
-                    {bubbleText}
-                    <svg
-                        className="absolute left-1/2 top-full -translate-x-1/2 -translate-y-px"
-                        width="14"
-                        height="7"
-                        viewBox="0 0 14 7"
-                        fill="none"
-                    >
-                        <path d="M0 0 L7 6 L14 0" fill="var(--color-bg-surface-primary)" />
-                        <path d="M0.5 0 L7 5.5 L13.5 0" stroke="var(--color-border)" strokeWidth="1" fill="none" />
-                    </svg>
-                </motion.div>
-                <motion.div
-                    className="absolute bottom-1 left-1/2"
-                    style={{ marginLeft: '-4.5rem' }}
-                    initial={{ x: 0, y: 0, rotate: 0, opacity: 1 }}
-                    animate={hogAnimation}
-                    transition={hogTransition as React.ComponentProps<typeof motion.div>['transition']}
-                >
-                    <Hog className="size-36 block" />
-                </motion.div>
-            </div>
+            <Icon className="text-4xl text-muted" />
             <div className="text-center max-w-2xl space-y-1">
                 <h3 className="text-lg font-semibold m-0">{title}</h3>
                 <p className="text-sm text-muted m-0">{description}</p>

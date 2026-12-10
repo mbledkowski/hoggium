@@ -2,7 +2,7 @@ import { useActions, useValues } from 'kea'
 import { PostHogCaptureOnViewed } from 'posthog-js/react'
 
 import { Link } from '@posthog/lemon-ui'
-import { Button, Text } from '@posthog/quill'
+import { Button, Text } from '@hoggium/quill'
 
 import { useRestrictedArea } from 'lib/components/RestrictedArea'
 import { OrganizationMembershipLevel } from 'lib/constants'

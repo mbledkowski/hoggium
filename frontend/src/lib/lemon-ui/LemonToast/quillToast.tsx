@@ -1,4 +1,4 @@
-import type { ToastAction, ToastOptions, toast as quillToast } from '@posthog/quill'
+import type { ToastAction, ToastOptions, toast as quillToast } from '@hoggium/quill'
 
 import type { ToastButton } from './LemonToast'
 import { type ToastBackend, type ToastError, type ToastSpec, promiseSuccessMessage } from './toastBackend'

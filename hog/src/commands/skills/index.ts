@@ -7,7 +7,7 @@ import read from './read'
 import search from './search'
 
 export default defineGroup({
-    description: 'List, search, read and add PostHog agent skills',
+    description: 'List, search, read and add Hoggium agent skills',
     commands: { list, search, read, add },
     guide,
 })

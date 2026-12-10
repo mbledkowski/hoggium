@@ -12,7 +12,7 @@ export const getSvelteClientSteps = (ctx: OnboardingComponentsContext): StepDefi
             badge: 'required',
             content: (
                 <>
-                    <Markdown>Install the PostHog JavaScript library using your package manager:</Markdown>
+                    <Markdown>Install the JavaScript library using your package manager:</Markdown>
                     <CodeBlock
                         blocks={[
                             {
@@ -49,13 +49,13 @@ export const getSvelteClientSteps = (ctx: OnboardingComponentsContext): StepDefi
             ),
         },
         {
-            title: 'Initialize PostHog',
+            title: 'Initialize the SDK',
             badge: 'required',
             content: (
                 <>
                     <Markdown>
                         If you haven't created a root layout already, create a new file called `+layout.js` in your
-                        `src/routes` folder. Check the environment is the browser, and initialize PostHog if so:
+                        `src/routes` folder. Check the environment is the browser, and initialize the SDK if so:
                     </Markdown>
                     <CodeBlock
                         blocks={[
@@ -167,7 +167,7 @@ export const getSvelteServerSteps = (ctx: OnboardingComponentsContext): StepDefi
                     <CalloutBox type="fyi" title="Note">
                         <Markdown>
                             Make sure to always call `posthog.shutdown()` after capturing events from the server-side.
-                            PostHog queues events into larger batches, and this call forces all batched events to be
+                            Hoggium queues events into larger batches, and this call forces all batched events to be
                             flushed immediately.
                         </Markdown>
                     </CalloutBox>

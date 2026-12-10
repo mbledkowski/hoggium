@@ -1,18 +1,18 @@
 import { Plus } from "@phosphor-icons/react";
-import type { SetupScope } from "@posthog/core/settings/environmentSetup";
+import type { SetupScope } from "@hoggium/core/settings/environmentSetup";
 import { Button, Text } from "@posthog/quill";
 import type {
   SandboxCustomImage,
   SandboxEnvironment,
 } from "@posthog/shared/domain-types";
-import { CustomImageList } from "@posthog/ui/features/settings/sections/environments/CustomImageList";
-import { EnvironmentList } from "@posthog/ui/features/settings/sections/environments/EnvironmentList";
-import { ImageDetailPage } from "@posthog/ui/features/settings/sections/environments/ImageDetailPage";
-import { EnvironmentEditPage } from "@posthog/ui/features/settings/sections/environments/setup/EnvironmentEditPage";
-import { EnvironmentSetupFlow } from "@posthog/ui/features/settings/sections/environments/setup/EnvironmentSetupFlow";
-import { useSandboxCustomImages } from "@posthog/ui/features/settings/sections/environments/useSandboxCustomImages";
-import { useSandboxEnvironments } from "@posthog/ui/features/settings/sections/environments/useSandboxEnvironments";
-import { useSettingsPageStore } from "@posthog/ui/features/settings/stores/settingsPageStore";
+import { CustomImageList } from "@hoggium/ui/features/settings/sections/environments/CustomImageList";
+import { EnvironmentList } from "@hoggium/ui/features/settings/sections/environments/EnvironmentList";
+import { ImageDetailPage } from "@hoggium/ui/features/settings/sections/environments/ImageDetailPage";
+import { EnvironmentEditPage } from "@hoggium/ui/features/settings/sections/environments/setup/EnvironmentEditPage";
+import { EnvironmentSetupFlow } from "@hoggium/ui/features/settings/sections/environments/setup/EnvironmentSetupFlow";
+import { useSandboxCustomImages } from "@hoggium/ui/features/settings/sections/environments/useSandboxCustomImages";
+import { useSandboxEnvironments } from "@hoggium/ui/features/settings/sections/environments/useSandboxEnvironments";
+import { useSettingsPageStore } from "@hoggium/ui/features/settings/stores/settingsPageStore";
 import { type ReactNode, useEffect, useState } from "react";
 
 /**

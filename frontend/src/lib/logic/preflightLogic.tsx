@@ -12,6 +12,10 @@ import { PreflightStatus, Realm } from '~/types'
 
 export type PreflightMode = 'experimentation' | 'live'
 
+/** Shown next to a control that depends on this installation's proprietary components. */
+export const PROPRIETARY_FEATURE_UNAVAILABLE_REASON = 'This feature is unavailable on this installation'
+/** Shown when an MCP server is not configured for this installation. */
+export const MCP_SERVER_UNAVAILABLE_REASON = 'The MCP server is not available on this installation'
 export type PreflightCheckStatus = 'validated' | 'error' | 'warning' | 'optional'
 
 export interface PreflightItem {
@@ -45,10 +49,14 @@ export interface preflightLogicValues {
     isDev: boolean | undefined
     isHobby: boolean
     isTest: boolean
+    mcpServerAvailable: boolean
+    mcpServerUnavailableReason: string | undefined
     objectStorageAvailable: boolean
     preflight: PreflightStatus | null
     preflightLoading: boolean
     preflightMode: PreflightMode | null
+    proprietaryFeaturesAvailable: boolean
+    proprietaryFeaturesDisabledReason: string | undefined
     realm: Realm | null
     siteUrlMisconfigured: boolean
     socialAuthAvailable: boolean
@@ -109,6 +117,10 @@ export interface preflightLogicMeta {
         isCloud: (preflight: PreflightStatus | null) => boolean | undefined
         isDev: (preflight: PreflightStatus | null) => boolean | undefined
         disableNavigationHooks: (preflight: PreflightStatus | null) => boolean | undefined
+        proprietaryFeaturesAvailable: (preflight: PreflightStatus | null) => boolean
+        proprietaryFeaturesDisabledReason: (proprietaryFeaturesAvailable: boolean) => string | undefined
+        mcpServerAvailable: (preflight: PreflightStatus | null) => boolean
+        mcpServerUnavailableReason: (mcpServerAvailable: boolean) => string | undefined
     }
 }
 
@@ -381,6 +393,25 @@ export const preflightLogic = kea<preflightLogicType>([
             (preflight: PreflightStatus | null): boolean | undefined => {
                 return preflight?.dev_disable_navigation_hooks
             },
+        ],
+        proprietaryFeaturesAvailable: [
+            (s) => [s.preflight],
+            // Absent while the preflight loads, so features stay enabled until we know otherwise.
+            (preflight: PreflightStatus | null): boolean => preflight?.proprietary_features_available !== false,
+        ],
+        proprietaryFeaturesDisabledReason: [
+            (s) => [s.proprietaryFeaturesAvailable],
+            (available: boolean): string | undefined =>
+                available ? undefined : PROPRIETARY_FEATURE_UNAVAILABLE_REASON,
+        ],
+        mcpServerAvailable: [
+            (s) => [s.preflight],
+            // Absent while the preflight loads, so features stay enabled until we know otherwise.
+            (preflight: PreflightStatus | null): boolean => preflight?.webmcp_available !== false,
+        ],
+        mcpServerUnavailableReason: [
+            (s) => [s.mcpServerAvailable],
+            (available: boolean): string | undefined => (available ? undefined : MCP_SERVER_UNAVAILABLE_REASON),
         ],
     }),
     listeners(({ values, actions }) => ({

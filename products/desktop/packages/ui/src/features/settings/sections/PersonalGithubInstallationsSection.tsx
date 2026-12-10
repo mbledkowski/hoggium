@@ -1,34 +1,34 @@
 import { ArrowSquareOutIcon, GithubLogoIcon } from "@phosphor-icons/react";
-import type { UserGitHubIntegration } from "@posthog/api-client/posthog-client";
-import { isAlreadyDisconnectedError } from "@posthog/core/integrations/connectErrors";
-import { buildGithubDisconnectDescription } from "@posthog/core/integrations/disconnectCopy";
+import type { UserGitHubIntegration } from "@hoggium/api-client/posthog-client";
+import { isAlreadyDisconnectedError } from "@hoggium/core/integrations/connectErrors";
+import { buildGithubDisconnectDescription } from "@hoggium/core/integrations/disconnectCopy";
 import {
   describeGithubRepoAccess,
   formatGithubAccountLabel,
   githubInstallationSettingsUrl,
-} from "@posthog/core/settings/githubRepoSummary";
+} from "@hoggium/core/settings/githubRepoSummary";
 import { Button, Text } from "@posthog/quill";
 import { formatRelativeTimeLong } from "@posthog/shared";
-import { useOptionalAuthenticatedClient } from "@posthog/ui/features/auth/authClient";
-import { useAuthStateValue } from "@posthog/ui/features/auth/store";
-import { DisconnectIntegrationDialog } from "@posthog/ui/features/integrations/components/DisconnectIntegrationDialog";
-import { GithubRepoSummary } from "@posthog/ui/features/integrations/components/GithubRepoSummary";
+import { useOptionalAuthenticatedClient } from "@hoggium/ui/features/auth/authClient";
+import { useAuthStateValue } from "@hoggium/ui/features/auth/store";
+import { DisconnectIntegrationDialog } from "@hoggium/ui/features/integrations/components/DisconnectIntegrationDialog";
+import { GithubRepoSummary } from "@hoggium/ui/features/integrations/components/GithubRepoSummary";
 import {
   describeGithubConnectError,
   invalidateGithubQueries,
   useGithubUserConnect,
-} from "@posthog/ui/features/integrations/useGithubUserConnect";
+} from "@hoggium/ui/features/integrations/useGithubUserConnect";
 import {
   useUserGithubIntegrations,
   useUserRepositoryIntegration,
-} from "@posthog/ui/features/integrations/useIntegrations";
+} from "@hoggium/ui/features/integrations/useIntegrations";
 import {
   SettingsCard,
   SettingsSection,
-} from "@posthog/ui/features/settings/components/SettingsCard";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
-import { toast } from "@posthog/ui/primitives/toast";
-import { openUrlInBrowser } from "@posthog/ui/utils/browser";
+} from "@hoggium/ui/features/settings/components/SettingsCard";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
+import { toast } from "@hoggium/ui/primitives/toast";
+import { openUrlInBrowser } from "@hoggium/ui/utils/browser";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
@@ -63,7 +63,7 @@ export function PersonalGithubInstallationsSection() {
   return (
     <SettingsSection
       label="Your GitHub account"
-      description="Personal GitHub installations linked to your PostHog account; agents use these to act as you"
+      description="Personal GitHub installations linked to your Hoggium account; agents use these to act as you"
       action={
         <Button
           type="button"
@@ -224,7 +224,7 @@ function PersonalGithubInstallationRow({
         }
         description={
           status === "unavailable"
-            ? "The PostHog app is no longer installed on GitHub, so this only removes the stale link from your account"
+            ? "The GitHub app is no longer installed on GitHub, so this only removes the stale link from your account"
             : buildGithubDisconnectDescription(
                 accountLabel,
                 integration.installation_shared === true,

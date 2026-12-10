@@ -1,14 +1,14 @@
-import { SLACK_INTEGRATION_SERVICE } from "@posthog/core/integrations/identifiers";
+import { SLACK_INTEGRATION_SERVICE } from "@hoggium/core/integrations/identifiers";
 import {
   startIntegrationFlowInput,
   startIntegrationFlowOutput,
-} from "@posthog/core/integrations/schemas";
+} from "@hoggium/core/integrations/schemas";
 import {
   type SlackIntegrationCallback,
   SlackIntegrationEvent,
   type SlackIntegrationService,
-} from "@posthog/core/integrations/slack";
-import { publicProcedure, router } from "@posthog/host-trpc/trpc";
+} from "@hoggium/core/integrations/slack";
+import { publicProcedure, router } from "@hoggium/host-trpc/trpc";
 
 export const slackIntegrationRouter = router({
   startFlow: publicProcedure

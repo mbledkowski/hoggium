@@ -4,7 +4,7 @@ import {
   Lightning,
   MagnifyingGlass,
 } from "@phosphor-icons/react";
-import type { DiscoveredTask } from "@posthog/core/setup/types";
+import type { DiscoveredTask } from "@hoggium/core/setup/types";
 import { Flex, Text } from "@radix-ui/themes";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -272,7 +272,7 @@ export function SuggestedTasksPanel({ leading }: { leading?: ReactNode }) {
               icon={Lightning}
               color="amber"
               currentTool={null}
-              activeLabelOverride="Checking your PostHog setup…"
+              activeLabelOverride="Checking your Hoggium setup…"
               recentEntries={[]}
               isDone={false}
             />

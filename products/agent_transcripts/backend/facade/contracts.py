@@ -62,7 +62,7 @@ class Submitter:
 
 @dataclass(frozen=True)
 class SubmissionForReview:
-    """A submission with the organization and the person behind it, for the staff review in PostHog Admin."""
+    """A submission with the organization and the person behind it, for the staff review in Hoggium Admin."""
 
     submission: AgentTranscriptSubmission
     organization_name: str

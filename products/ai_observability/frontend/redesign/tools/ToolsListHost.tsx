@@ -148,7 +148,7 @@ export function ToolsListHost(): JSX.Element {
                     ) : (
                         <ListErrorState
                             title="Could not load tools"
-                            description="Try again. If it keeps happening, contact support."
+                            description="Try again. If it keeps happening, contact your instance administrator."
                             retry={{ onClick: reload, 'data-attr': `${DATA_ATTR}-retry` }}
                         />
                     )

@@ -1,5 +1,5 @@
 /**
- * PostHog Design System — Spacing
+ * Hoggium Design System — Spacing
  *
  * Quill follows Tailwind v4's single-base spacing model: every spacing
  * utility (padding, margin, gap, inset, size) resolves to
@@ -27,7 +27,7 @@
  * ## Using in TypeScript (CSS-in-JS, React Native, Figma)
  *
  * ```ts
- * import { spacing, spacingPx } from '@posthog/quill-tokens'
+ * import { spacing, spacingPx } from '@hoggium/quill-tokens'
  * spacing(4)    // '1rem'  — for CSS-in-JS
  * spacingPx(4)  // 16      — for React Native / Figma plugins
  * ```

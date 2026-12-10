@@ -1,6 +1,6 @@
 # MCP tool definitions. Tools are opt-in: an operation is exposed only when it has an entry here.
-# List operations without an entry: pnpm --filter=@posthog/mcp run scaffold-yaml -- --candidates --product persons
-# Add one: pnpm --filter=@posthog/mcp run scaffold-yaml -- --add <operationId> --product persons
+# List operations without an entry: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --candidates --product persons
+# Add one: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --add <operationId> --product persons
 # To keep an operation off on purpose, set enabled: false and give a disabled_reason.
 category: Persons
 feature: persons
@@ -18,7 +18,7 @@ tools:
             idempotent: false
         title: Bulk delete persons
         description: >
-            Delete up to 1000 persons by PostHog person UUIDs or distinct IDs. Optionally delete associated events and
+            Delete up to 1000 persons by Hoggium person UUIDs or distinct IDs. Optionally delete associated events and
             recordings. Pass either `ids` (person UUIDs) or `distinct_ids`. Returns 202 Accepted. This operation is
             irreversible.
         exclude_params:

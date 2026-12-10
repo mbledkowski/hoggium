@@ -46,7 +46,12 @@ import { EXTEND_OBJECT_KEY } from './hog-inputs.service'
 import { serializeInvocation } from './job-queue/job-queue-kafka'
 import { invocationToV2JobInit } from './job-queue/job-queue-postgres-v2'
 import { createInvocationSanitizer } from './job-queue/shared'
-import { SELF_LOOP_DEPTH_PROPERTY, selfLoopGuardCounter } from './self-loop-guard'
+import { SELF_LOOP_DEPTH_PROPERTY, selfLoopGuardCounter, selfLoopIngestHosts } from './self-loop-guard'
+
+// Synthetic SITE_URL / CAPTURE_INTERNAL_URL origins for the self-loop guard.
+const TEST_SITE_URL = 'https://app.hoggium.example'
+const TEST_INGEST_ORIGIN = 'https://ingest.hoggium.example'
+const TEST_INGEST_HOSTS = selfLoopIngestHosts(TEST_SITE_URL, TEST_INGEST_ORIGIN)
 
 // Mock before importing fetch
 jest.mock('~/common/utils/request', () => {
@@ -108,6 +113,7 @@ describe('Hog Executor', () => {
                 fetchBackoffMaxMs: hub.CDP_FETCH_BACKOFF_MAX_MS,
                 siteUrl: hub.SITE_URL,
                 internalApiBaseUrl: hub.INTERNAL_API_BASE_URL,
+                ingestHosts: TEST_INGEST_HOSTS,
             },
             {
                 teamManager: hub.teamManager,
@@ -2891,7 +2897,7 @@ describe('Hog Executor', () => {
 
         describe('self-loop guard', () => {
             const OWN_TOKEN = 'phc_synthetic_own_0000000000000000'
-            const INGEST_URL = 'https://us.i.posthog.com/capture/'
+            const INGEST_URL = `${TEST_INGEST_ORIGIN}/capture/`
 
             const mockOwnTeam = (): void => {
                 jest.spyOn(hub.teamManager, 'getTeam').mockResolvedValue({
@@ -2925,7 +2931,7 @@ describe('Hog Executor', () => {
                 },
                 v1_secret_header: {
                     request: () => ({
-                        url: 'https://us.i.posthog.com/i/v1/analytics/events',
+                        url: `${TEST_INGEST_ORIGIN}/i/v1/analytics/events`,
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         secret_headers_input: 'secret_headers',
@@ -2941,7 +2947,7 @@ describe('Hog Executor', () => {
                 },
                 v1: {
                     request: () => ({
-                        url: 'https://us.i.posthog.com/i/v1/analytics/events',
+                        url: `${TEST_INGEST_ORIGIN}/i/v1/analytics/events`,
                         method: 'POST',
                         headers: { Authorization: `Bearer ${OWN_TOKEN}`, 'Content-Type': 'application/json' },
                         body: JSON.stringify({

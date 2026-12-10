@@ -1,4 +1,4 @@
-import { cn, Skeleton } from '@posthog/quill-primitives'
+import { cn, Skeleton } from '@hoggium/quill-primitives'
 
 export type ChartSkeletonKind = 'line' | 'columns' | 'bars' | 'shares'
 

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 
 import { IconChevronDown } from '@posthog/icons'
-import { Button, Card, Text, cn } from '@posthog/quill'
+import { Button, Card, Text, cn } from '@hoggium/quill'
 
 import { searchResultCountLabel, searchResultWindow } from './lineageSearch'
 import { LineageSearchResultsProps } from './LineageSearchResults'

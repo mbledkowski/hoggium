@@ -131,7 +131,7 @@ function receivedReading(values: HealthCheckValues | undefined): HealthReading |
     if (typeof values?.event !== 'string' || values.event_received === undefined) {
         return null
     }
-    // Null means PostHog keeps no record of the event name, so it can't tell.
+    // Null means Hoggium keeps no record of the event name, so it can't tell.
     return reading(
         'Received by this project',
         values.event_received === true ? 'Yes' : values.event_received === false ? 'No' : 'Unknown'
@@ -247,7 +247,7 @@ export function healthCheckReadings(values: HealthCheckValues | undefined, units
         typeof calculatedAt === 'string' ? { label: 'Last calculated', time: calculatedAt } : null,
         flagReading(values),
         numberReading(
-            `${capitalizeFirstLetter(units)} who got a variant outside PostHog`,
+            `${capitalizeFirstLetter(units)} who got a variant outside Hoggium`,
             values,
             'assigned_outside_count',
             formatCount

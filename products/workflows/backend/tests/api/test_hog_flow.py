@@ -3543,7 +3543,7 @@ class TestHogFlowAPI(APIBaseTest):
         assert "subscription created" in events[0]["filters"]["bytecode"], events[0]["filters"]
 
     def test_hog_flow_wait_until_keeps_action_only_entry(self):
-        # An "events to wait for" entry can target a PostHog Action instead of an event: filters.actions
+        # An "events to wait for" entry can target a Hoggium Action instead of an event: filters.actions
         # is set and filters.events is empty. That is a real wait and must be kept (and its bytecode
         # compiled), while a truly-empty entry alongside it is still dropped.
         action = create_action(team=self.team, name="Played with calculator", steps_json=[{"event": "calc"}])
@@ -4828,7 +4828,7 @@ class TestHogFlowAPI(APIBaseTest):
                         # matches, or stop it compiling at all.
                         {
                             "key": "repository",
-                            "value": "(?P<owner>.+)/PostHog",
+                            "value": "(?P<owner>.+)/Hoggium",
                             "operator": "regex",
                             "type": "event",
                         },
@@ -4844,7 +4844,7 @@ class TestHogFlowAPI(APIBaseTest):
         stored_filters = response.json()["trigger"]["filters"]
         assert stored_filters["properties"][0]["value"] == ["posthog/posthog"]
         assert stored_filters["events"][0]["properties"][0]["value"] == "posthog/posthog"
-        assert stored_filters["properties"][2]["value"] == "(?P<owner>.+)/PostHog"
+        assert stored_filters["properties"][2]["value"] == "(?P<owner>.+)/Hoggium"
 
     @staticmethod
     def _slack_trigger_action(properties: list[dict]) -> dict:

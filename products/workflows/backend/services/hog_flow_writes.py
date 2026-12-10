@@ -123,7 +123,7 @@ def _enables_on_sandbox_sender(before_update: HogFlow, validated_data: dict, *, 
 
 
 def publish_moves_to_sandbox_sender(*, status: str, live_actions: Any, draft: Any) -> bool:
-    """Whether publishing the staged draft of an enabled workflow puts email steps on the PostHog test sender
+    """Whether publishing the staged draft of an enabled workflow puts email steps on the Hoggium test sender
     that the live workflow does not already send from it."""
     if status != "active" or not isinstance(draft, dict):
         return False

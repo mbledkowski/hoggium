@@ -1,8 +1,8 @@
-import type { DashboardRecord } from "@posthog/core/canvas/dashboardSchemas";
-import { planCanvasQuery } from "@posthog/core/tasks/canvasQuery";
-import { parseFeedQuery } from "@posthog/core/tasks/feedQuery";
-import { useAllCanvases } from "@posthog/ui/features/canvas/hooks/useDashboards";
-import { useFeedQueryContext } from "@posthog/ui/features/canvas/hooks/useTaskFeedResults";
+import type { DashboardRecord } from "@hoggium/core/canvas/dashboardSchemas";
+import { planCanvasQuery } from "@hoggium/core/tasks/canvasQuery";
+import { parseFeedQuery } from "@hoggium/core/tasks/feedQuery";
+import { useAllCanvases } from "@hoggium/ui/features/canvas/hooks/useDashboards";
+import { useFeedQueryContext } from "@hoggium/ui/features/canvas/hooks/useTaskFeedResults";
 import { useMemo } from "react";
 
 /** Canvases across every visible space that match a `type:canvas` query, newest first. */

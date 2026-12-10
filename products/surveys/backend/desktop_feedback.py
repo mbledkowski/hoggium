@@ -10,10 +10,10 @@ import structlog
 
 from posthog.models import Team, UploadedMedia, User
 from posthog.models.uploaded_media import MEDIA_PURPOSE_DESKTOP_FEEDBACK, sniff_image_content_type
-from posthog.ph_client import PH_EU_API_KEY, PH_US_API_KEY, get_client
+from posthog.ph_client import get_client, self_capture_team
 from posthog.storage import object_storage
 from posthog.storage.object_storage import ObjectStorageError
-from posthog.utils import absolute_uri, get_instance_region
+from posthog.utils import absolute_uri
 
 FEEDBACK_SURVEY_ID = "019ee235-2e3b-0000-64b3-5f2efa487452"
 FEEDBACK_SURVEY_QUESTION_ID = "68648b23-caaf-4080-ae5f-051513d3097f"
@@ -35,11 +35,10 @@ class DesktopFeedbackUnavailable(Exception):
 
 
 def _feedback_media_team() -> Team:
-    media_api_key = PH_EU_API_KEY if get_instance_region() == "EU" else PH_US_API_KEY
-    try:
-        return Team.objects.get(api_token=media_api_key)
-    except Team.DoesNotExist as error:
-        raise DesktopFeedbackUnavailable("Feedback attachments are unavailable on this PostHog instance") from error
+    team = self_capture_team()
+    if team is None:
+        raise DesktopFeedbackUnavailable("Feedback attachments are unavailable on this instance")
+    return team
 
 
 def _discard_media(media: UploadedMedia) -> bool:
@@ -154,10 +153,7 @@ def _save_media(*, user: User, files: Mapping[str, UploadedFile]) -> tuple[dict[
 
 
 def _capture_feedback_event(*, user: User, properties: dict[str, Any]) -> str:
-    region = "EU" if get_instance_region() == "EU" else "US"
-
     client = get_client(
-        region,
         sync_mode=True,
         timeout=5,
         max_retries=2,

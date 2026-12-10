@@ -2,7 +2,7 @@ import { renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const warn = vi.hoisted(() => vi.fn());
-vi.mock("@posthog/ui/shell/logger", () => ({
+vi.mock("@hoggium/ui/shell/logger", () => ({
   logger: {
     scope: () => ({ error: vi.fn(), warn, info: vi.fn(), debug: vi.fn() }),
   },

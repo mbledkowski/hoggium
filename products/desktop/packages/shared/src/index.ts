@@ -111,6 +111,7 @@ export { TypedEventEmitter } from "./typed-event-emitter";
 export {
   isSafeExternalUrl,
   isSafeGitHubPullRequestUrl,
+  isSafeInstanceUrl,
   isSafePostHogUrl,
 } from "./url";
 export {

@@ -362,7 +362,7 @@ impl Manager {
             // https://github.com/PostHog/posthog/blob/master/posthog/taxonomy/property_definition_api.py#L309-L324
 
             // attempt to enrich basic search terms using a heuristic:
-            // if the description associated with any std PostHog event properties
+            // if the description associated with any std Hoggium event properties
             // matches *every search term* in the incoming query, capture the
             // associated property name and add it to the search terms we'll
             // attempt to return from the prop defs query. This is expensive :(

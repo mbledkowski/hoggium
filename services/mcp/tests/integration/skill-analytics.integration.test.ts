@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { toolFromPreBuilt } from '../shared/test-utils'
 
 /**
- * End-to-end proof that a real skill read reaches PostHog carrying the skill's name.
+ * End-to-end proof that a real skill read reaches Hoggium carrying the skill's name.
  *
  * Only the destination is substituted: a local HTTP sink stands in for ingestion so
  * the outbound payload can be read. Everything upstream is real — the real

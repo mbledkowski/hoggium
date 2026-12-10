@@ -104,20 +104,18 @@
             <a href="{{ sources_url }}"
                target="_blank"
                style="color: #111827;
-                      font-weight: 600">view them all in PostHog</a>.
+                      font-weight: 600">view them all in Hoggium</a>.
         </p>
     {% endif %}
     <p style="font-size: 0.85em; color: #6b7280; margin-top: 16px;">
-        Click a source to open it in PostHog, or a sync name to see its history and full error details.
+        Click a source to open it in Hoggium, or a sync name to see its history and full error details.
     </p>
 {% endblock %}
 {% block footer %}
     Need help?
-    <a href="https://posthog.com/questions?{{ utm_tags }}" target="_blank"><b>Visit support</b></a>
-    or
     <a href="https://posthog.com/docs/cdp/sources?{{ utm_tags }}"
        target="_blank"><b>read our documentation</b></a>.
     <br />
     <br />
-    <a href="{% absolute_uri '/settings/user-notifications' %}">Manage these notifications in PostHog</a>
+    <a href="{% absolute_uri '/settings/user-notifications' %}">Manage these notifications in Hoggium</a>
 {% endblock %}

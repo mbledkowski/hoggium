@@ -9,7 +9,7 @@ import {
     AlertDialogTitle,
     Button,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { aiVisibilityTopicsLogic } from './aiVisibilityTopicsLogic'
 

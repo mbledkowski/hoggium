@@ -1,4 +1,4 @@
-import { Item, ItemContent, ItemDescription } from '@posthog/quill'
+import { Item, ItemContent, ItemDescription } from '@hoggium/quill'
 
 const CODE_CLASS = 'rounded-sm bg-muted px-1 font-mono'
 

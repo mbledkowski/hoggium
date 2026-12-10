@@ -3,7 +3,7 @@ import { router } from 'kea-router'
 import { ReactNode } from 'react'
 
 import { IconCalendar, IconLineGraph, IconPulse } from '@posthog/icons'
-import { Button, EmptyContent, EmptyDescription, EmptyHeader } from '@posthog/quill'
+import { Button, EmptyContent, EmptyDescription, EmptyHeader } from '@hoggium/quill'
 
 import { TaxonomicFilterGroupType } from 'lib/components/TaxonomicFilter/types'
 import type { Dayjs } from 'lib/dayjs'

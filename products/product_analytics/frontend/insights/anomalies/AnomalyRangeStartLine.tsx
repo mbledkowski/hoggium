@@ -1,5 +1,5 @@
 /* eslint-disable react/forbid-dom-props -- pixel positions come from the chart scales */
-import { useChartLayout } from '@posthog/quill-charts'
+import { useChartLayout } from '@hoggium/quill-charts'
 
 import { RANGE_START_LINE_BORDER } from './anomalyChartStyle'
 import { useBucketEdges } from './useBucketEdges'

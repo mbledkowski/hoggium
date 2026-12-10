@@ -3,6 +3,7 @@ import { useActions, useValues } from 'kea'
 import { LemonBanner, LemonButton, LemonSkeleton, LemonTable } from '@posthog/lemon-ui'
 
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { humanFriendlyCurrency } from 'lib/utils/numbers'
 import { urls } from 'scenes/urls'
 
@@ -23,6 +24,7 @@ function SpendStat({ label, value }: { label: string; value: number }): JSX.Elem
 export function AgentUsageSettings(): JSX.Element {
     const { totals, topModels, spendLoading, spendFailed } = useValues(agentUsageLogic)
     const { loadSpend } = useActions(agentUsageLogic)
+    const { proprietaryFeaturesAvailable, proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const todayRailNav = useFeatureFlag('TODAY_RAIL_NAV')
 
     if (todayRailNav) {
@@ -88,7 +90,12 @@ export function AgentUsageSettings(): JSX.Element {
                 </p>
             )}
             <div className="flex">
-                <LemonButton type="secondary" size="small" to={urls.organizationBilling()}>
+                <LemonButton
+                    type="secondary"
+                    size="small"
+                    to={urls.organizationBilling()}
+                    disabledReason={!proprietaryFeaturesAvailable ? proprietaryFeaturesDisabledReason : undefined}
+                >
                     Manage billing
                 </LemonButton>
             </div>

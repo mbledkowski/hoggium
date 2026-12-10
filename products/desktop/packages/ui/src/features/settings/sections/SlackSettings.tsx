@@ -1,14 +1,14 @@
 import { ArrowSquareOutIcon } from "@phosphor-icons/react";
 import { Button } from "@posthog/quill";
-import { useAuthStateValue } from "@posthog/ui/features/auth/store";
-import { useIntegrationSelectors } from "@posthog/ui/features/integrations/store";
-import { useIntegrations } from "@posthog/ui/features/integrations/useIntegrations";
-import { useSlackConnect } from "@posthog/ui/features/integrations/useSlackConnect";
-import { SettingsSection } from "@posthog/ui/features/settings/components/SettingsCard";
-import { SlackCommentNotificationsSettings } from "@posthog/ui/features/settings/sections/SlackCommentNotificationsSettings";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
-import { openUrlInBrowser } from "@posthog/ui/utils/browser";
-import { getPostHogUrl } from "@posthog/ui/utils/urls";
+import { useAuthStateValue } from "@hoggium/ui/features/auth/store";
+import { useIntegrationSelectors } from "@hoggium/ui/features/integrations/store";
+import { useIntegrations } from "@hoggium/ui/features/integrations/useIntegrations";
+import { useSlackConnect } from "@hoggium/ui/features/integrations/useSlackConnect";
+import { SettingsSection } from "@hoggium/ui/features/settings/components/SettingsCard";
+import { SlackCommentNotificationsSettings } from "@hoggium/ui/features/settings/sections/SlackCommentNotificationsSettings";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
+import { openUrlInBrowser } from "@hoggium/ui/utils/browser";
+import { getPostHogUrl } from "@hoggium/ui/utils/urls";
 import { SlackInboxNotificationsSettings } from "./SlackInboxNotificationsSettings";
 import {
   SlackWorkspaceConnection,
@@ -76,8 +76,8 @@ export function SlackSettings() {
           description={
             <>
               New Self-driving reports are posted to Slack with the suggested
-              reviewers @mentioned. PostHog must be in the channel, so invite it
-              with <code className="text-[12px]">/invite @PostHog</code>.
+              reviewers @mentioned. Hoggium must be in the channel, so invite it
+              with <code className="text-[12px]">/invite @Hoggium</code>.
             </>
           }
         >
@@ -100,7 +100,7 @@ export function SlackSettings() {
             onClick={() => void openUrlInBrowser(slackSettingsUrl)}
           >
             <ArrowSquareOutIcon size={12} />
-            Advanced settings in PostHog
+            Advanced settings in Hoggium
           </Button>
         ) : null}
         <button

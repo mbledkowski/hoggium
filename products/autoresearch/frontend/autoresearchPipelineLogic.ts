@@ -1959,7 +1959,7 @@ export const autoresearchPipelineLogic = kea<autoresearchPipelineLogicType>([
                 lemonToast.error(
                     run.error
                         ? `Scoring failed. ${run.error}`
-                        : 'Scoring failed. Try again, and contact support if it keeps happening.'
+                        : 'Scoring failed. Try again, and contact your instance administrator if it keeps happening.'
                 )
             }
         },

@@ -2,7 +2,7 @@ import type { Placement } from '@floating-ui/react'
 import { forwardRef } from 'react'
 
 import { IconX } from '@posthog/icons'
-import { Button, ButtonGroup, Popover, PopoverContent, PopoverTrigger, SelectTriggerIcon, cn } from '@posthog/quill'
+import { Button, ButtonGroup, Popover, PopoverContent, PopoverTrigger, SelectTriggerIcon, cn } from '@hoggium/quill'
 
 import type { LemonButtonProps } from 'lib/lemon-ui/LemonButton'
 import { quillButtonVariant } from 'lib/lemon-ui/LemonButton/quillButtonVariant'

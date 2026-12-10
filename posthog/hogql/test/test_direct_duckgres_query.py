@@ -617,7 +617,7 @@ class TestDirectDuckgresQuery(APIBaseTest):
 
         self.assertEqual(
             str(context.exception),
-            "Could not connect to the managed warehouse. Try again, and contact support if the problem persists.",
+            "Could not connect to the managed warehouse. Try again, and contact your instance administrator if the problem persists.",
         )
         self.assertNotIn("private.internal", str(context.exception))
         self.assertNotIn("private driver detail", str(context.exception))
@@ -767,7 +767,7 @@ class TestDirectDuckgresQuery(APIBaseTest):
 
         self.assertEqual(
             str(context.exception),
-            "Could not connect to the managed warehouse. Try again, and contact support if the problem persists.",
+            "Could not connect to the managed warehouse. Try again, and contact your instance administrator if the problem persists.",
         )
         self.assertNotIn("private.internal", str(context.exception))
         self.assertNotIn("private driver detail", str(context.exception))
@@ -792,7 +792,7 @@ class TestDirectDuckgresQuery(APIBaseTest):
 
         self.assertEqual(
             str(context.exception),
-            "Could not connect to the managed warehouse. Try again, and contact support if the problem persists.",
+            "Could not connect to the managed warehouse. Try again, and contact your instance administrator if the problem persists.",
         )
         connect.assert_called_once()
         self.assertEqual(connect.call_args.args[1], "203.0.113.10")
@@ -828,7 +828,7 @@ class TestDirectDuckgresQuery(APIBaseTest):
 
         self.assertEqual(
             str(context.exception),
-            "Could not connect to the managed warehouse. Try again, and contact support if the problem persists.",
+            "Could not connect to the managed warehouse. Try again, and contact your instance administrator if the problem persists.",
         )
         self.assertNotIn("private.internal", str(context.exception))
         self.assertNotIn("private driver detail", str(context.exception))

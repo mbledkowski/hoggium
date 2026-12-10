@@ -3,7 +3,7 @@ import { type ReactNode } from 'react'
 
 import { IconArchive, IconChevronLeft } from '@posthog/icons'
 import { LemonDivider } from '@posthog/lemon-ui'
-import { Button } from '@posthog/quill-primitives'
+import { Button } from '@hoggium/quill-primitives'
 
 import { dayjs } from 'lib/dayjs'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
@@ -163,7 +163,7 @@ export function TaskRunSceneShell({
                                             size="icon"
                                             nativeButton={false}
                                             render={<LinkPrimitive to={urls.ai()} />}
-                                            aria-label="Back to PostHog AI"
+                                            aria-label="Back to Hoggium AI"
                                         >
                                             <IconChevronLeft />
                                         </Button>
@@ -234,7 +234,7 @@ export function TaskRunSceneShell({
                                     isMobile
                                         ? {
                                               key: 'posthog-ai',
-                                              name: 'PostHog AI',
+                                              name: 'Hoggium AI',
                                               path: urls.ai(),
                                           }
                                         : undefined

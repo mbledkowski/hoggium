@@ -1,4 +1,4 @@
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import type { AEOBrandPromptApi } from 'products/web_analytics/frontend/generated/api.schemas'
 

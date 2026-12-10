@@ -1,13 +1,13 @@
-import type { GitProviderService } from "@posthog/core/integrations/gitProviderService";
-import { enabledGitProviders } from "@posthog/core/integrations/gitProviders";
-import { GIT_PROVIDER_SERVICE } from "@posthog/core/integrations/identifiers";
-import { useService } from "@posthog/di/react";
+import type { GitProviderService } from "@hoggium/core/integrations/gitProviderService";
+import { enabledGitProviders } from "@hoggium/core/integrations/gitProviders";
+import { GIT_PROVIDER_SERVICE } from "@hoggium/core/integrations/identifiers";
+import { useService } from "@hoggium/di/react";
 import { GITLAB_INTEGRATION_FLAG } from "@posthog/shared";
-import { useFeatureFlag } from "@posthog/ui/features/feature-flags/useFeatureFlag";
+import { useFeatureFlag } from "@hoggium/ui/features/feature-flags/useFeatureFlag";
 import {
   useGithubRepositoryQueries,
   useIntegrations,
-} from "@posthog/ui/features/integrations/useIntegrations";
+} from "@hoggium/ui/features/integrations/useIntegrations";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 export function useGitProviderRepositories() {

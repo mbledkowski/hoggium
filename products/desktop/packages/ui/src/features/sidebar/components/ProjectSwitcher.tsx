@@ -1,16 +1,44 @@
+import { useArchivedTaskIds } from "@hoggium/ui/features/archive/useArchivedTaskIds";
+import { useOptionalAuthenticatedClient } from "@hoggium/ui/features/auth/authClient";
+import { useAuthStateValue } from "@hoggium/ui/features/auth/store";
+import {
+  useLogoutMutation,
+  useSelectProjectMutation,
+  useSwitchOrgMutation,
+} from "@hoggium/ui/features/auth/useAuthMutations";
+import { useCurrentUser } from "@hoggium/ui/features/auth/useCurrentUser";
+import { useChannelsLayout } from "@hoggium/ui/features/canvas/hooks/useChannelsLayout";
+import {
+  formatHotkey,
+  SHORTCUTS,
+} from "@hoggium/ui/features/command/keyboard-shortcuts";
+import { useFeedbackStore } from "@hoggium/ui/features/feedback/feedbackStore";
+import { useProjects } from "@hoggium/ui/features/projects/useProjects";
+import { openSettings } from "@hoggium/ui/features/settings/hooks/useOpenSettings";
+import type { SettingsCategory } from "@hoggium/ui/features/settings/types";
+import { NavRailTile } from "@hoggium/ui/features/sidebar/components/NavRailTile";
+import { useHoldSidebarPeek } from "@hoggium/ui/features/sidebar/useHoldSidebarPeek";
+import { useWhatsNewStore } from "@hoggium/ui/features/updates/whatsNewStore";
+import {
+  type MenuFlyoutItem,
+  MenuSubFlyout,
+  SearchableMenuFlyout,
+} from "@hoggium/ui/primitives/SearchableMenuFlyout";
+import { navigateToArchived } from "@hoggium/ui/router/navigationBridge";
+import { track } from "@hoggium/ui/shell/analytics";
+import { openExternalUrl } from "@hoggium/ui/shell/openExternal";
+import { isMac } from "@hoggium/ui/utils/platform";
+import { getPostHogUrl } from "@hoggium/ui/utils/urls";
 import {
   Archive,
   ArrowSquareOut,
   Buildings,
   ChatCircleDots,
-  DiscordLogo,
   FolderSimple,
   Gear,
   Gift,
-  Info,
   Keyboard,
   Plus,
-  ShieldCheck,
   SignOut,
 } from "@phosphor-icons/react";
 import {
@@ -22,7 +50,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuShortcut,
   DropdownMenuSub,
-  DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
   Item,
@@ -30,42 +57,10 @@ import {
   ItemDescription,
   ItemTitle,
 } from "@posthog/quill";
-import { EXTERNAL_LINKS } from "@posthog/shared";
 import {
   ANALYTICS_EVENTS,
   type ProjectMenuAction,
 } from "@posthog/shared/analytics-events";
-import { useArchivedTaskIds } from "@posthog/ui/features/archive/useArchivedTaskIds";
-import { useOptionalAuthenticatedClient } from "@posthog/ui/features/auth/authClient";
-import { useAuthStateValue } from "@posthog/ui/features/auth/store";
-import {
-  useLogoutMutation,
-  useSelectProjectMutation,
-  useSwitchOrgMutation,
-} from "@posthog/ui/features/auth/useAuthMutations";
-import { useCurrentUser } from "@posthog/ui/features/auth/useCurrentUser";
-import { useChannelsLayout } from "@posthog/ui/features/canvas/hooks/useChannelsLayout";
-import {
-  formatHotkey,
-  SHORTCUTS,
-} from "@posthog/ui/features/command/keyboard-shortcuts";
-import { useFeedbackStore } from "@posthog/ui/features/feedback/feedbackStore";
-import { useProjects } from "@posthog/ui/features/projects/useProjects";
-import { openSettings } from "@posthog/ui/features/settings/hooks/useOpenSettings";
-import type { SettingsCategory } from "@posthog/ui/features/settings/types";
-import { NavRailTile } from "@posthog/ui/features/sidebar/components/NavRailTile";
-import { useHoldSidebarPeek } from "@posthog/ui/features/sidebar/useHoldSidebarPeek";
-import { useWhatsNewStore } from "@posthog/ui/features/updates/whatsNewStore";
-import {
-  type MenuFlyoutItem,
-  MenuSubFlyout,
-  SearchableMenuFlyout,
-} from "@posthog/ui/primitives/SearchableMenuFlyout";
-import { navigateToArchived } from "@posthog/ui/router/navigationBridge";
-import { track } from "@posthog/ui/shell/analytics";
-import { openExternalUrl } from "@posthog/ui/shell/openExternal";
-import { isMac } from "@posthog/ui/utils/platform";
-import { getPostHogUrl } from "@posthog/ui/utils/urls";
 import { Avatar, Box } from "@radix-ui/themes";
 import { useMemo, useState } from "react";
 
@@ -229,18 +224,6 @@ export function ProjectSwitcher({
     goToSettings("shortcuts");
   };
 
-  const handleOpenExternal = (action: ProjectMenuAction, url: string) => {
-    trackMenu(action);
-    openExternalUrl(url);
-    setPopoverOpen(false);
-  };
-
-  const handleDiscord = () => {
-    trackMenu("discord");
-    openExternalUrl(EXTERNAL_LINKS.discord);
-    setPopoverOpen(false);
-  };
-
   const handleViewChangelog = () => {
     trackMenu("changelog");
     useWhatsNewStore.getState().open();
@@ -383,12 +366,6 @@ export function ProjectSwitcher({
 
             <DropdownMenuSeparator />
 
-            <DropdownMenuItem onClick={handleDiscord}>
-              <DiscordLogo size={14} className="text-gray-11" />
-              Join our Discord
-              <ArrowSquareOut size={14} className="ml-auto text-gray-11" />
-            </DropdownMenuItem>
-
             <DropdownMenuItem onClick={handleViewChangelog}>
               <Gift size={14} className="text-gray-11" />
               View changelog
@@ -402,39 +379,13 @@ export function ProjectSwitcher({
               </DropdownMenuShortcut>
             </DropdownMenuItem>
 
-            <DropdownMenuSub>
-              <DropdownMenuSubTrigger>
-                <Info size={14} className="text-gray-11" />
-                Learn more
-              </DropdownMenuSubTrigger>
-              <DropdownMenuSubContent side="right" sideOffset={4}>
-                <DropdownMenuItem
-                  onClick={() =>
-                    handleOpenExternal("website", EXTERNAL_LINKS.website)
-                  }
-                >
-                  <ArrowSquareOut size={14} className="text-gray-11" />
-                  Website
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  onClick={() =>
-                    handleOpenExternal("privacy_policy", EXTERNAL_LINKS.privacy)
-                  }
-                >
-                  <ShieldCheck size={14} className="text-gray-11" />
-                  Privacy Policy
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={handleKeyboardShortcuts}>
-                  <Keyboard size={14} className="text-gray-11" />
-                  Keyboard Shortcuts
-                  <DropdownMenuShortcut>
-                    {isMac ? "⌘/" : "Ctrl+/"}
-                  </DropdownMenuShortcut>
-                </DropdownMenuItem>
-              </DropdownMenuSubContent>
-            </DropdownMenuSub>
+            <DropdownMenuItem onClick={handleKeyboardShortcuts}>
+              <Keyboard size={14} className="text-gray-11" />
+              Keyboard Shortcuts
+              <DropdownMenuShortcut>
+                {isMac ? "⌘/" : "Ctrl+/"}
+              </DropdownMenuShortcut>
+            </DropdownMenuItem>
 
             {showArchived && (
               <DropdownMenuItem onClick={handleArchived}>
@@ -517,12 +468,3 @@ function OrgAvatar({ orgId, name, logoSrc }: OrgAvatarProps) {
     />
   );
 }
-
-// Quill's DropdownMenuSubContent doesn't forward collisionAvoidance to the
-// base-ui positioner, so a flyout near the viewport bottom flips upward and
-// hangs from its bottom edge. This variant pins align="start" (open downward)
-// by disabling alignment flipping, mirroring quill's markup/classes otherwise.
-// TODO(quill): the quill-menu__* classes and data attributes below are quill's
-// compiled internals, not public API — a quill upgrade that renames them would
-// silently strip this flyout's styling. Drop this component in favor of
-// DropdownMenuSubContent once quill exposes a collisionAvoidance prop.

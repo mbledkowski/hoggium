@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import { Button, InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from '@posthog/quill'
+import { Button, InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from '@hoggium/quill'
 
 import { RestrictionScope, useRestrictedArea } from 'lib/components/RestrictedArea'
 import { TeamMembershipLevel } from 'lib/constants'

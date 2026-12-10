@@ -1,4 +1,4 @@
-import { Button, Card, CardContent, Heading, Text } from '@posthog/quill'
+import { Button, Card, CardContent, Heading, Text } from '@hoggium/quill'
 
 export function QuillReauthenticationRequired({ onReauthenticate }: { onReauthenticate: () => void }): JSX.Element {
     return (

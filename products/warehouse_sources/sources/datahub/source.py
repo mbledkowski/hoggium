@@ -71,7 +71,7 @@ class DatahubSource(ResumableSource[DatahubSourceConfig, DatahubResumeConfig]):
             label="DataHub",
             releaseStatus=ReleaseStatus.BETA,
             keywords=["acryl", "data catalog", "metadata", "lineage"],
-            caption="""Enter your DataHub instance URL and an access token to sync your metadata catalog — datasets, dashboards, charts, pipelines, owners, domains, glossary, and tags — into the PostHog Data warehouse.
+            caption="""Enter your DataHub instance URL and an access token to sync your metadata catalog — datasets, dashboards, charts, pipelines, owners, domains, glossary, and tags — into the Hoggium Data warehouse.
 
 The instance URL is where your DataHub API is served: for DataHub Cloud (Acryl) that's `https://<your-tenant>.acryl.io/gms`; for self-hosted it's your metadata service (GMS) URL, or the DataHub frontend URL, which proxies the API. Your instance must have [Metadata Service Authentication](https://docs.datahub.com/docs/authentication/introducing-metadata-service-authentication) enabled.
 
@@ -120,7 +120,7 @@ The token is a [personal access token](https://docs.datahub.com/docs/authenticat
                 "those tables off."
             ),
             ROW_TOO_LARGE_ERROR: (
-                "A single DataHub entity in this table is larger than PostHog can read in one response. "
+                "A single DataHub entity in this table is larger than Hoggium can read in one response. "
                 "Turn this table off, or remove the oversized entity in DataHub, then sync again."
             ),
         }

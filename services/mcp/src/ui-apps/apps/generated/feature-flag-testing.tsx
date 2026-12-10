@@ -9,7 +9,7 @@ import { AppWrapper } from '../../components/AppWrapper'
 
 function FeatureFlagTestingApp(): JSX.Element {
     return (
-        <AppWrapper<FeatureFlagTestingData> appName="PostHog Feature Flag Testing">
+        <AppWrapper<FeatureFlagTestingData> appName="Hoggium Feature Flag Testing">
             {({ data }) => <FeatureFlagTestingView flag={data!} />}
         </AppWrapper>
     )

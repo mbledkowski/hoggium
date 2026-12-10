@@ -4,12 +4,12 @@ sidebar: Docs
 showTitle: true
 ---
 
-> ❗️ This guide is intended only for development of PostHog itself. If you're looking to deploy PostHog
+> ❗️ This guide is intended only for development of Hoggium itself. If you're looking to deploy Hoggium
 > for your product analytics needs, go to [Self-host PostHog](https://posthog.com/docs/self-host).
 
-## What does PostHog look like on the inside?
+## What does Hoggium look like on the inside?
 
-Before jumping into setup, let's dissect a PostHog.
+Before jumping into setup, let's dissect a Hoggium.
 
 The app itself is made up of 4 main components that run simultaneously:
 
@@ -38,10 +38,10 @@ These components rely on a few external services:
 - Redis – for caching and inter-service communication
 - Zookeeper – for coordinating Kafka and ClickHouse clusters
 
-When spinning up an instance of PostHog for development, we recommend the following hybrid configuration:
+When spinning up an instance of Hoggium for development, we recommend the following hybrid configuration:
 
 - External services (ClickHouse, Kafka, PostgreSQL, Redis, etc.) run in Docker via `docker compose`
-- PostHog apps (Django, frontend, plugin-server, Celery) run on the host using `hogli start` (which uses phrocs, a terminal UI, to manage and display logs from all processes simultaneously)
+- Hoggium apps (Django, frontend, plugin-server, Celery) run on the host using `hogli start` (which uses phrocs, a terminal UI, to manage and display logs from all processes simultaneously)
 
 This approach gives you fast iteration on the code you're developing while keeping infrastructure isolated.
 
@@ -67,15 +67,14 @@ This is the recommended option for most developers.
 
 **GitHub access.**
 Before your first push, set up an [SSH key and commit signing](https://posthog.com/handbook/engineering/security#github).
-Signing is required: an org-wide ruleset rejects unsigned commits in every PostHog repository, so an unsigned push fails with `GH013: Commits must have verified signatures`.
+Signing is required: an org-wide ruleset rejects unsigned commits in every Hoggium repository, so an unsigned push fails with `GH013: Commits must have verified signatures`.
 The signing key must live in your Mac's Secure Enclave.
 A signing key in 1Password doesn't meet this, because 1Password syncs it off the Mac.
 On macOS 26 or later, `hogli git:signing-key` creates a Secure Enclave signing key. Secretive works too.
 It's an SSH key used only for signing, so no GPG key is involved, and SSH logins and pushes keep using your current agent.
 The key can't be copied off the Mac, so each Mac needs its own key.
 It signs without a prompt, also while the screen is locked, so agents can commit while you're away.
-If you commit from a devbox, keep your previous signing key on GitHub.
-A devbox signs through your forwarded SSH agent, which can't hold a Secure Enclave key, so it keeps signing with the previous key.
+If you commit from a remote host that signs through a forwarded SSH agent, keep your previous signing key on GitHub, because the forwarded agent can't hold a Secure Enclave key.
 Otherwise, once no repository signs with your previous key, remove it from your GitHub settings, so it can't sign verified commits anymore. Commits you already pushed stay verified.
 
 PR evidence uploads (`hogli pr:upload-image` and `hogli pr:upload-video`) attach to the PR description through `gh pr edit --attach` when the branch has an open PR and your gh supports `--attach`. Otherwise they upload to the public PostHog/pr-assets repo, and prefer your stored GitHub CLI login over `GITHUB_TOKEN` from `.env.local`. Set `GH_TOKEN` to override the account; `GITHUB_TOKEN` remains the fallback when no CLI login exists.
@@ -91,15 +90,15 @@ PR evidence uploads (`hogli pr:upload-image` and `hogli pr:upload-video`) attach
     <code>$PATH</code>. Otherwise the command line will not know about packages installed with <code>brew</code>.
 </blockquote>
 
-3. Install [OrbStack](https://orbstack.dev/) – a more performant Docker Desktop alternative – with `brew install orbstack`. Go to OrbStack settings and set the memory usage limit to **at least 4 GB** (or 8 GB if you can afford it) + the CPU usage limit to at least 4 cores (i.e. 400%). You'll want to use Brex for the license if you work at PostHog.
+3. Install [OrbStack](https://orbstack.dev/) – a more performant Docker Desktop alternative – with `brew install orbstack`. Go to OrbStack settings and set the memory usage limit to **at least 4 GB** (or 8 GB if you can afford it) + the CPU usage limit to at least 4 cores (i.e. 400%). You'll want to use Brex for the license if you work at Hoggium.
 
 4. Continue with [cloning the repository](#cloning-the-repository).
 
 #### Ubuntu
 
-> Note: Importantly, if you're internal to PostHog we are standardised on working on MacOS (not Linux). In part because of SOC2 auditing gains it gives us.
+> Note: Importantly, if you're internal to Hoggium we are standardised on working on MacOS (not Linux). In part because of SOC2 auditing gains it gives us.
 
-> Note: If you're running PostHog on WSL2, make sure to change $HOST_BIND to 0.0.0.0 and set the debugpy address to 0.0.0.0:5678.
+> Note: If you're running Hoggium on WSL2, make sure to change $HOST_BIND to 0.0.0.0 and set the debugpy address to 0.0.0.0:5678.
 
 1. Install Docker following the [official Docker installation guide for Ubuntu](https://docs.docker.com/engine/install/ubuntu/).
 
@@ -139,14 +138,14 @@ If `git fetch` fails with `Could not read <sha>`, the clone is missing commits. 
 
 > The `feature-flags` container relies on the presence of the GeoLite cities
 > database in the `/share` directory. If you haven't run `hogli start` this database may not exist.
-> You can explicitly download it by running `./bin/download-mmdb`. You may also need to modify the
+> Place an operator-supplied GeoLite2-City.mmdb under `./share/`. You may also need to modify the
 > file permissions of the database with:
 >
 > `chmod 0755 ./share/GeoLite2-City.mmdb`
 
 #### ClickHouse compatibility
 
-The default image is the [Apache-licensed ClickHouse 26.9 release](https://github.com/ClickHouse/ClickHouse/releases/tag/v26.9.44.6-stable), pinned by digest. It preserves the same release series, ZooKeeper and Kafka configuration, and executable functions without copying PostHog's patched binary. It does not include PostHog's private optimizer, JSON index, or merge patches. Leave `distributed_aggregation_memory_efficient` enabled (the default) to avoid a [known hang in the alternative aggregation path](https://github.com/ClickHouse/ClickHouse/pull/123352).
+The default image is the [Apache-licensed ClickHouse 26.9 release](https://github.com/ClickHouse/ClickHouse/releases/tag/v26.9.44.6-stable), pinned by digest. It preserves the same release series, ZooKeeper and Kafka configuration, and executable functions without copying Hoggium's patched binary. It does not include Hoggium's private optimizer, JSON index, or merge patches. Leave `distributed_aggregation_memory_efficient` enabled (the default) to avoid a [known hang in the alternative aggregation path](https://github.com/ClickHouse/ClickHouse/pull/123352).
 
 Use `CLICKHOUSE_SERVER_IMAGE` to select a different image. Back up an existing ClickHouse volume before switching images; the server replacement does not migrate or rewrite fork-specific table definitions. Restore a backup when rolling back across versions.
 
@@ -179,7 +178,7 @@ The repository pins its development tools in `mise.toml`. [mise](https://mise.jd
 
 4. Change into the repository. On entry, activation syncs Python and JavaScript dependencies and builds phrocs if the checkout is not ready or its lockfiles changed. The shell hook also loads `phw` and `hogli` completions.
 
-5. Run `hogli start`. This automatically cleans up any orphaned dev processes from a previous unclean shutdown, then launches the Docker infrastructure and all PostHog processes together via phrocs, a terminal UI that aggregates logs from all processes in one place.
+5. Run `hogli start`. This automatically cleans up any orphaned dev processes from a previous unclean shutdown, then launches the Docker infrastructure and all Hoggium processes together via phrocs, a terminal UI that aggregates logs from all processes in one place.
 
    > Note on connection errors: If you see connection errors on `hogli start`, ensure the following entry exists in `/etc/hosts`:
    >
@@ -189,12 +188,15 @@ The repository pins its development tools in `mise.toml`. [mise](https://mise.jd
 
 To run one command without an activated shell, use `bin/dev-exec <command>`, for example `bin/dev-exec pnpm --version`. It sets up dependencies if the checkout is not ready yet, then runs the command through mise.
 
+The open-source checkout does not include the Hoggium AI chat backend. Chat controls show as unavailable, and the homepage searches the project instead of starting a chat. Adding AI provider keys does not enable chat.
+
 direnv is optional. `.envrc` sets up the mise environment for direnv, but direnv cannot export shell functions or completions. Use the mise shell hook if you need `phw` or `hogli` completions.
 
 #### Moving from Flox
 
-mise builds a new virtual environment at `.posthog-dev/venv` the first time the environment activates, and it does not read or move anything under `.flox/`.
+mise builds a new virtual environment at `.hoggium-dev/venv` the first time the environment activates, and it does not read or move anything under `.flox/`.
 `.flox/cache` stays as it was. Delete `.flox/` when you no longer need it.
+An existing `.posthog-dev/` folder is left in place and stays Git-ignored. Nothing reads it, so delete it once the new environment works.
 
 #### Host dependencies
 
@@ -280,10 +282,10 @@ Compose needs Buildx to build the dev images. Run `docker info` and check `build
 If Docker reports an invalid plugin path, repair it or move aside the stale symlink and retry `hogli start`. If Docker lists no Buildx plugin, install it using your Docker distribution's instructions.
 
 **Port conflicts**
-`hogli start` automatically cleans up orphaned PostHog processes before launching, which resolves most port conflicts. To skip this, set `HOGLI_SKIP_ZOMBIE_CHECK=1`. If you still see a port binding error for 5432, you likely have Postgres running locally. Use `lsof -i :5432` to find the process, then `sudo service postgresql stop` to stop it. You may also see errors like `role "posthog" does not exist`, which could indicate that a local PostgreSQL instance is being used instead of the expected containerized one.
+`hogli start` automatically cleans up orphaned Hoggium processes before launching, which resolves most port conflicts. To skip this, set `HOGLI_SKIP_ZOMBIE_CHECK=1`. If you still see a port binding error for 5432, you likely have Postgres running locally. Use `lsof -i :5432` to find the process, then `sudo service postgresql stop` to stop it. You may also see errors like `role "posthog" does not exist`, which could indicate that a local PostgreSQL instance is being used instead of the expected containerized one.
 
 **GeoLite database missing**
-The feature-flags container needs the GeoLite database in `/share`. If it's missing, run `./bin/download-mmdb` and then `chmod 0755 ./share/GeoLite2-City.mmdb`.
+The feature-flags container needs the GeoLite database in `/share`. If it's missing, place `GeoLite2-City.mmdb` in `./share/` and `chmod 0755 ./share/GeoLite2-City.mmdb`.
 
 **Local ClickHouse suddenly empty (July 2026 named-volume switch)**
 ClickHouse and ZooKeeper store their data in named docker volumes (`clickhouse-data`, `zookeeper-data`), so their state survives container recreation.
@@ -364,17 +366,11 @@ If you get `Configuration property "enable.ssl.certificate.verification" not sup
 When running `uv sync`, you may see a `Failed to parse` warning related to `pyproject.toml`. This is usually harmless – if you see the `Activate with:` line at the end, your environment was created successfully.
 
 **Still stuck?**
-PostHog employees can ask in #team-devex, or run `hogli devex:feedback -c bug "<what broke>"` so the team sees it.
-
-## Option 2: Developing with Coder workspaces (PostHog employees only)
-
-If you work at PostHog and want a remote workspace instead of running the stack on your laptop, see the [internal Coder workspaces guide](https://github.com/PostHog/posthog/blob/master/docs/internal/coder-workspaces.md). We call a Coder workspace a devbox, and `hogli` manages it.
-
-If you drive your workflow with a coding agent (Claude Code, Cursor, etc.), the `setting-up-devbox` skill walks the agent through the whole flow — the tailnet prerequisite, `hogli devbox:setup`, starting a box, storing auth as Coder user secrets, and running commands on the box with `hogli devbox:exec`. Just ask it to set up your devbox.
+Run `hogli doctor` and include its report when you open an issue on this fork.
 
 ## Testing
 
-For a PostHog PR to be merged, all tests must be green, and ideally you should be introducing new ones as well – that's why you must be able to run tests with ease.
+For a Hoggium PR to be merged, all tests must be green, and ideally you should be introducing new ones as well – that's why you must be able to run tests with ease.
 
 ### Frontend
 
@@ -431,7 +427,7 @@ hogli test --changed
 
 ### End-to-end
 
-For Playwright end-to-end tests, run `hogli test:e2e` (which wraps `bin/e2e-test-runner`). This will spin up a test instance of PostHog and show you the Playwright interface, from which you'll manually choose tests to run. You'll need `uv` installed (the Python package manager), which you can do so with `brew install uv`. Once you're done, terminate the command with Cmd + C.
+For Playwright end-to-end tests, run `hogli test:e2e` (which wraps `bin/e2e-test-runner`). This will spin up a test instance of Hoggium and show you the Playwright interface, from which you'll manually choose tests to run. You'll need `uv` installed (the Python package manager), which you can do so with `brew install uv`. Once you're done, terminate the command with Cmd + C.
 
 ## Django migrations
 
@@ -458,7 +454,7 @@ This means that your activity is immediately reflected in the current project, w
 
 So, when working with a feature based on feature flag `foo-bar`, [add a feature flag with this key to your local instance](http://localhost:8010/feature_flags/new) and release it there.
 
-If you'd like to have ALL feature flags that exist in PostHog at your disposal right away, run `DEBUG=1 python3 manage.py sync_feature_flags` – they will be added to each project in the instance, fully rolled out by default.
+If you'd like to have ALL feature flags that exist in Hoggium at your disposal right away, run `DEBUG=1 python3 manage.py sync_feature_flags` – they will be added to each project in the instance, fully rolled out by default.
 
 This command automatically turns any feature flag ending in `_EXPERIMENT` as a multivariate flag with `control` and `test` variants.
 
@@ -474,7 +470,7 @@ No other personal API key is ever shown in full: the dev key is the only one who
 
 The PostHog repository includes [VS Code launch options for debugging](https://github.com/PostHog/posthog/blob/master/.vscode/launch.json). Simply go to the `Run and Debug` tab in VS Code, select the desired service you want to debug, and run it. Once it starts up, you can set breakpoints and step through code to see exactly what is happening. There are also debug launch options for frontend and backend tests if you're dealing with a tricky test failure.
 
-> **Note:** You can debug all services using the main "PostHog" launch option. If you are running most services with `hogli start` and only want to debug one (e.g. the backend), use `hogli dev:setup` to exclude that service so it doesn't conflict with the VS Code debugger.
+> **Note:** You can debug all services using the main "Hoggium" launch option. If you are running most services with `hogli start` and only want to debug one (e.g. the backend), use `hogli dev:setup` to exclude that service so it doesn't conflict with the VS Code debugger.
 
 ## Extra: Opening a component's source from the browser
 
@@ -482,7 +478,7 @@ You can hold `Option+Shift` (macOS) or `Alt+Shift` (Windows and Linux) and click
 
 The feature is off by default. To turn it on, add `DEV_CODE_INSPECTOR=1` to your `.env.local` and restart `hogli start`. The Vite dev server and Django both read this value.
 
-The click sends a request to a local server on port 5678. This server has no authentication and accepts requests from all interfaces and all origins. While it runs, another page in your browser or another device on your network can make your editor open a file in the repo. Turn the feature off when you do not use it, and do not turn it on for a devbox.
+The click sends a request to a local server on port 5678. This server has no authentication and accepts requests from all interfaces and all origins. While it runs, another page in your browser or another device on your network can make your editor open a file in the repo. Turn the feature off when you do not use it, and do not turn it on for a remote host.
 
 The plugin finds your editor from the running processes. If the wrong editor opens, set `CODE_EDITOR` in `.env.local`, for example `CODE_EDITOR=cursor`. If another process uses port 5678, the plugin moves to the next free port and the click does nothing.
 
@@ -495,7 +491,7 @@ With PyCharm's built in support for Django, it's fairly easy to setup debugging 
 1. Open the repository folder.
 2. Setup the python interpreter (Settings… > Project: posthog > Python interpreter > Add interpreter -> Existing):
    - If using manual setup: `path_to_repo/posthog/.venv/bin/python`.
-   - With mise: `path_to_repo/posthog/.posthog-dev/venv/bin/python`.
+   - With mise: `path_to_repo/posthog/.hoggium-dev/venv/bin/python`.
 3. Setup Django support (Settings… > Languages & Frameworks > Django):
    - Django project root: `path_to_repo`
    - Settings: `posthog/settings/__init__.py`
@@ -507,7 +503,7 @@ With PyCharm's built in support for Django, it's fairly easy to setup debugging 
 
 1. Instead of manually running `docker compose` you can open the `docker-compose.dev.yml` file and click on the double play icon next to `services`
 2. From the run configurations select:
-   - "PostHog" and click on debug
+   - "Hoggium" and click on debug
    - "Celery" and click on debug (optional)
    - "Frontend" and click on run
    - "Nodejs services" and click on run
@@ -599,7 +595,7 @@ When creating a new email, there are a few steps to take. It's important to add 
 
 1. Create a new message template in Workflows in the PostHog US project
 2. Add the new template's ID to the `WORKFLOWS_TEMPLATE_ID_MAP` in `posthog/email.py`
-3. Create a template in PostHog as an SMTP backup. Make sure the file name matches the key used in the template map.
+3. Create a template in Hoggium as an SMTP backup. Make sure the file name matches the key used in the template map.
 4. Trigger the email with something like this:
 
    ```python
@@ -625,7 +621,7 @@ Phrocs (the process manager) includes an MCP (Model Context Protocol) server tha
 The repository includes a `.mcp.json` configuration file in the repo root that registers the phrocs MCP server. To use it:
 
 1. Ensure your AI tool supports MCP and can read `.mcp.json` configuration files
-2. Open the PostHog repository in your AI tool
+2. Open the Hoggium repository in your AI tool
 3. The phrocs MCP server is available automatically when `hogli start` is running
 
 The server is the `phrocs mcp` subcommand. `.mcp.json` starts it through `tools/phrocs/mcp.sh`, which rebuilds phrocs from your checkout when Go is available and otherwise uses the phrocs on your `PATH`. Without Go, install a phrocs release that includes the `mcp` subcommand (`brew upgrade phrocs`).
@@ -661,7 +657,7 @@ Instance licenses are configured through `PATCH /api/billing/license/`. The lega
 
 If you need to start fresh with a clean database (for example, if your local data is corrupted or you want to test the initial setup), follow these steps:
 
-1. Stop all PostHog services and remove all Docker volumes:
+1. Stop all Hoggium services and remove all Docker volumes:
 
    ```bash
    hogli dev:reset
@@ -669,7 +665,7 @@ If you need to start fresh with a clean database (for example, if your local dat
 
    This will remove all data stored in Docker volumes, including your PostgreSQL, ClickHouse, and Redis data.
 
-2. Start PostHog again:
+2. Start Hoggium again:
 
    ```bash
    hogli start
@@ -677,7 +673,7 @@ If you need to start fresh with a clean database (for example, if your local dat
 
 3. Wait for all migrations to complete. You can monitor the logs to ensure migrations have finished running.
 
-4. Once PostHog is running, click the **generate-demo-data** service in the phrocs terminal UI (you may have to scroll), then type `r` to start the service and generate test data.
+4. Once Hoggium is running, click the **generate-demo-data** service in the phrocs terminal UI (you may have to scroll), then type `r` to start the service and generate test data.
 
 > **Note:** This process will completely wipe your local database. Make sure you don't have any important local data before proceeding.
 

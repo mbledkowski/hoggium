@@ -474,7 +474,7 @@ def validate_credentials(api_token: str, app_id: str) -> bool:
     # code rather than blaming the token or app id, which sends users debugging the wrong thing.
     raise _credentials_error(
         f"AppsFlyer returned an unexpected response (HTTP {response.status_code}) while validating credentials. "
-        "If your app id and API token (V2) look correct, please try again shortly or contact support.",
+        "If your app id and API token (V2) look correct, please try again shortly or contact your instance administrator.",
         response,
         api_token,
     )

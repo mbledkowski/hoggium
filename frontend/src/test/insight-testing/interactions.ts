@@ -7,7 +7,7 @@ import {
     findChart,
     getChartTooltip,
     waitForChartTooltip,
-} from '@posthog/quill-charts/testing'
+} from '@hoggium/quill-charts/testing'
 
 import { insightVizDataLogic } from 'scenes/insights/insightVizDataLogic'
 

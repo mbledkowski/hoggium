@@ -140,10 +140,10 @@ class AddTableRequestSerializer(serializers.Serializer):
 
 
 ADDED_TABLE_READ_ERROR_MESSAGE = (
-    "PostHog couldn't read this path. Check the path and the source's credentials, then try again."
+    "Hoggium couldn't read this path. Check the path and the source's credentials, then try again."
 )
 BUCKET_WIDE_REFRESH_MESSAGE = (
-    "This source reads tables from anywhere in its bucket, so PostHog can't find new tables on its own. "
+    "This source reads tables from anywhere in its bucket, so Hoggium can't find new tables on its own. "
     "Add each table by its path instead."
 )
 
@@ -535,7 +535,7 @@ class ExternalDataSourceSchemaOperationsMixin(base.ExternalDataSourceViewSetBase
         summary="Add a table to an object storage source by its path",
         description=(
             "Creates a table in an object storage source (Amazon S3, Google Cloud Storage, Azure Blob Storage or "
-            "Cloudflare R2) from a folder, a file or a wildcard pattern in the source's bucket. PostHog reads only "
+            "Cloudflare R2) from a folder, a file or a wildcard pattern in the source's bucket. Hoggium reads only "
             "that location to check the files, and does not sync data. The new table is turned off. Turn it on "
             "with a schema update to start syncing it."
         ),

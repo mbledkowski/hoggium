@@ -1,17 +1,14 @@
 import { useActions, useValues } from 'kea'
 
-import * as directorPng from '@posthog/brand/hoggies/png/director'
+import { IconToggleOff } from '@posthog/icons'
 import { LemonButton, Link } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { RestrictionScope, useRestrictedArea } from 'lib/components/RestrictedArea'
 import { TeamMembershipLevel } from 'lib/constants'
 import { teamLogic } from 'scenes/teamLogic'
 import { urls } from 'scenes/urls'
 
 import { HighlightPicksStateFrame } from './HighlightPicksStateFrame'
-
-const HedgehogDirector = pngHoggie(directorPng)
 
 export function HighlightPicksReplayOffState({ size }: { size: 'small' | 'large' }): JSX.Element {
     const { currentTeamLoading } = useValues(teamLogic)
@@ -25,7 +22,7 @@ export function HighlightPicksReplayOffState({ size }: { size: 'small' | 'large'
     return (
         <HighlightPicksStateFrame
             size={size}
-            image={HedgehogDirector}
+            icon={IconToggleOff}
             title="Session replay is off"
             body="Scanners watch recordings, so there is nothing for them to see until recording is on. Recordings you already have stay available."
             dataAttr="vision-highlight-picks-replay-off"

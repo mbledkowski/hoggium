@@ -1,5 +1,5 @@
-import type { ResourceComment } from "@posthog/api-client/posthog-client";
-import { useCommentNavigationStore } from "@posthog/ui/features/sessions/commentNavigationStore";
+import type { ResourceComment } from "@hoggium/api-client/posthog-client";
+import { useCommentNavigationStore } from "@hoggium/ui/features/sessions/commentNavigationStore";
 import { TooltipProvider } from "@radix-ui/react-tooltip";
 import {
   act,
@@ -48,11 +48,11 @@ const artifactMocks = vi.hoisted(() => ({
   openArtifactTab: vi.fn(),
 }));
 
-vi.mock("@posthog/core/sessions/sessionService", () => ({
+vi.mock("@hoggium/core/sessions/sessionService", () => ({
   SESSION_SERVICE: Symbol("SESSION_SERVICE"),
 }));
 
-vi.mock("@posthog/di/react", () => ({
+vi.mock("@hoggium/di/react", () => ({
   useService: () => ({
     getCloudRunArtifacts: artifactMocks.getCloudRunArtifacts,
     getCloudAttachmentPreviewUrl: artifactMocks.getCloudAttachmentPreviewUrl,
@@ -61,26 +61,26 @@ vi.mock("@posthog/di/react", () => ({
   useServiceOptional: () => null,
 }));
 
-vi.mock("@posthog/ui/features/auth/store", () => ({
+vi.mock("@hoggium/ui/features/auth/store", () => ({
   getAuthIdentity: vi.fn(),
   useAuthStateValue: () => auth.identity,
 }));
 
-vi.mock("@posthog/ui/features/auth/useCurrentUser", () => ({
+vi.mock("@hoggium/ui/features/auth/useCurrentUser", () => ({
   AUTH_SCOPED_QUERY_META: { authScoped: true },
 }));
 
-vi.mock("@posthog/ui/features/panels/panelLayoutStore", () => ({
+vi.mock("@hoggium/ui/features/panels/panelLayoutStore", () => ({
   usePanelLayoutStore: () => artifactMocks.openArtifactTab,
 }));
 
-vi.mock("@posthog/ui/features/posthog-objects/PostHogObjectPage", () => ({
+vi.mock("@hoggium/ui/features/posthog-objects/PostHogObjectPage", () => ({
   PostHogObjectPage: ({ fallbackName }: { fallbackName: string }) => (
     <div data-testid="posthog-object-page">{fallbackName}</div>
   ),
 }));
 
-vi.mock("@posthog/ui/features/canvas/hooks/useTaskRuns", () => ({
+vi.mock("@hoggium/ui/features/canvas/hooks/useTaskRuns", () => ({
   useTaskRuns: () => ({
     runs: taskRuns.data,
     isLoading: taskRuns.isLoading,
@@ -88,11 +88,11 @@ vi.mock("@posthog/ui/features/canvas/hooks/useTaskRuns", () => ({
   }),
 }));
 
-vi.mock("@posthog/ui/features/canvas/hooks/useOrgMembers", () => ({
+vi.mock("@hoggium/ui/features/canvas/hooks/useOrgMembers", () => ({
   useOrgMembers: () => ({ members: [] }),
 }));
 
-vi.mock("@posthog/ui/features/canvas/components/MentionComposer", () => ({
+vi.mock("@hoggium/ui/features/canvas/components/MentionComposer", () => ({
   MentionComposer: ({
     value,
     onValueChange,
@@ -330,7 +330,7 @@ describe("ArtifactPreview", () => {
     await expect(result).rejects.toThrow("Artifact is unavailable");
   });
 
-  it("renders PostHog references even when no preview URL exists", async () => {
+  it("renders Hoggium references even when no preview URL exists", async () => {
     const metadata = {
       reference_type: "posthog_object",
       object_kind: "insight",

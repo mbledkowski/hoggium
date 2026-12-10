@@ -2,20 +2,20 @@ import { CheckCircle, XCircle } from "@phosphor-icons/react";
 import {
   deriveUpdateStatus,
   resolveCheckResultAction,
-} from "@posthog/core/settings/updateStatus";
-import { useHostTRPC } from "@posthog/host-router/react";
+} from "@hoggium/core/settings/updateStatus";
+import { useHostTRPC } from "@hoggium/host-router/react";
 import { Button, Switch } from "@posthog/quill";
 import { ANALYTICS_EVENTS } from "@posthog/shared";
 import {
   SettingsCard,
   SettingsCardRow,
   SettingsSection,
-} from "@posthog/ui/features/settings/components/SettingsCard";
-import { useSettingsStore } from "@posthog/ui/features/settings/settingsStore";
-import { useWhatsNewStore } from "@posthog/ui/features/updates/whatsNewStore";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
-import { track } from "@posthog/ui/shell/analytics";
-import { logger } from "@posthog/ui/shell/logger";
+} from "@hoggium/ui/features/settings/components/SettingsCard";
+import { useSettingsStore } from "@hoggium/ui/features/settings/settingsStore";
+import { useWhatsNewStore } from "@hoggium/ui/features/updates/whatsNewStore";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
+import { track } from "@hoggium/ui/shell/analytics";
+import { logger } from "@hoggium/ui/shell/logger";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useSubscription } from "@trpc/tanstack-react-query";
 import { useCallback, useEffect, useRef, useState } from "react";

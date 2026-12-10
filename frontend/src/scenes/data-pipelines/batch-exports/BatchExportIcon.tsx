@@ -1,8 +1,10 @@
-import IconHTTP from '@posthog/brand/hoggies/png/coffee-run'
 import { Link, Tooltip } from '@posthog/lemon-ui'
+
+import { Logomark } from 'lib/brand'
 
 import { BatchExportService } from '~/types'
 
+import IconHTTP from 'public/hoggium/hoggium-logo-color.svg'
 import IconS3 from 'public/services/aws-s3.png'
 import IconAzureBlob from 'public/services/azure-blob-storage.png'
 import IconBigQuery from 'public/services/bigquery.png'
@@ -53,7 +55,11 @@ export function RenderBatchExportIcon({
                 }
             >
                 <Link to={getBatchExportDocsUrl(type)}>
-                    <img src={icon} alt={type} height={sizePx} width={sizePx} />
+                    {type === 'HTTP' ? (
+                        <Logomark alt={type} style={{ height: sizePx, width: sizePx }} />
+                    ) : (
+                        <img src={icon} alt={type} height={sizePx} width={sizePx} />
+                    )}
                 </Link>
             </Tooltip>
         </div>

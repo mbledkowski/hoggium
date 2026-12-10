@@ -1,10 +1,10 @@
 import type { TaskChannel } from "@posthog/shared/domain-types";
-import { useOptionalAuthenticatedClient } from "@posthog/ui/features/auth/authClient";
-import { useCurrentUser } from "@posthog/ui/features/auth/useCurrentUser";
-import { useUpdateTaskChannelRepositories } from "@posthog/ui/features/canvas/hooks/useTaskChannels";
-import { RepositoriesField } from "@posthog/ui/features/integrations/components/RepositoriesField";
-import { SettingsCard } from "@posthog/ui/features/settings/components/SettingsCard";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
+import { useOptionalAuthenticatedClient } from "@hoggium/ui/features/auth/authClient";
+import { useCurrentUser } from "@hoggium/ui/features/auth/useCurrentUser";
+import { useUpdateTaskChannelRepositories } from "@hoggium/ui/features/canvas/hooks/useTaskChannels";
+import { RepositoriesField } from "@hoggium/ui/features/integrations/components/RepositoriesField";
+import { SettingsCard } from "@hoggium/ui/features/settings/components/SettingsCard";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
 
 export function SpaceRepositories({ channel }: { channel: TaskChannel }) {
   const update = useUpdateTaskChannelRepositories();

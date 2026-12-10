@@ -1,9 +1,9 @@
-import { POSTHOG_OBJECT_KINDS } from "@posthog/core/message-editor/content";
-import { ServiceProvider } from "@posthog/di/react";
-import { BROWSER_TABS_CLIENT } from "@posthog/ui/features/browser-tabs/browserTabsClient";
-import { useDraftStore } from "@posthog/ui/features/message-editor/draftStore";
-import { usePanelLayoutStore } from "@posthog/ui/features/panels/panelLayoutStore";
-import { SessionTaskIdProvider } from "@posthog/ui/features/sessions/useSessionTaskId";
+import { POSTHOG_OBJECT_KINDS } from "@hoggium/core/message-editor/content";
+import { ServiceProvider } from "@hoggium/di/react";
+import { BROWSER_TABS_CLIENT } from "@hoggium/ui/features/browser-tabs/browserTabsClient";
+import { useDraftStore } from "@hoggium/ui/features/message-editor/draftStore";
+import { usePanelLayoutStore } from "@hoggium/ui/features/panels/panelLayoutStore";
+import { SessionTaskIdProvider } from "@hoggium/ui/features/sessions/useSessionTaskId";
 import { Theme } from "@radix-ui/themes";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -14,7 +14,7 @@ const mocks = vi.hoisted(() => ({
   getSignalReport: vi.fn(async (id: string) => ({ id })),
 }));
 
-vi.mock("@posthog/ui/router/navigationBridge", () => ({
+vi.mock("@hoggium/ui/router/navigationBridge", () => ({
   navigateToReport: mocks.openReport,
 }));
 
@@ -40,7 +40,7 @@ vi.mock("../../../hooks/useAuthenticatedQuery", () => ({
   }),
 }));
 
-import { setRootContainer } from "@posthog/di/container";
+import { setRootContainer } from "@hoggium/di/container";
 import { Container } from "inversify";
 import { ANALYTICS_TRACKER } from "../../../shell/analytics";
 import { openExternalUrl } from "../../../shell/openExternal";
@@ -259,7 +259,7 @@ describe("EvidenceRefChip", () => {
 
   it("gives an unlinked reference a focusable trigger that opens the card", () => {
     // A flag cited by key or an event cited by name has no chip URL, so the
-    // card's "Open in PostHog" is the only route to the object; the trigger
+    // card's "Open in Hoggium" is the only route to the object; the trigger
     // must therefore be reachable and operable by keyboard.
     signIn();
     renderInTheme(

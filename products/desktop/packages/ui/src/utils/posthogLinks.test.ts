@@ -6,10 +6,10 @@ import {
   parseShareLink,
   sessionRecordingUrl,
   supportTicketUrl,
-} from "@posthog/ui/utils/posthogLinks";
+} from "@hoggium/ui/utils/posthogLinks";
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("@posthog/ui/utils/urls", () => ({
+vi.mock("@hoggium/ui/utils/urls", () => ({
   getPostHogUrl: (path: string) => `https://us.posthog.com${path}`,
 }));
 
@@ -98,9 +98,9 @@ describe("parseShareLink", () => {
   });
 
   it.each([
-    ["a non-PostHog host", "https://evil.com/code/canvas/chan1/dash1"],
+    ["a non-Hoggium host", "https://evil.com/code/canvas/chan1/dash1"],
     [
-      "an unrelated PostHog path",
+      "an unrelated Hoggium path",
       "https://us.posthog.com/project/2/dashboard/1",
     ],
     [

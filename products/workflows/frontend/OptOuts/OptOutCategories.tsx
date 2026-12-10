@@ -1,11 +1,9 @@
 import { useActions, useValues } from 'kea'
 import { useEffect, useMemo, useState } from 'react'
 
-import * as construction2Png from '@posthog/brand/hoggies/png/construction-2'
 import { IconDownload, IconPlus } from '@posthog/icons'
 import { LemonButton, LemonCollapse, LemonDialog, LemonSkeleton, LemonTag } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { ProductIntroduction } from 'lib/components/ProductIntroduction/ProductIntroduction'
 import { More } from 'lib/lemon-ui/LemonButton/More'
 import { LemonDivider } from 'lib/lemon-ui/LemonDivider'
@@ -14,8 +12,6 @@ import { NewCategoryModal } from './NewCategoryModal'
 import { MessageCategory, optOutCategoriesLogic } from './optOutCategoriesLogic'
 import { OptOutList } from './OptOutList'
 import { providerImportLogic } from './providerImportLogic'
-
-const HedgehogConstruction2 = pngHoggie(construction2Png)
 
 export function OptOutCategories(): JSX.Element {
     const { categories, categoriesLoading, isNewCategoryModalOpen } = useValues(optOutCategoriesLogic)
@@ -149,7 +145,6 @@ export function OptOutCategories(): JSX.Element {
                                     </LemonButton>
                                 </>
                             }
-                            customHog={HedgehogConstruction2}
                             isEmpty
                         />
                     )}

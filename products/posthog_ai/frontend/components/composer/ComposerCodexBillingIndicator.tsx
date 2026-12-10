@@ -11,7 +11,7 @@ import {
     DropdownMenuRadioItem,
     DropdownMenuSeparator,
     DropdownMenuTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { CodexConnectModal } from 'scenes/settings/user/CodexConnectModal'
 import { personalCodexIntegrationLogic } from 'scenes/settings/user/personalCodexIntegrationLogic'
@@ -44,7 +44,7 @@ export function ComposerCodexBillingIndicator({
 
     const reauthRequired = codexIntegration?.status === CodexIntegrationStatusEnumApi.ReauthRequired
     const loading = codexIntegration === null && !codexIntegrationLoadFailed
-    const label = loading ? 'Loading billing…' : ownPlan ? 'ChatGPT plan' : 'PostHog credits'
+    const label = loading ? 'Loading billing…' : ownPlan ? 'ChatGPT plan' : 'Hoggium credits'
 
     return (
         <>
@@ -70,7 +70,7 @@ export function ComposerCodexBillingIndicator({
                         onValueChange={(value) => setPreferredCodexModelAccess(value as ModelAccessEnumApi)}
                     >
                         <DropdownMenuRadioItem value={ModelAccessEnumApi.PosthogGateway} closeOnClick>
-                            PostHog credits
+                            Hoggium credits
                         </DropdownMenuRadioItem>
                         <DropdownMenuRadioItem
                             value={ModelAccessEnumApi.OwnSubscription}

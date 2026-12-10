@@ -12,7 +12,7 @@ import {
 import {
   getPrVisualConfig,
   parseGitlabMergeRequestUrl,
-} from "@posthog/core/git-interaction/prStatus";
+} from "@hoggium/core/git-interaction/prStatus";
 import { parseGithubUrl } from "@posthog/git/utils";
 import {
   ButtonGroup,
@@ -32,7 +32,7 @@ import {
   TooltipTrigger,
 } from "@posthog/quill";
 import type { PrActionType } from "@posthog/shared";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
 import { ChevronDown } from "lucide-react";
 import type { ReactElement, ReactNode } from "react";
 import { toast } from "../../../primitives/toast";

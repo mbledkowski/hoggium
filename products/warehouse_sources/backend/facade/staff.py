@@ -1,4 +1,4 @@
-"""Reads and actions for warehouse sources and schemas in PostHog Admin."""
+"""Reads and actions for warehouse sources and schemas in Hoggium Admin."""
 
 from collections.abc import Sequence
 from uuid import UUID

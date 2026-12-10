@@ -1,6 +1,6 @@
 # Inbound ingress: verification, dispatch, transport
 
-General-purpose controls for the webhooks third parties send _in_ to PostHog.
+General-purpose controls for the webhooks third parties send _in_ to Hoggium.
 A new inbound webhook that needs signature verification or fan-out belongs here as a `<provider>/` incarnation (see [Adding a provider](#adding-a-provider)), never hand-rolled around `hmac` in a view.
 A verifier the vendor ships in its SDK is not hand-rolled and is not a migration: it stays, and a scheme here calls it rather than reimplementing the compare.
 Four lanes:
@@ -12,8 +12,8 @@ Four lanes:
 
 Two more modules sit at the package root because every lane and every incarnation speaks them: `contracts.py` holds the three values (`WebhookDelivery`, `WebhookConsumer`, `ProviderSpec`), and `providers.py` holds the `WebhookProvider` base each incarnation subclasses plus the lazy import list that finds the incarnations.
 
-This is _inbound_ ingress — what PostHog receives.
-It is the sibling of `posthog/egress/`, which is what PostHog sends, and unrelated to `posthog.rate_limit`, which throttles inbound DRF requests from PostHog's own clients.
+This is _inbound_ ingress — what Hoggium receives.
+It is the sibling of `posthog/egress/`, which is what Hoggium sends, and unrelated to `posthog.rate_limit`, which throttles inbound DRF requests from Hoggium's own clients.
 
 All four lanes are **provider-generic**; each third party is an incarnation under its own subpackage, supplying header names, a scheme, and how to read an event type and a delivery id off the request.
 Each provider has a `README.md` in its folder, which holds its headers, its scheme, its apps and secrets, its quirks and its consumers.
@@ -73,7 +73,6 @@ Three duties fall on the incarnation rather than on `BearerJwt`, and none is enf
 | `slack`      | `/api/conversations/v1/slack/interactivity`             | `supporthog_interactivity`          | `conversations_slack_interactivity`                                                                                                                                                                                                                                                                                                                                       | `products/conversations/backend/webhook_consumers.py`                                                                                                     |
 | `slack`      | `/webhooks/provisioning-reviews/slack/interactivity`    | `provisioning_review_interactivity` | `provisioning_review_actions` (core)                                                                                                                                                                                                                                                                                                                                      | `posthog/api/oauth/provisioning_review_slack.py`                                                                                                          |
 | `teams`      | `/api/conversations/v1/teams/events`                    | `supporthog`                        | `conversations_teams`                                                                                                                                                                                                                                                                                                                                                     | `products/conversations/backend/webhook_consumers.py`                                                                                                     |
-| `pandadoc`   | `/api/legal_documents/pandadoc`                         | `default`                           | `legal_documents_signatures`                                                                                                                                                                                                                                                                                                                                              | `products/legal_documents/backend/webhook_consumers.py`                                                                                                   |
 | `mailgun`    | `/api/conversations/v1/email/inbound`                   | `inbound`                           | `conversations_email_inbound`                                                                                                                                                                                                                                                                                                                                             | `products/conversations/backend/webhook_consumers.py`                                                                                                     |
 | `mailgun`    | `/api/conversations/v1/email/outbound`                  | `outbound`                          | `conversations_email_outbound`                                                                                                                                                                                                                                                                                                                                            | `products/conversations/backend/webhook_consumers.py`                                                                                                     |
 | `mailgun`    | `/api/conversations/v1/email/capture`                   | `capture`                           | `conversations_email_capture`                                                                                                                                                                                                                                                                                                                                             | `products/conversations/backend/webhook_consumers.py`                                                                                                     |
@@ -94,13 +93,13 @@ The Teams endpoint is the only one that caps request volume: its provider sets `
 This section records what ingress does not do, and why.
 
 **Ingress does not store a delivery log.**
-A delivery record's footprint tracks inbound volume, which is set by the third party rather than by PostHog, so it has no natural ceiling.
+A delivery record's footprint tracks inbound volume, which is set by the third party rather than by Hoggium, so it has no natural ceiling.
 Storing one therefore needs a size budget, an eviction policy, and a store of its own.
 The dedup mark is the opposite: it is O(1) per delivery, expires on its own, and holds no payload.
 A consumer that needs the payload later writes its own receipt, as conversations already does.
 
 **Ingress does not queue, retry, or dead-letter.**
-The provider already retries, and it knows things PostHog does not: how many attempts are left, and when to give up.
+The provider already retries, and it knows things Hoggium does not: how many attempts are left, and when to give up.
 A second retry layer on this side would deliver the same event twice under two different clocks.
 A consumer that wants asynchronous work enqueues its own task and answers immediately, which is what conversations and stamphog do.
 
@@ -240,7 +239,7 @@ A need that a second provider could share becomes shared code: a lane in `views.
 A true one-off stays in the provider, marked with a `# One-off:` comment that says why no other provider needs it.
 Tracing and metrics in a provider package fail CI unless marked, see "Shared mechanisms" in [the egress README](../egress/README.md#shared-mechanisms).
 
-Add a `<provider>/` subpackage with a `provider.py` holding three things (see `github/` for the full shape, `pandadoc/` for a small one):
+Add a `<provider>/` subpackage with a `provider.py` holding three things (see `github/` for the full shape, `sns/` for a small one):
 
 - `SPECS` — one `ProviderSpec` per app, naming the event types the app is subscribed to. The registry validates consumers against these.
 - A `WebhookProvider` subclass — its `scheme()` (from `verify/`), its `deliveries()` (how to read event type, delivery id and context off the request), and any status codes its protocol fixes. The defaults are 403 on a bad signature, 500 when unconfigured, and 202 on success, with a short body naming the reason on the two rejections. The 500 suits an endpoint whose secret is always set, because an unconfigured one is then an operator fault; an endpoint that a deployment may legitimately never configure, such as Slack, Mailgun and Teams on a self-hosted instance, sets `unconfigured_status = 403` instead, or the URL answers a server error to every anonymous probe. An incarnation that answers 404 to withhold the endpoint's existence sets `explains_rejections = False` so the body stays empty as well, and so does one that must not tell an unauthenticated caller whether the secret is merely unset. The unconfigured case of an incarnation that answers a 4xx is logged as a warning rather than an error, because an endpoint that an operator may never configure sees probes of a public URL. Four more attributes are optional: `parse()`, which decodes the body, `throttle_class`, which caps request volume, `retry_status`, which a provider that redelivers on a non-2xx sets so an unaccepted delivery is not receipted, and `reports_unconfigured`, which also sends a missing secret to error tracking. That last one is off by default, because an endpoint that answers an unconfigured request like an unknown route lets an unauthenticated prober fill error tracking from the outside; turn it on where the deliveries are lost while the secret is unset and nothing else would notice. See [The lanes one request runs through](#the-lanes-one-request-runs-through).

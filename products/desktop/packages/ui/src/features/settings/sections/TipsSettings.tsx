@@ -4,13 +4,13 @@ import {
   SettingsCard,
   SettingsCardRow,
   SettingsSection,
-} from "@posthog/ui/features/settings/components/SettingsCard";
+} from "@hoggium/ui/features/settings/components/SettingsCard";
 import {
   countRetiredHints,
   useSettingsStore,
-} from "@posthog/ui/features/settings/settingsStore";
-import { toast } from "@posthog/ui/primitives/toast";
-import { track } from "@posthog/ui/shell/analytics";
+} from "@hoggium/ui/features/settings/settingsStore";
+import { toast } from "@hoggium/ui/primitives/toast";
+import { track } from "@hoggium/ui/shell/analytics";
 
 /**
  * The switch over every tip, and a way back from the ones already hidden.

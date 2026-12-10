@@ -4,7 +4,7 @@ import type {
 } from "@agentclientprotocol/sdk";
 import { restrictedModelMeta } from "@posthog/shared";
 import { MODELS } from "@posthog/shared/model-catalog";
-import type { LoopSchemas } from "@posthog/ui/features/loops/loopSchemas";
+import type { LoopSchemas } from "@hoggium/ui/features/loops/loopSchemas";
 import { describe, expect, it } from "vitest";
 import type { ModelRolloutFlags } from "../sessions/modelOptionFilters";
 import {

@@ -1,6 +1,6 @@
-import { ServiceProvider } from "@posthog/di/react";
+import { ServiceProvider } from "@hoggium/di/react";
 import { createPiToolCallRecord, posthogToolMeta } from "@posthog/shared";
-import type { ToolCall } from "@posthog/ui/features/sessions/types";
+import type { ToolCall } from "@hoggium/ui/features/sessions/types";
 import { Theme } from "@radix-ui/themes";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { Container } from "inversify";

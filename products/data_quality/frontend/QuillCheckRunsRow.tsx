@@ -1,4 +1,4 @@
-import { TableCell, TableRow, Text } from '@posthog/quill'
+import { TableCell, TableRow, Text } from '@hoggium/quill'
 
 import type { DataQualityCheckRunApi } from './generated/api.schemas'
 import { QuillCheckRunsTable } from './QuillCheckRunsTable'

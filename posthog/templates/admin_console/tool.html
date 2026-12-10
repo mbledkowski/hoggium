@@ -1,5 +1,5 @@
 {% extends "admin_console/base.html" %}
-{% block title %}{{ tool.title }} · PostHog Admin{% endblock %}
+{% block title %}{{ tool.title }} · Hoggium Admin{% endblock %}
 {% block content %}
     <nav class="text-xs text-muted-foreground" aria-label="Breadcrumb">
         {% if place_crumbs %}
@@ -22,9 +22,6 @@
             <div class="ml-auto flex items-center gap-1.5 text-[11px] text-muted-foreground"
                  title="Owned by {{ tool.owner.name }}">
                 {{ tool.owner.name }}
-                <img class="size-[22px]"
-                     src="/static/admin-console/crests/{{ tool.owner.crest }}.svg"
-                     alt="" />
             </div>
         {% endif %}
     </div>

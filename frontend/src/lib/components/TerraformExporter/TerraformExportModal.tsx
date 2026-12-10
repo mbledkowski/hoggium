@@ -62,7 +62,7 @@ export function getDescription(
                 project access, role and member project access, and rules for whole resource types. Rules on single
                 objects, such as one dashboard, are not included yet. The import blocks let Terraform take over the
                 existing rules without recreating them. See the{' '}
-                <DescriptionLink to={providerDocsUrl}>PostHog Terraform provider</DescriptionLink> docs for every
+                <DescriptionLink to={providerDocsUrl}>Hoggium Terraform provider</DescriptionLink> docs for every
                 option.
             </>
         )
@@ -89,7 +89,7 @@ export function getDescription(
     return (
         <>
             {prefix} Use this configuration with the{' '}
-            <DescriptionLink to={providerDocsUrl}>PostHog Terraform provider</DescriptionLink> to manage this{' '}
+            <DescriptionLink to={providerDocsUrl}>Hoggium Terraform provider</DescriptionLink> to manage this{' '}
             {resource.type} as code. See <DescriptionLink to={exampleRepoUrl}>how we use it internally</DescriptionLink>{' '}
             for an example.
         </>

@@ -1,6 +1,3 @@
-import { useId } from 'react'
-
-import { IconSearch } from '@posthog/icons'
 import {
     Button,
     Dialog,
@@ -21,7 +18,10 @@ import {
     SelectTrigger,
     SelectValue,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
+import { useId } from 'react'
+
+import { IconSearch } from '@posthog/icons'
 
 import { ScopeAccessRow } from 'lib/components/ScopeAccessRow/ScopeAccessRow'
 import type { ScopePickerRow } from 'lib/scopes'
@@ -65,15 +65,15 @@ export function QuillPosthogConnectDialog<TRegion extends string>({
         <Dialog open={isOpen} onOpenChange={(open: boolean) => !open && onClose()}>
             <DialogContent>
                 <DialogHeader>
-                    <DialogTitle>Connect a PostHog project</DialogTitle>
+                    <DialogTitle>Connect a project</DialogTitle>
                     <DialogDescription>
-                        You'll be sent to the target PostHog to sign in and approve the access below.
+                        You'll be sent to the target instance to sign in and approve the access below.
                     </DialogDescription>
                 </DialogHeader>
                 <DialogBody>
                     <div className="flex flex-col gap-4">
                         <Field>
-                            <FieldLabel htmlFor={regionId}>PostHog region</FieldLabel>
+                            <FieldLabel htmlFor={regionId}>Region</FieldLabel>
                             <Select value={region} onValueChange={(value) => value && onRegionChange(value as TRegion)}>
                                 <SelectTrigger id={regionId}>
                                     <SelectValue>

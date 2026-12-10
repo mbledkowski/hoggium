@@ -1,8 +1,8 @@
+import { Button } from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
 
 import { IconPlus } from '@posthog/icons'
 import { LemonBanner, LemonButton, LemonInput, LemonSelect, LemonSkeleton } from '@posthog/lemon-ui'
-import { Button } from '@posthog/quill'
 
 import { NotFound } from 'lib/components/NotFound'
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
@@ -79,7 +79,7 @@ export function AutoresearchScene(): JSX.Element {
                         'data-attr': 'autoresearch-list-retry',
                     }}
                 >
-                    Couldn't load your models. Try again, and if it keeps happening contact support.
+                    Couldn't load your models. Try again, and if it keeps happening contact your instance administrator.
                 </LemonBanner>
             )}
             {!(pipelinesLoadFailed && pipelines.length === 0) && (

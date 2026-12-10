@@ -237,7 +237,7 @@ In Live filters, dragging down from an editor returns to the filter list with th
   The dot fits inside the 24pt icon, so the system does not set its size as a tab badge.
   Chats in the pill opens the Chats
   screen; the Chat button opens a new chat sheet. A long press on a row (or the screen
-  reader's "Show report actions") opens a menu with Hand off to the saved agent (PostHog,
+  reader's "Show report actions") opens a menu with Hand off to the saved agent (Hoggium,
   Claude Code or Codex), Reassign, Resolve, Dismiss, Chat and Mark as read (for an unread report) or Mark as unread.
   A full swipe on a row changes its read state: swipe right past 30% of the row marks the report read (blue),
   swipe left marks it unread (ink). Both directions always play, and a swipe toward the state the row already has
@@ -256,7 +256,7 @@ In Live filters, dragging down from an editor returns to the filter list with th
   Loading, empty, "No reports match these filters" (with Clear filters) and error states are separate screens.
 - **Chats**: the mobile port of the web app's Chats pane. A search field above the list filters titles on the device. Rows are grouped
   under day labels (Today, Yesterday, a weekday, a date, Earlier) and use the inbox row geometry:
-  a chat bubble tile for a PostHog AI chat, a branch tile for a report hand-off or another session,
+  a chat bubble tile for a Hoggium AI chat, a branch tile for a report hand-off or another session,
   and an origin label, a status dot and the time under the title. A row opens the chat sheet on that
   task: the agent's thread, its PR card, and a pending decision above the composer. The nav pill
   shows Chats selected. Loading, error, empty and "No matches" are separate screens.
@@ -269,7 +269,7 @@ In Live filters, dragging down from an editor returns to the filter list with th
   Android uses this target to blur content behind the header; iOS uses its native background blur.
 - **Full report** (`report/[id]/details`): top chrome with Back only and the headline as its scroll title,
   a "Full report" eyebrow, the headline and the byline, the whole summary, then "Signals" with a count and one card per
-  signal, newest first, and "Open in PostHog" at the end (hidden in demo mode).
+  signal, newest first, and "Open in Hoggium" at the end (hidden in demo mode).
   Charts stay on the report screen, so the summary's chart references read as their labels and a paragraph of references only is dropped.
   Loading, "Couldn't load this report" with Try again, and "This report has no more detail yet." are separate states.
 - **Action bar** (`actionBarStateFor`): execution, attention and PR availability are independent.
@@ -367,5 +367,5 @@ In Live filters, dragging down from an editor returns to the filter list with th
   rows with the event name as the chip and the offset as the time; errors and rage clicks draw in orange, and an error
   with an issue opens it. The round ink Chat button sits bottom right. Loading is a skeleton of the screen; "Couldn't
   find this recording" (expired or deleted) and "Couldn't load this session" are separate states.
-  With `mobile-replay-video` on, the pill's icon is a play glyph labeled Watch replay, and More starts with Open in PostHog.
-  Watch replay opens `ReplayVideoPlayer`, a full-screen modal: "Session replay" and a close button, then "Preparing video" with a spinner and the time waited, the video on black with native controls, or "Couldn't play this recording" with Try again and Open in PostHog.
+  With `mobile-replay-video` on, the pill's icon is a play glyph labeled Watch replay, and More starts with Open in Hoggium.
+  Watch replay opens `ReplayVideoPlayer`, a full-screen modal: "Session replay" and a close button, then "Preparing video" with a spinner and the time waited, the video on black with native controls, or "Couldn't play this recording" with Try again and Open in Hoggium.

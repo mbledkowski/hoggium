@@ -214,7 +214,7 @@ class UserAdmin(DjangoUserAdmin):
 
     def has_delete_permission(self, request, obj=None):
         # Deleting a user asks for a reason, checks what cascades with the account and logs the reason to every
-        # organization of the user, so it runs as an operation in PostHog Admin. The old delete URL redirects there.
+        # organization of the user, so it runs as an operation in Hoggium Admin. The old delete URL redirects there.
         return False
 
     @admin.display(description="Log in as user")

@@ -172,7 +172,7 @@ class PlatformShClient:
         return {
             "Authorization": f"Bearer {self._ensure_token()}",
             "Accept": "application/json",
-            "User-Agent": "PostHog",
+            "User-Agent": "Hoggium",
         }
 
     @retry_with_deadline(

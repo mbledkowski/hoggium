@@ -3,20 +3,20 @@ name: installing-posthog-in-a-codebase
 metadata:
   audience: customer
 description: >-
-  Install and configure a PostHog SDK in a repository you can read and edit, following PostHog's docs for
-  the framework. Use when a user working in their codebase asks to add, install, or set up PostHog, product
-  analytics, session replay, or a PostHog SDK. Covers finding the right docs page, installing the latest
+  Install and configure an SDK in a repository you can read and edit, following Hoggium's docs for
+  the framework. Use when a user working in their codebase asks to add, install, or set up Hoggium, product
+  analytics, session replay, or an SDK. Covers finding the right docs page, installing the latest
   package, getting the project token and ingestion host from project-get, keeping them in the env file,
   server-side setup, identifying users, and verifying the change. If you can't access the user's code, as is
   common in ChatGPT on the web or Claude on the web, use installing-posthog-from-chat instead.
 ---
 
-# Installing PostHog in a codebase
+# Installing Hoggium in a codebase
 
 Use this skill when you can read and edit the user's code.
 If you can't access their code, as is common in ChatGPT on the web or Claude on the web, use `installing-posthog-from-chat`.
 
-PostHog's docs are the source of truth for each SDK's setup.
+Hoggium's docs are the source of truth for each SDK's setup.
 Init options, file locations and recommended settings change between SDK releases, so read the docs page for the framework before you write code, and follow it rather than what you remember.
 
 ## 1. Find the framework and read its docs

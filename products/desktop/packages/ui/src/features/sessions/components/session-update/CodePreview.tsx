@@ -1,8 +1,8 @@
 import { EditorView } from "@codemirror/view";
 import { MultiFileDiff } from "@pierre/diffs/react";
 import { compactHomePath, parseImageDataUrl } from "@posthog/shared";
-import { DiffWorkerPool } from "@posthog/ui/features/code-review/DiffWorkerPool";
-import { DIFFS_HIGHLIGHTER_OPTIONS } from "@posthog/ui/features/sessions/diffHighlighterOptions";
+import { DiffWorkerPool } from "@hoggium/ui/features/code-review/DiffWorkerPool";
+import { DIFFS_HIGHLIGHTER_OPTIONS } from "@hoggium/ui/features/sessions/diffHighlighterOptions";
 import { Code } from "@radix-ui/themes";
 import { useEffect, useMemo, useRef } from "react";
 import { SafeImagePreview } from "../../../../primitives/SafeImagePreview";

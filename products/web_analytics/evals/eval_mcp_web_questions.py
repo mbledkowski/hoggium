@@ -1,4 +1,4 @@
-"""Web analytics questions a customer's agent answers through the PostHog MCP.
+"""Web analytics questions a customer's agent answers through the Hoggium MCP.
 
 Each case asks one question in natural language and is scored two ways: the routing scorer checks the
 agent reached for the typed web analytics tool the question calls for, and the answer judge compares the

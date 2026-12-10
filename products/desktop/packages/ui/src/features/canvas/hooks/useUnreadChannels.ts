@@ -1,6 +1,6 @@
-import { unreadChannelIds } from "@posthog/core/canvas/channelUnread";
-import { useMentionActivity } from "@posthog/ui/features/canvas/hooks/useMentionActivity";
-import { useChannelSeenStore } from "@posthog/ui/features/canvas/stores/channelSeenStore";
+import { unreadChannelIds } from "@hoggium/core/canvas/channelUnread";
+import { useMentionActivity } from "@hoggium/ui/features/canvas/hooks/useMentionActivity";
+import { useChannelSeenStore } from "@hoggium/ui/features/canvas/stores/channelSeenStore";
 import { useMemo } from "react";
 
 const NONE: ReadonlySet<string> = new Set();

@@ -9,7 +9,7 @@ import {
     CalloutIcon,
     Field,
     FieldLabel,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { eventsWithMoveNotice, moveAnnouncementUrl } from 'lib/components/TaxonomicFilter/utils/hiddenEvents'
 import { FEATURE_FLAGS } from 'lib/constants'
@@ -56,7 +56,7 @@ export function QuillActionStepEventName({
                     <CalloutIcon />
                     <CalloutContent>
                         <CalloutDescription>
-                            Feature flag called is moving out of the events table. Once PostHog starts reading flag
+                            Feature flag called is moving out of the events table. Once Hoggium starts reading flag
                             calls from the new table, you can't add new steps on this event. To see how a flag is used,
                             open the flag and check its Usage tab.
                         </CalloutDescription>

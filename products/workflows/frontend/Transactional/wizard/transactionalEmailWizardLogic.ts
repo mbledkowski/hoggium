@@ -39,7 +39,7 @@ const EMPTY_DRAFT: TransactionalEmailDraft = {
     description: '',
     sensitive: false,
     clickTrackingEnabled: false,
-    // The editor's starter design, with no subject, so nothing sends as "Hello from PostHog" by accident.
+    // The editor's starter design, with no subject, so nothing sends as "Hello from Hoggium" by accident.
     email: { ...NEW_TEMPLATE.content.email, subject: '' },
 }
 

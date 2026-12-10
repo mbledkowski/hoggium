@@ -1,13 +1,13 @@
 # =============================================================================
-# PostHog Alerts Configuration
+# Hoggium Alerts Configuration
 # =============================================================================
 #
-# This file configures PostHog alerts with Slack notifications using for_each
+# This file configures Hoggium alerts with Slack notifications using for_each
 # to avoid duplication across regions and alert types.
 #
 # Prerequisites:
 #   - Set required variables (see variables.tf)
-#   - Configure your Slack integration in PostHog
+#   - Configure your Slack integration in Hoggium
 #
 # For more information, see:
 #   https://registry.terraform.io/providers/PostHog/posthog/latest/docs/resources/alert

@@ -1,7 +1,7 @@
+import { Button, Item, ItemActions, ItemContent, ItemDescription } from '@hoggium/quill'
 import { useActions } from 'kea'
 
 import { LemonBanner } from '@posthog/lemon-ui'
-import { Button, Item, ItemActions, ItemContent, ItemDescription } from '@posthog/quill'
 
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 import { truncate } from 'lib/utils/strings'
@@ -38,7 +38,7 @@ export function DisabledRuleBanner({ rule, onClose }: { rule: ErrorTrackingRule;
                 </ItemContent>
                 <ItemActions>
                     <Button variant="outline" onClick={contactSupport}>
-                        Contact support
+                        Contact your instance administrator
                     </Button>
                 </ItemActions>
             </Item>
@@ -50,7 +50,7 @@ export function DisabledRuleBanner({ rule, onClose }: { rule: ErrorTrackingRule;
             type="warning"
             action={{
                 onClick: contactSupport,
-                children: 'Contact support',
+                children: 'Contact your instance administrator',
             }}
         >
             This rule has been disabled due to an error. Saving will re-enable it.

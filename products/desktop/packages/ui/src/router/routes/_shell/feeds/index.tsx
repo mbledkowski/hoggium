@@ -1,11 +1,11 @@
 import {
   useProjectTaskFeeds,
   useProjectTaskFeedsReady,
-} from "@posthog/ui/features/canvas/hooks/useProjectTaskFeeds";
+} from "@hoggium/ui/features/canvas/hooks/useProjectTaskFeeds";
 import {
   ChannelSkeleton,
   withRouteSkeleton,
-} from "@posthog/ui/router/routeSkeletons";
+} from "@hoggium/ui/router/routeSkeletons";
 import { createFileRoute, Navigate } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_shell/feeds/")({

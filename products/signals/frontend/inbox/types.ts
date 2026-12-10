@@ -173,7 +173,7 @@ export interface SignalReport extends Pick<SignalReportApi, 'monitoring_started_
     suppression_explanation?: string | null
     /** The report's PR refund, when one exists (one refund per report, ever). */
     refund?: SignalReportRefundApi | null
-    /** Non-null when the report is system-marked never-billable (PostHog-system origin) — its PR is free. */
+    /** Non-null when the report is system-marked never-billable (Hoggium-system origin) — its PR is free. */
     billing_exempt_reason?: string | null
     /** Backend-owned refund eligibility: why a refund would be rejected right now, null when it would be accepted. */
     refund_ineligibility_reason?: string | null
@@ -369,7 +369,7 @@ export const INBOX_TAB_LABEL: Record<InboxTabKey, string> = {
 /** What each tab holds, surfaced as the scene description while that tab is active so new users can orient themselves. */
 export const INBOX_TAB_DESCRIPTION: Record<InboxTabKey, string> = {
     reports: 'Issues and opportunities found in your product, ready to review.',
-    monitoring: 'Fixes PostHog is checking after they merged, and how the recent ones turned out.',
+    monitoring: 'Fixes Hoggium is checking after they merged, and how the recent ones turned out.',
     scouts: 'Scouts run on a schedule and investigate the areas you choose.',
     sources: 'Sources send signals for self-driving to investigate.',
     settings: 'Configure autonomy, agent instructions, code access, and notifications.',

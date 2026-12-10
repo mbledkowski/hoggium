@@ -1,13 +1,6 @@
 import { Meta, StoryObj } from '@storybook/react'
-import { useMountedLogic, useValues } from 'kea'
 import { useEffect } from 'react'
 import { Slide, ToastContainer } from 'react-toastify'
-
-import { incidentStatusLogic } from 'lib/components/HelpMenu/incidentStatusLogic'
-import { STATUS_PAGE_BASE } from 'lib/lemon-ui/LemonToast/incidentStatus'
-
-import { useStorybookMocks } from '~/mocks/browser'
-import * as statusPageCritical from '~/mocks/fixtures/_status_page_critical.json'
 
 import { ToastCloseButton, ToastContent, ToastContentProps, lemonToast } from './LemonToast'
 
@@ -128,49 +121,5 @@ export const WithProgress: Story = {
                 progress: 0.4,
             } as ToastContentProps,
         ],
-    },
-}
-
-export const ErrorWithIncidentNote: Story = {
-    args: {
-        toasts: [
-            {
-                type: 'error',
-                message: 'An error toast during an incident',
-            },
-        ],
-    },
-    render: (_args, { globals }) => {
-        const isDarkModeOn = globals.theme === 'dark'
-
-        // eslint-disable-next-line react-hooks/rules-of-hooks
-        useStorybookMocks({
-            get: {
-                [`${STATUS_PAGE_BASE}/api/v1/summary`]: statusPageCritical,
-            },
-        })
-
-        // eslint-disable-next-line react-hooks/rules-of-hooks
-        useMountedLogic(incidentStatusLogic)
-        // eslint-disable-next-line react-hooks/rules-of-hooks
-        const { status } = useValues(incidentStatusLogic)
-
-        // eslint-disable-next-line react-hooks/rules-of-hooks
-        useEffect(() => {
-            if (status !== 'operational') {
-                lemonToast.dismiss()
-                lemonToast.error('An error toast during an incident')
-            }
-        }, [status, isDarkModeOn]) // oxlint-disable-line react-hooks/exhaustive-deps
-
-        return (
-            <ToastContainer
-                position="top-left"
-                autoClose={false}
-                transition={Slide}
-                closeButton={<ToastCloseButton />}
-                theme={isDarkModeOn ? 'dark' : 'light'}
-            />
-        )
     },
 }

@@ -1,6 +1,6 @@
-import { resolveService } from "@posthog/di/container";
-import type { HostRouter } from "@posthog/host-router/router";
-import type { HostContext } from "@posthog/host-trpc/context";
+import { resolveService } from "@hoggium/di/container";
+import type { HostRouter } from "@hoggium/host-router/router";
+import type { HostContext } from "@hoggium/host-trpc/context";
 import {
   createTRPCClient,
   type TRPCLink,

@@ -4,21 +4,21 @@ import {
   CaretRight,
   Check,
 } from "@phosphor-icons/react";
-import { requestErrorStatus } from "@posthog/api-client/fetcher";
-import { hogFlowRequestDetail } from "@posthog/api-client/hogFlowLoops";
-import { channelDisplayLabel } from "@posthog/core/canvas/channelName";
+import { requestErrorStatus } from "@hoggium/api-client/fetcher";
+import { hogFlowRequestDetail } from "@hoggium/api-client/hogFlowLoops";
+import { channelDisplayLabel } from "@hoggium/core/canvas/channelName";
 import { Button, cn, Input, Textarea } from "@posthog/quill";
 import { ANALYTICS_EVENTS } from "@posthog/shared";
-import { useChannelsLayout } from "@posthog/ui/features/canvas/hooks/useChannelsLayout";
-import type { LoopSchemas } from "@posthog/ui/features/loops/loopSchemas";
-import { useSidebarStore } from "@posthog/ui/features/sidebar/sidebarStore";
-import { useSetHeaderContent } from "@posthog/ui/hooks/useSetHeaderContent";
-import { toast } from "@posthog/ui/primitives/toast";
+import { useChannelsLayout } from "@hoggium/ui/features/canvas/hooks/useChannelsLayout";
+import type { LoopSchemas } from "@hoggium/ui/features/loops/loopSchemas";
+import { useSidebarStore } from "@hoggium/ui/features/sidebar/sidebarStore";
+import { useSetHeaderContent } from "@hoggium/ui/hooks/useSetHeaderContent";
+import { toast } from "@hoggium/ui/primitives/toast";
 import {
   navigateToLoopDetail,
   navigateToLoops,
-} from "@posthog/ui/router/navigationBridge";
-import { track } from "@posthog/ui/shell/analytics";
+} from "@hoggium/ui/router/navigationBridge";
+import { track } from "@hoggium/ui/shell/analytics";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { useLoopHogFlow } from "../hooks/useLoop";
 import { useCreateLoop, useUpdateLoop } from "../hooks/useLoopMutations";
@@ -240,7 +240,7 @@ export function LoopForm({
   const reportForeignWorkflow = () => {
     toast.error("This loop was changed in the workflow editor", {
       description:
-        "Open it in PostHog to change it. Saving here would replace those changes.",
+        "Open it in Hoggium to change it. Saving here would replace those changes.",
     });
   };
 

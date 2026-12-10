@@ -66,7 +66,7 @@ const OFF_PAGE_CHANNELS = [
 ]
 const OFF_PAGE_CHANNEL = OFF_PAGE_CHANNELS[0]
 
-// The channel someone picks before inviting the PostHog app to it.
+// The channel someone picks before inviting the Hoggium app to it.
 const NOT_JOINED_CHANNEL = {
     id: 'CNOTJOINED1',
     name: 'not-joined',
@@ -75,7 +75,7 @@ const NOT_JOINED_CHANNEL = {
     is_ext_shared: false,
     is_private_without_access: false,
 }
-const MISSING_APP_WARNING = /The PostHog Slack app is not in this channel/
+const MISSING_APP_WARNING = /The Hoggium Slack app is not in this channel/
 
 // Typing a channel name and then clicking away is the interaction that drops a search. Two cases
 // below start from it and differ only in what they assert next.
@@ -234,7 +234,7 @@ describe('SlackChannelPicker', () => {
         await userEvent.click(screen.getByText('Check again'))
 
         await waitFor(() => {
-            expect(container).not.toHaveTextContent('The PostHog Slack app is not in this channel')
+            expect(container).not.toHaveTextContent('The Hoggium Slack app is not in this channel')
         })
         // One live lookup of the picked channel, not a full re-enumeration of the workspace.
         expect(forcedChannelIdLookups).toEqual([NOT_JOINED_CHANNEL.id])

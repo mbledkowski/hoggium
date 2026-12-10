@@ -3,10 +3,9 @@ import { ActivityIndicator, Text, View } from 'react-native'
 
 import { BottomSheet } from '@/ui/BottomSheet'
 import { Eyebrow } from '@/ui/Eyebrow'
-import { ExternalLinkIcon } from '@/ui/icons/ExternalLinkIcon'
 import { Pressable44 } from '@/ui/Pressable44'
 import { createStyles, useColors } from '@/ui/theme'
-import { iconSizes, radii, type } from '@/ui/tokens'
+import { radii, type } from '@/ui/tokens'
 
 interface AiConsentSheetProps {
     visible: boolean
@@ -14,7 +13,6 @@ interface AiConsentSheetProps {
     onContinue: () => void
     /** Also runs when the sheet is dragged down or the scrim is tapped. */
     onNotNow: () => void
-    onOpenPrivacyPolicy: () => void
 }
 
 /** The shared disclosure for chat, task handoff and replay summarization. */
@@ -23,15 +21,14 @@ export function AiConsentSheet({
     pending = false,
     onContinue,
     onNotNow,
-    onOpenPrivacyPolicy,
 }: AiConsentSheetProps): ReactElement {
     const colors = useColors()
     const styles = useStyles()
     return (
-        <BottomSheet visible={visible} onClose={onNotNow} accessibilityLabel="PostHog AI" testID="chat-ai-consent">
+        <BottomSheet visible={visible} onClose={onNotNow} accessibilityLabel="Hoggium AI" testID="chat-ai-consent">
             <View style={styles.content}>
                 <Text style={styles.title} accessibilityRole="header">
-                    Before you use PostHog AI
+                    Before you use Hoggium AI
                 </Text>
                 <View style={styles.section}>
                     <Eyebrow>What is sent</Eyebrow>
@@ -43,19 +40,10 @@ export function AiConsentSheet({
                 <View style={styles.section}>
                     <Eyebrow>Where it goes</Eyebrow>
                     <Text style={styles.body}>
-                        PostHog AI, which uses third-party model providers such as Anthropic and OpenAI to process it.
+                        Your Hoggium instance, which uses the model providers configured for your organization to
+                        process it.
                     </Text>
                 </View>
-                <Pressable44
-                    onPress={onOpenPrivacyPolicy}
-                    accessibilityRole="link"
-                    pressedBackground={colors.sunken}
-                    style={styles.link}
-                    testID="chat-ai-consent-privacy"
-                >
-                    <Text style={styles.linkText}>Privacy policy</Text>
-                    <ExternalLinkIcon size={iconSizes.small} color={colors.blue} />
-                </Pressable44>
                 <View style={styles.actions}>
                     <Pressable44
                         onPress={onNotNow}
@@ -100,20 +88,6 @@ const useStyles = createStyles(({ colors }) => ({
     body: {
         ...type.bodySmall,
         color: colors.muted,
-    },
-    link: {
-        alignSelf: 'flex-start',
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 6,
-        minHeight: 32,
-        marginLeft: -8,
-        paddingHorizontal: 8,
-        borderRadius: radii.tile,
-    },
-    linkText: {
-        ...type.bodySmallStrong,
-        color: colors.blue,
     },
     actions: {
         flexDirection: 'row',

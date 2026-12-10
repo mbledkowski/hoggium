@@ -1,6 +1,6 @@
 # Hobby: moving object storage off MinIO
 
-PostHog's hobby stack used two object stores: MinIO on `objectstorage:19000` for general storage, and SeaweedFS on `seaweedfs:8333` for session replay v2.
+Hoggium's hobby stack used two object stores: MinIO on `objectstorage:19000` for general storage, and SeaweedFS on `seaweedfs:8333` for session replay v2.
 MinIO stopped publishing Docker images, so the `objectstorage` service now runs SeaweedFS as well.
 
 SeaweedFS cannot read the MinIO on-disk format, and there is no in-place conversion.
@@ -8,7 +8,7 @@ The service starts on a new `objectstorage-data` volume, and the MinIO data stay
 
 ## What becomes unavailable
 
-Until you copy the objects across, PostHog cannot read:
+Until you copy the objects across, Hoggium cannot read:
 
 - exported assets (CSV, PNG, PDF, video)
 - uploaded media, such as images in notebooks
@@ -26,8 +26,8 @@ This is the usual path.
 Upgrade first, wait for the stack to come up, then run this from the directory that holds your `docker-compose.yml`:
 
 ```bash
-./posthog/bin/migrate-storage-hobby --dry-run   # see what would be copied
-./posthog/bin/migrate-storage-hobby             # copy it
+./hoggium/bin/migrate-storage-hobby --dry-run   # see what would be copied
+./hoggium/bin/migrate-storage-hobby             # copy it
 ```
 
 The script starts a temporary MinIO container on the stack's network, mounted on the old volume, and copies bucket contents through the running services.
@@ -38,12 +38,12 @@ It copies:
 - session recordings into `seaweedfs`
 - symbol sets into `seaweedfs` as well, because cymbal reads them there while Django reads them from `objectstorage`
 
-The query cache is the one thing left behind, because PostHog rebuilds it.
+The query cache is the one thing left behind, because Hoggium rebuilds it.
 
 The copy skips objects that already exist in the destination, so it is safe to run again after a failure.
 It exits non-zero if any object failed, and it only suggests deleting the old volume after a complete run.
 
-Check your data in PostHog before you free the disk space:
+Check your data in Hoggium before you free the disk space:
 
 ```bash
 docker volume rm <project>_objectstorage
@@ -85,7 +85,7 @@ Mount it on any host that can still run MinIO, start MinIO against it, and copy 
 ## Why the anonymous identity is off in hobby
 
 Dev and CI register an `anonymous` SeaweedFS identity with Admin rights, so unsigned clients keep working.
-Hobby does not, because Caddy proxies `/posthog/*` straight to `objectstorage`.
+Hobby does not, because Caddy proxies `/hoggium/*` and `/posthog/*` straight to `objectstorage`.
 An anonymous identity there makes every object readable and writable from the internet.
 Only the `posthog` identity is registered, so SeaweedFS rejects unsigned requests and the presigned URLs Django hands out keep working.
 

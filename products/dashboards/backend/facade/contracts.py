@@ -427,7 +427,7 @@ class FrameField:
 class FrameMeta:
     """What a frame covers: its bucket size and date range."""
 
-    # PostHog's interval name: second_15 to week for metrics, minute to month for trends.
+    # Hoggium's interval name: second_15 to week for metrics, minute to month for trends.
     interval: str | None = None
     date_from: datetime | None = None
     date_to: datetime | None = None
@@ -453,7 +453,7 @@ class Frame:
 
 @frozen
 class QueryBatchTarget:
-    """A panel's query. For `query`, `query` is a PostHog query node as JSON, bare or as
+    """A panel's query. For `query`, `query` is a Hoggium query node as JSON, bare or as
     `{query: <query node>, filters?, variables?}`. For `hogql`, it is the SQL, which reads the batch's time range
     through `{filters}`. For `promql` and `logql`, it is the expression, run as a range query over the batch's time
     range. `legend` and `format` are the client's and come back unchanged on the target's line."""

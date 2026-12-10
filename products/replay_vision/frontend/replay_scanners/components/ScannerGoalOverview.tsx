@@ -3,11 +3,9 @@ import { router } from 'kea-router'
 import { useEffect, useState } from 'react'
 import { TextMorph } from 'torph/react'
 
-import * as researchPng from '@posthog/brand/hoggies/png/research'
 import { IconChevronDown, IconChevronRight, IconInfo, IconSparkles, IconWarning } from '@posthog/icons'
 import { LemonBanner, LemonButton, LemonSkeleton, LemonSnack, LemonTag, Spinner, Tooltip } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { formatPropertyLabel } from 'lib/components/PropertyFilters/utils'
 import { LoadingBar } from 'lib/lemon-ui/LoadingBar'
 import { inStorybook } from 'lib/utils/dom'
@@ -51,22 +49,17 @@ function modelRoleLabel(model: string, configureStepLabel: string): string {
     return `Change the model on the ${configureStepLabel} step to trade cost for capability.`
 }
 
-const HedgehogResearch = pngHoggie(researchPng)
-
 /** Says the overview is a draft to check, with the agent's reasoning one click away. */
 function DraftReviewHeader(): JSX.Element {
     return (
-        <div className="flex items-start gap-3 pb-1">
-            <HedgehogResearch className="h-16 w-auto shrink-0" />
-            <div className="min-w-0 flex-1 space-y-1">
-                <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-base font-semibold">Review your draft scanner</span>
-                    <LemonTag type="highlight">Draft</LemonTag>
-                </div>
-                <div className="text-sm text-muted">
-                    The agent drafted this from your goal. Check each section and edit anything that is not right.
-                    Nothing runs until you click Create scanner.
-                </div>
+        <div className="space-y-1 pb-1">
+            <div className="flex flex-wrap items-center gap-2">
+                <span className="text-base font-semibold">Review your draft scanner</span>
+                <LemonTag type="highlight">Draft</LemonTag>
+            </div>
+            <div className="text-sm text-muted">
+                The agent drafted this from your goal. Check each section and edit anything that is not right. Nothing
+                runs until you click Create scanner.
             </div>
         </div>
     )
@@ -445,7 +438,7 @@ export function ScannerGoalOverview({ scannerId }: { scannerId: string }): JSX.E
                 {aiAddedValues.length > 0 ? (
                     <div className="flex flex-wrap items-center gap-1 text-xs text-secondary">
                         <IconSparkles className="text-ai" />
-                        <span>PostHog AI added to your filters:</span>
+                        <span>Hoggium AI added to your filters:</span>
                         {aiAddedValues.map((value) => (
                             <LemonSnack key={value} wrap>
                                 {value}

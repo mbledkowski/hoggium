@@ -9,7 +9,7 @@ export const getKMPErrorTrackingSteps = (ctx: OnboardingComponentsContext): Step
     const installSteps = getKMPSteps(ctx)
 
     const enableExceptionAutocaptureStep: StepDefinition = {
-        title: 'Enable exception autocapture in PostHog',
+        title: 'Enable exception autocapture in Hoggium',
         badge: 'required',
         content: (
             <Markdown>

@@ -1,19 +1,15 @@
 import clsx from 'clsx'
 
-import * as businessEvolutionPng from '@posthog/brand/hoggies/png/business-evolution'
 import { IconGear, IconPin } from '@posthog/icons'
 import { LemonButton, LemonTag, Tooltip } from '@posthog/lemon-ui'
-import { Badge, Tooltip as QuillTooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Badge, Tooltip as QuillTooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 
 import type { PinnedAccountPropertiesSourceApi } from 'products/customer_analytics/frontend/generated/api.schemas'
 
 import { AccountPropertyField, AccountPropertyFieldProps } from './AccountPropertyField'
 import type { AccountSidebarProperty } from './accountPropertyTypes'
-
-const HedgehogBusiness = pngHoggie(businessEvolutionPng)
 
 interface PinnedPropertySourceChip {
     key: string
@@ -53,7 +49,6 @@ export interface AccountPinnedPropertiesProps {
 export function AccountPinnedPropertiesEmptyState({ onConfigure }: { onConfigure: () => void }): JSX.Element {
     return (
         <div className="flex flex-col items-center gap-3 px-5 py-6 text-center">
-            <HedgehogBusiness className="w-16 h-16" />
             <p className="text-sm text-secondary mb-0">Pin the account details you use most.</p>
             <LemonButton
                 type="primary"

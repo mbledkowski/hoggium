@@ -45,10 +45,6 @@ DEVBOX_SIGNING_NOTE: Final = (
     "and the agent can't hold a Secure Enclave key.",
     "Keep your previous signing key on GitHub while you commit from a devbox, so devbox commits still verify.",
 )
-DEVBOX_FEEDBACK_HINT: Final = (
-    'To ask for Secure Enclave signing on devboxes: hogli devex:feedback -c idea "Secure Enclave signing on devboxes"'
-)
-
 GIT_VALUES: Final = {
     "gpg.format": "ssh",
     "user.signingkey": str(KEY_PATH),
@@ -222,7 +218,7 @@ class SecureEnclaveSigningSetup:
                 click.echo(f"    {setting} = {effective or '(unset)'}")
         click.echo("SSH logins and pushes keep using your current SSH agent.")
         if self.uses_devbox:
-            for line in (*DEVBOX_SIGNING_NOTE, DEVBOX_FEEDBACK_HINT):
+            for line in DEVBOX_SIGNING_NOTE:
                 click.echo(line)
         click.confirm("Continue?", abort=True)
 

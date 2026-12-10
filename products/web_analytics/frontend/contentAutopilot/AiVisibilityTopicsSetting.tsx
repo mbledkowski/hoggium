@@ -1,5 +1,3 @@
-import { useActions, useValues } from 'kea'
-
 import {
     Button,
     Skeleton,
@@ -11,7 +9,8 @@ import {
     TableHeader,
     TableRow,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
+import { useActions, useValues } from 'kea'
 
 import { pluralize } from 'lib/utils/strings'
 
@@ -36,7 +35,7 @@ export const AiVisibilityTopicsSetting = (): JSX.Element => {
                     type="error"
                     action={{ children: 'Try again', onClick: loadPromptTopics, loading: promptTopicsLoading }}
                 >
-                    Couldn't load the topics. Try again, and if it keeps happening contact support.
+                    Couldn't load the topics. Try again, and if it keeps happening contact your instance administrator.
                 </AiVisibilityBanner>
             ) : null}
             <Table fullWidth>

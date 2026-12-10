@@ -23,7 +23,7 @@ import { userLogic } from 'scenes/userLogic'
 import { useMocks } from '~/mocks/jest'
 import { ProductKey } from '~/queries/schema/schema-general'
 import { initKeaTests } from '~/test/init'
-import { AppContext } from '~/types'
+import { AppContext, PreflightStatus } from '~/types'
 
 import { projectNoticeLogic } from './projectNoticeLogic'
 
@@ -508,6 +508,27 @@ describe('projectNoticeLogic', () => {
                 billingLogic.unmount()
             }
         )
+
+        it('drops the billing CTA when proprietary features are unavailable', () => {
+            router.actions.push(urls.organizationBilling())
+            preflightLogic.actions.loadPreflightSuccess({ proprietary_features_available: false } as PreflightStatus)
+            billingLogic.mount()
+            const logic = projectNoticeLogic()
+            logic.mount()
+
+            billingLogic.actions.setBillingAlert({
+                status: 'error',
+                title: 'Usage limit reached',
+                message: 'You have reached the usage limit for Product analytics.',
+                productKey: ProductKey.PRODUCT_ANALYTICS,
+            })
+
+            expect(logic.values.projectNoticeVariant).toBe('billing_alert')
+            expect(logic.values.projectNotice?.action).toBeUndefined()
+
+            logic.unmount()
+            billingLogic.unmount()
+        })
     })
 
     describe('organization member notice', () => {
@@ -555,7 +576,7 @@ describe('projectNoticeLogic', () => {
                 expected: 'organization_member_notice',
             },
             { label: 'shows nothing without a member notice', memberNotice: null, expected: null },
-        ])('$label when the hide-notice flag is on and a PostHog notice applies', ({ memberNotice, expected }) => {
+        ])('$label when the hide-notice flag is on and a Hoggium notice applies', ({ memberNotice, expected }) => {
             const logic = projectNoticeLogic()
             logic.mount()
             organizationLogic.actions.loadCurrentOrganizationSuccess({

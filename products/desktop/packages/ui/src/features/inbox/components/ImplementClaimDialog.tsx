@@ -1,7 +1,7 @@
 import {
   claimHolderName,
   type ImplementationClaimStep,
-} from "@posthog/core/inbox/reportActions";
+} from "@hoggium/core/inbox/reportActions";
 import {
   AlertDialog,
   AlertDialogContent,
@@ -34,7 +34,7 @@ function dialogCopy(step: ImplementClaimDialogStep): {
     return {
       title: "Start another run?",
       description:
-        "Your agent is already working on this report. A PostHog run could open a second pull request.",
+        "Your agent is already working on this report. A Hoggium run could open a second pull request.",
       confirm: "Start run",
     };
   }

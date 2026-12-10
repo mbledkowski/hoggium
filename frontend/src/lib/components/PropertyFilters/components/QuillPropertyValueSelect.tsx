@@ -17,7 +17,7 @@ import {
     Tooltip,
     TooltipContent,
     TooltipTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 const NON_ESCAPED_COMMA_REGEX = /(?<!\\),/
 // Matches the Lemon input's cap, so a property with thousands of values stays quick to open and type into.

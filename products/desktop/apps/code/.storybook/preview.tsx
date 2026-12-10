@@ -1,6 +1,6 @@
 import "./mocks/electron-trpc";
 import "./mocks/renderer-storage";
-import { useThemeStore } from "@posthog/ui/shell/themeStore";
+import { useThemeStore } from "@hoggium/ui/shell/themeStore";
 import { Theme } from "@radix-ui/themes";
 import "@radix-ui/themes/styles.css";
 import type { Preview } from "@storybook/react-vite";
@@ -55,7 +55,7 @@ const preview: Preview = {
       return (
         <Theme
           appearance={isDark ? "dark" : "light"}
-          accentColor={isDark ? "yellow" : "orange"}
+          accentColor={isDark ? "purple" : "ruby"}
           grayColor="slate"
           panelBackground="solid"
           radius="medium"

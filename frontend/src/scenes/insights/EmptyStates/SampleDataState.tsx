@@ -6,14 +6,14 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { TextMorph } from 'torph/react'
 
 import { LemonButton, LemonTag, Spinner, Tooltip } from '@posthog/lemon-ui'
-import { BarChart, LineChart, PieChart, ProportionBar } from '@posthog/quill-charts'
+import { BarChart, LineChart, PieChart, ProportionBar } from '@hoggium/quill-charts'
 import type {
     BarChartConfig,
     LineChartConfig,
     PieChartConfig,
     ProportionBarConfig,
     Series,
-} from '@posthog/quill-charts'
+} from '@hoggium/quill-charts'
 
 import { useChartTheme } from 'lib/charts/hooks'
 import { CommandBlock } from 'lib/components/CommandBlock/CommandBlock'
@@ -196,7 +196,7 @@ export function SampleDataState({
                             <div className="max-w-72 space-y-1.5 p-0.5">
                                 <div className="font-semibold">Setup wizard is running</div>
                                 <p className="m-0">
-                                    The AI setup wizard is installing PostHog in the cloud, on a copy of your codebase.
+                                    The AI setup wizard is installing Hoggium in the cloud, on a copy of your codebase.
                                     Once it's done, it will open a pull request for you to review and merge.
                                 </p>
                             </div>
@@ -206,7 +206,7 @@ export function SampleDataState({
                     >
                         <LemonTag type="muted" className="gap-1 cursor-help">
                             <Spinner className="text-xs" frozen={isStatic} />
-                            Installing PostHog...
+                            Installing Hoggium...
                         </LemonTag>
                     </Tooltip>
                 )}
@@ -217,7 +217,7 @@ export function SampleDataState({
                                 <div className="font-semibold">AI setup wizard</div>
                                 <p className="m-0">
                                     Run this command from the root of your project - the wizard detects your framework,
-                                    installs the PostHog SDK, and starts sending events. Click to copy.
+                                    installs the SDK, and starts sending events. Click to copy.
                                 </p>
                             </div>
                         }

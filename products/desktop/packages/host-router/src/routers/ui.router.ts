@@ -1,7 +1,7 @@
-import { UI_SERVICE } from "@posthog/core/ui/identifiers";
-import { UIServiceEvent, type UIServiceEvents } from "@posthog/core/ui/schemas";
-import type { UIService } from "@posthog/core/ui/ui";
-import { publicProcedure, router } from "@posthog/host-trpc/trpc";
+import { UI_SERVICE } from "@hoggium/core/ui/identifiers";
+import { UIServiceEvent, type UIServiceEvents } from "@hoggium/core/ui/schemas";
+import type { UIService } from "@hoggium/core/ui/ui";
+import { publicProcedure, router } from "@hoggium/host-trpc/trpc";
 
 function subscribeToUIEvent<K extends keyof UIServiceEvents>(event: K) {
   return publicProcedure.subscription(async function* (opts) {

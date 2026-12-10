@@ -1,4 +1,4 @@
-import { Button, Text } from '@posthog/quill'
+import { Button, Text } from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 
@@ -71,9 +71,9 @@ export function QuillInternalSurveyHelpMessage({ title }: { title: string }): JS
         return (
             <div className="flex flex-col gap-2">
                 <Text size="xs" render={<p className="m-0" />}>
-                    PostHog offers a range of controls to limit what data is captured by session recordings. Our privacy
+                    Hoggium offers a range of controls to limit what data is captured by session recordings. Our privacy
                     controls run in the browser or mobile app. So, masked data is never sent over the network to
-                    PostHog.
+                    Hoggium.
                 </Text>
                 <Text size="xs" render={<p className="m-0" />}>
                     <DocsLink to="https://posthog.com/docs/session-replay/privacy">Learn more</DocsLink>

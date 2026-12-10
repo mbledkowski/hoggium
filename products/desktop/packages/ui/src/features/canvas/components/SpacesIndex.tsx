@@ -17,20 +17,20 @@ import {
   TooltipTrigger,
 } from "@posthog/quill";
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
-import { CreateChannelModal } from "@posthog/ui/features/canvas/components/CreateChannelModal";
-import { channelGlyph } from "@posthog/ui/features/canvas/components/channelGlyph";
-import { PresenceAvatars } from "@posthog/ui/features/canvas/components/PresenceAvatars";
-import { SpacesIcon } from "@posthog/ui/features/canvas/components/SpacesIcon";
-import { useChannelStarToggle } from "@posthog/ui/features/canvas/hooks/useChannelStars";
+import { CreateChannelModal } from "@hoggium/ui/features/canvas/components/CreateChannelModal";
+import { channelGlyph } from "@hoggium/ui/features/canvas/components/channelGlyph";
+import { PresenceAvatars } from "@hoggium/ui/features/canvas/components/PresenceAvatars";
+import { SpacesIcon } from "@hoggium/ui/features/canvas/components/SpacesIcon";
+import { useChannelStarToggle } from "@hoggium/ui/features/canvas/hooks/useChannelStars";
 import {
   type Channel,
   useChannels,
-} from "@posthog/ui/features/canvas/hooks/useChannels";
-import { useSpaceOverview } from "@posthog/ui/features/canvas/hooks/useRecentSpaceTasks";
-import { userDisplayName } from "@posthog/ui/features/canvas/utils/userDisplay";
-import { useSetHeaderContent } from "@posthog/ui/hooks/useSetHeaderContent";
-import { useInView } from "@posthog/ui/primitives/hooks/useInView";
-import { track } from "@posthog/ui/shell/analytics";
+} from "@hoggium/ui/features/canvas/hooks/useChannels";
+import { useSpaceOverview } from "@hoggium/ui/features/canvas/hooks/useRecentSpaceTasks";
+import { userDisplayName } from "@hoggium/ui/features/canvas/utils/userDisplay";
+import { useSetHeaderContent } from "@hoggium/ui/hooks/useSetHeaderContent";
+import { useInView } from "@hoggium/ui/primitives/hooks/useInView";
+import { track } from "@hoggium/ui/shell/analytics";
 import { Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 

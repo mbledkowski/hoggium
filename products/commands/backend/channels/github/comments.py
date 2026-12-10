@@ -3,8 +3,8 @@
 A comment passes these silent checks, in this order, before the shared steps in
 ``logic/dispatcher.py``:
 
-1. No PostHog GitHub App posted the comment. PostHog's own agents post with a person's token
-   through these apps, and a command in their text must not start more PostHog work.
+1. No Hoggium GitHub App posted the comment. Hoggium's own agents post with a person's token
+   through these apps, and a command in their text must not start more Hoggium work.
 2. A project on this installation is in the rollout. Until one is, nothing below runs and the bot
    says nothing.
 3. The comment is new to us. Ingress dedups the delivery, and this claims the comment itself, so
@@ -15,7 +15,7 @@ A comment passes these silent checks, in this order, before the shared steps in
    The webhook's `author_association` only filtered noise; organization members can lack write
    access to a given repository.
 
-The commenter's PostHog accounts come from ``posthog.github.requesters``, which matches them on
+The commenter's Hoggium accounts come from ``posthog.github.requesters``, which matches them on
 GitHub's numeric user id. When a GitHub App posted the comment, the commenter is the person whose
 token it used, and every check runs on that person.
 """
@@ -44,9 +44,9 @@ def _claim_key(comment_id: int) -> str:
 
 
 def _is_posthog_app(app_slug: str) -> bool:
-    """Whether the comment came through the PostHog GitHub App or the Stamphog App.
+    """Whether the comment came through the Hoggium GitHub App or the Stamphog App.
 
-    Without the PostHog App's slug, no app can be told apart from it, so every app counts as PostHog's.
+    Without the Hoggium App's slug, no app can be told apart from it, so every app counts as Hoggium's.
     """
     posthog_app_slug = settings.GITHUB_APP_SLUG
     if not posthog_app_slug:
@@ -62,8 +62,8 @@ class GitHubCommentChannel:
     # The work posts its result on the pull request the comment sits on.
     follow_up: FollowUpAddress | None = None
     unlinked_message = (
-        "Your GitHub account is not linked to a PostHog account, so I can't tell who to run this as. "
-        "Connect GitHub in your PostHog personal settings, then comment again."
+        "Your GitHub account is not linked to a Hoggium account, so I can't tell who to run this as. "
+        "Connect GitHub in your Hoggium personal settings, then comment again."
     )
 
     def __init__(self, comment: CommentCommandRequest, github: CommandGitHub | None = None) -> None:

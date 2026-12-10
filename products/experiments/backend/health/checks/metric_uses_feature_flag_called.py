@@ -1,7 +1,7 @@
 """
 Metrics that read `$feature_flag_called` events. Pure functions, no I/O.
 
-PostHog is reducing how long it keeps these events, so a metric on them loses its earlier data. A metric that matches
+Hoggium is reducing how long it keeps these events, so a metric on them loses its earlier data. A metric that matches
 the event through an action step isn't found, because the context carries no action definitions.
 """
 
@@ -82,13 +82,13 @@ def _detail(affected: list[MetricEvents]) -> str:
     if len(affected) == 1:
         metric = affected[0]
         return (
-            f'The {metric.role} metric "{metric.name}" uses the event "{FLAG_CALLED_EVENT}". PostHog is reducing how '
+            f'The {metric.role} metric "{metric.name}" uses the event "{FLAG_CALLED_EVENT}". Hoggium is reducing how '
             "long it keeps this event, so the metric can lose its earlier data. Switch the metric to the event "
             f'"{EXPERIMENT_EXPOSURE_EVENT}" to keep it working.'
         )
     names = joined([f'the {metric.role} metric "{metric.name}"' for metric in affected])
     return (
-        f'These metrics use the event "{FLAG_CALLED_EVENT}": {names}. PostHog is reducing how long it keeps this '
+        f'These metrics use the event "{FLAG_CALLED_EVENT}": {names}. Hoggium is reducing how long it keeps this '
         "event, so these metrics can lose their earlier data. Switch them to the event "
         f'"{EXPERIMENT_EXPOSURE_EVENT}" to keep them working.'
     )

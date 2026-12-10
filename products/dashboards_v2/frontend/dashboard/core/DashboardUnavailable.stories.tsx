@@ -1,13 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react'
 
-import * as rocket from '@posthog/brand/hoggies/png/rocket'
-import { Button } from '@posthog/quill'
-
-import { pngHoggie } from 'lib/brand/hoggies'
+import { IconLock } from '@posthog/icons'
+import { Button } from '@hoggium/quill'
 
 import { DashboardUnavailable } from './DashboardUnavailable'
-
-const HedgehogRocket = pngHoggie(rocket)
 
 const meta: Meta<typeof DashboardUnavailable> = {
     title: 'Products/Dashboards v2/DashboardUnavailable',
@@ -28,13 +24,13 @@ export const Defaults: StoryObj<typeof DashboardUnavailable> = {
     ),
 }
 
-/** A product that replaces the words and hedgehog, and adds its own next step. */
+/** A product that replaces the words and illustration, and adds its own next step. */
 export const Customized: StoryObj<typeof DashboardUnavailable> = {
     render: () => (
         <div className="h-80">
             <DashboardUnavailable
                 problem="noAccess"
-                illustration={<HedgehogRocket />}
+                illustration={<IconLock />}
                 title="This service dashboard is private"
                 description="Ask the service owner for access, or open the service list."
                 actions={<Button variant="outline">Open services</Button>}

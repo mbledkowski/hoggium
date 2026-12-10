@@ -1,14 +1,11 @@
 import { useActions, useValues } from 'kea'
 
-import * as remoteWork from '@posthog/brand/hoggies/png/remote-work'
 import { LemonButton, LemonModal } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { PayGateMini } from 'lib/components/PayGateMini/PayGateMini'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 
 import { upgradeModalLogic } from './upgradeModalLogic'
-
-const HedgehogRemoteWork = pngHoggie(remoteWork)
 
 export function UpgradeModal(): JSX.Element {
     const {
@@ -19,6 +16,7 @@ export function UpgradeModal(): JSX.Element {
         shouldShowPlatformAddonMessage,
     } = useValues(upgradeModalLogic)
     const { hideUpgradeModal } = useActions(upgradeModalLogic)
+    const { proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
 
     if (!upgradeModalFeatureKey) {
         return <></>
@@ -29,19 +27,25 @@ export function UpgradeModal(): JSX.Element {
             <LemonModal onClose={hideUpgradeModal} isOpen={!!upgradeModalFeatureKey} zIndex="1169">
                 <div className="max-w-2xl mt-8">
                     <div className="PayGateMini rounded flex flex-col items-center p-4 text-center bg-primary border border-primary">
-                        <div className="mb-3 max-w-72">
-                            <HedgehogRemoteWork />
-                        </div>
-                        <p className="max-w-140 mb-4">
-                            You've reached your usage limit for <b>projects</b>. To create more than{' '}
-                            <b>{projectLimit} projects</b>, you need to subscribe to the Boost, Scale, or Enterprise
-                            plan.
-                        </p>
+                        {proprietaryFeaturesDisabledReason ? (
+                            <p className="max-w-140 mb-4">{proprietaryFeaturesDisabledReason}</p>
+                        ) : (
+                            <p className="max-w-140 mb-4">
+                                You've reached your usage limit for <b>projects</b>. To create more than{' '}
+                                <b>{projectLimit} projects</b>, you need to subscribe to the Boost, Scale, or Enterprise
+                                plan.
+                            </p>
+                        )}
                         <LemonButton
                             type="primary"
                             center
-                            to="/organization/billing?products=platform_and_support"
-                            onClick={hideUpgradeModal}
+                            to={
+                                proprietaryFeaturesDisabledReason
+                                    ? undefined
+                                    : '/organization/billing?products=platform_and_support'
+                            }
+                            onClick={proprietaryFeaturesDisabledReason ? undefined : hideUpgradeModal}
+                            disabledReason={proprietaryFeaturesDisabledReason}
                         >
                             Upgrade now
                         </LemonButton>

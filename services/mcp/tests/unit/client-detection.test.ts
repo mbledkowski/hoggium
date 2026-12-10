@@ -62,7 +62,7 @@ describe('resolveEffectiveClientName', () => {
 })
 
 describe('isPostHogCodeConsumer', () => {
-    it('matches the exact PostHog Desktop consumer value', () => {
+    it('matches the exact Hoggium Desktop consumer value', () => {
         expect(isPostHogCodeConsumer(POSTHOG_CODE_CONSUMER)).toBe(true)
         expect(isPostHogCodeConsumer('posthog-code')).toBe(true)
     })

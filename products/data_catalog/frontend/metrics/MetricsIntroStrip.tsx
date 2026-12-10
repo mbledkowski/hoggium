@@ -1,7 +1,7 @@
 import { useActions } from 'kea'
 
 import { IconArrowRight, IconInfo, IconX } from '@posthog/icons'
-import { Button, Item, ItemActions, ItemContent, ItemMedia } from '@posthog/quill'
+import { Button, Item, ItemActions, ItemContent, ItemMedia } from '@hoggium/quill'
 
 import { useOnMountEffect } from 'lib/hooks/useOnMountEffect'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'

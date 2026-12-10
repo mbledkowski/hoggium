@@ -13,7 +13,7 @@ import {
   type FileChangeType,
 } from "@posthog/shared/analytics-events";
 import type { ChangedFile, Task } from "@posthog/shared/domain-types";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
 import {
   Badge,
   Box,

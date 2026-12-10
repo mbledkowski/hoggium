@@ -2,7 +2,7 @@ import { BindLogic, useActions, useValues } from 'kea'
 import { useEffect } from 'react'
 
 import { IconPlus } from '@posthog/icons'
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import { CommentsLogicProps, commentsLogic } from 'lib/components/Comments/commentsLogic'
 import { SendCommentToSlackModal } from 'lib/components/Comments/SendCommentToSlackModal'

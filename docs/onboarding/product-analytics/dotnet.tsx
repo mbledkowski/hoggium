@@ -11,7 +11,7 @@ export const getDotNetInstallSteps = (ctx: OnboardingComponentsContext): StepDef
             badge: 'required',
             content: (
                 <>
-                    <Markdown>Install the PostHog package for your .NET app:</Markdown>
+                    <Markdown>Install the Hoggium package for your .NET app:</Markdown>
                     <CodeBlock
                         blocks={[
                             {
@@ -34,13 +34,13 @@ export const getDotNetInstallSteps = (ctx: OnboardingComponentsContext): StepDef
             ),
         },
         {
-            title: 'Configure PostHog',
+            title: 'Configure Hoggium',
             badge: 'required',
             content: (
                 <>
                     <Markdown>
                         {dedent`
-                            For ASP.NET Core, register PostHog and configure your project token and host in \`appsettings.json\`. Outside ASP.NET Core, create a single \`PostHogClient\` and reuse it across your app.
+                            For ASP.NET Core, register Hoggium and configure your project token and host in \`appsettings.json\`. Outside ASP.NET Core, create a single \`PostHogClient\` and reuse it across your app.
                         `}
                     </Markdown>
                     <CodeBlock
@@ -60,7 +60,7 @@ export const getDotNetInstallSteps = (ctx: OnboardingComponentsContext): StepDef
                                 file: 'appsettings.json',
                                 code: dedent`
                                     {
-                                      "PostHog": {
+                                      "Hoggium": {
                                         "ProjectToken": "<ph_project_token>",
                                         "HostUrl": "<ph_client_api_host>"
                                       }

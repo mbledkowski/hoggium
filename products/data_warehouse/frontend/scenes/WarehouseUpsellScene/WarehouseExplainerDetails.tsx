@@ -1,5 +1,5 @@
 import { IconLock, IconPieChart, IconPulse } from '@posthog/icons'
-import { Text } from '@posthog/quill'
+import { Text } from '@hoggium/quill'
 
 import { WarehouseSection } from '../WarehouseConsole/WarehouseSection'
 

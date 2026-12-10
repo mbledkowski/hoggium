@@ -1,4 +1,4 @@
-import { Item, ItemActions, ItemContent, ItemDescription } from '@posthog/quill'
+import { Item, ItemActions, ItemContent, ItemDescription } from '@hoggium/quill'
 
 export function QuillSearchNotice({
     tone = 'info',

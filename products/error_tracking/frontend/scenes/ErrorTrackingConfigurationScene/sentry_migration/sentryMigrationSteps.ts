@@ -27,7 +27,7 @@ export const IMPORT_CATEGORIES: ImportCategory[] = [
         step: ImportWizardStep.RateLimits,
         label: 'Rate limit',
         title: 'Rate limit',
-        description: 'PostHog has one rate limit per project. Importing one replaces the current limit.',
+        description: 'Hoggium has one rate limit per project. Importing one replaces the current limit.',
     },
     {
         category: 'error_message',
@@ -48,7 +48,7 @@ export const IMPORT_CATEGORIES: ImportCategory[] = [
         step: ImportWizardStep.InboundFilters,
         label: 'Inbound filters',
         title: 'Inbound filters',
-        description: 'Each one turns on the matching automatic suppression rule, which PostHog keeps up to date.',
+        description: 'Each one turns on the matching automatic suppression rule, which Hoggium keeps up to date.',
     },
 ]
 

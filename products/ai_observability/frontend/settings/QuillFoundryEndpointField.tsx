@@ -1,6 +1,6 @@
 import { useId } from 'react'
 
-import { Field, FieldDescription, FieldError, FieldLabel, Input } from '@posthog/quill'
+import { Field, FieldDescription, FieldError, FieldLabel, Input } from '@hoggium/quill'
 
 export function QuillFoundryEndpointField({
     value,

@@ -5,7 +5,9 @@ import posthog from 'posthog-js'
 
 import { FEATURE_FLAGS, TeamMembershipLevel } from 'lib/constants'
 import { integrationsLogic } from 'lib/integrations/integrationsLogic'
+import { lemonToast } from 'lib/lemon-ui/LemonToast'
 import { FeatureFlagsSet, featureFlagLogic, peekFeatureFlag } from 'lib/logic/featureFlagLogic'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { teamLogic } from 'scenes/teamLogic'
 import { urls } from 'scenes/urls'
 
@@ -17,6 +19,7 @@ import type { ChannelType } from '../../Channels/MessageChannels'
 import { frequencyCapHoldError } from '../../scenes/settings/frequencyCap'
 import type { HogFlowTemplate } from '../../Workflows/hogflows/types'
 import { newWorkflowLogic } from '../../Workflows/newWorkflowLogic'
+import { templateNeedsProprietaryFeatures } from '../../Workflows/templates/workflowTemplateDisplay'
 import { workflowTemplatesLogic } from '../../Workflows/templates/workflowTemplatesLogic'
 import { matchesTemplateType } from '../../Workflows/workflowTypeFilters'
 import type { SetupGuideStep } from '../setupGuideSteps'
@@ -105,6 +108,7 @@ function resumedStep(
 export interface workflowsOnboardingWizardLogicValues {
     featureFlags: FeatureFlagsSet // featureFlagLogic
     integrations: IntegrationType[] | null // integrationsLogic
+    proprietaryFeaturesDisabledReason: string | undefined // preflightLogic
     currentTeam: TeamPublicType | TeamType | null // teamLogic
     currentTeamLoading: boolean // teamLogic
     workflowTemplates: HogFlowTemplate[] // workflowTemplatesLogic
@@ -371,7 +375,8 @@ export interface workflowsOnboardingWizardLogicMeta {
             currentTeamLoading: boolean,
             journeyFirst: boolean,
             wizardPath: WorkflowsOnboardingPath,
-            workflowTemplatesLoading: boolean
+            workflowTemplatesLoading: boolean,
+            proprietaryFeaturesDisabledReason: any
         ) => string | null
     }
 }
@@ -403,6 +408,8 @@ export const workflowsOnboardingWizardLogic = kea<workflowsOnboardingWizardLogic
             ['workflowTemplates', 'workflowTemplatesLoading'],
             teamLogic,
             ['currentTeam', 'currentTeamLoading'],
+            preflightLogic,
+            ['proprietaryFeaturesDisabledReason'],
         ],
         actions: [
             newWorkflowLogic,
@@ -782,6 +789,7 @@ export const workflowsOnboardingWizardLogic = kea<workflowsOnboardingWizardLogic
                 s.journeyFirst,
                 s.wizardPath,
                 s.workflowTemplatesLoading,
+                s.proprietaryFeaturesDisabledReason,
             ],
             (
                 currentStep: WizardStepKey,
@@ -792,7 +800,8 @@ export const workflowsOnboardingWizardLogic = kea<workflowsOnboardingWizardLogic
                 currentTeamLoading: boolean,
                 journeyFirst: boolean,
                 wizardPath: WorkflowsOnboardingPath,
-                workflowTemplatesLoading: boolean
+                workflowTemplatesLoading: boolean,
+                proprietaryFeaturesDisabledReason: string | undefined
             ): string | null => {
                 if (currentStep === 'sending-rules') {
                     return sendingRulesContinueReason({
@@ -809,7 +818,17 @@ export const workflowsOnboardingWizardLogic = kea<workflowsOnboardingWizardLogic
                     return null
                 }
                 if (currentStep === 'journey' || currentStep === 'template' || currentStep === 'create') {
-                    return selectedTemplate || startsBlank ? null : 'Pick a template or start from scratch'
+                    if (!selectedTemplate && !startsBlank) {
+                        return 'Pick a template or start from scratch'
+                    }
+                    if (
+                        selectedTemplate &&
+                        proprietaryFeaturesDisabledReason &&
+                        templateNeedsProprietaryFeatures(selectedTemplate)
+                    ) {
+                        return proprietaryFeaturesDisabledReason
+                    }
+                    return null
                 }
                 if (WIZARD_STEP_COPY[currentStep].optional) {
                     return null
@@ -980,6 +999,10 @@ export const workflowsOnboardingWizardLogic = kea<workflowsOnboardingWizardLogic
                 }
                 const template = values.selectedTemplate
                 if (!template) {
+                    return
+                }
+                if (values.proprietaryFeaturesDisabledReason && templateNeedsProprietaryFeatures(template)) {
+                    lemonToast.warning(values.proprietaryFeaturesDisabledReason)
                     return
                 }
                 // pinned: analytics event name - renaming breaks dashboards

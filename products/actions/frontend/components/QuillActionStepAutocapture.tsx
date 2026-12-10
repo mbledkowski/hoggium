@@ -11,7 +11,7 @@ import {
     CredenzaFooter,
     CredenzaHeader,
     CredenzaTitle,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { AuthorizedUrlList } from 'lib/components/AuthorizedUrlList/AuthorizedUrlList'
 import { AuthorizedUrlListType } from 'lib/components/AuthorizedUrlList/authorizedUrlListLogic'

@@ -187,7 +187,7 @@ def use_new_events_schema(team_id: int | None = None, modifiers: "HogQLQueryModi
 
     The first three are overrides for one query or one staff browser. Each can choose either table.
 
-    PostHog moves a project to the new table when any of these is true. None of them outranks another, and none of
+    Hoggium moves a project to the new table when any of these is true. None of them outranks another, and none of
     them can choose the old table:
 
     - The instance setting CLICKHOUSE_HOGQL_USE_NEW_EVENTS_SCHEMA is on. It moves every project.

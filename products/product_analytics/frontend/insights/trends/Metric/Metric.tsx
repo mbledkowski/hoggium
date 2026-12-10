@@ -1,7 +1,7 @@
 import clsx from 'clsx'
 import { useValues } from 'kea'
 
-import { useChartTheme } from '@posthog/quill-charts'
+import { useChartTheme } from '@hoggium/quill-charts'
 import {
     Metric,
     MetricDelta,
@@ -9,7 +9,7 @@ import {
     MetricSparkline,
     MetricSubtitle,
     MetricValue,
-} from '@posthog/quill-components/metric'
+} from '@hoggium/quill-components/metric'
 
 import { defaultAggregationAxisFormatForDisplay, formatAggregationAxisValue } from 'lib/insights/aggregationAxisFormat'
 import { hexToRGBA } from 'lib/utils/colors'

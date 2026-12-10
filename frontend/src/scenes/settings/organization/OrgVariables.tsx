@@ -1,7 +1,7 @@
 import { useValues } from 'kea'
 
 import { LemonSkeleton } from '@posthog/lemon-ui'
-import { Button, Skeleton, Text } from '@posthog/quill'
+import { Button, Skeleton, Text } from '@hoggium/quill'
 
 import { CodeSnippet } from 'lib/components/CodeSnippet'
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
@@ -30,7 +30,7 @@ export function OrganizationVariables(): JSX.Element {
                         nativeButton={false}
                         render={<LinkPrimitive to="https://posthog.com/docs/api" />}
                     >
-                        PostHog API
+                        Hoggium API
                     </Button>
                     .
                 </Text>
@@ -49,7 +49,7 @@ export function OrganizationVariables(): JSX.Element {
             )}
             <p className="text-muted text-xs mb-0">
                 Use this ID to identify your organization in the{' '}
-                <Link to="https://posthog.com/docs/api">PostHog API</Link>.
+                <Link to="https://posthog.com/docs/api">Hoggium API</Link>.
             </p>
         </div>
     )

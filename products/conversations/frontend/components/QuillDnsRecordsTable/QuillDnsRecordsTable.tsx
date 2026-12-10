@@ -1,4 +1,4 @@
-import { Badge, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@posthog/quill'
+import { Badge, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@hoggium/quill'
 
 import { DnsRecord } from '../../scenes/settings/emailSettingsHelpers'
 

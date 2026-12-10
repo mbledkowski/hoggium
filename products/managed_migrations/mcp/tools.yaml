@@ -1,6 +1,6 @@
 # MCP tool definitions. Tools are opt-in: an operation is exposed only when it has an entry here.
-# List operations without an entry: pnpm --filter=@posthog/mcp run scaffold-yaml -- --candidates --product managed_migrations
-# Add one: pnpm --filter=@posthog/mcp run scaffold-yaml -- --add <operationId> --product managed_migrations
+# List operations without an entry: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --candidates --product managed_migrations
+# Add one: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --add <operationId> --product managed_migrations
 # To keep an operation off on purpose, set enabled: false and give a disabled_reason.
 category: Managed migrations
 feature: managed_migrations
@@ -16,7 +16,7 @@ tools:
             readOnly: true
             destructive: false
             idempotent: true
-        title: Get one batch import job with raw worker state (PostHog staff only)
+        title: Get one batch import job with raw worker state (Hoggium staff only)
         description_file: ./prompts/managed-migrations-support-get.md
     managed-migrations-support-list:
         operation: managed_migrations_support_list
@@ -28,5 +28,5 @@ tools:
             destructive: false
             idempotent: true
         list: true
-        title: List batch import jobs across all teams (PostHog staff only)
+        title: List batch import jobs across all teams (Hoggium staff only)
         description_file: ./prompts/managed-migrations-support-list.md

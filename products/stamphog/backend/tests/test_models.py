@@ -67,7 +67,7 @@ class TestStamphogRepoConfigModel(StamphogTeamScopedTestMixin, APIBaseTest):
     def test_for_team_excludes_other_teams_rows(self) -> None:
         other_team = Team.objects.create_with_data(organization=self.organization, initiating_user=self.user)
         mine = _make_repo_config(self.team, "PostHog/posthog")
-        _make_repo_config(other_team, "PostHog/other-repo")
+        _make_repo_config(other_team, "Hoggium/other-repo")
 
         results = list(StamphogRepoConfig.objects.for_team(self.team.id))
         assert results == [mine]
@@ -119,7 +119,7 @@ class TestReviewRunModel(StamphogTeamScopedTestMixin, APIBaseTest):
 
     def test_for_team_scopes_to_owning_team(self) -> None:
         other_team = Team.objects.create_with_data(organization=self.organization, initiating_user=self.user)
-        other_repo_config = _make_repo_config(other_team, "PostHog/other-repo")
+        other_repo_config = _make_repo_config(other_team, "Hoggium/other-repo")
         other_pull_request = _make_pull_request(other_team, other_repo_config)
         mine = self._make_run("delivery-3")
         ReviewRun.objects.unscoped().create(

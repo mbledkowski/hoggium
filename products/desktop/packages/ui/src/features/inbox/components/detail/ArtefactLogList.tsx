@@ -4,12 +4,12 @@ import {
   CaretRightIcon,
   InfoIcon,
 } from "@phosphor-icons/react";
-import { attributionLabel } from "@posthog/core/inbox/activityLog";
+import { attributionLabel } from "@hoggium/core/inbox/activityLog";
 import {
   formatRankingLift,
   formatRankingProbability,
   rankingLiftBarPercent,
-} from "@posthog/core/inbox/rankingFormat";
+} from "@hoggium/core/inbox/rankingFormat";
 import { Badge } from "@posthog/quill";
 import { dismissalReasonLabel } from "@posthog/shared/dismissalReasons";
 import type {
@@ -32,16 +32,16 @@ import type {
   WorkClaimContent,
   WorkReleaseContent,
 } from "@posthog/shared/types";
-import { MarkdownRenderer } from "@posthog/ui/features/editor/components/MarkdownRenderer";
-import { ArtefactCommit } from "@posthog/ui/features/inbox/components/detail/ArtefactCommit";
-import { ArtefactTaskRun } from "@posthog/ui/features/inbox/components/detail/ArtefactTaskRun";
-import { AgentTextMarkdown } from "@posthog/ui/features/inbox/components/utils/AgentTextMarkdown";
-import { SignalReportActionabilityBadge } from "@posthog/ui/features/inbox/components/utils/SignalReportActionabilityBadge";
-import { SignalReportPriorityBadge } from "@posthog/ui/features/inbox/components/utils/SignalReportPriorityBadge";
-import { CodeBlock } from "@posthog/ui/primitives/CodeBlock";
-import { HighlightedCode } from "@posthog/ui/primitives/HighlightedCode";
-import { RelativeTimestamp } from "@posthog/ui/primitives/RelativeTimestamp";
-import { cachedImageUrl } from "@posthog/ui/shell/cachedImageUrl";
+import { MarkdownRenderer } from "@hoggium/ui/features/editor/components/MarkdownRenderer";
+import { ArtefactCommit } from "@hoggium/ui/features/inbox/components/detail/ArtefactCommit";
+import { ArtefactTaskRun } from "@hoggium/ui/features/inbox/components/detail/ArtefactTaskRun";
+import { AgentTextMarkdown } from "@hoggium/ui/features/inbox/components/utils/AgentTextMarkdown";
+import { SignalReportActionabilityBadge } from "@hoggium/ui/features/inbox/components/utils/SignalReportActionabilityBadge";
+import { SignalReportPriorityBadge } from "@hoggium/ui/features/inbox/components/utils/SignalReportPriorityBadge";
+import { CodeBlock } from "@hoggium/ui/primitives/CodeBlock";
+import { HighlightedCode } from "@hoggium/ui/primitives/HighlightedCode";
+import { RelativeTimestamp } from "@hoggium/ui/primitives/RelativeTimestamp";
+import { cachedImageUrl } from "@hoggium/ui/shell/cachedImageUrl";
 import { Fragment, useState } from "react";
 
 // A chronological log of every artefact on a report. Each known type renders a

@@ -6,13 +6,16 @@ import { maxGlobalLogic } from 'scenes/max/maxGlobalLogic'
 import { Scene } from 'scenes/sceneTypes'
 import { teamLogic } from 'scenes/teamLogic'
 
+import { AI_CHAT_UNAVAILABLE_REASON } from '~/layout/ai/aiShellLogic'
+
 import { homeDashboardChoiceLogic } from './homeDashboardChoiceLogic'
 import { HomeDashboardStarterModal } from './HomeDashboardStarterModal'
 
 /** The dialogs that change which dashboard the product analytics Home shows. */
 export function HomeDashboardModals(): JSX.Element {
     const { currentTeam, currentTeamLoading } = useValues(teamLogic)
-    const { dataProcessingAccepted, dataProcessingApprovalDisabledReason } = useValues(maxGlobalLogic)
+    const { aiChatBackendAvailable, dataProcessingAccepted, dataProcessingApprovalDisabledReason } =
+        useValues(maxGlobalLogic)
     const { isOpen, dashboardChoiceView } = useValues(
         sceneDashboardChoiceModalLogic({ scene: Scene.ProductAnalyticsHomeTab })
     )
@@ -38,8 +41,10 @@ export function HomeDashboardModals(): JSX.Element {
                 restoringPostHogHome={currentTeamLoading}
                 creatingWithAI={dashboardCreationLoading}
                 aiDisabledReason={
-                    !dataProcessingAccepted &&
-                    (dataProcessingApprovalDisabledReason ?? 'Approve AI data processing to use PostHog AI')
+                    !aiChatBackendAvailable
+                        ? AI_CHAT_UNAVAILABLE_REASON
+                        : !dataProcessingAccepted &&
+                          (dataProcessingApprovalDisabledReason ?? 'Approve AI data processing to use Hoggium AI')
                 }
             />
             <SceneDashboardChoiceModal scene={Scene.ProductAnalyticsHomeTab} />

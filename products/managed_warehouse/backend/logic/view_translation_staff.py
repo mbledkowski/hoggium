@@ -1,4 +1,4 @@
-"""View translation jobs that staff start by hand from PostHog Admin."""
+"""View translation jobs that staff start by hand from Hoggium Admin."""
 
 from functools import partial
 from uuid import UUID
@@ -79,7 +79,7 @@ class ViewTranslationStaff:
         if selected_ids:
             eligible_ids = {
                 str(saved_query_id)
-                # Staff-only PostHog Admin operation scoped to one organization's warehouse, so it spans its teams.
+                # Staff-only Hoggium Admin operation scoped to one organization's warehouse, so it spans its teams.
                 for saved_query_id in DataWarehouseSavedQuery.objects.filter(  # nosemgrep: idor-lookup-without-team
                     id__in=selected_ids, team__organization_id=organization_id, deleted=False
                 )

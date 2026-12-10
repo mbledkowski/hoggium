@@ -2,7 +2,7 @@ import { useValues } from 'kea'
 import type { ReactNode } from 'react'
 
 import { IconChevronDown, IconFilter } from '@posthog/icons'
-import { Button, Popover, PopoverContent, PopoverTrigger, Separator, Text } from '@posthog/quill'
+import { Button, Popover, PopoverContent, PopoverTrigger, Separator, Text } from '@hoggium/quill'
 
 import { propertyFilterLogic } from 'lib/components/PropertyFilters/propertyFilterLogic'
 import { isPropertyFilterAwaitingValue } from 'lib/components/PropertyFilters/utils'

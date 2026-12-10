@@ -2,11 +2,11 @@ import type { SessionConfigOption } from "@agentclientprotocol/sdk";
 import {
   subscriptionModelAccess,
   type WorkspaceModeForAccess,
-} from "@posthog/ui/features/settings/adapterSubscription";
+} from "@hoggium/ui/features/settings/adapterSubscription";
 import {
   type AgentAdapter,
   useSettingsStore,
-} from "@posthog/ui/features/settings/settingsStore";
+} from "@hoggium/ui/features/settings/settingsStore";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactElement, useState } from "react";
 import { within } from "storybook/test";
@@ -260,7 +260,7 @@ export const LocalBilling: StoryObj<typeof BillingHarnessLocal> = {
   play: async ({ canvas, canvasElement, userEvent }): Promise<void> => {
     await openBillingSubmenu(canvas, canvasElement, userEvent);
     const body = within(canvasElement.ownerDocument.body);
-    await body.findByRole("menuitemradio", { name: "PostHog" });
+    await body.findByRole("menuitemradio", { name: "Hoggium" });
     await body.findByRole("menuitemradio", { name: "Anthropic" });
   },
 };

@@ -1,4 +1,4 @@
-//! Multi-tier cache reader for PostHog, matching Django's HyperCache behavior.
+//! Multi-tier cache reader for Hoggium, matching Django's HyperCache behavior.
 //!
 //! Reads from Redis (primary) then S3 (fallback) for flag definitions and similar data.
 //!
@@ -280,10 +280,10 @@ impl HyperCacheConfig {
         }
     }
 
-    /// Generate cache key for Redis (includes Django's posthog:version: prefix)
+    /// Generate cache key for Redis (includes Django's hoggium:version: prefix)
     pub fn get_redis_cache_key(&self, key: &KeyType) -> String {
         let base_key = self.get_base_cache_key(key);
-        format!("posthog:{}:{}", self.django_cache_version, base_key)
+        format!("hoggium:{}:{}", self.django_cache_version, base_key)
     }
 
     /// Generate cache key for S3 (no prefix, matches Django's object_storage keys)
@@ -1193,7 +1193,7 @@ mod tests {
         let redis_key = config.get_redis_cache_key(&KeyType::string("123"));
         assert_eq!(
             redis_key,
-            "posthog:3:cache/teams/123/test_namespace/test_value"
+            "hoggium:3:cache/teams/123/test_namespace/test_value"
         );
     }
 
@@ -1211,7 +1211,7 @@ mod tests {
         let redis_cache_key = config.get_redis_cache_key(&KeyType::string("123"));
         assert_eq!(
             redis_cache_key,
-            "posthog:1:cache/teams/123/flags/definitions"
+            "hoggium:1:cache/teams/123/flags/definitions"
         );
 
         let s3_cache_key = config.get_s3_cache_key(&KeyType::string("123"));
@@ -1224,7 +1224,7 @@ mod tests {
         let redis_cache_key = token_config.get_redis_cache_key(&KeyType::string("phc_abc123"));
         assert_eq!(
             redis_cache_key,
-            "posthog:1:cache/team_tokens/phc_abc123/flags/definitions"
+            "hoggium:1:cache/team_tokens/phc_abc123/flags/definitions"
         );
 
         let s3_cache_key = token_config.get_s3_cache_key(&KeyType::string("phc_abc123"));
@@ -1248,7 +1248,7 @@ mod tests {
         let redis_cache_key = config.get_redis_cache_key(&int_key);
         assert_eq!(
             redis_cache_key,
-            "posthog:1:cache/teams/999/flags/definitions"
+            "hoggium:1:cache/teams/999/flags/definitions"
         );
 
         // Test S3 cache key (no prefix)

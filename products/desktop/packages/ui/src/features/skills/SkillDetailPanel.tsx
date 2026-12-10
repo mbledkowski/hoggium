@@ -1,5 +1,5 @@
 import { DownloadSimpleIcon, WarningIcon } from "@phosphor-icons/react";
-import type { SkillIssue } from "@posthog/core/skills/analyzeSkills";
+import type { SkillIssue } from "@hoggium/core/skills/analyzeSkills";
 import {
   AlertDialog,
   AlertDialogContent,
@@ -23,9 +23,9 @@ import {
 } from "@posthog/quill";
 import type { SkillInfo } from "@posthog/shared";
 import { stripFrontmatter } from "@posthog/shared";
-import { CodeMirrorEditor } from "@posthog/ui/features/code-editor/components/CodeMirrorEditor";
-import { MarkdownRenderer } from "@posthog/ui/features/editor/components/MarkdownRenderer";
-import { toast } from "@posthog/ui/primitives/toast";
+import { CodeMirrorEditor } from "@hoggium/ui/features/code-editor/components/CodeMirrorEditor";
+import { MarkdownRenderer } from "@hoggium/ui/features/editor/components/MarkdownRenderer";
+import { toast } from "@hoggium/ui/primitives/toast";
 import { useState } from "react";
 import { ReplaceSkillDialog } from "./ReplaceSkillDialog";
 import { SOURCE_CONFIG } from "./SkillCard";

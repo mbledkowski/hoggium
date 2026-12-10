@@ -1,8 +1,8 @@
-import { buildToolCallFallbacks } from "@posthog/core/code-review/buildToolCallFallbacks";
-import { buildGithubFileUrl } from "@posthog/core/code-review/reviewItemKeys";
-import { extractCloudFileDiff } from "@posthog/core/task-detail/cloudToolChanges";
+import { buildToolCallFallbacks } from "@hoggium/core/code-review/buildToolCallFallbacks";
+import { buildGithubFileUrl } from "@hoggium/core/code-review/reviewItemKeys";
+import { extractCloudFileDiff } from "@hoggium/core/task-detail/cloudToolChanges";
 import type { Task } from "@posthog/shared/domain-types";
-import { LoadingState } from "@posthog/ui/primitives/LoadingState";
+import { LoadingState } from "@hoggium/ui/primitives/LoadingState";
 import { useMemo } from "react";
 import { useDiffViewerStore } from "../../code-editor/diffViewerStore";
 import { usePrDetails } from "../../git-interaction/usePrDetails";

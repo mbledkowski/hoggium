@@ -1,7 +1,7 @@
-import { inboxStatusLabel } from "@posthog/core/inbox/reportPresentation";
+import { inboxStatusLabel } from "@hoggium/core/inbox/reportPresentation";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@posthog/quill";
 import type { SignalReportStatus } from "@posthog/shared/domain-types";
-import { InboxBadge } from "@posthog/ui/features/inbox/components/utils/InboxBadge";
+import { InboxBadge } from "@hoggium/ui/features/inbox/components/utils/InboxBadge";
 
 type BadgeVariant = "success" | "info" | "warning" | "default" | "destructive";
 
@@ -23,7 +23,7 @@ const STATUS_META: Record<
     variant: "default",
   },
   pending_input: {
-    tooltip: "This report needs human input in PostHog before it can proceed.",
+    tooltip: "This report needs human input in Hoggium before it can proceed.",
     variant: "info",
   },
   in_progress: {

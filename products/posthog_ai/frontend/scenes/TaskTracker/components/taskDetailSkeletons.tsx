@@ -1,5 +1,5 @@
 import { LemonSkeleton } from '@posthog/lemon-ui'
-import { Skeleton } from '@posthog/quill-primitives'
+import { Skeleton } from '@hoggium/quill-primitives'
 
 import { ScenePanelInfoSection } from '~/layout/scenes/SceneLayout'
 
@@ -31,7 +31,7 @@ export function TaskPanelSkeleton(): JSX.Element {
     )
 }
 
-/** Skeleton for the title-bar action buttons (Open in PostHog Desktop / View PR / Run). */
+/** Skeleton for the title-bar action buttons (Open in Hoggium Desktop / View PR / Run). */
 export function TaskHeaderActionsSkeleton(): JSX.Element {
     const skin = useThreadSkin()
     if (skin === 'quill') {

@@ -1,4 +1,4 @@
-import { publicProcedure, router } from "@posthog/host-trpc/trpc";
+import { publicProcedure, router } from "@hoggium/host-trpc/trpc";
 import type { IAnalytics } from "@posthog/platform/analytics";
 import { ANALYTICS_SERVICE } from "@posthog/platform/analytics";
 import { z } from "zod";

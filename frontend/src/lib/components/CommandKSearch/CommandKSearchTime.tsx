@@ -1,4 +1,4 @@
-import { Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import { formatRelativeTimeShort } from 'lib/components/Search/utils'
 import { humanFriendlyDetailedTime } from 'lib/utils/datetime'

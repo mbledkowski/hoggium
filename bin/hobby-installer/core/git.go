@@ -8,8 +8,8 @@ import (
 	"strings"
 )
 
-func posthogRepoURL() string {
-	if url := os.Getenv("POSTHOG_REPO_URL"); url != "" {
+func hoggiumRepoURL() string {
+	if url := os.Getenv("HOGGIUM_REPO_URL"); url != "" {
 		return url
 	}
 	return "https://github.com/mbledkowski/hoggium.git"
@@ -22,15 +22,12 @@ func checkInstalledOrigin(origin, repoURL string) error {
 	if !regexp.MustCompile(`(?i)^[^#]*github\.com[:/]posthog/posthog(\.git)?/?$`).MatchString(origin) {
 		return nil
 	}
-	return fmt.Errorf("the installed source checkout tracks PostHog/posthog, whose compose files pull prebuilt images instead of building them.\n" +
-		"This installer cannot change it in place. Replace only the checkout, leaving .env and the Docker volumes alone:\n" +
-		"  mv posthog posthog.old && git clone --filter=blob:none https://github.com/mbledkowski/hoggium.git posthog\n" +
-		"Then run the installer again")
+	return fmt.Errorf("Install Hoggium in a new directory. Existing installations are not upgraded in place.")
 }
 
 func PullGitLFS() error {
 	GetLogger().WriteString("Downloading Git LFS files for the source build...\n")
-	_, err := runCmdDir("posthog", "git", "lfs", "pull")
+	_, err := runCmdDir(InstallDir, "git", "lfs", "pull")
 	return err
 }
 
@@ -40,52 +37,52 @@ var (
 	runCmdDir = RunCommandWithDir
 )
 
-func ClonePostHog() error {
+func CloneHoggium() error {
 	logger := GetLogger()
 
-	if DirExists("posthog") {
-		logger.WriteString("PostHog repository already exists\n")
+	if DirExists(InstallDir) {
+		logger.WriteString("Hoggium repository already exists\n")
 		return nil
 	}
 
-	logger.WriteString("Cloning PostHog repository...\n")
-	_, err := runCmd("git", "clone", "--filter=blob:none", posthogRepoURL(), "posthog")
+	logger.WriteString("Cloning Hoggium repository...\n")
+	_, err := runCmd("git", "clone", "--filter=blob:none", hoggiumRepoURL(), InstallDir)
 	if err == nil {
 		logger.WriteString("Repository cloned successfully\n")
 	}
 	return err
 }
 
-func UpdatePostHog() error {
+func UpdateHoggium() error {
 	logger := GetLogger()
 
-	if !DirExists("posthog") {
-		return ClonePostHog()
+	if !DirExists(InstallDir) {
+		return CloneHoggium()
 	}
 
-	// The checkout keeps its origin: another repository may not carry its branch, and POSTHOG_REPO_URL
-	// only names the source to clone. One that still tracks PostHog cannot build the compose files.
-	current, _ := runCmdDir("posthog", "git", "remote", "get-url", "origin")
-	if err := checkInstalledOrigin(strings.TrimSpace(current), os.Getenv("POSTHOG_REPO_URL")); err != nil {
+	// The checkout keeps its origin: another repository may not carry its branch, and HOGGIUM_REPO_URL
+	// only names the source to clone. One that still tracks Hoggium cannot build the compose files.
+	current, _ := runCmdDir(InstallDir, "git", "remote", "get-url", "origin")
+	if err := checkInstalledOrigin(strings.TrimSpace(current), os.Getenv("HOGGIUM_REPO_URL")); err != nil {
 		return err
 	}
 
 	logger.WriteString("Fetching latest changes...\n")
-	_, err := runCmdDir("posthog", "git", "fetch", "--prune")
+	_, err := runCmdDir(InstallDir, "git", "fetch", "--prune")
 	if err != nil {
 		return err
 	}
 
 	// Check if on a branch before pulling - detached HEAD can't pull
 	// This happens when CI checks out a specific commit SHA
-	branch, _ := runCmdDir("posthog", "git", "branch", "--show-current")
+	branch, _ := runCmdDir(InstallDir, "git", "branch", "--show-current")
 	if strings.TrimSpace(branch) == "" {
 		logger.WriteString("On detached HEAD, skipping pull (CheckoutVersion will handle it)\n")
 		return nil
 	}
 
 	logger.WriteString("Pulling updates...\n")
-	_, err = runCmdDir("posthog", "git", "pull")
+	_, err = runCmdDir(InstallDir, "git", "pull")
 	return err
 }
 
@@ -93,9 +90,9 @@ func CheckoutVersion(version string) error {
 	logger := GetLogger()
 	logger.Debug("CheckoutVersion called with version=%q", version)
 
-	if !DirExists("posthog") {
-		logger.Debug("posthog directory not found")
-		return fmt.Errorf("posthog directory not found")
+	if !DirExists(InstallDir) {
+		logger.Debug("hoggium directory not found")
+		return fmt.Errorf("hoggium directory not found")
 	}
 
 	var err error
@@ -115,42 +112,42 @@ func CheckoutVersion(version string) error {
 	}
 
 	logger.WriteString("Checking out submodules for the source build...\n")
-	_, err = runCmdDir("posthog", "git", "submodule", "update", "--init", "--recursive")
+	_, err = runCmdDir(InstallDir, "git", "submodule", "update", "--init", "--recursive")
 	return err
 }
 
 func checkoutLatest() error {
-	if _, err := runCmdDir("posthog", "git", "fetch", "origin"); err != nil {
+	if _, err := runCmdDir(InstallDir, "git", "fetch", "origin"); err != nil {
 		return err
 	}
 
-	branch, err := runCmdDir("posthog", "git", "branch", "--show-current")
+	branch, err := runCmdDir(InstallDir, "git", "branch", "--show-current")
 	if err != nil {
 		return err
 	}
 	branch = strings.TrimSpace(branch)
 
 	if branch != "" {
-		_, err = runCmdDir("posthog", "git", "reset", "--hard", "origin/"+branch)
+		_, err = runCmdDir(InstallDir, "git", "reset", "--hard", "origin/"+branch)
 	}
 	return err
 }
 
 func checkoutLatestRelease() error {
-	if _, err := runCmdDir("posthog", "git", "fetch", "--tags"); err != nil {
+	if _, err := runCmdDir(InstallDir, "git", "fetch", "--tags"); err != nil {
 		return err
 	}
 
-	out, err := runCmdDir("posthog", "git", "describe", "--tags", "--abbrev=0")
+	out, err := runCmdDir(InstallDir, "git", "describe", "--tags", "--abbrev=0")
 	if err != nil {
-		out, err = runCmdDir("posthog", "sh", "-c", "git describe --tags $(git rev-list --tags --max-count=1)")
+		out, err = runCmdDir(InstallDir, "sh", "-c", "git describe --tags $(git rev-list --tags --max-count=1)")
 		if err != nil {
 			return fmt.Errorf("no release tags found")
 		}
 	}
 	tag := strings.TrimSpace(out)
 
-	_, err = runCmdDir("posthog", "git", "checkout", tag)
+	_, err = runCmdDir(InstallDir, "git", "checkout", tag)
 	return err
 }
 
@@ -158,21 +155,21 @@ func checkoutSpecific(version string) error {
 	isCommit := regexp.MustCompile(`^[0-9a-f]{40}$`).MatchString(version)
 
 	if isCommit {
-		_, err := runCmdDir("posthog", "git", "checkout", version)
+		_, err := runCmdDir(InstallDir, "git", "checkout", version)
 		return err
 	}
 
-	if _, err := runCmdDir("posthog", "git", "fetch", "--tags"); err != nil {
+	if _, err := runCmdDir(InstallDir, "git", "fetch", "--tags"); err != nil {
 		return err
 	}
 
 	releaseTag := strings.TrimPrefix(version, "release-")
-	_, err := runCmdDir("posthog", "git", "checkout", releaseTag)
+	_, err := runCmdDir(InstallDir, "git", "checkout", releaseTag)
 	return err
 }
 
 func GetCurrentCommit() (string, error) {
-	out, err := runCmdDir("posthog", "git", "rev-parse", "--short", "HEAD")
+	out, err := runCmdDir(InstallDir, "git", "rev-parse", "--short", "HEAD")
 	if err != nil {
 		return "", err
 	}
@@ -187,30 +184,30 @@ func CopyComposeFiles() error {
 	_ = os.Remove("docker-compose.mirror-app.yml")
 	_ = os.Remove("docker-compose.mirror-node.yml")
 
-	if err := copyFile("posthog/docker-compose.base.yml", "docker-compose.base.yml"); err != nil {
+	if err := copyFile(InstallDir+"/docker-compose.base.yml", "docker-compose.base.yml"); err != nil {
 		logger.Debug("Failed to copy docker-compose.base.yml: %v", err)
 		return err
 	}
 
 	// Copy the shared service-connection env file that docker-compose.base.yml references via env_file.
-	if err := copyFile("posthog/.env.services", ".env.services"); err != nil {
+	if err := copyFile(InstallDir+"/.env.services", ".env.services"); err != nil {
 		logger.Debug("Failed to copy .env.services: %v", err)
 		return err
 	}
 
-	if err := copyFile("posthog/docker-compose.hobby.mirror-app.yml", "docker-compose.mirror-app.yml"); err != nil {
+	if err := copyFile(InstallDir+"/docker-compose.hobby.mirror-app.yml", "docker-compose.mirror-app.yml"); err != nil {
 		logger.Debug("Failed to copy docker-compose.hobby.mirror-app.yml: %v", err)
 		return err
 	}
 
-	if err := copyFile("posthog/docker-compose.hobby.mirror-node.yml", "docker-compose.mirror-node.yml"); err != nil {
+	if err := copyFile(InstallDir+"/docker-compose.hobby.mirror-node.yml", "docker-compose.mirror-node.yml"); err != nil {
 		logger.Debug("Failed to copy docker-compose.hobby.mirror-node.yml: %v", err)
 		return err
 	}
 
-	// Copy as-is — Docker Compose reads REGISTRY_URL, POSTHOG_APP_TAG, and
-	// POSTHOG_NODE_TAG from .env at runtime, so no substitution needed here.
-	if err := copyFile("posthog/docker-compose.hobby.yml", "docker-compose.yml"); err != nil {
+	// Copy as-is — Docker Compose reads REGISTRY_URL, HOGGIUM_APP_TAG, and
+	// HOGGIUM_NODE_TAG from .env at runtime, so no substitution needed here.
+	if err := copyFile(InstallDir+"/docker-compose.hobby.yml", "docker-compose.yml"); err != nil {
 		return err
 	}
 	if FileExists(".env") {

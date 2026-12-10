@@ -18,7 +18,7 @@ export class TerminalWorkerClient {
         server: NinePServer,
         private onError: (message: string) => void
     ) {
-        this.worker = createWorker('terminalWorker.js', { type: 'module', name: 'PostHog terminal' })
+        this.worker = createWorker('terminalWorker.js', { type: 'module', name: 'Hoggium terminal' })
         this.loaded = new Promise((resolve, reject) => {
             this.rejectLoaded = reject
             this.timeout = setTimeout(() => this.fail('Terminal worker timed out. Restart the terminal.'), 60_000)

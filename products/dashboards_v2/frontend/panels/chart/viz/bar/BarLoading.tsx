@@ -1,6 +1,6 @@
 import './BarLoading.css'
 
-import { Skeleton } from '@posthog/quill'
+import { Skeleton } from '@hoggium/quill'
 
 import { ChartFrameSkeleton } from '../../ChartFrameSkeleton'
 

@@ -78,7 +78,7 @@ class R2DataCatalogSource(ResumableSource[R2DataCatalogSourceConfig, R2DataCatal
             category=DataWarehouseSourceCategory.DATABASES,
             label="Cloudflare R2 Data Catalog",
             keywords=["iceberg", "cloudflare", "r2", "basin catalog", "lakehouse"],
-            caption="""Sync the Apache Iceberg tables of a Cloudflare R2 Data Catalog into the PostHog Data warehouse.
+            caption="""Sync the Apache Iceberg tables of a Cloudflare R2 Data Catalog into the Hoggium Data warehouse.
 
 Turn on the catalog for the R2 bucket, then create an R2 API token with the **Admin Read only** permission, which gives read access to the catalog and to R2 storage. Fill in the **Catalog URI** only when the catalog's page in the Cloudflare dashboard shows a different one than `https://catalog.cloudflarestorage.com/<account ID>/<bucket name>`.""",
             iconPath="/static/warehouse-sources/r2_data_catalog/icon.png",

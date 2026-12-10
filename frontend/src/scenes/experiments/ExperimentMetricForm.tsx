@@ -145,7 +145,7 @@ const dataWarehousePopoverFields: DataWarehousePopoverField[] = [
     {
         key: 'events_join_key',
         label: 'Events Join Key',
-        description: 'The field on PostHog events to match against the data warehouse join key (usually distinct_id)',
+        description: 'The field on Hoggium events to match against the data warehouse join key (usually distinct_id)',
         allowHogQL: true,
         hogQLOnly: true,
         tableName: 'events',
@@ -391,7 +391,7 @@ export function ExperimentMetricForm({
                                     options={[
                                         {
                                             value: 'posthog',
-                                            label: 'PostHog data',
+                                            label: 'Hoggium data',
                                             disabledReason: warehouseExposure
                                                 ? "This experiment's exposure is a warehouse-native query, so its metrics must be warehouse-native too."
                                                 : undefined,

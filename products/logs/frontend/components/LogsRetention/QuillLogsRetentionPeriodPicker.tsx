@@ -9,7 +9,7 @@ import {
     Text,
     ToggleGroup,
     ToggleGroupItem,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { LOGS_RETENTION_MAX_MONTHS } from './logsRetentionPeriod'
 import { CUSTOM, PickerValue } from './retentionPickerValue'

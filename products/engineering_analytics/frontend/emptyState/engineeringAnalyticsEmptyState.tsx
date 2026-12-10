@@ -1,7 +1,5 @@
-import * as codingGroupPng from '@posthog/brand/hoggies/png/coding-group'
 import { IconGitBranch } from '@posthog/icons'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import type { SceneProductEmptyState } from 'lib/components/ProductEmptyState/types'
 import { urls } from 'scenes/urls'
 
@@ -9,8 +7,6 @@ import { ProductKey } from '~/queries/schema/schema-general'
 
 import { EngineeringAnalyticsPreview } from './EngineeringAnalyticsPreview'
 import { engineeringAnalyticsSetupLogic } from './engineeringAnalyticsSetupLogic'
-
-const HedgehogCodingGroup = pngHoggie(codingGroupPng)
 
 export const engineeringAnalyticsEmptyState: SceneProductEmptyState = {
     statusLogic: engineeringAnalyticsSetupLogic,
@@ -21,7 +17,6 @@ export const engineeringAnalyticsEmptyState: SceneProductEmptyState = {
         // The nav item borrows the data warehouse color too: this product is a view over a warehouse source.
         accentColor: 'var(--color-product-data-warehouse-light)',
         accentColorDark: 'var(--color-product-data-warehouse-dark)',
-        hedgehog: HedgehogCodingGroup,
         text: {
             'needs-setup': {
                 headline: 'See how fast pull requests ship and where CI slows them down',

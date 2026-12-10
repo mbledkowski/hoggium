@@ -526,7 +526,7 @@ NO_SYNC_FREQUENCY_ERROR = (
 # The stored source settings cannot be read, for example after the instance encryption keys change.
 # Only new settings from the user can fix this, so it is not a bug to report.
 UNREADABLE_SOURCE_CONFIG_ERROR = (
-    "PostHog could not read the saved settings for this source. Reconnect the source, then try again."
+    "Hoggium could not read the saved settings for this source. Reconnect the source, then try again."
 )
 
 # A CDC table's own schedule loads its captured changes, and the change buffer expires them after 14
@@ -810,7 +810,7 @@ SENSITIVITY_SCHEMA = {
 
 
 MASKING_KEY_UNAVAILABLE_ERROR = (
-    "Column masking isn't set up on this PostHog instance. "
+    "Column masking isn't set up on this Hoggium instance. "
     "Set WAREHOUSE_COLUMN_MASKING_KEY to a secret of at least 32 characters, then try again."
 )
 
@@ -1043,7 +1043,7 @@ def _refuse_reserved_columns(
         writer = "Change data capture" if captures else "A history table"
         raise ValidationError(
             f"{writer} can't sync the column {' or '.join(taken)}, because it loads under a name "
-            "PostHog writes. Rename the column on your database, leave it out of the synced columns, or change "
+            "Hoggium writes. Rename the column on your database, leave it out of the synced columns, or change "
             "this table's sync method or output tables."
         )
     if resolved is not None and is_history_table_mode(new_mode) and pinned_history_naming(instance) is None:
@@ -2456,7 +2456,7 @@ class ExternalDataSchemaSerializer(UserAccessControlSerializerMixin, serializers
             self._purge_history_staging_for_mask(instance)
 
         if should_sync is False:
-            # The customer chose to keep the schema off, so it no longer counts as stopped by PostHog.
+            # The customer chose to keep the schema off, so it no longer counts as stopped by Hoggium.
             # Staff tools re-enable only stopped schemas, and the failure digest reports only those.
             # Cleared whatever this request loaded, because a stop can commit after the load.
             validated_data["auto_disabled_at"] = None
@@ -3099,7 +3099,7 @@ class ExternalDataSchemaListSerializer(serializers.ModelSerializer):
     the sync toggle, sync type, last sync, the latest error, and the synced table's name and row count.
     It skips column metadata, the rest of the sync configuration, and the per-schema SourceRegistry/HogQL
     work that the full `ExternalDataSchemaSerializer` computes, which otherwise dominates the request.
-    `sync_type` is kept as a plain stored field (no per-row recompute) because the PostHog Desktop app
+    `sync_type` is kept as a plain stored field (no per-row recompute) because the Hoggium Desktop app
     reads it from this list to decide whether a schema needs an update.
     """
 
@@ -3356,7 +3356,7 @@ class ExternalDataSchemaViewset(TeamAndOrgViewSetMixin, viewsets.ModelViewSet):
         super().check_object_permissions(request, obj)
         if request.method not in ("GET", "HEAD", "OPTIONS") and isinstance(obj, ExternalDataSchema):
             if obj.source.is_system_managed:
-                raise PermissionDenied("This schema is managed by PostHog and cannot be changed through this API.")
+                raise PermissionDenied("This schema is managed by Hoggium and cannot be changed through this API.")
 
     def _assert_can_resume_destinations(self, schemas: Iterable[ExternalDataSchema]) -> None:
         if is_service_auth(self.request):
@@ -3811,7 +3811,7 @@ class ExternalDataSchemaViewset(TeamAndOrgViewSetMixin, viewsets.ModelViewSet):
             return Response(
                 status=status.HTTP_503_SERVICE_UNAVAILABLE,
                 data={
-                    "detail": "PostHog couldn't delete all of the history table's files. Try again in a few minutes."
+                    "detail": "Hoggium couldn't delete all of the history table's files. Try again in a few minutes."
                 },
             )
         report_history_table_deleted(request.user, instance, trigger="delete_action", request=request)

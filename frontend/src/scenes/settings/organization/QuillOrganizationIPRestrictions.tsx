@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 import { useId } from 'react'
 
-import { Button, Field, FieldDescription, FieldError, FieldLabel, Heading, Input, Text } from '@posthog/quill'
+import { Button, Field, FieldDescription, FieldError, FieldLabel, Heading, Input, Text } from '@hoggium/quill'
 
 import { TagsCombobox } from 'lib/components/Scenes/TagsCombobox'
 import { QuillSettingSwitch } from 'scenes/settings/components/QuillSettingSwitch'
@@ -62,7 +62,7 @@ export function QuillOrganizationIPRestrictions({
                 {validationError && <FieldError>{validationError}</FieldError>}
                 {values.length === 0 && (
                     <FieldDescription>
-                        With no IP restrictions, members of your organization can access PostHog from any IP address.
+                        With no IP restrictions, members of your organization can access Hoggium from any IP address.
                     </FieldDescription>
                 )}
             </Field>

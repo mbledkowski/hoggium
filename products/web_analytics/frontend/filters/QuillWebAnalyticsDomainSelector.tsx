@@ -11,7 +11,7 @@ import {
     RadioGroupItem,
     SelectTriggerIcon,
     Separator,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 export interface DomainSelectorOption {
     value: string

@@ -1,5 +1,5 @@
 import { IconInfo } from '@posthog/icons'
-import { Field, FieldTitle, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Field, FieldTitle, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import { QuillSurfaceContext } from 'lib/ui/QuillSurface/quillSurfaceContext'
 

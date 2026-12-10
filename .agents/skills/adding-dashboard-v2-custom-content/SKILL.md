@@ -61,4 +61,4 @@ Read `products/dashboards_v2/.agents/composing.md` ("Your own component in a til
 - The tile has no drag handle or menu entries unless the content opted in.
 - An image download leaves out the content when `showOnInteractiveOnly` is set.
 - The old component's other callers still work, or were moved to the content.
-- `pnpm --filter=@posthog/frontend typescript:check` and the touched Jest tests pass.
+- `pnpm --filter=@hoggium/frontend typescript:check` and the touched Jest tests pass.

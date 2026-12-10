@@ -40,7 +40,7 @@ class TestDepotSource:
         assert message is not None and "owner/name" in message
         assert network.requests_log == []
 
-    @pytest.mark.parametrize("repository", ["PostHog/posthog", "example-org/repo.name_2"])
+    @pytest.mark.parametrize("repository", ["Hoggium/posthog", "example-org/repo.name_2"])
     def test_accepts_an_owner_slash_name_repository_that_depot_lists(self, repository: str) -> None:
         with scripted_network([ScriptedResponse(json={"runs": []})]) as network:
             result = DepotSource().validate_credentials(

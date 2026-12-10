@@ -25,7 +25,7 @@ export const getClaudeCodeSteps = (ctx: OnboardingComponentsContext): StepDefini
                             You need:
 
                             - [Claude Code](https://docs.anthropic.com/en/docs/claude-code/overview) installed
-                            - A [PostHog account](https://app.posthog.com/signup) with a project token
+                            - A Hoggium project token
                         `}
                     </Markdown>
                 </>
@@ -44,8 +44,8 @@ export const getClaudeCodeSteps = (ctx: OnboardingComponentsContext): StepDefini
                         `}
                     />
                     <Markdown>
-                        This adds a `SessionEnd` hook that parses your session logs and sends events to PostHog when
-                        each session finishes. The plugin also loads PostHog skills, slash commands, and the PostHog MCP
+                        This adds a `SessionEnd` hook that parses your session logs and sends events to Hoggium when
+                        each session finishes. The plugin also loads Hoggium skills, slash commands, and the Hoggium MCP
                         server into every session.
                     </Markdown>
                     <Markdown>
@@ -69,7 +69,7 @@ export const getClaudeCodeSteps = (ctx: OnboardingComponentsContext): StepDefini
                     <Blockquote>
                         <Markdown>
                             **Note:** Install one or the other. Both register the same hook, so both upload every
-                            session. PostHog keeps one copy of each event, but the upload happens twice. To switch,
+                            session. Hoggium keeps one copy of each event, but the upload happens twice. To switch,
                             remove the one you no longer want with `claude plugin uninstall`.
                         </Markdown>
                     </Blockquote>
@@ -77,13 +77,13 @@ export const getClaudeCodeSteps = (ctx: OnboardingComponentsContext): StepDefini
             ),
         },
         {
-            title: 'Configure PostHog',
+            title: 'Configure Hoggium',
             badge: 'required',
             content: (
                 <>
                     <Markdown>
-                        Set environment variables with your PostHog project token and enable the integration. You can
-                        find your project token in your [PostHog project
+                        Set environment variables with your Hoggium project token and enable the integration. You can
+                        find your project token in your [Hoggium project
                         settings](https://app.posthog.com/settings/project).
                     </Markdown>
                     <CodeBlock
@@ -137,7 +137,7 @@ export const getClaudeCodeSteps = (ctx: OnboardingComponentsContext): StepDefini
                         `}
                     />
                     <Markdown>
-                        When the session ends, the hook parses the session log file and sends events to PostHog. No
+                        When the session ends, the hook parses the session log file and sends events to Hoggium. No
                         changes to your workflow are needed.
                     </Markdown>
                     <Markdown>
@@ -164,10 +164,10 @@ export const getClaudeCodeSteps = (ctx: OnboardingComponentsContext): StepDefini
 
                             | Variable | Default | Description |
                             | --- | --- | --- |
-                            | \`POSTHOG_API_KEY\` | _(required)_ | Your PostHog project token |
+                            | \`POSTHOG_API_KEY\` | _(required)_ | Your Hoggium project token |
                             | \`POSTHOG_LLMA_CC_ENABLED\` | \`false\` | Set to \`true\` to enable the integration |
-                            | \`POSTHOG_HOST\` | \`https://us.i.posthog.com\` | PostHog ingestion host |
-                            | \`POSTHOG_LLMA_PRIVACY_MODE\` | \`false\` | When \`true\`, LLM input and output content is not sent to PostHog. Token counts, costs, latency, and model metadata are still captured. |
+                            | \`POSTHOG_HOST\` | \`https://us.i.posthog.com\` | Hoggium ingestion host |
+                            | \`POSTHOG_LLMA_PRIVACY_MODE\` | \`false\` | When \`true\`, LLM input and output content is not sent to Hoggium. Token counts, costs, latency, and model metadata are still captured. |
                             | \`POSTHOG_LLMA_DISTINCT_ID\` | git user email | Distinct ID for events. Falls back to \`claude-code:{session_id}\` if no git email is found. |
                             | \`POSTHOG_LLMA_TRACE_GROUPING\` | \`session\` | \`session\`: one trace per Claude Code session. \`message\`: one trace per user prompt. |
                             | \`POSTHOG_LLMA_MAX_ATTRIBUTE_LENGTH\` | \`12000\` | Maximum character length for serialized tool input and output attributes |

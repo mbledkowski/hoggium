@@ -14,7 +14,7 @@ class AccountAuditCredentialForm(forms.ModelForm):
         }
 
 
-# Creating a credential lives in PostHog Admin, which shows the signing secret once. The add URL redirects there.
+# Creating a credential lives in Hoggium Admin, which shows the signing secret once. The add URL redirects there.
 @admin.register(AccountAuditCredential)
 class AccountAuditCredentialAdmin(admin.ModelAdmin):
     form = AccountAuditCredentialForm

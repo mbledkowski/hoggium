@@ -1,6 +1,6 @@
-import { GithubPrRefChip } from "@posthog/ui/features/editor/components/GithubPrRefChip";
-import { GithubRefChip } from "@posthog/ui/features/editor/components/GithubRefChip";
-import { parseGithubIssueUrl } from "@posthog/ui/features/message-editor/githubIssueUrl";
+import { GithubPrRefChip } from "@hoggium/ui/features/editor/components/GithubPrRefChip";
+import { GithubRefChip } from "@hoggium/ui/features/editor/components/GithubRefChip";
+import { parseGithubIssueUrl } from "@hoggium/ui/features/message-editor/githubIssueUrl";
 import type { ReactElement, ReactNode } from "react";
 
 /**

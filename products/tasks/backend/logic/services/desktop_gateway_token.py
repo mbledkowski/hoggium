@@ -1,4 +1,4 @@
-"""PostHog Desktop (`posthog_code`) tokens on the Go ai-gateway.
+"""Hoggium Desktop (`posthog_code`) tokens on the Go ai-gateway.
 
 Shared by the desktop app's mint endpoint and the sandbox worker's mint, so it stays free of
 Temporal imports.
@@ -42,7 +42,7 @@ PRODUCT_CREDIT_BUCKET: dict[str, str] = {
 
 # The refusal for an exhausted Desktop bucket; the app matches on it.
 POSTHOG_CODE_CREDITS_EXHAUSTED_DETAIL = (
-    "Your team has reached its PostHog Desktop usage limit for this billing period. "
+    "Your team has reached its Hoggium Desktop usage limit for this billing period. "
     "See https://app.posthog.com/organization/billing for your usage and limits."
 )
 CREDIT_BUCKET_EXHAUSTED_DENIAL = "credit_bucket_exhausted:posthog_code_credits"
@@ -69,13 +69,13 @@ _OVERRIDE_TIERS: frozenset[str] = frozenset({"standard", "power", "exempt"})
 
 DESKTOP_GATEWAY_LIMIT_TIERS = Counter(
     "posthog_desktop_gateway_limit_tiers_total",
-    "PostHog Desktop gateway mints by the limit tier sent (provisional/standard/power/exempt)",
+    "Hoggium Desktop gateway mints by the limit tier sent (provisional/standard/power/exempt)",
     labelnames=["tier"],
 )
 
 DESKTOP_GATEWAY_MINTS = Counter(
     "posthog_desktop_gateway_token_mints_total",
-    "PostHog Desktop gateway token mints, by outcome (ok/rate_limited/refused/unreachable/malformed)",
+    "Hoggium Desktop gateway token mints, by outcome (ok/rate_limited/refused/unreachable/malformed)",
     labelnames=["outcome"],
 )
 
@@ -100,14 +100,16 @@ def record_gateway_token_refusal(surface: GatewayRefusalSurface, reason: str, *,
 def _team_credit_refusal(team_id: int, bucket: str) -> str | None:
     from posthog.models import Team  # noqa: PLC0415
 
-    from ee.billing.quota_limiting import QuotaResource, get_fresh_team_limited_resources  # noqa: PLC0415
-
     row = Team.objects.filter(id=team_id).values_list("api_token", "organization__is_active").first()
     if not row:
         return None
     api_token, org_active = row
     if org_active is False:
         return "org_deactivated"
+    if not settings.EE_AVAILABLE:
+        return None
+    from ee.billing.quota_limiting import QuotaResource, get_fresh_team_limited_resources  # noqa: PLC0415
+
     if api_token and get_fresh_team_limited_resources(api_token)[QuotaResource(bucket)]:
         return f"{bucket}_exhausted"
     return None

@@ -1,7 +1,7 @@
+import { Button, Heading, Skeleton, Text, ToggleGroup, ToggleGroupItem } from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
 
 import { IconExternal } from '@posthog/icons'
-import { Button, Heading, Skeleton, Text, ToggleGroup, ToggleGroupItem } from '@posthog/quill'
 
 import { TZLabel } from 'lib/components/TZLabel'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
@@ -224,7 +224,8 @@ export const ContentAutopilotPromptAnswer = (): JSX.Element => {
                         onClick: () => promptId && loadAeoPromptLatestChecks({ promptId, engines }),
                     }}
                 >
-                    Couldn't load the latest answers. Try again, and if it keeps happening contact support.
+                    Couldn't load the latest answers. Try again, and if it keeps happening contact your instance
+                    administrator.
                 </AiVisibilityBanner>
             ) : (
                 <Text size="xs" variant="muted" className="m-0">

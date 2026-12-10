@@ -2,7 +2,7 @@ import { useActions, useMountedLogic, useValues } from 'kea'
 import { combineUrl } from 'kea-router'
 import { ReactNode } from 'react'
 
-import { Button, Item, ItemContent, Skeleton } from '@posthog/quill'
+import { Button, Item, ItemContent, Skeleton } from '@hoggium/quill'
 
 import { TZLabel } from 'lib/components/TZLabel'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'

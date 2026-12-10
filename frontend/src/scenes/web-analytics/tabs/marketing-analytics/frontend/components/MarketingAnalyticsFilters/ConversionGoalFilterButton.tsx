@@ -2,7 +2,7 @@ import { useActions, useValues } from 'kea'
 
 import { IconBookmark, IconPencil, IconPlus, IconTrash } from '@posthog/icons'
 import { LemonButton } from '@posthog/lemon-ui'
-import { Button, ButtonGroup } from '@posthog/quill'
+import { Button, ButtonGroup } from '@hoggium/quill'
 
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 

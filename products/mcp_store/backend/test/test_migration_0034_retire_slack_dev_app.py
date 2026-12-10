@@ -13,7 +13,7 @@ class TestRetireSlackDevApp(NonAtomicTestMigrations):
         MCPServerInstallation = apps.get_model("mcp_store", "MCPServerInstallation")
         MCPGatewayServer = apps.get_model("mcp_store", "MCPGatewayServer")
         dev_template = MCPServerTemplate.objects.create(
-            name="Slack via PostHog (dev)",
+            name="Slack via Hoggium (dev)",
             url="https://mcp.slack.com/mcp",
             auth_type="oauth",
             is_active=True,
@@ -27,7 +27,7 @@ class TestRetireSlackDevApp(NonAtomicTestMigrations):
             user_id=self.user.id,
             template=dev_template,
             url=dev_template.url,
-            display_name="Slack via PostHog (dev)",
+            display_name="Slack via Hoggium (dev)",
             auth_type="oauth",
             sensitive_configuration={"access_token": "xoxp-dev", "refresh_token": "xoxe-dev", "pending": "kept"},
         ).id
@@ -40,7 +40,7 @@ class TestRetireSlackDevApp(NonAtomicTestMigrations):
             sensitive_configuration={"access_token": "other-token"},
         ).id
         self.gateway_server_id = MCPGatewayServer.objects.create(
-            team_id=self.team.id, name="Slack via PostHog (dev)", url=dev_template.url, template=dev_template
+            team_id=self.team.id, name="Slack via Hoggium (dev)", url=dev_template.url, template=dev_template
         ).id
         self.dev_template_id = dev_template.id
 

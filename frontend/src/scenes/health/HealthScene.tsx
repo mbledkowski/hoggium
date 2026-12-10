@@ -12,12 +12,12 @@ import { openAiPrompt } from 'lib/utils/openAiPrompt'
 import { SceneExport } from 'scenes/sceneTypes'
 import { urls } from 'scenes/urls'
 
+import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
 import { SceneContent } from '~/layout/scenes/components/SceneContent'
 import { SceneTitleSection } from '~/layout/scenes/components/SceneTitleSection'
 
 import { HealthIssueList } from './components/HealthIssueList'
 import { HealthIssueSummaryCards } from './components/HealthIssueSummaryCards'
-import { PlatformStatusBanner } from './components/PlatformStatusBanner'
 import { healthSceneLogic } from './healthSceneLogic'
 import { buildHealthOverviewPrompt, HEALTH_OVERVIEW_QUESTIONS } from './healthUtils'
 import { QuillHealthSceneActions } from './QuillHealthSceneActions'
@@ -29,6 +29,7 @@ export const HealthScene = (): JSX.Element => {
     const { openSupportForm } = useActions(supportLogic)
 
     const { featureFlags } = useValues(featureFlagLogic)
+    const { aiChatBackendAvailable } = useValues(aiShellLogic)
     const todayRailNav = useFeatureFlag('TODAY_RAIL_NAV')
 
     const askAiEnabled = !!featureFlags[FEATURE_FLAGS.HEALTH_ASK_AI]
@@ -82,9 +83,10 @@ export const HealthScene = (): JSX.Element => {
                                         icon={<IconSparkles />}
                                         type="secondary"
                                         size="small"
-                                        tooltip="Ask PostHog AI about your health issues"
+                                        tooltip="Ask Hoggium AI about your health issues"
+                                        disabledReason={aiChatBackendAvailable ? undefined : AI_CHAT_UNAVAILABLE_REASON}
                                     >
-                                        Ask PostHog AI
+                                        Ask Hoggium AI
                                     </LemonButton>
                                 </LemonMenu>
                             )}
@@ -123,7 +125,6 @@ export const HealthScene = (): JSX.Element => {
             />
 
             <div className="flex flex-col gap-6">
-                <PlatformStatusBanner />
                 <HealthIssueSummaryCards />
                 <HealthIssueList />
             </div>

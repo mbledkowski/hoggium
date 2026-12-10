@@ -1,5 +1,5 @@
-import type { TaskCreationEffects } from "@posthog/core/task-detail/taskCreationEffects";
-import { resolveService } from "@posthog/di/container";
+import type { TaskCreationEffects } from "@hoggium/core/task-detail/taskCreationEffects";
+import { resolveService } from "@hoggium/di/container";
 import type {
   TaskCreationInput,
   TaskCreationOutput,

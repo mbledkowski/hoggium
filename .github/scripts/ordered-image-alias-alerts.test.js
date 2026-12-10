@@ -200,7 +200,7 @@ test('uses the failed channel job even when the workflow and alias succeeded', a
     ))
 })
 
-test('posts the PostHog alias and channels failures on separate lines in one request', async () => {
+test('posts the Hoggium alias and channels failures on separate lines in one request', async () => {
     const run = (id) => entry(id, { [ALIAS]: 'failure', [CHANNELS]: 'failure' }, CONTAINERS)
     const messages = await messagesFor(run(103), [run(102), run(101)])
     assert.equal(messages.length, 1)

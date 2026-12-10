@@ -15,9 +15,9 @@ import {
   subscriptionModelAccess,
   useAdapterSubscription,
   type WorkspaceModeForAccess,
-} from "@posthog/ui/features/settings/adapterSubscription";
-import { openSettings } from "@posthog/ui/features/settings/hooks/useOpenSettings";
-import { SUBSCRIPTION_LOGIN_ACTION } from "@posthog/ui/features/settings/subscriptionActions";
+} from "@hoggium/ui/features/settings/adapterSubscription";
+import { openSettings } from "@hoggium/ui/features/settings/hooks/useOpenSettings";
+import { SUBSCRIPTION_LOGIN_ACTION } from "@hoggium/ui/features/settings/subscriptionActions";
 
 const PROVIDER_LABEL: Record<Adapter, string> = {
   claude: "Anthropic",
@@ -74,7 +74,7 @@ export function SubscriptionSubmenu({
     workspaceMode ?? "local",
   );
   const valueLabel =
-    effective === "own-subscription" ? providerLabel : "PostHog";
+    effective === "own-subscription" ? providerLabel : "Hoggium";
   const providerLocked = cloudTask && !cloudAvailable;
   const showLoginNote =
     !cloudTask && subscription.subscriptionOn && !subscription.loggedIn;
@@ -106,7 +106,7 @@ export function SubscriptionSubmenu({
             value="posthog-gateway"
             closeOnClick={closeOnChange}
           >
-            PostHog
+            Hoggium
           </DropdownMenuRadioItem>
           {providerLocked ? (
             <TooltipProvider delay={TOOLTIP_DELAY_MS}>
@@ -138,7 +138,7 @@ export function SubscriptionSubmenu({
         {showLoginNote && (
           // A quiet inline note rather than a permanent menu row: it appears
           // only once the provider option is picked without a confirmed
-          // login, and sessions keep running on PostHog until the login
+          // login, and sessions keep running on Hoggium until the login
           // completes. Unknown status counts as not logged in, so the note
           // stays reachable when the status check cannot run or is pending.
           <div className="px-2 py-1.5 text-muted-foreground text-xs">

@@ -1,25 +1,25 @@
 import {
   buildCreatePrReportPrompt,
   implementationClaimStep,
-} from "@posthog/core/inbox/reportActions";
-import { buildPostHogUrl } from "@posthog/core/settings/posthogUrl";
-import type { TaskCreationInput } from "@posthog/core/task-detail/taskService";
+} from "@hoggium/core/inbox/reportActions";
+import { buildPostHogUrl } from "@hoggium/core/settings/posthogUrl";
+import type { TaskCreationInput } from "@hoggium/core/task-detail/taskService";
 import type { InboxReportActionSurface } from "@posthog/shared/analytics-events";
 import type { SignalReport, Task } from "@posthog/shared/types";
-import { useAuthStateValue } from "@posthog/ui/features/auth/store";
-import { useMeQuery } from "@posthog/ui/features/auth/useMeQuery";
+import { useAuthStateValue } from "@hoggium/ui/features/auth/store";
+import { useMeQuery } from "@hoggium/ui/features/auth/useMeQuery";
 import {
   ImplementClaimDialog,
   type ImplementClaimDialogStep,
-} from "@posthog/ui/features/inbox/components/ImplementClaimDialog";
+} from "@hoggium/ui/features/inbox/components/ImplementClaimDialog";
 import {
   type InboxCloudTaskInputContext,
   useInboxCloudTaskRunner,
-} from "@posthog/ui/features/inbox/hooks/useInboxCloudTaskRunner";
-import type { useReportActionTracker } from "@posthog/ui/features/inbox/hooks/useReportActionTracker";
-import { useSignalTeamConfig } from "@posthog/ui/features/inbox/hooks/useSignalTeamConfig";
-import { useTakeOverReportClaim } from "@posthog/ui/features/inbox/hooks/useTakeOverReportClaim";
-import { toast } from "@posthog/ui/primitives/toast";
+} from "@hoggium/ui/features/inbox/hooks/useInboxCloudTaskRunner";
+import type { useReportActionTracker } from "@hoggium/ui/features/inbox/hooks/useReportActionTracker";
+import { useSignalTeamConfig } from "@hoggium/ui/features/inbox/hooks/useSignalTeamConfig";
+import { useTakeOverReportClaim } from "@hoggium/ui/features/inbox/hooks/useTakeOverReportClaim";
+import { toast } from "@hoggium/ui/primitives/toast";
 import {
   type ReactElement,
   useCallback,

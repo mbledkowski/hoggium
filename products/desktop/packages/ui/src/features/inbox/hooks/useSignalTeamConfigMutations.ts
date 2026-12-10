@@ -1,7 +1,7 @@
-import { signalsConfigKeys } from "@posthog/core/inbox/inboxQuery";
+import { signalsConfigKeys } from "@hoggium/core/inbox/inboxQuery";
 import type { SignalTeamConfig } from "@posthog/shared/types";
-import { useAuthenticatedClient } from "@posthog/ui/features/auth/authClient";
-import { toast } from "@posthog/ui/primitives/toast";
+import { useAuthenticatedClient } from "@hoggium/ui/features/auth/authClient";
+import { toast } from "@hoggium/ui/primitives/toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 

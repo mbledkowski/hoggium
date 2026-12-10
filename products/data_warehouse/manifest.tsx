@@ -46,7 +46,7 @@ export const manifest: ProductManifest = {
             projectBased: true,
             name: 'Sources',
             description:
-                'Import data into PostHog from external sources including webhooks, application connectors, and self-managed databases.',
+                'Import data into Hoggium from external sources including webhooks, application connectors, and self-managed databases.',
             activityScope: ActivityScope.HOG_FUNCTION,
             iconType: 'data_pipeline',
         },
@@ -91,7 +91,7 @@ export const manifest: ProductManifest = {
             name: 'Warehouse',
             import: () => import('./frontend/scenes/WarehouseUpsellScene/WarehouseUpsellScene'),
             projectBased: true,
-            description: 'Query your PostHog and source data with SQL in PostHog or from your own tools.',
+            description: 'Query your Hoggium and source data with SQL in Hoggium or from your own tools.',
             iconType: 'data_warehouse',
         },
         WarehouseOverview: {
@@ -123,7 +123,7 @@ export const manifest: ProductManifest = {
             iconType: 'data_warehouse',
         },
         WarehousePostHogData: {
-            name: 'PostHog data',
+            name: 'Hoggium data',
             import: () => import('./frontend/scenes/WarehousePipelineHealthScene/WarehousePostHogDataScene'),
             projectBased: true,
             description: 'Check that your events and persons are landing in your warehouse.',

@@ -1,28 +1,28 @@
-import { GITHUB_INSTALL_PENDING_MESSAGE } from "@posthog/core/integrations/connectErrors";
-import { githubIssuesSchemaNames } from "@posthog/core/integrations/githubSourceRepos";
+import { GITHUB_INSTALL_PENDING_MESSAGE } from "@hoggium/core/integrations/connectErrors";
+import { githubIssuesSchemaNames } from "@hoggium/core/integrations/githubSourceRepos";
 import { Button } from "@posthog/quill";
 import {
   EXTERNAL_INBOX_SOURCE_BY_PRODUCT,
   type ToggleableSourceProduct,
 } from "@posthog/shared";
-import { useAuthenticatedClient } from "@posthog/ui/features/auth/authClient";
-import { useAuthStateValue } from "@posthog/ui/features/auth/store";
-import { GitHubRepoMultiPicker } from "@posthog/ui/features/folder-picker/GitHubRepoMultiPicker";
-import { DynamicSourceSetup } from "@posthog/ui/features/inbox/components/DynamicSourceSetup";
-import { GithubInstallRequestsBanner } from "@posthog/ui/features/integrations/components/GithubInstallRequestsBanner";
+import { useAuthenticatedClient } from "@hoggium/ui/features/auth/authClient";
+import { useAuthStateValue } from "@hoggium/ui/features/auth/store";
+import { GitHubRepoMultiPicker } from "@hoggium/ui/features/folder-picker/GitHubRepoMultiPicker";
+import { DynamicSourceSetup } from "@hoggium/ui/features/inbox/components/DynamicSourceSetup";
+import { GithubInstallRequestsBanner } from "@hoggium/ui/features/integrations/components/GithubInstallRequestsBanner";
 import {
   describeGithubConnectError,
   useGithubConnect,
-} from "@posthog/ui/features/integrations/useGithubUserConnect";
+} from "@hoggium/ui/features/integrations/useGithubUserConnect";
 import {
   useGithubRepositories,
   useRepositoryIntegration,
-} from "@posthog/ui/features/integrations/useIntegrations";
-import { toast } from "@posthog/ui/primitives/toast";
+} from "@hoggium/ui/features/integrations/useIntegrations";
+import { toast } from "@hoggium/ui/primitives/toast";
 import { Box, Flex, Text, TextField } from "@radix-ui/themes";
 import { useCallback, useEffect, useState } from "react";
 
-/** PostHog DWH: full table replication (non-incremental); API enum value `full_refresh`. */
+/** Hoggium DWH: full table replication (non-incremental); API enum value `full_refresh`. */
 const FULL_TABLE_REPLICATION = "full_refresh" as const;
 
 function schemasPayload(tables: readonly string[]) {

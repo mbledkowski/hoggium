@@ -1,5 +1,5 @@
 {
-    "name": "@posthog/products-user-interviews",
+    "name": "@hoggium/products-user-interviews",
     "scripts": {
         "backend:test": "echo 'vestigial app — no tests'"
     }

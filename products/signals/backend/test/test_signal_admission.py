@@ -33,9 +33,8 @@ class TestSignalAdmission(NonAtomicBaseTest):
         super().setUp()
         self.organization.is_ai_data_processing_approved = True
         self.organization.save(update_fields=["is_ai_data_processing_approved"])
-        self.quota = self.enterContext(
-            patch("products.signals.backend.quota.is_team_signals_quota_limited", return_value=False)
-        )
+        self.quota = self.enterContext(patch("products.signals.backend.quota.quota_limiting")).is_team_limited
+        self.quota.return_value = False
         self.flags = self.enterContext(
             patch(
                 "posthoganalytics.feature_enabled",

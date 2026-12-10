@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 
-import { Heatmap, type HeatmapConfig } from '@posthog/quill-charts'
+import { Heatmap, type HeatmapConfig } from '@hoggium/quill-charts'
 
 import type { DataFrame } from '../../../../query/queryTypes'
 import { heatmapFromFrames } from '../../data/frameShapes'

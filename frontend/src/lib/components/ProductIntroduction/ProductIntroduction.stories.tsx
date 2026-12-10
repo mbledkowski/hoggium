@@ -1,12 +1,6 @@
 import { Meta } from '@storybook/react'
 
-import * as chartPng from '@posthog/brand/hoggies/png/chart'
-
-import { pngHoggie } from 'lib/brand/hoggies'
-
 import { ProductIntroduction, ProductIntroductionProps } from './ProductIntroduction'
-
-const HedgehogChart = pngHoggie(chartPng)
 
 const meta: Meta<ProductIntroductionProps> = {
     title: 'Components/Product Empty State',
@@ -47,7 +41,7 @@ export function emptyNoAction(): JSX.Element {
     )
 }
 
-/** Dashboard empty-state-style intro: matches `EmptyDashboardComponent` copy, with `HedgehogChart` + responsive layout. */
+/** Dashboard empty-state-style intro: matches `EmptyDashboardComponent` copy with responsive layout. */
 function DashboardEmptyResponsiveIntro({
     useMainContentContainerQueries,
 }: Partial<Pick<ProductIntroductionProps, 'useMainContentContainerQueries'>> = {}): JSX.Element {
@@ -59,7 +53,6 @@ function DashboardEmptyResponsiveIntro({
             docsURL="https://posthog.com/docs/product-analytics/dashboards"
             action={() => alert('CTA clicked')}
             isEmpty={true}
-            customHog={HedgehogChart}
             hogLayout="responsive"
             useMainContentContainerQueries={useMainContentContainerQueries}
         />

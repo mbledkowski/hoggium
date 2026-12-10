@@ -5,13 +5,13 @@ import {
   TabsList,
   TabsTrigger,
 } from "@posthog/quill";
-import { SourceIcon } from "@posthog/ui/features/canvas/components/CommentThreadGroups";
-import type { ThreadSourceOption } from "@posthog/ui/features/canvas/components/taskCommentThreads";
-import { ChromeBar } from "@posthog/ui/primitives/ChromeBar";
+import { SourceIcon } from "@hoggium/ui/features/canvas/components/CommentThreadGroups";
+import type { ThreadSourceOption } from "@hoggium/ui/features/canvas/components/taskCommentThreads";
+import { ChromeBar } from "@hoggium/ui/primitives/ChromeBar";
 import {
   FilterMenuTrigger,
   FilterRadioSubMenu,
-} from "@posthog/ui/primitives/FilterMenu";
+} from "@hoggium/ui/primitives/FilterMenu";
 import type { ReactElement } from "react";
 
 export const ALL_SOURCES = "all";

@@ -7,7 +7,7 @@ import { errorResponse } from '@/lib/validation'
  * Enterprise-managed auth (EMA) setup through `ema_issuer:manage`.
  *
  * A regional server names its own setup endpoint in the token response. A client that reached
- * PostHog through this proxy requires the endpoint on the authorization server's origin, so the
+ * Hoggium through this proxy requires the endpoint on the authorization server's origin, so the
  * token response is rewritten to point here, with the region that minted the token in the query.
  */
 

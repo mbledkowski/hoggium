@@ -10,7 +10,7 @@ import {
     DropdownMenuRadioItem,
     DropdownMenuSeparator,
     DropdownMenuTrigger,
-} from '@posthog/quill-primitives'
+} from '@hoggium/quill-primitives'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link/Link'
 import { teamLogic } from 'scenes/teamLogic'

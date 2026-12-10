@@ -1,10 +1,10 @@
 {
-    "name": "@posthog/products-annotations",
+    "name": "@hoggium/products-annotations",
     "scripts": {
         "backend:test": "pytest -c ../../pytest.ini --rootdir ../.. backend/ -v --tb=short"
     },
     "dependencies": {
-        "@posthog/quill": "workspace:*",
+        "@hoggium/quill": "workspace:*",
         "kea": "catalog:",
         "kea-forms": "catalog:",
         "kea-router": "catalog:"

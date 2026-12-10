@@ -12,7 +12,7 @@ import {
     DialogTitle,
     Skeleton,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { humanFriendlyLargeNumber } from 'lib/utils/numbers'
 

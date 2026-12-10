@@ -5,9 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { DesktopAccessScreen } from "./DesktopAccessScreen";
 
 const { track } = vi.hoisted(() => ({ track: vi.fn() }));
-vi.mock("@posthog/ui/shell/analytics", () => ({ track }));
-const { openExternalUrl } = vi.hoisted(() => ({ openExternalUrl: vi.fn() }));
-vi.mock("@posthog/ui/shell/openExternal", () => ({ openExternalUrl }));
+vi.mock("@hoggium/ui/shell/analytics", () => ({ track }));
 
 const orgProjectsMap = {
   "org-1": {
@@ -36,7 +34,6 @@ function renderScreen(
   const onSelectProject = vi.fn();
   const onRetry = vi.fn();
   const onLogout = vi.fn();
-  const onOpenSupport = vi.fn();
   const result = render(
     <DesktopAccessScreen
       access={access}
@@ -51,7 +48,6 @@ function renderScreen(
       onSelectProject={onSelectProject}
       onRetry={onRetry}
       onLogout={onLogout}
-      onOpenSupport={onOpenSupport}
     />,
   );
   return {
@@ -60,15 +56,14 @@ function renderScreen(
     onSelectProject,
     onRetry,
     onLogout,
-    onOpenSupport,
   };
 }
 
 describe("DesktopAccessScreen", () => {
   it.each([
     ["startup_plan", "Organizations in the Startup or YC program"],
-    ["prepaid_credits", "sales@posthog.com"],
-    [null, "Not ideal, we know"],
+    ["prepaid_credits", "can't use this app"],
+    [null, "isn't letting new accounts in"],
   ] as const)("renders the %s reason", (reason, expectedCopy) => {
     track.mockClear();
     renderScreen({ projectId: 1, status: "blocked", reason });
@@ -97,30 +92,6 @@ describe("DesktopAccessScreen", () => {
     expect(onRetry).toHaveBeenCalledOnce();
   });
 
-  it("opens the games when sign-ups are paused", async () => {
-    const user = userEvent.setup();
-    track.mockClear();
-    renderScreen({ projectId: 1, status: "blocked", reason: null });
-
-    await user.click(screen.getByText("Play a hedgehog game instead"));
-
-    expect(track).toHaveBeenCalledWith(
-      ANALYTICS_EVENTS.DESKTOP_ACCESS_LINK_OPENED,
-      { link: "games" },
-    );
-    expect(openExternalUrl).toHaveBeenCalledWith(
-      "https://posthog.com/sparks-joy",
-    );
-  });
-
-  it("does not offer the games for other blocks", () => {
-    renderScreen({ projectId: 1, status: "blocked", reason: "startup_plan" });
-
-    expect(
-      screen.queryByText("Play a hedgehog game instead"),
-    ).not.toBeInTheDocument();
-  });
-
   it("lets the user select another project", async () => {
     const user = userEvent.setup();
     const { container, onSelectProject } = renderScreen({
@@ -141,8 +112,7 @@ describe("DesktopAccessScreen", () => {
 
   it("lets the user select another organization and log out", async () => {
     const user = userEvent.setup();
-    const { container, onSelectOrganization, onLogout, onOpenSupport } =
-      renderScreen({
+    const { container, onSelectOrganization, onLogout } = renderScreen({
         projectId: 1,
         status: "blocked",
         reason: "prepaid_credits",
@@ -154,11 +124,9 @@ describe("DesktopAccessScreen", () => {
 
     await user.click(trigger as HTMLElement);
     await user.click(await screen.findByText("Second organization"));
-    await user.click(screen.getByText("Get support"));
     await user.click(screen.getByText("Log out"));
 
     expect(onSelectOrganization).toHaveBeenCalledWith("org-2");
-    expect(onOpenSupport).toHaveBeenCalledOnce();
     expect(onLogout).toHaveBeenCalledOnce();
   });
 });

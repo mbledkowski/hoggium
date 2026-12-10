@@ -1,6 +1,6 @@
 import { useId } from 'react'
 
-import { cn } from '@posthog/quill'
+import { cn } from '@hoggium/quill'
 
 import { TagsCombobox } from 'lib/components/Scenes/TagsCombobox'
 import type { LoadTags } from 'lib/components/tagSelectLogic'

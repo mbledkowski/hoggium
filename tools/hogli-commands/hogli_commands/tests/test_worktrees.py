@@ -1,15 +1,13 @@
 from __future__ import annotations
 
 import os
-import sys
 import json
 import math
 import time
 import fcntl
 import shutil
 import subprocess
-import dataclasses
-from datetime import UTC, datetime
+from datetime import datetime
 from pathlib import Path
 
 import pytest
@@ -18,7 +16,6 @@ from unittest.mock import Mock, patch
 import click
 from click.testing import CliRunner
 from hogli import telemetry
-from hogli.cli import cli
 from hogli_commands import worktrees
 from hogli_commands.cargo_targets import (
     cargo_target_locked,
@@ -28,17 +25,9 @@ from hogli_commands.cargo_targets import (
     unused_legacy_cargo_target,
     worktrees_running_cargo,
 )
-from hogli_commands.devbox import (
-    coder as devbox_coder,
-    config as devbox_config,
-    mutagen as devbox_mutagen,
-)
 from hogli_commands.worktrees import (
     Worktree,
-    WorktreeBox,
     _belongs_to_repo,
-    _boxes_of_removed_worktrees,
-    _clean_worktree_boxes,
     _collect_artifacts,
     _compute_git_state,
     _discover_root_worktrees,
@@ -48,25 +37,15 @@ from hogli_commands.worktrees import (
     _include_orphans,
     _is_under,
     _leftover_worktree_dirs,
-    _match_worktree_boxes,
     _parse_cutoff,
     _parse_mode,
     _populate_sizes,
     _reclaimed_bytes,
     _registered_worktrees,
-    _resolve_box_action,
     _resolve_orphan_policy,
     _unattended_lock,
     _worktree_roots,
 )
-
-
-def _box(
-    name: str, git_dir: Path | str = "admin", workspace_id: str | None = None, worktree_id: str | None = None
-) -> devbox_config.WorktreeBoxRecord:
-    return devbox_config.WorktreeBoxRecord(
-        workspace=name, git_dir=str(git_dir), workspace_id=workspace_id, worktree_id=worktree_id
-    )
 
 
 def _make_worktree(path: Path) -> Worktree:
@@ -80,75 +59,6 @@ def _git_stub(responses: dict[str, tuple[int, str]]):
         return subprocess.CompletedProcess(args=list(args), returncode=rc, stdout=out, stderr="")
 
     return _run
-
-
-_FAKE_CLI = """\
-import json, os, sys
-
-state_path = os.environ["HOGLI_TEST_BOUNDARY_STATE"]
-with open(state_path) as f:
-    state = json.load(f)
-tool, args = os.path.basename(sys.argv[0]), sys.argv[1:]
-
-def save(command):
-    state["commands"].append([tool, *command])
-    with open(state_path, "w") as f:
-        json.dump(state, f)
-
-def selected(sessions, selector):
-    key, _, value = selector.partition("=")
-    return [s for s in sessions if s["labels"].get(key) == value]
-
-if tool == "coder" and args == ["users", "show", "me", "--output", "json"]:
-    print(json.dumps({"username": "test-user"}))
-elif tool == "coder" and args == ["list", "--output", "json"]:
-    print(json.dumps(state["workspaces"]))
-elif tool == "coder" and args[:1] == ["delete"] and args[2:] == ["--yes"]:
-    if not any(w["name"] == args[1] for w in state["workspaces"]):
-        sys.exit(1)
-    state["workspaces"] = [w for w in state["workspaces"] if w["name"] != args[1]]
-    save(args)
-elif tool == "mutagen" and args[:2] == ["sync", "list"] and "--label-selector" in args:
-    print(json.dumps(selected(state["sessions"], args[args.index("--label-selector") + 1])))
-elif tool == "mutagen" and args[:3] == ["sync", "terminate", "--label-selector"]:
-    matched = selected(state["sessions"], args[3])
-    state["sessions"] = [s for s in state["sessions"] if s not in matched]
-    save(args)
-else:
-    sys.exit(1)
-"""
-
-
-class _FakeCoderAndMutagen:
-    def __init__(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-        bin_dir = tmp_path / "fake-bin"
-        bin_dir.mkdir()
-        for tool in ("coder", "mutagen"):
-            executable = bin_dir / tool
-            executable.write_text(f"#!{sys.executable}\n{_FAKE_CLI}")
-            executable.chmod(0o755)
-        self._state_path = tmp_path / "boundary.json"
-        self._write({"workspaces": [], "sessions": [], "commands": []})
-        monkeypatch.setenv("HOGLI_TEST_BOUNDARY_STATE", str(self._state_path))
-        monkeypatch.setattr(devbox_coder, "_MANAGED_CODER_DIR", bin_dir)
-        monkeypatch.setattr(devbox_mutagen, "_MANAGED_MUTAGEN_DIR", bin_dir)
-        monkeypatch.setattr(worktrees, "ensure_runtime_ready", lambda: None)
-        monkeypatch.setattr(devbox_coder, "get_username", devbox_coder.get_username.__wrapped__)
-
-    def add_running_box(self, name: str, workspace_id: str) -> None:
-        state = self._read()
-        state["workspaces"].append({"name": name, "id": workspace_id, "latest_build": {"status": "running"}})
-        state["sessions"].append({"name": name, "labels": {"hogli-workspace": name}})
-        self._write(state)
-
-    def commands(self) -> list[list[str]]:
-        return self._read()["commands"]
-
-    def _read(self) -> dict:
-        return json.loads(self._state_path.read_text())
-
-    def _write(self, state: dict) -> None:
-        self._state_path.write_text(json.dumps(state))
 
 
 # Frozen reference clock (2023-11-14T22:13:20Z) for deterministic cutoff math.
@@ -281,7 +191,6 @@ class TestParseCutoff:
         assert label == "all ages"
 
     def test_past_date_uses_local_timestamp(self) -> None:
-        from datetime import datetime
 
         cutoff, _ = _parse_cutoff("2023-01-01")
         assert cutoff == datetime(2023, 1, 1).timestamp()
@@ -431,7 +340,7 @@ class TestCollectDepsItems:
     @pytest.mark.parametrize(
         ("mode", "orphaned", "expected_removed"),
         [
-            ("build", False, {"web/dist", ".pytest_cache", "web/app.tsbuildinfo", ".posthog-dev/go-build"}),
+            ("build", False, {"web/dist", ".pytest_cache", "web/app.tsbuildinfo", ".hoggium-dev/go-build"}),
             (
                 "deps",
                 False,
@@ -439,8 +348,8 @@ class TestCollectDepsItems:
                     "web/node_modules",
                     "scratch/node_modules",
                     "tools/.venv",
-                    ".posthog-dev/venv",
-                    ".posthog-dev/uv-tools",
+                    ".hoggium-dev/venv",
+                    ".hoggium-dev/uv-tools",
                 },
             ),
             # Without its index, git cannot say what the branch tracks, so nothing goes.
@@ -455,7 +364,7 @@ class TestCollectDepsItems:
         worktree = _git_worktree(
             tmp_path / "wt",
             {
-                ".gitignore": "dist/\nnode_modules/\n.venv/\n*.tsbuildinfo\n.posthog-dev/\n",
+                ".gitignore": "dist/\nnode_modules/\n.venv/\n*.tsbuildinfo\n.hoggium-dev/\n",
                 "web/package.json": "{}",
                 "web/dist/app.js": "",
                 "web/app.tsbuildinfo": "",
@@ -471,10 +380,10 @@ class TestCollectDepsItems:
                 "tools/target/release/notes.md": "",
                 "libs/.venv/pyvenv.cfg": "",
                 "libs/.venv/src/editable-pkg/.git/HEAD": "",
-                ".posthog-dev/venv/pyvenv.cfg": "",
-                ".posthog-dev/go-build/README": "",
-                ".posthog-dev/uv-tools/semgrep/pyvenv.cfg": "",
-                ".posthog-dev/postgres/data/PG_VERSION": "16",
+                ".hoggium-dev/venv/pyvenv.cfg": "",
+                ".hoggium-dev/go-build/README": "",
+                ".hoggium-dev/uv-tools/semgrep/pyvenv.cfg": "",
+                ".hoggium-dev/postgres/data/PG_VERSION": "16",
                 "vendor/repo/.git/HEAD": "",
                 "vendor/repo/package.json": "{}",
                 "vendor/repo/dist/lib.js": "",
@@ -517,7 +426,7 @@ class TestCollectDepsItems:
         preserved = worktree / "local-state"
         (preserved / "go" / "pkg").mkdir(parents=True)
         (preserved / "postgres").mkdir(parents=True)
-        (worktree / ".posthog-dev").symlink_to(preserved, target_is_directory=True)
+        (worktree / ".hoggium-dev").symlink_to(preserved, target_is_directory=True)
 
         items = [artifact.path for artifact in _collect_artifacts(worktree, frozenset({"deps", "build"}))]
         worktree_resolved = worktree.resolve()
@@ -592,7 +501,7 @@ class TestLeftoverWorktreeDirs:
             (".claude/worktrees/gone", None, True),
             (".claude/worktrees/gone", ".git", False),
             (".claude/worktrees/gone", "docker/compose.yml", False),
-            (".claude/worktrees/gone", ".posthog-dev/postgres/PG_VERSION", False),
+            (".claude/worktrees/gone", ".hoggium-dev/postgres/PG_VERSION", False),
             ("home/.codex/worktrees/1a2b/repo", None, True),
             ("home/.codex/worktrees/1a2b/other-repo", None, False),
         ],
@@ -604,7 +513,7 @@ class TestLeftoverWorktreeDirs:
         monkeypatch.setattr(Path, "home", lambda: tmp_path / "home")
         repo = tmp_path / "repo"
         folder = tmp_path / relative if relative.startswith("home/") else repo / relative
-        (folder / ".posthog-dev" / "go" / "pkg" / "mod").mkdir(parents=True)
+        (folder / ".hoggium-dev" / "go" / "pkg" / "mod").mkdir(parents=True)
         if extra_entry is not None:
             (folder / extra_entry).parent.mkdir(parents=True, exist_ok=True)
             (folder / extra_entry).write_text("")
@@ -619,7 +528,7 @@ class TestLeftoverWorktreeDirs:
         repo = tmp_path / "repo"
         target = tmp_path / "preserved"
         if symlink_level == "worktree":
-            (target / ".posthog-dev" / "go" / "pkg").mkdir(parents=True)
+            (target / ".hoggium-dev" / "go" / "pkg").mkdir(parents=True)
             link_parent = tmp_path / "home" / ".codex" / "worktrees" / "1a2b"
             link_parent.mkdir(parents=True)
             (link_parent / "repo").symlink_to(target, target_is_directory=True)
@@ -627,10 +536,10 @@ class TestLeftoverWorktreeDirs:
             (target / "go" / "pkg").mkdir(parents=True)
             folder = repo / ".claude" / "worktrees" / "gone"
             folder.mkdir(parents=True)
-            (folder / ".posthog-dev").symlink_to(target, target_is_directory=True)
+            (folder / ".hoggium-dev").symlink_to(target, target_is_directory=True)
         else:
             (target / "pkg").mkdir(parents=True)
-            dev_dir = repo / ".claude" / "worktrees" / "gone" / ".posthog-dev"
+            dev_dir = repo / ".claude" / "worktrees" / "gone" / ".hoggium-dev"
             dev_dir.mkdir(parents=True)
             (dev_dir / "go").symlink_to(target, target_is_directory=True)
 
@@ -944,543 +853,6 @@ class TestOrphanPolicy:
         assert _include_orphans("ask", [_make_worktree(tmp_path)], dry_run=dry_run, yes=yes) is True
 
 
-class TestResolveBoxAction:
-    @pytest.mark.parametrize(
-        ("flags", "saved", "mode", "expected"),
-        [
-            ((False, False, False), None, "full", None),
-            ((False, False, False), "delete", "full", "delete"),
-            ((True, False, False), "delete", "full", "stop"),
-            ((False, True, False), None, "full", "delete"),
-            ((False, False, True), "stop", "full", None),
-            ((False, False, False), "stop", "deps", None),
-        ],
-        ids=["default-off", "saved-config", "flag-beats-config", "delete-flag", "keep-beats-config", "deps-ignores"],
-    )
-    def test_flags_and_saved_config(self, monkeypatch, flags, saved, mode, expected) -> None:
-        monkeypatch.setattr(worktrees, "saved_worktree_box_cleanup", lambda: saved)
-        assert _resolve_box_action(*flags, mode) == expected
-
-    @pytest.mark.parametrize(
-        ("flags", "mode"),
-        [((True, True, False), "full"), ((True, False, False), "deps")],
-        ids=["two-flags", "deps-mode"],
-    )
-    def test_conflicting_flags_rejected(self, flags, mode) -> None:
-        with pytest.raises(click.UsageError):
-            _resolve_box_action(*flags, mode)
-
-
-class TestWorktreeBoxes:
-    @pytest.fixture
-    def registry_path(self, tmp_path, monkeypatch) -> Path:
-        path = tmp_path / "boxes.json"
-        monkeypatch.setattr(devbox_config, "get_worktree_boxes_path", lambda: path)
-        return path
-
-    @pytest.mark.parametrize(
-        ("case", "matched"),
-        [("same-path", True), ("moved", True), ("recreated-at-same-path", False), ("no-worktree-id-recorded", False)],
-    )
-    def test_matches_a_worktree_only_by_the_id_in_its_admin_directory(self, tmp_path, case, matched) -> None:
-        admin = tmp_path / "repo" / ".git" / "worktrees" / "feature"
-        admin.mkdir(parents=True)
-        registered_path = tmp_path / "old" / "feature"
-        current = tmp_path / "moved" / "feature" if case == "moved" else registered_path
-        current.mkdir(parents=True)
-        (current / ".git").write_text(f"gitdir: {admin}\n")
-        worktree_id = devbox_config.ensure_worktree_id(admin)
-        if case == "recreated-at-same-path":
-            (admin / "hogli-devbox-worktree-id").unlink()
-        record = _box(
-            "devbox-test-user-feature",
-            git_dir=admin,
-            worktree_id=None if case == "no-worktree-id-recorded" else worktree_id,
-        )
-
-        boxes = _match_worktree_boxes([_make_worktree(current)], {str(registered_path): record})
-
-        expected = [WorktreeBox(worktree_path=registered_path, record=record, current_path=current)]
-        assert boxes == (expected if matched else [])
-
-    @pytest.mark.parametrize(
-        ("case", "sources", "pending"),
-        [
-            ("removed", None, True),
-            ("removed", {"claude"}, True),
-            ("removed", {"phw"}, False),
-            ("moved", None, False),
-            ("folder-deleted", None, True),
-            ("folder-deleted-locked", None, False),
-            ("admin-dir-reused", None, True),
-            ("other-repo", None, False),
-        ],
-        ids=[
-            "removed",
-            "removed-source-selected",
-            "source-not-selected",
-            "moved",
-            "folder-deleted-admin-dir-left-behind",
-            "locked-worktree-on-an-unmounted-drive",
-            "admin-dir-reused-by-another-worktree",
-            "other-repo",
-        ],
-    )
-    def test_pending_boxes_need_a_removed_worktree_in_the_selected_scope(
-        self, tmp_path, case, sources, pending
-    ) -> None:
-        repo = tmp_path / "repo"
-        common = repo / ".git"
-        other_common = tmp_path / "other" / ".git"
-        (common / "worktrees").mkdir(parents=True)
-        (other_common / "worktrees").mkdir(parents=True)
-        admin = (other_common if case == "other-repo" else common) / "worktrees" / "feature"
-        keeps_admin_dir = case in ("moved", "folder-deleted", "folder-deleted-locked")
-        if keeps_admin_dir or case == "admin-dir-reused":
-            admin.mkdir()
-        if keeps_admin_dir:
-            checkout = tmp_path / ("moved" if case == "moved" else "deleted") / "feature"
-            if case == "moved":
-                checkout.mkdir(parents=True)
-                (checkout / ".git").write_text(f"gitdir: {admin}\n")
-            (admin / "gitdir").write_text(f"{checkout / '.git'}\n")
-        if case == "folder-deleted-locked":
-            (admin / "locked").write_text("")
-        worktree_id = devbox_config.ensure_worktree_id(admin) if keeps_admin_dir else "id-of-the-removed-worktree"
-        record = _box("devbox-test-user-feature", git_dir=admin, worktree_id=worktree_id)
-        registry = {str(repo / ".claude" / "worktrees" / "feature"): record}
-
-        boxes = _boxes_of_removed_worktrees(registry, repo, common, sources)
-
-        expected = [WorktreeBox(worktree_path=repo / ".claude" / "worktrees" / "feature", record=record)]
-        assert boxes == (expected if pending else [])
-
-    @pytest.mark.parametrize(
-        ("path_arg", "expected_workspaces"),
-        [
-            (None, ["devbox-test-user-feature", "devbox-test-user-other"]),
-            ("link/.herdr-wt/feature", ["devbox-test-user-feature"]),
-        ],
-        ids=["every-removed-worktree", "only-the-path-herdr-reports-through-a-symlink"],
-    )
-    def test_prune_acts_on_removed_worktrees_or_only_the_given_path(
-        self, tmp_path, monkeypatch, path_arg: str | None, expected_workspaces: list[str]
-    ) -> None:
-        repo = tmp_path / "repo"
-        common = repo / ".git"
-        (common / "worktrees").mkdir(parents=True)
-        (tmp_path / "link").symlink_to(repo, target_is_directory=True)
-        monkeypatch.setattr(devbox_config, "get_worktree_boxes_path", lambda: tmp_path / "boxes.json")
-        monkeypatch.setattr(worktrees, "_git_common_dir", lambda start: common)
-        for name in ("feature", "other"):
-            devbox_config.record_worktree_box(
-                repo / ".herdr-wt" / name,
-                _box(f"devbox-test-user-{name}", git_dir=common / "worktrees" / name, worktree_id=f"id-{name}"),
-            )
-        cleaned: list[tuple[list[str], str, bool]] = []
-        monkeypatch.setattr(
-            worktrees,
-            "_clean_worktree_boxes",
-            lambda boxes, action, require_removed=False: cleaned.append(
-                ([b.workspace for b in boxes], action, require_removed)
-            ),
-        )
-
-        worktrees.prune_boxes_of_removed_worktrees(
-            repo, "stop", None if path_arg is None else tmp_path / path_arg, dry_run=False
-        )
-
-        assert cleaned == [(expected_workspaces, "stop", True)]
-
-    @pytest.mark.parametrize(
-        ("change", "pruned"),
-        [
-            ("none", False),
-            ("worktree-removed", True),
-            ("mirror-wrote-the-folder-back", True),
-            ("git-dir-gone", True),
-            ("recreated-at-the-path-to-take-over-the-box", False),
-        ],
-    )
-    def test_prune_deletes_the_box_once_its_folder_no_longer_holds_the_worktree(
-        self, tmp_path, monkeypatch, git, change: str, pruned: bool
-    ) -> None:
-        repo, worktree, admin, record, boundary = self._worktree_with_a_running_box(tmp_path, monkeypatch, git)
-
-        if change != "none":
-            git(repo, "worktree", "remove", "--force", str(worktree))
-        if change == "mirror-wrote-the-folder-back":
-            worktree.mkdir(parents=True)
-            (worktree / "README.md").write_text("synced back from the box\n")
-        if change == "git-dir-gone":
-            git(repo, "worktree", "add", "-q", str(worktree), "feature")
-            shutil.rmtree(admin)
-        if change == "recreated-at-the-path-to-take-over-the-box":
-            git(repo, "worktree", "add", "-q", str(worktree), "feature")
-        monkeypatch.chdir(repo)
-
-        result = CliRunner().invoke(cli, ["devbox:worktree:prune", "--delete"])
-
-        assert result.exit_code == 0, result.output
-        selector = worktrees.mutagen.workspace_label_selector("devbox-test-user-feature")
-        if pruned:
-            assert boundary.commands() == [
-                ["mutagen", "sync", "terminate", "--label-selector", selector],
-                ["coder", "delete", "devbox-test-user-feature", "--yes"],
-            ]
-            assert devbox_config.load_worktree_boxes() == {}
-        else:
-            assert boundary.commands() == []
-            assert devbox_config.load_worktree_boxes() == {str(worktree): record}
-        assert worktree.exists() is (change != "worktree-removed")
-
-    @pytest.mark.parametrize("takes_over_the_box_before_clean_acts", [True, False])
-    def test_clean_leaves_the_box_alone_when_its_worktree_comes_back_while_it_asks(
-        self, tmp_path, monkeypatch, git, takes_over_the_box_before_clean_acts: bool
-    ) -> None:
-        repo, worktree, admin, record, boundary = self._worktree_with_a_running_box(tmp_path, monkeypatch, git)
-        git(repo, "worktree", "remove", "--force", str(worktree))
-        worktree.mkdir(parents=True)
-        (worktree / "README.md").write_text("synced back from the box\n")
-        taken_over = dataclasses.replace(record, worktree_id="id-of-the-recreated-worktree")
-        expected_record = taken_over if takes_over_the_box_before_clean_acts else record
-
-        def recreate_the_worktree_then_confirm(*args, **kwargs) -> bool:
-            if not (worktree / ".git").exists():
-                shutil.rmtree(worktree)
-                git(repo, "worktree", "add", "-q", str(worktree), "feature")
-                if takes_over_the_box_before_clean_acts:
-                    devbox_config.record_worktree_box(worktree, taken_over)
-            return True
-
-        monkeypatch.setattr(worktrees.click, "confirm", recreate_the_worktree_then_confirm)
-
-        result = CliRunner().invoke(
-            cli, ["worktrees:clean", "--before", "all", "--mode", "full", "--delete-boxes", "--repo", str(repo)]
-        )
-
-        assert result.exit_code == 0, result.output
-        assert boundary.commands() == []
-        assert devbox_config.load_worktree_boxes() == {str(worktree): expected_record}
-
-    def _worktree_with_a_running_box(self, tmp_path, monkeypatch, git):
-        repo = tmp_path / "repo"
-        repo.mkdir()
-        (repo / "hogli.yaml").write_text("")
-        git(repo, "init", "-q", "-b", "master")
-        git(repo, "commit", "-q", "--allow-empty", "-m", "init")
-        worktree = tmp_path / "worktrees" / "feature"
-        git(repo, "worktree", "add", "-q", "-b", "feature", str(worktree))
-        admin = repo / ".git" / "worktrees" / "feature"
-        record = _box(
-            "devbox-test-user-feature",
-            git_dir=admin,
-            workspace_id="ws-feature",
-            worktree_id=devbox_config.ensure_worktree_id(admin),
-        )
-        monkeypatch.setattr(devbox_config, "get_worktree_boxes_path", lambda: tmp_path / "boxes.json")
-        devbox_config.record_worktree_box(worktree, record)
-        boundary = _FakeCoderAndMutagen(tmp_path, monkeypatch)
-        boundary.add_running_box("devbox-test-user-feature", "ws-feature")
-        return repo, worktree, admin, record, boundary
-
-    @pytest.mark.parametrize(
-        ("prune_already_running", "expected_prune_attempts", "box_still_tracked"),
-        [(False, [False], False), (True, [], True)],
-        ids=["prune-started-during-clean-is-skipped", "clean-gives-up-on-a-prune-that-outlasts-the-wait"],
-    )
-    def test_clean_and_a_prune_never_act_on_the_same_boxes(
-        self,
-        tmp_path,
-        monkeypatch,
-        registry_path,
-        prune_already_running: bool,
-        expected_prune_attempts: list[bool],
-        box_still_tracked: bool,
-    ) -> None:
-        worktree = tmp_path / "wt"
-        record = _box("devbox-test-user-wt", worktree_id="id-wt")
-        devbox_config.record_worktree_box(worktree, record)
-        registry_before = devbox_config.load_worktree_boxes()
-        monkeypatch.setattr(worktrees, "_PRUNE_LOCK_TIMEOUT_SECONDS", 0)
-        prune_attempts: list[bool] = []
-
-        def execute(stale, mode, repo_root, before_remove):
-            with devbox_config.worktree_prune_lock() as holds_lock:
-                prune_attempts.append(holds_lock)
-            return worktrees._ReapResult(reclaimed_bytes=0, removed=1, failed=0)
-
-        monkeypatch.setattr(worktrees, "_execute", execute)
-
-        def clean() -> None:
-            worktrees._remove_worktrees_and_their_boxes(
-                [_make_worktree(worktree)],
-                "full",
-                tmp_path,
-                [WorktreeBox(worktree_path=worktree, record=record, current_path=worktree)],
-                box_action=None,
-            )
-
-        if prune_already_running:
-            with devbox_config.worktree_prune_lock():
-                clean()
-        else:
-            clean()
-
-        assert prune_attempts == expected_prune_attempts
-        assert devbox_config.load_worktree_boxes() == (registry_before if box_still_tracked else {})
-
-    @pytest.mark.parametrize(
-        ("same_worktree", "background", "keep_record", "expected_calls"),
-        [
-            (True, False, False, ["mirror", "stop"]),
-            (True, False, True, ["mirror", "stop:keeps-record"]),
-            (True, True, False, ["mirror", "background:stop"]),
-            (False, False, False, []),
-        ],
-        ids=[
-            "own-box",
-            "own-box-of-an-archived-worktree",
-            "own-box-in-the-background",
-            "box-of-an-earlier-worktree-at-the-path",
-        ],
-    )
-    def test_teardown_stops_the_mirror_before_acting_on_its_own_box(
-        self, tmp_path, monkeypatch, same_worktree: bool, background: bool, keep_record: bool, expected_calls: list[str]
-    ) -> None:
-        worktree = tmp_path / "wt"
-        admin = tmp_path / "admin"
-        admin.mkdir()
-        worktree_id = devbox_config.ensure_worktree_id(admin)
-        monkeypatch.setattr(devbox_config, "get_worktree_boxes_path", lambda: tmp_path / "boxes.json")
-        devbox_config.record_worktree_box(
-            worktree,
-            _box(
-                "devbox-test-user-wt",
-                git_dir=admin,
-                worktree_id=worktree_id if same_worktree else "id-of-an-earlier-worktree",
-            ),
-        )
-        calls: list[str] = []
-        monkeypatch.setattr(worktrees.mutagen, "sync_terminate", lambda selector: calls.append("mirror"))
-        monkeypatch.setattr(
-            worktrees,
-            "_clean_worktree_boxes",
-            lambda boxes, action, keep_stopped_records=False: calls.append(
-                f"{action}:keeps-record" if keep_stopped_records else action
-            ),
-        )
-
-        act_on_box = (lambda box, action: calls.append(f"background:{action}")) if background else None
-
-        box = worktrees.teardown_worktree_box(
-            worktree, admin, "stop", dry_run=False, keep_record=keep_record, act_on_box=act_on_box
-        )
-
-        assert (box is not None) is same_worktree
-        assert calls == expected_calls
-
-    @pytest.mark.parametrize(
-        ("registered_worktree_id", "expected_cleaned"),
-        [("id-checked-by-teardown", ["devbox-test-user-wt"]), ("id-of-a-worktree-recreated-since", [])],
-        ids=["box-still-held", "box-taken-over-by-a-recreated-worktree"],
-    )
-    def test_background_box_action_skips_a_box_taken_over_since_the_teardown(
-        self, tmp_path, monkeypatch, registered_worktree_id: str, expected_cleaned: list[str]
-    ) -> None:
-        worktree = tmp_path / "wt"
-        monkeypatch.setattr(devbox_config, "get_worktree_boxes_path", lambda: tmp_path / "boxes.json")
-        devbox_config.record_worktree_box(worktree, _box("devbox-test-user-wt", worktree_id=registered_worktree_id))
-        cleaned: list[str] = []
-        monkeypatch.setattr(
-            worktrees,
-            "_clean_worktree_boxes",
-            lambda boxes, action, keep_stopped_records=False: cleaned.extend(box.workspace for box in boxes),
-        )
-
-        worktrees.clean_registered_box(worktree, "id-checked-by-teardown", "stop", keep_record=False)
-
-        assert cleaned == expected_cleaned
-
-    @pytest.mark.parametrize(
-        ("action", "status", "live_id", "last_used_at", "keep_stopped", "expected_calls"),
-        [
-            ("delete", "running", "id-a", None, False, [("delete", "devbox-test-user-a")]),
-            ("stop", "running", "id-a", None, False, [("stop", "devbox-test-user-a")]),
-            ("stop", "stopped", "id-a", None, False, []),
-            ("delete", "running", "id-recreated", None, False, []),
-            ("delete", "running", "id-a", "2026-01-01T00:00:00.123456789Z", False, [("delete", "devbox-test-user-a")]),
-            ("delete", "running", "id-a", "2026-03-01T00:00:00Z", False, []),
-            ("delete", "running", "id-a", "", False, []),
-            ("stop", "running", "id-a", None, True, [("stop", "devbox-test-user-a")]),
-            ("delete", "running", "id-a", None, True, [("delete", "devbox-test-user-a")]),
-        ],
-        ids=[
-            "delete",
-            "stop-running",
-            "stop-already-stopped",
-            "recreated-box-left-alone",
-            "idle-past-cutoff",
-            "used-after-cutoff-kept",
-            "unknown-last-use-kept",
-            "stopped-box-keeps-its-record-for-a-recreated-worktree",
-            "deleted-box-forgotten-even-when-keeping-stopped",
-        ],
-    )
-    def test_acts_on_existing_box_and_forgets_it(
-        self, tmp_path, monkeypatch, registry_path, action, status, live_id, last_used_at, keep_stopped, expected_calls
-    ) -> None:
-        calls: list[tuple[str, str]] = []
-        terminated: list[str] = []
-        monkeypatch.setattr(worktrees, "ensure_runtime_ready", lambda: None)
-        monkeypatch.setattr(
-            worktrees,
-            "fetch_user_workspaces",
-            lambda: [{"name": "devbox-test-user-a", "id": live_id, "status": status, "last_used_at": last_used_at}],
-        )
-        monkeypatch.setattr(worktrees, "get_workspace_status", lambda ws: ws["status"])
-        monkeypatch.setattr(worktrees, "delete_workspace", lambda name: calls.append(("delete", name)))
-        monkeypatch.setattr(worktrees, "stop_workspace", lambda name: calls.append(("stop", name)))
-        monkeypatch.setattr(worktrees.mutagen, "sync_terminate", terminated.append)
-        forgotten_in_herdr: list[str] = []
-        monkeypatch.setattr(worktrees.herdr, "forget_machine", forgotten_in_herdr.append)
-        box_a, box_b = _box("devbox-test-user-a", workspace_id="id-a"), _box("devbox-test-user-b")
-        devbox_config.record_worktree_box(tmp_path / "a", box_a)
-        devbox_config.record_worktree_box(tmp_path / "b", box_b)
-
-        _clean_worktree_boxes(
-            [
-                WorktreeBox(worktree_path=tmp_path / "a", record=box_a),
-                WorktreeBox(worktree_path=tmp_path / "b", record=box_b),
-            ],
-            action,
-            keep_stopped_records=keep_stopped,
-            **({} if last_used_at is None else {"idle_before": datetime(2026, 2, 1, tzinfo=UTC).timestamp()}),
-        )
-
-        assert calls == expected_calls
-        assert forgotten_in_herdr == [name for call, name in expected_calls if call == "delete"]
-        acted = live_id == box_a.workspace_id and (last_used_at is None or bool(expected_calls))
-        assert terminated == ([worktrees.mutagen.workspace_label_selector("devbox-test-user-a")] if acted else [])
-        kept = live_id == box_a.workspace_id and (not acted or (keep_stopped and action == "stop"))
-        assert devbox_config.load_worktree_boxes() == ({str(tmp_path / "a"): box_a} if kept else {})
-
-    @pytest.mark.parametrize(
-        ("action", "status", "expected_calls"),
-        [
-            ("delete", "running", [("hogland-delete", "wt-a"), ("coder-delete", "devbox-test-user-b")]),
-            ("stop", "running", [("hogland-hibernate", "wt-a"), ("coder-stop", "devbox-test-user-b")]),
-            ("stop", "hibernated", [("coder-stop", "devbox-test-user-b")]),
-        ],
-        ids=["delete", "stop-hibernates", "stop-already-hibernated"],
-    )
-    def test_routes_each_box_to_its_own_provider(
-        self, tmp_path, monkeypatch, registry_path, action, status, expected_calls
-    ) -> None:
-        calls: list[tuple[str, str]] = []
-        monkeypatch.setattr(worktrees, "ensure_runtime_ready", lambda: None)
-        monkeypatch.setattr(
-            worktrees,
-            "fetch_user_workspaces",
-            lambda: [{"name": "devbox-test-user-b", "id": "id-b", "status": "running"}],
-        )
-        monkeypatch.setattr(worktrees, "get_workspace_status", lambda ws: ws["status"])
-        monkeypatch.setattr(worktrees, "delete_workspace", lambda name: calls.append(("coder-delete", name)))
-        monkeypatch.setattr(worktrees, "stop_workspace", lambda name: calls.append(("coder-stop", name)))
-        monkeypatch.setattr(worktrees.hogland, "ensure_cli", lambda: None)
-        monkeypatch.setattr(
-            worktrees.hogland, "fetch_devboxes", lambda: [{"name": "wt-a", "id": "created-a", "status": status}]
-        )
-        monkeypatch.setattr(worktrees.hogland, "delete", lambda name: calls.append(("hogland-delete", name)))
-        monkeypatch.setattr(worktrees.hogland, "hibernate", lambda name: calls.append(("hogland-hibernate", name)))
-        monkeypatch.setattr(worktrees.hogland, "forget_ssh_entry", lambda name: None)
-        monkeypatch.setattr(worktrees.mutagen, "sync_terminate", lambda selector: None)
-        devbox_config.record_worktree_box(
-            tmp_path / "a",
-            devbox_config.WorktreeBoxRecord(
-                workspace="wt-a", git_dir="admin", workspace_id="created-a", provider="hogland"
-            ),
-        )
-        devbox_config.record_worktree_box(tmp_path / "b", _box("devbox-test-user-b", workspace_id="id-b"))
-
-        _clean_worktree_boxes(
-            [
-                WorktreeBox(worktree_path=Path(path), record=record)
-                for path, record in devbox_config.load_worktree_boxes().items()
-            ],
-            action,
-        )
-
-        assert calls == expected_calls
-        assert devbox_config.load_worktree_boxes() == {}
-
-    @pytest.mark.parametrize(
-        "listed",
-        [[{"name": "devbox-test-user-a", "id": "id-a"}], None],
-        ids=["delete-fails", "listing-fails"],
-    )
-    def test_failed_box_action_keeps_registry_entry(self, tmp_path, monkeypatch, registry_path, listed) -> None:
-        def fail(name: str) -> None:
-            raise SystemExit(1)
-
-        monkeypatch.setattr(worktrees, "ensure_runtime_ready", lambda: None)
-        monkeypatch.setattr(worktrees, "fetch_user_workspaces", lambda: listed)
-        monkeypatch.setattr(worktrees, "delete_workspace", fail)
-        monkeypatch.setattr(worktrees, "extract_workspace_label", lambda name: "a")
-        monkeypatch.setattr(worktrees.mutagen, "sync_terminate", lambda selector: None)
-        record = _box("devbox-test-user-a", workspace_id="id-a")
-        devbox_config.record_worktree_box(tmp_path / "a", record)
-
-        _clean_worktree_boxes([WorktreeBox(worktree_path=tmp_path / "a", record=record)], "delete")
-
-        assert devbox_config.load_worktree_boxes() == {str(tmp_path / "a"): record}
-
-    def test_box_without_a_workspace_id_is_left_alone(self, tmp_path, monkeypatch, registry_path) -> None:
-        deleted: list[str] = []
-        monkeypatch.setattr(worktrees, "ensure_runtime_ready", lambda: None)
-        monkeypatch.setattr(
-            worktrees, "fetch_user_workspaces", lambda: [{"name": "devbox-test-user-a", "id": "id-recreated"}]
-        )
-        monkeypatch.setattr(worktrees, "delete_workspace", deleted.append)
-        monkeypatch.setattr(worktrees.mutagen, "sync_terminate", lambda selector: None)
-        devbox_config.record_worktree_box(tmp_path / "a", _box("devbox-test-user-a"))
-
-        _clean_worktree_boxes([WorktreeBox(worktree_path=tmp_path / "a", record=_box("devbox-test-user-a"))], "delete")
-
-        assert deleted == []
-
-    @pytest.mark.parametrize(
-        ("require_removed", "expected_deleted"),
-        [(True, []), (False, ["devbox-test-user-a"])],
-        ids=["prune-leaves-the-adopted-box-alone", "the-new-record-survives-the-cleanup"],
-    )
-    def test_worktree_recreated_during_the_listing_keeps_its_record(
-        self, tmp_path, monkeypatch, registry_path, require_removed, expected_deleted
-    ) -> None:
-        stale = _box("devbox-test-user-a", workspace_id="id-a", worktree_id="id-of-the-removed-worktree")
-        adopted = _box("devbox-test-user-a", workspace_id="id-a", worktree_id="id-of-the-new-worktree")
-        devbox_config.record_worktree_box(tmp_path / "a", stale)
-
-        def list_while_a_worktree_reclaims_the_path() -> list[dict[str, str]]:
-            (tmp_path / "a").mkdir()
-            devbox_config.record_worktree_box(tmp_path / "a", adopted)
-            return [{"name": "devbox-test-user-a", "id": "id-a", "status": "running"}]
-
-        deleted: list[str] = []
-        monkeypatch.setattr(worktrees, "ensure_runtime_ready", lambda: None)
-        monkeypatch.setattr(worktrees, "fetch_user_workspaces", list_while_a_worktree_reclaims_the_path)
-        monkeypatch.setattr(worktrees, "delete_workspace", deleted.append)
-        monkeypatch.setattr(worktrees.herdr, "forget_machine", lambda name: None)
-        monkeypatch.setattr(worktrees.mutagen, "sync_terminate", lambda selector: None)
-
-        _clean_worktree_boxes(
-            [WorktreeBox(worktree_path=tmp_path / "a", record=stale)], "delete", require_removed=require_removed
-        )
-
-        assert deleted == expected_deleted
-        assert devbox_config.load_worktree_boxes() == {str(tmp_path / "a"): adopted}
-
-
 class TestReclaimedBytes:
     def test_sums_per_device_increase_and_clamps_negatives(self) -> None:
         before = {1: 1_000, 2: 5_000}
@@ -1502,7 +874,6 @@ class TestExecute:
         (second / "src").mkdir(parents=True)
         snapshots = iter([set(), {(second / "src").resolve()}])
         monkeypatch.setattr(worktrees, "_process_cwds", lambda: next(snapshots))
-        before_remove = Mock()
 
         reap = _execute(
             [
@@ -1511,13 +882,11 @@ class TestExecute:
             ],
             "full",
             tmp_path,
-            before_remove=before_remove,
         )
 
         assert (reap.removed, reap.failed) == (1, 0)
         assert not first.exists()
         assert second.exists()
-        assert [call.args[0].path for call in before_remove.call_args_list] == [first]
 
     @pytest.mark.parametrize(
         ("case", "expected_removed_failed"),

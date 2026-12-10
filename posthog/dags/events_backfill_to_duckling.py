@@ -1201,7 +1201,7 @@ def _open_ducklake_registration(
 ) -> _DucklakeRegistration:
     """Choose Trino or duckgres for the run, and open the duckgres session when the run registers through it.
 
-    An organization that duckgres does not have registers through Trino, because PostHog provisions every warehouse with
+    An organization that duckgres does not have registers through Trino, because Hoggium provisions every warehouse with
     Trino. Only duckgres knows which organizations it has, so its refusal of the connection is the signal.
     A hoglake warehouse has no duckgres organization, so it registers through Trino or not at all.
     """

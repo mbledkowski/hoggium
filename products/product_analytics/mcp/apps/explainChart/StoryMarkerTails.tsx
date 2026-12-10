@@ -1,7 +1,7 @@
 /* eslint-disable react/forbid-dom-props -- pixel positions from the chart's scales */
 import { type ReactElement } from 'react'
 
-import type { ChartDimensions } from '@posthog/quill-charts'
+import type { ChartDimensions } from '@hoggium/quill-charts'
 
 import { type StoryMarker, tailPoints } from './storyOverlayGeometry'
 

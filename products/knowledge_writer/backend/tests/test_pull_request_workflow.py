@@ -94,7 +94,7 @@ def _replied(payload: object) -> MagicMock:
 @pytest.fixture
 def writer_env(team, user):
     Integration.objects.create(
-        team=team, kind="github", integration_id="31337", config={"account": {"name": "PostHog"}}
+        team=team, kind="github", integration_id="31337", config={"account": {"name": "Hoggium"}}
     )
     with (
         override_settings(GITHUB_APP_SLUG="posthog-app"),

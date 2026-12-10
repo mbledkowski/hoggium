@@ -1,7 +1,7 @@
 import { ChartLineUp } from "@phosphor-icons/react";
-import type { AutoresearchService } from "@posthog/core/autoresearch/autoresearch";
-import { AUTORESEARCH_SERVICE } from "@posthog/core/autoresearch/identifiers";
-import { useServiceOptional } from "@posthog/di/react";
+import type { AutoresearchService } from "@hoggium/core/autoresearch/autoresearch";
+import { AUTORESEARCH_SERVICE } from "@hoggium/core/autoresearch/identifiers";
+import { useServiceOptional } from "@hoggium/di/react";
 import { Button } from "@posthog/quill";
 import { useEffect } from "react";
 import { Tooltip } from "../../primitives/Tooltip";

@@ -77,7 +77,7 @@ async def create_data_catalog_usage_scan_schedule(client: Client) -> None:
         spec=ScheduleSpec(
             calendars=[
                 ScheduleCalendarSpec(
-                    # The PostHog-wide weekly digest shares this queue on Monday morning.
+                    # The Hoggium-wide weekly digest shares this queue on Monday morning.
                     comment="Weekly at Sunday 6 AM UTC",
                     hour=[ScheduleRange(start=6, end=6)],
                     day_of_week=[ScheduleRange(start=0, end=0)],

@@ -26,7 +26,7 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # Serves hog the API tool catalog at /api/cli/catalog.json (posthog/api/cli_catalog.py). Built in the
 # background from this checkout's MCP tool code, so the backend starts without waiting for it.
 (cd "$REPO_ROOT/services/mcp" && pnpm run --silent build:cli:catalog >/dev/null 2>&1 ||
-    echo "Couldn't build the CLI tool catalog. Run: pnpm --filter=@posthog/mcp run build:cli:catalog" >&2) &
+    echo "Couldn't build the CLI tool catalog. Run: pnpm --filter=@hoggium/mcp run build:cli:catalog" >&2) &
 
 reload_paths=(--reload-paths ./posthog --reload-paths ./products --reload-paths ./frontend/src/products.json)
 if [[ -d ./ee ]]; then

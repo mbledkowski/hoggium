@@ -1,7 +1,7 @@
 import { useValues } from 'kea'
 
 import { Link } from '@posthog/lemon-ui'
-import { Button, cn } from '@posthog/quill'
+import { Button, cn } from '@hoggium/quill'
 
 import { FEATURE_FLAGS } from 'lib/constants'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'

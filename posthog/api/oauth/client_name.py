@@ -16,8 +16,8 @@ from django.utils.html import escape
 from rest_framework import serializers
 
 # Blocked words in client names to prevent confusion attacks
-# These prevent malicious apps from impersonating official PostHog applications
-BLOCKED_CLIENT_NAME_PREFIXES = ["posthog"]  # Block names starting with these
+# These prevent malicious apps from impersonating official Hoggium applications
+BLOCKED_CLIENT_NAME_PREFIXES = ["posthog", "hoggium"]  # Block names starting with these
 BLOCKED_CLIENT_NAME_WORDS = ["official", "verified", "trusted"]  # Block names containing these
 
 # AbstractApplication.name is a CharField(max_length=255). HTML-escaping can lengthen the
@@ -38,7 +38,8 @@ CUSTOMER_CONTENT_HOST_LABELS = ("webhooks", "hooks")
 CUSTOMER_CONTENT_PATH_PREFIXES = ("/public/",)
 
 RESERVED_CLIENT_NAME = "posthog"
-
+# A client may not pass itself off as this product under either name.
+RESERVED_CLIENT_NAMES = (RESERVED_CLIENT_NAME, "hoggium")
 # Lm letters such as "ʼ" render as punctuation, and unassigned (Cn) code points can render as nothing.
 _SKIPPED_CATEGORIES = frozenset({"Cc", "Cf", "Mn", "Me", "Lm", "Cn"})
 _FORMAT_CATEGORY = "Cf"
@@ -223,13 +224,13 @@ def _letters_and_digits(reading: str) -> str:
     """A reading without spaces or punctuation, so "Post Hog" and "Post-Hog" compare as "posthog".
 
     Letters from every script stay in place. Dropping non-Latin letters would make a name such as
-    "Аналитика для PostHog" start with "posthog" and fail the DCR prefix rule.
+    "Аналитика для Hoggium" start with "hoggium" and fail the DCR prefix rule.
     """
     return "".join(char for char in reading if char.isalnum())
 
 
 def _without_leading_symbols(value: str) -> str:
-    """Drop the symbols at the start of a name, so that "™PostHog" starts with "posthog" like "[PostHog]" does.
+    """Drop the symbols at the start of a name, so that "™Hoggium" starts with "hoggium" like "[Hoggium]" does.
 
     NFKD expands some symbols into letters ("™" becomes "tm"), so this runs on the name before the fold.
     A symbol that reads as one letter, such as "Ⓟ" or "●", stays.
@@ -271,7 +272,7 @@ def validate_client_name(value: str) -> None:
 
 
 def is_posthog_controlled_url(url: str) -> bool:
-    """Whether PostHog, not a customer, controls the document at `url`.
+    """Whether Hoggium, not a customer, controls the document at `url`.
 
     A suffix match on our domains plus a denylist of customer-content hosts and paths. A new
     endpoint that serves customer-defined JSON on one of these domains must be added here.
@@ -288,28 +289,29 @@ def is_posthog_controlled_url(url: str) -> bool:
 
 
 def _mentions_posthog(value: str) -> bool:
-    """Whether "posthog" appears with any other letters removed, as in "Post<letter>Hog".
+    """Whether "posthog" or "hoggium" appears with any other letters removed, as in "Post<letter>Hog".
 
     Only Latin letters and digits stay, because a substring check has no prefix rule to protect.
     """
     return any(
-        RESERVED_CLIENT_NAME in "".join(char for char in _letters_and_digits(reading) if char.isascii())
+        name in "".join(char for char in _letters_and_digits(reading) if char.isascii())
         for reading in _readings(value)
+        for name in RESERVED_CLIENT_NAMES
     )
 
 
 def validate_cimd_client_name(value: str, client_id: str) -> None:
     """Stricter than `validate_client_name`, for CIMD clients.
 
-    "PostHog" is blocked anywhere in the name, including split forms like "Post Hog" and
+    "Hoggium" and "posthog" are blocked anywhere in the name, including split forms like "Post Hog" and
     look-alike letters from other scripts. DCR keeps
     the starts-with rule, because MCP clients name themselves after the server (for example
     "Claude Code (posthog)").
     """
-    # PostHog's own documents may use the name. The client_id is the URL PostHog fetched the
+    # Hoggium's own documents may use the name. The client_id is the URL Hoggium fetched the
     # document from, so its location is proven. The error doesn't mention this exemption.
     if not is_posthog_controlled_url(client_id) and _mentions_posthog(value):
-        raise serializers.ValidationError("Client name cannot contain 'PostHog'")
+        raise serializers.ValidationError("Client name cannot contain 'Hoggium' or 'posthog'")
 
     _reject_blocked_words(value)
 

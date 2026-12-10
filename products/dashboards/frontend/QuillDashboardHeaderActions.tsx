@@ -2,7 +2,7 @@ import { useActions, useValues } from 'kea'
 import { router } from 'kea-router'
 
 import { IconShare } from '@posthog/icons'
-import { Badge, Button } from '@posthog/quill'
+import { Badge, Button } from '@hoggium/quill'
 
 import { getAccessControlDisabledReason } from 'lib/utils/accessControlUtils'
 import { DashboardEventSource } from 'lib/utils/eventUsageLogic'

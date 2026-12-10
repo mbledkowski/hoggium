@@ -88,7 +88,7 @@ export const PRODUCT_PUSH_PROMPTS: Partial<Record<string, ProductPushPrompt>> = 
         action: 'Create an evaluation',
     },
     [ProductKey.LLM_PROMPTS]: {
-        title: 'This project doesn’t manage prompts in PostHog yet',
+        title: 'This project doesn’t manage prompts in Hoggium yet',
         description: 'Each prompt is versioned, so you can change it without redeploying your app.',
         action: 'Create a prompt',
     },
@@ -118,18 +118,13 @@ export const PRODUCT_PUSH_PROMPTS: Partial<Record<string, ProductPushPrompt>> = 
         action: 'Launch the toolbar',
     },
     [ProductKey.POSTHOG_SLACK]: {
-        title: 'PostHog isn’t in this organization’s Slack yet',
-        description: 'In Slack, your team can ask PostHog questions about your data.',
-        action: 'Add PostHog to Slack',
+        title: 'Hoggium isn’t in this organization’s Slack yet',
+        description: 'In Slack, your team can ask Hoggium questions about your data.',
+        action: 'Add Hoggium to Slack',
     },
     [ProductKey.POSTHOG_GITHUB]: {
         title: 'GitHub isn’t connected to this organization yet',
-        description: 'With GitHub connected, PostHog can open pull requests with fixes.',
+        description: 'Connecting GitHub lets the agent open pull requests with fixes.',
         action: 'Connect GitHub',
-    },
-    [ProductKey.POSTHOG_DESKTOP]: {
-        title: 'No one in this organization uses PostHog Desktop yet',
-        description: 'Desktop runs AI agents that use your product data to ship changes.',
-        action: 'Get PostHog Desktop',
     },
 }

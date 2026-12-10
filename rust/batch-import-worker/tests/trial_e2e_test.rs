@@ -29,7 +29,7 @@ use tempfile::TempDir;
 use uuid::Uuid;
 
 const SEAWEEDFS_ENDPOINT: &str = "http://localhost:8333";
-const TEST_BUCKET: &str = "posthog";
+const TEST_BUCKET: &str = "hoggium";
 const TEAM_ID: i32 = 1;
 // Small enough to split the ~100-byte test lines across chunk boundaries.
 const CHUNK_SIZE: usize = 96;

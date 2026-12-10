@@ -96,10 +96,6 @@ def failed_asset_details(asset: ExportedAsset) -> FailedAssetDetails:
     return FailedAssetDetails(insight_name=insight_name, error_text=error_text)
 
 
-def subscription_support_url(resource_url: str) -> str:
-    return f"{resource_url}#panel=support:bug:analytics_platform:high:true"
-
-
 def summary_skipped_over_budget_message(billing_settings_link: str) -> str:
     return (
         "AI summary skipped. Your organization has reached its AI credit usage limit. "

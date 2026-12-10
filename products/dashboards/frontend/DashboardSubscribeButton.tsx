@@ -9,6 +9,7 @@ import { IconBell } from '@posthog/icons'
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 import { IconWithCount } from 'lib/lemon-ui/icons/icons'
 import { LemonButton } from 'lib/lemon-ui/LemonButton'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { dashboardLogic } from 'scenes/dashboard/dashboardLogic'
 
 import { subscriptionsLogic } from 'products/subscriptions/frontend/components/Subscriptions/subscriptionsLogic'
@@ -37,8 +38,8 @@ function SubscribeIcon({ dashboardId }: { dashboardId: number }): JSX.Element {
 export function DashboardSubscribeButton(): JSX.Element | null {
     const { dashboard, canEditDashboard, tiles } = useValues(dashboardLogic)
     const { push } = useActions(router)
+    const { proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const todayRailNav = useFeatureFlag('TODAY_RAIL_NAV')
-
     if (todayRailNav) {
         return <QuillDashboardSubscribeButton />
     }
@@ -55,7 +56,11 @@ export function DashboardSubscribeButton(): JSX.Element | null {
             size="small"
             icon={<SubscribeIcon dashboardId={dashboardId} />}
             data-attr="dashboard-subscribe-prominent-button"
+            disabledReason={proprietaryFeaturesDisabledReason}
             onClick={() => {
+                if (proprietaryFeaturesDisabledReason) {
+                    return
+                }
                 posthog.capture('dashboard subscribe clicked', {
                     dashboard_id: dashboardId,
                 })

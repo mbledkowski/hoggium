@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { ToggleGroup, ToggleGroupItem, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { ToggleGroup, ToggleGroupItem, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import { BrandedSegmentEnumApi } from 'products/web_analytics/frontend/generated/api.schemas'
 

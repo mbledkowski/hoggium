@@ -1,5 +1,5 @@
 import { IconFilter } from '@posthog/icons'
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import {
     BEHAVIORAL_COUNT_OPERATOR_OPTIONS,

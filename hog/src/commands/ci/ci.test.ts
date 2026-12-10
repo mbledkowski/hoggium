@@ -193,7 +193,7 @@ describe('hog ci setup', () => {
 
         expect(run.exitCode).toBe(waited ? EXIT_SUCCESS : EXIT_NEEDS_PERSON)
         expect(run.stdout).toContain(shown)
-        expect(run.stdout).toContain('the job also needs HOG_HOST=https://ph.example.com')
+        expect(run.stdout).toContain('The job also needs HOG_HOST=https://ph.example.com')
         expect(run.requests.filter((request) => request.url === `${REQUESTS}req-1/`)).toHaveLength(polls)
         expect(PENDING_FILE in run.files).toBe(!waited)
     })
@@ -328,7 +328,7 @@ describe('hog ci setup', () => {
         expect(run.requests.some((request) => request.url === REQUESTS)).toBe(false)
     })
 
-    test("without a preset, an agent gets the choices with PostHog's explanations and nothing is requested", async () => {
+    test("without a preset, an agent gets the choices with Hoggium's explanations and nothing is requested", async () => {
         const run = await setup(['--scope', 'query:read'], { respond: policyApi() })
 
         expect(run.exitCode).toBe(EXIT_SUCCESS)
@@ -411,7 +411,7 @@ describe('hog ci setup', () => {
         }
     })
 
-    test('a token in the origin remote never reaches PostHog', async () => {
+    test('a token in the origin remote never reaches Hoggium', async () => {
         const run = await setup(['--preset', 'branch_push=main', '--scope', 'query:read'], {
             files: {
                 ...REPOSITORY,
@@ -428,7 +428,7 @@ describe('hog ci setup', () => {
         )
     })
 
-    test('a repository PostHog can not look up points to --subject-id', async () => {
+    test('a repository Hoggium can not look up points to --subject-id', async () => {
         const run = await setup(['--preset', 'branch_push=main', '--scope', 'query:read'], {
             respond: (url) =>
                 url.startsWith(`${REQUESTS}resolve_subject/`)
@@ -437,7 +437,7 @@ describe('hog ci setup', () => {
         })
 
         expect(run.error()).toMatchObject({
-            message: 'PostHog answered with HTTP 404: No repository acme/web that PostHog can see.',
+            message: 'Hoggium answered with HTTP 404: No repository acme/web that PostHog can see.',
         })
         expect(run.error().hint).toContain('--subject-id')
     })

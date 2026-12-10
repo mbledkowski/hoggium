@@ -1,12 +1,12 @@
 import "reflect-metadata";
-import { GitProviderService } from "@posthog/core/integrations/gitProviderService";
-import { RepositoriesService } from "@posthog/core/integrations/repositoriesService";
-import type { Integration } from "@posthog/core/integrations/selectors";
-import { clearAuthScopedQueries } from "@posthog/ui/features/auth/authQueries";
+import { GitProviderService } from "@hoggium/core/integrations/gitProviderService";
+import { RepositoriesService } from "@hoggium/core/integrations/repositoriesService";
+import type { Integration } from "@hoggium/core/integrations/selectors";
+import { clearAuthScopedQueries } from "@hoggium/ui/features/auth/authQueries";
 import {
   ANONYMOUS_AUTH_STATE,
   useAuthStore,
-} from "@posthog/ui/features/auth/store";
+} from "@hoggium/ui/features/auth/store";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import type { PropsWithChildren } from "react";
@@ -24,17 +24,17 @@ const mocks = vi.hoisted(() => ({
   refreshTeamRepository: vi.fn(),
 }));
 
-vi.mock("@posthog/ui/features/auth/authClient", () => ({
+vi.mock("@hoggium/ui/features/auth/authClient", () => ({
   useOptionalAuthenticatedClient: () => mocks.client,
 }));
-vi.mock("@posthog/di/react", () => ({ useService: () => mocks.service }));
-vi.mock("@posthog/di/container", () => ({
+vi.mock("@hoggium/di/react", () => ({ useService: () => mocks.service }));
+vi.mock("@hoggium/di/container", () => ({
   resolveService: () => mocks.queryClient,
 }));
-vi.mock("@posthog/ui/features/feature-flags/useFeatureFlag", () => ({
+vi.mock("@hoggium/ui/features/feature-flags/useFeatureFlag", () => ({
   useFeatureFlag: () => true,
 }));
-vi.mock("@posthog/ui/shell/logger", () => ({
+vi.mock("@hoggium/ui/shell/logger", () => ({
   logger: { scope: () => ({ error: vi.fn() }) },
 }));
 

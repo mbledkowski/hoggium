@@ -1,7 +1,7 @@
-import { useHostTRPC, useHostTRPCClient } from "@posthog/host-router/react";
-import { useFocusStore } from "@posthog/ui/features/focus/focusStore";
-import { destroyTaskTerminals } from "@posthog/ui/features/terminal/destroyTaskTerminals";
-import { logger } from "@posthog/ui/shell/logger";
+import { useHostTRPC, useHostTRPCClient } from "@hoggium/host-router/react";
+import { useFocusStore } from "@hoggium/ui/features/focus/focusStore";
+import { destroyTaskTerminals } from "@hoggium/ui/features/terminal/destroyTaskTerminals";
+import { logger } from "@hoggium/ui/shell/logger";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { WORKSPACE_QUERY_KEY } from "../workspace/identifiers";
 

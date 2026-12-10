@@ -46,25 +46,32 @@ from products.tasks.backend.logic.stream.redis_stream import (
 )
 from products.tasks.backend.models import Task, TaskRun
 from products.tasks.backend.redis import get_tasks_stream_redis_sync
+from products.tasks.backend.sandbox_turn_contract import (
+    PI_RUNTIME_ERROR_MESSAGE,
+    is_idle_resume_turn_complete,
+    is_turn_complete,
+    pi_turn_error,
+    turn_completed_successfully,
+)
 from products.tasks.backend.tests.test_api import TEST_RSA_PRIVATE_KEY
-
-from ee.hogai.sandbox import PI_RUNTIME_ERROR_MESSAGE
 
 SKIP_COUNTER_SAMPLE = "posthog_tasks_task_run_stream_write_skipped_total"
 PROCESS_KILLED_COUNTER_SAMPLE = "posthog_tasks_sandbox_process_killed_notifications_total"
 
 
-class TestSessionUpdateContract(SimpleTestCase):
-    @parameterized.expand(
-        [
-            (case["name"], case["event"], case["expect"]["session_update"])
-            for case in json.loads(
-                (Path(__file__).parents[4] / "ee/hogai/sandbox/turn_event_contract.json").read_text()
-            )
-        ]
-    )
-    def test_session_update_contract(self, _name: str, event: dict[str, object], expected: bool) -> None:
-        self.assertEqual(_is_session_update(event), expected)
+def _turn_contract_cases() -> list[tuple[str, dict[str, object], dict[str, bool]]]:
+    fixture = json.loads((Path(__file__).with_name("fixtures") / "turn_event_contract.json").read_text())
+    return [(case["name"], case["event"], case["expect"]) for case in fixture]
+
+
+class TestTurnEventContract(SimpleTestCase):
+    @parameterized.expand(_turn_contract_cases())
+    def test_turn_event_contract(self, name: str, event: dict[str, object], expected: dict[str, bool]) -> None:
+        self.assertEqual(_is_session_update(event), expected["session_update"], name)
+        self.assertEqual(is_turn_complete(event), expected["turn_complete"], name)
+        self.assertEqual(is_idle_resume_turn_complete(event), expected["idle_resume"], name)
+        self.assertEqual(pi_turn_error(event), expected["pi_error"], name)
+        self.assertEqual(turn_completed_successfully(event), expected["successful"], name)
 
 
 class TestTaskRunEventIngest(TestCase):
@@ -710,7 +717,7 @@ class TestTaskRunEventIngest(TestCase):
             return
         send_push.assert_called_once()
         user_id, title, push_body, data, _suppressed = send_push.call_args.args
-        self.assertEqual((user_id, title, push_body), (creator.id, "PostHog", '"Test Task" needs your input'))
+        self.assertEqual((user_id, title, push_body), (creator.id, "Hoggium", '"Test Task" needs your input'))
         self.assertEqual(
             data,
             {

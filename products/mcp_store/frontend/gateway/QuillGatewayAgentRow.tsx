@@ -1,5 +1,5 @@
 import { IconChevronRight, IconSparkles } from '@posthog/icons'
-import { Card, Switch, Text } from '@posthog/quill'
+import { Card, Switch, Text } from '@hoggium/quill'
 
 import { MCPServiceAccountApi } from '../generated/api.schemas'
 

@@ -1,9 +1,9 @@
-import type { PostHogAPIClient } from "@posthog/api-client/posthog-client";
-import { userGithubIntegrationKeys } from "@posthog/core/integrations/repositoryKeys";
-import { useOptionalAuthenticatedClient } from "@posthog/ui/features/auth/authClient";
-import { useAuthStateValue } from "@posthog/ui/features/auth/store";
-import { invalidateGithubQueries } from "@posthog/ui/features/integrations/useGithubUserConnect";
-import { toast } from "@posthog/ui/primitives/toast";
+import type { PostHogAPIClient } from "@hoggium/api-client/posthog-client";
+import { userGithubIntegrationKeys } from "@hoggium/core/integrations/repositoryKeys";
+import { useOptionalAuthenticatedClient } from "@hoggium/ui/features/auth/authClient";
+import { useAuthStateValue } from "@hoggium/ui/features/auth/store";
+import { invalidateGithubQueries } from "@hoggium/ui/features/integrations/useGithubUserConnect";
+import { toast } from "@hoggium/ui/primitives/toast";
 import {
   type UseMutationResult,
   useMutation,

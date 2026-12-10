@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { Badge, Button } from '@posthog/quill'
+import { Badge, Button } from '@hoggium/quill'
 
 import { CatalogTableRow, ProposalDecision, hasPendingProposal } from '../catalogTableRows'
 import { catalogTablesLogic } from '../catalogTablesLogic'

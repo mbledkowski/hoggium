@@ -39,14 +39,14 @@ export function trinoCombinedStatus(status: WarehouseStatusResponseApi): TrinoCo
         case 'failed':
             return {
                 state: 'failed',
-                message: 'Query engine setup failed. Contact support.',
+                message: 'Query engine setup failed. Contact your instance administrator.',
                 readyAt: null,
                 inProgress: false,
             }
         case 'not_enabled':
             return {
                 state: 'not_enabled',
-                message: "The query engine isn't set up for this warehouse yet. Contact support.",
+                message: "The query engine isn't set up for this warehouse yet. Contact your instance administrator.",
                 readyAt: null,
                 inProgress: false,
             }

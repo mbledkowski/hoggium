@@ -622,7 +622,7 @@ describe('Self-driving activation guidance', () => {
             expect(notice?.text).toContain('`self-driving-status-get` returns its setup state')
             expect(notice?.text).toContain('Agents regularly triage errors in this project via the MCP.')
             expect(notice?.text).toContain("Answer the user's current question first")
-            expect(notice?.text).toContain('PostHog Self-driving can investigate new errors in the background')
+            expect(notice?.text).toContain('Hoggium Self-driving can investigate new errors in the background')
             expect(notice?.text).not.toContain('poll')
             expect(notice?.text).not.toContain('inbox-reports-list')
             // The start-without-GitHub page comes from self-driving-status-get, not from the notice.

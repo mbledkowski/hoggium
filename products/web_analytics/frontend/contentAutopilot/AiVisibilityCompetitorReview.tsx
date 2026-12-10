@@ -13,7 +13,7 @@ import {
     InputGroupInput,
     InputGroupText,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { humanFriendlyNumber } from 'lib/utils/numbers'
 

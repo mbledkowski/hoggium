@@ -14,7 +14,7 @@ import {
 import {
   buildEnrichmentOccurrences,
   type EnrichmentOccurrence,
-} from "@posthog/core/code-editor/buildEnrichmentOccurrences";
+} from "@hoggium/core/code-editor/buildEnrichmentOccurrences";
 import type { SerializedEnrichment } from "@posthog/shared";
 import { useEnrichmentPopoverStore } from "../stores/enrichmentPopoverStore";
 

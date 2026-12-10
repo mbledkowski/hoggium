@@ -1,4 +1,4 @@
-import { Badge, Checkbox, Field, FieldContent, FieldDescription, FieldLabel } from '@posthog/quill'
+import { Badge, Checkbox, Field, FieldContent, FieldDescription, FieldLabel } from '@hoggium/quill'
 
 import { cn } from 'lib/utils/css-classes'
 

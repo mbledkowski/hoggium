@@ -1,7 +1,7 @@
 import {
   SETTINGS_PAGE_LABELS,
   type SettingsCategory,
-} from "@posthog/ui/features/settings/types";
+} from "@hoggium/ui/features/settings/types";
 
 export interface SettingsSearchEntry {
   category: SettingsCategory;
@@ -26,7 +26,7 @@ const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
   },
   {
     category: "general",
-    label: "PostHog account",
+    label: "Hoggium account",
     keywords: ["billing", "manage account", "email"],
   },
   {

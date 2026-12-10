@@ -1,6 +1,6 @@
 import { Tooltip, TooltipContent, TooltipTrigger } from "@posthog/quill";
 import type { SignalReportActionability } from "@posthog/shared/domain-types";
-import { InboxBadge } from "@posthog/ui/features/inbox/components/utils/InboxBadge";
+import { InboxBadge } from "@hoggium/ui/features/inbox/components/utils/InboxBadge";
 import type { ReactNode } from "react";
 
 const ACTIONABILITY_STYLE: Record<

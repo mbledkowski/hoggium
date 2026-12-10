@@ -75,13 +75,12 @@ describe('mobile AI runtime selection', () => {
         jest.clearAllMocks()
         jest.mocked(getConversation).mockReset()
         jest.mocked(useDataMode).mockReturnValue('live')
-        jest.mocked(useProjectScope).mockReturnValue({ host: 'https://us.posthog.com', projectId: 42 })
+        jest.mocked(useProjectScope).mockReturnValue({ host: 'https://hoggium.example.com', projectId: 42 })
     })
 
     test.each([
-        ['https://us.posthog.com', 2, 'sandbox'],
-        ['https://us.posthog.com', 42, 'classic'],
-        ['https://eu.posthog.com', 2, 'classic'],
+        ['https://hoggium.example.com', 2, 'classic'],
+        ['https://hoggium.example.com', 42, 'classic'],
         ['https://example.com', 2, 'classic'],
         ['http://localhost:8010', 2, 'classic'],
     ])('selects %s project %s as %s', (host, projectId, runtime) => {
@@ -111,7 +110,7 @@ describe('mobile AI runtime selection', () => {
     })
 
     test('an existing classic conversation stays classic in the agent project', async () => {
-        jest.mocked(useProjectScope).mockReturnValue({ host: 'https://us.posthog.com', projectId: 2 })
+        jest.mocked(useProjectScope).mockReturnValue({ host: 'https://hoggium.example.com', projectId: 2 })
         jest.mocked(getConversation).mockResolvedValue({ agent_runtime: 'langgraph' } as Awaited<
             ReturnType<typeof getConversation>
         >)

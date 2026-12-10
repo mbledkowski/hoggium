@@ -1,4 +1,4 @@
-import type { AutoresearchDraftConfig } from "@posthog/core/autoresearch/schemas";
+import type { AutoresearchDraftConfig } from "@hoggium/core/autoresearch/schemas";
 import { create } from "zustand";
 
 /**

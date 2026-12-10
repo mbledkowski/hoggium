@@ -1,9 +1,9 @@
-import { connectivityStore } from "@posthog/core/connectivity/connectivityStore";
+import { connectivityStore } from "@hoggium/core/connectivity/connectivityStore";
 import {
   SESSION_SERVICE,
   type SessionService,
-} from "@posthog/core/sessions/sessionService";
-import type { Contribution } from "@posthog/di/contribution";
+} from "@hoggium/core/sessions/sessionService";
+import type { Contribution } from "@hoggium/di/contribution";
 import { inject, injectable } from "inversify";
 
 /**

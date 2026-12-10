@@ -936,7 +936,7 @@ class AssistantHogQLQuery(BaseModel):
     query: str = Field(
         ...,
         description=(
-            "SQL SELECT statement to execute. Mostly standard ClickHouse SQL with PostHog-specific additions."
+            "SQL SELECT statement to execute. Mostly standard ClickHouse SQL with Hoggium-specific additions."
         ),
     )
 
@@ -6440,7 +6440,7 @@ class ExperimentWarehouseNativeExposureConfig(BaseModel):
         ...,
         description=(
             "Read-only SQL in the warehouse's dialect, returning one row per exposure"
-            " with `entity_id`, `variant` and `timestamp` columns. PostHog keeps the"
+            " with `entity_id`, `variant` and `timestamp` columns. Hoggium keeps the"
             " first exposure per entity and applies the experiment's date range and"
             " multiple-variant handling."
         ),
@@ -6901,7 +6901,7 @@ class HogQLQueryModifiers(BaseModel):
             "Read events from the native JSON events table (`true`) or the legacy"
             " events table (`false`). When unset, a staff person's tab switch or"
             " `ph_new_events_schema` cookie applies, then the project. A project reads"
-            " the native table once PostHog has moved it there. Before that, it can opt"
+            " the native table once Hoggium has moved it there. Before that, it can opt"
             " in early by storing `true` here in its project settings. A stored `false`"
             " is ignored."
         ),
@@ -30700,7 +30700,7 @@ class WebGoalsQuery(BaseModel):
         default=None,
         description=(
             "Opt this specific query into the web_goals_query precompute path. Requires"
-            " the `web-analytics-precompute-toggle` PostHog feature flag to be on for"
+            " the `web-analytics-precompute-toggle` Hoggium feature flag to be on for"
             " the team's organization for the gate to pass. *"
         ),
     )
@@ -30789,7 +30789,7 @@ class WebOverviewQuery(BaseModel):
         default=None,
         description=(
             "Opt this specific query into the web_overview_query precompute path."
-            " Requires the `web-analytics-precompute-toggle` PostHog feature flag to be"
+            " Requires the `web-analytics-precompute-toggle` Hoggium feature flag to be"
             " on for the team's organization for the gate to pass. *"
         ),
     )
@@ -30949,7 +30949,7 @@ class WebStatsTableQuery(BaseModel):
         default=None,
         description=(
             "Opt this specific query into the web stats table precompute path. Requires"
-            " the `web-analytics-precompute-toggle` PostHog feature flag to be on for"
+            " the `web-analytics-precompute-toggle` Hoggium feature flag to be on for"
             " the team's organization for the gate to pass. *"
         ),
     )
@@ -33357,7 +33357,7 @@ class ExperimentExposureQueryResponse(BaseModel):
         description=(
             "Exposed persons or groups by the SDK library (`$lib`) of their first"
             " exposure. A missing library reads as `$$_posthog_breakdown_null_$$`. Only"
-            " the libraries of PostHog's own SDKs keep their own key; any other value"
+            " the libraries of Hoggium's own SDKs keep their own key; any other value"
             " counts under `$$_posthog_breakdown_other_$$`. Absent when the exposures"
             " come from the precomputed table or from an activation event, which carry"
             " no library."
@@ -35089,7 +35089,7 @@ class QueryResponseAlternative20(BaseModel):
         description=(
             "Exposed persons or groups by the SDK library (`$lib`) of their first"
             " exposure. A missing library reads as `$$_posthog_breakdown_null_$$`. Only"
-            " the libraries of PostHog's own SDKs keep their own key; any other value"
+            " the libraries of Hoggium's own SDKs keep their own key; any other value"
             " counts under `$$_posthog_breakdown_other_$$`. Absent when the exposures"
             " come from the precomputed table or from an activation event, which carry"
             " no library."
@@ -36356,7 +36356,7 @@ class CachedExperimentExposureQueryResponse(BaseModel):
         description=(
             "Exposed persons or groups by the SDK library (`$lib`) of their first"
             " exposure. A missing library reads as `$$_posthog_breakdown_null_$$`. Only"
-            " the libraries of PostHog's own SDKs keep their own key; any other value"
+            " the libraries of Hoggium's own SDKs keep their own key; any other value"
             " counts under `$$_posthog_breakdown_other_$$`. Absent when the exposures"
             " come from the precomputed table or from an activation event, which carry"
             " no library."
@@ -37173,7 +37173,7 @@ class WebVitalsPathBreakdownQuery(BaseModel):
         default=None,
         description=(
             "Opt this specific query into the web vitals path breakdown precompute"
-            " path. Requires the `web-analytics-precompute-toggle` PostHog feature flag"
+            " path. Requires the `web-analytics-precompute-toggle` Hoggium feature flag"
             " to be on for the team's organization for the gate to pass. *"
         ),
     )
@@ -38675,7 +38675,7 @@ class DatabaseSchemaQuery(BaseModel):
     )
     executionTarget: ExecutionTarget | None = Field(
         default=None,
-        description=("Select the native managed Trino catalog instead of the default PostHog catalog."),
+        description=("Select the native managed Trino catalog instead of the default Hoggium catalog."),
     )
     includeFields: bool | None = Field(
         default=None,
@@ -40175,10 +40175,10 @@ class QueryRequest(BaseModel):
     ) = Field(
         ...,
         description=(
-            "Submit a JSON string representing a query for PostHog data analysis, for"
+            "Submit a JSON string representing a query for Hoggium data analysis, for"
             ' example a HogQL query.\n\nExample payload:\n\n```\n\n{"query": {"kind":'
             ' "HogQLQuery", "query": "select * from events limit 100"}}\n\n```\n\nFor'
-            " more details on HogQL queries, see the [PostHog HogQL"
+            " more details on HogQL queries, see the [Hoggium HogQL"
             " documentation](/docs/hogql#api-access)."
         ),
         discriminator="kind",

@@ -12,7 +12,7 @@ export const getIOSInstallSteps = (ctx: OnboardingComponentsContext): StepDefini
             content: (
                 <>
                     <Markdown>
-                        Install via Swift Package Manager. PostHog requires Xcode 26 or later, and iOS 15, macOS 12,
+                        Install via Swift Package Manager. Hoggium requires Xcode 26 or later, and iOS 15, macOS 12,
                         tvOS 15, watchOS 10, or visionOS 1 or later.
                     </Markdown>
                     <CodeBlock
@@ -39,11 +39,11 @@ export const getIOSInstallSteps = (ctx: OnboardingComponentsContext): StepDefini
             ),
         },
         {
-            title: 'Configure PostHog',
+            title: 'Configure Hoggium',
             badge: 'required',
             content: (
                 <>
-                    <Markdown>Initialize PostHog in your AppDelegate:</Markdown>
+                    <Markdown>Initialize Hoggium in your AppDelegate:</Markdown>
                     <CodeBlock
                         blocks={[
                             {
@@ -84,7 +84,7 @@ export const getIOSEventStep = (ctx: OnboardingComponentsContext): StepDefinitio
         content: (
             <>
                 <Markdown>
-                    Once installed, PostHog will automatically start capturing events. You can also manually send events
+                    Once installed, Hoggium will automatically start capturing events. You can also manually send events
                     to test your integration:
                 </Markdown>
                 <CodeBlock

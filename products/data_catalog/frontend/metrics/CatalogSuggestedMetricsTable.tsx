@@ -2,7 +2,7 @@ import { useValues } from 'kea'
 import { useCallback, useMemo, useState } from 'react'
 
 import { IconChevronRight } from '@posthog/icons'
-import { Button, DataTable, type DataTableProps, Text, cn } from '@posthog/quill'
+import { Button, DataTable, type DataTableProps, Text, cn } from '@hoggium/quill'
 
 import { Language } from 'lib/components/CodeSnippet'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'

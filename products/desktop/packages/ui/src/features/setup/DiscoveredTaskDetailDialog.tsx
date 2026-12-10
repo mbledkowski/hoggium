@@ -1,8 +1,8 @@
 import { PlusIcon, SparkleIcon } from "@phosphor-icons/react";
-import { buildDiscoveredTaskPrompt } from "@posthog/core/setup/buildDiscoveredTaskPrompt";
-import type { DiscoveredTask } from "@posthog/core/setup/types";
+import { buildDiscoveredTaskPrompt } from "@hoggium/core/setup/buildDiscoveredTaskPrompt";
+import type { DiscoveredTask } from "@hoggium/core/setup/types";
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
-import { openTaskInput } from "@posthog/ui/router/useOpenTask";
+import { openTaskInput } from "@hoggium/ui/router/useOpenTask";
 import {
   Box,
   Dialog,

@@ -1,10 +1,8 @@
 import { useActions, useValues } from 'kea'
 
-import * as magnifyingGlassPng from '@posthog/brand/hoggies/png/magnifying-glass'
 import { IconLaptop, IconLeave } from '@posthog/icons'
 import { LemonButton, LemonDialog, LemonTable, LemonTag } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 import { humanFriendlyDetailedTime } from 'lib/utils/datetime'
 
@@ -12,8 +10,6 @@ import { UserAuthSessionApi } from '~/generated/core/api.schemas'
 
 import { loginSessionsLogic } from './loginSessionsLogic'
 import { QuillLoginSessions } from './QuillLoginSessions'
-
-const HedgehogMagnifyingGlass = pngHoggie(magnifyingGlassPng)
 
 export function LoginSessions(): JSX.Element {
     const { loginSessions, loginSessionsLoading } = useValues(loginSessionsLogic)
@@ -25,7 +21,7 @@ export function LoginSessions(): JSX.Element {
     const handleRevoke = (session: UserAuthSessionApi): void => {
         LemonDialog.open({
             title: 'Log out of this device?',
-            description: 'This device will be signed out of your PostHog account immediately.',
+            description: 'This device will be signed out of your Hoggium account immediately.',
             primaryButton: {
                 children: 'Log out',
                 status: 'danger',
@@ -38,7 +34,7 @@ export function LoginSessions(): JSX.Element {
     const handleRevokeOthers = (): void => {
         LemonDialog.open({
             title: 'Log out everywhere else?',
-            description: 'Every device except this one will be signed out of your PostHog account immediately.',
+            description: 'Every device except this one will be signed out of your Hoggium account immediately.',
             primaryButton: {
                 children: 'Log out everywhere else',
                 status: 'danger',
@@ -134,17 +130,14 @@ export function LoginSessions(): JSX.Element {
                     },
                 ]}
                 emptyState={
-                    <div className="flex items-center gap-4 py-4">
-                        <HedgehogMagnifyingGlass className="w-16 h-16" />
-                        <div>
-                            <div className="flex items-center gap-2 font-semibold">
-                                <IconLaptop className="text-xl text-secondary" />
-                                No active logins found
-                            </div>
-                            <p className="text-secondary mt-1 mb-0">
-                                Devices signed in to your account will appear here.
-                            </p>
+                    <div className="py-4">
+                        <div className="flex items-center gap-2 font-semibold">
+                            <IconLaptop className="text-xl text-secondary" />
+                            No active logins found
                         </div>
+                        <p className="text-secondary mt-1 mb-0">
+                            Devices signed in to your account will appear here.
+                        </p>
                     </div>
                 }
             />

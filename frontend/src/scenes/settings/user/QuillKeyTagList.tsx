@@ -1,4 +1,4 @@
-import { Badge, Button } from '@posthog/quill'
+import { Badge, Button } from '@hoggium/quill'
 
 const VISIBLE_TAGS = 4
 

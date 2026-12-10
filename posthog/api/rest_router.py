@@ -140,7 +140,7 @@ projects_router.register(
 
 # Tasks endpoints
 
-# PostHog Desktop invites (not project-scoped)
+# Hoggium Desktop invites (not project-scoped)
 
 # Seats (proxied to billing service)
 

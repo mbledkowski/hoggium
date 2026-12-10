@@ -38,7 +38,7 @@ from products.tasks.backend.models import Task, TaskRun
 def create_test_task(repository=None):
     with transaction.atomic():
         team = Team.objects.get(id=1)
-        user = User.objects.get(email="test@posthog.com")
+        user = User.objects.get(email="test@example.com")
 
         if repository:
             parts = repository.split("/")

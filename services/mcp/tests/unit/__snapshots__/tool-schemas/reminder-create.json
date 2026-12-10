@@ -76,7 +76,7 @@
                     "type": "null"
                 }
             ],
-            "description": "Optional PostHog resource this reminder is about. One of: dashboard, insight, experiment, feature_flag, survey, notebook, replay, error_tracking. Resources are project-scoped, so a team must be set when this is provided."
+            "description": "Optional Hoggium resource this reminder is about. One of: dashboard, insight, experiment, feature_flag, survey, notebook, replay, error_tracking. Resources are project-scoped, so a team must be set when this is provided."
         },
         "scheduled_at": {
             "anyOf": [

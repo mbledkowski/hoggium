@@ -9,8 +9,8 @@ import {
     ReferenceLines,
     TimeSeriesBarChart,
     ValueLabels,
-} from '@posthog/quill-charts'
-import type { BarChartConfig, PointClickData, TimeSeriesBarChartConfig, TooltipContext } from '@posthog/quill-charts'
+} from '@hoggium/quill-charts'
+import type { BarChartConfig, PointClickData, TimeSeriesBarChartConfig, TooltipContext } from '@hoggium/quill-charts'
 
 import { makeChartErrorHandler } from 'lib/charts/chartErrorHandler'
 import { useChartTheme, useChartConfig, useDateRangeZoom } from 'lib/charts/hooks'

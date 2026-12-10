@@ -2,10 +2,67 @@ package core
 
 import (
 	"fmt"
+	"os"
 	"os/exec"
 	"strconv"
 	"strings"
 )
+
+const (
+	InstallDir = "hoggium"
+	// ComposeProjectName is the fixed Docker Compose project for a Hobby install. It keeps the
+	// installer's containers and volumes separate from any other project and makes plain
+	// `docker-compose` commands in the install directory reach the same stack.
+	ComposeProjectName = "hoggium-hobby"
+	legacyInstallMsg   = "Install Hoggium in a new directory. Existing installations are not upgraded in place."
+)
+
+func ExistingInstall() bool {
+	return DirExists(InstallDir)
+}
+
+func RejectLegacyInstall() error {
+	if DirExists("posthog") {
+		return fmt.Errorf("%s", legacyInstallMsg)
+	}
+	data, err := os.ReadFile(".env")
+	if err != nil && !os.IsNotExist(err) {
+		return fmt.Errorf("cannot read .env: %w", err)
+	}
+	for _, line := range strings.Split(string(data), "\n") {
+		if strings.HasPrefix(strings.TrimSpace(line), "POSTHOG_SECRET=") {
+			return fmt.Errorf("%s", legacyInstallMsg)
+		}
+	}
+	if FileExists("docker-compose.yml") && strings.TrimSpace(ReadEnvValue("COMPOSE_PROJECT_NAME")) == "" {
+		return fmt.Errorf("cannot determine the existing Compose project; set COMPOSE_PROJECT_NAME in .env to the project used by this installation before retrying")
+	}
+	return nil
+}
+
+// InstalledComposeProject is the Compose project of the stack in this directory: the
+// COMPOSE_PROJECT_NAME recorded in .env, preserved verbatim even when it is not the
+// fresh-install default, because changing it would orphan the stack's volumes. A directory
+// with no such value defaults to ComposeProjectName.
+func InstalledComposeProject() string {
+	if value := strings.TrimSpace(ReadEnvValue("COMPOSE_PROJECT_NAME")); value != "" {
+		return value
+	}
+	return ComposeProjectName
+}
+
+// PinInstalledComposeProject scrub ambient Compose variables from this process and pin the
+// installed project, so every Compose command the installer runs (including the service
+// migration check and the final stop/up) targets this install's stack and never a shell
+// set up for another project. It only sets this process's environment.
+func PinInstalledComposeProject() {
+	for _, key := range []string{"COMPOSE_FILE", "COMPOSE_PROFILES", "CADDY_HOST", "CADDY_TLS_BLOCK"} {
+		_ = os.Unsetenv(key)
+	}
+	project := InstalledComposeProject()
+	_ = os.Setenv("COMPOSE_PROJECT_NAME", project)
+	_ = os.Setenv("HOGGIUM_COMPOSE_PROJECT", project)
+}
 
 type CheckStatus int
 
@@ -36,35 +93,7 @@ func GetChecks() []Check {
 		{Name: "Memory (8GB+ recommended)", Run: checkMemory},
 		{Name: "Disk space available", Run: checkDiskSpace},
 		{Name: "Network connectivity", Run: checkNetwork},
-		{Name: "Docker volumes", Run: checkDockerVolumes},
-		{Name: "Not a versioned release", Run: checkVersionedRelease},
-		{Name: "Object storage", Run: checkObjectStorage},
 	}
-}
-
-// Versioned releases ship posthog/version.py and may have async migrations pending, which current PostHog can no longer run.
-func checkVersionedRelease() CheckResult {
-	if FileExists("posthog/posthog/version.py") {
-		return CheckResult{Err: fmt.Errorf("this install is on a versioned PostHog release: complete every pending migration at /instance/async_migrations before upgrading")}
-	}
-	return CheckResult{Passed: true, Detail: "OK"}
-}
-
-func checkObjectStorage() CheckResult {
-	logger := GetLogger()
-
-	if !DirExists("posthog") {
-		logger.Debug("posthog directory not found, skipping object storage check")
-		return CheckResult{Passed: true, Detail: "new install"}
-	}
-
-	warning := GetObjectStorageWarning()
-	if warning == "" {
-		return CheckResult{Passed: true, Detail: "SeaweedFS"}
-	}
-
-	logger.WriteString("⚠ " + warning + "\n")
-	return CheckResult{Passed: true, Warning: true, Detail: "legacy MinIO objects need copying"}
 }
 
 func checkDocker() CheckResult {
@@ -183,32 +212,4 @@ func checkNetwork() CheckResult {
 	}
 	logger.WriteString("✓ Connected to github.com\n")
 	return CheckResult{Passed: true, Detail: "Connected"}
-}
-
-func checkDockerVolumes() CheckResult {
-	logger := GetLogger()
-
-	if !DirExists("posthog") {
-		logger.Debug("posthog directory not found, skipping volume check")
-		logger.WriteString("New installation, skipping volume check\n")
-		return CheckResult{Passed: true, Detail: "new install"}
-	}
-
-	logger.WriteString("Checking for named Docker volumes...\n")
-	hasPostgres, hasClickhouse := CheckDockerVolumes()
-	logger.Debug("Docker volumes: postgres=%v, clickhouse=%v", hasPostgres, hasClickhouse)
-
-	if hasPostgres && hasClickhouse {
-		logger.WriteString("✓ Named volumes found\n")
-		return CheckResult{Passed: true, Detail: "postgres-data, clickhouse-data"}
-	}
-
-	warning := GetVolumeWarning()
-	logger.Debug("Volume warning: %q", warning)
-	if warning != "" {
-		logger.WriteString("⚠ " + warning + "\n")
-		return CheckResult{Passed: true, Warning: true, Detail: "volumes may be anonymous (pre-1.39)"}
-	}
-
-	return CheckResult{Passed: true, Detail: "OK"}
 }

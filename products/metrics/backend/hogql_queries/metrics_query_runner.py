@@ -481,7 +481,7 @@ class MetricsQueryRunner(TailRefreshMixin, AnalyticsQueryRunner[MetricsQueryResp
         return ResolvedDateRangeResponse(date_from=self._date_from, date_to=self._date_range.date_to())
 
     def apply_dashboard_filters(self, dashboard_filter: DashboardFilter) -> None:
-        # Metric label predicates are not PostHog property filters, so the dashboard's
+        # Metric label predicates are not Hoggium property filters, so the dashboard's
         # property filters do not apply. Its date range and variables do, in all three languages.
         if dashboard_filter.date_from or dashboard_filter.date_to:
             self.query.dateRange = DateRange(

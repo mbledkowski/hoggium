@@ -4,7 +4,7 @@ Cloudflare Worker behind `oauth.posthog.com`.
 It gives OAuth clients a single set of endpoints in front of both PostHog Cloud regions (`us.posthog.com` and `eu.posthog.com`) and routes each request to the region the user belongs to.
 
 Without it, every integration would have to ship two sets of OAuth URLs and ask users which region they are on before the flow starts.
-The PostHog MCP server and PostHog Desktop both point at this worker, and new integrations should too.
+The Hoggium MCP server and Hoggium Desktop both point at this worker, and new integrations should too.
 
 The worker is stateless apart from a KV namespace (`AUTH_KV`) that remembers which region a flow picked and the client registrations it created in each region.
 Access tokens are issued and validated only by the regional PostHog instances.
@@ -134,11 +134,11 @@ KV is eventually consistent across Cloudflare's edge locations, so this single-u
 ## Development
 
 ```sh
-pnpm --filter @posthog/auth-proxy install
-pnpm --filter @posthog/auth-proxy dev        # wrangler dev
-pnpm --filter @posthog/auth-proxy test       # vitest
-pnpm --filter @posthog/auth-proxy typecheck  # tsc --noEmit
-pnpm --filter @posthog/auth-proxy cf-typegen # regenerate worker types
+pnpm --filter @hoggium/auth-proxy install
+pnpm --filter @hoggium/auth-proxy dev        # wrangler dev
+pnpm --filter @hoggium/auth-proxy test       # vitest
+pnpm --filter @hoggium/auth-proxy typecheck  # tsc --noEmit
+pnpm --filter @hoggium/auth-proxy cf-typegen # regenerate worker types
 ```
 
 The worker always talks to production `us.posthog.com` and `eu.posthog.com`; there is no local-instance mode.
@@ -150,9 +150,9 @@ CI runs the typecheck and the test suite on any change under `services/oauth-pro
 ## Deploying
 
 ```sh
-pnpm --filter @posthog/auth-proxy deploy
+pnpm --filter @hoggium/auth-proxy deploy
 ```
 
-This needs Cloudflare credentials for the PostHog account.
+This needs Cloudflare credentials for the Hoggium account.
 The worker name, KV binding, and observability settings live in `wrangler.jsonc`.
 Secrets are not in that file. wrangler has no declaration for a `secret put` secret, so `wrangler.jsonc` only names them in a comment and the typed contract lives on `Env` in `src/index.ts`.

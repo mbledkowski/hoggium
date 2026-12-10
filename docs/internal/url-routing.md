@@ -8,12 +8,14 @@ View implementations live outside the URL configuration.
 - `posthog/api/oauth/toolbar_views.py` handles toolbar and forum authorization redirects.
 - `posthog/views.py` owns the server-error and debug metrics views alongside the existing operational views.
 - `posthog/api/playwright_setup.py` owns test setup and the test-only event deletion view.
-- `posthog/ee_urls.py` loads optional Enterprise routes and extends the API router before its URLs are evaluated.
+- `posthog/admin/urls.py` owns Hoggium Admin at `/admin/console/` and Django admin at `/admin/`. It redirects `/admin` to `/admin/` and registers model admins before building their URLs. Set `ADMIN_PORTAL_ENABLED=false` to leave both admin surfaces unmounted.
+- `posthog/ee_urls.py` loads optional Enterprise routes and extends the API router before its URLs are evaluated. It is empty on FOSS and is not required for admin.
 
 Keep routing declarative and preserve precedence when adding an entry.
 The EU personal-spend override comes before the API router.
 The API fallback comes after API endpoints.
 GitHub and Slack identity callbacks come before the generic social-auth routes.
+Console URLs and their redirects come before the Django admin catch-all, which stays last inside the admin mount.
 Public frontend routes come before the authenticated catch-all, which stays last.
 
 The metrics endpoint is available only with `DEBUG`.
@@ -29,7 +31,7 @@ A product declares its root paths in `products/<product>/backend/routes.py`, bes
 - `webhook_urlpatterns`, mounted at `webhooks/<product>/`
 
 `<product>` is the product directory name, underscores included.
-Routes in each list are relative to the mount, so `path("pandadoc", ...)` in `products/legal_documents/` serves `/api/legal_documents/pandadoc`.
+Routes in each list are relative to the mount, so a `path("webhooks", ...)` in a product's routes.py serves `/api/<product>/webhooks`.
 
 `posthog/product_urls.py` turns each list into a `path(<prefix>, include(<list>))` mount, and `posthog/urls.py` splices every product's mounts into one slot: after every core `api/` route, and before the `^api.+` fallback and the frontend catch-all.
 Precedence stays one list to read, and a product that adds a path does not touch core.

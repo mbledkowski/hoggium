@@ -10,7 +10,7 @@ import {
     SelectTrigger,
     SelectValue,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import type { WorkloadConditionRow } from './workloadConditionPresets'
 

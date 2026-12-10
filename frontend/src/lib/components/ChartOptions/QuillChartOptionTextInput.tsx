@@ -1,6 +1,6 @@
 import { useId } from 'react'
 
-import { Field, Input } from '@posthog/quill'
+import { Field, Input } from '@hoggium/quill'
 
 import type { ChartOptionTextInputProps } from './ChartOptionTextInput'
 import { QuillChartOptionLabel } from './QuillChartOptionLabel'

@@ -1,6 +1,6 @@
 apiVersion: v2
 name: posthog-metrics-agent
-description: Scrapes Prometheus /metrics endpoints in your cluster, or pulls Google Cloud Monitoring metrics, and forwards them to PostHog
+description: Scrapes Prometheus /metrics endpoints in your cluster, or pulls Google Cloud Monitoring metrics, and forwards them to Hoggium
 type: application
 version: 0.3.0
 # The image tag installs pin to by default. CD publishes the image under this

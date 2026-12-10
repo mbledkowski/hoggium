@@ -22,7 +22,7 @@ function OptedOutBanner({ isCollapsed }: { isCollapsed: boolean }): JSX.Element 
 }
 
 const meta: Meta<typeof OptedOutBanner> = {
-    title: 'Layout/Navigation sidebar/PostHog Team cohort banner',
+    title: 'Layout/Navigation sidebar/Hoggium Team cohort banner',
     component: OptedOutBanner,
     decorators: [withOptedOutOfCohort],
     parameters: {

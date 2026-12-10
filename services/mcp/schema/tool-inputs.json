@@ -15,100 +15,6 @@
                 }
             }
         },
-        "BillingSpendBreakdownsSchema": {
-            "description": "Dimensions to break spend down by. Pass `[\"type\"]` for per-product series, `[\"team\"]` for one series per project summed across products, or `[\"type\",\"team\"]` for per-project series within each product. Omit for one aggregate series.",
-            "anyOf": [
-                {
-                    "type": "array",
-                    "items": {
-                        "type": "string",
-                        "enum": ["type", "team"]
-                    }
-                },
-                {
-                    "type": "null"
-                }
-            ]
-        },
-        "BillingTeamIdsSchema": {
-            "description": "Project IDs to filter by, e.g. `[1,2]`. Omit for every project this request can see: all organization projects for full billing access, or the member-visible and token-scoped projects for member read-only access.",
-            "anyOf": [
-                {
-                    "type": "array",
-                    "items": {
-                        "type": "integer",
-                        "exclusiveMinimum": 0,
-                        "maximum": 9007199254740991
-                    }
-                },
-                {
-                    "type": "null"
-                }
-            ]
-        },
-        "BillingUsageBreakdownsSchema": {
-            "description": "Dimensions to break usage down by. Pass `[\"type\"]` for per-usage-type series or `[\"type\",\"team\"]` for per-project series within each usage type. Team breakdowns require `\"type\"`; do not pass `[\"team\"]` by itself. Omit for one aggregate series.",
-            "anyOf": [
-                {
-                    "type": "array",
-                    "items": {
-                        "type": "string",
-                        "enum": ["type", "team"]
-                    }
-                },
-                {
-                    "type": "null"
-                }
-            ]
-        },
-        "BillingUsageTypesSchema": {
-            "description": "Array of usage type identifiers to filter on. Valid values: event_count_in_period, exceptions_captured_in_period, recording_count_in_period, rows_synced_in_period, free_historical_rows_synced_in_period, survey_responses_count_in_period, mobile_recording_count_in_period, mobile_billable_recording_count_in_period, billable_feature_flag_requests_count_in_period, enhanced_persons_event_count_in_period, ai_event_count_in_period, cdp_billable_invocations_in_period, rows_exported_in_period, ai_credits_used_in_period, signals_credits_used_in_period, signals_spend_credits_used_in_period, posthog_code_credits_used_in_period, posthog_code_token_credits_used_in_period, sandbox_compute_credits_used_in_period, sandbox_compute_cpu_millicore_seconds_in_period, sandbox_compute_memory_mib_seconds_in_period, workflow_emails_sent_in_period, workflow_billable_invocations_in_period, logs_and_traces_mb_in_period, logs_mb_in_period, apm_tracing_mb_in_period, logs_retention_30d_mb_in_period, logs_retention_mb_days_in_period, replay_vision_credits_used_in_period, mcp_event_count_in_period, data_pipelines, group_analytics. E.g. [\"event_count_in_period\",\"recording_count_in_period\"]. Omit for all types.",
-            "anyOf": [
-                {
-                    "type": "array",
-                    "items": {
-                        "type": "string",
-                        "enum": [
-                            "event_count_in_period",
-                            "exceptions_captured_in_period",
-                            "recording_count_in_period",
-                            "rows_synced_in_period",
-                            "free_historical_rows_synced_in_period",
-                            "survey_responses_count_in_period",
-                            "mobile_recording_count_in_period",
-                            "mobile_billable_recording_count_in_period",
-                            "billable_feature_flag_requests_count_in_period",
-                            "enhanced_persons_event_count_in_period",
-                            "ai_event_count_in_period",
-                            "cdp_billable_invocations_in_period",
-                            "rows_exported_in_period",
-                            "ai_credits_used_in_period",
-                            "signals_credits_used_in_period",
-                            "signals_spend_credits_used_in_period",
-                            "posthog_code_credits_used_in_period",
-                            "posthog_code_token_credits_used_in_period",
-                            "sandbox_compute_credits_used_in_period",
-                            "sandbox_compute_cpu_millicore_seconds_in_period",
-                            "sandbox_compute_memory_mib_seconds_in_period",
-                            "workflow_emails_sent_in_period",
-                            "workflow_billable_invocations_in_period",
-                            "logs_and_traces_mb_in_period",
-                            "logs_mb_in_period",
-                            "apm_tracing_mb_in_period",
-                            "logs_retention_30d_mb_in_period",
-                            "logs_retention_mb_days_in_period",
-                            "replay_vision_credits_used_in_period",
-                            "mcp_event_count_in_period",
-                            "data_pipelines",
-                            "group_analytics"
-                        ]
-                    }
-                },
-                {
-                    "type": "null"
-                }
-            ]
-        },
         "BusinessKnowledgeUrlSourceCreateSchema": {
             "type": "object",
             "properties": {
@@ -803,54 +709,6 @@
             },
             "required": ["query"]
         },
-        "ExperimentHealthGetSchema": {
-            "type": "object",
-            "properties": {
-                "id": {
-                    "type": "number",
-                    "description": "The ID of the experiment to check"
-                }
-            },
-            "required": ["id"]
-        },
-        "ExperimentResultsGetSchema": {
-            "type": "object",
-            "properties": {
-                "id": {
-                    "type": "number",
-                    "description": "The ID of the experiment to get comprehensive results for"
-                },
-                "refresh": {
-                    "default": false,
-                    "description": "Asks for a blocking calculation. A cached result younger than 24 hours is still returned, so this does not force a recomputation. Defaults to false.",
-                    "type": "boolean"
-                }
-            },
-            "required": ["id"]
-        },
-        "ExperimentVariantNotesSchema": {
-            "type": "object",
-            "propertyNames": {
-                "type": "string"
-            },
-            "additionalProperties": {
-                "type": "string"
-            },
-            "description": "Free-text notes per variant, keyed by variant key, shown under each variant in the experiment view. Use them to document what each variant changes. On update, only the variants you pass change and the notes of other variants stay. Pass an empty string to clear the note of a variant."
-        },
-        "ExperimentVariantScreenshotMediaIdsSchema": {
-            "type": "object",
-            "propertyNames": {
-                "type": "string"
-            },
-            "additionalProperties": {
-                "type": "array",
-                "items": {
-                    "type": "string"
-                }
-            },
-            "description": "Screenshot media IDs per variant, keyed by variant key, shown under each variant in the experiment view. Each value is the complete list of uploaded media IDs for that variant. To add a screenshot, upload the image with media-image-upload-start and media-image-upload-complete with purpose \"experiment\", then pass the returned id here. On update, only the variants you pass change and the screenshots of other variants stay. Pass an empty list to remove all screenshots of a variant."
-        },
         "ExplainChartInputSchema": {
             "type": "object",
             "properties": {
@@ -1143,7 +1001,7 @@
                 "feedback_type": {
                     "type": "string",
                     "enum": ["product", "mcp", "docs", "scout", "other"],
-                    "description": "What this feedback is about. \"product\" = any PostHog product or feature (insights, session replay, feature flags, the data warehouse, web analytics, error tracking, etc.). \"mcp\" = this MCP server itself — a tool, its input schema, response format, an error, or these instructions. \"docs\" = PostHog documentation. \"scout\" = a canonical PostHog scout skill's content — reserved for scheduled scout runs reporting an improvement opportunity in their own PostHog-authored skill (set `scout_skill_name`, `scout_skill_version`, and `scout_category`). \"other\" = anything that doesn't fit the above."
+                    "description": "What this feedback is about. \"product\" = any Hoggium product or feature (insights, session replay, feature flags, the data warehouse, web analytics, error tracking, etc.). \"mcp\" = this MCP server itself — a tool, its input schema, response format, an error, or these instructions. \"docs\" = Hoggium documentation. \"scout\" = a canonical Hoggium scout skill's content — reserved for scheduled scout runs reporting an improvement opportunity in their own Hoggium-authored skill (set `scout_skill_name`, `scout_skill_version`, and `scout_category`). \"other\" = anything that doesn't fit the above."
                 },
                 "sentiment": {
                     "type": "string",
@@ -1151,7 +1009,7 @@
                     "description": "The overall tone. Use \"negative\" for something broken or blocking, \"mixed\" for mostly-fine-but-with-a-concrete-problem, \"neutral\" for a suggestion or feature request with no strong sentiment, and \"positive\" for praise or something that worked well. All sentiments are welcome — positive feedback is encouraged, not just problems."
                 },
                 "product_area": {
-                    "description": "The PostHog product or area this is about, in free text (e.g. \"session replay\", \"insights\", \"data warehouse\", \"feature flags\", \"docs\"). Most useful for product feedback; for MCP feedback the tool name belongs in `details`/`friction_points` instead.",
+                    "description": "The Hoggium product or area this is about, in free text (e.g. \"session replay\", \"insights\", \"data warehouse\", \"feature flags\", \"docs\"). Most useful for product feedback; for MCP feedback the tool name belongs in `details`/`friction_points` instead.",
                     "type": "string"
                 },
                 "category": {
@@ -2275,34 +2133,6 @@
                 }
             },
             "required": ["query"]
-        },
-        "SavedMetricsAttachSchema": {
-            "type": "array",
-            "items": {
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "integer",
-                        "minimum": -9007199254740991,
-                        "maximum": 9007199254740991,
-                        "description": "ID of an existing shared/saved metric. Discover IDs with experiment-saved-metrics-list."
-                    },
-                    "metadata": {
-                        "description": "Optional per-link metadata. Omit to default this metric to primary.",
-                        "type": "object",
-                        "properties": {
-                            "type": {
-                                "type": "string",
-                                "enum": ["primary", "secondary"],
-                                "description": "Whether this metric is a primary or secondary metric on the experiment."
-                            }
-                        },
-                        "required": ["type"]
-                    }
-                },
-                "required": ["id"]
-            },
-            "description": "The complete desired set of shared (saved) metrics for the experiment — this REPLACES all existing saved-metric links, it does not append. To add or remove one, first read the experiment's current saved_metrics via experiment-get and resend the full set. Pass an empty array to detach all shared metrics."
         },
         "ScannerEstimateRecordingsFilterSchema": {
             "description": "Which recordings to count, as a `RecordingsQuery`. Omit every filter to count every recording. The date range is ignored, because the estimate counts a recent window (`window_days` in the response) and scales it to 30 days.",
@@ -3952,7 +3782,7 @@
                     }
                 },
                 "email_patch": {
-                    "description": "Partial email fields deep-merged into the step's email (a null leaf deletes the key): subject, preheader, text, to, from, replyTo, cc, bcc. A PostHog test sender step (type email_sandbox) takes only subject, preheader, text and to. The design is edited via operations, and html is always re-rendered from it.",
+                    "description": "Partial email fields deep-merged into the step's email (a null leaf deletes the key): subject, preheader, text, to, from, replyTo, cc, bcc. A Hoggium test sender step (type email_sandbox) takes only subject, preheader, text and to. The design is edited via operations, and html is always re-rendered from it.",
                     "type": "object",
                     "propertyNames": {
                         "type": "string"
@@ -3964,12 +3794,12 @@
                     "type": "string"
                 },
                 "sender": {
-                    "description": "Switch the step's sender. 'sandbox' moves it to the PostHog test sender, which sends only to verified members of the organization and needs no verified domain; it is set up for the project on first use. 'own' moves a PostHog test sender step back to one of the project's verified senders, named in email_patch.from.integrationId. The step keeps its id, recipient, content and category.\n\n* `sandbox` - sandbox\n* `own` - own",
+                    "description": "Switch the step's sender. 'sandbox' moves it to the Hoggium test sender, which sends only to verified members of the organization and needs no verified domain; it is set up for the project on first use. 'own' moves a Hoggium test sender step back to one of the project's verified senders, named in email_patch.from.integrationId. The step keeps its id, recipient, content and category.\n\n* `sandbox` - sandbox\n* `own` - own",
                     "type": "string",
                     "enum": ["sandbox", "own"]
                 },
                 "drop_own_sender_settings": {
-                    "description": "With sender 'sandbox': drop the settings the PostHog test sender can't keep (custom from address or name, several senders, replyTo, cc, bcc, turned-off tracking, turned-off run_link_tag_enabled, UTM tags). Without it, the switch is refused and the error lists them, so confirm with the user before setting it.",
+                    "description": "With sender 'sandbox': drop the settings the Hoggium test sender can't keep (custom from address or name, several senders, replyTo, cc, bcc, turned-off tracking, turned-off run_link_tag_enabled, UTM tags). Without it, the switch is refused and the error lists them, so confirm with the user before setting it.",
                     "type": "boolean"
                 }
             },

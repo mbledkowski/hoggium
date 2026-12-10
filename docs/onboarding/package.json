@@ -1,5 +1,5 @@
 {
-    "name": "@posthog/docs-onboarding",
+    "name": "@hoggium/docs-onboarding",
     "peerDependencies": {
         "@types/react": "*",
         "react": "*"

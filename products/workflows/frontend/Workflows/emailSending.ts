@@ -9,7 +9,7 @@ import type { HogFlowEmailSendingRateLimitApi } from '../generated/api.schemas'
 export interface EmailSendingPause {
     paused: boolean
     reason: string
-    /** Only PostHog staff can lift the pause. */
+    /** Only Hoggium staff can lift the pause. */
     pausedByStaff: boolean
     /** Staff pauses and repeat pauses (tripped again soon after a resume) have no resume button. */
     requiresSupport: boolean

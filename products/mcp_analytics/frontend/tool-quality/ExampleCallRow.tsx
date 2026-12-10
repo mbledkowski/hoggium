@@ -1,4 +1,4 @@
-import { Badge } from '@posthog/quill-primitives'
+import { Badge } from '@hoggium/quill-primitives'
 
 import { TZLabel } from 'lib/components/TZLabel'
 import { Tooltip } from 'lib/lemon-ui/Tooltip'

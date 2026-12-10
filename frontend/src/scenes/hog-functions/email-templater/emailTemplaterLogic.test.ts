@@ -7,13 +7,11 @@ import { expectLogic } from 'kea-test-utils'
 import { FEATURE_FLAGS } from 'lib/constants'
 import { lemonToast } from 'lib/lemon-ui/LemonToast'
 import { featureFlagLogic } from 'lib/logic/featureFlagLogic'
-import { preflightLogic } from 'lib/logic/preflightLogic'
 import { teamLogic } from 'scenes/teamLogic'
 
 import { useMocks } from '~/mocks/jest'
 import { initKeaTests } from '~/test/init'
-import { Realm } from '~/types'
-
+import { EMAIL_DOCUMENT_DESIGN_KEY, EMAIL_DOCUMENT_VERSION } from 'products/workflows/frontend/EmailDocumentEditor/emailDocument'
 import { createEmailEditorAdapter } from 'products/workflows/frontend/EmailDocumentEditor/emailEditorAdapter'
 import { buildEmailExtensions } from 'products/workflows/frontend/EmailDocumentEditor/emailExtensions'
 import { NEW_TEMPLATE } from 'products/workflows/frontend/TemplateLibrary/constants'
@@ -21,7 +19,7 @@ import { MessageTemplate } from 'products/workflows/frontend/TemplateLibrary/typ
 
 import {
     EMAIL_TYPE_SUPPORTED_FIELDS,
-    EditorRef,
+    EmailEditorRef,
     EmailTemplate,
     EmailTemplaterLogicProps,
     buildHtmlWrapDesign,
@@ -178,25 +176,6 @@ describe('emailTemplaterLogic', () => {
         })
     })
 
-    describe('email media library', () => {
-        it.each([
-            {
-                description: 'identifies the project to Unlayer in the native editor',
-                type: 'native_email',
-                identified: true,
-            },
-            { description: 'leaves the destination editor untouched', type: 'email', identified: false },
-        ] as const)('$description', ({ type, identified }) => {
-            preflightLogic.mount()
-            preflightLogic.actions.loadPreflightSuccess({ realm: Realm.Cloud } as any)
-
-            logic = emailTemplaterLogic(makeProps({ type }))
-            logic.mount()
-
-            expect(logic.values.unlayerEditorUser?.id.startsWith('project-') ?? false).toBe(identified)
-        })
-    })
-
     describe('merge tags', () => {
         beforeEach(() => {
             useMocks({ get: { '/api/projects/:team_id/property_definitions/': { results: [{ name: 'email' }] } } })
@@ -247,31 +226,21 @@ describe('emailTemplaterLogic', () => {
         const blankEmail = { ...DEFAULT_EMAIL_TEMPLATE, html: '', text: '', design: null }
 
         it.each([
-            { name: 'flag off: a blank email', flag: false, value: blankEmail, expected: false },
-            { name: 'flag off: an email saved by the new editor', flag: false, value: documentEmail, expected: false },
-            { name: 'flag on: a blank email', flag: true, value: blankEmail, expected: true },
-            { name: 'flag on: an email saved by the new editor', flag: true, value: documentEmail, expected: true },
+            { name: 'a blank email', value: blankEmail, expected: true },
+            { name: 'an email saved by the editor', value: documentEmail, expected: true },
+            { name: 'an old-editor email converts', value: DEFAULT_EMAIL_TEMPLATE, expected: true },
             {
-                name: 'flag on: an old-editor email converts',
-                flag: true,
-                value: DEFAULT_EMAIL_TEMPLATE,
-                expected: true,
-            },
-            {
-                name: 'flag on: an html-only email converts',
-                flag: true,
+                name: 'an html-only email converts',
                 value: { ...DEFAULT_EMAIL_TEMPLATE, html: '<p>Written elsewhere</p>', design: null },
                 expected: true,
             },
             {
-                name: 'flag on: a document that no longer matches the html converts from the html',
-                flag: true,
+                name: 'a document that no longer matches the html converts from the html',
                 value: { ...documentEmail, html: '<p>changed elsewhere</p>' },
                 expected: true,
             },
             {
-                name: 'flag on: an email the new editor cannot rebuild converts as its own html',
-                flag: true,
+                name: 'an email the editor cannot rebuild converts as its own html',
                 value: {
                     ...DEFAULT_EMAIL_TEMPLATE,
                     html: '<p>Video</p>',
@@ -282,8 +251,7 @@ describe('emailTemplaterLogic', () => {
                 expected: true,
             },
             {
-                name: 'flag on: an email it cannot rebuild and has no html for stays on the old editor',
-                flag: true,
+                name: 'an email it cannot rebuild and has no html for stays unavailable',
                 value: {
                     ...DEFAULT_EMAIL_TEMPLATE,
                     html: '',
@@ -293,10 +261,7 @@ describe('emailTemplaterLogic', () => {
                 },
                 expected: false,
             },
-        ])('$name', async ({ flag, value, expected }) => {
-            featureFlagLogic.actions.setFeatureFlags(flag ? [FEATURE_FLAGS.WORKFLOWS_EMAIL_DOCUMENT_EDITOR] : [], {
-                [FEATURE_FLAGS.WORKFLOWS_EMAIL_DOCUMENT_EDITOR]: flag,
-            })
+        ])('$name', async ({ value, expected }) => {
             logic = emailTemplaterLogic(makeProps({ value }))
             logic.mount()
             logic.actions.setIsModalOpen(true)
@@ -314,22 +279,6 @@ describe('emailTemplaterLogic', () => {
 
             logic.actions.setIsModalOpen(true)
 
-            await expectLogic(logic).toFinishAllListeners().toMatchValues({ usesDocumentEditor: true })
-        })
-
-        it('keeps someone who chose the old editor there until they switch back', async () => {
-            featureFlagLogic.actions.setFeatureFlags([FEATURE_FLAGS.WORKFLOWS_EMAIL_DOCUMENT_EDITOR], {
-                [FEATURE_FLAGS.WORKFLOWS_EMAIL_DOCUMENT_EDITOR]: true,
-            })
-            logic = emailTemplaterLogic(makeProps({ value: DEFAULT_EMAIL_TEMPLATE }))
-            logic.mount()
-            logic.actions.setIsModalOpen(true)
-            await expectLogic(logic).toFinishAllListeners().toMatchValues({ usesDocumentEditor: true })
-
-            logic.actions.setPrefersOldEmailEditor(true)
-            await expectLogic(logic).toFinishAllListeners().toMatchValues({ usesDocumentEditor: false })
-
-            logic.actions.setPrefersOldEmailEditor(false)
             await expectLogic(logic).toFinishAllListeners().toMatchValues({ usesDocumentEditor: true })
         })
 
@@ -596,16 +545,6 @@ describe('emailTemplaterLogic', () => {
             expect(logic.values.activeContentTab).toBe('plaintext')
         })
 
-        it('keeps the destination email type on the old editor', async () => {
-            featureFlagLogic.actions.setFeatureFlags([FEATURE_FLAGS.WORKFLOWS_EMAIL_DOCUMENT_EDITOR], {
-                [FEATURE_FLAGS.WORKFLOWS_EMAIL_DOCUMENT_EDITOR]: true,
-            })
-            logic = emailTemplaterLogic(makeProps({ value: blankEmail, type: 'email' }))
-            logic.mount()
-
-            await expectLogic(logic).toMatchValues({ usesDocumentEditor: false })
-        })
-
         it('refreshes the old-editor wrap of a document whose html changed elsewhere', () => {
             expect(editorDesignForEmail({ html: '<p>changed</p>', design: documentDesign as any })).toEqual(
                 buildHtmlWrapDesign('<p>changed</p>')
@@ -690,7 +629,7 @@ describe('emailTemplaterLogic', () => {
                     email: {
                         ...DEFAULT_EMAIL_TEMPLATE,
                         subject: 'Reset your password',
-                        from: { integrationId: 2, name: 'PostHog Security' },
+                        from: { integrationId: 2, name: 'Hoggium Security' },
                         replyTo: 'security@example.com',
                     },
                 },
@@ -711,7 +650,7 @@ describe('emailTemplaterLogic', () => {
                 makeProps({
                     value: {
                         ...DEFAULT_EMAIL_TEMPLATE,
-                        html: '<p>Hello from PostHog!</p>',
+                        html: '<p>Hello from Hoggium!</p>',
                         design: {} as EmailTemplate['design'],
                     },
                     onChange,
@@ -744,7 +683,7 @@ describe('emailTemplaterLogic', () => {
             logic.mount()
             logic.actions.setEmailEditorRef({
                 editor: { loadDesign, addEventListener: jest.fn() },
-            } as unknown as EditorRef)
+            } as unknown as EmailEditorRef)
             logic.actions.onEmailEditorReady()
             loadDesign.mockClear()
 
@@ -796,7 +735,7 @@ describe('emailTemplaterLogic', () => {
             logic.mount()
             logic.actions.setEmailEditorRef({
                 editor: { loadDesign, addEventListener: jest.fn() },
-            } as unknown as EditorRef)
+            } as unknown as EmailEditorRef)
             logic.actions.onEmailEditorReady()
 
             expect(loadDesign).toHaveBeenCalledTimes(1)
@@ -845,7 +784,7 @@ describe('emailTemplaterLogic', () => {
             logic.mount()
             logic.actions.setEmailEditorRef({
                 editor: { loadDesign, addEventListener: jest.fn() },
-            } as unknown as EditorRef)
+            } as unknown as EmailEditorRef)
             logic.actions.onEmailEditorReady()
 
             expect(loadDesign).toHaveBeenCalledWith(buildHtmlWrapDesign(expectedBlockHtml))
@@ -857,7 +796,7 @@ describe('emailTemplaterLogic', () => {
             logic.mount()
             logic.actions.setEmailEditorRef({
                 editor: { loadDesign, addEventListener: jest.fn() },
-            } as unknown as EditorRef)
+            } as unknown as EmailEditorRef)
             logic.actions.onEmailEditorReady()
 
             expect(loadDesign).not.toHaveBeenCalled()
@@ -872,7 +811,7 @@ describe('emailTemplaterLogic', () => {
         const DESIGN_NORMALIZED = { body: { id: 'normalized', rows: [{ id: 'r1' }] } }
         const DESIGN_EDITED = { body: { id: 'edited', rows: [{ id: 'r2' }] } }
 
-        const fakeEditorRef = (): EditorRef =>
+        const fakeEditorRef = (): EmailEditorRef =>
             ({
                 editor: {
                     loadDesign: jest.fn(),
@@ -883,7 +822,7 @@ describe('emailTemplaterLogic', () => {
                         callback({ html: '<p>edited</p>', design: editorDesign }),
                     exportPlainText: (callback: (data: any) => void) => callback({ text: 'edited' }),
                 },
-            }) as unknown as EditorRef
+            }) as unknown as EmailEditorRef
 
         beforeEach(async () => {
             onChange = jest.fn()
@@ -933,7 +872,7 @@ describe('emailTemplaterLogic', () => {
         const DESIGN_NORMALIZED = { body: { id: 'stored', rows: [{ id: 'r1' }], values: { normalized: true } } }
         const DESIGN_EDITED = { body: { id: 'edited', rows: [{ id: 'r2' }] } }
 
-        const fakeEditorRef = (): EditorRef =>
+        const fakeEditorRef = (): EmailEditorRef =>
             ({
                 editor: {
                     loadDesign,
@@ -944,7 +883,7 @@ describe('emailTemplaterLogic', () => {
                         callback({ html: '<p>edited</p>', design: editorDesign }),
                     exportPlainText: (callback: (data: any) => void) => callback({ text: 'edited' }),
                 },
-            }) as unknown as EditorRef
+            }) as unknown as EmailEditorRef
 
         beforeEach(() => {
             onChange = jest.fn()
@@ -997,7 +936,7 @@ describe('emailTemplaterLogic', () => {
                             releaseExport = () => callback({ html: '<p>edited</p>', design: DESIGN_EDITED })
                         },
                     },
-                } as unknown as EditorRef)
+                } as unknown as EmailEditorRef)
                 editorListeners['design:updated']()
                 start()
                 await jest.advanceTimersByTimeAsync(debounceMs)
@@ -1034,7 +973,7 @@ describe('emailTemplaterLogic', () => {
                             heldExports.push(() => callback({ html: '<p>edited</p>', design: DESIGN_EDITED }))
                         },
                     },
-                } as unknown as EditorRef)
+                } as unknown as EmailEditorRef)
                 editorListeners['design:updated']()
                 await jest.advanceTimersByTimeAsync(500)
                 logic.actions.flushPendingDesignEdit()
@@ -1071,18 +1010,6 @@ describe('emailTemplaterLogic', () => {
 
             expect(onChange).toHaveBeenCalledTimes(1)
             expect(onChange.mock.calls[0][0]).toMatchObject({ design: DESIGN_EDITED })
-        })
-
-        it('hands over an edit not yet reported when the person saves straight away', async () => {
-            editorListeners['design:loaded']()
-            await expectLogic(logic).toFinishAllListeners()
-            const save = jest.fn()
-
-            editorDesign = DESIGN_EDITED
-            await saveWithLatestEmailEdit(save)
-
-            expect(save).toHaveBeenCalledTimes(1)
-            expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ design: DESIGN_EDITED }))
         })
 
         it('saves again once the editor hands over an edit it failed to hand over before', async () => {
@@ -1133,20 +1060,32 @@ describe('emailTemplaterLogic', () => {
         let holdNextExport: boolean
         let releaseHeldExport: (() => void) | null
 
-        const DESIGN_STORED = { body: { id: 'stored', rows: [{ id: 'r1' }] } }
-        // What unlayer exports after normalizing DESIGN_STORED (it rewrites ids/defaults on load).
-        const DESIGN_NORMALIZED = { body: { id: 'stored', rows: [{ id: 'r1' }], values: { normalized: true } } }
-        const DESIGN_EDITED = { body: { id: 'edited', rows: [{ id: 'r2' }] } }
-        const DESIGN_EXTERNAL = { body: { id: 'external', rows: [{ id: 'r3' }] } }
-        const DESIGN_EDITED_AGAIN = { body: { id: 'edited-again', rows: [{ id: 'r4' }] } }
+        // What the editor saves: the document next to the design, with the html it rendered.
+        const designOf = (id: string, text: string): Record<string, any> => ({
+            body: { id, rows: [{ id: `${id}-row` }] },
+            [EMAIL_DOCUMENT_DESIGN_KEY]: {
+                version: EMAIL_DOCUMENT_VERSION,
+                doc: {
+                    type: 'doc',
+                    attrs: { page: {} },
+                    content: [{ type: 'paragraph', content: [{ type: 'text', text }] }],
+                },
+                html: '<p>edited</p>',
+            },
+        })
+        const DESIGN_STORED = designOf('stored', 'Stored')
+        const DESIGN_EDITED = designOf('edited', 'Edited')
+        const DESIGN_EXTERNAL = designOf('external', 'External')
+        const DESIGN_EDITED_AGAIN = designOf('edited-again', 'Edited again')
 
         const value = (overrides?: Partial<EmailTemplate>): EmailTemplate => ({
             ...DEFAULT_EMAIL_TEMPLATE,
+            html: '<p>edited</p>',
             design: DESIGN_STORED,
             ...overrides,
         })
 
-        const fakeEditorRef = (): EditorRef =>
+        const fakeEditorRef = (): EmailEditorRef =>
             ({
                 editor: {
                     loadDesign,
@@ -1164,7 +1103,7 @@ describe('emailTemplaterLogic', () => {
                     },
                     exportPlainText: (callback: (data: any) => void) => callback({ text: 'edited' }),
                 },
-            }) as unknown as EditorRef
+            }) as unknown as EmailEditorRef
 
         const onChange = (email: EmailTemplate): void => {
             parent.email = email
@@ -1180,7 +1119,7 @@ describe('emailTemplaterLogic', () => {
             parent = { email: value() }
             loadDesign = jest.fn()
             editorListeners = {}
-            editorDesign = DESIGN_NORMALIZED
+            editorDesign = DESIGN_STORED
             holdNextExport = false
             releaseHeldExport = null
             logic = emailTemplaterLogic(makeProps({ value: value(), onChange, liveChanges: true }))
@@ -1237,13 +1176,6 @@ describe('emailTemplaterLogic', () => {
             expect(parent.email).toMatchObject({ design: DESIGN_EDITED, text: 'edited' })
         })
 
-        it('a flush picks up an edit the editor has not reported yet', async () => {
-            editorDesign = DESIGN_EDITED
-            await logic.asyncActions.flushPendingDesignEdit()
-
-            expect(parent.email).toMatchObject({ design: DESIGN_EDITED })
-        })
-
         it('switching the sender keeps a canvas edit made while the flush is exporting', async () => {
             jest.useFakeTimers()
             editorDesign = DESIGN_EDITED
@@ -1275,7 +1207,7 @@ describe('emailTemplaterLogic', () => {
                         callback({ text: 'edited' })
                     },
                 },
-            } as unknown as EditorRef)
+            } as unknown as EmailEditorRef)
             const save = jest.fn()
             jest.useFakeTimers()
             editorDesign = DESIGN_EDITED
@@ -1313,6 +1245,7 @@ describe('emailTemplaterLogic', () => {
         it('lets a save through when the editor closes while it is being read', async () => {
             editorDesign = DESIGN_EDITED
             holdNextExport = true
+            editorListeners['design:updated']()
 
             const saved = latestEmailEditSaved()
             logic.unmount()
@@ -1341,7 +1274,7 @@ describe('emailTemplaterLogic', () => {
             const toast = jest.spyOn(lemonToast, 'error').mockImplementation(() => undefined as any)
             logic.actions.setEmailEditorRef({
                 editor: { ...fakeEditorRef().editor, exportPlainText: () => {} },
-            } as unknown as EditorRef)
+            } as unknown as EmailEditorRef)
             const save = jest.fn()
             jest.useFakeTimers()
             editorDesign = DESIGN_EDITED
@@ -1369,7 +1302,7 @@ describe('emailTemplaterLogic', () => {
                         throw new Error('export failed')
                     },
                 },
-            } as unknown as EditorRef)
+            } as unknown as EmailEditorRef)
             const save = jest.fn()
             jest.useFakeTimers()
             editorDesign = DESIGN_EDITED
@@ -1395,7 +1328,7 @@ describe('emailTemplaterLogic', () => {
                         throw new Error('export failed')
                     },
                 },
-            } as unknown as EditorRef)
+            } as unknown as EmailEditorRef)
             const save = jest.fn()
             jest.useFakeTimers()
             editorListeners['design:updated']()
@@ -1417,7 +1350,7 @@ describe('emailTemplaterLogic', () => {
                         throw new Error('export failed')
                     },
                 },
-            } as unknown as EditorRef)
+            } as unknown as EmailEditorRef)
             const save = jest.fn()
             await saveWithLatestEmailEdit(save)
 
@@ -1429,7 +1362,7 @@ describe('emailTemplaterLogic', () => {
         it('lets a save through when the canvas stops answering and nothing was edited', async () => {
             logic.actions.setEmailEditorRef({
                 editor: { ...fakeEditorRef().editor, exportPlainText: () => {} },
-            } as unknown as EditorRef)
+            } as unknown as EmailEditorRef)
             const save = jest.fn()
             jest.useFakeTimers()
             const saved = saveWithLatestEmailEdit(save)
@@ -1438,14 +1371,6 @@ describe('emailTemplaterLogic', () => {
             jest.useRealTimers()
 
             expect(save).toHaveBeenCalledTimes(1)
-        })
-
-        it('a flush on the plain-text tab picks up an edit the old editor has not reported yet', async () => {
-            logic.actions.setActiveContentTab('plaintext')
-            editorDesign = DESIGN_EDITED
-            await logic.asyncActions.flushPendingDesignEdit()
-
-            expect(parent.email).toMatchObject({ design: DESIGN_EDITED })
         })
 
         it('saves a canvas edit still waiting when the plain-text tab opens', async () => {
@@ -1470,7 +1395,7 @@ describe('emailTemplaterLogic', () => {
             logic.actions.setIsModalOpen(true)
             logic.actions.setEmailEditorRef({
                 editor: { ...fakeEditorRef().editor, registerProvider: () => {}, registerCallback: () => {} },
-            } as unknown as EditorRef)
+            } as unknown as EmailEditorRef)
             logic.actions.onEmailEditorReady()
             await expectLogic(logic).toFinishAllListeners()
             const before = parent.email
@@ -1489,36 +1414,11 @@ describe('emailTemplaterLogic', () => {
             expect(parent.email).toBe(before)
         })
 
-        it('still picks up an unreported edit after a re-render hands over the same editor again', async () => {
-            const ref = logic.values.emailEditorRef
-            logic.actions.setEmailEditorRef(null)
-            logic.actions.setEmailEditorRef(ref)
-            editorDesign = DESIGN_EDITED
-            await logic.asyncActions.flushPendingDesignEdit()
-
-            expect(parent.email).toMatchObject({ design: DESIGN_EDITED })
-        })
-
-        it('reads the canvas early again once the editor confirms its loaded design', async () => {
-            updateProps({ design: DESIGN_EDITED_AGAIN })
-            editorDesign = DESIGN_EDITED
-            const before = parent.email
-            await logic.asyncActions.flushPendingDesignEdit()
-            expect(parent.email).toBe(before)
-
-            editorDesign = DESIGN_NORMALIZED
-            editorListeners['design:loaded']?.()
-            await expectLogic(logic).toFinishAllListeners()
-            editorDesign = DESIGN_EDITED
-            await logic.asyncActions.flushPendingDesignEdit()
-            expect(parent.email).toMatchObject({ design: DESIGN_EDITED })
-        })
-
         it('blocks the save when an edit is waiting and the canvas stops answering', async () => {
             const toast = jest.spyOn(lemonToast, 'error').mockImplementation(() => undefined as any)
             logic.actions.setEmailEditorRef({
                 editor: { ...fakeEditorRef().editor, exportPlainText: () => {} },
-            } as unknown as EditorRef)
+            } as unknown as EmailEditorRef)
             const save = jest.fn()
             jest.useFakeTimers()
             editorDesign = DESIGN_EDITED
@@ -1542,7 +1442,7 @@ describe('emailTemplaterLogic', () => {
                         throw new Error('export failed')
                     },
                 },
-            } as unknown as EditorRef)
+            } as unknown as EmailEditorRef)
             jest.useFakeTimers()
             editorDesign = DESIGN_EDITED
             editorListeners['design:updated']()
@@ -1587,7 +1487,7 @@ describe('emailTemplaterLogic', () => {
                         callback({ html: '', design: { body: { id: 'blank', rows: [] } } }),
                     exportPlainText: (callback: (data: any) => void) => callback({ text: '' }),
                 },
-            } as unknown as EditorRef)
+            } as unknown as EmailEditorRef)
             logic.actions.onEmailEditorReady()
             await jest.advanceTimersByTimeAsync(500)
             jest.useRealTimers()

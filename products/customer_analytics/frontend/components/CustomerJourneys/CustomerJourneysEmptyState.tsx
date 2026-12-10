@@ -1,17 +1,12 @@
 import { useValues } from 'kea'
 import { router } from 'kea-router'
 
-import * as explorerPng from '@posthog/brand/hoggies/png/explorer'
-
-import { pngHoggie } from 'lib/brand/hoggies'
 import { ProductIntroduction } from 'lib/components/ProductIntroduction/ProductIntroduction'
 import { groupsAccessLogic } from 'lib/introductions/groupsAccessLogic'
 import { getAccessControlDisabledReason } from 'lib/utils/accessControlUtils'
 import { urls } from 'scenes/urls'
 
 import { AccessControlLevel, AccessControlResourceType } from '~/types'
-
-const HedgehogExplorer = pngHoggie(explorerPng)
 
 const BASE_DESCRIPTION = 'Track how customers move through your product by building funnel-based journeys.'
 
@@ -34,7 +29,6 @@ export function CustomerJourneysEmptyState({ embedded }: { embedded?: boolean })
             description={description}
             action={() => router.actions.push(urls.customerJourneyTemplates())}
             disabledReason={accessControlDisabledReason ?? undefined}
-            customHog={HedgehogExplorer}
             className={embedded ? 'border-0' : undefined}
             isEmpty
         />

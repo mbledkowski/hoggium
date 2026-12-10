@@ -1,4 +1,4 @@
-import { hoggiePng } from "@posthog/shared/hoggies";
+import { hoggiePng } from "@hoggium/ui/primitives/hoggies";
 import { useEffect, useMemo, useState } from "react";
 import { BAND_COLORS, hoggieCatalog } from "./hoggies";
 import { type EditableItem, kindDefaultHedgehog } from "./items";
@@ -7,7 +7,7 @@ type Patch = Partial<EditableItem>;
 type OnChange = (patch: Patch) => void;
 
 function defaultColor(kind: EditableItem["kind"]): string {
-  return kind === "required-update" ? "#f54e00" : "#2f80fa";
+  return kind === "required-update" ? "#e6313a" : "#2f80fa";
 }
 
 function segCls(active: boolean): string {

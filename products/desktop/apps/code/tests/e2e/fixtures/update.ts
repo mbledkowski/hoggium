@@ -18,20 +18,20 @@ export const CHAIN_FEED_DIR = path.join(OUT_DIR, "dev-update-feed-chain");
 export const CHAIN_RUN_FEED_DIR = path.join(OUT_DIR, "e2e-chain-feed");
 export const RUN_DIR = path.join(OUT_DIR, "e2e-update-run");
 export const RUN_APP = path.join(RUN_DIR, "PostHog.app");
-export const RUN_APP_BIN = path.join(RUN_APP, "Contents/MacOS/PostHog");
+export const RUN_APP_BIN = path.join(RUN_APP, "Contents/MacOS/Hoggium");
 
 // The "old" side of the Forge -> electron-builder test: a real Electron Forge
 // build (v0.55.132) produced by scripts/dev-update/build-old-forge.sh. It runs
 // the genuine built-in Squirrel.Mac client, against the same 2.0.0 feed.
 export const FORGE_PRISTINE_APP = path.join(
   OUT_DIR,
-  "old-forge/PostHog Code.app",
+  "old-forge/Hoggium Code.app",
 );
 export const FORGE_RUN_DIR = path.join(OUT_DIR, "e2e-update-forge-run");
-export const FORGE_RUN_APP = path.join(FORGE_RUN_DIR, "PostHog Code.app");
+export const FORGE_RUN_APP = path.join(FORGE_RUN_DIR, "Hoggium Code.app");
 export const FORGE_RUN_APP_BIN = path.join(
   FORGE_RUN_APP,
-  "Contents/MacOS/PostHog Code",
+  "Contents/MacOS/Hoggium Code",
 );
 // Squirrel installs the update under the update bundle's own name, so the swap renames the .app on disk.
 export const FORGE_RUN_APP_UPDATED = path.join(
@@ -186,7 +186,7 @@ export function shipItEvidence(): { exists: boolean; entries: string[] } {
   }
 }
 
-// The forge leg is "PostHog Code" pre-swap and "PostHog" post-swap, so match either name.
+// The forge leg is "Hoggium Code" pre-swap and "Hoggium" post-swap, so match either name.
 const APP_PROCESS_PATTERN = [FORGE_RUN_APP_BIN, RUN_APP_BIN]
   .map((bin) => path.basename(bin))
   .join("|");

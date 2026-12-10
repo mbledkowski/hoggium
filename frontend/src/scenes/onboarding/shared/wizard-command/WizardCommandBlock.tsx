@@ -1,7 +1,7 @@
 import posthog from 'posthog-js'
-import { type ReactNode, useState } from 'react'
+import { type ReactNode } from 'react'
 
-import { Text } from '@posthog/quill'
+import { Text } from '@hoggium/quill'
 
 import { CommandBlock } from 'lib/components/CommandBlock/CommandBlock'
 import { useQuillSurface } from 'lib/ui/QuillSurface/quillSurfaceContext'
@@ -19,7 +19,6 @@ export function WizardCommandBlock({
     description?: ReactNode
 } = {}): JSX.Element {
     const { wizardCommand, isCloudOrDev } = useWizardCommand(subcommand)
-    const [castKey, setCastKey] = useState(0)
     const quillSurface = useQuillSurface()
 
     // The `npx @posthog/wizard` CLI only targets cloud (US/EU) and dev instances —
@@ -48,8 +47,7 @@ export function WizardCommandBlock({
                     ? 'bg-card border border-border hover:bg-fill-hover'
                     : 'bg-bg-light border border-border hover:border-primary'
             }
-            onCopy={(key) => {
-                setCastKey(key)
+            onCopy={() => {
                 posthog.capture('wizard command copy requested', {
                     event_source: 'wizard_ui',
                     command: subcommand ?? 'default',
@@ -61,7 +59,7 @@ export function WizardCommandBlock({
     )
 
     return (
-        <WizardModeShell hogCastKey={castKey} data-attr="wizard-command-block">
+        <WizardModeShell data-attr="wizard-command-block">
             {quillSurface ? (
                 // The quill token utilities on the command block only resolve inside a quill subtree.
                 <div data-quill className="contents">

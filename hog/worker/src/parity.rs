@@ -1,5 +1,5 @@
 // Each golden comes from posthog-cli's own container code (cli/examples/hog_parity_oracle.rs). A
-// mismatch means hog would upload different bytes than posthog-cli, and PostHog would reject a
+// mismatch means hog would upload different bytes than posthog-cli, and Hoggium would reject a
 // re-upload of the same file with `content_hash_mismatch`.
 
 use posthog_symbol_data::{write_symbol_data, AppleDsym, ElfDebugInfo, HermesMap, ProguardMapping};

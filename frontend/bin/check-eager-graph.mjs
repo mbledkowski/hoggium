@@ -47,7 +47,7 @@ const EMOJI_PICKER = 'node_modules/frimousse/'
 // lib/utils/objects and delay from lib/utils/async instead. No app module imports it, so the guard is
 // a tripwire, and the verify prefix checks the kea package layout that it relies on.
 const KEA_TEST_UTILS = { pattern: 'node_modules/kea-test-utils/', verifyPrefix: 'node_modules/kea/' }
-// The published @posthog/quill dist inlines a second copy of quill-primitives. The app resolves the
+// The published @hoggium/quill dist inlines a second copy of quill-primitives. The app resolves the
 // umbrella to its re-export source (root tsconfig paths), so a hit means that mapping stopped applying.
 const QUILL_UMBRELLA_DIST = {
     pattern: 'packages/quill/packages/quill/dist/',
@@ -64,21 +64,6 @@ const ROOTS = [
         forbidden: [
             'node_modules/monaco-editor/',
             'products/product_analytics/frontend/insights/activityDescriptions',
-            // Inlined hoggie SVGs are huge (up to ~1 MiB each), and one static barrel import
-            // from eager code drags every hoggie used anywhere in the app onto the eager
-            // path. All app code uses pngHoggie (lib/brand/hoggies) instead - the package's
-            // `hoggies/png/*` URL stubs are allowed (a few bytes each, the image bytes stay
-            // out of the JS bundle entirely). Nothing imports the SVG modules today (oxlint
-            // no-restricted-imports bans them), so these are tripwires: verifyPrefix checks
-            // the package is still laid out as expected via the PNG stubs that DO ship.
-            {
-                pattern: 'node_modules/@posthog/brand/dist/generated/hoggies/svg/',
-                verifyPrefix: 'node_modules/@posthog/brand/dist/generated/hoggies/',
-            },
-            {
-                pattern: 'node_modules/@posthog/brand/dist/generated/hoggies/components/',
-                verifyPrefix: 'node_modules/@posthog/brand/dist/generated/hoggies/',
-            },
         ],
     },
     {
@@ -102,7 +87,7 @@ const ROOTS = [
             'src/layout/navigation-3000/navigationLogic.tsx',
             'src/scenes/dashboard/dashboardLogic.tsx',
             // Nothing a logged-out page renders shows markdown, rich text or a code block; a hit means a
-            // PostHog AI tool card component became a static import.
+            // Hoggium AI tool card component became a static import.
             'src/lib/lemon-ui/LemonMarkdown/',
             'src/lib/components/RichContentEditor/',
             'src/lib/components/CodeSnippet/',
@@ -192,15 +177,6 @@ const ROOTS = [
             {
                 pattern: 'zod/v4/locales/de.js',
                 verifyPrefix: 'zod/v4/locales/en.js',
-            },
-            // See the entry root's note: inline-SVG hoggies must stay off the eager path.
-            {
-                pattern: 'node_modules/@posthog/brand/dist/generated/hoggies/svg/',
-                verifyPrefix: 'node_modules/@posthog/brand/dist/generated/hoggies/',
-            },
-            {
-                pattern: 'node_modules/@posthog/brand/dist/generated/hoggies/components/',
-                verifyPrefix: 'node_modules/@posthog/brand/dist/generated/hoggies/',
             },
         ],
     },
@@ -467,7 +443,7 @@ function chainTo(parentOf, target) {
 }
 
 if (!fs.existsSync(metaPath)) {
-    fail(`Metafile not found at ${metaPath} — run \`pnpm --filter=@posthog/frontend build\` first.`)
+    fail(`Metafile not found at ${metaPath} — run \`pnpm --filter=@hoggium/frontend build\` first.`)
     process.exit(1)
 }
 

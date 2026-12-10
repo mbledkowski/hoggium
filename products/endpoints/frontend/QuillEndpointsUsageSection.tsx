@@ -1,6 +1,6 @@
 import { ReactNode } from 'react'
 
-import { Heading, Text } from '@posthog/quill'
+import { Heading, Text } from '@hoggium/quill'
 
 export interface QuillEndpointsUsageSectionProps {
     title: string

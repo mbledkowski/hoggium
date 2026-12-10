@@ -1,9 +1,8 @@
+import type { DashboardBasicApi } from '@hoggium/products-dashboards/frontend/generated/api.schemas'
 import { MakeLogicType, actions, afterMount, connect, kea, listeners, path, reducers, selectors } from 'kea'
 import { loaders } from 'kea-loaders'
 import { actionToUrl, router, urlToAction } from 'kea-router'
 import posthog from 'posthog-js'
-
-import type { DashboardBasicApi } from '@posthog/products-dashboards/frontend/generated/api.schemas'
 
 import { FEATURE_FLAGS } from 'lib/constants'
 import { FeatureFlagsSet, featureFlagLogic } from 'lib/logic/featureFlagLogic'
@@ -59,7 +58,7 @@ export interface HomepageGridItem {
     href?: string
     kind: HomepageGridItemKind
     itemType?: string | null
-    /** Prompt submitted to PostHog AI when a suggestion is activated. */
+    /** Prompt submitted to Hoggium AI when a suggestion is activated. */
     prompt?: string
     /** Conversation opened when a continue-conversation suggestion is activated. */
     conversationId?: string
@@ -370,7 +369,10 @@ export const aiFirstHomepageLogic = kea<aiFirstHomepageLogicType>([
                     ...state,
                     animationPhase: phase,
                 }),
-                returnToIdle: (): LayoutState => ({ mode: 'idle', animationPhase: 'idle' }),
+                returnToIdle: (): LayoutState => ({
+                    mode: 'idle',
+                    animationPhase: 'idle',
+                }),
             },
         ],
         query: [
@@ -525,10 +527,10 @@ export const aiFirstHomepageLogic = kea<aiFirstHomepageLogicType>([
         activateGridItem: ({ item }) => {
             reportGridItemClicked(item)
             if (item.taskId) {
-                // A sandbox task only renders on the new PostHog AI surface, whatever view is chosen.
+                // A sandbox task only renders on the new Hoggium AI surface, whatever view is chosen.
                 router.actions.push(urls.aiTask(item.taskId))
             } else if (item.conversationId) {
-                // The legacy homepage restores a conversation in place; the new PostHog AI surface
+                // The legacy homepage restores a conversation in place; the new Hoggium AI surface
                 // owns its own route, so hand the conversation to /ai there (same split as submitQuery).
                 if (values.effectivePhaiView === 'new') {
                     router.actions.push(urls.ai(item.conversationId))
@@ -681,7 +683,7 @@ export const aiFirstHomepageLogic = kea<aiFirstHomepageLogicType>([
     actionToUrl(({ values }) => ({
         submitQuery: ({ mode: submittedMode }) => {
             const { mode, query } = values
-            // On the new PostHog AI surface the homepage never owns an AI route: a submit with a prompt
+            // On the new Hoggium AI surface the homepage never owns an AI route: a submit with a prompt
             // is navigated to /ai by the listener (which reads the query before clearing it), and one
             // without is a restore that arrived on this URL already. Keyed off the submitted mode rather
             // than `values.mode`, which the listener may already have reset.
@@ -706,13 +708,13 @@ export const aiFirstHomepageLogic = kea<aiFirstHomepageLogicType>([
     urlToAction(({ actions, values }) => ({
         [urls.projectHomepage()]: (_, searchParams, hashParams) => {
             // With the Today rail, /home renders TodayHome instead of this homepage. This logic can stay mounted
-            // when the flag turns on after page load. Without this check it closes every PostHog AI side panel
+            // when the flag turns on after page load. Without this check it closes every Hoggium AI side panel
             // opened on /home, and the AI mode it enters has nothing on the page to show it.
             if (values.featureFlags[FEATURE_FLAGS.TODAY_RAIL_NAV]) {
                 return
             }
             // A `#panel=max:<prompt>` link (e.g. app.posthog.com/#panel=max:...) means "open PostHog
-            // AI prefilled". Here the homepage already IS the full-scene PostHog AI, so consume the
+            // AI prefilled". Here the homepage already IS the full-scene Hoggium AI, so consume the
             // prompt into this scene instead of stacking a redundant Max side panel on top of it.
             const panelHash = typeof hashParams.panel === 'string' ? hashParams.panel : undefined
             if (panelHash) {
@@ -738,7 +740,7 @@ export const aiFirstHomepageLogic = kea<aiFirstHomepageLogicType>([
             if (urlMode === 'idle' && values.mode !== 'idle') {
                 actions.returnToIdle()
             } else if (urlMode === 'ai' && values.mode !== 'ai') {
-                if (urlChat) {
+                if (urlChat && maxGlobalLogic.values.aiChatBackendAvailable) {
                     actions.openConversation(urlChat)
                     actions.submitQuery('ai')
                 } else {
@@ -802,7 +804,7 @@ export const aiFirstHomepageLogic = kea<aiFirstHomepageLogicType>([
         const urlChat = (searchParams.chat as string) || ''
 
         if (urlMode === 'ai') {
-            if (urlChat) {
+            if (urlChat && maxGlobalLogic.values.aiChatBackendAvailable) {
                 actions.openConversation(urlChat)
                 actions.submitQuery('ai')
             } else {

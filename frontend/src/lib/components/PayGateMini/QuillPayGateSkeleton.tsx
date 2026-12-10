@@ -1,4 +1,4 @@
-import { Card, CardContent, Skeleton } from '@posthog/quill'
+import { Card, CardContent, Skeleton } from '@hoggium/quill'
 
 export function QuillPayGateSkeleton({ className }: { className?: string }): JSX.Element {
     return (

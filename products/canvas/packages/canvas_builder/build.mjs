@@ -16,6 +16,11 @@ const contract = JSON.parse(readFileSync(new URL('./manifest.json', import.meta.
 const admitted = Object.fromEntries(
     Object.entries(contract.dependencies).map(([name, entry]) => [name, [entry.version, entry.url]])
 )
+// TODO(canvas): @posthog/quill is the upstream package name used by existing saved canvases; replace with a Hoggium-owned quill deployment/package.
+const quillAlias = '@posthog/quill'
+const quillCanonical = '@hoggium/quill'
+const quillNames = new Set([quillCanonical, quillAlias])
+const canonicalDependencyName = (name) => (quillNames.has(name) ? quillCanonical : name)
 const runtimeImports = contract.runtimeImports
 const csp = contract.csp
 // Platform-provided, so it is inlined here rather than admitted as a pinned
@@ -328,11 +333,11 @@ const keyboardRuntime = `(()=>{const channel="posthog-canvas";let port;addEventL
 // Selection and highlight runtimes extend the shared canvas bridge.
 const platformStylesheet = `
 @import "tailwindcss";
-@import "@posthog/quill/tokens.css";
-@import "@posthog/quill/color-system.css";
-@import "@posthog/quill/base.css";
-@import "@posthog/quill/primitives.css";
-@import "@posthog/quill/tailwind.css";
+@import "@hoggium/quill/tokens.css";
+@import "@hoggium/quill/color-system.css";
+@import "@hoggium/quill/base.css";
+@import "@hoggium/quill/primitives.css";
+@import "@hoggium/quill/tailwind.css";
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* Recharts hardcodes a white outline on every pie sector. It disappears into a light card and
@@ -507,11 +512,13 @@ function validate(project) {
         diagnostics.push(diagnostic('unsupported_sdk', 'Canvas SDK version is unavailable'))
     }
     for (const [name, version] of Object.entries(project.dependencies ?? {})) {
-        if (!admitted[name]) {
+        const canonical = canonicalDependencyName(name)
+        const admission = admitted[canonical]
+        if (!admission) {
             diagnostics.push(diagnostic('dependency_not_admitted', `dependency "${name}" is not platform-supported`))
-        } else if (admitted[name][0] !== version) {
+        } else if (admission[0] !== version) {
             diagnostics.push(
-                diagnostic('dependency_version_mismatch', `dependency "${name}" must use ${admitted[name][0]}`)
+                diagnostic('dependency_version_mismatch', `dependency "${name}" must use ${admission[0]}`)
             )
         }
     }
@@ -558,13 +565,18 @@ async function bundleEntry(project, entry) {
                         : { errors: [{ text: `cannot resolve "${args.path}"` }] }
                 }
                 const name = packageName(args.path)
-                if (!Object.hasOwn(project.dependencies, name) || !Object.hasOwn(admitted, name)) {
+                const canonical = canonicalDependencyName(name)
+                const dependencyDeclared = quillNames.has(name)
+                    ? [...quillNames].some((candidate) => Object.hasOwn(project.dependencies, candidate))
+                    : Object.hasOwn(project.dependencies, name)
+                if (!dependencyDeclared || !Object.hasOwn(admitted, canonical)) {
                     return { errors: [{ text: `import_not_declared: "${args.path}"` }] }
                 }
-                if (args.path !== name && !Object.hasOwn(runtimeImports, args.path)) {
+                const resolvedPath = name === canonical ? args.path : canonical + args.path.slice(name.length)
+                if (resolvedPath !== canonical && !Object.hasOwn(runtimeImports, resolvedPath)) {
                     return { errors: [{ text: `import_not_declared: "${args.path}"` }] }
                 }
-                return pluginBuild.resolve(args.path, {
+                return pluginBuild.resolve(resolvedPath, {
                     kind: args.kind,
                     resolveDir: builderDirectory,
                     pluginData: { platformDependency: true },

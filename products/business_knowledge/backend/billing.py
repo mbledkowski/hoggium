@@ -4,7 +4,7 @@ Two meters, matching the pricing RFC:
 
 - `business_knowledge_chunks`: every chunk written, on any ingest path. A refresh that re-indexes changed
   content writes its chunks again, so it counts again. Content a refresh finds unchanged is not
-  re-chunked, so it is not counted. Sources PostHog generates by learning from support tickets count
+  re-chunked, so it is not counted. Sources Hoggium generates by learning from support tickets count
   the same way.
 - `business_knowledge_queries`: every knowledge search made with a `RetrievalTrace`, on any customer surface.
 

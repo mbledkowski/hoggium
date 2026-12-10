@@ -11,7 +11,7 @@ export type HogFunctionInputsSuggestion = {
 }
 
 /**
- * Reads the answer of the PostHog AI inputs tool. A backend deployed before the tool could change values
+ * Reads the answer of the Hoggium AI inputs tool. A backend deployed before the tool could change values
  * returns the bare schema list, so both shapes stay valid while a deploy rolls out.
  *
  * An input whose type the suggestion changes keeps its current value as a pending value. The preview renders

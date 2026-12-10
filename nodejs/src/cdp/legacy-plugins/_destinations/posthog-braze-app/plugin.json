@@ -1,11 +1,11 @@
 {
     "name": "Braze",
     "url": "https://github.com/posthog/posthog-braze-plugin",
-    "description": "Import analytics from Braze and export PostHog events to Braze.",
+    "description": "Import analytics from Braze and export Hoggium events to Braze.",
     "main": "index.ts",
     "config": [
         {
-            "markdown": "Depending on what you want to import into PostHog, your API Key should have the following permissions: `campaigns.list`, `campaign.data_series`, `campaigns.details`, `canvas.list`, `canvas.data_series`, `canvas.details`, `events.list`, `events.data_series`, `kpi.mau.data_series`, `kpi.dau.data_series`, `kpi.new_users.data_series`, `kpi.uninstalls.data_series`, `feed.list`, `feed.data_series`, `feed.details`, `segments.list`, `segments.data_series`, `segments.details`, `sessions.data_series`"
+            "markdown": "Depending on what you want to import into Hoggium, your API Key should have the following permissions: `campaigns.list`, `campaign.data_series`, `campaigns.details`, `canvas.list`, `canvas.data_series`, `canvas.details`, `events.list`, `events.data_series`, `kpi.mau.data_series`, `kpi.dau.data_series`, `kpi.new_users.data_series`, `kpi.uninstalls.data_series`, `feed.list`, `feed.data_series`, `feed.details`, `segments.list`, `segments.data_series`, `segments.details`, `sessions.data_series`"
         },
         {
             "key": "brazeEndpoint",

@@ -1,6 +1,5 @@
 import { useActions, useValues } from 'kea'
 
-import * as businessEvolutionPng from '@posthog/brand/hoggies/png/business-evolution'
 import {
     LemonButton,
     LemonCard,
@@ -11,7 +10,6 @@ import {
     Tooltip,
 } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { TZLabel } from 'lib/components/TZLabel'
 import { PaginationControl } from 'lib/lemon-ui/PaginationControl'
 
@@ -24,14 +22,11 @@ import type {
 
 import { accountEmailThreadsLogic, MESSAGE_PAGE_SIZE, NOT_LOADED, PAGE_SIZE } from './accountEmailThreadsLogic'
 
-const HedgehogBusiness = pngHoggie(businessEvolutionPng)
-
 const COLLAPSED_PARTICIPANT_COUNT = 3
 
 function EmailThreadsEmptyState({ title, detail }: { title: string; detail: string }): JSX.Element {
     return (
         <div className="flex flex-col items-center justify-center gap-2 p-8 text-center">
-            <HedgehogBusiness className="w-24 h-24" />
             <h4 className="mb-0">{title}</h4>
             <p className="text-secondary max-w-sm mb-0">{detail}</p>
         </div>
@@ -87,7 +82,7 @@ function EmailMessage({ message }: { message: AccountEmailThreadMessageApi }): J
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                     {message.direction === 'inbound' && !message.sender_authenticated ? (
-                        <Tooltip title="PostHog couldn't verify this sender's domain. Check the sender before sharing account details.">
+                        <Tooltip title="Hoggium couldn't verify this sender's domain. Check the sender before sharing account details.">
                             <LemonTag type="warning">Unverified sender</LemonTag>
                         </Tooltip>
                     ) : null}

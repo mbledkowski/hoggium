@@ -1,19 +1,19 @@
 import { FileTextIcon, GitPullRequestIcon } from "@phosphor-icons/react";
-import { isDismissedReport } from "@posthog/core/inbox/reportMembership";
+import { isDismissedReport } from "@hoggium/core/inbox/reportMembership";
 import {
   deriveHeadline,
   humanizeReportTitle,
-} from "@posthog/core/inbox/reportPresentation";
+} from "@hoggium/core/inbox/reportPresentation";
 import { Button, Card, CardContent } from "@posthog/quill";
 import { formatRelativeTimeShort } from "@posthog/shared";
 import type { SignalReport } from "@posthog/shared/types";
-import { ReportRestoreButton } from "@posthog/ui/features/inbox/components/ReportRestoreButton";
+import { ReportRestoreButton } from "@hoggium/ui/features/inbox/components/ReportRestoreButton";
 import {
   ReportStateMonogram,
   reportRunState,
-} from "@posthog/ui/features/inbox/components/ReportStateMonogram";
-import { InboxBadge } from "@posthog/ui/features/inbox/components/utils/InboxBadge";
-import { useInboxReportDismissAction } from "@posthog/ui/features/inbox/hooks/useInboxReportDismissAction";
+} from "@hoggium/ui/features/inbox/components/ReportStateMonogram";
+import { InboxBadge } from "@hoggium/ui/features/inbox/components/utils/InboxBadge";
+import { useInboxReportDismissAction } from "@hoggium/ui/features/inbox/hooks/useInboxReportDismissAction";
 import { useMemo } from "react";
 
 /**

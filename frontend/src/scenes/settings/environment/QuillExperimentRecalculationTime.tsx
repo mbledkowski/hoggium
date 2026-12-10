@@ -1,5 +1,5 @@
 import { IconPlus, IconX } from '@posthog/icons'
-import { Button, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@posthog/quill'
+import { Button, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@hoggium/quill'
 
 import { LemonSelectOption, LemonSelectOptionLeaf } from 'lib/lemon-ui/LemonSelect'
 

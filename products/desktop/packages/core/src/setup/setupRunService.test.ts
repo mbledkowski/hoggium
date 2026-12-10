@@ -1,14 +1,14 @@
 import type {
   ISetupRunService,
   ISetupStore,
-} from "@posthog/core/setup/identifiers";
-import { SetupRunService } from "@posthog/core/setup/setupRunService";
+} from "@hoggium/core/setup/identifiers";
+import { SetupRunService } from "@hoggium/core/setup/setupRunService";
 import type {
   ActivityEntry,
   EnricherStatus,
-} from "@posthog/core/setup/setupState";
-import type { DiscoveredTask } from "@posthog/core/setup/types";
-import type { RootLogger } from "@posthog/di/logger";
+} from "@hoggium/core/setup/setupState";
+import type { DiscoveredTask } from "@hoggium/core/setup/types";
+import type { RootLogger } from "@hoggium/di/logger";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const REPO = "/repo/a";
@@ -107,7 +107,7 @@ beforeEach(() => {
 });
 
 describe("SetupRunService enricher", () => {
-  it("adds the sdk-health suggestion + stale flags when PostHog is initialized", async () => {
+  it("adds the sdk-health suggestion + stale flags when Hoggium is initialized", async () => {
     const port = makePort({
       detectPosthogInstallState: vi.fn(async () => "initialized" as const),
       findStaleFlagSuggestions: vi.fn(async () => [
@@ -129,7 +129,7 @@ describe("SetupRunService enricher", () => {
     expect(store.getEnricherStatus(REPO)).toBe("done");
   });
 
-  it("adds the posthog-setup suggestion when PostHog is not installed", async () => {
+  it("adds the posthog-setup suggestion when Hoggium is not installed", async () => {
     const port = makePort({
       detectPosthogInstallState: vi.fn(async () => "not_installed" as const),
     });

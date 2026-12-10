@@ -1,4 +1,4 @@
-import { Card, Collapsible, CollapsibleContent, CollapsibleHeader, CollapsibleTrigger } from '@posthog/quill'
+import { Card, Collapsible, CollapsibleContent, CollapsibleHeader, CollapsibleTrigger } from '@hoggium/quill'
 
 import { slugify } from 'lib/utils/strings'
 

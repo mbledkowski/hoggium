@@ -408,7 +408,7 @@ export const experimentsTabLogic = kea<experimentsTabLogicType>([
 
                 lemonToast.success('Experiment saved', {
                     button: {
-                        label: 'Open in PostHog',
+                        label: 'Open in Hoggium',
                         action: () => window.open(toolbarAppUrl(urls.experiment(response.id)), '_blank'),
                     },
                 })

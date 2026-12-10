@@ -1,4 +1,4 @@
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import { PropertyKeyInfo } from 'lib/components/PropertyKeyInfo'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'

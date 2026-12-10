@@ -119,7 +119,7 @@ export function MetricsAlertList(): JSX.Element {
     if (alertsLoadFailed && !alertsLoaded) {
         return (
             <LemonBanner type="error" action={{ children: 'Retry', onClick: () => loadAlerts() }}>
-                Could not load metrics alerts. Retry, and if it keeps failing, contact support.
+                Could not load metrics alerts. Retry, and if it keeps failing, contact your instance administrator.
             </LemonBanner>
         )
     }

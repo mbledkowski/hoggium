@@ -8,8 +8,8 @@ const log = logger.scope("linux-appimage-protocol");
 
 // Stable basename for the desktop entry we write. Used both as the file name in
 // the applications dir and as the handler id passed to `xdg-mime default`.
-const DESKTOP_FILE_BASENAME = "posthog-code";
-const PRODUCT_NAME = "PostHog";
+const DESKTOP_FILE_BASENAME = "hoggium";
+const PRODUCT_NAME = "Hoggium";
 
 /**
  * True when the current process is a Linux AppImage. AppImage runtimes export

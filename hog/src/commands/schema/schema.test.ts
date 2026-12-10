@@ -6,7 +6,7 @@ import { readJson, runHog, TEST_CREDENTIALS } from '@/testing'
 
 const AGENT = { ...TEST_CREDENTIALS, CLAUDECODE: '1' }
 
-// PostHog hashes the types-only module differently, because its generator has its own version.
+// Hoggium hashes the types-only module differently, because its generator has its own version.
 const definitions = (content: string) => (url: string) =>
     url.endsWith('/event_definitions/typescript/')
         ? { status: 200, body: { content, event_count: 3, schema_hash: 'hash-new' } }
@@ -14,7 +14,7 @@ const definitions = (content: string) => (url: string) =>
           ? { status: 200, body: { content, event_count: 3, schema_hash: 'hash-types', sdk: 'none' } }
           : { status: 404, body: { detail: 'Not found.' } }
 
-// As in PostHog, only the 2.x module adds its SDK to the schema hash.
+// As in Hoggium, only the 2.x module adds its SDK to the schema hash.
 const goDefinitions = (url: string): { status: number; body: object } => {
     const query = url.split('/event_definitions/golang/')[1]
     const v2 = query === '?sdk=posthog-go-v2'
@@ -387,7 +387,7 @@ describe('hog schema', () => {
         expect(result.json()).toMatchObject({ language: 'golang', status })
     })
 
-    test('pull for Go fails on a PostHog that ignores --sdk posthog-go-v2, and writes nothing', async () => {
+    test('pull for Go fails on a Hoggium that ignores --sdk posthog-go-v2, and writes nothing', async () => {
         const result = await runHog(['schema', 'pull', '--language', 'golang', '--sdk', 'posthog-go-v2'], {
             env: AGENT,
             respond: () => ({

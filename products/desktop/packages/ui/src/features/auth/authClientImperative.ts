@@ -1,9 +1,9 @@
-import type { PostHogAPIClient } from "@posthog/api-client/posthog-client";
-import { resolveService } from "@posthog/di/container";
+import type { PostHogAPIClient } from "@hoggium/api-client/posthog-client";
+import { resolveService } from "@hoggium/di/container";
 import {
   HOST_TRPC_CLIENT,
   type HostTrpcClient,
-} from "@posthog/host-router/client";
+} from "@hoggium/host-router/client";
 import { createAuthenticatedClient as createClient } from "./authClient";
 import { type AuthState, fetchAuthState } from "./authQueries";
 

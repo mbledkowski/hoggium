@@ -1,7 +1,7 @@
-import type { ServiceContainer } from "@posthog/di/container";
-import { ServiceProvider } from "@posthog/di/react";
+import type { ServiceContainer } from "@hoggium/di/container";
+import { ServiceProvider } from "@hoggium/di/react";
 import { ANALYTICS_EVENTS } from "@posthog/shared";
-import { CLAUDE_SUBSCRIPTION_TOKEN_SETTINGS } from "@posthog/ui/features/settings/claudeSubscriptionTokenSettings";
+import { CLAUDE_SUBSCRIPTION_TOKEN_SETTINGS } from "@hoggium/ui/features/settings/claudeSubscriptionTokenSettings";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -20,14 +20,14 @@ const { tokenStore, track, setClaudeCloudSubscriptionOn, toast } = vi.hoisted(
   }),
 );
 
-vi.mock("@posthog/ui/features/settings/settingsStore", () => ({
+vi.mock("@hoggium/ui/features/settings/settingsStore", () => ({
   useSettingsStore: (selector: (s: unknown) => unknown) =>
     selector({ setClaudeCloudSubscriptionOn }),
 }));
 
-vi.mock("@posthog/ui/primitives/toast", () => ({ toast }));
+vi.mock("@hoggium/ui/primitives/toast", () => ({ toast }));
 
-vi.mock("@posthog/ui/shell/analytics", () => ({ track }));
+vi.mock("@hoggium/ui/shell/analytics", () => ({ track }));
 
 import { ClaudeCloudTokenSection } from "./ClaudeCloudTokenSection";
 

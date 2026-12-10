@@ -2,7 +2,7 @@ import { useActions, useValues } from 'kea'
 
 import { IconPlus, IconPlusSmall, IconRefresh } from '@posthog/icons'
 import { LemonButton, LemonSelect } from '@posthog/lemon-ui'
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import { AccessDenied } from 'lib/components/AccessDenied'
 import { NotFound } from 'lib/components/NotFound'
@@ -154,7 +154,7 @@ export function PipelineOverviewScene(): JSX.Element {
 
             <SceneDivider />
 
-            <SceneSection title="Synced sources" description="Sources PostHog imports on a schedule.">
+            <SceneSection title="Synced sources" description="Sources Hoggium imports on a schedule.">
                 <ManagedSourcesTable />
             </SceneSection>
 

@@ -17,15 +17,15 @@ import {
   isImageBuildInProgress,
   type SandboxCustomImage,
 } from "@posthog/shared/domain-types";
-import { CodeMirrorEditor } from "@posthog/ui/features/code-editor/components/CodeMirrorEditor";
-import { useHandleOpenTask } from "@posthog/ui/features/deep-links/useHandleOpenTask";
-import { BuildLogPane } from "@posthog/ui/features/settings/sections/environments/BuildLogPane";
-import { imageFailureDetail } from "@posthog/ui/features/settings/sections/environments/imageBuildWatcher";
+import { CodeMirrorEditor } from "@hoggium/ui/features/code-editor/components/CodeMirrorEditor";
+import { useHandleOpenTask } from "@hoggium/ui/features/deep-links/useHandleOpenTask";
+import { BuildLogPane } from "@hoggium/ui/features/settings/sections/environments/BuildLogPane";
+import { imageFailureDetail } from "@hoggium/ui/features/settings/sections/environments/imageBuildWatcher";
 import {
   useSandboxCustomImageDetail,
   useSandboxCustomImages,
-} from "@posthog/ui/features/settings/sections/environments/useSandboxCustomImages";
-import { toast } from "@posthog/ui/primitives/toast";
+} from "@hoggium/ui/features/settings/sections/environments/useSandboxCustomImages";
+import { toast } from "@hoggium/ui/primitives/toast";
 import { useId, useState } from "react";
 
 interface ImageDetailPageProps {

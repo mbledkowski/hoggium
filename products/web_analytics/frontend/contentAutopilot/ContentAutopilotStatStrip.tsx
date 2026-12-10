@@ -1,6 +1,6 @@
 import { Children } from 'react'
 
-import { cn } from '@posthog/quill'
+import { cn } from '@hoggium/quill'
 
 // The border color shows through the 1px gaps, so cells are divided on every row and column at any width.
 // Each cell takes bg-card itself, because quill's scoped utilities have no child variant.

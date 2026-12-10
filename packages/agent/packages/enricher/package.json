@@ -1,7 +1,7 @@
 {
   "name": "@posthog/enricher",
   "version": "1.0.0",
-  "description": "Detect and enrich PostHog SDK usage in source code",
+  "description": "Detect and enrich the SDK usage in source code",
   "type": "module",
   "exports": {
     ".": {

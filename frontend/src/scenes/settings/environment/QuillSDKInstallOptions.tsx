@@ -9,7 +9,7 @@ import {
     Collapsible,
     CollapsibleContent,
     CollapsibleTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { WizardCommandBlock } from 'scenes/onboarding/shared/wizard-command/WizardCommandBlock'
 

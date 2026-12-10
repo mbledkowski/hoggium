@@ -1,4 +1,4 @@
-import { inboxReportDetailQueryKey } from "@posthog/core/inbox/inboxQuery";
+import { inboxReportDetailQueryKey } from "@hoggium/core/inbox/inboxQuery";
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
 import type { SignalReport } from "@posthog/shared/types";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -13,21 +13,21 @@ const mocks = vi.hoisted(() => ({
   error: vi.fn(),
 }));
 
-vi.mock("@posthog/ui/features/auth/authClient", () => ({
+vi.mock("@hoggium/ui/features/auth/authClient", () => ({
   useOptionalAuthenticatedClient: () => ({
     updateSignalReportState: mocks.updateState,
   }),
 }));
 
-vi.mock("@posthog/ui/features/auth/useCurrentUser", () => ({
+vi.mock("@hoggium/ui/features/auth/useCurrentUser", () => ({
   useCurrentUser: () => ({ data: { uuid: "user-1" } }),
 }));
 
-vi.mock("@posthog/ui/shell/analytics", () => ({
+vi.mock("@hoggium/ui/shell/analytics", () => ({
   track: mocks.track,
 }));
 
-vi.mock("@posthog/ui/primitives/toast", () => ({
+vi.mock("@hoggium/ui/primitives/toast", () => ({
   toast: { success: mocks.success, error: mocks.error },
 }));
 

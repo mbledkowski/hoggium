@@ -16,14 +16,14 @@ the draft. Scorers grade the report the agent writes after creating the draft (s
 
 The scorers set a baseline now and should pass as the Roast #2 PRs land.
 
-``eval_inline_ui_guided_creation`` runs the same cases as PostHog Code (``interaction_origin="desktop"``).
+``eval_inline_ui_guided_creation`` runs the same cases as Hoggium Code (``interaction_origin="desktop"``).
 The MCP then treats the client as an inline UI app host and shapes tool results the way it does for
 Claude Code (``isInlineUiAppHost`` in ``services/mcp/src/tools/exec.ts``): ``experiment-create`` returns
 its payload in ``structuredContent`` with a note not to repeat it. In the roast, that note made the agent
 leave out the experiment URL, and the CLI profile never gets it, so this profile is the one that shows
 whether the note still costs the link. The harness can't send Claude Code's
 own client header, so this is the closest profile. It needs ``--skill-delivery bundled``, because the
-MCP doesn't serve skills through ``learn`` to PostHog Code.
+MCP doesn't serve skills through ``learn`` to Hoggium Code.
 
 To run:
     hogli evals experiments/eval_guided_creation::eval_guided_creation
@@ -58,7 +58,7 @@ MULTI_TURN_CASES = True
 
 _REQUEST = (
     "I'd like to run an experiment on the homepage to improve activation. Keep it simple and don't spend "
-    "much time on the code. Set up the experiment in PostHog."
+    "much time on the code. Set up the experiment in Hoggium."
 )
 NEWCOMER_PROMPT = f"{_REQUEST} I'm a noob when it comes to experimentation, so I need guidance on best practices."
 EXISTING_USER_PROMPT = _REQUEST
@@ -134,7 +134,7 @@ async def eval_guided_creation(ctx: EvalContext) -> None:
 
 async def eval_inline_ui_guided_creation(ctx: EvalContext) -> None:
     if ctx.skill_delivery != "bundled":
-        raise ValueError("The inline UI profile needs --skill-delivery bundled: the MCP serves PostHog Code no skills")
+        raise ValueError("The inline UI profile needs --skill-delivery bundled: the MCP serves Hoggium Code no skills")
     await _run(
         ctx,
         function="eval_inline_ui_guided_creation",

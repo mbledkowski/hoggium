@@ -10,6 +10,8 @@ import { eventUsageLogic } from 'lib/utils/eventUsageLogic'
 import { useMaxTool } from 'scenes/max/useMaxTool'
 import { urls } from 'scenes/urls'
 
+import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
+
 import { ExperimentWizardStep, experimentWizardLogic } from './experimentWizardLogic'
 
 interface GuideContent {
@@ -46,6 +48,7 @@ const GUIDE_CONTENT: Record<ExperimentWizardStep, GuideContent> = {
 
 export function ExperimentWizardGuide(): JSX.Element {
     const { currentStep } = useValues(experimentWizardLogic)
+    const { aiChatBackendAvailable } = useValues(aiShellLogic)
     const { reportExperimentWizardAskAiClicked } = useActions(eventUsageLogic)
 
     const { openMax } = useMaxTool({
@@ -79,7 +82,7 @@ export function ExperimentWizardGuide(): JSX.Element {
 
             {openMax && (
                 <div className="flex flex-col gap-2 pt-3 border-t border-dashed border-primary">
-                    <div className="text-sm text-default">Rather describe it? PostHog AI can set it up for you.</div>
+                    <div className="text-sm text-default">Rather describe it? Hoggium AI can set it up for you.</div>
                     <div>
                         <LemonButton
                             type="secondary"
@@ -89,6 +92,7 @@ export function ExperimentWizardGuide(): JSX.Element {
                                 reportExperimentWizardAskAiClicked(currentStep)
                                 openMax()
                             }}
+                            disabledReason={aiChatBackendAvailable ? undefined : AI_CHAT_UNAVAILABLE_REASON}
                             data-attr="experiment-wizard-guide-ask-ai"
                         >
                             {/* Skip the animation in Storybook so visual snapshots don't flake on the moving gradient */}

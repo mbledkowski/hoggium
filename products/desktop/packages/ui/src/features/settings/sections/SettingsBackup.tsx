@@ -4,18 +4,18 @@ import {
   SETTINGS_BACKUP_SERVICE,
   type SettingsBackupService,
   SOUND_SETTINGS,
-} from "@posthog/core/settings/settingsBackup";
-import { useService } from "@posthog/di/react";
+} from "@hoggium/core/settings/settingsBackup";
+import { useService } from "@hoggium/di/react";
 import { Button } from "@posthog/quill";
 import { ANALYTICS_EVENTS } from "@posthog/shared";
 import {
   SettingsCard,
   SettingsSection,
-} from "@posthog/ui/features/settings/components/SettingsCard";
-import { SettingsSelect } from "@posthog/ui/features/settings/components/SettingsSelect";
-import { useSettingsBackupAvailable } from "@posthog/ui/features/settings/hooks/useSettingsBackupAvailable";
-import { useSettingsStore } from "@posthog/ui/features/settings/settingsStore";
-import { track } from "@posthog/ui/shell/analytics";
+} from "@hoggium/ui/features/settings/components/SettingsCard";
+import { SettingsSelect } from "@hoggium/ui/features/settings/components/SettingsSelect";
+import { useSettingsBackupAvailable } from "@hoggium/ui/features/settings/hooks/useSettingsBackupAvailable";
+import { useSettingsStore } from "@hoggium/ui/features/settings/settingsStore";
+import { track } from "@hoggium/ui/shell/analytics";
 import { useMutation } from "@tanstack/react-query";
 import { Download, Upload } from "lucide-react";
 import { useState } from "react";
@@ -169,7 +169,7 @@ export function SettingsBackupView({
             <div>
               <h4 className="m-0 font-semibold text-[13px]">Review import</h4>
               <p className="mt-1 mb-0 break-words text-[12px] text-muted-foreground">
-                Exported from PostHog Desktop {review.backup.appVersion} on{" "}
+                Exported from Hoggium {review.backup.appVersion} on{" "}
                 {new Date(review.backup.exportedAt).toLocaleDateString()}.
               </p>
             </div>

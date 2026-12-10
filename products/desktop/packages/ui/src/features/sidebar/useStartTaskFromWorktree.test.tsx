@@ -16,27 +16,27 @@ const queryFilterMock = vi.hoisted(() =>
   })),
 );
 
-vi.mock("@posthog/di/react", () => ({
+vi.mock("@hoggium/di/react", () => ({
   useService: () => ({ createTask: createTaskMock }),
 }));
-vi.mock("@posthog/host-router/react", () => ({
+vi.mock("@hoggium/host-router/react", () => ({
   useHostTRPC: () => ({
     workspace: { listAdoptableWorktrees: { queryFilter: queryFilterMock } },
   }),
 }));
-vi.mock("@posthog/ui/features/tasks/useTaskCrudMutations", () => ({
+vi.mock("@hoggium/ui/features/tasks/useTaskCrudMutations", () => ({
   useCreateTask: () => ({ invalidateTasks: invalidateTasksMock }),
 }));
-vi.mock("@posthog/ui/features/notifications/errorDetails", () => ({
+vi.mock("@hoggium/ui/features/notifications/errorDetails", () => ({
   toastError: toastErrorMock,
 }));
-vi.mock("@posthog/ui/features/provisioning/store", () => ({
+vi.mock("@hoggium/ui/features/provisioning/store", () => ({
   useProvisioningStore: { getState: () => ({ setFailed: setFailedMock }) },
 }));
-vi.mock("@posthog/ui/router/useOpenTask", () => ({
+vi.mock("@hoggium/ui/router/useOpenTask", () => ({
   openTask: openTaskMock,
 }));
-vi.mock("@posthog/ui/shell/analytics", () => ({
+vi.mock("@hoggium/ui/shell/analytics", () => ({
   track: trackMock,
 }));
 

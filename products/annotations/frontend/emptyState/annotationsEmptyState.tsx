@@ -1,7 +1,5 @@
-import * as reporterPng from '@posthog/brand/hoggies/png/reporter'
 import { IconNotification } from '@posthog/icons'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import type { SceneProductEmptyState } from 'lib/components/ProductEmptyState/types'
 
 import { ProductKey } from '~/queries/schema/schema-general'
@@ -9,8 +7,6 @@ import { ProductKey } from '~/queries/schema/schema-general'
 import { AnnotationsPreview } from './AnnotationsPreview'
 import { AnnotationsPrimaryAction } from './AnnotationsPrimaryAction'
 import { annotationsSetupLogic } from './annotationsSetupLogic'
-
-const HedgehogReporter = pngHoggie(reporterPng)
 
 export const annotationsEmptyState: SceneProductEmptyState = {
     statusLogic: annotationsSetupLogic,
@@ -20,7 +16,6 @@ export const annotationsEmptyState: SceneProductEmptyState = {
         icon: <IconNotification />,
         accentColor: 'var(--color-product-annotations-light)',
         accentColorDark: 'var(--color-product-annotations-dark)',
-        hedgehog: HedgehogReporter,
         text: {
             'needs-setup': {
                 headline: 'Mark the days that explain your charts',

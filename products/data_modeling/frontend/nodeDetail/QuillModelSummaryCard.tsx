@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import { Card, CardContent } from '@posthog/quill'
+import { Card, CardContent } from '@hoggium/quill'
 
 export function QuillModelSummaryCard({
     children,

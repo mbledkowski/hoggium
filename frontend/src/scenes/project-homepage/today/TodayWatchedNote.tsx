@@ -1,6 +1,6 @@
 import './Today.scss'
 
-import { IconStack, IconStackItem } from '@posthog/quill'
+import { IconStack, IconStackItem } from '@hoggium/quill'
 
 import { WATCHED_PRODUCT_ICONS } from './todayRowIcons'
 

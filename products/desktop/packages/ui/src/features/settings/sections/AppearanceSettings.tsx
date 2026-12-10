@@ -1,23 +1,23 @@
-import { useServiceOptional } from "@posthog/di/react";
+import { useServiceOptional } from "@hoggium/di/react";
 import { Switch } from "@posthog/quill";
 import { ANALYTICS_EVENTS } from "@posthog/shared";
 import {
   MISSION_CONTROL_CLIENT,
   type MissionControlClient,
-} from "@posthog/ui/features/mission-control/identifiers";
+} from "@hoggium/ui/features/mission-control/identifiers";
 import {
   SettingsCard,
   SettingsCardRow,
-} from "@posthog/ui/features/settings/components/SettingsCard";
-import { SettingsSegmented } from "@posthog/ui/features/settings/components/SettingsSegmented";
-import { ThemePicker } from "@posthog/ui/features/settings/components/ThemePicker";
+} from "@hoggium/ui/features/settings/components/SettingsCard";
+import { SettingsSegmented } from "@hoggium/ui/features/settings/components/SettingsSegmented";
+import { ThemePicker } from "@hoggium/ui/features/settings/components/ThemePicker";
 import {
   type NavRailSize,
   useSettingsStore,
-} from "@posthog/ui/features/settings/settingsStore";
-import { track } from "@posthog/ui/shell/analytics";
-import type { ThemePreference } from "@posthog/ui/shell/themeStore";
-import { useThemeStore } from "@posthog/ui/shell/themeStore";
+} from "@hoggium/ui/features/settings/settingsStore";
+import { track } from "@hoggium/ui/shell/analytics";
+import type { ThemePreference } from "@hoggium/ui/shell/themeStore";
+import { useThemeStore } from "@hoggium/ui/shell/themeStore";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 
@@ -111,7 +111,7 @@ export function AppearanceSettings() {
         <SettingsCard>
           <SettingsCardRow
             label="Mission Control overlay"
-            description="Show the PostHog logo over the window in macOS Mission Control"
+            description="Show the Hoggium logo over the window in macOS Mission Control"
           >
             <Switch
               size="sm"

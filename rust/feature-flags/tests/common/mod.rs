@@ -313,13 +313,9 @@ impl ServerHandle {
                 )
             };
 
-            let geoip_service = match common_geoip::GeoIpClient::new(config.get_maxmind_db_path()) {
-                Ok(service) => Arc::new(service),
-                Err(e) => {
-                    tracing::error!("Failed to create GeoIP service: {}", e);
-                    return;
-                }
-            };
+            let geoip_service = Arc::new(common_geoip::GeoIpClient::open_optional(
+                config.get_maxmind_db_path(),
+            ));
             let cohort_cache = Arc::new(
                 feature_flags::cohorts::cohort_cache_manager::CohortCacheManager::new(
                     non_persons_reader.clone(),

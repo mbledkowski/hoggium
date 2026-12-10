@@ -1,7 +1,7 @@
 {
     "name": "Avo Inspector Plugin",
     "url": "https://github.com/posthog/posthog-avo-plugin",
-    "description": "Export PostHog events to Avo inspector.",
+    "description": "Export Hoggium events to Avo inspector.",
     "main": "index.ts",
     "posthogVersion": ">= 1.24.0",
     "config": [
@@ -26,7 +26,7 @@
             "hint": "",
             "name": "App name",
             "type": "string",
-            "default": "PostHog",
+            "default": "Hoggium",
             "required": false
         },
         {

@@ -1,8 +1,8 @@
 import type { PiRemoteRpcClient } from "@posthog/agent/pi/remote-rpc-client";
-import type { AuthService } from "@posthog/core/auth/auth";
-import type { AgentSessionNotifier } from "@posthog/core/notification/agentSessionNotifications";
-import type { TaskService } from "@posthog/core/task-detail/taskService";
-import type { RootLogger } from "@posthog/di/logger";
+import type { AuthService } from "@hoggium/core/auth/auth";
+import type { AgentSessionNotifier } from "@hoggium/core/notification/agentSessionNotifications";
+import type { TaskService } from "@hoggium/core/task-detail/taskService";
+import type { RootLogger } from "@hoggium/di/logger";
 import type {
   AgentConversationEvent,
   McpToolPermissionRequest,

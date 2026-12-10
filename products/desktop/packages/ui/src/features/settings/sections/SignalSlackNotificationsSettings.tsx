@@ -1,9 +1,9 @@
 import type { SignalReportPriority } from "@posthog/shared/domain-types";
-import { useSignalSourceManager } from "@posthog/ui/features/inbox/hooks/useSignalSourceManager";
-import { useIntegrationSelectors } from "@posthog/ui/features/integrations/store";
-import { SettingsCardRow } from "@posthog/ui/features/settings/components/SettingsCard";
-import { SlackChannelCombobox } from "@posthog/ui/features/settings/components/SlackChannelCombobox";
-import { SettingsOptionSelect } from "@posthog/ui/features/settings/SettingsOptionSelect";
+import { useSignalSourceManager } from "@hoggium/ui/features/inbox/hooks/useSignalSourceManager";
+import { useIntegrationSelectors } from "@hoggium/ui/features/integrations/store";
+import { SettingsCardRow } from "@hoggium/ui/features/settings/components/SettingsCard";
+import { SlackChannelCombobox } from "@hoggium/ui/features/settings/components/SlackChannelCombobox";
+import { SettingsOptionSelect } from "@hoggium/ui/features/settings/SettingsOptionSelect";
 
 const NOTIFY_ALL_VALUE = "__all__";
 

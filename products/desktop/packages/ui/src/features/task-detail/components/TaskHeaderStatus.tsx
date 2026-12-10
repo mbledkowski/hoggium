@@ -3,23 +3,23 @@ import { Button } from "@posthog/quill";
 import type { WorkspaceMode } from "@posthog/shared";
 import { getErrorMessage } from "@posthog/shared";
 import type { Task } from "@posthog/shared/domain-types";
-import { useTaskStatusInput } from "@posthog/ui/features/canvas/hooks/useChannelTaskStatus";
+import { useTaskStatusInput } from "@hoggium/ui/features/canvas/hooks/useChannelTaskStatus";
 import {
   RowTooltip,
   TaskStatusDot,
   TaskStatusTooltips,
-} from "@posthog/ui/features/sidebar/components/items/TaskStatusDot";
+} from "@hoggium/ui/features/sidebar/components/items/TaskStatusDot";
 import {
   type TaskBadge,
   type TaskStatusInput,
   TONE_ICON_VAR,
   taskBadges,
   taskDot,
-} from "@posthog/ui/features/sidebar/components/items/taskStatusVocabulary";
-import { usePinnedTasks } from "@posthog/ui/features/sidebar/usePinnedTasks";
-import { WorkspaceModeBadge } from "@posthog/ui/features/task-detail/components/WorkspaceModeBadge";
-import { toast } from "@posthog/ui/primitives/toast";
-import { openExternalUrl } from "@posthog/ui/shell/openExternal";
+} from "@hoggium/ui/features/sidebar/components/items/taskStatusVocabulary";
+import { usePinnedTasks } from "@hoggium/ui/features/sidebar/usePinnedTasks";
+import { WorkspaceModeBadge } from "@hoggium/ui/features/task-detail/components/WorkspaceModeBadge";
+import { toast } from "@hoggium/ui/primitives/toast";
+import { openExternalUrl } from "@hoggium/ui/shell/openExternal";
 import { type ReactNode, useState } from "react";
 
 // What quill's `icon-sm` button renders a glyph at. The marks that aren't

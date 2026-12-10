@@ -1,6 +1,6 @@
 import { IconInfo } from '@posthog/icons'
 import { LemonButton, LemonSkeleton, LemonTag, Tooltip } from '@posthog/lemon-ui'
-import { LineChart, ReferenceLines, useChartTheme } from '@posthog/quill-charts'
+import { LineChart, ReferenceLines, useChartTheme } from '@hoggium/quill-charts'
 
 import { makeChartErrorHandler } from 'lib/charts/chartErrorHandler'
 import { humanFriendlyNumber } from 'lib/utils/numbers'

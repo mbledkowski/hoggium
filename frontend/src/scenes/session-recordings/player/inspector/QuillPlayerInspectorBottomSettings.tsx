@@ -7,7 +7,7 @@ import {
     DropdownMenuCheckboxItem,
     DropdownMenuContent,
     DropdownMenuTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { useFloatingContainer } from 'lib/hooks/useFloatingContainerContext'
 import { userPreferencesLogic } from 'lib/logic/userPreferencesLogic'
@@ -95,7 +95,7 @@ export function QuillPlayerInspectorBottomSettings(): JSX.Element {
                         closeOnClick={false}
                         data-attr="inspector-hide-posthog-properties"
                     >
-                        Hide PostHog properties
+                        Hide Hoggium properties
                     </DropdownMenuCheckboxItem>
                     <DropdownMenuCheckboxItem
                         checked={hideNullValues}

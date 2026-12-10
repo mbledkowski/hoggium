@@ -30,18 +30,6 @@ jest.mock('react-native-reanimated/mock', () => ({
 jest.mock('@react-native-async-storage/async-storage', () =>
     require('@react-native-async-storage/async-storage/jest/async-storage-mock')
 )
-jest.mock('@/features/status/usePostHogStatus', () => ({
-    usePostHogStatus: () => ({
-        pageUrl: 'https://www.posthogstatus.com/eu',
-        summary: 'Elevated latency',
-        indicatorColor: 'yellow',
-        aiIncident: {
-            status: 'monitoring',
-            title: 'Elevated latency',
-            url: 'https://www.posthogstatus.com/incidents/example',
-        },
-    }),
-}))
 jest.mock('@/auth/useProjectScope', () => ({ useProjectScope: () => mockScope }))
 
 let mockScope: ProjectScope | null = null
@@ -249,23 +237,6 @@ describe.each(['ios', 'android'] as const)('TabsLayout (%s)', (platform) => {
         fireEvent.press(screen.getByTestId('nav-inbox'))
         expect(scrollInbox).toHaveBeenCalledTimes(1)
         expect(scrollViews).toHaveBeenCalledTimes(1)
-    })
-
-    test('exposes the regional status update from the main menu', async () => {
-        await renderRouter(
-            {
-                '(tabs)/_layout': TabsLayout,
-                '(tabs)/inbox': InboxStub,
-                '(tabs)/chats': ChatsStub,
-                '(tabs)/views': ViewsStub,
-                ...LIST_TABS,
-            },
-            { initialUrl: '/inbox', wrapper }
-        )
-        const more = screen.getByTestId('tabs-more')
-        expect(more.props.accessibilityValue.text).toContain('Elevated latency')
-        fireEvent.press(more)
-        expect(screen.getByLabelText('PostHog status: Elevated latency')).toBeTruthy()
     })
 
     test.each(['inbox', 'chats', 'views'] as const)(

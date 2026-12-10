@@ -69,7 +69,7 @@ def search_knowledge(*, team_id: int, query: str, limit: int = 5) -> list[Knowle
 
 
 async def search_docs_library(*, query: str, organization_id: str) -> DocsLibrarySearch:
-    """PostHog documentation pages for `query`, from the docs library.
+    """Hoggium documentation pages for `query`, from the docs library.
 
     The pages are empty when the library is off for this organization, is not configured, fails, or finds
     nothing, and `outcome` says which. The caller then uses its other docs search.

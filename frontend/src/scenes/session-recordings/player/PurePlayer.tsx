@@ -5,11 +5,9 @@ import { useActions, useValues } from 'kea'
 import posthog from 'posthog-js'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
-import * as construction2Png from '@posthog/brand/hoggies/png/construction-2'
-import * as stopPng from '@posthog/brand/hoggies/png/stop'
+import { IconClock, IconWarning } from '@posthog/icons'
 import { LemonBanner, LemonButton } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { FloatingContainerContext } from 'lib/hooks/useFloatingContainerContext'
 import useIsHovering from 'lib/hooks/useIsHovering'
 import { HotkeysInterface, useKeyboardHotkeys } from 'lib/hooks/useKeyboardHotkeys'
@@ -38,9 +36,6 @@ import {
     sessionRecordingPlayerLogic,
 } from './sessionRecordingPlayerLogic'
 import { SessionRecordingPlayerExplorer } from './view-explorer/SessionRecordingPlayerExplorer'
-
-const HedgehogConstruction2 = pngHoggie(construction2Png)
-const HedgehogStop = pngHoggie(stopPng)
 
 export interface PurePlayerProps {
     noMeta?: boolean
@@ -364,11 +359,11 @@ export function PurePlayer({ noMeta = false, noBorder = false }: PurePlayerProps
                                 <div className="flex flex-1 flex-col items-center justify-center p-4 text-center">
                                     {isOldAndInvalid && !isRecentAndInvalid ? (
                                         <>
-                                            <HedgehogStop height={200} width={200} />
+                                            <IconWarning className="text-5xl text-muted mb-3" />
                                             <h1>This recording can't be played</h1>
                                             <p className="max-w-120">
                                                 The snapshot of the screen taken when this recording started never
-                                                reached PostHog, so there is nothing to play back. This usually happens
+                                                reached Hoggium, so there is nothing to play back. This usually happens
                                                 when the browser is closed or goes offline before the recording finishes
                                                 uploading.{' '}
                                                 <Link to="https://posthog.com/docs/session-replay/troubleshooting">
@@ -385,7 +380,7 @@ export function PurePlayer({ noMeta = false, noBorder = false }: PurePlayerProps
                                         </>
                                     ) : (
                                         <>
-                                            <HedgehogConstruction2 className="h-50" />
+                                            <IconClock className="text-5xl text-muted mb-3" />
                                             <h1>We're still working on it</h1>
                                             <p className="max-w-120">
                                                 This recording hasn't been fully ingested yet. It should be ready to

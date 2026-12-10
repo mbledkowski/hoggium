@@ -1,8 +1,10 @@
 import clsx from 'clsx'
+import { useValues } from 'kea'
 
 import { IconLock } from '@posthog/icons'
 import { LemonButton } from '@posthog/lemon-ui'
 
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { urls } from 'scenes/urls'
 
 interface UsageLimitPaywallProps {
@@ -28,6 +30,7 @@ export function UsageLimitPaywall({
     className,
     background = true,
 }: UsageLimitPaywallProps): JSX.Element {
+    const { proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     return (
         <div
             className={clsx(
@@ -47,7 +50,12 @@ export function UsageLimitPaywall({
                     <span className="text-secondary"> ({currentUsage} currently in use)</span>
                 )}
             </p>
-            <LemonButton type="primary" center to={ctaTo}>
+            <LemonButton
+                type="primary"
+                center
+                to={proprietaryFeaturesDisabledReason ? undefined : ctaTo}
+                disabledReason={proprietaryFeaturesDisabledReason}
+            >
                 {ctaLabel}
             </LemonButton>
         </div>

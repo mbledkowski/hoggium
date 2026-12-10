@@ -1,12 +1,12 @@
 import { FileTextIcon } from "@phosphor-icons/react";
-import { isAgentRunReport } from "@posthog/core/inbox/reportMembership";
+import { isAgentRunReport } from "@hoggium/core/inbox/reportMembership";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@posthog/quill";
 import { resolveReportRunVariant } from "@posthog/shared";
 import type { SignalReport } from "@posthog/shared/types";
 import {
   VARIANT_META,
   type VariantMeta,
-} from "@posthog/ui/features/inbox/components/AgentRunCard";
+} from "@hoggium/ui/features/inbox/components/AgentRunCard";
 
 /**
  * Run-state meta for a report that hasn't been triaged yet (queued, live, or

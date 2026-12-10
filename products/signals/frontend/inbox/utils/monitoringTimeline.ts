@@ -54,11 +54,11 @@ export function monitoringRowStatus(report: SignalReportListApi, now: number): M
     }
     const summary = report.monitoring_summary
     if (!summary) {
-        return { label: 'Watching', type: 'muted', description: 'PostHog checks this fix when its window ends.' }
+        return { label: 'Watching', type: 'muted', description: 'Hoggium checks this fix when its window ends.' }
     }
     const state = monitoringDisplayState(summary, now)
     const tag = MONITORING_SUMMARY_TAGS[state]
-    // Nothing measured yet, or nothing measured until the window ends: either way PostHog is watching.
+    // Nothing measured yet, or nothing measured until the window ends: either way Hoggium is watching.
     if (state === 'final_check_only' || state === 'awaiting_reading') {
         return { label: 'Watching', type: 'muted', description: tag.description }
     }

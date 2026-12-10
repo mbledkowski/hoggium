@@ -241,7 +241,7 @@ class TestMCPHarnessBreakdownQueryRunner(_MCPAnalyticsTeamScopedTestMixin, Click
         [
             # The vendor header resolves from both wire keys it is captured under
             # ($mcp_vendor_client from the SDKs, unprefixed mcp_vendor_client from
-            # PostHog's own server) and in both value spellings.
+            # Hoggium's own server) and in both value spellings.
             ("sdk_vendor_cowork", {"$mcp_vendor_client": "Cowork"}, "Cowork"),
             ("sdk_vendor_claudecode", {"$mcp_vendor_client": "ClaudeCode"}, "Claude Code"),
             (
@@ -308,7 +308,7 @@ class TestMCPHarnessBreakdownQueryRunner(_MCPAnalyticsTeamScopedTestMixin, Click
             (
                 "wizard_ua_beats_generic_pi_mcp_name",
                 {"$mcp_client_user_agent": "posthog/wizard; version: 2.0.0", "$mcp_client_name": "pi-mcp-posthog"},
-                "PostHog Wizard",
+                "Hoggium Wizard",
             ),
             ("posthog_sdk_ua_is_not_wizard", {"$mcp_client_user_agent": "posthog-python/7.0.0"}, "Other"),
             (

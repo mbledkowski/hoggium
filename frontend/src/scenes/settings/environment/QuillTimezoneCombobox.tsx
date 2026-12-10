@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 
-import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxList } from '@posthog/quill'
+import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxList } from '@hoggium/quill'
 
 export function QuillTimezoneCombobox({
     id,

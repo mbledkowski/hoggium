@@ -1,8 +1,7 @@
-import { Lifebuoy } from "@phosphor-icons/react";
-import { DotPatternBackground } from "@posthog/ui/primitives/DotPatternBackground";
-import { MathGridBackground } from "@posthog/ui/primitives/MathGridBackground";
-import { useThemeStore } from "@posthog/ui/shell/themeStore";
-import { Button, Flex, Theme } from "@radix-ui/themes";
+import { DotPatternBackground } from "@hoggium/ui/primitives/DotPatternBackground";
+import { MathGridBackground } from "@hoggium/ui/primitives/MathGridBackground";
+import { useThemeStore } from "@hoggium/ui/shell/themeStore";
+import { Flex, Theme } from "@radix-ui/themes";
 import type { ReactNode } from "react";
 import { DraggableTitleBar } from "./DraggableTitleBar";
 
@@ -13,8 +12,6 @@ interface FullScreenLayoutProps {
   footerRight?: ReactNode;
   /** Host-provided update banner shown in the default footer. */
   banner?: ReactNode;
-  /** Host opens the support link. */
-  onOpenSupport?: () => void;
   showFooter?: boolean;
   titleBarContent?: ReactNode;
 }
@@ -25,7 +22,6 @@ export function FullScreenLayout({
   footerLeft,
   footerRight,
   banner,
-  onOpenSupport,
   showFooter = true,
   titleBarContent,
 }: FullScreenLayoutProps) {
@@ -34,7 +30,7 @@ export function FullScreenLayout({
   return (
     <Theme
       appearance={isDarkMode ? "dark" : "light"}
-      accentColor={isDarkMode ? "yellow" : "orange"}
+      accentColor={isDarkMode ? "purple" : "ruby"}
       radius="medium"
     >
       <Flex
@@ -72,16 +68,6 @@ export function FullScreenLayout({
             >
               {footerLeft ?? (
                 <Flex align="center" gap="3">
-                  <Button
-                    size="1"
-                    variant="ghost"
-                    color="gray"
-                    onClick={onOpenSupport}
-                    className="opacity-50"
-                  >
-                    <Lifebuoy size={14} />
-                    Get support
-                  </Button>
                   {banner}
                 </Flex>
               )}

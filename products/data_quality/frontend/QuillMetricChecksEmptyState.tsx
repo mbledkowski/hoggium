@@ -15,7 +15,7 @@ import {
     RadioGroupItem,
     Text,
     cn,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { METRIC_STARTER_CHECKS, MetricStarterKey } from './metricStarterChecks'
 

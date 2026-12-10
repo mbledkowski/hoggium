@@ -23,49 +23,49 @@ import {
   DropdownMenuTrigger,
 } from "@posthog/quill";
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
-import { ChannelBreadcrumb } from "@posthog/ui/features/canvas/components/ChannelBreadcrumb";
-import { CopyCanvasLinkButton } from "@posthog/ui/features/canvas/components/CopyCanvasLinkButton";
-import { iconForTemplate } from "@posthog/ui/features/canvas/components/canvasTemplateIcon";
-import { NewCanvasMenu } from "@posthog/ui/features/canvas/components/NewCanvasMenu";
-import { SpaceHeaderRow } from "@posthog/ui/features/canvas/components/SpaceHeaderRow";
-import { deleteCanvasWithUndo } from "@posthog/ui/features/canvas/deleteCanvasWithUndo";
-import { CanvasFrameHost } from "@posthog/ui/features/canvas/freeform/CanvasFrameHost";
-import { canvasCommentTaskId } from "@posthog/ui/features/canvas/freeform/canvasCommentTask";
-import { useCanvasFrameStore } from "@posthog/ui/features/canvas/freeform/canvasFrameStore";
-import { CANVAS_QUERY_KEY } from "@posthog/ui/features/canvas/freeform/freeformDataBridge";
-import { useChannels } from "@posthog/ui/features/canvas/hooks/useChannels";
-import { useChannelsLayout } from "@posthog/ui/features/canvas/hooks/useChannelsLayout";
-import { useChannelTasks } from "@posthog/ui/features/canvas/hooks/useChannelTasks";
+import { ChannelBreadcrumb } from "@hoggium/ui/features/canvas/components/ChannelBreadcrumb";
+import { CopyCanvasLinkButton } from "@hoggium/ui/features/canvas/components/CopyCanvasLinkButton";
+import { iconForTemplate } from "@hoggium/ui/features/canvas/components/canvasTemplateIcon";
+import { NewCanvasMenu } from "@hoggium/ui/features/canvas/components/NewCanvasMenu";
+import { SpaceHeaderRow } from "@hoggium/ui/features/canvas/components/SpaceHeaderRow";
+import { deleteCanvasWithUndo } from "@hoggium/ui/features/canvas/deleteCanvasWithUndo";
+import { CanvasFrameHost } from "@hoggium/ui/features/canvas/freeform/CanvasFrameHost";
+import { canvasCommentTaskId } from "@hoggium/ui/features/canvas/freeform/canvasCommentTask";
+import { useCanvasFrameStore } from "@hoggium/ui/features/canvas/freeform/canvasFrameStore";
+import { CANVAS_QUERY_KEY } from "@hoggium/ui/features/canvas/freeform/freeformDataBridge";
+import { useChannels } from "@hoggium/ui/features/canvas/hooks/useChannels";
+import { useChannelsLayout } from "@hoggium/ui/features/canvas/hooks/useChannelsLayout";
+import { useChannelTasks } from "@hoggium/ui/features/canvas/hooks/useChannelTasks";
 import {
   useCanvasVersions,
   useDashboard,
   useDashboardMutations,
-} from "@posthog/ui/features/canvas/hooks/useDashboards";
-import { useSelectedCanvasId } from "@posthog/ui/features/canvas/hooks/useSelectedCanvasId";
-import { useWorkLayout } from "@posthog/ui/features/canvas/hooks/useWorkLayout";
-import { useCanvasChatPanelStore } from "@posthog/ui/features/canvas/stores/canvasChatPanelStore";
+} from "@hoggium/ui/features/canvas/hooks/useDashboards";
+import { useSelectedCanvasId } from "@hoggium/ui/features/canvas/hooks/useSelectedCanvasId";
+import { useWorkLayout } from "@hoggium/ui/features/canvas/hooks/useWorkLayout";
+import { useCanvasChatPanelStore } from "@hoggium/ui/features/canvas/stores/canvasChatPanelStore";
 import {
   useDashboardEditStore,
   useIsDashboardEditing,
-} from "@posthog/ui/features/canvas/stores/dashboardEditStore";
-import { copyCanvasLink } from "@posthog/ui/features/canvas/utils/copyCanvasLink";
-import { RightPanel } from "@posthog/ui/features/navigation/components/RightPanel";
+} from "@hoggium/ui/features/canvas/stores/dashboardEditStore";
+import { copyCanvasLink } from "@hoggium/ui/features/canvas/utils/copyCanvasLink";
+import { RightPanel } from "@hoggium/ui/features/navigation/components/RightPanel";
 import {
   CONTENT_CHROME_RIGHT_VAR,
   SWITCHER_WIDTH_PX,
   useRightPanelOpen,
-} from "@posthog/ui/features/navigation/rightPanelSide";
-import { useActiveSession } from "@posthog/ui/features/navigation/useActiveSession";
-import { buildCommentThreads } from "@posthog/ui/features/sessions/components/commentViewTypes";
-import { useCommentsQuery } from "@posthog/ui/features/sessions/components/useComments";
+} from "@hoggium/ui/features/navigation/rightPanelSide";
+import { useActiveSession } from "@hoggium/ui/features/navigation/useActiveSession";
+import { buildCommentThreads } from "@hoggium/ui/features/sessions/components/commentViewTypes";
+import { useCommentsQuery } from "@hoggium/ui/features/sessions/components/useComments";
 import {
   MentionAvailabilityProvider,
   PRIVATE_SPACE_MENTIONS_DISABLED,
-} from "@posthog/ui/features/sessions/mentionAvailability";
-import { useTasks } from "@posthog/ui/features/tasks/useTasks";
-import { ChromeBar } from "@posthog/ui/primitives/ChromeBar";
-import { toast } from "@posthog/ui/primitives/toast";
-import { track } from "@posthog/ui/shell/analytics";
+} from "@hoggium/ui/features/sessions/mentionAvailability";
+import { useTasks } from "@hoggium/ui/features/tasks/useTasks";
+import { ChromeBar } from "@hoggium/ui/primitives/ChromeBar";
+import { toast } from "@hoggium/ui/primitives/toast";
+import { track } from "@hoggium/ui/shell/analytics";
 import { Flex } from "@radix-ui/themes";
 import { useQueryClient } from "@tanstack/react-query";
 import {

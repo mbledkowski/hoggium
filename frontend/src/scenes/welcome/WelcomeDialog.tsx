@@ -80,7 +80,7 @@ export function WelcomeDialog(): JSX.Element | null {
             isOpen={shouldShowDialog}
             onClose={() => closeDialog('modal_close')}
             width={640}
-            title={`Welcome to ${organizationName || 'PostHog'}`}
+            title={`Welcome to ${organizationName || 'Hoggium'}`}
             description={inviterLine}
             data-attr="welcome-dialog"
             footer={
@@ -117,12 +117,12 @@ export function WelcomeDialog(): JSX.Element | null {
                                 onClick: () => loadWelcomeData(),
                             }}
                         >
-                            We couldn't load your team's activity. You can still explore PostHog from here.
+                            We couldn't load your team's activity. You can still explore Hoggium from here.
                         </LemonBanner>
                     ) : (
                         <p className="text-muted text-sm m-0">{introCopy}</p>
                     )}
-                    {/* Provisioned/new accounts lead with a tour of what PostHog offers; invited users get
+                    {/* Provisioned/new accounts lead with a tour of what Hoggium offers; invited users get
                         their team's context first and the product tour lower down. */}
                     {isProvisionedUser ? (
                         <>

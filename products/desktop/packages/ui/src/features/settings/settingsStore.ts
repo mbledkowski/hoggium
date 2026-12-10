@@ -1,12 +1,12 @@
-import type { CostChecklistItemKind } from "@posthog/core/billing/costChecklist";
+import type { CostChecklistItemKind } from "@hoggium/core/billing/costChecklist";
 import {
   EMPTY_SPEND_LIMITS,
   pruneSpendNoticesSeen,
   type SpendLimits,
   type SpendLimitsPatch,
-} from "@posthog/core/billing/spendLimits";
-import type { UserRepositoryIntegrationRef } from "@posthog/core/integrations/repositories";
-import { clampAutoCompactPercent } from "@posthog/core/sessions/autoCompact";
+} from "@hoggium/core/billing/spendLimits";
+import type { UserRepositoryIntegrationRef } from "@hoggium/core/integrations/repositories";
+import { clampAutoCompactPercent } from "@hoggium/core/sessions/autoCompact";
 import type {
   Adapter,
   AgentRuntime,
@@ -19,8 +19,8 @@ import { SIMPLIFIED_TECHNICAL_ENGLISH_INSTRUCTION } from "@posthog/shared/produc
 import {
   TIP_SHOWINGS,
   type TipKey,
-} from "@posthog/ui/features/settings/tipKeys";
-import { electronStorage } from "@posthog/ui/shell/rendererStorage";
+} from "@hoggium/ui/features/settings/tipKeys";
+import { electronStorage } from "@hoggium/ui/shell/rendererStorage";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
@@ -46,7 +46,7 @@ export const DEFAULT_NAV_RAIL_SIZE: NavRailSize = "large";
 // When spoken notifications are allowed to talk, relative to what's on screen:
 //   - always: speak regardless of what the user is looking at
 //   - unviewed_task: stay quiet for the task currently on screen
-//   - app_unfocused: only speak when PostHog isn't the focused app
+//   - app_unfocused: only speak when Hoggium isn't the focused app
 // (needs-input lines ignore this so a blocker is never missed.)
 export type SpokenFocusMode = "always" | "unviewed_task" | "app_unfocused";
 

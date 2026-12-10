@@ -1,8 +1,8 @@
 import {
   fileDisplayName,
   newFileContent,
-} from "@posthog/core/canvas/contextFiles";
-import { useWikiContextDocumentStore } from "@posthog/ui/features/canvas/hooks/useContextDocumentStore";
+} from "@hoggium/core/canvas/contextFiles";
+import { useWikiContextDocumentStore } from "@hoggium/ui/features/canvas/hooks/useContextDocumentStore";
 import { MarkdownFileDialog } from "./MarkdownFileDialog";
 
 interface SpaceFileDialogProps {

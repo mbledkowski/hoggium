@@ -1,5 +1,5 @@
 import { IconLightBulb } from '@posthog/icons'
-import { Button, Text } from '@posthog/quill'
+import { Button, Text } from '@hoggium/quill'
 
 import { QuillRecommendationsConnectGoogleAdsButton } from './QuillRecommendationsConnectGoogleAdsButton'
 import { recommendationsIdleCopy, RecommendationsIdleState } from './RecommendationsIdle'

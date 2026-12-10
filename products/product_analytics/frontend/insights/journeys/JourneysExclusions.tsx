@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { Chip, ChipClose, Text } from '@posthog/quill'
+import { Chip, ChipClose, Text } from '@hoggium/quill'
 
 import { PropertyValue } from 'lib/components/PropertyFilters/components/PropertyValue'
 import { PropertyKeyInfo } from 'lib/components/PropertyKeyInfo'

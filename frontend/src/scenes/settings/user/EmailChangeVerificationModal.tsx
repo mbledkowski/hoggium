@@ -1,8 +1,7 @@
 import { useActions, useValues } from 'kea'
 
-import * as magnifyingGlassPng from '@posthog/brand/hoggies/png/magnifying-glass'
+import { IconLetter } from '@posthog/icons'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { supportLogic } from 'lib/components/Support/supportLogic'
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 import { LemonButton } from 'lib/lemon-ui/LemonButton'
@@ -13,8 +12,6 @@ import { userLogic } from 'scenes/userLogic'
 
 import { MAX_RESENDS, emailChangeVerificationLogic } from './emailChangeVerificationLogic'
 import { QuillEmailChangeVerificationModal } from './QuillEmailChangeVerificationModal'
-
-const HedgehogMagnifyingGlass = pngHoggie(magnifyingGlassPng)
 
 export function EmailChangeVerificationModal(): JSX.Element {
     const {
@@ -60,7 +57,7 @@ export function EmailChangeVerificationModal(): JSX.Element {
                     submitIfIdle()
                 }}
             >
-                <HedgehogMagnifyingGlass className="block w-auto mx-auto h-28" />
+                <IconLetter className="text-4xl text-secondary mb-1" />
                 <h2 className="m-0 text-2xl font-bold">Check your inbox</h2>
                 <p className="m-0 mb-2 text-secondary text-pretty">
                     We emailed a 6-digit code to <strong>{user?.pending_email}</strong>. Enter it below to verify your
@@ -111,7 +108,7 @@ export function EmailChangeVerificationModal(): JSX.Element {
                         onClick={contactSupport}
                         data-attr="email-change-verification-contact-support"
                     >
-                        Still not seeing it? Contact support
+                        Still not seeing it? Contact your instance administrator
                     </LemonButton>
                 )}
             </form>

@@ -18,7 +18,12 @@ const ALL_FLAGS = {
 }
 
 function emptyList(args: Record<string, unknown> = {}): GuidanceCall {
-    return { toolName: 'query-error-tracking-issues-list', args, isError: false, resultEmpty: true }
+    return {
+        toolName: 'query-error-tracking-issues-list',
+        args,
+        isError: false,
+        resultEmpty: true,
+    }
 }
 
 function makeState(
@@ -32,7 +37,7 @@ function makeState(
     getProject: ReturnType<typeof vi.fn>
     request: ReturnType<typeof vi.fn>
 } {
-    const state = makeToolExecutorState([{ name: 'query-error-tracking-issues-list' }, { name: 'docs-search' }], {
+    const state = makeToolExecutorState([{ name: 'query-error-tracking-issues-list' }], {
         suppressAnalytics: false,
         toolFeatureFlags: options.flags ?? ALL_FLAGS,
     })
@@ -62,7 +67,10 @@ describe('error tracking empty-result guidance', () => {
             'range',
         ],
     ])('handles %s', async (_label, project, exists, args, expected) => {
-        const { state } = makeState({ project: async () => project, request: async () => exists })
+        const { state } = makeState({
+            project: async () => project,
+            request: async () => exists,
+        })
         const notice = await new GuidanceEngine(makeGuidanceRedis()).evaluate(state, emptyList(args))
         expect(notice?.ruleId).toBe(expected && `error-tracking-empty-to-${expected}`)
     })
@@ -71,7 +79,11 @@ describe('error tracking empty-result guidance', () => {
         const { state } = makeState()
         const notice = await new GuidanceEngine(makeGuidanceRedis()).evaluate(
             state,
-            emptyList({ searchQuery: 'secret-value', library: 'posthog-js', status: 'active' })
+            emptyList({
+                searchQuery: 'secret-value',
+                library: 'posthog-js',
+                status: 'active',
+            })
         )
         expect(notice?.text).toContain('`searchQuery`, `library`')
         expect(notice?.text).not.toContain('secret-value')
@@ -79,7 +91,9 @@ describe('error tracking empty-result guidance', () => {
     })
 
     it('skips the issue lookup for a project with no data', async () => {
-        const { state, request } = makeState({ project: async () => ({ ingested_event: false }) })
+        const { state, request } = makeState({
+            project: async () => ({ ingested_event: false }),
+        })
         await new GuidanceEngine(makeGuidanceRedis()).evaluate(state, emptyList())
         expect(request).not.toHaveBeenCalled()
     })
@@ -121,15 +135,5 @@ describe('error tracking empty-result guidance', () => {
             await engine.evaluate(state, call),
         ]
         expect(notices.map((notice) => notice?.outcome)).toEqual(['shown', 'shown', undefined])
-    })
-
-    it('reports a suppressed setup notice after the session searched the docs', async () => {
-        const { state } = makeState({ request: async () => ({ exists: false }) })
-        const engine = new GuidanceEngine(makeGuidanceRedis())
-        await engine.evaluate(state, { toolName: 'docs-search', args: {}, isError: false })
-        await expect(engine.evaluate(state, emptyList())).resolves.toEqual({
-            ruleId: 'error-tracking-empty-to-setup',
-            outcome: 'suppressed',
-        })
     })
 })

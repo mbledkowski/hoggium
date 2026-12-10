@@ -4,7 +4,7 @@ import {
   GitPullRequest,
   HardDrives,
 } from "@phosphor-icons/react";
-import type { ResolvedDiffSource } from "@posthog/core/code-review/resolveDiffSource";
+import type { ResolvedDiffSource } from "@hoggium/core/code-review/resolveDiffSource";
 import {
   Button,
   DropdownMenu,
@@ -12,7 +12,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@posthog/quill";
-import { useDiffViewerStore } from "@posthog/ui/features/code-editor/diffViewerStore";
+import { useDiffViewerStore } from "@hoggium/ui/features/code-editor/diffViewerStore";
 
 interface DiffSourceSelectorProps {
   taskId: string;

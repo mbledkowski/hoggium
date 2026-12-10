@@ -1,8 +1,8 @@
 import { ArrowLeft, ArrowRight } from "@phosphor-icons/react";
 import { Button } from "@posthog/quill";
-import { useIsOrgAdmin } from "@posthog/ui/features/auth/useOrgRole";
-import { StepActions } from "@posthog/ui/features/onboarding/components/StepActions";
-import { LoadingState } from "@posthog/ui/primitives/LoadingState";
+import { useIsOrgAdmin } from "@hoggium/ui/features/auth/useOrgRole";
+import { StepActions } from "@hoggium/ui/features/onboarding/components/StepActions";
+import { LoadingState } from "@hoggium/ui/primitives/LoadingState";
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
 import { ConsentErrorContent } from "./ConsentErrorContent";
@@ -15,7 +15,6 @@ interface ConsentStepProps {
   onBack?: () => void;
   requirements?: {
     needsAiConsent: boolean;
-    needsBetaTerms: boolean;
   };
   onSubmittingChange?: (isSubmitting: boolean) => void;
 }

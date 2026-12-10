@@ -103,7 +103,7 @@ def import_resend_automation(
         return ProviderAutomationResult(
             status="skipped",
             workflow_id=str(previous.hog_flow_id),
-            notes=("You imported this automation before, so PostHog left it as it is.",),
+            notes=("You imported this automation before, so Hoggium left it as it is.",),
         )
     access = _access(team, user)
     # The import runs in the background, so the person who started it may have lost access since.
@@ -142,7 +142,7 @@ def import_resend_automation(
             status="failed",
             workflow_id=None,
             notes=(
-                "Resend sent a value PostHog couldn't read in this automation. Check it in Resend and import it again.",
+                "Resend sent a value Hoggium couldn't read in this automation. Check it in Resend and import it again.",
             ),
         )
     return save_provider_draft(team, user, translated, WorkflowImportSource.RESEND, record_id=previous.record_id)

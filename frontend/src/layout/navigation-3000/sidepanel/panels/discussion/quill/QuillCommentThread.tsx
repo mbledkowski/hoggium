@@ -8,7 +8,7 @@ import {
     ThreadItemReplies,
     ThreadItemRepliesLabel,
     ThreadItemRepliesMeta,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { CommentsLogicProps, CommentWithRepliesType, commentsLogic } from 'lib/components/Comments/commentsLogic'
 import { TZLabel } from 'lib/components/TZLabel'

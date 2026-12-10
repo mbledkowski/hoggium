@@ -16,7 +16,7 @@ import {
     TooltipContent,
     TooltipTrigger,
     cn,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { formatCurrency } from 'lib/utils/currency'
 import { humanFriendlyNumber, percentage } from 'lib/utils/numbers'

@@ -1,5 +1,5 @@
 import { IconFilter } from '@posthog/icons'
-import { Button, Collapsible, CollapsibleContent, CollapsibleHeader, CollapsibleTrigger, Text } from '@posthog/quill'
+import { Button, Collapsible, CollapsibleContent, CollapsibleHeader, CollapsibleTrigger, Text } from '@hoggium/quill'
 
 import { PropertyFilters } from 'lib/components/PropertyFilters/PropertyFilters'
 import { TaxonomicFilterGroupType } from 'lib/components/TaxonomicFilter/types'

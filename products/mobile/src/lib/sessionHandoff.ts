@@ -2,7 +2,7 @@ import * as Crypto from 'expo-crypto'
 import { Linking } from 'react-native'
 
 import { useAuthStore } from '@/auth/authStore'
-import { CLOUD_REGIONS } from '@/auth/regions'
+import { configuredAppLinkHosts } from './environment'
 import { HANDOFF_PARAM, handoffMarker, isMobileHandoffUrl, takeHandoff } from '../../shared/handoffProtocol'
 import { track, trackWhenReady } from './analytics'
 import { webLinkTarget } from './deepLinkKind'
@@ -55,11 +55,14 @@ function withHandoff(path: string): string {
     return path
 }
 
-// Only the cloud hosts in app.config.ts are associated with the app. The paths are listed in posthog/mobile_app_links.py.
+// Only the signed-in host or hosts configured in EXPO_PUBLIC_APP_LINK_HOSTS are associated with this app.
 function opensInThisApp(path: string): boolean {
     try {
-        const { origin } = new URL(path)
-        return CLOUD_REGIONS.some((region) => region.host === origin) && !!webLinkTarget(path)?.startsWith('/report/')
+        const { origin, host } = new URL(path)
+        const signedInHost = useAuthStore.getState().host
+        const matchesSignedIn = signedInHost ? new URL(signedInHost).origin === origin : false
+        const matchesConfigured = configuredAppLinkHosts().includes(host.toLowerCase())
+        return (matchesSignedIn || matchesConfigured) && !!webLinkTarget(path)?.startsWith('/report/')
     } catch {
         return false
     }

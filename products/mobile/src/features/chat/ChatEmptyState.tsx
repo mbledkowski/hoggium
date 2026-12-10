@@ -2,7 +2,7 @@ import type { ReactElement } from 'react'
 import { Text, View } from 'react-native'
 
 import { track } from '@/lib/analytics'
-import { PostHogLogomark } from '@/ui/icons/PostHogLogomark'
+import { HoggiumLogomark } from '@/ui/icons/HoggiumLogomark'
 import { Pressable44 } from '@/ui/Pressable44'
 import { createStyles, useColors } from '@/ui/theme'
 import { prettyWrap, radii, type } from '@/ui/tokens'
@@ -59,7 +59,7 @@ export function ChatEmptyState({
     }
     return (
         <View style={styles.container} testID="chat-empty">
-            <PostHogLogomark height={28} />
+            <HoggiumLogomark height={28} />
             <Text style={styles.title}>{copy.title}</Text>
             <Text style={[styles.sub, prettyWrap]}>{description ?? copy.sub}</Text>
             <View style={styles.chips}>

@@ -2,7 +2,7 @@ import {
   ROOT_LOGGER,
   type RootLogger,
   type ScopedLogger,
-} from "@posthog/di/logger";
+} from "@hoggium/di/logger";
 import { TypedEventEmitter } from "@posthog/shared";
 import { inject, injectable } from "inversify";
 import type { GitPrService } from "../git-pr/git-pr";

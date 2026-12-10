@@ -506,7 +506,7 @@ def _check_capture_v1_route(probe_base: str, path: str, consequence: str) -> str
     every analytics event to /i/v1/analytics/events (and `captureAi` to /i/v1/ai/events) with no
     fallback, so a proxy that forwards /i/v0 but not /i/v1 drops all of those events.
 
-    The probe sends an Authorization header and none of the other PostHog headers. Capture checks
+    The probe sends an Authorization header and none of the other Hoggium headers. Capture checks
     Authorization first and the other headers next (rust/capture/src/v1/context.rs), so it answers
     400 with `error: missing_required_headers` and ingests nothing. That code proves the request
     reached capture with its Authorization header: a bare 4xx can come from whatever sits in front

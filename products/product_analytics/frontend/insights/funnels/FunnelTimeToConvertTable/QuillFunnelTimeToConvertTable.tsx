@@ -1,4 +1,4 @@
-import { TableCell, TableHead, TableRow } from '@posthog/quill'
+import { TableCell, TableHead, TableRow } from '@hoggium/quill'
 
 import { humanFriendlyDuration } from 'lib/utils/durations'
 import { humanFriendlyNumber } from 'lib/utils/numbers'

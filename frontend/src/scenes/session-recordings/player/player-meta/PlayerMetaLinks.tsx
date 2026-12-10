@@ -16,6 +16,7 @@ import { AccessControlAction } from 'lib/components/AccessControlAction'
 import { getVideoExportDisabledReason } from 'lib/components/ExportButton/exportStatus'
 import { IconBlank } from 'lib/lemon-ui/icons'
 import { getAccessControlDisabledReason } from 'lib/utils/accessControlUtils'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { useNotebookNode } from 'scenes/notebooks/Nodes/NotebookNodeContext'
 import { NotebookSelectButton } from 'scenes/notebooks/NotebookSelectButton/NotebookSelectButton'
 import { NotebookNodeType } from 'scenes/notebooks/types'
@@ -27,9 +28,9 @@ import {
     sessionRecordingPlayerLogic,
 } from 'scenes/session-recordings/player/sessionRecordingPlayerLogic'
 import { personsModalLogic } from 'scenes/trends/persons-modal/personsModalLogic'
+import { userLogic } from 'scenes/userLogic'
 
-import { AccessControlLevel, AccessControlResourceType } from '~/types'
-
+import { AccessControlLevel, AccessControlResourceType, AvailableFeature } from '~/types'
 import { PlayerMetaBreakpoints } from './PlayerMeta'
 
 export function PinToPlaylistButton({
@@ -137,6 +138,8 @@ export const MenuActions = ({
         useActions(sessionRecordingPlayerLogic)
     const { skipInactivitySetting } = useValues(playerSettingsLogic)
     const { setSkipInactivitySetting } = useActions(playerSettingsLogic)
+    const { hasAvailableFeature, user } = useValues(userLogic)
+    const { proprietaryFeaturesAvailable, proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
 
     // Creating an export requires editor access to the export resource.
     const exportAccessControlDisabledReason = getAccessControlDisabledReason(
@@ -148,7 +151,12 @@ export const MenuActions = ({
         (logicProps.mode ?? SessionRecordingPlayerMode.Standard) === SessionRecordingPlayerMode.Standard
 
     const tooLongToExportReason = getVideoExportDisabledReason(sessionPlayerData?.durationMs)
-
+    const exportFeatureUnavailableReason =
+        !user?.is_impersonated &&
+        !hasAvailableFeature(AvailableFeature.RECORDINGS_FILE_EXPORT) &&
+        !proprietaryFeaturesAvailable
+            ? proprietaryFeaturesDisabledReason ?? 'This feature is unavailable on this installation'
+            : undefined
     const onDelete = useMemo(
         () => () => {
             setIsFullScreen(false)
@@ -194,13 +202,13 @@ export const MenuActions = ({
                 icon: <IconBlank />,
             },
             isStandardMode && {
-                label: 'PostHog .json',
+                label: 'Hoggium .json',
                 status: 'default',
                 icon: <IconDownload />,
                 onClick: () => exportRecordingToFile(),
                 tooltip:
-                    'Export PostHog recording data to a JSON file. This can be loaded later into PostHog for playback.',
-                disabledReason: exportAccessControlDisabledReason ?? undefined,
+                    'Export Hoggium recording data to a JSON file. This can be loaded later into Hoggium for playback.',
+                disabledReason: exportAccessControlDisabledReason ?? exportFeatureUnavailableReason,
                 'data-attr': 'replay-export-posthog-json',
             },
             isStandardMode && {
@@ -210,7 +218,7 @@ export const MenuActions = ({
                 onClick: () => exportRecordingToVideoFile(),
                 tooltip: hasReachedExportFullVideoLimit
                     ? 'You have reached your export limit.'
-                    : 'Export PostHog recording data to MP4 video file.',
+                    : 'Export Hoggium recording data to MP4 video file.',
                 disabledReason:
                     (hasReachedExportFullVideoLimit ? 'You have reached your export limit.' : undefined) ??
                     tooLongToExportReason ??
@@ -250,6 +258,7 @@ export const MenuActions = ({
         hasReachedExportFullVideoLimit,
         tooLongToExportReason,
         exportAccessControlDisabledReason,
+        exportFeatureUnavailableReason,
     ])
 
     return (

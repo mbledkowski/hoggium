@@ -2,10 +2,10 @@ import { Shuffle } from "@phosphor-icons/react";
 import {
   type EnvironmentSetupPlan,
   withImageName,
-} from "@posthog/core/settings/environmentSetup";
-import { randomImageName } from "@posthog/core/settings/imagePreset";
+} from "@hoggium/core/settings/environmentSetup";
+import { randomImageName } from "@hoggium/core/settings/imagePreset";
 import { Button, Input, Label, Text } from "@posthog/quill";
-import { StepFieldError } from "@posthog/ui/features/settings/sections/environments/setup/StepFieldError";
+import { StepFieldError } from "@hoggium/ui/features/settings/sections/environments/setup/StepFieldError";
 import { useId } from "react";
 
 interface ImageNameFieldProps {

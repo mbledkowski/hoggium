@@ -1,13 +1,13 @@
+import { hoggiePng } from "@hoggium/ui/primitives/hoggies";
 import { colors } from "@posthog/brand/colors";
 import { assets } from "@posthog/brand/hoggies/metadata";
-import { hoggiePng } from "@posthog/shared/hoggies";
 
 interface Hoggie {
   /** PNG file stem, which is what goes into the payload. */
   slug: string;
   name: string;
   tags: string[];
-  /** The bundled PNG of the release the file list came from. */
+  /** The bundled Hoggium mark; every stem resolves to the same artwork. */
   src: string;
 }
 
@@ -27,9 +27,7 @@ function titleCase(stem: string): string {
 // (five "wizard" entries for files wizard-1..5.png) — so it only decorates
 // files with display names and search tags.
 export const hoggieCatalog: Hoggie[] = __HOGGIE_FILES__
-  .flatMap((stem) => {
-    const src = hoggiePng(stem);
-    if (!src) return [];
+  .map((stem) => {
     // Second lookup catches stem/slug drift like file 9-9-6.png ↔ slug "996".
     const meta =
       metaByFileStem.get(stem) ?? metaByFileStem.get(stem.replace(/-/g, ""));
@@ -39,7 +37,7 @@ export const hoggieCatalog: Hoggie[] = __HOGGIE_FILES__
         ? `${meta.name} ${variant}`
         : meta.name
       : titleCase(stem);
-    return [{ slug: stem, name, tags: meta?.tags ?? [], src }];
+    return { slug: stem, name, tags: meta?.tags ?? [], src: hoggiePng(stem) };
   })
   .sort((a, b) => a.name.localeCompare(b.name));
 

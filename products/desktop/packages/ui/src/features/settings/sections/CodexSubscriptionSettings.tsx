@@ -1,18 +1,18 @@
-import { useHostTRPC } from "@posthog/host-router/react";
+import { useHostTRPC } from "@hoggium/host-router/react";
 import { Button, Switch } from "@posthog/quill";
 import { ANALYTICS_EVENTS } from "@posthog/shared";
 import {
   applyModelAccess,
   useAdapterSubscription,
-} from "@posthog/ui/features/settings/adapterSubscription";
-import { SettingsCardRow } from "@posthog/ui/features/settings/components/SettingsCard";
-import { CodexCloudSection } from "@posthog/ui/features/settings/sections/CodexCloudSection";
-import { useSettingsPageStore } from "@posthog/ui/features/settings/stores/settingsPageStore";
-import { SUBSCRIPTION_LOGIN_ACTION } from "@posthog/ui/features/settings/subscriptionActions";
-import { toast } from "@posthog/ui/primitives/toast";
-import { track } from "@posthog/ui/shell/analytics";
-import { openExternalUrl } from "@posthog/ui/shell/openExternal";
-import { registerAdapterSubscription } from "@posthog/ui/shell/posthogAnalyticsImpl";
+} from "@hoggium/ui/features/settings/adapterSubscription";
+import { SettingsCardRow } from "@hoggium/ui/features/settings/components/SettingsCard";
+import { CodexCloudSection } from "@hoggium/ui/features/settings/sections/CodexCloudSection";
+import { useSettingsPageStore } from "@hoggium/ui/features/settings/stores/settingsPageStore";
+import { SUBSCRIPTION_LOGIN_ACTION } from "@hoggium/ui/features/settings/subscriptionActions";
+import { toast } from "@hoggium/ui/primitives/toast";
+import { track } from "@hoggium/ui/shell/analytics";
+import { openExternalUrl } from "@hoggium/ui/shell/openExternal";
+import { registerAdapterSubscription } from "@hoggium/ui/shell/posthogAnalyticsImpl";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type ReactElement, useEffect, useState } from "react";
 
@@ -191,7 +191,7 @@ export function CodexSubscriptionSettings(): ReactElement | null {
           <span className="flex flex-col gap-1">
             <span>
               Local and worktree Codex sessions run on your ChatGPT plan instead
-              of PostHog credits. Cloud tasks always use PostHog credits
+              of Credits. Cloud tasks always use Credits
             </span>
             <ConnectedAccount
               status={status}

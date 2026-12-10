@@ -133,7 +133,7 @@ describe('transactionalEmailsLogic', () => {
         ['the creator', '/transactional?created_by=2', ['Receipt', 'Sign-in code']],
         ['a search', '/transactional?search=password', ['Password reset', 'password-changed']],
         ['code', '/transactional?managed_by=code', ['password-changed']],
-        ['PostHog', '/transactional?managed_by=posthog', ['Password reset', 'Receipt', 'Sign-in code']],
+        ['Hoggium', '/transactional?managed_by=posthog', ['Password reset', 'Receipt', 'Sign-in code']],
     ])('filters transactional emails by %s from the url', async (_name, url, expected) => {
         router.actions.push(url)
 

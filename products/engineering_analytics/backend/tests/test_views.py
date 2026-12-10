@@ -181,7 +181,7 @@ class TestEngineeringAnalyticsViews(ClickhouseTestMixin, BaseTest):
         assert by_number[10][1:] == (
             "alice",
             False,
-            "PostHog",
+            "Hoggium",
             "posthog",
             ["bug", "p1"],
             "merged",
@@ -243,9 +243,9 @@ class TestEngineeringAnalyticsViews(ClickhouseTestMixin, BaseTest):
             f"FROM ({workflow_runs.build_query(_github_runs(table_name))}) AS r ORDER BY id"
         )
 
-        assert rows[0][:6] == ("CI", "completed", "success", 1800, "PostHog", "posthog")
+        assert rows[0][:6] == ("CI", "completed", "success", 1800, "Hoggium", "posthog")
         assert rows[1][3] == 2700
-        assert rows[2][:6] == ("Deploy", "in_progress", None, None, "PostHog", "posthog")
+        assert rows[2][:6] == ("Deploy", "in_progress", None, None, "Hoggium", "posthog")
         assert rows[3][6:] == (44, 1)
         assert rows[4][6:] == (9002, 0)
 
@@ -530,7 +530,7 @@ class TestEngineeringAnalyticsViews(ClickhouseTestMixin, BaseTest):
                     "2026-09-24T14:53:00.000Z",
                     job_id="y6tc2pw4hn",
                     run_id="zzzzzzzzzz",
-                    repo="PostHog/other",
+                    repo="Hoggium/other",
                 ),
             ],
         )
@@ -543,15 +543,15 @@ class TestEngineeringAnalyticsViews(ClickhouseTestMixin, BaseTest):
             "SELECT id, workflow_name, conclusion, pr_number, head_branch, duration_seconds, repo_owner, run_attempt "
             f"FROM ({workflow_runs.build_query(runs)}) AS r ORDER BY id"
         ) == [
-            (902, "Backend CI", "success", 101991, "main", 900, "PostHog", 1),
-            (903, "Backend CI", "success", 101991, "main", 900, "PostHog", 1),
-            (904, "Backend CI", "success", 101992, "main", 900, "PostHog", 1),
-            (905, "Backend CI", "failure", 101991, "main", 900, "PostHog", 1),
-            (906, "Backend CI", "failure", 101991, "main", 900, "PostHog", 2),
-            (907, "Backend CI", "success", 101991, "main", 900, "PostHog", 1),
-            (908, "Backend CI", "success", 101991, "main", 900, "PostHog", 2),
-            (80213453736890, "Backend CI on Depot", "success", 101991, "feature/depot", 600, "PostHog", 2),
-            (101808620689656, "Backend CI on Depot", "failure", 101991, "feature/depot", 600, "PostHog", 1),
+            (902, "Backend CI", "success", 101991, "main", 900, "Hoggium", 1),
+            (903, "Backend CI", "success", 101991, "main", 900, "Hoggium", 1),
+            (904, "Backend CI", "success", 101992, "main", 900, "Hoggium", 1),
+            (905, "Backend CI", "failure", 101991, "main", 900, "Hoggium", 1),
+            (906, "Backend CI", "failure", 101991, "main", 900, "Hoggium", 2),
+            (907, "Backend CI", "success", 101991, "main", 900, "Hoggium", 1),
+            (908, "Backend CI", "success", 101991, "main", 900, "Hoggium", 2),
+            (80213453736890, "Backend CI on Depot", "success", 101991, "feature/depot", 600, "Hoggium", 2),
+            (101808620689656, "Backend CI on Depot", "failure", 101991, "feature/depot", 600, "Hoggium", 1),
             (
                 142532068965517,
                 "Backend CI on Depot",
@@ -559,13 +559,13 @@ class TestEngineeringAnalyticsViews(ClickhouseTestMixin, BaseTest):
                 101991,
                 "trunk-merge/pr-101991/aaaa",
                 600,
-                "PostHog",
+                "Hoggium",
                 1,
             ),
-            (183255517241379, "Backend CI on Depot", "success", 0, "master", 600, "PostHog", 1),
-            (223978965517241, "Monitor", "success", 0, "master", 600, "PostHog", 1),
-            (244340689655172, "Timing", "failure", 0, "master", 600, "PostHog", 1),
-            (497191210553161, "Backend CI on Depot", "failure", 0, "trunk", 600, "PostHog", 1),
+            (183255517241379, "Backend CI on Depot", "success", 0, "master", 600, "Hoggium", 1),
+            (223978965517241, "Monitor", "success", 0, "master", 600, "Hoggium", 1),
+            (244340689655172, "Timing", "failure", 0, "master", 600, "Hoggium", 1),
+            (497191210553161, "Backend CI on Depot", "failure", 0, "trunk", 600, "Hoggium", 1),
         ]
         assert self._select(
             f"SELECT DISTINCT run_id FROM ({workflow_jobs.build_query(jobs)}) AS j ORDER BY run_id"
@@ -725,7 +725,7 @@ class TestEngineeringAnalyticsViews(ClickhouseTestMixin, BaseTest):
         rows = self._select(
             f"SELECT pr_number, repo_owner, repo_name, is_merge_queue FROM ({workflow_runs.build_query(_github_runs(raw))}) AS r"
         )
-        assert rows[0] == (0, "PostHog", "posthog", 0)
+        assert rows[0] == (0, "Hoggium", "posthog", 0)
 
     def test_workflow_runs_view_attributes_only_own_repo_prs_and_falls_back_to_the_merge_commit(self) -> None:
         # GitHub lists every PR in the fork network that shares the head SHA, so only an entry whose

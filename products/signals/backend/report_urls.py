@@ -1,4 +1,4 @@
-"""Links to an inbox report that PostHog writes into other surfaces.
+"""Links to an inbox report that Hoggium writes into other surfaces.
 
 Each link carries a `link_source` query param. The inbox reads it, records it on
 `Inbox report opened`, and removes it from the address bar. The inbox filters already use `source`. The values must match
@@ -51,5 +51,5 @@ def build_report_url(
 
 
 def build_bare_report_url(team_id: int, report_id: str | UUID) -> str:
-    """The report's URL without a `link_source`, for payloads that leave PostHog to a system we do not know."""
+    """The report's URL without a `link_source`, for payloads that leave Hoggium to a system we do not know."""
     return absolute_uri(_bare_report_path(team_id, report_id))

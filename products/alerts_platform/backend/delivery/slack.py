@@ -244,8 +244,8 @@ def _without_image_content(content: SlackMessageContent) -> SlackMessageContent:
 # or a private channel the app is not in.
 _MISCONFIGURED_ERRORS: Final = {
     "not_in_channel": (
-        "The PostHog app is not in this channel.",
-        "Invite it with /invite @PostHog in the channel, or pick another channel for the alert.",
+        "The Hoggium app is not in this channel.",
+        "Invite it with /invite @Hoggium in the channel, or pick another channel for the alert.",
     ),
     "account_inactive": (
         "The Slack connection is no longer active.",
@@ -256,8 +256,8 @@ _MISCONFIGURED_ERRORS: Final = {
         "Unarchive the channel in Slack, or pick another channel for the alert.",
     ),
     "channel_not_found": (
-        "Slack can't find this channel. It was deleted, or it is private and the PostHog app is not in it.",
-        "Invite the app with /invite @PostHog in the channel, or pick another channel for the alert.",
+        "Slack can't find this channel. It was deleted, or it is private and the Hoggium app is not in it.",
+        "Invite the app with /invite @Hoggium in the channel, or pick another channel for the alert.",
     ),
 }
 

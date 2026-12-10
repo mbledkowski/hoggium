@@ -12,7 +12,7 @@
 // answer Hoglint could not give.
 //
 // Lib packages are the other kind of workspace package with a backend:test task:
-// the Python distributions under packages/ (@posthog/owners-yaml and the like). They
+// the Python distributions under packages/ (@hoggium/owners-yaml and the like). They
 // never become matrix entries, because their own tests run in ci-python.yml.
 // They matter here as cascade sources. Each one is a uv distribution, so Hoglint
 // resolves an import of it as third-party and records no edge to it, which means
@@ -204,7 +204,7 @@ function parseAffectedTasks(raw) {
     return JSON.parse(raw).data.affectedTasks.items
 }
 
-const PRODUCT_PACKAGE_PREFIX = '@posthog/products-'
+const PRODUCT_PACKAGE_PREFIX = '@hoggium/products-'
 
 function isProductPackage(pkg) {
     return pkg.startsWith(PRODUCT_PACKAGE_PREFIX)
@@ -1262,7 +1262,7 @@ const CORE_IMPORTER_SAMPLE = 3
 const SKIPPED_SCAN_DIRS = new Set(['__pycache__', 'node_modules', '.venv'])
 
 // The Python module a lib package ships, declared in its package.json rather than
-// derived from the package name: the two names are independent (@posthog/owners-yaml
+// derived from the package name: the two names are independent (@hoggium/owners-yaml
 // ships owners_yaml). A missing or malformed declaration throws rather than
 // returning a guess, because a module name nothing imports scans clean, which
 // reads as "no consumer to test" and skips exactly the products the cascade
@@ -2141,8 +2141,8 @@ function buildMatrix(products, durations, productsScaled = false) {
         const shards = productSplitShards(sizing)
         if (shards > 1) {
             console.error(`  ${product}: ${(work / 60).toFixed(1)} min work → split across ${shards} shards`)
-            const filters = `--filter=@posthog/products-${product}`
-            // optimal_chunks (PostHog pytest-split fork) makes the same contiguous,
+            const filters = `--filter=@hoggium/products-${product}`
+            // optimal_chunks (Hoggium pytest-split fork) makes the same contiguous,
             // order-preserving cuts as duration_based_chunks but balances them
             // optimally. The greedy rule in duration_based_chunks lets every shard
             // overrun the per-shard average, which on skewed suites starves trailing
@@ -2173,7 +2173,7 @@ function buildMatrix(products, durations, productsScaled = false) {
             }
         } else if (DEDICATED_BUCKET_PRODUCTS.has(product)) {
             console.error(`  ${product}: ${(work / 60).toFixed(1)} min work → dedicated job (never shared)`)
-            matrix.push(matrixEntry(product, [{ filters: `--filter=@posthog/products-${product}`, pytest_args: '' }]))
+            matrix.push(matrixEntry(product, [{ filters: `--filter=@hoggium/products-${product}`, pytest_args: '' }]))
         } else {
             packable.push(product)
         }
@@ -2185,7 +2185,7 @@ function buildMatrix(products, durations, productsScaled = false) {
         const legs = [...bucket.legs]
         if (bucket.products.length > 0) {
             legs.push({
-                filters: bucket.products.map((p) => `--filter=@posthog/products-${p}`).join(' '),
+                filters: bucket.products.map((p) => `--filter=@hoggium/products-${p}`).join(' '),
                 pytest_args: '',
             })
         }
@@ -2351,7 +2351,7 @@ if (legacyChanged) {
     dependentCascade = decision.dependentCascade
 
     // The scan only ever yields product directory names, so a lib package can never
-    // reach the matrix, whose filters resolve @posthog/products-* packages.
+    // reach the matrix, whose filters resolve @hoggium/products-* packages.
     const affectedLibs = getAffectedLibPackages(allTestTasks, affectedTestTasks)
     if (affectedLibs.length > 0) {
         const directConsumers = new Set()

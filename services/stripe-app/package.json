@@ -1,7 +1,7 @@
 {
-    "name": "@posthog/stripe",
+    "name": "@hoggium/stripe",
     "version": "1.5.0",
-    "description": "PostHog Stripe app",
+    "description": "Hoggium Stripe app",
     "license": "MIT",
     "scripts": {
         "dev": "stripe apps start --manifest stripe-app.dev.json",

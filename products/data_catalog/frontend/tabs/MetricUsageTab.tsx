@@ -27,7 +27,8 @@ export function MetricUsageTab({ name }: { name: string }): JSX.Element {
     if (usageLoadFailed) {
         return (
             <LemonBanner type="error">
-                Couldn't load this metric's usage. Refresh the page, and if it keeps happening contact support.
+                Couldn't load this metric's usage. Refresh the page, and if it keeps happening contact your instance
+                administrator.
             </LemonBanner>
         )
     }

@@ -148,7 +148,7 @@ export function ImplementButton({
         // The sidebar looks like a new chat, so say this opens a run that already exists.
         const tooltip = [
             starter && `${starter} started this implementation.`,
-            'Opens the existing run in the PostHog AI sidebar. It does not start a new one.',
+            'Opens the existing run in the Hoggium AI sidebar. It does not start a new one.',
         ]
             .filter(Boolean)
             .join(' ')
@@ -181,7 +181,7 @@ export function ImplementButton({
                 onClick={() => submit(instructions)}
                 loading={isCreatingPr}
                 disabledReason={disabledReason}
-                tooltip="Start a PostHog agent to implement this report"
+                tooltip="Start a Hoggium agent to implement this report"
                 data-attr={surface === 'triage_mode' ? 'inbox-triage-create-pr' : 'inbox-report-create-pr'}
                 sideAction={{
                     tooltip: 'More implementation options',
@@ -239,7 +239,7 @@ export function ImplementButton({
                                     </div>
                                 )}
                                 <span className="text-xs font-semibold text-tertiary">
-                                    Add instructions for the PostHog agent
+                                    Add instructions for the Hoggium agent
                                 </span>
                                 <LemonTextArea
                                     autoComplete="off"
@@ -251,7 +251,7 @@ export function ImplementButton({
                                     value={instructions}
                                     onChange={setInstructions}
                                     onPressEnter={submit}
-                                    placeholder="Add instructions for the PostHog agent (optional)"
+                                    placeholder="Add instructions for the Hoggium agent (optional)"
                                     maxLength={4000}
                                     rows={4}
                                     autoFocus
@@ -318,7 +318,7 @@ export function ImplementButton({
                                         }
                                         data-attr="inbox-report-create-pr-submit"
                                     >
-                                        Implement with PostHog
+                                        Implement with Hoggium
                                     </LemonButton>
                                 </div>
                             </div>

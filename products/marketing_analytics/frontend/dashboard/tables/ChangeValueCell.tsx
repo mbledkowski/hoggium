@@ -1,5 +1,5 @@
 import { IconTrending } from '@posthog/icons'
-import { Tooltip as QuillTooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Tooltip as QuillTooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import { getColorVar } from 'lib/colors'
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'

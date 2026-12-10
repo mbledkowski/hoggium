@@ -61,7 +61,9 @@ DIRECT_DUCKGRES_MAX_ROWS = 50_000
 DIRECT_DUCKGRES_ROW_CAP_ERROR = (
     f"Managed warehouse query returned more than {DIRECT_DUCKGRES_MAX_ROWS:,} rows. Add a LIMIT clause."
 )
-MANAGED_WAREHOUSE_UNAVAILABLE_ERROR = "Managed warehouse is unavailable. Contact support if the problem persists."
+MANAGED_WAREHOUSE_UNAVAILABLE_ERROR = (
+    "Managed warehouse is unavailable. Contact your instance administrator if the problem persists."
+)
 MANAGED_WAREHOUSE_TIMEOUT_ERROR = "Managed warehouse query exceeded the execution time limit."
 MANAGED_WAREHOUSE_CANCELED_ERROR = "Managed warehouse query was canceled."
 

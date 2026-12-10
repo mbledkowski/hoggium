@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 
-import { SankeyChart } from '@posthog/quill-charts'
+import { SankeyChart } from '@hoggium/quill-charts'
 
 import type { DataFrame } from '../../../../query/queryTypes'
 import { flowsFromFrames } from '../../data/frameShapes'

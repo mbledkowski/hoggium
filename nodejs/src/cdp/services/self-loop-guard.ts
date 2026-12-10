@@ -4,12 +4,36 @@ import { parseJSON } from '~/common/utils/json-parse'
 
 import { Team } from '../../types'
 
-// A destination that fetches one of PostHog's own ingestion endpoints, authenticating
+// A destination that fetches one of this instance's own ingestion endpoints, authenticating
 // as its own project, re-enters the event pipeline. If that re-ingested event then
 // re-triggers the same destination, the chain forms an event-forwarding loop that
 // doubles traffic on every hop. The guard bounds the loop by counting how many times
 // *this specific destination* has re-fed the pipeline - allowing the first
 // SELF_LOOP_MAX_DEPTH hops, then breaking it.
+
+// Hostnames of this instance's own ingestion endpoints, derived from configured origins
+// (`SITE_URL`, `CAPTURE_INTERNAL_URL`). An origin that does not parse contributes nothing, so a
+// misconfigured value can only narrow the guard, never make it match every host.
+export type IngestHosts = ReadonlySet<string>
+
+export const selfLoopIngestHosts = (...origins: Array<string | null | undefined>): IngestHosts => {
+    const hosts = new Set<string>()
+    for (const origin of origins) {
+        const trimmed = origin?.trim()
+        if (!trimmed) {
+            continue
+        }
+        try {
+            const hostname = new URL(trimmed).hostname.toLowerCase()
+            if (hostname) {
+                hosts.add(hostname)
+            }
+        } catch {
+            // Not an absolute URL: ignore it rather than inserting a value that cannot match.
+        }
+    }
+    return hosts
+}
 
 // Event property carrying the self-loop depth *per hog function*, keyed by function id:
 //   { "<functionId>": <hops this destination has re-fed itself> }
@@ -43,12 +67,13 @@ export const selfLoopGuardCounter = new Counter({
     labelNames: ['mode', 'action'],
 })
 
-const ingestPath = (urlString: string): string | null => {
+const ingestPath = (urlString: string, ingestHosts: IngestHosts): string | null => {
+    if (ingestHosts.size === 0) {
+        return null
+    }
     try {
         const url = new URL(urlString)
-        const host = url.hostname.toLowerCase()
-        const isIngestHost = host === 'posthog.com' || host.endsWith('.posthog.com')
-        if (!isIngestHost) {
+        if (!ingestHosts.has(url.hostname.toLowerCase())) {
             return null
         }
         const path = url.pathname.replace(/\/+$/, '') || '/'
@@ -58,7 +83,8 @@ const ingestPath = (urlString: string): string | null => {
     }
 }
 
-export const isPostHogIngestUrl = (urlString: string): boolean => ingestPath(urlString) !== null
+export const isInstanceIngestUrl = (urlString: string, ingestHosts: IngestHosts): boolean =>
+    ingestPath(urlString, ingestHosts) !== null
 
 // Mirrors capture's `RawEvent::extract_token`: the event's token field, else `properties.token`.
 const eventToken = (event: unknown): string | null => {
@@ -135,17 +161,18 @@ const ownsToken = (team: Pick<Team, 'api_token'>, token: string): boolean => {
     return token === team.api_token
 }
 
-// True when a fetch targets a PostHog ingestion endpoint authenticating with the
+// True when a fetch targets this instance's ingestion endpoint authenticating with the
 // invocation's own project token - i.e. the shape that can form an event-forwarding
 // loop. Returns false for cross-project replication (a different project's token),
-// non-ingest endpoints, and requests carrying no project credential.
+// non-ingest endpoints, third-party hosts, and requests carrying no project credential.
 export const isSelfReferentialIngestFetch = (input: {
     url: string
     body: string | null | undefined
     headers?: Record<string, string> | null
     team: Pick<Team, 'api_token'>
+    ingestHosts: IngestHosts
 }): boolean => {
-    const path = ingestPath(input.url)
+    const path = ingestPath(input.url, input.ingestHosts)
     if (path === null) {
         return false
     }
@@ -157,8 +184,12 @@ export const isSelfReferentialIngestFetch = (input: {
 
 // Capture v1 also reads an event, or the whole batch, written as a positional array. The depth
 // cannot be stamped onto those, so such a request would loop without ever reaching the cap.
-export const canCarrySelfLoopDepth = (urlString: string, body: string | null | undefined): boolean => {
-    const path = ingestPath(urlString)
+export const canCarrySelfLoopDepth = (
+    urlString: string,
+    body: string | null | undefined,
+    ingestHosts: IngestHosts
+): boolean => {
+    const path = ingestPath(urlString, ingestHosts)
     if (path === null || !V1_INGEST_PATHS.has(path)) {
         return true
     }

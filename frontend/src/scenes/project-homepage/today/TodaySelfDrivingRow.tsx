@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import { useOnMountEffect } from 'lib/hooks/useOnMountEffect'
 import { IconSelfDriving } from 'lib/lemon-ui/icons'

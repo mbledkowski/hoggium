@@ -2,9 +2,9 @@
 
 from . import catalog
 
-# Internal: markers that PostHog's own code puts on tokens it mints for agents, sandboxes and
+# Internal: markers that Hoggium's own code puts on tokens it mints for agents, sandboxes and
 # scheduled runs. No person or OAuth client can grant or request one, because each unlocks
-# something only PostHog itself should do. Every user-facing scope list leaves them out.
+# something only Hoggium itself should do. Every user-facing scope list leaves them out.
 INTERNAL_API_SCOPE_OBJECTS: frozenset[catalog.APIScopeObject] = frozenset(
     {
         "clickhouse_test_cluster_perf",
@@ -12,18 +12,18 @@ INTERNAL_API_SCOPE_OBJECTS: frozenset[catalog.APIScopeObject] = frozenset(
         # separate from internal_run because read-only runs carry that marker.
         "context_layer_internal",
         # Files a suggestion on a workflow, and nothing else. Programmatic-only so no personal key,
-        # OAuth app or logged-in session can queue one: PostHog's own scout is the only producer, and
+        # OAuth app or logged-in session can queue one: Hoggium's own scout is the only producer, and
         # a person resolves suggestions rather than writing them.
         "hog_flow_proposal",
         # Narrows `internal_run`: the run behind this token was started by a person
-        # pressing a button, not by one of PostHog's own schedulers. Both markers are
+        # pressing a button, not by one of Hoggium's own schedulers. Both markers are
         # minted server-side, so neither can be self-granted; the LLM gateway meters
         # user-started runs against their own, much smaller budget because their volume
         # is chosen by the customer rather than by us.
         "interactive_run",
         # Provenance marker on tokens minted server-side for a sandbox/agent run
         # (never via the consent flow or a personal API key). It marks the internal products
-        # that share the PostHog Desktop OAuth app so a user's own credential can't reach them.
+        # that share the Hoggium Desktop OAuth app so a user's own credential can't reach them.
         "internal_run",
         # Marks a sandbox OAuth token as belonging to a trusted built-in agent.
         # MCP Store uses it to deny the human/member control plane and force the

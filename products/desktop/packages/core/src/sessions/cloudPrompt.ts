@@ -6,9 +6,9 @@ import {
   stripAbsoluteFileTags,
   stripAttachmentTags,
   stripSkillTags,
-} from "@posthog/core/editor/cloud-prompt";
-import type { EditorContent } from "@posthog/core/message-editor/content";
-import { collectUploadableSkillTags } from "@posthog/core/message-editor/skillTags";
+} from "@hoggium/core/editor/cloud-prompt";
+import type { EditorContent } from "@hoggium/core/message-editor/content";
+import { collectUploadableSkillTags } from "@hoggium/core/message-editor/skillTags";
 import { getFileName, pathToFileUri } from "@posthog/shared";
 import type { CloudSkillBundleRef } from "./cloudArtifactIdentifiers";
 

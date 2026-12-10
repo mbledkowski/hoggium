@@ -21,7 +21,7 @@ import {
     SelectItem,
     SelectTrigger,
     SelectValue,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { InstallCustomAuthTypeEnumApi } from '../generated/api.schemas'
 import { mcpGatewayLogic } from './mcpGatewayLogic'
@@ -160,7 +160,7 @@ export function QuillGatewayConnectionModal(): JSX.Element | null {
                                                     placeholder="Optional"
                                                 />
                                                 <FieldDescription>
-                                                    Leave blank to let PostHog register a client for you.
+                                                    Leave blank to let Hoggium register a client for you.
                                                 </FieldDescription>
                                             </Field>
                                             <Field>

@@ -8,7 +8,7 @@ import { useOnMountEffect } from 'lib/hooks/useOnMountEffect'
 import { IconBranch } from 'lib/lemon-ui/icons'
 import { LemonButton } from 'lib/lemon-ui/LemonButton'
 import { ButtonPrimitive } from 'lib/ui/Button/ButtonPrimitives'
-import { getRegionForHost, getStoredSession, OAUTH_REGIONS } from 'lib/utils/oauthClient'
+import { getStoredSession } from 'lib/utils/oauthClient'
 
 export interface DebugNoticeProps {
     isCollapsed?: boolean
@@ -37,9 +37,8 @@ export function DebugNotice({ isCollapsed }: DebugNoticeProps): JSX.Element | nu
         return null
     }
 
-    const oauthSession = getStoredSession()
-    const oauthRegion = oauthSession ? getRegionForHost(oauthSession.backendHost) : null
-    const modeLabel = oauthRegion ? `OAuth mode ${OAUTH_REGIONS[oauthRegion].flag}` : 'DEBUG mode'
+    const isOAuthMode = !!getStoredSession()
+    const modeLabel = isOAuthMode ? 'OAuth mode' : 'DEBUG mode'
 
     if (isCollapsed) {
         return (
@@ -67,10 +66,10 @@ export function DebugNotice({ isCollapsed }: DebugNoticeProps): JSX.Element | nu
     }
     return (
         <div className="mb-2 border rounded bg-primary overflow-hidden w-full font-mono text-xs *:flex *:items-center *:gap-2 *:pl-2 *:pr-0.5 *:h-7 *:border-l-4">
-            <div className="border-brand-blue justify-between">
+            <div className="border-brand-red justify-between">
                 <Tooltip
                     title={
-                        oauthRegion
+                        isOAuthMode
                             ? 'Due to intentional limitations of OAuth access, not everything may work'
                             : undefined
                     }
@@ -79,10 +78,10 @@ export function DebugNotice({ isCollapsed }: DebugNoticeProps): JSX.Element | nu
                     <div
                         className={clsx(
                             'flex items-center gap-2 min-w-0 ',
-                            oauthRegion ? 'cursor-help' : 'cursor-default'
+                            isOAuthMode ? 'cursor-help' : 'cursor-default'
                         )}
                     >
-                        {oauthRegion && <IconWarning className="text-base" />}
+                        {isOAuthMode && <IconWarning className="text-base" />}
                         <span className="font-bold">{modeLabel}</span>
                     </div>
                 </Tooltip>
@@ -95,13 +94,13 @@ export function DebugNotice({ isCollapsed }: DebugNoticeProps): JSX.Element | nu
                 />
             </div>
             <Tooltip title="Branch" placement="right">
-                <div className="w-fit border-brand-red truncate max-w-full">
+                <div className="w-fit border-brand-green truncate max-w-full">
                     <IconBranch className="text-base" />
                     <span className="min-w-0 flex-1 truncate font-bold">{debugInfo.branch}</span>
                 </div>
             </Tooltip>
             <Tooltip title="Revision" placement="right">
-                <div className="w-fit border-brand-yellow">
+                <div className="w-fit border-brand-purple">
                     <IconCode className="text-base" />
                     <span className="min-w-0 flex-1 truncate font-bold">{debugInfo.revision}</span>
                 </div>
@@ -114,7 +113,7 @@ export function DebugNotice({ isCollapsed }: DebugNoticeProps): JSX.Element | nu
                             <br />
                             which only serves the web app, without capture (/e/).
                             <br />
-                            Use port 8010 for full PostHog, proxied via Caddy.
+                            Use port 8010 for the full Hoggium app, proxied via Caddy.
                         </>
                     }
                     placement="right"

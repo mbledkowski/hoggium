@@ -192,7 +192,7 @@ export function ModeSelector(): JSX.Element | null {
             type="tertiary"
             disabledReason={disabledReason}
             tooltip={buildGeneralTooltip(
-                'Select a mode to focus PostHog AI on a specific product or task. Each mode unlocks specialized capabilities, tools, and expertise.',
+                'Select a mode to focus Hoggium AI on a specific product or task. Each mode unlocks specialized capabilities, tools, and expertise.',
                 getDefaultTools()
             )}
             dropdownPlacement="top-start"

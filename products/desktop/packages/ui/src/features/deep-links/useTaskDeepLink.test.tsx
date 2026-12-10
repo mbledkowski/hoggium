@@ -28,7 +28,7 @@ const routerOpenTask = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
 const markAsViewed = vi.hoisted(() => vi.fn());
 const bluebirdState = vi.hoisted(() => ({ enabled: true }));
 
-vi.mock("@posthog/host-router/react", () => ({
+vi.mock("@hoggium/host-router/react", () => ({
   useHostTRPCClient: () => ({
     deepLink: {
       getPendingDeepLink: { query: getPendingDeepLink },
@@ -36,26 +36,26 @@ vi.mock("@posthog/host-router/react", () => ({
     },
   }),
 }));
-vi.mock("@posthog/ui/features/auth/store", () => ({
+vi.mock("@hoggium/ui/features/auth/store", () => ({
   useAuthStateValue: (sel: (s: { status: string }) => unknown) =>
     sel({ status: "authenticated" }),
 }));
-vi.mock("@posthog/ui/router/useOpenTask", () => ({
+vi.mock("@hoggium/ui/router/useOpenTask", () => ({
   openTask: routerOpenTask,
 }));
-vi.mock("@posthog/ui/features/sidebar/useTaskViewed", () => ({
+vi.mock("@hoggium/ui/features/sidebar/useTaskViewed", () => ({
   useTaskViewed: () => ({ markAsViewed }),
 }));
-vi.mock("@posthog/di/react", () => ({
+vi.mock("@hoggium/di/react", () => ({
   useService: () => ({ openTask }),
 }));
-vi.mock("@posthog/ui/shell/logger", () => ({
+vi.mock("@hoggium/ui/shell/logger", () => ({
   logger: { scope: () => ({ info: vi.fn(), error: vi.fn(), warn: vi.fn() }) },
 }));
-vi.mock("@posthog/ui/primitives/toast", () => ({
+vi.mock("@hoggium/ui/primitives/toast", () => ({
   toast: { error: vi.fn() },
 }));
-vi.mock("@posthog/ui/features/feature-flags/useFeatureFlag", () => ({
+vi.mock("@hoggium/ui/features/feature-flags/useFeatureFlag", () => ({
   useFeatureFlag: () => bluebirdState.enabled,
 }));
 

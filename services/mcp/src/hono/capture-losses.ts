@@ -42,6 +42,6 @@ export function recordCaptureLosses(client: { on(event: 'error', listener: (erro
         for (const [reason, count] of countCaptureLosses(error)) {
             posthogCaptureEventsLostTotal.inc({ endpoint: error.endpoint, reason }, count)
         }
-        console.warn('[MCP] PostHog client lost events:', error.message)
+        console.warn('[MCP] the client lost events:', error.message)
     })
 }

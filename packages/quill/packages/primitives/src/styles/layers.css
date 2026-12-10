@@ -15,7 +15,7 @@
  * utility generation; it does NOT emit them on `:root`. Primitive CSS files
  * reference them via `var()`, so we must materialize them here.
  *
- * Radius and shadow vars are emitted by @posthog/quill-tokens directly (see
+ * Radius and shadow vars are emitted by @hoggium/quill-tokens directly (see
  * `generateStylesCSS` in packages/tokens/src/colors.ts). Do not re-declare
  * them here — tokens is the single source of truth for those values.
  */
@@ -40,7 +40,7 @@
      * Z-index layer tokens for portaled primitives. Defaults stay at 50 to
      * match the original Tailwind `z-50` behaviour. Consumers slot Quill into
      * an existing stack by overriding these on `:root` (or on `[data-quill]`
-     * for scoped overrides) — see quill-bridge.scss in the PostHog frontend
+     * for scoped overrides) — see quill-bridge.scss in the Hoggium frontend
      * for an example.
      */
     --quill-z-popover: 50;

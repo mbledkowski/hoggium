@@ -14,7 +14,7 @@ export const AgentQueryError = ({ error, subject, onRetry, loading, children }: 
     if (error) {
         return (
             <LemonBanner type="error" action={{ children: 'Try again', onClick: onRetry, loading }}>
-                {`Could not load ${subject}. Try again. If it keeps happening, contact support.`}
+                {`Could not load ${subject}. Try again. If it keeps happening, contact your instance administrator.`}
             </LemonBanner>
         )
     }

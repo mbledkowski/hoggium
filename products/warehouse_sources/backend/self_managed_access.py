@@ -54,9 +54,9 @@ _MAX_ROLE_PROFILES = 10
 
 # The start of the error a sync raises when it must not replace a self-managed table. The import
 # classifies it as permanent, so the job fails once and syncing stops until someone fixes the rules.
-ADOPTION_ACCESS_ERROR = "PostHog did not replace the self-managed table"
+ADOPTION_ACCESS_ERROR = "Hoggium did not replace the self-managed table"
 
-TABLE_RULES_REASON = "the table has its own access rules, which the source PostHog would create can't carry"
+TABLE_RULES_REASON = "the table has its own access rules, which the source Hoggium would create can't carry"
 PROJECT_RULES_REASON = "the project has access rules for sources or for the warehouse, which the move would change"
 ROLES_REASON = "the access rules name too many roles to check"
 
@@ -72,12 +72,12 @@ _ADDED_TABLE_SCOPES: tuple[str, ...] = ("table", "warehouse", "sources", "source
 # hold a request for long. Past it, the check refuses.
 _ADDED_TABLE_CHECK_BUDGET = 20_000
 ADDED_TABLE_TOO_MANY_RULES = (
-    "The access rules of this project are too many for PostHog to check, so it can't add a table here. An "
+    "The access rules of this project are too many for Hoggium to check, so it can't add a table here. An "
     "organization admin can simplify the rules of the tables that read this bucket."
 )
 ADDED_TABLE_ACCESS_REFUSAL = (
     "Some tables that read this bucket have access rules that a new table in this source would not keep, so "
-    "PostHog can't add a table here. An organization admin can give this source the same access rules as "
+    "Hoggium can't add a table here. An organization admin can give this source the same access rules as "
     "those tables."
 )
 
@@ -293,7 +293,7 @@ class TeamAccessRules:
             None,
         )
         if unknown is not None:
-            return f"an access rule has the level '{unknown}', which PostHog doesn't know"
+            return f"an access rule has the level '{unknown}', which Hoggium doesn't know"
         found = self._search(table_rules)
         if found is not None:
             return found
@@ -443,7 +443,7 @@ def adoption_access_error(table: DataWarehouseTable, source: ExternalDataSource)
     return (
         f"{ADOPTION_ACCESS_ERROR} '{table.name}', because {refusal}. The table still reads its own files. "
         "To continue, an organization admin must make the access rules of this source the same as the "
-        "rules of the table, then turn syncing on again. PostHog support can help with this."
+        "rules of the table, then turn syncing on again. Your administrator can help with this."
     )
 
 
@@ -501,7 +501,7 @@ def _bucket_tables(source: ExternalDataSource) -> dict[str, str | None]:
         try:
             location = parse_self_managed_url(table.url_pattern)
         except UnmappableTableError:
-            # A URL PostHog can't map, such as one with a `?` wildcard, may still name this bucket.
+            # A URL Hoggium can't map, such as one with a `?` wildcard, may still name this bucket.
             tables.setdefault(str(table.id), None)
             continue
         if self_managed_storage_identity(location) == identity or (group_key and location.group_key == group_key):

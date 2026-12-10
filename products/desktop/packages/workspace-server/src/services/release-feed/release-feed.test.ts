@@ -32,10 +32,22 @@ describe("ReleaseFeedService", () => {
       json: async () => sampleFeed,
     }));
     vi.stubGlobal("fetch", fetchMock);
+    vi.stubEnv(
+      "HOGGIUM_RELEASES_FEED_URL",
+      "https://feed.example.test/releases.json",
+    );
   });
 
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
+
+  it("returns no releases and makes no request without a configured feed", async () => {
+    vi.stubEnv("HOGGIUM_RELEASES_FEED_URL", "");
+    const service = new ReleaseFeedService();
+    await expect(service.listReleases()).resolves.toEqual({ releases: [] });
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("returns the parsed feed", async () => {

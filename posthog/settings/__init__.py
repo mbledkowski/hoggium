@@ -31,7 +31,6 @@ from posthog.settings.data_stores import *
 from posthog.settings.dagster import *
 from posthog.settings.demo import *
 from posthog.settings.dynamic_settings import *
-from posthog.settings.ee import *
 from posthog.settings.experiments import *
 from posthog.settings.ingestion import *
 from posthog.settings.feature_flags import *
@@ -61,10 +60,14 @@ from posthog.settings.streamlit_apps import *
 from posthog.settings.email import *
 from posthog.settings.exports import *
 
-from posthog.settings.utils import get_from_env, str_to_bool
+from posthog.settings.utils import get_from_env, get_list, str_to_bool
 
 from posthog.settings.base_variables import DEBUG, TEST
-from posthog.settings.web import INSTALLED_APPS
+
+# Hoggium ships no enterprise edition package. The historical `ee` Django app label belongs to the
+# FOSS access-control app (products/access_control/backend/ee_label), so every integration guarded
+# by this flag resolves to its FOSS branch.
+EE_AVAILABLE: bool = False
 
 # Instance configuration preferences
 # https://posthog.com/docs/self-host/configure/environment-variables
@@ -77,7 +80,7 @@ INSTANCE_PREFERENCES = {
     "cloudflare_proxy_enabled": cloudflare_proxy_enabled,
 }
 
-SITE_URL: str = os.getenv("SITE_URL", "http://localhost:8010").rstrip("/")
+# SITE_URL comes from posthog.settings.base_variables (star-imported above).
 # django-scim2 requires these service-provider settings.
 SCIM_SERVICE_PROVIDER = {
     "NETLOC": SITE_URL.replace("http://", "").replace("https://", ""),
@@ -98,7 +101,7 @@ INSTANCE_TAG: str = os.getenv("INSTANCE_TAG", "none")
 # Local dev only (DEBUG): force this email when resolving Slack users instead of
 # hitting Slack's users.info API, so it matches the seeded fixture user. Set it
 # empty to use the real Slack email while keeping DEBUG on. Ignored outside DEBUG.
-SLACK_APP_LOCAL_DEV_EMAIL: str = os.getenv("SLACK_APP_LOCAL_DEV_EMAIL", "test@posthog.com")
+SLACK_APP_LOCAL_DEV_EMAIL: str = os.getenv("SLACK_APP_LOCAL_DEV_EMAIL", "test@example.com")
 
 # Forward GitHub App deliveries onto the internal events topic, where a workflow with a GitHub
 # trigger can pick them up. Off by default: a busy repository is a firehose, and this is the only
@@ -114,12 +117,9 @@ DISABLE_MMDB: bool = get_from_env(
     "DISABLE_MMDB", TEST, type_cast=str_to_bool
 )  # plugin server setting disabling GeoIP feature
 PLUGINS_PREINSTALLED_URLS: list[str] = (
-    os.getenv(
-        "PLUGINS_PREINSTALLED_URLS",
-        "https://www.npmjs.com/package/@posthog/geoip-plugin",
-    ).split(",")
-    if not DISABLE_MMDB
-    else []
+    # Empty by default: nothing installs a plugin from a public registry unless an operator asks
+    # for it. Set PLUGINS_PREINSTALLED_URLS to preinstall the plugins this instance relies on.
+    [url for url in get_list(os.getenv("PLUGINS_PREINSTALLED_URLS", "")) if url] if not DISABLE_MMDB else []
 )
 
 # Tokens used when installing plugins, for example to get the latest commit SHA or to download private repositories.
@@ -168,7 +168,3 @@ HOGQL_INCREASED_MAX_EXECUTION_TIME: int = get_from_env("HOGQL_INCREASED_MAX_EXEC
 HOGQL_EXECUTE_THROUGH_REQUEST: bool = TEST and get_from_env(
     "HOGQL_EXECUTE_THROUGH_REQUEST", False, type_cast=str_to_bool
 )
-
-# Extend and override these settings with EE's ones
-if "ee.apps.EnterpriseConfig" in INSTALLED_APPS:
-    from ee.settings import *  # noqa: F401, F403

@@ -2,7 +2,10 @@ package geo
 
 import (
 	"errors"
+	"log"
 	"net"
+	"os"
+	"strings"
 
 	"github.com/oschwald/maxminddb-golang"
 )
@@ -32,7 +35,38 @@ func NewMaxMindGeoLocator(dbPath string) (*MaxMindLocator, error) {
 	}, nil
 }
 
+func OpenOptionalMaxMindGeoLocator(dbPath string) GeoLocator {
+	trimmed := strings.TrimSpace(dbPath)
+	if trimmed == "" {
+		log.Printf("GeoIP MMDB path is not configured; GeoIP enrichment disabled")
+		return nil
+	}
+
+	locator, err := NewMaxMindGeoLocator(trimmed)
+	if err != nil {
+		if errors.Is(err, os.ErrNotExist) {
+			log.Printf("GeoIP MMDB not found at %s; GeoIP enrichment disabled", trimmed)
+		} else {
+			log.Printf("ERROR: Failed to open GeoIP MMDB at %s: %v; GeoIP enrichment disabled", trimmed, err)
+		}
+		return nil
+	}
+
+	return locator
+}
+
+func (g *MaxMindLocator) Close() error {
+	if g == nil || g.db == nil {
+		return nil
+	}
+	return g.db.Close()
+}
+
 func (g *MaxMindLocator) Lookup(ipString string) (GeoLookupResult, error) {
+	if g == nil || g.db == nil {
+		return GeoLookupResult{}, nil
+	}
+
 	ip := net.ParseIP(ipString)
 	if ip == nil {
 		return GeoLookupResult{}, errors.New("invalid IP address")

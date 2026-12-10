@@ -2,7 +2,7 @@
 -- windowFunnel(window_seconds)(timestamp, cond1, cond2, ...) returns the count of steps completed IN ORDER
 -- within window_seconds of the first step, per aggregation unit.
 --
--- NOTE: wrap the time arg in toDateTime() — PostHog's `timestamp` is DateTime64, which windowFunnel rejects.
+-- NOTE: wrap the time arg in toDateTime() — Hoggium's `timestamp` is DateTime64, which windowFunnel rejects.
 -- Replace the event names with the real ones (confirm via read-data-schema first).
 -- Here: signed_up -> activated -> purchased, 14-day window (1209600s), per person.
 WITH per_person AS (

@@ -1,34 +1,34 @@
 import { CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react";
-import type { ResourceComment } from "@posthog/api-client/posthog-client";
+import type { ResourceComment } from "@hoggium/api-client/posthog-client";
 import {
   getPostHogObjectArtifactMetadata,
   groupRunArtifactVersions,
   OUTPUT_ARTIFACT_TYPES,
   parseRunArtifacts,
-} from "@posthog/core/canvas/runArtifactSchemas";
+} from "@hoggium/core/canvas/runArtifactSchemas";
 import {
   type CommentAnchor,
   type CommentTarget,
   isSameCommentTarget,
-} from "@posthog/core/comments/anchors";
+} from "@hoggium/core/comments/anchors";
 import {
   SESSION_SERVICE,
   type SessionService,
-} from "@posthog/core/sessions/sessionService";
-import { useService } from "@posthog/di/react";
+} from "@hoggium/core/sessions/sessionService";
+import { useService } from "@hoggium/di/react";
 import { Button } from "@posthog/quill";
 import type { TaskRun, TaskRunArtifact } from "@posthog/shared";
 import {
   getAuthIdentity,
   useAuthStateValue,
-} from "@posthog/ui/features/auth/store";
-import { useOrgMembers } from "@posthog/ui/features/canvas/hooks/useOrgMembers";
-import { useTaskRuns } from "@posthog/ui/features/canvas/hooks/useTaskRuns";
-import { usePanelLayoutStore } from "@posthog/ui/features/panels/panelLayoutStore";
-import { PostHogObjectPage } from "@posthog/ui/features/posthog-objects/PostHogObjectPage";
-import { useCommentNavigationStore } from "@posthog/ui/features/sessions/commentNavigationStore";
-import { useSessionSelector } from "@posthog/ui/features/sessions/sessionStore";
-import { LoadingState } from "@posthog/ui/primitives/LoadingState";
+} from "@hoggium/ui/features/auth/store";
+import { useOrgMembers } from "@hoggium/ui/features/canvas/hooks/useOrgMembers";
+import { useTaskRuns } from "@hoggium/ui/features/canvas/hooks/useTaskRuns";
+import { usePanelLayoutStore } from "@hoggium/ui/features/panels/panelLayoutStore";
+import { PostHogObjectPage } from "@hoggium/ui/features/posthog-objects/PostHogObjectPage";
+import { useCommentNavigationStore } from "@hoggium/ui/features/sessions/commentNavigationStore";
+import { useSessionSelector } from "@hoggium/ui/features/sessions/sessionStore";
+import { LoadingState } from "@hoggium/ui/primitives/LoadingState";
 import {
   type ReactElement,
   useCallback,

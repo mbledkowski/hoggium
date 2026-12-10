@@ -1,6 +1,6 @@
 import { useActions } from 'kea'
 
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import { quillButtonVariant } from 'lib/lemon-ui/LemonButton/quillButtonVariant'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'

@@ -53,7 +53,7 @@ export function SandboxSenderChoiceProvider({
             <LemonModal
                 isOpen={!!pendingSwitch}
                 onClose={cancelSwitch}
-                title="Switch to the PostHog test sender?"
+                title="Switch to the Hoggium test sender?"
                 footer={
                     <>
                         <LemonButton type="secondary" onClick={cancelSwitch}>
@@ -69,7 +69,7 @@ export function SandboxSenderChoiceProvider({
                     </>
                 }
             >
-                <p>The PostHog test sender doesn't support these settings, so this step loses them:</p>
+                <p>The Hoggium test sender doesn't support these settings, so this step loses them:</p>
                 <ul className="list-disc pl-6">
                     {pendingSwitch?.droppedSettings.map((setting) => (
                         <li key={setting}>{DROPPED_SETTING_LABELS[setting]}</li>

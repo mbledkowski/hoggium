@@ -114,7 +114,8 @@ function LibraryContent(): JSX.Element {
                     type="error"
                     action={{ children: 'Try again', onClick: () => loadObjects(), loading: objectsLoading }}
                 >
-                    Couldn’t load your library. Try again, and if it keeps happening contact support.
+                    Couldn’t load your library. Try again, and if it keeps happening contact your instance
+                    administrator.
                 </LemonBanner>
             ) : (
                 <LemonTable

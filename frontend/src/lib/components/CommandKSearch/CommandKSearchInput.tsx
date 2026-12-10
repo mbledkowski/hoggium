@@ -1,9 +1,10 @@
+import { Button, InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, cn } from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
 import { useLayoutEffect, useRef } from 'react'
 
 import { IconSearch, IconSparkles, IconX } from '@posthog/icons'
-import { Button, InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, cn } from '@posthog/quill'
 
+import { AI_CHAT_UNAVAILABLE_REASON } from '~/layout/ai/aiShellLogic'
 import { todayShellLogic } from '~/layout/today/todayShellLogic'
 
 import { keyIntent } from './commandKKeys'
@@ -15,8 +16,17 @@ import { rowDomId } from './CommandKSearchRow'
 export const COMMAND_K_LISTBOX_ID = 'command-k-listbox'
 
 export function CommandKSearchInput(): JSX.Element {
-    const { text, cursor, chips, chipSelection, highlightedRow, highlightIsFilterRow, tabAsksAi, isPaletteEmpty } =
-        useValues(commandKSearchLogic)
+    const {
+        text,
+        cursor,
+        chips,
+        chipSelection,
+        highlightedRow,
+        highlightIsFilterRow,
+        tabAsksAi,
+        isPaletteEmpty,
+        aiChatBackendAvailable,
+    } = useValues(commandKSearchLogic)
     const { todayRailEnabled } = useValues(todayShellLogic)
     const { inputChanged, setCursor, applyKeyIntent, selectChip, clearQuery, askAi, closeCommand } =
         useActions(commandKSearchLogic)
@@ -169,6 +179,12 @@ export function CommandKSearchInput(): JSX.Element {
                         >
                             <IconSparkles />
                             Press Tab to ask AI
+                        </InputGroupButton>
+                    )}
+                    {!aiChatBackendAvailable && !!text.trim() && (
+                        <InputGroupButton size="sm" variant="secondary" disabled title={AI_CHAT_UNAVAILABLE_REASON}>
+                            <IconSparkles />
+                            Hoggium AI unavailable
                         </InputGroupButton>
                     )}
                     {!isPaletteEmpty && (

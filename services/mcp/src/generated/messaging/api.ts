@@ -3,7 +3,7 @@
  * MCP service uses these Zod schemas for generated tool handlers.
  * To regenerate: hogli build:openapi
  *
- * PostHog API - MCP 17 enabled ops
+ * Hoggium API - MCP 17 enabled ops
  * OpenAPI spec version: 1.0.0
  */
 import * as zod from 'zod'
@@ -43,7 +43,7 @@ export const MessagingCategoriesCreateBody = () => zod.object({
     name: zod
         .string()
         .max(messagingCategoriesCreateBodyNameMax)
-        .describe('Display name of the category, shown in the PostHog app.'),
+        .describe('Display name of the category, shown in the Hoggium app.'),
     description: zod
         .string()
         .optional()
@@ -86,7 +86,7 @@ export const MessagingCategoriesPartialUpdateBody = () => zod.object({
         .string()
         .max(messagingCategoriesPartialUpdateBodyNameMax)
         .optional()
-        .describe('Display name of the category, shown in the PostHog app.'),
+        .describe('Display name of the category, shown in the Hoggium app.'),
     description: zod
         .string()
         .optional()
@@ -254,7 +254,7 @@ export const MessagingProviderImportsCreateBody = () => zod.object({
         .max(messagingProviderImportsCreateBodyApiKeyMax)
         .optional()
         .describe(
-            "The provider's API key. For Customer.io, an App API key: leave it out to reuse the stored key. For Resend, a full access key. For Postmark, a server token or the account token. For SendGrid, a key with read access to the selected steps. For Mailgun, an account key that can read suppressions. For Mailchimp, a Marketing API key ending in its data center, such as -us21. PostHog deletes a Resend, Postmark, SendGrid, Mailgun or Mailchimp key when the run ends, so send it every time."
+            "The provider's API key. For Customer.io, an App API key: leave it out to reuse the stored key. For Resend, a full access key. For Postmark, a server token or the account token. For SendGrid, a key with read access to the selected steps. For Mailgun, an account key that can read suppressions. For Mailchimp, a Marketing API key ending in its data center, such as -us21. Hoggium deletes a Resend, Postmark, SendGrid, Mailgun or Mailchimp key when the run ends, so send it every time."
         ),
     settings: zod
         .record(zod.string(), zod.string().max(messagingProviderImportsCreateBodySettingsMaxOne))

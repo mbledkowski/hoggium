@@ -1,14 +1,24 @@
-import { mapAuthErrorMessage } from "@posthog/core/auth/authErrors";
-import { useHostTRPCClient } from "@posthog/host-router/react";
+import { mapAuthErrorMessage } from "@hoggium/core/auth/authErrors";
+import { useHostTRPCClient } from "@hoggium/host-router/react";
 import type { CloudRegion } from "@posthog/shared";
 import { useState } from "react";
 import { useAuthUiStateStore } from "./authUiStateStore";
 import { useLoginMutation } from "./useAuthMutations";
 
-export function useOAuthFlow() {
+export function useOAuthFlow(
+  defaultRegion: CloudRegion = "custom",
+  allowedRegions?: readonly CloudRegion[],
+) {
   const hostClient = useHostTRPCClient();
   const staleRegion = useAuthUiStateStore((s) => s.staleRegion);
-  const [region, setRegion] = useState<CloudRegion>(staleRegion ?? "us");
+  const [region, setRegion] = useState<CloudRegion>(() => {
+    const allowed =
+      !allowedRegions || allowedRegions.includes(staleRegion ?? defaultRegion);
+    if (staleRegion && allowed) {
+      return staleRegion;
+    }
+    return defaultRegion;
+  });
   const loginMutation = useLoginMutation();
 
   const handleAuth = () => {

@@ -1,7 +1,7 @@
 import { useValues } from 'kea'
 import { Form } from 'kea-forms'
 
-import { Button, Input, Item, ItemActions, ItemContent, ItemDescription, Skeleton, Text } from '@posthog/quill'
+import { Button, Input, Item, ItemActions, ItemContent, ItemDescription, Skeleton, Text } from '@hoggium/quill'
 
 import { errorTrackingEditAccessDisabledReason } from '../../../utils'
 import { QuillConfigurationFormField } from '../QuillConfigurationFormField'

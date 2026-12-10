@@ -7,10 +7,6 @@ import parserRecipeCreate from './aiObservability/parserRecipeCreate'
 import parserRecipeReference from './aiObservability/parserRecipeReference'
 // Debug
 import debugMcpUiApps from './debug/debugMcpUiApps'
-// Experiments (hand-written — CRUD + lifecycle are codegen in generated/experiments.ts)
-import experimentGetByFlagKey from './experiments/getByFlagKey'
-import getExperimentHealth from './experiments/getHealth'
-import getExperimentResults from './experiments/getResults'
 // Feature flags
 import featureFlagGetDefinitionByKey from './featureFlags/getDefinitionByKey'
 // Feedback
@@ -37,7 +33,7 @@ import notebookUpdateCell from './notebooks/updateCell'
 // Organizations
 import getOrganizations from './organizations/getOrganizations'
 import setActiveOrganization from './organizations/setActive'
-// PostHog AI tools
+// Hoggium AI tools
 import {
     EXECUTE_SQL_TOOL_NAME,
     executeSql,
@@ -47,7 +43,7 @@ import {
     externalDataSyncLogs,
     readDataSchema,
 } from './posthogAiTools'
-// PostHog connections (run this project's tools against a connected project in another org/region)
+// Hoggium connections (run this project's tools against a connected project in another org/region)
 import { createConnectionCallTool } from './posthogConnections/call'
 // Projects
 import createEventDefinition from './projects/createEventDefinition'
@@ -91,10 +87,6 @@ export const TOOL_MAP: Record<string, () => ToolBase<ZodObjectAny>> = {
 
     'path-cleaning-rules-update': updatePathCleaning,
 
-    // Experiments (results, health and get-by-flag-key are hand-written; CRUD + lifecycle are codegen)
-    'experiment-results-get': getExperimentResults,
-    'experiment-health-get': getExperimentHealth,
-    'experiment-get-by-flag-key': experimentGetByFlagKey,
 
     // Insights
     'insight-query': queryInsight,
@@ -131,7 +123,7 @@ export const TOOL_MAP: Record<string, () => ToolBase<ZodObjectAny>> = {
     'tasks-comments-list': tasksCommentsList,
     'tasks-comments-retrieve': tasksCommentsRetrieve,
 
-    // PostHog AI tools
+    // Hoggium AI tools
     [EXECUTE_SQL_TOOL_NAME]: executeSql,
     'read-data-schema': readDataSchema,
 
@@ -152,7 +144,7 @@ export const TOOL_MAP: Record<string, () => ToolBase<ZodObjectAny>> = {
     'workflows-run-batch': workflowsRunBatch,
     'workflows-schedule-create': workflowsScheduleCreate,
 
-    // PostHog connections — runs any other tool in this map (or a generated one) against a connected
+    // Hoggium connections — runs any other tool in this map (or a generated one) against a connected
     // project. The registry is injected rather than imported over there so the two don't form a cycle.
     'posthog-connection-call': () => createConnectionCallTool(resolveToolBase),
 

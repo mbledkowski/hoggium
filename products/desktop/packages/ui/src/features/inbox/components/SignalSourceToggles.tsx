@@ -9,16 +9,16 @@ import {
 import type {
   ExternalDataSource,
   SignalSourceConfig,
-} from "@posthog/api-client/posthog-client";
-import { formatRepoPreview } from "@posthog/core/settings/githubRepoSummary";
+} from "@hoggium/api-client/posthog-client";
+import { formatRepoPreview } from "@hoggium/core/settings/githubRepoSummary";
 import { Button, Switch } from "@posthog/quill";
 import {
   EXTERNAL_INBOX_SOURCES,
   type ToggleableSourceProduct,
 } from "@posthog/shared";
-import { GitHubSourceRepositoriesDialog } from "@posthog/ui/features/inbox/components/GitHubSourceRepositoriesDialog";
-import { getSourceProductMeta } from "@posthog/ui/features/inbox/components/utils/source-product-icons";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
+import { GitHubSourceRepositoriesDialog } from "@hoggium/ui/features/inbox/components/GitHubSourceRepositoriesDialog";
+import { getSourceProductMeta } from "@hoggium/ui/features/inbox/components/utils/source-product-icons";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
 import { memo, useCallback, useState } from "react";
 
 export type SignalSourceValues = Record<ToggleableSourceProduct, boolean>;
@@ -337,10 +337,10 @@ export function SignalSourceToggles({
 
   return (
     <div className="flex flex-col gap-5">
-      {/* PostHog data */}
+      {/* Hoggium data */}
       <section className="flex min-w-0 flex-col gap-2">
         <span className="font-medium text-(--gray-9) text-[13px]">
-          PostHog data
+          Hoggium data
         </span>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <SignalSourceToggleCard
@@ -451,7 +451,7 @@ export function SignalSourceTogglesSkeleton() {
     <div className="flex flex-col gap-5">
       <section className="flex min-w-0 flex-col gap-2">
         <span className="font-medium text-(--gray-9) text-[13px]">
-          PostHog data
+          Hoggium data
         </span>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {Array.from({ length: 4 }).map((_, index) => (

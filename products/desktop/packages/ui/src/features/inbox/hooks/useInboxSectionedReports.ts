@@ -3,24 +3,24 @@ import {
   INBOX_ACTIONABLE_ACTIONABILITY_FILTER,
   INBOX_ACTIONABLE_REPORT_STATUS_FILTER,
   sortInboxReports,
-} from "@posthog/core/inbox/reportFiltering";
+} from "@hoggium/core/inbox/reportFiltering";
 import {
   needsImplementationDecision,
   type ReportImplementationState,
-} from "@posthog/core/inbox/reportImplementation";
-import type { InboxScope } from "@posthog/core/inbox/reportMembership";
+} from "@hoggium/core/inbox/reportImplementation";
+import type { InboxScope } from "@hoggium/core/inbox/reportMembership";
 import type {
   SignalReport,
   SignalReportPriority,
   SignalReportStatus,
   SourceProduct,
 } from "@posthog/shared/types";
-import { useInboxAllReports } from "@posthog/ui/features/inbox/hooks/useInboxAllReports";
-import { useReportImplementationStates } from "@posthog/ui/features/inbox/hooks/useReportImplementationStates";
+import { useInboxAllReports } from "@hoggium/ui/features/inbox/hooks/useInboxAllReports";
+import { useReportImplementationStates } from "@hoggium/ui/features/inbox/hooks/useReportImplementationStates";
 import {
   type InboxReportStateFilter,
   useInboxSignalsFilterStore,
-} from "@posthog/ui/features/inbox/stores/inboxSignalsFilterStore";
+} from "@hoggium/ui/features/inbox/stores/inboxSignalsFilterStore";
 import { useEffect, useMemo } from "react";
 
 const AUTOPAGE_REPORT_LIMIT = 400;

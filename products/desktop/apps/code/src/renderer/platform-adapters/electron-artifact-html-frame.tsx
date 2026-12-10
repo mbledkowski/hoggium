@@ -2,7 +2,7 @@ import { Button, Text } from "@posthog/quill";
 import {
   ARTIFACT_HTML_BRIDGE_MARKER,
   type ArtifactHtmlFrameProps,
-} from "@posthog/ui/features/sessions/components/artifactHtmlFrameHost";
+} from "@hoggium/ui/features/sessions/components/artifactHtmlFrameHost";
 import {
   useCallback,
   useEffect,

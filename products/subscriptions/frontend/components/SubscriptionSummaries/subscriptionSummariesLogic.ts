@@ -5,6 +5,7 @@ import posthog from 'posthog-js'
 import { ApiError } from 'lib/api-error'
 import { FEATURE_FLAGS } from 'lib/constants'
 import { featureFlagLogic, type FeatureFlagsSet } from 'lib/logic/featureFlagLogic'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { getCurrentTeamId } from 'lib/utils/getAppContext'
 
 import { subscriptionsSummariesList } from 'products/subscriptions/frontend/generated/api'
@@ -101,6 +102,11 @@ export const subscriptionSummariesLogic = kea<subscriptionSummariesLogicType>([
             null as SubscriptionSummaryApi[] | null,
             {
                 loadSummaries: async (): Promise<SubscriptionSummaryApi[] | null> => {
+                    // The summaries come from the subscriptions API, which is not served without the
+                    // proprietary components, so an insight or dashboard shows none of them.
+                    if (!preflightLogic.values.proprietaryFeaturesAvailable) {
+                        return []
+                    }
                     const params = props.dashboardId ? { dashboard: props.dashboardId } : { insight: props.insightId }
                     try {
                         const response = await subscriptionsSummariesList(String(getCurrentTeamId()), params)

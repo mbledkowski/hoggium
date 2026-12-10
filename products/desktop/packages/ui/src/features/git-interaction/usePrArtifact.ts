@@ -2,10 +2,10 @@ import type { Icon } from "@phosphor-icons/react";
 import {
   getPrVisualConfig,
   parsePrNumber,
-} from "@posthog/core/git-interaction/prStatus";
-import { getPrVisualIcon } from "@posthog/ui/features/git-interaction/prIcon";
-import { usePrDetails } from "@posthog/ui/features/git-interaction/usePrDetails";
-import { parseHttpsUrl } from "@posthog/ui/utils/posthogLinks";
+} from "@hoggium/core/git-interaction/prStatus";
+import { getPrVisualIcon } from "@hoggium/ui/features/git-interaction/prIcon";
+import { usePrDetails } from "@hoggium/ui/features/git-interaction/usePrDetails";
+import { parseHttpsUrl } from "@hoggium/ui/utils/posthogLinks";
 
 export function usePrArtifact(url: string | null): {
   safeUrl: string | null;

@@ -1,6 +1,6 @@
 # MCP tool definitions. Tools are opt-in: an operation is exposed only when it has an entry here.
-# List operations without an entry: pnpm --filter=@posthog/mcp run scaffold-yaml -- --candidates --product customer_analytics
-# Add one: pnpm --filter=@posthog/mcp run scaffold-yaml -- --add <operationId> --product customer_analytics
+# List operations without an entry: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --candidates --product customer_analytics
+# Add one: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --add <operationId> --product customer_analytics
 # To keep an operation off on purpose, set enabled: false and give a disabled_reason.
 category: Customer analytics
 feature: customer_analytics
@@ -37,7 +37,7 @@ tools:
         title: Create account relationship definition
         description: >
             Create a Customer Analytics account relationship definition — a team-defined relationship type between a
-            PostHog user and an account, such as CSM or Onboarding manager. Provide `name` (required, unique within the
+            Hoggium user and an account, such as CSM or Onboarding manager. Provide `name` (required, unique within the
             team), optional `description` explaining what the relationship means, and `is_single_holder` (default true)
             controlling whether only one user can hold the relationship per account at a time. Definitions are
             team-scoped and shared across all accounts; assign a user to a specific account with
@@ -71,7 +71,7 @@ tools:
         title: List account relationship definitions
         description: >
             List Customer Analytics account relationship definitions for the project. A definition is a team-defined
-            relationship type between a PostHog user and an account (e.g. CSM, Onboarding manager) with a `name`,
+            relationship type between a Hoggium user and an account (e.g. CSM, Onboarding manager) with a `name`,
             optional `description`, and `is_single_holder` flag (whether only one user can hold it per account at a
             time). Definitions are team-scoped and shared across all accounts; the users assigned to a specific account
             are managed via the account relationship tools. To query definitions in bulk, HogQL
@@ -115,7 +115,7 @@ tools:
         description: >
             Fetch a single Customer Analytics account relationship definition by id. Returns its `name`, optional
             `description`, and `is_single_holder` flag. A definition is a team-defined relationship type between a
-            PostHog user and an account; the users holding it on a specific account are managed via the account
+            Hoggium user and an account; the users holding it on a specific account are managed via the account
             relationship tools.
         feature_flag: customer-analytics-csp
     accounts-create:
@@ -268,7 +268,7 @@ tools:
         description: >
             List synced calendar meetings for one Customer analytics account, newest first. Each meeting includes its
             title, start and end times, organizer, status, optional Gong call URL, and participants. Each participant
-            includes their email, display name, RSVP status, organizer status, and resolved PostHog person UUID when
+            includes their email, display name, RSVP status, organizer status, and resolved Hoggium person UUID when
             available. Pass `search` to filter by meeting title, attendee email, or attendee name. The account must be
             accessible to the caller. Meetings and participants are read-only because they sync from connected
             calendars.
@@ -397,9 +397,9 @@ tools:
             idempotent: true
         title: Assign account relationship
         description: >
-            Assign a PostHog user to a relationship on a Customer Analytics account. Pass `definition` (the relationship
+            Assign a Hoggium user to a relationship on a Customer Analytics account. Pass `definition` (the relationship
             definition UUID — list or create with the account relationship definition tools) and `user` (the numeric
-            PostHog user id, which must be a member of the account's organization; resolve an email to an id via
+            Hoggium user id, which must be a member of the account's organization; resolve an email to an id via
             `org-members-list`). If the user already actively holds the relationship on this account, the existing
             assignment is returned unchanged. For single-holder definitions, assigning a new user automatically ends the
             current holder's assignment.
@@ -432,7 +432,7 @@ tools:
         list: true
         title: List account relationships
         description: >
-            List the relationship assignments of a single Customer Analytics account — which PostHog users hold which
+            List the relationship assignments of a single Customer Analytics account — which Hoggium users hold which
             relationship (CSM, Onboarding manager, ...) on it. Each result includes the assignment `id`, the
             relationship `definition`, the assigned `user` ({id, email}; null when the user was deleted), `started_at`,
             and `ended_at` (null while active). By default only active assignments are returned; pass `include_history:
@@ -1018,7 +1018,7 @@ tools:
         description: >
             Post a test message to the Slack channel configured on the caller's event stream, to verify delivery works
             end to end. Fails with a validation error when the stream has no saved Slack workspace + channel, or when
-            Slack rejects the message (e.g. the PostHog bot is not in the channel).
+            Slack rejects the message (e.g. the Hoggium bot is not in the channel).
         feature_flag: customer-analytics-csp
     feature-request-product-areas-create:
         operation: feature_request_product_areas_create
@@ -1287,125 +1287,3 @@ tools:
             to preserve them. Image IDs must refer to uploaded images in the current project. The response contains the
             updated request and its next version.
         feature_flag: customer-analytics-feature-requests
-    usage-metrics-create:
-        operation: groups_types_metrics_create
-        enabled: true
-        scopes:
-            - usage_metric:write
-        annotations:
-            readOnly: false
-            destructive: false
-            idempotent: false
-        title: Create usage metric
-        description: >
-            Create a new usage metric for the project. The metric surfaces on both group and person Customer Analytics
-            profile pages — usage metrics are not scoped to a specific group type. `filters` accepts two shapes:
-
-            (1) Events (default) — HogFunction filter shape with an `events` array.
-
-            (2) Data warehouse — set `source: "data_warehouse"` plus `table_name`, `timestamp_field`, `key_field`. Call
-            `external-data-schemas-list` first to discover synced tables, and `execute-sql` (`SELECT * FROM <table>
-            LIMIT 1`) to inspect column names. DW metrics currently render only on group profiles.
-
-            When `math` is `sum`, `math_property` is required; when `math` is `count`, `math_property` must be empty.
-            For DW SUM metrics, `math_property` is the column name (or HogQL expression) to sum on the table. Pass
-            `group_type_index: 0`.
-        param_overrides:
-            group_type_index:
-                description: >
-                    Legacy URL parameter retained for backward compatibility. Pass `0`. The stored value does not scope
-                    the metric — usage metrics apply to both groups and persons regardless of this value.
-            filters:
-                input_schema: UsageMetricFiltersSchema
-            math_property:
-                description: >
-                    Required when `math` is `sum`; must be empty when `math` is `count`. For events metrics this is an
-                    event property name. For data warehouse metrics this is the column name (or HogQL expression) to sum
-                    on the DW table.
-    usage-metrics-destroy:
-        operation: groups_types_metrics_destroy
-        enabled: true
-        scopes:
-            - usage_metric:write
-        annotations:
-            readOnly: false
-            destructive: true
-            idempotent: true
-        title: Delete usage metric
-        description: >
-            Permanently delete a usage metric by id. Pass `group_type_index: 0` — usage metrics apply to both groups and
-            persons regardless of this value.
-        param_overrides:
-            group_type_index:
-                description: >
-                    Legacy URL parameter retained for backward compatibility. Pass `0`. The stored value does not scope
-                    the metric — usage metrics apply to both groups and persons regardless of this value.
-    usage-metrics-list:
-        operation: groups_types_metrics_list
-        enabled: true
-        scopes:
-            - usage_metric:read
-        annotations:
-            readOnly: true
-            destructive: false
-            idempotent: true
-        list: true
-        title: List usage metrics
-        description: >
-            List usage metrics defined for the project. Usage metrics apply to both groups and persons on Customer
-            Analytics profile pages — they are NOT scoped to a specific group type despite the legacy URL shape. Returns
-            each metric's id, name, format, interval (days), display mode, math aggregation, and filter definition. Pass
-            `group_type_index: 0`.
-        param_overrides:
-            group_type_index:
-                description: >
-                    Legacy URL parameter retained for backward compatibility. Pass `0`. The stored value does not scope
-                    the metric — usage metrics apply to both groups and persons regardless of this value.
-    usage-metrics-partial-update:
-        operation: groups_types_metrics_partial_update
-        enabled: true
-        scopes:
-            - usage_metric:write
-        annotations:
-            readOnly: false
-            destructive: false
-            idempotent: true
-        title: Update usage metric
-        description: >
-            Update fields on an existing usage metric. Accepts a subset of fields; unspecified fields are left
-            unchanged. `filters` accepts the events shape (default) or the data warehouse shape (`source:
-            "data_warehouse"` plus `table_name`, `timestamp_field`, `key_field`). When switching to DW, call
-            `external-data-schemas-list` to discover synced tables. Changing `math` to `sum` requires `math_property`;
-            changing to `count` requires clearing `math_property`. For DW SUM metrics, `math_property` is the column
-            name to sum. DW metrics currently render only on group profiles. Pass `group_type_index: 0` — usage metrics
-            apply to both groups and persons regardless of this value.
-        param_overrides:
-            group_type_index:
-                description: >
-                    Legacy URL parameter retained for backward compatibility. Pass `0`. The stored value does not scope
-                    the metric — usage metrics apply to both groups and persons regardless of this value.
-            filters:
-                input_schema: UsageMetricFiltersSchema
-            math_property:
-                description: >
-                    Required when `math` is `sum`; must be empty when `math` is `count`. For events metrics this is an
-                    event property name. For data warehouse metrics this is the column name (or HogQL expression) to sum
-                    on the DW table.
-    usage-metrics-retrieve:
-        operation: groups_types_metrics_retrieve
-        enabled: true
-        scopes:
-            - usage_metric:read
-        annotations:
-            readOnly: true
-            destructive: false
-            idempotent: true
-        title: Get usage metric
-        description: >
-            Fetch a single usage metric by id. Pass `group_type_index: 0` — usage metrics apply to both groups and
-            persons regardless of this value.
-        param_overrides:
-            group_type_index:
-                description: >
-                    Legacy URL parameter retained for backward compatibility. Pass `0`. The stored value does not scope
-                    the metric — usage metrics apply to both groups and persons regardless of this value.

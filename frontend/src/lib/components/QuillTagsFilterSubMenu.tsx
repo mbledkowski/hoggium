@@ -1,4 +1,4 @@
-import { FilterMenuOpenTiming, FilterSearchSubMenu } from '@posthog/quill'
+import { FilterMenuOpenTiming, FilterSearchSubMenu } from '@hoggium/quill'
 
 import { useTagPages } from 'lib/components/useTagPages'
 

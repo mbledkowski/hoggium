@@ -16,6 +16,8 @@ export interface WorkflowTemplateCardProps {
     /** Short line under the description, such as how the workflow starts. */
     footer?: JSX.Element | null
     onClick: () => void
+    /** Why this template cannot be used on this installation. It stays listed, with the reason shown. */
+    disabledReason?: string
     onEdit?: (e: React.MouseEvent) => void
     onDelete?: (e: React.MouseEvent) => void
     /** Marks the card as the current choice, for pickers that select a template before they create anything. */
@@ -30,6 +32,7 @@ export function WorkflowTemplateCard({
     badge,
     footer,
     onClick,
+    disabledReason,
     onEdit,
     onDelete,
     selected,
@@ -43,10 +46,12 @@ export function WorkflowTemplateCard({
             <button
                 type="button"
                 onClick={onClick}
+                disabled={!!disabledReason}
                 data-attr={dataAttr}
                 aria-pressed={selected}
                 className={clsx(
-                    'flex flex-col gap-2 w-full h-full p-4 text-left border rounded bg-surface-primary hover:border-primary hover:bg-surface-secondary transition-colors',
+                    'flex flex-col gap-2 w-full h-full p-4 text-left border rounded bg-surface-primary transition-colors',
+                    !disabledReason && 'hover:border-primary hover:bg-surface-secondary',
                     selected && 'border-accent ring-1 ring-accent'
                 )}
             >
@@ -60,6 +65,7 @@ export function WorkflowTemplateCard({
                     {description && <p className="mb-0 text-sm text-secondary whitespace-pre-line">{description}</p>}
                 </div>
                 {footer}
+                {disabledReason && <p className="mb-0 text-sm text-danger">{disabledReason}</p>}
             </button>
             {hasMenu && (
                 <div className="absolute top-2.5 right-2.5">

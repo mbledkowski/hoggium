@@ -26,7 +26,7 @@ const AUTO_PAUSED = {
 }
 const STAFF_PAUSED = {
     ...AUTO_PAUSED,
-    email_sending_paused_reason: 'Paused by PostHog',
+    email_sending_paused_reason: 'Paused by Hoggium',
     email_sending_paused_by: 'staff',
     email_sending_pause_requires_support: true,
 }
@@ -152,7 +152,7 @@ describe('broadcastSendingLogic', () => {
         {
             case: 'paused by staff',
             pause: STAFF_PAUSED,
-            expected: { paused: true, reason: 'Paused by PostHog', pausedByStaff: true, requiresSupport: true },
+            expected: { paused: true, reason: 'Paused by Hoggium', pausedByStaff: true, requiresSupport: true },
         },
     ])('reads the email pause off the saved broadcast when $case', async ({ pause, expected }) => {
         server.pause = pause

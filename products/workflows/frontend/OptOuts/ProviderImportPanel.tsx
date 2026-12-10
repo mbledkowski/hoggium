@@ -141,7 +141,7 @@ function ImportRunResult({
             )}
             {!provider.retains_credentials && (
                 <div className="text-sm text-secondary" data-attr={`${provider.key}-import-key-deleted`}>
-                    PostHog deleted your {keyNoun(provider)} when the import ended.
+                    Hoggium deleted your {keyNoun(provider)} when the import ended.
                 </div>
             )}
             <ProviderImportRunProgress run={run} onOpenLink={closeImportModal} />
@@ -281,7 +281,7 @@ function ImportForm({
 
             {showImportAgainForm && (
                 <div className="text-sm text-secondary">
-                    Importing again adds what's new. Anything you changed or deleted in PostHog since the last import
+                    Importing again adds what's new. Anything you changed or deleted in Hoggium since the last import
                     stays as it is.
                 </div>
             )}

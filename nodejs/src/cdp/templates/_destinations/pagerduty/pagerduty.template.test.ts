@@ -54,7 +54,7 @@ describe('pagerduty template', () => {
                 class: 'firing',
                 custom_details: { threshold: 100 },
             },
-            client: 'PostHog',
+            client: 'Hoggium',
             links: [{ href: 'https://example.com/alert', text: 'View alert' }],
         })
 

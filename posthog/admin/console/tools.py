@@ -132,7 +132,7 @@ class Notice:
 
     def __post_init__(self) -> None:
         if self.href is not None and not is_internal_path(self.href):
-            raise ValueError(f"Notice links to {self.href!r}. Link to a PostHog path that starts with /.")
+            raise ValueError(f"Notice links to {self.href!r}. Link to a Hoggium path that starts with /.")
 
 
 @frozen
@@ -264,7 +264,7 @@ class Link:
 
     def __post_init__(self) -> None:
         if not is_internal_path(self.href):
-            raise ValueError(f"Link {self.label!r} links to {self.href!r}. Link to a PostHog path that starts with /.")
+            raise ValueError(f"Link {self.label!r} links to {self.href!r}. Link to a Hoggium path that starts with /.")
 
 
 @frozen
@@ -536,7 +536,7 @@ class ToolPlace:
         for step in self.steps:
             if not is_internal_path(step.href):
                 raise ValueError(
-                    f"Step {step.label!r} links to {step.href!r}. Link to a PostHog path that starts with /."
+                    f"Step {step.label!r} links to {step.href!r}. Link to a Hoggium path that starts with /."
                 )
 
     @classmethod

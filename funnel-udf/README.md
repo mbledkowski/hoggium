@@ -3,7 +3,7 @@
 ## Development workflow
 
 - Building the binaries:
-  - Leave the PostHog development environment before building.
+  - Leave the Hoggium development environment before building.
   - Switch to the subfolder: `cd funnel-udf`
   - Execute the build script: `./build.sh`
   - Restart the clickhouse docker container
@@ -36,4 +36,4 @@ For revertible cloud deploys:
 
 ### `./build.sh` refuses to run in the development environment
 
-Run the build from a shell without the mise hook or shims, with `POSTHOG_DEV_ACTIVE` unset.
+Run the build from a shell without the mise hook or shims, with `HOGGIUM_DEV_ACTIVE` unset.

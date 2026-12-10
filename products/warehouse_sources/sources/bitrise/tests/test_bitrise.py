@@ -365,7 +365,7 @@ class TestBuildTestResults:
                     ("test_a", ["Unit"], 0, "passed", None),
                     ("test_a", ["Unit"], 1, "failed", None),
                     ("test_b", ["Unit", "Nested"], 2, "passed", None),
-                    # The case's own `test_suites` stays apart from the path PostHog adds.
+                    # The case's own `test_suites` stays apart from the path Hoggium adds.
                     ("test_c", ["UI"], 3, "passed", ["Legacy"]),
                 ],
             ),

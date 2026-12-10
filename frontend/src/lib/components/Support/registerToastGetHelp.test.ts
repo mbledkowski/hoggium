@@ -8,6 +8,7 @@ import { sidePanelStateLogic } from '~/layout/navigation-3000/sidepanel/sidePane
 import { initKeaTests } from '~/test/init'
 import { PreflightStatus, SidePanelTab } from '~/types'
 
+import { isInAppSupportAvailable, openInAppSupport } from './openInAppSupport'
 import { registerToastGetHelp } from './registerToastGetHelp'
 
 describe('registerToastGetHelp', () => {
@@ -20,7 +21,10 @@ describe('registerToastGetHelp', () => {
         sidePanelStateLogic.mount()
         sidePanelStateLogic.actions.setSidePanelAvailable(sidePanelAvailable)
         preflightLogic.mount()
-        preflightLogic.actions.loadPreflightSuccess({ cloud } as PreflightStatus)
+        preflightLogic.actions.loadPreflightSuccess({
+            cloud,
+            proprietary_features_available: true,
+        } as PreflightStatus)
         registerToastGetHelp()
     }
 
@@ -63,5 +67,16 @@ describe('registerToastGetHelp', () => {
             '_blank',
             'noopener'
         )
+    })
+
+    it('does nothing and links nowhere without proprietary features', () => {
+        setUp({ cloud: true, sidePanelAvailable: true })
+        preflightLogic.actions.loadPreflightSuccess({ proprietary_features_available: false } as PreflightStatus)
+
+        expect(isInAppSupportAvailable()).toBe(false)
+        openInAppSupport('pipeline-status-issue')
+
+        expect(sidePanelStateLogic.values.sidePanelOpen).toBe(false)
+        expect(windowOpen).not.toHaveBeenCalled()
     })
 })

@@ -1,13 +1,13 @@
-import type { ResourceComment } from "@posthog/api-client/posthog-client";
+import type { ResourceComment } from "@hoggium/api-client/posthog-client";
 import {
   type CommentAnchor,
   createTextCommentAnchor,
   resolveTextCommentAnchor,
   type TextCommentAnchor,
-} from "@posthog/core/comments/anchors";
+} from "@hoggium/core/comments/anchors";
 import type { UserBasic } from "@posthog/shared/domain-types";
-import type { EditorSelection } from "@posthog/ui/features/code-editor/components/CodeMirrorEditor";
-import { SelectionCommentOverlay } from "@posthog/ui/features/code-editor/components/SelectionCommentOverlay";
+import type { EditorSelection } from "@hoggium/ui/features/code-editor/components/CodeMirrorEditor";
+import { SelectionCommentOverlay } from "@hoggium/ui/features/code-editor/components/SelectionCommentOverlay";
 import {
   type RefObject,
   useCallback,

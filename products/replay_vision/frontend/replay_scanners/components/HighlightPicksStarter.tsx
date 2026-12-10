@@ -1,9 +1,8 @@
 import { useActions, useMountedLogic, useValues } from 'kea'
 
-import * as magnifyingGlassPng from '@posthog/brand/hoggies/png/magnifying-glass'
+import { IconSparkles } from '@posthog/icons'
 import { LemonBanner, LemonButton, LemonSegmentedButton, LemonSkeleton, Link } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { pluralize } from 'lib/utils/strings'
 import { urls } from 'scenes/urls'
 
@@ -18,7 +17,6 @@ import { HighlightPicksStateFrame } from './HighlightPicksStateFrame'
 import { HighlightPicksVolumeTiles } from './HighlightPicksVolumeTiles'
 
 const SCANS_PER_DAY = Math.round(TARGET_MONTHLY_SCANS / 30)
-const HedgehogMagnifyingGlass = pngHoggie(magnifyingGlassPng)
 
 export function HighlightPicksStarter({ size }: { size: 'small' | 'large' }): JSX.Element {
     const picksLogic = useMountedLogic(highlightPicksLogic)
@@ -45,7 +43,7 @@ export function HighlightPicksStarter({ size }: { size: 'small' | 'large' }): JS
     return (
         <HighlightPicksStateFrame
             size={size}
-            image={HedgehogMagnifyingGlass}
+            icon={IconSparkles}
             title={
                 loading ? (
                     <LemonSkeleton className="h-5 w-48" />

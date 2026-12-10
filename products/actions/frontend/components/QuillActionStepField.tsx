@@ -9,7 +9,7 @@ import {
     InputGroupAddon,
     InputGroupButton,
     InputGroupInput,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 /** A text field of a match group, such as the page URL, with an optional control beside its label. */
 export function QuillActionStepField({

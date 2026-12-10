@@ -14,7 +14,7 @@ const TRANSIENT_FAILURE: DestinationDeliveryFailureApi = {
     source_type: 'Stripe',
     schema_id: '01a03e9c-1b81-0000-4c2a-8f1d3e6b7a90',
     schema_name: 'charges',
-    error: 'Timed-out while trying to connect for 5 attempts. Check that the host accepts connections from PostHog.',
+    error: 'Timed-out while trying to connect for 5 attempts. Check that the host accepts connections from Hoggium.',
     is_configuration_error: false,
     created_at: '2026-11-17T09:00:00Z',
     finished_at: '2026-11-17T09:04:00Z',

@@ -11,7 +11,7 @@ import {
     ItemDescription,
     Spinner,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { ConversionRecordingsPage } from './conversionRecordingsLogic'
 

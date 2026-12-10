@@ -25,7 +25,7 @@ async function request(token: string, path: string, init?: RequestInit) {
     },
   });
   if (!response.ok) {
-    throw new Error(`PostHog API ${response.status}: ${await response.text()}`);
+    throw new Error(`Hoggium API ${response.status}: ${await response.text()}`);
   }
   return response.json();
 }
@@ -73,7 +73,7 @@ export function readPayload(flag: FlagRecord): unknown {
 /**
  * Writes only filters.payloads["true"], spreading the rest of `filters` —
  * PATCH replaces the filters object wholesale, and clobbering `groups` would
- * change the rollout. The release condition stays managed in the PostHog UI.
+ * change the rollout. The release condition stays managed in the Hoggium UI.
  */
 export async function savePayload(
   token: string,

@@ -64,7 +64,7 @@ describe('Analytics sidebar options', () => {
         expect(SidebarAgentListener).not.toHaveBeenCalled()
     })
 
-    it('offers only personalization before a layout is saved, and opens PostHog AI in the side panel', async () => {
+    it('offers only personalization before a layout is saved, and opens Hoggium AI in the side panel', async () => {
         featureFlagLogic.actions.setFeatureFlags([], {
             [FEATURE_FLAGS.UI_CUSTOMIZATION]: true,
             [FEATURE_FLAGS.PHAI_SANDBOX_MODE]: true,

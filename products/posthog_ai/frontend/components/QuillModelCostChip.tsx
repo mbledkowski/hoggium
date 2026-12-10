@@ -1,4 +1,4 @@
-import { Text } from '@posthog/quill'
+import { Text } from '@hoggium/quill'
 
 import { COST_BASELINE_LABEL } from 'products/tasks/frontend/modelCatalog.generated'
 

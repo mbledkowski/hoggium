@@ -1,14 +1,14 @@
 import { ArrowSquareOutIcon } from "@phosphor-icons/react";
-import { GITHUB_CODE_CONTEXT_MESSAGE } from "@posthog/core/integrations/connectErrors";
+import { GITHUB_CODE_CONTEXT_MESSAGE } from "@hoggium/core/integrations/connectErrors";
 import { Button } from "@posthog/quill";
 import { GITLAB_INTEGRATION_FLAG } from "@posthog/shared";
-import { useAuthStateValue } from "@posthog/ui/features/auth/store";
-import { useFeatureFlag } from "@posthog/ui/features/feature-flags/useFeatureFlag";
-import { PersonalGithubInstallationsSection } from "@posthog/ui/features/settings/sections/PersonalGithubInstallationsSection";
-import { ProjectGithubConnectionSection } from "@posthog/ui/features/settings/sections/ProjectGithubConnectionSection";
-import { SourceControlRepositoriesSection } from "@posthog/ui/features/settings/sections/SourceControlRepositoriesSection";
-import { openUrlInBrowser } from "@posthog/ui/utils/browser";
-import { getPostHogUrl } from "@posthog/ui/utils/urls";
+import { useAuthStateValue } from "@hoggium/ui/features/auth/store";
+import { useFeatureFlag } from "@hoggium/ui/features/feature-flags/useFeatureFlag";
+import { PersonalGithubInstallationsSection } from "@hoggium/ui/features/settings/sections/PersonalGithubInstallationsSection";
+import { ProjectGithubConnectionSection } from "@hoggium/ui/features/settings/sections/ProjectGithubConnectionSection";
+import { SourceControlRepositoriesSection } from "@hoggium/ui/features/settings/sections/SourceControlRepositoriesSection";
+import { openUrlInBrowser } from "@hoggium/ui/utils/browser";
+import { getPostHogUrl } from "@hoggium/ui/utils/urls";
 
 const GITHUB_DOCS_URL = "https://posthog.com/docs/libraries/github?tab=Desktop";
 
@@ -47,7 +47,7 @@ export function GitHubSettings() {
             onClick={() => void openUrlInBrowser(githubSettingsUrl)}
           >
             <ArrowSquareOutIcon size={12} />
-            Advanced settings in PostHog
+            Advanced settings in Hoggium
           </Button>
         ) : null}
         <button

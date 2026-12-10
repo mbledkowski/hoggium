@@ -1,6 +1,6 @@
 import { IconFilter, IconX } from '@posthog/icons'
 import { LemonButton } from '@posthog/lemon-ui'
-import { Button, ButtonGroup, Popover, PopoverContent, PopoverTrigger } from '@posthog/quill'
+import { Button, ButtonGroup, Popover, PopoverContent, PopoverTrigger } from '@hoggium/quill'
 
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 import { LemonDropdown } from 'lib/lemon-ui/LemonDropdown'

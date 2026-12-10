@@ -1,6 +1,6 @@
 import { useValues } from 'kea'
 
-import { Dot, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Dot, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import { FEATURE_FLAGS } from 'lib/constants'
 import { featureFlagLogic } from 'lib/logic/featureFlagLogic'

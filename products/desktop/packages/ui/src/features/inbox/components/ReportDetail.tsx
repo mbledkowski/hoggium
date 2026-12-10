@@ -3,18 +3,18 @@ import type { SignalReport } from "@posthog/shared/types";
 import {
   AskAboutSelection,
   quoteSelection,
-} from "@posthog/ui/features/inbox/components/AskAboutSelection";
-import { ReportActivitySection } from "@posthog/ui/features/inbox/components/detail/ReportActivitySection";
-import { ReportFeedbackFooter } from "@posthog/ui/features/inbox/components/detail/ReportFeedbackFooter";
-import { InboxDetailFrame } from "@posthog/ui/features/inbox/components/InboxDetailFrame";
-import { InboxReportDetailGate } from "@posthog/ui/features/inbox/components/InboxReportDetailGate";
-import { ReportChatSidebar } from "@posthog/ui/features/inbox/components/ReportChatSidebar";
-import { ReportDetailActions } from "@posthog/ui/features/inbox/components/ReportDetailActions";
-import { ReportReviewersSection } from "@posthog/ui/features/inbox/components/ReportReviewersSection";
-import { ReportRunsSection } from "@posthog/ui/features/inbox/components/ReportRunsSection";
-import { ReportVerdictBanner } from "@posthog/ui/features/inbox/components/ReportVerdictBanner";
-import { ReportTrackerIssueLink } from "@posthog/ui/features/inbox/components/utils/ReportTrackerIssueLink";
-import { useReportChatPanelStore } from "@posthog/ui/features/inbox/stores/reportChatPanelStore";
+} from "@hoggium/ui/features/inbox/components/AskAboutSelection";
+import { ReportActivitySection } from "@hoggium/ui/features/inbox/components/detail/ReportActivitySection";
+import { ReportFeedbackFooter } from "@hoggium/ui/features/inbox/components/detail/ReportFeedbackFooter";
+import { InboxDetailFrame } from "@hoggium/ui/features/inbox/components/InboxDetailFrame";
+import { InboxReportDetailGate } from "@hoggium/ui/features/inbox/components/InboxReportDetailGate";
+import { ReportChatSidebar } from "@hoggium/ui/features/inbox/components/ReportChatSidebar";
+import { ReportDetailActions } from "@hoggium/ui/features/inbox/components/ReportDetailActions";
+import { ReportReviewersSection } from "@hoggium/ui/features/inbox/components/ReportReviewersSection";
+import { ReportRunsSection } from "@hoggium/ui/features/inbox/components/ReportRunsSection";
+import { ReportVerdictBanner } from "@hoggium/ui/features/inbox/components/ReportVerdictBanner";
+import { ReportTrackerIssueLink } from "@hoggium/ui/features/inbox/components/utils/ReportTrackerIssueLink";
+import { useReportChatPanelStore } from "@hoggium/ui/features/inbox/stores/reportChatPanelStore";
 import { type ReactNode, useCallback, useEffect, useRef } from "react";
 
 interface ReportDetailProps {

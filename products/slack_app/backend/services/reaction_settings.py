@@ -1,9 +1,9 @@
-"""The emoji reactions PostHog adds to Slack messages, stored in ``SlackSettings.reactions``.
+"""The emoji reactions Hoggium adds to Slack messages, stored in ``SlackSettings.reactions``.
 
 A personal row and the workspace-wide row store the same shape, keyed by ``SlackReactionKind``:
 ``{"working": {"emoji": "eyes", "enabled": true}}``. Each reaction falls back field by field: the
 personal choice, then the workspace choice, then ``DEFAULT_REACTIONS``. The defaults match what
-PostHog did before reactions could be configured.
+Hoggium did before reactions could be configured.
 """
 
 from __future__ import annotations

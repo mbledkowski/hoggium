@@ -2,7 +2,7 @@ import { FunnelIcon, type IconProps } from "@phosphor-icons/react";
 import {
   INBOX_SCOPE_ENTIRE_PROJECT,
   INBOX_SCOPE_FOR_YOU,
-} from "@posthog/core/inbox/reportMembership";
+} from "@hoggium/core/inbox/reportMembership";
 import {
   Button,
   Empty,
@@ -14,25 +14,25 @@ import {
 } from "@posthog/quill";
 import { isDismissalReasonSnooze } from "@posthog/shared/dismissalReasons";
 import type { SignalReport } from "@posthog/shared/types";
-import { CardSkeleton } from "@posthog/ui/features/inbox/components/CardSkeleton";
+import { CardSkeleton } from "@hoggium/ui/features/inbox/components/CardSkeleton";
 import {
   DismissReportDialog,
   type DismissReportDialogResult,
-} from "@posthog/ui/features/inbox/components/DismissReportDialog";
-import { InboxBulkSelectionBar } from "@posthog/ui/features/inbox/components/InboxBulkSelectionBar";
-import { InboxLoadMore } from "@posthog/ui/features/inbox/components/InboxLoadMore";
-import { InboxSearchFilterBar } from "@posthog/ui/features/inbox/components/InboxSearchFilterBar";
-import { useInboxAllReports } from "@posthog/ui/features/inbox/hooks/useInboxAllReports";
+} from "@hoggium/ui/features/inbox/components/DismissReportDialog";
+import { InboxBulkSelectionBar } from "@hoggium/ui/features/inbox/components/InboxBulkSelectionBar";
+import { InboxLoadMore } from "@hoggium/ui/features/inbox/components/InboxLoadMore";
+import { InboxSearchFilterBar } from "@hoggium/ui/features/inbox/components/InboxSearchFilterBar";
+import { useInboxAllReports } from "@hoggium/ui/features/inbox/hooks/useInboxAllReports";
 import {
   buildSuppressDisabledReasonMap,
   useInboxBulkActions,
-} from "@posthog/ui/features/inbox/hooks/useInboxBulkActions";
-import { useInboxReportListSelection } from "@posthog/ui/features/inbox/hooks/useInboxReportListSelection";
-import { useInboxReviewerScopeStore } from "@posthog/ui/features/inbox/stores/inboxReviewerScopeStore";
+} from "@hoggium/ui/features/inbox/hooks/useInboxBulkActions";
+import { useInboxReportListSelection } from "@hoggium/ui/features/inbox/hooks/useInboxReportListSelection";
+import { useInboxReviewerScopeStore } from "@hoggium/ui/features/inbox/stores/inboxReviewerScopeStore";
 import {
   hasActiveInboxFilters,
   useInboxSignalsFilterStore,
-} from "@posthog/ui/features/inbox/stores/inboxSignalsFilterStore";
+} from "@hoggium/ui/features/inbox/stores/inboxSignalsFilterStore";
 import {
   type ComponentType,
   Fragment,

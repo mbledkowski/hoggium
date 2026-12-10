@@ -19,29 +19,29 @@ from products.workflows.backend.facade.sandbox_email import (
 class WorkflowEmailSandboxStatusSerializer(serializers.Serializer):
     integration_id = serializers.IntegerField(
         allow_null=True,
-        help_text="ID of the project's PostHog test sender, which an email step can use. Null until the sender is set up.",
+        help_text="ID of the project's Hoggium test sender, which an email step can use. Null until the sender is set up.",
     )
     from_address = serializers.CharField(
         allow_blank=True,
-        help_text="The address the PostHog test sender sends from. Blank when the PostHog test sender isn't configured.",
+        help_text="The address the Hoggium test sender sends from. Blank when the Hoggium test sender isn't configured.",
     )
     display_name = serializers.CharField(
-        help_text="The sender name emails from the PostHog test sender show, such as 'Acme via PostHog'."
+        help_text="The sender name emails from the Hoggium test sender show, such as 'Acme via Hoggium'."
     )
     organization_blocked = serializers.BooleanField(
-        help_text="Whether PostHog has stopped this organization from using the PostHog test sender."
+        help_text="Whether Hoggium has stopped this organization from using the Hoggium test sender."
     )
     adoption_enabled = serializers.BooleanField(
-        help_text="Whether the project can add new PostHog test sender steps. Steps it already has keep working either way."
+        help_text="Whether the project can add new Hoggium test sender steps. Steps it already has keep working either way."
     )
 
 
 class WorkflowEmailSandboxProvisionSerializer(serializers.Serializer):
-    integration_id = serializers.IntegerField(help_text="ID of the project's PostHog test sender.")
+    integration_id = serializers.IntegerField(help_text="ID of the project's Hoggium test sender.")
 
 
 class WorkflowEmailSandboxViewSet(TeamAndOrgViewSetMixin, viewsets.ViewSet):
-    """The PostHog test sender, which sends workflow email to organization members before a domain is verified."""
+    """The Hoggium test sender, which sends workflow email to organization members before a domain is verified."""
 
     scope_object = "hog_flow"
     requires_resource_level_access = True

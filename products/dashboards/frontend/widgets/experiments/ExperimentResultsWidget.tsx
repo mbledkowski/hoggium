@@ -1,13 +1,13 @@
+import { useValues } from 'kea'
 import posthog from 'posthog-js'
 import { useState } from 'react'
 
-import * as experimentPng from '@posthog/brand/hoggies/png/experiment'
 import { LemonDivider, LemonSkeleton } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { LemonBanner } from 'lib/lemon-ui/LemonBanner'
 import { LemonButton } from 'lib/lemon-ui/LemonButton'
 import { Link } from 'lib/lemon-ui/Link'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { humanFriendlyNumber } from 'lib/utils/numbers'
 import { urls } from 'scenes/urls'
 
@@ -21,8 +21,6 @@ import type { DashboardWidgetComponentProps } from '../registry'
 import { ExperimentPickerSelect } from './ExperimentPickerSelect'
 import { patchExperimentResultsWidgetConfig } from './experimentsWidgetConfigValidation'
 import { NotebookCompactTable } from './LazyNotebookCompactTable'
-
-const HedgehogExperiment = pngHoggie(experimentPng)
 
 export type ExperimentResultsWidgetMetricEntry = {
     uuid: string | null
@@ -84,7 +82,6 @@ function ExperimentResultsWidgetMessage({
                     className="flex max-w-xs flex-col items-center gap-2 px-2 text-balance"
                     data-attr="experiment-results-widget-message"
                 >
-                    <HedgehogExperiment className="size-20 shrink-0" />
                     <p className="m-0 text-base font-semibold text-primary">{title}</p>
                     <p className="m-0 text-sm text-muted">{message}</p>
                     {cta}
@@ -175,6 +172,7 @@ export function ExperimentResultsWidget({
     loading,
     onUpdateConfig,
 }: DashboardWidgetComponentProps): JSX.Element {
+    const { proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const payload = result as ExperimentResultsWidgetResult | null | undefined
 
     // Reflect the empty-state pick immediately rather than waiting for the persist + refresh round-trip.
@@ -196,13 +194,17 @@ export function ExperimentResultsWidget({
                             type="primary"
                             size="small"
                             to={urls.experiment('new')}
+                            disabledReason={proprietaryFeaturesDisabledReason}
                             targetBlank
-                            onClick={() =>
+                            onClick={() => {
+                                if (!preflightLogic.values.proprietaryFeaturesAvailable) {
+                                    return
+                                }
                                 posthog.capture('dashboard widget create experiment clicked', {
                                     widget_type: 'experiment_results',
                                     tile_id: tileId,
                                 })
-                            }
+                            }}
                         >
                             New experiment
                         </LemonButton>
@@ -264,15 +266,19 @@ export function ExperimentResultsWidget({
                     {/* The experiment name already shows in the tile filter bar, so link out rather than repeat it. */}
                     <Link
                         to={urls.experiment(experiment.id)}
+                        disabledReason={proprietaryFeaturesDisabledReason}
                         target="_blank"
                         className="text-sm font-medium"
-                        onClick={() =>
+                        onClick={() => {
+                            if (!preflightLogic.values.proprietaryFeaturesAvailable) {
+                                return
+                            }
                             posthog.capture('dashboard widget open experiment clicked', {
                                 widget_type: 'experiment_results',
                                 tile_id: tileId,
                                 experiment_id: experiment.id,
                             })
-                        }
+                        }}
                     >
                         See more
                     </Link>

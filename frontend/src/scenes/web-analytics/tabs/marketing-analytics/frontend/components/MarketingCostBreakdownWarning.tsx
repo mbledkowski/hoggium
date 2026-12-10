@@ -1,4 +1,4 @@
-import { Item, ItemContent, ItemDescription } from '@posthog/quill'
+import { Item, ItemContent, ItemDescription } from '@hoggium/quill'
 
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 import { LemonBanner } from 'lib/lemon-ui/LemonBanner'

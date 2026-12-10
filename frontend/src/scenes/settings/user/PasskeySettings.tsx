@@ -2,7 +2,7 @@ import { useActions, useValues } from 'kea'
 import { useEffect } from 'react'
 
 import { LemonBanner, LemonSkeleton } from '@posthog/lemon-ui'
-import { Item, ItemContent, ItemDescription, Skeleton } from '@posthog/quill'
+import { Item, ItemContent, ItemDescription, Skeleton } from '@hoggium/quill'
 
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 import { userLogic } from 'scenes/userLogic'

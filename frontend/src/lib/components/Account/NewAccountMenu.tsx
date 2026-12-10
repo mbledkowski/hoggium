@@ -68,7 +68,7 @@ export function NewAccountMenu({
     sideOffset = 4,
 }: AccountMenuProps): JSX.Element {
     const { user } = useValues(userLogic)
-    const { isCloudOrDev } = useValues(preflightLogic)
+    const { isCloudOrDev, proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const { showInviteModal } = useActions(inviteLogic)
     const { reportInviteMembersButtonClicked } = useActions(eventUsageLogic)
     const { logout } = useActions(userLogic)
@@ -344,20 +344,32 @@ export function NewAccountMenu({
 
                                 {isCloudOrDev && billingEntryUrl ? (
                                     <Menu.Item
-                                        render={(props) => (
-                                            <Link
-                                                {...props}
-                                                to={billingEntryUrl}
-                                                buttonProps={{
-                                                    className: 'flex items-center gap-2',
-                                                    menuItem: true,
-                                                    truncate: true,
-                                                }}
-                                            >
-                                                <IconReceipt />
-                                                Billing & usage
-                                            </Link>
-                                        )}
+                                        render={(props) =>
+                                            proprietaryFeaturesDisabledReason ? (
+                                                <ButtonPrimitive
+                                                    {...props}
+                                                    menuItem
+                                                    disabled
+                                                    disabledReasons={{ [proprietaryFeaturesDisabledReason]: true }}
+                                                >
+                                                    <IconReceipt />
+                                                    Billing & usage
+                                                </ButtonPrimitive>
+                                            ) : (
+                                                <Link
+                                                    {...props}
+                                                    to={billingEntryUrl}
+                                                    buttonProps={{
+                                                        className: 'flex items-center gap-2',
+                                                        menuItem: true,
+                                                        truncate: true,
+                                                    }}
+                                                >
+                                                    <IconReceipt />
+                                                    Billing & usage
+                                                </Link>
+                                            )
+                                        }
                                     />
                                 ) : null}
 

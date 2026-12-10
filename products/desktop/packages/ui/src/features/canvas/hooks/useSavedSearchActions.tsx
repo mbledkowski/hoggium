@@ -9,14 +9,14 @@ import {
   Button,
 } from "@posthog/quill";
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
-import { TaskFeedModal } from "@posthog/ui/features/canvas/components/TaskFeedModal";
-import { useTaskFeedSelectionStore } from "@posthog/ui/features/canvas/stores/taskFeedSelectionStore";
+import { TaskFeedModal } from "@hoggium/ui/features/canvas/components/TaskFeedModal";
+import { useTaskFeedSelectionStore } from "@hoggium/ui/features/canvas/stores/taskFeedSelectionStore";
 import {
   type TaskFeed,
   useTaskFeedsStore,
-} from "@posthog/ui/features/canvas/stores/taskFeedsStore";
-import { toast } from "@posthog/ui/primitives/toast";
-import { track } from "@posthog/ui/shell/analytics";
+} from "@hoggium/ui/features/canvas/stores/taskFeedsStore";
+import { toast } from "@hoggium/ui/primitives/toast";
+import { track } from "@hoggium/ui/shell/analytics";
 import { useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 

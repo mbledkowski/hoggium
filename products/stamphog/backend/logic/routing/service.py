@@ -440,10 +440,10 @@ def _comment_body(decision: RoutingDecision, repository: str, *, pinned_only: bo
 def _write_routing_comment(
     client: StamphogGitHubClient, writer: PostHogAppGitHubClient, repository: str, pr_number: int, body: str | None
 ) -> None:
-    """Post, update or, when ``body`` is None, delete the routing comment as the PostHog App.
+    """Post, update or, when ``body`` is None, delete the routing comment as the Hoggium App.
 
     Older routings posted the comment as stamphog, and an App can edit or delete only its own
-    comments. So stamphog deletes its comment, and the PostHog App posts a new one.
+    comments. So stamphog deletes its comment, and the Hoggium App posts a new one.
     """
     stamphog_login = expected_app_bot_login()
     existing = writer.find_marked_comment(
@@ -640,7 +640,7 @@ def _record_run(pr_obj: PullRequest, record: dict[str, Any]) -> None:
 
 
 def _request_and_comment(client: StamphogGitHubClient, pr_obj: PullRequest, plan: dict[str, Any]) -> None:
-    """Make the GitHub writes of a saved plan as the PostHog App, then finish the comment."""
+    """Make the GitHub writes of a saved plan as the Hoggium App, then finish the comment."""
     repo_config = pr_obj.repo_config
     repository = repo_config.repository
     writer = PostHogAppGitHubClient.for_repository(repo_config.team_id, repository)

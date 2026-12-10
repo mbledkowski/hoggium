@@ -10,7 +10,7 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
     SelectTriggerIcon,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { AggregationAxisFormat, INSIGHT_UNIT_OPTIONS } from 'lib/insights/aggregationAxisFormat'
 

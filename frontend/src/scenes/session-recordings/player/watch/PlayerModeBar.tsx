@@ -5,7 +5,7 @@ import posthog from 'posthog-js'
 import { useState } from 'react'
 
 import { IconBug } from '@posthog/icons'
-import { Button, Skeleton, Toggle } from '@posthog/quill'
+import { Button, Skeleton, Toggle } from '@hoggium/quill'
 
 import { CopyToClipboardInline } from 'lib/components/CopyToClipboard'
 import { useFloatingContainer } from 'lib/hooks/useFloatingContainerContext'

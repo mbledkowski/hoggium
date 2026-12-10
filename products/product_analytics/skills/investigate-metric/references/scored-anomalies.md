@@ -7,7 +7,7 @@ They do not tell you the cause. The rest of the investigation still does that.
 ## Check for the tool
 
 `posthog:anomaly-insight-get` exists only where anomaly search is enabled.
-Where PostHog tools run through `exec`, it is not in your own tool list: run `info anomaly-insight-get` before you decide it is missing.
+Where Hoggium tools run through `exec`, it is not in your own tool list: run `info anomaly-insight-get` before you decide it is missing.
 Continue at step 2.2 as normal when:
 
 - the tool does not exist,

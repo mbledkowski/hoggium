@@ -1,11 +1,11 @@
-import type { TaskUsage } from "@posthog/api-client/posthog-client";
-import type { ServiceContainer } from "@posthog/di/container";
-import { ServiceProvider } from "@posthog/di/react";
+import type { TaskUsage } from "@hoggium/api-client/posthog-client";
+import type { ServiceContainer } from "@hoggium/di/container";
+import { ServiceProvider } from "@hoggium/di/react";
 import { TASK_COST_VISIBLE_FLAG } from "@posthog/shared";
 import {
   FEATURE_FLAGS,
   type FeatureFlags,
-} from "@posthog/ui/features/feature-flags/identifiers";
+} from "@hoggium/ui/features/feature-flags/identifiers";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useMemo } from "react";

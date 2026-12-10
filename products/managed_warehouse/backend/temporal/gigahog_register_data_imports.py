@@ -1,6 +1,6 @@
-"""Write a prepared data import generation to Gigahog, PostHog's multi-tenant hoglake, over its REST API.
+"""Write a prepared data import generation to Gigahog, Hoggium's multi-tenant hoglake, over its REST API.
 
-Each team's imports live in Gigahog namespace `team_<id>` of the imports catalog, under the name PostHog gives the
+Each team's imports live in Gigahog namespace `team_<id>` of the imports catalog, under the name Hoggium gives the
 import in HogQL, and reach the customer later as `hoglake.team_<id>.<table>`. The files sit below
 `<imports data path>org_id=<org>/team_id=<team>/<table>/`, the only place Gigahog accepts files for `team_<id>`.
 

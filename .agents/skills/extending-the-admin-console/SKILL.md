@@ -1,11 +1,11 @@
 ---
 name: extending-the-admin-console
-description: Add or change what staff see and do in PostHog Admin, the staff console at /admin/console/. Use when adding a panel to a project page, a staff action (an operation), or a cross-project report (a tool) in a `console.py`, when moving a button, view or page out of Django admin into the console, or when asked to "add an admin action", "add a staff tool", "show X to support in admin", or to touch `posthog/admin/console/` or `posthog/templates/admin_console/`. Covers choosing panel vs tool vs Django admin, the data-only contract, copy, danger operations, replacing the old Django admin entry point, and the checks before calling it done.
+description: Add or change what staff see and do in Hoggium Admin, the staff console at /admin/console/. Use when adding a panel to a project page, a staff action (an operation), or a cross-project report (a tool) in a `console.py`, when moving a button, view or page out of Django admin into the console, or when asked to "add an admin action", "add a staff tool", "show X to support in admin", or to touch `posthog/admin/console/` or `posthog/templates/admin_console/`. Covers choosing panel vs tool vs Django admin, the data-only contract, copy, danger operations, replacing the old Django admin entry point, and the checks before calling it done.
 ---
 
 # Extending the admin console
 
-PostHog Admin is a shared surface. Every team adds to it, and staff use it under pressure, often while a customer waits.
+Hoggium Admin is a shared surface. Every team adds to it, and staff use it under pressure, often while a customer waits.
 Consistency is the feature: a panel that looks and reads like every other panel is one staff can use without thinking.
 Read [`posthog/admin/console/AGENTS.md`](../../../posthog/admin/console/AGENTS.md) first. It holds the invariants and the add-a-panel and add-a-tool recipes. This skill holds the judgment around them.
 
@@ -60,6 +60,6 @@ Invoke `/writing-user-facing-copy`. In the console that means:
 ## 6. Before you call it done
 
 - Test your operations in `products/<product>/backend/tests/test_console.py`: a parameterized case for each new operation's success and refusal. The shell tests in `posthog/admin/test_admin_console.py` already check from the registry that every panel renders and every moved URL reaches a registered panel or tool, so do not add cases there. A move with a `resolver` needs a product test that its lookup lands on the right record.
-- Run `pnpm --filter=@posthog/frontend build:admin-console` when you add an owner crest. Commit the output.
+- Run `pnpm --filter=@hoggium/frontend build:admin-console` when you add an owner crest. Commit the output.
 - Open the record page (`/admin/console/projects/<id>/` or `/admin/console/organizations/<uuid>/`) on the local stack (log in as `test@posthog.com`) and look at the page at a narrow and a wide window. A panel that reads wrong in the browser is not done, whatever the tests say.
 - Put a screenshot of the panel in the PR description.

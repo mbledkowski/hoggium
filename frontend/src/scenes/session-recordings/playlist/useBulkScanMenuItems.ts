@@ -10,11 +10,13 @@ import { quotaUx } from 'products/replay_vision/frontend/utils/quotaProjection'
 
 import { sessionRecordingsPlaylistLogic } from './sessionRecordingsPlaylistLogic'
 
-export function useBulkScanMenuItems(): {
+export interface BulkScanMenu {
     items: LemonMenuItem[]
     disabledReason: string | undefined
     tooltip: string | undefined
-} {
+}
+
+export function useBulkScanMenuItems(): BulkScanMenu {
     const { selectedRecordingsIds } = useValues(sessionRecordingsPlaylistLogic)
     const { scanners, scannersLoading, scanning } = useValues(bulkScanLogic)
     const { scanRecordings } = useActions(bulkScanLogic)

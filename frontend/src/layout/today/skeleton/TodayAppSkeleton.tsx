@@ -19,7 +19,7 @@ export function TodayAppSkeleton({ layout, notice }: TodayAppSkeletonProps): JSX
     return (
         <div
             role="status"
-            aria-label="Loading PostHog"
+            aria-label="Loading Hoggium"
             {...{ theme: bootThemeAttribute() }}
             className="TodayAppLayout TodayAppLayout--top-bar grid h-dvh overflow-hidden"
             // eslint-disable-next-line react/forbid-dom-props

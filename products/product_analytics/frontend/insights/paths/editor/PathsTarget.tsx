@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { IconX } from '@posthog/icons'
-import { Button, ButtonGroup } from '@posthog/quill'
+import { Button, ButtonGroup } from '@hoggium/quill'
 
 import { PathItemSelector } from 'lib/components/PropertyFilters/components/PathItemSelector'
 import { IconFunnelVertical } from 'lib/lemon-ui/icons'

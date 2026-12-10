@@ -1,19 +1,19 @@
 import "./message-editor.css";
 import type { SessionConfigOption } from "@agentclientprotocol/sdk";
 import { ArrowUp, StopCircle } from "@phosphor-icons/react";
-import type { FileAttachment } from "@posthog/core/message-editor/content";
+import type { FileAttachment } from "@hoggium/core/message-editor/content";
 import {
   Button,
   InputGroup,
   InputGroupAddon,
   TooltipProvider,
 } from "@posthog/quill";
-import { SHORTCUTS } from "@posthog/ui/features/command/keyboard-shortcuts";
-import type { PromptRecallHandler } from "@posthog/ui/features/sessions/components/chat-thread/composerPromptRecall";
-import { cycleModeOption } from "@posthog/ui/features/sessions/sessionStore";
-import { useSettingsStore } from "@posthog/ui/features/settings/settingsStore";
-import { shouldFocusOnBackgroundClick } from "@posthog/ui/utils/backgroundClick";
-import { hasOpenOverlay } from "@posthog/ui/utils/overlay";
+import { SHORTCUTS } from "@hoggium/ui/features/command/keyboard-shortcuts";
+import type { PromptRecallHandler } from "@hoggium/ui/features/sessions/components/chat-thread/composerPromptRecall";
+import { cycleModeOption } from "@hoggium/ui/features/sessions/sessionStore";
+import { useSettingsStore } from "@hoggium/ui/features/settings/settingsStore";
+import { shouldFocusOnBackgroundClick } from "@hoggium/ui/utils/backgroundClick";
+import { hasOpenOverlay } from "@hoggium/ui/utils/overlay";
 import { Flex, Text, Tooltip } from "@radix-ui/themes";
 import { EditorContent } from "@tiptap/react";
 import clsx from "clsx";

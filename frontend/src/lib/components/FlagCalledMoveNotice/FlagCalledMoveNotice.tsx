@@ -39,7 +39,7 @@ export function FlagCalledMoveNotice({ name, groupType, className }: FlagCalledM
             <span>
                 <code>$feature_flag_called</code> is moving from <code>events</code> to{' '}
                 <code>posthog.flag_evaluations</code>. Insights and most SQL queries on this event switch tables with no
-                edits. Once PostHog stops writing flag calls to <code>events</code>, they return only the last 90 days
+                edits. Once Hoggium stops writing flag calls to <code>events</code>, they return only the last 90 days
                 of flag calls.
                 {typeof announcementUrl === 'string' && isHttpsUrl(announcementUrl) && (
                     <>

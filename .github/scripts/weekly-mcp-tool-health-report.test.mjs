@@ -345,7 +345,7 @@ describe('weekly MCP tool health report', () => {
             assert.equal(signalReport(NOW, SURVEYS, uuids).suggested_reviewers.length, MAX_SIGNAL_REVIEWERS)
         })
 
-        it('names each reviewer by PostHog user so members without a linked GitHub account are reached', () => {
+        it('names each reviewer by Hoggium user so members without a linked GitHub account are reached', () => {
             assert.equal(signalReport(NOW, SURVEYS, ['uuid-1']).suggested_reviewers[0].user_uuid, 'uuid-1')
         })
 

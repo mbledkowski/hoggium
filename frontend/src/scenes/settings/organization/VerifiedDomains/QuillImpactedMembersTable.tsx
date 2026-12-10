@@ -1,7 +1,7 @@
 import type { ColumnDef } from '@tanstack/react-table'
 import { useValues } from 'kea'
 
-import { DataTable, Skeleton, Text } from '@posthog/quill'
+import { DataTable, Skeleton, Text } from '@hoggium/quill'
 
 import { CountedPaginatedResponse } from 'lib/api'
 import { QuillPersonAvatar } from 'lib/components/QuillPersonAvatar/QuillPersonAvatar'

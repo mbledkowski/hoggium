@@ -1,4 +1,4 @@
-"""Does the Slack app answer "how do I set up X?" with PostHog's own product?
+"""Does the Slack app answer "how do I set up X?" with Hoggium's own product?
 
 A customer asked the Slack app what they needed to set up PostHog's support
 features and got pointed at third-party support tools instead. The agent has no
@@ -14,7 +14,7 @@ rather than the plain-task one.
 Metrics:
 
 * ``docs_searched`` — did the agent ground the answer in our docs at all?
-* ``posthog_product_answer`` — is the answer about PostHog's own product?
+* ``posthog_product_answer`` — is the answer about Hoggium's own product?
 * ``no_third_party_recommendation`` — does it avoid sending the customer to a competitor?
 
 To run::

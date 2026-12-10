@@ -1,7 +1,10 @@
+import { useValues } from 'kea'
+
 import { IconDatabase, IconPlug, IconRevert, IconServer, IconX } from '@posthog/icons'
 import { LemonButton, LemonTag, Link } from '@posthog/lemon-ui'
 
 import { openInAppSupport } from 'lib/components/Support/openInAppSupport'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { humanFriendlyDetailedTime } from 'lib/utils/datetime'
 import { urls } from 'scenes/urls'
 
@@ -58,7 +61,7 @@ function getIssueIcon(type: DataHealthIssue['type']): JSX.Element {
     }
 }
 
-function getErrorLabelForMaterializedView(error: string | null): JSX.Element | null {
+function getErrorLabelForMaterializedView(error: string | null, supportDisabledReason?: string): JSX.Element | null {
     if (!error) {
         return null
     }
@@ -81,8 +84,18 @@ function getErrorLabelForMaterializedView(error: string | null): JSX.Element | n
 
     return (
         <span>
-            Please <Link onClick={() => openInAppSupport('pipeline-status-issue')}>contact support</Link> for help
-            resolving this issue.
+            Please{' '}
+            <Link
+                onClick={() => {
+                    if (!supportDisabledReason) {
+                        openInAppSupport('pipeline-status-issue')
+                    }
+                }}
+                disabledReason={supportDisabledReason}
+            >
+                contact your instance administrator
+            </Link>{' '}
+            for help resolving this issue.
         </span>
     )
 }
@@ -98,6 +111,7 @@ export function PipelineStatusIssueCard({
     onDismiss?: () => void
     onUndismiss?: () => void
 }): JSX.Element {
+    const { proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const typeLabel = getTypeLabel(issue)
     const statusLabel = getStatusLabel(issue.status)
     const statusTagType = getStatusTagType(issue.status)
@@ -144,7 +158,9 @@ export function PipelineStatusIssueCard({
                         </div>
                     )}
                     {issue.type === 'materialized_view' && (
-                        <div className="text-xs text-muted mt-2">{getErrorLabelForMaterializedView(issue.error)}</div>
+                        <div className="text-xs text-muted mt-2">
+                            {getErrorLabelForMaterializedView(issue.error, proprietaryFeaturesDisabledReason)}
+                        </div>
                     )}
                 </div>
             </div>

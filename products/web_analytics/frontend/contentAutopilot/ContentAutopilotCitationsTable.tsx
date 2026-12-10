@@ -1,4 +1,4 @@
-import { Button, Text } from '@posthog/quill'
+import { Button, Text } from '@hoggium/quill'
 
 import { TZLabel } from 'lib/components/TZLabel'
 

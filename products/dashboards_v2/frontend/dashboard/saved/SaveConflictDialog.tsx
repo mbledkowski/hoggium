@@ -9,7 +9,7 @@ import {
     DialogFooter,
     DialogHeader,
     DialogTitle,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { savedDashboardLogic } from './savedDashboardLogic'
 

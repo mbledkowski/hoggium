@@ -1,11 +1,11 @@
-import type { PageInstance } from "@posthog/core/canvas/blockLibrary/blockReference";
-import type { ParamSchema } from "@posthog/core/canvas/blockLibrary/params";
+import type { PageInstance } from "@hoggium/core/canvas/blockLibrary/blockReference";
+import type { ParamSchema } from "@hoggium/core/canvas/blockLibrary/params";
 import type {
   GridGrowth,
   SourceFiles,
   SourceRange,
-} from "@posthog/core/canvas/blockLibrary/sourceEdits";
-import type { CanvasSourceProject } from "@posthog/core/canvas/dashboardSchemas";
+} from "@hoggium/core/canvas/blockLibrary/sourceEdits";
+import type { CanvasSourceProject } from "@hoggium/core/canvas/dashboardSchemas";
 import { create } from "zustand";
 
 const HISTORY_LIMIT = 80;

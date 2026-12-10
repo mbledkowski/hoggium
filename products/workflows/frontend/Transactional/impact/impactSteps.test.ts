@@ -175,21 +175,21 @@ describe('impactSteps', () => {
             'a sensitive template',
             'every-send',
             null,
-            "From sends with link tracking on. PostHog doesn't tag links with a query in sensitive sends.",
-            /^This email protects sensitive data\. In a sensitive send, PostHog tags only links to your sending domain without a query\./,
+            "From sends with link tracking on. Hoggium doesn't tag links with a query in sensitive sends.",
+            /^This email protects sensitive data\. In a sensitive send, Hoggium tags only links to your sending domain without a query\./,
         ],
         [
             'a code email whose sends are sensitive unless a send says otherwise',
             'by-default',
             null,
-            "From sends with link tracking on. PostHog doesn't tag links with a query in sensitive sends.",
-            /^Sends of this email are sensitive by default\. In a sensitive send, PostHog tags only links to your sending domain/,
+            "From sends with link tracking on. Hoggium doesn't tag links with a query in sensitive sends.",
+            /^Sends of this email are sensitive by default\. In a sensitive send, Hoggium tags only links to your sending domain/,
         ],
         [
             'a sensitive template over a period that starts before the tag',
             'every-send',
             'December 1, 2026',
-            "From sends with link tracking on. PostHog doesn't tag links with a query in sensitive sends.",
+            "From sends with link tracking on. Hoggium doesn't tag links with a query in sensitive sends.",
             /Sensitive sends started carrying the tag around December 1, 2026, so clicks on most earlier sends aren't counted\.$/,
         ],
     ] as const)(
@@ -227,7 +227,7 @@ describe('impactSteps', () => {
 
         expect([sessionStep.missing, sessionStep.missingDetail]).toEqual([
             'Tracking off',
-            `Every send in this period went out with click tracking off, so PostHog couldn't record clicks.${how}`,
+            `Every send in this period went out with click tracking off, so Hoggium couldn't record clicks.${how}`,
         ])
     })
 
@@ -240,7 +240,7 @@ describe('impactSteps', () => {
             [
                 'Tracking off',
                 undefined,
-                "Every send in this period went out with tracking off, so PostHog couldn't record opens or clicks.",
+                "Every send in this period went out with tracking off, so Hoggium couldn't record opens or clicks.",
             ],
             [null, 'Tracking off', 'This counts conversions after a click. Every send in this period went out'],
         ],
@@ -258,7 +258,7 @@ describe('impactSteps', () => {
             [60, undefined],
             [20, undefined],
             [undefined, true, undefined],
-            [null, 'None followed', "PostHog couldn't tie any of the 20 clicked sends"],
+            [null, 'None followed', "Hoggium couldn't tie any of the 20 clicked sends"],
         ],
         [
             'the one clicked send could not be followed',
@@ -266,7 +266,7 @@ describe('impactSteps', () => {
             [60, undefined],
             [1, undefined],
             [undefined, true, undefined],
-            [null, 'None followed', "PostHog couldn't tie the clicked send in this period to a person."],
+            [null, 'None followed', "Hoggium couldn't tie the clicked send in this period to a person."],
         ],
         [
             'every counted send went out untracked but an open was recorded',
@@ -276,7 +276,7 @@ describe('impactSteps', () => {
             [
                 'Tracking off',
                 undefined,
-                "Every send in this period went out with click tracking off, so PostHog couldn't record clicks.",
+                "Every send in this period went out with click tracking off, so Hoggium couldn't record clicks.",
             ],
             [
                 null,
@@ -298,7 +298,7 @@ describe('impactSteps', () => {
             [
                 'Tracking off',
                 undefined,
-                "Every send in this period went out with click tracking off, so PostHog couldn't record clicks.",
+                "Every send in this period went out with click tracking off, so Hoggium couldn't record clicks.",
             ],
             [
                 null,
@@ -321,7 +321,7 @@ describe('impactSteps', () => {
             [
                 'Tracking off',
                 undefined,
-                "Every send in this period went out with click tracking off, so PostHog couldn't record clicks.",
+                "Every send in this period went out with click tracking off, so Hoggium couldn't record clicks.",
             ],
             [
                 null,
@@ -343,7 +343,7 @@ describe('impactSteps', () => {
             [0, undefined],
             [3, undefined],
             [undefined, true, undefined],
-            [null, 'None followed', "PostHog couldn't tie any of the 3 clicked sends"],
+            [null, 'None followed', "Hoggium couldn't tie any of the 3 clicked sends"],
         ],
         [
             'some sends went out untracked and nobody opened or clicked',

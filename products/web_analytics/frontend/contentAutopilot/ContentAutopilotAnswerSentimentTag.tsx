@@ -1,4 +1,4 @@
-import { Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import type { LemonTagType } from 'lib/lemon-ui/LemonTag'
 import { percentage } from 'lib/utils/numbers'

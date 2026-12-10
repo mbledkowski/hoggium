@@ -1,7 +1,7 @@
 """The review a self-registered CIMD provisioning partner goes through before it can provision.
 
 A CIMD client becomes a provisioning partner by publishing an opt-in in its own metadata
-document, with no person at PostHog involved. The review stands in for that person: until it
+document, with no person at Hoggium involved. The review stands in for that person: until it
 accepts the client, the partner's provisioning stays inactive. A declined partner, or one staff
 asked for changes, can ask for another review from its organization's settings. Only staff block,
 and a block sets the ``disabled`` kill switch, which neither registering again nor asking again
@@ -43,7 +43,7 @@ class PartnerProvisioningStatus(models.TextChoices):
 
     NOT_A_PARTNER = "not_a_partner", "Not a provisioning partner"
     IN_REVIEW = "in_review", "In review"
-    WAITING_FOR_STAFF = "waiting_for_staff", "Waiting for PostHog staff"
+    WAITING_FOR_STAFF = "waiting_for_staff", "Waiting for Hoggium staff"
     CHANGES_REQUESTED = "changes_requested", "Changes requested"
     DECLINED = "declined", "Declined"
     ON = "on", "On"
@@ -56,8 +56,8 @@ class PartnerReviewEventKind(models.TextChoices):
 
     REGISTERED = "registered", "Registered"
     AUTOMATED_REVIEW = "automated_review", "Automated review"
-    STAFF_DECISION = "staff_decision", "PostHog staff decision"
-    STAFF_MESSAGE = "staff_message", "Message from PostHog staff"
+    STAFF_DECISION = "staff_decision", "Hoggium staff decision"
+    STAFF_MESSAGE = "staff_message", "Message from Hoggium staff"
     PARTNER_NOTE = "partner_note", "Note from the partner"
 
 
@@ -87,7 +87,7 @@ class CIMDProvisioningReview(UUIDModel):
     )
     decided_stage = models.CharField(max_length=32, choices=ProvisioningReviewStage.choices, null=True, blank=True)
     reason = models.TextField(blank=True, default="")
-    # Written by staff for the partner's organization admins, who see it in PostHog. `reason` stays
+    # Written by staff for the partner's organization admins, who see it in Hoggium. `reason` stays
     # internal, because it can name what the review checks.
     # db_default, so a server still on the previous release can insert a review during a deploy.
     partner_message = models.TextField(blank=True, default="", db_default="")

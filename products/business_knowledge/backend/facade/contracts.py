@@ -21,7 +21,7 @@ class KnowledgeHit:
 
 @frozen
 class DocsPage:
-    """One PostHog documentation page from the docs library, with its matching text."""
+    """One Hoggium documentation page from the docs library, with its matching text."""
 
     title: str
     url: str

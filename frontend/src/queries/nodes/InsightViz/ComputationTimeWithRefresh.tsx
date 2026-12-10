@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { Link, Tooltip } from '@posthog/lemon-ui'
-import { Button, Spinner as QuillSpinner } from '@posthog/quill'
+import { Button, Spinner as QuillSpinner } from '@hoggium/quill'
 
 import { dayjs } from 'lib/dayjs'
 import { usePeriodicRerender } from 'lib/hooks/usePeriodicRerender'

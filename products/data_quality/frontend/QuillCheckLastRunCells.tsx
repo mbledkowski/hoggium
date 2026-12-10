@@ -1,4 +1,4 @@
-import { TableCell } from '@posthog/quill'
+import { TableCell } from '@hoggium/quill'
 
 import { TZLabel } from 'lib/components/TZLabel'
 

@@ -71,12 +71,18 @@ def test_migrate_authenticates_each_request_with_the_current_password(
         return answer_server_query(request)
 
     def apply_past_a_token_rotation(database: Database, *args: object, **kwargs: object) -> None:
+        assert not args and not kwargs
         token_file.write_text("token-2")
         database._send("SELECT 1")
 
     with (
         responses.RequestsMock() as server,
-        patch.object(Database, "migrate", autospec=True, side_effect=apply_past_a_token_rotation),
+        patch(
+            "posthog.management.commands.migrate_clickhouse.import_submodules",
+            return_value={
+                "0001_token_rotation": SimpleNamespace(operations=[SimpleNamespace(apply=apply_past_a_token_rotation)])
+            },
+        ),
         patch("posthog.management.commands.migrate_clickhouse.default_client"),
     ):
         server.add_callback(responses.POST, CLICKHOUSE_URL, callback=answer)
@@ -96,19 +102,19 @@ def test_migrate_authenticates_each_request_with_the_current_password(
     ],
 )
 def test_migrate_never_applies_a_migration_after_upto(applied: set[str], upto: int, newly_applied: list[str]) -> None:
-    modules = {name: SimpleNamespace(operations=[]) for name in ("0001_a", "0002_b", "0003_c")}
-    applied_by_infi: list[str] = []
+    ran: list[str] = []
+    recorded: list[tuple[str, str]] = []
+    modules = {
+        name: SimpleNamespace(operations=[SimpleNamespace(apply=lambda _, name=name: ran.append(name))])
+        for name in ("0001_a", "0002_b", "0003_c")
+    }
 
-    def apply_like_infi(database: Database, package_name: str, up_to: int, replicated: bool) -> None:
-        # infi.clickhouse_orm's Database.migrate checks up_to only after applying a migration.
-        for name in sorted(set(modules) - applied):
-            applied_by_infi.append(name)
-            if int(name[:4]) >= up_to:
-                break
+    def record_migration(database: Database, instances) -> None:
+        recorded.extend((instance.package_name, instance.module_name) for instance in instances)
 
     with (
         responses.RequestsMock() as server,
-        patch.object(Database, "migrate", autospec=True, side_effect=apply_like_infi),
+        patch.object(Database, "insert", autospec=True, side_effect=record_migration),
         patch.object(Command, "get_applied_migrations", return_value=applied),
         patch("posthog.management.commands.migrate_clickhouse.import_submodules", return_value=modules),
         patch("posthog.management.commands.migrate_clickhouse.default_client"),
@@ -116,4 +122,5 @@ def test_migrate_never_applies_a_migration_after_upto(applied: set[str], upto: i
         server.add_callback(responses.POST, CLICKHOUSE_URL, callback=answer_server_query)
         Command().migrate(CLICKHOUSE_URL, {**APPLY_OPTIONS, "upto": upto})
 
-    assert applied_by_infi == newly_applied
+    assert ran == newly_applied
+    assert recorded == [("posthog.clickhouse.migrations", name) for name in newly_applied]

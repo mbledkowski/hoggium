@@ -1,5 +1,5 @@
 import { IconPlus } from '@posthog/icons'
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import { NewAnalyticsMenu } from 'scenes/analytics/NewAnalyticsMenu'
 

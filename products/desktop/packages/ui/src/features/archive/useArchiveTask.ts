@@ -1,4 +1,4 @@
-import type { Schemas } from "@posthog/api-client";
+import type { Schemas } from "@hoggium/api-client";
 import {
   type ArchiveCacheWriter,
   type ArchiveOrchestrationDeps,
@@ -6,30 +6,30 @@ import {
   archiveTask,
   archiveTasks,
   shouldNavigateAwayForBulkArchive,
-} from "@posthog/core/archive/archiveOrchestration";
+} from "@hoggium/core/archive/archiveOrchestration";
 import {
   SESSION_SERVICE,
   type SessionService,
-} from "@posthog/core/sessions/sessionService";
-import { sessionStoreSetters } from "@posthog/core/sessions/sessionStore";
-import { resolveService } from "@posthog/di/container";
+} from "@hoggium/core/sessions/sessionService";
+import { sessionStoreSetters } from "@hoggium/core/sessions/sessionStore";
+import { resolveService } from "@hoggium/di/container";
 import {
   HOST_TRPC_CLIENT,
   type HostTrpcClient,
-} from "@posthog/host-router/client";
-import { useHostTRPC } from "@posthog/host-router/react";
+} from "@hoggium/host-router/client";
+import { useHostTRPC } from "@hoggium/host-router/react";
 import type { Task } from "@posthog/shared/domain-types";
-import { useReviewViewedStore } from "@posthog/ui/features/code-review/reviewViewedStore";
-import { useCommandCenterStore } from "@posthog/ui/features/command-center/commandCenterStore";
-import { useFocusStore } from "@posthog/ui/features/focus/focusStore";
-import { useArchivingTasksStore } from "@posthog/ui/features/sidebar/archivingTasksStore";
-import { pinnedTasksApi } from "@posthog/ui/features/sidebar/taskMetaApi";
-import { taskKeys } from "@posthog/ui/features/tasks/taskKeys";
-import { destroyTaskTerminals } from "@posthog/ui/features/terminal/destroyTaskTerminals";
-import { toast } from "@posthog/ui/primitives/toast";
-import { getAppViewSnapshot } from "@posthog/ui/router/useAppView";
-import { openTaskInput } from "@posthog/ui/router/useOpenTask";
-import { logger } from "@posthog/ui/shell/logger";
+import { useReviewViewedStore } from "@hoggium/ui/features/code-review/reviewViewedStore";
+import { useCommandCenterStore } from "@hoggium/ui/features/command-center/commandCenterStore";
+import { useFocusStore } from "@hoggium/ui/features/focus/focusStore";
+import { useArchivingTasksStore } from "@hoggium/ui/features/sidebar/archivingTasksStore";
+import { pinnedTasksApi } from "@hoggium/ui/features/sidebar/taskMetaApi";
+import { taskKeys } from "@hoggium/ui/features/tasks/taskKeys";
+import { destroyTaskTerminals } from "@hoggium/ui/features/terminal/destroyTaskTerminals";
+import { toast } from "@hoggium/ui/primitives/toast";
+import { getAppViewSnapshot } from "@hoggium/ui/router/useAppView";
+import { openTaskInput } from "@hoggium/ui/router/useOpenTask";
+import { logger } from "@hoggium/ui/shell/logger";
 import { type QueryClient, useQueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { undoArchive } from "./undoArchive";

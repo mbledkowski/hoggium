@@ -1,6 +1,6 @@
 # MCP tool definitions. Tools are opt-in: an operation is exposed only when it has an entry here.
-# List operations without an entry: pnpm --filter=@posthog/mcp run scaffold-yaml -- --candidates --product replay_vision
-# Add one: pnpm --filter=@posthog/mcp run scaffold-yaml -- --add <operationId> --product replay_vision
+# List operations without an entry: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --candidates --product replay_vision
+# Add one: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --add <operationId> --product replay_vision
 # To keep an operation off on purpose, set enabled: false and give a disabled_reason.
 category: Replay vision
 feature: replay_vision
@@ -205,7 +205,7 @@ tools:
             idempotent: true
         title: Create task from observation
         description: >
-            Create a PostHog Task from a replay vision observation's finding, so it can be triaged and fixed. The title
+            Create a Hoggium Task from a replay vision observation's finding, so it can be triaged and fixed. The title
             and description come from the scanner and its result. This records the task only and does not start a coding
             agent. Idempotent per observation: once a task exists, later calls return the same `task_id`.
     vision-observations-get:
@@ -598,9 +598,9 @@ tools:
             the estimate counts only exposed sessions. Read the results per variant with
             `vision-scanners-variants-list`. Create with `enabled: false`, so you can preview the prompt on real
             sessions first. The `scanning-experiments-with-replay-vision` skill carries the full flow (status guards,
-            prompt templates, sizing). It is a built-in PostHog skill, not a team skill in the skills store, so do not
+            prompt templates, sizing). It is a built-in Hoggium skill, not a team skill in the skills store, so do not
             fetch it with `skill-get`. Load it with `learn posthog:scanning-experiments-with-replay-vision` when the
-            `learn` command is available, or read it from your installed PostHog skills (`.agents/skills/`). If you have
+            `learn` command is available, or read it from your installed Hoggium skills (`.agents/skills/`). If you have
             neither, the facts above are sufficient to continue.
         agent_note: >
             A new scanner runs the prompt as written, and the first sweep is where its weaknesses show. Tell the person

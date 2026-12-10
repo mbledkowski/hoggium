@@ -5,7 +5,7 @@ description: >
   workspace imported from the now-archived PostHog/code repo, with posthog/posthog the only
   source of truth for PRs, CI and publishing, and not part of the root frontend or Django build.
   Use when the user says /posthog-desktop, or works on the Electron desktop app, apps/code, apps/web,
-  packages/core, packages/ui, packages/workspace-server, @posthog/api-client,
+  packages/core, packages/ui, packages/workspace-server, @hoggium/api-client,
   @posthog/agent, or the agent framework. Pins the working directory to products/desktop, swaps
   in that tree's toolchain and conventions in place of the monorepo's, and defines the few paths
   outside the tree that may be touched (Django APIs the app calls, desktop-* CI at the root).
@@ -13,7 +13,7 @@ description: >
 
 # Working in products/desktop
 
-`products/desktop/` is the PostHog desktop app (Electron + agent framework), imported from the
+`products/desktop/` is the Hoggium desktop app (Electron + agent framework), imported from the
 now-archived PostHog/code repo and kept as a **nested standalone workspace**: own
 `pnpm-workspace.yaml`, own lockfile, own Biome config, Node 22. It is excluded from the root
 `pnpm-workspace.yaml`, from ruff/mypy, from root Jest, from oxlint/oxfmt, from stylelint and
@@ -40,7 +40,6 @@ Step outside only when one of these is true:
    `.github/scripts/desktop/`, and the exclusion entries in `pnpm-workspace.yaml`,
    `pyproject.toml`, `pytest.ini`, `package.json` (`lint:css`), `frontend/jest.config.ts`,
    `.dockerignore`, `.oxlintrc.json`, `.oxfmtrc.json`, `.config/.markdownlint-cli2.jsonc`,
-   `.github/workflows/ci-{frontend,storybook}.yml`, `.depot/workflows/ci-backend.yml`.
    Touch these only to keep an exclusion correct; say so when you do.
 4. **The agent runtime changes.** `@posthog/agent`, `agent-contracts`, `enricher`, `git` and
    `harness` live in a sibling workspace at `packages/agent/` (same toolchain, own lockfile),
@@ -54,11 +53,11 @@ Anything else outside the tree: stop and ask.
 | Root monorepo says                                    | In products/desktop use                                       |
 | ----------------------------------------------------- | ------------------------------------------------------------- |
 | `ruff` / `mypy` / pytest                              | nothing — no Python app code here                             |
-| oxlint + Oxfmt, `pnpm --filter=@posthog/frontend fix` | `pnpm lint` (Biome check --write), `pnpm format`              |
+| oxlint + Oxfmt, `pnpm --filter=@hoggium/frontend fix` | `pnpm lint` (Biome check --write), `pnpm format`              |
 | Jest, `hogli test`                                    | Vitest (`pnpm test`), Playwright (`pnpm test:e2e`)            |
-| `pnpm --filter=@posthog/frontend typescript:check`    | `pnpm typecheck` (turbo, all packages)                        |
+| `pnpm --filter=@hoggium/frontend typescript:check`    | `pnpm typecheck` (turbo, all packages)                        |
 | Kea logics, `typegen:write`                           | Zustand stores + InversifyJS services; no kea, no typegen     |
-| LemonUI in `frontend/` and `products/*/frontend/`     | `@posthog/quill` + Tailwind + Radix Themes                    |
+| LemonUI in `frontend/` and `products/*/frontend/`     | `@hoggium/quill` + Tailwind + Radix Themes                    |
 | `hogli build:openapi` → generated frontend types      | `packages/api-client/src/generated.ts` (hand-maintained here) |
 | 4-space / repo Prettier habits                        | Biome, 2-space, double quotes                                 |
 

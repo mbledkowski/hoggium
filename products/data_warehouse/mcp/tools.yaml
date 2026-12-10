@@ -1,6 +1,6 @@
 # MCP tool definitions. Tools are opt-in: an operation is exposed only when it has an entry here.
-# List operations without an entry: pnpm --filter=@posthog/mcp run scaffold-yaml -- --candidates --product data_warehouse
-# Add one: pnpm --filter=@posthog/mcp run scaffold-yaml -- --add <operationId> --product data_warehouse
+# List operations without an entry: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --candidates --product data_warehouse
+# Add one: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --add <operationId> --product data_warehouse
 # To keep an operation off on purpose, set enabled: false and give a disabled_reason.
 category: Data warehouse
 feature: data_warehouse
@@ -102,7 +102,7 @@ tools:
             Add or replace a semantic description for a data-modelling view (saved query) or one of its columns. Use
             this ONLY for views — rows where table_type = 'view' in system.information_schema.tables. For
             imported/physical warehouse tables (table_type = 'data_warehouse') use warehouse-column-annotations-create
-            instead. Core PostHog tables (events, persons, groups, sessions; table_type = 'posthog') cannot be
+            instead. Core Hoggium tables (events, persons, groups, sessions; table_type = 'posthog') cannot be
             described. Provide the saved_query id, the column_name (empty string for a view-level description), and the
             description. Agents may use this text to work out how to use the data, so state the meaning, units, and
             allowed values. The annotation is recorded as user-edited, which prevents automatic enrichment from
@@ -504,5 +504,5 @@ tools:
             Re-introspect a self-managed (manually linked) data warehouse table's schema from its underlying source
             files and overwrite its stored column list. Use this when the source schema has evolved (e.g. new columns
             added to the underlying Delta/Parquet/CSV files) but HogQL queries still fail to resolve the new columns —
-            PostHog serves a cached column snapshot until the table is refreshed. Does not apply to tables managed by an
+            Hoggium serves a cached column snapshot until the table is refreshed. Does not apply to tables managed by an
             external data source sync (those refresh on their own schedule); for those, trigger a sync instead.

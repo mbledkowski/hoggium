@@ -219,7 +219,7 @@ EXPERIMENT_HEALTH_CHECKS: tuple[HealthCheck, ...] = (
         key=ExperimentHealthCheckKey.FLAG_VARIANTS_MISMATCH,
         name="Flag variants not set up",
         description=(
-            "Checks that the feature flag has the experiment's variants, including the baseline. Without them, PostHog "
+            "Checks that the feature flag has the experiment's variants, including the baseline. Without them, Hoggium "
             "can't assign users to the variants or compare the variants with the baseline."
         ),
         run=flag_variants_mismatch,
@@ -240,7 +240,7 @@ EXPERIMENT_HEALTH_CHECKS: tuple[HealthCheck, ...] = (
         key=ExperimentHealthCheckKey.NEW_FLAG_NO_TRAFFIC,
         name="Flag calls not received yet",
         description=(
-            "Checks before launch that PostHog receives calls to the feature flag. The experiment counts users only "
+            "Checks before launch that Hoggium receives calls to the feature flag. The experiment counts users only "
             "after your code evaluates the flag, so a launch before then starts the running time without users."
         ),
         run=new_flag_no_traffic,
@@ -270,7 +270,7 @@ EXPERIMENT_HEALTH_CHECKS: tuple[HealthCheck, ...] = (
         key=ExperimentHealthCheckKey.METRIC_USES_FEATURE_FLAG_CALLED,
         name='Metrics on the event "$feature_flag_called"',
         description=(
-            'Looks for metrics that use the event "$feature_flag_called". PostHog is reducing how long it keeps this '
+            'Looks for metrics that use the event "$feature_flag_called". Hoggium is reducing how long it keeps this '
             'event, so these metrics can lose their earlier data. Metrics on the event "$experiment_exposure" keep '
             "working."
         ),
@@ -369,9 +369,9 @@ EXPERIMENT_HEALTH_CHECKS: tuple[HealthCheck, ...] = (
         key=ExperimentHealthCheckKey.STALE_EXPERIMENT,
         name=f"Experiment running past {DAILY_CALCULATION_DAYS} days",
         description=(
-            f"Checks how long ago the experiment started. PostHog's daily calculation covers only the first "
+            f"Checks how long ago the experiment started. Hoggium's daily calculation covers only the first "
             f"{DAILY_CALCULATION_DAYS} days after the start date, so after that the chart of results over time stops "
-            "updating and PostHog sends no significance notifications."
+            "updating and Hoggium sends no significance notifications."
         ),
         run=stale_experiment,
         read=stale_experiment_values,
@@ -396,7 +396,7 @@ EXPOSURE_HEALTH_CHECKS: tuple[HealthCheck, ...] = (
         name="Product analytics billing limit",
         description=(
             "Checks whether your organization reached its billing limit for product analytics. While the limit holds, "
-            "PostHog drops the project's product analytics events, so a running experiment gets no new exposures or "
+            "Hoggium drops the project's product analytics events, so a running experiment gets no new exposures or "
             "metric data from them."
         ),
         run=events_billing_limit,
@@ -407,7 +407,7 @@ EXPOSURE_HEALTH_CHECKS: tuple[HealthCheck, ...] = (
         name="Feature flags billing limit",
         description=(
             "Checks whether your organization reached its billing limit for feature flags. While the limit holds, "
-            "PostHog returns no flags to the project's flag requests, so a running experiment assigns no variant to "
+            "Hoggium returns no flags to the project's flag requests, so a running experiment assigns no variant to "
             "new users."
         ),
         run=feature_flags_billing_limit,

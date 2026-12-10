@@ -298,9 +298,9 @@ button before the agent runs).
 ## Step 6 — Slack user → PostHog user
 
 `resolve_slack_user` matches your Slack profile email to a PostHog org member. Locally this is
-handled for you: a `DEBUG` branch (`products/slack_app/backend/api.py:417-419`) forces the email
-to `test@posthog.com`, which is the default local dev user — so resolution works out of the box.
-If your local user has a different email, point that branch (or your user's email) at it.
+handled for you: in `DEBUG` mode, `local_dev_slack_email()` (`products/slack_app/backend/helpers.py`) forces the email
+to the `SLACK_APP_LOCAL_DEV_EMAIL` setting (default `test@example.com`, the default local dev user) — so resolution works out of the box.
+If your local user has a different email, set `SLACK_APP_LOCAL_DEV_EMAIL` to it.
 
 ## Step 7 — smoke test
 

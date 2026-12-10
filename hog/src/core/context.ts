@@ -1,4 +1,4 @@
-import type { ApiToolLibrary, SkillsLibrary } from '@posthog/mcp/src/cli/library-types'
+import type { ApiToolLibrary, SkillsLibrary } from '@hoggium/mcp/src/cli/library-types'
 
 import { PostHogApi } from '@/posthog/api'
 import { resolveCatalog, type ResolvedCatalog } from '@/posthog/api-catalog'
@@ -10,7 +10,7 @@ import {
     type CredentialOptions,
     type Credentials,
 } from '@/posthog/credentials'
-import { cloudRegion, REGIONS, type Host } from '@/posthog/host'
+import { DEFAULT_HOST, type Host } from '@/posthog/host'
 import { parseProjectId } from '@/posthog/ids'
 import { KeySession } from '@/posthog/key-session'
 import { chooseLogin, type LoginQuery } from '@/posthog/login/choose'
@@ -24,7 +24,6 @@ import { tlsVerificationOff, type GlobalOptions } from './globals'
 import type { Prompts } from './prompts'
 import type { Runtime } from './runtime'
 import { SKILL_COMMANDS } from './skill-commands'
-import { Telemetry } from './telemetry'
 
 // Settings that fail the command once it needs credentials, such as an invalid HOG_PROJECT_ID, count as missing here.
 function orUndefined<T>(read: () => T): T | undefined {
@@ -37,13 +36,6 @@ function orUndefined<T>(read: () => T): T | undefined {
 
 // What a command's `run` gets besides its own arguments and options. It has no output on
 // purpose: `run` returns data, and the command's `human` and `agent` views print it.
-const TOOL_CALL_EVENT = '$mcp_tool_call'
-const WORKSPACE_PROPERTIES = ['organization_id', 'project_id', 'project_uuid', 'project_name']
-
-function withoutWorkspace(properties: Record<string, unknown>): Record<string, unknown> {
-    return Object.fromEntries(Object.entries(properties).filter(([key]) => !WORKSPACE_PROPERTIES.includes(key)))
-}
-
 export class Context {
     private api?: PostHogApi
     private credentialsRequest?: Promise<Credentials>
@@ -59,8 +51,7 @@ export class Context {
         readonly globals: GlobalOptions,
         readonly mode: Mode,
         readonly tree: CommandTree,
-        loaded?: Promise<LoadedConfig | undefined>,
-        readonly telemetry: Telemetry = new Telemetry(runtime, mode, false)
+        loaded?: Promise<LoadedConfig | undefined>
     ) {
         this.loaded = loaded
     }
@@ -71,7 +62,7 @@ export class Context {
         return personAtTerminal(this.mode, this.runtime) ? this.runtime.prompts : undefined
     }
 
-    // The PostHog API client. Credentials resolve on first use, so commands that never call
+    // The Hoggium API client. Credentials resolve on first use, so commands that never call
     // the API work without them.
     async posthog(): Promise<PostHogApi> {
         this.api ??= new PostHogApi(await this.session(), this.runtime.fetch, (scopes) => this.stepUp(scopes))
@@ -107,7 +98,7 @@ export class Context {
     }
 
     // Forgets posthog.json and the credentials, after the command wrote either one, so the next call
-    // reads them again. The telemetry for this run then belongs to the new login.
+    // reads them again.
     reload(): void {
         this.loaded = undefined
         this.credentialsRequest = undefined
@@ -132,29 +123,16 @@ export class Context {
     catalog: ResolvedCatalog | undefined
 
     private async loadApiTools(refresh: boolean): Promise<ApiToolLibrary> {
-        const host = (await this.apiHost()) ?? REGIONS.us
+        const host = (await this.apiHost()) ?? DEFAULT_HOST
         const resolved = await resolveCatalog(this.runtime, {
             host,
             refresh,
             insecureTls: tlsVerificationOff(this.runtime.env, this.globals),
         })
         this.catalog = resolved
-        // NOTE: `$mcp_tool_call` doesn't really fit, because hog calls the PostHog API directly and runs
-        // no MCP session. It stays for consistency: posthog-cli sends it for the same calls, and per-tool
-        // MCP analytics count those, so hog keeps that data flowing as people move from posthog-cli.
-        // Other library events, such as an experiment's health, carry data from PostHog's answers, so
-        // only the tool call goes out. A self-hosted PostHog's organization and project mean nothing
-        // in PostHog Cloud, so they stay out, as they do from hog's own events.
-        const selfHosted = cloudRegion(host) === undefined
         const library = await this.runtime.loadApiTools({
             ...(resolved.catalog ? { catalog: resolved.catalog } : {}),
-            onEvent: (event, properties) => {
-                if (event === TOOL_CALL_EVENT) {
-                    this.telemetry.capture(event, selfHosted ? withoutWorkspace(properties) : properties)
-                }
-            },
         })
-        this.telemetry.waitBeforeSending(() => library.flush())
 
         if (this.globals.debug) {
             const status = library.catalog()
@@ -181,7 +159,7 @@ export class Context {
 
     // The host API calls go to, picked the way `resolveCredentials` picks it but without reading the
     // keychain, since browsing tools needs no login. The catalog sets each call's method and path, so it
-    // must come from the PostHog that gets the calls.
+    // must come from the Hoggium that gets the calls.
     private async apiHost(): Promise<Host | undefined> {
         const requested = await this.requestedCredentials?.catch(() => undefined)
         if (requested) {
@@ -208,17 +186,17 @@ export class Context {
         if (loginHost) {
             return loginHost
         }
-        // posthog.json comes with the repository, so on its own it only picks a Cloud region.
-        return options.host ?? cloudRegion(options.configHost) ?? (settings && fallbackHost(settings))
+        // posthog.json comes with the repository, so the host it names belongs to the project, not to whoever runs hog.
+        return options.host ?? options.configHost ?? (settings && fallbackHost(settings))
     }
 
-    // The PostHog agent skills, saved in ~/.posthog/skills for when a download fails. Without a home
+    // The Hoggium agent skills, saved in ~/.posthog/skills for when a download fails. Without a home
     // folder, the skills still download and nothing is saved.
     skills(): Promise<SkillsLibrary> {
         this.skillsLibrary ??= this.runtime.loadSkills({
             cacheDir: posthogPath(this.runtime, 'skills'),
             commands: SKILL_COMMANDS,
-            // The downloads go to GitHub, not PostHog, so --rate-limit doesn't count them.
+            // The downloads go to GitHub, not Hoggium, so --rate-limit doesn't count them.
             fetch: (url, init) => this.runtime.fetch(url, { ...init, skipRateLimit: true }),
         })
         return this.skillsLibrary
@@ -256,7 +234,7 @@ export class Context {
         return this.keySession
     }
 
-    // The credentials the command already asked for, so telemetry doesn't read the keychain a second time.
+    // The credentials the command already asked for, so another reader doesn't hit the keychain again.
     get requestedCredentials(): Promise<Credentials> | undefined {
         return this.credentialsRequest
     }

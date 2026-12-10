@@ -1,8 +1,8 @@
-import type { ScoutConfig } from "@posthog/api-client/posthog-client";
-import { getScoutOrigin } from "@posthog/core/scouts/scoutPresentation";
+import type { ScoutConfig } from "@hoggium/api-client/posthog-client";
+import { getScoutOrigin } from "@hoggium/core/scouts/scoutPresentation";
 import type { ScoutFleetSyncOutcome } from "@posthog/shared";
 import { ANALYTICS_EVENTS } from "@posthog/shared";
-import { track } from "@posthog/ui/shell/analytics";
+import { track } from "@hoggium/ui/shell/analytics";
 import { useEffect, useRef } from "react";
 import { useAuthStateValue } from "../../auth/store";
 

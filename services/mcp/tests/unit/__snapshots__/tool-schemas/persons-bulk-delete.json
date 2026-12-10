@@ -19,7 +19,7 @@
             "type": "array"
         },
         "ids": {
-            "description": "A list of PostHog person UUIDs to delete (max 1000).",
+            "description": "A list of Hoggium person UUIDs to delete (max 1000).",
             "items": {
                 "type": "string"
             },

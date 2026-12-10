@@ -8,7 +8,7 @@ import {
     Tooltip,
     TooltipContent,
     TooltipTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 export interface QuillEditorSelectOption<T extends string | number> {
     value: T

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '@posthog/quill'
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '@hoggium/quill'
 
 export function QuillInsightErrorLayout({
     illustration,

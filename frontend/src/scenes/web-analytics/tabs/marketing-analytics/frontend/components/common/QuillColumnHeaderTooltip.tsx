@@ -1,5 +1,5 @@
 import { IconInfo } from '@posthog/icons'
-import { Tooltip, TooltipContent, TooltipTrigger, cn } from '@posthog/quill'
+import { Tooltip, TooltipContent, TooltipTrigger, cn } from '@hoggium/quill'
 
 export function QuillColumnHeaderTooltip({
     title,

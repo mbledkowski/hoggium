@@ -1,7 +1,7 @@
 import { useValues } from 'kea'
 
 import { LemonBanner } from '@posthog/lemon-ui'
-import { Heading, Item, ItemContent, ItemDescription } from '@posthog/quill'
+import { Heading, Item, ItemContent, ItemDescription } from '@hoggium/quill'
 
 import { FEATURE_FLAGS } from 'lib/constants'
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'

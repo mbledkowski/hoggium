@@ -1,8 +1,8 @@
-import type { Schemas } from "@posthog/api-client";
+import type { Schemas } from "@hoggium/api-client";
 import {
   SESSION_SERVICE,
   type SessionService,
-} from "@posthog/core/sessions/sessionService";
+} from "@hoggium/core/sessions/sessionService";
 import {
   applyRenameToDetail,
   applyRenameToList,
@@ -14,19 +14,19 @@ import {
   rollbackPageData,
   rollbackSummaryData,
   shouldRollbackSessionTitle,
-} from "@posthog/core/tasks/taskRename";
-import { useService } from "@posthog/di/react";
+} from "@hoggium/core/tasks/taskRename";
+import { useService } from "@hoggium/di/react";
 import type { Task } from "@posthog/shared/domain-types";
-import { channelFeedQueryRoot } from "@posthog/ui/features/canvas/hooks/useChannelFeed";
+import { channelFeedQueryRoot } from "@hoggium/ui/features/canvas/hooks/useChannelFeed";
 import {
   type SpaceTaskPage,
   spaceTreeTasksQueryRoot,
-} from "@posthog/ui/features/canvas/hooks/useRecentSpaceTasks";
-import { TASK_CHANNELS_QUERY_KEY } from "@posthog/ui/features/canvas/hooks/useTaskChannels";
-import { taskFeedResultsQueryRoot } from "@posthog/ui/features/canvas/hooks/useTaskFeedResults";
-import { reportImplementationStatesQueryRoot } from "@posthog/ui/features/inbox/hooks/useReportImplementationStates";
-import { taskKeys } from "@posthog/ui/features/tasks/taskKeys";
-import { useAuthenticatedMutation } from "@posthog/ui/hooks/useAuthenticatedMutation";
+} from "@hoggium/ui/features/canvas/hooks/useRecentSpaceTasks";
+import { TASK_CHANNELS_QUERY_KEY } from "@hoggium/ui/features/canvas/hooks/useTaskChannels";
+import { taskFeedResultsQueryRoot } from "@hoggium/ui/features/canvas/hooks/useTaskFeedResults";
+import { reportImplementationStatesQueryRoot } from "@hoggium/ui/features/inbox/hooks/useReportImplementationStates";
+import { taskKeys } from "@hoggium/ui/features/tasks/taskKeys";
+import { useAuthenticatedMutation } from "@hoggium/ui/hooks/useAuthenticatedMutation";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 

@@ -6,9 +6,11 @@ import { Suspense, useEffect } from 'react'
 
 import { LemonTabs, Spinner } from '@posthog/lemon-ui'
 
+import { FeatureUnavailable } from 'lib/components/FeatureUnavailable/FeatureUnavailable'
 import { FEATURE_FLAGS } from 'lib/constants'
 import { billingLogic } from 'lib/logic/billing/billingLogic'
 import { featureFlagLogic } from 'lib/logic/featureFlagLogic'
+import { preflightLogic, PROPRIETARY_FEATURE_UNAVAILABLE_REASON } from 'lib/logic/preflightLogic'
 import { lazyWithRetry } from 'lib/utils/retryImport'
 import { SceneExport } from 'scenes/sceneTypes'
 import { settingsSectionSceneScope } from 'scenes/settings/settingsSectionScenes'
@@ -22,7 +24,7 @@ import { BillingUsage } from './BillingUsage'
 import { BillingSectionId } from './types'
 
 const BillingAlerts = lazyWithRetry(() =>
-    import('@posthog/products-billing-alerts/frontend/BillingAlerts').then((module) => ({
+    import('@hoggium/products-billing-alerts/frontend/BillingAlerts').then((module) => ({
         default: module.BillingAlerts,
     }))
 )
@@ -43,6 +45,7 @@ export function BillingSection(): JSX.Element {
     const { location, searchParams } = useValues(router)
     const { featureFlags, receivedFeatureFlags } = useValues(featureFlagLogic)
     const { canAccessBilling, canViewUsageAndSpend, canOnlyViewUsageAndSpend } = useValues(billingLogic)
+    const { proprietaryFeaturesAvailable, proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const billingAlertsEnabled = !!featureFlags[FEATURE_FLAGS.BILLING_ALERTS]
     const todayRailNav = !!featureFlags[FEATURE_FLAGS.TODAY_RAIL_NAV]
     const alertsRequested = location.pathname.includes('alerts')
@@ -58,19 +61,34 @@ export function BillingSection(): JSX.Element {
             : 'overview'
 
     useEffect(() => {
+        if (!proprietaryFeaturesAvailable) {
+            return
+        }
         // Wait for feature flags before redirecting an alerts deep link away.
         if (alertsRequested && receivedFeatureFlags && !billingAlertsEnabled) {
             router.actions.replace(urls.organizationBillingSection('overview'))
         }
-    }, [alertsRequested, billingAlertsEnabled, receivedFeatureFlags])
+    }, [alertsRequested, billingAlertsEnabled, receivedFeatureFlags, proprietaryFeaturesAvailable])
 
     // View-only members have no access to the Overview tab, so send them to Usage instead.
     // canOnlyViewUsageAndSpend is only true once org membership and flags are loaded, so admins never bounce.
     useEffect(() => {
+        if (!proprietaryFeaturesAvailable) {
+            return
+        }
         if (section === 'overview' && canOnlyViewUsageAndSpend) {
             router.actions.replace(urls.organizationBillingSection('usage'))
         }
-    }, [section, canOnlyViewUsageAndSpend])
+    }, [section, canOnlyViewUsageAndSpend, proprietaryFeaturesAvailable])
+
+    if (!proprietaryFeaturesAvailable) {
+        return (
+            <FeatureUnavailable
+                title="Billing"
+                reason={proprietaryFeaturesDisabledReason ?? PROPRIETARY_FEATURE_UNAVAILABLE_REASON}
+            />
+        )
+    }
 
     // Usage and Spend are the read-only surfaces. Overview and Alerts stay admin-only, since both
     // can change what the organization is billed.

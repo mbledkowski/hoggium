@@ -1,21 +1,21 @@
-import { resolveService } from "@posthog/di/container";
+import { resolveService } from "@hoggium/di/container";
 import {
   HOST_TRPC_CLIENT,
   type HostTrpcClient,
-} from "@posthog/host-router/client";
+} from "@hoggium/host-router/client";
 import { expandTildePath, getTaskRepository } from "@posthog/shared";
 import type { Task } from "@posthog/shared/domain-types";
 import type {
   EnsureWorkspaceResult,
   NavigationTaskBinder,
-} from "@posthog/ui/features/navigation/taskBinder";
-import { useProvisioningStore } from "@posthog/ui/features/provisioning/store";
-import { WORKSPACE_QUERY_KEY } from "@posthog/ui/features/workspace/identifiers";
-import { logger } from "@posthog/ui/shell/logger";
+} from "@hoggium/ui/features/navigation/taskBinder";
+import { useProvisioningStore } from "@hoggium/ui/features/provisioning/store";
+import { WORKSPACE_QUERY_KEY } from "@hoggium/ui/features/workspace/identifiers";
+import { logger } from "@hoggium/ui/shell/logger";
 import {
   IMPERATIVE_QUERY_CLIENT,
   type ImperativeQueryClient,
-} from "@posthog/ui/shell/queryClient";
+} from "@hoggium/ui/shell/queryClient";
 
 const log = logger.scope("navigation-store");
 

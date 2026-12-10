@@ -1,5 +1,5 @@
 import { LemonButton, LemonSwitch } from '@posthog/lemon-ui'
-import { Button, Item, ItemActions, ItemContent, ItemDescription, ItemTitle, Switch, Text } from '@posthog/quill'
+import { Button, Item, ItemActions, ItemContent, ItemDescription, ItemTitle, Switch, Text } from '@hoggium/quill'
 
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 

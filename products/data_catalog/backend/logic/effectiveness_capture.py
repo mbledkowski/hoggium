@@ -1,4 +1,4 @@
-"""Send catalog effectiveness results to PostHog's own project as events, so that staff can compare teams."""
+"""Send catalog effectiveness results to Hoggium's own project as events, so that staff can compare teams."""
 
 import uuid
 from datetime import datetime

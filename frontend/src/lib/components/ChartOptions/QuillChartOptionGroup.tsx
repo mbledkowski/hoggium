@@ -1,5 +1,5 @@
 import { IconInfo } from '@posthog/icons'
-import { FieldLegend, FieldSet, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { FieldLegend, FieldSet, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import type { ChartOptionGroupProps } from './ChartOptionGroup'
 

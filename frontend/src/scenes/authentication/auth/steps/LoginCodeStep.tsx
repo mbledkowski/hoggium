@@ -1,9 +1,6 @@
 import { useActions, useValues } from 'kea'
 import { Form } from 'kea-forms'
 
-import * as mailboxPng from '@posthog/brand/hoggies/png/mailbox'
-
-import { pngHoggie } from 'lib/brand/hoggies'
 import { LemonButton } from 'lib/lemon-ui/LemonButton'
 import { LemonField } from 'lib/lemon-ui/LemonField'
 import { Link } from 'lib/lemon-ui/Link'
@@ -17,7 +14,6 @@ import { LoginCodeResend } from '../components/LoginCodeResend'
 import { LoginErrorBanner } from '../components/LoginErrorBanner'
 import { loginLogic } from '../loginLogic'
 
-const HedgehogMailbox = pngHoggie(mailboxPng)
 
 export function LoginCodeStep(): JSX.Element {
     const { exitCodeVerification, submitCodeVerification } = useActions(loginLogic)
@@ -26,7 +22,6 @@ export function LoginCodeStep(): JSX.Element {
 
     return (
         <AuthSceneCard showPendingConnection>
-            <HedgehogMailbox className="block w-auto mx-auto mb-3 h-28" />
             <AuthCardTitle
                 className="mb-4"
                 title="Check your inbox"

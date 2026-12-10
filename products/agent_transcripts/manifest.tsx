@@ -12,7 +12,7 @@ export const manifest: ProductManifest = {
             name: 'Share your agent transcript',
             import: () => import('./frontend/scenes/AgentTranscriptScene'),
             organizationBased: true,
-            description: 'Upload the transcript of the conversation where an AI agent set up PostHog.',
+            description: 'Upload the transcript of the conversation where an AI agent set up Hoggium.',
         },
     },
     routes: {

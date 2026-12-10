@@ -1,5 +1,5 @@
-import { MCP_APPS_SERVICE } from "@posthog/core/mcp-apps/identifiers";
-import type { McpAppsService } from "@posthog/core/mcp-apps/mcp-apps";
+import { MCP_APPS_SERVICE } from "@hoggium/core/mcp-apps/identifiers";
+import type { McpAppsService } from "@hoggium/core/mcp-apps/mcp-apps";
 import {
   getToolDefinitionInput,
   getUiResourceByUriInput,
@@ -12,8 +12,8 @@ import {
   proxyResourceReadInput,
   proxyToolCallInput,
   serverConfigChangedSubscriptionInput,
-} from "@posthog/core/mcp-apps/schemas";
-import { publicProcedure, router } from "@posthog/host-trpc/trpc";
+} from "@hoggium/core/mcp-apps/schemas";
+import { publicProcedure, router } from "@hoggium/host-trpc/trpc";
 
 export const mcpAppsRouter = router({
   getUiResource: publicProcedure

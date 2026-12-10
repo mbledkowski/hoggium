@@ -87,7 +87,7 @@ export function getCohortSaveDisabledReason({
     identifier?: CohortIdentifier
 }): string | undefined {
     if (isDirectConnection) {
-        return 'Switch to PostHog (ClickHouse) to save a cohort'
+        return 'Switch to Hoggium (ClickHouse) to save a cohort'
     }
     if (isMultiQuery) {
         return 'Use a single SQL query to save a cohort'

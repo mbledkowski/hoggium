@@ -17,7 +17,7 @@ describe("parseReleaseNotes", () => {
     ].join("\n");
 
     expect(parseReleaseNotes(notes)).toEqual({
-      improved: ["Right-click a canvas", 'Add "PostHog Web" button'],
+      improved: ["Right-click a canvas", 'Add "Hoggium Web" button'],
       fixed: ["Point link to docs"],
     });
   });

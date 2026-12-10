@@ -1,6 +1,6 @@
 ---
 name: extending-hobby-smoke-tests
-description: Design, extend, review, or debug PostHog Hobby end-to-end smoke tests in bin/hobby-ci.py and .github/workflows/ci-hobby.yml. Use when adding an ingestion round trip, deciding whether a product belongs in Hobby CI, changing the CI Hobby service topology or API-key scopes, or diagnosing a smoke test that captures data but cannot query it.
+description: Design, extend, review, or debug Hoggium Hobby end-to-end smoke tests in bin/hobby-smoke.py. Use when adding an ingestion round trip, deciding whether a product belongs in the Hobby smoke run, changing the Hobby service topology or API-key scopes, or diagnosing a smoke test that captures data but cannot query it.
 ---
 
 # Extending Hobby smoke tests
@@ -42,7 +42,7 @@ Do this before starting a full Hobby run. A successful HTTP capture response pro
 
 ## Build the smallest strong check
 
-Change `bin/hobby-ci.py` for the round trip and `bin/hobby-ci-setup-user.py` only for the least read scope needed.
+Change `bin/hobby-smoke.py` for the round trip and `bin/hobby-ci-setup-user.py` only for the least read scope needed.
 
 - Generate collision-resistant identifiers with UUIDs or nanosecond timestamps.
 - Record the query window before capture.
@@ -61,9 +61,9 @@ Avoid adding general abstractions for a single payload. Extract a helper only wh
 Run focused checks before asking Hobby CI to create a server:
 
 ```bash
-python3 -m py_compile bin/hobby-ci.py bin/hobby-ci-setup-user.py
-ruff check bin/hobby-ci.py bin/hobby-ci-setup-user.py
-ruff format --check bin/hobby-ci.py bin/hobby-ci-setup-user.py
+python3 -m py_compile bin/hobby-smoke.py bin/hobby-ci-setup-user.py
+ruff check bin/hobby-smoke.py bin/hobby-ci-setup-user.py
+ruff format --check bin/hobby-smoke.py bin/hobby-ci-setup-user.py
 git diff --check
 ```
 
@@ -84,7 +84,7 @@ Use the first failed boundary to choose the next investigation:
 | Capture succeeds, exact query stays empty | Payload semantics, missing consumer, routing, or storage     |
 | Added container is absent or unhealthy    | Released image or default compose topology                   |
 | Query returns 200 with empty series       | Not success; keep polling or strengthen the assertion        |
-| Earlier product checks fail too           | Shared install or trunk failure, not the new assertion alone |
+| Earlier product checks fail too           | Shared install failure, not the new assertion alone |
 
 Pull the failed job log before editing. Confirm the hypothesis against the receiver fixture, consumer registration, compose rendering, and API implementation. Do not run another full deployment on a guessed payload.
 

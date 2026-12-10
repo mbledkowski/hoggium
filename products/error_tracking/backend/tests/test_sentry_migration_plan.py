@@ -245,7 +245,7 @@ class TestSentryMigrationPlanConversion(SimpleTestCase):
     def test_more_filters_than_posthog_imports_fail_the_preview(self, _name: str, option: str) -> None:
         patterns = "\n".join(f"pattern {number}" for number in range(MAX_FILTER_PATTERNS + 1))
 
-        with self.assertRaisesRegex(SentryApiError, "PostHog can import up to"):
+        with self.assertRaisesRegex(SentryApiError, "Hoggium can import up to"):
             parse_project_config(details={"options": {option: patterns}}, filters=[], keys=[])
 
     @parameterized.expand(

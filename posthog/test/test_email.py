@@ -164,11 +164,11 @@ class TestEmail(BaseTest):
 
     def test_applies_default_utm_tags(self) -> None:
         with override_settings(EMAIL_HOST="localhost"):
-            template = "passkey_removed"
+            template = "fatal_plugin_error"
             message = EmailMessage(campaign_key="test_campaign", subject="Subject", template_name=template)
 
             assert (
-                f"https://posthog.com/questions?utm_source=posthog&amp;utm_medium=email&amp;utm_campaign={template}"
+                f"https://posthog.com/docs?utm_source=posthog&amp;utm_medium=email&amp;utm_campaign={template}"
                 in message.html_body
             )
 
@@ -946,7 +946,7 @@ class TestEmail(BaseTest):
         self.assertEqual(sanitized["utm_tags"], "utm_source=posthog&utm_medium=email&utm_campaign=test")
 
     def test_sanitize_email_properties_preserves_trusted_url_keys(self) -> None:
-        # Clean PostHog-built URLs survive sanitization unchanged: html.escape is a
+        # Clean Hoggium-built URLs survive sanitization unchanged: html.escape is a
         # no-op on URL-shape characters (`:` `/` `.`), and trusted URL keys skip the
         # defang step so the link stays clickable.
         section: dict[str, str] = {"team_url": "https://app.posthog.com/project/3", "team_name": "Acme.com"}

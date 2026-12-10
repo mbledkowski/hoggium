@@ -2,7 +2,7 @@ import './TapTooltip.css'
 
 import { type ReactNode, useState } from 'react'
 
-import { Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 /** A tooltip that a click opens too, because a touch screen has no hover. Long text stops after six lines. */
 export function TapTooltip({

@@ -1,10 +1,10 @@
-import type { AuthService } from "@posthog/core/auth/auth";
-import { AUTH_SERVICE } from "@posthog/core/auth/auth.module";
+import type { AuthService } from "@hoggium/core/auth/auth";
+import { AUTH_SERVICE } from "@hoggium/core/auth/auth.module";
 import {
   CUSTOM_CLOUD_STORE,
   type CustomCloudStore,
-} from "@posthog/core/custom-cloud/identifiers";
-import { publicProcedure, router } from "@posthog/host-trpc/trpc";
+} from "@hoggium/core/custom-cloud/identifiers";
+import { publicProcedure, router } from "@hoggium/host-trpc/trpc";
 import { customCloudSchema } from "@posthog/shared";
 
 export const customCloudRouter = router({

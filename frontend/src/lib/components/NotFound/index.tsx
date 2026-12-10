@@ -96,9 +96,9 @@ export function NotFound({ object, caption, meta, className, style }: NotFoundPr
                                 <>
                                     , or{' '}
                                     <Link onClick={() => openSupportForm({ kind: 'support' })}>
-                                        contact support
-                                    </Link> if
-                                    you think this is a mistake
+                                        contact your instance administrator
+                                    </Link>{' '}
+                                    if you think this is a mistake
                                 </>
                             ) : null}
                             .

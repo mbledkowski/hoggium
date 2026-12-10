@@ -1,6 +1,6 @@
 import './BarListLoading.css'
 
-import { Skeleton } from '@posthog/quill'
+import { Skeleton } from '@hoggium/quill'
 
 const BAR_WIDTHS = ['full', '3-4', '1-2', '1-3', '1-5']
 

@@ -14,15 +14,15 @@ const SupportTab = ({ client, projectId }: Props): JSX.Element => {
     return (
         <Box css={{ width: 'fill', padding: 'large' }}>
             <PromoBanner hero>
-                <PromoBannerTitle>Support is coming to PostHog</PromoBannerTitle>
+                <PromoBannerTitle>Support is coming to Hoggium</PromoBannerTitle>
                 <PromoBannerText>
-                    Soon you'll be able to correlate your PostHog users with Stripe customers and respond to support
-                    tickets directly from PostHog — with full context from session replays, feature flags, and product
+                    Soon you'll be able to correlate your Hoggium users with Stripe customers and respond to support
+                    tickets directly from Hoggium — with full context from session replays, feature flags, and product
                     analytics already attached.
                 </PromoBannerText>
                 {posthogBase && (
                     <PromoBannerPrimaryLink href={`${posthogBase}/support`}>
-                        Learn more about PostHog Support
+                        Learn more about Hoggium Support
                     </PromoBannerPrimaryLink>
                 )}
             </PromoBanner>

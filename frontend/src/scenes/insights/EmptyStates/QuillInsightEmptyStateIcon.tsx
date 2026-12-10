@@ -1,4 +1,4 @@
-import { IconStack, IconStackItem } from '@posthog/quill'
+import { IconStack, IconStackItem } from '@hoggium/quill'
 
 export function QuillInsightEmptyStateIcon({
     icon,

@@ -1,4 +1,4 @@
-import { Progress, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Progress, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import { formatShare } from './shares'
 

@@ -15,7 +15,7 @@ const INGESTION_SOURCE_LABELS: Record<string, string> = {
 const SEARCH_ORIGIN_LABELS: Record<string, string> = {
     api: 'API and MCP',
     support: 'Support agent',
-    posthog_ai: 'PostHog AI',
+    posthog_ai: 'Hoggium AI',
     learning: 'Learning from support tickets',
 }
 
@@ -31,7 +31,7 @@ export function UsageMeters({ usage }: { usage: KnowledgeUsageApi }): JSX.Elemen
             <UsageMeterCard
                 label="Chunks ingested"
                 total={usage.chunks_ingested}
-                caption="PostHog splits each source into chunks. When a refresh finds changed content, its chunks count again."
+                caption="Hoggium splits each source into chunks. When a refresh finds changed content, its chunks count again."
                 seriesName="Chunks"
                 dailyCounts={dailyChunks}
                 dailyLabels={dailyLabels}

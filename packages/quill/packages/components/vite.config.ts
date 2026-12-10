@@ -8,8 +8,8 @@ export default defineConfig({
     plugins: [react(), tailwindcss(), dts({ tsconfigPath: resolve(__dirname, 'tsconfig.build.json') })],
     build: {
         lib: {
-            // `metric` is a separate entry (not part of the main barrel) so its `@posthog/quill-charts`
-            // dependency only loads for consumers that import `@posthog/quill-components/metric`.
+            // `metric` is a separate entry (not part of the main barrel) so its `@hoggium/quill-charts`
+            // dependency only loads for consumers that import `@hoggium/quill-components/metric`.
             entry: {
                 index: resolve(__dirname, 'src/index.ts'),
                 metric: resolve(__dirname, 'src/metric.tsx'),
@@ -27,9 +27,9 @@ export default defineConfig({
                 'react',
                 'react-dom',
                 'react/jsx-runtime',
-                '@posthog/quill-tokens',
-                '@posthog/quill-primitives',
-                '@posthog/quill-charts',
+                '@hoggium/quill-tokens',
+                '@hoggium/quill-primitives',
+                '@hoggium/quill-charts',
             ],
         },
         cssCodeSplit: false,

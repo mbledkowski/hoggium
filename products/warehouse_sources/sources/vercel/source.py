@@ -162,7 +162,7 @@ class VercelSource(ResumableSource[VercelSourceConfig, VercelResumeConfig]):
             category=DataWarehouseSourceCategory.ENGINEERING___MONITORING,
             label="Vercel",
             releaseStatus=ReleaseStatus.GA,
-            caption="""Enter a Vercel access token to pull your Vercel deployments, deployment check runs, projects, teams, domains, aliases, and billing usage into the PostHog Data warehouse.
+            caption="""Enter a Vercel access token to pull your Vercel deployments, deployment check runs, projects, teams, domains, aliases, and billing usage into the Hoggium Data warehouse.
 
 Create an access token on your [Vercel Account Tokens page](https://vercel.com/account/tokens). In **Scope**, choose **Full Account**. A token scoped to a single project can't read your account, and an AI Gateway API key doesn't work here.
 

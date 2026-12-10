@@ -9,7 +9,7 @@ import {
     AutocompleteList,
     AutocompleteStatus,
     Button,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { type OptionsLoader, useSearchedOptions } from './useSearchedOptions'
 

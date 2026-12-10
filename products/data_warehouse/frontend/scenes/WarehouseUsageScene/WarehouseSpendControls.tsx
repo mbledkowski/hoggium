@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { Button, Field, FieldDescription, FieldError, FieldLabel, Input, Skeleton, Text } from '@posthog/quill'
+import { Button, Field, FieldDescription, FieldError, FieldLabel, Input, Skeleton, Text } from '@hoggium/quill'
 
 import { formatBytes, formatUsd } from '../WarehouseConsole/warehouseConsoleFormat'
 import { WarehouseResourceError } from '../WarehouseConsole/WarehouseResourceError'
@@ -9,7 +9,7 @@ import { warehouseUsageLogic } from './warehouseUsageLogic'
 
 const BUDGET_HELP =
     'Budget alerts email organization admins at 50, 80 and 100 percent of the budget. They never stop queries.'
-const SCAN_CAP_HELP = "The cap applies to queries run from PostHog's SQL editor only."
+const SCAN_CAP_HELP = "The cap applies to queries run from Hoggium's SQL editor only."
 
 export function WarehouseSpendControls(): JSX.Element {
     const {

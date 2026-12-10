@@ -2,15 +2,15 @@ import { isSupportedReasoningEffort } from "@posthog/agent/adapters/reasoning-ef
 import {
   REPORT_MODEL_RESOLVER,
   type ReportModelResolver,
-} from "@posthog/core/inbox/identifiers";
-import { inboxReportKeys } from "@posthog/core/inbox/inboxQuery";
+} from "@hoggium/core/inbox/identifiers";
+import { inboxReportKeys } from "@hoggium/core/inbox/inboxQuery";
 import {
   isUsageLimitResult,
   TASK_SERVICE,
   type TaskCreationInput,
   type TaskService,
-} from "@posthog/core/task-detail/taskService";
-import { useService } from "@posthog/di/react";
+} from "@hoggium/core/task-detail/taskService";
+import { useService } from "@hoggium/di/react";
 import {
   type Adapter,
   ANALYTICS_EVENTS,
@@ -23,20 +23,20 @@ import type {
   InboxReportActionType,
 } from "@posthog/shared/analytics-events";
 import type { Task } from "@posthog/shared/domain-types";
-import { useAuthStateValue } from "@posthog/ui/features/auth/store";
-import { showOfflineToast } from "@posthog/ui/features/connectivity/connectivityToast";
-import { isSignalReportTaskCapError } from "@posthog/ui/features/inbox/hooks/inboxCloudTaskErrors";
-import { resolveDefaultModel } from "@posthog/ui/features/inbox/hooks/resolveDefaultModel";
-import { reportKeys } from "@posthog/ui/features/inbox/hooks/useInboxReports";
-import { useUserRepositoryIntegration } from "@posthog/ui/features/integrations/useIntegrations";
-import { toastError } from "@posthog/ui/features/notifications/errorDetails";
-import { useSettingsStore } from "@posthog/ui/features/settings/settingsStore";
-import { useCreateTask } from "@posthog/ui/features/tasks/useTaskCrudMutations";
-import { useConnectivity } from "@posthog/ui/hooks/useConnectivity";
-import { toast } from "@posthog/ui/primitives/toast";
-import { openTask } from "@posthog/ui/router/useOpenTask";
-import { track } from "@posthog/ui/shell/analytics";
-import { logger } from "@posthog/ui/shell/logger";
+import { useAuthStateValue } from "@hoggium/ui/features/auth/store";
+import { showOfflineToast } from "@hoggium/ui/features/connectivity/connectivityToast";
+import { isSignalReportTaskCapError } from "@hoggium/ui/features/inbox/hooks/inboxCloudTaskErrors";
+import { resolveDefaultModel } from "@hoggium/ui/features/inbox/hooks/resolveDefaultModel";
+import { reportKeys } from "@hoggium/ui/features/inbox/hooks/useInboxReports";
+import { useUserRepositoryIntegration } from "@hoggium/ui/features/integrations/useIntegrations";
+import { toastError } from "@hoggium/ui/features/notifications/errorDetails";
+import { useSettingsStore } from "@hoggium/ui/features/settings/settingsStore";
+import { useCreateTask } from "@hoggium/ui/features/tasks/useTaskCrudMutations";
+import { useConnectivity } from "@hoggium/ui/hooks/useConnectivity";
+import { toast } from "@hoggium/ui/primitives/toast";
+import { openTask } from "@hoggium/ui/router/useOpenTask";
+import { track } from "@hoggium/ui/shell/analytics";
+import { logger } from "@hoggium/ui/shell/logger";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useRef, useState } from "react";
 
@@ -95,7 +95,7 @@ export interface UseInboxCloudTaskRunnerOptions {
    * When true, a missing repository is not an error: the task is created
    * repo-less (no clone, no GitHub identity). The backend provisions a bare
    * sandbox in that case. Use for flows that only need the cloud sandbox plus
-   * PostHog MCP — e.g. scout chats — never for flows that author a PR. Defaults
+   * Hoggium MCP — e.g. scout chats — never for flows that author a PR. Defaults
    * to false, preserving the repo + integration gate for Create-PR / Discuss.
    */
   allowMissingRepository?: boolean;

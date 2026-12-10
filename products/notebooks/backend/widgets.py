@@ -1339,7 +1339,7 @@ def run_widget_generation_job(job_id: UUID, team_id: int) -> None:
             job.id,
             job.team_id,
             WidgetError(
-                f"The widget failed during {failure_step}. Try again, and contact support if it keeps happening.",
+                f"The widget failed during {failure_step}. Try again, and contact your instance administrator if it keeps happening.",
                 "generation_unexpected_error",
             ),
             failure_phase=failure_phase,

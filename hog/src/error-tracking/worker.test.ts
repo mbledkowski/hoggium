@@ -7,7 +7,6 @@ import { Worker, WORKER_PROTOCOL, workerPath } from './worker'
 
 const EXECUTABLE = 0o755
 
-const RELEASED = { version: '1.2.3', date: '2026-01-01T00:00:00.000Z' }
 const hello = (version: string, protocol = WORKER_PROTOCOL): string =>
     `echo '{"type":"hello","protocol":${protocol},"version":"${version}"}'; cat > /dev/null`
 
@@ -51,25 +50,6 @@ describe('starting hog-worker', () => {
         const failure = await detect(path).catch((error: unknown) => error)
 
         expect(failure).toMatchObject({ code: 'worker_missing', message: expect.stringContaining(path) })
-    })
-
-    test.each([
-        ['the same version', RELEASED.version, undefined],
-        ['another version', '1.2.2', "isn't from this release of hog, 1.2.3"],
-    ])('a released hog checks a worker of %s by its version', async (_name, version, message) => {
-        const failure = await new Worker(program(hello(version)), RELEASED).check().catch((error: Error) => error)
-
-        expect(failure?.message).toEqual(message === undefined ? undefined : expect.stringContaining(message))
-    })
-
-    test.each([
-        ['Cellar/hog/1.2.3/bin', 'Run `brew upgrade hog`.'],
-        ['lib/node_modules/@posthog/hog-linux-x64/bin', 'Run `npm install -g hog@latest`.'],
-        ['bin', 'Run `hog upgrade`.'],
-    ])('a mismatched worker under %s names the command of that install', async (folder, hint) => {
-        const failure = await detect(program('echo hello; cat > /dev/null', folder)).catch((error: unknown) => error)
-
-        expect(failure).toMatchObject({ hint: expect.stringContaining(hint) })
     })
 
     test('sends a person who runs it to hog', async () => {

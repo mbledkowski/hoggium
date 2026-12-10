@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { join } from 'node:path'
 
-import type { CatalogSkill, SkillAssetStatus, SkillsLibrary, SkillsRelease } from '@posthog/mcp/src/cli/library-types'
+import type { CatalogSkill, SkillAssetStatus, SkillsLibrary, SkillsRelease } from '@hoggium/mcp/src/cli/library-types'
 
 import { EXIT_FAILURE, EXIT_SUCCESS } from '@/core/errors'
 import type { Env } from '@/core/runtime'
@@ -208,7 +208,7 @@ describe('hog skills', () => {
             OUTAGE,
             {
                 code: 'skills_offline',
-                message: `Couldn't download all the PostHog skills, so hog can't check "nope".\n  https://example.com/skills.zip: HTTP 503`,
+                message: `Couldn't download all the Hoggium skills, so hog can't check "nope".\n  https://example.com/skills.zip: HTTP 503`,
             },
         ],
     ])('a skill missing from the list %s, before any skill is installed', async (_name, assets, error) => {
@@ -228,9 +228,9 @@ describe('hog skills', () => {
         const agent = await skills(['list'], fake, { CLAUDECODE: '1' })
 
         const lines = person.stdout.split('\n')
-        expect(lines[0]).toBe('Skills for using PostHog (1)')
+        expect(lines[0]).toBe('Skills for using Hoggium (1)')
         expect(lines.find((line) => line.includes('analyzing-funnels'))).toContain('Find where people drop off.')
-        expect(lines).toContain('Skills for adding PostHog to your code (1)')
+        expect(lines).toContain('Skills for adding Hoggium to your code (1)')
         expect(lines.at(-2)).toBe(
             '2 skills. Read one with hog skills read <skill>, or add it to this repository with hog skills add <skill...>.'
         )

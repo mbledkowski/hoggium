@@ -4,12 +4,12 @@ const TRACE = 'TypeError: boom\n  File "app.js", line: 3'
 
 describe('appendStacktrace', () => {
     test.each([
-        ['returns the text unchanged without a trace', 'PostHog issue: url', '', 'PostHog issue: url'],
+        ['returns the text unchanged without a trace', 'Hoggium issue: url', '', 'Hoggium issue: url'],
         [
             'puts the trace after the text',
-            'Details\n\nPostHog issue: url\n\n',
+            'Details\n\nHoggium issue: url\n\n',
             TRACE,
-            `Details\n\nPostHog issue: url\n\n\`\`\`\n${TRACE}\n\`\`\``,
+            `Details\n\nHoggium issue: url\n\n\`\`\`\n${TRACE}\n\`\`\``,
         ],
         ['puts only the trace in an empty body', '', TRACE, `\`\`\`\n${TRACE}\n\`\`\``],
         [
@@ -23,7 +23,7 @@ describe('appendStacktrace', () => {
     })
 
     test.each([
-        ['short text', 'PostHog issue: url'],
+        ['short text', 'Hoggium issue: url'],
         ['text that leaves room for part of the trace', 'x'.repeat(MAX_ISSUE_BODY_LENGTH - 200)],
     ])('cuts a long trace at a line break so the body fits, with %s', (_name, text) => {
         const lines = Array.from({ length: 2000 }, (_, index) => `  File "app.js", line: ${index}, in: handler`)

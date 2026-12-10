@@ -2,7 +2,7 @@
 
 A query that reads a materialized view reads the stored table, not the view's sources, so it
 cannot see that the stored table is old. These warnings ride the same `warnings` list as
-warehouse source sync warnings, which every query surface (the UI, PostHog AI, MCP) already shows.
+warehouse source sync warnings, which every query surface (the UI, Hoggium AI, MCP) already shows.
 """
 
 from collections.abc import Iterable

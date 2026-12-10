@@ -1,4 +1,4 @@
-import { Badge, Spinner } from '@posthog/quill'
+import { Badge, Spinner } from '@hoggium/quill'
 
 export function QuillUploadedFiles({ files, loading }: { files: File[]; loading: boolean | undefined }): JSX.Element {
     return (

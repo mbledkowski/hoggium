@@ -22,7 +22,7 @@ export const getFlutterSteps = (ctx: OnboardingComponentsContext): StepDefinitio
                 </CalloutBox>
                 <Markdown>
                     {dedent`
-                        You can autocapture exceptions by configuring the \`errorTrackingConfig\` when setting up PostHog:
+                        You can autocapture exceptions by configuring the \`errorTrackingConfig\` when setting up Hoggium:
                     `}
                 </Markdown>
                 <CodeBlock
@@ -103,7 +103,7 @@ export const getFlutterSteps = (ctx: OnboardingComponentsContext): StepDefinitio
 
                         ### Error tracking configuration
 
-                        You can configure error tracking behavior when setting up PostHog:
+                        You can configure error tracking behavior when setting up Hoggium:
                     `}
                 </Markdown>
                 <CalloutBox type="fyi" title="Flutter web apps use minified stack trace frames">
@@ -153,9 +153,9 @@ export const getFlutterSteps = (ctx: OnboardingComponentsContext): StepDefinitio
         content: (
             <Markdown>
                 {dedent`
-                    Before proceeding, let's make sure exception events are being captured and sent to PostHog. You should see events appear in the activity feed.
+                    Before proceeding, let's make sure exception events are being captured and sent to Hoggium. You should see events appear in the activity feed.
 
-                    [Check for exceptions in PostHog](https://app.posthog.com/activity/events)
+                    [Check for exceptions in Hoggium](https://app.posthog.com/activity/events)
                 `}
             </Markdown>
         ),
@@ -168,7 +168,7 @@ export const getFlutterSteps = (ctx: OnboardingComponentsContext): StepDefinitio
             <>
                 <Markdown>
                     {dedent`
-                        Flutter writes Dart debug symbols for release builds when you pass \`--split-debug-info\`. Upload the symbols for each build you ship so PostHog can show Dart function names and line numbers for Android and iOS exceptions. Add \`--obfuscate\` to the build command if you obfuscate your app.
+                        Flutter writes Dart debug symbols for release builds when you pass \`--split-debug-info\`. Upload the symbols for each build you ship so Hoggium can show Dart function names and line numbers for Android and iOS exceptions. Add \`--obfuscate\` to the build command if you obfuscate your app.
                     `}
                 </Markdown>
                 <CodeBlock

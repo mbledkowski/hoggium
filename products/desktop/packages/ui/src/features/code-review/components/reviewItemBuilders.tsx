@@ -1,10 +1,10 @@
 import type { parsePatchFiles } from "@pierre/diffs";
-import { contentHash } from "@posthog/core/code-review/contentHash";
+import { contentHash } from "@hoggium/core/code-review/contentHash";
 import {
   buildGithubFileUrl,
   computeSkipExpansion,
-} from "@posthog/core/code-review/reviewItemKeys";
-import type { PrCommentThread } from "@posthog/core/code-review/types";
+} from "@hoggium/core/code-review/reviewItemKeys";
+import type { PrCommentThread } from "@hoggium/core/code-review/types";
 import type { ChangedFile } from "@posthog/shared/domain-types";
 import { makeFileKey } from "../../git-interaction/utils/fileKey";
 import type { ReviewListItem } from "../commentFileFilter";

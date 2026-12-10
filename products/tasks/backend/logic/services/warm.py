@@ -18,6 +18,7 @@ from datetime import timedelta
 from typing import TYPE_CHECKING, Any, Literal
 from uuid import UUID
 
+from django.conf import settings
 from django.db import transaction
 from django.db.models import Q, QuerySet
 from django.utils import timezone
@@ -46,7 +47,12 @@ from products.tasks.backend.temporal.client import execute_task_processing_workf
 from products.tasks.backend.temporal.oauth import dispatched_run_scopes
 from products.tasks.backend.temporal.process_task.utils import parse_run_state
 
-from ee.billing.quota_limiting import QuotaLimitingCaches, QuotaResource, is_team_limited
+if settings.EE_AVAILABLE:
+    import ee.billing.quota_limiting as quota_limiting
+else:
+    # No billing service on this installation, so there is no AI-credits quota to enforce
+    # when warming.
+    quota_limiting = None
 
 if TYPE_CHECKING:
     from posthog.temporal.oauth import PosthogMcpScopes
@@ -101,8 +107,18 @@ def _session_bucket(origin_product: str, signal_report_id: UUID | str | None) ->
     return Q(origin_product=origin_product)
 
 
+def is_team_limited(api_token: str) -> bool:
+    if quota_limiting is None:
+        return False
+    return quota_limiting.is_team_limited(
+        api_token,
+        quota_limiting.QuotaResource.AI_CREDITS,
+        quota_limiting.QuotaLimitingCaches.QUOTA_LIMITER_CACHE_KEY,
+    )
+
+
 def _ai_credits_checker(team: Team, user: User) -> None:
-    if is_team_limited(team.api_token, QuotaResource.AI_CREDITS, QuotaLimitingCaches.QUOTA_LIMITER_CACHE_KEY):
+    if is_team_limited(team.api_token):
         raise QuotaLimitExceeded(
             "Your organization reached its AI credit usage limit. Increase the limits in Billing settings, "
             "or ask an org admin to do so."
@@ -217,7 +233,7 @@ class SandboxWarmer:
     @classmethod
     def _active_session_caps(cls, origin_product: str, signal_report_id: UUID | str | None) -> ActiveSessionCaps | None:
         # Server-only, but a member starts these from a page, one sandbox per flag, so they are capped like
-        # PostHog AI runs.
+        # Hoggium AI runs.
         if origin_product == Task.OriginProduct.FEATURE_FLAGS:
             return cls.ORIGIN_ACTIVE_SESSION_CAPS[Task.OriginProduct.POSTHOG_AI]
         if origin_product in Task.SERVER_ONLY_ORIGIN_PRODUCTS:
@@ -339,9 +355,9 @@ class SandboxWarmer:
         - Idempotent: if the Task already has a non-terminal Run, return it without provisioning.
         - Fresh: a Task with no Runs gets a new warm Run; a Task whose latest Run is terminal gets a
           successor that resumes from it (snapshot reuse via ``snapshot_external_id``).
-        - ``extra_state`` carries product-specific Run state the generic warmer can't know (e.g. PostHog
+        - ``extra_state`` carries product-specific Run state the generic warmer can't know (e.g. Hoggium
           AI's ``systemPrompt``, or a target ``branch``); it is merged into the warm Run's initial state.
-        - ``create_pr`` is forwarded to the processing workflow; it defaults to ``False`` (PostHog AI warm
+        - ``create_pr`` is forwarded to the processing workflow; it defaults to ``False`` (Hoggium AI warm
           runs don't open PRs). The Code-app caller passes ``True`` so the activated run opens a PR.
 
         Raises ``QuotaLimitExceeded`` (402) / ``PermissionDenied`` (403) when gated, and ``Throttled``

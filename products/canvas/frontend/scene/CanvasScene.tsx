@@ -10,7 +10,7 @@ import {
     EmptyMedia,
     EmptyTitle,
     Skeleton,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { NotFound } from 'lib/components/NotFound'
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
@@ -135,7 +135,7 @@ function CanvasBody(): JSX.Element {
             return <CanvasEmptyBody />
         case 'generation-ended':
             return (
-                <CanvasEmptyBody notice="The last run finished without a canvas to show. Ask your agent to try again with the PostHog MCP server." />
+                <CanvasEmptyBody notice="The last run finished without a canvas to show. Ask your agent to try again with the Hoggium MCP server." />
             )
         case 'generating':
             return <CanvasGeneratingState />
@@ -148,7 +148,7 @@ function CanvasBody(): JSX.Element {
                         </EmptyMedia>
                         <EmptyTitle>This draft can't be shown here</EmptyTitle>
                         <EmptyDescription>
-                            Drafts render from a separate canvas origin, and this PostHog instance doesn't have one set
+                            Drafts render from a separate canvas origin, and this Hoggium instance doesn't have one set
                             up. The canvas shows here once it's built.
                         </EmptyDescription>
                     </EmptyHeader>

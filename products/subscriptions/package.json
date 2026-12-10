@@ -1,11 +1,11 @@
 {
-    "name": "@posthog/products-subscriptions",
+    "name": "@hoggium/products-subscriptions",
     "scripts": {
         "backend:test": "pytest -c ../../pytest.ini --rootdir ../.. backend/ -v --tb=short"
     },
     "dependencies": {
         "@posthog/brand": "catalog:",
-        "@posthog/quill": "workspace:*",
+        "@hoggium/quill": "workspace:*",
         "kea": "catalog:",
         "kea-forms": "catalog:",
         "kea-loaders": "catalog:",

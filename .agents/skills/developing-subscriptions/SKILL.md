@@ -123,7 +123,6 @@ Use a mock destination or test transport for external delivery checks.
 | Destination delivery and automatic disable behavior | `products/subscriptions/backend/logic/`                       |
 | What core, other products and the views may import  | `products/subscriptions/backend/facade/`                      |
 | Management UI and frontend logic                    | `products/subscriptions/frontend/`                            |
-| MCP tool definitions                                | `products/subscriptions/mcp/tools.yaml`                       |
 | API behavior tests                                  | `products/subscriptions/backend/tests/test_subscription.py`   |
 | Destination delivery tests                          | `products/subscriptions/backend/tests/logic/`                 |
 | Workflow tests                                      | `products/subscriptions/backend/tests/temporal/`              |

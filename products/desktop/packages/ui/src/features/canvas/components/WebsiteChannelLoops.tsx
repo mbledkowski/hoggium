@@ -1,7 +1,7 @@
-import { channelDisplayReference } from "@posthog/core/canvas/channelName";
-import { ChannelHeader } from "@posthog/ui/features/canvas/components/ChannelHeader";
-import { useWorkLayout } from "@posthog/ui/features/canvas/hooks/useWorkLayout";
-import { useSetHeaderContent } from "@posthog/ui/hooks/useSetHeaderContent";
+import { channelDisplayReference } from "@hoggium/core/canvas/channelName";
+import { ChannelHeader } from "@hoggium/ui/features/canvas/components/ChannelHeader";
+import { useWorkLayout } from "@hoggium/ui/features/canvas/hooks/useWorkLayout";
+import { useSetHeaderContent } from "@hoggium/ui/hooks/useSetHeaderContent";
 import { type ReactNode, useMemo } from "react";
 import { LoopBuilderComposer } from "../../loops/components/LoopBuilderComposer";
 import { LoopsSkeleton } from "../../loops/components/LoopFallbacks";

@@ -6,14 +6,14 @@ description: >
   Explains why a session recording plays back wrong by reading the recording's
   exported rrweb JSON (`*-ph-recording.json`) and its config events.
   Applies when that export, or the `session_recording_data` context item that
-  PostHog AI adds, is attached. With neither, use investigating-replay.
+  Hoggium AI adds, is attached. With neither, use investigating-replay.
   Use when a user debugs one replay and reports a black, white, or grey screen,
   a blank area, missing styles or unstyled pages, a blank canvas, map, WebGL, or
   WebGPU view, an iframe or embedded widget that does not show, a video that is
   blank or plays audio, a layout that looks different from the real app, or a
   mobile replay (Android, iOS, React Native, Flutter) that is black or only shows
   placeholders. Separates causes the customer can fix in SDK config from player
-  bugs PostHog must fix. Not for sessions with no recording, or for parts of a
+  bugs Hoggium must fix. Not for sessions with no recording, or for parts of a
   session that were never captured.
 ---
 
@@ -31,7 +31,7 @@ So every rendering problem sits in one of three places:
 2. **Playback assets**: the content was recorded as a reference, and the viewer's browser cannot fetch it now (CORS, expired signed URL, auth).
    The customer fixes it on their asset host.
 3. **Player**: the data is complete and correct, and the player draws it wrong.
-   PostHog fixes it, and the fix repairs existing recordings.
+   Hoggium fixes it, and the fix repairs existing recordings.
 
 Say which of the three it is.
 That is the most useful sentence in your answer.
@@ -110,7 +110,7 @@ Check these first. They explain most tickets:
 
 If the recorded DOM, styles and assets all look complete, it is likely a player bug.
 Signs: it renders differently in another browser or when you seek instead of playing through, the cursor is missing although mouse events exist, or a style event arrives a few ms after a full snapshot and is ignored.
-Say so plainly. Ask the user to report it to PostHog support with the private replay link (not a public share link) and the player time.
+Say so plainly. Ask the user to report it to the support team with the private replay link (not a public share link) and the player time.
 Player fixes repair existing recordings. Recorder fixes do not.
 
 ### Step 6: Answer

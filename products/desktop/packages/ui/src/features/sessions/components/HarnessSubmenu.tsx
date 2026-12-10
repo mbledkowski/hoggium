@@ -6,7 +6,7 @@ import {
   DropdownMenuSubTrigger,
 } from "@posthog/quill";
 import { RUNTIME_OPTIONS } from "@posthog/shared/model-catalog";
-import type { AgentAdapter } from "@posthog/ui/features/settings/settingsStore";
+import type { AgentAdapter } from "@hoggium/ui/features/settings/settingsStore";
 
 export type AgentHarness = AgentAdapter | "pi";
 

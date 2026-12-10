@@ -1,4 +1,4 @@
-import { Button, Heading, Text } from '@posthog/quill'
+import { Button, Heading, Text } from '@hoggium/quill'
 
 import { CodeSnippet, Language } from 'lib/components/CodeSnippet'
 import { IntegrationView } from 'lib/integrations/IntegrationView'
@@ -48,7 +48,7 @@ export function QuillSlackIntegration({
                         />
                     </LinkPrimitive>
                     <Text size="xs" variant="muted" render={<p className={centered ? 'm-0 max-w-sm' : 'm-0'} />}>
-                        Adding PostHog creates a public #posthog-inbox channel in your Slack workspace, where PostHog
+                        Adding Hoggium creates a public #posthog-inbox channel in your Slack workspace, where Hoggium
                         posts what it finds.
                     </Text>
                 </div>
@@ -96,7 +96,7 @@ export function QuillSlackIntegration({
                 )
             ) : (
                 <Text size="xs" variant="muted" render={<p className="m-0" />}>
-                    This PostHog instance is not configured for Slack. Please contact the instance owner to configure
+                    This Hoggium instance is not configured for Slack. Please contact the instance owner to configure
                     it.
                 </Text>
             )}

@@ -6,7 +6,7 @@
     "url": "git+https://github.com/PostHog/posthog.git",
     "directory": "packages/agent/packages/agent"
   },
-  "description": "TypeScript agent framework wrapping Claude Agent SDK with Git-based task execution for PostHog",
+  "description": "TypeScript agent framework wrapping Claude Agent SDK with Git-based task execution for Hoggium",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",

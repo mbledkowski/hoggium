@@ -1,9 +1,9 @@
+import { Button, Skeleton, Text, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
 import { useState } from 'react'
 
 import { IconInfo } from '@posthog/icons'
 import type { LemonTableColumn, LemonTableColumnGroup } from '@posthog/lemon-ui'
-import { Button, Skeleton, Text, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
 
 import type { Sorting } from 'lib/lemon-ui/LemonTable/sorting'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
@@ -298,7 +298,8 @@ export const ContentAutopilotKeywordReportTable = (): JSX.Element => {
                     type="error"
                     action={{ children: 'Try again', onClick: loadReport, loading: reportLoading }}
                 >
-                    Couldn't load the keyword report. Try again, and if it keeps happening contact support.
+                    Couldn't load the keyword report. Try again, and if it keeps happening contact your instance
+                    administrator.
                 </AiVisibilityBanner>
             ) : !report ? (
                 <Skeleton className="h-32 w-full" />

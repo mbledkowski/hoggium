@@ -20,7 +20,7 @@ Each entry gives the symptom you see, the cause, and the fix.
 - **A cancelled op keeps running for hours.** Dagster interrupts the op process, not processes it spawned. `run_in_processes` terminates its children on interrupt; hand-rolled pools must do the same.
 - **One shard's `os._exit` kills the others.** A `ProcessPoolExecutor` treats a dead worker as a broken pool and stops every worker. Give each shard its own single-worker pool, as `run_in_processes` does.
 - **A spawned child cannot use the op context.** It is not picklable. Pass plain data and a `ProcessLogContext`, and make the child function module-level.
-- **Shard logs are missing from the Dagster UI.** Logs from child processes go to the pod output, which reaches PostHog Logs, not the run's event log.
+- **Shard logs are missing from the Dagster UI.** Logs from child processes go to the pod output, which reaches Hoggium Logs, not the run's event log.
 - **Tests pass, production fails to spawn.** `run_in_processes` runs items in-process under tests because a spawned child does not use the test database. Keep one test that forces `TEST=False` with a pure function.
 
 ## Database connections

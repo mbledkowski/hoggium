@@ -329,9 +329,9 @@ class HyperCacheManagementConfig:
 
     @property
     def _django_key_prefix(self) -> str:
-        """Get Django cache key prefix (e.g., 'posthog:1:')."""
+        """Get Django cache key prefix (e.g., 'hoggium:1:')."""
         # Django redis cache uses KEY_PREFIX + VERSION to build the full prefix
-        # Default version is 1, resulting in "posthog:1:" prefix
+        # Default version is 1, resulting in "hoggium:1:" prefix
         cache_client = self.hypercache.cache_client
         key_prefix = getattr(cache_client, "key_prefix", "")
         version = getattr(cache_client, "version", 1)

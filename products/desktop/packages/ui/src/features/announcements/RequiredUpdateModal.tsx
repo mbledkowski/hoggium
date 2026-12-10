@@ -8,7 +8,7 @@ import {
 } from "@posthog/quill";
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
 import type { Announcement } from "@posthog/shared/announcements";
-import { track } from "@posthog/ui/shell/analytics";
+import { track } from "@hoggium/ui/shell/analytics";
 import { useEffect } from "react";
 import { AnnouncementHero } from "./AnnouncementHero";
 import { AnnouncementMarkdown } from "./AnnouncementMarkdown";
@@ -51,7 +51,7 @@ export function RequiredUpdateModal({
         <AnnouncementHero
           hero={announcement.hero}
           defaultHedgehog="level-up"
-          defaultColor="#f54e00"
+          defaultColor="#e6313a"
         />
         <DialogBody>
           <DialogTitle className="font-semibold text-[17px] text-gray-12 tracking-tight">

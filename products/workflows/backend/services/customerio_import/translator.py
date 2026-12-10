@@ -1,7 +1,7 @@
-"""A Customer.io automation, as its Journeys UI API returns it, turned into a draft PostHog workflow.
+"""A Customer.io automation, as its Journeys UI API returns it, turned into a draft Hoggium workflow.
 
 The input is `GET /v1/environments/:id/campaigns/:id` (the `campaign` and top-level `actions`), plus the templates
-its message actions point at. Every setting that has no PostHog equivalent is left out and named in the notes, so
+its message actions point at. Every setting that has no Hoggium equivalent is left out and named in the notes, so
 the team can review the draft before enabling it. Nothing about people is read.
 """
 
@@ -59,7 +59,7 @@ _MESSAGE_SUBJECT = re.compile(r"\{\{-?\s*message\.subject\s*(?:\|\s*default:\s*(
 _PLACEHOLDER_WEBHOOK_URL = "https://webhook-url-not-imported.invalid"
 _LIQUID_TAG = re.compile(r"\{\{.{0,500}?\}\}|\{%.{0,500}?%\}", re.DOTALL)
 _SANS_SERIF = "font-family: Arial, Helvetica, sans-serif;"
-# Stands in for a check that has no PostHog equivalent. Leaving the check out would send to people Customer.io does not
+# Stands in for a check that has no Hoggium equivalent. Leaving the check out would send to people Customer.io does not
 # send to, so nobody passes until someone replaces it.
 _NOBODY: dict[str, Any] = {"key": "false", "type": "hogql", "value": None}
 _AUDIENCE_ID = "cio_audience"
@@ -154,7 +154,7 @@ class _Builder:
         if self.unfinished & kept_ids:
             self.note(
                 NoteLevel.NEEDS_INPUT,
-                "The `Audience` step lets nobody in, because this workflow has conditions PostHog can't check. Set the "
+                "The `Audience` step lets nobody in, because this workflow has conditions Hoggium can't check. Set the "
                 "ones the other notes name, then remove its `false` condition.",
             )
             self.audience.append(_NOBODY)
@@ -162,7 +162,7 @@ class _Builder:
         if masking is not None:
             self.note(
                 NoteLevel.APPROXIMATED,
-                "The limit on how often a person can enter starts counting in PostHog, so people who already went "
+                "The limit on how often a person can enter starts counting in Hoggium, so people who already went "
                 "through in Customer.io can enter again."
                 + (" It also counts people the `Audience` step turns away." if self.audience else ""),
             )
@@ -205,8 +205,8 @@ class _Builder:
             if self.campaign.get("event_type") not in (None, "", "event"):
                 self.note(
                     NoteLevel.UNSUPPORTED,
-                    f"Customer.io starts this automation on a {self.campaign['event_type']} event, which PostHog "
-                    "does not receive. Pick the event that starts it in PostHog.",
+                    f"Customer.io starts this automation on a {self.campaign['event_type']} event, which Hoggium "
+                    "does not receive. Pick the event that starts it in Hoggium.",
                 )
                 return _empty_trigger()
             name = str(self.campaign["event"])
@@ -214,7 +214,7 @@ class _Builder:
             for description in skipped:
                 self.note(
                     NoteLevel.NEEDS_INPUT,
-                    f"The trigger's event filter `{description}` has no PostHog equivalent. No event starts the "
+                    f"The trigger's event filter `{description}` has no Hoggium equivalent. No event starts the "
                     "workflow until you replace the `false` condition on the trigger.",
                 )
             if skipped:
@@ -237,7 +237,7 @@ class _Builder:
         self.note(
             NoteLevel.UNSUPPORTED,
             f"Customer.io starts this automation on {labels.get(str(kind), f'a `{kind}` trigger')}, which has no "
-            "PostHog trigger yet. Pick how it starts in PostHog.",
+            "Hoggium trigger yet. Pick how it starts in Hoggium.",
         )
         return _empty_trigger()
 
@@ -327,7 +327,7 @@ class _Builder:
             if ttl != interval:
                 self.note(
                     NoteLevel.APPROXIMATED,
-                    f"A person can enter once per {_duration(interval)} in Customer.io. PostHog's limit goes from a "
+                    f"A person can enter once per {_duration(interval)} in Customer.io. Hoggium's limit goes from a "
                     f"minute to 3 years, so it became {_duration(ttl)}.",
                 )
             return {**once, "ttl": ttl}
@@ -355,7 +355,7 @@ class _Builder:
             # A flat AND list can't hold "any of", and dropping the OR would make the goal match nothing.
             self.note(
                 NoteLevel.UNSUPPORTED,
-                "The goal's event filters match any of several conditions, which PostHog goals can't express. "
+                "The goal's event filters match any of several conditions, which Hoggium goals can't express. "
                 "They were left out, so every conversion event counts. Narrow the goal by hand.",
             )
             event_filters = None
@@ -371,7 +371,7 @@ class _Builder:
             self.note(
                 NoteLevel.APPROXIMATED,
                 f"Customer.io counts a conversion only after the person is {self.campaign['conversion_action']} a "
-                "message. PostHog counts every conversion inside the window.",
+                "message. Hoggium counts every conversion inside the window.",
             )
         conversion: dict[str, Any] = {"filters": [], "events": [{"name": name, "filters": {"events": [event]}}]}
         if window:
@@ -407,7 +407,7 @@ class _Builder:
                 self.note(
                     NoteLevel.UNSUPPORTED,
                     f"Customer.io removes people from this automation when: {conditions.describe(exit_condition)}. "
-                    "PostHog can exit people on the conversion goal or when they stop matching the trigger.",
+                    "Hoggium can exit people on the conversion goal or when they stop matching the trigger.",
                 )
         return matched
 
@@ -415,7 +415,7 @@ class _Builder:
         if self.campaign.get("frequency_cap_id") or self.campaign.get("use_message_limits"):
             self.note(
                 NoteLevel.APPROXIMATED,
-                "Customer.io message limits apply to this automation. Set them in PostHog's sending rules.",
+                "Customer.io message limits apply to this automation. Set them in Hoggium's sending rules.",
             )
         throttle = self.campaign.get("message_throttle") or {}
         if throttle.get("enabled"):
@@ -470,7 +470,7 @@ class _Builder:
                 self.note(
                     NoteLevel.APPROXIMATED,
                     f"Customer.io waits a random time between {_duration(low)} and {_duration(high)}. "
-                    f"PostHog waits {_duration(middle)}.",
+                    f"Hoggium waits {_duration(middle)}.",
                     base,
                 )
             case "delay_time_window_action":
@@ -493,13 +493,13 @@ class _Builder:
                 )
                 return None
             case "filter_match_delay_action":
-                # People pass straight through to the only next step in PostHog.
+                # People pass straight through to the only next step in Hoggium.
                 return None
             case _:
                 label = _CHANNEL_NAMES.get(str(kind), f"`{kind}` step")
                 self.note(
                     NoteLevel.UNSUPPORTED,
-                    f"The {label} `{name}` has no PostHog equivalent and was left out.",
+                    f"The {label} `{name}` has no Hoggium equivalent and was left out.",
                 )
                 return None
         if translated is not None:
@@ -547,7 +547,7 @@ class _Builder:
         if template is None:
             self.note(
                 NoteLevel.NEEDS_INPUT,
-                "The message content was not part of the import. Write it in PostHog, or import again with the "
+                "The message content was not part of the import. Write it in Hoggium, or import again with the "
                 f"Customer.io template {template_id}.",
                 action,
             )
@@ -567,20 +567,20 @@ class _Builder:
         for name in rewritten.unsupported_globals:
             self.note(
                 NoteLevel.UNSUPPORTED,
-                f"The {field} uses Customer.io's `{name}` Liquid variables, which PostHog does not have.",
+                f"The {field} uses Customer.io's `{name}` Liquid variables, which Hoggium does not have.",
                 action,
             )
         for name in rewritten.removed_tags:
             self.note(
                 NoteLevel.NEEDS_INPUT,
-                f"The {field} uses Customer.io's `{name}` tag, which PostHog does not have. The tag was removed, so "
+                f"The {field} uses Customer.io's `{name}` tag, which Hoggium does not have. The tag was removed, so "
                 "check the text or link around it.",
                 action,
             )
         if rewritten.ignored_filters:
             self.note(
                 NoteLevel.NEEDS_INPUT,
-                f"The {field} uses Customer.io Liquid filters that do nothing in PostHog: "
+                f"The {field} uses Customer.io Liquid filters that do nothing in Hoggium: "
                 f"{', '.join(f'`{name}`' for name in rewritten.ignored_filters)}. Replace them.",
                 action,
             )
@@ -612,14 +612,14 @@ class _Builder:
         if template.get("editor") in ("bee", "parcel", "wysiwyg"):
             self.note(
                 NoteLevel.APPROXIMATED,
-                "The email is imported as HTML. The Customer.io visual design is not editable in PostHog's "
+                "The email is imported as HTML. The Customer.io visual design is not editable in Hoggium's "
                 "visual editor, so edit it in the code editor.",
                 action,
             )
         if source.get("sending_state") == "draft":
             self.note(
                 NoteLevel.APPROXIMATED,
-                "Customer.io holds this message for review before sending. PostHog sends it as soon as the step runs.",
+                "Customer.io holds this message for review before sending. Hoggium sends it as soon as the step runs.",
                 action,
             )
         config: dict[str, Any] = {
@@ -647,7 +647,7 @@ class _Builder:
         if template.get("fake_bcc") and template.get("bcc"):
             self.note(
                 NoteLevel.APPROXIMATED,
-                "Customer.io sends the BCC addresses a separate copy. PostHog sends them a real BCC.",
+                "Customer.io sends the BCC addresses a separate copy. Hoggium sends them a real BCC.",
                 action,
             )
         languages = template.get("languages")
@@ -710,7 +710,7 @@ class _Builder:
         if found.email:
             self.note(
                 NoteLevel.NEEDS_INPUT,
-                f"Customer.io sends this email from {found.email}, which is not a PostHog email sender yet. Add it "
+                f"Customer.io sends this email from {found.email}, which is not a Hoggium email sender yet. Add it "
                 "as a sender, or choose another one.",
                 action,
             )
@@ -731,7 +731,7 @@ class _Builder:
                 return
             self.note(
                 NoteLevel.NEEDS_INPUT,
-                f"Customer.io sends this email under subscription topic {topic_id}, which has no PostHog message "
+                f"Customer.io sends this email under subscription topic {topic_id}, which has no Hoggium message "
                 "category. Import your Customer.io topics with Import from Customer.io on the Opt-outs tab, then "
                 "import again, or pick a category.",
                 action,
@@ -790,7 +790,7 @@ class _Builder:
         if source.get("sub_type") == "journey_attr_update":
             self.note(
                 NoteLevel.UNSUPPORTED,
-                f"`{base['name']}` sets a journey attribute, which PostHog has no equivalent for. It was left out.",
+                f"`{base['name']}` sets a journey attribute, which Hoggium has no equivalent for. It was left out.",
             )
             return None
         properties = self._template_properties(self._template(source, base), base)
@@ -916,7 +916,7 @@ class _Builder:
             if translated.skipped and (translated.events or condition_properties):
                 condition_properties.append(_NOBODY)
             if translated.events:
-                # Properties next to a waited-for event filter that event, which PostHog puts on the event itself.
+                # Properties next to a waited-for event filter that event, which Hoggium puts on the event itself.
                 for event in translated.events:
                     event["properties"] = [*event.get("properties", []), *condition_properties]
                 events.extend({"name": event["name"], "filters": {"events": [event]}} for event in translated.events)
@@ -927,7 +927,7 @@ class _Builder:
         if property_conditions > 1:
             self.note(
                 NoteLevel.APPROXIMATED,
-                "Customer.io waits for any of several property conditions. PostHog waits for the first one only.",
+                "Customer.io waits for any of several property conditions. Hoggium waits for the first one only.",
                 base,
             )
         if source.get("delay_event_attr"):
@@ -941,7 +941,7 @@ class _Builder:
         if delay <= 0 or source.get("exit_type") == "never":
             self.note(
                 NoteLevel.APPROXIMATED,
-                "Customer.io waits with no time limit. PostHog waits at most 30 days, then takes the timeout path.",
+                "Customer.io waits with no time limit. Hoggium waits at most 30 days, then takes the timeout path.",
                 base,
             )
             delay = _MAX_WAIT_SECONDS
@@ -949,7 +949,7 @@ class _Builder:
             self.note(NoteLevel.APPROXIMATED, f"Waits are capped at 30 days, so {_duration(delay)} became 30d.", base)
             delay = _MAX_WAIT_SECONDS
 
-        # Customer.io gives each condition its own path and puts the timeout last. PostHog has one path for
+        # Customer.io gives each condition its own path and puts the timeout last. Hoggium has one path for
         # "the condition matched", so every condition path has to lead to the same step.
         links = sorted(self.links.get(str(source["id"]), []), key=lambda link: link[2] or 0)
         condition_count = len(encoded)
@@ -958,7 +958,7 @@ class _Builder:
         if len(set(condition_targets)) > 1:
             self.note(
                 NoteLevel.APPROXIMATED,
-                "Each wait condition leads to a different step in Customer.io. In PostHog every match takes the "
+                "Each wait condition leads to a different step in Customer.io. In Hoggium every match takes the "
                 "first condition's path, so check the other paths.",
                 base,
             )
@@ -994,12 +994,12 @@ class _Builder:
                 detail = f" `{'; '.join(parts)}`" if parts else ""
                 self.note(
                     NoteLevel.NEEDS_INPUT,
-                    f"Branch {index + 1}'s condition{detail} has no PostHog equivalent. Replace its "
+                    f"Branch {index + 1}'s condition{detail} has no Hoggium equivalent. Replace its "
                     "`false` condition before enabling.",
                     base,
                 )
             posthog_conditions.append({"filters": {"properties": properties}, "name": f"Condition {index + 1}"})
-        # Customer.io puts the "no match" path last. PostHog takes the continue edge when nothing matches.
+        # Customer.io puts the "no match" path last. Hoggium takes the continue edge when nothing matches.
         links = self.links.get(str(source["id"]), [])
         new_links: list[tuple[str, str, int | None]] = []
         default_target = _EXIT_ID
@@ -1032,7 +1032,7 @@ class _Builder:
 
     def _edges(self, roots: list[str]) -> list[dict[str, Any]]:
         def resolve(source_id: str) -> str:
-            """The PostHog step a link to `source_id` lands on, following steps that were left out."""
+            """The Hoggium step a link to `source_id` lands on, following steps that were left out."""
             seen: set[str] = set()
             while source_id != _EXIT_ID and source_id not in self.actions:
                 outgoing = self.links.get(source_id, [])

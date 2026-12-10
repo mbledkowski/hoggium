@@ -64,7 +64,7 @@ def _parse_insight_selection(
         or getattr(getattr(insight, "retentionFilter", None), "customAggregationTarget", False)
         or funnel_aggregation not in (None, "", "person_id", "properties.$session_id")
     ):
-        raise QueryError("This insight does not identify PostHog users or groups", node=node)
+        raise QueryError("This insight does not identify Hoggium users or groups", node=node)
     return query.source
 
 

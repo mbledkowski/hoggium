@@ -1,4 +1,4 @@
-import { Button, Popover, PopoverContent } from '@posthog/quill'
+import { Button, Popover, PopoverContent } from '@hoggium/quill'
 
 import type { QuerySaveConfirmationProps } from './QuerySaveConfirmation'
 

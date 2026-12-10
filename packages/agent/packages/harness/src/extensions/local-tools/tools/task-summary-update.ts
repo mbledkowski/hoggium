@@ -76,7 +76,7 @@ export const taskSummaryUpdateTool = defineLocalTool({
     const client = createSandboxPosthogClient();
     if (!client) {
       return errorResult(
-        "PostHog is not configured in this sandbox; the summary cannot be saved.",
+        "Hoggium is not configured in this sandbox; the summary cannot be saved.",
       );
     }
     const deadline = Date.now() + SUMMARY_DEADLINE_MS;

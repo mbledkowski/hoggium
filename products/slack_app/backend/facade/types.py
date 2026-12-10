@@ -18,7 +18,7 @@ class WorkspaceSettingsError(Exception):
 
 
 class SlackSettingsInvalid(Exception):
-    """A setting value that PostHog or Slack would refuse. The message says why."""
+    """A setting value that Hoggium or Slack would refuse. The message says why."""
 
 
 class ChannelCatalogBusy(Exception):
@@ -60,10 +60,10 @@ class SlackResolvedReaction:
 class SlackWorkspaceSettings:
     reactions: dict[SlackReactionKind, SlackReactionChoice]
     external_channels_enabled: bool
-    # None means no workspace default project: PostHog uses the only project, or asks.
+    # None means no workspace default project: Hoggium uses the only project, or asks.
     default_integration_id: int | None
     channel_welcome_mode: str
-    # The defaults for people who never picked. None means PostHog's own default.
+    # The defaults for people who never picked. None means Hoggium's own default.
     untagged_followup_mode: str | None
     untagged_question_mode: str | None
     thread_join_mode: str | None

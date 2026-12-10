@@ -182,8 +182,8 @@ function RunActivityBrush({
                     style={{
                         left: `${leftPct}%`,
                         width: `${widthPct}%`,
-                        borderColor: 'var(--brand-blue)',
-                        background: 'color-mix(in srgb, var(--brand-blue) 18%, transparent)',
+                        borderColor: 'var(--color-blue-600)',
+                        background: 'color-mix(in srgb, var(--color-blue-600) 18%, transparent)',
                     }}
                     onPointerDown={begin('pan')}
                     role="slider"
@@ -194,12 +194,12 @@ function RunActivityBrush({
                 >
                     <div
                         className="absolute inset-y-0 left-0 w-1.5 cursor-ew-resize touch-none"
-                        style={{ background: 'var(--brand-blue)' }}
+                        style={{ background: 'var(--color-blue-600)' }}
                         onPointerDown={begin('start')}
                     />
                     <div
                         className="absolute inset-y-0 right-0 w-1.5 cursor-ew-resize touch-none"
-                        style={{ background: 'var(--brand-blue)' }}
+                        style={{ background: 'var(--color-blue-600)' }}
                         onPointerDown={begin('end')}
                     />
                 </div>
@@ -440,7 +440,7 @@ export function RunActivityChart({
                         <div className="relative mt-2" style={{ height: BAND_HEIGHT }}>
                             <span
                                 className="absolute left-1 top-0 z-10 text-[10px] font-medium"
-                                style={{ color: 'var(--brand-blue)' }}
+                                style={{ color: 'var(--color-blue-600)' }}
                             >
                                 In flight · peak {peak}
                             </span>
@@ -453,9 +453,9 @@ export function RunActivityChart({
                                 role="img"
                                 aria-label="Runs in flight over time"
                             >
-                                <path d={areaTotal} fill="var(--brand-blue)" fillOpacity={0.14} />
+                                <path d={areaTotal} fill="var(--color-blue-600)" fillOpacity={0.14} />
                                 <path d={areaFailing} fill="var(--danger)" fillOpacity={0.3} />
-                                <path d={line} fill="none" stroke="var(--brand-blue)" strokeWidth={1.5} />
+                                <path d={line} fill="none" stroke="var(--color-blue-600)" strokeWidth={1.5} />
                             </svg>
                         </div>
                         {/* The first and last ticks anchor to the edges so their labels don't clip. */}
@@ -504,7 +504,7 @@ export function RunActivityChart({
                     <span className="flex items-center gap-1.5 text-xs text-secondary">
                         <span
                             className="h-1.5 w-3 shrink-0 rounded-sm"
-                            style={{ background: 'var(--brand-blue)', opacity: 0.5 }}
+                            style={{ background: 'var(--color-blue-600)', opacity: 0.5 }}
                         />
                         In flight
                     </span>

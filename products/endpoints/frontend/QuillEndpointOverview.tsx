@@ -2,7 +2,7 @@ import { useValues } from 'kea'
 import { ReactNode } from 'react'
 
 import { IconCopy, IconInfo } from '@posthog/icons'
-import { Avatar, AvatarFallback, Badge, Button, Text, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Avatar, AvatarFallback, Badge, Button, Text, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import { TZLabel } from 'lib/components/TZLabel'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'

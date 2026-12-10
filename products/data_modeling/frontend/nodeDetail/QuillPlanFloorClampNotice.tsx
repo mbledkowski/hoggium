@@ -1,10 +1,11 @@
 import { useActions, useValues } from 'kea'
 
 import { IconX } from '@posthog/icons'
-import { Button, Item, ItemActions, ItemContent, ItemDescription } from '@posthog/quill'
+import { Button, Item, ItemActions, ItemContent, ItemDescription } from '@hoggium/quill'
 
 import { lemonBannerLogic } from 'lib/lemon-ui/LemonBanner/lemonBannerLogic'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { materializationJobsLogic } from 'scenes/data-warehouse/saved_queries/materializationJobsLogic'
 import { planFloorClampMessage } from 'scenes/data-warehouse/saved_queries/PlanFloorClampBanner'
 import { urls } from 'scenes/urls'
@@ -17,6 +18,7 @@ export function QuillPlanFloorClampNotice({ id }: { id: string }): JSX.Element |
     const { savedQuery: currentSavedQuery } = useValues(
         materializationJobsLogic({ viewId: node?.saved_query_id ?? '', kind: subject })
     )
+    const { proprietaryFeaturesAvailable, proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const clamp = (currentSavedQuery ?? initialSavedQuery)?.plan_clamp
     const logic = lemonBannerLogic({ dismissKey: `plan-floor-clamp-${node?.saved_query_id}-${clamp?.at}` })
     const { isDismissed } = useValues(logic)
@@ -37,7 +39,8 @@ export function QuillPlanFloorClampNotice({ id }: { id: string }): JSX.Element |
                 <Button
                     variant="outline"
                     size="sm"
-                    render={<LinkPrimitive to={urls.organizationBilling()} />}
+                    render={proprietaryFeaturesAvailable ? <LinkPrimitive to={urls.organizationBilling()} /> : undefined}
+                    disabledReason={proprietaryFeaturesDisabledReason}
                     data-attr="plan-floor-clamp-upgrade"
                 >
                     Upgrade plan

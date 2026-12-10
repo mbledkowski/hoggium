@@ -717,7 +717,7 @@ def test_warehouse_bucket_error_never_disables_the_schema_or_shows_source_copy(
     assert mock_update_should_sync.called is expect_disabled
     status_kwargs = mock_update_job_status.call_args.kwargs
     assert status_kwargs["latest_error"] == expected_message
-    # A PostHog-side failure must not count toward the source's failure streak either.
+    # A Hoggium-side failure must not count toward the source's failure streak either.
     assert status_kwargs["counts_as_source_failure"] is False
 
 
@@ -782,7 +782,7 @@ def test_warehouse_bucket_error_never_disables_the_schema_or_shows_source_copy(
             "attempts, new connections are temporarily blocked",
             TRANSIENT_POOLER_MESSAGE,
         ),
-        # PostHog's own egress proxy refusing or throttling the CONNECT.
+        # Hoggium's own egress proxy refusing or throttling the CONNECT.
         (
             "egress_proxy_bad_gateway",
             ExternalDataSourceType.SALESFORCE,

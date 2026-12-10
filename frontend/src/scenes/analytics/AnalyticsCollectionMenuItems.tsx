@@ -1,7 +1,7 @@
 import { useActions } from 'kea'
 
 import { IconFolderMove, IconX } from '@posthog/icons'
-import { DropdownMenuItem } from '@posthog/quill'
+import { DropdownMenuItem } from '@hoggium/quill'
 
 import { analyticsShareLogic } from './analyticsShareLogic'
 import { AnalyticsItem, analyticsItemTarget } from './analyticsUtils'

@@ -61,7 +61,7 @@ function approvalFrom(value: unknown): ClassicApproval | null {
         ? {
               id: data.proposal_id,
               preview: typeof data.preview === 'string' ? data.preview : 'Allow this change?',
-              toolName: typeof data.tool_name === 'string' ? data.tool_name : 'PostHog AI',
+              toolName: typeof data.tool_name === 'string' ? data.tool_name : 'Hoggium AI',
               ...(typeof data.original_tool_call_id === 'string' ? { toolCallId: data.original_tool_call_id } : {}),
           }
         : null
@@ -139,7 +139,7 @@ export function appendClassicMessage(state: ClassicState, data: Record<string, u
         progress: data.type === 'ai' ? null : state.progress,
         error:
             data.type === 'ai/failure'
-                ? String(data.content || 'PostHog AI ran into a problem. Try again.')
+                ? String(data.content || 'Hoggium AI ran into a problem. Try again.')
                 : state.error,
     }
 }
@@ -198,7 +198,7 @@ export function reduceClassicEvent(state: ClassicState, event: SseEvent): Classi
             return { ...state, approval: approvalFrom(data) }
         case 'status':
             return data.type === 'generation_error'
-                ? { ...state, error: 'PostHog AI ran into a problem. Try again.' }
+                ? { ...state, error: 'Hoggium AI ran into a problem. Try again.' }
                 : state
         default:
             return state
@@ -288,7 +288,7 @@ export function classicThreadItems(state: ClassicState, projectUrl: string, work
                         {
                             kind: 'error',
                             id: message.id,
-                            message: text || 'PostHog AI ran into a problem. Try again.',
+                            message: text || 'Hoggium AI ran into a problem. Try again.',
                             variant: 'error',
                         },
                     ]

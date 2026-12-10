@@ -3,6 +3,7 @@ import { useActions, useValues } from 'kea'
 import { LemonBanner, LemonButton } from '@posthog/lemon-ui'
 
 import { LemonProgress } from 'lib/lemon-ui/LemonProgress'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { teamLogic } from 'scenes/teamLogic'
 import { urls } from 'scenes/urls'
 
@@ -14,6 +15,7 @@ export function SelfDrivingTrialUsage(): JSX.Element | null {
     const logic = selfDrivingTrialLogic({ teamId: currentTeamId! })
     const { trial, trialEnabled, trialLoading, error } = useValues(logic)
     const { loadTrial } = useActions(logic)
+    const { proprietaryFeaturesAvailable } = useValues(preflightLogic)
 
     if (!trialEnabled) {
         return null
@@ -90,10 +92,13 @@ export function SelfDrivingTrialUsage(): JSX.Element | null {
                             ? 'The trial report limit has been reached, including reports still in progress.'
                             : 'The trial allowance is exhausted.'}
                     </span>{' '}
-                    <span>Work already underway can finish at no additional charge. {continuation.message}</span>
+                    <span>
+                        Work already underway can finish at no additional charge.
+                        {proprietaryFeaturesAvailable ? ` ${continuation.message}` : ''}
+                    </span>
                 </p>
             )}
-            {exhausted && trial.new_work_paused && (
+            {exhausted && trial.new_work_paused && proprietaryFeaturesAvailable && (
                 <LemonButton className="self-start" type="primary" to={urls.organizationBilling()}>
                     {continuation.action}
                 </LemonButton>

@@ -152,11 +152,11 @@ def _ensure_django_setup() -> None:
     The sandbox module transitively imports ``products.tasks.backend.models``
     which references Django ORM models, so we *do* have to call
     ``django.setup()``. Side-channel env vars suppress the parts of
-    PostHog's app-init that would otherwise connect to Postgres / Redis:
+    Hoggium's app-init that would otherwise connect to Postgres / Redis:
 
     - ``OPT_OUT_CAPTURE=1`` disables ``posthoganalytics`` self-capture
       (skips ``initialize_self_capture_api_token`` Postgres call in
-      ``PostHogConfig.ready``).
+      ``HoggiumConfig.ready``).
     - ``SANDBOX_PROVIDER=docker`` makes the module-level
       ``Sandbox = get_sandbox_class()`` in sandbox.py avoid importing
       ``modal_sandbox``.

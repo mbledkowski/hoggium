@@ -44,9 +44,9 @@ class TestLockfileMerge:
                 id="peer-suffixed-version-resolves",
             ),
             pytest.param(
-                "      '@posthog/mcp-analytics':\n        specifier: 'catalog:'\n        version: '@posthog/mcp@0.16.3'\n",
+                "      '@posthog/mcp-analytics':\n        specifier: 'catalog:'\n        version: '@hoggium/mcp@0.16.3'\n",
                 "",
-                "  '@posthog/mcp@0.16.3': {}\n",
+                "  '@hoggium/mcp@0.16.3': {}\n",
                 "'9.0'",
                 [],
                 id="aliased-dependency-resolves-by-version-alone",

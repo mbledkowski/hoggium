@@ -6,19 +6,19 @@ import {
 import {
   REPORT_IMPLEMENTATION_LABELS,
   type ReportImplementationState,
-} from "@posthog/core/inbox/reportImplementation";
+} from "@hoggium/core/inbox/reportImplementation";
 import {
   deriveHeadline,
   humanizeReportTitle,
   parseConventionalCommitTitle,
   parsePrUrl,
-} from "@posthog/core/inbox/reportPresentation";
+} from "@hoggium/core/inbox/reportPresentation";
 import { dismissalReasonLabel } from "@posthog/shared/dismissalReasons";
 import type { SignalReport } from "@posthog/shared/types";
-import { ConventionalCommitScopeTag } from "@posthog/ui/features/inbox/components/ConventionalCommitScopeTag";
-import { InboxMetaSourceStack } from "@posthog/ui/features/inbox/components/InboxMetaSourceStack";
-import { SignalReportPriorityBadge } from "@posthog/ui/features/inbox/components/utils/SignalReportPriorityBadge";
-import { RelativeTimestamp } from "@posthog/ui/primitives/RelativeTimestamp";
+import { ConventionalCommitScopeTag } from "@hoggium/ui/features/inbox/components/ConventionalCommitScopeTag";
+import { InboxMetaSourceStack } from "@hoggium/ui/features/inbox/components/InboxMetaSourceStack";
+import { SignalReportPriorityBadge } from "@hoggium/ui/features/inbox/components/utils/SignalReportPriorityBadge";
+import { RelativeTimestamp } from "@hoggium/ui/primitives/RelativeTimestamp";
 import type { HTMLAttributes, ReactNode } from "react";
 
 export interface InboxReportRowViewProps {

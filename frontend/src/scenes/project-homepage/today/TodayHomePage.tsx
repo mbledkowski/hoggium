@@ -2,7 +2,7 @@ import { useActions, useValues } from 'kea'
 import { router } from 'kea-router'
 import { Suspense, useLayoutEffect, useRef } from 'react'
 
-import { Button, Text } from '@posthog/quill'
+import { Button, Text } from '@hoggium/quill'
 import { PostHogErrorBoundary } from '@posthog/react'
 
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
@@ -26,7 +26,7 @@ import { TodayPulseSection } from './TodayPulseSection'
 import { TodayRecents } from './TodayRecents'
 import { TodaySampleBanner } from './TodaySampleBanner'
 
-// Its pickers bring in the PostHog AI 1.0 context and mode logic, so only people on 1.0 load them.
+// Its pickers bring in the Hoggium AI 1.0 context and mode logic, so only people on 1.0 load them.
 const TodayHomeClassicComposer = lazyWithRetry(() =>
     import('./TodayHomeClassicComposer').then((m) => ({ default: m.TodayHomeClassicComposer }))
 )

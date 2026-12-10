@@ -530,7 +530,7 @@ class AlertConfiguration(ModelActivityMixin, CreatedMetaFields, UUIDTModel):
         if calculation_interval != AlertCalculationInterval.EVERY_15_MINUTES:
             return None
         if not cls.supports_high_frequency_intervals(organization):
-            return "15-minute alert intervals require a Boost, Scale, or Enterprise platform add-on."
+            return "15-minute alert intervals are not available on this installation."
         return None
 
     @classmethod
@@ -543,7 +543,7 @@ class AlertConfiguration(ModelActivityMixin, CreatedMetaFields, UUIDTModel):
         if calculation_interval != AlertCalculationInterval.REAL_TIME:
             return None
         if not organization.is_feature_available(AvailableFeature.REAL_TIME_ALERTS):
-            return "Real-time alert intervals require a Scale or Enterprise plan."
+            return "Real-time alert intervals are not available on this installation."
         return None
 
     @classmethod

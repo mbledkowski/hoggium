@@ -2,14 +2,14 @@ import {
   deriveTaskData,
   narrowFullTask,
   type TaskSession,
-} from "@posthog/core/sidebar/buildSidebarData";
-import type { TaskData } from "@posthog/core/sidebar/sidebarData.types";
+} from "@hoggium/core/sidebar/buildSidebarData";
+import type { TaskData } from "@hoggium/core/sidebar/sidebarData.types";
 import type { Task } from "@posthog/shared/domain-types";
-import { useSessionForTask } from "@posthog/ui/features/sessions/useSession";
-import { usePinnedTasks } from "@posthog/ui/features/sidebar/usePinnedTasks";
-import { useTaskViewed } from "@posthog/ui/features/sidebar/useTaskViewed";
-import { useSuspendedTaskIds } from "@posthog/ui/features/suspension/useSuspendedTaskIds";
-import { useWorkspace } from "@posthog/ui/features/workspace/useWorkspace";
+import { useSessionForTask } from "@hoggium/ui/features/sessions/useSession";
+import { usePinnedTasks } from "@hoggium/ui/features/sidebar/usePinnedTasks";
+import { useTaskViewed } from "@hoggium/ui/features/sidebar/useTaskViewed";
+import { useSuspendedTaskIds } from "@hoggium/ui/features/suspension/useSuspendedTaskIds";
+import { useWorkspace } from "@hoggium/ui/features/workspace/useWorkspace";
 import { useMemo } from "react";
 
 const EMPTY_SET: ReadonlySet<string> = new Set();

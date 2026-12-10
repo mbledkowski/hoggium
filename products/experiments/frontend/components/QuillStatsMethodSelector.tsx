@@ -1,6 +1,6 @@
 import { useId } from 'react'
 
-import { Field, FieldContent, FieldDescription, FieldLabel, RadioGroup, RadioGroupItem } from '@posthog/quill'
+import { Field, FieldContent, FieldDescription, FieldLabel, RadioGroup, RadioGroupItem } from '@hoggium/quill'
 
 import { ExperimentStatsMethod } from '~/types'
 

@@ -12,7 +12,7 @@ import {
     Skeleton,
     Spinner,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { QuillActivityLogRow } from 'lib/components/ActivityLog/QuillActivityLogRow'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'

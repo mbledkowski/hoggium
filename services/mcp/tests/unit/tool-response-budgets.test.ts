@@ -2,7 +2,6 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { estimateTokens } from '@/lib/estimate-tokens'
 import { formatResponse } from '@/lib/response'
-import { GENERATED_TOOLS as BILLING_TOOLS } from '@/tools/generated/billing'
 import { GENERATED_TOOLS as CORE_TOOLS } from '@/tools/generated/core'
 import { GENERATED_TOOLS as LOGS_TOOLS } from '@/tools/generated/logs'
 import { GENERATED_TOOLS as PRODUCT_ANALYTICS_TOOLS } from '@/tools/generated/product_analytics'
@@ -15,14 +14,12 @@ const LOGS_TOKEN_BUDGET = 20_000
 const INSIGHTS_TOKEN_BUDGET = 18_000
 const INBOX_TOKEN_BUDGET = 10_000
 const PROJECT_TOKEN_BUDGET = 1_200
-const BILLING_TOKEN_BUDGET = 9_000
 const WORKFLOW_TOKEN_BUDGET = 5_000
 
 const LOG_ROW_COUNT = 100
 const POD_COUNT = 3
 const INSIGHT_COUNT = 100
 const REPORT_COUNT = 20
-const FEATURE_COUNT = 200
 const EMAIL_STEP_COUNT = 4
 
 const EMAIL_DESIGN_PATH = 'actions.*.config.inputs.email.value.design'
@@ -474,116 +471,6 @@ function createProject(): Record<string, unknown> {
     }
 }
 
-const BILLING_PRODUCTS = [
-    'product_analytics',
-    'session_replay',
-    'feature_flags',
-    'surveys',
-    'error_tracking',
-    'data_warehouse',
-    'llm_analytics',
-    'logs',
-    'workflows',
-    'platform_and_support',
-]
-
-function createTiers(): Record<string, unknown>[] {
-    return [0, 1, 2, 3, 4, 5].map((index) => ({
-        flat_amount_usd: '0',
-        unit_amount_usd: index === 0 ? '0' : (0.0005 / index).toFixed(7),
-        up_to: index === 5 ? null : 1_000_000 * 10 ** index,
-        current_amount_usd: index < 2 ? '12.50' : '0.00',
-        current_usage: index < 2 ? 1_000_000 : 0,
-        projected_usage: index < 2 ? 1_400_000 : null,
-        projected_amount_usd: index < 2 ? '17.50' : null,
-    }))
-}
-
-function createBillingProduct(key: string): Record<string, unknown> {
-    const name = key.replace(/_/g, ' ')
-    return {
-        name,
-        type: key,
-        description: `Everything ${name} offers, with generous free usage every month and fair prices after that.`,
-        docs_url: `https://posthog.com/docs/${key}`,
-        usage_key: `${key}_events`,
-        unit: 'event',
-        unit_amount_usd: null,
-        price_description: null,
-        subscribed: true,
-        free_allocation: 1_000_000,
-        current_usage: 2_000_000,
-        projected_usage: 2_800_000,
-        current_amount_usd: '12.50',
-        projected_amount_usd: '17.50',
-        projected_amount_usd_with_limit: '17.50',
-        usage_limit: null,
-        has_exceeded_limit: false,
-        percentage_usage: 0.2,
-        tiers: createTiers(),
-        addons: [
-            {
-                name: `${name} boost`,
-                type: `${key}_boost`,
-                description: `Adds longer retention and priority processing to ${name}, billed on the same usage.`,
-                docs_url: `https://posthog.com/docs/${key}/boost`,
-                usage_key: `${key}_events`,
-                unit: 'event',
-                unit_amount_usd: null,
-                price_description: null,
-                subscribed: false,
-                included_with_main_product: false,
-                included_if: null,
-                current_amount_usd: null,
-                current_usage: 0,
-                projected_usage: 0,
-                projected_amount_usd: null,
-                usage_limit: null,
-                tiers: createTiers(),
-            },
-        ],
-    }
-}
-
-function createBillingOverview(): Record<string, unknown> {
-    return {
-        customer_id: 'cus_example0000000001',
-        billing_plan: 'paid',
-        subscription_level: 'paid',
-        has_active_subscription: true,
-        is_annual_plan_customer: false,
-        free_trial_until: null,
-        current_total_amount_usd: '125.00',
-        current_total_amount_usd_after_discount: '125.00',
-        projected_total_amount_usd: '175.00',
-        projected_total_amount_usd_after_discount: '175.00',
-        projected_total_amount_usd_with_limit: '175.00',
-        projected_total_amount_usd_with_limit_after_discount: '175.00',
-        discount_amount_usd: null,
-        discount_percent: null,
-        startup_program_label: null,
-        startup_program_label_previous: null,
-        external_billing_provider_invoices_url: null,
-        products: BILLING_PRODUCTS.map(createBillingProduct),
-        available_product_features: Array.from({ length: FEATURE_COUNT }, (_, index) => ({
-            key: `${BILLING_PRODUCTS[index % BILLING_PRODUCTS.length]}_feature_${index}`,
-            name: `Widget feature ${index}`,
-            description: `Lets your team use widget feature ${index} across every project in the organization.`,
-            unit: index % 10 === 0 ? 'years' : null,
-            limit: index % 10 === 0 ? 7 : null,
-            note: null,
-            is_plan_default: true,
-        })),
-        usage_summary: Object.fromEntries(
-            BILLING_PRODUCTS.map((key) => [`${key}_events`, { usage: 2_000_000, limit: null }])
-        ),
-        billing_period: { current_period_start: '2026-10-01', current_period_end: '2026-11-01', interval: 'month' },
-        custom_limits_usd: { product_analytics: 500 },
-        next_period_custom_limits_usd: {},
-        trial: null,
-        billing_managed_by_partner: null,
-    }
-}
 
 /** Compiled bytecode repeats each templated string as a list of string-table chunks. */
 function compileTemplate(source: string): unknown[] {
@@ -863,39 +750,6 @@ describe('tool response budgets', () => {
         })
     })
 
-    describe('billing-overview-get', () => {
-        const tool = BILLING_TOOLS['billing-overview-get']!()
-
-        async function shapeBilling(): Promise<Record<string, any>> {
-            return (await tool.handler(createMockContext(createBillingOverview()), tool.schema.parse({}))) as Record<
-                string,
-                any
-            >
-        }
-
-        it(`keeps ${BILLING_PRODUCTS.length} products and ${FEATURE_COUNT} features within the response budget`, async () => {
-            expect(estimateTokens(formatResponse(await shapeBilling()))).toBeLessThan(BILLING_TOKEN_BUDGET)
-        })
-
-        it('keeps the feature keys and the usage and spend an agent reports', async () => {
-            const billing = await shapeBilling()
-
-            expect(billing.available_product_features[10]).toEqual({
-                key: 'product_analytics_feature_10',
-                name: 'Widget feature 10',
-                unit: 'years',
-                limit: 7,
-            })
-            expect(billing.products[0]).toMatchObject({
-                type: 'product_analytics',
-                subscribed: true,
-                current_usage: 2_000_000,
-                projected_amount_usd: '17.50',
-                has_exceeded_limit: false,
-            })
-            expect(billing.custom_limits_usd).toEqual({ product_analytics: 500 })
-        })
-    })
 
     describe('workflows-get', () => {
         const tool = WORKFLOWS_TOOLS['workflows-get']!()

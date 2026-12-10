@@ -32,7 +32,7 @@ pub struct Args {
 
     /// Include source code files in the upload.
     /// When enabled, project source files referenced by DWARF debug info are
-    /// bundled in, allowing PostHog to display source context around frames.
+    /// bundled in, allowing Hoggium to display source context around frames.
     /// Implies --force unless --skip-on-conflict is set.
     #[arg(long, default_value_t = false)]
     pub include_source: bool,

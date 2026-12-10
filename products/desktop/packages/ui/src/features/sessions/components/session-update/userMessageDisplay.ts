@@ -1,9 +1,9 @@
 import {
   type InjectedBlock,
   splitInjectedBlocks,
-} from "@posthog/core/editor/injectedBlocks";
-import { resolveMessageAttachments } from "@posthog/core/sessions/promptContent";
-import type { UserMessageAttachment } from "@posthog/ui/features/sessions/userMessageTypes";
+} from "@hoggium/core/editor/injectedBlocks";
+import { resolveMessageAttachments } from "@hoggium/core/sessions/promptContent";
+import type { UserMessageAttachment } from "@hoggium/ui/features/sessions/userMessageTypes";
 import { collapsePiSkillInvocation } from "./piSkillInvocation";
 
 export interface UserMessageParts {

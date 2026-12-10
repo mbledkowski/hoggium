@@ -1,7 +1,7 @@
 import { BindLogic, useActions, useValues } from 'kea'
 import { Form } from 'kea-forms'
 
-import { Dialog, DialogContent } from '@posthog/quill'
+import { Dialog, DialogContent } from '@hoggium/quill'
 
 import { closesIntoLemonPopover } from 'lib/components/QuillSurface/closesIntoLemonPopover'
 import { QuillSurfaceContext } from 'lib/ui/QuillSurface/quillSurfaceContext'

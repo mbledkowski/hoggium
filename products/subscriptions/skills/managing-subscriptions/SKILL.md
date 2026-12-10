@@ -3,7 +3,7 @@ name: managing-subscriptions
 metadata:
   audience: customer
 description: >
-  Create and manage scheduled PostHog subscriptions for insight snapshots,
+  Create and manage scheduled Hoggium subscriptions for insight snapshots,
   dashboard snapshots, and AI prompt reports. Use when a user wants recurring
   email, Slack, or Microsoft Teams delivery; an AI summary; delivery history;
   schedule or recipient changes; a test delivery; pause, resume, or deletion;
@@ -176,4 +176,4 @@ Create a new subscription if the user needs it again.
 - `creating-ai-subscription`: Create a report from a free-text AI prompt.
 - `building-a-dashboard`: Create a dashboard before you subscribe to it.
 - `managing-reminders`: Schedule a private prompt to inspect a resource.
-- `understanding-billing-usage`: Investigate PostHog AI credit use.
+- `understanding-billing-usage`: Investigate Hoggium AI credit use.

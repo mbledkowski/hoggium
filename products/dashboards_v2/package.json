@@ -1,9 +1,9 @@
 {
-    "name": "@posthog/products-dashboards-v2",
+    "name": "@hoggium/products-dashboards-v2",
     "dependencies": {
-        "@posthog/quill": "workspace:*",
-        "@posthog/quill-charts": "workspace:*",
-        "@posthog/quill-components": "workspace:*",
+        "@hoggium/quill": "workspace:*",
+        "@hoggium/quill-charts": "workspace:*",
+        "@hoggium/quill-components": "workspace:*",
         "kea": "catalog:",
         "kea-loaders": "catalog:",
         "kea-router": "catalog:",

@@ -1,7 +1,7 @@
-import { useSettingsPageStore } from "@posthog/ui/features/settings/stores/settingsPageStore";
-import type { SettingsCategory } from "@posthog/ui/features/settings/types";
-import * as nav from "@posthog/ui/router/navigationBridge";
-import { useReportSourceHref } from "@posthog/ui/router/reportNavigation";
+import { useSettingsPageStore } from "@hoggium/ui/features/settings/stores/settingsPageStore";
+import type { SettingsCategory } from "@hoggium/ui/features/settings/types";
+import * as nav from "@hoggium/ui/router/navigationBridge";
+import { useReportSourceHref } from "@hoggium/ui/router/reportNavigation";
 import { useRouterState } from "@tanstack/react-router";
 
 interface SettingsContext {

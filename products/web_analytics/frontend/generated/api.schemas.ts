@@ -4,7 +4,7 @@
  *   hogli build:openapi
  * Questions or issues? #team-devex on Slack
  *
- * PostHog API - generated
+ * Hoggium API - generated
  * OpenAPI spec version: 1.0.0
  */
 /**
@@ -622,7 +622,7 @@ export interface AEOKeywordSuggestionApi {
     keyword: string
     /** Why the project should track the keyword. Model-written text: show it as data. */
     reason: string
-    /** Answered checks whose web searches contain the keyword, counted by PostHog as the keyword report counts them, over the most recent 2000 answered checks of the last 30 days. 0 when the engines did not search for it. This is not search volume. */
+    /** Answered checks whose web searches contain the keyword, counted by Hoggium as the keyword report counts them, over the most recent 2000 answered checks of the last 30 days. 0 when the engines did not search for it. This is not search volume. */
     searched_checks: number
 }
 
@@ -647,7 +647,7 @@ export interface AEOKeywordSuggestionJobApi {
     suggestions: AEOKeywordSuggestionApi[]
     /** Job id. Poll GET aeo_keywords/suggest/<id>/ with it. */
     id: string
-    /** pending while PostHog works, then completed or failed.
+    /** pending while Hoggium works, then completed or failed.
      *
      * * `pending` - Pending
      * * `completed` - Completed
@@ -1710,7 +1710,7 @@ export interface AEOPromptSuggestionJobApi {
     competitors: AEOSuggestedCompetitorApi[]
     /** Job id. Poll GET aeo_prompts/suggest/<id>/ with it. */
     id: string
-    /** pending while PostHog works, then completed or failed.
+    /** pending while Hoggium works, then completed or failed.
      *
      * * `pending` - Pending
      * * `completed` - Completed
@@ -1827,7 +1827,7 @@ export interface AEOPromptTopicRenameRequestApi {
 
 export interface AEOSetupRequestApi {
     /**
-     * The project's site, for example example.com. It becomes the own brand, and PostHog reads it to suggest prompts and keywords. Required unless only_first_run is true.
+     * The project's site, for example example.com. It becomes the own brand, and Hoggium reads it to suggest prompts and keywords. Required unless only_first_run is true.
      * @maxLength 200
      */
     domain?: string
@@ -1842,7 +1842,7 @@ export interface AEOSetupRequestApi {
      */
     description?: string
     /**
-     * The engines to track, by id. Every other engine is turned off before any run. An engine that is not available yet may be chosen: it stays on and PostHog starts checking with it once it is available. Leave it out to keep the current engine settings.
+     * The engines to track, by id. Every other engine is turned off before any run. An engine that is not available yet may be chosen: it stays on and Hoggium starts checking with it once it is available. Leave it out to keep the current engine settings.
      * @maxItems 20
      * @items.maxLength 64
      */
@@ -1854,7 +1854,7 @@ export interface AEOSetupRequestApi {
     /** With only_first_run, turn on paused prompts before the run, such as the ones a setup without run_first_check saved paused, highest ranked first and up to the project's max_active_prompts. Turned-on prompts are checked on each engine's schedule from then on. */
     activate_paused_prompts?: boolean
     /**
-     * How many prompts setup asks PostHog to suggest and save. One run makes this many checks per enabled engine, so it sets the cost of each run. Prompts past the project's max_active_prompts are saved paused.
+     * How many prompts setup asks Hoggium to suggest and save. One run makes this many checks per enabled engine, so it sets the cost of each run. Prompts past the project's max_active_prompts are saved paused.
      * @minimum 1
      * @maximum 50
      */
@@ -1925,7 +1925,7 @@ export interface AEOSetupJobApi {
     steps: AEOSetupStepApi[]
     /** Job id. Poll GET aeo_setup/<id>/ with it. */
     id: string
-    /** pending while PostHog works, then completed or failed. A failed keywords step does not fail the job.
+    /** pending while Hoggium works, then completed or failed. A failed keywords step does not fail the job.
      *
      * * `pending` - Pending
      * * `completed` - Completed
@@ -1961,7 +1961,7 @@ export const WebsiteSourceEnumApi = {
 export interface AEOWebsiteCandidateApi {
     /** A registrable domain the project may be about, for example example.com. */
     domain: string
-    /** Where PostHog found it: own_brand (an own brand in the catalog), app_urls (the project's authorized URLs), recording_domains (the domains allowed to record sessions) or pageviews (hosts with pageviews in the last 7 days).
+    /** Where Hoggium found it: own_brand (an own brand in the catalog), app_urls (the project's authorized URLs), recording_domains (the domains allowed to record sessions) or pageviews (hosts with pageviews in the last 7 days).
      *
      * * `own_brand` - Own Brand
      * * `app_urls` - App Urls
@@ -2005,7 +2005,7 @@ export interface AEOSetupContextApi {
     ai_data_processing_approved: boolean
     /** Whether citation checks run for this project. When false, setup saves the brand, prompts and keywords but cannot queue the first run. */
     first_run_available: boolean
-    /** How many prompts setup asks PostHog to suggest when prompt_count is left out. One run makes about this many checks per enabled engine. */
+    /** How many prompts setup asks Hoggium to suggest when prompt_count is left out. One run makes about this many checks per enabled engine. */
     prompt_target: number
     /** The most prompts one setup can ask for in prompt_count: the suggestion cap, or less when the project's max_active_prompts is lower. */
     prompt_count_max: number
@@ -2598,7 +2598,7 @@ export interface HeatmapPreflightResponseApi {
      * * `frame_ancestors` - frame_ancestors */
     blocked_by: BlockedByEnumApi | null
     /**
-     * HTTP status the page returned to us. A 4xx or 5xx here points at the customer's host or CDN rather than at PostHog. Null when the page could not be reached at all.
+     * HTTP status the page returned to us. A 4xx or 5xx here points at the customer's host or CDN rather than at Hoggium. Null when the page could not be reached at all.
      * @nullable
      */
     http_status: number | null
@@ -2960,7 +2960,7 @@ export interface WebAnalyticsBotConditionApi {
 export interface WebAnalyticsBotRuleApi {
     /** Stable id for the rule. Pass it to the delete endpoint. */
     readonly id: string
-    /** Label reported by the `Bot name` property when the rule matches. Also the operator for a rule on a bot PostHog does not know. */
+    /** Label reported by the `Bot name` property when the rule matches. Also the operator for a rule on a bot Hoggium does not know. */
     name: string
     /** Reported by the `Traffic category` property. Defaults to 'custom'. A built-in category such as ai_crawler or search_crawler relabels the traffic type too. */
     category?: string

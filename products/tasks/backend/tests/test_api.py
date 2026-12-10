@@ -89,12 +89,7 @@ from products.tasks.backend.facade.profiles import (
 from products.tasks.backend.facade.repo_selection import RepoSelectionResult
 from products.tasks.backend.facade.run_config import TaskArtifactAdapter, TaskArtifactType
 from products.tasks.backend.logic.services.ai_run_defaults import update_team_ai_run_preferences
-from products.tasks.backend.logic.services.code_usage_gate import (
-    CodeUsageStatus,
-    code_access_required_response,
-    get_posthog_code_usage,
-    usage_limit_response,
-)
+from products.tasks.backend.logic.services.code_usage_gate import code_access_required_response, usage_limit_response
 from products.tasks.backend.logic.services.connection_token import (
     create_codex_subscription_run_token,
     create_sandbox_event_ingest_token,
@@ -148,8 +143,6 @@ from products.tasks.backend.presentation.serializers import (
 from products.tasks.backend.presentation.views import api as views_api
 from products.tasks.backend.redis import get_tasks_cache, get_tasks_stream_redis_sync
 from products.tasks.backend.temporal.process_task.utils import get_cached_github_user_token
-
-from ee.billing.quota_limiting import QuotaResource
 
 SLACK_PROFILE = get_task_profile("slack")
 
@@ -223,16 +216,8 @@ vbMnD1ZQKgL8LHgb02cbTsc=
 
 # A discuss-report kickoff prompt: the report URL line the web app prepends, then the user's question.
 _DISCUSS_PROMPT = (
-    "Answer this question about the PostHog Inbox report at "
+    "Answer this question about the Hoggium Inbox report at "
     "https://us.posthog.com/project/2/inbox/reports/x:\n\nIs this still happening?"
-)
-
-
-OVER_LIMIT = CodeUsageStatus(
-    is_rate_limited=True,
-    limit_type="burst",
-    reset_at="2026-06-09T00:00:00Z",
-    is_pro=False,
 )
 
 
@@ -240,7 +225,6 @@ ACP_RUN_DEFAULT = {"runtime_adapter": "claude", "model": "claude-opus-4-8", "rea
 
 
 class BaseTaskAPITest(TestCase):
-    OVER_LIMIT: ClassVar[CodeUsageStatus] = OVER_LIMIT
     organization: ClassVar[Organization]
     team: ClassVar[Team]
     user: ClassVar[User]
@@ -3112,8 +3096,8 @@ class TestTaskAPI(BaseTaskAPITest):
         response = self.client.post(
             "/api/projects/@current/tasks/",
             {
-                "title": "New PostHog AI task",
-                "description": "Created from the PostHog AI task tracker",
+                "title": "New Hoggium AI task",
+                "description": "Created from the Hoggium AI task tracker",
                 "origin_product": Task.OriginProduct.POSTHOG_AI,
                 "repository": "posthog/posthog",
             },
@@ -3664,7 +3648,7 @@ class TestTaskAPI(BaseTaskAPITest):
 
         report = SignalReport.objects.create(team=self.team, title="Checkout errors spiked")
         response = self._post_discussion_task(
-            report.id, description="Let's discuss this PostHog Inbox report: x\n\n   "
+            report.id, description="Let's discuss this Hoggium Inbox report: x\n\n   "
         )
 
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
@@ -6923,7 +6907,7 @@ class TestTaskAPI(BaseTaskAPITest):
             ("organization", "other", ["posthog/posthog", "other/repo1", "other/repo2"], [1, 2]),
             # Case insensitive tests
             ("repository", "PostHog/PostHog", ["posthog/posthog", "posthog/posthog-js"], [0]),
-            ("repository", "PostHog", ["posthog/posthog", "other/posthog"], [0, 1]),
+            ("repository", "Hoggium", ["posthog/posthog", "other/posthog"], [0, 1]),
             ("organization", "PostHog", ["posthog/posthog", "posthog/posthog-js", "other/repo"], [0, 1]),
         ]
     )
@@ -8526,8 +8510,8 @@ class TestTaskRunAPI(BaseTaskAPITest):
         task = Task.objects.create(
             team=self.team,
             created_by=self.user,
-            title="Install PostHog",
-            description="Set up PostHog",
+            title="Install Hoggium",
+            description="Set up Hoggium",
             origin_product=origin_product,
             repository="posthog/posthog-js",
         )
@@ -12845,8 +12829,7 @@ class TestTaskRunAPI(BaseTaskAPITest):
         self.assertEqual(decoded["user_id"], self.user.id)
         self.assertIn("exp", decoded)
 
-    @patch("products.tasks.backend.logic.services.code_usage_gate.get_posthog_code_usage")
-    def test_connection_token_requires_code_access(self, mock_usage):
+    def test_connection_token_requires_code_access(self):
         self.set_tasks_feature_flag(False)
         task = self.create_task()
         run = TaskRun.objects.create(task=task, team=self.team, status=TaskRun.Status.IN_PROGRESS)
@@ -12856,18 +12839,6 @@ class TestTaskRunAPI(BaseTaskAPITest):
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
         self.assertEqual(response.json()["code"], "code_access_required")
         self.assertEqual(response.json()["reason"], "startup_plan")
-        mock_usage.assert_not_called()
-
-    @patch("products.tasks.backend.logic.services.code_usage_gate.get_posthog_code_usage")
-    def test_connection_token_keeps_usage_backstop(self, mock_usage):
-        mock_usage.return_value = self.OVER_LIMIT
-        task = self.create_task()
-        run = TaskRun.objects.create(task=task, team=self.team, status=TaskRun.Status.IN_PROGRESS)
-
-        response = self.client.get(f"/api/projects/@current/tasks/{task.id}/runs/{run.id}/connection_token/")
-
-        self.assertEqual(response.status_code, status.HTTP_429_TOO_MANY_REQUESTS)
-        self.assertEqual(response.json()["code"], "usage_limit_exceeded")
 
     @override_settings(SANDBOX_JWT_PRIVATE_KEY=TEST_RSA_PRIVATE_KEY)
     def test_connection_token_has_correct_expiry(self):
@@ -12912,9 +12883,25 @@ class TestTaskRunAPI(BaseTaskAPITest):
         self.assertIn("distinct_id", decoded)
         self.assertEqual(decoded["distinct_id"], self.user.distinct_id)
 
+
+class TestTaskRunStreamTokenAPI(BaseTaskAPITest):
+    """Stream-token minting and routing, which need none of the base fixture's access stand-ins.
+
+    ``BaseTaskAPITest.setUp`` patches ``logic.services.warm``, a module that imports ``ee.billing`` and
+    cannot load without the enterprise edition. Nothing on the ``stream_token`` path reads a feature
+    flag, quota or access decision, so this fixture stops at signing in.
+    """
+
+    def setUp(self):
+        self.client = APIClient()
+        self.client.force_authenticate(self.user)
+        # DRF throttle history lives in the default cache keyed by user pk; without this it
+        # accumulates across tests (APIBaseTest clears it in setUp for the same reason).
+        cache.clear()
+
     @override_settings(SANDBOX_JWT_PRIVATE_KEY=TEST_RSA_PRIVATE_KEY)
-    @override_settings(SANDBOX_JWT_PUBLIC_KEY=None)
-    def test_stream_token_returns_run_scoped_jwt(self):
+    @override_settings(SANDBOX_JWT_PUBLIC_KEY=None, TASKS_AGENT_PROXY_PUBLIC_URL=None)
+    def test_stream_token_returns_run_scoped_jwt(self) -> None:
         reset_sandbox_jwt_key_cache()
 
         task = self.create_task()
@@ -16577,23 +16564,6 @@ class TestTaskRunCommandAPI(BaseTaskAPITest):
         self.assertEqual(response.json()["code"], expected_code)
         mock_post.assert_not_called()
 
-    @patch("products.tasks.backend.presentation.views.api.http_requests.post")
-    @patch("products.tasks.backend.logic.services.code_usage_gate.get_posthog_code_usage")
-    def test_command_side_question_respects_usage_limit(self, mock_gate, mock_post):
-        mock_gate.return_value = OVER_LIMIT
-        task = self.create_task()
-        run = self._create_run_with_sandbox(task)
-
-        response = self.client.post(
-            self._command_url(task, run),
-            {"jsonrpc": "2.0", "method": "side_question", "params": {"question": "why?"}, "id": "req-btw"},
-            format="json",
-        )
-
-        self.assertEqual(response.status_code, status.HTTP_429_TOO_MANY_REQUESTS)
-        self.assertEqual(response.json()["code"], "usage_limit_exceeded")
-        mock_post.assert_not_called()
-
     @override_settings(AI_CREDITS_COMPUTE_BILLED_ORIGINS=["slack"])
     def test_compute_usage_returns_only_the_requested_runs_compute_and_its_meter(self):
         rate_start = datetime(2026, 8, 1, tzinfo=UTC)
@@ -17395,7 +17365,7 @@ class TestTaskRunCommandAPI(BaseTaskAPITest):
     def test_command_no_control_verb_telemetry_for_non_posthog_ai(self, mock_post, mock_capture):
         reset_sandbox_jwt_key_cache()
         self._mock_agent_response(mock_post, {"jsonrpc": "2.0", "id": "req-2", "result": {"cancelled": True}})
-        # USER_CREATED task (e.g. PostHog Desktop) — the generic relay must not emit PostHog AI funnels.
+        # USER_CREATED task (e.g. Hoggium Desktop) — the generic relay must not emit Hoggium AI funnels.
         task = self.create_task()
         run = self._create_run_with_sandbox(task)
 
@@ -17455,7 +17425,7 @@ class TestTaskRunCommandAPI(BaseTaskAPITest):
         self.assertEqual(self._capture_calls_for_event(mock_capture, "task_run_cancelled"), [])
 
     def test_command_denied_for_other_users_posthog_ai_run(self):
-        # Auth equivalence for the relay cutover: a same-team user who did not create the PostHog AI
+        # Auth equivalence for the relay cutover: a same-team user who did not create the Hoggium AI
         # task cannot command its run (404 via task_visibility_q), matching the conversation layer's
         # `conversation.user == request.user` check. Removing the conversation-layer check is safe.
         other_user = self.create_organization_user("victim")
@@ -18717,8 +18687,7 @@ class TestCloudUsageGate(BaseTaskAPITest):
         self.assertFalse(Task.objects.filter(title="Blocked discussion").exists())
 
     @patch("products.tasks.backend.presentation.views.api._is_internal_debug_team", return_value=True)
-    @patch("products.tasks.backend.logic.services.code_usage_gate.get_posthog_code_usage")
-    def test_start_run_create_without_code_access_creates_no_task(self, mock_gate, _mock_internal_team):
+    def test_start_run_create_without_code_access_creates_no_task(self, _mock_internal_team):
         self.set_tasks_feature_flag(False)
 
         response = self.client.post(
@@ -18729,11 +18698,9 @@ class TestCloudUsageGate(BaseTaskAPITest):
 
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
         self.assertFalse(Task.objects.filter(title="Blocked task").exists())
-        mock_gate.assert_not_called()
 
     @patch("products.tasks.backend.presentation.views.api._is_internal_debug_team", return_value=True)
-    @patch("products.tasks.backend.logic.services.code_usage_gate.get_posthog_code_usage")
-    def test_start_run_signal_implementation_rejects_unsupported_origin(self, mock_gate, _mock_internal_team):
+    def test_start_run_signal_implementation_rejects_unsupported_origin(self, _mock_internal_team):
         from products.signals.backend.models import SignalReport
 
         self.set_tasks_feature_flag(False)
@@ -18752,21 +18719,6 @@ class TestCloudUsageGate(BaseTaskAPITest):
         )
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertFalse(Task.objects.filter(title="Blocked task").exists())
-        mock_gate.assert_not_called()
-
-    @patch("products.tasks.backend.presentation.views.api._is_internal_debug_team", return_value=True)
-    @patch("products.tasks.backend.logic.services.code_usage_gate.get_posthog_code_usage")
-    def test_start_run_create_over_limit_creates_no_task(self, mock_gate, _mock_internal_team):
-        mock_gate.return_value = self.OVER_LIMIT
-
-        response = self.client.post(
-            "/api/projects/@current/tasks/",
-            {"title": "Blocked task", "description": "Run work", "start_run": True},
-            format="json",
-        )
-
-        self.assertEqual(response.status_code, status.HTTP_429_TOO_MANY_REQUESTS)
         self.assertFalse(Task.objects.filter(title="Blocked task").exists())
 
     @patch("products.tasks.backend.presentation.views.api._is_internal_debug_team", return_value=True)
@@ -18800,20 +18752,6 @@ class TestCloudUsageGate(BaseTaskAPITest):
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
         self.assertEqual(response.json()["code"], "code_access_required")
         self.assertEqual(response.json()["reason"], "startup_plan")
-        mock_warm.assert_not_called()
-
-    @patch("products.tasks.backend.facade.api.warm_task_sandbox")
-    @patch("products.tasks.backend.presentation.views.api.TaskViewSet._warm_enabled", return_value=True)
-    @patch("products.tasks.backend.logic.services.code_usage_gate.get_posthog_code_usage")
-    def test_warm_repo_less_over_limit_returns_429_and_does_not_provision(
-        self, mock_gate, _mock_warm_enabled, mock_warm
-    ):
-        mock_gate.return_value = self.OVER_LIMIT
-
-        response = self.client.post("/api/projects/@current/tasks/warm/", {}, format="json")
-
-        self.assertEqual(response.status_code, status.HTTP_429_TOO_MANY_REQUESTS)
-        self.assertEqual(response.json()["code"], "usage_limit_exceeded")
         mock_warm.assert_not_called()
 
     @override_settings(DEBUG=False)
@@ -18906,8 +18844,7 @@ class TestCloudUsageGate(BaseTaskAPITest):
         return task
 
     @patch("products.tasks.backend.temporal.client.execute_task_processing_workflow")
-    @patch("products.tasks.backend.logic.services.code_usage_gate.get_posthog_code_usage")
-    def test_run_without_code_access_returns_403_before_usage_check(self, mock_gate, mock_workflow):
+    def test_run_without_code_access_returns_403_before_usage_check(self, mock_workflow):
         self.set_tasks_feature_flag(False)
         task = self.create_task()
 
@@ -18921,13 +18858,11 @@ class TestCloudUsageGate(BaseTaskAPITest):
         self.assertEqual(response.json()["code"], "code_access_required")
         self.assertEqual(response.json()["reason"], "startup_plan")
         self.assertFalse(TaskRun.objects.filter(task=task).exists())
-        mock_gate.assert_not_called()
         mock_workflow.assert_not_called()
 
     @parameterized.expand([True, False])
     @patch("products.tasks.backend.temporal.client.execute_task_processing_workflow")
-    @patch("products.tasks.backend.logic.services.code_usage_gate.get_posthog_code_usage")
-    def test_task_bound_internal_run_cannot_start_cloud_run(self, same_task, mock_gate, mock_workflow):
+    def test_task_bound_internal_run_cannot_start_cloud_run(self, same_task, mock_workflow):
         self.set_tasks_feature_flag(False)
         bound_task = self.create_task()
         target_task = bound_task if same_task else self.create_task()
@@ -18941,12 +18876,10 @@ class TestCloudUsageGate(BaseTaskAPITest):
 
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
         self.assertFalse(TaskRun.objects.filter(task=target_task).exists())
-        mock_gate.assert_not_called()
         mock_workflow.assert_not_called()
 
     @patch("products.tasks.backend.temporal.client.execute_task_processing_workflow")
-    @patch("products.tasks.backend.logic.services.code_usage_gate.get_posthog_code_usage")
-    def test_run_forged_signal_report_origin_without_report_still_403s(self, mock_gate, mock_workflow):
+    def test_run_forged_signal_report_origin_without_report_still_403s(self, mock_workflow):
         # `origin_product` is client input on task create, so an FK-less signal_report claim
         # must not bypass the waitlist — only a real team-scoped report link exempts a task.
         self.set_tasks_feature_flag(False)
@@ -18965,8 +18898,7 @@ class TestCloudUsageGate(BaseTaskAPITest):
         self.assertEqual(response.json()["reason"], "startup_plan")
         mock_workflow.assert_not_called()
 
-    @patch("products.tasks.backend.logic.services.code_usage_gate.get_posthog_code_usage")
-    def test_run_for_any_deactivated_org_is_forbidden_without_gateway_check(self, mock_gate):
+    def test_run_for_any_deactivated_org_is_forbidden_without_gateway_check(self):
         self.organization.is_active = False
         self.organization.is_not_active_reason = "Past due invoice"
         self.organization.save()
@@ -18981,41 +18913,8 @@ class TestCloudUsageGate(BaseTaskAPITest):
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
         self.assertEqual(response.json()["code"], "organization_deactivated")
         self.assertFalse(TaskRun.objects.filter(task=task).exists())
-        mock_gate.assert_not_called()
 
-    @patch("products.tasks.backend.logic.services.code_usage_gate.get_posthog_code_usage")
-    def test_run_over_limit_returns_429_and_creates_no_run(self, mock_gate):
-        mock_gate.return_value = self.OVER_LIMIT
-        task = self.create_task()
-
-        response = self.client.post(
-            f"/api/projects/@current/tasks/{task.id}/run/",
-            {"mode": "background"},
-            format="json",
-        )
-
-        self.assertEqual(response.status_code, status.HTTP_429_TOO_MANY_REQUESTS)
-        self.assertEqual(response.json()["code"], "usage_limit_exceeded")
-        self.assertEqual(response.json()["limit_type"], "burst")
-        self.assertFalse(TaskRun.objects.filter(task=task).exists())
-
-    @patch("products.tasks.backend.logic.services.code_usage_gate.get_posthog_code_usage")
-    def test_create_cloud_run_over_limit_returns_429_and_creates_no_run(self, mock_gate):
-        mock_gate.return_value = self.OVER_LIMIT
-        task = self.create_task()
-
-        response = self.client.post(
-            f"/api/projects/@current/tasks/{task.id}/runs/",
-            {"environment": "cloud"},
-            format="json",
-        )
-
-        self.assertEqual(response.status_code, status.HTTP_429_TOO_MANY_REQUESTS)
-        self.assertEqual(response.json()["code"], "usage_limit_exceeded")
-        self.assertFalse(TaskRun.objects.filter(task=task).exists())
-
-    @patch("products.tasks.backend.logic.services.code_usage_gate.get_posthog_code_usage")
-    def test_create_cloud_run_without_code_access_returns_403(self, mock_gate):
+    def test_create_cloud_run_without_code_access_returns_403(self):
         self.set_tasks_feature_flag(False)
         task = self.create_task()
 
@@ -19029,10 +18928,8 @@ class TestCloudUsageGate(BaseTaskAPITest):
         self.assertEqual(response.json()["code"], "code_access_required")
         self.assertEqual(response.json()["reason"], "startup_plan")
         self.assertFalse(TaskRun.objects.filter(task=task).exists())
-        mock_gate.assert_not_called()
 
-    @patch("products.tasks.backend.logic.services.code_usage_gate.get_posthog_code_usage", return_value=None)
-    def test_create_cloud_run_on_inbox_task_needs_no_code_access(self, _mock_gate):
+    def test_create_cloud_run_on_inbox_task_needs_no_code_access(self):
         self.set_tasks_feature_flag(False)
         task = self._inbox_task(Task.OriginProduct.SIGNALS_CHAT)
 
@@ -19046,8 +18943,7 @@ class TestCloudUsageGate(BaseTaskAPITest):
         self.assertTrue(TaskRun.objects.filter(task=task).exists())
 
     @patch("products.tasks.backend.temporal.client.execute_task_processing_workflow")
-    @patch("products.tasks.backend.logic.services.code_usage_gate.get_posthog_code_usage", return_value=None)
-    def test_start_on_inbox_task_needs_no_code_access(self, _mock_gate, mock_workflow):
+    def test_start_on_inbox_task_needs_no_code_access(self, mock_workflow):
         self.set_tasks_feature_flag(False)
         task = self._inbox_task(Task.OriginProduct.SIGNALS_CHAT)
         run = self._cloud_run(task)
@@ -19063,8 +18959,7 @@ class TestCloudUsageGate(BaseTaskAPITest):
 
     @patch("products.tasks.backend.temporal.client.resume_task_in_cloud_workflow")
     @patch("products.tasks.backend.facade.streams.reset_task_run_stream", return_value=True)
-    @patch("products.tasks.backend.logic.services.code_usage_gate.get_posthog_code_usage", return_value=None)
-    def test_resume_in_cloud_on_inbox_task_needs_no_code_access(self, _mock_gate, _mock_reset, mock_resume):
+    def test_resume_in_cloud_on_inbox_task_needs_no_code_access(self, _mock_reset, mock_resume):
         self.set_tasks_feature_flag(False)
         task = self._inbox_task(Task.OriginProduct.SIGNALS_CHAT)
         run = TaskRun.objects.create(
@@ -19094,9 +18989,8 @@ class TestCloudUsageGate(BaseTaskAPITest):
     )
     @patch("products.tasks.backend.facade.api.warm_task_resume_sandbox", return_value=None)
     @patch("products.tasks.backend.presentation.views.api.TaskViewSet._warm_enabled", return_value=True)
-    @patch("products.tasks.backend.logic.services.code_usage_gate.get_posthog_code_usage", return_value=None)
     def test_warm_resume_code_access_exempts_inbox_tasks(
-        self, _name, inbox, expected_status, _mock_gate, _mock_warm_enabled, mock_warm
+        self, _name, inbox, expected_status, _mock_warm_enabled, mock_warm
     ):
         self.set_tasks_feature_flag(False)
         task = self._inbox_task(Task.OriginProduct.SIGNAL_REPORT) if inbox else self.create_task()
@@ -19372,8 +19266,7 @@ class TestCloudUsageGate(BaseTaskAPITest):
         task.refresh_from_db()
         self.assertEqual(task.github_integration_id is not None, attached)
 
-    @patch("products.tasks.backend.logic.services.code_usage_gate.get_posthog_code_usage")
-    def test_start_without_code_access_returns_403(self, mock_gate):
+    def test_start_without_code_access_returns_403(self):
         self.set_tasks_feature_flag(False)
         task = self.create_task()
         run = self._cloud_run(task)
@@ -19390,8 +19283,7 @@ class TestCloudUsageGate(BaseTaskAPITest):
         run.refresh_from_db()
         self.assertEqual(run.status, TaskRun.Status.QUEUED)
 
-    @patch("products.tasks.backend.logic.services.code_usage_gate.get_posthog_code_usage")
-    def test_resume_in_cloud_without_code_access_returns_403(self, mock_gate):
+    def test_resume_in_cloud_without_code_access_returns_403(self):
         self.set_tasks_feature_flag(False)
         task = self.create_task()
         run = TaskRun.objects.create(
@@ -19411,9 +19303,7 @@ class TestCloudUsageGate(BaseTaskAPITest):
         self.assertEqual(response.json()["code"], "code_access_required")
         self.assertEqual(response.json()["reason"], "startup_plan")
 
-    @patch("products.tasks.backend.logic.services.code_usage_gate.get_posthog_code_usage")
-    def test_create_local_run_is_not_gated(self, mock_gate):
-        mock_gate.return_value = self.OVER_LIMIT
+    def test_create_local_run_is_not_gated(self):
         task = self.create_task()
 
         response = self.client.post(
@@ -19423,56 +19313,10 @@ class TestCloudUsageGate(BaseTaskAPITest):
         )
 
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
-        mock_gate.assert_not_called()
         self.assertTrue(TaskRun.objects.filter(task=task).exists())
 
-    @patch("products.tasks.backend.logic.services.code_usage_gate.get_posthog_code_usage")
-    def test_start_over_limit_returns_429(self, mock_gate):
-        mock_gate.return_value = self.OVER_LIMIT
-        task = self.create_task()
-        run = self._cloud_run(task)
-
-        response = self.client.post(
-            f"/api/projects/@current/tasks/{task.id}/runs/{run.id}/start/",
-            {},
-            format="json",
-        )
-
-        self.assertEqual(response.status_code, status.HTTP_429_TOO_MANY_REQUESTS)
-        self.assertEqual(response.json()["code"], "usage_limit_exceeded")
-        run.refresh_from_db()
-        self.assertEqual(run.status, TaskRun.Status.QUEUED)
-
-    @patch("products.tasks.backend.logic.services.code_usage_gate.get_posthog_code_usage")
-    def test_resume_in_cloud_over_limit_returns_429(self, mock_gate):
-        mock_gate.return_value = self.OVER_LIMIT
-        task = self.create_task()
-        run = TaskRun.objects.create(
-            task=task,
-            team=self.team,
-            environment=TaskRun.Environment.CLOUD,
-            status=TaskRun.Status.COMPLETED,
-        )
-
-        response = self.client.post(
-            f"/api/projects/@current/tasks/{task.id}/runs/{run.id}/resume_in_cloud/",
-            {},
-            format="json",
-        )
-
-        self.assertEqual(response.status_code, status.HTTP_429_TOO_MANY_REQUESTS)
-        self.assertEqual(response.json()["code"], "usage_limit_exceeded")
-
-    @parameterized.expand(
-        [
-            ("fail_open", None),
-            ("under_limit", CodeUsageStatus(is_rate_limited=False, limit_type=None, reset_at=None, is_pro=False)),
-        ]
-    )
     @patch("products.tasks.backend.temporal.client.execute_task_processing_workflow")
-    @patch("products.tasks.backend.logic.services.code_usage_gate.get_posthog_code_usage")
-    def test_run_proceeds_when_not_blocked(self, _name, gate_return, mock_gate, mock_workflow):
-        mock_gate.return_value = gate_return
+    def test_run_proceeds_for_an_active_organization(self, mock_workflow):
         task = self.create_task()
 
         response = self.client.post(
@@ -19482,34 +19326,21 @@ class TestCloudUsageGate(BaseTaskAPITest):
         )
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        mock_gate.assert_called_once()
         self.assertTrue(TaskRun.objects.filter(task=task).exists())
         mock_workflow.assert_called_once()
 
     @parameterized.expand(
         [
-            ("signal_report_under_limit", Task.OriginProduct.SIGNAL_REPORT, None, status.HTTP_200_OK),
-            (
-                "signal_report_over_limit",
-                Task.OriginProduct.SIGNAL_REPORT,
-                OVER_LIMIT,
-                status.HTTP_429_TOO_MANY_REQUESTS,
-            ),
-            ("signals_chat_under_limit", Task.OriginProduct.SIGNALS_CHAT, None, status.HTTP_200_OK),
-            ("signals_chat_over_limit", Task.OriginProduct.SIGNALS_CHAT, OVER_LIMIT, status.HTTP_429_TOO_MANY_REQUESTS),
+            ("signal_report", Task.OriginProduct.SIGNAL_REPORT),
+            ("signals_chat", Task.OriginProduct.SIGNALS_CHAT),
         ]
     )
     @patch("products.tasks.backend.temporal.client.execute_task_processing_workflow")
-    @patch("products.tasks.backend.logic.services.code_usage_gate.get_posthog_code_usage")
-    def test_run_inbox_task_bypasses_code_access_but_keeps_usage_backstop(
-        self, _name, origin, gate_return, expected_status, mock_gate, _mock_workflow
-    ):
+    def test_run_inbox_task_bypasses_code_access(self, _name, origin, mock_workflow):
         # Inbox tasks (report "Create PR" / "Discuss", scout chat) are entitled through
-        # self-driving, not PostHog Desktop, so they run while the human Desktop policy denies
-        # access. A plain task returns 403 in the same state. The usage cost backstop must still
-        # fire on the entitlement-bypassed path.
+        # self-driving, not Hoggium Desktop, so they run while the human Desktop policy denies
+        # access. A plain task returns 403 in the same state.
         self.set_tasks_feature_flag(False)
-        mock_gate.return_value = gate_return
         task = self._inbox_task(origin)
 
         response = self.client.post(
@@ -19518,13 +19349,12 @@ class TestCloudUsageGate(BaseTaskAPITest):
             format="json",
         )
 
-        self.assertEqual(response.status_code, expected_status)
-        mock_gate.assert_called_once()
-        self.assertEqual(TaskRun.objects.filter(task=task).exists(), expected_status == status.HTTP_200_OK)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertTrue(TaskRun.objects.filter(task=task).exists())
+        mock_workflow.assert_called_once()
 
     @patch("products.tasks.backend.temporal.client.execute_task_processing_workflow")
-    @patch("products.tasks.backend.logic.services.code_usage_gate.get_posthog_code_usage", return_value=None)
-    def test_run_report_create_pr_task_bypasses_code_access(self, _mock_gate, mock_workflow):
+    def test_run_report_create_pr_task_bypasses_code_access(self, mock_workflow):
         # "Create PR" holds a repository by design, so the repo-less Inbox exemption cannot cover
         # it. The implementation link entitles the run while the Desktop policy denies the caller.
         self.set_tasks_feature_flag(False)
@@ -19541,61 +19371,25 @@ class TestCloudUsageGate(BaseTaskAPITest):
         mock_workflow.assert_called_once()
 
 
-class TestGetPosthogCodeUsage(TestCase):
-    def setUp(self):
-        self.organization = Organization.objects.create(name="Usage Org")
-        self.team = Team.objects.create(organization=self.organization, name="Usage Team")
+class TestUsageLimitResponse(TestCase):
+    def test_deactivated_organization_is_rejected_before_any_run(self):
+        organization = Organization.objects.create(name="Usage Org", is_active=False)
+        team = Team.objects.create(organization=organization, name="Usage Team")
 
-    @patch("ee.billing.quota_limiting.is_team_over_credit_budget", return_value=True)
-    def test_exhausted_bucket_is_rate_limited_until_the_period_end(self, mock_over):
-        self.organization.usage = {"period": ["2026-09-01T00:00:00Z", "2026-10-01T00:00:00Z"]}
-        self.organization.save()
-
-        usage = get_posthog_code_usage(self.team.id)
-
-        assert usage == CodeUsageStatus(
-            is_rate_limited=True, limit_type=None, reset_at="2026-10-01T00:00:00+00:00", is_pro=False
-        )
-        mock_over.assert_called_once_with(self.team.api_token, QuotaResource.POSTHOG_CODE_CREDITS)
-
-    @patch("ee.billing.quota_limiting.is_team_over_credit_budget", return_value=True)
-    def test_unknown_period_leaves_reset_unset(self, _mock_over):
-        usage = get_posthog_code_usage(self.team.id)
-
-        assert usage is not None
-        self.assertTrue(usage.is_rate_limited)
-        self.assertIsNone(usage.reset_at)
-
-    @patch("ee.billing.quota_limiting.is_team_over_credit_budget", return_value=False)
-    def test_open_bucket_is_not_rate_limited(self, _mock_over):
-        usage = get_posthog_code_usage(self.team.id)
-
-        assert usage == CodeUsageStatus(is_rate_limited=False, limit_type=None, reset_at=None, is_pro=False)
-
-    @patch("ee.billing.quota_limiting.is_team_over_credit_budget", side_effect=Exception("redis down"))
-    def test_fails_open_on_lookup_error(self, _mock_over):
-        self.assertIsNone(get_posthog_code_usage(self.team.id))
-
-    def test_fails_open_for_an_unknown_team(self):
-        self.assertIsNone(get_posthog_code_usage(self.team.id + 10_000))
-
-
-class TestUsageLimitResponse(SimpleTestCase):
-    @patch("products.tasks.backend.logic.services.code_usage_gate.get_posthog_code_usage")
-    def test_over_limit_response_is_structured(self, mock_usage):
-        mock_usage.return_value = CodeUsageStatus(
-            is_rate_limited=True, limit_type="burst", reset_at="2026-06-09T00:00:00Z", is_pro=False
-        )
-
-        with patch(
-            "products.tasks.backend.logic.services.code_usage_gate.organization_deactivated", return_value=False
-        ):
-            response = usage_limit_response(MagicMock(), 1)
+        response = usage_limit_response(MagicMock(), team.id)
 
         assert response is not None
         self.assertEqual(response.status_code, status.HTTP_429_TOO_MANY_REQUESTS)
-        self.assertEqual(response.data["code"], "usage_limit_exceeded")
-        self.assertEqual(response.data["limit_type"], "burst")
+        self.assertEqual(response.data["code"], "organization_deactivated")
+
+    def test_active_organization_is_not_limited(self):
+        organization = Organization.objects.create(name="Usage Org")
+        team = Team.objects.create(organization=organization, name="Usage Team")
+
+        self.assertIsNone(usage_limit_response(MagicMock(), team.id))
+
+    def test_unknown_team_is_not_limited(self):
+        self.assertIsNone(usage_limit_response(MagicMock(), 10_000))
 
     @patch("products.tasks.backend.logic.services.code_usage_gate.get_desktop_access_decision")
     def test_code_access_required_response_is_structured(self, mock_access):
@@ -20555,7 +20349,7 @@ class TestModelCatalogueAPI(BaseTaskAPITest):
     @parameterized.expand([("paid", True), ("free", False)])
     def test_returns_catalog_models_marked_by_plan(self, plan: str, opus_allowed: bool):
         self.organization.available_product_features = (
-            [{"key": AvailableFeature.POSTHOG_CODE_USAGE, "name": "PostHog Code usage"}] if plan == "paid" else []
+            [{"key": AvailableFeature.POSTHOG_CODE_USAGE, "name": "Hoggium Code usage"}] if plan == "paid" else []
         )
         self.organization.save()
 
@@ -20686,7 +20480,7 @@ class TestTaskRunAnalyzeAPI(BaseTaskAPITest):
         self.assertEqual(Task.objects.filter(origin_product=Task.OriginProduct.TASK_ANALYSIS).count(), 1)
 
     def test_analyze_copies_target_repository_and_image_into_run_state(self):
-        image = _make_custom_image(team=self.team, user=self.user, name="PostHog Stack")
+        image = _make_custom_image(team=self.team, user=self.user, name="Hoggium Stack")
         self.target_task.repository = "posthog/posthog"
         self.target_task.save(update_fields=["repository"])
         self.target_run.state = {"custom_image_id": str(image.id)}
@@ -20700,7 +20494,7 @@ class TestTaskRunAnalyzeAPI(BaseTaskAPITest):
         assert run is not None
         self.assertEqual(run.state["analysis_target_repository"], "posthog/posthog")
         self.assertEqual(run.state["analysis_target_custom_image_id"], str(image.id))
-        self.assertEqual(run.state["analysis_target_custom_image_name"], "PostHog Stack")
+        self.assertEqual(run.state["analysis_target_custom_image_name"], "Hoggium Stack")
 
     def test_analyze_does_not_copy_name_of_another_users_private_image(self):
         other_user = User.objects.create_user(email="other@example.com", first_name="Other", password="password")
@@ -21002,7 +20796,7 @@ class _TaskAnalysisReportingTestBase(BaseTaskAPITest):
             state={
                 "analysis_target_run_id": str(uuid.uuid4()),
                 "analysis_target_repository": "posthog/posthog",
-                "analysis_target_custom_image_name": "PostHog Stack",
+                "analysis_target_custom_image_name": "Hoggium Stack",
             },
         )
         self.agent_client = self._sandbox_oauth_client(self.analysis_task.id)

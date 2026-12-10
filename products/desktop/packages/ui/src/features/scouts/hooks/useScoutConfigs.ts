@@ -1,9 +1,9 @@
-import type { ScoutConfig } from "@posthog/api-client/posthog-client";
-import { useAuthenticatedQuery } from "@posthog/ui/hooks/useAuthenticatedQuery";
+import type { ScoutConfig } from "@hoggium/api-client/posthog-client";
+import { useAuthenticatedQuery } from "@hoggium/ui/hooks/useAuthenticatedQuery";
 import {
   readQuerySnapshot,
   useWriteQuerySnapshot,
-} from "@posthog/ui/hooks/useQuerySnapshot";
+} from "@hoggium/ui/hooks/useQuerySnapshot";
 import { useAuthStateValue } from "../../auth/store";
 import { scoutQueryKeys } from "./scoutQueryKeys";
 

@@ -467,7 +467,7 @@ class TestExplainNoTables:
             ("glob_matches_nothing", ["orders/a.csv"], "infer", "orders/*.parquet", "matches the wildcards"),
             ("unknown_extensions", ["notes.md", "data/rows.txt"], "infer", None, "ends in .csv, .tsv"),
             ("glob_matches_unknown_extensions", ["orders/a.txt", "x.csv"], "infer", "orders/*", "ends in .csv, .tsv"),
-            ("only_hidden_files", ["_SUCCESS", ".keep"], "infer", None, "though PostHog can read the bucket"),
+            ("only_hidden_files", ["_SUCCESS", ".keep"], "infer", None, "though Hoggium can read the bucket"),
         ]
     )
     def test_names_why_discovery_found_no_table(

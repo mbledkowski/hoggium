@@ -1,16 +1,14 @@
 import { useMountedLogic, useValues } from 'kea'
 
-import * as magnifyingGlassPng from '@posthog/brand/hoggies/png/magnifying-glass'
+import { IconSearch } from '@posthog/icons'
 import { LemonSkeleton } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { LemonProgress } from 'lib/lemon-ui/LemonProgress'
 
 import { highlightPicksLogic } from '../highlightPicksLogic'
 import { highlightPicksStarterLogic } from '../highlightPicksStarterLogic'
 import { HighlightPicksStateFrame } from './HighlightPicksStateFrame'
 
-const HedgehogMagnifyingGlass = pngHoggie(magnifyingGlassPng)
 const PLACEHOLDER_ROWS = 3
 
 export function HighlightPicksScanningState({ size }: { size: 'small' | 'large' }): JSX.Element {
@@ -23,7 +21,7 @@ export function HighlightPicksScanningState({ size }: { size: 'small' | 'large' 
         <>
             <HighlightPicksStateFrame
                 size={size}
-                image={HedgehogMagnifyingGlass}
+                icon={IconSearch}
                 title="Scanning your sessions"
                 body="Highlights show up here a few minutes after scans finish."
                 dataAttr="vision-highlight-picks-scanning"

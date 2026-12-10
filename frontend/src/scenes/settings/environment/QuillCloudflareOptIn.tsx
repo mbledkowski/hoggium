@@ -12,7 +12,7 @@ import {
     FieldLabel,
     Heading,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 
@@ -91,7 +91,7 @@ export function QuillCloudflareOptIn({
                     <Text size="xs" render={<p className="m-0" />}>
                         This feature is not HIPAA-compliant and is not intended for the processing of Protected Health
                         Information ("<strong>PHI</strong>"). Any Business Associate Agreement ("<strong>BAA</strong>")
-                        you may have entered into with PostHog does not apply to this functionality. You agree not to
+                        you may have entered into with Hoggium does not apply to this functionality. You agree not to
                         use this feature with PHI.
                     </Text>
                 </CardContent>

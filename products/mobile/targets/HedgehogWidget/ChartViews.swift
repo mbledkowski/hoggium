@@ -336,7 +336,7 @@ private struct SnapshotRows: View {
                 .lineLimit(1)
             }
             if rows.count > limit {
-                Text("+\(rows.count - limit) more in PostHog")
+                Text("+\(rows.count - limit) more in Hoggium")
                     .font(.system(size: 10)).foregroundStyle(colors.tertiary)
             }
             Spacer(minLength: 0)

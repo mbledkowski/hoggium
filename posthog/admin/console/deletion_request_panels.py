@@ -157,7 +157,7 @@ class DeletionRequestOverviewPanel(Panel):
             Fact(label="Attempts", value=str(obj.attempt_count)),
         ]
         if obj.last_dagster_run_id:
-            # Facts link within PostHog only, so the link to the run in Dagster is in the page header.
+            # Facts link within Hoggium only, so the link to the run in Dagster is in the page header.
             facts.append(Fact(label="Last Dagster run", value=obj.last_dagster_run_id, mono=True))
         return facts
 

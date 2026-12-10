@@ -17,7 +17,7 @@ import {
 import { CSS } from '@dnd-kit/utilities'
 import { useState } from 'react'
 
-import { Button, Chip, ChipClose, Input, cn } from '@posthog/quill'
+import { Button, Chip, ChipClose, Input, cn } from '@hoggium/quill'
 
 import { SortableDragIcon } from 'lib/lemon-ui/icons'
 

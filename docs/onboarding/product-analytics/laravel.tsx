@@ -11,7 +11,7 @@ export const getLaravelInstallSteps = (ctx: OnboardingComponentsContext): StepDe
             badge: 'required',
             content: (
                 <>
-                    <Markdown>Install the PostHog PHP library using Composer:</Markdown>
+                    <Markdown>Install the PHP library using Composer:</Markdown>
                     <CodeBlock
                         blocks={[
                             {
@@ -27,12 +27,12 @@ export const getLaravelInstallSteps = (ctx: OnboardingComponentsContext): StepDe
             ),
         },
         {
-            title: 'Configure PostHog',
+            title: 'Configure Hoggium',
             badge: 'required',
             content: (
                 <>
                     <Markdown>
-                        Initialize PostHog in the `boot` method of `app/Providers/AppServiceProvider.php`:
+                        Initialize the SDK in the `boot` method of `app/Providers/AppServiceProvider.php`:
                     </Markdown>
                     <CodeBlock
                         blocks={[
@@ -77,7 +77,7 @@ export const getLaravelEventStep = (ctx: OnboardingComponentsContext): StepDefin
         badge: 'optional',
         content: (
             <>
-                <Markdown>Capture custom events using the PostHog client:</Markdown>
+                <Markdown>Capture custom events using the client:</Markdown>
                 <CodeBlock
                     blocks={[
                         {

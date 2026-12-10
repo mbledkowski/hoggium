@@ -247,7 +247,7 @@ class MetricQueryOutput(models.TextChoices):
 
 # ASCII digits with a length cap: `\d` also matches other scripts, which makes the parser backtrack quadratically.
 _RELATIVE_DATE_RE = re.compile(r"^(-[0-9]{1,6}[Mhdwmy]|now)$")
-# PostHog-wide, lowercase m is months and capital M is minutes, so "-30m" reads 30 months back.
+# Hoggium-wide, lowercase m is months and capital M is minutes, so "-30m" reads 30 months back.
 _LOWERCASE_MONTHS_RE = re.compile(r"^-([0-9]{1,6})m$")
 _DEFAULT_QUERY_LOOKBACK = dt.timedelta(hours=24)
 # More than the furthest an instant builder query reads back: three week-wide buckets after aligning to a week.

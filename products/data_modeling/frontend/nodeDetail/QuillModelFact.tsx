@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import { Text, Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Text, Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 export function QuillModelFact({
     label,

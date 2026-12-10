@@ -1,6 +1,6 @@
 import { CheckIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
-import { toSuggestedReviewerWriteContent } from "@posthog/core/inbox/artefacts";
-import { selectSuggestedReviewersArtefact } from "@posthog/core/inbox/reportArtefacts";
+import { toSuggestedReviewerWriteContent } from "@hoggium/core/inbox/artefacts";
+import { selectSuggestedReviewersArtefact } from "@hoggium/core/inbox/reportArtefacts";
 import { Button } from "@posthog/quill";
 import type { InboxReportActionSurface } from "@posthog/shared/analytics-events";
 import type {
@@ -8,24 +8,24 @@ import type {
   SignalReport,
   SuggestedReviewer,
 } from "@posthog/shared/types";
-import { useOptionalAuthenticatedClient } from "@posthog/ui/features/auth/authClient";
-import { useCurrentUser } from "@posthog/ui/features/auth/useCurrentUser";
-import { SuggestedReviewerAvatar } from "@posthog/ui/features/inbox/components/utils/SuggestedReviewerAvatar";
+import { useOptionalAuthenticatedClient } from "@hoggium/ui/features/auth/authClient";
+import { useCurrentUser } from "@hoggium/ui/features/auth/useCurrentUser";
+import { SuggestedReviewerAvatar } from "@hoggium/ui/features/inbox/components/utils/SuggestedReviewerAvatar";
 import {
   buildSuggestedReviewerFilterOptions,
   getSuggestedReviewerDisplayName,
-} from "@posthog/ui/features/inbox/filterOptions";
+} from "@hoggium/ui/features/inbox/filterOptions";
 import {
   useInboxAvailableSuggestedReviewers,
   useInboxReportArtefacts,
   useUpdateSuggestedReviewers,
-} from "@posthog/ui/features/inbox/hooks/useInboxReports";
+} from "@hoggium/ui/features/inbox/hooks/useInboxReports";
 import {
   useReportActionResultTracker,
   useReportActionTracker,
-} from "@posthog/ui/features/inbox/hooks/useReportActionTracker";
-import { useDebounce } from "@posthog/ui/primitives/hooks/useDebounce";
-import { LoadingState } from "@posthog/ui/primitives/LoadingState";
+} from "@hoggium/ui/features/inbox/hooks/useReportActionTracker";
+import { useDebounce } from "@hoggium/ui/primitives/hooks/useDebounce";
+import { LoadingState } from "@hoggium/ui/primitives/LoadingState";
 import { useMemo, useState } from "react";
 
 function reviewerMatchesAvailable(

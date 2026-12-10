@@ -4,7 +4,7 @@ import { useValues } from 'kea'
 import type { ReactNode } from 'react'
 
 import { IconSparkles } from '@posthog/icons'
-import { Skeleton } from '@posthog/quill'
+import { Skeleton } from '@hoggium/quill'
 
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 import { urls } from 'scenes/urls'

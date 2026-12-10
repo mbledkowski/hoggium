@@ -20,7 +20,7 @@ import {
     SelectTrigger,
     SelectValue,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { LLM_PROVIDER_SELECT_OPTIONS } from '../LLMProviderIcon'
 import { FoundryEndpointField } from './FoundryEndpointField'

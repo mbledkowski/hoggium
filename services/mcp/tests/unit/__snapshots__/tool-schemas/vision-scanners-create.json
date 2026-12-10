@@ -33,7 +33,7 @@
             "type": "string"
         },
         "emits_signals": {
-            "description": "When true, the prompt is augmented with the Signal side mission and the scanner emits PostHog Signals.",
+            "description": "When true, the prompt is augmented with the Signal side mission and the scanner emits Hoggium Signals.",
             "type": "boolean"
         },
         "enabled": {

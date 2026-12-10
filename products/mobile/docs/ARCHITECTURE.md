@@ -127,7 +127,7 @@ products/mobile/
     ui/                   tokens.ts, primitives (SearchField, StateView, ...), icons/
   plugins/                Expo config plugins (withIosSceneLifecycle: UIScene life cycle for Xcode 27)
   .argent/flows/          Argent flows that drive the app on a simulator (see TESTING.md)
-  assets/                 app icon (shared with PostHog Desktop), adaptive icon, splash, favicon, badged dev and
+  assets/                 app icon (shared with Hoggium Desktop), adaptive icon, splash, favicon, badged dev and
                           preview icons
   scripts/                eas-build.sh, make_variant_icons.py
 ```

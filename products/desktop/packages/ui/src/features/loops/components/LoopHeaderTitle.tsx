@@ -1,9 +1,9 @@
 import {
   BreadcrumbSegment,
   BreadcrumbSeparator,
-} from "@posthog/ui/primitives/Breadcrumb";
-import { LoopIcon } from "@posthog/ui/primitives/LoopIcon";
-import { navigateToLoops } from "@posthog/ui/router/navigationBridge";
+} from "@hoggium/ui/primitives/Breadcrumb";
+import { LoopIcon } from "@hoggium/ui/primitives/LoopIcon";
+import { navigateToLoops } from "@hoggium/ui/router/navigationBridge";
 
 export function LoopHeaderTitle({ label }: { label: string }) {
   return (

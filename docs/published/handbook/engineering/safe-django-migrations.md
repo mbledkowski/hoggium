@@ -903,7 +903,7 @@ class Migration(migrations.Migration):
 ## Changing Choices and Help Text
 
 `choices`, `help_text`, `verbose_name`, `validators`, `error_messages`, `editable`, `blank` and `limit_choices_to` never reach the database.
-PostHog's `makemigrations` leaves them out when it compares fields (`posthog/management/migration_autodetector.py`), so adding an enum member or editing help text writes no migration.
+Hoggium's `makemigrations` leaves them out when it compares fields (`posthog/management/migration_autodetector.py`), so adding an enum member or editing help text writes no migration.
 
 Do not write that `AlterField` by hand, and do not wrap it in `SeparateDatabaseAndState`.
 The migration analyzer points out both (`NonDbAlterFieldPolicy`), because the operation runs no SQL but still takes a `max_migration.txt` slot. It does not block, so migrations generated before this change still pass CI.

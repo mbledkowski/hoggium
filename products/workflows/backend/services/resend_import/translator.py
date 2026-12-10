@@ -1,8 +1,8 @@
-"""A Resend automation, as `GET /automations/{id}` returns it, turned into a draft PostHog workflow.
+"""A Resend automation, as `GET /automations/{id}` returns it, turned into a draft Hoggium workflow.
 
-Every Resend step becomes the PostHog step that does the same thing. What can't carry over is named in the notes, so
-the team can review the draft before enabling it. A step type PostHog doesn't know is left out, and the step before it
-links to wherever the skipped step's first path led. A contact delete ends its path, because PostHog has no step that
+Every Resend step becomes the Hoggium step that does the same thing. What can't carry over is named in the notes, so
+the team can review the draft before enabling it. A step type Hoggium doesn't know is left out, and the step before it
+links to wherever the skipped step's first path led. A contact delete ends its path, because Hoggium has no step that
 deletes a person.
 """
 
@@ -54,7 +54,7 @@ _OPERATORS = {
 _UNARY = {"is_set", "is_not_set"}
 _COMPARISONS = {"eq": "=", "neq": "!=", "gt": ">", "gte": ">=", "lt": "<", "lte": "<="}
 _NUMERIC_COMPARISONS = {"gt", "gte", "lt", "lte"}
-# Resend keeps these on the contact itself, and they don't match a PostHog person property of the same name.
+# Resend keeps these on the contact itself, and they don't match a Hoggium person property of the same name.
 _CONTACT_ONLY_FIELDS = {"id", "unsubscribed", "created_at"}
 _CONTACT_VARIABLE_PROPERTIES = {"FIRST_NAME": "first_name", "LAST_NAME": "last_name", "EMAIL": "email"}
 # An "or" inside an "and" multiplies paths, and past this the editor can't show the step usefully.
@@ -173,12 +173,12 @@ class _Builder:
             return _empty_trigger()
         self.note(
             NoteLevel.NEEDS_INPUT,
-            f"Your app sends {event_name} to Resend. Send it to PostHog too, or this workflow never starts.",
+            f"Your app sends {event_name} to Resend. Send it to Hoggium too, or this workflow never starts.",
         )
         if any(step.get("type") == "send_email" for step in self.steps.values()):
             self.note(
                 NoteLevel.APPROXIMATED,
-                "Resend finds the contact from the event. PostHog sends to the email property of the event's person, "
+                "Resend finds the contact from the event. Hoggium sends to the email property of the event's person, "
                 "so make sure each person has one.",
             )
         event = {"id": event_name, "name": event_name, "type": "events", "order": 0}
@@ -207,14 +207,14 @@ class _Builder:
             case "trigger":
                 self.note(
                     NoteLevel.UNSUPPORTED,
-                    f"{base['name']}: a PostHog workflow has one trigger, so this one was left out.",
+                    f"{base['name']}: a Hoggium workflow has one trigger, so this one was left out.",
                 )
                 return []
             case _:
                 extra_paths = " Only its first path was kept." if len(self.links.get(key, [])) > 1 else ""
                 self.note(
                     NoteLevel.UNSUPPORTED,
-                    f"{base['name']}: PostHog has no {step_type} step, so this was left out.{extra_paths}",
+                    f"{base['name']}: Hoggium has no {step_type} step, so this was left out.{extra_paths}",
                 )
                 return []
 
@@ -263,12 +263,12 @@ class _Builder:
                 return None
             self.note(
                 NoteLevel.APPROXIMATED,
-                "If a variable in this step has no value, PostHog sets that property to empty.",
+                "If a variable in this step has no value, Hoggium sets that property to empty.",
                 key,
             )
             return f"{{{_hog_path(path)}}}"
         self.note(
-            NoteLevel.NEEDS_INPUT, f"PostHog can't set {name} to this value, so it was left out. Add it again.", key
+            NoteLevel.NEEDS_INPUT, f"Hoggium can't set {name} to this value, so it was left out. Add it again.", key
         )
         return None
 
@@ -279,7 +279,7 @@ class _Builder:
         if unsubscribed is False:
             self.note(
                 NoteLevel.UNSUPPORTED,
-                "This step resubscribes the contact. PostHog has no step for that, so it was left out. Remove the "
+                "This step resubscribes the contact. Hoggium has no step for that, so it was left out. Remove the "
                 "person from your opt-outs if you need to.",
                 key,
             )
@@ -287,7 +287,7 @@ class _Builder:
         if unsubscribed is not True:
             self.note(
                 NoteLevel.NEEDS_INPUT,
-                "Resend reads whether to unsubscribe the contact from a variable, and PostHog's opt-out step can't. "
+                "Resend reads whether to unsubscribe the contact from a variable, and Hoggium's opt-out step can't. "
                 "Add a condition and an opt out of messages step.",
                 key,
             )
@@ -327,7 +327,7 @@ class _Builder:
                 key,
             )
         else:
-            problem = cohort.problem if cohort is not None else "PostHog couldn't read this segment."
+            problem = cohort.problem if cohort is not None else "Hoggium couldn't read this segment."
             self.note(NoteLevel.NEEDS_INPUT, f"{problem} Choose a static cohort.", key)
         self._note_if_unavailable(ADD_TO_STATIC_COHORT_TEMPLATE_ID, "Add to static cohort", key)
         return {
@@ -339,14 +339,14 @@ class _Builder:
     def _contact_delete(self, key: str, base: dict[str, Any]) -> dict[str, Any]:
         self.note(
             NoteLevel.UNSUPPORTED,
-            "PostHog has no step that deletes a person, so this path ends here and the person stays in PostHog. "
+            "Hoggium has no step that deletes a person, so this path ends here and the person stays in Hoggium. "
             "Delete them on the Persons page if you need to.",
             key,
         )
         return {
             **base,
             "name": f"Exit: Resend deletes the contact here ({key})"[:400],
-            "description": "Resend deletes the contact at this step. PostHog keeps the person.",
+            "description": "Resend deletes the contact at this step. Hoggium keeps the person.",
             "type": "exit",
             "config": {"reason": "Resend deletes the contact at this step."},
         }
@@ -356,7 +356,7 @@ class _Builder:
             self.note(
                 NoteLevel.NEEDS_INPUT,
                 f"The {step_name} step isn't on for this project yet, so this workflow can't be enabled until it is. "
-                "Contact support to turn it on.",
+                "Contact your instance administrator to turn it on.",
                 key,
             )
 
@@ -366,13 +366,13 @@ class _Builder:
         if seconds <= 0:
             self.note(
                 NoteLevel.NEEDS_INPUT,
-                f'PostHog couldn\'t read the time "{text}", so it used 1 day. Set the time you want.',
+                f'Hoggium couldn\'t read the time "{text}", so it used 1 day. Set the time you want.',
                 key,
             )
             seconds = _DEFAULT_WAIT_SECONDS
         if cap is not None and seconds > cap:
             self.note(
-                NoteLevel.APPROXIMATED, f"PostHog waits at most {_duration(cap)}, so this time was shortened.", key
+                NoteLevel.APPROXIMATED, f"Hoggium waits at most {_duration(cap)}, so this time was shortened.", key
             )
             seconds = cap
         return _duration(int(seconds))
@@ -392,7 +392,7 @@ class _Builder:
             "html": "",
         }
         if imported is None:
-            self.note(NoteLevel.NEEDS_INPUT, "PostHog couldn't read this email's template. Add its content.", key)
+            self.note(NoteLevel.NEEDS_INPUT, "Hoggium couldn't read this email's template. Add its content.", key)
             value.update(subject=base["name"], html="<p>Add this email's content.</p>")
         else:
             value.update(
@@ -455,7 +455,7 @@ class _Builder:
             literal = None if source is None or isinstance(source, (dict, list)) else _liquid_literal(text)
             if literal is None:
                 self.note(
-                    NoteLevel.NEEDS_INPUT, f"PostHog can't keep the value of {name} as written. Add it again.", key
+                    NoteLevel.NEEDS_INPUT, f"Hoggium can't keep the value of {name} as written. Add it again.", key
                 )
                 return f"variables.{name}"
             return literal
@@ -463,7 +463,7 @@ class _Builder:
         return _liquid_path(path) if path else f"variables.{name}"
 
     def _readable_path(self, key: str, name: str, path: str) -> str | None:
-        """Where a Resend variable reads from in PostHog, or None with a note if PostHog doesn't have it."""
+        """Where a Resend variable reads from in Hoggium, or None with a note if Hoggium doesn't have it."""
         if path.startswith("event."):
             return f"event.properties.{_property_name(path.removeprefix('event.'))}"
         if path.startswith("contact.") and path.removeprefix("contact.") not in _CONTACT_ONLY_FIELDS:
@@ -476,7 +476,7 @@ class _Builder:
         if not groups:
             self.note(
                 NoteLevel.NEEDS_INPUT,
-                "PostHog couldn't read this condition, so everyone takes its first path for now. Set what it checks.",
+                "Hoggium couldn't read this condition, so everyone takes its first path for now. Set what it checks.",
                 key,
             )
             self.condition_paths[key] = 1
@@ -494,14 +494,14 @@ class _Builder:
         if len(groups) > _MAX_CONDITION_PATHS:
             self.note(
                 NoteLevel.NEEDS_INPUT,
-                f"This check needs more than {_MAX_CONDITION_PATHS} paths in PostHog, so only the first "
+                f"This check needs more than {_MAX_CONDITION_PATHS} paths in Hoggium, so only the first "
                 f"{_MAX_CONDITION_PATHS} were kept. Rewrite it with fewer rules.",
                 key,
             )
         return groups[:_MAX_CONDITION_PATHS]
 
     def _groups(self, key: str, config: dict[str, Any], in_wait: bool) -> list[list[dict[str, Any]]]:
-        """The rule as "any of these groups, where all of a group's filters match", which is all PostHog can store."""
+        """The rule as "any of these groups, where all of a group's filters match", which is all Hoggium can store."""
         kind = config.get("type")
         if kind == "rule":
             return self._rule_groups(key, config, in_wait)
@@ -554,7 +554,7 @@ class _Builder:
             return [[{**base, "operator": "regex", "value": f"{re.escape(str(value))}$"}]]
         mapped = _OPERATORS.get(operator)
         if mapped is None:
-            self.note(NoteLevel.NEEDS_INPUT, f"PostHog can't use the check {operator}. Set this condition.", key)
+            self.note(NoteLevel.NEEDS_INPUT, f"Hoggium can't use the check {operator}. Set this condition.", key)
             return []
         return [[{**base, "operator": mapped, "value": value}]]
 
@@ -567,7 +567,7 @@ class _Builder:
         if not reference or symbol is None:
             self.note(
                 NoteLevel.NEEDS_INPUT,
-                f"PostHog can only compare {field} with a variable using equals or greater or less than. Set this check.",
+                f"Hoggium can only compare {field} with a variable using equals or greater or less than. Set this check.",
                 key,
             )
             return None
@@ -575,7 +575,7 @@ class _Builder:
             self.note(
                 NoteLevel.APPROXIMATED,
                 f"Resend only ends this wait when {field} on the new event matches {reference} on the event that "
-                "started the automation. A PostHog wait can't read that first event, so this check was left out and "
+                "started the automation. A Hoggium wait can't read that first event, so this check was left out and "
                 "any event that passes the other checks ends the wait.",
                 key,
             )
@@ -595,7 +595,7 @@ class _Builder:
         if not config.get("timeout"):
             self.note(
                 NoteLevel.APPROXIMATED,
-                "Resend sets no time limit here, and PostHog needs one, so this waits at most 30 days.",
+                "Resend sets no time limit here, and Hoggium needs one, so this waits at most 30 days.",
                 key,
             )
             timeout = _duration(_MAX_WAIT_SECONDS)
@@ -616,7 +616,7 @@ class _Builder:
                 }
                 for group in groups or [[]]
             ]
-            self.note(NoteLevel.NEEDS_INPUT, f"Send {event_name} to PostHog too, or this step always times out.", key)
+            self.note(NoteLevel.NEEDS_INPUT, f"Send {event_name} to Hoggium too, or this step always times out.", key)
         else:
             self.note(NoteLevel.NEEDS_INPUT, "Pick the event this step waits for.", key)
         return {
@@ -672,7 +672,7 @@ class _Builder:
             targets = ", ".join(target for target, _ in links)
             self.note(
                 NoteLevel.UNSUPPORTED,
-                f"PostHog couldn't keep this step's path to {targets}. Add it if you need it.",
+                f"Hoggium couldn't keep this step's path to {targets}. Add it if you need it.",
                 key,
             )
 
@@ -691,7 +691,7 @@ class _Builder:
         self._note_extra_paths(key, [link for link in links if link not in used])
         matched = self._next_kept(match_target, actions) if match_target else _EXIT_ID
         other = self._next_kept(other_target, actions) if other_target else _EXIT_ID
-        # A condition with "or" rules becomes several conditions, and PostHog gives each one its own path.
+        # A condition with "or" rules becomes several conditions, and Hoggium gives each one its own path.
         return [
             *({"from": key, "to": matched, "type": "branch", "index": index} for index in range(max(branches, 1))),
             {"from": key, "to": other, "type": "continue"},
@@ -759,10 +759,10 @@ def _sender(email: str, name: str, integration_id: int | None) -> dict[str, Any]
 def _unreadable_message(name: str, path: str) -> str:
     if path.startswith("wait_events."):
         return (
-            f"{name} reads {path}, and later steps in PostHog can't read data from the event a wait received. "
+            f"{name} reads {path}, and later steps in Hoggium can't read data from the event a wait received. "
             "Set where it comes from."
         )
-    return f"{name} reads {path}, which PostHog doesn't have. Set where it comes from."
+    return f"{name} reads {path}, which Hoggium doesn't have. Set where it comes from."
 
 
 def _hog_path(path: str) -> str:

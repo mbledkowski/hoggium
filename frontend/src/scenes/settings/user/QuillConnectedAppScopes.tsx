@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import { Badge, Button } from '@posthog/quill'
+import { Badge, Button } from '@hoggium/quill'
 
 import { sortScopesWriteFirst } from './connectedAppScopes'
 

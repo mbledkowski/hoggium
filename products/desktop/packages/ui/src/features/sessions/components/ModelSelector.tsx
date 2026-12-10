@@ -1,8 +1,8 @@
 import type { SessionConfigSelectGroup } from "@agentclientprotocol/sdk";
 import { CaretDown } from "@phosphor-icons/react";
-import type { SessionService } from "@posthog/core/sessions/sessionService";
-import { SESSION_SERVICE } from "@posthog/core/sessions/sessionService";
-import { useService } from "@posthog/di/react";
+import type { SessionService } from "@hoggium/core/sessions/sessionService";
+import { SESSION_SERVICE } from "@hoggium/core/sessions/sessionService";
+import { useService } from "@hoggium/di/react";
 import {
   Button,
   DropdownMenu,
@@ -13,18 +13,18 @@ import {
   MenuLabel,
 } from "@posthog/quill";
 import type { Adapter } from "@posthog/shared";
-import { gateRestrictedModelPick } from "@posthog/ui/features/billing/modelGate";
-import { ModelCostFooter } from "@posthog/ui/features/sessions/components/ModelCostChip";
-import { ModelRadioItem } from "@posthog/ui/features/sessions/components/ModelRadioItem";
-import { stripDisabledModelOption } from "@posthog/ui/features/sessions/modelOptionFilters";
-import { toPickerOption } from "@posthog/ui/features/sessions/modelPickerOption";
+import { gateRestrictedModelPick } from "@hoggium/ui/features/billing/modelGate";
+import { ModelCostFooter } from "@hoggium/ui/features/sessions/components/ModelCostChip";
+import { ModelRadioItem } from "@hoggium/ui/features/sessions/components/ModelRadioItem";
+import { stripDisabledModelOption } from "@hoggium/ui/features/sessions/modelOptionFilters";
+import { toPickerOption } from "@hoggium/ui/features/sessions/modelPickerOption";
 import {
   flattenSelectOptions,
   useModelConfigOptionForTask,
   useSessionIsCloud,
   useSessionSelector,
-} from "@posthog/ui/features/sessions/sessionStore";
-import { useModelRolloutFlags } from "@posthog/ui/features/sessions/useModelRolloutFlags";
+} from "@hoggium/ui/features/sessions/sessionStore";
+import { useModelRolloutFlags } from "@hoggium/ui/features/sessions/useModelRolloutFlags";
 import { Fragment, useMemo } from "react";
 
 interface ModelSelectorProps {

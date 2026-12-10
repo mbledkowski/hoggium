@@ -40,7 +40,7 @@ let payload := {
     },
     'body': {
         'title': inputs.title,
-        'body': f'{inputs.description}{errorTrackingStacktrace(event.properties.$exception_list)}\n\n[View in PostHog]({posthog_issue_url})'
+        'body': f'{inputs.description}{errorTrackingStacktrace(event.properties.$exception_list)}\n\n[View in Hoggium]({posthog_issue_url})'
     }
 }
 
@@ -89,7 +89,7 @@ if (res.status < 200 or res.status >= 300) {
         {
             key: 'posthog_issue_id',
             type: 'string',
-            label: 'PostHog issue ID',
+            label: 'Hoggium issue ID',
             secret: false,
             hidden: true,
             required: true,
@@ -98,9 +98,9 @@ if (res.status < 200 or res.status >= 300) {
         {
             key: 'posthog_issue_url',
             type: 'string',
-            label: 'PostHog issue URL',
+            label: 'Hoggium issue URL',
             description:
-                'Link back to the PostHog issue. When empty, a link is built from the PostHog issue ID instead.',
+                'Link back to the Hoggium issue. When empty, a link is built from the Hoggium issue ID instead.',
             secret: false,
             hidden: true,
             required: false,

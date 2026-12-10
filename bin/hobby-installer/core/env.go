@@ -10,15 +10,15 @@ import (
 )
 
 // Secrets that each get their own random value. A leak of a service-to-service secret from
-// one container cannot yield POSTHOG_SECRET, which is Django's SECRET_KEY. The object storage
+// one container cannot yield HOGGIUM_SECRET, which is Django's SECRET_KEY. The object storage
 // keys sign requests that Caddy forwards from the internet to objectstorage, so every install
 // needs keys of its own.
 var dedicatedSecretKeys = []string{
 	"INTERNAL_REQUEST_TOKEN",
-	"BROWSERLESS_SECRET",
 	"RECORDING_API_JWT_SECRET",
 	"OBJECT_STORAGE_ACCESS_KEY_ID",
 	"OBJECT_STORAGE_SECRET_ACCESS_KEY",
+	"PAGE_RENDERER_TOKEN",
 }
 
 // The shared object storage keys from the public compose file. An .env edited by hand can
@@ -32,24 +32,6 @@ const (
 	DefaultAppRegistry  = "hoggium-local/app"
 	DefaultNodeRegistry = "hoggium-local/node"
 )
-
-var legacyAppRegistries = map[string]bool{
-	"posthog/posthog":           true,
-	"docker.io/posthog/posthog": true,
-	"ghcr.io/posthog/posthog":   true,
-}
-
-var legacyNodeRegistries = map[string]bool{
-	"ghcr.io/posthog/posthog-node": true,
-}
-
-func IsLegacyAppRegistry(value string) bool {
-	return legacyAppRegistries[strings.ToLower(strings.TrimSpace(value))]
-}
-
-func IsLegacyNodeRegistry(value string) bool {
-	return legacyNodeRegistries[strings.ToLower(strings.TrimSpace(value))]
-}
 
 func effectiveEnvValue(key string) string {
 	if val := strings.TrimSpace(os.Getenv(key)); val != "" {
@@ -127,8 +109,9 @@ func syncComposeFileEnvFor(appMirrored, nodeMirrored bool) error {
 func SyncComposeFileEnv() error {
 	return syncComposeFileEnvFor(IsAppMirrored(), IsNodeMirrored())
 }
+
 type EnvConfig struct {
-	PosthogSecret         string
+	HoggiumSecret         string
 	DedicatedSecrets      map[string]string
 	EncryptionSaltKeys    string
 	CdpSealedStateKeys    string
@@ -136,10 +119,11 @@ type EnvConfig struct {
 	TLSBlock              string
 	RegistryURL           string
 	NodeImagesRegistryURL string
-	PosthogAppTag         string
-	PosthogNodeTag        string
+	HoggiumAppTag         string
+	HoggiumNodeTag        string
 	SessionRecordingDate  string
 }
+
 func NewEnvConfig(domain, version string) (*EnvConfig, error) {
 	secret, err := GenerateSecret()
 	if err != nil {
@@ -183,7 +167,7 @@ func NewEnvConfig(domain, version string) (*EnvConfig, error) {
 		}
 	}
 
-	nodeTag := strings.TrimSpace(os.Getenv("POSTHOG_NODE_TAG"))
+	nodeTag := strings.TrimSpace(os.Getenv("HOGGIUM_NODE_TAG"))
 	if nodeTag == "" {
 		if nodeRegistryURL != "" && nodeRegistryURL != DefaultNodeRegistry {
 			nodeTag = "latest"
@@ -193,7 +177,7 @@ func NewEnvConfig(domain, version string) (*EnvConfig, error) {
 	}
 
 	return &EnvConfig{
-		PosthogSecret:         secret,
+		HoggiumSecret:         secret,
 		DedicatedSecrets:      dedicatedSecrets,
 		EncryptionSaltKeys:    encryptionKey,
 		CdpSealedStateKeys:    sealKey,
@@ -201,33 +185,35 @@ func NewEnvConfig(domain, version string) (*EnvConfig, error) {
 		TLSBlock:              tlsBlock,
 		RegistryURL:           registryURL,
 		NodeImagesRegistryURL: nodeRegistryURL,
-		PosthogAppTag:         appTag,
-		PosthogNodeTag:        nodeTag,
+		HoggiumAppTag:         appTag,
+		HoggiumNodeTag:        nodeTag,
 		SessionRecordingDate:  time.Now().Format(time.RFC3339),
 	}, nil
 }
 
 func (c *EnvConfig) WriteEnvFile() error {
-	content := fmt.Sprintf(`POSTHOG_SECRET=%s
+	content := fmt.Sprintf(`COMPOSE_PROJECT_NAME=%s
+HOGGIUM_SECRET=%s
 ENCRYPTION_SALT_KEYS=%s
 DOMAIN=%s
 TLS_BLOCK=%s
 REGISTRY_URL=%s
 CADDY_TLS_BLOCK=%s
 CADDY_HOST="%s, http://, https://"
-POSTHOG_APP_TAG=%s
-POSTHOG_NODE_TAG=%s
+HOGGIUM_APP_TAG=%s
+HOGGIUM_NODE_TAG=%s
 SESSION_RECORDING_V2_METADATA_SWITCHOVER=%s
 `,
-		c.PosthogSecret,
+		ComposeProjectName,
+		c.HoggiumSecret,
 		c.EncryptionSaltKeys,
 		c.Domain,
 		c.TLSBlock,
 		c.RegistryURL,
 		c.TLSBlock,
 		c.Domain,
-		c.PosthogAppTag,
-		c.PosthogNodeTag,
+		c.HoggiumAppTag,
+		c.HoggiumNodeTag,
 		c.SessionRecordingDate,
 	)
 	if c.NodeImagesRegistryURL != "" {
@@ -251,7 +237,8 @@ SESSION_RECORDING_V2_METADATA_SWITCHOVER=%s
 func LoadExistingEnv() map[string]string {
 	values := make(map[string]string)
 	keys := []string{
-		"POSTHOG_SECRET",
+		"HOGGIUM_SECRET",
+		"COMPOSE_PROJECT_NAME",
 		"ENCRYPTION_SALT_KEYS",
 		"CDP_SEALED_STATE_KEYS",
 		"DOMAIN",
@@ -260,11 +247,9 @@ func LoadExistingEnv() map[string]string {
 		"CADDY_TLS_BLOCK",
 		"REGISTRY_URL",
 		"NODE_IMAGES_REGISTRY_URL",
-		"POSTHOG_APP_TAG",
-		"POSTHOG_NODE_TAG",
+		"HOGGIUM_APP_TAG",
+		"HOGGIUM_NODE_TAG",
 		"SESSION_RECORDING_V2_METADATA_SWITCHOVER",
-		"SESSION_RECORDING_STORAGE_MIGRATED_TO_SEAWEEDFS",
-		"OBJECT_STORAGE_MINIO_REMOVED",
 	}
 
 	keys = append(keys, dedicatedSecretKeys...)
@@ -347,18 +332,12 @@ func UpdateEnvForUpgradeWithOptions(opts UpgradeEnvOptions) error {
 
 	existing := LoadExistingEnv()
 	appRegistry := existing["REGISTRY_URL"]
-	if IsLegacyAppRegistry(appRegistry) {
-		if err := UpdateEnvValue("REGISTRY_URL", DefaultAppRegistry); err != nil {
-			return err
-		}
-		appRegistry = DefaultAppRegistry
-	}
 	nodeRegistry := existing["NODE_IMAGES_REGISTRY_URL"]
-	if IsLegacyNodeRegistry(nodeRegistry) {
-		if err := UpdateEnvValue("NODE_IMAGES_REGISTRY_URL", DefaultNodeRegistry); err != nil {
+
+	if strings.TrimSpace(existing["COMPOSE_PROJECT_NAME"]) == "" {
+		if err := UpdateEnvValue("COMPOSE_PROJECT_NAME", ComposeProjectName); err != nil {
 			return err
 		}
-		nodeRegistry = DefaultNodeRegistry
 	}
 
 	// Both are Fernet keys, which must be exactly 32 characters, so neither uses GenerateSecret.
@@ -424,11 +403,11 @@ func UpdateEnvForUpgradeWithOptions(opts UpgradeEnvOptions) error {
 		explicitAppTag = strings.TrimSpace(opts.Version)
 	}
 	if explicitAppTag == "" {
-		explicitAppTag = strings.TrimSpace(os.Getenv("POSTHOG_APP_TAG"))
+		explicitAppTag = strings.TrimSpace(os.Getenv("HOGGIUM_APP_TAG"))
 	}
-	existingAppTag := existing["POSTHOG_APP_TAG"]
+	existingAppTag := existing["HOGGIUM_APP_TAG"]
 	if explicitAppTag != "" {
-		if err := UpdateEnvValue("POSTHOG_APP_TAG", explicitAppTag); err != nil {
+		if err := UpdateEnvValue("HOGGIUM_APP_TAG", explicitAppTag); err != nil {
 			return err
 		}
 	} else if existingAppTag == "" || (appMirrored && existingAppTag == "local") {
@@ -436,20 +415,20 @@ func UpdateEnvForUpgradeWithOptions(opts UpgradeEnvOptions) error {
 		if appMirrored {
 			fallbackAppTag = "latest"
 		}
-		if err := UpdateEnvValue("POSTHOG_APP_TAG", fallbackAppTag); err != nil {
+		if err := UpdateEnvValue("HOGGIUM_APP_TAG", fallbackAppTag); err != nil {
 			return err
 		}
 	}
 
 	nodeMirrored := nodeRegistry != "" && nodeRegistry != DefaultNodeRegistry
-	explicitNodeTag := strings.TrimSpace(os.Getenv("POSTHOG_NODE_TAG"))
-	existingNodeTag := existing["POSTHOG_NODE_TAG"]
+	explicitNodeTag := strings.TrimSpace(os.Getenv("HOGGIUM_NODE_TAG"))
+	existingNodeTag := existing["HOGGIUM_NODE_TAG"]
 	if explicitNodeTag != "" {
-		if err := UpdateEnvValue("POSTHOG_NODE_TAG", explicitNodeTag); err != nil {
+		if err := UpdateEnvValue("HOGGIUM_NODE_TAG", explicitNodeTag); err != nil {
 			return err
 		}
 	} else if nodeMirrored && (existingNodeTag == "" || existingNodeTag == "local") {
-		if err := UpdateEnvValue("POSTHOG_NODE_TAG", "latest"); err != nil {
+		if err := UpdateEnvValue("HOGGIUM_NODE_TAG", "latest"); err != nil {
 			return err
 		}
 	}
@@ -536,7 +515,7 @@ func FixEnvQuoting() error {
 }
 
 func ValidateEnvForUpgrade() error {
-	required := []string{"POSTHOG_SECRET", "DOMAIN"}
+	required := []string{"HOGGIUM_SECRET", "DOMAIN"}
 	for _, key := range required {
 		if ReadEnvValue(key) == "" {
 			return fmt.Errorf("missing required env var: %s", key)

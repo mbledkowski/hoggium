@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import type { XAxisConfig, ChartMargins, ValueDomain, RadialSlicePayload } from '@posthog/quill-charts'
+import type { XAxisConfig, ChartMargins, ValueDomain, RadialSlicePayload } from '@hoggium/quill-charts'
 
 import { ChartSettings, GoalLine } from '~/queries/schema/schema-general'
 import type { QueryContext } from '~/queries/types'
@@ -52,7 +52,7 @@ export type SqlChartProps = {
 }
 
 /**
- * Picks the @posthog/quill-charts renderer for a SQL insight: combo for mixed bar + line/area
+ * Picks the @hoggium/quill-charts renderer for a SQL insight: combo for mixed bar + line/area
  * series, bar for bar-only, line/area otherwise. (Pie, donut and proportion bar have their own wrapper — see PartOfWholeChart.)
  */
 export function sqlChartComponentFor(props: SqlChartProps): (props: SqlChartProps) => JSX.Element {
@@ -67,7 +67,7 @@ export function sqlChartComponentFor(props: SqlChartProps): (props: SqlChartProp
 }
 
 /** Entry point for rendering a non-pie SQL (DataVisualization) chart: dispatches line, area, bar,
- *  stacked-bar, and combo series to the matching @posthog/quill-charts renderer. */
+ *  stacked-bar, and combo series to the matching @hoggium/quill-charts renderer. */
 export const SqlChart = (props: SqlChartProps): JSX.Element => {
     const Component = sqlChartComponentFor(props)
     const { xData, chartInputFilters } = props

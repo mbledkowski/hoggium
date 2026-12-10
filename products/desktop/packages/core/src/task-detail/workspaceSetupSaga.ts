@@ -1,4 +1,4 @@
-import { ROOT_LOGGER, type RootLogger } from "@posthog/di/logger";
+import { ROOT_LOGGER, type RootLogger } from "@hoggium/di/logger";
 import type { Workspace, WorkspaceMode } from "@posthog/shared";
 import { inject, injectable } from "inversify";
 

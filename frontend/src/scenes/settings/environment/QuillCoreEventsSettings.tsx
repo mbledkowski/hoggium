@@ -11,7 +11,7 @@ import {
     EmptyHeader,
     EmptyTitle,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { QuillTableSkeleton } from 'lib/components/QuillTableSkeleton/QuillTableSkeleton'
 import { QuillSurfaceContext } from 'lib/ui/QuillSurface/quillSurfaceContext'

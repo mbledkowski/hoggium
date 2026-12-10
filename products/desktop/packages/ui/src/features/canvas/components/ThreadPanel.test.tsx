@@ -1,4 +1,4 @@
-import { useReviewNavigationStore } from "@posthog/ui/features/code-review/reviewNavigationStore";
+import { useReviewNavigationStore } from "@hoggium/ui/features/code-review/reviewNavigationStore";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -11,19 +11,19 @@ const openExternalUrl = vi.fn();
 const navigateToShareTarget = vi.fn();
 let postHogOrigin = "https://us.posthog.com";
 
-vi.mock("@posthog/ui/shell/openExternal", () => ({
+vi.mock("@hoggium/ui/shell/openExternal", () => ({
   openExternalUrl: (url: string) => openExternalUrl(url),
 }));
 
-vi.mock("@posthog/ui/utils/shareLinks", () => ({
+vi.mock("@hoggium/ui/utils/shareLinks", () => ({
   navigateToShareTarget: (target: unknown) => navigateToShareTarget(target),
 }));
 
-vi.mock("@posthog/ui/utils/urls", () => ({
+vi.mock("@hoggium/ui/utils/urls", () => ({
   getPostHogUrl: (path: string) => `${postHogOrigin}${path}`,
 }));
 
-vi.mock("@posthog/ui/features/git-interaction/usePrDetails", () => ({
+vi.mock("@hoggium/ui/features/git-interaction/usePrDetails", () => ({
   usePrDetails: () => ({
     meta: { state: "open", merged: false, draft: false },
   }),
@@ -186,7 +186,7 @@ describe("ThreadArtifactRow", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("opens a canvas from another PostHog instance externally", () => {
+  it("opens a canvas from another Hoggium instance externally", () => {
     const url = "https://eu.posthog.com/code/canvas/channel-1/dash-1";
 
     render(

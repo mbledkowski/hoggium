@@ -5,19 +5,19 @@ const { registerAdapterSubscription } = vi.hoisted(() => ({
   registerAdapterSubscription: vi.fn(),
 }));
 
-vi.mock("@posthog/ui/shell/posthogAnalyticsImpl", () => ({
+vi.mock("@hoggium/ui/shell/posthogAnalyticsImpl", () => ({
   registerAdapterSubscription,
 }));
 
-vi.mock("@posthog/ui/features/feature-flags/useFeatureFlag", () => ({
+vi.mock("@hoggium/ui/features/feature-flags/useFeatureFlag", () => ({
   useFeatureFlag: () => false,
 }));
 
-vi.mock("@posthog/ui/shell/useHostCapabilities", () => ({
+vi.mock("@hoggium/ui/shell/useHostCapabilities", () => ({
   useHostCapabilities: () => ({ localWorkspaces: true }),
 }));
 
-vi.mock("@posthog/host-router/react", () => ({
+vi.mock("@hoggium/host-router/react", () => ({
   useHostTRPC: () => ({
     agent: {
       codexSubscriptionStatus: { queryOptions: () => ({}) },
@@ -29,7 +29,7 @@ vi.mock("@tanstack/react-query", () => ({
   useQuery: () => ({ data: { loginState: "logged-in" } }),
 }));
 
-import { useSettingsStore } from "@posthog/ui/features/settings/settingsStore";
+import { useSettingsStore } from "@hoggium/ui/features/settings/settingsStore";
 import {
   effectiveModelAccess,
   registerSubscriptionAtBoot,

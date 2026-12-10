@@ -976,7 +976,7 @@ class TestStripeSource:
                     "Event": "This application does not have the required permissions for this endpoint on account "
                     "'acct_123'. Having the 'read_only' scope would allow this request to continue."
                 },
-                "The PostHog Stripe app doesn't have access to Event. "
+                "The Hoggium Stripe app doesn't have access to Event. "
                 "Connect Stripe with a restricted API key that has read access instead.",
             ),
             (
@@ -3123,7 +3123,7 @@ class TestRepinWebhookApiVersion:
             url=self._URL,
             api_version=api_version,
             enabled_events=["invoice.paid", "customer.created"],
-            description="PostHog data warehouse webhook",
+            description="Hoggium data warehouse webhook",
         )
 
     def _client(self, mock_client_cls: MagicMock, endpoint: SimpleNamespace) -> MagicMock:

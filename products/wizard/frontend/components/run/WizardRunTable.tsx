@@ -1,8 +1,5 @@
-import { createContext, useContext } from 'react'
-
-import { IconFolder, IconGithub } from '@posthog/icons'
-import type { DataTableProps } from '@posthog/quill-components'
-import { DataTable } from '@posthog/quill-components'
+import type { DataTableProps } from '@hoggium/quill-components'
+import { DataTable } from '@hoggium/quill-components'
 import {
     Avatar,
     AvatarFallback,
@@ -19,7 +16,10 @@ import {
     ItemTitle,
     Skeleton,
     Text,
-} from '@posthog/quill-primitives'
+} from '@hoggium/quill-primitives'
+import { createContext, useContext } from 'react'
+
+import { IconFolder, IconGithub } from '@posthog/icons'
 
 import { TZLabel } from 'lib/components/TZLabel'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
@@ -42,6 +42,7 @@ interface WizardRunTableProps {
     refreshing: boolean
     cancelling: boolean
     onOpenLibrary: () => void
+    openLibraryDisabledReason?: string
     onClearFilters: () => void
     onRefreshRuns: () => void
     onSelect: (run: WizardRunApi) => void
@@ -214,6 +215,7 @@ export function WizardRunTable({
     refreshing,
     cancelling,
     onOpenLibrary,
+    openLibraryDisabledReason,
     onClearFilters,
     onRefreshRuns,
     onSelect,
@@ -250,7 +252,7 @@ export function WizardRunTable({
             </EmptyContent>
         </Empty>
     ) : (
-        <WizardRunsEmptyState onOpenLibrary={onOpenLibrary} />
+        <WizardRunsEmptyState onOpenLibrary={onOpenLibrary} disabledReason={openLibraryDisabledReason} />
     )
 
     return (

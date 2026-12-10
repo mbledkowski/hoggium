@@ -4,7 +4,7 @@
  *   hogli build:openapi
  * Questions or issues? #team-devex on Slack
  *
- * PostHog API - generated
+ * Hoggium API - generated
  * OpenAPI spec version: 1.0.0
  */
 export interface ActivateRequestApi {
@@ -162,39 +162,6 @@ export interface SaveRequestApi {
     input_fields?: string[]
     /** Output schema: list of {key, type, description}. type is 'boolean', 'number', or 'string'. This is the classifier's entire output contract - the label is a human name and is never an output key, so renaming a label changes nothing about what a version computes. Keys must match ^[a-z][a-z0-9_]*$, be unique, and not be 'meta' or 'inputs'. At most 20 fields. */
     output_fields: OutputFieldApi[]
-}
-
-export interface RescoreRequestApi {
-    /** Organization to re-score, from the $group_key of the wizard's $groupidentify event. */
-    organization_id: string
-}
-
-/**
- * * `disabled` - disabled
- * * `no_enrichment_record` - no_enrichment_record
- * * `dispatch_backlog_full` - dispatch_backlog_full
- * * `dispatch_failed` - dispatch_failed
- */
-export type RescoreResponseReasonEnumApi =
-    (typeof RescoreResponseReasonEnumApi)[keyof typeof RescoreResponseReasonEnumApi]
-
-export const RescoreResponseReasonEnumApi = {
-    Disabled: 'disabled',
-    NoEnrichmentRecord: 'no_enrichment_record',
-    DispatchBacklogFull: 'dispatch_backlog_full',
-    DispatchFailed: 'dispatch_failed',
-} as const
-
-export interface RescoreResponseApi {
-    /** Whether the re-score workflow was dispatched. */
-    queued: boolean
-    /** Why nothing was dispatched. Null when queued.
-     *
-     * * `disabled` - disabled
-     * * `no_enrichment_record` - no_enrichment_record
-     * * `dispatch_backlog_full` - dispatch_backlog_full
-     * * `dispatch_failed` - dispatch_failed */
-    reason: RescoreResponseReasonEnumApi | null
 }
 
 export interface ScoringActivateRequestApi {
@@ -723,7 +690,7 @@ export interface SdkReleaseAssessmentApi {
     status_reason: string
     /** SQL SELECT statement for drilling into events for this SDK version over the last 7 days. Suitable to pass to the execute-sql tool or to display as a copy-paste snippet. */
     sql_query: string
-    /** Relative URL path (starting with /project/{id}/) for the Activity > Explore page pre-filtered to events captured with this lib and lib_version over the last 7 days. Combine with the user's PostHog host (e.g. us.posthog.com) for a clickable link. */
+    /** Relative URL path (starting with /project/{id}/) for the Activity > Explore page pre-filtered to events captured with this lib and lib_version over the last 7 days. Combine with the user's Hoggium host (e.g. us.posthog.com) for a clickable link. */
     activity_page_url: string
 }
 
@@ -818,7 +785,7 @@ export interface SdkHealthReportApi {
     health: SdkHealthReportHealthEnumApi
     /** Number of SDKs that need updating. */
     needs_updating_count: number
-    /** Number of distinct PostHog SDKs the project is actively using. */
+    /** Number of distinct SDKs the project is actively using. */
     team_sdk_count: number
     /** Per-SDK health assessments. */
     sdks: SdkAssessmentApi[]

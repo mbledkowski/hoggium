@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { Button, Item, ItemContent, ItemDescription, Kbd, KbdGroup } from '@posthog/quill'
+import { Button, Item, ItemContent, ItemDescription, Kbd, KbdGroup } from '@hoggium/quill'
 
 import { CodeEditorResizeable } from 'lib/monaco/CodeEditorResizable'
 

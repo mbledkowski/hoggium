@@ -5,7 +5,7 @@
             "type": "boolean"
         },
         "anonymize_ips": {
-            "description": "When true, PostHog drops the IP address from every ingested event.",
+            "description": "When true, Hoggium drops the IP address from every ingested event.",
             "type": "boolean"
         },
         "app_urls": {
@@ -4455,7 +4455,7 @@
         "workflows_config": {
             "properties": {
                 "capture_workflows_engagement_events": {
-                    "description": "When enabled, workflows engagement activity (email sends, opens, clicks, bounces, spam reports, unsubscribes) is captured as standard PostHog events ($workflows_email_*) alongside the existing workflow metrics.",
+                    "description": "When enabled, workflows engagement activity (email sends, opens, clicks, bounces, spam reports, unsubscribes) is captured as standard Hoggium events ($workflows_email_*) alongside the existing workflow metrics.",
                     "type": "boolean"
                 },
                 "default_email_integration_id": {

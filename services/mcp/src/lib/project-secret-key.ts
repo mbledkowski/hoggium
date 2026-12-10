@@ -2,7 +2,7 @@ import { MCP_DOCS_URL } from './oauth-constants'
 
 export const PROJECT_SECRET_KEY_PREFIX = 'phs_'
 
-// The PostHog API accepts a project secret API key on these routes only (`psak_allowed_actions`
+// The Hoggium API accepts a project secret API key on these routes only (`psak_allowed_actions`
 // on the business knowledge viewsets). A tool outside this list would answer 403 on every call.
 export const PROJECT_SECRET_KEY_TOOLS: readonly string[] = [
     'business-knowledge-documents-search',
@@ -28,7 +28,7 @@ export const BUSINESS_KNOWLEDGE_PATH = '/mcp/business-knowledge'
 export const PROJECT_SECRET_KEY_ACCESS_PATH = '/api/projects/@current/business_knowledge/access/'
 
 export const PROJECT_SECRET_KEY_REMEDIATION =
-    'This project secret API key cannot read business knowledge. To fix: in PostHog, open the business knowledge settings in the project that owns the knowledge, and create a key under "Connect your agent".'
+    'This project secret API key cannot read business knowledge. To fix: in Hoggium, open the business knowledge settings in the project that owns the knowledge, and create a key under "Connect your agent".'
 
 export function isBusinessKnowledgePath(pathname: string): boolean {
     return pathname === BUSINESS_KNOWLEDGE_PATH || pathname.startsWith(`${BUSINESS_KNOWLEDGE_PATH}/`)

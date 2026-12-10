@@ -7,8 +7,9 @@ import {
     extractRequestApiKey,
     getSelfLoopDepth,
     injectSelfLoopDepth,
-    isPostHogIngestUrl,
+    isInstanceIngestUrl,
     isSelfReferentialIngestFetch,
+    selfLoopIngestHosts,
 } from './self-loop-guard'
 
 // Synthetic, non-production values. OWN_TOKEN is the project the destination runs in;
@@ -20,12 +21,18 @@ const TEAM: Pick<Team, 'api_token'> = {
     api_token: OWN_TOKEN,
 }
 
-const INGEST_URL = 'https://us.i.posthog.com/capture/'
-const BATCH_URL = 'https://eu.i.posthog.com/batch/'
-const LOGS_URL = 'https://us.i.posthog.com/i/v1/logs'
-const V1_URL = 'https://us.i.posthog.com/i/v1/analytics/events'
-const V1_AI_URL = 'https://eu.i.posthog.com/i/v1/ai/events'
-const API_URL = 'https://us.posthog.com/api/projects/100/insights/'
+// Synthetic instance origins: SITE_URL and CAPTURE_INTERNAL_URL. Both are this instance, so an
+// ingest path on either one re-enters the pipeline.
+const SITE_ORIGIN = 'https://app.hoggium.test'
+const CAPTURE_ORIGIN = 'https://ingest.hoggium.test'
+const INGEST_HOSTS = selfLoopIngestHosts(SITE_ORIGIN, CAPTURE_ORIGIN)
+
+const INGEST_URL = `${CAPTURE_ORIGIN}/capture/`
+const BATCH_URL = `${SITE_ORIGIN}/batch/`
+const LOGS_URL = `${SITE_ORIGIN}/i/v1/logs`
+const V1_URL = `${CAPTURE_ORIGIN}/i/v1/analytics/events`
+const V1_AI_URL = `${SITE_ORIGIN}/i/v1/ai/events`
+const API_URL = `${SITE_ORIGIN}/api/projects/100/insights/`
 const EXTERNAL_URL = 'https://external.example.com/webhook'
 
 const captureBody = (event: string, properties: Record<string, unknown> = {}, apiKey = OWN_TOKEN): string =>
@@ -69,33 +76,50 @@ const detect = (overrides: { url?: string; body?: string | null; headers?: Recor
         body: overrides.body === undefined ? captureBody('replicated_event') : overrides.body,
         headers: overrides.headers,
         team: TEAM,
+        ingestHosts: INGEST_HOSTS,
     })
 
 describe('self-loop-guard', () => {
-    describe('isPostHogIngestUrl', () => {
+    describe('isInstanceIngestUrl', () => {
         it.each([
-            ['https://us.i.posthog.com/capture/', true],
-            ['https://us.i.posthog.com/capture', true],
-            ['https://eu.i.posthog.com/batch/', true],
-            ['https://us.i.posthog.com/e/', true],
-            ['https://us.i.posthog.com/track/', true],
-            ['https://us.i.posthog.com/i/v0/e/', true],
-            ['https://us.i.posthog.com/capture/?api_key=abc', true],
-            ['https://posthog.com/capture', true],
-            ['https://us.i.posthog.com/i/v1/analytics/events', true],
-            ['https://us.i.posthog.com/i/v1/analytics/events/', true],
-            ['https://eu.i.posthog.com/i/v1/ai/events', true],
+            [`${CAPTURE_ORIGIN}/capture/`, true],
+            [`${CAPTURE_ORIGIN}/capture`, true],
+            [`${SITE_ORIGIN}/batch/`, true],
+            [`${CAPTURE_ORIGIN}/e/`, true],
+            [`${CAPTURE_ORIGIN}/track/`, true],
+            [`${CAPTURE_ORIGIN}/i/v0/e/`, true],
+            [`${CAPTURE_ORIGIN}/capture/?api_key=abc`, true],
+            [`${CAPTURE_ORIGIN}/i/v1/analytics/events`, true],
+            [`${CAPTURE_ORIGIN}/i/v1/analytics/events/`, true],
+            [`${SITE_ORIGIN}/i/v1/ai/events`, true],
+            // the host is matched port-agnostically, so a differently-published port still counts
+            ['https://ingest.hoggium.test:8443/capture', true],
             // observability + REST endpoints are NOT ingestion - cannot form a loop
-            ['https://us.i.posthog.com/i/v1/logs', false],
-            ['https://us.posthog.com/api/projects/100/insights/', false],
-            ['https://us.i.posthog.com/decide', false],
-            // non-posthog hosts
+            [`${SITE_ORIGIN}/i/v1/logs`, false],
+            [`${SITE_ORIGIN}/api/projects/100/insights/`, false],
+            [`${SITE_ORIGIN}/decide`, false],
+            // a hosted Hoggium host is a third party once the operator has not configured it
+            ['https://us.i.posthog.com/capture/', false],
+            // third-party and look-alike hosts
             ['https://external.example.com/capture', false],
-            ['https://posthog.com.evil.com/capture', false],
-            ['https://notposthog.com/capture', false],
+            ['https://app.hoggium.test.evil.com/capture', false],
+            ['https://evil.hoggium.test/capture', false],
+            ['https://nothoggium.test/capture', false],
             ['not a url', false],
         ])('classifies %s as ingest=%s', (url, expected) => {
-            expect(isPostHogIngestUrl(url)).toBe(expected)
+            expect(isInstanceIngestUrl(url, INGEST_HOSTS)).toBe(expected)
+        })
+
+        it('matches nothing when no instance origin is configured', () => {
+            expect(isInstanceIngestUrl(`${CAPTURE_ORIGIN}/capture/`, selfLoopIngestHosts())).toBe(false)
+        })
+
+        describe('selfLoopIngestHosts', () => {
+            it('reduces configured origins to lowercase hostnames and ignores blanks and non-URLs', () => {
+                expect(
+                    [...selfLoopIngestHosts('https://App.Hoggium.Test/some/path', '', null, undefined, 'not a url')]
+                ).toEqual(['app.hoggium.test'])
+            })
         })
     })
 
@@ -149,10 +173,10 @@ describe('self-loop-guard', () => {
                 args: { url: BATCH_URL, body: batchBody(['e1', 'e2'], OTHER_TOKEN) },
                 expected: false,
             },
-            { case: 'external (non-PostHog) fetch', args: { url: EXTERNAL_URL }, expected: false },
+            { case: 'external (third-party) fetch', args: { url: EXTERNAL_URL }, expected: false },
             { case: 'observability logs endpoint (not ingestion)', args: { url: LOGS_URL }, expected: false },
             {
-                case: 'workflow step posting to a PostHog REST API endpoint (with $lib_token in body)',
+                case: 'workflow step posting to a REST API endpoint (with $lib_token in body)',
                 args: { url: API_URL, body: JSON.stringify({ status: 'open', properties: { $lib_token: OWN_TOKEN } }) },
                 expected: false,
             },
@@ -178,23 +202,23 @@ describe('self-loop-guard', () => {
             },
             {
                 case: 'posthog-js array body with the project own token on each event',
-                args: { url: 'https://us.i.posthog.com/e/', body: arrayBody([OWN_TOKEN, OWN_TOKEN]) },
+                args: { url: `${CAPTURE_ORIGIN}/e/`, body: arrayBody([OWN_TOKEN, OWN_TOKEN]) },
                 expected: true,
             },
             {
                 case: 'array body with the project own token only in properties.token',
-                args: { url: 'https://us.i.posthog.com/e/', body: arrayBody([OWN_TOKEN, OWN_TOKEN], 'properties') },
+                args: { url: `${CAPTURE_ORIGIN}/e/`, body: arrayBody([OWN_TOKEN, OWN_TOKEN], 'properties') },
                 expected: true,
             },
             {
                 case: 'array body where only some events carry the project own token',
-                args: { url: 'https://us.i.posthog.com/e/', body: arrayBody([OWN_TOKEN, null]) },
+                args: { url: `${CAPTURE_ORIGIN}/e/`, body: arrayBody([OWN_TOKEN, null]) },
                 expected: true,
             },
             {
                 case: 'array body whose only other token is on a $performance_event, which capture drops first',
                 args: {
-                    url: 'https://us.i.posthog.com/e/',
+                    url: `${CAPTURE_ORIGIN}/e/`,
                     body: JSON.stringify([
                         { token: OWN_TOKEN, event: 'e0', distinct_id: 'synthetic_user_1', properties: {} },
                         { token: OTHER_TOKEN, event: '$performance_event', distinct_id: 'synthetic_user_1' },
@@ -204,12 +228,12 @@ describe('self-loop-guard', () => {
             },
             {
                 case: 'array body mixing the project own token and another, which capture rejects',
-                args: { url: 'https://us.i.posthog.com/e/', body: arrayBody([OWN_TOKEN, OTHER_TOKEN]) },
+                args: { url: `${CAPTURE_ORIGIN}/e/`, body: arrayBody([OWN_TOKEN, OTHER_TOKEN]) },
                 expected: false,
             },
             {
                 case: 'array body with a different project token',
-                args: { url: 'https://us.i.posthog.com/e/', body: arrayBody([OTHER_TOKEN]) },
+                args: { url: `${CAPTURE_ORIGIN}/e/`, body: arrayBody([OTHER_TOKEN]) },
                 expected: false,
             },
             {
@@ -231,7 +255,7 @@ describe('self-loop-guard', () => {
             {
                 case: 'array body with the project own token on one event and an api_token on another',
                 args: {
-                    url: 'https://us.i.posthog.com/e/',
+                    url: `${CAPTURE_ORIGIN}/e/`,
                     body: JSON.stringify([
                         { token: OWN_TOKEN, event: 'e0', distinct_id: 'synthetic_user_1', properties: {} },
                         { api_token: OTHER_TOKEN, event: 'e1', distinct_id: 'synthetic_user_1', properties: {} },
@@ -272,6 +296,11 @@ describe('self-loop-guard', () => {
             {
                 case: 'v1 with the project own token only in the body, which capture v1 ignores',
                 args: { url: V1_URL, body: captureBody('e', {}, OWN_TOKEN) },
+                expected: false,
+            },
+            {
+                case: 'a hosted PostHog ingest host that is not configured as this instance',
+                args: { url: 'https://us.i.posthog.com/capture/', body: captureBody('replicated_event') },
                 expected: false,
             },
             {
@@ -316,7 +345,7 @@ describe('self-loop-guard', () => {
             { case: 'legacy posthog-js array body', url: INGEST_URL, body: arrayBody([OWN_TOKEN]), expected: true },
             { case: 'legacy body that is not JSON', url: INGEST_URL, body: 'not json', expected: true },
         ])('$case -> $expected', ({ url, body, expected }) => {
-            expect(canCarrySelfLoopDepth(url, body)).toBe(expected)
+            expect(canCarrySelfLoopDepth(url, body, INGEST_HOSTS)).toBe(expected)
         })
     })
 

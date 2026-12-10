@@ -3,6 +3,7 @@ import posthog from 'posthog-js'
 
 import { lemonToast } from '@posthog/lemon-ui'
 
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { organizationLogic } from 'scenes/organizationLogic'
 import { urls } from 'scenes/urls'
 
@@ -63,18 +64,27 @@ export async function claimCheatCode(campaignSlug: string): Promise<CheatCodeCla
         outcome = 'claimed'
         playRewardSound()
         lemonToast.success(<HesoyamClaimedToast />)
-    } catch (error: any) {
-        outcome = cheatCodeOutcomeFromError((error?.detail ?? error?.data?.detail ?? '').toString())
+    } catch (error: unknown) {
+        const record = typeof error === 'object' && error !== null ? (error as Record<string, unknown>) : null
+        const data =
+            typeof record?.data === 'object' && record.data !== null ? (record.data as Record<string, unknown>) : null
+        outcome = cheatCodeOutcomeFromError(String(record?.detail ?? data?.detail ?? ''))
         if (outcome === 'already_claimed') {
             lemonToast.info('Nice try. You already used this cheat code.')
         } else if (outcome === 'needs_billing') {
-            lemonToast.error('Almost! Cheat codes need billing set up with a card on file. Pay-as-you-go counts.', {
-                button: {
-                    label: 'Go to billing',
-                    action: () => router.actions.push(urls.organizationBilling()),
-                    dataAttr: 'cheat-code-go-to-billing',
-                },
-            })
+            const billingAction = preflightLogic.values.proprietaryFeaturesAvailable
+                ? {
+                      button: {
+                          label: 'Go to billing',
+                          action: () => router.actions.push(urls.organizationBilling()),
+                          dataAttr: 'cheat-code-go-to-billing',
+                      },
+                  }
+                : {}
+            lemonToast.error(
+                'Almost! Cheat codes need billing set up with a card on file. Pay-as-you-go counts.',
+                billingAction
+            )
         }
     } finally {
         claimInFlight = false

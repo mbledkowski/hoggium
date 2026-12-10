@@ -1,4 +1,4 @@
-"""Handlers for top-level messages that people post in a channel the PostHog Slack app is in.
+"""Handlers for top-level messages that people post in a channel the Hoggium Slack app is in.
 
 Slack sends every channel message to the slack_app product. A product that acts on some of these
 messages registers a handler here, so slack_app can call it without importing that product.
@@ -29,7 +29,7 @@ class ChannelMessage:
     message_ts: str
     slack_user_id: str
     text: str
-    # The PostHog accounts of the person who posted, the account the Slack app resolves for them first,
+    # The Hoggium accounts of the person who posted, the account the Slack app resolves for them first,
     # or an empty tuple. The lookup can call Slack, so a handler calls it only after its own cheap checks.
     poster_user_ids: Callable[[], tuple[int, ...]]
 

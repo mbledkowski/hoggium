@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { LemonSwitch, Link } from '@posthog/lemon-ui'
-import { Button, Text } from '@posthog/quill'
+import { Button, Text } from '@hoggium/quill'
 
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
@@ -19,7 +19,7 @@ export function AllowImpersonation(): JSX.Element {
         return (
             <div className="flex flex-col gap-2">
                 <Text size="xs" render={<p className="m-0" />}>
-                    PostHog support staff may need to log in as you to help debug issues. If you disable this setting,
+                    Hoggium staff may need to log in as you to help debug issues. If you disable this setting,
                     support staff will not be able to access your account directly. Read our{' '}
                     <Button
                         variant="link"
@@ -50,7 +50,7 @@ export function AllowImpersonation(): JSX.Element {
     return (
         <div>
             <p>
-                PostHog support staff may need to log in as you to help debug issues. If you disable this setting,
+                Hoggium staff may need to log in as you to help debug issues. If you disable this setting,
                 support staff will not be able to access your account directly. Read our{' '}
                 <Link to="https://posthog.com/handbook/company/security#impersonating-users" target="_blank">
                     policy on user impersonation

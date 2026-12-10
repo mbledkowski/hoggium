@@ -365,7 +365,7 @@ function OutputTabLabel({ tab, active, onClick }: OutputTabLabelProps): JSX.Elem
             className={clsx(
                 'flex-1 flex-row flex items-center bold content-center px-2 pt-[3px] border-b-[medium] whitespace-nowrap',
                 {
-                    'font-semibold !border-brand-yellow': active,
+                    'font-semibold !border-accent': active,
                     'border-transparent': !active,
                     'cursor-pointer': !!onClick,
                     'cursor-default': !onClick,

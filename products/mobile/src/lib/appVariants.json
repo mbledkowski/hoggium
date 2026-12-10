@@ -4,8 +4,8 @@
         "android": "com.posthog.mobile"
     },
     "variants": {
-        "development": { "name": "PostHog Dev", "idSuffix": ".dev", "scheme": "posthog-dev" },
-        "preview": { "name": "PostHog Preview", "idSuffix": ".preview", "scheme": "posthog-preview" },
-        "production": { "name": "PostHog", "idSuffix": "", "scheme": "posthog" }
+        "development": { "name": "Hoggium Dev", "idSuffix": ".dev", "scheme": "posthog-dev" },
+        "preview": { "name": "Hoggium Preview", "idSuffix": ".preview", "scheme": "posthog-preview" },
+        "production": { "name": "Hoggium", "idSuffix": "", "scheme": "posthog" }
     }
 }

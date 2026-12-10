@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { LemonBanner, LemonDialog, LemonSkeleton, LemonSwitch } from '@posthog/lemon-ui'
-import { Field, FieldLabel, Item, ItemContent, ItemDescription, Skeleton, Switch } from '@posthog/quill'
+import { Field, FieldLabel, Item, ItemContent, ItemDescription, Skeleton, Switch } from '@hoggium/quill'
 
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
 
@@ -22,7 +22,7 @@ export function ExceptionIngestionSettings(): JSX.Element {
         LemonDialog.open({
             title: 'Stop ingesting exceptions?',
             description:
-                "PostHog will drop every exception this project sends until you turn ingestion back on. You can't recover dropped exceptions.",
+                "Hoggium will drop every exception this project sends until you turn ingestion back on. You can't recover dropped exceptions.",
             primaryButton: {
                 children: 'Stop ingesting',
                 status: 'danger',
@@ -37,7 +37,7 @@ export function ExceptionIngestionSettings(): JSX.Element {
         return (
             <QuillConfigurationSubsection
                 title="Exception ingestion"
-                description="When this is off, PostHog drops every exception this project sends. Dropped exceptions aren't stored or billed, and you can't recover them. Changes take up to a minute to apply."
+                description="When this is off, Hoggium drops every exception this project sends. Dropped exceptions aren't stored or billed, and you can't recover them. Changes take up to a minute to apply."
             >
                 {ingestionEnabled !== null ? (
                     <Field orientation="horizontal" className="w-fit">
@@ -71,7 +71,7 @@ export function ExceptionIngestionSettings(): JSX.Element {
             <div>
                 <h3 className="font-semibold text-base mb-1">Exception ingestion</h3>
                 <p className="text-muted-foreground">
-                    When this is off, PostHog drops every exception this project sends. Dropped exceptions aren't stored
+                    When this is off, Hoggium drops every exception this project sends. Dropped exceptions aren't stored
                     or billed, and you can't recover them. Changes take up to a minute to apply.
                 </p>
             </div>

@@ -1,4 +1,4 @@
-"""Every scope object and action, and the scope strings PostHog's own code uses as markers."""
+"""Every scope object and action, and the scope strings Hoggium's own code uses as markers."""
 
 from collections.abc import Iterable
 from typing import Literal, get_args
@@ -91,7 +91,6 @@ APIScopeObject = Literal[
     "interactive_run",
     "internal_run",
     "knowledge_writer",
-    "legal_document",
     "link",  # Endpoints are gone; kept advertised until desktop OAuth clients stop requesting it.
     "live_debugger",  # Endpoints are gone; kept advertised until desktop OAuth clients stop requesting it.
     "llm_analytics",
@@ -186,7 +185,7 @@ API_SCOPE_OBJECTS: tuple[APIScopeObject, ...] = get_args(APIScopeObject)
 API_SCOPE_ACTIONS: tuple[APIScopeActions, ...] = get_args(APIScopeActions)
 
 
-# PostHog desktop and agent builds already shipped request these scope objects by their old names,
+# Hoggium desktop and agent builds already shipped request these scope objects by their old names,
 # CIMD and DCR metadata may still declare them, and stored keys, ceilings and tokens hold both
 # names until a follow-up migration drops the old ones. Every place a scope string enters OAuth or
 # a key write path runs it through `translate_renamed_scopes`, so nothing downstream sees an old

@@ -64,7 +64,7 @@ class PersonaSource(ResumableSource[PersonaSourceConfig, PersonaResumeConfig]):
             category=DataWarehouseSourceCategory.ENGINEERING___MONITORING,
             label="Persona",
             releaseStatus=ReleaseStatus.GA,
-            caption="""Enter your Persona API key to automatically pull your Persona data into the PostHog Data warehouse.
+            caption="""Enter your Persona API key to automatically pull your Persona data into the Hoggium Data warehouse.
 
 Create an API key in your Persona dashboard under **Settings → API Keys**. The key needs read access to the resources you want to sync (inquiries, verifications, accounts, cases, transactions, events, reports, workflow runs, inquiry sessions).
 
@@ -109,7 +109,7 @@ Sandbox and production environments use separate API keys — use the one for th
     def get_retry_exhausted_errors(self) -> dict[str, str]:
         # The customer cannot fix a vendor redirect, so it must not disable the schema.
         return {
-            "Persona redirected the API request to": "Persona answered the API request with a redirect. PostHog does not follow redirects, so your API key is only sent to Persona's API host. This is usually temporary, and the next scheduled sync will try again. If it keeps happening, contact Persona support.",
+            "Persona redirected the API request to": "Persona answered the API request with a redirect. Hoggium does not follow redirects, so your API key is only sent to Persona's API host. This is usually temporary, and the next scheduled sync will try again. If it keeps happening, contact Persona support.",
         }
 
     def get_schemas(

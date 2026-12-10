@@ -83,7 +83,7 @@ class PinnedSceneTabsSerializer(serializers.Serializer):
         required=False,
         allow_null=True,
         help_text=(
-            "Tab descriptor for the user's chosen home page — the destination opened when they click the PostHog "
+            "Tab descriptor for the user's chosen home page — the destination opened when they click the Hoggium "
             "logo or hit `/`. Set to a tab descriptor to pick a homepage, send `null` or `{}` to clear it and fall "
             "back to the project default."
         ),
@@ -103,7 +103,7 @@ class PinnedSceneTabsSerializer(serializers.Serializer):
         description=(
             "Update the authenticated user's pinned sidebar tabs and/or homepage for the current team. "
             "Pass `@me` as the UUID. Send `tabs` to replace the pinned tab list, `homepage` to set the home "
-            "destination (any PostHog URL — dashboard, insight, search results, scene). Either field may be "
+            "destination (any Hoggium URL — dashboard, insight, search results, scene). Either field may be "
             "omitted to leave it unchanged; sending `homepage: null` or `{}` clears the homepage."
         ),
         request=PinnedSceneTabsSerializer,

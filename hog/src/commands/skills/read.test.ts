@@ -8,7 +8,7 @@ import type {
     SkillsError,
     SkillsLibrary,
     SkillsLibraryOptions,
-} from '@posthog/mcp/src/cli/library-types'
+} from '@hoggium/mcp/src/cli/library-types'
 
 import { EXIT_FAILURE, EXIT_SUCCESS, EXIT_USAGE } from '@/core/errors'
 import { SKILL_COMMANDS } from '@/core/skill-commands'
@@ -247,63 +247,5 @@ describe('hog skills read and search', () => {
         })
 
         expect(result.json()).toEqual(FOUND)
-    })
-
-    test('the usage event names the skills read and how, but not the search keywords', async () => {
-        const result = await runHog(
-            ['skills', 'read', 'instrument-integration', '--file', 'SKILL.md', '--lines', '1:2'],
-            {
-                env: { CLAUDECODE: '1' },
-                telemetryToken: 'phc_test',
-                skills: fakeSkills({
-                    ...READ,
-                    reads: [
-                        {
-                            source: 'posthog',
-                            skill: 'instrument-integration',
-                            path: 'SKILL.md',
-                            readKind: 'file_lines',
-                        },
-                    ],
-                }).library,
-                respond: () => ({ status: 200, body: {} }),
-            }
-        )
-
-        const batch = result.requests
-            .filter((request) => request.url === 'https://us.i.posthog.com/batch/')
-            .flatMap((request) => (request.body as { batch: unknown[] }).batch)
-        expect(batch).toEqual([
-            expect.objectContaining({
-                event: 'posthog cli command run',
-                properties: expect.objectContaining({
-                    command_path: 'skills read',
-                    options: ['file', 'lines'],
-                    skills_read: ['posthog:instrument-integration'],
-                    read_kinds: ['file_lines'],
-                    skill_asset_origins: { 'product-skills': 'network', 'context-mill': 'network' },
-                }),
-            }),
-        ])
-        expect(JSON.stringify(batch)).not.toContain('SKILL.md')
-    })
-
-    test('the search event counts the skills found, but leaves the keywords out', async () => {
-        const result = await runHog(['skills', 'search', 'secret-keywords'], {
-            env: { CLAUDECODE: '1' },
-            telemetryToken: 'phc_test',
-            skills: fakeSkills().library,
-            respond: () => ({ status: 200, body: {} }),
-        })
-
-        const batch = result.requests
-            .filter((request) => request.url === 'https://us.i.posthog.com/batch/')
-            .flatMap((request) => (request.body as { batch: unknown[] }).batch)
-        expect(batch).toEqual([
-            expect.objectContaining({
-                properties: expect.objectContaining({ command_path: 'skills search', skills_found: 1 }),
-            }),
-        ])
-        expect(JSON.stringify(batch)).not.toContain('secret-keywords')
     })
 })

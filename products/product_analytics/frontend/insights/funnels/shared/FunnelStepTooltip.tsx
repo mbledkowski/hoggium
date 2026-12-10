@@ -1,6 +1,6 @@
 import { useValues } from 'kea'
 
-import { TooltipSurface, TooltipSwatch } from '@posthog/quill-charts'
+import { TooltipSurface, TooltipSwatch } from '@hoggium/quill-charts'
 
 import { toDisplayEntityFilter } from 'lib/components/EntityFilterInfo'
 import { getDisplayNameFromEntityFilter } from 'lib/insights/entityFilterNames'

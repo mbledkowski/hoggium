@@ -1,6 +1,17 @@
 import { describe, expect, test } from 'bun:test'
 
-import { compareVersions } from './api-catalog'
+import { catalogUrl, compareVersions } from './api-catalog'
+import { parseHost } from './host'
+
+describe('catalogUrl', () => {
+    test.each([
+        ['http://localhost:8010', 'http://localhost:8010/api/cli/catalog.json'],
+        ['https://ph.example.com/posthog', 'https://ph.example.com/posthog/api/cli/catalog.json'],
+        ['https://hoggium.example.test', 'https://hoggium.example.test/api/cli/catalog.json'],
+    ])('asks the configured host at %s for its own catalog', (host, expected) => {
+        expect(catalogUrl(parseHost(host))).toBe(expected)
+    })
+})
 
 describe('compareVersions', () => {
     test.each([

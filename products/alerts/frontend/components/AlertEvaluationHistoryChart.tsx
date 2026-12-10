@@ -9,7 +9,7 @@ import {
     TooltipSurface,
     TooltipSwatch,
     useChartTheme,
-} from '@posthog/quill-charts'
+} from '@hoggium/quill-charts'
 
 import { makeChartErrorHandler } from 'lib/charts/chartErrorHandler'
 import { humanFriendlyNumber } from 'lib/utils/numbers'

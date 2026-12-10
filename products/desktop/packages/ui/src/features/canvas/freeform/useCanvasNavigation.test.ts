@@ -1,15 +1,15 @@
-import { openTaskInput } from "@posthog/ui/router/useOpenTask";
+import { openTaskInput } from "@hoggium/ui/router/useOpenTask";
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { useCanvasNavigation } from "./useCanvasNavigation";
 
-vi.mock("@posthog/ui/router/useOpenTask", () => ({ openTaskInput: vi.fn() }));
-vi.mock("@posthog/ui/router/navigationBridge", () => ({
+vi.mock("@hoggium/ui/router/useOpenTask", () => ({ openTaskInput: vi.fn() }));
+vi.mock("@hoggium/ui/router/navigationBridge", () => ({
   navigateToChannelDashboard: vi.fn(),
   navigateToChannelTask: vi.fn(),
   navigateToSettings: vi.fn(),
 }));
-vi.mock("@posthog/ui/features/canvas/hooks/useDashboards", () => ({
+vi.mock("@hoggium/ui/features/canvas/hooks/useDashboards", () => ({
   useCreateAndOpenDashboard: () => vi.fn(),
 }));
 

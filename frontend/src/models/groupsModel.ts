@@ -3,6 +3,7 @@ import { loaders } from 'kea-loaders'
 
 import { TaxonomicFilterGroupType } from 'lib/components/TaxonomicFilter/types'
 import { GroupsAccessStatus, groupsAccessLogic } from 'lib/introductions/groupsAccessLogic'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { wordPluralize } from 'lib/utils/strings'
 import { projectLogic } from 'scenes/projectLogic'
 import { userLogic } from 'scenes/userLogic'
@@ -34,6 +35,7 @@ const toGroupType = ({ group_type_index, default_columns, ...groupType }: GroupT
 export interface groupsModelValues {
     groupsAccessStatus: GroupsAccessStatus // groupsAccessLogic
     groupsEnabled: boolean // groupsAccessLogic
+    proprietaryFeaturesAvailable: boolean // preflightLogic
     currentProjectId: number | null // projectLogic
     aggregationLabel: (groupTypeIndex: number | null | undefined, deferToUserWording?: boolean) => Noun
     groupNamesTaxonomicTypes: TaxonomicFilterGroupType[]
@@ -201,7 +203,14 @@ export type groupsModelType = MakeLogicType<groupsModelValues, groupsModelAction
 export const groupsModel = kea<groupsModelType>([
     path(['models', 'groupsModel']),
     connect(() => ({
-        values: [projectLogic, ['currentProjectId'], groupsAccessLogic, ['groupsEnabled', 'groupsAccessStatus']],
+        values: [
+            projectLogic,
+            ['currentProjectId'],
+            groupsAccessLogic,
+            ['groupsEnabled', 'groupsAccessStatus'],
+            preflightLogic,
+            ['proprietaryFeaturesAvailable'],
+        ],
         actions: [userLogic, ['loadUserSuccess', 'updateUserSuccess']],
     })),
     loaders(({ values }) => ({
@@ -209,7 +218,7 @@ export const groupsModel = kea<groupsModelType>([
             [] as Array<GroupType>,
             {
                 loadAllGroupTypes: async () => {
-                    if (!values.currentProjectId) {
+                    if (!values.proprietaryFeaturesAvailable || !values.currentProjectId) {
                         return []
                     }
                     const groupTypes = await groupsTypesList(String(values.currentProjectId))

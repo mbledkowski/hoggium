@@ -95,7 +95,7 @@ const meta: Meta = {
                                     console_log_count: 2,
                                     console_warn_count: 0,
                                     console_error_count: 7,
-                                    start_url: 'https://us.posthog.com/signup/pineapple-aaaa-bbbb-cccc-123456789abc',
+                                    start_url: 'https://app.example.com/signup/pineapple-aaaa-bbbb-cccc-123456789abc',
                                     person: {
                                         id: 99999999999,
                                         name: 'banana@veggie.ai',

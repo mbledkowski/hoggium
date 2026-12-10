@@ -67,7 +67,7 @@ class CdcPrerequisitesRequestSerializer(serializers.Serializer):
     cdc_management_mode = serializers.CharField(
         required=False,
         help_text=(
-            "Who owns the replication slot and publication: 'posthog' (default, PostHog creates them) or "
+            "Who owns the replication slot and publication: 'posthog' (default, Hoggium creates them) or "
             "'self_managed' (the user created them)."
         ),
     )
@@ -108,7 +108,7 @@ class CdcEnableResponseSerializer(serializers.Serializer):
 
 
 class CdcManagementMode(models.TextChoices):
-    POSTHOG = "posthog", "PostHog"
+    POSTHOG = "posthog", "Hoggium"
     SELF_MANAGED = "self_managed", "Self managed"
 
 
@@ -118,9 +118,9 @@ class CdcEnableRequestSerializer(serializers.Serializer):
         required=False,
         default=CdcManagementMode.POSTHOG,
         help_text=(
-            "Who owns the replication slot and publication. 'posthog' (default) lets PostHog create and drop them, "
+            "Who owns the replication slot and publication. 'posthog' (default) lets Hoggium create and drop them, "
             "which needs a database user that can manage replication. 'self_managed' expects the customer to have "
-            "created the publication already; PostHog only creates the slot."
+            "created the publication already; Hoggium only creates the slot."
         ),
     )
     cdc_slot_name = serializers.CharField(
@@ -137,7 +137,7 @@ class CdcEnableRequestSerializer(serializers.Serializer):
     cdc_auto_drop_slot = serializers.BooleanField(
         required=False,
         help_text=(
-            "Whether PostHog drops the replication slot automatically when lag is critical, to protect the "
+            "Whether Hoggium drops the replication slot automatically when lag is critical, to protect the "
             "source database disk. Only applies in 'posthog' management mode. Defaults to true."
         ),
     )
@@ -157,7 +157,7 @@ class CdcUpdateSettingsRequestSerializer(serializers.Serializer):
     cdc_auto_drop_slot = serializers.BooleanField(
         required=False,
         help_text=(
-            "Whether PostHog drops the replication slot automatically when lag is critical. Only applies in "
+            "Whether Hoggium drops the replication slot automatically when lag is critical. Only applies in "
             "'posthog' management mode."
         ),
     )
@@ -198,13 +198,13 @@ class CdcStatusSerializer(serializers.Serializer):
     management_mode = serializers.ChoiceField(
         choices=CdcManagementMode.choices,
         required=False,
-        help_text="Who owns the slot and publication: PostHog or the customer.",
+        help_text="Who owns the slot and publication: Hoggium or the customer.",
     )
     slot_name = serializers.CharField(
-        required=False, help_text="Replication slot PostHog consumes from. Empty when unset."
+        required=False, help_text="Replication slot Hoggium consumes from. Empty when unset."
     )
     publication_name = serializers.CharField(
-        required=False, help_text="Publication PostHog reads changes from. Empty when unset."
+        required=False, help_text="Publication Hoggium reads changes from. Empty when unset."
     )
     lag_warning_threshold_mb = serializers.IntegerField(required=False, help_text="Lag in MB above which the UI warns.")
     lag_critical_threshold_mb = serializers.IntegerField(

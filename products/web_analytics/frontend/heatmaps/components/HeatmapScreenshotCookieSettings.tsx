@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { LemonBanner, LemonButton, LemonDialog, LemonInputSelect, LemonLabel, LemonSkeleton } from '@posthog/lemon-ui'
-import { Button, Item, ItemActions, ItemContent, ItemDescription, Skeleton } from '@posthog/quill'
+import { Button, Item, ItemActions, ItemContent, ItemDescription, Skeleton } from '@hoggium/quill'
 
 import { CodeSnippet, Language } from 'lib/components/CodeSnippet'
 import { RestrictionScope, useRestrictedArea } from 'lib/components/RestrictedArea'
@@ -105,7 +105,7 @@ export function HeatmapScreenshotCookieSettings(): JSX.Element {
             {!settings.cookie_delivery_enabled && (
                 <LemonBanner type="info">
                     Screenshot cookie delivery is disabled on this installation. You can save your settings, but
-                    screenshots will run without the cookie. Contact your PostHog administrator to enable delivery.
+                    screenshots will run without the cookie. Contact your Hoggium administrator to enable delivery.
                 </LemonBanner>
             )}
             <p className="mb-0">

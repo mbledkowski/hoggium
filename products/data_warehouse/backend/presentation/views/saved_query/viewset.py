@@ -442,10 +442,10 @@ class DataWarehouseSavedQueryViewSet(TeamAndOrgViewSetMixin, AccessControlViewSe
                 description="You can't edit every view in the run, a view in the run reads a table you don't have access to, or engine is 'trino' and the organization has no managed warehouse."
             ),
             409: OpenApiResponse(
-                description="engine is 'trino' and a managed warehouse run is already in progress, or the run started from the PostHog app and a view it would build is still running."
+                description="engine is 'trino' and a managed warehouse run is already in progress, or the run started from the Hoggium app and a view it would build is still running."
             ),
             429: OpenApiResponse(
-                description="Every view this run would build ran too recently and has not changed since. Runs with engine 'trino' and runs started from the PostHog app have no such limit; the app refuses a run only while a view is still running. The Retry-After header gives the wait in seconds."
+                description="Every view this run would build ran too recently and has not changed since. Runs with engine 'trino' and runs started from the Hoggium app have no such limit; the app refuses a run only while a view is still running. The Retry-After header gives the wait in seconds."
             ),
         },
     )

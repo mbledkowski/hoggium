@@ -885,7 +885,7 @@ def append_report_source_issues(
     return len(written)
 
 
-SCOUT_PULL_REQUEST_LINK_AGENT = "PostHog scout"
+SCOUT_PULL_REQUEST_LINK_AGENT = "Hoggium scout"
 
 
 def decided_report_repository(report_id: str) -> str | None:

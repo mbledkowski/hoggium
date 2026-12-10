@@ -14,8 +14,8 @@ import {
   stashResultSchema,
   syncInput,
   worktreeInput,
-} from "@posthog/core/focus/identifiers";
-import { publicProcedure, router } from "@posthog/host-trpc/trpc";
+} from "@hoggium/core/focus/identifiers";
+import { publicProcedure, router } from "@hoggium/host-trpc/trpc";
 import { z } from "zod";
 
 function subscribe<K extends keyof FocusServiceEvents>(event: K) {

@@ -40,7 +40,7 @@ The loop follows the Node consumer (`consumer-v2.ts`):
 Primary mode behaves as the Node consumer: Node's topics and producers, `ingested_event` writes, usage records to usage-ingestion over gRPC, and metric-rule OTLP pushes to `LOGS_METRICS_RULES_EXPORT_URL` (or the traces one). [PORTING.md](PORTING.md) lists what it does not reproduce.
 Hog log transformations run for the teams in `LOGS_TRANSFORMATIONS_ENABLED_TEAMS`, as in Node, and only in the logs consumer:
 
-- Functions of type `transformation_log` load from `posthog_hogfunction` through two `LazyLoader` caches (5 minutes), and a message on the PostHog Redis channel `reload-hog-functions` marks them for refresh.
+- Functions of type `transformation_log` load from `posthog_hogfunction` through two `LazyLoader` caches (5 minutes), and a message on the Hoggium Redis channel `reload-hog-functions` marks them for refresh.
 - `encrypted_inputs` decrypt with the Fernet keys in `ENCRYPTION_SALT_KEYS`. A key that is not 32 bytes stops startup, as `new Fernet` throws in Node.
 - Function logs go to `LOGS_INGESTION_OUTPUT_LOG_ENTRIES_TOPIC` and function app metrics to the `app_metrics` output, both on `LOGS_INGESTION_OUTPUT_*_PRODUCER`.
 - `LOGS_TRANSFORMATIONS_HOG_TIMEOUT_MS`, `LOGS_TRANSFORMATIONS_MESSAGE_BUDGET_MS` and `LOGS_TRANSFORMATIONS_BATCH_BUDGET_MS` are wall-clock limits, as in Node. The VM runs on a blocking thread, so a slow program does not stall the async workers. One message is transformed at a time, as on Node's single thread, so the limits measure the program and not the wait for a CPU. Each team has its own batch budget, and every team stops once the batch has run for half of `CONSUMER_BACKGROUND_TASK_TIMEOUT_MS`.
@@ -67,7 +67,7 @@ What shadow mode suppresses, and why:
 | Hog transformations | Run, with their app metrics on the shadow `app_metrics` topic | The records must match Node's. Functions load read-only from Postgres. The shadow pod spends the same VM time as Node on them. |
 | Hog function logs (`log_entries`) | Dropped, no route is built | There is no shadow `log_entries` topic, and the production one is customer-visible. |
 | Rate-limit and sampling buckets | Kept under `@posthog-logs-rust-shadow/` in Node's logs or traces Redis | Spending Node's tokens would drop Node's traffic. The shadow sees the same traffic, so its buckets drain at the same rate. |
-| Quota limits | Read from the production PostHog Redis (`POSTHOG_REDIS_*`), as Node does | This is a deliberate read of production state. It is `ZRANGEBYSCORE` only, so it writes nothing, and the shadow needs the same quota decisions as Node for parity. |
+| Quota limits | Read from the production Hoggium Redis (`POSTHOG_REDIS_*`), as Node does | This is a deliberate read of production state. It is `ZRANGEBYSCORE` only, so it writes nothing, and the shadow needs the same quota decisions as Node for parity. |
 
 The shadow `logs` output carries `source_offset` next to Node's `source_topic` and `source_partition`, so each output names its input message exactly. Primary mode never writes it. The DLQ already carries all three in both implementations.
 

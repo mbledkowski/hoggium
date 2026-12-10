@@ -70,7 +70,7 @@ const STEP_ID = 'email_step'
 const SANDBOX_STATUS = {
     integration_id: 11,
     from_address: 'sandbox@example.com',
-    display_name: 'Example via PostHog',
+    display_name: 'Example via Hoggium',
     organization_blocked: false,
     adoption_enabled: true,
 }
@@ -263,7 +263,7 @@ describe('SandboxSenderChoiceProvider', () => {
             useSenderMocks([VERIFYING_SENDER])
             await renderStep(ownStep({ replyTo: 'help@example.com' }))
 
-            fireEvent.click(within(openFromPicker()).getByText('PostHog test sender'))
+            fireEvent.click(within(openFromPicker()).getByText('Hoggium test sender'))
             fireEvent.click(await screen.findByText(decision))
 
             await waitFor(() => expect(storedStep()?.type).toEqual(expected))
@@ -275,7 +275,7 @@ describe('SandboxSenderChoiceProvider', () => {
         const step = ownStep()
         await renderStep({ ...step, config: { ...step.config, run_link_tag_enabled: false } } as HogFlowAction)
 
-        fireEvent.click(within(openFromPicker()).getByText('PostHog test sender'))
+        fireEvent.click(within(openFromPicker()).getByText('Hoggium test sender'))
         expect(await screen.findByText('Connecting clicks to sessions turned off')).toBeInTheDocument()
         fireEvent.click(screen.getByText('Cancel'))
 
@@ -287,11 +287,11 @@ describe('SandboxSenderChoiceProvider', () => {
 
     it.each<[string, string, HogFlowAction, IntegrationType[], string, string]>([
         [
-            'an own step to the PostHog test sender',
+            'an own step to the Hoggium test sender',
             'legacy',
             ownStep(),
             [VERIFYING_SENDER],
-            'PostHog test sender',
+            'Hoggium test sender',
             'email_sandbox',
         ],
         [
@@ -303,11 +303,11 @@ describe('SandboxSenderChoiceProvider', () => {
             'function_email',
         ],
         [
-            'an own step to the PostHog test sender',
+            'an own step to the Hoggium test sender',
             'sender row',
             ownStep(),
             [VERIFYING_SENDER],
-            'PostHog test sender',
+            'Hoggium test sender',
             'email_sandbox',
         ],
         [
@@ -359,13 +359,13 @@ describe('SandboxSenderChoiceProvider', () => {
         ['a sender is still verifying', [VERIFYING_SENDER], /^hello@example\.com isn't verified yet\.$/],
         ['the only verified sender stopped sending', [STOPPED_SENDER], /^Sending stopped for example\.com: /],
         ['the project has no sender', [], /^$/],
-    ])('shows the PostHog test sender without a choice while %s', async (_, senders, warning) => {
+    ])('shows the Hoggium test sender without a choice while %s', async (_, senders, warning) => {
         useSenderMocks(senders)
         showSenderRow()
         await renderStep(SANDBOX_STEP, 'workflow-email-test-sender')
 
         const row = screen.getByTestId('workflow-email-test-sender')
-        expect(within(row).getByText('PostHog test sender')).toBeInTheDocument()
+        expect(within(row).getByText('Hoggium test sender')).toBeInTheDocument()
         expect(within(row).queryByText(/verified yet\.|^Sending stopped for/)?.textContent ?? '').toMatch(warning)
         expect(
             within(row).getByText(
@@ -386,7 +386,7 @@ describe('SandboxSenderChoiceProvider', () => {
         ['the only verified sender stopped sending', 'sender row', [STOPPED_SENDER], true],
         ['a verified sender can send', 'sender row', [OWN_SENDER], false],
     ])(
-        'offers the PostHog test sender on an own step when %s, with the %s header',
+        'offers the Hoggium test sender on an own step when %s, with the %s header',
         async (_, header, senders, offered) => {
             useSenderMocks(senders)
             showSenderRow(header === 'sender row')
@@ -395,7 +395,7 @@ describe('SandboxSenderChoiceProvider', () => {
 
             const menu = openFromPicker()
             await within(menu).findAllByText(/hello@example\.com/)
-            expect(!!within(menu).queryByText('PostHog test sender')).toEqual(offered)
+            expect(!!within(menu).queryByText('Hoggium test sender')).toEqual(offered)
         }
     )
 
@@ -407,6 +407,6 @@ describe('SandboxSenderChoiceProvider', () => {
         })
         await renderStep(ownStep())
 
-        expect(within(openFromPicker()).queryByText('PostHog test sender')).not.toBeInTheDocument()
+        expect(within(openFromPicker()).queryByText('Hoggium test sender')).not.toBeInTheDocument()
     })
 })

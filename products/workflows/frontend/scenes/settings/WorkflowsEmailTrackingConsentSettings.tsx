@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 import { useId } from 'react'
 
-import { Field, FieldContent, FieldDescription, FieldLabel, RadioGroup, RadioGroupItem } from '@posthog/quill'
+import { Field, FieldContent, FieldDescription, FieldLabel, RadioGroup, RadioGroupItem } from '@hoggium/quill'
 
 import { LemonRadio, LemonRadioOption } from 'lib/lemon-ui/LemonRadio'
 import { useQuillSurface } from 'lib/ui/QuillSurface/quillSurfaceContext'

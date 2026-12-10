@@ -18,7 +18,7 @@ import {
     FilterMenuTrigger,
     FilterOption,
     FilterRadioSubMenu,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { EndpointsUsageBreakdown } from '~/queries/schema/schema-general'
 import { IntervalType } from '~/types'

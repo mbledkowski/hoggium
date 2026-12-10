@@ -72,7 +72,7 @@ export function useSparklineDataIssueScene(): SparklineData {
 export function applyVolumeSpikeHighlights(
     data: SparklineData,
     spikeEvents: ErrorTrackingSpikeEvent[],
-    spikeStripeColor = 'var(--brand-yellow)'
+    spikeStripeColor = 'var(--brand-purple)'
 ): SparklineData {
     if (spikeEvents.length === 0 || data.length < 2) {
         return data

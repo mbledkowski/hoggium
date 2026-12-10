@@ -1,21 +1,21 @@
-import { inboxReportKeys } from "@posthog/core/inbox/inboxQuery";
-import { deriveReportImplementationState } from "@posthog/core/inbox/reportImplementation";
+import { inboxReportKeys } from "@hoggium/core/inbox/inboxQuery";
+import { deriveReportImplementationState } from "@hoggium/core/inbox/reportImplementation";
 import { Button } from "@posthog/quill";
 import type { SignalReport } from "@posthog/shared/types";
 import {
   ANONYMOUS_AUTH_STATE,
   useAuthStore,
-} from "@posthog/ui/features/auth/store";
-import { authKeys } from "@posthog/ui/features/auth/useCurrentUser";
-import { InboxFilterMenu } from "@posthog/ui/features/inbox/components/InboxFilterMenu";
-import { InboxPanePresentation } from "@posthog/ui/features/inbox/components/InboxPanePresentation";
-import { InboxPaneRow } from "@posthog/ui/features/inbox/components/InboxPaneRow";
+} from "@hoggium/ui/features/auth/store";
+import { authKeys } from "@hoggium/ui/features/auth/useCurrentUser";
+import { InboxFilterMenu } from "@hoggium/ui/features/inbox/components/InboxFilterMenu";
+import { InboxPanePresentation } from "@hoggium/ui/features/inbox/components/InboxPanePresentation";
+import { InboxPaneRow } from "@hoggium/ui/features/inbox/components/InboxPaneRow";
 import {
   inboxStoryImplementations,
   inboxStoryReport,
-} from "@posthog/ui/features/inbox/components/inboxStoryFixtures";
-import { useInboxReportReadStore } from "@posthog/ui/features/inbox/stores/inboxReportReadStore";
-import { CHANNELS_SIDEBAR_MIN_WIDTH } from "@posthog/ui/features/sidebar/constants";
+} from "@hoggium/ui/features/inbox/components/inboxStoryFixtures";
+import { useInboxReportReadStore } from "@hoggium/ui/features/inbox/stores/inboxReportReadStore";
+import { CHANNELS_SIDEBAR_MIN_WIDTH } from "@hoggium/ui/features/sidebar/constants";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useEffect, useState } from "react";

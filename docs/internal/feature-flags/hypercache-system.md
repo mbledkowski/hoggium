@@ -1,6 +1,6 @@
 # HyperCache System
 
-PostHog's HyperCache provides multi-tier caching with Redis → S3 → Database fallback. It's designed for high-traffic, read-heavy endpoints where pre-caching every possible value is worth the storage cost.
+Hoggium's HyperCache provides multi-tier caching with Redis → S3 → Database fallback. It's designed for high-traffic, read-heavy endpoints where pre-caching every possible value is worth the storage cost.
 
 ## Architecture overview
 
@@ -465,7 +465,7 @@ Redis evicts per key, so the pair can diverge although the writer sets both with
 The payload is the key the alert counts, and the ETag key explains the counters from step 1.
 
 ```bash
-KEY="posthog:1:cache/teams/{team_id}/feature_flags/flags_with_cohorts.json"
+KEY="hoggium:1:cache/teams/{team_id}/feature_flags/flags_with_cohorts.json"
 
 # Shared replica, served to pods reporting reason="disabled" or reason="no_dedicated_client"
 redis-cli -u "${REDIS_READER_URL:-$REDIS_URL}" exists "$KEY"

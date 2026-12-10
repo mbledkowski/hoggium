@@ -2,7 +2,7 @@
 //!
 //! That JSON mirrors the whole Node.js registry (the single source of truth,
 //! `nodejs/src/ingestion/common/ingestion-warning-types.ts`) via
-//! `pnpm --filter=@posthog/nodejs gen:ingestion-warning-types`. Generating the enum from the
+//! `pnpm --filter=@hoggium/nodejs gen:ingestion-warning-types`. Generating the enum from the
 //! committed artifact keeps Rust's warning types — and their category/severity classification —
 //! from drifting out of the Node.js registry while respecting the isolated Rust build context
 //! (the artifact lives inside this crate, so no cross-workspace file access is needed at build

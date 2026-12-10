@@ -1,7 +1,5 @@
-import * as codeBubblePng from '@posthog/brand/hoggies/png/code-bubble'
 import { IconEndpoints } from '@posthog/icons'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import type { SceneProductEmptyState } from 'lib/components/ProductEmptyState/types'
 
 import { ProductKey } from '~/queries/schema/schema-general'
@@ -9,8 +7,6 @@ import { ProductKey } from '~/queries/schema/schema-general'
 import { CreateFirstEndpointButton } from './CreateFirstEndpointButton'
 import { EndpointPreview } from './EndpointPreview'
 import { endpointsSetupLogic } from './endpointsSetupLogic'
-
-const HedgehogCodeBubble = pngHoggie(codeBubblePng)
 
 export const endpointsEmptyState: SceneProductEmptyState = {
     statusLogic: endpointsSetupLogic,
@@ -20,7 +16,6 @@ export const endpointsEmptyState: SceneProductEmptyState = {
         icon: <IconEndpoints />,
         accentColor: 'var(--color-product-endpoints-light)',
         accentColorDark: 'var(--color-product-endpoints-dark)',
-        hedgehog: HedgehogCodeBubble,
         text: {
             'needs-setup': {
                 headline: 'Turn a SQL query into an API endpoint',

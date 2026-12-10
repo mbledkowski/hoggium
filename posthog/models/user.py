@@ -79,7 +79,7 @@ class Notifications(TypedDict, total=False):
     )
     project_api_key_exposed: bool
     ai_evaluation_disabled: bool  # One email each time an AI observability evaluation is auto-disabled
-    workflow_suggestions: bool  # Email when PostHog suggests a change to a workflow the user opted in or created
+    workflow_suggestions: bool  # Email when Hoggium suggests a change to a workflow the user opted in or created
     materialized_view_sync_failed: bool
     materialized_view_sync_failed_daily: bool  # One digest a day summarizing failing views
     materialized_view_sync_failed_immediate: bool  # One email each time a view starts failing
@@ -208,13 +208,13 @@ class UserManager(BaseUserManager):
         return user
 
     def create_superuser(self, *args: Any, **kwargs: Any) -> NoReturn:
-        # PostHog has no superuser concept — the `is_superuser` field was removed in 2020 (PR #2026)
+        # Hoggium has no superuser concept — the `is_superuser` field was removed in 2020 (PR #2026)
         # and `User.is_superuser` is now a read-only alias for `is_staff`. Django's `createsuperuser`
         # command calls this method, so we shadow it here to fail with guidance instead of a confusing
         # `AttributeError`. (We can't override the command itself: `django.contrib.auth` is listed
         # before `posthog` in INSTALLED_APPS, so its `createsuperuser` always wins resolution.)
         raise CommandError(
-            "PostHog doesn't support `createsuperuser`. There's no superuser concept here — "
+            "Hoggium doesn't support `createsuperuser`. There's no superuser concept here — "
             "`is_superuser` is a read-only alias for `is_staff`.\n\n"
             "To set up a local admin instead:\n\n"
             "  • Demo environment:  python manage.py generate_demo_data\n"
@@ -352,7 +352,7 @@ class User(AbstractUser, UUIDTClassicModel, ModelActivityMixin):  # type: ignore
         db_default=False,
         null=False,
         blank=False,
-        help_text="When true, the user has opted out of in-app hints promoting the PostHog MCP integration after taking actions.",
+        help_text="When true, the user has opted out of in-app hints promoting the Hoggium MCP integration after taking actions.",
     )
     ui_configuration = models.JSONField(
         null=True,

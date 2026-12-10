@@ -1,7 +1,7 @@
 import { MakeLogicType, actions, kea, listeners, path, reducers, selectors } from 'kea'
 import posthog from 'posthog-js'
 
-import { toast } from '@posthog/quill'
+import { toast } from '@hoggium/quill'
 
 import { teamLogic } from 'scenes/teamLogic'
 

@@ -1,4 +1,4 @@
-import { useHostTRPC } from "@posthog/host-router/react";
+import { useHostTRPC } from "@hoggium/host-router/react";
 import {
   Button,
   Dialog,
@@ -12,15 +12,15 @@ import {
   Skeleton,
   Text,
 } from "@posthog/quill";
-import { useBlockingAnnouncementVisible } from "@posthog/ui/features/announcements/useAnnouncementVisible";
-import { ReleaseNotesSections } from "@posthog/ui/features/updates/ReleaseNotesSections";
-import { parseReleaseNotes } from "@posthog/ui/features/updates/releaseNotes";
-import { useUpdateModalStore } from "@posthog/ui/features/updates/updateModalStore";
+import { useBlockingAnnouncementVisible } from "@hoggium/ui/features/announcements/useAnnouncementVisible";
+import { ReleaseNotesSections } from "@hoggium/ui/features/updates/ReleaseNotesSections";
+import { parseReleaseNotes } from "@hoggium/ui/features/updates/releaseNotes";
+import { useUpdateModalStore } from "@hoggium/ui/features/updates/updateModalStore";
 import {
   useHasActiveUpdate,
   useInstallUpdate,
   useUpdateView,
-} from "@posthog/ui/features/updates/updateStore";
+} from "@hoggium/ui/features/updates/updateStore";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { type ReactElement, useEffect } from "react";
 
@@ -113,7 +113,7 @@ export function UpdateAvailableModal(): ReactElement {
           </DialogTitle>
           <DialogDescription>
             {targetVersion
-              ? `PostHog ${targetVersion}${sizeLabel ? ` · ${sizeLabel}` : ""}`
+              ? `Hoggium ${targetVersion}${sizeLabel ? ` · ${sizeLabel}` : ""}`
               : "A new version is available"}
           </DialogDescription>
           {showNotes ? (

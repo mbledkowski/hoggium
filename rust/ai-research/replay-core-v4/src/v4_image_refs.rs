@@ -82,7 +82,7 @@ impl RefKind {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct Ref<'a> {
     pub kind: RefKind,
-    /// Positive, because a PostHog team id starts at 1.
+    /// Positive, because a Hoggium team id starts at 1.
     pub team_id: i64,
     /// The key month of the session that holds the reference, as `YYYY-MM`.
     pub key_month: &'a str,

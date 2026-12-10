@@ -11,7 +11,7 @@ companion-file checks that fail when a mirrored file moves without its pair.
     hogli ci:preflight            # report what your diff could break in CI
     hogli ci:preflight --fix      # auto-remediate what's safe, report the rest
     hogli ci:preflight --strict   # exit non-zero on failed checks (the pre-push hook)
-    hogli ci:preflight --against origin/master   # diff against an explicit base
+    hogli ci:preflight --against origin/main   # diff against an explicit base
 
 ``HOGLI_PREFLIGHT_DISABLED=1`` makes the command (and thus the pre-push hook) a
 no-op — the rollout/emergency kill switch (still emits a run event so opt-out
@@ -48,7 +48,6 @@ from hogli_commands.build import (
 )
 from hogli_commands.change_detection import changed_files, matches_globs
 from hogli_commands.complexity_lint import PYTHON_SCOPE, TEST_WARN_AT, TYPESCRIPT_SCOPE, WARN_AT
-from hogli_commands.depot_mirrors import mirror_violations
 from hogli_commands.devenv.generator import TRACKED_MPROCS_FILES
 from hogli_commands.lockfile_merge import LOCKFILE_GLOBS, missing_resolutions
 from hogli_commands.ownership_lint import check_test_owners
@@ -454,11 +453,6 @@ DIFF_CHECKS: list[DiffCheck] = [
 ]
 
 
-# A change under these paths can fail the depot_mirrors step of .github/workflows/shellcheck.yml.
-# Running it here reports the failure before the push instead of in CI.
-DEPOT_MIRROR_TRIGGERS = [".github/actions/**", ".depot/**", "tools/hogli-commands/hogli_commands/depot_mirrors.py"]
-
-
 def _has_node_modules() -> bool:
     return (REPO_ROOT / "node_modules" / ".pnpm").exists()
 
@@ -612,7 +606,7 @@ def _run_diff_check(
         cmd = list(chk.verify)
     if chk.takes_diff_scope:
         # Forward only an explicit base. Passing a default would pin the child to
-        # `origin/master` while `changed_files` falls back to local `master`, and the two
+        # `origin/main` while `changed_files` falls back to local `main`, and the two
         # would then disagree in a clone that has no remote ref. Strict runs also pass
         # `--committed`, because only commits are about to be pushed; advisory runs keep
         # the working tree in scope and so must be measured from it.
@@ -649,10 +643,10 @@ def _run_diff_check(
 # enough that generic (undetected) drift is likely. Deliberately aggressive to
 # start — master moves fast and we'd rather over-warn and tune down from
 # telemetry than under-warn. Advisory only (never auto-merged). Env-tunable.
-_MASTER_REF = "origin/master"
+_MASTER_REF = "origin/main"
 _STALE_COMMITS_DEFAULT = 5
 _STALE_DAYS_DEFAULT = 2
-_FETCH_TTL_SECONDS = 600  # skip re-fetching origin/master if refreshed this recently
+_FETCH_TTL_SECONDS = 600  # skip re-fetching origin/main if refreshed this recently
 
 
 def _git_run(*args: str, timeout: float = 15.0) -> subprocess.CompletedProcess[str] | None:
@@ -684,7 +678,7 @@ def _fetch_marker() -> Path | None:
 
 
 def _fetch_master() -> None:
-    """Refresh origin/master for an accurate diff base and behind-count, skipping the
+    """Refresh origin/main for an accurate diff base and behind-count, skipping the
     fetch if done recently (the agent loop reruns preflight often). Offline → keep
     the local ref."""
     marker = _fetch_marker()
@@ -694,7 +688,7 @@ def _fetch_master() -> None:
                 return
         except OSError:
             pass
-    if _git("fetch", "--quiet", "origin", "master", timeout=10.0) is not None and marker is not None:
+    if _git("fetch", "--quiet", "origin", "main", timeout=10.0) is not None and marker is not None:
         marker.touch()
 
 
@@ -947,7 +941,7 @@ def ci_preflight(
         return
 
     # Fetch first so both the diff base and the staleness check see a fresh
-    # origin/master — a stale local ref would inflate the diff with master's own commits.
+    # origin/main — a stale local ref would inflate the diff with master's own commits.
     _fetch_master()
     # --strict is the blocking pre-push hook: scope it to the committed diff, since a
     # push only carries commits. Untracked/uncommitted work never reaches CI, so gating
@@ -955,7 +949,7 @@ def ci_preflight(
     # the working tree in scope so agents can clean edits before committing, minus untracked
     # files, which are often scratch scripts and local tool configs that --fix must not rewrite.
     files = changed_files(against, include_worktree=not strict, include_untracked=include_untracked)
-    base = against or "origin/master"
+    base = against or "origin/main"
 
     triggered: list[DiffCheck] = []
     for chk in DIFF_CHECKS:
@@ -963,7 +957,6 @@ def ci_preflight(
         # A check that can only warn is not worth its run time in the pre-push hook.
         if chk.matched and not (strict and chk.soft and chk.run is not None):
             triggered.append(chk)
-    depot_mirrors_triggered = any(matches_globs(path, DEPOT_MIRROR_TRIGGERS) for path in files)
 
     results: list[dict[str, Any]] = []
     failures = 0
@@ -993,19 +986,6 @@ def ci_preflight(
         click.secho(f"   {_ICON[depth_status]} [stack-depth] open layers in this gh stack", fg=_COLOR[depth_status])
         click.echo(f"       {depth_detail}")
 
-    if depot_mirrors_triggered:
-        violations = mirror_violations(REPO_ROOT)
-        drift_status: Status = "fail" if violations else "pass"
-        drift_detail = " · ".join(violations[:3]) if violations else "depot mirrors in sync"
-        failures += drift_status == "fail"
-        results.append({"check": "depot-mirrors", "status": drift_status, "files": 1, "detail": drift_detail})
-        if not as_json:
-            click.secho(
-                f"   {_ICON[drift_status]} [depot-mirrors] depot action mirrors (.depot/actions)",
-                fg=_COLOR[drift_status],
-            )
-            click.echo(f"       {drift_detail}")
-
     for chk in triggered:
         status, detail = _run_diff_check(chk, do_fix, against, strict, files)
         failures += status == "fail"
@@ -1019,7 +999,7 @@ def ci_preflight(
 
     summary = {
         "changed_files": len(files),
-        "triggered": (["depot-mirrors"] if depot_mirrors_triggered else []) + [c.key for c in triggered],
+        "triggered": [c.key for c in triggered],
         "failures": failures,
         "advisories": advisories,
         "mode": "fix" if do_fix else ("strict" if strict else "advisory"),
@@ -1029,7 +1009,7 @@ def ci_preflight(
     if as_json:
         click.echo(json.dumps(summary))
     else:
-        if not triggered and not depot_mirrors_triggered:
+        if not triggered:
             click.secho("   ✓ Nothing in this diff maps to a known CI failure class.", fg="green")
         click.echo()
         click.echo(

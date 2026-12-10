@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react'
 
-import { cn } from '@posthog/quill-primitives'
+import { cn } from '@hoggium/quill-primitives'
 
 import { useQuillThread } from './quillThreadContext'
 
 /**
- * Fences a lemon component that has no quill skin yet, so PostHog's own colours survive inside the quill
+ * Fences a lemon component that has no quill skin yet, so Hoggium's own colours survive inside the quill
  * thread. Renders the children bare in the lemon thread.
  */
 export function NotQuill({ children, className }: { children: ReactNode; className?: string }): JSX.Element {

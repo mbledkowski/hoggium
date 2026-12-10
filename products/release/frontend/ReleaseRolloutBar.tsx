@@ -1,4 +1,4 @@
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, cn } from '@posthog/quill'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, cn } from '@hoggium/quill'
 
 import { dayjs } from 'lib/dayjs'
 

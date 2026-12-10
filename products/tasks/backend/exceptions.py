@@ -156,9 +156,9 @@ class ComputeBillingLimitError(ProcessTaskError, ComputeBillingLimitExceeded):
         if reason == ORGANIZATION_DEACTIVATED_DENIAL_CODE:
             message = "Your organization has been deactivated."
         elif reason == AI_CREDITS_DENIAL_CODE:
-            message = "Your organization reached its PostHog AI usage limit."
+            message = "Your organization reached its Hoggium AI usage limit."
         else:
-            message = "Your organization reached its PostHog Desktop usage limit."
+            message = "Your organization reached its Hoggium Desktop usage limit."
         super().__init__(
             message,
             {**context, "reason": reason},

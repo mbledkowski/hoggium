@@ -19,10 +19,10 @@ export function InboxSection(): JSX.Element {
     const needsConnection = !!settings && !settings.approval_connected && !settings.approval_review_inbox_prs
 
     return (
-        <SettingsTable title="Inbox" description="Pull requests the PostHog agent opens for your Inbox reports.">
+        <SettingsTable title="Inbox" description="Pull requests the Hoggium agent opens for your Inbox reports.">
             <SettingRow
                 title="Review my Inbox PRs"
-                description="PostHog Review runs a Deep review on them."
+                description="Hoggium Review runs a Deep review on them."
                 project={<span className="text-xs text-secondary">Default: off</span>}
                 mine={
                     <>

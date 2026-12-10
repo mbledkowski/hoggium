@@ -1,10 +1,10 @@
 import { CaretDownIcon, CaretRightIcon } from "@phosphor-icons/react";
-import { inboxReportKeys } from "@posthog/core/inbox/inboxQuery";
+import { inboxReportKeys } from "@hoggium/core/inbox/inboxQuery";
 import type { CommitContent } from "@posthog/shared/types";
-import { DiffBlock } from "@posthog/ui/features/inbox/components/detail/DiffBlock";
-import { AgentTextMarkdown } from "@posthog/ui/features/inbox/components/utils/AgentTextMarkdown";
-import { useAuthenticatedQuery } from "@posthog/ui/hooks/useAuthenticatedQuery";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
+import { DiffBlock } from "@hoggium/ui/features/inbox/components/detail/DiffBlock";
+import { AgentTextMarkdown } from "@hoggium/ui/features/inbox/components/utils/AgentTextMarkdown";
+import { useAuthenticatedQuery } from "@hoggium/ui/hooks/useAuthenticatedQuery";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
 import { Box, Flex, Text } from "@radix-ui/themes";
 import { useState } from "react";
 

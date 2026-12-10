@@ -11,7 +11,7 @@ import { Checkbox, cn, Label } from "@posthog/quill";
 import {
   LIST_ITEM_METADATA_LABELS,
   type ListItemMetadataField,
-} from "@posthog/ui/features/sidebar/listItemAppearance";
+} from "@hoggium/ui/features/sidebar/listItemAppearance";
 import type { ComponentType, RefCallback } from "react";
 
 const FIELD_ICONS: Record<

@@ -1,5 +1,8 @@
+import { useValues } from 'kea'
+
 import { LemonBanner } from '@posthog/lemon-ui'
 
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { urls } from 'scenes/urls'
 
 const CADENCE_UNITS: [seconds: number, singular: string][] = [
@@ -40,16 +43,21 @@ export function PlanFloorClampBanner({
     at,
     className,
 }: PlanFloorClampBannerProps): JSX.Element {
+    const { proprietaryFeaturesAvailable } = useValues(preflightLogic)
     return (
         <LemonBanner
             type="info"
             className={className}
             dismissKey={`plan-floor-clamp-${subjectId}-${at}`}
-            action={{
-                children: 'Upgrade plan',
-                to: urls.organizationBilling(),
-                'data-attr': 'plan-floor-clamp-upgrade',
-            }}
+            action={
+                proprietaryFeaturesAvailable
+                    ? {
+                          children: 'Upgrade plan',
+                          to: urls.organizationBilling(),
+                          'data-attr': 'plan-floor-clamp-upgrade',
+                      }
+                    : undefined
+            }
         >
             {planFloorClampMessage(subject, previousSeconds, planFloorSeconds)}
         </LemonBanner>

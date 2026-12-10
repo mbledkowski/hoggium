@@ -1,6 +1,6 @@
 import { ReactNode } from 'react'
 
-import { Card, CardContent, cn } from '@posthog/quill'
+import { Card, CardContent, cn } from '@hoggium/quill'
 
 import { AlertSummaryParts } from './alertSummary'
 import { AlertSummarySection } from './AlertSummaryBanner'

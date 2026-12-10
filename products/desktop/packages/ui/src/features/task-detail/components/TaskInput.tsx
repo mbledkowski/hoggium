@@ -1,24 +1,24 @@
 import { X } from "@phosphor-icons/react";
-import type { AutoresearchService } from "@posthog/core/autoresearch/autoresearch";
-import { AUTORESEARCH_SERVICE } from "@posthog/core/autoresearch/identifiers";
-import { buildKickoffPreamble } from "@posthog/core/autoresearch/prompts";
-import { buildFileLineReferencePrompt } from "@posthog/core/code-review/reviewPrompts";
-import { findGitlabProjectForRepository } from "@posthog/core/integrations/gitlabProjects";
-import type { EditorContent } from "@posthog/core/message-editor/content";
-import { xmlToContent } from "@posthog/core/message-editor/content";
+import type { AutoresearchService } from "@hoggium/core/autoresearch/autoresearch";
+import { AUTORESEARCH_SERVICE } from "@hoggium/core/autoresearch/identifiers";
+import { buildKickoffPreamble } from "@hoggium/core/autoresearch/prompts";
+import { buildFileLineReferencePrompt } from "@hoggium/core/code-review/reviewPrompts";
+import { findGitlabProjectForRepository } from "@hoggium/core/integrations/gitlabProjects";
+import type { EditorContent } from "@hoggium/core/message-editor/content";
+import { xmlToContent } from "@hoggium/core/message-editor/content";
 import type {
   PiModelSelection,
   PiThinkingLevel,
-} from "@posthog/core/pi-runtime/piSessionController";
+} from "@hoggium/core/pi-runtime/piSessionController";
 import {
   harnessForModelValue,
   isValidConfigValue,
   modelOptionForHarness,
   syntheticPiModelSelection,
-} from "@posthog/core/task-detail/configOptions";
-import { preferredRunsOnPi } from "@posthog/core/task-detail/previewConfig";
-import { useServiceOptional } from "@posthog/di/react";
-import { useHostTRPC, useHostTRPCClient } from "@posthog/host-router/react";
+} from "@hoggium/core/task-detail/configOptions";
+import { preferredRunsOnPi } from "@hoggium/core/task-detail/previewConfig";
+import { useServiceOptional } from "@hoggium/di/react";
+import { useHostTRPC, useHostTRPCClient } from "@hoggium/host-router/react";
 import { ButtonGroup } from "@posthog/quill";
 import {
   type AgentRuntime,
@@ -31,26 +31,26 @@ import type { Task } from "@posthog/shared/domain-types";
 import {
   spendStopMessage,
   useSpendStop,
-} from "@posthog/ui/features/billing/useSpendStop";
-import { TaskRepositoryChip } from "@posthog/ui/features/canvas/components/TaskRepositoryChip";
-import { TaskRepositoryDialog } from "@posthog/ui/features/canvas/components/TaskRepositoryDialog";
-import { useUpdateTaskChannelRepositories } from "@posthog/ui/features/canvas/hooks/useTaskChannels";
+} from "@hoggium/ui/features/billing/useSpendStop";
+import { TaskRepositoryChip } from "@hoggium/ui/features/canvas/components/TaskRepositoryChip";
+import { TaskRepositoryDialog } from "@hoggium/ui/features/canvas/components/TaskRepositoryDialog";
+import { useUpdateTaskChannelRepositories } from "@hoggium/ui/features/canvas/hooks/useTaskChannels";
 import {
   resolveTaskRepositoryDraft,
   useTaskRepositoryDraftStore,
-} from "@posthog/ui/features/canvas/stores/taskRepositoryDraftStore";
-import { useChannelReportsEnabled } from "@posthog/ui/features/feature-flags/useChannelReportsEnabled";
-import { useOpenInboxReport } from "@posthog/ui/features/inbox/hooks/useOpenInboxReport";
+} from "@hoggium/ui/features/canvas/stores/taskRepositoryDraftStore";
+import { useChannelReportsEnabled } from "@hoggium/ui/features/feature-flags/useChannelReportsEnabled";
+import { useOpenInboxReport } from "@hoggium/ui/features/inbox/hooks/useOpenInboxReport";
 import {
   subscriptionModelAccess,
   useAdapterSubscription,
-} from "@posthog/ui/features/settings/adapterSubscription";
-import { openSettings } from "@posthog/ui/features/settings/hooks/useOpenSettings";
-import type { TaskInputReportAssociation } from "@posthog/ui/features/task-detail/stores/taskInputPrefillStore";
-import { useTaskInputPrefillStore } from "@posthog/ui/features/task-detail/stores/taskInputPrefillStore";
-import { navigateToInbox } from "@posthog/ui/router/navigationBridge";
-import { useAppView } from "@posthog/ui/router/useAppView";
-import { track } from "@posthog/ui/shell/analytics";
+} from "@hoggium/ui/features/settings/adapterSubscription";
+import { openSettings } from "@hoggium/ui/features/settings/hooks/useOpenSettings";
+import type { TaskInputReportAssociation } from "@hoggium/ui/features/task-detail/stores/taskInputPrefillStore";
+import { useTaskInputPrefillStore } from "@hoggium/ui/features/task-detail/stores/taskInputPrefillStore";
+import { navigateToInbox } from "@hoggium/ui/router/navigationBridge";
+import { useAppView } from "@hoggium/ui/router/useAppView";
+import { track } from "@hoggium/ui/shell/analytics";
 import { Box, Flex, Text, Tooltip } from "@radix-ui/themes";
 import { useQuery } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "framer-motion";
@@ -1913,7 +1913,7 @@ export function TaskInput({
                 {showClaudeNotConnectedNotice && (
                   <div className="mx-2 mt-1.5 text-[12px] text-gray-10">
                     Claude is set to use your Claude plan, but no account is
-                    logged in. Sessions use PostHog credits.{" "}
+                    logged in. Sessions use Credits.{" "}
                     <button
                       type="button"
                       className="underline"
@@ -1926,7 +1926,7 @@ export function TaskInput({
                 {showCodexNotConnectedNotice && (
                   <div className="mx-2 mt-1.5 text-[12px] text-gray-10">
                     Codex is set to use your ChatGPT plan, but no account is
-                    connected. Sessions use PostHog credits.{" "}
+                    connected. Sessions use Credits.{" "}
                     <button
                       type="button"
                       className="underline"

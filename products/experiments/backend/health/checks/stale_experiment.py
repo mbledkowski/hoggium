@@ -54,9 +54,9 @@ def stale_experiment(ctx: HealthContext) -> CheckOutcome:
         title=f"This experiment has been running for {days_running} days",
         detail=" ".join(
             (
-                f"PostHog's daily calculation covers only the first {DAILY_CALCULATION_DAYS} days after the start "
+                f"Hoggium's daily calculation covers only the first {DAILY_CALCULATION_DAYS} days after the start "
                 "date.",
-                "After that, the chart of results over time stops updating, and PostHog sends no significance "
+                "After that, the chart of results over time stops updating, and Hoggium sends no significance "
                 "notifications.",
                 "If you have your answer, end the experiment. Users and events after the end date don't count in the "
                 "results.",

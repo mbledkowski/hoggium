@@ -3,9 +3,9 @@ import {
   getExpandedLayout,
   getExpansionCellIndex,
   resizeCellsForLayout,
-} from "@posthog/core/command-center/grid";
-import { planCommandCenterPlacement } from "@posthog/core/command-center/placement";
-import { navigateToCommandCenter } from "@posthog/ui/router/navigationBridge";
+} from "@hoggium/core/command-center/grid";
+import { planCommandCenterPlacement } from "@hoggium/core/command-center/placement";
+import { navigateToCommandCenter } from "@hoggium/ui/router/navigationBridge";
 import { useCommandCenterStore } from "./commandCenterStore";
 
 /**

@@ -11,7 +11,7 @@ import {
     LemonTag,
     Link,
 } from '@posthog/lemon-ui'
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import { TZLabel } from 'lib/components/TZLabel'
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
@@ -299,7 +299,7 @@ function PrWorkflowsTable({
                         <span
                             className={cn(
                                 'inline-block size-2 shrink-0 rounded-full',
-                                failing ? 'bg-danger' : latest?.conclusion == null ? 'bg-brand-blue' : 'bg-success'
+                                failing ? 'bg-danger' : latest?.conclusion == null ? 'bg-blue-600' : 'bg-success'
                             )}
                         />
                         <Link

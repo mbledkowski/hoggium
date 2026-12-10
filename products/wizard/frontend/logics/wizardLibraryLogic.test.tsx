@@ -38,8 +38,8 @@ const mockWizardRunsCreate = wizardRunsCreate as jest.Mock
 
 const program: WizardProgramApi = {
     id: 'posthog-integration',
-    name: 'PostHog integration',
-    description: 'Set up PostHog',
+    name: 'Hoggium integration',
+    description: 'Set up Hoggium',
     wizard_version: '2.67.0',
     command: [],
     tags: [],

@@ -1,6 +1,6 @@
-"""Whether PostHog may reply in a Slack channel shared with another organization.
+"""Whether Hoggium may reply in a Slack channel shared with another organization.
 
-A shared channel needs two things before PostHog replies there: someone in the channel approved PostHog, and
+A shared channel needs two things before Hoggium replies there: someone in the channel approved Hoggium, and
 the workspace has not turned shared channels off. The switch applies only while the ``slack-app-web-settings``
 flag is on for the organization, so without the flag the approval alone decides.
 """
@@ -14,14 +14,14 @@ from products.slack_app.backend.models import SlackChannel
 from products.slack_app.backend.services.slack_settings import resolve_external_channels_enabled
 
 SHARED_CHANNELS_TURNED_OFF_MESSAGE = (
-    "PostHog is turned off in channels shared with other organizations. "
-    "A PostHog admin can turn it on in the Slack app settings in PostHog."
+    "Hoggium is turned off in channels shared with other organizations. "
+    "A Hoggium admin can turn it on in the Slack app settings in Hoggium."
 )
 
 
 SHARED_CHANNEL_NEEDS_APPROVAL_MESSAGE = (
-    "This channel is shared with another organization, so PostHog needs approval here first. "
-    "Mention @PostHog in the channel to approve it."
+    "This channel is shared with another organization, so Hoggium needs approval here first. "
+    "Mention @Hoggium in the channel to approve it."
 )
 
 

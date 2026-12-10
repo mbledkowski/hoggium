@@ -1,6 +1,6 @@
 import { ReactNode } from 'react'
 
-import { Text } from '@posthog/quill'
+import { Text } from '@hoggium/quill'
 
 export function MutedCellText({ children }: { children: ReactNode }): JSX.Element {
     return (

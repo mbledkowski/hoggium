@@ -126,7 +126,7 @@ AUTH_BRAND_COOKIE = "ph_auth_brand"
 # Shown at login and on every request once a block rule refuses the account. It says nothing
 # about the rule that matched; the code is what lets support trace it to an access rule.
 ACCOUNT_BLOCKED_DETAIL = (
-    "We couldn't sign you in. If you think this is a mistake, contact support "
+    "We couldn't sign you in. If you think this is a mistake, contact your instance administrator "
     f"and quote the code {SECURITY_REFUSAL_CODE}."
 )
 # The login page explains a refusal from this error code, so a passwordless login that refuses
@@ -577,7 +577,7 @@ def _bearer_token(request: Union[HttpRequest, Request]) -> Optional[str]:
 
 
 def _is_signed_jwt_of_type(token: str, token_type: str) -> bool:
-    """Whether a bearer token is a JWT whose `typ` header names one of PostHog's own stateless token
+    """Whether a bearer token is a JWT whose `typ` header names one of Hoggium's own stateless token
     types. Personal API key, OAuth and secret token prefixes are reserved for their own backends."""
     if token.startswith((PERSONAL_API_KEY_PREFIX, OAUTH_ACCESS_TOKEN_PREFIX, SECRET_API_TOKEN_PREFIX)):
         return False
@@ -700,7 +700,7 @@ class IDJagAccessTokenAuthentication(ActivityCredentialMixin, authentication.Bas
         )
         if not membership:
             raise AuthenticationFailed(
-                detail="No active PostHog user matches the ID-JAG access token subject for this organization."
+                detail="No active Hoggium user matches the ID-JAG access token subject for this organization."
             )
 
         user = membership.user
@@ -1219,7 +1219,7 @@ class OAuthAccessTokenAuthentication(ActivityCredentialMixin, authentication.Bas
 
     @property
     def is_user_delegated(self) -> bool:
-        # Task-bound tokens represent PostHog-hosted workers, whose egress IP is not the user's.
+        # Task-bound tokens represent Hoggium-hosted workers, whose egress IP is not the user's.
         return self.access_token.sandbox_task_id is not None
 
     def authenticate(self, request: Union[HttpRequest, Request]) -> Optional[tuple[Any, None]]:
@@ -1334,7 +1334,11 @@ class OAuthAccessTokenAuthentication(ActivityCredentialMixin, authentication.Bas
         mint time, failing closed if that scoping is missing or ambiguous.
         """
         application = access_token.application
-        if not application or application.name != settings.TOOLBAR_OAUTH_APPLICATION_NAME:
+        toolbar_application_names = {
+            settings.TOOLBAR_OAUTH_APPLICATION_NAME,
+            *settings.TOOLBAR_OAUTH_LEGACY_APPLICATION_NAMES,
+        }
+        if not application or application.name not in toolbar_application_names:
             return
 
         user = access_token.user
@@ -1594,7 +1598,7 @@ class InternalAPIAuthentication(ActivityCredentialMixin, authentication.BaseAuth
 
 
 class ScopedServiceJWTAuthentication(ActivityCredentialMixin, authentication.BaseAuthentication):
-    """DRF authentication for internal routes called by other PostHog services, verifying the
+    """DRF authentication for internal routes called by other Hoggium services, verifying the
     scoped per-purpose JWTs of posthog.scoped_service_jwt (the blessed replacement for
     INTERNAL_API_SECRET). Subclass per purpose:
 

@@ -301,6 +301,11 @@ class MprocsGenerator(ConfigGenerator):
             if name == "nodejs":
                 proc_config = self._add_personhog_env(proc_config, resolved)
 
+            # Special handling for Django processes - point them at the bundled page renderers when
+            # that capability is active
+            if name in self._PAGE_RENDERER_PROCS:
+                proc_config = self._add_page_renderer_env(proc_config, resolved)
+
             # Special handling for temporal-worker - install uv groups when capabilities require them
             if name == "temporal-worker":
                 proc_config = self._add_uv_groups(proc_config, resolved)
@@ -345,7 +350,7 @@ class MprocsGenerator(ConfigGenerator):
         process_count = len(resolved.units)
         products = sorted(resolved.intents) if resolved.intents else ["(none)"]
 
-        # ANSI color codes matching PostHog brand
+        # ANSI color codes matching Hoggium brand
         orange = r"\033[38;2;245;78;0m"  # #F54E00
         blue = r"\033[38;2;29;74;255m"  # #1D4AFF
         gray = r"\033[38;5;245m"
@@ -371,7 +376,7 @@ class MprocsGenerator(ConfigGenerator):
 
         shell = f"""\
 echo ''
-printf '{orange}{bold}  PostHog Dev Environment{reset}\\n'
+printf '{orange}{bold}  Hoggium Dev Environment{reset}\\n'
 printf '{gray}  ─────────────────────────────────────{reset}\\n'
 echo ''
 _news=$(curl -sf --max-time 2 '{news_url}' 2>/dev/null || cat {news_local} 2>/dev/null || true)
@@ -395,7 +400,7 @@ else
 fi
 printf '  {bold}Sandbox:{reset}   {sandbox_status}\\n'
 echo ''
-printf '  {bold}Log in with:{reset} test@posthog.com - {blue}12345678{reset}\\n'
+printf '  {bold}Default demo login:{reset} test@example.com - {blue}12345678{reset}\\n'
 printf '  {gray}Run {reset}{blue}hogli dev:setup{reset}{gray} to tailor this to your workflow.{reset}\\n'
 """
         proc_config["shell"] = shell
@@ -481,6 +486,36 @@ printf '  {gray}Run {reset}{blue}hogli dev:setup{reset}{gray} to tailor this to 
 
         return proc_config
 
+    # The Django processes that use the page renderers: celery-worker exports images and takes
+    # heatmap screenshots, temporal-worker exports images, backend reports whether both are available.
+    _PAGE_RENDERER_PROCS = frozenset({"backend", "celery-worker", "temporal-worker"})
+
+    # Host-run Django reaches the bundled page renderers (docker-compose.dev.yml, profile
+    # browser_rendering) through two relays that publish loopback ports only. The exporter page is
+    # loaded by the renderer container, so its address is the proxy's on the renderer network.
+    _PAGE_RENDERER_ENV = (
+        ("BROWSERLESS_CDP_URL", "ws://127.0.0.1:3007"),
+        ("HEATMAP_BROWSERLESS_URL", "http://127.0.0.1:3008"),
+        ("PAGE_EXPORT_SITE_URL", "http://proxy:8000"),
+    )
+
+    def _add_page_renderer_env(self, proc_config: dict[str, Any], resolved: ResolvedEnvironment) -> dict[str, Any]:
+        """Default the page renderer URLs on Django processes when browser_rendering is active.
+
+        `bin/start` exports the developer's env files before any proc runs. A default applies only to
+        an unset variable: a value there keeps pointing at a browserless-compatible service of the
+        developer's own, and an empty one (BROWSERLESS_CDP_URL=) turns that feature off, as on Hobby.
+        """
+        if "browser_rendering" not in resolved.capabilities:
+            return proc_config
+
+        original_shell = proc_config.get("shell", "")
+        if original_shell:
+            exports = " && ".join(f'export {key}="${{{key}-{value}}}"' for key, value in self._PAGE_RENDERER_ENV)
+            proc_config["shell"] = f"{exports} && {original_shell}"
+
+        return proc_config
+
     def _add_uv_groups(self, proc_config: dict[str, Any], resolved: ResolvedEnvironment) -> dict[str, Any]:
         """Prepend uv sync --group and model download commands when uv_groups are resolved.
 
@@ -521,7 +556,7 @@ printf '  {gray}Run {reset}{blue}hogli dev:setup{reset}{gray} to tailor this to 
     _SANDBOX_UNSANDBOXED_PREFIXES = ("bin/dev-open-when-ready",)
 
     # Procs excluded from the sandbox by default: they need the docker socket the
-    # profile denies (e.g. temporal-worker running PostHog Desktop tasks with
+    # profile denies (e.g. temporal-worker running Hoggium Desktop tasks with
     # SANDBOX_PROVIDER=docker). POSTHOG_DEV_SANDBOX_EXCLUDE adds more on top.
     _SANDBOX_DEFAULT_EXCLUDES = frozenset({"temporal-worker"})
 
@@ -539,7 +574,7 @@ printf '  {gray}Run {reset}{blue}hogli dev:setup{reset}{gray} to tailor this to 
 
         Some procs are excluded by default (``_SANDBOX_DEFAULT_EXCLUDES``) because
         they need the docker socket the profile denies, e.g. temporal-worker running
-        PostHog Desktop tasks with SANDBOX_PROVIDER=docker. POSTHOG_DEV_SANDBOX_EXCLUDE
+        Hoggium Desktop tasks with SANDBOX_PROVIDER=docker. POSTHOG_DEV_SANDBOX_EXCLUDE
         (comma-separated proc names) opts additional procs back out. Excluded procs
         run fully unsandboxed, so the dependency-isolation guarantee no longer covers
         them.

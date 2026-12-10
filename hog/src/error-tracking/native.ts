@@ -15,7 +15,7 @@ const NATIVE_PROBLEMS: Record<NativeProblem, string> = {
         "it has no GNU build ID, so crashes can't be matched to it. Link with `-Wl,--build-id=sha1`. Go needs `-ldflags=-B=gobuildid`.",
     missing_uuid: "it has no LC_UUID, so crashes can't be matched to it. Link without `-no_uuid`.",
     compressed_dwarf:
-        "its DWARF is compressed (`__zdebug` sections), which PostHog can't read yet. Go needs `-ldflags=-compressdwarf=false` on macOS.",
+        "its DWARF is compressed (`__zdebug` sections), which Hoggium can't read yet. Go needs `-ldflags=-compressdwarf=false` on macOS.",
     unparseable_slice: "one of its architectures can't be parsed, so hog skips that architecture.",
 }
 

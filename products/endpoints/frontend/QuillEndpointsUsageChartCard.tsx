@@ -1,4 +1,4 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@posthog/quill'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@hoggium/quill'
 
 import { Query } from '~/queries/Query/Query'
 import { EndpointsUsageTrendsQuery } from '~/queries/schema/schema-general'

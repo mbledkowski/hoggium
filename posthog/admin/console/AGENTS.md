@@ -1,4 +1,4 @@
-# PostHog Admin console
+# Hoggium Admin console
 
 The staff back office at `/admin/console/`.
 It replaces custom Django admin views and templates for staff workflows.
@@ -22,12 +22,12 @@ Before you add or change a panel, operation or tool, invoke `/extending-the-admi
 ## Add a panel
 
 1. In `products/<product>/backend/console.py`, subclass `Panel` and decorate it with `@console.register_panel`. Set `record` to a key from `RECORD_TYPES` in `records.py` (`team`, `organization` or `deletion-request`). Import only your product's `facade/`, its own `presentation/` and `posthog.admin.console`. hoglint zones `console.py` as presentation, so `presentation-uses-facade` blocks any other import of the product's code. `products/workflows/backend/console.py` is the reference.
-2. Set `owner = Owner(name=..., crest=...)`. The crest is a mini crest slug from `@posthog/brand`, for example `workflows`. Define each `Owner` once and import it. Set `owner = None` only when no team owns the data behind the panel; the console then shows no owner badge, and `Gate.owner()` raises. Add `staff_group` when the team gates operations with `Gate.owner()`. `migrate` and `ensure_migration_defaults` create that group on dev, test and hobby databases. In production, create the group in Django admin and add the staff who run those operations. A local `migrate` and `manage.py check --database default` warn when the group is missing.
+2. Set `owner = Owner(name=..., crest=...)`. `crest` is a team slug identifier, for example `workflows`. Define each `Owner` once and import it. Set `owner = None` only when no team owns the data behind the panel; the console then shows no owner badge, and `Gate.owner()` raises. Add `staff_group` when the team gates operations with `Gate.owner()`. `migrate` and `ensure_migration_defaults` create that group on dev, test and hobby databases. In production, create the group in Django admin and add the staff who run those operations. A local `migrate` and `manage.py check --database default` warn when the group is missing.
 3. For each action, return an `Operation`. Put its inputs in a Django `forms.Form` (`form_class`); the console renders and validates it. Its `handler(request, obj, form)` returns `None` when done. The handler is a service function behind the product's facade. Only the shell bridges to a `ModelAdmin`, with `AdminViewBridge(Model, SomeAdmin.view_method)`, while the logic still lives there. A bridged view must take a POST and answer with a redirect. Later, replace the bridge with a service function; the panel stays as it is. The one most used action on a record, such as Log in as user, sets `header=True`, so it shows once, as a button in the record header.
 4. An operation that sends its file to another tool, opened in a new tab, instead of to the browser's downloads sets `handoff=Handoff(url=..., tool=...)` and returns the file as an `HttpResponse`.
-   `console.js` runs it in the background and posts the file only to the tab it opened, so the tool must accept the handoff only from PostHog origins and set `window.opener = null` as soon as the file arrives.
+   `console.js` runs it in the background and posts the file only to the tab it opened, so the tool must accept the handoff only from Hoggium origins and set `window.opener = null` as soon as the file arrives.
    `products/agent_transcripts/backend/console.py` is the reference.
-5. Run `pnpm --filter=@posthog/frontend build:admin-console` when you add an owner crest or change a template. `posthog/test/repo_invariants/test_admin_console_assets.py` fails when a template class, a linked asset or an owner crest is missing from the build output.
+5. Run `pnpm --filter=@hoggium/frontend build:admin-console` when you change a template or console stylesheet. `posthog/test/repo_invariants/test_admin_console_assets.py` fails when a template class or a linked asset is missing from the build output.
 
 ## Add a tool
 

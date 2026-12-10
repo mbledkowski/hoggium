@@ -2,7 +2,7 @@
 
 ## What is Quill?
 
-Quill is PostHog's design system built on React, TypeScript, Base UI, and Tailwind v4.
+Quill is Hoggium's design system built on React, TypeScript, Base UI, and Tailwind v4.
 It follows a layered architecture: **tokens > primitives > components > blocks**.
 
 This guide covers the **primitives** layer — the foundational UI components that everything else builds on.
@@ -12,10 +12,10 @@ This guide covers the **primitives** layer — the foundational UI components th
 ```text
 packages/quill/
 ├── packages/
-│   ├── tokens/       @posthog/quill-tokens      — Design tokens (JS + generated CSS)
-│   ├── primitives/   @posthog/quill-primitives   — Base UI components (this guide)
-│   ├── components/   @posthog/quill-components   — Composed primitives
-│   └── blocks/       @posthog/quill-blocks       — Product-level patterns
+│   ├── tokens/       @hoggium/quill-tokens      — Design tokens (JS + generated CSS)
+│   ├── primitives/   @hoggium/quill-primitives   — Base UI components (this guide)
+│   ├── components/   @hoggium/quill-components   — Composed primitives
+│   └── blocks/       @hoggium/quill-blocks       — Product-level patterns
 └── apps/
     └── storybook/    — Component documentation
 ```
@@ -184,8 +184,8 @@ function Parent({ children }) {
 ## Commands
 
 - Dev storybook: `pnpm --filter storybook dev`
-- Build primitives: `pnpm --filter @posthog/quill-primitives build`
-- Build tokens: `pnpm --filter @posthog/quill-tokens build`
+- Build primitives: `pnpm --filter @hoggium/quill-primitives build`
+- Build tokens: `pnpm --filter @hoggium/quill-tokens build`
 - Format: use prettier via the quill root config
 
 ## Key dependencies
@@ -205,7 +205,7 @@ They use Tailwind classes (`bg-primary`, `text-foreground`) which reference CSS 
 
 The token flow:
 
-1. `@posthog/quill-tokens` defines colors as JS objects
+1. `@hoggium/quill-tokens` defines colors as JS objects
 2. Build script generates `color-system.css` (actual values) and `styles.css` (`@theme` mappings)
 3. Primitives ship only the `@theme` mappings — the consuming app provides `color-system.css`
 

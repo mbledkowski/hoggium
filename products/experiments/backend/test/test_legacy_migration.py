@@ -127,7 +127,7 @@ class TestExperimentMigrateEndpoint(APILicensedTest):
             f'The shared metric "Legacy shared metric" (id {self.shared_metric.id}) is not valid: '
             "funnel metrics require at least one step. "
             "The experiment exposure event is added as the initial step automatically. "
-            "Contact support if it keeps happening."
+            "Contact your instance administrator if it keeps happening."
         )
         assert Experiment.objects.filter(team=self.team).count() == 1
         assert ExperimentSavedMetric.objects.filter(team=self.team).count() == 1

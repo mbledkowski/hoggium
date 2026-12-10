@@ -1,4 +1,4 @@
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@posthog/quill'
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@hoggium/quill'
 
 import { humanFriendlyCurrency } from 'lib/utils/numbers'
 import { pluralize } from 'lib/utils/strings'

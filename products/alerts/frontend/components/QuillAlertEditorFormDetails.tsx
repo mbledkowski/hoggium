@@ -1,7 +1,7 @@
 import { Field as KeaField } from 'kea-forms'
 import { ReactNode } from 'react'
 
-import { Checkbox, Field, FieldError, FieldLabel, Input } from '@posthog/quill'
+import { Checkbox, Field, FieldError, FieldLabel, Input } from '@hoggium/quill'
 
 interface QuillAlertEditorFormDetailsProps {
     enabled?: {

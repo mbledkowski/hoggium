@@ -6,6 +6,7 @@ import { LemonBanner, LemonButton } from '@posthog/lemon-ui'
 
 import { CyclotronJobInputs } from 'lib/components/CyclotronJob/CyclotronJobInputs'
 import { PayGateButton } from 'lib/components/PayGateMini/PayGateButton'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import MaxTool from 'scenes/max/MaxTool'
 
 import { iconForType } from '~/layout/panel-layout/ProjectTree/defaultTree'
@@ -31,6 +32,8 @@ export function HogFunctionInputs(): JSX.Element {
         newInputValues,
         canEditSource,
     } = useValues(hogFunctionConfigurationLogic)
+
+    const { proprietaryFeaturesAvailable, proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
 
     const {
         setConfigurationValue,
@@ -72,9 +75,16 @@ export function HogFunctionInputs(): JSX.Element {
                 {usesGroups && !hasGroupsAddon ? (
                     <LemonBanner type="warning">
                         <span className="flex gap-2 items-center">
-                            This function appears to use Groups but you do not have the Groups Analytics addon. Without
-                            it, you may see empty values where you use templates like {'"{groups.kind.properties}"'}
-                            <PayGateButton feature={AvailableFeature.GROUP_ANALYTICS} type="secondary" />
+                            {proprietaryFeaturesAvailable ? (
+                                <>
+                                    This function appears to use Groups but you do not have the Groups Analytics addon.
+                                    Without it, you may see empty values where you use templates like{' '}
+                                    {'"{groups.kind.properties}"'}
+                                    <PayGateButton feature={AvailableFeature.GROUP_ANALYTICS} type="secondary" />
+                                </>
+                            ) : (
+                                <>This function appears to use groups. {proprietaryFeaturesDisabledReason}</>
+                            )}
                         </span>
                     </LemonBanner>
                 ) : null}

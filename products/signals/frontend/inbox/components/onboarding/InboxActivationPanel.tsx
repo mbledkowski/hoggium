@@ -138,7 +138,7 @@ export function InboxActivationPanel({ hasReports = false }: InboxActivationPane
                 </p>
             ) : null}
             <p className="m-0 border-t border-primary pt-3 text-xs text-secondary">
-                Create or configure scouts with PostHog AI, the PostHog Slack Bot, or an agent connected through{' '}
+                Create or configure scouts with Hoggium AI, the Hoggium Slack Bot, or an agent connected through{' '}
                 <Link to="https://posthog.com/docs/model-context-protocol" target="_blank">
                     MCP
                 </Link>

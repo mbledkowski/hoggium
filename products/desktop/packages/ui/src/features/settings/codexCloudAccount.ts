@@ -1,14 +1,14 @@
-import type { UserCodexIntegration } from "@posthog/api-client/posthog-client";
+import type { UserCodexIntegration } from "@hoggium/api-client/posthog-client";
 import {
   CODEX_CLOUD_ACCOUNT_SERVICE,
   type CodexCloudAccountService,
   type CodexCloudConnectResult,
-} from "@posthog/core/integrations/codexCloudAccountService";
-import { useServiceOptional } from "@posthog/di/react";
+} from "@hoggium/core/integrations/codexCloudAccountService";
+import { useServiceOptional } from "@hoggium/di/react";
 import { ANALYTICS_EVENTS } from "@posthog/shared";
-import { useOptionalAuthenticatedClient } from "@posthog/ui/features/auth/authClient";
-import { toast } from "@posthog/ui/primitives/toast";
-import { track } from "@posthog/ui/shell/analytics";
+import { useOptionalAuthenticatedClient } from "@hoggium/ui/features/auth/authClient";
+import { toast } from "@hoggium/ui/primitives/toast";
+import { track } from "@hoggium/ui/shell/analytics";
 import {
   type UseMutationResult,
   type UseQueryResult,
@@ -24,7 +24,7 @@ export function useCodexCloudAccount(): UseQueryResult<UserCodexIntegration> {
   return useQuery({
     queryKey: codexCloudAccountQueryKey,
     queryFn: () => {
-      if (!client) throw new Error("Log in to PostHog first.");
+      if (!client) throw new Error("Log in to Hoggium first.");
       return client.getCodexUserIntegration();
     },
     enabled: !!client,
@@ -48,7 +48,7 @@ export function useConnectCodexCloudAccount(): UseMutationResult<
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (attemptId) => {
-      if (!client) throw new Error("Log in to PostHog first.");
+      if (!client) throw new Error("Log in to Hoggium first.");
       if (!service)
         throw new Error("ChatGPT login is unavailable on this device.");
       return service.connect(attemptId, client);
@@ -76,7 +76,7 @@ export function useDisconnectCodexCloudAccount(): UseMutationResult<
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: () => {
-      if (!client) throw new Error("Log in to PostHog first.");
+      if (!client) throw new Error("Log in to Hoggium first.");
       return client.disconnectCodexUserIntegration();
     },
     onSuccess: () => {

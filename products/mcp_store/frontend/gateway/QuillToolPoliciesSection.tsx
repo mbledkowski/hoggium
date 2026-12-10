@@ -19,7 +19,7 @@ import {
     Text,
     ToggleGroup,
     ToggleGroupItem,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { PolicyScope, gatewayServerLogic, TOOL_PREVIEW_LIMIT } from './gatewayServerLogic'
 import { bulkPolicyDisabledReason } from './GatewayServerScene'

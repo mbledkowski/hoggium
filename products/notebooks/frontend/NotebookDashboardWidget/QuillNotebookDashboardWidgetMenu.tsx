@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 import { router } from 'kea-router'
 
-import { Badge, DropdownMenuItem, DropdownMenuSeparator } from '@posthog/quill'
+import { Badge, DropdownMenuItem, DropdownMenuSeparator } from '@hoggium/quill'
 
 import { TZLabel } from 'lib/components/TZLabel'
 import { urls } from 'scenes/urls'

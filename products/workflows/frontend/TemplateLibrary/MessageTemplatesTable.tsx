@@ -3,11 +3,9 @@ import './MessageTemplatesGrid.scss'
 import { useActions, useMountedLogic, useValues } from 'kea'
 import { router } from 'kea-router'
 
-import * as readingIsMagicPng from '@posthog/brand/hoggies/png/reading-is-magic'
 import { IconPlus, IconTrash } from '@posthog/icons'
 import { LemonButton, LemonCheckbox } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { MemberSelect } from 'lib/components/MemberSelect'
 import { ProductIntroduction } from 'lib/components/ProductIntroduction/ProductIntroduction'
 import { TagSelect } from 'lib/components/TagSelect'
@@ -29,8 +27,6 @@ import { MessageTemplateCard } from './MessageTemplateCard'
 import { messageTemplatesLogic, saveTemplateTags } from './messageTemplatesLogic'
 import { newTemplateAgentLogic } from './newTemplateAgentLogic'
 import { templateSectionFor, templateUrlInSection } from './templateSection'
-
-const HedgehogReadingIsMagic = pngHoggie(readingIsMagicPng)
 
 export function MessageTemplatesTable(): JSX.Element {
     useMountedLogic(messageTemplatesLogic)
@@ -75,7 +71,6 @@ export function MessageTemplatesTable(): JSX.Element {
                     description="Create and manage reusable message templates for your workflows."
                     docsURL="https://posthog.com/docs/workflows"
                     action={startNewTemplate}
-                    customHog={HedgehogReadingIsMagic}
                     isEmpty
                 />
             )}

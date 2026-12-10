@@ -1,14 +1,14 @@
 import React from 'react'
 
 import { IconWarning } from '@posthog/icons'
-import { ChatBubble, ChatBubbleContent, ChatMessage, ChatMessageContent } from '@posthog/quill-primitives'
+import { ChatBubble, ChatBubbleContent, ChatMessage, ChatMessageContent } from '@hoggium/quill-primitives'
 
 import { QuillAssistantMarkdown } from '../components/quill/QuillMessages'
 import { useQuillThread } from '../components/quill/quillThreadContext'
 import { MarkdownMessage } from './MarkdownMessage'
 import { MessageTemplate } from './MessageTemplate'
 
-const DEFAULT_FAILURE_MESSAGE = '*PostHog AI has failed to generate an answer. Please try again.*'
+const DEFAULT_FAILURE_MESSAGE = '*Hoggium AI has failed to generate an answer. Please try again.*'
 
 export interface AssistantFailureMessageProps {
     id: string

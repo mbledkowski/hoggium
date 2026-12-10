@@ -1,5 +1,5 @@
 import { IconGear, IconX } from '@posthog/icons'
-import { Button, ButtonGroup, Popover, PopoverContent, PopoverTrigger } from '@posthog/quill'
+import { Button, ButtonGroup, Popover, PopoverContent, PopoverTrigger } from '@hoggium/quill'
 
 import { TaxonomicFilterGroupType } from 'lib/components/TaxonomicFilter/types'
 

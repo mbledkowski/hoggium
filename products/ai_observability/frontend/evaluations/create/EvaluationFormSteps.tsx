@@ -3,15 +3,9 @@ import { router } from 'kea-router'
 import posthog from 'posthog-js'
 import { Fragment } from 'react'
 
-import * as judgePng from '@posthog/brand/hoggies/png/judge'
-import * as magnifyingGlassPng from '@posthog/brand/hoggies/png/magnifying-glass'
-import * as officeWorkerPng from '@posthog/brand/hoggies/png/office-worker'
-import * as organizedPng from '@posthog/brand/hoggies/png/organized'
-import * as reporterPng from '@posthog/brand/hoggies/png/reporter'
 import { IconCheck, IconWarning } from '@posthog/icons'
 import { LemonButton } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { cn } from 'lib/utils/css-classes'
 
 import { TraceDrawerHost } from '../../redesign/trace/TraceDrawerHost'
@@ -42,7 +36,6 @@ interface Step {
     heading: string
     /** One paragraph per entry. */
     description: string[]
-    hoggie: ReturnType<typeof pngHoggie>
     /** pinned: the `llma-evaluation-create-part-*` data-attr and analytics value, read by the creation funnel. */
     part: string
     /** The checklist items this step completes. */
@@ -57,7 +50,6 @@ const STEPS: Step[] = [
         title: 'Evaluate',
         heading: 'What it evaluates',
         description: ['Name it and choose how it decides.'],
-        hoggie: pngHoggie(officeWorkerPng),
         part: 'method',
         checks: ['name'],
     },
@@ -66,7 +58,6 @@ const STEPS: Step[] = [
         title: 'Returns',
         heading: 'What it returns',
         description: ['Choose what each run returns, and which results count as a pass.'],
-        hoggie: pngHoggie(organizedPng),
         part: 'output',
         checks: ['result'],
     },
@@ -75,7 +66,6 @@ const STEPS: Step[] = [
         title: 'Runs on',
         heading: 'What it runs on',
         description: ['Choose what one run covers and which traffic it checks.'],
-        hoggie: pngHoggie(magnifyingGlassPng),
         part: 'triggers',
         checks: ['sampling'],
     },
@@ -84,7 +74,6 @@ const STEPS: Step[] = [
         title: 'Score',
         heading: 'How it scores',
         description: ['Write the prompt or the code that decides each result.'],
-        hoggie: pngHoggie(judgePng),
         part: 'model',
         checks: ['criteria', 'model'],
     },
@@ -93,7 +82,6 @@ const STEPS: Step[] = [
         title: 'Reports',
         heading: 'Reports',
         description: ['An agent writes up what changed in the results, with examples.'],
-        hoggie: pngHoggie(reporterPng),
         part: 'reports',
         checks: [],
         optional: true,
@@ -192,7 +180,6 @@ export function EvaluationFormSteps({
         posthog.capture('llma evaluation create step viewed', { step: steps[next].key, via, is_new: !!onCreate })
         setFormStep(steps[next].key)
     }
-    const Hoggie = step.hoggie
 
     return (
         <div className="flex flex-col gap-6">
@@ -249,7 +236,6 @@ export function EvaluationFormSteps({
                     data-attr={`llma-evaluation-create-step-body-${step.key}`}
                 >
                     <div className="flex items-center gap-4">
-                        <Hoggie className="w-16 shrink-0" />
                         <div className="flex flex-col gap-1 min-w-0 flex-1">
                             <h2 className="mb-0 text-lg font-semibold">{step.heading}</h2>
                             {step.description.map((line) => (

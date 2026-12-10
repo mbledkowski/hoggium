@@ -1,6 +1,6 @@
 import { useId } from 'react'
 
-import { Button, Field, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@posthog/quill'
+import { Button, Field, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@hoggium/quill'
 
 import type { ChartOptionSelectProps } from './ChartOptionSelect'
 import { QuillChartOptionLabel } from './QuillChartOptionLabel'

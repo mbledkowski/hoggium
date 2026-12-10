@@ -15,7 +15,7 @@ import {
     Text,
     ToggleGroup,
     ToggleGroupItem,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { GATEWAY_CATEGORY_LABELS, mcpGatewayLogic } from './mcpGatewayLogic'
 import { QuillGatewayAddServerModal } from './QuillGatewayAddServerModal'
@@ -61,7 +61,7 @@ export function QuillGatewayServersHome({
                         MCP servers
                     </Heading>
                     <Text size="xs" variant="muted" render={<p className="m-0" />}>
-                        Connect tools for yourself, your teammates, and PostHog agents.
+                        Connect tools for yourself, your teammates, and Hoggium agents.
                     </Text>
                 </div>
                 <Button

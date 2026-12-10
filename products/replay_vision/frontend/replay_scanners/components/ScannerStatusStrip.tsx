@@ -57,7 +57,7 @@ function statusDetail(status: ScannerStatus, resetsOn: string | null): React.Rea
             return (
                 <>
                     Last checked for new recordings <TZLabel time={status.lastCheckedAt} />. Checks resume on their own.
-                    If this lasts, contact support.
+                    If this lasts, contact your instance administrator.
                 </>
             )
         case 'no_matches':

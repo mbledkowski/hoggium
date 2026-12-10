@@ -1,9 +1,9 @@
 import { useValues } from 'kea'
 
-import * as errorPng from '@posthog/brand/hoggies/png/error'
 import { LemonSkeleton } from '@posthog/lemon-ui'
 
-import { pngHoggie } from 'lib/brand/hoggies'
+import { FeatureUnavailable } from 'lib/components/FeatureUnavailable/FeatureUnavailable'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { teamLogic } from 'scenes/teamLogic'
 
 import { SidePanelPaneHeader } from '../../components/SidePanelPaneHeader'
@@ -11,9 +11,6 @@ import { SidePanelContentContainer } from '../../SidePanelContentContainer'
 import { AccessControlDetailContent } from './ResourceAccessControlsV2/AccessControlDetail'
 import { accessControlsLogic } from './ResourceAccessControlsV2/accessControlsLogic'
 import type { AccessDetailSubjectScope } from './ResourceAccessControlsV2/accessDetailLogic'
-
-const HedgehogError = pngHoggie(errorPng)
-
 /**
  * Access detail for a single member or role, shown in the side panel instead of taking over the
  * settings page. Opened with `openSidePanel(SidePanelTab.AccessDetail, 'member:<id>' | 'role:<id>')`.
@@ -43,9 +40,28 @@ export const SidePanelAccessDetail = (): JSX.Element => {
 function SidePanelAccessDetailForProject({ projectId }: { projectId: string }): JSX.Element {
     const logic = accessControlsLogic({ projectId })
     const { panelEntry, panelEntryLoading, activePanelSubject } = useValues(logic)
+    const { proprietaryFeaturesAvailable, proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
 
     const scopeType: AccessDetailSubjectScope = activePanelSubject?.scopeType ?? 'member'
     const subjectId = activePanelSubject?.subjectId
+
+    if (!proprietaryFeaturesAvailable) {
+        return (
+            <div className="flex flex-col overflow-hidden grow">
+                <SidePanelContentContainer>
+                    <SidePanelPaneHeader title="Access control" />
+                    <div className="p-4">
+                        <FeatureUnavailable
+                            title="Access control"
+                            reason={
+                                proprietaryFeaturesDisabledReason ?? 'This feature is unavailable on this installation'
+                            }
+                        />
+                    </div>
+                </SidePanelContentContainer>
+            </div>
+        )
+    }
 
     return (
         <div className="flex flex-col overflow-hidden grow">
@@ -53,9 +69,6 @@ function SidePanelAccessDetailForProject({ projectId }: { projectId: string }): 
                 <SidePanelPaneHeader title="Access control" />
                 {!subjectId ? (
                     <div className="mx-auto p-8 max-w-160 mt-8 text-center">
-                        <div className="max-w-24 mx-auto">
-                            <HedgehogError className="w-full h-full" />
-                        </div>
                         <h2>Nothing selected</h2>
                         <p>Select a specific member or role to view and edit their access permissions.</p>
                     </div>

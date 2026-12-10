@@ -130,7 +130,7 @@ class TestWorkflowEmailSandbox(APIBaseTest):
         assert response.json() == {
             "integration_id": row.id if row else None,
             "from_address": "sandbox@example.com",
-            "display_name": "Acme via PostHog",
+            "display_name": "Acme via Hoggium",
             "organization_blocked": False,
             "adoption_enabled": True,
         }

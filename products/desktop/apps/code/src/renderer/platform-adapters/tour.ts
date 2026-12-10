@@ -1,7 +1,7 @@
-import { registerTour } from "@posthog/core/tour/tourRegistry";
-import { useOnboardingStore } from "@posthog/ui/features/onboarding/onboardingStore";
-import { useTourStore } from "@posthog/ui/features/tour/tourStore";
-import { createFirstTaskTour } from "@posthog/ui/features/tour/tours/createFirstTaskTour";
+import { registerTour } from "@hoggium/core/tour/tourRegistry";
+import { useOnboardingStore } from "@hoggium/ui/features/onboarding/onboardingStore";
+import { useTourStore } from "@hoggium/ui/features/tour/tourStore";
+import { createFirstTaskTour } from "@hoggium/ui/features/tour/tours/createFirstTaskTour";
 
 export function initTours(): void {
   registerTour(createFirstTaskTour);

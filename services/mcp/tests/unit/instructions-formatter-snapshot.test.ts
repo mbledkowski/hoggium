@@ -31,13 +31,20 @@ const STATIC_TOOLS = [
     { name: 'feature-flag-get-all', category: 'Feature flags' },
     { name: 'execute-sql', category: 'SQL' },
     { name: 'project-get', category: 'Core' },
-    { name: 'business-knowledge-documents-search', category: 'Business knowledge' },
+    {
+        name: 'business-knowledge-documents-search',
+        category: 'Business knowledge',
+    },
     { name: 'docs-search', category: 'Docs' },
     { name: 'query-funnel', category: 'Query wrappers' },
     { name: 'query-trends', category: 'Query wrappers' },
 ]
 const STATIC_QUERY_TOOLS: QueryToolInfo[] = [
-    { name: 'query-funnel', title: 'Funnel', systemPromptHint: 'conversion rate' },
+    {
+        name: 'query-funnel',
+        title: 'Funnel',
+        systemPromptHint: 'conversion rate',
+    },
     { name: 'query-trends', title: 'Trends', systemPromptHint: 'time series' },
 ]
 const STATIC_CTX: InstructionsContext = {
@@ -70,7 +77,10 @@ describe('InstructionsFormatter prompt snapshots', () => {
 
     it('matches the tools-mode prompt with the learn tool available', async () => {
         const formatter = new InstructionsFormatter()
-        const rendered = formatter.buildToolsInstructions({ ...STATIC_CTX, learnToolEnabled: true })
+        const rendered = formatter.buildToolsInstructions({
+            ...STATIC_CTX,
+            learnToolEnabled: true,
+        })
         await expect(rendered).toMatchFileSnapshot(path.join(SNAPSHOT_DIR, 'tools-instructions-skills.txt'))
     })
 
@@ -186,8 +196,18 @@ describe('InstructionsFormatter prompt snapshots', () => {
             tools: ['inbox-reports-list', 'inbox-reports-retrieve'],
             expected: true,
         },
-        { name: 'flag off', flag: false, tools: ['inbox-reports-list', 'inbox-reports-retrieve'], expected: false },
-        { name: 'flag on without retrieve', flag: true, tools: ['inbox-reports-list'], expected: false },
+        {
+            name: 'flag off',
+            flag: false,
+            tools: ['inbox-reports-list', 'inbox-reports-retrieve'],
+            expected: false,
+        },
+        {
+            name: 'flag on without retrieve',
+            flag: true,
+            tools: ['inbox-reports-list'],
+            expected: false,
+        },
     ])('derives inboxFirstEnabled from the flag and the advertised tools: $name', ({ flag, tools, expected }) => {
         const state = {
             allTools: tools.map((name) => ({ name })),
@@ -206,7 +226,7 @@ describe('InstructionsFormatter prompt snapshots', () => {
     // whose serialized `inputSchema` crosses ~16,384 chars (2^14). The total entry
     // size and the top-level `description` are NOT capped (bisected 2026-07-10:
     // schema 13,996 passed, 17,799 dropped; a 31k-total entry with a 787-char
-    // schema survived intact). The exec tool IS the PostHog MCP in single-exec mode,
+    // schema survived intact). The exec tool IS the Hoggium MCP in single-exec mode,
     // so a dropped `inputSchema` breaks the entire MCP for those users with no error
     // anywhere (claude.ai surfaced only `render-ui` while `exec` vanished).
     //
@@ -226,8 +246,14 @@ describe('InstructionsFormatter prompt snapshots', () => {
                 'inbox-reports-retrieve',
                 'inbox-reports-claim',
             ].map((name) => ({ name })),
-            clientProfile: new MCPClientProfile({ vendorClient: 'ClaudeAI', userAgent: 'Claude-User' }),
-            toolFeatureFlags: { [MCP_EXEC_SKILLS_FEATURE_FLAG]: true, [MCP_INBOX_FIRST_FLAG]: true },
+            clientProfile: new MCPClientProfile({
+                vendorClient: 'ClaudeAI',
+                userAgent: 'Claude-User',
+            }),
+            toolFeatureFlags: {
+                [MCP_EXEC_SKILLS_FEATURE_FLAG]: true,
+                [MCP_INBOX_FIRST_FLAG]: true,
+            },
             renderUiEnabled: true,
             requestContext: { mcpConsumer: undefined },
             sessionContext: null,
@@ -241,7 +267,7 @@ describe('InstructionsFormatter prompt snapshots', () => {
         const inputSchemaSize = JSON.stringify(finalEntry.inputSchema).length
 
         expect(properties).toHaveProperty('context')
-        expect(entry.description).toContain('### PostHog knowledge sources')
+        expect(entry.description).toContain('### Hoggium knowledge sources')
         expect(inputSchemaSize).toBeLessThan(16_384)
     })
 
@@ -285,7 +311,10 @@ describe('InstructionsFormatter prompt snapshots', () => {
     )
 
     it('names the split dispatchers, not the unlisted exec, in split instructions', () => {
-        const rendered = new InstructionsFormatter().buildExecInstructions({ ...STATIC_CTX, splitWrites: true })
+        const rendered = new InstructionsFormatter().buildExecInstructions({
+            ...STATIC_CTX,
+            splitWrites: true,
+        })
         const toolLines = rendered.split('\n').filter((line) => / – /.test(line))
 
         expect(toolLines.map((line) => line.split(' – ')[0])).toEqual(['exec-read', 'exec-write', 'render-ui'])

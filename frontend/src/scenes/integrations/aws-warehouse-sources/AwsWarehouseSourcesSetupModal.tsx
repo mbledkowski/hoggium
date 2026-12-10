@@ -28,7 +28,7 @@ export const AwsWarehouseSourcesSetupModal = (props: AwsWarehouseSourcesSetupMod
         <LemonModal
             isOpen={props.isOpen}
             title="Configure AWS role connection"
-            description="Let PostHog read your AWS data through an IAM role. Connections can be reused across sources."
+            description="Let Hoggium read your AWS data through an IAM role. Connections can be reused across sources."
             onClose={props.onComplete}
             footer={
                 <>
@@ -57,7 +57,7 @@ export const AwsWarehouseSourcesSetupModal = (props: AwsWarehouseSourcesSetupMod
                 <LemonField
                     name="awsRoleArn"
                     label="IAM role ARN"
-                    info="The ARN of an IAM role in your AWS account that PostHog will assume to read your data."
+                    info="The ARN of an IAM role in your AWS account that Hoggium will assume to read your data."
                 >
                     <LemonInput
                         placeholder="e.g. arn:aws:iam::123456789012:role/posthog-warehouse-sources"
@@ -69,7 +69,7 @@ export const AwsWarehouseSourcesSetupModal = (props: AwsWarehouseSourcesSetupMod
                     jobs="syncs"
                     permissions={
                         <>
-                            Grant the role the read permissions listed in the source's setup instructions. PostHog only
+                            Grant the role the read permissions listed in the source's setup instructions. Hoggium only
                             reads, so the role needs no write access.
                         </>
                     }

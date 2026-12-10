@@ -49,7 +49,7 @@ interface ProductInfo {
     skill?: string
 }
 
-// What setup says about each product. PostHog records a product intent under the id with
+// What setup says about each product. Hoggium records a product intent under the id with
 // underscores, such as `session_replay`.
 const PRODUCTS: Record<ProductId, ProductInfo> = {
     'product-analytics': {
@@ -102,7 +102,7 @@ const PRODUCTS: Record<ProductId, ProductInfo> = {
     },
     logs: {
         label: 'Logs',
-        description: "Send your app's logs to PostHog and search them.",
+        description: "Send your app's logs to Hoggium and search them.",
         search: 'logs',
     },
     metrics: {

@@ -55,7 +55,7 @@ const POSTHOG_CLI_IDENTITY: CliIdentity = {
 
 interface CliContextOptions {
     identity?: CliIdentity
-    // Takes each event instead of PostHog. The events carry no distinct ID or groups: the caller adds its own.
+    // Takes each event instead of Hoggium. The events carry no distinct ID or groups: the caller adds its own.
     onEvent?: AnalyticsEventHandler
 }
 
@@ -128,7 +128,7 @@ export async function buildCliContext(
                     }
 
                     if (onEvent) {
-                        // The PostHog client's beforeSend applies this rule, and this path skips the client.
+                        // The Hoggium client's beforeSend applies this rule, and this path skips the client.
                         // Without the key, nobody knows whether it's impersonated, so the event is dropped.
                         if (apiKey && !isSuppressedEvent(eventProperties)) {
                             onEvent(event, eventProperties)

@@ -11,15 +11,18 @@ export const manifest: ProductManifest = {
             name: 'People & groups',
             import: () => import('./frontend/pages/Group'),
             projectBased: true,
+            proprietaryOnly: true,
         },
         Groups: {
             name: 'Groups',
             import: () => import('./frontend/pages/Groups'),
             projectBased: true,
+            proprietaryOnly: true,
         },
         GroupsNew: {
             import: () => import('./frontend/pages/GroupsNew'),
             projectBased: true,
+            proprietaryOnly: true,
         },
     },
     routes: {

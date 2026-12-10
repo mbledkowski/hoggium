@@ -1,5 +1,5 @@
 /* oxlint-disable no-console */
-const PREFIX = '[PostHog]'
+const PREFIX = '[Hoggium]'
 
 export const logger = {
     debug(...args: unknown[]): void {

@@ -13,17 +13,14 @@ import { canonicalizeUiHost } from '~/toolbar/shared/toolbarConfigLogic'
 
 import { extensionPanelLogic } from '../../logics/panel/extensionPanelLogic'
 
-const CLOUD_HOSTS = ['https://us.posthog.com', 'https://eu.posthog.com']
-const CUSTOM_HOST = 'custom'
-
 export function ExtensionPanelSettings(): JSX.Element {
     const { uiHost, user, projectSwitchFailed, settingsExpanded } = useValues(extensionPanelLogic)
     const { setUiHost, switchProject, setSettingsExpanded } = useActions(extensionPanelLogic)
     const settingsId = useId()
-    const isCloudHost = CLOUD_HOSTS.includes(uiHost)
-    const [editingCustomHost, setEditingCustomHost] = useState(false)
-    const [customHost, setCustomHost] = useState(isCloudHost ? '' : uiHost)
-    const canonicalCustomHost = canonicalizeUiHost(customHost)
+    // Null until the user types, so the input keeps showing the current host while the stored one loads.
+    const [hostDraft, setHostDraft] = useState<string | null>(null)
+    const editedHost = hostDraft ?? uiHost
+    const canonicalCustomHost = canonicalizeUiHost(editedHost)
     const host = new URL(uiHost).host
 
     return (
@@ -56,8 +53,11 @@ export function ExtensionPanelSettings(): JSX.Element {
                                 size="small"
                                 fullWidth
                                 value={user.team.id}
-                                onChange={(teamId) => switchProject(teamId)}
-                                options={user.organization.teams.map((team) => ({ value: team.id, label: team.name }))}
+                                onChange={(value) => void switchProject(value as number)}
+                                options={user.organization.teams.map((team) => ({
+                                    value: team.id,
+                                    label: team.name,
+                                }))}
                                 data-attr="toolbar-extension-project"
                             />
                             {projectSwitchFailed ? (
@@ -65,49 +65,30 @@ export function ExtensionPanelSettings(): JSX.Element {
                             ) : null}
                         </>
                     ) : null}
-                    <LemonLabel>PostHog host</LemonLabel>
-                    <LemonSelect
-                        size="small"
-                        fullWidth
-                        value={editingCustomHost || !isCloudHost ? CUSTOM_HOST : uiHost}
-                        onChange={(value) => {
-                            setEditingCustomHost(value === CUSTOM_HOST)
-                            if (value !== CUSTOM_HOST) {
-                                setUiHost(value)
-                            }
-                        }}
-                        options={[
-                            { value: 'https://us.posthog.com', label: 'PostHog Cloud US' },
-                            { value: 'https://eu.posthog.com', label: 'PostHog Cloud EU' },
-                            { value: CUSTOM_HOST, label: isCloudHost ? 'Self-hosted' : new URL(uiHost).host },
-                        ]}
-                        data-attr="toolbar-extension-host"
-                    />
-                    {editingCustomHost ? (
-                        <div className="flex gap-2">
-                            <LemonInput
-                                size="small"
-                                className="flex-1"
-                                placeholder="https://posthog.example.com"
-                                value={customHost}
-                                onChange={setCustomHost}
-                            />
-                            <LemonButton
-                                size="small"
-                                type="primary"
-                                disabledReason={canonicalCustomHost ? null : 'Enter the address of your PostHog app'}
-                                onClick={() => {
-                                    if (canonicalCustomHost) {
-                                        setUiHost(canonicalCustomHost)
-                                        setEditingCustomHost(false)
-                                    }
-                                }}
-                                data-attr="toolbar-extension-save-host"
-                            >
-                                Save
-                            </LemonButton>
-                        </div>
-                    ) : null}
+                    <LemonLabel>Hoggium host</LemonLabel>
+                    <div className="flex gap-2">
+                        <LemonInput
+                            size="small"
+                            className="flex-1"
+                            placeholder="https://hoggium.example.com"
+                            value={editedHost}
+                            onChange={setHostDraft}
+                        />
+                        <LemonButton
+                            size="small"
+                            type="primary"
+                            disabledReason={canonicalCustomHost ? null : 'Enter the address of your Hoggium app'}
+                            onClick={() => {
+                                if (canonicalCustomHost) {
+                                    setUiHost(canonicalCustomHost)
+                                    setHostDraft(null)
+                                }
+                            }}
+                            data-attr="toolbar-extension-save-host"
+                        >
+                            Save
+                        </LemonButton>
+                    </div>
                 </div>
             ) : null}
         </div>

@@ -7,7 +7,7 @@ description: >
   exported rrweb JSON (`*-ph-recording.json`) and the SDK lifecycle and config
   events inside it.
   Applies when that export, or the `session_recording_data` context item that
-  PostHog AI adds, is attached. With neither, use investigating-replay.
+  Hoggium AI adds, is attached. With neither, use investigating-replay.
   Use when a user debugs one replay and asks why it starts late, stops early,
   only shows the first or landing page, stops after cookie consent or a page
   navigation, has blank stretches or gaps, is shorter than the real visit, is
@@ -25,7 +25,7 @@ posthog-js writes its config, its start reason, and its lifecycle (pauses, idle,
 Your job is to separate three things:
 
 1. **Expected gaps**: the SDK did what it was configured to do (sampling, triggers, URL blocklist, idle, hidden tab, minimum duration).
-2. **Lost data**: the SDK recorded, but data did not reach PostHog (tab closed before upload, blocked `/s/` requests, a proxy that breaks `/s/`).
+2. **Lost data**: the SDK recorded, but data did not reach Hoggium (tab closed before upload, blocked `/s/` requests, a proxy that breaks `/s/`).
 3. **Not recorded at all**: the SDK never ran or never started on those pages (a second app with replay off, recorder script blocked, init removed).
 
 Name which one it is, and back it with timestamps from this recording.
@@ -142,7 +142,7 @@ Then give:
 1. **What is missing**: which part of this recording, by player time.
 2. **Why**: the cause, with the custom events, timestamps, and config values that prove it.
 3. **Fix**: the setting path or SDK option and value, the minimum SDK version if one applies, and a docs link.
-4. **What cannot be recovered**: data that never reached PostHog is gone.
+4. **What cannot be recovered**: data that never reached Hoggium is gone.
 
 If the user also asks about a session with no recording, or recordings that stopped across the project, hand off to the `diagnosing-missing-recordings` skill.
 

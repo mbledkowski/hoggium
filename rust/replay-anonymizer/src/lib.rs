@@ -1,4 +1,4 @@
-//! Session-replay anonymizer: PII-scrubs rrweb events for PostHog's ml-mirror pipelines.
+//! Session-replay anonymizer: PII-scrubs rrweb events for Hoggium's ml-mirror pipelines.
 //!
 //! The scrubbers cover text/URL redaction, image collection for an out-of-band scrub, and `cv` de/recompression. Behavior
 //! is pinned by the shared JSON fixtures under `tests/fixtures/`, which both `tests/parity.rs` and

@@ -59,7 +59,7 @@ show_help() {
     cat <<'EOF'
 Copy hobby object storage out of MinIO into SeaweedFS
 
-PostHog replaced MinIO with SeaweedFS. SeaweedFS starts on a new volume and cannot read
+Hoggium replaced MinIO with SeaweedFS. SeaweedFS starts on a new volume and cannot read
 the MinIO format, so your old objects sit in the `objectstorage` volume until this script
 copies them across. Run it from the directory that holds your docker-compose.yml, with
 the stack up.
@@ -67,13 +67,13 @@ the stack up.
 A full run copies the whole `posthog` bucket into objectstorage, the `ai-blobs` bucket
 into objectstorage, and session recordings into seaweedfs. Symbol sets are copied to both
 stores, because cymbal reads them from seaweedfs and Django reads them from objectstorage.
-The query cache is skipped, because PostHog rebuilds it.
+The query cache is skipped, because Hoggium rebuilds it.
 
 Usage:
-  ./posthog/bin/migrate-storage-hobby                 Copy everything
-  ./posthog/bin/migrate-storage-hobby exports         Copy one service
-  ./posthog/bin/migrate-storage-hobby --dry-run       Show what would be copied
-  ./posthog/bin/migrate-storage-hobby --volume <id>   Read a specific MinIO volume
+  ./hoggium/bin/migrate-storage-hobby                 Copy everything
+  ./hoggium/bin/migrate-storage-hobby exports         Copy one service
+  ./hoggium/bin/migrate-storage-hobby --dry-run       Show what would be copied
+  ./hoggium/bin/migrate-storage-hobby --volume <id>   Read a specific MinIO volume
 
 Services:
   general-storage, ai-blobs, exports, media-uploads, source-maps, query-cache,
@@ -336,9 +336,9 @@ else
     echo "✅ Copy finished"
     echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
     echo ""
-    echo "The query cache was skipped, because PostHog rebuilds it."
+    echo "The query cache was skipped, because Hoggium rebuilds it."
     echo ""
-    echo "Check your exports, media, symbol sets and recordings in PostHog. Once you are"
+    echo "Check your exports, media, symbol sets and recordings in Hoggium. Once you are"
     echo "sure everything you need is there, free the disk space with:"
     echo ""
     echo "  docker volume rm $VOLUME"

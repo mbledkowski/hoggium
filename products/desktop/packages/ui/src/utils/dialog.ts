@@ -1,8 +1,8 @@
-import { resolveService } from "@posthog/di/container";
+import { resolveService } from "@hoggium/di/container";
 import {
   HOST_TRPC_CLIENT,
   type HostTrpcClient,
-} from "@posthog/host-router/client";
+} from "@hoggium/host-router/client";
 
 export interface MessageBoxOptions {
   type?: "none" | "info" | "error" | "question" | "warning";

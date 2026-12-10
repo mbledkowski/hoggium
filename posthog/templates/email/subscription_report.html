@@ -44,7 +44,7 @@
             {% else %}
                 <strong>{{ inviter.first_name }}</strong> has subscribed you
             {% endif %}
-            to the {{ resource_noun }} <strong>{{ resource_name }}</strong> on PostHog.
+            to the {{ resource_noun }} <strong>{{ resource_name }}</strong> on Hoggium.
         </h1>
         <p>{{ invite_summary }}</p>
         {% if invite_message %}
@@ -97,7 +97,7 @@
                         margin-bottom: 16px">
                 <p style="margin: 0; font-weight: bold;">❌ {{ asset.insight_name }}</p>
                 <p style="margin: 8px 0 0 0;">There was an error generating your asset: {{ asset.error_message }}</p>
-                <p style="margin: 8px 0 0 0; font-style: italic; font-size: 0.9em;">If this issue persists, please contact support.</p>
+                <p style="margin: 8px 0 0 0; font-style: italic; font-size: 0.9em;">If this issue persists, please contact your instance administrator.</p>
             </div>
         {% else %}
             <img class="insight-image mb"
@@ -106,11 +106,11 @@
         {% endif %}
     {% endfor %}
     <div class="mb mt text-center">
-        <a class="button primary" href="{{ resource_url }}">View in PostHog</a>
+        <a class="button primary" href="{{ resource_url }}">View in Hoggium</a>
     </div>
     <div class="divider"></div>
     <p class="text-center">
-        <a target="_blank" href="{{ subscription_url }}"><b>Manage this subscription in PostHog</b></a>
+        <a target="_blank" href="{{ subscription_url }}"><b>Manage this subscription in Hoggium</b></a>
         or
         <a target="_blank" href="{{ unsubscribe_url }}"><b>unsubscribe now.</b></a>
     </p>

@@ -1,6 +1,6 @@
 # PR Comment Template
 
-Post one comment per completed run. Do not edit the PR body. The template uses a compact PostHog QA Frontend format so reviewers can scan verdict, coverage, and findings quickly.
+Post one comment per completed run. Do not edit the PR body. The template uses a compact Hoggium QA Frontend format so reviewers can scan verdict, coverage, and findings quickly.
 
 ## Banner
 
@@ -13,7 +13,7 @@ Every comment starts and ends with the QA Frontend brand. Top banner is a level-
 Bottom footer is a small subscript line at the end of the comment:
 
 ```markdown
-<sub>PostHog QA Frontend Report</sub>
+<sub>Hoggium QA Frontend Report</sub>
 ```
 
 ## Verdict Line
@@ -63,14 +63,14 @@ A short block right after the coverage table stating what environment and data t
 ```markdown
 **Setup**
 
-- Stack: Coder devbox running the PR branch at `<sha7>`, forwarded to `localhost:8010`
+- Stack: remote host running the PR branch at `<sha7>`, forwarded to `localhost:8010`
 - Workspace: seed dev user in the local demo project (dummy data)
 - Data created: new unsaved survey with 2 freeform questions built in the editor; nothing persisted
 - Overrides: none (default flags, light theme)
 - Degraded: `feature-flags` process not running (explains `/flags/` 502s)
 ```
 
-Cover, in one line each and only when applicable: the stack (local or devbox, branch, commit, base URL), the workspace and login used, org/customer/plan state when billing-relevant, data created or seeded during the run (and whether it was persisted), feature-flag or theme overrides, and any degraded local processes that were discounted during console triage. If a result depends on a setup detail (a specific plan, a seeded data shape, an enabled flag), that detail must appear here - a PASS on the wrong plan or an empty data shape is not a PASS.
+Cover, in one line each and only when applicable: the stack (local or remote, branch, commit, base URL), the workspace and login used, org/customer/plan state when billing-relevant, data created or seeded during the run (and whether it was persisted), feature-flag or theme overrides, and any degraded local processes that were discounted during console triage. If a result depends on a setup detail (a specific plan, a seeded data shape, an enabled flag), that detail must appear here - a PASS on the wrong plan or an empty data shape is not a PASS.
 
 ## Effort Saved (optional)
 
@@ -205,7 +205,7 @@ For findings routed to comment-only (out-of-diff fix, forbidden zone, fork PR, l
 
 **Effort saved** · ~10 min of manual QA
 
-<sub>PostHog QA Frontend Report</sub>
+<sub>Hoggium QA Frontend Report</sub>
 ```
 
 ## Full FIXED example
@@ -267,7 +267,7 @@ got:      new Question 2 titled " (copy)" - empty title with stray space
 
 </details>
 
-<sub>PostHog QA Frontend Report</sub>
+<sub>Hoggium QA Frontend Report</sub>
 ````
 
 ## Evidence URLs

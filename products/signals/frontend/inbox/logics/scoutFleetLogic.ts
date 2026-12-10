@@ -115,7 +115,7 @@ export interface ScoutChatRefusal {
 
 /**
  * Why the server refused a scout chat, and when it may start again. Covers the daily cap and the
- * team's PostHog Desktop usage and billing limits, which refuse every scout chat until they lift.
+ * team's Hoggium Desktop usage and billing limits, which refuse every scout chat until they lift.
  */
 function scoutChatRefusalFromError(error: unknown): ScoutChatRefusal | null {
     if (!(error instanceof ApiError) || error.status !== 429) {
@@ -137,7 +137,7 @@ function scoutChatRefusalFromError(error: unknown): ScoutChatRefusal | null {
         error.code === 'posthog_code_billing_limit_exceeded' ||
         error.data?.type === 'billing_limit'
     ) {
-        const message = error.data?.error || error.detail || "You've reached your PostHog Desktop usage limit."
+        const message = error.data?.error || error.detail || "You've reached your Hoggium Desktop usage limit."
         const resetAt = error.data?.reset_at ? dayjs(error.data.reset_at) : null
         const retryAt = resetAt?.isValid() && resetAt.isAfter(dayjs()) ? resetAt.valueOf() : null
         return { reason: retryAt ? `${message} Try again after ${formatRetryAt(retryAt)}.` : message, retryAt }

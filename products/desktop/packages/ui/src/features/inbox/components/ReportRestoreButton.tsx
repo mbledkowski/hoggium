@@ -1,9 +1,9 @@
 import { ArrowCounterClockwiseIcon } from "@phosphor-icons/react";
-import { isRestorableReport } from "@posthog/core/inbox/reportMembership";
+import { isRestorableReport } from "@hoggium/core/inbox/reportMembership";
 import { Button } from "@posthog/quill";
 import type { SignalReport } from "@posthog/shared/types";
-import { useInboxRestoreReport } from "@posthog/ui/features/inbox/hooks/useInboxRestoreReport";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
+import { useInboxRestoreReport } from "@hoggium/ui/features/inbox/hooks/useInboxRestoreReport";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
 import { Tooltip } from "@radix-ui/themes";
 
 /**

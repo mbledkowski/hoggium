@@ -4,7 +4,7 @@
  *   hogli build:openapi
  * Questions or issues? #team-devex on Slack
  *
- * PostHog API - generated
+ * Hoggium API - generated
  * OpenAPI spec version: 1.0.0
  */
 /**
@@ -13,7 +13,7 @@
 export type ExternalAccountApiProperties = { [key: string]: unknown }
 
 export interface ExternalAccountAssignmentApi {
-    /** PostHog user id of the assigned user. */
+    /** Hoggium user id of the assigned user. */
     user_id: number
     /** Email address of the assigned user. */
     email: string
@@ -45,7 +45,7 @@ export const OwnershipRoleStateEnumApi = {
 } as const
 
 export interface ExternalAccountOwnershipHolderApi {
-    /** PostHog user id of the holder. */
+    /** Hoggium user id of the holder. */
     user_id: number
     /**
      * Current email address of the holder; null for a holder outside the organization.
@@ -59,7 +59,7 @@ export interface ExternalAccountOwnershipHolderApi {
     name: string | null
     /** Whether the holder is currently a member of the project's organization. */
     is_organization_member: boolean
-    /** Whether the holder's PostHog user account is active. */
+    /** Whether the holder's Hoggium user account is active. */
     is_active: boolean
 }
 
@@ -116,7 +116,7 @@ export interface ExternalAccountOwnershipApi {
      */
     external_id: string | null
     /**
-     * Region of this PostHog instance (`us`, `eu`), or null when self-hosted.
+     * Region of this Hoggium instance (`us`, `eu`), or null when self-hosted.
      * @nullable
      */
     region: string | null
@@ -213,7 +213,7 @@ export interface ExternalAccountCreateApi {
 }
 
 export interface ExternalAccountListAssignmentApi {
-    /** PostHog user id of the assigned user. */
+    /** Hoggium user id of the assigned user. */
     user_id: number
     /** Current email address of the assigned user. */
     email: string
@@ -904,7 +904,7 @@ export interface PatchedAccountNotebookUpdateApi {
  * A user assigned to an account relationship (read shape).
  */
 export interface AccountAssignmentApi {
-    /** PostHog user id of the assignee. */
+    /** Hoggium user id of the assignee. */
     readonly id: number
     /** Email of the assignee. */
     readonly email: string
@@ -961,7 +961,7 @@ export interface AccountRelationshipApi {
 export interface AccountRelationshipWriteApi {
     /** Id of the relationship definition to assign. */
     definition: string
-    /** PostHog user id of the assignee. Must be a member of the account's organization. */
+    /** Hoggium user id of the assignee. Must be a member of the account's organization. */
     user: number
 }
 
@@ -1782,7 +1782,7 @@ export interface HogQLQueryModifiersApi {
     /** Remove provably redundant casts and nullability wrappers (e.g. `toString(String)`, `assumeNotNull(non_nullable)`, dead `ifNull` fallbacks) using inferred expression types */
     typeAwareCastSimplification?: boolean | null
     useMaterializedViews?: boolean | null
-    /** Read events from the native JSON events table (`true`) or the legacy events table (`false`). When unset, a staff person's tab switch or `ph_new_events_schema` cookie applies, then the project. A project reads the native table once PostHog has moved it there. Before that, it can opt in early by storing `true` here in its project settings. A stored `false` is ignored. */
+    /** Read events from the native JSON events table (`true`) or the legacy events table (`false`). When unset, a staff person's tab switch or `ph_new_events_schema` cookie applies, then the project. A project reads the native table once Hoggium has moved it there. Before that, it can opt in early by storing `true` here in its project settings. A stored `false` is ignored. */
     useNewEventsSchema?: boolean | null
     usePreaggregatedIntermediateResults?: boolean | null
     /** Try to automatically convert HogQL queries to use preaggregated tables at the AST level * */
@@ -2267,7 +2267,7 @@ export interface ConversationMessageSenderApi {
      */
     readonly email: string | null
     /**
-     * UUID of the matched PostHog person, when available.
+     * UUID of the matched Hoggium person, when available.
      * @nullable
      */
     readonly person_id: string | null
@@ -2295,7 +2295,7 @@ export interface ConversationMessageSummaryApi {
     readonly sender: ConversationMessageSenderApi
     /** Timestamp from the message source. */
     readonly sent_at: string
-    /** Whether PostHog received or sent the message.
+    /** Whether Hoggium received or sent the message.
      *
      * * `inbound` - Inbound
      * * `outbound` - Outbound */
@@ -2319,13 +2319,13 @@ export interface AccountEmailThreadParticipantApi {
     readonly email: string
     /** Display name from the captured email headers. */
     readonly display_name: string
-    /** Whether the participant belongs to the PostHog organization or the customer.
+    /** Whether the participant belongs to the Hoggium organization or the customer.
      *
      * * `internal` - Internal
      * * `customer` - Customer */
     readonly kind: EmailThreadParticipantKindEnumApi
     /**
-     * UUID of the matched PostHog person for a customer participant, when available.
+     * UUID of the matched Hoggium person for a customer participant, when available.
      * @nullable
      */
     readonly person_id: string | null
@@ -2387,7 +2387,7 @@ export interface AccountEmailThreadMessageApi {
     readonly cc_recipients: readonly AccountEmailThreadAddressApi[]
     /** Whether Mailgun authentication verified the sender domain. */
     readonly sender_authenticated: boolean
-    /** Whether PostHog received or sent the message.
+    /** Whether Hoggium received or sent the message.
      *
      * * `inbound` - Inbound
      * * `outbound` - Outbound */
@@ -2418,7 +2418,7 @@ export interface MeetingParticipantApi {
     /** Whether this attendee organized the meeting. */
     readonly is_organizer: boolean
     /**
-     * UUID of the PostHog person resolved for this attendee, if any.
+     * UUID of the Hoggium person resolved for this attendee, if any.
      * @nullable
      */
     readonly person_id: string | null
@@ -2464,7 +2464,7 @@ export interface PaginatedMeetingListApi {
 }
 
 export interface AccountPresenceViewerApi {
-    /** PostHog user ID of the teammate viewing this account. */
+    /** Hoggium user ID of the teammate viewing this account. */
     readonly user_id: number
     /** Display name of the teammate viewing this account. */
     readonly display_name: string
@@ -2558,7 +2558,7 @@ export interface AccountSupportTicketMessageApi {
     readonly content: string
     /** Display name of the message author. */
     readonly author_name: string
-    /** Whether PostHog received or sent the message.
+    /** Whether Hoggium received or sent the message.
      *
      * * `inbound` - Inbound
      * * `outbound` - Outbound */
@@ -3114,7 +3114,7 @@ export interface AnnouncementApi {
      * * `partially_failed` - Partially failed
      * * `failed` - Failed */
     readonly status: AnnouncementStatusEnumApi
-    /** Slack identity the message is posted under: 'bot' posts as SupportHog, 'user' posts under the Slack name and avatar of the person sending it (matched by their PostHog email).
+    /** Slack identity the message is posted under: 'bot' posts as SupportHog, 'user' posts under the Slack name and avatar of the person sending it (matched by their Hoggium email).
      *
      * * `bot` - SupportHog
      * * `user` - The person who created it */
@@ -3587,7 +3587,7 @@ export interface CustomPropertyDefinitionApi {
     group_type_index?: number | null
     /** Abbreviate large numbers (e.g. 10,000 → 10K). Only applies to numeric properties. */
     is_big_number?: boolean
-    /** True when PostHog writes this property itself. Its name and display type are fixed — an update changing either is rejected. */
+    /** True when Hoggium writes this property itself. Its name and display type are fixed — an update changing either is rejected. */
     readonly is_canonical: boolean
     /**
      * For select properties: the allowed options. Required (non-empty) when display_type is 'select'; cleared server-side for other types.
@@ -3661,7 +3661,7 @@ export interface PatchedCustomPropertyDefinitionApi {
     group_type_index?: number | null
     /** Abbreviate large numbers (e.g. 10,000 → 10K). Only applies to numeric properties. */
     is_big_number?: boolean
-    /** True when PostHog writes this property itself. Its name and display type are fixed — an update changing either is rejected. */
+    /** True when Hoggium writes this property itself. Its name and display type are fixed — an update changing either is rejected. */
     readonly is_canonical?: boolean
     /**
      * For select properties: the allowed options. Required (non-empty) when display_type is 'select'; cleared server-side for other types.
@@ -3913,7 +3913,7 @@ export const CustomerTaskStatusEnumApi = {
 } as const
 
 export interface CustomerTaskUserApi {
-    /** PostHog user ID. */
+    /** Hoggium user ID. */
     readonly id: number
     /** Email address of the user. */
     readonly email: string
@@ -4009,7 +4009,7 @@ export interface CustomerTaskCreateApi {
      */
     description?: string | null
     /**
-     * PostHog user ID to assign, or null to leave unassigned.
+     * Hoggium user ID to assign, or null to leave unassigned.
      * @nullable
      */
     assigned_to_id?: number | null
@@ -5012,144 +5012,6 @@ export interface FeatureRequestEvidenceUpdateApi {
 }
 
 /**
- * * `numeric` - numeric
- * * `currency` - currency
- */
-export type GroupUsageMetricFormatEnumApi =
-    (typeof GroupUsageMetricFormatEnumApi)[keyof typeof GroupUsageMetricFormatEnumApi]
-
-export const GroupUsageMetricFormatEnumApi = {
-    Numeric: 'numeric',
-    Currency: 'currency',
-} as const
-
-/**
- * * `number` - number
- * * `sparkline` - sparkline
- */
-export type GroupUsageMetricDisplayEnumApi =
-    (typeof GroupUsageMetricDisplayEnumApi)[keyof typeof GroupUsageMetricDisplayEnumApi]
-
-export const GroupUsageMetricDisplayEnumApi = {
-    Number: 'number',
-    Sparkline: 'sparkline',
-} as const
-
-/**
- * * `count` - count
- * * `sum` - sum
- */
-export type GroupUsageMetricMathEnumApi = (typeof GroupUsageMetricMathEnumApi)[keyof typeof GroupUsageMetricMathEnumApi]
-
-export const GroupUsageMetricMathEnumApi = {
-    Count: 'count',
-    Sum: 'sum',
-} as const
-
-/**
- * Filter definition for the metric. Two shapes are accepted, discriminated by an optional `source` key.
- *
- * **Events** (default, when `source` is missing or `"events"`): HogFunction filter shape — `events: [...]`, optional `actions: [...]`, `properties: [...]`, `filter_test_accounts: bool`.
- *
- * **Data warehouse** (`source: "data_warehouse"`): `table_name` (synced DW table), `timestamp_field` (timestamp column or HogQL expression), `key_field` (column whose value matches the entity key). Currently DW metrics only render on group profiles — person profiles are not yet supported.
- */
-export type GroupUsageMetricApiFilters = { [key: string]: unknown }
-
-export interface GroupUsageMetricApi {
-    readonly id: string
-    /**
-     * Name of the usage metric. Must be unique per group type within the project.
-     * @maxLength 255
-     */
-    name: string
-    /** How the metric value is formatted in the UI. One of `numeric` or `currency`.
-     *
-     * * `numeric` - numeric
-     * * `currency` - currency */
-    format?: GroupUsageMetricFormatEnumApi
-    /** Rolling time window in days used to compute the metric. Defaults to 7. */
-    interval?: number
-    /** Visual representation in the UI. One of `number` or `sparkline`.
-     *
-     * * `number` - number
-     * * `sparkline` - sparkline */
-    display?: GroupUsageMetricDisplayEnumApi
-    /** Filter definition for the metric. Two shapes are accepted, discriminated by an optional `source` key.
-     *
-     * **Events** (default, when `source` is missing or `"events"`): HogFunction filter shape — `events: [...]`, optional `actions: [...]`, `properties: [...]`, `filter_test_accounts: bool`.
-     *
-     * **Data warehouse** (`source: "data_warehouse"`): `table_name` (synced DW table), `timestamp_field` (timestamp column or HogQL expression), `key_field` (column whose value matches the entity key). Currently DW metrics only render on group profiles — person profiles are not yet supported. */
-    filters: GroupUsageMetricApiFilters
-    /** Aggregation function. `count` counts matching events; `sum` sums the value of `math_property` on matching events.
-     *
-     * * `count` - count
-     * * `sum` - sum */
-    math?: GroupUsageMetricMathEnumApi
-    /**
-     * Required when `math` is `sum`; must be empty when `math` is `count`. For events metrics this is an event property name. For data warehouse metrics this is the column name (or HogQL expression) to sum on the DW table.
-     * @maxLength 255
-     * @nullable
-     */
-    math_property?: string | null
-}
-
-export interface PaginatedGroupUsageMetricListApi {
-    count: number
-    /** @nullable */
-    next?: string | null
-    /** @nullable */
-    previous?: string | null
-    results: GroupUsageMetricApi[]
-}
-
-/**
- * Filter definition for the metric. Two shapes are accepted, discriminated by an optional `source` key.
- *
- * **Events** (default, when `source` is missing or `"events"`): HogFunction filter shape — `events: [...]`, optional `actions: [...]`, `properties: [...]`, `filter_test_accounts: bool`.
- *
- * **Data warehouse** (`source: "data_warehouse"`): `table_name` (synced DW table), `timestamp_field` (timestamp column or HogQL expression), `key_field` (column whose value matches the entity key). Currently DW metrics only render on group profiles — person profiles are not yet supported.
- */
-export type PatchedGroupUsageMetricApiFilters = { [key: string]: unknown }
-
-export interface PatchedGroupUsageMetricApi {
-    readonly id?: string
-    /**
-     * Name of the usage metric. Must be unique per group type within the project.
-     * @maxLength 255
-     */
-    name?: string
-    /** How the metric value is formatted in the UI. One of `numeric` or `currency`.
-     *
-     * * `numeric` - numeric
-     * * `currency` - currency */
-    format?: GroupUsageMetricFormatEnumApi
-    /** Rolling time window in days used to compute the metric. Defaults to 7. */
-    interval?: number
-    /** Visual representation in the UI. One of `number` or `sparkline`.
-     *
-     * * `number` - number
-     * * `sparkline` - sparkline */
-    display?: GroupUsageMetricDisplayEnumApi
-    /** Filter definition for the metric. Two shapes are accepted, discriminated by an optional `source` key.
-     *
-     * **Events** (default, when `source` is missing or `"events"`): HogFunction filter shape — `events: [...]`, optional `actions: [...]`, `properties: [...]`, `filter_test_accounts: bool`.
-     *
-     * **Data warehouse** (`source: "data_warehouse"`): `table_name` (synced DW table), `timestamp_field` (timestamp column or HogQL expression), `key_field` (column whose value matches the entity key). Currently DW metrics only render on group profiles — person profiles are not yet supported. */
-    filters?: PatchedGroupUsageMetricApiFilters
-    /** Aggregation function. `count` counts matching events; `sum` sums the value of `math_property` on matching events.
-     *
-     * * `count` - count
-     * * `sum` - sum */
-    math?: GroupUsageMetricMathEnumApi
-    /**
-     * Required when `math` is `sum`; must be empty when `math` is `count`. For events metrics this is an event property name. For data warehouse metrics this is the column name (or HogQL expression) to sum on the DW table.
-     * @maxLength 255
-     * @nullable
-     */
-    math_property?: string | null
-}
-
-/**
  * * `custom_property` - Custom property
  * * `relationship` - Relationship
  * * `account_field` - Account field
@@ -5975,14 +5837,3 @@ export const FeatureRequestsListStatusesItem = {
     WontFix: 'wont_fix',
     Duplicate: 'duplicate',
 } as const
-
-export type GroupsTypesMetricsListParams = {
-    /**
-     * Number of results to return per page.
-     */
-    limit?: number
-    /**
-     * The initial index from which to return the results.
-     */
-    offset?: number
-}

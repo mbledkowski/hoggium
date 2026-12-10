@@ -1,6 +1,6 @@
 import clsx from 'clsx'
 
-import { TimeSeriesComboChart, type PointClickData } from '@posthog/quill-charts'
+import { TimeSeriesComboChart, type PointClickData } from '@hoggium/quill-charts'
 
 import { makeChartErrorHandler } from 'lib/charts/chartErrorHandler'
 import { AnnotationsLayer } from 'lib/components/AnnotationsOverlay/AnnotationsLayer'
@@ -13,7 +13,7 @@ import { useSqlChartModel } from './useSqlChartModel'
 const handleChartError = makeChartErrorHandler('sql-combo-chart')
 
 /**
- * SQL mixed bar + line/area graph rendered via @posthog/quill-charts' {@link TimeSeriesComboChart}
+ * SQL mixed bar + line/area graph rendered via @hoggium/quill-charts' {@link TimeSeriesComboChart}
  * (see {@link sqlChartComponentFor}). Handles the mixed-type case the line-only and bar-only paths
  * can't. Tooltip content (per-column formatting, total row) is configured in
  * {@link buildComboChartConfig}.

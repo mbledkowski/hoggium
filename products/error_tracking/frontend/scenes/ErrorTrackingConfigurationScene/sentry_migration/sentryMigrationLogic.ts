@@ -35,8 +35,8 @@ import { ImportWizardStep, wizardSteps } from './sentryMigrationSteps'
 export const SENTRY_CLOUD_URL = 'https://sentry.io'
 
 /**
- * An inbound filter PostHog has no rule for. The list leaves it out, and the project step names it.
- * A rate limit PostHog can't hold stays in the list, to say why it can't come over.
+ * An inbound filter Hoggium has no rule for. The list leaves it out, and the project step names it.
+ * A rate limit Hoggium can't hold stays in the list, to say why it can't come over.
  */
 function isOmittedInboundFilter(item: SentryMigrationItemApi): boolean {
     return item.category === 'inbound_filter' && item.fit === 'unsupported'
@@ -86,7 +86,7 @@ export function importSummary(result: SentryMigrationApplyResponseApi): string {
         parts.push('set the rate limit')
     }
     if (parts.length === 0) {
-        return 'Everything you selected is already in PostHog.'
+        return 'Everything you selected is already in Hoggium.'
     }
     const sentence = parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`
     return `Imported from Sentry: ${sentence}.`

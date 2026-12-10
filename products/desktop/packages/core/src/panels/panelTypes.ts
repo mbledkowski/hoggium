@@ -40,11 +40,11 @@ export type TabData =
       type: "artifact";
       runId: string;
       artifactId: string;
-      /** PostHog object kind (e.g. "flag") when the artifact is a PostHog reference. */
+      /** Hoggium object kind (e.g. "flag") when the artifact is a Hoggium reference. */
       objectKind?: string;
     }
   | {
-      // A PostHog object opened from an inline reference chip; renders the
+      // A Hoggium object opened from an inline reference chip; renders the
       // object page straight from kind + id, with no run artifact behind it.
       type: "posthog-object";
       objectKind: string;

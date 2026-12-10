@@ -108,7 +108,7 @@ export const navSwitchLogic = kea<navSwitchLogicType>([
     actions({
         switchNav: (surface: NavSwitchSurface) => ({ surface }),
         setNewNavDialogOpen: (open: boolean) => ({ open }),
-        /** Someone closed the "PostHog is changing" dialog without picking an action. */
+        /** Someone closed the "Hoggium is changing" dialog without picking an action. */
         dismissNewNavDialog: true,
         /** The dialog finished its closing animation. */
         newNavDialogClosed: true,

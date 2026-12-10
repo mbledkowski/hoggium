@@ -1,4 +1,4 @@
-"""Finds the PostHog sender for an address a template imported from another email tool sends from."""
+"""Finds the Hoggium sender for an address a template imported from another email tool sends from."""
 
 from collections.abc import Mapping
 

@@ -3,7 +3,7 @@ import type { Task } from "@posthog/shared/domain-types";
 import {
   formatDuration,
   GeneratingIndicator,
-} from "@posthog/ui/features/sessions/components/GeneratingIndicator";
+} from "@hoggium/ui/features/sessions/components/GeneratingIndicator";
 import { Box, Flex, Text } from "@radix-ui/themes";
 import { DiffStatsChip } from "./DiffStatsChip";
 import { ImageBuilderBuildButton } from "./ImageBuilderBuildButton";

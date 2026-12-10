@@ -2,7 +2,7 @@ import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 
 import { IconArrowRight, IconDrag } from '@posthog/icons'
-import { Button, ButtonGroup, cn } from '@posthog/quill'
+import { Button, ButtonGroup, cn } from '@hoggium/quill'
 
 import { TODAY_PANES } from './todayRailItems'
 import { TodayRailPaneCheckbox } from './TodayRailPaneCheckbox'

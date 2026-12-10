@@ -1061,7 +1061,7 @@ export const maxLogic = kea<maxLogicType>([
             }
         }
 
-        // If there is a prefill question from side panel state (from opening PostHog AI within the app), use it
+        // If there is a prefill question from side panel state (from opening Hoggium AI within the app), use it
         if (
             !values.question &&
             sidePanelStateLogic.isMounted() &&
@@ -1221,7 +1221,7 @@ export const QUESTION_SUGGESTIONS_DATA: readonly SuggestionGroup[] = [
                 requiresUserInput: true,
             },
         ],
-        tooltip: 'PostHog AI can generate insights from natural language and tweak existing ones.',
+        tooltip: 'Hoggium AI can generate insights from natural language and tweak existing ones.',
     },
     {
         label: 'SQL',
@@ -1233,7 +1233,7 @@ export const QUESTION_SUGGESTIONS_DATA: readonly SuggestionGroup[] = [
             },
         ],
         url: urls.sqlEditor(),
-        tooltip: 'PostHog AI can generate SQL queries for your PostHog data, both analytics and the data warehouse.',
+        tooltip: 'Hoggium AI can generate SQL queries for your Hoggium data, both analytics and the data warehouse.',
     },
     {
         label: 'Session replay',
@@ -1245,7 +1245,7 @@ export const QUESTION_SUGGESTIONS_DATA: readonly SuggestionGroup[] = [
             },
         ],
         url: productUrls.replay(),
-        tooltip: 'PostHog AI can find session recordings for you.',
+        tooltip: 'Hoggium AI can find session recordings for you.',
     },
     {
         label: 'SDK setup',
@@ -1280,7 +1280,7 @@ export const QUESTION_SUGGESTIONS_DATA: readonly SuggestionGroup[] = [
                 requiresUserInput: true,
             },
         ],
-        tooltip: 'PostHog AI can help you set up PostHog SDKs in your stack.',
+        tooltip: 'Hoggium AI can help you set up SDKs in your stack.',
     },
     {
         label: 'Feature flags',
@@ -1344,7 +1344,7 @@ export const QUESTION_SUGGESTIONS_DATA: readonly SuggestionGroup[] = [
             },
         ],
         url: urls.surveys(),
-        tooltip: 'PostHog AI can help you create surveys to collect feedback from your users.',
+        tooltip: 'Hoggium AI can help you create surveys to collect feedback from your users.',
     },
     {
         label: 'Docs',
@@ -1366,7 +1366,7 @@ export const QUESTION_SUGGESTIONS_DATA: readonly SuggestionGroup[] = [
                 content: 'How can I capture an exception?',
             },
         ],
-        tooltip: 'PostHog AI has access to PostHog docs and can help you get the most out of PostHog.',
+        tooltip: 'Hoggium AI has access to the documentation and can help you get the most out of Hoggium.',
     },
 ]
 

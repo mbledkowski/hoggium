@@ -3,7 +3,7 @@
 {% block section %}
     <!-- prettier-ignore -->
     <p>
-        PostHog paused the destination <b>{{ destination_name }}</b> in project <b>{{ team.name }}</b>. The last few syncs could not connect to it because of its settings.
+        Hoggium paused the destination <b>{{ destination_name }}</b> in project <b>{{ team.name }}</b>. The last few syncs could not connect to it because of its settings.
     </p>
     <p>The last error was:</p>
     <p><i>{{ latest_error }}</i></p>
@@ -22,10 +22,8 @@
 {% endblock %}
 {% block footer %}
     Need help?
-    <a href="https://posthog.com/questions?{{ utm_tags }}" target="_blank"><b>Visit support</b></a>
-    or
     <a href="https://posthog.com/docs?{{ utm_tags }}" target="_blank"><b>read our documentation</b></a>.
     <br />
     <br />
-    <a href="{% absolute_uri '/settings/user-notifications' %}">Manage these notifications in PostHog</a>
+    <a href="{% absolute_uri '/settings/user-notifications' %}">Manage these notifications in Hoggium</a>
 {% endblock %}

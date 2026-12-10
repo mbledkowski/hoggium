@@ -55,9 +55,9 @@ class PulseSlotStatus(LabeledStrEnum):
 
 
 class SeasonalActionKind(LabeledStrEnum):
-    ASK_AI = "ask_ai", "Do it with PostHog AI"
-    OPEN_PAGE = "open_page", "Open a page in PostHog"
-    OPEN_URL = "open_url", "Open a PostHog guide in a new tab"
+    ASK_AI = "ask_ai", "Do it with Hoggium AI"
+    OPEN_PAGE = "open_page", "Open a page in Hoggium"
+    OPEN_URL = "open_url", "Open a Hoggium guide in a new tab"
 
 
 class SeasonalItemRule(LabeledStrEnum):

@@ -173,7 +173,7 @@ class TestSentryMigrationAPI(APIBaseTest):
                 {},
                 ("MAX_PAGES", 1),
                 True,
-                "more Sentry data than PostHog can read",
+                "more Sentry data than Hoggium can read",
                 1,
             ),
             ("slower_than_the_total_budget", {}, ("TOTAL_TIMEOUT_SECONDS", 0), True, "took too long", 0),
@@ -224,7 +224,7 @@ class TestSentryMigrationAPI(APIBaseTest):
             response = self._post("projects", routes, {})
 
         assert response.status_code == status.HTTP_400_BAD_REQUEST
-        assert "more Sentry data than PostHog can read" in response.json()["detail"]
+        assert "more Sentry data than Hoggium can read" in response.json()["detail"]
 
     def test_every_sentry_call_caps_the_response_and_the_time_it_takes(self) -> None:
         response = self._post("preview", PROJECT_RESPONSES, self._project_body())

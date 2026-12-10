@@ -2,7 +2,7 @@ import { useActions, useValues } from 'kea'
 import posthog from 'posthog-js'
 
 import { IconPlay } from '@posthog/icons'
-import { Button, DataTable, type DataTableProps, Input, Text } from '@posthog/quill'
+import { Button, DataTable, type DataTableProps, Input, Text } from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 

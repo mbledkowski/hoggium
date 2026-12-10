@@ -1,5 +1,5 @@
 import { IconPencil, IconTrash } from '@posthog/icons'
-import { Button, Input, Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from '@posthog/quill'
+import { Button, Input, Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from '@hoggium/quill'
 
 export function QuillAuthorizedDomains({
     domains,

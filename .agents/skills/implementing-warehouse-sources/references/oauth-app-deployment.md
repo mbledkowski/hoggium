@@ -1,6 +1,6 @@
 # Deploying OAuth app credentials (register → code → charts → secrets)
 
-A PostHog-registered OAuth source (`SourceFieldOauthConfig`, `OAuthMixin`, a new `IntegrationKind`)
+A Hoggium-registered OAuth source (`SourceFieldOauthConfig`, `OAuthMixin`, a new `IntegrationKind`)
 needs the OAuth **app** `client_id` / `client_secret` wired through four places. The connector stays
 dormant and the OAuth auth method fails closed (`"<Source> app not configured"`) until the last step
 lands, so code + charts can merge ahead of the secret values.
@@ -11,7 +11,7 @@ Worked example: the Resend source — posthog/posthog **#73107** (code) and Post
 ## 1. Register the OAuth client with the provider
 
 Get a `client_id` / `client_secret` from the provider (their dashboard, or a dynamic-registration API
-like Resend's `POST /oauth/register`). Register **all** PostHog callbacks up front — providers pin
+like Resend's `POST /oauth/register`). Register **all** Hoggium callbacks up front — providers pin
 `redirect_uri` to an exact match:
 
 - `https://us.posthog.com/integrations/<kind>/callback`

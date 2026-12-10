@@ -1,7 +1,7 @@
 import { House } from 'lucide-react'
 import { type ReactElement } from 'react'
 
-import { Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 import type { StoryPage } from './storyPages'
 

@@ -1,6 +1,6 @@
 import { useActions } from 'kea'
 
-import { Button, Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '@posthog/quill'
+import { Button, Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '@hoggium/quill'
 
 import { DEFAULT_METRICS_FILTERS, metricsLogic } from '../metricsLogic'
 import { DEFAULT_METRIC_CHECKS_FILTER, catalogMetricsLogic } from './catalogMetricsLogic'

@@ -345,7 +345,7 @@ class TestMaterializationFailureEmails(APIBaseTest, ClickhouseTestMixin):
         assert len(mocked_email_messages) == 1
         message = mocked_email_messages[0]
         assert message.subject == (
-            f"PostHog: 3 materialized views need action, 4 started failing, 1 is still failing in {self.team.name}"
+            f"Hoggium: 3 materialized views need action, 4 started failing, 1 is still failing in {self.team.name}"
         )
         sections = {s["key"]: [v["name"] for v in s["views"]] for s in message.properties["sections"]}
         assert list(sections) == ["action", "new", "ongoing"]

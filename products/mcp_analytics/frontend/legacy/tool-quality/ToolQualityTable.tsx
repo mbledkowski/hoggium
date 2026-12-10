@@ -29,7 +29,7 @@ import {
     TableRow,
     Text,
     getPaginationRange,
-} from '@posthog/quill-primitives'
+} from '@hoggium/quill-primitives'
 
 import { TZLabel } from 'lib/components/TZLabel'
 import { LinkPrimitive } from 'lib/lemon-ui/Link/Link'

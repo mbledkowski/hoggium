@@ -38,7 +38,7 @@ Promise.all(
                 outfile.replace(/\.mjs$/, '.metafile.json'),
                 JSON.stringify(withTrackedSources(result.metafile))
             )
-            console.info(`Built the PostHog CLI library -> ${outfile}`)
+            console.info(`Built the Hoggium CLI library -> ${outfile}`)
         })
     )
 ).catch((err: unknown) => {

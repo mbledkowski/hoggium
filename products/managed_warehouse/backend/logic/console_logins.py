@@ -1,6 +1,6 @@
 """Trino logins of the warehouse for the console.
 
-hogtower is the only store of these logins and their password hashes. PostHog never keeps or logs a
+hogtower is the only store of these logins and their password hashes. Hoggium never keeps or logs a
 password: a new password goes from hogtower's response to the caller once.
 """
 

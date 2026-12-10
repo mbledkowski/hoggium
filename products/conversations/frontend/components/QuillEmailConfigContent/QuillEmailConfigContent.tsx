@@ -8,7 +8,7 @@ import {
     ItemContent,
     ItemDescription,
     Separator,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { confirmDisconnectEmail, defaultEmailDisabledReason } from '../../scenes/settings/emailSettingsHelpers'
 import { EmailConfigStatus } from '../../scenes/settings/supportSettingsLogic'

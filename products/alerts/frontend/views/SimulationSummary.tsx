@@ -8,7 +8,7 @@ import {
     type Series,
     TimeSeriesLineChart,
     useChartTheme,
-} from '@posthog/quill-charts'
+} from '@hoggium/quill-charts'
 
 import { makeChartErrorHandler } from 'lib/charts/chartErrorHandler'
 import { dayjs } from 'lib/dayjs'

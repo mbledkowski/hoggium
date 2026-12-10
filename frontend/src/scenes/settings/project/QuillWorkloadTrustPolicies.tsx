@@ -18,7 +18,7 @@ import {
     Skeleton,
     Switch,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { TimeSensitiveAuthenticationArea } from 'lib/components/TimeSensitiveAuthentication/TimeSensitiveAuthentication'
 import { TZLabel } from 'lib/components/TZLabel'

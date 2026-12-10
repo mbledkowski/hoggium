@@ -107,7 +107,7 @@ describe('refresh failure classification', () => {
         ['invalid_grant', 5, true],
         ['unreadable_secret', 0, true],
         ['invalid_token_uri', 0, true],
-        // A fix on PostHog's side must let these rows recover, however long the streak.
+        // A fix on Hoggium's side must let these rows recover, however long the streak.
         ['invalid_client', 50, false],
         ['http_5xx', 50, false],
         ['network', 50, false],

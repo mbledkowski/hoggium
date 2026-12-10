@@ -133,19 +133,12 @@ export class Session {
     constructor(private readonly ctx: Context) {}
 
     getClient(): Promise<SymbolSetClient> {
-        this.client ??= this.ctx
-            .session()
-            .then(
-                (session) =>
-                    new SymbolSetClient(this.ctx.runtime, session, () =>
-                        this.ctx.telemetry.capture('error_tracking_cli_sourcemaps_upload_endpoint_fallback')
-                    )
-            )
+        this.client ??= this.ctx.session().then((session) => new SymbolSetClient(this.ctx.runtime, session))
         return this.client
     }
 }
 
 export const DRY_RUN_RELEASE_WARNING =
-    'PostHog assigns the release ID, so a dry run leaves it out. JavaScript content hashes from a dry run can differ from a real run.'
+    'Hoggium assigns the release ID, so a dry run leaves it out. JavaScript content hashes from a dry run can differ from a real run.'
 export const MISSING_RELEASE_WARNING =
     'No release could be resolved. Sourcemaps will upload without a release. Pass both --release-name and --release-version, or run from a git repository or supported CI environment.'

@@ -3,10 +3,10 @@ import {
   isImageBuildFailed,
   isImageBuildInProgress,
 } from "@posthog/shared/domain-types";
-import { imageFailureDetail } from "@posthog/ui/features/settings/sections/environments/imageBuildWatcher";
-import { useSandboxCustomImages } from "@posthog/ui/features/settings/sections/environments/useSandboxCustomImages";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
-import { Tooltip } from "@posthog/ui/primitives/Tooltip";
+import { imageFailureDetail } from "@hoggium/ui/features/settings/sections/environments/imageBuildWatcher";
+import { useSandboxCustomImages } from "@hoggium/ui/features/settings/sections/environments/useSandboxCustomImages";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
+import { Tooltip } from "@hoggium/ui/primitives/Tooltip";
 import { Button, Flex, IconButton, Text } from "@radix-ui/themes";
 
 export function ImageBuilderBuildButton({ taskId }: { taskId: string }) {

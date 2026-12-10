@@ -23,7 +23,7 @@ _RATE_LIMITED_MAX_RETRIES = 8
 # Another job holds the issue for a few Linear reads. Waiting a short, spread-out time lets it finish.
 _ISSUE_BUSY_MAX_RETRIES = 20
 _ISSUE_BUSY_RETRY_SECONDS = (5, 30)
-# A ticket that PostHog creates from an issue also arrives here, while the request that created it
+# A ticket that Hoggium creates from an issue also arrives here, while the request that created it
 # still has to store its reference. The wait lets that request store it first, so the link finds it
 # and does not add a second reference to the same ticket.
 _LINK_DELAY_SECONDS = 60

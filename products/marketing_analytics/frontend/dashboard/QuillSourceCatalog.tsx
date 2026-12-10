@@ -1,4 +1,3 @@
-import * as moneyPng from '@posthog/brand/hoggies/png/money'
 import { IconArrowRight, IconCheckCircle, IconExternal, IconInfo } from '@posthog/icons'
 import {
     Button,
@@ -12,14 +11,11 @@ import {
     Tooltip,
     TooltipContent,
     TooltipTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 
 import { SourceIcon } from 'products/data_warehouse/frontend/shared/components/SourceIcon'
-
-const HedgehogMoney = pngHoggie(moneyPng)
 
 export function QuillSourceCatalog({
     hasSources,
@@ -49,18 +45,15 @@ export function QuillSourceCatalog({
     return (
         <Card className="w-full">
             <CardContent className="flex flex-col gap-3">
-                <div className="flex items-start justify-between gap-4">
-                    <div className="flex min-w-0 flex-1 flex-col gap-1">
-                        <Heading size="base" render={<h3 className="m-0" />}>
-                            Connect your marketing sources
-                        </Heading>
-                        <Text size="xs" variant="muted" render={<p className="m-0" />}>
-                            {hasSources
-                                ? `${totalConnected} source${totalConnected !== 1 ? 's' : ''} connected. Choose another platform to connect.`
-                                : 'Choose a platform to start importing spend data.'}
-                        </Text>
-                    </div>
-                    <HedgehogMoney className="w-20 shrink-0" />
+                <div className="flex min-w-0 flex-col gap-1">
+                    <Heading size="base" render={<h3 className="m-0" />}>
+                        Connect your marketing sources
+                    </Heading>
+                    <Text size="xs" variant="muted" render={<p className="m-0" />}>
+                        {hasSources
+                            ? `${totalConnected} source${totalConnected !== 1 ? 's' : ''} connected. Choose another platform to connect.`
+                            : 'Choose a platform to start importing spend data.'}
+                    </Text>
                 </div>
 
                 <Field>

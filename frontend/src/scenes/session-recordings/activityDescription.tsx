@@ -42,11 +42,11 @@ function describeRecordingExport(logItem: ActivityLogItem): HumanizedChange {
             'Exported session recordings',
             destination,
             `Approved by ${approvedBy}`,
-            <strong>PostHog</strong>
+            <strong>Hoggium</strong>
         ),
         description: (
             <>
-                <strong>PostHog</strong> exported session recordings to <b>{destination}</b> as role{' '}
+                <strong>Hoggium</strong> exported session recordings to <b>{destination}</b> as role{' '}
                 <code>{payload.role_arn ?? 'unknown role'}</code>, approved by <b>{approvedBy}</b>
             </>
         ),

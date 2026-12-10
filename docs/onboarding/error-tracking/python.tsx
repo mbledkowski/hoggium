@@ -9,7 +9,7 @@ export const getPythonSteps = (ctx: OnboardingComponentsContext): StepDefinition
     const installSteps = getPythonStepsPA(ctx)
 
     const verifyInitStep: StepDefinition = {
-        title: 'Verify PostHog is initialized',
+        title: 'Verify Hoggium is initialized',
         badge: 'recommended',
         checkpoint: true,
         content: (
@@ -28,7 +28,7 @@ export const getPythonSteps = (ctx: OnboardingComponentsContext): StepDefinition
             <>
                 <Markdown>
                     {dedent`
-                        Exception autocapture can be enabled during initialization of the PostHog client to automatically capture any unhandled exceptions thrown by your Python application. It works by setting Python's built-in exception hooks, such as \`sys.excepthook\` and \`threading.excepthook\`.
+                        Exception autocapture can be enabled during initialization of the client to automatically capture any unhandled exceptions thrown by your Python application. It works by setting Python's built-in exception hooks, such as \`sys.excepthook\` and \`threading.excepthook\`.
                     `}
                 </Markdown>
                 <CodeBlock
@@ -61,7 +61,7 @@ export const getPythonSteps = (ctx: OnboardingComponentsContext): StepDefinition
             <>
                 <Markdown>
                     {dedent`
-                        For exceptions handled by your application that you would still like sent to PostHog, you can manually call the capture method:
+                        For exceptions handled by your application that you would still like sent to Hoggium, you can manually call the capture method:
                     `}
                 </Markdown>
                 <CodeBlock
@@ -91,9 +91,9 @@ export const getPythonSteps = (ctx: OnboardingComponentsContext): StepDefinition
         content: (
             <Markdown>
                 {dedent`
-                    Confirm exception events are being captured and sent to PostHog. You should see events appear in the activity feed.
+                    Confirm exception events are being captured and sent to Hoggium. You should see events appear in the activity feed.
 
-                    [Check for exceptions in PostHog](https://app.posthog.com/activity/events)
+                    [Check for exceptions in Hoggium](https://app.posthog.com/activity/events)
                 `}
             </Markdown>
         ),

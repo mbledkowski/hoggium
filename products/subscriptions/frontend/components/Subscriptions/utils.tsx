@@ -54,7 +54,7 @@ function summarizeAiSubscriptionDisplayConfig(
     resolved: AiSubscriptionDisplayConfig,
     posthogHintApplies: boolean
 ): string {
-    // Slack renders the manage link and the @PostHog suggestion separately, so a report missing
+    // Slack renders the manage link and the @Hoggium suggestion separately, so a report missing
     // either one is not full. Other targets never get the suggestion, so the link alone is full.
     const allPostHogActions = resolved.include_manage_link && (resolved.include_posthog_hint || !posthogHintApplies)
     const anyPostHogActions = resolved.include_manage_link || resolved.include_posthog_hint
@@ -74,11 +74,11 @@ function summarizeAiSubscriptionDisplayConfig(
         includedContent.push('feedback')
     }
     if (resolved.include_manage_link && resolved.include_posthog_hint) {
-        includedContent.push('PostHog links and suggestions')
+        includedContent.push('Hoggium links and suggestions')
     } else if (resolved.include_manage_link) {
         includedContent.push('manage link')
     } else if (resolved.include_posthog_hint) {
-        includedContent.push('PostHog suggestion')
+        includedContent.push('Hoggium suggestion')
     }
 
     return includedContent.join(' + ')

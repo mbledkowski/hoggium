@@ -28,7 +28,7 @@ import { shouldRefuseInternalChildBoot } from "./utils/internal-child-guard";
 // here would race the single-instance lock and open phantom windows.
 if (shouldRefuseInternalChildBoot(app.isPackaged, process.env)) {
   process.stderr.write(
-    "[posthog-code] Refusing to start the desktop app from inside its own " +
+    "[hoggium] Refusing to start the desktop app from inside its own " +
       "child process tree (expected ELECTRON_RUN_AS_NODE=1).\n",
   );
   process.exit(1);
@@ -50,10 +50,10 @@ const appName = isDev
     : "posthog-code";
 app.setName(
   isDev
-    ? "PostHog (Development)"
+    ? "Hoggium (Development)"
     : isTestChannel
-      ? "PostHog (Test build)"
-      : "PostHog",
+      ? "Hoggium (Test build)"
+      : "Hoggium",
 );
 
 // Set userData path for @posthog/code
@@ -118,10 +118,10 @@ if (isDev) {
 crashReporter.start({ uploadToServer: false });
 
 // Force IPv4 resolution when "localhost" is used so the agent hits 127.0.0.1
-// instead of ::1. This matches how the renderer already reaches the PostHog API.
+// instead of ::1. This matches how the renderer already reaches the Hoggium API.
 dns.setDefaultResultOrder("ipv4first");
 
-// Disable "Happy Eyeballs": PostHog's many-address ELB times out the connect
+// Disable "Happy Eyeballs": Hoggium's many-address ELB times out the connect
 // when IPv6 is unreachable (e.g. Tailscale), as family racing abandons each
 // IPv4 attempt before it completes. ipv4first alone isn't enough.
 net.setDefaultAutoSelectFamily(false);

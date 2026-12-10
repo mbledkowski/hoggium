@@ -1,49 +1,49 @@
-import { findGroupFolder } from "@posthog/core/sidebar/groupTasks";
+import { findGroupFolder } from "@hoggium/core/sidebar/groupTasks";
 import {
   computeOrderedVisibleTasks,
   computePriorTaskIds,
   formatArchiveResult,
   formatBulkResult,
-} from "@posthog/core/sidebar/selection";
-import { isTaskActivelyRunning } from "@posthog/core/sidebar/taskRunning";
-import { resolveBulkTaskContextMenuIntent } from "@posthog/core/tasks/contextMenuActions";
-import { useHostTRPCClient } from "@posthog/host-router/react";
+} from "@hoggium/core/sidebar/selection";
+import { isTaskActivelyRunning } from "@hoggium/core/sidebar/taskRunning";
+import { resolveBulkTaskContextMenuIntent } from "@hoggium/core/tasks/contextMenuActions";
+import { useHostTRPCClient } from "@hoggium/host-router/react";
 import type { Task, UserBasic } from "@posthog/shared/types";
 import {
   archiveTasksImperative,
   useArchiveCacheKeys,
   useArchiveTask,
-} from "@posthog/ui/features/archive/useArchiveTask";
-import { useAuthStateValue } from "@posthog/ui/features/auth/store";
-import { useCurrentUser } from "@posthog/ui/features/auth/useCurrentUser";
-import { useCommandCenterStore } from "@posthog/ui/features/command-center/commandCenterStore";
-import { placeTaskInCommandCenter } from "@posthog/ui/features/command-center/placeTaskInCommandCenter";
-import { useExternalAppAction } from "@posthog/ui/features/external-apps/useExternalAppAction";
-import { useFolders } from "@posthog/ui/features/folders/useFolders";
-import { StopCloudRunDialog } from "@posthog/ui/features/sessions/components/StopCloudRunDialog";
-import { useArchivingTasksStore } from "@posthog/ui/features/sidebar/archivingTasksStore";
-import { withSidebarPeekHeld } from "@posthog/ui/features/sidebar/sidebarPeekStore";
-import { useSidebarStore } from "@posthog/ui/features/sidebar/sidebarStore";
+} from "@hoggium/ui/features/archive/useArchiveTask";
+import { useAuthStateValue } from "@hoggium/ui/features/auth/store";
+import { useCurrentUser } from "@hoggium/ui/features/auth/useCurrentUser";
+import { useCommandCenterStore } from "@hoggium/ui/features/command-center/commandCenterStore";
+import { placeTaskInCommandCenter } from "@hoggium/ui/features/command-center/placeTaskInCommandCenter";
+import { useExternalAppAction } from "@hoggium/ui/features/external-apps/useExternalAppAction";
+import { useFolders } from "@hoggium/ui/features/folders/useFolders";
+import { StopCloudRunDialog } from "@hoggium/ui/features/sessions/components/StopCloudRunDialog";
+import { useArchivingTasksStore } from "@hoggium/ui/features/sidebar/archivingTasksStore";
+import { withSidebarPeekHeld } from "@hoggium/ui/features/sidebar/sidebarPeekStore";
+import { useSidebarStore } from "@hoggium/ui/features/sidebar/sidebarStore";
 import {
   openSidebarTask,
   resolveSidebarTask,
-} from "@posthog/ui/features/sidebar/sidebarTaskInteractions";
-import { useTaskSelectionStore } from "@posthog/ui/features/sidebar/taskSelectionStore";
-import { useBulkArchiveConfirm } from "@posthog/ui/features/sidebar/useBulkArchiveConfirm";
-import { useClearSelectionOnEscape } from "@posthog/ui/features/sidebar/useClearSelectionOnEscape";
-import { useMarqueeSelection } from "@posthog/ui/features/sidebar/useMarqueeSelection";
-import { usePinnedTasks } from "@posthog/ui/features/sidebar/usePinnedTasks";
-import { useSidebarBulkActions } from "@posthog/ui/features/sidebar/useSidebarBulkActions";
-import { useSidebarData } from "@posthog/ui/features/sidebar/useSidebarData";
-import { HandoffTaskDialog } from "@posthog/ui/features/task-detail/components/HandoffTaskDialog";
-import { useTaskContextMenu } from "@posthog/ui/features/tasks/useTaskContextMenu";
-import { useRenameTask } from "@posthog/ui/features/tasks/useTaskMutations";
-import { useTasks } from "@posthog/ui/features/tasks/useTasks";
-import { useWorkspaces } from "@posthog/ui/features/workspace/useWorkspace";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
-import { toast } from "@posthog/ui/primitives/toast";
-import { useAppView } from "@posthog/ui/router/useAppView";
-import { logger } from "@posthog/ui/shell/logger";
+} from "@hoggium/ui/features/sidebar/sidebarTaskInteractions";
+import { useTaskSelectionStore } from "@hoggium/ui/features/sidebar/taskSelectionStore";
+import { useBulkArchiveConfirm } from "@hoggium/ui/features/sidebar/useBulkArchiveConfirm";
+import { useClearSelectionOnEscape } from "@hoggium/ui/features/sidebar/useClearSelectionOnEscape";
+import { useMarqueeSelection } from "@hoggium/ui/features/sidebar/useMarqueeSelection";
+import { usePinnedTasks } from "@hoggium/ui/features/sidebar/usePinnedTasks";
+import { useSidebarBulkActions } from "@hoggium/ui/features/sidebar/useSidebarBulkActions";
+import { useSidebarData } from "@hoggium/ui/features/sidebar/useSidebarData";
+import { HandoffTaskDialog } from "@hoggium/ui/features/task-detail/components/HandoffTaskDialog";
+import { useTaskContextMenu } from "@hoggium/ui/features/tasks/useTaskContextMenu";
+import { useRenameTask } from "@hoggium/ui/features/tasks/useTaskMutations";
+import { useTasks } from "@hoggium/ui/features/tasks/useTasks";
+import { useWorkspaces } from "@hoggium/ui/features/workspace/useWorkspace";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
+import { toast } from "@hoggium/ui/primitives/toast";
+import { useAppView } from "@hoggium/ui/router/useAppView";
+import { logger } from "@hoggium/ui/shell/logger";
 import { Box, Flex } from "@radix-ui/themes";
 import { useQueryClient } from "@tanstack/react-query";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";

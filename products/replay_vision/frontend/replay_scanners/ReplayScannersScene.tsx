@@ -2,7 +2,6 @@ import { useActions, useValues } from 'kea'
 import { router } from 'kea-router'
 import posthog from 'posthog-js'
 
-import * as explorerPng from '@posthog/brand/hoggies/png/explorer'
 import { IconRefresh, IconSearch } from '@posthog/icons'
 import {
     LemonBanner,
@@ -17,7 +16,6 @@ import {
 } from '@posthog/lemon-ui'
 import { PostHogCaptureOnViewed } from '@posthog/react'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import { ObjectTags } from 'lib/components/ObjectTags/ObjectTags'
 import { FEATURE_FLAGS } from 'lib/constants'
 import { useFeatureFlag } from 'lib/hooks/useFeatureFlag'
@@ -61,8 +59,6 @@ import { scannerEditUrl } from './scannerEditorSceneLogic'
 import { scannerStatus } from './scannerStatus'
 import { ScannerTagsFilter } from './ScannerTagsFilter'
 import { ENABLED_OPTIONS, EnabledFilter, scannerTypeOptions, ScannerType, ReplayScanner } from './types'
-
-const HedgehogExplorer = pngHoggie(explorerPng)
 
 function ScannerRowActions({ scanner }: { scanner: ReplayScanner }): JSX.Element {
     const { deletingIds } = useValues(replayScannersLogic)
@@ -143,11 +139,6 @@ function FieldGuideBanner(): JSX.Element | null {
                 type="info"
                 dismissKey={FIELD_GUIDE_DISMISS_KEY}
                 onClose={() => posthog.capture('replay-vision-field-guide-banner-dismissed')}
-                // Negative margins let the hog overflow the banner edges without making the banner taller.
-                // z-10 draws it over the border of a banner above. It hides in a narrow banner to keep the text width.
-                icon={
-                    <HedgehogExplorer className="hidden @lg:block pointer-events-none relative z-10 w-36 h-36 -mt-16 -mb-14 shrink-0" />
-                }
             >
                 <p>
                     <span className="font-semibold">Meet the 10 species living in your replays.</span> A naturalist's{' '}

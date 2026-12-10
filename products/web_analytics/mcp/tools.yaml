@@ -1,6 +1,6 @@
 # MCP tool definitions. Tools are opt-in: an operation is exposed only when it has an entry here.
-# List operations without an entry: pnpm --filter=@posthog/mcp run scaffold-yaml -- --candidates --product web_analytics
-# Add one: pnpm --filter=@posthog/mcp run scaffold-yaml -- --add <operationId> --product web_analytics
+# List operations without an entry: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --candidates --product web_analytics
+# Add one: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --add <operationId> --product web_analytics
 # To keep an operation off on purpose, set enabled: false and give a disabled_reason.
 category: Web analytics
 feature: web_analytics
@@ -63,7 +63,7 @@ tools:
         description: >
             Create a saved heatmap for a page URL. For type 'screenshot' (the default) this enqueues a headless render
             of the page at each target width — poll `heatmaps-saved-get` until `status` is 'completed'; the rendered
-            page (with data overlaid) is then viewable by the user in the PostHog UI. Provide `widths` (CSS px,
+            page (with data overlaid) is then viewable by the user in the Hoggium UI. Provide `widths` (CSS px,
             100-3000) to control which viewports are rendered, or omit it for sensible defaults. The URL must be exact —
             wildcards are not allowed.
         exclude_params:
@@ -81,7 +81,7 @@ tools:
         description: >
             Get a single saved heatmap by its `short_id`, including per-width render `status`. Poll this after
             `heatmaps-saved-create` until `status` is 'completed'; the rendered page is then viewable by the user in the
-            PostHog UI.
+            Hoggium UI.
     heatmaps-saved-list:
         operation: saved_list
         enabled: true
@@ -97,7 +97,7 @@ tools:
             List saved heatmaps for the project. A saved heatmap pins a page URL plus a set of viewport widths and (for
             type 'screenshot') renders the page so heatmap data can be overlaid on it. Filter by `type`, `status`,
             `created_by`, or a `search` substring on URL/name. The rendered page (screenshot with data overlaid) is
-            viewable by the user in the PostHog UI.
+            viewable by the user in the Hoggium UI.
     heatmaps-saved-regenerate:
         operation: saved_regenerate_create
         enabled: true
@@ -170,7 +170,7 @@ tools:
         title: List custom bot rules
         description: >
             List the project's own bot rules. Each rule names an event property, how to match it, a value, and the label
-            reported when it matches. Rules extend PostHog's built-in bot list, so `Is bot` (isLikelyBot), `Bot name`,
+            reported when it matches. Rules extend Hoggium's built-in bot list, so `Is bot` (isLikelyBot), `Bot name`,
             and `Traffic category` reflect them everywhere — insights, web analytics, session filters, and SQL.
     web-analytics-path-cleaning-suggestions-apply:
         operation: web_analytics_path_cleaning_suggestions_apply

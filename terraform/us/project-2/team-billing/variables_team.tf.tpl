@@ -19,7 +19,7 @@ variable "billing_slack_channel_id" {
 }
 
 variable "billing_slack_workspace_id" {
-  description = "PostHog Slack integration workspace ID"
+  description = "Hoggium Slack integration workspace ID"
   type        = number
   sensitive   = true
 }

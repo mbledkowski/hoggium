@@ -148,7 +148,6 @@ esac
 """,
         "hogli": "exit 0\n",
         "phrocs": "echo 'process manager started'\n",
-        "download-mmdb": "exit 0\n",
     }.items():
         path = scripts / name
         path.write_text(f"#!/bin/sh\n{script}")

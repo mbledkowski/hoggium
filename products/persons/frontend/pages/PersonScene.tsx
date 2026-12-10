@@ -3,7 +3,7 @@ import { memo } from 'react'
 
 import { IconChevronDown, IconCopy, IconInfo, IconRefresh, IconTrash } from '@posthog/icons'
 import { LemonButton, LemonButtonProps, LemonDivider, LemonMenu, LemonSelect, LemonTag, Link } from '@posthog/lemon-ui'
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import api from 'lib/api'
 import { ActivityLog } from 'lib/components/ActivityLog/ActivityLog'
@@ -554,7 +554,7 @@ export function PersonScene(): JSX.Element | null {
                                 id={person.id}
                                 caption={
                                     <LemonBanner type="info">
-                                        This page only shows changes made by users in the PostHog site. Automatic
+                                        This page only shows changes made by users in Hoggium. Automatic
                                         changes from the API aren't shown here.
                                     </LemonBanner>
                                 }

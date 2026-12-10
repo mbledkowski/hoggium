@@ -1,4 +1,4 @@
-import { Button, Popover, PopoverContent, Text } from '@posthog/quill'
+import { Button, Popover, PopoverContent, Text } from '@hoggium/quill'
 
 /** A card the design demo shows beside what its cursor points at, with one button to move on. */
 export function TodayDemoHint({

@@ -72,7 +72,7 @@ pub fn anonymize_message(allow: &AllowLists, json: &mut [u8]) -> Result<Option<S
     })
 }
 
-/// Scrub one JSONL line: a bare rrweb event object or the PostHog `["window_id", event]` tuple.
+/// Scrub one JSONL line: a bare rrweb event object or the Hoggium `["window_id", event]` tuple.
 /// `Ok(Some(scrubbed))` = the line changed. `Ok(None)` = a recognized event the scrub policy left
 /// unchanged (identical to the input). `Err` = could not anonymize; fail closed, drop the line.
 ///

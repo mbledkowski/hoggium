@@ -19,7 +19,7 @@ import {
     TableRow,
     Text,
     cn,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { QuillTablePagination } from 'lib/components/QuillTablePagination/QuillTablePagination'
 

@@ -27,7 +27,7 @@ def create_setup_test_ticket(*, team: Team, user: User, message: str) -> Ticket:
     """Create a ticket that looks like the team member wrote in as a customer.
 
     The widget channel stores replies and delivers nothing, so a reply to this ticket
-    never leaves PostHog.
+    never leaves Hoggium.
     """
     distinct_id = user.distinct_id or str(user.uuid)
     traits = {"email": user.email}

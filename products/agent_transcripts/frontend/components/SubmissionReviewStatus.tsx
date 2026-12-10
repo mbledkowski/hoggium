@@ -1,11 +1,10 @@
-import { Callout, CalloutContent, CalloutDescription, CalloutTitle, Highlight, Text } from '@posthog/quill'
+import { Callout, CalloutContent, CalloutDescription, CalloutTitle, Highlight, Text } from '@hoggium/quill'
 
 import type { CustomerSubmissionStateApi } from '../generated/api.schemas'
 import { SubmissionStatusEnumApi } from '../generated/api.schemas'
 import type { AgentTranscriptRequestVariant } from '../logics/agentTranscriptVariant'
 import { SubmittedFileItem } from './SubmittedFileItem'
 import { TranscriptHero } from './TranscriptHero'
-import { ApprovedHog, DeclinedHog, InReviewHog } from './transcriptHogs'
 
 export interface SubmissionReviewStatusProps {
     submission: CustomerSubmissionStateApi
@@ -20,12 +19,11 @@ export function SubmissionReviewStatus({ submission, variant }: SubmissionReview
         case SubmissionStatusEnumApi.Submitted:
             return (
                 <TranscriptHero
-                    hog={<InReviewHog className="size-full" loading="eager" />}
                     title="Your transcript is in review"
                     data-attr="agent-transcript-in-review"
                 >
                     <Text variant="muted" render={<p className="m-0" />}>
-                        The PostHog team is reviewing the file you uploaded. Thanks for sharing it.
+                        The Hoggium team is reviewing the file you uploaded. Thanks for sharing it.
                     </Text>
                     <SubmittedFileItem {...fileProps} statusLabel="In review" statusVariant="info" />
                 </TranscriptHero>
@@ -33,7 +31,6 @@ export function SubmissionReviewStatus({ submission, variant }: SubmissionReview
         case SubmissionStatusEnumApi.Approved:
             return (
                 <TranscriptHero
-                    hog={<ApprovedHog className="size-full" loading="eager" />}
                     title={
                         <>
                             We{' '}
@@ -47,8 +44,8 @@ export function SubmissionReviewStatus({ submission, variant }: SubmissionReview
                 >
                     <Text variant="muted" render={<p className="m-0" />}>
                         {variant === 'test'
-                            ? 'Thanks for sharing it. Your $20 code for the PostHog merch store is on its way to your email.'
-                            : 'Thanks for sharing it. It helps us improve how agents set up PostHog.'}
+                            ? 'Thanks for sharing it. Your $20 code for the Hoggium merch store is on its way to your email.'
+                            : 'Thanks for sharing it. It helps us improve how agents set up Hoggium.'}
                     </Text>
                     <SubmittedFileItem {...fileProps} statusLabel="Approved" statusVariant="success" />
                 </TranscriptHero>
@@ -56,7 +53,6 @@ export function SubmissionReviewStatus({ submission, variant }: SubmissionReview
         case SubmissionStatusEnumApi.Declined:
             return (
                 <TranscriptHero
-                    hog={<DeclinedHog className="size-full" loading="eager" />}
                     title="We couldn't use your transcript"
                     data-attr="agent-transcript-declined"
                 >
@@ -66,7 +62,7 @@ export function SubmissionReviewStatus({ submission, variant }: SubmissionReview
                     {submission.review_message && (
                         <Callout className="w-full max-w-md text-left">
                             <CalloutContent>
-                                <CalloutTitle>Note from the PostHog team</CalloutTitle>
+                                <CalloutTitle>Note from the Hoggium team</CalloutTitle>
                                 <CalloutDescription className="whitespace-pre-wrap">
                                     {submission.review_message}
                                 </CalloutDescription>

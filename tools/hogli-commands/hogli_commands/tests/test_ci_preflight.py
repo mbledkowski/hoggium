@@ -447,37 +447,3 @@ class TestMigrationsCheck:
 
         assert status == "fail"
         assert "posthog.0999_example" in detail
-
-
-class TestDepotMirrorsCheck:
-    @pytest.mark.parametrize(
-        "changed,expected_exit,expected_fragment",
-        [
-            ([".github/actions/setup-uv/action.yml"], 1, "setup-uv drifted"),
-            (["posthog/api/does_not_exist.py"], 0, None),
-        ],
-    )
-    @patch("hogli_commands.ci_preflight._emit_telemetry")
-    @patch("hogli_commands.ci_preflight._staleness", return_value=("pass", "even with master", {}))
-    @patch("hogli_commands.ci_preflight._fetch_master")
-    @patch("hogli_commands.ci_preflight.shutil.which", return_value=None)
-    @patch("hogli_commands.ci_preflight.mirror_violations", return_value=["setup-uv drifted"])
-    def test_blocks_the_push_only_when_depot_paths_change(
-        self,
-        mock_violations: MagicMock,
-        mock_which: MagicMock,
-        mock_fetch: MagicMock,
-        mock_stale: MagicMock,
-        mock_emit: MagicMock,
-        changed: list[str],
-        expected_exit: int,
-        expected_fragment: str | None,
-    ) -> None:
-        with patch("hogli_commands.ci_preflight.changed_files", return_value=changed):
-            result = runner.invoke(cli, ["ci:preflight", "--strict"])
-
-        assert result.exit_code == expected_exit
-        if expected_fragment:
-            assert expected_fragment in result.output
-        else:
-            assert "depot-mirrors" not in result.output

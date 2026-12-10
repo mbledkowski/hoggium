@@ -140,13 +140,13 @@ class TemplateImages:
         if missed and not self._can_upload:
             notes.append(
                 f"{_count(len(missed))} from {source.label}'s servers, because this import can't write to the media "
-                "library. The person importing needs editor access to it, and their API key or PostHog MCP connection "
+                "library. The person importing needs editor access to it, and their API key or Hoggium MCP connection "
                 f"needs the uploaded_media:write scope. Upload {_named(missed)} before you close your {source.label} "
                 "account."
             )
         elif missed:
             notes.append(
-                f"{_count(len(missed))} from {source.label}'s servers, because PostHog couldn't copy "
+                f"{_count(len(missed))} from {source.label}'s servers, because Hoggium couldn't copy "
                 f"{'it' if len(missed) == 1 else 'them'}: {_named(missed)}. Upload "
                 f"{'it' if len(missed) == 1 else 'them'} to the media library before you close your {source.label} "
                 "account."

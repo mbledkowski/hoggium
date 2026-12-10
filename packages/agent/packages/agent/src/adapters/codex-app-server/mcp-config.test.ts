@@ -132,7 +132,7 @@ describe("toCodexMcpServers", () => {
     expect(codexKeyMatchesMcpServerName(key, name)).toBe(expected);
   });
 
-  it("leaves PostHog exec unchanged when gating is not enabled", () => {
+  it("leaves Hoggium exec unchanged when gating is not enabled", () => {
     const servers = [
       {
         type: "http",

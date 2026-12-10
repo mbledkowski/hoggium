@@ -6,13 +6,12 @@ use crate::invocation_context::context;
 use super::{data_freshness_seconds_to_schedule, fetch_all_endpoints, EndpointResponse, ListArgs};
 
 pub fn list_endpoints(args: &ListArgs) -> Result<()> {
-    context().capture_command_invoked("endpoints_list");
 
     let client = &context().client;
     let env_id = client.get_env_id();
 
     crate::safe_println!();
-    crate::safe_println!("Fetching endpoints from PostHog...");
+    crate::safe_println!("Fetching endpoints from Hoggium...");
     crate::safe_println!();
 
     let endpoint_list = fetch_all_endpoints(args.debug)?;

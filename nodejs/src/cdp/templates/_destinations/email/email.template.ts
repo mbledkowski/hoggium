@@ -6,7 +6,7 @@ export const template: HogFunctionTemplate = {
     type: 'destination',
     id: 'template-email',
     name: 'Email',
-    description: 'Sends an email via PostHog email service',
+    description: 'Sends an email via Hoggium email service',
     icon_url: '/static/posthog-icon.svg',
     category: ['Custom'],
     code: `

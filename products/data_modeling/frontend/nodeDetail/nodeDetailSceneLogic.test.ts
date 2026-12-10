@@ -324,7 +324,7 @@ describe('nodeDetailSceneLogic', () => {
         }
     )
 
-    it('keeps the data quality tab for an unsupported PostHog table', async () => {
+    it('keeps the data quality tab for an unsupported Hoggium table', async () => {
         node = buildNode('table', { name: 'unsupported_table', origin: 'posthog' })
         useMocks({
             get: {
@@ -345,7 +345,7 @@ describe('nodeDetailSceneLogic', () => {
         expect(screen.getByText('Data quality is not available for this table.')).toBeTruthy()
     })
 
-    it('keeps Lineage available while the PostHog subject request fails', async () => {
+    it('keeps Lineage available while the Hoggium subject request fails', async () => {
         node = buildNode('table', { name: 'events', origin: 'posthog' })
         useMocks({
             get: {
@@ -366,7 +366,7 @@ describe('nodeDetailSceneLogic', () => {
         expect(screen.getByText("Couldn't load data quality for this table. Try again.")).toBeTruthy()
     })
 
-    it('records PostHog subject access denials', async () => {
+    it('records Hoggium subject access denials', async () => {
         node = buildNode('table', { name: 'events', origin: 'posthog' })
         useMocks({
             get: {

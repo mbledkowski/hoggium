@@ -3,22 +3,17 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { createElement } from 'react'
-import { renderToStaticMarkup } from 'react-dom/server'
-
 // Renders the extension's store listing images into ./images. See "Store listing images" in ../README.md.
-import { roundHogBoldUrl, roundHogMediumUrl } from '@posthog/brand/fonts'
-import cursorHogUrl from '@posthog/brand/hoggies/png/cursor'
-import { Logo } from '@posthog/brand/logo'
-
 import { PANEL_STATES } from './panelStates.mjs'
+
+const PUBLIC_HOGGIUM = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../../public/hoggium')
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const OUT_DIR = path.join(HERE, 'images')
 const extensionDir = path.resolve(process.argv[2] ?? path.join(HERE, '../../../../dist/toolbar-extension/chrome'))
 const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'toolbar-store-listing-'))
 
-// Site captures of an invented website, taken with the built extension and the PostHog API mocked. Each one is
+// Site captures of an invented website, taken with the built extension and the Hoggium API mocked. Each one is
 // 1681x864 points at 2x: a 44-point browser bar, the site, then a 401-point side panel that the screenshots replace
 // with a fresh render of the current panel.
 const PR_ASSETS = 'https://raw.githubusercontent.com/PostHog/pr-assets'
@@ -221,13 +216,12 @@ async function downloadCapture(url, tool) {
 }
 
 const fileUrl = (file) => pathToFileURL(file).href
-const svg = (props) =>
-    renderToStaticMarkup(createElement(Logo, { ...props, style: { display: 'block', width: '100%' } }))
+const logoUrl = (file) => fileUrl(path.join(PUBLIC_HOGGIUM, file))
+const logoImg = (file) =>
+    `<img src="${logoUrl(file)}" style="display: block; width: 100%; height: auto" alt="">`
 const baseCss = `
-@font-face { font-family: RoundHog; font-weight: 500; src: url(${roundHogMediumUrl}) format('woff2'); }
-@font-face { font-family: RoundHog; font-weight: 700; src: url(${roundHogBoldUrl}) format('woff2'); }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: RoundHog, sans-serif; -webkit-font-smoothing: antialiased; position: relative; overflow: hidden; }
+body { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-font-smoothing: antialiased; position: relative; overflow: hidden; }
 `
 
 function screenshotHtml({ title, subtitle, captureFile, panelFile }) {
@@ -248,12 +242,12 @@ p { font-size: 22px; font-weight: 500; color: #5b5d55; }
 .site img { display: block; width: ${CAPTURE.width * SCALE}px; margin-top: ${-CAPTURE.barHeight * SCALE}px; }
 .panel { display: block; width: ${PANEL_WIDTH}px; height: ${CONTENT_HEIGHT}px; border-left: 1px solid #d3d4cc; }
 </style></head><body>
-<div class="header"><div class="header-logo">${svg({})}</div><div class="copy"><h1>${title}</h1><p>${subtitle}</p></div></div>
+<div class="header"><div class="header-logo">${logoImg('hoggium-logo-full-color-light.svg')}</div><div class="copy"><h1>${title}</h1><p>${subtitle}</p></div></div>
 <div class="window">
   <div class="bar">
     <span class="dot" style="background: #ff5f57"></span><span class="dot" style="background: #febc2e"></span><span class="dot" style="background: #28c840"></span>
     <span class="url">https://www.example.com</span>
-    <span class="extension-icon">${svg({ layout: 'logomark' })}</span>
+    <span class="extension-icon">${logoImg('hoggium-logo-color.svg')}</span>
   </div>
   <div class="content">
     <div class="site"><img src="${fileUrl(captureFile)}"></div>
@@ -272,8 +266,8 @@ body { width: ${tile.width}px; height: ${tile.height}px; background: ${TILE_COLO
 .tagline { font-size: ${tile.tagline}px; font-weight: 700; color: #fff; line-height: 1.12; letter-spacing: -0.3px; }
 .hog { position: absolute; right: ${tile.hogRight}px; bottom: ${tile.hogBottom}px; width: ${tile.hog}px; height: ${tile.hog}px; }
 </style></head><body>
-<div class="copy"><div class="logo">${svg({ variant: 'mono', color: '#fff' })}</div><div class="tagline">${TILE_TAGLINE}</div></div>
-<img class="hog" src="${cursorHogUrl}">
+<div class="copy"><div class="logo">${logoImg('hoggium-logo-full-grayscale-dark.svg')}</div><div class="tagline">${TILE_TAGLINE}</div></div>
+<img class="hog" src="${logoUrl('hoggium-logo-color.svg')}" alt="">
 </body></html>`
 }
 

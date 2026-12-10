@@ -6,7 +6,7 @@ import {
     type ChartTheme,
     type PointClickData,
     type TooltipContext,
-} from '@posthog/quill-charts'
+} from '@hoggium/quill-charts'
 
 import { FunnelGoalLines } from '../FunnelGoalLines'
 import {

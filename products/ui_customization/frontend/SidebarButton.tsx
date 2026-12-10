@@ -1,4 +1,4 @@
-import { AutocompleteItem, Button } from '@posthog/quill'
+import { AutocompleteItem, Button } from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 

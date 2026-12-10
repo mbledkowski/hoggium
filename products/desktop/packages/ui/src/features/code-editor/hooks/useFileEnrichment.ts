@@ -1,5 +1,5 @@
-import { isEnrichmentEligible } from "@posthog/core/code-editor/enrichmentEligibility";
-import { useHostTRPC } from "@posthog/host-router/react";
+import { isEnrichmentEligible } from "@hoggium/core/code-editor/enrichmentEligibility";
+import { useHostTRPC } from "@hoggium/host-router/react";
 import type { SerializedEnrichment } from "@posthog/shared";
 import { useQuery } from "@tanstack/react-query";
 import { useAuthStateValue } from "../../auth/store";

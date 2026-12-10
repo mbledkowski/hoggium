@@ -53,7 +53,7 @@ class TestExperimentErrorHandling(BaseTest):
         self.assertIsNotNone(message)
         self.assertEqual(
             message,
-            "This experiment query is using too much memory. Try viewing a shorter time period or contact support for help.",
+            "This experiment query is using too much memory. Try viewing a shorter time period or contact your instance administrator for help.",
         )
 
     def test_get_user_friendly_message_for_unmapped_error(self):
@@ -90,7 +90,7 @@ class TestExperimentErrorHandling(BaseTest):
 
         self.assertEqual(
             str(detail_list[0]),
-            "This experiment query is using too much memory. Try viewing a shorter time period or contact support for help.",
+            "This experiment query is using too much memory. Try viewing a shorter time period or contact your instance administrator for help.",
         )
         # Verify error code is set correctly
         # In DRF, the code is stored in the ErrorDetail object, not directly on the exception

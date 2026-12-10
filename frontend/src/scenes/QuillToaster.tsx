@@ -1,6 +1,6 @@
 import { useLayoutEffect } from 'react'
 
-import { ToastProvider, toast } from '@posthog/quill'
+import { ToastProvider, toast } from '@hoggium/quill'
 
 import { useWindowSize } from 'lib/hooks/useWindowSize'
 import { setQuillToasts } from 'lib/lemon-ui/LemonToast/quillToast'

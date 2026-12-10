@@ -42,7 +42,7 @@ class WorkflowCustomerTaskCreateSerializer(serializers.Serializer):
         allow_null=True,
         min_value=1,
         max_value=INTEGER_FIELD_MAX,
-        help_text="PostHog user ID of the assigned project member.",
+        help_text="Hoggium user ID of the assigned project member.",
     )
     due_at = serializers.DateTimeField(required=False, allow_null=True, help_text="ISO 8601 task deadline.")
     tags = create_customer_task_tags_field("Tag names for the task, up to 100.")

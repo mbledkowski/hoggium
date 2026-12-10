@@ -9,15 +9,15 @@ const mocks = vi.hoisted(() => ({
   openTask: vi.fn(),
 }));
 
-vi.mock("@posthog/ui/features/auth/authClientImperative", () => ({
+vi.mock("@hoggium/ui/features/auth/authClientImperative", () => ({
   getAuthenticatedClient: mocks.getAuthenticatedClient,
 }));
 
-vi.mock("@posthog/ui/router/navigationBridge", () => ({
+vi.mock("@hoggium/ui/router/navigationBridge", () => ({
   navigateToTaskDetail: mocks.navigateToTaskDetail,
 }));
 
-vi.mock("@posthog/ui/router/useOpenTask", () => ({
+vi.mock("@hoggium/ui/router/useOpenTask", () => ({
   openTask: mocks.openTask,
 }));
 

@@ -3,7 +3,7 @@ import { useActions, useValues } from 'kea'
 import { useEffect } from 'react'
 
 import { IconInfo } from '@posthog/icons'
-import { Item, ItemContent, ItemMedia, Text } from '@posthog/quill'
+import { Item, ItemContent, ItemMedia, Text } from '@hoggium/quill'
 import { PostHogCaptureOnViewed } from '@posthog/react'
 
 import { isCohortPropertyFilter } from 'lib/components/PropertyFilters/utils'

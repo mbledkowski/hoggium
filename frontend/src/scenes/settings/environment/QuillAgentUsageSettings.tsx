@@ -12,9 +12,10 @@ import {
     TableHeader,
     TableRow,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { humanFriendlyCurrency } from 'lib/utils/numbers'
 import { urls } from 'scenes/urls'
 
@@ -37,6 +38,7 @@ function SpendStat({ label, value }: { label: string; value: number }): JSX.Elem
 export function QuillAgentUsageSettings(): JSX.Element {
     const { totals, topModels, spendLoading, spendFailed } = useValues(agentUsageLogic)
     const { loadSpend } = useActions(agentUsageLogic)
+    const { proprietaryFeaturesAvailable, proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
 
     if (spendFailed) {
         return (
@@ -102,6 +104,7 @@ export function QuillAgentUsageSettings(): JSX.Element {
                     variant="outline"
                     render={<LinkPrimitive to={urls.organizationBilling()} />}
                     nativeButton={false}
+                    disabledReason={!proprietaryFeaturesAvailable ? proprietaryFeaturesDisabledReason : undefined}
                 >
                     Manage billing
                 </Button>

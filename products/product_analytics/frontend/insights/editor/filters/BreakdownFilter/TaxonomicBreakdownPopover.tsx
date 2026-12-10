@@ -1,6 +1,6 @@
 import { useActions, useMountedLogic, useValues } from 'kea'
 
-import { Popover as QuillPopover, PopoverContent, PopoverTrigger } from '@posthog/quill'
+import { Popover as QuillPopover, PopoverContent, PopoverTrigger } from '@hoggium/quill'
 
 import { TaxonomicFilter } from 'lib/components/TaxonomicFilter/TaxonomicFilter'
 import { TaxonomicFilterGroupType } from 'lib/components/TaxonomicFilter/types'

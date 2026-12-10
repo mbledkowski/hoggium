@@ -1,6 +1,6 @@
 # Knowledge writer
 
-An internal tool for now: it opens posthog.com docs pull requests for changes merged into PostHog repositories, and runs in one PostHog project per deployment.
+An internal tool for now: it opens posthog.com docs pull requests for changes merged into Hoggium repositories, and runs in one Hoggium project per deployment.
 
 - `KNOWLEDGE_WRITER_TEAM_ID`, `KNOWLEDGE_WRITER_USER_ID` and `KNOWLEDGE_WRITER_DOCS_REPOSITORY` configure the one writer. `writer_settings()` in `backend/settings.py` reads them, and nothing runs while any of them is unset. The merge check also reads `KNOWLEDGE_WRITER_DOCS_REPOSITORY` through `docs_source()`, with `KNOWLEDGE_WRITER_DOCS_SITEMAP_URL` and `KNOWLEDGE_WRITER_DOCS_URL_PREFIX` for the published pages.
 - `KNOWLEDGE_WRITER_DOCS_PATHS` lists the folders of the docs repository a writer change may touch, comma-separated. Unset, publish uses the docs folder the merge check found by matching sitemap pages to files in the docs repository, and `contents/docs/` when it found none. Publish refuses a change to any other path, except a companion edit.
@@ -37,7 +37,7 @@ Check each one before reading silence as "no docs needed".
 Production needs, before any stage:
 
 - The settings in the first bullet above, for the writer team.
-- A GitHub integration on the writer team for each repository owner it touches: `PostHog`, to read merges, and the owner of `KNOWLEDGE_WRITER_DOCS_REPOSITORY`, to publish. [backend/README.md](backend/README.md) covers how one is picked.
+- A GitHub integration on the writer team for each repository owner it touches: `Hoggium`, to read merges, and the owner of `KNOWLEDGE_WRITER_DOCS_REPOSITORY`, to publish. [backend/README.md](backend/README.md) covers how one is picked.
 - `GITHUB_APP_SLUG`, without which no open docs pull request counts as the writer's, so the open pull request cap stops working.
 - `AI_GATEWAY_URL` and `AI_GATEWAY_API_KEY`, which the merge check's judge needs.
 - The `knowledge_writer_merged_pull_requests` webhook consumer and the `knowledge-writer-merge-reconcile-schedule` Temporal schedule, which start the merge checks.

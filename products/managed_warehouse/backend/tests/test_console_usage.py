@@ -259,9 +259,9 @@ class TestPrincipalLabels(BaseTest):
             ("posthog:trino-materialization:team:1:view:abc", "Materialized views · Project 1"),
             ("posthog:materialization:team:1", "Materialized views · Project 1"),
             ("posthog:import:team:2", "Data imports · Project 2"),
-            ("posthog:trino-model-aliases:team:3", "PostHog model aliases · Project 3"),
+            ("posthog:trino-model-aliases:team:3", "Hoggium model aliases · Project 3"),
             ("posthog:sql-editor-schema-discovery:team:1", "SQL editor schema discovery · Project 1"),
-            ("posthog:something-new", "PostHog"),
+            ("posthog:something-new", "Hoggium"),
         ]
     )
     def test_principal_labels_by_prefix(self, principal: str, expected: str) -> None:

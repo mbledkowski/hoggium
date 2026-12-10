@@ -96,7 +96,7 @@ test('failed clipboard writes do not announce Copied and can be retried with the
 })
 
 test.each(['claude', 'codex'] as const)(
-    'remembers %s across reports and reloads, and can switch back to PostHog',
+    'remembers %s across reports and reloads, and can switch back to Hoggium',
     async (target) => {
         const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined)
         const onHandOff = jest.fn()
@@ -136,7 +136,7 @@ test.each(['claude', 'codex'] as const)(
             { wrapper: OverlayHost }
         )
         fireEvent.press(screen.getByTestId('handoff-agent-posthog'))
-        expect(screen.getByTestId('handoff-button')).toHaveTextContent(/Hand off to PostHog/)
+        expect(screen.getByTestId('handoff-button')).toHaveTextContent(/Hand off to Hoggium/)
         await act(async () => fireEvent.press(screen.getByTestId('handoff-button')))
         expect(onHandOff).toHaveBeenCalledTimes(2)
         expect(open).toHaveBeenCalledTimes(2)

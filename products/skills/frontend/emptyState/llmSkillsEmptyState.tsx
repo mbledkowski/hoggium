@@ -1,7 +1,5 @@
-import * as puzzlePng from '@posthog/brand/hoggies/png/puzzle'
 import { IconLlmPromptManagement } from '@posthog/icons'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import type { SceneProductEmptyState } from 'lib/components/ProductEmptyState/types'
 import { urls } from 'scenes/urls'
 
@@ -11,8 +9,6 @@ import { AccessControlLevel, AccessControlResourceType } from '~/types'
 import { LLMSkillPreview } from './LLMSkillPreview'
 import { llmSkillsSetupLogic } from './llmSkillsSetupLogic'
 
-const HedgehogPuzzle = pngHoggie(puzzlePng)
-
 export const llmSkillsEmptyState: SceneProductEmptyState = {
     statusLogic: llmSkillsSetupLogic,
     config: {
@@ -21,7 +17,6 @@ export const llmSkillsEmptyState: SceneProductEmptyState = {
         icon: <IconLlmPromptManagement />,
         accentColor: 'var(--color-product-llm-analytics-light)',
         accentColorDark: 'var(--color-product-llm-analytics-dark)',
-        hedgehog: HedgehogPuzzle,
         text: {
             'needs-setup': {
                 headline: 'Write a skill once, load it in any agent',

@@ -1,6 +1,6 @@
 # MCP tool definitions. Tools are opt-in: an operation is exposed only when it has an entry here.
-# List operations without an entry: pnpm --filter=@posthog/mcp run scaffold-yaml -- --candidates --product mcp_analytics
-# Add one: pnpm --filter=@posthog/mcp run scaffold-yaml -- --add <operationId> --product mcp_analytics
+# List operations without an entry: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --candidates --product mcp_analytics
+# Add one: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --add <operationId> --product mcp_analytics
 # To keep an operation off on purpose, set enabled: false and give a disabled_reason.
 category: MCP analytics
 feature: mcp_analytics
@@ -117,7 +117,7 @@ tools:
         description: >
             Report that the current MCP tools are insufficient for the user's goal. Use this when a missing tool,
             missing workflow support, or missing explanation blocks progress. Describe the gap without personal data or
-            sensitive query content. This records feedback for the PostHog team; continue with a fallback when possible.
+            sensitive query content. This records feedback for the Hoggium team; continue with a fallback when possible.
         include_params:
             - goal
             - missing_capability

@@ -27,7 +27,7 @@ import { Template, sharedMeta, useAutoSendOnce } from './maxStoriesShared'
 import { maxThreadLogic } from './maxThreadLogic'
 
 const meta: Meta = {
-    title: 'Scenes-App/PostHog AI',
+    title: 'Scenes-App/Hoggium AI',
     ...sharedMeta,
 }
 export default meta

@@ -1,6 +1,6 @@
 import { ReactNode } from 'react'
 
-import { Tooltip, TooltipContent, TooltipTrigger } from '@posthog/quill'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@hoggium/quill'
 
 export interface QuillHintedTextProps {
     label: string

@@ -8,7 +8,7 @@ MEMBERS_SHOWN = 100
 
 
 def organization_memberships(organization_id) -> QuerySet[OrganizationMembership]:
-    """Owners first, then admins, then members, each by email. Django admin and PostHog Admin list members this way."""
+    """Owners first, then admins, then members, each by email. Django admin and Hoggium Admin list members this way."""
     return (
         OrganizationMembership.objects.filter(organization_id=organization_id)
         .select_related("user")

@@ -16,7 +16,7 @@ import { loaders } from 'kea-loaders'
 import { router } from 'kea-router'
 import posthog from 'posthog-js'
 
-import { toast } from '@posthog/quill'
+import { toast } from '@hoggium/quill'
 
 import { FeatureFlagsSet, featureFlagLogic } from 'lib/logic/featureFlagLogic'
 import { accessLevelSatisfied } from 'lib/utils/accessControlUtils'
@@ -69,7 +69,7 @@ import { canvasSidePanelLogic } from '../sidePanel/canvasSidePanelLogic'
 import { startCanvasGeneration } from '../startCanvasGeneration'
 import { deleteCanvasWithUndo } from './deleteCanvasWithUndo'
 
-// pinned: the path of the single-file component a draft renders, shared with PostHog Desktop
+// pinned: the path of the single-file component a draft renders, shared with Hoggium Desktop
 export const CANVAS_COMPONENT_PATH = 'src/canvas.tsx'
 const POLL_INTERVAL_MS = 3000
 

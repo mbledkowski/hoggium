@@ -334,7 +334,7 @@ export const extensionFlagsLogic = kea<extensionFlagsLogicType>([
                 if (values.comparingFlagKey) {
                     return
                 }
-                // The page loads the person's flags from PostHog before it overrides anything, so this doesn't wait.
+                // The page loads the person's flags from Hoggium before it overrides anything, so this doesn't wait.
                 actions.sendCommand({ tool: 'flags', command: { type: 'impersonate-flags', distinctId } })
                 capturePageToolUsed('impersonate-flags')
             },

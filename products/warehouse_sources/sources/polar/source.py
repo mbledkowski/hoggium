@@ -101,7 +101,7 @@ class PolarSource(ResumableSource[PolarSourceConfig, PolarResumeConfig]):
             "401 Client Error: Unauthorized for url: https://api.polar.sh": INVALID_TOKEN_MESSAGE,
             "403 Client Error: Forbidden for url: https://api.polar.sh": MISSING_SCOPE_MESSAGE,
             # Polar answers a removed or unknown `Polar-Version` with a 404; the list endpoints are static.
-            "404 Client Error: Not Found for url: https://api.polar.sh": "The Polar API version this source uses is no longer supported by Polar. Please contact support to move it to a newer version.",
+            "404 Client Error: Not Found for url: https://api.polar.sh": "The Polar API version this source uses is no longer supported by Polar. Please contact your instance administrator to move it to a newer version.",
         }
 
     def get_retryable_errors(self) -> set[str]:

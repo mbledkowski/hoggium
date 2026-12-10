@@ -9,7 +9,6 @@ import { STORYBOOK_FEATURE_FLAGS } from 'lib/constants'
 import { mswDecorator } from '~/mocks/browser'
 import { getAvailableProductFeatures } from '~/mocks/features'
 import preflightJson from '~/mocks/fixtures/_preflight.json'
-import { HedgehogConfig } from '~/types'
 
 import { SettingSectionId } from '../types'
 import { SETTINGS_STORY_TEST_OPTIONS, SettingsStoryApp } from './SettingsStoryApp'
@@ -80,37 +79,6 @@ export const SettingsUserProfile: Story = {
 }
 
 export const SettingsUserProfileQuill: Story = withTodayRailNav(SettingsUserProfile)
-
-const HEDGEHOG_AVATAR_CONFIG: HedgehogConfig = {
-    version: 2,
-    enabled: false,
-    use_as_profile: true,
-    party_mode_enabled: false,
-    actor_options: { id: 'storybook-hedgehog', skin: 'default', color: 'green', accessories: ['tophat', 'sunglasses'] },
-}
-
-export const SettingsUserProfileHedgehogAvatar: Story = {
-    args: { sectionId: 'user-profile' },
-    parameters: {
-        msw: {
-            mocks: {
-                get: {
-                    '/api/users/@me/': () => [
-                        200,
-                        {
-                            ...MOCK_DEFAULT_USER,
-                            organization: {
-                                ...MOCK_DEFAULT_ORGANIZATION,
-                                available_product_features: getAvailableProductFeatures(),
-                            },
-                            hedgehog_config: HEDGEHOG_AVATAR_CONFIG,
-                        },
-                    ],
-                },
-            },
-        },
-    },
-}
 
 export const SettingsUserProfileStaleSession: Story = {
     args: { sectionId: 'user-profile' },

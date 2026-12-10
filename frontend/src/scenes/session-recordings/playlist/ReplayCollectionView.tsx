@@ -1,7 +1,7 @@
 import { BindLogic, useActions, useMountedLogic, useValues } from 'kea'
 
 import { IconArrowLeft, IconExternal, IconPlus } from '@posthog/icons'
-import { Badge, Button, Item, ItemContent, ItemDescription, Skeleton } from '@posthog/quill'
+import { Badge, Button, Item, ItemContent, ItemDescription, Skeleton } from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 import { urls } from 'scenes/urls'

@@ -1,10 +1,10 @@
 import { CheckIcon, CopyIcon } from "@phosphor-icons/react";
-import type { PostHogObjectArtifactMetadata } from "@posthog/core/canvas/runArtifactSchemas";
+import type { PostHogObjectArtifactMetadata } from "@hoggium/core/canvas/runArtifactSchemas";
 import {
   chartHeadlineStat,
   reportChartHeightClass,
   reportChartOpenTarget,
-} from "@posthog/core/inbox/reportCharts";
+} from "@hoggium/core/inbox/reportCharts";
 import {
   Badge,
   Button,
@@ -18,33 +18,33 @@ import {
   Text,
 } from "@posthog/quill";
 import { getCloudUrlFromRegion } from "@posthog/shared";
-import { useAuthStateValue } from "@posthog/ui/features/auth/store";
-import { useEvidenceUrl } from "@posthog/ui/features/editor/components/EvidenceRefChip";
-import { MessageChartCard } from "@posthog/ui/features/editor/components/MessageChartCard";
+import { useAuthStateValue } from "@hoggium/ui/features/auth/store";
+import { useEvidenceUrl } from "@hoggium/ui/features/editor/components/EvidenceRefChip";
+import { MessageChartCard } from "@hoggium/ui/features/editor/components/MessageChartCard";
 import {
   EVIDENCE_PREVIEW_STALE_TIME,
   type EvidenceCardData,
   evidencePreviewQueryKey,
   fetchEvidencePreview,
-} from "@posthog/ui/features/editor/evidencePreview";
+} from "@hoggium/ui/features/editor/evidencePreview";
 import {
   type ReportChartCardState,
   ReportChartCardView,
-} from "@posthog/ui/features/inbox/components/detail/ReportChartCard";
-import { useAuthenticatedQuery } from "@posthog/ui/hooks/useAuthenticatedQuery";
-import { useCopy } from "@posthog/ui/primitives/useCopy";
-import { openExternalUrl } from "@posthog/ui/shell/openExternal";
+} from "@hoggium/ui/features/inbox/components/detail/ReportChartCard";
+import { useAuthenticatedQuery } from "@hoggium/ui/hooks/useAuthenticatedQuery";
+import { useCopy } from "@hoggium/ui/primitives/useCopy";
+import { openExternalUrl } from "@hoggium/ui/shell/openExternal";
 import {
   getObjectKind,
   POSTHOG_OBJECT_ICON_COLOR,
-} from "@posthog/ui/utils/objectKinds";
+} from "@hoggium/ui/utils/objectKinds";
 import { EditFlagInTaskPopover } from "./EditFlagInTaskPopover";
 import { ExperimentResultsSummary } from "./ExperimentResultsSummary";
 import { FlagAudienceCard } from "./FlagAudienceCard";
 import { PostHogObjectDetails } from "./PostHogObjectDetails";
 
 const CHART_ERROR_MESSAGE =
-  "Couldn't run the query behind this chart. Open it in PostHog to investigate.";
+  "Couldn't run the query behind this chart. Open it in Hoggium to investigate.";
 
 function StatStrip({
   stats,
@@ -72,7 +72,7 @@ function StatStrip({
 
 /**
  * The object's identifier as a labeled chip; clicking copies it. A quill
- * Button in the same variant and size as "Open in PostHog" beside it, so the
+ * Button in the same variant and size as "Open in Hoggium" beside it, so the
  * two read as one control row.
  */
 function IdChip({ id }: { id: string }) {
@@ -235,8 +235,8 @@ function UnavailableObject({
         </EmptyTitle>
         <EmptyDescription>
           {isError
-            ? "Try again, or open PostHog to review it."
-            : "Check the identifier or open PostHog to review access."}
+            ? "Try again, or open Hoggium to review it."
+            : "Check the identifier or open Hoggium to review access."}
         </EmptyDescription>
       </EmptyHeader>
     </Empty>
@@ -331,7 +331,7 @@ export function PostHogObjectPageView({
                 data-attr="posthog-object-open-in-posthog"
                 onClick={() => openExternalUrl(url)}
               >
-                Open in PostHog ↗
+                Open in Hoggium ↗
               </Button>
             )}
           </div>

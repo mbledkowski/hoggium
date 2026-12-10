@@ -2,7 +2,7 @@ import { BindLogic, useActions, useValues } from 'kea'
 import { useEffect, useMemo } from 'react'
 
 import { IconGithub } from '@posthog/icons'
-import { Badge, Button, Text } from '@posthog/quill-primitives'
+import { Badge, Button, Text } from '@hoggium/quill-primitives'
 
 import api from 'lib/api'
 import { urls } from 'scenes/urls'
@@ -74,7 +74,7 @@ function StarterPromptsAction(): JSX.Element {
 
 export interface AiOnboardingProps extends AiOnboardingLogicProps {
     /**
-     * Whether the host surface is showing PostHog AI to a user who hasn't seen the takeover. The host owns
+     * Whether the host surface is showing Hoggium AI to a user who hasn't seen the takeover. The host owns
      * this because the answer depends on the runtime and the entry point, neither of which this surface
      * knows about.
      */

@@ -72,7 +72,7 @@ SUGGESTION_CACHE_ALIAS = "aeo_prompt_suggestions"
 SUGGESTION_JOB_TTL_SECONDS = 60 * 60
 # A job still pending past the task's hard time limit lost its worker, so readers see it as failed.
 SUGGESTION_JOB_STALE_SECONDS = 8 * 60
-SPEND_LIMIT_ERROR = "PostHog AI has reached its spend limit, so setup can't run right now. Contact support to raise it."
+SPEND_LIMIT_ERROR = "Hoggium AI has reached its spend limit, so setup can't run right now. Contact your instance administrator to raise it."
 TRANSIENT_RETRY_SECONDS = 3
 UNREADABLE_ANSWER_ERROR = "The suggestions couldn't be read. Try again."
 STALE_JOB_ERROR = "Prompt suggestions stopped before they finished. Try again."
@@ -164,7 +164,7 @@ class PromptPattern:
     instruction: str
 
 
-# The mix of prompt kinds, modelled on the short, broad prompts PostHog tracks for itself: mostly qualified best-of
+# The mix of prompt kinds, modelled on the short, broad prompts Hoggium tracks for itself: mostly qualified best-of
 # prompts, then competitor alternatives and price, then the brand against a competitor. Branded kinds (comparison and
 # about the brand) add up to the branded cap, 20%, so the cap never drops prompts the mix asked for. It leans B2B:
 # consumer sites, such as stores, will need other patterns later (product type for a need, gift and price-range

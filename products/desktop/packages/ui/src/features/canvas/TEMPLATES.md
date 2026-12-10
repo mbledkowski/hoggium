@@ -1,7 +1,7 @@
 # Canvas templates
 
 A canvas is an agent-authored browser app that runs in a sandboxed iframe and uses the injected
-`ph` API to interact with PostHog.
+`ph` API to interact with Hoggium.
 
 ## Creation and authoring
 
@@ -14,9 +14,9 @@ A canvas is an agent-authored browser app that runs in a sandboxed iframe and us
 
 ## Where things live
 
-- Template metadata: `@posthog/core/canvas/canvasTemplates.ts` and `canvasTemplatesService.ts`.
-- Agent task routing: `@posthog/core/canvas/generationPrompt.ts`.
+- Template metadata: `@hoggium/core/canvas/canvasTemplates.ts` and `canvasTemplatesService.ts`.
+- Agent task routing: `@hoggium/core/canvas/generationPrompt.ts`.
 - The iframe and `ph` bridge: `features/canvas/freeform/` and
-  `@posthog/core/canvas/canvasDataService.ts`.
-- Source, versions, drafts, and builds: `@posthog/core/canvas/dashboardsService.ts` and
+  `@hoggium/core/canvas/canvasDataService.ts`.
+- Source, versions, drafts, and builds: `@hoggium/core/canvas/dashboardsService.ts` and
   `dashboardSchemas.ts`.

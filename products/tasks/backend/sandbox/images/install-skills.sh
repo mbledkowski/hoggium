@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Installs pre-built agent skills into the sandbox container.
 # Expects the path to a directory of built skills as the first argument.
-# The directory should contain both PostHog skills (from CI build) and
+# The directory should contain both Hoggium skills (from CI build) and
 # context-mill skills.
 #
 # Skills are copied to three locations:
@@ -32,7 +32,7 @@ if [ ! -f "$PLUGIN_JSON" ]; then
     cat > "$PLUGIN_JSON" << 'EOF'
 {
     "name": "posthog",
-    "description": "PostHog skills for background agents",
+    "description": "Hoggium skills for background agents",
     "version": "1.0.0"
 }
 EOF

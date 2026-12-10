@@ -27,11 +27,11 @@ export const OnboardingWebAnalyticsAuthorizedDomainsStep: OnboardingStepComponen
         >
             <p>
                 These are the domains we'll use as breakdown when looking at <b>Web Analytics</b>. Make sure you add all
-                the domains you'll install PostHog at. These are also the URLs where our toolbar will be enabled.
+                the domains you'll install Hoggium at. These are also the URLs where our toolbar will be enabled.
             </p>
             <p>
                 <b>Wildcards are not allowed</b> (example: <code>https://*.posthog.com</code>). The domain needs to be
-                something concrete that can be launched (example: <code>https://app.posthog.com</code>).
+                something concrete that can be launched (example: <code>https://example.com</code>).
             </p>
 
             <AuthorizedUrlList

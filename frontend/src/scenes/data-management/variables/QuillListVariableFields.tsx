@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 import { useId } from 'react'
 
-import { Field, FieldLabel, Switch, ToggleGroup, ToggleGroupItem } from '@posthog/quill'
+import { Field, FieldLabel, Switch, ToggleGroup, ToggleGroupItem } from '@hoggium/quill'
 
 import { QuillSortableChipInput } from 'lib/components/QuillSortableChipInput/QuillSortableChipInput'
 import { useOnMountEffect } from 'lib/hooks/useOnMountEffect'

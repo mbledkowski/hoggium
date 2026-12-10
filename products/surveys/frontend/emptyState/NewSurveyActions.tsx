@@ -11,6 +11,7 @@ import { surveysLogic } from 'scenes/surveys/surveysLogic'
 import { teamLogic } from 'scenes/teamLogic'
 import { urls } from 'scenes/urls'
 
+import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
 import { ProductIntentContext, ProductKey } from '~/queries/schema/schema-general'
 import { AccessControlLevel, AccessControlResourceType } from '~/types'
 
@@ -21,6 +22,7 @@ import { AccessControlLevel, AccessControlResourceType } from '~/types'
  */
 export function NewSurveyActions(): JSX.Element {
     const { isAiAvailable } = useValues(maxGlobalLogic)
+    const { aiChatBackendAvailable } = useValues(aiShellLogic)
     const { openMax } = useMaxTool({
         identifier: 'create_survey',
         initialMaxPrompt: 'Create a survey to collect ',
@@ -30,7 +32,7 @@ export function NewSurveyActions(): JSX.Element {
                 ?.actions.handleMaxSurveyCreated(toolOutput, SURVEY_CREATED_SOURCE.SURVEY_EMPTY_STATE)
         },
         // `openMax` is null only when the tool is inactive, so without this the button stays
-        // enabled on an instance without PostHog AI and opens a panel saying it isn't set up.
+        // enabled on an instance without Hoggium AI and opens a panel saying it isn't set up.
         active: isAiAvailable,
     })
 
@@ -54,22 +56,26 @@ export function NewSurveyActions(): JSX.Element {
                     Create your first survey
                 </LemonButton>
             </AccessControlAction>
-            {isAiAvailable ? (
-                <AccessControlAction
-                    resourceType={AccessControlResourceType.Survey}
-                    minAccessLevel={AccessControlLevel.Editor}
+            <AccessControlAction
+                resourceType={AccessControlResourceType.Survey}
+                minAccessLevel={AccessControlLevel.Editor}
+            >
+                <LemonButton
+                    type="secondary"
+                    icon={<IconSparkles />}
+                    data-attr="surveys-empty-state-create-with-ai"
+                    onClick={() => openMax?.()}
+                    disabledReason={
+                        !aiChatBackendAvailable
+                            ? AI_CHAT_UNAVAILABLE_REASON
+                            : openMax
+                              ? undefined
+                              : 'Hoggium AI is unavailable here'
+                    }
                 >
-                    <LemonButton
-                        type="secondary"
-                        icon={<IconSparkles />}
-                        data-attr="surveys-empty-state-create-with-ai"
-                        onClick={() => openMax?.()}
-                        disabledReason={openMax ? undefined : 'PostHog AI is unavailable here'}
-                    >
-                        Create with AI
-                    </LemonButton>
-                </AccessControlAction>
-            ) : null}
+                    Create with AI
+                </LemonButton>
+            </AccessControlAction>
         </div>
     )
 }

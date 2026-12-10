@@ -39,7 +39,7 @@ describe('reviewProgress', () => {
         [
             'waiting for staff',
             review('needs_human', [event('automated_review', 'needs_human')]),
-            'Registered, Automated review, PostHog staff review, Decision',
+            'Registered, Automated review, Hoggium staff review, Decision',
             'staff_review',
         ],
         [
@@ -48,13 +48,13 @@ describe('reviewProgress', () => {
                 event('automated_review', 'needs_human'),
                 event('staff_decision', 'changes_requested'),
             ]),
-            'Registered, Automated review, PostHog staff review, Changes requested',
+            'Registered, Automated review, Hoggium staff review, Changes requested',
             'decision',
         ],
         [
             'asking again after an automated decline',
             review('needs_human', [event('automated_review', 'declined'), event('partner_note')]),
-            'Registered, Automated review, PostHog staff review, Decision',
+            'Registered, Automated review, Hoggium staff review, Decision',
             'staff_review',
         ],
     ])('a review %s', (_name, reviewed, labels, currentStep) => {

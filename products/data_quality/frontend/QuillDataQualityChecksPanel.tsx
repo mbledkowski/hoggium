@@ -11,7 +11,7 @@ import {
     Skeleton,
     Text,
     cn,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { TZLabel } from 'lib/components/TZLabel'
 

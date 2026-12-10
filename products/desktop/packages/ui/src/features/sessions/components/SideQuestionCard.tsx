@@ -6,8 +6,8 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@posthog/quill";
-import { useSideQuestionStore } from "@posthog/ui/features/sessions/sideQuestionStore";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
+import { useSideQuestionStore } from "@hoggium/ui/features/sessions/sideQuestionStore";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
 import { MarkdownRenderer } from "../../editor/components/MarkdownRenderer";
 
 interface SideQuestionCardProps {

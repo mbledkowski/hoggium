@@ -20,7 +20,7 @@ warn_if_codex_environment_is_disabled() {
     local selected_environment
     selected_environment="$(git -C "$repo_root" config --worktree --get codex.localEnvironmentConfigPath 2>/dev/null || true)"
     if [[ "$selected_environment" == "__none__" ]]; then
-        echo "warning: The PostHog local environment is disabled for this worktree. If you start tasks in the Codex desktop app, select 'posthog' for future tasks." >&2
+        echo "warning: The Hoggium local environment is disabled for this worktree. If you start tasks in the Codex desktop app, select 'posthog' for future tasks." >&2
         echo "warning: If you are an agent, tell the user about the previous warning." >&2
     fi
 }
@@ -30,7 +30,7 @@ if [[ "$prepare" -eq 1 && -n "${CODEX_SANDBOX:-}" ]]; then
     exit 77
 fi
 
-env_file="$repo_root/.posthog-dev/codex-env"
+env_file="$repo_root/.hoggium-dev/codex-env"
 fingerprint_inputs=(
     "$repo_root/.codex/run-with-dotenv.py"
     "$repo_root/.codex/with-mise"
@@ -75,9 +75,9 @@ toolchain_variables=(
     PATH
     PATH_LOCALE
     PKG_CONFIG_PATH
-    POSTHOG_DEV_ACTIVE
-    POSTHOG_DEV_CACHE
-    POSTHOG_DEV_ROOT
+    HOGGIUM_DEV_ACTIVE
+    HOGGIUM_DEV_CACHE
+    HOGGIUM_DEV_ROOT
     POSTHOG_SKIP_MIGRATION_CHECKS
     PROCESS_COMPOSE_BIN
     RUSTC_WRAPPER
@@ -112,7 +112,7 @@ mise_bin="$(find_mise)"
 
 require_mise() {
     if [[ -z "$mise_bin" ]]; then
-        echo "error: mise is required to provision the PostHog development environment" >&2
+        echo "error: mise is required to provision the Hoggium development environment" >&2
         exit 127
     fi
 }
@@ -234,8 +234,8 @@ if [[ "$prepare" -eq 0 ]]; then
     runtime_env+=("HOME=$HOME")
     runtime_env+=("LANG=${LANG:-C.UTF-8}")
     runtime_env+=("LOGNAME=${LOGNAME:-}")
-    runtime_env+=("CARGO_TARGET_DIR=$repo_root/.posthog-dev/cargo-target")
-    runtime_env+=("SCCACHE_DIR=$repo_root/.posthog-dev/sccache")
+    runtime_env+=("CARGO_TARGET_DIR=$repo_root/.hoggium-dev/cargo-target")
+    runtime_env+=("SCCACHE_DIR=$repo_root/.hoggium-dev/sccache")
     runtime_env+=("SHELL=${SHELL:-/bin/bash}")
     runtime_env+=("TMPDIR=${TMPDIR:-/tmp}")
     runtime_env+=("USER=${USER:-}")
@@ -290,7 +290,7 @@ if [[ "$prepare" -eq 0 ]]; then
         protected_names="$(IFS=:; printf '%s' "${protected_environment_names[*]}")"
         runtime_env+=("CODEX_PROTECTED_ENV_NAMES=$protected_names")
         exec "${runtime_env[@]}" \
-            "$repo_root/.posthog-dev/venv/bin/python" \
+            "$repo_root/.hoggium-dev/venv/bin/python" \
             "$repo_root/.codex/run-with-dotenv.py" "$dotenv_file" -- "$@"
     fi
     exec "${runtime_env[@]}" "$@"
@@ -310,7 +310,7 @@ snapshot_script='
     cache_dir="$4"
     shift 4
     # mise exec skips activation hooks, so provision the dependencies explicitly.
-    bash "$POSTHOG_DEV_ROOT/bin/dev-activate.sh" >&2
+    bash "$HOGGIUM_DEV_ROOT/bin/dev-activate.sh" >&2
     export VIRTUAL_ENV="$cache_dir/venv"
     export UV_PROJECT_ENVIRONMENT="$VIRTUAL_ENV"
     export PATH="$VIRTUAL_ENV/bin:$PATH"
@@ -330,7 +330,7 @@ snapshot_script='
     fi
     exec "$@"
 '
-snapshot_args=(bash "$prepare" "$(environment_fingerprint)" "$(printf '%s\n' "${toolchain_variables[@]}")" "$repo_root/.posthog-dev")
+snapshot_args=(bash "$prepare" "$(environment_fingerprint)" "$(printf '%s\n' "${toolchain_variables[@]}")" "$repo_root/.hoggium-dev")
 provision_env=(
     env -i
     HOME="$HOME"

@@ -7,7 +7,7 @@
             "id": 4,
             "plugin_type": "custom",
             "name": "Replicator",
-            "description": "Replicate PostHog event stream in another PostHog instance",
+            "description": "Replicate Hoggium event stream in another Hoggium instance",
             "url": "https://github.com/PostHog/posthog-plugin-replicator",
             "icon": null,
             "config_schema": [
@@ -43,7 +43,7 @@
                 },
                 {
                     "key": "disable_geoip",
-                    "hint": "Add $disable_geoip so that the receiving PostHog instance doesn't try to resolve the IP address.",
+                    "hint": "Add $disable_geoip so that the receiving Hoggium instance doesn't try to resolve the IP address.",
                     "name": "Disable Geo IP?",
                     "type": "choice",
                     "choices": ["Yes", "No"],
@@ -64,7 +64,7 @@
             "id": 3,
             "plugin_type": "custom",
             "name": "GeoIP",
-            "description": "Enrich PostHog events and persons with IP location data",
+            "description": "Enrich Hoggium events and persons with IP location data",
             "url": "https://github.com/PostHog/posthog-plugin-geoip",
             "icon": null,
             "config_schema": [],
@@ -134,7 +134,7 @@
                 {
                     "key": "eventsToSend",
                     "hint": "If this is set, only the specified events (comma-separated) will be sent to Customer.io.",
-                    "name": "PostHog Event Allowlist",
+                    "name": "Hoggium Event Allowlist",
                     "type": "string"
                 }
             ],

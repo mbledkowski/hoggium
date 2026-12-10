@@ -2,7 +2,7 @@ import { useActions, useValues } from 'kea'
 import { Suspense } from 'react'
 
 import { IconArrowRight, IconChevronDown } from '@posthog/icons'
-import { Button, Skeleton } from '@posthog/quill'
+import { Button, Skeleton } from '@hoggium/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 import { lazyWithRetry } from 'lib/utils/retryImport'

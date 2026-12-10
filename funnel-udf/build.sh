@@ -1,7 +1,7 @@
 #!/bin/sh
 
 # The toolbox container used by cross does not support the mise environment.
-if [ -n "${POSTHOG_DEV_ACTIVE:-}" ]; then
+if [ -n "${HOGGIUM_DEV_ACTIVE:-}" ]; then
     echo "⚠️ Please exit the dev environment by typing 'exit' before connecting to a toolbox."
     exit 0
 fi

@@ -279,7 +279,7 @@ from posthog.ai.prompts import Prompts
 
 posthog = Posthog(
     os.environ["POSTHOG_API_KEY"],
-    host="https://us.posthog.com",  # Replace with your PostHog host (e.g. https://eu.posthog.com for EU Cloud, or your self-hosted URL)
+    host="https://us.posthog.com",  # Replace with your Hoggium host
     personal_api_key=os.environ["POSTHOG_PERSONAL_API_KEY"],
 )
 
@@ -336,7 +336,7 @@ import { OpenAI } from '@posthog/ai/openai'
 import { Prompts } from '@posthog/ai/prompts'
 
 const posthog = new PostHog(process.env.POSTHOG_API_KEY!, {
-    host: 'https://us.posthog.com', // Replace with your PostHog host (e.g. https://eu.posthog.com for EU Cloud, or your self-hosted URL)
+    host: 'https://us.posthog.com', // Replace with your Hoggium host
     personalApiKey: process.env.POSTHOG_PERSONAL_API_KEY,
 })
 
@@ -391,7 +391,7 @@ export function PromptExperimentAgentPromptSnippet({ flagKey, onCopy }: PromptSn
             onCopy={onCopy}
             maxLinesWithoutExpansion={PROMPT_SNIPPET_PREVIEW_LINES}
         >
-            {`Wire up a PostHog prompt experiment in this project.
+            {`Wire up a Hoggium prompt experiment in this project.
 
 Context
 - A feature flag with key "${flagKey}" controls variant assignment for this experiment.
@@ -400,7 +400,7 @@ Context
   generation event MUST include $ai_prompt_name for the experiment to attribute it.
 
 What to do
-1. Detect the language and framework from existing project files. Use the PostHog SDK
+1. Detect the language and framework from existing project files. Use the SDK
    that matches (posthog-python, posthog-node, etc.). Check the existing package manifest
    before installing a new SDK.
 2. Make sure POSTHOG_API_KEY, POSTHOG_PERSONAL_API_KEY, and the LLM provider's API key
@@ -417,7 +417,7 @@ What to do
       page stays blank).
    b) Read the variant's payload from the evaluation result. Parse JSON if it returns
       a string. Extract prompt_name and prompt_version.
-   c) Use PostHog's prompt management API to fetch the prompt by name + version, then
+   c) Use Hoggium's prompt management API to fetch the prompt by name + version, then
       compile it. Pass the compiled prompt as the system message.
    d) Wrap the LLM client with PostHog's AI tracing wrapper (e.g. @posthog/ai for
       Node, posthog.ai for Python) so $ai_generation events are auto-emitted with

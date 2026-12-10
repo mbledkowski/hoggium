@@ -67,7 +67,7 @@ function previewNotice(
         },
         incompatible_table: {
             type: 'warning',
-            message: `The synced ${sourceLabel} table doesn't have the columns these fields read, so the preview can't run. Contact support if this keeps happening.`,
+            message: `The synced ${sourceLabel} table doesn't have the columns these fields read, so the preview can't run. Contact your instance administrator if this keeps happening.`,
         },
         query_failed: {
             type: 'error',

@@ -253,7 +253,7 @@ func StreamEventsHandler(log echo.Logger, subChan chan events.Subscription, unSu
 				}
 				jsonData, err := json.Marshal(payload)
 				if err != nil {
-					// TODO capture error to PostHog
+					// TODO capture error to Hoggium
 					log.Errorf("Error marshalling payload: %w", err)
 					continue
 				}

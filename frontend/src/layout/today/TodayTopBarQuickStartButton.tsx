@@ -1,5 +1,5 @@
 import { IconTarget } from '@posthog/icons'
-import { Button } from '@posthog/quill'
+import { Button } from '@hoggium/quill'
 
 import { ProductSetupPopover } from 'lib/components/ProductSetup'
 import { useProductSetupButton } from 'lib/components/ProductSetup/useProductSetupButton'
@@ -41,7 +41,7 @@ export function TodayTopBarQuickStartButton(): JSX.Element | null {
                     isOpen ? null : (
                         <div className="flex flex-col gap-0.5">
                             <span className="font-medium">Quick start</span>
-                            <span>A checklist of tasks to set up PostHog.</span>
+                            <span>A checklist of tasks to set up Hoggium.</span>
                             {hasTasksLeft && <span>{tasksLeft}</span>}
                         </div>
                     )

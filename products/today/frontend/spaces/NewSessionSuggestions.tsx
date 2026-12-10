@@ -10,7 +10,7 @@ import {
     ItemMedia,
     ItemTitle,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { getIconColor } from '~/layout/panel-layout/ProjectTree/defaultTree'
 import type { FileSystemIconType } from '~/queries/schema/schema-general'

@@ -25,7 +25,7 @@ const URL_CATALOG = [...SCOPE_BY_TEMPLATE.keys()].sort().join('\n')
 
 const URL_DESCRIPTION =
     'A path template copied verbatim from the catalog of canonical routes (e.g. `/persons/{uuid}`). Its ' +
-    "`{placeholders}` are filled from `params`. These slugs come from PostHog's canonical route table, so " +
+    "`{placeholders}` are filled from `params`. These slugs come from Hoggium's canonical route table, so " +
     'they are always correct. Never pass a path that is not in the catalog.'
 
 const CATALOG_COMMAND = 'schema generate-app-url url'
@@ -57,7 +57,7 @@ const schema = z.object({
 type Params = z.infer<typeof schema>
 
 interface AppUrlResult {
-    /** Full, canonical, clickable PostHog URL. Surface this verbatim — do not rewrite it. */
+    /** Full, canonical, clickable Hoggium URL. Surface this verbatim — do not rewrite it. */
     url: string
 }
 

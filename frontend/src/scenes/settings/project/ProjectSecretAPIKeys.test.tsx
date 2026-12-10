@@ -3,6 +3,7 @@ import { MOCK_DEFAULT_TEAM } from 'lib/api.mock'
 import '@testing-library/jest-dom'
 
 import { cleanup, render, screen } from '@testing-library/react'
+import { expectLogic } from 'kea-test-utils'
 
 import { LemonDialog } from '@posthog/lemon-ui'
 
@@ -10,10 +11,12 @@ import api from 'lib/api'
 import { ApiError } from 'lib/api-error'
 import { OrganizationMembershipLevel } from 'lib/constants'
 import { lemonToast } from 'lib/lemon-ui/LemonToast/LemonToast'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { teamLogic } from 'scenes/teamLogic'
 
 import { ProjectSecretAPIKeyApi } from '~/generated/core/api.schemas'
 import { initKeaTests } from '~/test/init'
+import type { PreflightStatus } from '~/types'
 
 import { ProjectSecretAPIKeys } from './ProjectSecretAPIKeys'
 import {
@@ -181,5 +184,39 @@ describe('<ProjectSecretAPIKeys />', () => {
         } else {
             expect(button).not.toHaveAttribute('aria-disabled', 'true')
         }
+    })
+    it('does not preselect or select billing scope when proprietary features are unavailable', async () => {
+        preflightLogic.mount()
+        await expectLogic(preflightLogic).toDispatchActions(['loadPreflightSuccess'])
+        preflightLogic.actions.loadPreflightSuccess({
+            ...preflightLogic.values.preflight,
+            proprietary_features_available: false,
+        } as PreflightStatus)
+
+        logic.actions.loadKeysSuccess([{ ...createKeys(1)[0], id: 'k1', scopes: ['billing:read', 'endpoint:read'] }])
+        logic.actions.setEditingKeyId('k1')
+        expect(logic.values.editingKey.scopes).toEqual(['endpoint:read'])
+
+        logic.actions.setEditingKeyId('new')
+        logic.actions.setEditingKeyValue('label', 'Test')
+        logic.actions.setScopeRadioValue('billing', 'read')
+        expect(logic.values.editingKey.scopes).toEqual([])
+    })
+
+    it('allows billing scope when proprietary features are available', async () => {
+        preflightLogic.mount()
+        await expectLogic(preflightLogic).toDispatchActions(['loadPreflightSuccess'])
+        preflightLogic.actions.loadPreflightSuccess({
+            ...preflightLogic.values.preflight,
+            proprietary_features_available: true,
+        } as PreflightStatus)
+
+        logic.actions.loadKeysSuccess([{ ...createKeys(1)[0], id: 'k1', scopes: ['billing:read', 'endpoint:read'] }])
+        logic.actions.setEditingKeyId('k1')
+        expect(logic.values.editingKey.scopes).toEqual(['billing:read', 'endpoint:read'])
+
+        logic.actions.setEditingKeyId('new')
+        logic.actions.setScopeRadioValue('billing', 'read')
+        expect(logic.values.editingKey.scopes).toEqual(['billing:read'])
     })
 })

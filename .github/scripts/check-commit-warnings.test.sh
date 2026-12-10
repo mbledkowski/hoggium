@@ -36,6 +36,19 @@ case "$output" in
     *) fail "a long staged list lost the .claude/hooks warning" ;;
 esac
 
+stage posthog/hogql/ACCESS_CONTROL.md
+output="$(trap '' PIPE; run .github/scripts/check-access-control-doc-sync.sh 2>&1)"
+[ -z "$output" ] || fail "staging the access control doc produced output: $output"
+
+from_head
+stage posthog/hogql/printer/access_control.py
+stage "products/access_control/backend/example with spaces.py"
+output="$(run .github/scripts/check-access-control-doc-sync.sh 2>&1)"
+case "$output" in
+    *"posthog/hogql/printer/access_control.py"*"products/access_control/backend/example with spaces.py"*) ;;
+    *) fail "the access control warning did not list both staged paths: $output" ;;
+esac
+
 from_head
 stage packages/quill/packages/primitives/src/Button.tsx
 output="$(run .github/scripts/check-quill-agents-md.sh)"

@@ -23,7 +23,7 @@ import {
     SelectValue,
     Skeleton,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import type { ProviderKeyDependentConfigsApi } from '../generated/api.schemas'
 

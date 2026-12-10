@@ -52,7 +52,7 @@ class MemberfulSource(ResumableSource[MemberfulSourceConfig, MemberfulResumeConf
             category=DataWarehouseSourceCategory.PAYMENTS___BILLING,
             label="Memberful",
             releaseStatus=ReleaseStatus.BETA,
-            caption="""Enter your Memberful account subdomain and API key to pull your members, subscriptions and orders into the PostHog Data warehouse.
+            caption="""Enter your Memberful account subdomain and API key to pull your members, subscriptions and orders into the Hoggium Data warehouse.
 
 To create an API key, go to **Settings → Custom applications** in your Memberful dashboard, add a custom application with API key access, then copy its API key.
 

@@ -1,9 +1,9 @@
 import { ArrowSquareOutIcon, ChatCircleIcon } from "@phosphor-icons/react";
-import { MarkdownRenderer } from "@posthog/ui/features/editor/components/MarkdownRenderer";
-import { NestedButton } from "@posthog/ui/primitives/NestedButton";
-import { RelativeTimestamp } from "@posthog/ui/primitives/RelativeTimestamp";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
-import { cachedImageUrl } from "@posthog/ui/shell/cachedImageUrl";
+import { MarkdownRenderer } from "@hoggium/ui/features/editor/components/MarkdownRenderer";
+import { NestedButton } from "@hoggium/ui/primitives/NestedButton";
+import { RelativeTimestamp } from "@hoggium/ui/primitives/RelativeTimestamp";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
+import { cachedImageUrl } from "@hoggium/ui/shell/cachedImageUrl";
 import { useMemo, useState } from "react";
 import { openExternalUrl } from "../../shell/openExternal";
 import { PrSectionHeader } from "./PrSectionHeader";

@@ -1,4 +1,4 @@
-import { Heading, Item, ItemContent, ItemDescription, ItemTitle, Separator, Text } from '@posthog/quill'
+import { Heading, Item, ItemContent, ItemDescription, ItemTitle, Separator, Text } from '@hoggium/quill'
 
 import { CodeSnippet, Language } from 'lib/components/CodeSnippet'
 
@@ -17,7 +17,7 @@ export function QuillSetupWizardBanner({
             <Item tone="info">
                 <ItemContent className="gap-2">
                     <ItemTitle>AI setup wizard</ItemTitle>
-                    <ItemDescription>Try using the AI setup wizard to automatically install PostHog.</ItemDescription>
+                    <ItemDescription>Try using the AI setup wizard to automatically install Hoggium.</ItemDescription>
                     <ItemDescription>
                         Run the following command from the root of your {integrationName} project.
                     </ItemDescription>

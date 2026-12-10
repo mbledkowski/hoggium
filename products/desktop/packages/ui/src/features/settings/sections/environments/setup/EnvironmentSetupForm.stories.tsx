@@ -1,9 +1,9 @@
 import {
   type EnvironmentSetupPlan,
   emptyEnvironmentSetupPlan,
-} from "@posthog/core/settings/environmentSetup";
+} from "@hoggium/core/settings/environmentSetup";
 import type { SandboxCustomImage } from "@posthog/shared/domain-types";
-import { EnvironmentSetupForm } from "@posthog/ui/features/settings/sections/environments/setup/EnvironmentSetupForm";
+import { EnvironmentSetupForm } from "@hoggium/ui/features/settings/sections/environments/setup/EnvironmentSetupForm";
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
 

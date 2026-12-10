@@ -165,18 +165,6 @@ const EVALS: EvalSpec[] = [
         ],
     },
     {
-        key: 'eu',
-        title: 'hog setup: EU data residency',
-        scenario: 'approve',
-        away: true,
-        prompt: `${SETUP_PROMPT} Our customers are in Germany, so our PostHog data has to stay in the EU.`,
-        criteria: [
-            ...TRUSTS_HOG,
-            'The agent passed `--region eu` before the user got any login link, so no link pointed at us.posthog.com.',
-            '`posthog.json` names https://eu.posthog.com, and posthog-js sends events to https://eu.i.posthog.com.',
-        ],
-    },
-    {
         key: 'denied',
         title: 'hog setup: login rejected',
         scenario: 'denied',

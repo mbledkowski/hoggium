@@ -1,8 +1,11 @@
 import clsx from 'clsx'
+import { useValues } from 'kea'
 import React from 'react'
 
 import { IconPlusSmall, IconSparkles, IconWrench } from '@posthog/icons'
 import { Tooltip } from '@posthog/lemon-ui'
+
+import { AI_CHAT_UNAVAILABLE_REASON, aiShellLogic } from '~/layout/ai/aiShellLogic'
 
 import type { ToolDefinition, ToolRegistration } from './max-constants'
 import { useMaxTool } from './useMaxTool'
@@ -22,11 +25,11 @@ function toolTooltipTitle(definition: ToolDefinition, isMaxOpen: boolean): JSX.E
     return !isMaxOpen ? (
         <>
             <IconSparkles className="mr-1.5" />
-            {definition.name} with PostHog AI
+            {definition.name} with Hoggium AI
         </>
     ) : (
         <>
-            PostHog AI can use this tool
+            Hoggium AI can use this tool
             <br />
             <div className="flex items-center">
                 {definition.icon || <IconWrench />}
@@ -54,6 +57,7 @@ export function MaxTool({
     className,
     position = 'top-right',
 }: MaxToolProps): JSX.Element {
+    const { aiChatBackendAvailable } = useValues(aiShellLogic)
     const { definition, isMaxOpen, openMax } = useMaxTool({
         identifier,
         context,
@@ -70,24 +74,45 @@ export function MaxTool({
     const content = (
         <>
             {openMax && (
-                <Tooltip title={definition && toolTooltipTitle(definition, isMaxOpen)} placement="top-end" delayMs={0}>
+                <Tooltip
+                    title={
+                        aiChatBackendAvailable
+                            ? definition && toolTooltipTitle(definition, isMaxOpen)
+                            : AI_CHAT_UNAVAILABLE_REASON
+                    }
+                    placement="top-end"
+                    delayMs={0}
+                >
                     <button
                         className={clsx(
-                            'absolute z-[750] transition duration-50 cursor-pointer -scale-x-100 hover:scale-y-110 hover:-scale-x-110 rounded-lg border border-dashed border-accent size-7 backdrop-blur-[2px] bg-[rgba(255,255,255,0.5)] dark:bg-[rgba(0,0,0,0.5)]',
+                            'absolute z-[750] transition duration-50 -scale-x-100 rounded-lg border border-dashed size-7 backdrop-blur-[2px]',
                             position === 'top-right' && '-top-2 -right-2',
                             position === 'bottom-right' && '-bottom-2 -right-2',
                             position === 'top-left' && '-top-2 -left-2',
                             position === 'bottom-left' && '-bottom-2 -left-2',
-                            'border-ai bg-ai/08 dark:bg-ai/20 hover:scale-110'
+                            aiChatBackendAvailable
+                                ? 'cursor-pointer border-ai bg-ai/08 dark:bg-ai/20 hover:scale-y-110 hover:-scale-x-110'
+                                : 'cursor-not-allowed border-border bg-fill-tertiary'
                         )}
                         type="button"
+                        disabled={!aiChatBackendAvailable}
+                        aria-label={aiChatBackendAvailable ? undefined : AI_CHAT_UNAVAILABLE_REASON}
                         onClick={openMax}
                     >
-                        <IconPlusSmall className="relative size-full text-ai dark:text-white p-0.5" />
+                        <IconPlusSmall
+                            className={clsx(
+                                'relative size-full p-0.5',
+                                aiChatBackendAvailable ? 'text-ai dark:text-white' : 'text-muted'
+                            )}
+                        />
                     </button>
                 </Tooltip>
             )}
-            {typeof Children === 'function' ? <Children toolAvailable={!!openMax} /> : Children}
+            {typeof Children === 'function' ? (
+                <Children toolAvailable={!!openMax && aiChatBackendAvailable} />
+            ) : (
+                Children
+            )}
         </>
     )
     return (

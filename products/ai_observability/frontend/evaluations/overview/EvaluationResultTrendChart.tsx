@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 
-import { TimeSeriesComboChart, TooltipSurface, TooltipSwatch } from '@posthog/quill-charts'
-import type { Series, TimeSeriesComboChartConfig, TooltipContext } from '@posthog/quill-charts'
+import { TimeSeriesComboChart, TooltipSurface, TooltipSwatch } from '@hoggium/quill-charts'
+import type { Series, TimeSeriesComboChartConfig, TooltipContext } from '@hoggium/quill-charts'
 
 import { useChartTheme } from 'lib/charts/hooks'
 import { getColorVar } from 'lib/colors'

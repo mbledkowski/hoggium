@@ -1200,12 +1200,12 @@ class TestDevLoginAPI(APIBaseTest):
         recently_used.last_login = timezone.now()
         recently_used.save()
         # Seeded by setup_dev, and never logged in as — it still belongs on top.
-        User.objects.create_and_join(self.organization, "test@posthog.com", None)
+        User.objects.create_and_join(self.organization, "test@example.com", None)
 
         response = self.client.get("/api/login/dev")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         emails = [user["email"] for user in response.json()["users"]]
-        self.assertEqual(emails[:2], ["test@posthog.com", "zzz-recent@posthog.com"])
+        self.assertEqual(emails[:2], ["test@example.com", "zzz-recent@posthog.com"])
 
     @parameterized.expand(
         [
@@ -2201,7 +2201,7 @@ class TestPasswordResetAPI(APIBaseTest):
 
         self.assertSetEqual({",".join(outmail.to) for outmail in mail.outbox}, {self.CONFIG_EMAIL})
 
-        self.assertEqual(mail.outbox[0].subject, "Reset your PostHog password")
+        self.assertEqual(mail.outbox[0].subject, "Reset your Hoggium password")
         self.assertEqual(mail.outbox[0].body, "")  # no plain-text version support yet
 
         html_message = cast(str, mail.outbox[0].alternatives[0][0])  # type: ignore

@@ -1,7 +1,7 @@
 {
-    "name": "@posthog/quill",
+    "name": "@hoggium/quill",
     "version": "0.3.0-beta.16",
-    "description": "PostHog's unified design system — primitives, components, and blocks designed to be compiled by the consumer's Tailwind v4.",
+    "description": "Hoggium's unified design system — primitives, components, and blocks designed to be compiled by the consumer's Tailwind v4.",
     "license": "MIT",
     "repository": {
         "type": "git",
@@ -52,10 +52,10 @@
     },
     "devDependencies": {
         "@base-ui/react": "catalog:",
-        "@posthog/quill-blocks": "workspace:*",
-        "@posthog/quill-components": "workspace:*",
-        "@posthog/quill-primitives": "workspace:*",
-        "@posthog/quill-tokens": "workspace:*",
+        "@hoggium/quill-blocks": "workspace:*",
+        "@hoggium/quill-components": "workspace:*",
+        "@hoggium/quill-primitives": "workspace:*",
+        "@hoggium/quill-tokens": "workspace:*",
         "@types/react": "catalog:",
         "tsx": "^4.23.15",
         "vite": "catalog:",

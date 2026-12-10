@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { IconCheck } from '@posthog/icons'
-import { ToggleGroup, ToggleGroupItem } from '@posthog/quill'
+import { ToggleGroup, ToggleGroupItem } from '@hoggium/quill'
 
 import type { TranscriptAgentEnumApi } from '../generated/api.schemas'
 import { TRANSCRIPT_AGENTS, TRANSCRIPT_AGENT_LABELS } from '../logics/transcriptAgents'

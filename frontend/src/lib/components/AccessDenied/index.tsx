@@ -1,15 +1,11 @@
 import { useActions } from 'kea'
 import { ReactNode } from 'react'
 
-import * as stampDenied from '@posthog/brand/hoggies/png/stamp-denied'
-
-import { pngHoggie } from 'lib/brand/hoggies'
+import { IconLock } from '@posthog/icons'
 import { Link } from 'lib/lemon-ui/Link'
 import { cn } from 'lib/utils/css-classes'
 
 import { supportLogic } from '../Support/supportLogic'
-
-const HedgehogStampDenied = pngHoggie(stampDenied)
 
 export interface AccessDeniedProps {
     /** Name of the object the user can't access (e.g. "feature flag"). Produces: "You do not have access to this {object}...". */
@@ -29,7 +25,7 @@ export function AccessDenied({ object, reason, inline = false, children }: Acces
 
     return (
         <div className={cn('flex flex-col items-center max-w-2xl p-4 mx-auto text-center', !inline && 'my-24')}>
-            <HedgehogStampDenied className={inline ? 'w-32 h-32' : 'w-64 h-64'} />
+            <IconLock className={cn('text-secondary', inline ? 'size-10' : 'size-14')} />
             <h1 className="text-3xl font-bold mt-4 mb-0">Access denied</h1>
             {reason ? (
                 <>

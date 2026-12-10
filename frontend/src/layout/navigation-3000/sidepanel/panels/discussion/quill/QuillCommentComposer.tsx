@@ -1,6 +1,6 @@
 import { useActions, useValues } from 'kea'
 
-import { Button, Kbd, KbdGroup } from '@posthog/quill'
+import { Button, Kbd, KbdGroup } from '@hoggium/quill'
 
 import { humanizeScope } from 'lib/components/ActivityLog/humanizeActivity'
 import { CommentsLogicProps, commentsLogic } from 'lib/components/Comments/commentsLogic'

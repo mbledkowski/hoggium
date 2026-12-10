@@ -1,5 +1,5 @@
 import type { UserBasic } from "@posthog/shared/domain-types";
-import type { LoopSchemas } from "@posthog/ui/features/loops/loopSchemas";
+import type { LoopSchemas } from "@hoggium/ui/features/loops/loopSchemas";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { LoopSpace } from "../loopScopes";
 import { LoopsListViewPresentation } from "./LoopsListView";
@@ -8,7 +8,7 @@ const POSTHOG_HOG: UserBasic = {
   id: 2,
   uuid: "user-posthog-hog",
   email: "hog@example.com",
-  first_name: "PostHog",
+  first_name: "Hoggium",
   last_name: "Hog",
 };
 

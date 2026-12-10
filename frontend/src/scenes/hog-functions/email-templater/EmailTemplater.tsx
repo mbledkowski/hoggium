@@ -3,10 +3,10 @@ import { BindLogic, useActions, useAsyncActions, useValues } from 'kea'
 import { ChildFunctionProps, Form } from 'kea-forms'
 import { ReactNode, Suspense, useContext, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import EmailEditor, { EditorRef } from 'react-email-editor'
 
 import { IconCollapse, IconExpand, IconExternal, IconPlus, IconX } from '@posthog/icons'
 import {
+    LemonBanner,
     LemonButton,
     LemonInputSelect,
     LemonLabel,
@@ -29,11 +29,9 @@ import { integrationsLogic } from 'lib/integrations/integrationsLogic'
 import { LemonField } from 'lib/lemon-ui/LemonField'
 import { LemonInput } from 'lib/lemon-ui/LemonInput/LemonInput'
 import { LemonTextArea } from 'lib/lemon-ui/LemonTextArea'
-import { CodeEditorInline } from 'lib/monaco/CodeEditorInline'
 import { CodeEditorResizeable } from 'lib/monaco/CodeEditorResizable'
 import { uuid } from 'lib/utils/dom'
 import { lazyWithRetry } from 'lib/utils/retryImport'
-import { sceneAgentPanelLogic } from 'scenes/max/sceneAgentPanelLogic'
 import { urls } from 'scenes/urls'
 
 import { sceneLayoutLogic } from '~/layout/scenes/sceneLayoutLogic'
@@ -43,17 +41,13 @@ import { MessageTemplatePicker } from 'products/workflows/frontend/TemplateLibra
 import { MessageTemplatePickerFilters } from 'products/workflows/frontend/TemplateLibrary/MessageTemplatePickerFilters'
 
 import { AddHeaderFieldButton } from './AddHeaderFieldButton'
-import { collapseToolsPanelCustomJs } from './custom-tools/collapseToolsPanel'
-import { linkDialogFocusCustomJs } from './custom-tools/linkDialogFocus'
-import { previewLinkTargetCustomJs } from './custom-tools/previewLinkTarget'
-import { unsubscribeLinkToolCustomJs } from './custom-tools/unsubscribeLinkTool'
 import { PREHEADER_FIELD, isHeaderFieldShown } from './emailHeaderFields'
 import { EmailHeaderRow } from './EmailHeaderRow'
 import { withInertLinks } from './emailPreviewHtml'
 import { EmailRecipientFields } from './EmailRecipientFields'
 import { sendingStoppedWarning } from './emailSenderFields'
 import { EmailSenderRow } from './EmailSenderRow'
-import { EMAIL_TYPE_SUPPORTED_FIELDS, EmailTemplaterLogicProps, emailTemplaterLogic } from './emailTemplaterLogic'
+import { EmailTemplaterLogicProps, emailTemplaterLogic } from './emailTemplaterLogic'
 import { LiquidSupportedText } from './LiquidSupportedText'
 import { OptionalHeaderFieldRow } from './OptionalHeaderFieldRow'
 import { EmailPersonPreview } from './preview/EmailPersonPreview'
@@ -73,11 +67,6 @@ export type EmailEditorMode = 'full' | 'preview'
 const EmailDocumentEditor = lazyWithRetry(() =>
     import('products/workflows/frontend/EmailDocumentEditor/EmailDocumentEditor').then((module) => ({
         default: module.EmailDocumentEditor,
-    }))
-)
-const EmailEditorOldBar = lazyWithRetry(() =>
-    import('products/workflows/frontend/EmailDocumentEditor/components/EmailEditorSwitch').then((module) => ({
-        default: module.EmailEditorSwitch.OldEditorBar,
     }))
 )
 
@@ -166,112 +155,6 @@ function PlainTextEditor(): JSX.Element {
                 </div>
             )}
         </LemonField>
-    )
-}
-
-function DestinationEmailTemplaterForm({
-    mode,
-    fieldsHidden,
-}: {
-    mode: EmailEditorMode
-    fieldsHidden?: boolean
-}): JSX.Element {
-    const { logicProps, mergeTags, activeContentTab } = useValues(emailTemplaterLogic)
-    // The editor rebuilds itself when its options change, so it keeps the tags it started with.
-    // Later changes reach it through setMergeTags in the logic.
-    const [initialMergeTags] = useState(mergeTags)
-    const { setEmailEditorRef, onEmailEditorReady } = useActions(emailTemplaterLogic)
-
-    return (
-        <>
-            <Form
-                {...{ className: 'flex overflow-hidden flex-col flex-1 rounded border' }}
-                logic={emailTemplaterLogic}
-                props={logicProps}
-                formKey="emailTemplate"
-            >
-                <div className={fieldsHidden ? 'h-0 overflow-hidden' : ''}>
-                    {EMAIL_TYPE_SUPPORTED_FIELDS[logicProps.type].map((field) => (
-                        <LemonField
-                            key={field.key}
-                            name={field.key}
-                            className="gap-1 pl-2 border-b shrink-0"
-                            // We will handle the error display ourselves
-                            renderError={() => null}
-                        >
-                            {({ value, onChange, error }: ChildFunctionProps) => (
-                                <div className="flex gap-2 items-center">
-                                    <LemonLabel
-                                        className={error ? 'text-danger' : ''}
-                                        info={field.helpText}
-                                        showOptional={field.optional}
-                                    >
-                                        {field.label}
-                                    </LemonLabel>
-                                    <CodeEditorInline
-                                        embedded
-                                        className="flex-1"
-                                        globals={logicProps.variables}
-                                        value={value}
-                                        onChange={onChange}
-                                    />
-                                </div>
-                            )}
-                        </LemonField>
-                    ))}
-                </div>
-
-                {mode === 'full' ? (
-                    <>
-                        <div className="relative flex flex-col flex-1">
-                            <div
-                                className={clsx(
-                                    activeContentTab === 'visual'
-                                        ? 'flex flex-col flex-1'
-                                        : // invisible releases the hidden editor's raster backing while
-                                          // visibility (unlike display:none) preserves its layout state
-                                          'absolute inset-0 -z-10 opacity-0 pointer-events-none invisible'
-                                )}
-                            >
-                                <EmailEditor
-                                    ref={(r: EditorRef | null) => setEmailEditorRef(r)}
-                                    onReady={() => onEmailEditorReady()}
-                                    minHeight={20}
-                                    options={{
-                                        mergeTags: initialMergeTags,
-                                        displayMode: 'email',
-                                        appearance: {
-                                            actionBar: {
-                                                placement: 'bottom',
-                                            },
-                                            panels: {
-                                                tools: {
-                                                    dock: 'right',
-                                                    collapsible: true,
-                                                },
-                                            },
-                                        },
-                                        features: {
-                                            preview: true,
-                                            imageEditor: true,
-                                            stockImages: false,
-                                            // Unlayer's AI features (Magic Image, smart text, the AI
-                                            // assistant) default to on; they're third-party AI consuming
-                                            // paid credits from our Unlayer workspace, so keep them all off.
-                                            ai: false,
-                                        },
-                                        customJS: [previewLinkTargetCustomJs, linkDialogFocusCustomJs],
-                                    }}
-                                />
-                            </div>
-                            {activeContentTab === 'plaintext' && <PlainTextEditor />}
-                        </div>
-                    </>
-                ) : (
-                    <EmailContentPreview buttonsAt="bottom" />
-                )}
-            </Form>
-        </>
     )
 }
 
@@ -512,6 +395,19 @@ export function TemplatePickerModal({ isOpen, onClose }: { isOpen: boolean; onCl
     )
 }
 
+/** A legacy design this editor cannot read, with no rendered HTML behind it, is shown as such. */
+function LegacyEmailUnavailable(): JSX.Element {
+    return (
+        <div className="p-4" data-attr="email-editor-legacy-unavailable">
+            <LemonBanner type="warning">
+                This email was saved in a legacy visual design and has no rendered HTML, so the current editor cannot
+                open it. Saved data is unchanged. Edit the plain-text body below instead; saving keeps the saved design
+                and updates the text part.
+            </LemonBanner>
+        </div>
+    )
+}
+
 function NativeEmailTemplaterForm({
     mode,
     fieldsHidden,
@@ -521,29 +417,15 @@ function NativeEmailTemplaterForm({
     fieldsHidden?: boolean
     switchInHeader?: boolean
 }): JSX.Element {
-    const {
-        unlayerEditorProjectId,
-        emailMediaLibraryEnabled,
-        unlayerEditorUser,
-        logicProps,
-        mergeTags,
-        activeContentTab,
-        visibleFields,
-        usesDocumentEditor,
-        documentEditorOffered,
-        emailConversionPending,
-    } = useValues(emailTemplaterLogic)
-    // The editor rebuilds itself when its options change, so it keeps the tags it started with.
-    // Later changes reach it through setMergeTags in the logic.
-    const [initialMergeTags] = useState(mergeTags)
-    const { setEmailEditorRef, onEmailEditorReady, setActiveContentTab, hideAdvancedField } =
-        useActions(emailTemplaterLogic)
-    // With the AI panel integration on, chat sits beside the editor and width is scarce, so the
-    // Unlayer tools panel starts collapsed to give the canvas room.
-    const { sceneIntegrationEnabled } = useValues(sceneAgentPanelLogic)
+    const { logicProps, activeContentTab, visibleFields, usesDocumentEditor, emailConversionPending } =
+        useValues(emailTemplaterLogic)
+    const { setActiveContentTab, hideAdvancedField } = useActions(emailTemplaterLogic)
 
     const emailHeaderEnabled = useFeatureFlag('WORKFLOWS_EMAIL_HEADER')
     const isWorkflowEmail = logicProps.type === 'native_email' || logicProps.type === 'native_email_sandbox'
+    // The legacy destination type's from/to are plain strings its template sends verbatim, unlike the native
+    // types' integration choice and address object, so they keep text fields here.
+    const isDestinationEmail = logicProps.type === 'email'
     const documentEditorActive = usesDocumentEditor && mode === 'full'
     // Each header field gets one short row to keep vertical space for the canvas. A transactional template adds its
     // sender as one summary line above, and a workflow email adds the sender and the recipients. A transactional
@@ -562,7 +444,9 @@ function NativeEmailTemplaterForm({
     return (
         <>
             <Form
-                {...{ className: 'flex overflow-hidden flex-col flex-1 rounded border' }}
+                {...{
+                    className: 'flex overflow-hidden flex-col flex-1 rounded border',
+                }}
                 logic={emailTemplaterLogic}
                 props={logicProps}
                 formKey="emailTemplate"
@@ -631,7 +515,7 @@ function NativeEmailTemplaterForm({
                                                     {field.label}
                                                 </LemonLabel>
                                             )
-                                            return field.key === 'from' ? (
+                                            return field.key === 'from' && !isDestinationEmail ? (
                                                 <NativeEmailIntegrationChoice
                                                     label={label}
                                                     value={value}
@@ -640,7 +524,7 @@ function NativeEmailTemplaterForm({
                                             ) : (
                                                 <div className="flex gap-2 items-center">
                                                     {label}
-                                                    {field.key === 'to' ? (
+                                                    {field.key === 'to' && !isDestinationEmail ? (
                                                         /**
                                                          * In email inputs, "to" maps to { email: string; name: string; },
                                                          * whereas other fields map directly to their string value
@@ -722,92 +606,10 @@ function NativeEmailTemplaterForm({
                         <Spinner className="text-2xl" />
                     </div>
                 ) : mode === 'full' ? (
-                    <>
-                        {documentEditorOffered ? (
-                            <Suspense fallback={null}>
-                                <EmailEditorOldBar />
-                            </Suspense>
-                        ) : null}
-                        <div className="relative flex flex-col flex-1">
-                            <div
-                                className={clsx(
-                                    activeContentTab === 'visual'
-                                        ? 'flex flex-col flex-1'
-                                        : // invisible releases the hidden editor's raster backing while
-                                          // visibility (unlike display:none) preserves its layout state
-                                          'absolute inset-0 -z-10 opacity-0 pointer-events-none invisible'
-                                )}
-                            >
-                                <EmailEditor
-                                    ref={(r: EditorRef | null) => setEmailEditorRef(r)}
-                                    onReady={() => onEmailEditorReady()}
-                                    minHeight={20}
-                                    options={{
-                                        mergeTags: initialMergeTags,
-                                        displayMode: 'email',
-                                        appearance: {
-                                            actionBar: {
-                                                placement: 'bottom',
-                                            },
-                                            panels: {
-                                                tools: {
-                                                    dock: 'right',
-                                                    collapsible: true,
-                                                },
-                                            },
-                                        },
-                                        features: {
-                                            preview: true,
-                                            imageEditor: true,
-                                            stockImages: false,
-                                            // Unlayer's AI features (Magic Image, smart text, the AI
-                                            // assistant) default to on; they're third-party AI consuming
-                                            // paid credits from our Unlayer workspace, so keep them all off.
-                                            ai: false,
-                                            // The identified user is unsigned, so anyone can claim it. Saved
-                                            // blocks are stored per user in Unlayer, so turn them off.
-                                            ...(emailMediaLibraryEnabled
-                                                ? { userUploads: { enabled: true, search: true }, blocks: false }
-                                                : {}),
-                                        },
-                                        projectId: unlayerEditorProjectId,
-                                        user: unlayerEditorUser,
-                                        customJS: sceneIntegrationEnabled
-                                            ? [
-                                                  unsubscribeLinkToolCustomJs,
-                                                  collapseToolsPanelCustomJs,
-                                                  previewLinkTargetCustomJs,
-                                                  linkDialogFocusCustomJs,
-                                              ]
-                                            : [
-                                                  unsubscribeLinkToolCustomJs,
-                                                  previewLinkTargetCustomJs,
-                                                  linkDialogFocusCustomJs,
-                                              ],
-                                        fonts: unlayerEditorProjectId
-                                            ? {
-                                                  showDefaultFonts: true,
-                                                  customFonts: [
-                                                      {
-                                                          label: 'Ubuntu',
-                                                          value: "'Ubuntu',Tahoma,Verdana,Segoe,sans-serif",
-                                                          url: 'https://fonts.googleapis.com/css?family=Ubuntu:300,400,500,700',
-                                                          weights: [
-                                                              { label: 'Light', value: 300 },
-                                                              { label: 'Regular', value: 400 },
-                                                              { label: 'Medium', value: 500 },
-                                                              { label: 'Bold', value: 700 },
-                                                          ],
-                                                      },
-                                                  ],
-                                              }
-                                            : undefined,
-                                    }}
-                                />
-                            </div>
-                            {activeContentTab === 'plaintext' && <PlainTextEditor />}
-                        </div>
-                    </>
+                    <div className="flex flex-col flex-1 min-h-0">
+                        <LegacyEmailUnavailable />
+                        <PlainTextEditor />
+                    </div>
                 ) : (
                     <EmailContentPreview buttonsAt="center" />
                 )}
@@ -921,7 +723,7 @@ function EmailTemplaterForm({
 
     switch (logicProps.type) {
         case 'email':
-            return <DestinationEmailTemplaterForm mode={mode} fieldsHidden={fieldsHidden} />
+        // The legacy destination type opens here too: its design is converted on open, so it has no form of its own.
         case 'native_email_template':
         case 'native_email_transactional_template':
         case 'native_email':

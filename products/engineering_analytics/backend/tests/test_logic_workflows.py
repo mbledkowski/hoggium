@@ -124,7 +124,7 @@ class TestWorkflowEndpointMapping(BaseTest):
         # The mock appends ci_engine.
         rows = [
             (
-                "PostHog",
+                "Hoggium",
                 "posthog",
                 "CI",
                 10,
@@ -145,11 +145,11 @@ class TestWorkflowEndpointMapping(BaseTest):
             ),
             # No completed runs: the NULL success_rate, the NaN that quantileIf returns and the '' that
             # argMaxIf defaults to must all map to None.
-            ("PostHog", "posthog", "Deploy", 2, 0, 0, 0, None, float("nan"), float("nan"), None, 0, 0, "", 0, 0, 0, 0),
+            ("Hoggium", "posthog", "Deploy", 2, 0, 0, 0, None, float("nan"), float("nan"), None, 0, 0, "", 0, 0, 0, 0),
         ]
         # Columns: owner, name, workflow, [(bucket_start, run_count, completed, successes, failures)].
-        bucket_rows = [("PostHog", "posthog", "CI", [(_seed_now() - timedelta(days=1), 10, 8, 7, 1)])]
-        prev_rows = [("PostHog", "posthog", "CI", 0.95)]
+        bucket_rows = [("Hoggium", "posthog", "CI", [(_seed_now() - timedelta(days=1), 10, 8, 7, 1)])]
+        prev_rows = [("Hoggium", "posthog", "CI", 0.95)]
         with mock.patch(
             _RUN_QUERY,
             side_effect=[_resp([(*row, "github_actions") for row in rows]), _resp(bucket_rows), _resp(prev_rows)],
@@ -157,7 +157,7 @@ class TestWorkflowEndpointMapping(BaseTest):
             items = api.list_workflow_health(team=self.team, date_from="-30d", date_to=None)
 
         assert items[0].workflow_name == "CI" and items[0].success_rate == 0.9
-        assert items[0].repo.owner == "PostHog" and items[0].repo.name == "posthog"
+        assert items[0].repo.owner == "Hoggium" and items[0].repo.name == "posthog"
         assert items[0].granularity == "day"
         assert items[0].latest_run_failed is False
         assert items[0].latest_run_conclusion == "success"
@@ -1090,7 +1090,7 @@ class TestWorkflowEndpointsWarehouse(_EndpointsWarehouseMixin, BaseTest):
         assert run.status == "completed"
         assert run.head_branch == "master"
         assert run.pr_number == 42
-        assert run.repo.owner == "PostHog" and run.repo.name == "posthog"
+        assert run.repo.owner == "Hoggium" and run.repo.name == "posthog"
         assert run.duration_seconds is not None
 
         assert api.get_workflow_run(team=self.team, run_id=99999) is None

@@ -42,7 +42,7 @@ class NoLiveEventsCheck(RollupHealthCheck):
     remediation = Remediation(
         human="""
             Open the Web analytics health page. The issue names the events that stopped: $pageview comes
-            from your website and $screen from your mobile app. Confirm the PostHog snippet or SDK is
+            from your website and $screen from your mobile app. Confirm the snippet or SDK is
             installed and initialized there and that you're using the correct project API key (Project
             settings → find your Web snippet / API key). Load a page or open a screen, then check
             Activity → Live events to see if events arrive in real time.
@@ -52,7 +52,7 @@ class NoLiveEventsCheck(RollupHealthCheck):
             events WHERE timestamp > now() - INTERVAL 7 DAY GROUP BY event ORDER BY 2 DESC`) — other events
             but none of the events the issue names points to autocapture being disabled; nothing at all
             points to the SDK not sending. The payload's `events` lists what stopped: `$pageview` means the
-            web SDK, `$screen` means a mobile SDK. Then fix it in the user's codebase: find where PostHog is
+            web SDK, `$screen` means a mobile SDK. Then fix it in the user's codebase: find where Hoggium is
             initialized for that platform and make sure it runs with the correct project API key. For the
             web, check that pageview autocapture is enabled (if `posthog.init` sets `capture_pageview:
             false`, either re-enable it or send `$pageview` manually on navigation). For mobile, check that
@@ -78,7 +78,7 @@ class NoLiveEventsCheck(RollupHealthCheck):
             description=(
                 f"This project hasn't received any {_event_list(issue.payload.get('events', list(WEB_EVENTS_ORDER)))} "
                 f"events in the last {NO_LIVE_EVENTS_LOOKBACK_DAYS} days. `$pageview` comes from the web SDK and "
-                "`$screen` from the mobile SDKs. That usually means the PostHog snippet/SDK on that platform "
+                "`$screen` from the mobile SDKs. That usually means the Hoggium snippet/SDK on that platform "
                 "isn't installed, was removed, or is misconfigured, and analytics for it will stay empty until "
                 "capture is restored. Recommend verifying the SDK is initialized and sending events."
             ),

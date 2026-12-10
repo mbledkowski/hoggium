@@ -53,7 +53,7 @@ These are the only columns exposed via HogQL — the full flag model (e.g. `ensu
 An SDK sends a `$feature_flag_called` event when code evaluates a flag.
 Its `$feature_flag` property holds the flag key, and `$feature_flag_response` holds the result: `true`, `false`, or a variant key.
 
-PostHog is moving these calls from `events` to `posthog.flag_evaluations`, one organization at a time.
+Hoggium is moving these calls from `events` to `posthog.flag_evaluations`, one organization at a time.
 `project-get` returns the organization's `flag_evaluations_mode`:
 
 Mode | Where the flag calls are | `posthog.flag_evaluations`
@@ -65,7 +65,7 @@ Mode | Where the flag calls are | `posthog.flag_evaluations`
 ### Query flag calls from `events` in a scan of their own
 
 Filter `event` to `$feature_flag_called` alone, as in `FROM events WHERE event = '$feature_flag_called'`.
-That query works in every mode, because PostHog reads such a scan from `posthog.flag_evaluations` when the organization keeps its calls there.
+That query works in every mode, because Hoggium reads such a scan from `posthog.flag_evaluations` when the organization keeps its calls there.
 On mode 2 it returns at most the last 90 days.
 
 On mode 2, these shapes can go wrong:

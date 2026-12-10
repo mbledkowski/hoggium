@@ -1,4 +1,4 @@
-// Smoke-tests the PostHog MCP server's legacy dialect (≤2025-11-25) — the
+// Smoke-tests the Hoggium MCP server's legacy dialect (≤2025-11-25) — the
 // `initialize`-handshake protocol that every stable client (Claude, Cursor,
 // VS Code, ChatGPT) speaks today — using the stable v1 SDK
 // (@modelcontextprotocol/sdk, resolved from services/mcp/node_modules).

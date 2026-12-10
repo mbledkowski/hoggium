@@ -16,9 +16,8 @@ from products.tasks.backend.logic.services.connection_token import (
     reset_sandbox_jwt_key_cache,
 )
 from products.tasks.backend.models import Task, TaskRun
+from products.tasks.backend.sandbox_turn_contract import PI_RUNTIME_ERROR_MESSAGE
 from products.tasks.backend.tests.test_api import TEST_RSA_PRIVATE_KEY
-
-from ee.hogai.sandbox import PI_RUNTIME_ERROR_MESSAGE
 
 PROCESS_KILLED = {
     "comm": "bash",
@@ -105,6 +104,15 @@ class TestAgentProxyCallback(TestCase):
     def test_missing_authorization_returns_401(self) -> None:
         response = self.client.post(self._url(), data=json.dumps(self._body()), content_type="application/json")
         self.assertEqual(response.status_code, 401)
+
+    @override_settings(SANDBOX_JWT_PRIVATE_KEY=None, SANDBOX_JWT_PUBLIC_KEY=None)
+    def test_missing_verification_keys_returns_503_and_dispatches_nothing(self) -> None:
+        token = "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ0ZXN0In0.signature"
+        with patch.object(TaskRun, "heartbeat_workflow") as heartbeat:
+            response = self._post(self._body(), token=token)
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json()["error"], "Sandbox JWT verification is not configured")
+        heartbeat.assert_not_called()
 
     @parameterized.expand(
         [

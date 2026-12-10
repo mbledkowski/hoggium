@@ -35,7 +35,7 @@ class FrameFieldSerializer(serializers.Serializer):
 
 class FrameMetaSerializer(serializers.Serializer):
     interval = serializers.CharField(
-        allow_null=True, help_text="Bucket size as a PostHog interval name, e.g. 'minute_5', 'hour' or 'day'."
+        allow_null=True, help_text="Bucket size as a Hoggium interval name, e.g. 'minute_5', 'hour' or 'day'."
     )
     date_from = serializers.DateTimeField(allow_null=True, help_text="Start of the range the frame covers.")
     date_to = serializers.DateTimeField(allow_null=True, help_text="End of the range the frame covers.")

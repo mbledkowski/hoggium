@@ -18,16 +18,16 @@ const mockChannels = vi.hoisted(() => ({
   channels: [] as Array<{ id: string; channelType: string }>,
 }));
 
-vi.mock("@posthog/ui/features/auth/useCurrentUser", () => ({
+vi.mock("@hoggium/ui/features/auth/useCurrentUser", () => ({
   useCurrentUser: () => ({ data: { id: currentUserId.id } }),
 }));
-vi.mock("@posthog/ui/features/canvas/hooks/useOrgMembers", () => ({
+vi.mock("@hoggium/ui/features/canvas/hooks/useOrgMembers", () => ({
   useOrgMembers: () => ({ members: mockMembers.members, isLoading: false }),
 }));
-vi.mock("@posthog/ui/features/canvas/hooks/useChannels", () => ({
+vi.mock("@hoggium/ui/features/canvas/hooks/useChannels", () => ({
   useChannels: () => ({ channels: mockChannels.channels }),
 }));
-vi.mock("@posthog/ui/features/tasks/useTaskMutations", () => ({
+vi.mock("@hoggium/ui/features/tasks/useTaskMutations", () => ({
   useHandoffTask: () => ({ mutate: mockHandoffMutate, isPending: false }),
 }));
 vi.mock("../../../primitives/toast", () => ({

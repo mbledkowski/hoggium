@@ -29,7 +29,7 @@ export interface MCPRecurringReport {
 export const TOOL_HEALTH_REPORT: MCPRecurringReport = {
     key: 'tool-health',
     headline: 'Tool quality report',
-    lead: 'A subscription that recaps how each of your tools performed. Each week PostHog AI writes it from your tool calls and sends it to you.',
+    lead: 'A subscription that recaps how each of your tools performed. Each week Hoggium AI writes it from your tool calls and sends it to you.',
     // Weekly, not daily: a typical MCP server sees a few dozen calls a day, so a daily error
     // rate or p95 is noise. A week gives those numbers enough data to mean something.
     frequency: 'weekly',
@@ -57,7 +57,7 @@ export const MCP_RECURRING_REPORTS: MCPRecurringReport[] = [
     {
         key: 'intent-roundup',
         headline: 'Agent intent report',
-        lead: 'A subscription that recaps what agents tried to do with your MCP server. Each week PostHog AI groups their goals and sends you the recap.',
+        lead: 'A subscription that recaps what agents tried to do with your MCP server. Each week Hoggium AI groups their goals and sends you the recap.',
         frequency: 'weekly',
         title: 'MCP intent roundup',
         // This report infers an unmet intent from the error flag on a tool call. Explicit

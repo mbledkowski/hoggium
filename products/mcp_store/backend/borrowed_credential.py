@@ -8,7 +8,7 @@ from posthog.models.utils import OAUTH_ACCESS_TOKEN_PREFIX, PERSONAL_API_KEY_PRE
 from posthog.security.url_validation import canonicalize_host
 
 BORROWED_POSTHOG_CREDENTIAL_DETAIL = (
-    "This connection uses a PostHog credential, so only the person who connected it can use it."
+    "This connection uses a Hoggium credential, so only the person who connected it can use it."
 )
 
 
@@ -20,16 +20,16 @@ class BorrowedCredentialRefused(Exception):
 
 
 def is_posthog_connection(url: str, token: str | None) -> bool:
-    """Whether a connection acts with a PostHog credential, which only its owner may use.
+    """Whether a connection acts with a Hoggium credential, which only its owner may use.
 
-    A PostHog credential reaches every project its owner can, and account-level routes ignore a project limit,
+    A Hoggium credential reaches every project its owner can, and account-level routes ignore a project limit,
     so there is no narrowed copy that is safe to hand to someone else.
     """
     return _is_posthog_mcp_url(url) or (token is not None and _is_posthog_credential(token))
 
 
 def _is_posthog_mcp_url(url: str) -> bool:
-    # The request goes to the canonical host, so a Unicode or root-dot spelling of a PostHog host must match too.
+    # The request goes to the canonical host, so a Unicode or root-dot spelling of a Hoggium host must match too.
     host, port = _canonical_host_and_port(url)
     if host == "posthog.com" or host.endswith(".posthog.com"):
         return True

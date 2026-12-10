@@ -3,7 +3,7 @@ import posthog from 'posthog-js'
 
 import { IconBell, IconCheck, IconInfo } from '@posthog/icons'
 import { LemonBanner, LemonButton, Tooltip } from '@posthog/lemon-ui'
-import { useAnimatedNumber } from '@posthog/quill-charts'
+import { useAnimatedNumber } from '@hoggium/quill-charts'
 
 import { Spinner } from 'lib/lemon-ui/Spinner'
 import { humanFriendlyNumber } from 'lib/utils/numbers'

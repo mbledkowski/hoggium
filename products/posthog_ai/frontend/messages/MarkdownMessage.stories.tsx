@@ -4,7 +4,7 @@ import type { ReactElement } from 'react'
 import { MarkdownMessage } from './MarkdownMessage'
 
 const meta: Meta<typeof MarkdownMessage> = {
-    title: 'Products/PostHog AI/MarkdownMessage',
+    title: 'Products/Hoggium AI/MarkdownMessage',
     component: MarkdownMessage,
     args: {
         id: 'example-desktop-message',

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@posthog/di/container", () => ({
+vi.mock("@hoggium/di/container", () => ({
   resolveService: vi.fn(),
 }));
 

@@ -10,7 +10,7 @@ import {
     CalloutDescription,
     CalloutTitle,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 const RECOMMENDATIONS = [
     { title: 'Upload source maps', body: 'Stack traces show minified code until source maps are uploaded.' },

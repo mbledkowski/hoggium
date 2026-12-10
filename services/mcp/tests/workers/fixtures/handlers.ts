@@ -10,7 +10,7 @@ const FIXTURES_DIR = dirname(fileURLToPath(import.meta.url))
 const fixture = (name: string): JsonBodyType =>
     JSON.parse(readFileSync(resolve(FIXTURES_DIR, name), 'utf-8')) as JsonBodyType
 
-// Real PostHog API responses captured from a freshly-seeded local dev server
+// Real Hoggium API responses captured from a freshly-seeded local dev server
 // (`./bin/start`) and sanitized — emails, distinct ids, project tokens, and
 // org/team uuids replaced with stable test values.
 const usersMe = fixture('api_users__me.json')

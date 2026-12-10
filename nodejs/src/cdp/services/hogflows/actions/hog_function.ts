@@ -300,7 +300,7 @@ export class HogFunctionHandler implements ActionHandler {
             })
         })
 
-        // Collect captured PostHog events and metrics from the function execution
+        // Collect captured Hoggium events and metrics from the function execution
         result.capturedPostHogEvents = [...result.capturedPostHogEvents, ...functionResult.capturedPostHogEvents]
         // Collect warehouse webhook payloads
         result.warehouseWebhookPayloads = [

@@ -31,8 +31,8 @@ INVALID_TOKEN_ERROR = (
     "Cyberimpact rejected your API token. The token may have expired or been deleted. "
     "Create a new token in Cyberimpact under Settings > API tokens, then reconnect the source."
 )
-UNREACHABLE_ERROR = "PostHog couldn't reach Cyberimpact to check your API token. Wait a few minutes, then try again."
-UNVERIFIED_TOKEN_ERROR = "PostHog couldn't verify your Cyberimpact API token. Check the token, then try again."
+UNREACHABLE_ERROR = "Hoggium couldn't reach Cyberimpact to check your API token. Wait a few minutes, then try again."
+UNVERIFIED_TOKEN_ERROR = "Hoggium couldn't verify your Cyberimpact API token. Check the token, then try again."
 
 # (connect, read) seconds for the one-request credential probe.
 PROBE_TIMEOUT = (10, 30)

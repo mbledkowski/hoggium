@@ -88,7 +88,7 @@ function personState(personLoad: DetailLoad<PersonListItemApi>, onRetry: () => v
         return (
             <ListErrorState
                 title="Couldn't load this person"
-                description="Try again. If it keeps happening, contact support."
+                description="Try again. If it keeps happening, contact your instance administrator."
                 retry={{ onClick: onRetry, 'data-attr': `${DATA_ATTR}-retry-person` }}
             />
         )

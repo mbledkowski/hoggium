@@ -81,7 +81,7 @@ export function LoginCodeResend(): JSX.Element {
                         }}
                         className={`${LINK_CLASS_NAME} text-secondary`}
                     >
-                        Contact support
+                        Contact your instance administrator
                     </Link>
                 </p>
             )}

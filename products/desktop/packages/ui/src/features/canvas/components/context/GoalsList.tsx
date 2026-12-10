@@ -11,7 +11,7 @@ import {
   type GoalStatus,
   type GoalTarget,
   goalStatus,
-} from "@posthog/core/canvas/contextDocument";
+} from "@hoggium/core/canvas/contextDocument";
 import {
   Button,
   cn,
@@ -25,13 +25,13 @@ import {
 import {
   statusColor,
   useGoalPalette,
-} from "@posthog/ui/features/canvas/goalColors";
-import type { GoalMeasureTask } from "@posthog/ui/features/canvas/goalMeasureTasks";
+} from "@hoggium/ui/features/canvas/goalColors";
+import type { GoalMeasureTask } from "@hoggium/ui/features/canvas/goalMeasureTasks";
 import {
   useGoalMeasure,
   useGoalTrend,
-} from "@posthog/ui/features/canvas/hooks/useGoalMeasure";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
+} from "@hoggium/ui/features/canvas/hooks/useGoalMeasure";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
 import { type ReactNode, useState } from "react";
 import { BrokenBlockNotice } from "./BrokenBlockNotice";
 import { GoalComposer } from "./GoalComposer";

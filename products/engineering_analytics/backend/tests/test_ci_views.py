@@ -225,7 +225,7 @@ class TestCIJobHistoryView(ClickhouseTestMixin, BaseTest):
         assert value("job-a", "commit_author_email") == "alice@x.com"
         assert value("job-a", "commit_message") == "fix(ci): thing (#4242)"
         assert value("job-a", "commit_pr_number") == 4242
-        assert (value("job-a", "repo_owner"), value("job-a", "repo_name")) == ("PostHog", "posthog")
+        assert (value("job-a", "repo_owner"), value("job-a", "repo_name")) == ("Hoggium", "posthog")
         assert value("job-a", "head_sha") == "runsha100"
         # Scan floors compare created_at_raw as a string, so it must stay the unparsed source value.
         assert value("job-a", "created_at_raw") == _BASE

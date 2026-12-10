@@ -283,7 +283,7 @@ class MultitenantSAMLAuth(SAMLAuth):
             )
             raise AuthFailed(
                 self,
-                "Your organization does not have the required license to use SAML.",
+                "SAML sign-in is not available on this installation.",
             )
 
         if not idp_config.saml_relay_state or not idp_config.saml_entity_id or not idp_config.saml_x509_cert:

@@ -39,7 +39,7 @@ services:
                 {
                 ${CADDY_TLS_BLOCK:-}
                 }
-                ${CADDY_HOST:-http://localhost:8000} {
+                ${CADDY_HOST:-http://localhost:8000, http://proxy:8000} {
                     @replay-capture {
                         path /s
                         path /s/
@@ -161,6 +161,9 @@ services:
                         path /posthog
                         path /posthog/
                         path /posthog/*
+                        path /hoggium
+                        path /hoggium/
+                        path /hoggium/*
                     }
 
                     handle @objectstorage {
@@ -230,43 +233,91 @@ services:
         image: zookeeper:3.7.0
         restart: on-failure
 
-    kafka:
-        image: docker.io/redpandadata/redpanda:v25.1.9
-        restart: on-failure
+    kafka-legacy-check:
+        # Apache Kafka cannot read Redpanda data. Refuse before Kafka initializes an empty volume.
+        image: postgres:15.12-alpine
+        restart: 'no'
         command:
-            - redpanda
-            - start
-            - --kafka-addr internal://0.0.0.0:9092,external://0.0.0.0:19092
-            - --advertise-kafka-addr internal://kafka:9092,external://localhost:19092
-            - --pandaproxy-addr internal://0.0.0.0:8082,external://0.0.0.0:18082
-            - --advertise-pandaproxy-addr internal://kafka:8082,external://localhost:18082
-            - --schema-registry-addr internal://0.0.0.0:8081,external://0.0.0.0:18081
-            - --rpc-addr kafka:33145
-            - --advertise-rpc-addr kafka:33145
-            - --mode dev-container
-            - --smp 1
-            - --memory 3G
-            - --reserve-memory 500M
-            - --overprovisioned
-            - --set redpanda.empty_seed_starts_cluster=false
-            - --seeds kafka:33145
-            - --set redpanda.auto_create_topics_enabled=true
-        # Redpanda refuses new partitions past its file descriptor limit divided by
-        # `topic_fds_per_partition` (5). At a 1024 soft limit that is about 200 partitions, fewer
-        # than one cohort-stream-processor integration test creates.
-        ulimits:
-            nofile:
-                soft: 65536
-                hard: 65536
+            - sh
+            - -ec
+            - |
+              legacy_entries="$$(ls -A /redpanda-data)"
+              if printf '%s\n' "$$legacy_entries" | grep -qvx -e '' -e 'lost+found'; then
+                echo "Refusing to start Kafka: the redpanda-data volume contains data Kafka cannot read. Back up or migrate the old broker data before proceeding."
+                exit 1
+              fi
+              if [ -d /kafka-data/redpanda ]; then
+                echo "Refusing to start Kafka: the kafka-data volume contains Redpanda data. Back up or migrate the old broker data before proceeding."
+                exit 1
+              fi
         volumes:
-            - redpanda-data:/var/lib/redpanda/data
+            - kafka-data:/kafka-data:ro
+            - redpanda-data:/redpanda-data:ro
+
+    kafka:
+        # Apache Kafka in KRaft mode. One node is both broker and controller, so there is no
+        # ZooKeeper for Kafka (the `zookeeper` service above stays for ClickHouse). kafka-init and
+        # every overlay reuse this image, so the broker and its topic tooling cannot drift.
+        image: apache/kafka:4.1.2
+        restart: on-failure
         environment:
-            ALLOW_PLAINTEXT_LISTENER: 'true'
+            KAFKA_NODE_ID: '1'
+            KAFKA_PROCESS_ROLES: 'broker,controller'
+            KAFKA_CONTROLLER_QUORUM_VOTERS: '1@kafka:29093'
+            KAFKA_CONTROLLER_LISTENER_NAMES: 'CONTROLLER'
+            # INTERNAL is the address every service on the network sees (kafka:9092). Overlays
+            # that publish a broker port add their own EXTERNAL listener to these two keys.
+            KAFKA_LISTENERS: 'INTERNAL://0.0.0.0:9092,CONTROLLER://0.0.0.0:29093'
+            KAFKA_ADVERTISED_LISTENERS: 'INTERNAL://kafka:9092'
+            KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: 'CONTROLLER:PLAINTEXT,INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT'
+            KAFKA_INTER_BROKER_LISTENER_NAME: 'INTERNAL'
+            # One broker, so the internal topics are replicated once and can commit on their own.
+            KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: '1'
+            KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: '1'
+            KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: '1'
+            # Kafka 4 share-group coordination state needs the same single-replica settings.
+            KAFKA_SHARE_COORDINATOR_STATE_TOPIC_REPLICATION_FACTOR: '1'
+            KAFKA_SHARE_COORDINATOR_STATE_TOPIC_MIN_ISR: '1'
+            # Consumers start before anything produces to several topics; docker/kafka/topics.txt
+            # pre-creates those, and this keeps ad-hoc topics working.
+            KAFKA_AUTO_CREATE_TOPICS_ENABLE: 'true'
+            KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: '0'
+            # The image's own defaults; stated here so the volume below is obviously the data dir.
+            KAFKA_LOG_DIRS: '/var/lib/kafka/data'
+            # Pinned so a recreated volume cannot be formatted with a different cluster id.
+            CLUSTER_ID: 'YQ38ec1iQxOBrswhHeBvRg'
+        volumes:
+            - kafka-data:/var/lib/kafka/data
+        depends_on:
+            kafka-legacy-check:
+                condition: service_completed_successfully
         healthcheck:
-            test: curl -f http://localhost:9644/v1/status/ready || exit 1
-            interval: 3s
-            timeout: 10s
-            retries: 10
+            # A TCP connect to the client listener: the JVM finishes loading the existing logs
+            # before it binds, so this is a real readiness signal without a JVM per poll.
+            test: ['CMD', 'bash', '-c', 'exec 3<>/dev/tcp/127.0.0.1/9092']
+            interval: 5s
+            timeout: 5s
+            retries: 12
+            start_period: 60s
+
+    kafka-init:
+        # One-shot: creates the topics in docker/kafka/topics.txt plus the PersonHog changelog, and
+        # fails when the changelog's partition count or compaction differs from what this stack
+        # expects. Consumers depend on `service_completed_successfully`; see docker/kafka/init-topics.sh.
+        image: apache/kafka:4.1.2
+        restart: 'no'
+        command: ['bash', '/kafka/init-topics.sh']
+        environment:
+            KAFKA_BOOTSTRAP_SERVERS: 'kafka:9092'
+            TOPICS_FILE: '/kafka/topics.txt'
+            PERSONHOG_UPDATES_PARTITIONS: '1'
+        volumes:
+            # The whole directory, so an overlay that gets the checkout from elsewhere only has to
+            # repoint this one target (the sandbox does exactly that).
+            - ./docker/kafka:/kafka:ro
+        depends_on:
+            kafka:
+                condition: service_healthy
 
     kafka_ui:
         image: provectuslabs/kafka-ui:latest
@@ -274,7 +325,6 @@ services:
         environment:
             KAFKA_CLUSTERS_0_NAME: local
             KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
-            KAFKA_CLUSTERS_0_SCHEMAREGISTRY: http://kafka:8081
             DYNAMIC_CONFIG_ENABLED: 'true'
 
     objectstorage:
@@ -306,13 +356,15 @@ services:
             # read-only `s3.bucket.list` / `s3.configure` sessions report every required
             # bucket and identity from actual persisted state.
             - |
+                rm -f /tmp/objectstorage-ready
                 (
                     while true; do
-                        printf 's3.configure -access_key=object_storage_root_user -secret_key=object_storage_root_password -user=posthog -actions=Admin -apply\ns3.configure -user=anonymous -actions=Admin -apply\ns3.bucket.create -name posthog\ns3.bucket.create -name ducklake-dev\ns3.bucket.create -name ai-blobs\ns3.bucket.create -name email-attachments\n' \
+                        printf 's3.configure -access_key=object_storage_root_user -secret_key=object_storage_root_password -user=posthog -actions=Admin -apply\ns3.configure -user=anonymous -actions=Admin -apply\ns3.bucket.create -name posthog\ns3.bucket.create -name hoggium\ns3.bucket.create -name ducklake-dev\ns3.bucket.create -name ai-blobs\ns3.bucket.create -name email-attachments\n' \
                                 | /usr/bin/weed shell -master=localhost:19001 >/dev/null 2>&1 || true
                         BUCKETS=$$(echo 's3.bucket.list' | /usr/bin/weed shell -master=localhost:19001 2>/dev/null || true)
                         IDENTITIES=$$(echo 's3.configure' | /usr/bin/weed shell -master=localhost:19001 2>/dev/null || true)
-                        if echo "$$BUCKETS" | grep -q posthog \
+                        if echo "$$BUCKETS" | grep -q '^[[:space:]]*posthog[[:space:]]' \
+                                && echo "$$BUCKETS" | grep -q '^[[:space:]]*hoggium[[:space:]]' \
                                 && echo "$$BUCKETS" | grep -q ducklake-dev \
                                 && echo "$$BUCKETS" | grep -q ai-blobs \
                                 && echo "$$BUCKETS" | grep -q email-attachments \
@@ -784,35 +836,13 @@ services:
         deploy:
             replicas: 0
 
-    # Temporal containers
-    elasticsearch:
-        environment:
-            - cluster.routing.allocation.disk.threshold_enabled=true
-            - cluster.routing.allocation.disk.watermark.low=512mb
-            - cluster.routing.allocation.disk.watermark.high=256mb
-            - cluster.routing.allocation.disk.watermark.flood_stage=128mb
-            - discovery.type=single-node
-            - ES_JAVA_OPTS=-Xms256m -Xmx256m
-            - xpack.security.enabled=false
-            - ingest.geoip.downloader.enabled=false
-        image: elasticsearch:7.17.28
-        healthcheck:
-            test:
-                [
-                    'CMD-SHELL',
-                    'curl -s http://localhost:9200/_cluster/health | grep -qE "\"status\":\"(green|yellow)\""',
-                ]
-            interval: 10s
-            timeout: 10s
-            retries: 30
-            start_period: 60s
-        expose:
-            - 9200
-        volumes:
-            - /var/lib/elasticsearch/data
-    # Temporal with its visibility store in Postgres. Hobby extends this one, because it runs no
-    # elasticsearch, and `extends` copies depends_on, so it cannot drop the dependency below.
-    temporal-sql-visibility:
+    # Temporal with its visibility store in Postgres. Every stack (dev, hobby, sandbox) runs this
+    # one definition, so none of them needs an Elasticsearch container: the Postgres visibility
+    # store answers the same `ListWorkflowExecutions` queries (equality, IN, STARTS_WITH) that the
+    # workflows and workers issue, and search attributes register into it the same way.
+    # Every stack mounts docker/temporal/dynamicconfig: the auto-setup image does not ship the file
+    # DYNAMIC_CONFIG_FILE_PATH names, and temporal-server exits when it is missing.
+    temporal:
         restart: on-failure
         healthcheck:
             test: ['CMD-SHELL', 'nc -z $(hostname) 7233']
@@ -833,17 +863,6 @@ services:
             kompose.volume.type: configMap
         depends_on:
             db:
-                condition: service_healthy
-    temporal:
-        extends:
-            service: temporal-sql-visibility
-        environment:
-            - ENABLE_ES=true
-            - ES_SEEDS=elasticsearch
-            - ES_VERSION=v7
-            - TEMPORAL_VERSION_CHECK_DISABLED=1
-        depends_on:
-            elasticsearch:
                 condition: service_healthy
     temporal-admin-tools:
         environment:
@@ -1016,10 +1035,83 @@ services:
                 condition: service_healthy
         command: ['--config', '/app/config.yaml']
 
+    # Page renderers (services/page-renderer): a browserless-compatible API on TCP 3000 (GET
+    # /healthz) with one headless Chromium per session. Each renderer sits on an internal network of
+    # its own, so a page it draws can reach nothing but Smokescreen (page-screenshot-egress below)
+    # and whatever the overlay adds to that network. `page-export` speaks CDP on `/` and draws
+    # image exports; `page-screenshot` answers `/screenshot` and draws heatmap screenshots of
+    # arbitrary customer pages.
+    page-export:
+        build:
+            context: ./services/page-renderer
+        restart: on-failure
+        environment:
+            RENDERER_MODE: cdp
+            RENDERER_TOKEN: ${PAGE_RENDERER_TOKEN:-}
+            RENDERER_PROXY_URL: http://page-screenshot-egress:4750
+        networks:
+            page-export:
+                aliases:
+                    - page-export
+        depends_on:
+            page-screenshot-egress:
+                condition: service_started
+
+    page-screenshot:
+        build:
+            context: ./services/page-renderer
+        restart: on-failure
+        environment:
+            RENDERER_MODE: screenshot
+            RENDERER_TOKEN: ${PAGE_RENDERER_TOKEN:-}
+            RENDERER_PROXY_URL: http://page-screenshot-egress:4750
+        networks:
+            heatmap-ingress:
+                aliases:
+                    - page-screenshot
+        depends_on:
+            page-screenshot-egress:
+                condition: service_started
+
+    # Smokescreen, shared by both renderers and the only renderer container with outbound access.
+    # Its defaults are the hardened ones: private, loopback, link-local and metadata ranges stay
+    # denied, so never pass --unsafe-allow-private-ranges or --allow-self-connections. The image is
+    # a lone static binary without a shell, which is why it carries no healthcheck.
+    page-screenshot-egress:
+        image: ghcr.io/stripe/smokescreen:v1.0.1
+        restart: on-failure
+        networks:
+            page-export:
+                aliases:
+                    - page-screenshot-egress
+            heatmap-ingress:
+                aliases:
+                    - page-screenshot-egress
+            renderer-egress:
+                aliases:
+                    - page-screenshot-egress
+
 networks:
     otel_network:
+        driver: bridge
+    # page-export, the services that submit exports to it and Smokescreen. Internal: its only ways
+    # out are Smokescreen and a proxy that the overlay attaches to it.
+    page-export:
+        internal: true
+    # page-screenshot, the services that submit screenshots to it and Smokescreen. Internal: the
+    # browser only ever draws arbitrary customer pages, so nothing on the app network joins it.
+    heatmap-ingress:
+        internal: true
+    # Smokescreen's outbound path. No other renderer container joins it.
+    renderer-egress:
         driver: bridge
 
 volumes:
     duckgres-data:
+    kafka-data:
+    # Legacy broker data volume. Kept declared (and only ever mounted read-only by
+    # kafka-legacy-check) so an existing stack's data is inspected, never silently orphaned
+    # by the switch to kafka-data. Fresh installs leave it empty.
     redpanda-data:
+        labels:
+            io.hoggium.kafka-guard: 'true'

@@ -42,7 +42,7 @@ export function SentryMigrationItemCard({
                         item.already_in_posthog && <LemonTag type="completion">Already on</LemonTag>
                     ) : (
                         <>
-                            {item.already_in_posthog && <LemonTag type="completion">Already in PostHog</LemonTag>}
+                            {item.already_in_posthog && <LemonTag type="completion">Already in Hoggium</LemonTag>}
                             <LemonTag type={FIT_TAG_TYPES[item.fit]}>{FIT_LABELS[item.fit]}</LemonTag>
                         </>
                     )}
@@ -74,7 +74,7 @@ export function SentryMigrationItemCard({
                     </div>
                     {item.rate_limit ? (
                         <div className="flex flex-col gap-0.5">
-                            <span className="text-xs font-semibold text-secondary">Project rate limit in PostHog</span>
+                            <span className="text-xs font-semibold text-secondary">Project rate limit in Hoggium</span>
                             <span className="text-xs" translate="no">
                                 {formatRateLimit(item.rate_limit)}
                             </span>
@@ -82,7 +82,7 @@ export function SentryMigrationItemCard({
                     ) : filters && filterRows.length > 0 ? (
                         <div className="flex flex-col gap-0.5">
                             <span className="text-xs font-semibold text-secondary">
-                                Manual suppression rule in PostHog, matching {filters.type === 'OR' ? 'any' : 'all'} of
+                                Manual suppression rule in Hoggium, matching {filters.type === 'OR' ? 'any' : 'all'} of
                             </span>
                             {filterRows.map((row, index) => (
                                 <span key={index} className="text-xs break-all">

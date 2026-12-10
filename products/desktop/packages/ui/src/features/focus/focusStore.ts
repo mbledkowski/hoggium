@@ -2,14 +2,14 @@ import {
   type EnableFocusParams,
   FocusController,
   type FocusSagaResult,
-} from "@posthog/core/focus/service";
-import { resolveService } from "@posthog/di/container";
+} from "@hoggium/core/focus/service";
+import { resolveService } from "@hoggium/di/container";
 import type { SagaLogger } from "@posthog/shared";
-import { logger } from "@posthog/ui/shell/logger";
+import { logger } from "@hoggium/ui/shell/logger";
 import type {
   FocusResult,
   FocusSession,
-} from "@posthog/workspace-client/types";
+} from "@hoggium/workspace-client/types";
 import { create } from "zustand";
 import { invalidateGitBranchQueries } from "../git-interaction/gitCacheKeys";
 import { FOCUS_CONTROLLER_DEPS, type FocusControllerDeps } from "./focusClient";

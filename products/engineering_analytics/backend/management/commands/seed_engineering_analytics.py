@@ -422,7 +422,7 @@ def _demo_master_commits(anchor: datetime, merged_prs: Sequence[dict[str, Any]])
                     "pull_requests": [{"number": _FORK_PR_NUMBER, "base": {"repo": {"id": _FORK_REPO_ID}}}],
                     "head_commit": {
                         "message": subject,
-                        "author": {"name": "PostHog Bot", "email": "bot@posthog.com"},
+                        "author": {"name": "Hoggium Bot", "email": "bot@posthog.com"},
                     },
                 }
             )

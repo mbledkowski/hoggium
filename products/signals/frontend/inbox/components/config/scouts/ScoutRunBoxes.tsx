@@ -16,15 +16,15 @@ import {
 
 // Quiet is the common, healthy baseline so it recedes to muted; saturated color
 // only means something happened – blue emission payoff, red/amber trouble. Blue
-// (not the orange brand primary) keeps this in step with the PostHog Desktop app.
+// (not the orange brand primary) keeps this in step with the Hoggium Desktop app.
 const OUTCOME_BOX_CLASS: Record<ScoutRunOutcome, string> = {
-    emitted: 'bg-brand-blue',
-    // A report-channel run produced output too — same payoff blue as an emitting run.
-    reported: 'bg-brand-blue',
+    emitted: 'bg-blue-600',
+    // A report-channel run produced output too - same payoff blue as an emitting run.
+    reported: 'bg-blue-600',
     quiet: 'bg-border-bold',
     error: 'bg-danger',
     timed_out: 'bg-warning',
-    running: 'bg-brand-blue animate-pulse',
+    running: 'bg-blue-600 animate-pulse',
     stuck: 'bg-danger animate-pulse',
     queued: 'border border-border-bold bg-transparent',
     unknown: 'bg-border',

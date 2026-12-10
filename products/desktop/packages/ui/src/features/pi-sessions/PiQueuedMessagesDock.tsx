@@ -1,5 +1,5 @@
-import type { PiQueueSnapshot } from "@posthog/core/pi-runtime/piSessionController";
-import { QueuedMessageView } from "@posthog/ui/features/sessions/components/session-update/QueuedMessageView";
+import type { PiQueueSnapshot } from "@hoggium/core/pi-runtime/piSessionController";
+import { QueuedMessageView } from "@hoggium/ui/features/sessions/components/session-update/QueuedMessageView";
 
 interface PiQueuedMessagesDockProps {
   queue: PiQueueSnapshot;

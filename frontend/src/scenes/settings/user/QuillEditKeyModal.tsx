@@ -24,7 +24,7 @@ import {
     SelectValue,
     Text,
     Textarea,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { ScopeAccessGroup } from 'lib/components/ScopeAccessRow/ScopeAccessGroup'
 import { API_KEY_SCOPE_PRESETS, type ScopeAccessLevel } from 'lib/scopes'

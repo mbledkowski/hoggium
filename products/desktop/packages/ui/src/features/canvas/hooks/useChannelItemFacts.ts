@@ -1,12 +1,12 @@
-import type { ChannelItemModel } from "@posthog/core/canvas/channelItems";
-import { userDisplayName } from "@posthog/ui/features/canvas/utils/userDisplay";
-import { metadataFromValues } from "@posthog/ui/features/sidebar/components/ListItemMetadata";
+import type { ChannelItemModel } from "@hoggium/core/canvas/channelItems";
+import { userDisplayName } from "@hoggium/ui/features/canvas/utils/userDisplay";
+import { metadataFromValues } from "@hoggium/ui/features/sidebar/components/ListItemMetadata";
 import {
   activityValue,
   type ListItemMetadataField,
   type ListItemMetadataValue,
-} from "@posthog/ui/features/sidebar/listItemAppearance";
-import { useSidebarStore } from "@posthog/ui/features/sidebar/sidebarStore";
+} from "@hoggium/ui/features/sidebar/listItemAppearance";
+import { useSidebarStore } from "@hoggium/ui/features/sidebar/sidebarStore";
 import type { ReactNode } from "react";
 
 /**

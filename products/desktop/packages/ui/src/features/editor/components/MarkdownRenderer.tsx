@@ -1,26 +1,26 @@
 import { isPostHogCodeDeeplink } from "@posthog/shared";
-import { ArtifactRefChip } from "@posthog/ui/features/editor/components/ArtifactRefChip";
-import { EvidenceRefChip } from "@posthog/ui/features/editor/components/EvidenceRefChip";
-import { githubRefChipFor } from "@posthog/ui/features/editor/components/githubRefChipFor";
-import { MessageChartCard } from "@posthog/ui/features/editor/components/MessageChartCard";
-import { useObjectTagRemarkPlugins } from "@posthog/ui/features/editor/usePostHogLinkContext";
-import { CodeBlock } from "@posthog/ui/primitives/CodeBlock";
-import { Divider } from "@posthog/ui/primitives/Divider";
-import { HighlightedCode } from "@posthog/ui/primitives/HighlightedCode";
-import { List, ListItem } from "@posthog/ui/primitives/List";
-import { MermaidDiagram } from "@posthog/ui/primitives/MermaidDiagram";
-import { parseArtifactLink } from "@posthog/ui/utils/artifactLinks";
+import { ArtifactRefChip } from "@hoggium/ui/features/editor/components/ArtifactRefChip";
+import { EvidenceRefChip } from "@hoggium/ui/features/editor/components/EvidenceRefChip";
+import { githubRefChipFor } from "@hoggium/ui/features/editor/components/githubRefChipFor";
+import { MessageChartCard } from "@hoggium/ui/features/editor/components/MessageChartCard";
+import { useObjectTagRemarkPlugins } from "@hoggium/ui/features/editor/usePostHogLinkContext";
+import { CodeBlock } from "@hoggium/ui/primitives/CodeBlock";
+import { Divider } from "@hoggium/ui/primitives/Divider";
+import { HighlightedCode } from "@hoggium/ui/primitives/HighlightedCode";
+import { List, ListItem } from "@hoggium/ui/primitives/List";
+import { MermaidDiagram } from "@hoggium/ui/primitives/MermaidDiagram";
+import { parseArtifactLink } from "@hoggium/ui/utils/artifactLinks";
 import {
   chartBlockKey,
   isGeneratedChartBlock,
   parseChartBlock,
-} from "@posthog/ui/utils/chartBlocks";
-import { parseEvidenceLink } from "@posthog/ui/utils/evidenceLinks";
+} from "@hoggium/ui/utils/chartBlocks";
+import { parseEvidenceLink } from "@hoggium/ui/utils/evidenceLinks";
 import {
   isMermaidCodeBlock,
   MERMAID_LANGUAGE,
-} from "@posthog/ui/utils/mermaidBlocks";
-import { handleShareLinkClick } from "@posthog/ui/utils/shareLinks";
+} from "@hoggium/ui/utils/mermaidBlocks";
+import { handleShareLinkClick } from "@hoggium/ui/utils/shareLinks";
 import { Blockquote, Checkbox, Code, Kbd, Text } from "@radix-ui/themes";
 import { memo, useMemo } from "react";
 import type { Components } from "react-markdown";
@@ -32,7 +32,7 @@ import { openExternalUrl } from "../../../shell/openExternal";
 interface MarkdownRendererProps {
   content: string;
   /**
-   * Render PostHog object tags (`<insight/>`, `<hogql/>`…) as live reference
+   * Render Hoggium object tags (`<insight/>`, `<hogql/>`…) as live reference
    * chips and chart cards. Off by default because rich objects execute
    * authenticated queries against the viewer's project: only agent-authored
    * surfaces may enable this, never GitHub comments, user messages, or other

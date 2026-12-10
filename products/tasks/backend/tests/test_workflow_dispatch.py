@@ -29,7 +29,6 @@ from products.tasks.backend.facade.api import (
     resume_task_run_in_cloud,
 )
 from products.tasks.backend.facade.profiles import get_task_profile
-from products.tasks.backend.logic.services.code_usage_gate import CodeUsageStatus
 from products.tasks.backend.logic.services.workflow_dispatch import (
     RestartSnapshot,
     WorkflowDispatchOptions,
@@ -58,7 +57,7 @@ from products.tasks.backend.management.commands.run_task_workflow_dispatcher imp
 from products.tasks.backend.metrics import WORKFLOW_DISPATCH_ATTEMPT_TOTAL
 from products.tasks.backend.models import Channel, ChannelMembership, Task, TaskRun, TaskWorkflowDispatch
 from products.tasks.backend.temporal.client import execute_task_processing_workflow
-from products.tasks.backend.temporal.process_task.workflow import PendingFollowup
+from products.tasks.backend.temporal.process_task.workflow import PendingFollowup, ProcessTaskWorkflow
 
 SIGNAL_REPORT_PROFILE = get_task_profile("signals.custom_agent")
 SLACK_PROFILE = get_task_profile("slack")
@@ -150,24 +149,16 @@ _REGISTRATION_FLAG = "products.tasks.backend.logic.services.workflow_dispatch.TA
 
 
 class TestUnhostedWorkflowBoundary(SimpleTestCase):
-    """An edition without the enterprise package registers no ProcessTaskWorkflow, and dispatches none."""
+    """Dispatch agrees with the registration flag, and registration is free of duplicates."""
 
-    def test_registration_and_dispatch_gate_agree_with_the_edition(self) -> None:
+    def test_registration_and_dispatch_gate_agree(self) -> None:
         from products.tasks.backend.logic.services.workflow_dispatch import (  # noqa: PLC0415
             TASK_PROCESSING_WORKFLOW_REGISTERED,
         )
-        from products.tasks.backend.temporal import (  # noqa: PLC0415
-            ACTIVITIES,
-            SANDBOX_TURN_ACTIVITIES,
-            SANDBOX_TURN_WORKFLOWS,
-            WORKFLOWS,
-        )
+        from products.tasks.backend.temporal import ACTIVITIES, WORKFLOWS  # noqa: PLC0415
 
-        for workflow in SANDBOX_TURN_WORKFLOWS:
-            self.assertEqual(workflow in WORKFLOWS, settings.EE_AVAILABLE, workflow)
-        for activity in SANDBOX_TURN_ACTIVITIES:
-            self.assertEqual(activity in ACTIVITIES, settings.EE_AVAILABLE, activity)
-        self.assertEqual(TASK_PROCESSING_WORKFLOW_REGISTERED, settings.EE_AVAILABLE)
+        self.assertIn(ProcessTaskWorkflow, WORKFLOWS)
+        self.assertTrue(TASK_PROCESSING_WORKFLOW_REGISTERED)
         self.assertEqual(len(WORKFLOWS), len(set(WORKFLOWS)))
         self.assertEqual(len(ACTIVITIES), len(set(ACTIVITIES)))
 
@@ -210,22 +201,18 @@ class TestWorkflowDispatchPersistence(TestCase):
 
     @parameterized.expand(
         [
-            ("scheduled_over_limit", True, True, False),
-            ("scheduled_allowed", True, False, False),
-            ("scheduled_deactivated", True, False, True),
-            ("immediate_unchanged", False, True, False),
+            ("scheduled_deactivated", True, True),
+            ("scheduled_allowed", True, False),
+            ("immediate_unchanged", False, False),
         ]
     )
     @patch("products.tasks.backend.management.commands.run_task_workflow_dispatcher._capture_run_feature_flags")
     @patch("products.tasks.backend.logic.services.code_usage_gate.organization_deactivated")
-    @patch("products.tasks.backend.logic.services.code_usage_gate.get_posthog_code_usage")
-    def test_dispatch_rechecks_scheduled_usage(
+    def test_dispatch_rechecks_scheduled_deactivation(
         self,
-        name: str,
+        _name: str,
         scheduled: bool,
-        limited: bool,
         deactivated: bool,
-        get_usage: Mock,
         organization_deactivated: Mock,
         capture_flags: Mock,
     ) -> None:
@@ -235,7 +222,6 @@ class TestWorkflowDispatchPersistence(TestCase):
         if scheduled:
             self.task_run.scheduled_at = django_timezone.now() - timedelta(minutes=1)
             self.task_run.save(update_fields=["scheduled_at"])
-        get_usage.return_value = CodeUsageStatus(limited, "burst" if limited else None, None, False)
         organization_deactivated.return_value = deactivated
         dispatch = create_dispatch(
             self.task_run,
@@ -260,10 +246,11 @@ class TestWorkflowDispatchPersistence(TestCase):
             and call.args[0] == "task_startup_step_completed"
             and call.kwargs["properties"]["step"] == "dispatch"
         )
-        self.assertEqual(dispatch_event["status"], "FAILED" if scheduled and (limited or deactivated) else "COMPLETED")
+        blocked = scheduled and deactivated
+        self.assertEqual(dispatch_event["status"], "FAILED" if blocked else "COMPLETED")
         dispatch.refresh_from_db()
         self.task_run.refresh_from_db()
-        if scheduled and (limited or deactivated):
+        if blocked:
             client.start_workflow.assert_not_called()
             self.assertEqual(dispatch.status, TaskWorkflowDispatch.Status.DEAD)
             self.assertEqual(self.task_run.status, TaskRun.Status.FAILED)
@@ -272,8 +259,10 @@ class TestWorkflowDispatchPersistence(TestCase):
         else:
             client.start_workflow.assert_awaited_once()
             self.assertEqual(dispatch.status, TaskWorkflowDispatch.Status.ACCEPTED)
-        if not scheduled:
-            get_usage.assert_not_called()
+        if scheduled:
+            organization_deactivated.assert_called_once_with(self.team.id)
+        else:
+            organization_deactivated.assert_not_called()
 
     @parameterized.expand([("member", True), ("removed", False)])
     @patch("products.tasks.backend.management.commands.run_task_workflow_dispatcher._capture_run_feature_flags")

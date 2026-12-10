@@ -1,10 +1,10 @@
 import type { Task } from "@posthog/shared/domain-types";
-import { ActivityDetailCloseButton } from "@posthog/ui/features/canvas/components/ActivityDetailCloseButton";
-import { useActivitySelection } from "@posthog/ui/features/canvas/stores/activityDetailStore";
-import { useActiveTabTiled } from "@posthog/ui/features/tab-tiling/useActiveTabTiled";
-import { TaskHeaderActions } from "@posthog/ui/features/task-detail/components/TaskHeaderActions";
-import { ChromeBar } from "@posthog/ui/primitives/ChromeBar";
-import { useHeaderStore } from "@posthog/ui/shell/headerStore";
+import { ActivityDetailCloseButton } from "@hoggium/ui/features/canvas/components/ActivityDetailCloseButton";
+import { useActivitySelection } from "@hoggium/ui/features/canvas/stores/activityDetailStore";
+import { useActiveTabTiled } from "@hoggium/ui/features/tab-tiling/useActiveTabTiled";
+import { TaskHeaderActions } from "@hoggium/ui/features/task-detail/components/TaskHeaderActions";
+import { ChromeBar } from "@hoggium/ui/primitives/ChromeBar";
+import { useHeaderStore } from "@hoggium/ui/shell/headerStore";
 
 /**
  * The title row above the content pane. Subscribes to the header store itself:

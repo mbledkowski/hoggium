@@ -1,15 +1,15 @@
 # Self-hosting or building your own
 
 Read this when the user asks what an event costs them, what the price covers,
-or what it would take to self-host PostHog or build their own analytics pipeline (often on ClickHouse) to lower their bill.
+or what it would take to self-host Hoggium or build their own analytics pipeline (often on ClickHouse) to lower their bill.
 
 The goal is a like-for-like comparison the user can trust, not a sales pitch.
 Building is sometimes the right call, and the docs say so.
 If their numbers favor building or self-hosting, say that.
 
 Keep the two alternatives apart.
-Self-hosting runs the same PostHog code on their own infrastructure.
-Building replaces PostHog with a pipeline they design, run, and staff.
+Self-hosting runs the same Hoggium code on their own infrastructure.
+Building replaces Hoggium with a pipeline they design, run, and staff.
 A third variant is sending events to a warehouse and BI tool the team already runs; see "If they already run a warehouse and BI tool" below.
 
 Compare against a production setup, not a demo.
@@ -41,7 +41,7 @@ A weekend build that ships events straight into ClickHouse is cheap to run, but 
 5. **Work out the break-even headcount.**
    Follow "Break-even headcount" below and lead the comparison with it.
    It uses their bill, so it holds even if they disagree with the staffing defaults.
-6. **Give a verdict for each option**: stay on cloud with reductions, self-host PostHog, or build their own.
+6. **Give a verdict for each option**: stay on cloud with reductions, self-host Hoggium, or build their own.
    Name which "when building is the right call" criteria they meet, if any, and which costs the ledger could not price.
 
 ## Break-even headcount
@@ -65,11 +65,11 @@ break-even FTE = (monthly spend the alternative replaces - monthly infrastructur
   - **With person profiles:** count the events, identified events, and group analytics lines.
     For both options, infrastructure costs more, because this processing runs on every event that comes in; see "Infrastructure".
     For building, use the full build headcount, because the build must merge identities and keep profiles.
-    For self-hosting, the headcount does not change, because PostHog's code already does identity merging.
+    For self-hosting, the headcount does not change, because Hoggium's code already does identity merging.
   - **Without person profiles:** count only the events line.
     Say what they give up: per-user funnels and retention, cohorts, and joining anonymous activity to logged-in users.
-    Then compare against PostHog with person processing turned off for the events that don't need it, which often closes most of the gap without building anything.
-- Do not quote what person processing costs PostHog to run.
+    Then compare against Hoggium with person processing turned off for the events that don't need it, which often closes most of the gap without building anything.
+- Do not quote what person processing costs Hoggium to run.
   Explain why it is expensive from what it does, not from internal numbers.
 - **Infrastructure** is their own estimate, or the default below.
 - **One-off cost** is the build or self-host work plus migration, from "One-off build cost" below.
@@ -105,7 +105,7 @@ Headcount is the ongoing run-rate after the build, and includes on-call and inci
 These figures are planning judgements, not benchmarks.
 Tell the user that, and use them to check the break-even headcount, not to replace it.
 
-| Events per month | Self-host PostHog (FTE) | Build your own (FTE) |
+| Events per month | Self-host Hoggium (FTE) | Build your own (FTE) |
 | ---------------- | ----------------------- | -------------------- |
 | 10M              | Ownership floor         | Ownership floor      |
 | 100M             | 0.5                     | 1                    |
@@ -118,9 +118,9 @@ Tell the user that, and use them to check the break-even headcount, not to repla
   At 10M events the pipeline itself is small; the floor is the cost, not the volume.
 - Between rows, headcount roughly doubles for every 10x in volume.
 - Building needs about twice the self-host headcount.
-  The team owns everything PostHog's code would otherwise do: capture, queueing, identity merging, the query layer, and exports.
+  The team owns everything Hoggium's code would otherwise do: capture, queueing, identity merging, the query layer, and exports.
 - Treat the self-host figures as a minimum.
-  Self-hosting PostHog beyond the hobby deploy is unsupported, so upgrades and incidents have no vendor to call.
+  Self-hosting Hoggium beyond the hobby deploy is unsupported, so upgrades and incidents have no vendor to call.
 - Treat the 10B row as a minimum.
   Teams at that volume often already have a data platform team, which changes the comparison; see "Who the engineers are".
 
@@ -132,7 +132,7 @@ Add the work to get there:
 - **Build your own:** use two engineers for three to six months as the default (6-12 engineer-months).
   That is $125,000 to $250,000 at the US default engineer cost.
   This covers a production pipeline and the first set of queries, not a product analytics UI.
-- **Self-host PostHog:** use one engineer for one to two months as the default (1-2 engineer-months).
+- **Self-host Hoggium:** use one engineer for one to two months as the default (1-2 engineer-months).
 - Add the migration work listed under "Other things to weigh" to either option.
 
 Price engineer-months at their engineer cost.
@@ -192,7 +192,7 @@ Check current rates on the provider's pricing page before quoting.
   The extra pays for a durable queue, separate compute for queries so dashboards can't slow ingest, a staging copy, and headroom for traffic spikes.
 - **Rough monthly figures for a production build on ClickHouse Cloud**, including a managed queue:
   about $600 at 10M events, $1,400 at 100M, $4,000 at 1B, and $15,000 at 10B.
-- **Self-hosting PostHog** runs ClickHouse, Kafka, ZooKeeper, Postgres, Redis, object storage, and the app.
+- **Self-hosting Hoggium** runs ClickHouse, Kafka, ZooKeeper, Postgres, Redis, object storage, and the app.
   The hobby deploy runs everything on one VM with no replication.
   At production volumes those components need separate, replicated machines, so expect costs in the same range as a production build.
 - **These figures assume anonymous events, with no person processing.**
@@ -227,7 +227,7 @@ Treat it as its own option, because the staffing table does not fit it.
   Ask for their own estimate instead of using the staffing defaults.
 - It replaces event storage and SQL over events.
   It does not replace funnels, retention, cohorts, identity merging, session replay, feature flags, or experiments.
-  Ask which of those the team uses today; each one either stays on the PostHog bill or has to be rebuilt.
+  Ask which of those the team uses today; each one either stays on the Hoggium bill or has to be rebuilt.
 - Add the warehouse compute for event-level queries to the infrastructure line.
   Check the provider's pricing page; do not quote it from memory.
 - If the team only needs SQL over events, this is often the right call.
@@ -237,7 +237,7 @@ Treat it as its own option, because the staffing table does not fit it.
 
 - Use the public pages, the user's own billing data, and the defaults in this file.
   Label each default as a default and replace it with the user's number when they give one.
-- Do not estimate PostHog's infrastructure costs, margins, or internal numbers.
+- Do not estimate Hoggium's infrastructure costs, margins, or internal numbers.
 - Separate measured numbers (their billing data) from estimates (their ledger inputs and the defaults).
 - Lead with the break-even headcount, which rests on their bill, before any staffing default.
 - Say where the numbers favor building, self-hosting, or the warehouse option, including when the result is close.

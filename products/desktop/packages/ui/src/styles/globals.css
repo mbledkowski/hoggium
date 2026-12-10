@@ -390,11 +390,6 @@ body:has(.rt-DialogOverlay[data-state="open"]) {
   font-display: swap;
 }
 
-:root {
-  --ph-orange: #f54d00;
-  --ph-yellow: #f8be2a;
-}
-
 /* Animated logo: one 2.4s timeline. The spines hop in a wave (AnimatedLogo.tsx
    staggers their delays), and the eyelid (a head-colored disc over the eye
    hole) closes as the wave lands on the head, so the blink keyframes sit just
@@ -1188,37 +1183,37 @@ body.ph-window-blurred .app-fade-in {
 :root,
 .light,
 .light-theme {
-  /* PostHog brand orange scale (accent for light mode) */
-  --orange-1: #fff5f0;
-  --orange-2: #ffe8dc;
-  --orange-3: #ffd0b8;
-  --orange-4: #ffb38a;
-  --orange-5: #ff8f56;
-  --orange-6: #f57030;
-  --orange-7: #e05a18;
-  --orange-8: #c94800;
-  --orange-9: #f54d00;
-  --orange-10: #e64600;
-  --orange-11: #a33300;
-  --orange-12: #4d1800;
+  /* Hoggium brand red scale (accent for light mode, anchored at #e6313a) */
+  --ruby-1: #fff6f6;
+  --ruby-2: #ffe9ea;
+  --ruby-3: #ffd4d6;
+  --ruby-4: #ffb8bc;
+  --ruby-5: #fa969c;
+  --ruby-6: #f27279;
+  --ruby-7: #ea4f57;
+  --ruby-8: #d62d36;
+  --ruby-9: #e6313a;
+  --ruby-10: #d1232c;
+  --ruby-11: #a61b23;
+  --ruby-12: #520d11;
 
-  --orange-a1: rgba(245, 77, 0, 0.04);
-  --orange-a2: rgba(245, 77, 0, 0.1);
-  --orange-a3: rgba(245, 77, 0, 0.18);
-  --orange-a4: rgba(245, 77, 0, 0.3);
-  --orange-a5: rgba(245, 77, 0, 0.42);
-  --orange-a6: rgba(245, 77, 0, 0.54);
-  --orange-a7: rgba(200, 60, 0, 0.64);
-  --orange-a8: rgba(180, 50, 0, 0.76);
-  --orange-a9: rgba(245, 77, 0, 0.9);
-  --orange-a10: rgba(220, 70, 0, 0.9);
-  --orange-a11: rgba(160, 48, 0, 0.94);
-  --orange-a12: rgba(60, 16, 0, 0.94);
+  --ruby-a1: rgba(230, 49, 58, 0.04);
+  --ruby-a2: rgba(230, 49, 58, 0.1);
+  --ruby-a3: rgba(230, 49, 58, 0.18);
+  --ruby-a4: rgba(230, 49, 58, 0.3);
+  --ruby-a5: rgba(230, 49, 58, 0.42);
+  --ruby-a6: rgba(230, 49, 58, 0.54);
+  --ruby-a7: rgba(214, 45, 54, 0.64);
+  --ruby-a8: rgba(190, 35, 43, 0.76);
+  --ruby-a9: rgba(230, 49, 58, 0.9);
+  --ruby-a10: rgba(209, 35, 44, 0.9);
+  --ruby-a11: rgba(166, 27, 35, 0.94);
+  --ruby-a12: rgba(82, 13, 17, 0.94);
 
-  --orange-contrast: #fff;
-  --orange-surface: rgba(255, 245, 240, 0.8);
-  --orange-indicator: #f54d00;
-  --orange-track: #f54d00;
+  --ruby-contrast: #fff;
+  --ruby-surface: rgba(255, 246, 246, 0.8);
+  --ruby-indicator: #e6313a;
+  --ruby-track: #e6313a;
 }
 
 :root,
@@ -1266,45 +1261,45 @@ body.ph-window-blurred .app-fade-in {
   --color-background: var(--background);
   --terminal-foreground: var(--foreground);
   --terminal-background: transparent;
-  --terminal-cursor: #f54d00;
+  --terminal-cursor: #e6313a;
   --terminal-cursor-accent: var(--background);
-  --terminal-selection-bg: rgba(245, 77, 0, 0.2);
+  --terminal-selection-bg: rgba(230, 49, 58, 0.2);
   --terminal-selection-fg: var(--foreground);
 }
 
-.dark,
-.dark-theme {
-  /* PostHog brand yellow scale (accent for dark mode) */
-  --yellow-1: #14120a;
-  --yellow-2: #1a1608;
-  --yellow-3: #261e07;
-  --yellow-4: #362900;
-  --yellow-5: #443300;
-  --yellow-6: #524007;
-  --yellow-7: #6b561a;
-  --yellow-8: #8c7230;
-  --yellow-9: #f8be2a;
-  --yellow-10: #ebb520;
-  --yellow-11: #fcc84e;
-  --yellow-12: #fde8b8;
+/* Scoped to the purple accent theme so Radix's built-in --yellow-* (warnings) and --purple-* (merged PRs) stay untouched */
+.dark .radix-themes[data-accent-color="purple"],
+.dark-theme .radix-themes[data-accent-color="purple"] {
+  --accent-1: #17111d;
+  --accent-2: #1f1628;
+  --accent-3: #2d1d3c;
+  --accent-4: #3b2450;
+  --accent-5: #492d63;
+  --accent-6: #5c3a7d;
+  --accent-7: #764aa0;
+  --accent-8: #9460c6;
+  --accent-9: #c58aef;
+  --accent-10: #d19ff5;
+  --accent-11: #dbb3f8;
+  --accent-12: #f1dffd;
 
-  --yellow-a1: rgba(248, 190, 42, 0.02);
-  --yellow-a2: rgba(248, 190, 42, 0.05);
-  --yellow-a3: rgba(248, 190, 42, 0.1);
-  --yellow-a4: rgba(248, 190, 42, 0.18);
-  --yellow-a5: rgba(248, 190, 42, 0.25);
-  --yellow-a6: rgba(248, 190, 42, 0.35);
-  --yellow-a7: rgba(248, 190, 42, 0.48);
-  --yellow-a8: rgba(248, 190, 42, 0.62);
-  --yellow-a9: rgba(248, 190, 42, 0.92);
-  --yellow-a10: rgba(230, 175, 30, 0.9);
-  --yellow-a11: rgba(252, 200, 78, 0.96);
-  --yellow-a12: rgba(253, 232, 184, 0.98);
+  --accent-a1: rgba(197, 138, 239, 0.03);
+  --accent-a2: rgba(197, 138, 239, 0.06);
+  --accent-a3: rgba(197, 138, 239, 0.12);
+  --accent-a4: rgba(197, 138, 239, 0.2);
+  --accent-a5: rgba(197, 138, 239, 0.28);
+  --accent-a6: rgba(197, 138, 239, 0.38);
+  --accent-a7: rgba(197, 138, 239, 0.5);
+  --accent-a8: rgba(197, 138, 239, 0.64);
+  --accent-a9: rgba(197, 138, 239, 0.92);
+  --accent-a10: rgba(209, 159, 245, 0.92);
+  --accent-a11: rgba(219, 179, 248, 0.96);
+  --accent-a12: rgba(241, 223, 253, 0.98);
 
-  --yellow-contrast: #1a1200;
-  --yellow-surface: rgba(20, 18, 10, 0.5);
-  --yellow-indicator: #f8be2a;
-  --yellow-track: #f8be2a;
+  --accent-contrast: #111111;
+  --accent-surface: rgba(23, 17, 29, 0.5);
+  --accent-indicator: #c58aef;
+  --accent-track: #c58aef;
 }
 
 .dark,
@@ -1349,9 +1344,9 @@ body.ph-window-blurred .app-fade-in {
   --color-background: var(--background);
   --terminal-foreground: var(--foreground);
   --terminal-background: transparent;
-  --terminal-cursor: #f8be2a;
+  --terminal-cursor: #c58aef;
   --terminal-cursor-accent: var(--background);
-  --terminal-selection-bg: rgba(248, 190, 42, 0.25);
+  --terminal-selection-bg: rgba(197, 138, 239, 0.25);
   --terminal-selection-fg: var(--foreground);
 }
 
@@ -1377,7 +1372,7 @@ body.ph-window-blurred .app-fade-in {
   background-color: var(--color-fill-hover);
 }
 
-/* PostHog Lemon UI button style — applies to solid buttons in explicitly-light Theme wrappers
+/* Hoggium Lemon UI button style — applies to solid buttons in explicitly-light Theme wrappers
    (auth screen, onboarding flow). Uses the 3D depth shadow and lift-on-hover effect. */
 .radix-themes[data-appearance="light"] .rt-Button[data-variant="solid"] {
   box-shadow: 0 3px 0 -1px var(--accent-8);

@@ -1,6 +1,6 @@
 import { ReactNode } from 'react'
 
-import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@posthog/quill'
+import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@hoggium/quill'
 
 export function QuillIntegrationRow({
     icon,

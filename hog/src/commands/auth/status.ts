@@ -4,7 +4,6 @@ import { escapeControls } from '@/core/output'
 import { checkAuthStatus } from '@/posthog/auth-status'
 import type { StoreChoice } from '@/posthog/credential-store/types'
 import type { CredentialSource } from '@/posthog/credentials'
-import { currentVersionInfo, updateChecksOff } from '@/updates/check'
 
 // Where the credentials come from, as a person reads it: what kind of login, and where hog keeps it.
 function loginLabel(
@@ -59,13 +58,7 @@ export default defineCommand({
     ].join('\n'),
     examples: ['hog auth status', 'hog auth status -o json'],
 
-    // Agents read `hog` to see whether to run `hog upgrade` first.
-    run: async ({ ctx }) => {
-        const config = await ctx.config().catch(() => undefined)
-        const off = updateChecksOff(ctx.runtime, config?.config) || ctx.globals.skipSslVerification === true
-        const [status, hog] = await Promise.all([checkAuthStatus(ctx), currentVersionInfo(ctx.runtime, off)])
-        return { ...status, hog }
-    },
+    run: async ({ ctx }) => checkAuthStatus(ctx),
 
     human({ result, out }) {
         if (!result.authenticated) {
@@ -76,7 +69,7 @@ export default defineCommand({
             })
             return
         }
-        // The email and project name come from PostHog, and anyone who can rename the project sets the name.
+        // The email and project name come from Hoggium, and anyone who can rename the project sets the name.
         const who = result.user ? ` as ${out.style(escapeControls(result.user.email), 'bold')}` : ''
         const name = result.projectName ? escapeControls(result.projectName) : null
         const rows: [string, string | null][] = [

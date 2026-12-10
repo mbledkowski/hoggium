@@ -1,5 +1,5 @@
 import { IconPlus } from '@posthog/icons'
-import { Button, ButtonGroup } from '@posthog/quill'
+import { Button, ButtonGroup } from '@hoggium/quill'
 
 import { FeedbackSurveyButton } from 'lib/components/FeedbackSurveyButton/FeedbackSurveyButton'
 import { Shortcut } from 'lib/components/Shortcuts/Shortcut'

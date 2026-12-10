@@ -1,4 +1,4 @@
-import { Gauge } from '@posthog/quill-charts'
+import { Gauge } from '@hoggium/quill-charts'
 
 import type { DataFrame } from '../../../../query/queryTypes'
 import { latestValue } from '../../data/frameShapes'

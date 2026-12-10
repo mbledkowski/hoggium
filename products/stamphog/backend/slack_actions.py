@@ -1,6 +1,6 @@
 """Clicks on the buttons of the Broadcast request card in Slack.
 
-The slack_app product serves the PostHog Slack app's interactivity URL and forwards the click to the
+The slack_app product serves the Hoggium Slack app's interactivity URL and forwards the click to the
 region that owns the card. It reaches stamphog through ``posthog.slack.block_actions``, because a
 direct import of stamphog would make a dependency cycle.
 """

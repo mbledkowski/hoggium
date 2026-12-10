@@ -227,11 +227,11 @@ def _warehouse_bucket_names() -> set[str]:
 
 
 def is_warehouse_bucket_error(error_text: str) -> bool:
-    """True when an object-store error text names PostHog's own data-warehouse bucket.
+    """True when an object-store error text names Hoggium's own data-warehouse bucket.
 
     Source error maps match on loose words such as "not authorized" or "forbidden", and a 403 or a
     region redirect from our own bucket contains those words in its URL and XML body. The error is
-    then PostHog's to fix, so it must never select a source's non-retryable message or disable the
+    then Hoggium's to fix, so it must never select a source's non-retryable message or disable the
     schema. Both signals are required: the object-store prefix and our bucket name as a whole token.
     An object-storage source reads a customer's bucket, so its errors never name ours and keep their
     own classification.

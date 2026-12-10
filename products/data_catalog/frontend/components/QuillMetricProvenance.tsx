@@ -1,4 +1,4 @@
-import { Collapsible, CollapsibleContent, CollapsibleTrigger, Text } from '@posthog/quill'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger, Text } from '@hoggium/quill'
 
 import type { DataCatalogMetricApi } from '../generated/api.schemas'
 

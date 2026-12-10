@@ -4,19 +4,19 @@ metadata:
   audience: customer
   feature_flag: aeo-citation-tracking
 description: >
-  Answer AI citation and answer engine optimization (AEO) questions in PostHog: whether
+  Answer AI citation and answer engine optimization (AEO) questions in Hoggium: whether
   AI answer engines (ChatGPT, Claude, and an Exa retrieval baseline) cite the project's
   site for its tracked prompts, which topics and engines cite it least, which domains get
   cited instead, and whether citations line up with Google Search Console rankings and AI
   referral or AI crawler traffic. Use when the user asks "are we cited by AI?", "which
   prompts never cite us?", "citation rate by topic or engine", "who gets cited instead of
   us?", "do AI citations drive traffic?", or wants to cross-reference AI answers, Search
-  Console and PostHog web traffic.
+  Console and Hoggium web traffic.
 ---
 
 # Analyzing AI citations
 
-PostHog runs a set of tracked prompts against AI answer engines once a day and records,
+Hoggium runs a set of tracked prompts against AI answer engines once a day and records,
 per prompt and engine, whether the answer cited the project's own domain. Every citation
 question reduces to an aggregation over that record, optionally joined to two other
 sources: Google Search Console (a data warehouse source) and the project's own web traffic
@@ -50,7 +50,7 @@ papercuts that make the first query fail.
   `feature_flag_required` means the flag is off, not a scope problem.
 - **Scopes.** Reads (`list`, `get`, `topics`, `checks`, `stats`, `versions`) need
   `web_analytics:read`; writes (`update`, `archive`, `import`) need `web_analytics:write`.
-  A missing scope surfaces as `Missing PostHog API scope: 'web_analytics:read'` (the API says
+  A missing scope surfaces as `Missing Hoggium API scope: 'web_analytics:read'` (the API says
   "API key missing required scope"). Recovery: reauthorize the MCP connection so the new grant
   includes the scope, or add the scope to the personal API key the connection uses. Do not
   retry with other tools; the scope is the fix.

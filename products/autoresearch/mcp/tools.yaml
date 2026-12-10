@@ -1,6 +1,6 @@
 # MCP tool definitions. Tools are opt-in: an operation is exposed only when it has an entry here.
-# List operations without an entry: pnpm --filter=@posthog/mcp run scaffold-yaml -- --candidates --product autoresearch
-# Add one: pnpm --filter=@posthog/mcp run scaffold-yaml -- --add <operationId> --product autoresearch
+# List operations without an entry: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --candidates --product autoresearch
+# Add one: pnpm --filter=@hoggium/mcp run scaffold-yaml -- --add <operationId> --product autoresearch
 # To keep an operation off on purpose, set enabled: false and give a disabled_reason.
 category: Autoresearch
 feature: autoresearch
@@ -54,7 +54,7 @@ tools:
         description: >
             Create a new autoresearch prediction pipeline. Always call autoresearch-validate-create first — this
             endpoint does not block on validation errors. The prediction target is either an event (pass target_event,
-            e.g. '$pageview') or a PostHog action (pass target_definition = {"type": "action", "action_id": N} to
+            e.g. '$pageview') or a Hoggium action (pass target_definition = {"type": "action", "action_id": N} to
             predict a multi-step / property / autocapture matcher; target_event is then optional; it is the display
             label and the source of the derived output property name). An action target needs the action:read scope.
             horizon_days defaults to 7. The output person property (e.g. 'predicted_p_pageview') is auto-derived from
@@ -149,7 +149,7 @@ tools:
             whenever you change features.sql. Also returns what the feature query cost (elapsed_s and rows_read) and
             hints about features.sql shapes that scale badly. A promoted model must score its inference population under
             batch limits before it serves, so a slow or heavy query here is a warning. Works only for a run that
-            autoresearch-train-create opened in a PostHog sandbox; an agent training outside PostHog pulls its data with
+            autoresearch-train-create opened in a Hoggium sandbox; an agent training outside Hoggium pulls its data with
             execute-sql instead.
         feature_flag: autoresearch
     autoresearch-models-list:
@@ -512,8 +512,8 @@ tools:
             a training run is already in progress, the pipeline is paused, or its creator or target is no longer valid
             (recreate the pipeline). Also returns 400 on a draft pipeline when the project already has its limit of live
             pipelines (bootstrapping, running or converged): tell the user to pause or delete one first, and do not
-            retry. Returns 403 from inside a sandbox, such as a PostHog AI cloud task: do not retry, and ask the user to
-            start training from the pipeline's page in PostHog. Also returns 403 when the organization is deactivated
+            retry. Returns 403 from inside a sandbox, such as a Hoggium AI cloud task: do not retry, and ask the user to
+            start training from the pipeline's page in Hoggium. Also returns 403 when the organization is deactivated
             (code 'organization_deactivated'): do not retry. After a run promotes a champion, the daily 02:00 UTC
             scoring job scores the inference population and emits autoresearch_prediction events. To score now instead,
             call autoresearch-score-create once. The run uses the pipeline's iterations_per_run unless you override
@@ -646,7 +646,7 @@ tools:
         title: Open a training run
         description: >
             Open a new training run for a pipeline and return its id, for a bring-your-own agent that trains outside
-            PostHog. The agent then records iterations against this run with
+            Hoggium. The agent then records iterations against this run with
             autoresearch-training-runs-iterations-create and finalizes it with
             autoresearch-training-runs-complete-create. The run starts in 'running'. Optionally override the
             iteration_budget for this run. Refused from inside a sandbox: the in-house training agent works in the run
@@ -781,7 +781,7 @@ tools:
         title: Validate a pipeline definition
         description: >
             Validate a proposed autoresearch pipeline before creating it. The target is either an event (pass
-            target_event) or a PostHog action (pass target_definition = {"type": "action", "action_id": N}); base-rate
+            target_event) or a Hoggium action (pass target_definition = {"type": "action", "action_id": N}); base-rate
             and volume estimates are computed against whichever you provide. Returns volume estimates, base rate,
             positive and negative example counts, and a list of warnings. Check 'can_proceed' before calling
             autoresearch-create: if false, resolve errors first. 'requires_acknowledgement' means there are non-blocking

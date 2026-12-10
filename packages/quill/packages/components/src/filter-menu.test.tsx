@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 
-import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@posthog/quill-primitives'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@hoggium/quill-primitives'
 
 import { FilterSearchSubMenu } from './filter-menu'
 

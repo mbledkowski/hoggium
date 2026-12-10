@@ -1,4 +1,4 @@
-import { Text } from '@posthog/quill'
+import { Text } from '@hoggium/quill'
 
 import { ProfilePicture } from 'lib/lemon-ui/ProfilePicture'
 

@@ -15,7 +15,7 @@ import {
     FieldLabel,
     Input,
     Textarea,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { cloudImagesLogic } from './cloudImagesLogic'
 import { QuillVisibilityToggleGroup } from './QuillVisibilityToggleGroup'

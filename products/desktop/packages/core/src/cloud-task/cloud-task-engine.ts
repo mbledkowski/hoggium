@@ -1,4 +1,4 @@
-import type { RootLogger, ScopedLogger } from "@posthog/di/logger";
+import type { RootLogger, ScopedLogger } from "@hoggium/di/logger";
 import type { IAnalytics } from "@posthog/platform/analytics";
 import {
   type CloudTaskPermissionRequestUpdate,

@@ -1,5 +1,5 @@
 {
-    "name": "@posthog/products-mcp-registry",
+    "name": "@hoggium/products-mcp-registry",
     "scripts": {
         "backend:test": "echo 'vestigial app — no tests'"
     }

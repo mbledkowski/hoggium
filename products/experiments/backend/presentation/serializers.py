@@ -570,7 +570,7 @@ class ExperimentHealthSetupSerializer(serializers.Serializer):
     evaluation_contexts = serializers.ListField(
         child=serializers.CharField(),
         help_text=(
-            "The names of the flag's evaluation contexts. When PostHog evaluates the flag, an SDK that sends evaluation "
+            "The names of the flag's evaluation contexts. When Hoggium evaluates the flag, an SDK that sends evaluation "
             "contexts gets it only when it sends one of these, and an SDK that sends none gets it. Empty when the flag "
             "has none."
         ),
@@ -995,7 +995,7 @@ class ExperimentSerializer(ExperimentBaseSerializer):
             "this object, any version mismatch — fail with HTTP 409."
         ),
     )
-    # The request field has the name that the other PostHog APIs use. The contracts name it `create_in_folder`.
+    # The request field has the name that the other Hoggium APIs use. The contracts name it `create_in_folder`.
     _create_in_folder = serializers.CharField(
         source="create_in_folder", required=False, allow_blank=True, write_only=True
     )
@@ -1490,7 +1490,7 @@ class ExperimentFeatureFlagInputSerializer(_StrictFieldsMixin, serializers.Seria
     )
 
 
-# Advertises the writable feature_flag input in the OpenAPI request schema. PostHog's drf-spectacular
+# Advertises the writable feature_flag input in the OpenAPI request schema. Hoggium's drf-spectacular
 # config doesn't split request/response components, so feature_flag stays read-only (MinimalFeatureFlag)
 # on ExperimentSerializer for the response, and this subclass carries the writable input for the
 # request. Referenced via extend_schema(request=...) on the create/update/partial_update methods.
@@ -1632,7 +1632,7 @@ class ExperimentFlagCleanupTaskSerializer(serializers.Serializer):
     )
     can_view_task = serializers.BooleanField(
         help_text=(
-            "Whether the requesting user can open the task in PostHog Desktop. Cleanup tasks are "
+            "Whether the requesting user can open the task in Hoggium Desktop. Cleanup tasks are "
             "visible to their creator only, so other viewers should not be shown a task link."
         ),
     )

@@ -1,5 +1,5 @@
 import { cn } from "@posthog/quill";
-import { MarkdownRenderer } from "@posthog/ui/features/editor/components/MarkdownRenderer";
+import { MarkdownRenderer } from "@hoggium/ui/features/editor/components/MarkdownRenderer";
 
 /**
  * Short agent-written prose, such as a reason, a caption or a judgment.

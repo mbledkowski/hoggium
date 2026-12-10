@@ -51,7 +51,7 @@ const oauthDisabledReasons = (
     ...(maxLevel !== 'write' ? { write: `Not requested by ${appName}` } : {}),
 })
 
-const WILDCARD_LABEL = 'All PostHog data'
+const WILDCARD_LABEL = 'All Hoggium data'
 const WILDCARD_GROUP_LABEL = 'Full access'
 
 // Past this many rows every group starts closed, so each header reads as a summary.

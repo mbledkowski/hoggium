@@ -13,7 +13,7 @@ import {
     DropdownMenuTrigger,
     SelectTriggerIcon,
     Text,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { ChartDisplayIcon } from 'lib/components/ChartFilter/ChartDisplayIcon'
 import type { ChartDisplayOption, ChartDisplayOptionGroup } from 'lib/components/ChartFilter/chartDisplayOptions'

@@ -1,16 +1,16 @@
 import { ChatCircle, Plus } from "@phosphor-icons/react";
-import { useServiceOptional } from "@posthog/di/react";
+import { useServiceOptional } from "@hoggium/di/react";
 import {
   type IScreenCapture,
   SCREEN_CAPTURE_SERVICE,
 } from "@posthog/platform/screen-capture";
 import type { UserBasic } from "@posthog/shared/domain-types";
-import type { EditorSelection } from "@posthog/ui/features/code-editor/components/CodeMirrorEditor";
-import { CommentAnnotation } from "@posthog/ui/features/code-review/components/CommentAnnotation";
-import { CommentComposer } from "@posthog/ui/features/sessions/components/CommentComposer";
-import { SelectionCommentActionButton } from "@posthog/ui/features/sessions/components/SelectionCommentActionButton";
-import { computeCommentActionPlacement } from "@posthog/ui/features/sessions/components/selectionCommentAction";
-import { Tooltip } from "@posthog/ui/primitives/Tooltip";
+import type { EditorSelection } from "@hoggium/ui/features/code-editor/components/CodeMirrorEditor";
+import { CommentAnnotation } from "@hoggium/ui/features/code-review/components/CommentAnnotation";
+import { CommentComposer } from "@hoggium/ui/features/sessions/components/CommentComposer";
+import { SelectionCommentActionButton } from "@hoggium/ui/features/sessions/components/SelectionCommentActionButton";
+import { computeCommentActionPlacement } from "@hoggium/ui/features/sessions/components/selectionCommentAction";
+import { Tooltip } from "@hoggium/ui/primitives/Tooltip";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {

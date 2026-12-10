@@ -1,16 +1,16 @@
-import type { AuthState } from "@posthog/core/auth/schemas";
+import type { AuthState } from "@hoggium/core/auth/schemas";
 import {
   SESSION_SERVICE,
   type SessionService,
-} from "@posthog/core/sessions/sessionService";
-import type { Contribution } from "@posthog/di/contribution";
+} from "@hoggium/core/sessions/sessionService";
+import type { Contribution } from "@hoggium/di/contribution";
 import {
   HOST_TRPC_CLIENT,
   type HostTrpcClient,
-} from "@posthog/host-router/client";
+} from "@hoggium/host-router/client";
 import { withTimeout } from "@posthog/shared";
-import { toast } from "@posthog/ui/primitives/toast";
-import { logger } from "@posthog/ui/shell/logger";
+import { toast } from "@hoggium/ui/primitives/toast";
+import { logger } from "@hoggium/ui/shell/logger";
 import { inject, injectable } from "inversify";
 import { useAuthStore } from "./store";
 

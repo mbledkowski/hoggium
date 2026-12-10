@@ -23,7 +23,7 @@ const SCREEN_NAME_FILTER: AnyPropertyFilter = {
 
 describe('actionStepEdits', () => {
     it('clears the URL fields when a pageview step becomes a screen step', () => {
-        const pageview: ActionStepType = { event: '$pageview', url: 'posthog.com/pricing', url_matching: 'contains' }
+        const pageview: ActionStepType = { event: '$pageview', url: 'example.com/pricing', url_matching: 'contains' }
 
         expect(withActionStepType(pageview, '$screen')).toEqual({ event: '$screen', url: null, url_matching: null })
     })

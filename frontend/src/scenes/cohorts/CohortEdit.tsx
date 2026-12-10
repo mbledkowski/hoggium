@@ -1,3 +1,4 @@
+import { Button } from '@hoggium/quill'
 import { BindLogic, BuiltLogic, Logic, LogicWrapper, useActions, useValues } from 'kea'
 import { Form } from 'kea-forms'
 import { router } from 'kea-router'
@@ -26,7 +27,6 @@ import {
     Link,
     Tooltip,
 } from '@posthog/lemon-ui'
-import { Button } from '@posthog/quill'
 
 import { ActivityLog } from 'lib/components/ActivityLog/ActivityLog'
 import { FlagCalledRebuildBanner } from 'lib/components/FlagCalledRebuildBanner/FlagCalledRebuildBanner'
@@ -622,7 +622,7 @@ export function CohortEdit({ id, attachTo }: CohortEditProps): JSX.Element {
                                                 : 'Unable to calculate this cohort. Please check your matching criteria and try again.')}{' '}
                                         {cohort.is_static ? 'If it keeps happening, ' : 'If it fails again, '}
                                         <Link onClick={() => openSidePanel(SidePanelTab.Support, 'bug:cohorts::true')}>
-                                            contact support
+                                            contact your instance administrator
                                         </Link>
                                         .
                                     </LemonBanner>
@@ -686,7 +686,7 @@ export function CohortEdit({ id, attachTo }: CohortEditProps): JSX.Element {
                                                 <>
                                                     <LemonField
                                                         name="realtime_enabled"
-                                                        help="Feature flags can target the cohort once PostHog has prepared it from past events."
+                                                        help="Feature flags can target the cohort once Hoggium has prepared it from past events."
                                                     >
                                                         {({ value, onChange }) => (
                                                             <LemonCheckbox
@@ -723,7 +723,7 @@ export function CohortEdit({ id, attachTo }: CohortEditProps): JSX.Element {
                                                 <div className="flex items-center gap-x-2 my-0">
                                                     <strong>Last calculated:</strong>
                                                     {realtimeCohortsServing && (
-                                                        <Tooltip title="When PostHog last worked out who belongs to this cohort. That count is what insights, breakdowns and the people list below use, and it is recalculated once a day and whenever you edit the cohort.">
+                                                        <Tooltip title="When Hoggium last worked out who belongs to this cohort. That count is what insights, breakdowns and the people list below use, and it is recalculated once a day and whenever you edit the cohort.">
                                                             <IconInfo className="text-secondary text-base" />
                                                         </Tooltip>
                                                     )}

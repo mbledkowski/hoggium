@@ -20,7 +20,7 @@ import {
     Text,
     ToggleGroup,
     ToggleGroupItem,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { CodeSnippet, Language } from 'lib/components/CodeSnippet'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
@@ -160,7 +160,7 @@ export function QuillCodexConnectModal({ opener }: CodexConnectModalProps): JSX.
                         <Item tone="info" size="sm">
                             <ItemContent>
                                 <ItemDescription>
-                                    PostHog never shows your sign-in and tries to clear your clipboard after you paste.
+                                    Hoggium never shows your sign-in and tries to clear your clipboard after you paste.
                                     It stores the sign-in encrypted and uses it only for your Codex cloud tasks. You can
                                     disconnect at any time.
                                 </ItemDescription>

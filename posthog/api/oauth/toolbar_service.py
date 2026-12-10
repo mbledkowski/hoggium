@@ -57,11 +57,14 @@ def _get_scope_ceiling() -> list[str]:
     return [scope for scope in settings.TOOLBAR_OAUTH_SCOPES if scope not in ALWAYS_ALLOWED_SCOPES]
 
 
-def _toolbar_application_fields() -> dict[str, str | bool]:
+def _toolbar_application_names() -> set[str]:
+    return {settings.TOOLBAR_OAUTH_APPLICATION_NAME, *settings.TOOLBAR_OAUTH_LEGACY_APPLICATION_NAMES}
+
+
+def _toolbar_application_identity_fields() -> dict[str, str | bool]:
     # The name alone does not identify the toolbar app, because another client can take the same name.
     # Only staff can mark an app first-party, and every toolbar app is created first-party.
     return {
-        "name": settings.TOOLBAR_OAUTH_APPLICATION_NAME,
         "client_type": OAuthApplication.CLIENT_PUBLIC,
         "authorization_grant_type": OAuthApplication.GRANT_AUTHORIZATION_CODE,
         "is_first_party": True,
@@ -72,7 +75,12 @@ def _is_toolbar_application(application: OAuthApplication) -> bool:
     if application.organization_id is None:
         return False
 
-    return all(getattr(application, field) == value for field, value in _toolbar_application_fields().items())
+    if application.name not in _toolbar_application_names():
+        return False
+
+    return all(
+        getattr(application, field) == value for field, value in _toolbar_application_identity_fields().items()
+    )
 
 
 def _sync_scope_ceiling(application: OAuthApplication) -> bool:
@@ -250,10 +258,17 @@ def get_or_create_toolbar_oauth_application(user: User) -> OAuthApplication:
         Organization.objects.select_for_update().get(pk=user.organization.pk)
 
         existing = OAuthApplication.objects.filter(
-            organization=user.organization, **_toolbar_application_fields()
+            organization=user.organization,
+            name__in=_toolbar_application_names(),
+            **_toolbar_application_identity_fields(),
         ).first()
 
         if existing:
+            if existing.name != app_name:
+                existing.name = app_name
+                existing.save(update_fields=["name"])
+                logger.info("toolbar_oauth_application_renamed", organization_id=user.organization.pk)
+
             if existing.redirect_uris != redirect_uri:
                 _require_oidc_signing_key()
                 existing.redirect_uris = redirect_uri

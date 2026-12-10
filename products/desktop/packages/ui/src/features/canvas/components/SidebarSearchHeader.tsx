@@ -1,10 +1,10 @@
 import { AutocompleteClear, AutocompleteInput, Kbd } from "@posthog/quill";
-import { useSidebarSearchFocus } from "@posthog/ui/features/canvas/hooks/useSidebarSearchFocus";
+import { useSidebarSearchFocus } from "@hoggium/ui/features/canvas/hooks/useSidebarSearchFocus";
 import {
   formatHotkey,
   SHORTCUTS,
-} from "@posthog/ui/features/command/keyboard-shortcuts";
-import { ChromeBar } from "@posthog/ui/primitives/ChromeBar";
+} from "@hoggium/ui/features/command/keyboard-shortcuts";
+import { ChromeBar } from "@hoggium/ui/primitives/ChromeBar";
 import {
   forwardRef,
   type ReactElement,

@@ -225,7 +225,7 @@ class TestMailgunTemplateConversion(SimpleTestCase):
             (
                 "browser_link_text_with_entities",
                 {"template": '<a href="https://example.com/m">View&nbsp;in&nbsp;your&nbsp;browser</a>'},
-                "no view in browser link, so the link to https://example.com/m isn't a PostHog page",
+                "no view in browser link, so the link to https://example.com/m isn't a Hoggium page",
             ),
             (
                 "unknown_variable_right_after_a_known_one",
@@ -240,17 +240,17 @@ class TestMailgunTemplateConversion(SimpleTestCase):
             (
                 "browser_link_by_text",
                 {"template": '<a href="https://example.com/e/{{id}}"><b>View this email in your browser</b></a>'},
-                "no view in browser link, so the link to https://example.com/e/{{id}} isn't a PostHog page",
+                "no view in browser link, so the link to https://example.com/e/{{id}} isn't a Hoggium page",
             ),
             (
                 "browser_link_opened_in_a_browser",
                 {"template": '<p>Trouble reading? <a href="https://example.com/m/1">Open it in your browser</a></p>'},
-                "no view in browser link, so the link to https://example.com/m/1 isn't a PostHog page",
+                "no view in browser link, so the link to https://example.com/m/1 isn't a Hoggium page",
             ),
             (
                 "browser_link_by_variable",
                 {"template": "<a href=%recipient.web_version_url%>Here</a>", "engine": "go"},
-                "no view in browser link, so the link to %recipient.web_version_url% isn't a PostHog page",
+                "no view in browser link, so the link to %recipient.web_version_url% isn't a Hoggium page",
             ),
         ]
     )
@@ -291,7 +291,7 @@ class TestMailgunTemplateConversion(SimpleTestCase):
     def test_a_browser_link_with_a_nul_byte_leaves_it_out_of_the_note(self) -> None:
         notes = convert_version({"template": '<a href="https://example.com/\x00m">View in browser</a>'}).notes
 
-        assert any("the link to https://example.com/m isn't a PostHog page" in note for note in notes)
+        assert any("the link to https://example.com/m isn't a Hoggium page" in note for note in notes)
         assert not any("\x00" in note for note in notes)
 
     def test_a_go_value_prints_lists_and_maps_the_go_way(self) -> None:

@@ -1,4 +1,3 @@
-import { IconCloud, IconGithub, IconLaptop } from '@posthog/icons'
 import {
     Badge,
     Button,
@@ -15,9 +14,13 @@ import {
     TabsList,
     TabsTrigger,
     Text,
-} from '@posthog/quill-primitives'
+} from '@hoggium/quill-primitives'
+import { useValues } from 'kea'
+
+import { IconCloud, IconGithub, IconLaptop } from '@posthog/icons'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
+import { preflightLogic } from 'lib/logic/preflightLogic'
 
 import type { RunEnvironmentEnumApi, WizardProgramApi } from '../../../generated/api.schemas'
 import { WIZARD_LOCAL_RUNS_VISIBLE } from '../../../lib/wizardRunDisplay'
@@ -61,6 +64,7 @@ export function WizardProgramDetails({
     onCreate: () => void
     onCopyCommand: () => void
 }): JSX.Element {
+    const { proprietaryFeaturesAvailable, proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     if (loading) {
         return (
             <div
@@ -201,9 +205,19 @@ export function WizardProgramDetails({
                                 variant="primary"
                                 size="lg"
                                 className="self-start"
-                                onClick={() => onCreate()}
+                                onClick={() => {
+                                    if (proprietaryFeaturesAvailable) {
+                                        onCreate()
+                                    }
+                                }}
                                 loading={creating}
-                                disabled={!repository}
+                                disabledReason={
+                                    !proprietaryFeaturesAvailable
+                                        ? proprietaryFeaturesDisabledReason
+                                        : !repository
+                                          ? 'Select a repository first'
+                                          : undefined
+                                }
                             >
                                 Start cloud run
                             </Button>

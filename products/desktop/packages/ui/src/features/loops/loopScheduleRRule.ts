@@ -1,6 +1,6 @@
-import type { HogFlowScheduleWrite } from "@posthog/api-client/hogFlowLoops";
-import type { LoopSchemas } from "@posthog/ui/features/loops/loopSchemas";
-import { nextRecurringRun } from "@posthog/ui/primitives/nextRecurringRun";
+import type { HogFlowScheduleWrite } from "@hoggium/api-client/hogFlowLoops";
+import type { LoopSchemas } from "@hoggium/ui/features/loops/loopSchemas";
+import { nextRecurringRun } from "@hoggium/ui/primitives/nextRecurringRun";
 import { parseCronSchedule } from "./loopCron";
 
 /**

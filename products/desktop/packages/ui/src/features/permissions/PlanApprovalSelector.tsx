@@ -2,15 +2,15 @@ import type { SessionConfigOption } from "@agentclientprotocol/sdk";
 import {
   resolveInitialPlanApprovalOption,
   selectPlanPermissionOptions,
-} from "@posthog/core/sessions/permissionResponse";
+} from "@hoggium/core/sessions/permissionResponse";
 import type { ExecutionMode } from "@posthog/shared";
-import { ModeSelector } from "@posthog/ui/features/message-editor/components/ModeSelector";
-import { MODE_LABELS } from "@posthog/ui/features/sessions/modeStyles";
-import { useSettingsStore } from "@posthog/ui/features/settings/settingsStore";
+import { ModeSelector } from "@hoggium/ui/features/message-editor/components/ModeSelector";
+import { MODE_LABELS } from "@hoggium/ui/features/sessions/modeStyles";
+import { useSettingsStore } from "@hoggium/ui/features/settings/settingsStore";
 import {
   ActionSelector,
   InlineEditableText,
-} from "@posthog/ui/primitives/ActionSelector";
+} from "@hoggium/ui/primitives/ActionSelector";
 import { Box, Flex, Text } from "@radix-ui/themes";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { type BasePermissionProps, toSelectorOptions } from "./types";

@@ -30,12 +30,12 @@ import {
     TableFieldsStatus,
     databaseTableListLogic,
 } from 'scenes/data-management/database/databaseTableListLogic'
+import type { EditablePropertyDefinition } from 'scenes/data-management/properties/propertyDefinitionEditModalLogic'
 import { teamLogic } from 'scenes/teamLogic'
 import { urls } from 'scenes/urls'
 import { userLogic } from 'scenes/userLogic'
 
 import { propertyDefinitionsList } from '~/generated/core/api'
-import type { EnterprisePropertyDefinitionApi } from '~/generated/core/api.schemas'
 import {
     DatabaseSchemaDataWarehouseTable,
     DatabaseSchemaEndpointTable,
@@ -268,7 +268,7 @@ const getTableFieldsState = (
 export type SidebarPropertyDefinitionList = {
     activeRequestId: string | null
     count: number
-    definitions: EnterprisePropertyDefinitionApi[]
+    definitions: EditablePropertyDefinition[]
     error: boolean
     loading: boolean
     search: string
@@ -425,7 +425,7 @@ const createColumnNode = (
 })
 
 const getPropertyDefinitionFieldType = (
-    propertyDefinition: EnterprisePropertyDefinitionApi
+    propertyDefinition: EditablePropertyDefinition
 ): DatabaseSchemaField['type'] => {
     switch (propertyDefinition.property_type) {
         case 'Boolean':
@@ -597,7 +597,10 @@ const createSkeletonNodes = (
 // Skeleton column rows shown while a table's fields are being lazy loaded. `pendingTableName` marks the
 // table to hydrate; the tree subscription collects these for every visible placeholder.
 const createPendingFieldsNodes = (nodeId: string, pendingTableName: string): TreeDataItem[] =>
-    createSkeletonNodes(`${nodeId}-fields-pending`, undefined, { type: 'pending-fields', pendingTableName })
+    createSkeletonNodes(`${nodeId}-fields-pending`, undefined, {
+        type: 'pending-fields',
+        pendingTableName,
+    })
 
 const createFieldsErrorNode = (nodeId: string): TreeDataItem => {
     return {
@@ -1390,7 +1393,10 @@ const createEndpointNode = (
     matches: FuseSearchMatch[] | null = null,
     isSearch = false,
     tableLookup?: TableLookup,
-    options?: { expandedLazyNodeIds?: Set<string>; hydration?: TableFieldsHydration }
+    options?: {
+        expandedLazyNodeIds?: Set<string>
+        hydration?: TableFieldsHydration
+    }
 ): TreeDataItem => {
     const endpointNodeId = `${isSearch ? 'search-' : ''}endpoint-${endpointTable.id}`
     const children: TreeDataItem[] = []
@@ -1450,8 +1456,8 @@ const createSourceFolderNode = (
     }
 
     const sourceFolderId = isSearch
-        ? `search-${sourceType === 'PostHog' ? 'posthog' : sourceType}`
-        : `source-${sourceType === 'PostHog' ? 'posthog' : sourceType}`
+        ? `search-${sourceType === 'Hoggium' ? 'posthog' : sourceType}`
+        : `source-${sourceType === 'Hoggium' ? 'posthog' : sourceType}`
 
     // Distinct ExternalDataSources behind this type folder, so it can link each to its edit page.
     // A type can have several sources (e.g. two Postgres connections), distinguished by prefix.
@@ -1482,7 +1488,7 @@ const createSourceFolderNode = (
                                   : (matches[0][0] as DatabaseSchemaDataWarehouseTable).url_pattern) ?? ''
                           )
                         : sourceType === 'Popular'
-                          ? 'PostHog'
+                          ? 'Hoggium'
                           : sourceType
                 }
                 size="xsmall"
@@ -1714,7 +1720,10 @@ const getUnloadedPropertyDefinitionRequest = (
     items: TreeDataItem[],
     targetId: string,
     propertyDefinitionLists: Record<string, SidebarPropertyDefinitionList>
-): { propertyFieldKey: string; target: SidebarPropertyDefinitionTarget } | null => {
+): {
+    propertyFieldKey: string
+    target: SidebarPropertyDefinitionTarget
+} | null => {
     const propertyField = findTreeItem(items, targetId)
     const propertyFieldKey = propertyField?.record?.propertyDefinitionKey
     const target = propertyField?.record?.propertyDefinitionTarget as SidebarPropertyDefinitionTarget | undefined
@@ -1831,7 +1840,7 @@ export interface queryDatabaseLogicValues {
     defaultExpandedRootIds: string[]
     displayedTreeData: TreeDataItem[]
     editingDraftId: string | null
-    editingPropertyDefinition: EnterprisePropertyDefinitionApi | null
+    editingPropertyDefinition: EditablePropertyDefinition | null
     effectiveDataWarehouseSavedQueries: DataWarehouseSavedQuerySummary[]
     expandedFolders: string[]
     expandedFoldersByConnection: Record<string, string[]>
@@ -2044,7 +2053,7 @@ export interface queryDatabaseLogicActions {
         requestId: string,
         response: {
             count: number
-            results: EnterprisePropertyDefinitionApi[]
+            results: EditablePropertyDefinition[]
         }
     ) => {
         offset: number
@@ -2052,7 +2061,7 @@ export interface queryDatabaseLogicActions {
         requestId: string
         response: {
             count: number
-            results: EnterprisePropertyDefinitionApi[]
+            results: EditablePropertyDefinition[]
         }
         search: string
     }
@@ -2081,8 +2090,8 @@ export interface queryDatabaseLogicActions {
         dropTargetId: string | null
         viewId: string
     }
-    openPropertyDefinitionEditor: (propertyDefinition: EnterprisePropertyDefinitionApi) => {
-        propertyDefinition: EnterprisePropertyDefinitionApi
+    openPropertyDefinitionEditor: (propertyDefinition: EditablePropertyDefinition) => {
+        propertyDefinition: EditablePropertyDefinition
     }
     openRenameView: (view: { id: string; name: string }) => {
         view: {
@@ -2185,8 +2194,8 @@ export interface queryDatabaseLogicActions {
     updateDraggedViewDropTarget: (dropTargetId: string | null) => {
         dropTargetId: string | null
     }
-    updatePropertyDefinition: (propertyDefinition: EnterprisePropertyDefinitionApi) => {
-        propertyDefinition: EnterprisePropertyDefinitionApi
+    updatePropertyDefinition: (propertyDefinition: EditablePropertyDefinition) => {
+        propertyDefinition: EditablePropertyDefinition
     }
 }
 
@@ -2365,8 +2374,14 @@ export const queryDatabaseLogic = kea<queryDatabaseLogicType>([
         }),
         setExpandedFolders: (folderIds: string[], connectionId?: string | null) => ({ folderIds, connectionId }),
         setExpandedSearchFolders: (folderIds: string[]) => ({ folderIds }),
-        showAllTables: (folderId: string, connectionId: string | null) => ({ folderId, connectionId }),
-        toggleFolderOpen: (folderId: string, isExpanded: boolean) => ({ folderId, isExpanded }),
+        showAllTables: (folderId: string, connectionId: string | null) => ({
+            folderId,
+            connectionId,
+        }),
+        toggleFolderOpen: (folderId: string, isExpanded: boolean) => ({
+            folderId,
+            isExpanded,
+        }),
         setTreeRef: (ref: EditorSidebarTreeRef | null) => ({ ref }),
         setSearchTerm: (searchTerm: string) => ({ searchTerm }),
         toggleMaterializationStatusFilter: (status: MaterializationStatusFilter) => ({ status }),
@@ -2386,18 +2401,18 @@ export const queryDatabaseLogic = kea<queryDatabaseLogicType>([
             search: string,
             offset: number,
             requestId: string,
-            response: { count: number; results: EnterprisePropertyDefinitionApi[] }
+            response: { count: number; results: EditablePropertyDefinition[] }
         ) => ({ propertyFieldKey, search, offset, requestId, response }),
         loadPropertyDefinitionsFailure: (propertyFieldKey: string, search: string, requestId: string) => ({
             propertyFieldKey,
             search,
             requestId,
         }),
-        openPropertyDefinitionEditor: (propertyDefinition: EnterprisePropertyDefinitionApi) => ({
+        openPropertyDefinitionEditor: (propertyDefinition: EditablePropertyDefinition) => ({
             propertyDefinition,
         }),
         closePropertyDefinitionEditor: true,
-        updatePropertyDefinition: (propertyDefinition: EnterprisePropertyDefinitionApi) => ({ propertyDefinition }),
+        updatePropertyDefinition: (propertyDefinition: EditablePropertyDefinition) => ({ propertyDefinition }),
         clearSearch: true,
         clearTableToLocate: true,
         locateTable: (tableName: string) => ({ tableName }),
@@ -2412,7 +2427,9 @@ export const queryDatabaseLogic = kea<queryDatabaseLogicType>([
             folderId,
             isViewsSectionDrop,
         }),
-        updateDraggedViewDropTarget: (dropTargetId: string | null) => ({ dropTargetId }),
+        updateDraggedViewDropTarget: (dropTargetId: string | null) => ({
+            dropTargetId,
+        }),
         clearDraggedViewState: true,
         moveDraggedViewToDropTarget: (viewId: string, dropTargetId: string | null) => ({ viewId, dropTargetId }),
         openUnsavedQuery: (record: Record<string, any>) => ({ record }),
@@ -2498,7 +2515,10 @@ export const queryDatabaseLogic = kea<queryDatabaseLogicType>([
             {
                 showAllTables: (state, { folderId, connectionId }) => {
                     const key = getExpandedFoldersConnectionKey(connectionId)
-                    return { ...state, [key]: Array.from(new Set([...(state[key] ?? []), folderId])) }
+                    return {
+                        ...state,
+                        [key]: Array.from(new Set([...(state[key] ?? []), folderId])),
+                    }
                 },
             },
         ],
@@ -2517,7 +2537,7 @@ export const queryDatabaseLogic = kea<queryDatabaseLogicType>([
             },
         ],
         editingPropertyDefinition: [
-            null as EnterprisePropertyDefinitionApi | null,
+            null as EditablePropertyDefinition | null,
             {
                 openPropertyDefinitionEditor: (_, { propertyDefinition }) => propertyDefinition,
                 closePropertyDefinitionEditor: () => null,
@@ -2717,7 +2737,10 @@ export const queryDatabaseLogic = kea<queryDatabaseLogicType>([
         pendingViewFolderOverrides: [
             {} as Record<string, string | null>,
             {
-                setPendingViewFolderOverride: (state, { viewId, folderId }) => ({ ...state, [viewId]: folderId }),
+                setPendingViewFolderOverride: (state, { viewId, folderId }) => ({
+                    ...state,
+                    [viewId]: folderId,
+                }),
                 clearPendingViewFolderOverride: (state, { viewId }) => {
                     const nextState = { ...state }
                     delete nextState[viewId]
@@ -2790,12 +2813,18 @@ export const queryDatabaseLogic = kea<queryDatabaseLogicType>([
             const environmentId = String(values.currentTeamIdStrict)
             try {
                 const plan =
-                    view.plan ?? (await warehouseSavedQueriesRenamePlanCreate(environmentId, view.id, { name }))
+                    view.plan ??
+                    (await warehouseSavedQueriesRenamePlanCreate(environmentId, view.id, {
+                        name,
+                    }))
                 if (!view.plan && (plan.dependents.length > 0 || plan.blocked.length > 0 || plan.joins.length > 0)) {
                     actions.setRenameViewPlan(plan)
                     return
                 }
-                await warehouseSavedQueriesRenameCreate(environmentId, view.id, { name, plan_token: plan.plan_token })
+                await warehouseSavedQueriesRenameCreate(environmentId, view.id, {
+                    name,
+                    plan_token: plan.plan_token,
+                })
                 actions.loadDataWarehouseSavedQueries()
                 actions.loadJoins()
                 actions.refreshDatabaseSchema()
@@ -3298,9 +3327,9 @@ export const queryDatabaseLogic = kea<queryDatabaseLogicType>([
                     loadPropertyDefinitions: actions.loadPropertyDefinitions,
                 }
 
-                for (const category of ['Popular', 'PostHog']) {
+                for (const category of ['Popular', 'Hoggium']) {
                     const matches = relevantPosthogTables.filter(([table]) =>
-                        category === 'PostHog' ? table.name.startsWith('posthog.') : !table.name.startsWith('posthog.')
+                        category === 'Hoggium' ? table.name.startsWith('posthog.') : !table.name.startsWith('posthog.')
                     )
                     if (matches.length > 0) {
                         const folder = createSourceFolderNode(
@@ -3353,7 +3382,10 @@ export const queryDatabaseLogic = kea<queryDatabaseLogicType>([
                 const draftsChildren: TreeDataItem[] = []
                 const matchedFolderMap = new Map<
                     string,
-                    { folder: DataWarehouseSavedQueryFolder; matches: FuseSearchMatch[] | null }
+                    {
+                        folder: DataWarehouseSavedQueryFolder
+                        matches: FuseSearchMatch[] | null
+                    }
                 >()
                 const viewChildrenByFolderId = new Map<string, TreeDataItem[]>()
 
@@ -3554,7 +3586,10 @@ export const queryDatabaseLogic = kea<queryDatabaseLogicType>([
                     savedQuerySchemaTables: allTablesMap,
                 })
                 const expandedLazyNodeIds = new Set(expandedFolders.filter(isLazyNodeId))
-                const hydration: TableFieldsHydration = { databaseFieldsComplete, tableFieldsStatus }
+                const hydration: TableFieldsHydration = {
+                    databaseFieldsComplete,
+                    tableFieldsStatus,
+                }
                 const tableNodeOptions: FieldTraversalOptions = {
                     expandedLazyNodeIds,
                     propertyDefinitionLists,
@@ -3569,9 +3604,9 @@ export const queryDatabaseLogic = kea<queryDatabaseLogicType>([
                 } else if (databaseLoading && posthogTables.length === 0 && dataWarehouseTables.length === 0) {
                     sourcesChildren.push(...createSkeletonNodes('sources-loading'))
                 } else {
-                    for (const category of ['Popular', 'PostHog']) {
+                    for (const category of ['Popular', 'Hoggium']) {
                         const tables = posthogTables.filter((table) =>
-                            category === 'PostHog'
+                            category === 'Hoggium'
                                 ? table.name.startsWith('posthog.')
                                 : !table.name.startsWith('posthog.')
                         )

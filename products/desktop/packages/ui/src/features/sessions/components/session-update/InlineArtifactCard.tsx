@@ -1,26 +1,26 @@
 import { ArrowSquareOutIcon } from "@phosphor-icons/react";
-import { groupRunArtifactVersions } from "@posthog/core/canvas/runArtifactSchemas";
+import { groupRunArtifactVersions } from "@hoggium/core/canvas/runArtifactSchemas";
 import { Button } from "@posthog/quill";
-import { openPrInReview } from "@posthog/ui/features/code-review/openPrInReview";
-import { usePrArtifact } from "@posthog/ui/features/git-interaction/usePrArtifact";
-import { openRightPanelSide } from "@posthog/ui/features/navigation/rightPanelSide";
-import { usePanelLayoutStore } from "@posthog/ui/features/panels/panelLayoutStore";
-import { readUploadedArtifactName } from "@posthog/ui/features/sessions/components/session-update/inlineArtifacts";
+import { openPrInReview } from "@hoggium/ui/features/code-review/openPrInReview";
+import { usePrArtifact } from "@hoggium/ui/features/git-interaction/usePrArtifact";
+import { openRightPanelSide } from "@hoggium/ui/features/navigation/rightPanelSide";
+import { usePanelLayoutStore } from "@hoggium/ui/features/panels/panelLayoutStore";
+import { readUploadedArtifactName } from "@hoggium/ui/features/sessions/components/session-update/inlineArtifacts";
 import {
   type ToolViewProps,
   useToolCallStatus,
-} from "@posthog/ui/features/sessions/components/session-update/toolCallUtils";
-import { useSessionSelector } from "@posthog/ui/features/sessions/sessionStore";
-import { useRunArtifacts } from "@posthog/ui/features/sessions/useRunArtifacts";
-import { useSessionTaskId } from "@posthog/ui/features/sessions/useSessionTaskId";
+} from "@hoggium/ui/features/sessions/components/session-update/toolCallUtils";
+import { useSessionSelector } from "@hoggium/ui/features/sessions/sessionStore";
+import { useRunArtifacts } from "@hoggium/ui/features/sessions/useRunArtifacts";
+import { useSessionTaskId } from "@hoggium/ui/features/sessions/useSessionTaskId";
 import {
   ArtifactCard,
   stopCardOpen,
-} from "@posthog/ui/primitives/ArtifactCard";
-import { FileIcon } from "@posthog/ui/primitives/FileIcon";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
-import { openExternalUrl } from "@posthog/ui/shell/openExternal";
-import { formatFileSize } from "@posthog/ui/utils/formatFileSize";
+} from "@hoggium/ui/primitives/ArtifactCard";
+import { FileIcon } from "@hoggium/ui/primitives/FileIcon";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
+import { openExternalUrl } from "@hoggium/ui/shell/openExternal";
+import { formatFileSize } from "@hoggium/ui/utils/formatFileSize";
 import { useMemo } from "react";
 
 /** Opens the session's artifacts panel, where the run's other deliverables are. */

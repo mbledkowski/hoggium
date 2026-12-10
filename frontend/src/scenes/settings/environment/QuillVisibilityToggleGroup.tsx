@@ -1,6 +1,6 @@
 import { useId } from 'react'
 
-import { Field, FieldLabel, ToggleGroup, ToggleGroupItem } from '@posthog/quill'
+import { Field, FieldLabel, ToggleGroup, ToggleGroupItem } from '@hoggium/quill'
 
 export function QuillVisibilityToggleGroup({
     isPrivate,

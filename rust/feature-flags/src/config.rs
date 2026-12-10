@@ -270,7 +270,7 @@ impl FromStr for PoolerStatementTimeoutPools {
 /// Per-team /flags request/response body logging config.
 /// Parses JSON from FLAGS_LOG_BODIES_TEAMS environment variable, also refreshed
 /// at runtime from posthog_instancesetting (key:
-/// `constance:posthog:FLAGS_LOG_BODIES_TEAMS`).
+/// `constance:hoggium:FLAGS_LOG_BODIES_TEAMS`).
 ///
 /// Format: {"team_id": ["pattern", ...], ...}
 /// Each team must specify at least one pattern; the response's `flags` map is
@@ -1350,7 +1350,16 @@ impl Config {
             db_pool_warn_utilization: 0.8,
             billing_limiter_cache_ttl_secs: 5,
             otel_export_timeout_secs: 3,
-            maxmind_db_path: "".to_string(),
+            maxmind_db_path: Path::new(env!("CARGO_MANIFEST_DIR"))
+                .parent()
+                .unwrap()
+                .parent()
+                .unwrap()
+                .join("share")
+                .join("test-fixtures")
+                .join("GeoLite2-City-Test.mmdb")
+                .to_string_lossy()
+                .into_owned(),
             enable_metrics: false,
             team_ids_to_track: TeamIdCollection::All,
             cohort_cache_capacity_bytes: 268_435_456, // 256 MB

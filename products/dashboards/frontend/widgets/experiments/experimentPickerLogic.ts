@@ -1,6 +1,7 @@
 import { MakeLogicType, actions, connect, kea, key, listeners, path, props, reducers } from 'kea'
 import { loaders } from 'kea-loaders'
 
+import { preflightLogic } from 'lib/logic/preflightLogic'
 import { teamLogic } from 'scenes/teamLogic'
 
 import { experimentsList, experimentsRetrieve } from 'products/experiments/frontend/generated/api'
@@ -143,15 +144,26 @@ export const experimentPickerLogic = kea<experimentPickerLogicType>([
 
     listeners(({ actions, values }) => ({
         setSearch: () => {
+            if (!preflightLogic.values.proprietaryFeaturesAvailable) {
+                return
+            }
             actions.loadOptions({ debounce: true })
         },
         ensureOptionsLoaded: () => {
-            if (!values.hasLoadedOptions && !values.experimentOptionsLoading) {
+            if (
+                preflightLogic.values.proprietaryFeaturesAvailable &&
+                !values.hasLoadedOptions &&
+                !values.experimentOptionsLoading
+            ) {
                 actions.loadOptions({ debounce: false })
             }
         },
         ensureSelectedLoaded: ({ experimentId }) => {
-            if (values.selectedExperiment?.id === experimentId || values.selectedExperimentLoading) {
+            if (
+                !preflightLogic.values.proprietaryFeaturesAvailable ||
+                values.selectedExperiment?.id === experimentId ||
+                values.selectedExperimentLoading
+            ) {
                 return
             }
             actions.loadSelectedExperiment({ experimentId })

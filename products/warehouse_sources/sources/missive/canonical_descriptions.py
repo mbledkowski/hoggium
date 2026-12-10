@@ -43,7 +43,7 @@ CANONICAL_DESCRIPTIONS: CanonicalDescriptions = {
         "docs_url": f"{_DOCS}#list-conversation-messages",
         "columns": {
             "id": "Message UUID.",
-            "conversation_id": "UUID of the conversation that holds the message. Added by PostHog.",
+            "conversation_id": "UUID of the conversation that holds the message. Added by Hoggium.",
             "type": "Message type, such as `email`, `custom_email`, `twilio_message` or `messenger_message`.",
             "preview": "Short text preview of the message body.",
             "delivered_at": "Unix timestamp when the message was delivered.",
@@ -68,7 +68,7 @@ CANONICAL_DESCRIPTIONS: CanonicalDescriptions = {
         "docs_url": f"{_DOCS}#list-conversation-comments",
         "columns": {
             "id": "Comment UUID.",
-            "conversation_id": "UUID of the conversation that holds the comment. Added by PostHog.",
+            "conversation_id": "UUID of the conversation that holds the comment. Added by Hoggium.",
             "body": "Text content of the comment.",
             "created_at": "Unix timestamp when the comment was created.",
             "mentions": "User mentions in the comment, with their position in the body text.",
@@ -82,7 +82,7 @@ CANONICAL_DESCRIPTIONS: CanonicalDescriptions = {
         "docs_url": f"{_DOCS}#list-conversation-posts",
         "columns": {
             "id": "Post UUID.",
-            "conversation_id": "UUID of the conversation that holds the post. Added by PostHog.",
+            "conversation_id": "UUID of the conversation that holds the post. Added by Hoggium.",
             "created_at": "Unix timestamp when the post was created.",
             "username": "Name shown as the post author.",
             "username_icon": "Image URL shown as the post author avatar.",
@@ -157,7 +157,7 @@ CANONICAL_DESCRIPTIONS: CanonicalDescriptions = {
             "id": "Contact group UUID.",
             "name": "Contact group name.",
             "kind": "`group` for a group of unrelated contacts, or `organization` for a business.",
-            "contact_book": "UUID of the contact book that holds the group. Added by PostHog.",
+            "contact_book": "UUID of the contact book that holds the group. Added by Hoggium.",
         },
     },
     "organizations": {

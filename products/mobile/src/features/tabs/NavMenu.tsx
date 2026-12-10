@@ -3,12 +3,10 @@ import { ScrollView, Text, View } from 'react-native'
 import { useAuthStore } from '@/auth/authStore'
 import { ProjectSheet } from '@/features/projects/ProjectSheet'
 import { InternalUsersToggle } from '@/features/settings/InternalUsersToggle'
-import type { PostHogStatus } from '@/features/status/usePostHogStatus'
 import { track } from '@/lib/analytics'
 import { FloatingCard } from '@/ui/FloatingCard'
 import { ChevronUpDownIcon } from '@/ui/icons/ChevronUpDownIcon'
 import { ExternalLinkIcon } from '@/ui/icons/ExternalLinkIcon'
-import { GlobeIcon } from '@/ui/icons/GlobeIcon'
 import { GripIcon } from '@/ui/icons/GripIcon'
 import { PinIcon } from '@/ui/icons/PinIcon'
 import { SettingsIcon } from '@/ui/icons/SettingsIcon'
@@ -37,8 +35,6 @@ interface NavMenuProps {
         showInternalUsersToggle: boolean
     } | null
     onClose: () => void
-    status: PostHogStatus
-    onOpenStatus: () => void
     onSettings: () => void
     onSignOut: () => void
     /** Replaces the rows with the sign-out confirmation. */
@@ -83,8 +79,6 @@ export function NavMenu({
     navList,
     onClose,
     onSettings,
-    status: { summary: statusUpdate, indicatorColor },
-    onOpenStatus,
     onSignOut,
     confirmingSignOut,
     signOutPending,
@@ -158,38 +152,6 @@ export function NavMenu({
                         />
                     ) : (
                         <>
-                            <Pressable44
-                                accessibilityRole="link"
-                                accessibilityLabel={
-                                    statusUpdate
-                                        ? `PostHog status: ${statusUpdate}`
-                                        : indicatorColor
-                                          ? 'PostHog status: All systems operational'
-                                          : 'PostHog status'
-                                }
-                                pressedBackground={colors.sunken}
-                                style={styles.row}
-                                onPress={onOpenStatus}
-                                testID="nav-status"
-                            >
-                                {indicatorColor ? (
-                                    <View style={styles.statusIcon}>
-                                        <View style={[styles.statusDot, { backgroundColor: colors[indicatorColor] }]} />
-                                    </View>
-                                ) : (
-                                    <GlobeIcon size={iconSizes.control} />
-                                )}
-                                <View style={styles.statusBody}>
-                                    <Text style={styles.statusTitle}>PostHog status</Text>
-                                    {statusUpdate ? (
-                                        <Text style={styles.statusSummary} numberOfLines={2}>
-                                            {statusUpdate}
-                                        </Text>
-                                    ) : null}
-                                </View>
-                                <ExternalLinkIcon size={iconSizes.small} color={colors.tertiary} />
-                            </Pressable44>
-                            <View style={[styles.divider, styles.sectionDivider]} />
                             {navList ? (
                                 <>
                                     {navList.showInternalUsersToggle ? (
@@ -283,11 +245,6 @@ const useStyles = createStyles(({ colors }) => ({
         paddingHorizontal: 14,
         borderRadius: radii.menuRow,
     },
-    statusIcon: { width: iconSizes.control, alignItems: 'center' },
-    statusDot: { width: 10, height: 10, borderRadius: 5 },
-    statusBody: { flex: 1 },
-    statusTitle: { ...type.menuRow, color: colors.ink },
-    statusSummary: { ...type.meta, color: colors.muted },
     rowLabel: {
         ...type.menuRow,
         color: colors.ink,

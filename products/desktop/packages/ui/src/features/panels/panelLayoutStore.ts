@@ -1,5 +1,5 @@
-import { contentHash } from "@posthog/core/code-review/contentHash";
-import type { InjectedBlock } from "@posthog/core/editor/injectedBlocks";
+import { contentHash } from "@hoggium/core/code-review/contentHash";
+import type { InjectedBlock } from "@hoggium/core/editor/injectedBlocks";
 import {
   addRecentFile,
   addActionTab as coreAddActionTab,
@@ -19,12 +19,12 @@ import {
   updateTabMetadata as coreUpdateTabMetadata,
   createInitialTaskLayout,
   splitPanelTree,
-} from "@posthog/core/panels/panelLayoutTransforms";
+} from "@hoggium/core/panels/panelLayoutTransforms";
 import {
   activeArtifactId,
   createFileTabId,
-} from "@posthog/core/panels/panelStoreHelpers";
-import { findTabInTree } from "@posthog/core/panels/panelTree";
+} from "@hoggium/core/panels/panelStoreHelpers";
+import { findTabInTree } from "@hoggium/core/panels/panelTree";
 import { ANALYTICS_EVENTS, getFileExtension } from "@posthog/shared";
 import {
   createJSONStorage,

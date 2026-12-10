@@ -921,7 +921,7 @@ export const logsViewerDataLogic = kea<logsViewerDataLogicType>([
                             fatal: 'danger-dark',
                             error: 'danger',
                             warn: 'warning',
-                            info: 'brand-blue',
+                            info: 'data-color-1',
                             debug: 'muted',
                             trace: 'muted-alt',
                         }[name],

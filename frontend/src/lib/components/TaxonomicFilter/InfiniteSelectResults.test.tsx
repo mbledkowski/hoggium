@@ -125,20 +125,37 @@ describe('InfiniteSelectResults - CategoryPill logic mounting', () => {
     })
 
     describe('getCategoryPillDisabledReason', () => {
-        it.each<[string, boolean, TaxonomicFilterGroupType, boolean, string | null]>([
-            ['interactive pill has no disabled reason', true, TaxonomicFilterGroupType.Wildcards, false, null],
+        it.each<[string, boolean, TaxonomicFilterGroupType, boolean, string | undefined, string | null]>([
+            [
+                'interactive pill has no disabled reason',
+                true,
+                TaxonomicFilterGroupType.Wildcards,
+                false,
+                'This feature is unavailable on this installation',
+                null,
+            ],
             [
                 'empty Wildcards on free plan shows the paygate copy',
                 false,
                 TaxonomicFilterGroupType.Wildcards,
                 false,
+                undefined,
                 'Wildcard groups are only available on paid plans',
+            ],
+            [
+                'empty Wildcards without proprietary features shows the unavailable reason',
+                false,
+                TaxonomicFilterGroupType.Wildcards,
+                false,
+                'This feature is unavailable on this installation',
+                'This feature is unavailable on this installation',
             ],
             [
                 'empty Wildcards on a paid plan falls back to "No results"',
                 false,
                 TaxonomicFilterGroupType.Wildcards,
                 true,
+                undefined,
                 'No results',
             ],
             [
@@ -146,10 +163,13 @@ describe('InfiniteSelectResults - CategoryPill logic mounting', () => {
                 false,
                 TaxonomicFilterGroupType.Events,
                 false,
+                'This feature is unavailable on this installation',
                 'No results',
             ],
-        ])('%s', (_name, canInteract, groupType, hasPathsAdvanced, expected) => {
-            expect(getCategoryPillDisabledReason(canInteract, groupType, hasPathsAdvanced)).toBe(expected)
+        ])('%s', (_name, canInteract, groupType, hasPathsAdvanced, unavailableReason, expected) => {
+            expect(getCategoryPillDisabledReason(canInteract, groupType, hasPathsAdvanced, unavailableReason)).toBe(
+                expected
+            )
         })
     })
 })

@@ -56,11 +56,11 @@ FORECAST_DETECTOR_REFUSED_MESSAGE = (
 
 FORECAST_DETECTOR_REJECTED_MESSAGE = (
     "The forecast service refused this check. The alert is still on and the next check tries again. "
-    "If this keeps happening, contact support."
+    "If this keeps happening, contact your instance administrator."
 )
 
 FORECAST_DETECTOR_NOT_CONFIGURED_MESSAGE = (
-    "Forecasts are not available on this PostHog deployment. The alert is still on. To keep it running now, "
+    "Forecasts are not available on this Hoggium deployment. The alert is still on. To keep it running now, "
     "switch it to a statistical detector."
 )
 
@@ -92,8 +92,8 @@ _CHECK_MESSAGES = _OwnerMessages(
 _PREVIEW_MESSAGES = _OwnerMessages(
     paused_suffix="",
     refused="The forecast service is not accepting previews for this project.",
-    rejected="The forecast service refused this preview. Try it again, and contact support if this keeps happening.",
-    not_configured="Forecasts are not available on this PostHog deployment. Use a statistical detector instead.",
+    rejected="The forecast service refused this preview. Try it again, and contact your instance administrator if this keeps happening.",
+    not_configured="Forecasts are not available on this Hoggium deployment. Use a statistical detector instead.",
 )
 
 

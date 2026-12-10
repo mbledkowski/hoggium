@@ -79,7 +79,7 @@ class SdkReleaseAssessmentSerializer(serializers.Serializer):
         help_text=(
             "Relative URL path (starting with /project/{id}/) for the Activity > Explore page "
             "pre-filtered to events captured with this lib and lib_version over the last 7 days. "
-            "Combine with the user's PostHog host (e.g. us.posthog.com) for a clickable link."
+            "Combine with the user's Hoggium host (e.g. us.posthog.com) for a clickable link."
         ),
     )
 
@@ -149,7 +149,7 @@ class SdkHealthReportSerializer(serializers.Serializer):
     )
     needs_updating_count = serializers.IntegerField(help_text="Number of SDKs that need updating.")
     team_sdk_count = serializers.IntegerField(
-        help_text="Number of distinct PostHog SDKs the project is actively using."
+        help_text="Number of distinct SDKs the project is actively using."
     )
     sdks = SdkAssessmentSerializer(many=True, help_text="Per-SDK health assessments.")
 
@@ -166,7 +166,7 @@ class SdkHealthViewSet(TeamAndOrgViewSetMixin, viewsets.ViewSet):
     @extend_schema(
         summary="Get SDK health report for a project",
         description=(
-            "Returns a pre-digested health assessment of the PostHog SDKs the project is using. "
+            "Returns a pre-digested health assessment of the SDKs the project is using. "
             "Covers which SDKs are current vs outdated (smart-semver rules with grace periods "
             "and traffic-percentage thresholds), per-version breakdown, and a human-readable "
             "reason for each assessment. Use this to diagnose SDK version issues, surface upgrade "

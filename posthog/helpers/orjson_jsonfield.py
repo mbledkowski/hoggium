@@ -6,7 +6,7 @@ itself. Every jsonb read therefore parses in Python via ``JSONField.from_db_valu
 columns once, and ``ArrayField(JSONField)`` once per element (psycopg splits the array in C,
 each element still raw text). orjson parses that text ~2.5-3.6x faster than stdlib ``json``,
 so swapping the parser at this one method claws back CPU across every model and product with
-no schema, query, or per-field changes. Applied once from ``PostHogConfig.ready()``, gated by
+no schema, query, or per-field changes. Applied once from ``HoggiumConfig.ready()``, gated by
 ``settings.JSONFIELD_ORJSON_DECODE`` (default on) so it can be disabled via env given the
 process-wide blast radius.
 

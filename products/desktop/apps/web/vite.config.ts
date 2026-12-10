@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import { TanStackRouterVite } from "@tanstack/router-plugin/vite";
 import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import { posthogSrcAliases } from "./vite.aliases";
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
@@ -42,43 +42,62 @@ function manualChunks(id: string): string | undefined {
   return undefined;
 }
 
-export default defineConfig({
-  plugins: [
-    // Splits each route's component into its own lazy chunk (autoCodeSplitting),
-    // so the browser only downloads a screen's code when it's navigated to. Must
-    // precede react() so it transforms the route files first. Points at the same
-    // shared routes dir + generated tree as apps/code's electron.vite.config.ts,
-    // so both hosts produce an identical routeTree.gen.ts.
-    TanStackRouterVite({
-      target: "react",
-      autoCodeSplitting: true,
-      routesDirectory: path.resolve(dir, "../../packages/ui/src/router/routes"),
-      generatedRouteTree: path.resolve(
-        dir,
-        "../../packages/ui/src/router/routeTree.gen.ts",
-      ),
-    }),
-    react(),
-    tailwindcss(),
-  ],
-  // Load .env from the repo root (mirrors apps/code's loadEnv(mode, "../..")) so
-  // VITE_POSTHOG_API_KEY / _HOST / _UI_HOST resolve here just as they do on
-  // desktop. Without this, envDir defaults to apps/web (no .env) and posthog-js
-  // never gets a key.
-  envDir: path.resolve(dir, "../.."),
-  resolve: {
-    alias: posthogSrcAliases,
-  },
-  server: {
-    port: 5273,
-    // Playwright (tests/e2e) writes traces/reports under the app root while the
-    // dev server it drives is running; without this, each write triggers an HMR
-    // reload that can reload the page mid-navigation and flake a test.
-    watch: {
-      ignored: ["**/tests/playwright-results/**", "**/playwright-report/**"],
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, path.resolve(dir, "../.."), "");
+
+  return {
+    plugins: [
+      // Splits each route's component into its own lazy chunk (autoCodeSplitting),
+      // so the browser only downloads a screen's code when it's navigated to. Must
+      // precede react() so it transforms the route files first. Points at the same
+      // shared routes dir + generated tree as apps/code's electron.vite.config.ts,
+      // so both hosts produce an identical routeTree.gen.ts.
+      TanStackRouterVite({
+        target: "react",
+        autoCodeSplitting: true,
+        routesDirectory: path.resolve(dir, "../../packages/ui/src/router/routes"),
+        generatedRouteTree: path.resolve(
+          dir,
+          "../../packages/ui/src/router/routeTree.gen.ts",
+        ),
+      }),
+      react(),
+      tailwindcss(),
+    ],
+    // Load .env from the repo root (mirrors apps/code's loadEnv(mode, "../..")) so
+    // VITE_POSTHOG_API_KEY / _HOST / _UI_HOST resolve here just as they do on
+    // desktop. Without this, envDir defaults to apps/web (no .env) and posthog-js
+    // never gets a key.
+    envDir: path.resolve(dir, "../.."),
+    resolve: {
+      alias: posthogSrcAliases,
     },
-  },
-  build: {
-    rollupOptions: { output: { manualChunks } },
-  },
+    server: {
+      port: 5273,
+      // Playwright (tests/e2e) writes traces/reports under the app root while the
+      // dev server it drives is running; without this, each write triggers an HMR
+      // reload that can reload the page mid-navigation and flake a test.
+      watch: {
+        ignored: ["**/tests/playwright-results/**", "**/playwright-report/**"],
+      },
+    },
+    build: {
+      rollupOptions: { output: { manualChunks } },
+    },
+    define: {
+      "import.meta.env.VITE_POSTHOG_CUSTOM_CLOUD_BUILD": JSON.stringify("true"),
+      "import.meta.env.HOGGIUM_INSTANCE_URL": JSON.stringify(
+        env.HOGGIUM_INSTANCE_URL || "",
+      ),
+      "import.meta.env.HOGGIUM_OAUTH_CLIENT_ID": JSON.stringify(
+        env.HOGGIUM_OAUTH_CLIENT_ID || "",
+      ),
+      "import.meta.env.HOGGIUM_GATEWAY_URL": JSON.stringify(
+        env.HOGGIUM_GATEWAY_URL || "",
+      ),
+      "import.meta.env.HOGGIUM_DOWNLOAD_URL": JSON.stringify(
+        env.HOGGIUM_DOWNLOAD_URL || "",
+      ),
+    },
+  };
 });

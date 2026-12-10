@@ -92,13 +92,13 @@ export const PostHogConfig = z
         host: HostSchema.meta({ format: 'uri' })
             .optional()
             .describe(
-                'The PostHog host for this project, like https://eu.posthog.com. With projectId, it picks which of your hog logins commands in this folder use. `hog auth login` writes it, and other commands stop when your credentials are for another host. --host and HOG_HOST override it.'
+                'The Hoggium host for this project, like http://localhost:8010. With projectId, it picks which of your hog logins commands in this folder use. `hog auth login` writes it, and other commands stop when your credentials are for another host. --host and HOG_HOST override it.'
             ),
         projectId: z
             .union([z.int().positive(), z.string().regex(/^\d+$/)])
             .optional()
             .describe(
-                'The PostHog project ID, like the 2 in https://us.posthog.com/project/2. Each project keeps its own hog login, and this picks the one commands in this folder use. `hog auth login` writes it. HOG_PROJECT_ID overrides it. Never put a personal API key here.'
+                'The Hoggium project ID, like the 2 in http://localhost:8010/project/2. Each project keeps its own hog login, and this picks the one commands in this folder use. `hog auth login` writes it. HOG_PROJECT_ID overrides it. Never put a personal API key here.'
             ),
         errorTracking: ErrorTracking.optional(),
         cli: z
@@ -107,18 +107,16 @@ export const PostHogConfig = z
                     .boolean()
                     .optional()
                     .describe('Exit with code 0 when a command fails, like --no-fail. HOG_NO_FAIL overrides it.'),
+                // Deprecated and ignored: hog no longer sends telemetry or checks for updates in
+                // the background, but old files that set these still parse.
                 telemetry: z
                     .boolean()
                     .optional()
-                    .describe(
-                        'false stops hog from sending anonymous usage data to PostHog for everyone working in this folder.'
-                    ),
+                    .describe('Deprecated: hog sends no telemetry. This setting has no effect.'),
                 updateCheck: z
                     .boolean()
                     .optional()
-                    .describe(
-                        'false stops every update check for everyone working in this folder, except the one `hog setup` runs. HOG_NO_UPDATE_CHECK does the same.'
-                    ),
+                    .describe('Deprecated: hog checks for updates only for `hog setup`. This setting has no effect.'),
                 rateLimit: z
                     .number()
                     .int()
@@ -147,7 +145,7 @@ export const PostHogConfig = z
             .optional()
             .describe('The typed SDKs `hog schema pull` generates, by language. posthog-cli reads the same entries.'),
     })
-    .describe('Settings for the PostHog CLI. Never put API keys here: use `hog auth login` or environment variables.')
+    .describe('Settings for the Hoggium CLI. Never put API keys here: use `hog auth login` or environment variables.')
 
 export type PostHogConfig = z.infer<typeof PostHogConfig>
 

@@ -1,6 +1,5 @@
+import { Button, Tabs, TabsContent, TabsList, TabsTrigger, Text, cn } from '@hoggium/quill'
 import { useActions, useValues } from 'kea'
-
-import { Button, Tabs, TabsContent, TabsList, TabsTrigger, Text, cn } from '@posthog/quill'
 
 import { LinkPrimitive } from 'lib/lemon-ui/Link'
 
@@ -83,7 +82,7 @@ export const ContentAutopilotBrandDetail = (): JSX.Element | null => {
                     type="error"
                     action={{ children: 'Try again', onClick: loadDetail, loading: detailLoading }}
                 >
-                    Couldn't load this brand. Try again, and if it keeps happening contact support.
+                    Couldn't load this brand. Try again, and if it keeps happening contact your instance administrator.
                 </AiVisibilityBanner>
             ) : !detail || !kpis ? (
                 <ContentAutopilotBrandDetailSkeleton />

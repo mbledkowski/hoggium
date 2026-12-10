@@ -53,7 +53,7 @@ ALL_CONDITIONS_PINNED = "all_conditions_pinned"
 # assignment, so they bias the comparison unless the analysis excludes them, for example as test users.
 SOME_CONDITIONS_PINNED = "some_conditions_pinned"
 # Every condition that includes users pins a variant by the value of one property, so the code that sets the
-# property assigns the variants. The comparison is valid if that code assigns at random, which PostHog can't see.
+# property assigns the variants. The comparison is valid if that code assigns at random, which Hoggium can't see.
 ASSIGNED_BY_PROPERTY = "assigned_by_property"
 # Every condition that includes users pins a variant and matches only some users, so only those users enter the
 # experiment and everyone else gets no variant. Usually a test set-up, such as a list of the team's own users.
@@ -148,7 +148,7 @@ def forced_variant_release_condition(ctx: HealthContext) -> CheckOutcome:
         return _finding(
             subcode=ASSIGNED_BY_PROPERTY,
             severity=ExperimentHealthFindingSeverity.INFO,
-            title="Variants are assigned outside PostHog",
+            title="Variants are assigned outside Hoggium",
             detail=_assigned_by_property_detail(variant_property.key, set_after_launch.sentence),
             pinned_numbers=pinned_numbers,
             pinned_keys=pinned_keys,
@@ -377,7 +377,7 @@ def _assigned_by_property_detail(variant_property: str, set_after_launch: str) -
     return (
         "Each release condition that includes users serves one variant to the users with one value of the property "
         f'"{variant_property}". So the code that sets "{variant_property}" assigns the variants, not '
-        f"PostHog.{set_after_launch} If it assigns at random, each variant gets similar users. If it "
+        f"Hoggium.{set_after_launch} If it assigns at random, each variant gets similar users. If it "
         "assigns by who the users are, for example by plan or country, a difference in the results can come from "
         "those users and not from the variant."
     )

@@ -3,20 +3,20 @@ import {
   GithubLogoIcon,
   GitlabLogoIcon,
 } from "@phosphor-icons/react";
-import type { GitProviderRepositoriesResult } from "@posthog/core/integrations/gitProviderService";
+import type { GitProviderRepositoriesResult } from "@hoggium/core/integrations/gitProviderService";
 import {
   GIT_PROVIDER_CAPABILITIES,
   GIT_PROVIDER_LABELS,
   type GitProviderKind,
   type GitProviderRepository,
-} from "@posthog/core/integrations/gitProviders";
+} from "@hoggium/core/integrations/gitProviders";
 import { Badge, Button, Text } from "@posthog/quill";
 import {
   SettingsCard,
   SettingsSection,
-} from "@posthog/ui/features/settings/components/SettingsCard";
-import { Spinner } from "@posthog/ui/primitives/Spinner";
-import { openUrlInBrowser } from "@posthog/ui/utils/browser";
+} from "@hoggium/ui/features/settings/components/SettingsCard";
+import { Spinner } from "@hoggium/ui/primitives/Spinner";
+import { openUrlInBrowser } from "@hoggium/ui/utils/browser";
 import { useState } from "react";
 
 const PROVIDER_ICONS: Record<GitProviderKind, typeof GithubLogoIcon> = {
@@ -90,7 +90,7 @@ export function SourceControlRepositoriesList({
           <div className="px-3.5 py-3">
             <Text size="xs" variant="muted">
               No repositories yet. Connect GitHub above, or connect a GitLab
-              project in the PostHog project settings.
+              project in the Hoggium project settings.
             </Text>
           </div>
         ) : (

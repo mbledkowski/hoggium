@@ -332,7 +332,7 @@
         // The checked-in sprites must be refreshed with it
         '@posthog/hedgehog-mode',
         // First-party prereleases that move with code changes
-        '@posthog/quill*',
+        '@hoggium/quill*',
         // These need code changes
         '@segment/action-destinations',
         '@segment/actions-core',

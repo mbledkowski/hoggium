@@ -13,7 +13,7 @@ import { VirtualizedThread } from './VirtualizedThread'
 // twice (open-at-bottom flicker + the streaming stick-to-bottom crash). Each row is wrapped in
 // `VirtualizedThread.Row` like the real consumer does.
 const meta: Meta = {
-    title: 'Products/PostHog AI/VirtualizedThread',
+    title: 'Products/Hoggium AI/VirtualizedThread',
     tags: ['autodocs'],
 }
 export default meta

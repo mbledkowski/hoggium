@@ -176,8 +176,8 @@ class ReviewTrigger(LabeledStrEnum):
     BOT_ADMISSION = "bot_admission", "Bot author"
     # A project member asked for this review through the API.
     MANUAL = "manual", "Manual"
-    # A clean PostHog Review run started this review. It is silent: only an approval reaches the PR.
-    REVIEWHOG_CLEAN = "reviewhog_clean", "Clean PostHog Review"
+    # A clean Hoggium Review run started this review. It is silent: only an approval reaches the PR.
+    REVIEWHOG_CLEAN = "reviewhog_clean", "Clean Hoggium Review"
     # The repo is in LABEL mode, so the trigger label opted this PR in.
     LABEL = "label", "Label"
     # The repo reviews every relevant PR event.

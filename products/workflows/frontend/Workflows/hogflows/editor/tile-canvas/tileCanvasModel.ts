@@ -792,7 +792,16 @@ export const QUICK_ADD_ATTR = 'workflow-tile-quick-add'
 export const MOVING_STEP_ATTR = 'data-workflow-moving-step'
 
 export type PaletteItem<Command extends PaletteCommand = PaletteCommand> =
-    | { kind: 'step'; key: string; section: string; label: string; description?: string; step: CreateActionType }
+    | {
+          kind: 'step'
+          key: string
+          section: string
+          label: string
+          description?: string
+          step: CreateActionType
+          /** Set when this step cannot be added on this installation. */
+          unavailableReason?: string
+      }
     | { kind: 'command'; key: string; section: string; label: string; description?: string; command: Command }
 
 /** Two destinations can share a name, so the key also carries the template the step runs. */
@@ -808,7 +817,8 @@ const matches = (query: string, texts: (string | undefined)[]): boolean =>
 export function filterPaletteItems<Command extends PaletteCommand>(
     query: string,
     sections: PaletteSection[],
-    commands: Command[]
+    commands: Command[],
+    stepUnavailable?: (step: CreateActionType) => string | undefined
 ): PaletteItem<Command>[] {
     const trimmed = query.trim()
     const steps = sections.flatMap(({ title, steps }) =>
@@ -822,6 +832,7 @@ export function filterPaletteItems<Command extends PaletteCommand>(
                     label: step.name,
                     description: step.description,
                     step,
+                    unavailableReason: stepUnavailable?.(step),
                 })
             )
     )

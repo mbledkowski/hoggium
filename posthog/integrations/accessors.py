@@ -308,7 +308,7 @@ class IntegrationReader:
 
     @instrumented("usages")
     def usages(self, team_id: int, id: int) -> builtins.list[IntegrationUsage]:
-        """The PostHog objects of the team that use the row. See `usages.py`."""
+        """The Hoggium objects of the team that use the row. See `usages.py`."""
         row = self._backend.get(self._scope(), team_id=team_id, id=id)
         return integration_usages(team_id, row.id)
 

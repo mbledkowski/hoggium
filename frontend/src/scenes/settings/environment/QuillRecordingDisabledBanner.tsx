@@ -1,4 +1,4 @@
-import { Item, ItemContent, ItemDescription } from '@posthog/quill'
+import { Item, ItemContent, ItemDescription } from '@hoggium/quill'
 
 export function QuillRecordingDisabledBanner(): JSX.Element {
     return (

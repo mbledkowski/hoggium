@@ -12,7 +12,6 @@ from posthog.clickhouse.client.execute_async import QueryStatusManager
 from posthog.cloud_utils import is_hobby
 from posthog.integrations.mirror.reconcile import reconcile_enrolled_integration_kinds
 from posthog.models.async_deletion.celery_fallback import celery_sweeps_enabled
-from posthog.tasks.ai_observability_usage_report import send_ai_observability_usage_reports
 from posthog.tasks.auth_token_cache_verification import verify_and_fix_auth_token_cache_task
 from posthog.tasks.calculate_cohort import (
     dispatch_static_cohort_reconciliations,
@@ -65,8 +64,6 @@ from posthog.tasks.tasks import (
     redispatch_orphaned_queued_task_runs,
     refresh_activity_log_fields_cache,
     report_upcoming_events_deletions,
-    send_delayed_org_usage_reports,
-    send_org_usage_reports,
     start_poll_query_performance,
     stop_surveys_reached_target,
     sync_all_organization_available_product_features,
@@ -128,7 +125,6 @@ from products.feature_flags.backend.tasks import (
     report_django_local_evaluation_usage_task,
     sync_cross_region_flags_task,
 )
-from products.legal_documents.backend.facade.tasks import reconcile_pending_legal_documents
 from products.logs.backend.facade.tasks import logs_alert_events_cleanup_task
 from products.managed_warehouse.backend.facade.tasks import (
     check_managed_warehouse_budgets,
@@ -254,7 +250,7 @@ def instance_spread_minute(key: str, window_minutes: int) -> str:
     blocks it.
 
     Use this helper only where separate installations must not share a minute,
-    such as a task that calls an endpoint PostHog hosts. A minute derived from
+    such as a task that calls an endpoint Hoggium hosts. A minute derived from
     SITE_URL holds still across restarts and still differs between
     installations. Installations that leave SITE_URL at its default share a
     minute with each other. SECRET_KEY would serve as well but is deliberately
@@ -632,35 +628,14 @@ def setup_periodic_tasks(sender: Celery, **kwargs: Any) -> None:
         update_event_partitions.s(),  # check twice a week
     )
 
-    # Send all instance usage to the Billing service
-    sender.add_periodic_task(
-        crontab(hour="3", minute="45"),
-        send_org_usage_reports.s(),
-        name="send instance usage report",
-    )
-
-    # Send usage reports for specific orgs with delayed data ingestion
-    if get_instance_region() in ("US", "EU"):
-        sender.add_periodic_task(
-            crontab(hour="12", minute="00"),
-            send_delayed_org_usage_reports.s(),
-            name="send delayed org usage reports",
+    # Sync the community skills catalog hourly, but only where an operator configured a registry.
+    if settings.COMMUNITY_SKILLS_REGISTRY_URL:
+        add_periodic_task_with_expiry(
+            sender,
+            crontab(minute="20"),
+            sync_community_skills.s(),
+            name="sync community skills catalog",
         )
-
-    # Send AI observability usage reports daily at 4:15 AM UTC
-    sender.add_periodic_task(
-        crontab(hour="4", minute="15"),
-        send_ai_observability_usage_reports.s(),
-        name="send llm analytics usage reports",
-    )
-
-    # Sync the community skills catalog from GitHub hourly
-    add_periodic_task_with_expiry(
-        sender,
-        crontab(minute="20"),
-        sync_community_skills.s(),
-        name="sync community skills catalog",
-    )
 
     # Send HogFunctions daily digest at 9:30 AM UTC (good for US and EU)
     sender.add_periodic_task(
@@ -1117,7 +1092,7 @@ def setup_periodic_tasks(sender: Celery, **kwargs: Any) -> None:
     )
 
     # Everything below runs on PostHog Cloud and in local development, and not on self-hosted hobby
-    # installs. These tasks only report metrics or drive infrastructure that exists only in PostHog
+    # installs. These tasks only report metrics or drive infrastructure that exists only in Hoggium
     # Cloud. Schedule a new task above this line only if a hobby install needs it.
     if is_hobby():
         return
@@ -1482,16 +1457,6 @@ def setup_periodic_tasks(sender: Celery, **kwargs: Any) -> None:
         crontab(minute="*/30"),
         dispatch_static_cohort_reconciliations.s(),
         name="dispatch static cohort reconciliations",
-    )
-
-    # Poll PandaDoc for legal documents we still think are unsigned and archive
-    # any signed PDFs that missed their webhook — the safety net that recovers
-    # dropped completion webhooks and the current signed-but-stuck backlog.
-    add_periodic_task_with_expiry(
-        sender,
-        crontab(minute="*/15"),
-        reconcile_pending_legal_documents.s(),
-        name="reconcile pending legal documents",
     )
 
     sender.add_periodic_task(

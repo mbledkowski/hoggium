@@ -1,5 +1,5 @@
-import type { EvidencePreview } from "@posthog/api-client/evidence-previews";
-import { PostHogObjectDetails } from "@posthog/ui/features/posthog-objects/PostHogObjectDetails";
+import type { EvidencePreview } from "@hoggium/api-client/evidence-previews";
+import { PostHogObjectDetails } from "@hoggium/ui/features/posthog-objects/PostHogObjectDetails";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 const preview: EvidencePreview = {
@@ -47,7 +47,7 @@ const preview: EvidencePreview = {
 };
 
 const meta: Meta<typeof PostHogObjectDetails> = {
-  title: "Features/PostHog objects/PostHogObjectDetails",
+  title: "Features/Hoggium objects/PostHogObjectDetails",
   component: PostHogObjectDetails,
   parameters: { layout: "padded" },
 };

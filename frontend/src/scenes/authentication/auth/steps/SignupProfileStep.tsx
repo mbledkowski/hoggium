@@ -38,17 +38,8 @@ export function SignupProfileStep(): JSX.Element {
     const footer = (
         <>
             <p className="AuthScene__terms mt-5 mb-0 text-xs leading-relaxed text-tertiary text-center">
-                <span>
-                    By {preflight?.demo ? 'entering the demo environment' : 'creating an account'}, you agree to our
-                </span>{' '}
-                <Link to="https://posthog.com/terms" target="_blank">
-                    Terms of Service ↗
-                </Link>{' '}
-                <span>and</span>{' '}
-                <Link to="https://posthog.com/privacy" target="_blank">
-                    Privacy Policy ↗
-                </Link>
-                <span>.</span>
+                By {preflight?.demo ? 'entering the demo environment' : 'creating an account'}, you agree to this
+                instance&apos;s terms of service and privacy policy.
             </p>
             {!preflight?.demo && (
                 <p className="mt-5 mb-0 text-sm text-secondary text-center">
@@ -93,7 +84,7 @@ export function SignupProfileStep(): JSX.Element {
                                     }}
                                     className="font-semibold no-underline cursor-pointer hover:underline hover:underline-offset-2 text-warning"
                                 >
-                                    Contact us
+                                    Contact your instance administrator
                                 </Link>{' '}
                                 <span>to resolve this.</span>
                             </>

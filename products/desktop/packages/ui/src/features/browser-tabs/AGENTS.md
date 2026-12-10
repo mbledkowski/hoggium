@@ -49,7 +49,7 @@ The feature is deliberately split so the rules are portable and testable:
   `primaryWindow`. No React, no I/O. This is where behaviour is unit-tested.
   Back/forward is driven by router history + `decideTabNavigation`, not a
   separate action stack.
-- **`@posthog/workspace-server` (`services/browser-tabs/`, `db/`)** — the
+- **`@hoggium/workspace-server` (`services/browser-tabs/`, `db/`)** — the
   authoritative single-instance `BrowserTabsService` in the main process. Owns
   the durable snapshot in sqlite (`browser_tabs` / `browser_windows`), applies
   the shared transforms, and emits `snapshotChange` for cross-window fan-out.
@@ -57,9 +57,9 @@ The feature is deliberately split so the rules are portable and testable:
 - **host-router (`routers/browser-tabs.router.ts`)** — one-line forwards over the
   service + the snapshot subscription. Renderer calls it via `useHostTRPC`;
   resolved from the main container (bound in `apps/code` main `di`).
-- **`@posthog/core` (`browser-tabs/browserTabsStore.ts`)** — renderer mirror of
+- **`@hoggium/core` (`browser-tabs/browserTabsStore.ts`)** — renderer mirror of
   the snapshot, seeded once and kept live by the subscription.
-- **this folder (`@posthog/ui`)** — `BrowserTabStrip` (container; mounted in the
+- **this folder (`@hoggium/ui`)** — `BrowserTabStrip` (container; mounted in the
   Channels title bar in `router/routes/__root.tsx`), `TabStrip` (presentational),
   `TaskTabMarks` (a session tab's status dot, in the session
   list's vocabulary), the client facade, the boot contribution that seeds +

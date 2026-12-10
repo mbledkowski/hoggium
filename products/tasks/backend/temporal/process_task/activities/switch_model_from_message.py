@@ -1,4 +1,4 @@
-"""Switch a live PostHog AI run onto the model or reasoning effort that a follow-up asks for, such as "use opus for this".
+"""Switch a live Hoggium AI run onto the model or reasoning effort that a follow-up asks for, such as "use opus for this".
 
 The run stays on its runtime adapter, because the harness process is fixed when the sandbox starts.
 A new or resumed run reads its first message before the run exists, in the create and run requests.

@@ -58,7 +58,7 @@ declare global {
 function getAppRoot(): Root | null {
     const rootElement = document.getElementById('root')
     if (!rootElement) {
-        console.error('Attempted, but could not render PostHog app because <div id="root" /> is not found.')
+        console.error('Attempted, but could not render Hoggium app because <div id="root" /> is not found.')
         return null
     }
     // Vite 8 can serve this entry module twice after an HMR invalidation reaches it (the script
@@ -77,7 +77,7 @@ function renderApp(): void {
                     fallback={
                         <TodayBootFallback
                             fallback={
-                                <div className="Preloader" role="status" aria-label="Loading PostHog">
+                                <div className="Preloader" role="status" aria-label="Loading Hoggium">
                                     <div className="Preloader__inner" />
                                 </div>
                             }
@@ -95,7 +95,7 @@ function renderStylesheetFailure(): void {
     getAppRoot()?.render(
         <div className="Preloader" role="alert">
             <div>
-                PostHog failed to load its styles.{' '}
+                Hoggium failed to load its styles.{' '}
                 <button onClick={() => window.location.reload()}>Reload the page</button> to try again.
             </div>
         </div>

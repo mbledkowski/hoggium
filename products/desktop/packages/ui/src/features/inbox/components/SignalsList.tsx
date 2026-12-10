@@ -3,14 +3,14 @@ import {
   groupReportSignals,
   type SignalSourceGroup,
   shouldGroupSignals,
-} from "@posthog/core/inbox/signalGrouping";
+} from "@hoggium/core/inbox/signalGrouping";
 import type { Signal } from "@posthog/shared/types";
 import {
   SignalCard,
   signalCardSourceLine,
-} from "@posthog/ui/features/inbox/components/detail/SignalCard";
-import { getSourceProductMeta } from "@posthog/ui/features/inbox/components/utils/source-product-icons";
-import { useScoutNamesBySkill } from "@posthog/ui/features/scouts/hooks/useScoutNamesBySkill";
+} from "@hoggium/ui/features/inbox/components/detail/SignalCard";
+import { getSourceProductMeta } from "@hoggium/ui/features/inbox/components/utils/source-product-icons";
+import { useScoutNamesBySkill } from "@hoggium/ui/features/scouts/hooks/useScoutNamesBySkill";
 import { useState } from "react";
 
 interface SignalsListProps {

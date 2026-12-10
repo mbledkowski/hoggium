@@ -1,5 +1,10 @@
 import type { HogFlowTemplate } from '../hogflows/types'
-import { getOrderedActions, getTemplateTrigger, isAiTemplate } from './workflowTemplateDisplay'
+import {
+    getOrderedActions,
+    getTemplateTrigger,
+    isAiTemplate,
+    templateNeedsProprietaryFeatures,
+} from './workflowTemplateDisplay'
 
 describe('workflowTemplateDisplay', () => {
     function templateWith(partial: Partial<HogFlowTemplate>): HogFlowTemplate {
@@ -27,6 +32,28 @@ describe('workflowTemplateDisplay', () => {
                 actions: [{ id: 'a', type: 'delay', name: 'a', config: { delay_duration: '1d' } }] as any,
             })
             expect(isAiTemplate(template)).toBe(false)
+        })
+    })
+
+    describe('templateNeedsProprietaryFeatures', () => {
+        it.each([
+            ['template-posthog-replay-vision', true],
+            ['template-slack', false],
+        ])('reads a template that runs %s as needing the proprietary components: %s', (templateId, expected) => {
+            const template = templateWith({
+                actions: [{ id: 'a', type: 'function', name: 'a', config: { template_id: templateId } }] as any,
+            })
+            expect(templateNeedsProprietaryFeatures(template)).toBe(expected)
+        })
+
+        it('reads a template with only working steps as usable', () => {
+            const template = templateWith({
+                actions: [
+                    { id: 'a', type: 'function', name: 'a', config: { template_id: 'template-posthog-run-scout' } },
+                    { id: 'b', type: 'delay', name: 'b', config: { delay_duration: '1d' } },
+                ] as any,
+            })
+            expect(templateNeedsProprietaryFeatures(template)).toBe(false)
         })
     })
 

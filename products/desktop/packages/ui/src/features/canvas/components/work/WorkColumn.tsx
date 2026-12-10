@@ -10,8 +10,8 @@ import {
   groupChannelItems,
   hasActiveChannelItemFilters,
   sortChannelItems,
-} from "@posthog/core/canvas/channelItems";
-import type { ChannelPresence } from "@posthog/core/canvas/presence";
+} from "@hoggium/core/canvas/channelItems";
+import type { ChannelPresence } from "@hoggium/core/canvas/presence";
 import {
   Autocomplete,
   AutocompleteList,
@@ -26,72 +26,72 @@ import {
   TooltipTrigger,
 } from "@posthog/quill";
 import { ANALYTICS_EVENTS } from "@posthog/shared/analytics-events";
-import { useOptionalAuthenticatedClient } from "@posthog/ui/features/auth/authClient";
-import { useCurrentUser } from "@posthog/ui/features/auth/useCurrentUser";
+import { useOptionalAuthenticatedClient } from "@hoggium/ui/features/auth/authClient";
+import { useCurrentUser } from "@hoggium/ui/features/auth/useCurrentUser";
 import {
   commandCenterAssigner,
   isInCommandCenter,
-} from "@posthog/ui/features/canvas/commandCenterAssign";
-import { ChannelFilterMenu } from "@posthog/ui/features/canvas/components/ChannelFilterMenu";
-import { SpaceHoverCard } from "@posthog/ui/features/canvas/components/ChannelItemHoverCard";
-import { ChannelItemRow } from "@posthog/ui/features/canvas/components/ChannelItemRow";
+} from "@hoggium/ui/features/canvas/commandCenterAssign";
+import { ChannelFilterMenu } from "@hoggium/ui/features/canvas/components/ChannelFilterMenu";
+import { SpaceHoverCard } from "@hoggium/ui/features/canvas/components/ChannelItemHoverCard";
+import { ChannelItemRow } from "@hoggium/ui/features/canvas/components/ChannelItemRow";
 import {
   ChannelActionItems,
   useChannelActions,
-} from "@posthog/ui/features/canvas/components/ChannelsList";
-import { CreateChannelModal } from "@posthog/ui/features/canvas/components/CreateChannelModal";
-import { channelGlyph } from "@posthog/ui/features/canvas/components/channelGlyph";
-import { PresenceAvatars } from "@posthog/ui/features/canvas/components/PresenceAvatars";
-import { SpaceActionDialogs } from "@posthog/ui/features/canvas/components/SpaceActionDialogs";
-import type { SpacePreviewPayload } from "@posthog/ui/features/canvas/components/SpacePreview";
-import { WorkRowSurface } from "@posthog/ui/features/canvas/components/WorkRowSurface";
-import { WorkSearchField } from "@posthog/ui/features/canvas/components/work/WorkSearchField";
-import { WorkSection } from "@posthog/ui/features/canvas/components/work/WorkSection";
-import { useBlockedSessionCount } from "@posthog/ui/features/canvas/hooks/useBlockedSessionCount";
-import { useChannelItemSelection } from "@posthog/ui/features/canvas/hooks/useChannelItemSelection";
-import { useChannelItemActions } from "@posthog/ui/features/canvas/hooks/useChannelItems";
+} from "@hoggium/ui/features/canvas/components/ChannelsList";
+import { CreateChannelModal } from "@hoggium/ui/features/canvas/components/CreateChannelModal";
+import { channelGlyph } from "@hoggium/ui/features/canvas/components/channelGlyph";
+import { PresenceAvatars } from "@hoggium/ui/features/canvas/components/PresenceAvatars";
+import { SpaceActionDialogs } from "@hoggium/ui/features/canvas/components/SpaceActionDialogs";
+import type { SpacePreviewPayload } from "@hoggium/ui/features/canvas/components/SpacePreview";
+import { WorkRowSurface } from "@hoggium/ui/features/canvas/components/WorkRowSurface";
+import { WorkSearchField } from "@hoggium/ui/features/canvas/components/work/WorkSearchField";
+import { WorkSection } from "@hoggium/ui/features/canvas/components/work/WorkSection";
+import { useBlockedSessionCount } from "@hoggium/ui/features/canvas/hooks/useBlockedSessionCount";
+import { useChannelItemSelection } from "@hoggium/ui/features/canvas/hooks/useChannelItemSelection";
+import { useChannelItemActions } from "@hoggium/ui/features/canvas/hooks/useChannelItems";
 import {
   type Channel,
   useChannels,
-} from "@posthog/ui/features/canvas/hooks/useChannels";
-import { useChannelsLayout } from "@posthog/ui/features/canvas/hooks/useChannelsLayout";
-import { useLocalDayStart } from "@posthog/ui/features/canvas/hooks/useLocalDayStart";
+} from "@hoggium/ui/features/canvas/hooks/useChannels";
+import { useChannelsLayout } from "@hoggium/ui/features/canvas/hooks/useChannelsLayout";
+import { useLocalDayStart } from "@hoggium/ui/features/canvas/hooks/useLocalDayStart";
 import {
   usePrefetchSpaceTasks,
   useSpacePresence,
-} from "@posthog/ui/features/canvas/hooks/useRecentSpaceTasks";
-import { useRecentWorkItems } from "@posthog/ui/features/canvas/hooks/useRecentWorkItems";
-import { useTaskSources } from "@posthog/ui/features/canvas/hooks/useTaskSources";
-import { useIsChannelUnread } from "@posthog/ui/features/canvas/hooks/useUnreadChannels";
-import { useUnreadSessionCount } from "@posthog/ui/features/canvas/hooks/useUnreadSessionCount";
-import { useWorkSectionLayout } from "@posthog/ui/features/canvas/hooks/useWorkSectionLayout";
-import { useCurrentChannelStore } from "@posthog/ui/features/canvas/stores/currentChannelStore";
-import { useSidebarSearchStore } from "@posthog/ui/features/canvas/stores/sidebarSearchStore";
-import type { WorkSectionId } from "@posthog/ui/features/canvas/workSectionLayout";
+} from "@hoggium/ui/features/canvas/hooks/useRecentSpaceTasks";
+import { useRecentWorkItems } from "@hoggium/ui/features/canvas/hooks/useRecentWorkItems";
+import { useTaskSources } from "@hoggium/ui/features/canvas/hooks/useTaskSources";
+import { useIsChannelUnread } from "@hoggium/ui/features/canvas/hooks/useUnreadChannels";
+import { useUnreadSessionCount } from "@hoggium/ui/features/canvas/hooks/useUnreadSessionCount";
+import { useWorkSectionLayout } from "@hoggium/ui/features/canvas/hooks/useWorkSectionLayout";
+import { useCurrentChannelStore } from "@hoggium/ui/features/canvas/stores/currentChannelStore";
+import { useSidebarSearchStore } from "@hoggium/ui/features/canvas/stores/sidebarSearchStore";
+import type { WorkSectionId } from "@hoggium/ui/features/canvas/workSectionLayout";
 import {
   formatHotkey,
   SHORTCUTS,
-} from "@posthog/ui/features/command/keyboard-shortcuts";
-import { useCommandCenterStore } from "@posthog/ui/features/command-center/commandCenterStore";
-import { EditListItemAppearanceDialog } from "@posthog/ui/features/sidebar/components/EditListItemAppearanceDialog";
-import { MarqueeOverlay } from "@posthog/ui/features/sidebar/components/MarqueeOverlay";
-import { SidebarBulkActionBar } from "@posthog/ui/features/sidebar/components/SidebarBulkActionBar";
+} from "@hoggium/ui/features/command/keyboard-shortcuts";
+import { useCommandCenterStore } from "@hoggium/ui/features/command-center/commandCenterStore";
+import { EditListItemAppearanceDialog } from "@hoggium/ui/features/sidebar/components/EditListItemAppearanceDialog";
+import { MarqueeOverlay } from "@hoggium/ui/features/sidebar/components/MarqueeOverlay";
+import { SidebarBulkActionBar } from "@hoggium/ui/features/sidebar/components/SidebarBulkActionBar";
 import {
   DEFAULT_SIDEBAR_CHANNEL_ITEM_FILTERS,
   useSidebarStore,
-} from "@posthog/ui/features/sidebar/sidebarStore";
-import { useRenameTask } from "@posthog/ui/features/tasks/useTaskMutations";
-import { ChromeBar } from "@posthog/ui/primitives/ChromeBar";
+} from "@hoggium/ui/features/sidebar/sidebarStore";
+import { useRenameTask } from "@hoggium/ui/features/tasks/useTaskMutations";
+import { ChromeBar } from "@hoggium/ui/primitives/ChromeBar";
 import {
   navigateToChannel,
   navigateToChannelDashboard,
   navigateToChannelTask,
   navigateToSpaces,
   navigateToTaskDetail,
-} from "@posthog/ui/router/navigationBridge";
-import { openTaskInput } from "@posthog/ui/router/useOpenTask";
-import { track } from "@posthog/ui/shell/analytics";
-import { logger } from "@posthog/ui/shell/logger";
+} from "@hoggium/ui/router/navigationBridge";
+import { openTaskInput } from "@hoggium/ui/router/useOpenTask";
+import { track } from "@hoggium/ui/shell/analytics";
+import { logger } from "@hoggium/ui/shell/logger";
 import { useRouterState } from "@tanstack/react-router";
 import {
   Fragment,

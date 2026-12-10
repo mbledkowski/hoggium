@@ -2,7 +2,7 @@ import { useActions, useValues } from 'kea'
 import posthog from 'posthog-js'
 
 import { IconRefresh } from '@posthog/icons'
-import { Button, Heading } from '@posthog/quill'
+import { Button, Heading } from '@hoggium/quill'
 
 import {
     managedWarehouseTrinoMonitoringLogic,

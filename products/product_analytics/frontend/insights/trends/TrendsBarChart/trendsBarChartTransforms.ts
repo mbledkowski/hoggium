@@ -1,5 +1,5 @@
-import { DEFAULT_Y_AXIS_ID, normalizeAxisLabel } from '@posthog/quill-charts'
-import type { Series, TimeInterval, TimeSeriesBarChartConfig, TooltipContext, YAxisConfig } from '@posthog/quill-charts'
+import { DEFAULT_Y_AXIS_ID, normalizeAxisLabel } from '@hoggium/quill-charts'
+import type { Series, TimeInterval, TimeSeriesBarChartConfig, TooltipContext, YAxisConfig } from '@hoggium/quill-charts'
 
 import { COMPARE_PREVIOUS_DIM_OPACITY, compareLegendTag, dimHexColor } from '../shared/compareDimming'
 import { schemaGoalLinesToConfigs } from '../shared/goalLinesAdapter'

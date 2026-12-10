@@ -1,7 +1,5 @@
-import * as trafficControllerPng from '@posthog/brand/hoggies/png/traffic-controller'
 import { IconToggle } from '@posthog/icons'
 
-import { pngHoggie } from 'lib/brand/hoggies'
 import type { SceneProductEmptyState } from 'lib/components/ProductEmptyState/types'
 import { urls } from 'scenes/urls'
 
@@ -11,8 +9,6 @@ import { AccessControlLevel, AccessControlResourceType } from '~/types'
 import { FeatureFlagPreview } from './FeatureFlagPreview'
 import { featureFlagsSetupLogic } from './featureFlagsSetupLogic'
 
-const HedgehogTrafficController = pngHoggie(trafficControllerPng)
-
 export const featureFlagsEmptyState: SceneProductEmptyState = {
     statusLogic: featureFlagsSetupLogic,
     config: {
@@ -20,7 +16,6 @@ export const featureFlagsEmptyState: SceneProductEmptyState = {
         productName: 'Feature flags',
         icon: <IconToggle />,
         accentColor: 'var(--color-product-feature-flags-light)',
-        hedgehog: HedgehogTrafficController,
         text: {
             'needs-setup': {
                 headline: 'Ship code without shipping the feature',

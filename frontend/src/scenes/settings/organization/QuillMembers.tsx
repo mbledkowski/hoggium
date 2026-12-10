@@ -1,9 +1,3 @@
-import type { ColumnDef } from '@tanstack/react-table'
-import { useActions, useValues } from 'kea'
-import posthog from 'posthog-js'
-import { useMemo } from 'react'
-
-import { IconInfo } from '@posthog/icons'
 import {
     Avatar,
     AvatarFallback,
@@ -19,7 +13,13 @@ import {
     Tooltip,
     TooltipContent,
     TooltipTrigger,
-} from '@posthog/quill'
+} from '@hoggium/quill'
+import type { ColumnDef } from '@tanstack/react-table'
+import { useActions, useValues } from 'kea'
+import posthog from 'posthog-js'
+import { useMemo } from 'react'
+
+import { IconInfo } from '@posthog/icons'
 
 import { PayGateMini } from 'lib/components/PayGateMini/PayGateMini'
 import { QuillPersonAvatar } from 'lib/components/QuillPersonAvatar/QuillPersonAvatar'
@@ -52,7 +52,7 @@ export function QuillMembers(): JSX.Element | null {
     const { projectAccess } = useValues(memberProjectAccessLogic)
     const { downloadMembersListDisabledReason } = useValues(membersExportLogic)
     const { currentOrganization } = useValues(organizationLogic)
-    const { preflight } = useValues(preflightLogic)
+    const { preflight, proprietaryFeaturesAvailable, proprietaryFeaturesDisabledReason } = useValues(preflightLogic)
     const { user } = useValues(userLogic)
     const { setSearch } = useActions(membersLogic)
     const { downloadMembersList } = useActions(membersExportLogic)
@@ -282,8 +282,16 @@ export function QuillMembers(): JSX.Element | null {
                         <QuillSettingSwitch
                             label="Enforce 2FA"
                             checked={!!currentOrganization?.enforce_2fa}
-                            onCheckedChange={(enforce_2fa) => updateOrganization({ enforce_2fa })}
-                            disabledReason={adminRestrictionReason}
+                            onCheckedChange={(enforce_2fa) => {
+                                if (proprietaryFeaturesAvailable) {
+                                    updateOrganization({ enforce_2fa })
+                                }
+                            }}
+                            disabledReason={
+                                !proprietaryFeaturesAvailable
+                                    ? proprietaryFeaturesDisabledReason
+                                    : adminRestrictionReason
+                            }
                         />
                     </div>
                 </PayGateMini>
@@ -309,8 +317,16 @@ export function QuillMembers(): JSX.Element | null {
                             }
                             dataAttr="org-members-can-invite-toggle"
                             checked={!!currentOrganization?.members_can_invite}
-                            onCheckedChange={(members_can_invite) => updateOrganization({ members_can_invite })}
-                            disabledReason={adminRestrictionReason}
+                            onCheckedChange={(members_can_invite) => {
+                                if (proprietaryFeaturesAvailable) {
+                                    updateOrganization({ members_can_invite })
+                                }
+                            }}
+                            disabledReason={
+                                !proprietaryFeaturesAvailable
+                                    ? proprietaryFeaturesDisabledReason
+                                    : adminRestrictionReason
+                            }
                         />
                         <Text size="xs" render={<p className="m-0" />}>
                             Control who can create new projects. Admins and owners can always create projects.
@@ -323,10 +339,16 @@ export function QuillMembers(): JSX.Element | null {
                             }
                             dataAttr="org-members-can-create-projects-toggle"
                             checked={!!currentOrganization?.members_can_create_projects}
-                            onCheckedChange={(members_can_create_projects) =>
-                                updateOrganization({ members_can_create_projects })
+                            onCheckedChange={(members_can_create_projects) => {
+                                if (proprietaryFeaturesAvailable) {
+                                    updateOrganization({ members_can_create_projects })
+                                }
+                            }}
+                            disabledReason={
+                                !proprietaryFeaturesAvailable
+                                    ? proprietaryFeaturesDisabledReason
+                                    : adminRestrictionReason
                             }
-                            disabledReason={adminRestrictionReason}
                         />
                     </div>
                 </PayGateMini>
@@ -350,10 +372,16 @@ export function QuillMembers(): JSX.Element | null {
                                 help="Organization admins and owners can always use personal API keys regardless of this setting."
                                 dataAttr="org-members-can-use-personal-api-keys-toggle"
                                 checked={!!currentOrganization?.members_can_use_personal_api_keys}
-                                onCheckedChange={(members_can_use_personal_api_keys) =>
-                                    updateOrganization({ members_can_use_personal_api_keys })
+                                onCheckedChange={(members_can_use_personal_api_keys) => {
+                                    if (proprietaryFeaturesAvailable) {
+                                        updateOrganization({ members_can_use_personal_api_keys })
+                                    }
+                                }}
+                                disabledReason={
+                                    !proprietaryFeaturesAvailable
+                                        ? proprietaryFeaturesDisabledReason
+                                        : adminRestrictionReason
                                 }
-                                disabledReason={adminRestrictionReason}
                             />
                         </div>
                     </PayGateMini>

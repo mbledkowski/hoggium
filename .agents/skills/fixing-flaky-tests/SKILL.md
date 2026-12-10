@@ -1,8 +1,8 @@
 ---
 name: fixing-flaky-tests
 description: >
-  Guides an agent through reproducing, root-causing, fixing, and validating flaky tests in the PostHog monorepo.
-  Use when a test fails intermittently in CI but passes on rerun or locally, when `hogli ci:insights` or the debugging-ci-failures skill classifies a failure as a flaky test, when given a GitHub Actions URL for a flaky job, when asked to check Trunk Flaky Tests for a test, PR, or master, or when asked to deflake, stabilize, or fix a flaky Jest, pytest, or Playwright test.
+  Guides an agent through reproducing, root-causing, fixing, and validating flaky tests in this repository.
+  Use when a test fails intermittently in CI but passes on rerun or locally, when the debugging-ci-failures skill classifies a failure as a flaky test, when given a GitHub Actions URL for a flaky job, or when asked to deflake, stabilize, or fix a flaky Jest, pytest, or Playwright test.
   Core discipline: reproduce locally before changing anything, fix the root cause (never mask it with sleeps, retries, or bigger timeouts), and prove the fix with an N-run validation loop sized to the observed failure rate.
   Stabilizing is not the only valid outcome — the skill also gates whether the test should exist, so deleting a test that catches nothing real, or re-leveling one that flakes because of the level it runs at, are first-class endings.
 ---
@@ -23,45 +23,36 @@ Stabilizing the test is not the only valid ending.
 Once you know why it flakes, step 5 asks whether it should exist.
 A test that catches nothing real is worth deleting, and one that flakes because of the level it runs at is worth moving down a rung.
 
-Before any of these: **measure, don't assume.** Flaky-vs-deterministic, and the rate, are facts to establish from verifiable GitHub run data (step 1) — never inherited from a Slack alert, a teammate's guess, or a `ci:insights` label.
+Before any of these: **measure, don't assume.** Flaky-vs-deterministic, and the rate, are facts to establish from verifiable GitHub run data (step 1) — never inherited from a Slack alert, a teammate's guess, or a dashboard label.
 
 For triaging a red CI run (finding and classifying the failure), use the `debugging-ci-failures` skill first — this skill takes over once the failure is classified as a flaky test.
 For writing new Playwright tests that aren't flaky, use the `playwright-test` skill.
-`investigating-ci-failures` (green/red boundary) and `diagnosing-ci-and-merge-bottlenecks` (the `engineering-analytics-flaky-tests` tool's caveats) are product skills under `products/engineering_analytics/skills/`, not invocable here: read their `SKILL.md` at that path.
 
-## 1. Measure the failure rate — from GitHub, not from a digest
+## 1. Measure the failure rate — from GitHub
 
-The GitHub Actions API (or GitHub MCP) is the source of truth. `hogli ci:insights` is a digest, not an oracle — it can mislabel flaky-vs-deterministic, it lags the API until GitHub's webhook settles, and it cannot give you a rate at all: it reports absolute counts, because CI emits failures but omits ordinary passing runs, so there is no denominator. Use it to _validate_ a hypothesis or pull historical context, never as the first move or the classification authority.
-
-Establish the timeline yourself from raw run data:
+The GitHub Actions API (or GitHub MCP) is the source of truth. Establish the timeline yourself from raw run data:
 
 ```bash
-# Pass/fail history for the workflow on the branch under suspicion (master shown):
-gh run list --repo PostHog/posthog --workflow=ci-frontend.yml --branch master \
+# Pass/fail history for the workflow on the branch under suspicion (main shown):
+gh run list --workflow=<workflow>.yml --branch main \
   --status completed --limit 60 --json conclusion,headSha,createdAt,databaseId
-# Backend CI's scheduled runs on master:
-depot ci workflow list --repo PostHog/posthog --name 'Backend CI on Depot' --trigger schedule -n 60 --output json
+gh run list --branch <branch> --limit 60 --json conclusion,headSha,createdAt,databaseId
 ```
 
-Read a backend job's log from Depot:
+The run-level conclusion is not enough — a red run may be failing on a _different_ job/test. Confirm it is the **same test** each time by reading the failing job's log; and for green runs, confirm the test actually **ran and passed** in that job (it may have been skipped, not fixed):
 
 ```bash
-depot ci logs <run-id> --workflow <workflow-id> --job <job-key>
-```
-
-The run-level conclusion is not enough — a red run may be failing on a _different_ job/test. Confirm it is the **same test** each time by reading the failing shard's log; and for green runs, confirm the test actually **ran and passed** in that shard (it may have been sharded elsewhere, not fixed):
-
-```bash
-gh api repos/PostHog/posthog/actions/jobs/{job_id}/logs \
+gh run view <run-id> --log-failed
+gh api repos/{owner}/{repo}/actions/jobs/{job_id}/logs \
   | grep -E "<exact::test::id>|short test summary"
 ```
 
 Read the timeline before you classify:
 
 - **Interleaved pass/fail on adjacent commits** — the same unchanged test verified passing in some runs, failing in others → genuinely **flaky**; continue here.
-- **A long unbroken failure streak** (say 30+ consecutive) is statistically incompatible with a flake — at any per-run rate below ~95%, `p^30 ≈ 0`. That is a **deterministic regression**: go to `debugging-ci-failures` and find the introducing commit (step 4).
-- **Every rerun fails on one runner, yet `master` passes the same code** → an **environment-dependent race**, not a regression: kernel clock granularity, filesystem, runner speed. Retrying on the same runner cannot help, so "failed 3/3 attempts" says nothing about whether the PR caused it. A merge-queue failure hands you the control for free: the `trunk-merge/**` test PR's body names the master SHA it is based on, so read master's run at that SHA (`gh api repos/PostHog/posthog/commits/<sha>/check-runs`) and confirm the same test ran and passed there.
-- **Both at once** is common: a latent flake whose rate jumped to ~100%. Find the transition (last green → first red); that boundary, not the digest's one-line verdict, is what tells you what tipped it. `products/engineering_analytics/skills/investigating-ci-failures/` has the boundary query if the failure reached master.
+- **A long unbroken failure streak** (say 30+ consecutive) is statistically incompatible with a flake — at any per-run rate below ~95%, `p^30 ≈ 0`. That is a **deterministic regression**: go to `debugging-ci-failures` and find the introducing commit.
+- **Every rerun fails on one runner, yet `main` passes the same code** → an **environment-dependent race**, not a regression: kernel clock granularity, filesystem, runner speed. Retrying on the same runner cannot help, so "failed 3/3 attempts" says nothing about whether the PR caused it. Read `main`'s run at that SHA (`gh api repos/{owner}/{repo}/commits/<sha>/check-runs`) and confirm the same test ran and passed there.
+- **Both at once** is common: a latent flake whose rate jumped to ~100%. Find the transition (last green → first red); that boundary is what tells you what tipped it.
 
 If a failure is reported as (or you suspect it is) **consistent**, don't serialize — measure the rate and attempt a repro **in parallel**.
 
@@ -71,37 +62,7 @@ Then confirm it is not already handled:
 
 ```bash
 git log --oneline -10 -- <test_file_path>          # recently fixed already?
-hogli ci:insights search "<test name or error>"    # cross-run history — corroborate against the run data, do not trust blindly
 ```
-
-`search` reports two surfaces; read each for what it actually claims:
-
-- **broken tests** (recent failure fingerprints, last 2 days). A `potentially_resolved` state means that job's latest default-branch run is green again — weak evidence a fix landed, not proof. Confirm _against the run data_ that it covers this failure before reporting instead of re-fixing.
-- **test health** (ranked by blast radius; the same spans the `engineering-analytics-flaky-tests` MCP tool reads). `confirmed_flake` is the only classification backed by proof: one commit both failed and passed the test in the same matrix job, via a re-run attempt going green or an in-job retry. A pass in a different matrix leg is not recovery. `suspected_regression` means no recovery was recorded — absence of proof, not proof of a regression, so treat it as real until your own run data says otherwise.
-
-### Corroborate with Trunk Flaky Tests
-
-CI uploads test results to [Trunk Flaky Tests](https://app.trunk.io/posthog-inc/flaky-tests/collections), which tracks per-test failure history across `master` and PR runs.
-It keeps one test collection per suite: backend-core `AA6dvTdI`, backend-product `C0LrorjW`, backend-temporal `smyQjxZ3`, frontend-jest `OZ6hVJ5z`, storybook `P3SjL3vy`, e2e-playwright `kF88Gx2u`, nodejs `ugvRjGsw`, rust `TewkWR1w`, mcp `Nt38b1Ej`.
-A collection's page is `https://app.trunk.io/posthog-inc/flaky-tests/collections/<shortId>`, and a test's page is `…/collections/<shortId>/tests/<id>`.
-A PR's page in Trunk is `https://app.trunk.io/posthog-inc/pull/<number>?repo=dcf9eb51-cf4b-4bdc-8bc1-a2040fdbe8f4`.
-The Trunk browser extension also links to it from the GitHub PR view.
-
-The `trunk` MCP server in `.mcp.json` queries it (tools are marked experimental by Trunk):
-
-- `search-test` (`repoName: "PostHog/posthog"`, `testNameSearch: "<test name, no filepath>"`) → the test case ID. Add `testCollectionShortId` (one of the short IDs above) to search one collection, or leave it out to search all of them.
-- `fix-flaky-test` (`repoName`, `testCaseId`) → failure history, first-seen commit, git blame, and Trunk's root-cause investigation; `createNewInvestigation: true` triggers a fresh analysis (takes up to a minute).
-
-Authenticate once via `/mcp` → `trunk` (browser OAuth); headless environments instead add an `Authorization: Bearer` header with a `TRUNK_API_TOKEN` org token to the server entry.
-
-AI investigations are not enabled for this repo, so `fix-flaky-test` returns history or nothing, never a root cause.
-A bare collection test link still identifies the test: its last segment is the test's ID, which `GET /v2/tests/{testId}` accepts.
-
-Trunk attributes each test to a team through CODEOWNERS, which cannot express the `owners.yaml` map.
-`.github/scripts/trunk-codeowners.sh` projects the map into a generated CODEOWNERS before each upload (`hogli owners:codeowners` builds the same file locally), so a test's owner in Trunk should match `hogli owners:who`.
-Where it does not, the projection dropped a spelling two teams would both claim.
-
-Like `ci:insights`, this is corroboration and history, not the classification authority — flaky-vs-deterministic and the rate still come from the run data above.
 
 ## 2. Extract the failure from CI
 
@@ -130,7 +91,7 @@ Stop at the first level that reproduces it; that level is your validation enviro
    Example (with the flags as of this writing), running the test alongside its shard neighbors:
 
    ```bash
-   pnpm --filter=@posthog/frontend jest <test_file> <neighbor_file> --maxWorkers=2 --forceExit
+   pnpm --filter=@hoggium/frontend jest <test_file> <neighbor_file> --maxWorkers=2 --forceExit
    ```
 
    For pytest, run the whole file or class rather than the single test, so module-level fixtures and ordering match CI.
@@ -158,8 +119,8 @@ Two cost notes for the loop:
 
 - While reproducing, `break` after the first failure — one captured failure log is enough.
   Complete all N runs only when measuring the failure rate or validating in step 7.
-- The `pnpm --filter=@posthog/frontend jest` script runs `pnpm build:products` before every invocation.
-  Inside a loop, build once, then iterate with `pnpm --filter=@posthog/frontend exec jest ...`, which skips the rebuild.
+- The `pnpm --filter=@hoggium/frontend jest` script runs `pnpm build:products` before every invocation.
+  Inside a loop, build once, then iterate with `pnpm --filter=@hoggium/frontend exec jest ...`, which skips the rebuild.
 
 **If nothing reproduces after the full ladder**, the flake is CI-environment-specific.
 Before settling for that, ask what the runner has that your machine lacks: Linux mtimes from a coarse clock where macOS gives nanoseconds, a case-sensitive filesystem, a different timezone, `/tmp` on a different filesystem.
@@ -194,7 +155,7 @@ If the symptom table doesn't point at a clear cause and the test file itself is 
 
   Caveat: for an intermittent flake, a _lucky pass_ at a step sends `git bisect` down the wrong path. Trust code-bisect only when the failure is deterministic; otherwise run the repro N times per step (fail if **any** iteration fails), or just use the CI run-history boundary.
 
-PostHog-specific patterns:
+Hoggium-specific patterns:
 
 ### Frontend (Jest + kea)
 
@@ -301,7 +262,7 @@ Run the surrounding file/suite once to confirm nothing depended on it, and carry
 
 ```text
 Test:            <file path>::<test name>
-Observed in CI:  <measured rate from run data, e.g. 8/45 runs over 3h (gh run list); ci:insights state corroborates>
+Observed in CI:  <measured rate from run data, e.g. 8/45 runs over 3h (gh run list)>
 Local repro:     <command + conditions, e.g. 3/20 failures with neighbor X, maxWorkers=2 | not reproducible locally>
 Root cause:      <one or two sentences>
 Outcome:         fixed | re-leveled (<from> → <to>) | deleted

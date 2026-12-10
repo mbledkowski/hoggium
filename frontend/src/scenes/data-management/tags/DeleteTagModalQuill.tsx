@@ -9,7 +9,7 @@ import {
     AlertDialogTitle,
     Button,
     FieldError,
-} from '@posthog/quill'
+} from '@hoggium/quill'
 
 import { tagsLogic } from './tagsLogic'
 

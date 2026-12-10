@@ -1,7 +1,7 @@
 import { useActions, useValues } from 'kea'
 
 import { IconX } from '@posthog/icons'
-import { Button, Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from '@posthog/quill'
+import { Button, Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from '@hoggium/quill'
 
 import { lemonBannerLogic } from 'lib/lemon-ui/LemonBanner/lemonBannerLogic'
 import { LinkPrimitive } from 'lib/lemon-ui/Link'

@@ -1,6 +1,6 @@
 import { ReactNode } from 'react'
 
-import { Button, Text } from '@posthog/quill'
+import { Button, Text } from '@hoggium/quill'
 
 interface CatalogBulkBarProps {
     selectedLabel: string

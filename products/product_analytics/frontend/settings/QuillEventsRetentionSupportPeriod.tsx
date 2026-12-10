@@ -1,4 +1,4 @@
-import { Badge, Button, Text } from '@posthog/quill'
+import { Badge, Button, Text } from '@hoggium/quill'
 
 import type { EventsRetentionSupportPeriodProps } from './EventsRetentionSupportPeriod'
 import { EventsRetentionSupportPeriodModal } from './EventsRetentionSupportPeriodModal'
@@ -19,7 +19,7 @@ export function QuillEventsRetentionSupportPeriod({
             <Text size="xs" weight="semibold" render={<span className="m-0" />}>
                 {retentionPeriodLabel(modalProps.supportMonths)}
             </Text>
-            <Badge>Set by PostHog support</Badge>
+            <Badge>Set by an administrator</Badge>
             <Button
                 variant="outline"
                 onClick={() => onChangingChange(true)}

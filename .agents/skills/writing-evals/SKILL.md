@@ -47,9 +47,9 @@ async def eval_my_thing(ctx: EvalContext) -> None:
 ```
 
 - One suite = one experiment. Bundle related cases into one suite; split only when the scorecard would be heterogeneous (self-skipping scorers stretch a shared scorer list across mildly different cases, but a scorecard where half the scorers skip half the cases is a sign to split).
-- `experiment_name` identifies local and PostHog runs — keep it stable for cross-run comparison. Existing sandboxed suites end in `-cli` because the MCP server serves the `cli` surface.
-- `SandboxedEval` and `OneShotEval` always run Braintrust locally without uploading to it. With `offline_suite` and a publishing credential, results publish to PostHog by default. Set `send_to_posthog=False` for local-only results; local logs are always written. Ordinary SDK and trace clients still honor `OPT_OUT_CAPTURE`. See [evaluation result reporting](../../../docs/internal/ai-offline-evaluation-reporting.md).
-- To enroll a suite in PostHog reporting, register its scorer kinds and immutable version UUIDs in the owning `offline_config.py` catalog, then pass `offline_suite=offline_suite("<domain>/<module>::<function>", metrics=[...])` to the runner. Use the PostHog AI catalog for built-in suites and the Slack app catalog for Slack suites. List every explicit scorer's `_name()` in `metrics`; the catalog adds `exit_code_zero` only for sandboxed suites. For one-shot suites, pass `suite_kind=SUITE_KIND`. The enrollment test discovers catalog-using modules and checks every suite function against its scorer list.
+- `experiment_name` identifies local and Hoggium runs — keep it stable for cross-run comparison. Existing sandboxed suites end in `-cli` because the MCP server serves the `cli` surface.
+- `SandboxedEval` and `OneShotEval` always run Braintrust locally without uploading to it. With `offline_suite` and a publishing credential, results publish to Hoggium by default. Set `send_to_posthog=False` for local-only results; local logs are always written. Ordinary SDK and trace clients still honor `OPT_OUT_CAPTURE`. See [evaluation result reporting](../../../docs/internal/ai-offline-evaluation-reporting.md).
+- To enroll a suite in Hoggium reporting, register its scorer kinds and immutable version UUIDs in the owning `offline_config.py` catalog, then pass `offline_suite=offline_suite("<domain>/<module>::<function>", metrics=[...])` to the runner. Use the Hoggium AI catalog for built-in suites and the Slack app catalog for Slack suites. List every explicit scorer's `_name()` in `metrics`; the catalog adds `exit_code_zero` only for sandboxed suites. For one-shot suites, pass `suite_kind=SUITE_KIND`. The enrollment test discovers catalog-using modules and checks every suite function against its scorer list.
 - Uploading and tagging require `POSTHOG_OFFLINE_EVAL_API_KEY` to be a personal key with `offline_evaluation_ingestion:write` and `evaluation:write`. Ingestion-only personal or project secret keys can upload without tags. Upload success is recorded before the separate, bounded tag update, so a tagging failure or interruption keeps the results link.
 
 ## One-shot suites
@@ -151,7 +151,7 @@ It covers shared credentials, provider authentication, first-run commands, concu
 Prefer remote Modal for sandboxed suites when its prerequisites are available.
 It runs agent sandboxes in parallel without the local Docker memory ceiling, so multi-case evals finish faster; keep Docker for small smoke tests or when remote access is unavailable.
 Run one harness per machine, because runs share the eval databases and the three Funnel ports.
-To run several suites, models or prompt variants at once, give each run its own devbox through `hogli devbox:*`; the same reference covers preparing a box, lending credentials, and running over SSH.
+To run several suites, models or prompt variants at once, give each run its own machine or isolated checkout; the same reference covers shared credentials and provider setup.
 
 ```bash
 hogli evals --list                      # suite ids, no infra
@@ -164,10 +164,10 @@ hogli evals eval_skill_distribution --skill-delivery exec  # exec-distributed sk
 
 - Run from a mise-activated shell (or wrap in `bin/dev-exec <cmd>`): the personhog build needs the Rust toolchain mise provides plus host `pkg-config`/OpenSSL, and outside it the preflight `cargo build` dies on a missing `pkg-config`/OpenSSL.
 - Env is loaded automatically (`.env` by the harness, `.env.local`/`.env.development`/`.env.services` by hogli) and a preflight validates the required variables before any infrastructure boots.
-- On Coder, the harness defaults to two setup workers and twelve Modal sandboxes. See [concurrency](../../../products/posthog_ai/eval_harness/README.md#concurrency) for overrides and other providers.
+- The harness defaults setup concurrency and Modal sandbox count by machine class. See [concurrency](../../../products/posthog_ai/eval_harness/README.md#concurrency) for overrides and other providers.
 - `--trials N` repeats every case for variance on stochastic behavior; `--fail-under <fraction>` gates the run's mean score.
 - `--skill-delivery bundled` is the default native-skill path. `--skill-delivery exec` enables the MCP skill prompt and clears all native skill directories; compare the modes in separate runs because MCP configuration is process-wide.
-- `--agent-runtime codex` runs the OpenAI Codex harness (default model `gpt-6.1-sol`) instead of Claude; it requires `LLM_GATEWAY_OPENAI_API_KEY`. The runtime/model land in the local and PostHog experiment metadata, so compare scores within one runtime.
+- `--agent-runtime codex` runs the OpenAI Codex harness (default model `gpt-6.1-sol`) instead of Claude; it requires `LLM_GATEWAY_OPENAI_API_KEY`. The runtime/model land in the local and Hoggium experiment metadata, so compare scores within one runtime.
 - Every real eval invocation mirrors its complete stdout and stderr to `products/posthog_ai/eval_harness/logs/harness/<timestamp>_<id>.log`. The ending label identifies it as the full run transcript, the last terminal line is its absolute path, and `logs/harness/latest.log` points to the newest transcript. `--list` and argument errors do not create one.
 - The plain-text summary is stable for people and agents: only the overall run says `PASS` or `FAIL`; completed suites, experiments, and cases say `DONE`; experiment blocks label scores, URLs, and agent-log directories.
 - `EXPORT_EVAL_RESULTS=1` additionally appends one structured Braintrust summary per experiment to `eval_results.jsonl`. It does not replace the always-on transcript.
